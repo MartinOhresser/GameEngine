@@ -8209,6 +8209,28 @@
       }
     },
     {
+      "name": "black_hand_left_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_show_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "black_hand_right_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_show_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
       "name": "black_over",
       "components": {
         "rules.Watch": {
@@ -8470,6 +8492,28 @@
       }
     },
     {
+      "name": "black_charge_test_hand_left_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_charge_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "black_charge_test_hand_right_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_charge_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
       "name": "black_charge_test_over",
       "components": {
         "rules.Watch": {
@@ -8727,6 +8771,28 @@
           "source": "hand_right",
           "field": "loadout.Hand.trigger",
           "value": 6
+        }
+      }
+    },
+    {
+      "name": "white_hand_left_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_show_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "white_hand_right_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_show_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.waiting",
+          "value": 1
         }
       }
     },
@@ -9064,6 +9130,28 @@
       }
     },
     {
+      "name": "white_protect_hand_left_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_protect_show_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "white_protect_hand_right_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_protect_show_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
       "name": "praise_white_protect",
       "components": {
         "transform2d.Position": {
@@ -9289,6 +9377,28 @@
           "source": "hand_right",
           "field": "loadout.Hand.trigger",
           "value": 6
+        }
+      }
+    },
+    {
+      "name": "harvest_hand_left_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_show_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "harvest_hand_right_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_show_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.waiting",
+          "value": 1
         }
       }
     },
@@ -9626,6 +9736,28 @@
       }
     },
     {
+      "name": "walk_hand_left_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "walk_show_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "walk_hand_right_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "walk_show_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
       "name": "praise_walk",
       "components": {
         "transform2d.Position": {
@@ -9851,6 +9983,28 @@
           "source": "hand_right",
           "field": "loadout.Hand.trigger",
           "value": 6
+        }
+      }
+    },
+    {
+      "name": "jump_hand_left_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "jump_show_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "jump_hand_right_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "jump_show_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.waiting",
+          "value": 1
         }
       }
     },
@@ -10116,6 +10270,28 @@
       }
     },
     {
+      "name": "obstacles_test_hand_left_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "obstacles_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "obstacles_test_hand_right_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "obstacles_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
       "name": "praise_obstacles_test",
       "components": {
         "transform2d.Position": {
@@ -10341,6 +10517,28 @@
           "source": "hand_right",
           "field": "loadout.Hand.trigger",
           "value": 6
+        }
+      }
+    },
+    {
+      "name": "lack_white_test_hand_left_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_white_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "lack_white_test_hand_right_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_white_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.waiting",
+          "value": 1
         }
       }
     },
@@ -10574,6 +10772,28 @@
       }
     },
     {
+      "name": "lack_black_test_hand_left_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_black_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "lack_black_test_hand_right_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_black_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
       "name": "praise_lack_black_test",
       "components": {
         "transform2d.Position": {
@@ -10803,6 +11023,28 @@
       }
     },
     {
+      "name": "departure_hand_left_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "after_death_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "departure_hand_right_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "after_death_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
       "name": "orbit_clock",
       "components": {
         "rules.OnAction": {
@@ -10925,6 +11167,28 @@
           "source": "hand_right",
           "field": "loadout.Hand.trigger",
           "value": 6
+        }
+      }
+    },
+    {
+      "name": "orbit_test_hand_left_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "orbit_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.waiting",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "orbit_test_hand_right_waits",
+      "components": {
+        "rules.OnAction": {
+          "action": "orbit_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.waiting",
+          "value": 1
         }
       }
     },
@@ -17419,68 +17683,6 @@
       }
     },
     {
-      "name": "next_planet",
-      "components": {
-        "transform2d.Position": {
-          "x": 0,
-          "y": 0
-        },
-        "tag.Tag": {
-          "tag": "next_planet"
-        },
-        "sprite2d.Sprite": {
-          "atlas": "planet",
-          "width": 1680.0,
-          "height": 1680.0,
-          "layer": -60,
-          "alpha": 0,
-          "unlit": true
-        },
-        "transform2d.Scale": {
-          "factor": 0.75
-        },
-        "follow2d.Follow": {
-          "target": "hero",
-          "offset_x": 1500,
-          "offset_y": -1300,
-          "stiffness": 1
-        },
-        "transform2d.Smooth": {
-          "share": 0.3,
-          "most": 20,
-          "snap": 300
-        }
-      }
-    },
-    {
-      "name": "next_planet_air",
-      "components": {
-        "transform2d.Position": {
-          "x": 0,
-          "y": 0
-        },
-        "tag.Tag": {
-          "tag": "next_planet_air"
-        },
-        "sprite2d.Sprite": {
-          "atlas": "glow",
-          "width": 2100.0,
-          "height": 2100.0,
-          "layer": -61,
-          "alpha": 0,
-          "additive": true,
-          "unlit": true
-        },
-        "transform2d.Scale": {
-          "factor": 0.75
-        },
-        "follow2d.Follow": {
-          "target": "next_planet",
-          "stiffness": 1
-        }
-      }
-    },
-    {
       "name": "to_follow",
       "components": {
         "transform2d.Position": {
@@ -17908,81 +18110,6 @@
           "t1": 120,
           "v1": 360,
           "loop": true
-        }
-      }
-    },
-    {
-      "name": "planet_stays",
-      "components": {
-        "rules.OnAction": {
-          "action": "in_orbit",
-          "source": "next_planet",
-          "field": "follow2d.Follow.stiffness",
-          "value": 0
-        }
-      }
-    },
-    {
-      "name": "planet_shows",
-      "components": {
-        "tween2d.Track": {
-          "field": "sprite2d.Sprite.alpha",
-          "onto": "next_planet",
-          "smooth": true,
-          "keys": 2,
-          "t0": 0,
-          "v0": 0,
-          "t1": 160,
-          "v1": 255,
-          "start": "in_orbit"
-        }
-      }
-    },
-    {
-      "name": "planet_air_shows",
-      "components": {
-        "tween2d.Track": {
-          "field": "sprite2d.Sprite.alpha",
-          "onto": "next_planet_air",
-          "smooth": true,
-          "keys": 2,
-          "t0": 0,
-          "v0": 0,
-          "t1": 160,
-          "v1": 70,
-          "start": "in_orbit"
-        }
-      }
-    },
-    {
-      "name": "planet_nears",
-      "components": {
-        "tween2d.Track": {
-          "field": "transform2d.Scale.factor",
-          "onto": "next_planet",
-          "smooth": true,
-          "keys": 2,
-          "t0": 0,
-          "v0": 0.75,
-          "t1": 600,
-          "v1": 1.0,
-          "start": "in_orbit"
-        }
-      }
-    },
-    {
-      "name": "planet_air_nears",
-      "components": {
-        "tween2d.Track": {
-          "field": "transform2d.Scale.factor",
-          "onto": "next_planet_air",
-          "smooth": true,
-          "keys": 2,
-          "t0": 0,
-          "v0": 0.75,
-          "t1": 600,
-          "v1": 1.0,
-          "start": "in_orbit"
         }
       }
     },

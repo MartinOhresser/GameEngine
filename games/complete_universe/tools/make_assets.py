@@ -3393,8 +3393,12 @@ def pacing():
             made += [on(f"{step}_{hand}_rests", BEGINS[step], hand, "loadout.Hand.trigger",
                         ACTIONS.index("locked")) for hand, _ in hands]
         if kind == "test":
+            # The click that passed the demonstration may still be held: the hand waits for it
+            # to be let go (no barrier, no black hole from it, D33).
             made += [on(f"{step}_{hand}_works", BEGINS[step], hand, "loadout.Hand.trigger",
                         ACTIONS.index(trigger)) for hand, trigger in hands]
+            made += [on(f"{step}_{hand}_waits", BEGINS[step], hand, "loadout.Hand.waiting", 1)
+                     for hand, _ in hands]
         if step in FINISH:
             source, field, most = FINISH[step]
             over = f"{step}_over"
@@ -3718,12 +3722,10 @@ def landing(arrival=False):
 LEAVING_Y = TUTORIAL_TOP - 300  # above the top of the ground: out of the atmosphere, he is gone
 ORBIT_SPEED = 320  # ... down to this speed upwards: he is out of the pull, he drifts
 VOYAGE_TICKS = 600  # the drift to the next planet (GDD: 5 to 10 seconds, no control)
-NEXT_PLANET = (1500, -1300)  # where the next planet is, from where he reaches orbit
 SPACE_SPEED = 220  # his speed in space, moving by himself
 SPACE_HOLE_AHEAD = 95  # the small black hole that pulls him in space: this far ahead of him
 SPACE_HOLE_SIZE = 20  # ... and its radius
 SPACE_HOLE_TURN = 240  # it goes round him where the arrows point, this many degrees a second
-NEXT_PLANET_SIZE = 1400
 PLATFORM = (700, -420)  # the floating rock to reach (D31), from where he is shown how to fly
 PLATFORM_SIZE = 240
 
@@ -3731,25 +3733,8 @@ PLATFORM_SIZE = 240
 def departure():
     """The end of the tutorial (D19 to D22): the jump held full, its black hole grown, throws
     him up out of the atmosphere; the planet's pull slows him down and bends his way; out of it,
-    in orbit, he moves where he wants, a small black hole ahead of him, towards the next planet
-    seen ahead. No cut scene, no other scene: the planet's ground is gone once out of sight."""
-    planet_ahead = entity("next_planet", 0, 0, {
-        "tag.Tag": {"tag": "next_planet"},
-        "sprite2d.Sprite": {"atlas": "planet", "width": NEXT_PLANET_SIZE * PLANET_MARGIN,
-                            "height": NEXT_PLANET_SIZE * PLANET_MARGIN, "layer": LAYERS["far"],
-                            "alpha": 0,
-                            "unlit": True},
-        "transform2d.Scale": {"factor": 0.75},
-        # Kept ahead of him until the drift starts; then it stays where it is.
-        "follow2d.Follow": {"target": "hero", "offset_x": NEXT_PLANET[0],
-                            "offset_y": NEXT_PLANET[1], "stiffness": 1}})
-    air = entity("next_planet_air", 0, 0, {
-        "tag.Tag": {"tag": "next_planet_air"},
-        "sprite2d.Sprite": {"atlas": "glow", "width": NEXT_PLANET_SIZE * 1.5,
-                            "height": NEXT_PLANET_SIZE * 1.5, "layer": LAYERS["far"] - 1,
-                            "alpha": 0, "additive": True, "unlit": True},
-        "transform2d.Scale": {"factor": 0.75},
-        "follow2d.Follow": {"target": "next_planet", "stiffness": 1}})
+    in orbit, he moves where he wants, a small black hole ahead of him (no planet ahead, D33).
+    No cut scene, no other scene: the planet's ground is gone once out of sight."""
     # At the top: the texts of the last step stay at the bottom (D33).
     to_follow = entity("to_follow", SCREEN_W / 2, 150, {
         "tag.Tag": {"tag": "to_follow"},
@@ -3787,7 +3772,7 @@ def departure():
                     "start": "in_orbit", "action": f"demo_fly_{axis}", "value": value,
                     "delay": 20 + 55 * index, "ticks": 50}}})
     return shown + [
-        platform, planet_ahead, air, to_follow, pull,
+        platform, to_follow, pull,
         # Out of the atmosphere: no control, no powers, his reserves kept; the
         # planet's pull slows him down and bends his way.
         on("no_steering", "departure_done", "hero", "action_control.Controlled.horizontal", 0),
@@ -3838,15 +3823,6 @@ def departure():
         track("space_hole_shows", "space_hole", "sprite2d.Sprite.alpha", [(0, 0), (30, 255)],
               start="in_orbit"),
         spin("space_hole_turns", "space_hole", 120),
-        on("planet_stays", "in_orbit", "next_planet", "follow2d.Follow.stiffness", 0),
-        track("planet_shows", "next_planet", "sprite2d.Sprite.alpha", [(0, 0), (160, 255)],
-              start="in_orbit"),
-        track("planet_air_shows", "next_planet_air", "sprite2d.Sprite.alpha",
-              [(0, 0), (160, 70)], start="in_orbit"),
-        track("planet_nears", "next_planet", "transform2d.Scale.factor",
-              [(0, 0.75), (VOYAGE_TICKS, 1.0)], start="in_orbit"),
-        track("planet_air_nears", "next_planet_air", "transform2d.Scale.factor",
-              [(0, 0.75), (VOYAGE_TICKS, 1.0)], start="in_orbit"),
         track("voyage_zoom", "camera", "camera2d.Camera.zoom",
               [(0, ZOOM), (240, 0.72 * ZOOM), (VOYAGE_TICKS - 60, 0.72 * ZOOM),
                (VOYAGE_TICKS + 120, 0.9 * ZOOM)], start="in_orbit"),
@@ -4352,7 +4328,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "harvest_key", "ground_carbon", "inventory", "matter_bubble", "carbon_bubble",
         "jump_hole", "dead", "kit", "hand_left", "hand_right", "story", "clock", "stars_1",
         "stars_2", "stars_3", "stars_4", "sky", "hold", "space_hole", "world_speed", "gas", "gas_colour", "births", "ash",
-        "next_planet", "next_planet_air", "nebula", "nebula_colour", "flash", "planet", "planet_dot", "sleeper",
+        "nebula", "nebula_colour", "flash", "planet", "planet_dot", "sleeper",
         "wanderer", "void", "core", "seed", "pause_hero", "veil", *FAR_PLANES, "sky_t", "veil_t", "planet_near", "rays_a", "rays_b", "streak", "ghost_0", "ghost_1", "ghost_2", "ghost_3",
         "sleeper_bubble", "whiteout", "whitein", "runaway", "blast", "to_follow", "pause"]
 TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +

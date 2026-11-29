@@ -7,7 +7,7 @@
   "schema_version": 1,
   "name": "powers_in_order",
   "scene": "tutorial",
-  "ticks": 1615,
+  "ticks": 1635,
   "inputs": [
     { "tick": 0, "action": "pointer_x", "value": 1095 },
     { "tick": 0, "action": "pointer_y", "value": 600 },
@@ -30,8 +30,10 @@
     { "tick": 1355, "action": "hand_right", "value": 1 },
     { "tick": 1395, "action": "hand_right", "value": 0 },
     { "tick": 1569, "action": "continue", "value": 1 },
+    { "tick": 1569, "action": "hand_right", "value": 1 },
     { "tick": 1570, "action": "continue", "value": 0 },
-    { "tick": 1585, "action": "hand_right", "value": 1 }
+    { "tick": 1600, "action": "hand_right", "value": 0 },
+    { "tick": 1610, "action": "hand_right", "value": 1 }
   ],
   "expect": [
     { "at": 130, "check": "black_hole.attractor2d.Attractor.radius == 0" },
@@ -53,7 +55,8 @@
     { "at": 1375, "check": "story.phase.Phase.current == 5" },
     { "at": 1375, "check": "black_hole.loadout.Ability.active == false" },
     { "at": 1580, "check": "story.phase.Phase.current == 6" },
-    { "at": 1605, "check": "black_hole.loadout.Ability.active == true" },
+    { "at": 1595, "check": "black_hole.loadout.Ability.active == false" },
+    { "at": 1625, "check": "black_hole.loadout.Ability.active == true" },
     // The white hand is on the left, the black one on the right, and they stay there.
     "hand_left.loadout.Hand.item == 1",
     "hand_right.loadout.Hand.item == 0"
