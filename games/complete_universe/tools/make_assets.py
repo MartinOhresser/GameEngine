@@ -3058,7 +3058,8 @@ def close_steps():
     ]
 
 
-HERO_Y = GROUND_Y - HERO_H / 2  # his middle, standing on the landing
+# His middle, standing on the landing (not HERO_Y: that is the grid his pictures are drawn on).
+STAND_Y = GROUND_Y - HERO_H / 2
 
 
 def demo_barrier(name, x, y, radius=None, end=None):
@@ -3129,7 +3130,7 @@ def demonstrations():
     # His black half; a small black hole by him.
     made += [
         glows("black_half", "entity_black", 0.2, 2.2),
-        entity("demo_spark", LANDING_X + 110, HERO_Y - 30, {
+        entity("demo_spark", LANDING_X + 110, STAND_Y - 30, {
             "tag.Tag": {"tag": "demo_spark"},
             "sprite2d.Sprite": {"atlas": "black_hole", "width": 2, "height": 2,
                                 "layer": LAYERS["hero"] + 5, "unlit": True},
@@ -3142,7 +3143,7 @@ def demonstrations():
     # His white half; a bubble round him, then round a rock.
     made += [
         glows("white_half", "entity_white", 0.2, 1.6),
-        demo_barrier("demo_self", LANDING_X, HERO_Y, radius=66),
+        demo_barrier("demo_self", LANDING_X, STAND_Y, radius=66),
         demo_barrier("demo_guard", 470, GROUND_Y - 14, radius=32),
         at("entity_white", 1.2, "self_up"), at("entity_white", 2.4, "self_down"),
         at("entity_white", 2.7, "guard_up"), at("entity_white", 3.9, "guard_down"),
@@ -3156,7 +3157,7 @@ def demonstrations():
     # A black hole swallows a few things.
     made += hole_entity("demo_black", 920, GROUND_Y - 34, "black_show", 30, 60, ["rock"])
     # One held: it grows, and wears matter as it grows (seen in his reserves).
-    made += hole_entity("demo_charge", LANDING_X + 150, HERO_Y - 40, "black_charge", 21, 90, [],
+    made += hole_entity("demo_charge", LANDING_X + 150, STAND_Y - 40, "black_charge", 21, 90, [],
                         {"reserve.Drain": {"kind": "matter",
                                            "field": "attractor2d.Attractor.radius",
                                            "per_unit": 0.06}})
