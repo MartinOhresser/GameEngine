@@ -11,23 +11,14 @@
 
 namespace ge::mod::economy {
 
-/// The money of the game: amount. The first Wallet of the world is the one that pays and is paid; give it a tag so that an interface can show it.
-struct Wallet {
-    std::int32_t amount = 0;
-
-    void hash(::ge::Hasher& hasher) const {
-        hasher.add(amount);
-    }
-
-    [[nodiscard]] friend bool operator==(const Wallet&, const Wallet&) = default;
-};
-
-/// What the entity gives to the Wallet when it dies (when it gets a health.Dead): amount, once (paid says it was). A monster killed, a crate broken.
+/// What the entity gives to the Reserve of kind when it dies (when it gets a health.Dead): amount, once (paid says it was). A monster killed, a crate broken.
 struct Bounty {
+    std::uint32_t kind = 0U;
     std::int32_t amount = 0;
     bool paid = false;
 
     void hash(::ge::Hasher& hasher) const {
+        hasher.add(kind);
         hasher.add(amount);
         hasher.add(paid);
     }
@@ -35,7 +26,7 @@ struct Bounty {
     [[nodiscard]] friend bool operator==(const Bounty&, const Bounty&) = default;
 };
 
-/// The entity can be improved: for price the entity is replaced, on the same cell, by next_prefab (which may be Upgradable too: three levels are two improvements). Needs a GridPos.
+/// The entity can be improved: for price (in the money of the Placer that improves it) the entity is replaced, on the same cell, by next_prefab (which may be Upgradable too: three levels are two improvements). Needs a GridPos.
 struct Upgradable {
     std::uint32_t next_prefab = 0U;
     std::int32_t price = 0;
@@ -48,7 +39,7 @@ struct Upgradable {
     [[nodiscard]] friend bool operator==(const Upgradable&, const Upgradable&) = default;
 };
 
-/// The entity can be sold: the Wallet gets refund and the entity is destroyed.
+/// The entity can be sold: the Placer's money gets refund and the entity is destroyed.
 struct Sellable {
     std::int32_t refund = 0;
 
@@ -59,9 +50,10 @@ struct Sellable {
     [[nodiscard]] friend bool operator==(const Sellable&, const Sellable&) = default;
 };
 
-/// Buys and places things on the cells a GridCursor of the same entity is clicked on (give both to one entity), and selects what is already there. A click on a free cell of the board grid, when prefab is something (an item of the game's prefab list) and the Wallet holds price, creates prefab on that cell (the prefab should carry a GridPos of that grid with from_position on) for price, and raises placed_action; with too little money it raises refused_action. A click on a cell that holds an Upgradable or Sellable entity selects it (selected is its link, upgrade_price and sell_value what the buttons ask) and raises selected_action, or final_action when it cannot be improved any more; a click anywhere else lets go (deselected_action). While upgrade_action is pressed, the selected entity is replaced by its next version if the Wallet holds the price (else refused_action), and while sell_action is pressed it is sold; either way the new or former cell is selected again as soon as it is there, if it can be. The entity follows the selection with its Position and is Hidden when nothing is selected. Needs a Position.
+/// Buys and places things on the cells a GridCursor of the same entity is clicked on (give both to one entity), and selects what is already there. A click on a free cell of the board grid, when prefab is something (an item of the game's prefab list) and the Reserve of kind (its money) holds price, creates prefab on that cell (the prefab should carry a GridPos of that grid with from_position on) for price, and raises placed_action; with too little money it raises refused_action. A click on a cell that holds an Upgradable or Sellable entity selects it (selected is its link, upgrade_price and sell_value what the buttons ask) and raises selected_action, or final_action when it cannot be improved any more; a click anywhere else lets go (deselected_action). While upgrade_action is pressed, the selected entity is replaced by its next version if the Reserve holds the price (else refused_action), and while sell_action is pressed it is sold; either way the new or former cell is selected again as soon as it is there, if it can be. The entity follows the selection with its Position and is Hidden when nothing is selected. Without a Reserve of kind, everything is free. Needs a Position.
 struct Placer {
     std::uint32_t grid = 0U;
+    std::uint32_t kind = 0U;
     std::uint32_t prefab = 4294967295U;
     std::int32_t price = 0;
     std::uint64_t selected = 0ULL;
@@ -80,6 +72,7 @@ struct Placer {
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(grid);
+        hasher.add(kind);
         hasher.add(prefab);
         hasher.add(price);
         hasher.add(selected);
@@ -100,7 +93,7 @@ struct Placer {
     [[nodiscard]] friend bool operator==(const Placer&, const Placer&) = default;
 };
 
-/// Pays the Wallet the Bounty of every entity that has just died.
+/// Gives the Reserve of its kind the Bounty of every entity that has just died.
 /// Runs in FixedUpdate.
 void pay_bounties(::ge::ecs::World& world);
 

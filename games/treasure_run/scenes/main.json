@@ -7135,7 +7135,7 @@
           "pivot_y": 0.0
         },
         "bind.Bind": {
-          "source": "pickup.Collector.score",
+          "source": "reserve.Reserve.amount",
           "from": "player",
           "target": "text2d.Text.value",
           "copy": true
@@ -7188,7 +7188,7 @@
           "thickness": 10
         },
         "bind.Bind": {
-          "source": "pickup.Collector.score",
+          "source": "reserve.Reserve.amount",
           "from": "player",
           "target": "ui.Bar.value",
           "copy": true

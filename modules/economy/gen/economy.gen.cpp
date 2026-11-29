@@ -16,48 +16,11 @@ namespace {
 
 void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
-    Wallet component;
-    for (const ::ge::app::FieldValue& field : values) {
-        if (field.name == "amount") {
-            component.amount = ::ge::app::scalar_as<std::int32_t>(field.value);
-        }
-    }
-    static_cast<void>(world.insert(entity, std::move(component)));
-}
-
-std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
-                      [[maybe_unused]] std::string_view field) {
-    const Wallet* component = world.get<Wallet>(entity);
-    if (component == nullptr) {
-        return std::nullopt;
-    }
-    if (field == "amount") {
-        return ::ge::app::Scalar{static_cast<std::int64_t>(component->amount)};
-    }
-    return std::nullopt;
-}
-
-bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
-                      [[maybe_unused]] std::string_view field,
-                      [[maybe_unused]] const ::ge::app::Scalar& value) {
-    Wallet* component = world.get<Wallet>(entity);
-    if (component == nullptr) {
-        return false;
-    }
-    if (field == "amount") {
-        component->amount = ::ge::app::scalar_as<std::int32_t>(value);
-        return true;
-    }
-    return false;
-}
-
-constexpr std::array<::ge::app::FieldInfo, 1> component_0_fields{{{"amount", "i32", "", false}}};
-
-void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
-                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Bounty component;
     for (const ::ge::app::FieldValue& field : values) {
-        if (field.name == "amount") {
+        if (field.name == "kind") {
+            component.kind = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "amount") {
             component.amount = ::ge::app::scalar_as<std::int32_t>(field.value);
         } else if (field.name == "paid") {
             component.paid = ::ge::app::scalar_as<bool>(field.value);
@@ -66,11 +29,14 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Bounty* component = world.get<Bounty>(entity);
     if (component == nullptr) {
         return std::nullopt;
+    }
+    if (field == "kind") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->kind)};
     }
     if (field == "amount") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->amount)};
@@ -81,12 +47,16 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Bounty* component = world.get<Bounty>(entity);
     if (component == nullptr) {
         return false;
+    }
+    if (field == "kind") {
+        component->kind = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
     }
     if (field == "amount") {
         component->amount = ::ge::app::scalar_as<std::int32_t>(value);
@@ -99,9 +69,9 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 2> component_1_fields{{{"amount", "i32", "", false}, {"paid", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 3> component_0_fields{{{"kind", "u32", "resource", false}, {"amount", "i32", "", false}, {"paid", "bool", "", false}}};
 
-void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Upgradable component;
     for (const ::ge::app::FieldValue& field : values) {
@@ -114,7 +84,7 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Upgradable* component = world.get<Upgradable>(entity);
     if (component == nullptr) {
@@ -129,7 +99,7 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Upgradable* component = world.get<Upgradable>(entity);
@@ -147,9 +117,9 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 2> component_2_fields{{{"next_prefab", "u32", "prefab", false}, {"price", "i32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 2> component_1_fields{{{"next_prefab", "u32", "prefab", false}, {"price", "i32", "", false}}};
 
-void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Sellable component;
     for (const ::ge::app::FieldValue& field : values) {
@@ -160,7 +130,7 @@ void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Sellable* component = world.get<Sellable>(entity);
     if (component == nullptr) {
@@ -172,7 +142,7 @@ std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Sellable* component = world.get<Sellable>(entity);
@@ -186,14 +156,16 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 1> component_3_fields{{{"refund", "i32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 1> component_2_fields{{{"refund", "i32", "", false}}};
 
-void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Placer component;
     for (const ::ge::app::FieldValue& field : values) {
         if (field.name == "grid") {
             component.grid = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "kind") {
+            component.kind = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "prefab") {
             component.prefab = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "price") {
@@ -229,7 +201,7 @@ void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Placer* component = world.get<Placer>(entity);
     if (component == nullptr) {
@@ -237,6 +209,9 @@ std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world,
     }
     if (field == "grid") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->grid)};
+    }
+    if (field == "kind") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->kind)};
     }
     if (field == "prefab") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->prefab)};
@@ -286,7 +261,7 @@ std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Placer* component = world.get<Placer>(entity);
@@ -295,6 +270,10 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     }
     if (field == "grid") {
         component->grid = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "kind") {
+        component->kind = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
     if (field == "prefab") {
@@ -360,17 +339,17 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 16> component_4_fields{{{"grid", "u32", "grid", false}, {"prefab", "u32", "prefab", false}, {"price", "i32", "", false}, {"selected", "u64", "", false}, {"upgrade_price", "i32", "", false}, {"sell_value", "i32", "", false}, {"placed_action", "u32", "action", false}, {"refused_action", "u32", "action", false}, {"selected_action", "u32", "action", false}, {"final_action", "u32", "action", false}, {"deselected_action", "u32", "action", false}, {"upgrade_action", "u32", "action", false}, {"sell_action", "u32", "action", false}, {"reselect_col", "i32", "", false}, {"reselect_row", "i32", "", false}, {"reselect_in", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 17> component_3_fields{{{"grid", "u32", "grid", false}, {"kind", "u32", "resource", false}, {"prefab", "u32", "prefab", false}, {"price", "i32", "", false}, {"selected", "u64", "", false}, {"upgrade_price", "i32", "", false}, {"sell_value", "i32", "", false}, {"placed_action", "u32", "action", false}, {"refused_action", "u32", "action", false}, {"selected_action", "u32", "action", false}, {"final_action", "u32", "action", false}, {"deselected_action", "u32", "action", false}, {"upgrade_action", "u32", "action", false}, {"sell_action", "u32", "action", false}, {"reselect_col", "i32", "", false}, {"reselect_row", "i32", "", false}, {"reselect_in", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Wallet", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Bounty", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Upgradable", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Sellable", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Placer", false, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Bounty", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Upgradable", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Sellable", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Placer", false, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"economy.Bounty", "health.Dead"};
-constexpr std::array<std::string_view, 2> system_0_writes{"economy.Wallet", "economy.Bounty"};
+constexpr std::array<std::string_view, 2> system_0_writes{"reserve.Reserve", "economy.Bounty"};
 constexpr std::array<std::string_view, 4> system_1_reads{"grid2d.GridCursor", "grid2d.GridPos", "economy.Upgradable", "economy.Sellable"};
-constexpr std::array<std::string_view, 4> system_1_writes{"economy.Placer", "economy.Wallet", "transform2d.Position", "transform2d.Hidden"};
+constexpr std::array<std::string_view, 4> system_1_writes{"economy.Placer", "reserve.Reserve", "transform2d.Position", "transform2d.Hidden"};
 constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"economy.pay_bounties", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"economy.build", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}}};
 
-constexpr std::array<std::string_view, 3> depends{"transform2d", "grid2d", "health"};
+constexpr std::array<std::string_view, 4> depends{"transform2d", "grid2d", "health", "reserve"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
 
 } // namespace

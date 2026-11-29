@@ -68,7 +68,7 @@
   "expect": [
     {
       "at": 40,
-      "check": "wallet.economy.Wallet.amount == 10"
+      "check": "wallet.reserve.Reserve.amount == 10"
     },
     {
       "at": 40,

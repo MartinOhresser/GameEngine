@@ -555,7 +555,8 @@ def waves_entities(groups, current=0):
 
 def shop_entities(gold):
     out = [
-        {"name": "wallet", "components": tagged({"economy.Wallet": {"amount": gold}}, "wallet")},
+        {"name": "wallet", "components": tagged({"reserve.Reserve": {
+            "kind": "gold", "amount": gold, "max": 1000000}}, "wallet")},
         # The hand: it follows the pointer over the board (GridCursor), buys what the shop
         # chose (Placer), and its ring shows the tower that is chosen.
         {"name": "hand", "components": tagged({
@@ -592,7 +593,7 @@ def shop_entities(gold):
 def interface_entities():
     out = [
         {"name": "gold", "components": bound(
-            text("hud.gold", 20, 14, 8, 0, 0, 0, 0), "wallet", "economy.Wallet.amount")},
+            text("hud.gold", 20, 14, 8, 0, 0, 0, 0), "wallet", "reserve.Reserve.amount")},
         {"name": "wave", "components": bound(
             text("hud.wave", 20, -4, 8, 0.5, 0, 1, 0), "waves", "waves.WaveController.current")},
         {"name": "wave_last", "components": bound(
@@ -742,7 +743,7 @@ def phone_button(tick, offset_x):
     return touch_pixel(tick, round(PHONE_WIDTH / 2 + offset_x), HEIGHT - 32)
 
 
-GOLD = "wallet.economy.Wallet.amount == %d"
+GOLD = "wallet.reserve.Reserve.amount == %d"
 LIVES = "base.health.Health.amount == %d"
 PHASE = "game_phase.phase.Phase.current == %d"
 
@@ -780,7 +781,7 @@ def scenarios():
         "a_tower_kills_and_the_bounty_is_paid", "A cannon beside the road shoots the first "
         "monsters of the first wave: they are worth their bounty, and none reaches the base.",
         900, touch(10, 3, 2) + tap(20, "start_wave"),
-        at_tick(900, "wallet.economy.Wallet.amount > 100", LIVES % START_LIVES,
+        at_tick(900, "wallet.reserve.Reserve.amount > 100", LIVES % START_LIVES,
                 "waves.waves.WaveController.current == 1")))
     out.append(scenario(
         "played_on_a_phone_held_upright", "On a 320 x 640 screen the game takes its narrowest shape "
@@ -945,13 +946,14 @@ def write_manifest(scenes_list, scenarios_list):
                        "or sell it; 1 to 4 choose the tower, space calls the next wave, R "
                        "starts again.",
         "modules": ["transform2d", "collision2d", "camera2d", "grid2d", "health", "lifetime",
-                    "combat2d", "tag", "path2d", "autofire", "waves", "economy", "rules", "phase",
+                    "combat2d", "tag", "path2d", "autofire", "waves", "reserve", "economy", "rules", "phase",
                     "sprite2d", "text2d", "scene_switch", "ui", "bind"],
         "simulation": {"tick_rate": 60, "seed": 1},
         "window": {"width": WIDTH, "height": HEIGHT, "adapt": True},
         "input": "input.json",
         "lists": {
             "grid": ["board"],
+            "resource": ["gold"],
             "layer": ["enemy", "shot"],
             "path": ["road"],
             "phase": PHASES,

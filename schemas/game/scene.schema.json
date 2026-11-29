@@ -821,20 +821,14 @@
                 },
                 "additionalProperties": false
               },
-              "economy.Wallet": {
-                "type": "object",
-                "properties": {
-                  "amount": {
-                    "type": "integer",
-                    "minimum": -2147483648,
-                    "maximum": 2147483647
-                  }
-                },
-                "additionalProperties": false
-              },
               "economy.Bounty": {
                 "type": "object",
                 "properties": {
+                  "kind": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
                   "amount": {
                     "type": "integer",
                     "minimum": -2147483648,
@@ -877,6 +871,11 @@
                 "type": "object",
                 "properties": {
                   "grid": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "kind": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
@@ -2489,10 +2488,10 @@
                   "radius": {
                     "type": "number"
                   },
-                  "score": {
+                  "count": {
                     "type": "integer",
-                    "minimum": -2147483648,
-                    "maximum": 2147483647
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -2500,10 +2499,13 @@
               "pickup.Pickup": {
                 "type": "object",
                 "properties": {
-                  "value": {
+                  "kind": {
                     "type": "integer",
-                    "minimum": -2147483648,
-                    "maximum": 2147483647
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "value": {
+                    "type": "number"
                   },
                   "radius": {
                     "type": "number"

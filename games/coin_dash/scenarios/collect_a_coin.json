@@ -7,12 +7,12 @@
   "inputs": [{ "tick": 0, "action": "move_x", "value": 1 }],
   "expect": [
     { "at": 20, "check": "coin_right alive" },
-    { "at": 20, "check": "ship.pickup.Collector.score == 0" },
+    { "at": 20, "check": "ship.reserve.Reserve.amount == 0" },
     { "at": 21, "check": "coin_right gone" },
-    { "at": 21, "check": "ship.pickup.Collector.score == 10" },
+    { "at": 21, "check": "ship.reserve.Reserve.amount == 10" },
     // Only that coin was on the way.
     "gem_below alive",
     "coin_far alive",
-    "ship.pickup.Collector.score == 10",
+    "ship.reserve.Reserve.amount == 10",
   ],
 }
