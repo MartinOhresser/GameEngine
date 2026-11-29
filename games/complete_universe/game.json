@@ -384,6 +384,7 @@
       "options",
       "controls",
       "resume_cover",
+      "skip_cover",
       "setting_display_mode",
       "setting_display_size",
       "setting_vsync",
@@ -651,7 +652,8 @@
     "scenarios/options_change.json",
     "scenarios/controls_page.json",
     "scenarios/pause_options.json",
-    "scenarios/space_music.json"
+    "scenarios/space_music.json",
+    "scenarios/skip_tutorial.json"
   ],
   "start_scene": "title"
 }

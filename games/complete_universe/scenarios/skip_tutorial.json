@@ -1,0 +1,22 @@
+// F9 in the tutorial skips it (D38): the game walks the way of the steps, one tick a step, under
+// a black screen, up to the departure (step 29); what the steps gave is there (both hands, the
+// harvest, walking and jumping).
+{
+  "schema_version": 1,
+  "name": "skip_tutorial",
+  "scene": "tutorial",
+  "ticks": 120,
+  "inputs": [
+    { "tick": 30, "action": "skip_tutorial", "value": 1 },
+    { "tick": 31, "action": "skip_tutorial", "value": 0 },
+  ],
+  "expect": [
+    { "at": 40, "check": "skip_cover.sprite2d.Sprite.alpha == 255" },
+    "story.phase.Phase.current == 29",
+    "progress.phase.Keep.skipping == false",
+    "kit.loadout.Kit.unlocked == 3",
+    "hero.jump.Jumper.action == 2",
+    "hero.action_control.Controlled.action_x == 0",
+    "harvest_key.loadout.Shortcut.action == 10",
+  ],
+}
