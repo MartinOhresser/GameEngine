@@ -4031,7 +4031,7 @@ def tutorial(arrival=False):
             inventory() + jump_hole() +
             death(watch_story=True) + reserves(matter=80, carbon=80, floor=25) +
             story(ARRIVAL_FALL if arrival else 0) + landing(arrival) + awakenings() +
-            demonstrations() + pause_menu() + departure() + asteroid() + space_sky() + planes_go(planes, alphas) +
+            demonstrations() + pause_menu() + departure() + asteroid() + planes_go(planes, alphas) +
             keep_progress(resume=not arrival))
 
 
@@ -4108,6 +4108,16 @@ def arrival_sky_end(made, arrival):
     """With arrival, the sky is bigger and still coming down as the opening leaves it; it stops
     as he lands (one motion with the opening's)."""
     if not arrival:
+        # The tutorial taken up again (Continue, F9): the sky as the arrival leaves it.
+        rest = sky_slide(SKY_SLIDE_TICKS[1])
+        sky = next(item for item in made if item["name"] == "sky")
+        sky["components"]["sprite2d.Sprite"].update(atlas="sky_big", width=VIEW_W * SKY_WIDE,
+                                                    height=VIEW_H * SKY_TALL)
+        sky["components"]["transform2d.Position"]["y"] = rest
+        veil = next(item for item in made if item["name"] == "veil")
+        veil["components"]["sprite2d.Sprite"].update(width=1600 * 1.6 * VEIL_BIG,
+                                                     height=900 * 1.6 * VEIL_BIG)
+        veil["components"]["transform2d.Position"]["y"] = rest
         return made
     sky = next(item for item in made if item["name"] == "sky")
     sky["components"]["sprite2d.Sprite"].update(atlas="sky_big", width=VIEW_W * SKY_WIDE,
@@ -4280,28 +4290,6 @@ SPACE_BOX = 40  # his box in space: square, since it does not turn with him (T23
 SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
 
 
-# The sky of space: the same sky, drawn square and as wide as the screen's diagonal, so that it
-# still covers the screen however the view turns around an asteroid (Martin, 30 November 2026).
-VIEW_DIAG = math.hypot(VIEW_W, VIEW_H)
-
-
-def space_sky():
-    """Out of the atmosphere, the sky of the planet makes way for the same sky, bigger and
-    square, which turns with the view."""
-    return [
-        entity("space_sky", 0, 0, {
-            "tag.Tag": {"tag": "space_sky"},
-            "sprite2d.Sprite": {"atlas": "sky_space", "width": VIEW_DIAG, "height": VIEW_DIAG,
-                                "layer": LAYERS["sky"], "unlit": True, "alpha": 0},
-            "sprite2d.Parallax": {"x": 0, "y": 0}, "transform2d.Scale": {"factor": 1}}),
-        bind("space_sky_covers", "camera", "camera2d.Camera.zoom", "transform2d.Scale.factor",
-             0.9, ZOOM, ZOOM / 0.9, 1.0, 1, onto="space_sky"),
-        track("space_sky_comes", "space_sky", "sprite2d.Sprite.alpha", [(0, 0), (120, 255)],
-              start="departure_done"),
-        track("sky_goes", "sky", "sprite2d.Sprite.alpha", [(0, 255), (60, 255), (180, 0)],
-              start="departure_done"),
-    ]
-
 
 def one_asteroid(tag, at, radius, seed):
     """A round ground and its well. Far from everything during the tutorial; once he is out of
@@ -4431,13 +4419,6 @@ def asteroid():
         # On the ground, his powers come back (the Black and the White); in flight, they go.
         on("lands_powers", "lands", "kit", "loadout.Kit.unlocked", 3),
         on("leaves_powers", "leaves", "kit", "loadout.Kit.unlocked", 0),
-        # The harvest too: on the ground only (out of the atmosphere, until he lands).
-        on("no_harvest", "departure_done", "harvest_key", "loadout.Shortcut.action",
-           ACTIONS.index("locked")),
-        on("lands_harvest", "lands", "harvest_key", "loadout.Shortcut.action",
-           ACTIONS.index("harvest")),
-        on("leaves_harvest", "leaves", "harvest_key", "loadout.Shortcut.action",
-           ACTIONS.index("locked")),
         # His jumps there are the ones of the planet, not the departure's (its clock stopped).
         on("lands_hold", "lands", "hold", "transform2d.Position.x", HOLD_OFF),
         on("leaves_hole", "leaves", "space_hole", "sprite2d.Sprite.alpha", 255),
@@ -4481,7 +4462,11 @@ ARRIVAL_VY = 1100
 ARRIVAL_CAMERA_DY = 152.7
 ARRIVAL_FALL = 70  # the ticks his fall takes, more than from the usual start
 ARRIVAL_DOWN = 107  # ... and from the tutorial's start to the ground
-SKY_WIDE, SKY_TALL = 1.2, 2.45  # the sky of the arrival (its own picture): taller than the
+# The sky of the arrival and of all that follows (its own picture): one sky from the opening to
+# space, no change of picture (Martin, 30 November 2026). Wide and tall enough that, where it
+# stops (SKY_RISE / 2 above the middle of the screen), it still covers the screen turned any way
+# around an asteroid: half the screen's diagonal (734) on every side.
+SKY_WIDE, SKY_TALL = 1.2, 3.6  # taller than the
 # screen, it can slide up more than a screen; a little wider (pictures stay under 4096 pixels)
 SKY_RISE = 1000  # ... up this much, more than a screen, as the planet goes down (the view turns)
 VEIL_BIG = 1.4  # its veil of gas, bigger too: it slides with it
@@ -4974,13 +4959,12 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "keeper", "title_load_game", "title_load_game_label", "options", "controls",
         "resume_cover", "skip_cover", *[f"setting_{key}" for key, *_ in OPTIONS], "music", "ambience",
         *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums", "space_music"]
-TAGS += ["space_sky"]
 TAGS += ([tag for tag, *_ in ASTEROIDS] + [f"{tag}_core" for tag, *_ in ASTEROIDS] +
          [tag for tag, *_ in WANDERING_HOLES])
 TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
          [f"glow_{index}" for index in range(GLOW_COUNT)] +
          [f"burst_{name}" for name, _ in FRAGMENT_COLOURS + [("grey", None)]])
-ATLASES = ["sky", "sky_colour", "sky_big", "sky_space", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
+ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
            "hero_curled", "orb", "black_hole", "rock", "fossil", "barrier", "harvest",
            "inventory", "plain", "font", "glow", "planet", "button", "crystal", "cave_glints",
            "cave_far", "ore", "planet_near", "bang_rays", "bang_core", "flares", "clouds", "row"]
@@ -5333,9 +5317,7 @@ def write_pictures():
     save(hero_curled(), "hero_curled")
     save(sky(), "sky")
     save(sky(coloured=True), "sky_colour")
-    save(sky(SKY_WIDE, SKY_TALL), "sky_big")
-    side = math.hypot(VIEW_W, VIEW_H) / VIEW_H  # the diagonal, as a share of the screen's height
-    save(sky(side * SCREEN_H / SCREEN_W, side), "sky_space")  # the arrival's, taller: it slides
+    save(sky(SKY_WIDE, SKY_TALL), "sky_big")  # the arrival's and after: it slides
     for index, picture in enumerate(star_layers()):
         save(picture, f"stars_{index + 1}")
     save(gas(), "gas")

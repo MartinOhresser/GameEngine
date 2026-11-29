@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "name": "sky_space",
-  "image": "sky_space.png",
-  "cell_width": 2203,
-  "cell_height": 2203,
-  "filter": "linear"
-}
