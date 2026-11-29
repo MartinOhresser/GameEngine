@@ -156,6 +156,7 @@ void apply(ecs::World& world) {
         return;
     }
     bool found = false;
+    app::CameraView view;
     world.each<const Camera, const transform2d::Position>(
         [&](ecs::Entity entity, const Camera& camera, const transform2d::Position& now) {
             if (!found) {
@@ -169,9 +170,13 @@ void apply(ecs::World& world) {
                     position.x += shake->strength * shaken(seconds, shake->speed, 0.0F);
                     position.y += shake->strength * shaken(seconds, shake->speed, 2.1F);
                 }
-                backend->renderer().set_camera({position.x, position.y, camera.zoom});
+                view = {position.x, position.y, camera.zoom};
+                backend->renderer().set_camera(view);
             }
         });
+    if (found) {
+        world.insert_resource(view); // for what draws only what can be seen
+    }
 }
 
 } // namespace ge::mod::camera2d

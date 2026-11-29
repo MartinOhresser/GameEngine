@@ -215,3 +215,36 @@ TEST_CASE("barrier2d: held counts the seconds something stays inside a bubble") 
     app.run_frames(2);
     CHECK(app.world().get<barrier2d::Barrier>(bubble)->held == 0.0F);
 }
+
+TEST_CASE("barrier2d: with climb, a body steps up onto a low wall instead of being stopped") {
+    for (const float climb : {0.0F, 12.0F}) {
+        ge::app::App app = game();
+        app.world().resource<barrier2d::Params>()->climb = climb;
+        const auto wall = [&app](float x, float y, float end_x, float thickness) {
+            const ge::ecs::Entity entity = app.world().spawn();
+            CHECK(app.world().insert(entity, transform2d::Position{x, y}));
+            barrier2d::Barrier made;
+            made.up = true;
+            made.round = false;
+            made.end_x = end_x;
+            made.end_y = y;
+            made.thickness = thickness;
+            CHECK(app.world().insert(entity, made));
+        };
+        wall(-500.0F, 110.0F, 500.0F, 20.0F); // a floor, its top at 100
+        wall(60.0F, 96.0F, 300.0F, 12.0F);    // a low wall on it, its top at 90
+        const ge::ecs::Entity walker = body(app, 0.0F, 95.0F);
+        app.run_frames(10);
+        for (int tick = 0; tick < 120; tick += 1) {
+            app.world().get<transform2d::Velocity>(walker)->x = 60.0F;
+            app.run_frames(1);
+        }
+        const transform2d::Position at = *app.world().get<transform2d::Position>(walker);
+        if (climb > 0.0F) {
+            CHECK(at.x > 90.0F); // up on it, and on along it
+            CHECK(at.y < 86.0F);
+        } else {
+            CHECK(at.x < 60.0F); // stopped against its end
+        }
+    }
+}

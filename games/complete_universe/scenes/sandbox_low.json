@@ -829,11 +829,6 @@
           "inverse": true
         },
         "checkpoint.Saved": {},
-        "reserve.Drain": {
-          "kind": "matter",
-          "field": "transform2d.Velocity.x",
-          "per_unit": 0.0008
-        },
         "transform2d.Smooth": {
           "share": 0.3,
           "most": 20,
@@ -3679,6 +3674,27 @@
         },
         "toggle.Toggle": {
           "action": "inventory"
+        },
+        "tween2d.Settle": {
+          "field": "transform2d.Position.x",
+          "toward": 0,
+          "rate": 0.14
+        }
+      }
+    },
+    {
+      "name": "inventory_goes",
+      "components": {
+        "bind.Bind": {
+          "source": "toggle.Toggle.on",
+          "from": "inventory",
+          "target": "tween2d.Settle.toward",
+          "onto": "inventory",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
         }
       }
     },
@@ -3692,15 +3708,12 @@
         "tag.Tag": {
           "tag": "matter_bubble"
         },
-        "transform2d.Hidden": {},
-        "toggle.ShownBy": {
-          "toggle": "inventory"
-        },
         "sprite2d.Sprite": {
           "atlas": "inventory",
           "frame": 0,
-          "width": 64,
-          "height": 64,
+          "width": 0,
+          "height": 0,
+          "alpha": 0,
           "layer": 16,
           "unlit": true
         },
@@ -3709,11 +3722,91 @@
         },
         "follow2d.Follow": {
           "target": "hero",
-          "offset_x": 36,
-          "offset_y": -84,
-          "stiffness": 0.25,
+          "offset_x": 0,
+          "offset_y": -10,
+          "stiffness": 0.6,
           "wave_y": 3,
           "wave_period": 2.2
+        }
+      }
+    },
+    {
+      "name": "matter_bubble_offset_x",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "follow2d.Follow.offset_x",
+          "onto": "matter_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 36,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "matter_bubble_offset_y",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "follow2d.Follow.offset_y",
+          "onto": "matter_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": -10,
+          "out_high": -84,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "matter_bubble_width",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.width",
+          "onto": "matter_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 8,
+          "out_high": 64,
+          "power": 0.7
+        }
+      }
+    },
+    {
+      "name": "matter_bubble_height",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.height",
+          "onto": "matter_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 8,
+          "out_high": 64,
+          "power": 0.7
+        }
+      }
+    },
+    {
+      "name": "matter_bubble_alpha",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "matter_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "power": 0.5
         }
       }
     },
@@ -3743,15 +3836,12 @@
         "tag.Tag": {
           "tag": "carbon_bubble"
         },
-        "transform2d.Hidden": {},
-        "toggle.ShownBy": {
-          "toggle": "inventory"
-        },
         "sprite2d.Sprite": {
           "atlas": "inventory",
           "frame": 1,
-          "width": 64,
-          "height": 64,
+          "width": 0,
+          "height": 0,
+          "alpha": 0,
           "layer": 16,
           "unlit": true
         },
@@ -3760,11 +3850,91 @@
         },
         "follow2d.Follow": {
           "target": "hero",
-          "offset_x": -36,
-          "offset_y": -84,
-          "stiffness": 0.25,
+          "offset_x": 0,
+          "offset_y": -10,
+          "stiffness": 0.6,
           "wave_y": 3,
           "wave_period": 2.2
+        }
+      }
+    },
+    {
+      "name": "carbon_bubble_offset_x",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "follow2d.Follow.offset_x",
+          "onto": "carbon_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": -36,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "carbon_bubble_offset_y",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "follow2d.Follow.offset_y",
+          "onto": "carbon_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": -10,
+          "out_high": -84,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "carbon_bubble_width",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.width",
+          "onto": "carbon_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 8,
+          "out_high": 64,
+          "power": 0.7
+        }
+      }
+    },
+    {
+      "name": "carbon_bubble_height",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.height",
+          "onto": "carbon_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 8,
+          "out_high": 64,
+          "power": 0.7
+        }
+      }
+    },
+    {
+      "name": "carbon_bubble_alpha",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "carbon_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "power": 0.5
         }
       }
     },

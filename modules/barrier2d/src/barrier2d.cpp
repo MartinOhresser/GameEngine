@@ -248,6 +248,35 @@ void count_held(ecs::World& world, float tick) {
         });
 }
 
+/// Lifts a box that came against the side of a barrier onto it when its top is no more than
+/// climb above the box's feet (as little as it takes); false when it is higher.
+bool step_up(const Up& barrier, const Box& box, float climb, transform2d::Position& position) {
+    if (climb <= 0.0F) {
+        return false;
+    }
+    float push_x = 0.0F;
+    float push_y = 0.0F;
+    for (float lift = 1.0F; lift <= climb; lift += 1.0F) {
+        Box raised = box;
+        raised.y -= lift;
+        raised.before_y -= lift;
+        if (push_of(barrier, raised, push_x, push_y)) {
+            continue;
+        }
+        float low = lift;
+        float high = lift - 1.0F;
+        for (int round = 0; round < 10; round += 1) {
+            const float middle = (low + high) / 2.0F;
+            raised.y = box.y - middle;
+            raised.before_y = box.before_y - middle;
+            (push_of(barrier, raised, push_x, push_y) ? high : low) = middle;
+        }
+        position.y -= low;
+        return true;
+    }
+    return false;
+}
+
 constexpr float turn = 2.0F * std::numbers::pi_v<float>;
 
 /// How much of its size a barrier raised `age` seconds ago is drawn at: from nothing to a little
@@ -377,6 +406,7 @@ void block(ecs::World& world) {
     if (up.empty()) {
         return;
     }
+    const float climb = world.resource<Params>()->climb;
     world.each<const collision2d::Body, const collision2d::Collider, transform2d::Position,
                transform2d::Velocity>([&](ecs::Entity entity, const collision2d::Body&,
                                           const collision2d::Collider& collider,
@@ -394,9 +424,19 @@ void block(ecs::World& world) {
                 !push_of(barrier, box, push_x, push_y)) {
                 continue;
             }
+            auto* blocked = world.get<collision2d::Blocked>(entity);
+            if (std::abs(push_x) > std::abs(push_y) && velocity.y >= 0.0F &&
+                step_up(barrier, box, climb, position)) {
+                // Up onto it, as onto a low step: it stands there.
+                velocity.y = 0.0F;
+                if (blocked != nullptr) {
+                    blocked->below = true;
+                }
+                continue;
+            }
             position.x += push_x;
             position.y += push_y;
-            stop(velocity, push_x, push_y, world.get<collision2d::Blocked>(entity));
+            stop(velocity, push_x, push_y, blocked);
         }
     });
     freeze_inside(world, up);

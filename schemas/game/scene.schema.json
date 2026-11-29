@@ -3795,6 +3795,12 @@
                   },
                   "screen": {
                     "type": "boolean"
+                  },
+                  "letters": {
+                    "type": "number"
+                  },
+                  "in_pause": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false

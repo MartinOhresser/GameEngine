@@ -454,17 +454,30 @@ constexpr std::array<std::string_view, 0> system_2_writes{};
 constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"barrier2d.cast", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"barrier2d.block", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"barrier2d.draw", ::ge::app::Stage::Update, system_2_reads, system_2_writes}}};
 
 constexpr std::array<std::string_view, 4> depends{"transform2d", "collision2d", "reserve", "sprite2d"};
-constexpr std::array<::ge::app::ParamInfo, 0> params{};
+constexpr std::array<::ge::app::ParamInfo, 1> params{{{"climb", "f32", 0.0, 1000.0}}};
+
+void apply_params(::ge::ecs::World& world, std::span<const ::ge::app::FieldValue> values) {
+    Params* target = world.resource<Params>();
+    if (target == nullptr) {
+        return;
+    }
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "climb") {
+            (*target).climb = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+}
 
 } // namespace
 
 const ::ge::app::ModuleInfo& info() noexcept {
-    static const ::ge::app::ModuleInfo value{"barrier2d", "0.1.0", depends, components, systems, params, nullptr};
+    static const ::ge::app::ModuleInfo value{"barrier2d", "0.1.0", depends, components, systems, params, &apply_params};
     return value;
 }
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    app.world().insert_resource(Params{});
     app.add_system(::ge::app::Stage::FixedUpdate, &cast, "barrier2d.cast");
     app.add_system(::ge::app::Stage::FixedUpdate, &block, "barrier2d.block", ::ge::app::Order::between({"barrier2d.cast", "collision2d.block"}, {}));
     app.add_system(::ge::app::Stage::Update, &draw, "barrier2d.draw");

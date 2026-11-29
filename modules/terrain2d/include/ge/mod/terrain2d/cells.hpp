@@ -120,10 +120,29 @@ struct Grid {
         const std::int64_t r0 = std::max<std::int64_t>(first_row - span, 0);
         const std::int64_t r1 =
             std::min<std::int64_t>(last_row + span, static_cast<std::int64_t>(rows) - 1);
+        // In two passes, down then across (a box blur): the solid cells of each column within
+        // span of the row, for the columns within span of the region; then their sums along
+        // the row.
+        const std::int64_t wide = (c1 - c0) + 1 + (2 * span);
+        std::vector<std::int64_t> down(static_cast<std::size_t>(wide), 0);
         for (std::int64_t row = r0; row <= r1; row += 1) {
+            for (std::int64_t k = 0; k < wide; k += 1) {
+                const std::int64_t column = c0 - span + k;
+                std::int64_t sum = 0;
+                for (std::int64_t r = row - span; r <= row + span; r += 1) {
+                    sum += at(column, r) ? 1 : 0;
+                }
+                down[static_cast<std::size_t>(k)] = sum;
+            }
+            std::int64_t across = 0;
+            for (std::int64_t k = 0; k < 2 * span; k += 1) {
+                across += down[static_cast<std::size_t>(k)];
+            }
             for (std::int64_t column = c0; column <= c1; column += 1) {
-                field[index(column, row)] =
-                    static_cast<float>(solid_around(column, row, span)) / count;
+                const std::int64_t k = column - c0;
+                across += down[static_cast<std::size_t>(k + (2 * span))];
+                field[index(column, row)] = static_cast<float>(across) / count;
+                across -= down[static_cast<std::size_t>(k)];
             }
         }
     }

@@ -157,6 +157,10 @@ struct CameraView {
     float y = 0.0F;
     float zoom = 1.0F;
 
+    /// Also a resource of the world, kept by the camera (module camera2d): where the view was last
+    /// drawn, for what draws only what can be seen. Presentation: not part of the fingerprint.
+    void hash(Hasher& /*hasher*/) const noexcept {}
+
     friend bool operator==(const CameraView&, const CameraView&) = default;
 };
 

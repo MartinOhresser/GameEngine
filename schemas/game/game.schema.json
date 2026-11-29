@@ -162,7 +162,13 @@
         },
         "barrier2d": {
           "type": "object",
-          "properties": {},
+          "properties": {
+            "climb": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
           "additionalProperties": false
         },
         "bind": {

@@ -5,455 +5,995 @@
   "schema_version": 1,
   "name": "tutorial_through",
   "scene": "tutorial",
-  "ticks": 10805,
+  "ticks": 10440,
   "inputs": [
     {
-      "tick": 1955,
+      "tick": 479,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 480,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 539,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 540,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 599,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 600,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 729,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 730,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 789,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 790,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 849,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 850,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 1069,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 1070,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 1129,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 1130,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 1189,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 1190,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 1319,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 1320,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 1379,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 1380,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 1439,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 1440,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 1569,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 1570,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 1580,
       "action": "pointer_x",
       "value": 1215
     },
     {
-      "tick": 1955,
+      "tick": 1580,
       "action": "pointer_y",
       "value": 542
     },
     {
-      "tick": 1960,
+      "tick": 1585,
       "action": "hand_right",
       "value": 1
     },
     {
-      "tick": 2140,
+      "tick": 1629,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 1630,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 1689,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 1690,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 1765,
       "action": "hand_right",
       "value": 0
     },
     {
-      "tick": 2345,
+      "tick": 2104,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 2105,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 2115,
       "action": "pointer_x",
       "value": 1215
     },
     {
-      "tick": 2345,
+      "tick": 2115,
       "action": "pointer_y",
       "value": 330
     },
     {
-      "tick": 2350,
+      "tick": 2120,
       "action": "hand_right",
       "value": 1
     },
     {
-      "tick": 2470,
+      "tick": 2164,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 2165,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 2224,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 2225,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 2240,
       "action": "hand_right",
       "value": 0
     },
     {
-      "tick": 2780,
+      "tick": 2579,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 2580,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 2590,
       "action": "pointer_x",
       "value": 782
     },
     {
-      "tick": 2780,
+      "tick": 2590,
       "action": "pointer_y",
       "value": 310
     },
     {
-      "tick": 2782,
+      "tick": 2592,
       "action": "hand_left",
       "value": 1
     },
     {
-      "tick": 2796,
+      "tick": 2606,
       "action": "hand_left",
       "value": 0
     },
     {
-      "tick": 2835,
+      "tick": 2639,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 2640,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 2645,
       "action": "pointer_x",
       "value": 1190
     },
     {
-      "tick": 2835,
+      "tick": 2645,
       "action": "pointer_y",
       "value": 242
     },
     {
-      "tick": 2837,
+      "tick": 2647,
       "action": "hand_left",
       "value": 1
     },
     {
-      "tick": 2845,
+      "tick": 2655,
       "action": "pointer_x",
       "value": 1444
     },
     {
-      "tick": 2865,
+      "tick": 2675,
       "action": "hand_left",
       "value": 0
     },
     {
-      "tick": 3565,
+      "tick": 2699,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 2700,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 3014,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 3015,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 3074,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 3075,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 3134,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 3135,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 3264,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 3265,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 3275,
       "action": "pointer_x",
       "value": 960
     },
     {
-      "tick": 3565,
+      "tick": 3275,
       "action": "pointer_y",
       "value": 470
     },
     {
-      "tick": 3567,
+      "tick": 3277,
       "action": "hand_left",
       "value": 1
     },
     {
-      "tick": 3620,
+      "tick": 3324,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 3325,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 3330,
       "action": "hand_left",
       "value": 0
     },
     {
-      "tick": 4230,
+      "tick": 3384,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 3385,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 3909,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 3910,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 3920,
       "action": "pointer_x",
       "value": 411
     },
     {
-      "tick": 4230,
+      "tick": 3920,
       "action": "pointer_y",
       "value": 541
     },
     {
-      "tick": 4235,
+      "tick": 3925,
       "action": "harvest",
       "value": 1
     },
     {
-      "tick": 4375,
+      "tick": 3969,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 3970,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 4029,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 4030,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 4065,
       "action": "harvest",
       "value": 0
     },
     {
-      "tick": 4895,
+      "tick": 4360,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 4361,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 4420,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 4421,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 4480,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 4481,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 4549,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 4550,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 4560,
       "action": "move_x",
       "value": 1
     },
     {
-      "tick": 5065,
+      "tick": 4609,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 4610,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 4669,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 4670,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 4730,
       "action": "move_x",
       "value": 0
     },
     {
-      "tick": 5400,
+      "tick": 4984,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 4985,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 5044,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 5045,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 5104,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 5105,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 5115,
       "action": "move_x",
       "value": 1
     },
     {
-      "tick": 5425,
+      "tick": 5140,
       "action": "move_x",
       "value": 0
     },
     {
-      "tick": 5485,
+      "tick": 5200,
       "action": "jump",
       "value": 1
     },
     {
-      "tick": 5530,
+      "tick": 5245,
       "action": "move_x",
       "value": 1
     },
     {
-      "tick": 5536,
+      "tick": 5251,
       "action": "jump",
       "value": 0
     },
     {
-      "tick": 5600,
+      "tick": 5315,
       "action": "jump",
       "value": 1
     },
     {
-      "tick": 5650,
+      "tick": 5365,
       "action": "jump",
       "value": 0
     },
     {
-      "tick": 5850,
+      "tick": 5565,
       "action": "move_x",
       "value": 0
     },
     {
-      "tick": 6075,
+      "tick": 5768,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 5769,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 5828,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 5829,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 5888,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 5889,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 5890,
       "action": "pointer_x",
       "value": 975
     },
     {
-      "tick": 6075,
+      "tick": 5890,
       "action": "pointer_y",
       "value": 710
     },
     {
-      "tick": 6077,
+      "tick": 5892,
       "action": "hand_right",
       "value": 1
     },
     {
-      "tick": 6195,
+      "tick": 6010,
       "action": "hand_right",
       "value": 0
     },
     {
-      "tick": 6215,
+      "tick": 6030,
       "action": "pointer_x",
       "value": 975
     },
     {
-      "tick": 6215,
+      "tick": 6030,
       "action": "pointer_y",
       "value": 644
     },
     {
-      "tick": 6217,
+      "tick": 6032,
       "action": "hand_right",
       "value": 1
     },
     {
-      "tick": 6335,
+      "tick": 6150,
       "action": "hand_right",
       "value": 0
     },
     {
-      "tick": 6355,
+      "tick": 6170,
       "action": "pointer_x",
       "value": 1034
     },
     {
-      "tick": 6355,
+      "tick": 6170,
       "action": "pointer_y",
       "value": 677
     },
     {
-      "tick": 6357,
+      "tick": 6172,
       "action": "hand_right",
       "value": 1
     },
     {
-      "tick": 6475,
+      "tick": 6290,
       "action": "hand_right",
       "value": 0
     },
     {
-      "tick": 6495,
+      "tick": 6310,
       "action": "move_x",
       "value": 1
     },
     {
-      "tick": 6555,
+      "tick": 6370,
       "action": "move_x",
       "value": 0
     },
     {
-      "tick": 6678,
+      "tick": 6493,
       "action": "pointer_x",
       "value": 1025
     },
     {
-      "tick": 6678,
+      "tick": 6493,
       "action": "pointer_y",
       "value": 763
     },
     {
-      "tick": 6680,
+      "tick": 6495,
       "action": "hand_left",
       "value": 1
     },
     {
-      "tick": 6687,
+      "tick": 6502,
       "action": "pointer_x",
       "value": 1390
     },
     {
-      "tick": 6705,
+      "tick": 6520,
       "action": "hand_left",
       "value": 0
     },
     {
-      "tick": 6715,
+      "tick": 6530,
       "action": "move_x",
       "value": 1
     },
     {
-      "tick": 6777,
+      "tick": 6592,
       "action": "move_x",
       "value": 0
     },
     {
-      "tick": 6885,
+      "tick": 6700,
       "action": "pointer_x",
       "value": 1031
     },
     {
-      "tick": 6885,
+      "tick": 6700,
       "action": "pointer_y",
       "value": 763
     },
     {
-      "tick": 6887,
+      "tick": 6702,
       "action": "hand_left",
       "value": 1
     },
     {
-      "tick": 6897,
+      "tick": 6712,
       "action": "pointer_x",
       "value": 1380
     },
     {
-      "tick": 6915,
+      "tick": 6730,
       "action": "hand_left",
       "value": 0
     },
     {
-      "tick": 6925,
+      "tick": 6740,
       "action": "move_x",
       "value": 1
     },
     {
-      "tick": 6995,
+      "tick": 6810,
       "action": "jump",
       "value": 1
     },
     {
-      "tick": 7007,
+      "tick": 6822,
       "action": "jump",
       "value": 0
     },
     {
-      "tick": 7125,
+      "tick": 6940,
       "action": "move_x",
       "value": 0
     },
     {
-      "tick": 7370,
+      "tick": 7149,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 7150,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 7165,
       "action": "pointer_x",
       "value": 983
     },
     {
-      "tick": 7370,
+      "tick": 7165,
       "action": "pointer_y",
       "value": 736
     },
     {
-      "tick": 7375,
+      "tick": 7170,
       "action": "harvest",
       "value": 1
     },
     {
-      "tick": 7495,
+      "tick": 7209,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 7210,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 7269,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 7270,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 7290,
       "action": "harvest",
       "value": 0
     },
     {
-      "tick": 7865,
+      "tick": 7609,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 7610,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 7625,
       "action": "pointer_x",
       "value": 1208
     },
     {
-      "tick": 7865,
+      "tick": 7625,
       "action": "pointer_y",
       "value": 736
     },
     {
-      "tick": 7870,
+      "tick": 7630,
       "action": "harvest",
       "value": 1
     },
     {
-      "tick": 7990,
+      "tick": 7669,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 7670,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 7729,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 7730,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 7750,
       "action": "harvest",
       "value": 0
     },
     {
-      "tick": 8692,
+      "tick": 8364,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 8365,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 8397,
       "action": "move_x",
       "value": -1
     },
     {
-      "tick": 8742,
+      "tick": 8424,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 8425,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 8447,
       "action": "move_x",
       "value": 0
     },
     {
-      "tick": 8762,
+      "tick": 8467,
       "action": "jump",
       "value": 1
     },
     {
-      "tick": 9065,
+      "tick": 8484,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 8485,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 8770,
       "action": "pointer_x",
       "value": 780
     },
     {
-      "tick": 9065,
+      "tick": 8770,
       "action": "pointer_y",
       "value": 315
     },
     {
-      "tick": 9067,
+      "tick": 8772,
       "action": "hand_left",
       "value": 1
     },
     {
-      "tick": 9075,
+      "tick": 8780,
       "action": "pointer_x",
       "value": 945
     },
     {
-      "tick": 9095,
+      "tick": 8800,
       "action": "hand_left",
       "value": 0
     },
     {
-      "tick": 9177,
+      "tick": 8882,
       "action": "jump",
       "value": 0
     },
     {
-      "tick": 9197,
+      "tick": 8902,
       "action": "move_x",
       "value": 1
     },
     {
-      "tick": 9257,
+      "tick": 8962,
       "action": "move_x",
       "value": 0
     },
     {
-      "tick": 9277,
+      "tick": 8982,
       "action": "jump",
       "value": 1
     },
     {
-      "tick": 9765,
+      "tick": 9470,
       "action": "jump",
       "value": 0
     },
     {
-      "tick": 10215,
+      "tick": 9838,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 9839,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 9850,
       "action": "move_x",
       "value": 1
     },
     {
-      "tick": 10215,
+      "tick": 9850,
       "action": "move_y",
       "value": -1
     },
     {
-      "tick": 10280,
+      "tick": 9898,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 9899,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 9915,
       "action": "move_y",
       "value": 0
     },
     {
-      "tick": 10465,
+      "tick": 9958,
+      "action": "continue",
+      "value": 1
+    },
+    {
+      "tick": 9959,
+      "action": "continue",
+      "value": 0
+    },
+    {
+      "tick": 10100,
       "action": "move_x",
       "value": 0
     }
@@ -474,84 +1014,105 @@
       "check": "camera.camera2d.Camera.zoom > 2.5"
     },
     {
-      "at": 1025,
+      "at": 835,
       "check": "demo_self.barrier2d.Barrier.up == true"
     },
     {
-      "at": 1315,
+      "at": 1920,
       "check": "inventory.toggle.Toggle.on == true"
+    },
+    {
+      "at": 1920,
+      "check": "matter_bubble.sprite2d.Sprite.alpha > 200"
+    },
+    {
+      "at": 2395,
+      "check": "matter_bubble.sprite2d.Sprite.alpha < 20"
+    },
+    // A test done and over, a praise, then the next step.
+    {
+      "at": 2750,
+      "check": "praise_white.text2d.Text.alpha > 200"
+    },
+    {
+      "at": 1840,
+      "check": "hand_right.loadout.Hand.acting == false"
     },
     // The black shown: a black hole swallows a rock by itself; then the player's turn.
     {
-      "at": 1944,
+      "at": 1569,
       "check": "rock_demo gone"
     },
     // The black held grows (and wears matter); the player holds it.
     // The white: a bubble and a wall; their cost; a shelter from falling rocks.
     {
-      "at": 3400,
+      "at": 3220,
       "check": "demo_self.barrier2d.Barrier.up == true"
     },
     {
-      "at": 3799,
+      "at": 3599,
       "check": "barrier_1.barrier2d.Barrier.held > 2.9"
     },
     // The harvest, the reserves, walking, jumping (seen close), the obstacles.
     {
-      "at": 5745,
+      "at": 5565,
       "check": "camera.camera2d.Camera.zoom == 1.5"
     },
     {
-      "at": 5805,
+      "at": 5625,
       "check": "demo_bridge.barrier2d.Barrier.up == true"
     },
     // The carbon low, the white out; then the matter; death on purpose, then back.
     {
-      "at": 7060,
+      "at": 6965,
       "check": "kit.loadout.Kit.unlocked == 1"
     },
     {
-      "at": 7555,
+      "at": 7425,
       "check": "kit.loadout.Kit.unlocked == 2"
     },
     {
-      "at": 8085,
+      "at": 7920,
       "check": "matter.reserve.Reserve.amount < 20"
     },
     {
-      "at": 8315,
+      "at": 8110,
       "check": "checkpoint.checkpoint.Checkpoint.loads == 1"
     },
     {
-      "at": 8395,
+      "at": 8190,
       "check": "carbon_glimpse.sprite2d.Sprite.alpha > 200"
     },
     // The departure, in the hole he dug: the jump held three seconds, its black hole
     // growing; a wall of white over his head: he hits it and falls back; again under the
     // open sky: out of the atmosphere, then in orbit.
     {
-      "at": 9225,
+      "at": 8930,
       "check": "story.phase.Phase.current == 29"
     },
     {
-      "at": 9225,
+      "at": 8930,
       "check": "hero.transform2d.Position.y > 600"
     },
     {
-      "at": 9885,
+      "at": 9590,
       "check": "hero.sprite2d.Animator.set == 1"
     },
     {
-      "at": 9905,
+      "at": 9610,
       "check": "ground gone"
+    },
+    {
+      "at": 9610,
+      "check": "mountains.sprite2d.Sprite.alpha == 0"
     },
     // He is shown how to fly, then flies to the platform; then 'to be continued'.
     {
-      "at": 9925,
+      "at": 9630,
       "check": "hero.transform2d.Velocity.x > 50"
     },
     {
-      "at": 10325,
+      "at": 9960,
       "check": "hero.sprite2d.Animator.clip == 104"
     },
     "story.phase.Phase.current == 31",
@@ -564,123 +1125,123 @@
       "check": "story.phase.Phase.current == 1"
     },
     {
-      "at": 605,
+      "at": 495,
       "check": "story.phase.Phase.current == 2"
     },
     {
-      "at": 935,
+      "at": 745,
       "check": "story.phase.Phase.current == 3"
     },
     {
-      "at": 1265,
+      "at": 1085,
       "check": "story.phase.Phase.current == 4"
     },
     {
-      "at": 1625,
+      "at": 1335,
       "check": "story.phase.Phase.current == 5"
     },
     {
-      "at": 1960,
+      "at": 1585,
       "check": "story.phase.Phase.current == 6"
     },
     {
-      "at": 2020,
+      "at": 1870,
       "check": "story.phase.Phase.current == 7"
     },
     {
-      "at": 2350,
+      "at": 2120,
       "check": "story.phase.Phase.current == 8"
     },
     {
-      "at": 2455,
+      "at": 2345,
       "check": "story.phase.Phase.current == 9"
     },
     {
-      "at": 2785,
+      "at": 2595,
       "check": "story.phase.Phase.current == 10"
     },
     {
-      "at": 2880,
+      "at": 2780,
       "check": "story.phase.Phase.current == 11"
     },
     {
-      "at": 3210,
+      "at": 3030,
       "check": "story.phase.Phase.current == 12"
     },
     {
-      "at": 3570,
+      "at": 3280,
       "check": "story.phase.Phase.current == 13"
     },
     {
-      "at": 3815,
+      "at": 3615,
       "check": "story.phase.Phase.current == 14"
     },
     {
-      "at": 4235,
+      "at": 3925,
       "check": "story.phase.Phase.current == 15"
     },
     {
-      "at": 4390,
+      "at": 4170,
       "check": "story.phase.Phase.current == 16"
     },
     {
-      "at": 4660,
+      "at": 4375,
       "check": "story.phase.Phase.current == 17"
     },
     {
-      "at": 4900,
+      "at": 4565,
       "check": "story.phase.Phase.current == 18"
     },
     {
-      "at": 4990,
+      "at": 4750,
       "check": "story.phase.Phase.current == 19"
     },
     {
-      "at": 5405,
+      "at": 5120,
       "check": "story.phase.Phase.current == 20"
     },
     {
-      "at": 5695,
+      "at": 5515,
       "check": "story.phase.Phase.current == 21"
     },
     {
-      "at": 5965,
+      "at": 5780,
       "check": "story.phase.Phase.current == 22"
     },
     {
-      "at": 7010,
+      "at": 6915,
       "check": "story.phase.Phase.current == 23"
     },
     {
-      "at": 7370,
+      "at": 7165,
       "check": "story.phase.Phase.current == 24"
     },
     {
-      "at": 7505,
+      "at": 7375,
       "check": "story.phase.Phase.current == 25"
     },
     {
-      "at": 7865,
+      "at": 7625,
       "check": "story.phase.Phase.current == 26"
     },
     {
-      "at": 7975,
+      "at": 7810,
       "check": "story.phase.Phase.current == 27"
     },
     {
-      "at": 8315,
+      "at": 8110,
       "check": "story.phase.Phase.current == 28"
     },
     {
-      "at": 8675,
+      "at": 8380,
       "check": "story.phase.Phase.current == 29"
     },
     {
-      "at": 9885,
+      "at": 9590,
       "check": "story.phase.Phase.current == 30"
     },
     {
-      "at": 10215,
+      "at": 9850,
       "check": "story.phase.Phase.current == 31"
     },
     "to_follow.text2d.Text.alpha > 200"
