@@ -18,7 +18,7 @@
     { "tick": 10, "action": "hand_right", "value": 0 },
   ],
   "expect": [
-    { "at": 6, "check": "hand_right.loadout.Hand.item == 1" },
+    { "at": 6, "check": "hand_right.loadout.Slot.item == 1" },
     { "at": 12, "check": "barrier_1.collision2d.Shape.on == true" },
     { "at": 12, "check": "barrier_1.collision2d.Shape.round == true" },
     { "at": 12, "check": "barrier_1.transform2d.Position.x == 480" },

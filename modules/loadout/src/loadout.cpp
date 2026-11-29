@@ -5,11 +5,11 @@
 #include "ge/mod/loadout/loadout.gen.hpp"
 #include "ge/mod/reserve/stock.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
+#include "ge/mod/ui/ui.gen.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
-#include <numbers>
 #include <string_view>
 #include <vector>
 
@@ -58,17 +58,17 @@ std::vector<std::uint32_t> choices(const Kit& kit) {
 }
 
 /// The hands, by slot (then by age).
-std::vector<std::pair<ecs::Entity, Hand*>> hands_of(ecs::World& world) {
-    std::vector<std::pair<ecs::Entity, Hand*>> hands;
-    world.each<Hand>(
-        [&hands](ecs::Entity entity, Hand& hand) { hands.emplace_back(entity, &hand); });
+std::vector<std::pair<ecs::Entity, Slot*>> hands_of(ecs::World& world) {
+    std::vector<std::pair<ecs::Entity, Slot*>> hands;
+    world.each<Slot>(
+        [&hands](ecs::Entity entity, Slot& hand) { hands.emplace_back(entity, &hand); });
     std::ranges::stable_sort(
-        hands, [](const auto& a, const auto& b) { return a.second->slot < b.second->slot; });
+        hands, [](const auto& a, const auto& b) { return a.second->order < b.second->order; });
     return hands;
 }
 
 /// Gives a hand an item, swapping with whichever other hand held it.
-void give(std::vector<std::pair<ecs::Entity, Hand*>>& hands, Hand& hand, std::uint32_t item) {
+void give(std::vector<std::pair<ecs::Entity, Slot*>>& hands, Slot& hand, std::uint32_t item) {
     for (auto& [entity, other] : hands) {
         if (other != &hand && other->item == item) {
             other->item = hand.item;
@@ -89,59 +89,24 @@ std::uint32_t next_item(const Kit& kit, std::uint32_t current) {
     return after == items.end() ? items.front() : *after;
 }
 
-/// The power under the pointer on the wheel, or none near its middle.
-std::uint32_t wheel_pick(const Kit& kit, float px, float py) {
-    const float dx = px - kit.wheel_x;
-    const float dy = py - kit.wheel_y;
-    const std::vector<std::uint32_t> items = choices(kit);
-    if (items.empty() || std::sqrt(dx * dx + dy * dy) < kit.wheel_dead) {
-        return none;
-    }
-    // 0 at the top, growing clockwise (y goes down on the screen).
-    float turn = std::atan2(dx, -dy) / (2.0F * std::numbers::pi_v<float>);
-    if (turn < 0.0F) {
-        turn += 1.0F;
-    }
-    const float count = static_cast<float>(items.size());
-    const auto index = static_cast<std::size_t>(std::floor(turn * count + 0.5F)) % items.size();
-    return items[index];
-}
-
-void update_wheel(ecs::World& world, Kit& kit, const Input& input, float tick, bool changed) {
-    auto* params = world.resource<transform2d::Params>();
-    const bool held = input.down(kit.change, "change");
-    kit.change_time = held ? kit.change_time + tick : 0.0F;
-    if (changed) {
-        kit.change_time = -1.0e6F; // a power changed with a trigger: no wheel during this hold
-    }
-    const float px = input.value(kit.pointer_x, "pointer_x");
-    const float py = input.value(kit.pointer_y, "pointer_y");
-    if (held && !kit.wheel_open && kit.change_time >= kit.wheel_delay) {
-        kit.wheel_open = true;
-        kit.wheel_x = px;
-        kit.wheel_y = py;
-        kit.restore = params->speed_scale;
-        params->speed_scale = kit.restore * kit.wheel_slow;
-    } else if (!held && kit.wheel_open) {
-        kit.wheel_open = false;
-        params->speed_scale = kit.restore;
-    }
-    kit.wheel_choice = kit.wheel_open ? wheel_pick(kit, px, py) : none;
-}
-
 /// Changes of power: with change held, a trigger gives its hand the next power, or the one
 /// chosen on the wheel. Returns whether a hand changed.
-bool change_powers(Kit& kit, std::vector<std::pair<ecs::Entity, Hand*>>& hands,
-                   const Input& input) {
+bool change_powers(const Kit& kit, const ui::Wheel* wheel,
+                   std::vector<std::pair<ecs::Entity, Slot*>>& hands, const Input& input) {
     if (!input.down(kit.change, "change")) {
         return false;
     }
+    const bool open = wheel != nullptr && wheel->open;
+    const std::vector<std::uint32_t> items = choices(kit);
     bool changed = false;
     for (auto& [entity, hand] : hands) {
         if (!input.pressed(hand->trigger)) {
             continue;
         }
-        const std::uint32_t item = kit.wheel_open ? kit.wheel_choice : next_item(kit, hand->item);
+        std::uint32_t item = next_item(kit, hand->item);
+        if (open) {
+            item = wheel->choice < items.size() ? items[wheel->choice] : none;
+        }
         if (item != none) {
             give(hands, *hand, item);
         }
@@ -167,8 +132,8 @@ std::uint32_t combined(ecs::World& world, const Kit& kit, std::uint32_t a, std::
 
 /// Follows the triggers of the hands: who acts, alone or joined. Returns the power the two first
 /// hands make together, or none.
-std::uint32_t use_hands(ecs::World& world, const Kit& kit,
-                        std::vector<std::pair<ecs::Entity, Hand*>>& hands, const Input& input,
+std::uint32_t use_hands(ecs::World& world, const Kit& kit, bool wheel_open,
+                        std::vector<std::pair<ecs::Entity, Slot*>>& hands, const Input& input,
                         float tick) {
     for (auto& [entity, hand] : hands) {
         const bool down = input.down(hand->trigger);
@@ -177,7 +142,7 @@ std::uint32_t use_hands(ecs::World& world, const Kit& kit,
             hand->waiting = false;
             hand->joined = false;
         }
-        if (kit.wheel_open && down) {
+        if (wheel_open && down) {
             hand->waiting = true;
         }
     }
@@ -187,8 +152,8 @@ std::uint32_t use_hands(ecs::World& world, const Kit& kit,
         }
         return none;
     }
-    Hand& first = *hands[0].second;
-    Hand& second = *hands[1].second;
+    Slot& first = *hands[0].second;
+    Slot& second = *hands[1].second;
     const std::uint32_t pair = combined(world, kit, first.item, second.item, true);
     const bool both = input.down(first.trigger) && input.down(second.trigger) && !first.waiting &&
                       !second.waiting;
@@ -199,7 +164,7 @@ std::uint32_t use_hands(ecs::World& world, const Kit& kit,
     }
     if (first.joined != second.joined || (first.joined && !both)) {
         // One hand let go of a joined use: the other waits to be let go too.
-        for (Hand* hand : {&first, &second}) {
+        for (Slot* hand : {&first, &second}) {
             hand->waiting = hand->waiting || hand->joined || input.down(hand->trigger);
             hand->joined = false;
         }
@@ -211,7 +176,7 @@ std::uint32_t use_hands(ecs::World& world, const Kit& kit,
     return first.joined ? pair : none;
 }
 
-bool wanted(const Kit& kit, const std::vector<std::pair<ecs::Entity, Hand*>>& hands,
+bool wanted(const Kit& kit, const std::vector<std::pair<ecs::Entity, Slot*>>& hands,
             std::uint32_t joined, std::uint32_t power) {
     if (joined != none) {
         return joined == power;
@@ -222,11 +187,11 @@ bool wanted(const Kit& kit, const std::vector<std::pair<ecs::Entity, Hand*>>& ha
 }
 
 void run_abilities(ecs::World& world, const Kit& kit,
-                   const std::vector<std::pair<ecs::Entity, Hand*>>& hands, std::uint32_t joined,
+                   const std::vector<std::pair<ecs::Entity, Slot*>>& hands, std::uint32_t joined,
                    float tick) {
     auto* commands = world.resource<ecs::Commands>();
     world.each<Ability>([&](ecs::Entity entity, Ability& ability) {
-        const bool asked = wanted(kit, hands, joined, ability.power);
+        const bool asked = wanted(kit, hands, joined, ability.item);
         if (!asked) {
             ability.stopped = false;
         }
@@ -259,13 +224,13 @@ void run_abilities(ecs::World& world, const Kit& kit,
 
 /// A held Shortcut puts its powers in the two first hands and uses them together; let go, the
 /// hands get back what they held. Returns whether a Shortcut is engaged, and the power it makes.
-bool shortcut(ecs::World& world, const Kit& kit, std::vector<std::pair<ecs::Entity, Hand*>>& hands,
+bool shortcut(ecs::World& world, const Kit& kit, std::vector<std::pair<ecs::Entity, Slot*>>& hands,
               const Input& input, std::uint32_t& joined) {
     if (hands.size() < 2U) {
         return false;
     }
-    Hand& first = *hands[0].second;
-    Hand& second = *hands[1].second;
+    Slot& first = *hands[0].second;
+    Slot& second = *hands[1].second;
     bool engaged = false;
     world.each<Shortcut>([&](ecs::Entity, Shortcut& cut) {
         const bool held = input.down(cut.action);
@@ -279,7 +244,7 @@ bool shortcut(ecs::World& world, const Kit& kit, std::vector<std::pair<ecs::Enti
             first.item = cut.held_first;
             second.item = cut.held_second;
             cut.engaged = false;
-            for (Hand* hand : {&first, &second}) {
+            for (Slot* hand : {&first, &second}) {
                 hand->waiting = input.down(hand->trigger);
                 hand->joined = false;
                 hand->acting = false;
@@ -288,7 +253,7 @@ bool shortcut(ecs::World& world, const Kit& kit, std::vector<std::pair<ecs::Enti
         if (cut.engaged) {
             engaged = true;
             joined = combined(world, kit, cut.first, cut.second);
-            for (Hand* hand : {&first, &second}) {
+            for (Slot* hand : {&first, &second}) {
                 hand->acting = true;
                 hand->joined = true;
             }
@@ -306,22 +271,31 @@ void select(ecs::World& world) {
     }
     const Input input{actions, world.resource<app::ActionNames>()};
     Kit* kit = nullptr;
-    world.each<Kit>([&kit](ecs::Entity, Kit& found) {
+    ecs::Entity holder;
+    world.each<Kit>([&](ecs::Entity entity, Kit& found) {
         if (kit == nullptr) {
             kit = &found;
+            holder = entity;
         }
     });
     if (kit == nullptr) {
         return;
     }
-    // Input timings count real game time, not the slowed one of the wheel.
+    // The wheel of the Kit, if it has one: its choices are the abilities that may be held.
+    auto* wheel = world.get<ui::Wheel>(holder);
+    if (wheel != nullptr) {
+        wheel->count = static_cast<std::uint32_t>(choices(*kit).size());
+    }
+    // Input timings count real game time, not the slowed one of a wheel.
     const float real_tick = world.resource<app::Time>()->fixed_delta;
-    std::vector<std::pair<ecs::Entity, Hand*>> hands = hands_of(world);
+    std::vector<std::pair<ecs::Entity, Slot*>> hands = hands_of(world);
     std::uint32_t joined = none;
     if (!shortcut(world, *kit, hands, input, joined)) {
-        const bool changed = change_powers(*kit, hands, input);
-        update_wheel(world, *kit, input, real_tick, changed);
-        joined = use_hands(world, *kit, hands, input, real_tick);
+        const bool changed = change_powers(*kit, wheel, hands, input);
+        if (changed && wheel != nullptr) {
+            wheel->blocked = true; // an ability changed with a trigger: no wheel during this hold
+        }
+        joined = use_hands(world, *kit, wheel != nullptr && wheel->open, hands, input, real_tick);
     }
     const float tick = real_tick * world.resource<transform2d::Params>()->speed_scale;
     run_abilities(world, *kit, hands, joined, tick);

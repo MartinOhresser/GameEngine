@@ -58,7 +58,7 @@
     { "at": 1595, "check": "black_hole.loadout.Ability.active == false" },
     { "at": 1625, "check": "black_hole.loadout.Ability.active == true" },
     // The white hand is on the left, the black one on the right, and they stay there.
-    "hand_left.loadout.Hand.item == 1",
-    "hand_right.loadout.Hand.item == 0"
+    "hand_left.loadout.Slot.item == 1",
+    "hand_right.loadout.Slot.item == 0"
   ]
 }

@@ -5792,6 +5792,11 @@
           "unlocked": [],
           "together": 0,
           "change": "locked"
+        },
+        "ui.Wheel": {
+          "action": "locked",
+          "pointer_x": "pointer_x",
+          "pointer_y": "pointer_y"
         }
       }
     },
@@ -5816,8 +5821,8 @@
         "tag.Tag": {
           "tag": "hand_left"
         },
-        "loadout.Hand": {
-          "slot": 0,
+        "loadout.Slot": {
+          "order": 0,
           "trigger": "hand_left",
           "item": "white"
         },
@@ -5830,7 +5835,7 @@
           "alpha": 0
         },
         "sprite2d.FrameBind": {
-          "field": "loadout.Hand.item",
+          "field": "loadout.Slot.item",
           "frame_count": 10
         },
         "follow2d.Follow": {
@@ -5845,7 +5850,7 @@
       "name": "hand_left_glows",
       "components": {
         "bind.Bind": {
-          "source": "loadout.Hand.acting",
+          "source": "loadout.Slot.acting",
           "from": "hand_left",
           "target": "sprite2d.Sprite.alpha",
           "onto": "hand_left",
@@ -5867,8 +5872,8 @@
         "tag.Tag": {
           "tag": "hand_right"
         },
-        "loadout.Hand": {
-          "slot": 1,
+        "loadout.Slot": {
+          "order": 1,
           "trigger": "hand_right",
           "item": "black"
         },
@@ -5881,7 +5886,7 @@
           "alpha": 0
         },
         "sprite2d.FrameBind": {
-          "field": "loadout.Hand.item",
+          "field": "loadout.Slot.item",
           "frame_count": 10
         },
         "follow2d.Follow": {
@@ -5896,7 +5901,7 @@
       "name": "hand_right_glows",
       "components": {
         "bind.Bind": {
-          "source": "loadout.Hand.acting",
+          "source": "loadout.Slot.acting",
           "from": "hand_right",
           "target": "sprite2d.Sprite.alpha",
           "onto": "hand_right",
@@ -5920,7 +5925,7 @@
         },
         "transform2d.Disabled": {},
         "loadout.Ability": {
-          "power": "white"
+          "item": "white"
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -6029,7 +6034,7 @@
         },
         "transform2d.Disabled": {},
         "loadout.Ability": {
-          "power": "harvest"
+          "item": "harvest"
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -6197,7 +6202,7 @@
         },
         "transform2d.Disabled": {},
         "loadout.Ability": {
-          "power": "black",
+          "item": "black",
           "kind": "matter",
           "per_use": 0.5
         },
@@ -7931,7 +7936,7 @@
         "rules.OnAction": {
           "action": "landing_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -7942,7 +7947,7 @@
         "rules.OnAction": {
           "action": "landing_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -8035,7 +8040,7 @@
         "rules.OnAction": {
           "action": "entity_show_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -8046,7 +8051,7 @@
         "rules.OnAction": {
           "action": "entity_show_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -8139,7 +8144,7 @@
         "rules.OnAction": {
           "action": "entity_black_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -8150,7 +8155,7 @@
         "rules.OnAction": {
           "action": "entity_black_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -8243,7 +8248,7 @@
         "rules.OnAction": {
           "action": "entity_white_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -8254,7 +8259,7 @@
         "rules.OnAction": {
           "action": "entity_white_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -8347,7 +8352,7 @@
         "rules.OnAction": {
           "action": "entity_balance_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -8358,7 +8363,7 @@
         "rules.OnAction": {
           "action": "entity_balance_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -8380,7 +8385,7 @@
         "rules.OnAction": {
           "action": "black_show_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 5
         }
       }
@@ -8391,7 +8396,7 @@
         "rules.OnAction": {
           "action": "black_show_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 6
         }
       }
@@ -8402,7 +8407,7 @@
         "rules.OnAction": {
           "action": "black_show_done",
           "source": "hand_left",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -8413,7 +8418,7 @@
         "rules.OnAction": {
           "action": "black_show_done",
           "source": "hand_right",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -8424,7 +8429,7 @@
         "rules.Watch": {
           "source": "hand_right",
           "own": false,
-          "field": "loadout.Hand.acting",
+          "field": "loadout.Slot.acting",
           "action": "black_finished",
           "max": -1
         },
@@ -8630,7 +8635,7 @@
         "rules.OnAction": {
           "action": "black_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -8641,7 +8646,7 @@
         "rules.OnAction": {
           "action": "black_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -8663,7 +8668,7 @@
         "rules.OnAction": {
           "action": "black_charge_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 5
         }
       }
@@ -8674,7 +8679,7 @@
         "rules.OnAction": {
           "action": "black_charge_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 6
         }
       }
@@ -8685,7 +8690,7 @@
         "rules.OnAction": {
           "action": "black_charge_done",
           "source": "hand_left",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -8696,7 +8701,7 @@
         "rules.OnAction": {
           "action": "black_charge_done",
           "source": "hand_right",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -8707,7 +8712,7 @@
         "rules.Watch": {
           "source": "hand_right",
           "own": false,
-          "field": "loadout.Hand.acting",
+          "field": "loadout.Slot.acting",
           "action": "black_charge_test_finished",
           "max": -1
         },
@@ -8913,7 +8918,7 @@
         "rules.OnAction": {
           "action": "black_charge_test_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -8924,7 +8929,7 @@
         "rules.OnAction": {
           "action": "black_charge_test_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -8946,7 +8951,7 @@
         "rules.OnAction": {
           "action": "white_show_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 5
         }
       }
@@ -8957,7 +8962,7 @@
         "rules.OnAction": {
           "action": "white_show_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 6
         }
       }
@@ -8968,7 +8973,7 @@
         "rules.OnAction": {
           "action": "white_show_done",
           "source": "hand_left",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -8979,7 +8984,7 @@
         "rules.OnAction": {
           "action": "white_show_done",
           "source": "hand_right",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -9164,7 +9169,7 @@
         "rules.OnAction": {
           "action": "white_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -9175,7 +9180,7 @@
         "rules.OnAction": {
           "action": "white_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -9268,7 +9273,7 @@
         "rules.OnAction": {
           "action": "white_cost_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -9279,7 +9284,7 @@
         "rules.OnAction": {
           "action": "white_cost_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -9301,7 +9306,7 @@
         "rules.OnAction": {
           "action": "white_protect_show_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 5
         }
       }
@@ -9312,7 +9317,7 @@
         "rules.OnAction": {
           "action": "white_protect_show_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 6
         }
       }
@@ -9323,7 +9328,7 @@
         "rules.OnAction": {
           "action": "white_protect_show_done",
           "source": "hand_left",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -9334,7 +9339,7 @@
         "rules.OnAction": {
           "action": "white_protect_show_done",
           "source": "hand_right",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -9519,7 +9524,7 @@
         "rules.OnAction": {
           "action": "white_protect_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -9530,7 +9535,7 @@
         "rules.OnAction": {
           "action": "white_protect_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -9552,7 +9557,7 @@
         "rules.OnAction": {
           "action": "harvest_show_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 5
         }
       }
@@ -9563,7 +9568,7 @@
         "rules.OnAction": {
           "action": "harvest_show_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 6
         }
       }
@@ -9574,7 +9579,7 @@
         "rules.OnAction": {
           "action": "harvest_show_done",
           "source": "hand_left",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -9585,7 +9590,7 @@
         "rules.OnAction": {
           "action": "harvest_show_done",
           "source": "hand_right",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -9770,7 +9775,7 @@
         "rules.OnAction": {
           "action": "harvest_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -9781,7 +9786,7 @@
         "rules.OnAction": {
           "action": "harvest_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -9874,7 +9879,7 @@
         "rules.OnAction": {
           "action": "inventory_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -9885,7 +9890,7 @@
         "rules.OnAction": {
           "action": "inventory_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -9907,7 +9912,7 @@
         "rules.OnAction": {
           "action": "walk_show_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 5
         }
       }
@@ -9918,7 +9923,7 @@
         "rules.OnAction": {
           "action": "walk_show_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 6
         }
       }
@@ -9929,7 +9934,7 @@
         "rules.OnAction": {
           "action": "walk_show_done",
           "source": "hand_left",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -9940,7 +9945,7 @@
         "rules.OnAction": {
           "action": "walk_show_done",
           "source": "hand_right",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -10125,7 +10130,7 @@
         "rules.OnAction": {
           "action": "walk_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -10136,7 +10141,7 @@
         "rules.OnAction": {
           "action": "walk_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -10158,7 +10163,7 @@
         "rules.OnAction": {
           "action": "jump_show_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 5
         }
       }
@@ -10169,7 +10174,7 @@
         "rules.OnAction": {
           "action": "jump_show_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 6
         }
       }
@@ -10180,7 +10185,7 @@
         "rules.OnAction": {
           "action": "jump_show_done",
           "source": "hand_left",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -10191,7 +10196,7 @@
         "rules.OnAction": {
           "action": "jump_show_done",
           "source": "hand_right",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -10408,7 +10413,7 @@
         "rules.OnAction": {
           "action": "jump_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -10419,7 +10424,7 @@
         "rules.OnAction": {
           "action": "jump_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -10441,7 +10446,7 @@
         "rules.OnAction": {
           "action": "obstacles_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 5
         }
       }
@@ -10452,7 +10457,7 @@
         "rules.OnAction": {
           "action": "obstacles_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 6
         }
       }
@@ -10463,7 +10468,7 @@
         "rules.OnAction": {
           "action": "obstacles_done",
           "source": "hand_left",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -10474,7 +10479,7 @@
         "rules.OnAction": {
           "action": "obstacles_done",
           "source": "hand_right",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -10659,7 +10664,7 @@
         "rules.OnAction": {
           "action": "obstacles_test_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -10670,7 +10675,7 @@
         "rules.OnAction": {
           "action": "obstacles_test_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -10692,7 +10697,7 @@
         "rules.OnAction": {
           "action": "lack_white_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 5
         }
       }
@@ -10703,7 +10708,7 @@
         "rules.OnAction": {
           "action": "lack_white_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 6
         }
       }
@@ -10714,7 +10719,7 @@
         "rules.OnAction": {
           "action": "lack_white_done",
           "source": "hand_left",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -10725,7 +10730,7 @@
         "rules.OnAction": {
           "action": "lack_white_done",
           "source": "hand_right",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -10910,7 +10915,7 @@
         "rules.OnAction": {
           "action": "lack_white_test_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -10921,7 +10926,7 @@
         "rules.OnAction": {
           "action": "lack_white_test_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -10943,7 +10948,7 @@
         "rules.OnAction": {
           "action": "lack_black_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 5
         }
       }
@@ -10954,7 +10959,7 @@
         "rules.OnAction": {
           "action": "lack_black_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 6
         }
       }
@@ -10965,7 +10970,7 @@
         "rules.OnAction": {
           "action": "lack_black_done",
           "source": "hand_left",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -10976,7 +10981,7 @@
         "rules.OnAction": {
           "action": "lack_black_done",
           "source": "hand_right",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -11161,7 +11166,7 @@
         "rules.OnAction": {
           "action": "revive",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -11172,7 +11177,7 @@
         "rules.OnAction": {
           "action": "revive",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -11194,7 +11199,7 @@
         "rules.OnAction": {
           "action": "after_death_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 5
         }
       }
@@ -11205,7 +11210,7 @@
         "rules.OnAction": {
           "action": "after_death_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 6
         }
       }
@@ -11216,7 +11221,7 @@
         "rules.OnAction": {
           "action": "after_death_done",
           "source": "hand_left",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -11227,7 +11232,7 @@
         "rules.OnAction": {
           "action": "after_death_done",
           "source": "hand_right",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -11309,7 +11314,7 @@
         "rules.OnAction": {
           "action": "in_orbit",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -11320,7 +11325,7 @@
         "rules.OnAction": {
           "action": "in_orbit",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 14
         }
       }
@@ -11342,7 +11347,7 @@
         "rules.OnAction": {
           "action": "orbit_done",
           "source": "hand_left",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 5
         }
       }
@@ -11353,7 +11358,7 @@
         "rules.OnAction": {
           "action": "orbit_done",
           "source": "hand_right",
-          "field": "loadout.Hand.trigger",
+          "field": "loadout.Slot.trigger",
           "value": 6
         }
       }
@@ -11364,7 +11369,7 @@
         "rules.OnAction": {
           "action": "orbit_done",
           "source": "hand_left",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }
@@ -11375,7 +11380,7 @@
         "rules.OnAction": {
           "action": "orbit_done",
           "source": "hand_right",
-          "field": "loadout.Hand.waiting",
+          "field": "loadout.Slot.waiting",
           "value": 1
         }
       }

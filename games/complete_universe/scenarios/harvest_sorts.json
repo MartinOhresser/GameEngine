@@ -13,16 +13,16 @@
     { "tick": 60, "action": "harvest", "value": 0 },
   ],
   "expect": [
-    { "at": 10, "check": "hand_left.loadout.Hand.item == 0" },
-    { "at": 10, "check": "hand_right.loadout.Hand.item == 1" },
+    { "at": 10, "check": "hand_left.loadout.Slot.item == 0" },
+    { "at": 10, "check": "hand_right.loadout.Slot.item == 1" },
     { "at": 10, "check": "harvest_bubble.loadout.Ability.active == true" },
     { "at": 50, "check": "fossil_1 gone" },
     { "at": 50, "check": "harvest_bubble.attractor2d.Attractor.pending == 15" },
     // The carbon of the dug ground comes at once (about 1.5), the fossil's not yet.
     { "at": 50, "check": "carbon.reserve.Reserve.amount < 12" },
     { "at": 70, "check": "carbon.reserve.Reserve.amount > 21" },
-    "hand_left.loadout.Hand.item == 4294967295",
-    "hand_right.loadout.Hand.item == 4294967295",
+    "hand_left.loadout.Slot.item == 4294967295",
+    "hand_right.loadout.Slot.item == 4294967295",
     "harvest_bubble.loadout.Ability.active == false",
     // Heard: the bubble opening (the black and the white, half as loud), the fossil taken in
     // (earth, once), the bubble closing.
