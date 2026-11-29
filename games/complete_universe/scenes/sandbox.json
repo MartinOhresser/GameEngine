@@ -7553,6 +7553,105 @@
           "power": 4
         }
       }
+    },
+    {
+      "name": "steps",
+      "components": {
+        "sound.Repeat": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "source": "hero",
+          "field": "transform2d.Velocity.x",
+          "low": 40,
+          "absolute": true,
+          "also": "collision2d.Blocked.below",
+          "also_low": 0.5,
+          "every": 0.34,
+          "first": 0.1,
+          "volume": 0.5,
+          "pitch_spread": 0.06
+        }
+      }
+    },
+    {
+      "name": "jump_sound",
+      "components": {
+        "sound.OnChange": {
+          "sound": "swoosh",
+          "source": "hero",
+          "field": "jump.Jumper.jumps",
+          "volume": 0.6,
+          "pitch_spread": 0.05
+        }
+      }
+    },
+    {
+      "name": "black_hole_appears",
+      "components": {
+        "sound.OnChange": {
+          "sound": "blackhole_spawn",
+          "source": "black_hole",
+          "field": "attractor2d.Attractor.radius",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.7,
+          "pitch_spread": 0.04
+        }
+      }
+    },
+    {
+      "name": "black_hole_hums",
+      "components": {
+        "sound.Loop": {
+          "sound": "blackhole_idle",
+          "volume": 0,
+          "fade": 0.3
+        },
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.radius",
+          "from": "black_hole",
+          "target": "sound.Loop.volume",
+          "low": 0,
+          "high": 90,
+          "out_low": 0,
+          "out_high": 0.7,
+          "power": 0.6
+        }
+      }
+    },
+    {
+      "name": "jump_hole_hums",
+      "components": {
+        "sound.Loop": {
+          "sound": "blackhole_idle",
+          "volume": 0,
+          "fade": 0.3
+        },
+        "bind.Bind": {
+          "source": "transform2d.Scale.factor",
+          "from": "jump_hole",
+          "target": "sound.Loop.volume",
+          "low": 0,
+          "high": 1.5,
+          "out_low": 0,
+          "out_high": 0.5,
+          "power": 0.6
+        }
+      }
+    },
+    {
+      "name": "barrier_1_rises",
+      "components": {
+        "sound.OnChange": {
+          "sound": "barrier_spawn",
+          "source": "barrier",
+          "field": "barrier2d.Barrier.up",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.6,
+          "pitch_spread": 0.06
+        }
+      }
     }
   ]
 }

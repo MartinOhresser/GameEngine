@@ -19,7 +19,7 @@ Les options ne font pas partie de l'état du monde (pas d'empreinte) : un scéna
 | `display_size` | `"1920 x 1080"` : un élément de la liste d'exécution `display_sizes`, que l'hôte remplit avec les tailles de l'écran, la plus grande d'abord. Vide : la taille de l'écran en plein écran, celle du jeu (réduite pour tenir) en fenêtré. |
 | `vsync` | 1 : attendre le rafraîchissement de l'écran (pas de déchirure) ; 0 : non. |
 | `frame_rate` | au plus tant d'images par seconde ; 0 : sans limite. La simulation ne change pas : elle tourne toujours au `tick_rate` du jeu. |
-| `volume_master`, `volume_music`, `volume_effects` | de 0 (muet) à 100. Enregistrés dès maintenant, appliqués par le module de son à venir. |
+| `volume_master`, `volume_music`, `volume_effects` | de 0 (muet) à 100 (par défaut) : le volume de tout, de la musique, des autres sons (`AudioDevice::set_mix`, voir [SOUND.md](SOUND.md)). |
 | `language` | le numéro d'un des fichiers `strings` du manifeste, dans son ordre (0 : le premier). Appliqué par le module `settings`. |
 | `input.<contrôle>` | les touches choisies pour un contrôle, séparées par des virgules (`input.jump key:j`). Un contrôle est une action (`jump`, ou le côté positif d'un axe : `move_x`) ou le côté négatif d'un axe (`move_x-`). Ces touches remplacent les touches et boutons de souris du fichier d'entrées pour ce contrôle ; la manette et le tactile restent. |
 

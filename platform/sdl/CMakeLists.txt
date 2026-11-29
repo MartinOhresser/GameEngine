@@ -36,10 +36,16 @@ add_library(ge_stb_image STATIC third_party/stb_image_impl.cpp)
 target_include_directories(ge_stb_image SYSTEM PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
 set_target_properties(ge_stb_image PROPERTIES CXX_CLANG_TIDY "" CXX_STANDARD 20)
 
+# dr_mp3 decodes the MP3 sounds and music. Third-party code too.
+add_library(ge_dr_mp3 STATIC third_party/dr_mp3_impl.cpp)
+target_include_directories(ge_dr_mp3 SYSTEM PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
+set_target_properties(ge_dr_mp3 PROPERTIES CXX_CLANG_TIDY "" CXX_STANDARD 20)
+
 add_library(ge_platform_sdl STATIC src/sdl_backend.cpp src/assets.cpp)
 add_library(ge::platform_sdl ALIAS ge_platform_sdl)
 target_include_directories(ge_platform_sdl PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
-target_link_libraries(ge_platform_sdl PUBLIC ge::platform PRIVATE ${GE_SDL_TARGET} ge_stb_image)
+target_link_libraries(ge_platform_sdl PUBLIC ge::platform PRIVATE ${GE_SDL_TARGET} ge_stb_image
+                                                     ge_dr_mp3)
 ge_target_options(ge_platform_sdl)
 
 # What plays whole games on a window: one game on the backend (play.cpp, shared by geplay, the

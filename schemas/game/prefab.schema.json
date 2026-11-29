@@ -3307,6 +3307,191 @@
           },
           "additionalProperties": false
         },
+        "sound.Sound": {
+          "type": "object",
+          "properties": {
+            "sound": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "variants": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "volume": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "pitch_spread": {
+              "type": "number"
+            },
+            "plays": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "sound.OnChange": {
+          "type": "object",
+          "properties": {
+            "sound": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "variants": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "at": {
+              "type": "number"
+            },
+            "crosses": {
+              "type": "boolean"
+            },
+            "falls": {
+              "type": "boolean"
+            },
+            "volume": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "pitch_spread": {
+              "type": "number"
+            },
+            "plays": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "last": {
+              "type": "number"
+            },
+            "seen": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "sound.Repeat": {
+          "type": "object",
+          "properties": {
+            "sound": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "variants": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "low": {
+              "type": "number"
+            },
+            "high": {
+              "type": "number"
+            },
+            "absolute": {
+              "type": "boolean"
+            },
+            "also": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "also_low": {
+              "type": "number"
+            },
+            "also_high": {
+              "type": "number"
+            },
+            "every": {
+              "type": "number"
+            },
+            "first": {
+              "type": "number"
+            },
+            "volume": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "pitch_spread": {
+              "type": "number"
+            },
+            "plays": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "clock": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "sound.Loop": {
+          "type": "object",
+          "properties": {
+            "sound": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "music": {
+              "type": "boolean"
+            },
+            "volume": {
+              "type": "number"
+            },
+            "fade": {
+              "type": "number"
+            },
+            "on": {
+              "type": "boolean"
+            },
+            "audible": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "spawner2d.Generator": {
           "type": "object",
           "properties": {

@@ -7,10 +7,15 @@
 #include <array>
 #include <cctype>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <initializer_list>
 #include <iterator>
 #include <map>
+#include <memory>
 #include <optional>
+#include <string>
+#include <dr_mp3.h>
 #include <stb_image.h>
 #include <utility>
 #include <vector>
@@ -1098,8 +1103,79 @@ private:
     Frame frame_;
 };
 
-/// Plays the .wav files it was given. Each sound has its own stream, so
-/// different sounds mix; the same sound played twice queues.
+/// A sound of the game's bank, ready to play: decoded, or, for a long one (music), kept as it
+/// was in its file and decoded while it plays.
+struct Clip {
+    SDL_AudioSpec spec{};
+    std::vector<std::uint8_t> pcm;     ///< the whole sound, in `spec` (empty when streamed)
+    std::vector<std::uint8_t> encoded; ///< the MP3 file of a long sound
+};
+
+/// An MP3 file bigger than this (about 30 s at the usual rates) is decoded while it plays,
+/// not all at once: three minutes of music would take some 30 MB once decoded.
+constexpr std::size_t stream_above = 1024U * 1024U;
+
+/// Reads a whole file through SDL (paths in UTF-8 on every system).
+std::vector<std::uint8_t> read_file(const std::string& path) {
+    std::size_t size = 0;
+    void* data = SDL_LoadFile(path.c_str(), &size);
+    if (data == nullptr) {
+        return {};
+    }
+    const auto* bytes = static_cast<const std::uint8_t*>(data);
+    std::vector<std::uint8_t> file(bytes, bytes + size); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    SDL_free(data);
+    return file;
+}
+
+/// A .wav or .mp3 file, ready to play; null (with `error`) when it cannot be read.
+std::shared_ptr<const Clip> load_clip(const std::string& path, std::string& error) {
+    auto clip = std::make_shared<Clip>();
+    const bool mp3 = path.size() >= 4 && SDL_strcasecmp(path.c_str() + path.size() - 4, ".mp3") == 0;
+    if (!mp3) {
+        std::uint8_t* data = nullptr;
+        std::uint32_t length = 0;
+        if (!SDL_LoadWAV(path.c_str(), &clip->spec, &data, &length)) {
+            error = "cannot load \"" + path + "\": " + sdl_error();
+            return nullptr;
+        }
+        clip->pcm.assign(data, data + length); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+        SDL_free(data);
+        return clip;
+    }
+    std::vector<std::uint8_t> file = read_file(path);
+    drmp3 decoder{};
+    if (file.empty() || drmp3_init_memory(&decoder, file.data(), file.size(), nullptr) == 0) {
+        error = "cannot read the MP3 file \"" + path + "\"";
+        return nullptr;
+    }
+    clip->spec.format = SDL_AUDIO_F32;
+    clip->spec.channels = static_cast<int>(decoder.channels);
+    clip->spec.freq = static_cast<int>(decoder.sampleRate);
+    if (file.size() > stream_above) {
+        drmp3_uninit(&decoder);
+        clip->encoded = std::move(file);
+        return clip;
+    }
+    std::vector<float> samples;
+    std::vector<float> chunk(4096U * decoder.channels);
+    while (true) {
+        const drmp3_uint64 frames = drmp3_read_pcm_frames_f32(&decoder, 4096, chunk.data());
+        if (frames == 0) {
+            break;
+        }
+        samples.insert(samples.end(), chunk.begin(),
+                       chunk.begin() + static_cast<std::ptrdiff_t>(frames * decoder.channels));
+    }
+    drmp3_uninit(&decoder);
+    const auto* bytes = reinterpret_cast<const std::uint8_t*>(samples.data()); // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
+    clip->pcm.assign(bytes, bytes + samples.size() * sizeof(float)); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    return clip;
+}
+
+/// Plays the .wav and .mp3 files it was given, as many at once as asked (each sound being
+/// played is its own SDL audio stream, bound to one device that mixes them). A long sound is
+/// decoded while it plays, a little ahead, by `pump`, which the backend calls every frame.
 class SdlAudio final : public app::AudioDevice {
 public:
     explicit SdlAudio(std::shared_ptr<Session> session) : session_(std::move(session)) {}
@@ -1108,52 +1184,214 @@ public:
     SdlAudio(SdlAudio&&) = delete;
     SdlAudio& operator=(SdlAudio&&) = delete;
     ~SdlAudio() override {
-        for (auto& [name, sound] : sounds_) {
-            SDL_DestroyAudioStream(sound.stream);
-            SDL_free(sound.data);
+        for (Playing& voice : voices_) {
+            release(voice);
+        }
+        if (device_ != 0) {
+            SDL_CloseAudioDevice(device_);
         }
     }
 
     bool load(const std::string& name, const std::string& path, std::string& error) {
-        Sound sound;
-        if (!SDL_LoadWAV(path.c_str(), &sound.spec, &sound.data, &sound.length)) {
-            error = "cannot load \"" + path + "\": " + sdl_error();
+        std::shared_ptr<const Clip> clip = load_clip(path, error);
+        if (clip == nullptr) {
             return false;
         }
-        sound.stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &sound.spec,
-                                                 nullptr, nullptr);
-        if (sound.stream == nullptr) {
-            error = "cannot open the sound device: " + sdl_error();
-            SDL_free(sound.data);
-            return false;
-        }
-        SDL_ResumeAudioStreamDevice(sound.stream);
-        if (const auto old = sounds_.find(name); old != sounds_.end()) {
-            SDL_DestroyAudioStream(old->second.stream);
-            SDL_free(old->second.data);
-            sounds_.erase(old);
-        }
-        sounds_.emplace(name, sound);
+        clips_[name] = std::move(clip);
         return true;
     }
 
-    void play(std::string_view sound) override {
-        const auto found = sounds_.find(sound);
-        if (found != sounds_.end()) {
-            SDL_PutAudioStreamData(found->second.stream, found->second.data,
-                                   static_cast<int>(found->second.length));
+    app::Voice start(const app::SoundStart& sound) override {
+        const auto found = clips_.find(sound.sound);
+        if (found == clips_.end() || !open_device()) {
+            return 0;
+        }
+        make_room();
+        const Clip& clip = *found->second;
+        SDL_AudioStream* stream = SDL_CreateAudioStream(&clip.spec, &clip.spec);
+        if (stream == nullptr || !SDL_BindAudioStream(device_, stream)) {
+            SDL_DestroyAudioStream(stream);
+            return 0;
+        }
+        Playing voice;
+        voice.id = next_id_;
+        next_id_ = next_id_ == 0xFFFFFFFFU ? 1U : next_id_ + 1U;
+        voice.clip = found->second;
+        voice.stream = stream;
+        voice.loop = sound.loop;
+        voice.bus = sound.bus;
+        voice.volume = sound.volume;
+        SDL_SetAudioStreamFrequencyRatio(stream, std::clamp(sound.pitch, 0.01F, 100.0F));
+        if (!clip.encoded.empty()) {
+            voice.decoder = std::make_unique<drmp3>();
+            if (drmp3_init_memory(voice.decoder.get(), clip.encoded.data(), clip.encoded.size(),
+                                  nullptr) == 0) {
+                voice.decoder.reset();
+                SDL_DestroyAudioStream(stream);
+                return 0;
+            }
+        }
+        voices_.push_back(std::move(voice));
+        apply_gain(voices_.back());
+        feed(voices_.back());
+        return voices_.back().id;
+    }
+
+    void set_volume(app::Voice voice, float volume) override {
+        if (Playing* found = find(voice); found != nullptr && found->volume != volume) {
+            found->volume = volume;
+            apply_gain(*found);
         }
     }
 
+    void stop(app::Voice voice) override {
+        const auto found = std::find_if(voices_.begin(), voices_.end(),
+                                        [voice](const Playing& p) { return p.id == voice; });
+        if (found != voices_.end()) {
+            release(*found);
+            voices_.erase(found);
+        }
+    }
+
+    void set_mix(float master, float music, float effects) override {
+        master_ = std::max(master, 0.0F);
+        music_ = std::max(music, 0.0F);
+        effects_ = std::max(effects, 0.0F);
+        for (Playing& voice : voices_) {
+            apply_gain(voice);
+        }
+    }
+
+    /// Keeps every sound fed a little ahead, starts the loops again, and lets go of the sounds
+    /// that ended.
+    void pump() {
+        for (Playing& voice : voices_) {
+            feed(voice);
+        }
+        const auto ended = std::remove_if(voices_.begin(), voices_.end(), [](Playing& voice) {
+            const bool done = voice.flushed && SDL_GetAudioStreamQueued(voice.stream) == 0 &&
+                              SDL_GetAudioStreamAvailable(voice.stream) == 0;
+            if (done) {
+                release(voice);
+            }
+            return done;
+        });
+        voices_.erase(ended, voices_.end());
+    }
+
 private:
-    struct Sound {
-        SDL_AudioSpec spec{};
-        std::uint8_t* data = nullptr;
-        std::uint32_t length = 0;
+    struct Playing {
+        app::Voice id = 0;
+        std::shared_ptr<const Clip> clip;
         SDL_AudioStream* stream = nullptr;
+        bool loop = false;
+        app::AudioBus bus = app::AudioBus::Effects;
+        float volume = 1.0F;
+        std::unique_ptr<drmp3> decoder; ///< for a long sound
+        bool flushed = false;           ///< all of it was given: it ends once heard
     };
+
+    /// Most sounds heard at once: beyond, the oldest one that does not loop makes room.
+    static constexpr std::size_t most_voices = 64;
+    /// How far ahead a sound is given to SDL, in seconds.
+    static constexpr float ahead = 0.75F;
+
+    static void release(Playing& voice) {
+        SDL_DestroyAudioStream(voice.stream); // unbinds it from the device
+        voice.stream = nullptr;
+        if (voice.decoder != nullptr) {
+            drmp3_uninit(voice.decoder.get());
+            voice.decoder.reset();
+        }
+    }
+
+    bool open_device() {
+        if (device_ == 0) {
+            device_ = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
+        }
+        return device_ != 0;
+    }
+
+    void make_room() {
+        if (voices_.size() < most_voices) {
+            return;
+        }
+        const auto oldest = std::find_if(voices_.begin(), voices_.end(),
+                                         [](const Playing& voice) { return !voice.loop; });
+        if (oldest != voices_.end()) {
+            release(*oldest);
+            voices_.erase(oldest);
+        }
+    }
+
+    Playing* find(app::Voice voice) {
+        const auto found = std::find_if(voices_.begin(), voices_.end(),
+                                        [voice](const Playing& p) { return p.id == voice; });
+        return found == voices_.end() ? nullptr : &*found;
+    }
+
+    void apply_gain(const Playing& voice) const {
+        const float bus = voice.bus == app::AudioBus::Music ? music_ : effects_;
+        SDL_SetAudioStreamGain(voice.stream, std::max(voice.volume, 0.0F) * bus * master_);
+    }
+
+    /// Gives SDL what comes next of the sound, so that it has some seconds ahead.
+    static void feed(Playing& voice) {
+        if (voice.flushed) {
+            return;
+        }
+        const Clip& clip = *voice.clip;
+        const int frame_bytes = static_cast<int>((static_cast<unsigned>(clip.spec.format) & 0xFFU) / 8U) * clip.spec.channels; // SDL_AUDIO_FRAMESIZE, without its sign conversions
+        const auto wanted = static_cast<int>(ahead * static_cast<float>(clip.spec.freq)) *
+                            frame_bytes;
+        if (voice.decoder == nullptr) {
+            // A decoded sound: all of it at once; a loop, again each time it runs low.
+            if (clip.pcm.empty()) {
+                voice.flushed = true;
+                return;
+            }
+            const int whole = static_cast<int>(clip.pcm.size());
+            while (SDL_GetAudioStreamQueued(voice.stream) < std::min(wanted, whole) + 1) {
+                const bool put = SDL_PutAudioStreamData(voice.stream, clip.pcm.data(), whole);
+                if (!voice.loop || !put) {
+                    SDL_FlushAudioStream(voice.stream);
+                    voice.flushed = true;
+                    return;
+                }
+            }
+            return;
+        }
+        std::vector<float> chunk(4096U * static_cast<std::size_t>(clip.spec.channels));
+        bool rewound = false;
+        while (SDL_GetAudioStreamQueued(voice.stream) < wanted) {
+            const drmp3_uint64 frames =
+                drmp3_read_pcm_frames_f32(voice.decoder.get(), 4096, chunk.data());
+            if (frames > 0) {
+                rewound = false;
+                if (!SDL_PutAudioStreamData(voice.stream, chunk.data(),
+                                            static_cast<int>(frames) * frame_bytes)) {
+                    return; // SDL refuses more for now: the next frame tries again
+                }
+                continue;
+            }
+            // The end of the file: round again, or let it end.
+            if (!voice.loop || rewound || drmp3_seek_to_pcm_frame(voice.decoder.get(), 0) == 0) {
+                SDL_FlushAudioStream(voice.stream);
+                voice.flushed = true;
+                return;
+            }
+            rewound = true;
+        }
+    }
+
     std::shared_ptr<Session> session_; // declared first: destroyed after the sounds
-    std::map<std::string, Sound, std::less<>> sounds_;
+    SDL_AudioDeviceID device_ = 0;
+    std::map<std::string, std::shared_ptr<const Clip>, std::less<>> clips_;
+    std::vector<Playing> voices_;
+    app::Voice next_id_ = 1;
+    float master_ = 1.0F;
+    float music_ = 1.0F;
+    float effects_ = 1.0F;
 };
 
 /// The suffix of the sources of finger `slot`: "" for the first ("touch:x"), "2" for the second.
@@ -1359,6 +1597,7 @@ void SdlBackend::follow_window() {
 
 bool SdlBackend::poll(std::vector<RawEvent>& events) {
     follow_window();
+    impl_->audio->pump();
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         switch (event.type) {

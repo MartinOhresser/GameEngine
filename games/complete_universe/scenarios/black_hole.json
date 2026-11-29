@@ -29,5 +29,8 @@
     "matter.reserve.Reserve.amount > 25",
     { "at": 120, "check": "black_hole.loadout.Ability.active == false" },
     "black_hole.attractor2d.Attractor.radius == 0",
+    // The black hole is heard appearing, then humming while it is there.,
+    "black_hole_appears.sound.OnChange.plays == 1",
+    { "at": 60, "check": "black_hole_hums.sound.Loop.audible > 0.3" },
   ],
 }

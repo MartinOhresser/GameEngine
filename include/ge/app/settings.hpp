@@ -102,7 +102,8 @@ inline constexpr std::string_view vsync = "vsync";
 /// The most frames drawn in a second; 0 (or nothing): no limit. The simulation does not change:
 /// it always runs at the game's tick rate.
 inline constexpr std::string_view frame_rate = "frame_rate";
-/// Volumes, from 0 (silent) to 100 (full): of everything, of the music, of the other sounds.
+/// Volumes, from 0 (silent) to 100 (full, the default): of everything, of the music, of the
+/// other sounds (`AudioDevice::set_mix`).
 inline constexpr std::string_view volume_master = "volume_master";
 inline constexpr std::string_view volume_music = "volume_music";
 inline constexpr std::string_view volume_effects = "volume_effects";

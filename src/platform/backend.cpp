@@ -237,6 +237,16 @@ public:
         active_ = rebound(*base_, *settings);
         publish_controls(active_, *settings);
         frame_rate_ = std::max<std::int64_t>(settings->get_int(app::setting::frame_rate, 0), 0);
+        if (const auto* audio = app.world().resource<app::AudioBackend>(); audio != nullptr) {
+            const auto share = [&settings](std::string_view key) {
+                return static_cast<float>(std::clamp<std::int64_t>(settings->get_int(key, 100),
+                                                                   0, 100)) /
+                       100.0F;
+            };
+            audio->device().set_mix(share(app::setting::volume_master),
+                                    share(app::setting::volume_music),
+                                    share(app::setting::volume_effects));
+        }
         const bool shows = settings->has(app::setting::display_mode) ||
                            settings->has(app::setting::display_size) ||
                            settings->has(app::setting::vsync);

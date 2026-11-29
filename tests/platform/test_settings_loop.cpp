@@ -190,3 +190,17 @@ TEST_CASE("backend: Escape gives up waiting for a key") {
     CHECK(settings->capture().empty());
     CHECK(!settings->chosen("input.jump"));
 }
+
+TEST_CASE("backend: the volumes of the options go to the sound device") {
+    ge::app::App app;
+    auto* settings = app.world().resource<ge::app::Settings>();
+    settings->set_default("volume_music", "80");
+    settings->set_int("volume_effects", 30);
+    settings->set_int("volume_master", 150); // kept within 0 to 100
+    ScriptedBackend backend(60, 2);
+    ge::platform::run_loop(app, backend, InputMap{});
+    REQUIRE(backend.heard().mix().size() == 3U);
+    CHECK(backend.heard().mix()[0] == 1.0F);
+    CHECK(backend.heard().mix()[1] == 0.8F);
+    CHECK(backend.heard().mix()[2] == 0.3F);
+}

@@ -76,5 +76,12 @@
     { "at": 2490, "check": "hero.collision2d.Blocked.below == true" },
     "story.phase.Phase.current == 1",
     "hero.collision2d.Blocked.below == true",
+    // A far hum in the dark, gone with the explosion; the music of the tutorial just after it,,
+    // still heard as he lands.,
+    { "at": 400, "check": "ambience.sound.Loop.audible == 0.5" },
+    { "at": 540, "check": "ambience.sound.Loop.audible == 0" },
+    { "at": 500, "check": "music.sound.Loop.audible == 0" },
+    { "at": 600, "check": "music.sound.Loop.audible == 1" },
+    "music.sound.Loop.audible == 1",
   ],
 }

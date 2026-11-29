@@ -32,5 +32,7 @@
     // 20.3 × 0.025 of carbon, and the life drain of a second and a half.
     "carbon.reserve.Reserve.amount < 99.4",
     "carbon.reserve.Reserve.amount > 99.1",
+    // The sound of a barrier raised, once.,
+    "barrier_1_rises.sound.OnChange.plays == 1",
   ],
 }

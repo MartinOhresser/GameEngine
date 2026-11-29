@@ -37,7 +37,8 @@
     "scene_switch",
     "ui",
     "host",
-    "settings"
+    "settings",
+    "sound"
   ],
   "lists": {
     "action": [
@@ -389,6 +390,13 @@
       "setting_volume_music",
       "setting_volume_effects",
       "setting_language",
+      "music",
+      "ambience",
+      "black_hole_hums",
+      "demo_black_hums",
+      "demo_charge_hums",
+      "demo_dig_hums",
+      "jump_hole_hums",
       "cloud_0",
       "cloud_1",
       "cloud_2",
@@ -500,6 +508,24 @@
     ],
     "record": [
       "progress"
+    ],
+    "sound": [
+      "ambient_far",
+      "barrier_spawn",
+      "blackhole_idle",
+      "blackhole_spawn",
+      "footstep_1",
+      "footstep_2",
+      "footstep_3",
+      "footstep_4",
+      "footstep_5",
+      "music_black_white",
+      "music_blue",
+      "music_fill",
+      "music_green",
+      "music_pink",
+      "music_violet",
+      "swoosh"
     ]
   },
   "simulation": {

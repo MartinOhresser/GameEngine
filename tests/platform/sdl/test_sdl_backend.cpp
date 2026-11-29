@@ -306,6 +306,53 @@ TEST_CASE("sdl: sounds load from .wav files and play without a sound card") {
     fs::remove(path, ignored);
 }
 
+TEST_CASE("sdl: an mp3 sound plays, loops, changes volume and stops; several at once") {
+    auto backend = open();
+    REQUIRE(backend != nullptr);
+    std::string error;
+    const std::string tick = std::string(GE_SOURCE_DIR) + "/tests/platform/sdl/data/tick.mp3";
+    REQUIRE(backend->load_sound("tick", tick, error));
+    auto audio = backend->audio();
+    const ge::app::Voice once = audio->start({"tick"});
+    const ge::app::Voice again = audio->start({"tick", 0.5F, 1.5F});
+    const ge::app::Voice looped =
+        audio->start({"tick", 1.0F, 1.0F, true, ge::app::AudioBus::Music});
+    CHECK(once != 0);
+    CHECK(again != 0);
+    CHECK(looped != 0);
+    CHECK(once != again);
+    CHECK(audio->start({"unknown"}) == 0);
+    audio->set_mix(0.5F, 0.2F, 1.0F);
+    audio->set_volume(looped, 0.3F);
+    std::vector<ge::platform::RawEvent> events;
+    for (int frame = 0; frame < 20; ++frame) {
+        CHECK(backend->poll(events)); // feeds the loop again and again
+    }
+    audio->stop(looped);
+    audio->stop(looped); // already stopped: nothing
+    audio->set_volume(looped, 1.0F);
+    CHECK(!backend->load_sound("broken", temp_file("missing.mp3").string(), error));
+    CHECK(error.find("MP3") != std::string::npos);
+}
+
+TEST_CASE("sdl: a long music is decoded while it plays") {
+    auto backend = open();
+    REQUIRE(backend != nullptr);
+    std::string error;
+    const std::string music =
+        std::string(GE_SOURCE_DIR) + "/games/complete_universe/sounds/music_fill.mp3";
+    REQUIRE(backend->load_sound("music", music, error));
+    auto audio = backend->audio();
+    const ge::app::Voice voice =
+        audio->start({"music", 1.0F, 1.0F, true, ge::app::AudioBus::Music});
+    CHECK(voice != 0);
+    std::vector<ge::platform::RawEvent> events;
+    for (int frame = 0; frame < 10; ++frame) {
+        CHECK(backend->poll(events));
+    }
+    audio->stop(voice);
+}
+
 TEST_CASE("sdl: the devices a game keeps outlive the backend") {
     // An App holds the renderer and the sound device and may be destroyed after
     // the backend: SDL must stay up until the last of them is gone.

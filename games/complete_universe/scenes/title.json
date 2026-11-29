@@ -3467,6 +3467,20 @@
         },
         "transform2d.Hidden": {}
       }
+    },
+    {
+      "name": "music",
+      "components": {
+        "tag.Tag": {
+          "tag": "music"
+        },
+        "sound.Loop": {
+          "sound": "music_fill",
+          "music": true,
+          "volume": 1.0,
+          "fade": 1.5
+        }
+      }
     }
   ]
 }

@@ -11,5 +11,7 @@
   "expect": [
     "planet alive",
     "wanderer alive",
+    // The music of the title comes in.,
+    { "at": 19, "check": "music.sound.Loop.audible > 0.15" },
   ],
 }

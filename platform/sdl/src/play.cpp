@@ -34,21 +34,23 @@ void write_text(const std::string& path, const std::string& text, std::ostream& 
     }
 }
 
-/// The .wav files of `<game directory>/sounds`, each named by its file name without extension.
+/// The .wav and .mp3 files of `<game directory>/sounds`, each named by its file name without
+/// extension.
 void load_sounds(Backend& backend, const std::string& manifest_path, std::ostream& err) {
     const std::size_t slash = manifest_path.find_last_of("/\\");
     const std::string folder =
         slash == std::string::npos ? std::string() : manifest_path.substr(0, slash + 1);
     for (const std::string& file : list_game_files(folder)) {
         constexpr std::string_view directory = "sounds/";
-        constexpr std::string_view extension = ".wav";
-        const bool is_sound = file.starts_with(directory) && file.ends_with(extension) &&
+        constexpr std::size_t extension = 4; // ".wav", ".mp3"
+        const bool is_sound = file.starts_with(directory) &&
+                              (file.ends_with(".wav") || file.ends_with(".mp3")) &&
                               file.find('/', directory.size()) == std::string::npos;
         if (!is_sound) {
             continue;
         }
         const std::string name =
-            file.substr(directory.size(), file.size() - directory.size() - extension.size());
+            file.substr(directory.size(), file.size() - directory.size() - extension);
         std::string error;
         if (!backend.load_sound(name, folder + file, error)) {
             err << manifest_path << ": " << error << '\n';

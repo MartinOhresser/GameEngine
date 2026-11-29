@@ -71,6 +71,7 @@
           "screen_wrap",
           "settings",
           "slide_merge",
+          "sound",
           "spawner2d",
           "sprite2d",
           "tag",
@@ -343,6 +344,11 @@
           "additionalProperties": false
         },
         "slide_merge": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "sound": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
