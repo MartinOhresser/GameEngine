@@ -20,7 +20,7 @@ Les champs qui désignent « un élément d'une liste » s'écrivent avec des no
 }
 ```
 
-La liste `field` est faite par le moteur : tous les champs des modules du jeu, sous la forme `module.Composant.champ` (`pickup.Collector.score`).
+La liste `field` est faite par le moteur : tous les champs des modules du jeu, sous la forme `module.Composant.champ` (`reserve.Reserve.amount`).
 
 ## La fenêtre
 

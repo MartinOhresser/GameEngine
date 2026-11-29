@@ -11,25 +11,27 @@
 
 namespace ge::mod::pickup {
 
-/// Collects Pickups it touches; score is the sum of the values collected so far.
+/// Collects the Pickups it touches; count is how many it has collected so far.
 struct Collector {
     float radius = 16.0F;
-    std::int32_t score = 0;
+    std::uint32_t count = 0U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(radius);
-        hasher.add(score);
+        hasher.add(count);
     }
 
     [[nodiscard]] friend bool operator==(const Collector&, const Collector&) = default;
 };
 
-/// Can be collected; value is added to the score of the Collector that touches it. Touching means the distance between the two Positions is at most the sum of both radii.
+/// Can be collected: value goes to the Reserve of kind (nothing when the game keeps none of that kind: the Pickup only disappears). Touching means the distance between the two Positions is at most the sum of both radii.
 struct Pickup {
-    std::int32_t value = 1;
+    std::uint32_t kind = 0U;
+    float value = 1.0F;
     float radius = 8.0F;
 
     void hash(::ge::Hasher& hasher) const {
+        hasher.add(kind);
         hasher.add(value);
         hasher.add(radius);
     }
@@ -37,7 +39,7 @@ struct Pickup {
     [[nodiscard]] friend bool operator==(const Pickup&, const Pickup&) = default;
 };
 
-/// Adds the value of every touched Pickup to the Collector's score and removes the Pickup. A Pickup touched by several Collectors goes to the first one.
+/// Gives the value of every touched Pickup to the Reserve of its kind, counts it on the Collector and removes the Pickup. A Pickup touched by several Collectors goes to the first one.
 /// Runs in FixedUpdate.
 void collect(::ge::ecs::World& world);
 

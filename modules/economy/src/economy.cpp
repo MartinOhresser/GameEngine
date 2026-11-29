@@ -6,6 +6,7 @@
 #include "ge/mod/grid2d/cells.hpp"
 #include "ge/mod/grid2d/grid2d.gen.hpp"
 #include "ge/mod/health/health.gen.hpp"
+#include "ge/mod/reserve/stock.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <cstddef>
@@ -38,15 +39,23 @@ struct Output {
     }
 };
 
-/// The first Wallet of the world.
-Wallet* purse(ecs::World& world) {
-    Wallet* found = nullptr;
-    world.each<Wallet>([&found](ecs::Entity, Wallet& wallet) {
-        if (found == nullptr) {
-            found = &wallet;
-        }
-    });
-    return found;
+/// The money of a placer: the Reserve of its kind (null when the game keeps none: then all is
+/// free).
+reserve::Reserve* money(ecs::World& world, const Placer& placer) {
+    return reserve::stock_of(world, placer.kind);
+}
+
+/// Whether the money holds price; takes it if it does.
+bool pay(reserve::Reserve* purse, std::int32_t price) {
+    const auto cost = static_cast<float>(price);
+    if (purse == nullptr || cost <= 0.0F) {
+        return true;
+    }
+    if (purse->amount - cost < purse->floor) {
+        return false;
+    }
+    purse->amount -= cost;
+    return true;
 }
 
 bool can_be_selected(const ecs::World& world, ecs::Entity entity) {
@@ -88,12 +97,11 @@ void click(ecs::World& world, Placer& placer, const grid2d::Layout& layout,
         select(world, placer, there, out);
         return;
     }
-    Wallet* wallet = purse(world);
-    if (there.is_null() && placer.prefab != no_prefab && wallet != nullptr) {
-        if (wallet->amount < placer.price) {
+    auto* requests = world.resource<app::SpawnRequests>();
+    if (there.is_null() && placer.prefab != no_prefab && requests != nullptr) {
+        if (!pay(money(world, placer), placer.price)) {
             out.raise(placer.refused_action);
-        } else if (auto* requests = world.resource<app::SpawnRequests>()) {
-            wallet->amount -= placer.price;
+        } else {
             requests->spawn(placer.prefab, layout.x_of(cursor.col), layout.y_of(cursor.row));
             out.raise(placer.placed_action);
         }
@@ -105,9 +113,8 @@ void click(ecs::World& world, Placer& placer, const grid2d::Layout& layout,
 void change(ecs::World& world, Placer& placer, const grid2d::Layout& layout, bool upgrade,
             const Output& out) {
     const ecs::Entity chosen = ecs::Entity::from_link(placer.selected);
-    Wallet* wallet = purse(world);
     auto* at = world.get<grid2d::GridPos>(chosen);
-    if (!world.is_alive(chosen) || wallet == nullptr || at == nullptr) {
+    if (!world.is_alive(chosen) || at == nullptr) {
         return;
     }
     auto* commands = world.resource<ecs::Commands>();
@@ -119,17 +126,16 @@ void change(ecs::World& world, Placer& placer, const grid2d::Layout& layout, boo
         if (next == nullptr || requests == nullptr) {
             return;
         }
-        if (wallet->amount < next->price) {
+        if (!pay(money(world, placer), next->price)) {
             out.raise(placer.refused_action);
             return;
         }
-        wallet->amount -= next->price;
         requests->spawn(next->next_prefab, layout.x_of(col), layout.y_of(row));
         placer.reselect_col = col;
         placer.reselect_row = row;
         placer.reselect_in = reselect_ticks;
     } else if (const auto* sale = world.get<Sellable>(chosen)) {
-        wallet->amount += sale->refund;
+        reserve::give(world, placer.kind, static_cast<float>(sale->refund));
     } else {
         return;
     }
@@ -202,17 +208,22 @@ void handle(ecs::World& world, ecs::Entity entity, const Output& out) {
 } // namespace
 
 void pay_bounties(ecs::World& world) {
-    Wallet* wallet = purse(world);
-    if (wallet == nullptr) {
-        return;
-    }
+    struct Reward {
+        std::uint32_t kind = 0;
+        std::int32_t amount = 0;
+    };
+    // Gathered first: giving looks the Reserves up, which is not done inside another `each`.
+    std::vector<Reward> rewards;
     world.each<Bounty, const health::Dead>(
-        [wallet](ecs::Entity, Bounty& bounty, const health::Dead&) {
+        [&rewards](ecs::Entity, Bounty& bounty, const health::Dead&) {
             if (!bounty.paid) {
                 bounty.paid = true;
-                wallet->amount += bounty.amount;
+                rewards.push_back(Reward{bounty.kind, bounty.amount});
             }
         });
+    for (const Reward& reward : rewards) {
+        reserve::give(world, reward.kind, static_cast<float>(reward.amount));
+    }
 }
 
 void build(ecs::World& world) {

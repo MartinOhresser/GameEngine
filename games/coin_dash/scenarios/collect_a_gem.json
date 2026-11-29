@@ -8,8 +8,8 @@
   "expect": [
     { "at": 33, "check": "gem_below alive" },
     { "at": 34, "check": "gem_below gone" },
-    { "at": 34, "check": "ship.pickup.Collector.score == 50" },  // a gem is worth 50
+    { "at": 34, "check": "ship.reserve.Reserve.amount == 50" },  // a gem is worth 50
     "coin_right alive",
-    "ship.pickup.Collector.score == 50",
+    "ship.reserve.Reserve.amount == 50",
   ],
 }

@@ -1379,8 +1379,10 @@
     {
       "name": "wallet",
       "components": {
-        "economy.Wallet": {
-          "amount": 150
+        "reserve.Reserve": {
+          "kind": "gold",
+          "amount": 150,
+          "max": 1000000
         },
         "tag.Tag": {
           "tag": "wallet"
@@ -1889,7 +1891,7 @@
           "blue": 235
         },
         "bind.Bind": {
-          "source": "economy.Wallet.amount",
+          "source": "reserve.Reserve.amount",
           "from": "wallet",
           "target": "text2d.Text.value",
           "copy": true

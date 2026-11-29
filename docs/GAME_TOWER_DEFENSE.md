@@ -19,7 +19,7 @@ On touche (ou on clique) une case libre pour y construire la tour choisie (le ca
 | Quatre tours à trois niveaux : canon (tir rapide), mortier (dégâts de zone), glace (ralentit), sniper (portée, vise le plus solide) | douze préfabs : `autofire.AutoFire` (portée, cadence, mode de visée), un tir par niveau (`combat2d.Projectile` : `splash_radius`, `on_hit_speed_factor`, `homing`) |
 | Un ralentissement qui passe | `transform2d.SpeedScale` posé par le tir, lu par `path2d` |
 | Douze vagues, la suivante à la demande | une entité `waves.WaveGroup` par groupe (« 6 fantassins, un toutes les 50 ticks »), un `waves.WaveController` ; une vague est finie quand tout est créé et que plus rien ne reste de ses groupes |
-| L'or : primes des monstres, prix, remboursement | `economy.Wallet`, `Bounty` (payée une fois à la mort), `Upgradable`, `Sellable` |
+| L'or : primes des monstres, prix, remboursement | `reserve.Reserve` de la ressource `gold` (l'entité `wallet`), `economy.Bounty` (payée une fois à la mort), `Upgradable`, `Sellable` |
 | Construire, sélectionner, améliorer, vendre | `economy.Placer`, porté par la même entité que `grid2d.GridCursor` : un clic sur une case libre achète, un clic sur une tour la sélectionne ; l'anneau jaune suit la sélection |
 | Le choix de la tour à construire | quatre boutons, chacun faisant deux `rules.OnAction` qui règlent `Placer.prefab` et `Placer.price` ; le bouton de la tour choisie change d'image |
 | « Améliorer 40 », « Vendre 30 » : les prix de la tour touchée | `bind.Bind` (`copy`) sur `Placer.upgrade_price` et `Placer.sell_value` |

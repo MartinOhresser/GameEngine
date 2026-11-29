@@ -4,7 +4,7 @@
   "name": "far_coins_stay",
   "ticks": 100,
   "expect": [
-    "ship.pickup.Collector.score == 0",
+    "ship.reserve.Reserve.amount == 0",
     "entities == 4",
     "coin_far alive",
   ],

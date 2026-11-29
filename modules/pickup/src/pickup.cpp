@@ -1,6 +1,8 @@
 #include "ge/mod/pickup/pickup.gen.hpp"
+#include "ge/mod/reserve/stock.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
+#include <cstdint>
 #include <vector>
 
 namespace ge::mod::pickup {
@@ -12,7 +14,8 @@ struct Candidate {
     float x = 0.0F;
     float y = 0.0F;
     float radius = 0.0F;
-    int value = 0;
+    std::uint32_t kind = 0;
+    float value = 0.0F;
 };
 
 bool touching(float dx, float dy, float reach) {
@@ -28,8 +31,8 @@ void collect(ecs::World& world) {
     world.each<const Pickup, const transform2d::Position>(
         [&pickups](ecs::Entity entity, const Pickup& pickup,
                    const transform2d::Position& position) {
-            pickups.push_back(
-                Candidate{entity, position.x, position.y, pickup.radius, pickup.value});
+            pickups.push_back(Candidate{entity, position.x, position.y, pickup.radius, pickup.kind,
+                                        pickup.value});
         });
     if (pickups.empty()) {
         return;
@@ -43,11 +46,17 @@ void collect(ecs::World& world) {
                 if (!taken[i] && touching(position.x - pickup.x, position.y - pickup.y,
                                           collector.radius + pickup.radius)) {
                     taken[i] = true;
-                    collector.score += pickup.value;
+                    ++collector.count;
                     commands->despawn(pickup.entity);
                 }
             }
         });
+    // Given after: giving looks the Reserves up, which is not done inside another `each`.
+    for (std::size_t i = 0; i < pickups.size(); ++i) {
+        if (taken[i]) {
+            reserve::give(world, pickups[i].kind, pickups[i].value);
+        }
+    }
 }
 
 } // namespace ge::mod::pickup

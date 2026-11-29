@@ -77,6 +77,13 @@ Cassant pour `tower_defense`, `coin_dash`, `treasure_run` et `doodle_jump`.
   - la liste du jeu `power` devient `ability`, et le champ `Ability.power` devient `Ability.item` ;
   - la roue devient `ui.Wheel` : un anneau de choix qui s'ouvre au maintien d'une action, ralentit le jeu et lit la direction du pointeur ; `loadout` la lit sur l'entité du `Kit`, lui donne le nombre de choix et la garde fermée quand une gâchette a changé de capacité pendant le maintien.
 
+- **4. `reserve` comme stock commun** :
+  - `economy.Wallet` est retiré : l'argent est la `reserve.Reserve` d'une ressource du jeu. `Bounty` et `Placer` gagnent `kind` (la ressource) ; sans réserve de cette sorte, tout est gratuit ;
+  - `pickup.Pickup` gagne `kind` et donne sa valeur (`value`, devenu `f32`) à la réserve de cette sorte ; `Collector.score` devient `Collector.count` (combien il a ramassé) ;
+  - `coin_dash`, `treasure_run` (ressource `score`, sur le joueur) et `tower_defense` (ressource `gold`, sur l'entité `wallet`) sont migrés ;
+  - limite : une réserve est commune à tout le monde (la plus ancienne de sa sorte), comme le reste de `reserve`. Un score par joueur, pour le multijoueur, demandera des réserves par propriétaire ;
+  - `health` reste à part.
+
 ## Ordre proposé
 
 1. `barrier2d` éclaté (le plus gros, et le seul que Martin a relevé).

@@ -29,7 +29,7 @@
   "expect": [
     {
       "at": 500,
-      "check": "wallet.economy.Wallet.amount == 150"
+      "check": "wallet.reserve.Reserve.amount == 150"
     },
     {
       "at": 500,
