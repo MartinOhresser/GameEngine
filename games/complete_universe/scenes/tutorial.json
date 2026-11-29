@@ -5927,12 +5927,12 @@
           "range": 260,
           "lock": true
         },
-        "barrier2d.Caster": {
+        "sketch2d.Sketch": {
           "pool": 0,
           "start_radius": 18,
           "grow": 70,
           "max_radius": 140,
-          "wall_drag": 50,
+          "drag": 50,
           "thickness": 14,
           "kind": "carbon",
           "per_unit": 0.025,
@@ -5948,7 +5948,7 @@
         "bind.Bind": {
           "source": "aim2d.Aim.reach_x",
           "from": "white_caster",
-          "target": "barrier2d.Caster.end_x",
+          "target": "sketch2d.Sketch.end_x",
           "onto": "white_caster",
           "low": -100000,
           "high": 100000,
@@ -5964,7 +5964,7 @@
         "bind.Bind": {
           "source": "aim2d.Aim.reach_y",
           "from": "white_caster",
-          "target": "barrier2d.Caster.end_y",
+          "target": "sketch2d.Sketch.end_y",
           "onto": "white_caster",
           "low": -100000,
           "high": 100000,
@@ -5984,21 +5984,26 @@
         "tag.Tag": {
           "tag": "barrier"
         },
-        "barrier2d.Barrier": {
-          "pool": 0,
+        "collision2d.Shape": {
           "layer": [
             "barrier"
-          ],
-          "freezes": [
+          ]
+        },
+        "area2d.Area": {
+          "shape": true,
+          "layers": [
             "rock"
           ],
-          "atlas": "barrier",
-          "bubble": 0,
-          "wall": 1,
-          "draw_layer": 14,
+          "speed": 0,
           "holds": [
             "hero"
-          ],
+          ]
+        },
+        "sketch2d.Look": {
+          "atlas": "barrier",
+          "disc": 0,
+          "segment": 1,
+          "layer": 14,
           "appear": 0.35,
           "wobble": 0.025,
           "sparks": 16,
@@ -6006,6 +6011,9 @@
           "spark_life": 0.7,
           "spark_size": 5,
           "spark_color": 3539662310
+        },
+        "sketch2d.Placed": {
+          "pool": 0
         }
       }
     },
@@ -6634,7 +6642,7 @@
       "name": "white_sparkles",
       "components": {
         "bind.Bind": {
-          "source": "barrier2d.Caster.radius",
+          "source": "sketch2d.Sketch.radius",
           "from": "white_caster",
           "target": "particles2d.Emitter.rate",
           "onto": "white_sparks",
@@ -6650,7 +6658,7 @@
       "name": "white_sparkles_wide",
       "components": {
         "bind.Bind": {
-          "source": "barrier2d.Caster.radius",
+          "source": "sketch2d.Sketch.radius",
           "from": "white_caster",
           "target": "particles2d.Emitter.area_width",
           "onto": "white_sparks",
@@ -6666,7 +6674,7 @@
       "name": "white_sparkles_high",
       "components": {
         "bind.Bind": {
-          "source": "barrier2d.Caster.radius",
+          "source": "sketch2d.Sketch.radius",
           "from": "white_caster",
           "target": "particles2d.Emitter.area_height",
           "onto": "white_sparks",
@@ -11556,7 +11564,7 @@
         "rules.Watch": {
           "source": "white_caster",
           "own": false,
-          "field": "barrier2d.Caster.raised",
+          "field": "sketch2d.Sketch.placed",
           "action": "white_ok",
           "min": 2
         },
@@ -11574,7 +11582,7 @@
         "rules.Watch": {
           "source": "barrier",
           "own": false,
-          "field": "barrier2d.Barrier.held",
+          "field": "area2d.Area.held",
           "action": "white_protect_ok",
           "min": 3
         },
@@ -15483,7 +15491,7 @@
         "rules.Watch": {
           "source": "white_caster",
           "own": false,
-          "field": "barrier2d.Caster.radius",
+          "field": "sketch2d.Sketch.radius",
           "min": 6,
           "action": "awakens_white",
           "once": true
@@ -16169,21 +16177,25 @@
         "tag.Tag": {
           "tag": "demo_self"
         },
-        "barrier2d.Barrier": {
-          "pool": 7,
-          "round": true,
+        "collision2d.Shape": {
           "layer": [
             "barrier"
           ],
-          "freezes": [
+          "thickness": 14,
+          "radius": 66
+        },
+        "area2d.Area": {
+          "shape": true,
+          "layers": [
             "rock"
           ],
+          "speed": 0
+        },
+        "sketch2d.Look": {
           "atlas": "barrier",
-          "bubble": 0,
-          "wall": 1,
-          "draw_layer": 14,
-          "thickness": 14,
-          "radius": 66,
+          "disc": 0,
+          "segment": 1,
+          "layer": 14,
           "appear": 0.35,
           "wobble": 0.025,
           "sparks": 16,
@@ -16204,21 +16216,25 @@
         "tag.Tag": {
           "tag": "demo_guard"
         },
-        "barrier2d.Barrier": {
-          "pool": 7,
-          "round": true,
+        "collision2d.Shape": {
           "layer": [
             "barrier"
           ],
-          "freezes": [
+          "thickness": 14,
+          "radius": 32
+        },
+        "area2d.Area": {
+          "shape": true,
+          "layers": [
             "rock"
           ],
+          "speed": 0
+        },
+        "sketch2d.Look": {
           "atlas": "barrier",
-          "bubble": 0,
-          "wall": 1,
-          "draw_layer": 14,
-          "thickness": 14,
-          "radius": 32,
+          "disc": 0,
+          "segment": 1,
+          "layer": 14,
           "appear": 0.35,
           "wobble": 0.025,
           "sparks": 16,
@@ -16311,7 +16327,7 @@
         "rules.OnAction": {
           "action": "self_up",
           "source": "demo_self",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "value": 1
         }
       }
@@ -16322,7 +16338,7 @@
         "rules.OnAction": {
           "action": "self_down",
           "source": "demo_self",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "value": 0
         }
       }
@@ -16333,7 +16349,7 @@
         "rules.OnAction": {
           "action": "guard_up",
           "source": "demo_guard",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "value": 1
         }
       }
@@ -16344,7 +16360,7 @@
         "rules.OnAction": {
           "action": "guard_down",
           "source": "demo_guard",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "value": 0
         }
       }
@@ -16596,21 +16612,25 @@
         "tag.Tag": {
           "tag": "demo_bubble"
         },
-        "barrier2d.Barrier": {
-          "pool": 7,
-          "round": true,
+        "collision2d.Shape": {
           "layer": [
             "barrier"
           ],
-          "freezes": [
+          "thickness": 14,
+          "radius": 46
+        },
+        "area2d.Area": {
+          "shape": true,
+          "layers": [
             "rock"
           ],
+          "speed": 0
+        },
+        "sketch2d.Look": {
           "atlas": "barrier",
-          "bubble": 0,
-          "wall": 1,
-          "draw_layer": 14,
-          "thickness": 14,
-          "radius": 46,
+          "disc": 0,
+          "segment": 1,
+          "layer": 14,
           "appear": 0.35,
           "wobble": 0.025,
           "sparks": 16,
@@ -16631,22 +16651,27 @@
         "tag.Tag": {
           "tag": "demo_wall"
         },
-        "barrier2d.Barrier": {
-          "pool": 7,
-          "round": false,
+        "collision2d.Shape": {
           "layer": [
             "barrier"
           ],
-          "freezes": [
+          "thickness": 14,
+          "round": false,
+          "end_x": 1000,
+          "end_y": 450
+        },
+        "area2d.Area": {
+          "shape": true,
+          "layers": [
             "rock"
           ],
+          "speed": 0
+        },
+        "sketch2d.Look": {
           "atlas": "barrier",
-          "bubble": 0,
-          "wall": 1,
-          "draw_layer": 14,
-          "thickness": 14,
-          "end_x": 1000,
-          "end_y": 450,
+          "disc": 0,
+          "segment": 1,
+          "layer": 14,
           "appear": 0.35,
           "wobble": 0.025,
           "sparks": 16,
@@ -16682,7 +16707,7 @@
         "rules.OnAction": {
           "action": "black_charge_test_done",
           "source": "demo_bubble",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "value": 1
         }
       }
@@ -16693,7 +16718,7 @@
         "rules.OnAction": {
           "action": "white_show_done",
           "source": "demo_bubble",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "value": 0
         }
       }
@@ -16704,7 +16729,7 @@
         "rules.OnAction": {
           "action": "wall_now",
           "source": "demo_wall",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "value": 1
         }
       }
@@ -16715,7 +16740,7 @@
         "rules.OnAction": {
           "action": "white_show_done",
           "source": "demo_wall",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "value": 0
         }
       }
@@ -16730,21 +16755,25 @@
         "tag.Tag": {
           "tag": "demo_small"
         },
-        "barrier2d.Barrier": {
-          "pool": 7,
-          "round": true,
+        "collision2d.Shape": {
           "layer": [
             "barrier"
           ],
-          "freezes": [
+          "thickness": 14,
+          "radius": 28
+        },
+        "area2d.Area": {
+          "shape": true,
+          "layers": [
             "rock"
           ],
+          "speed": 0
+        },
+        "sketch2d.Look": {
           "atlas": "barrier",
-          "bubble": 0,
-          "wall": 1,
-          "draw_layer": 14,
-          "thickness": 14,
-          "radius": 28,
+          "disc": 0,
+          "segment": 1,
+          "layer": 14,
           "appear": 0.35,
           "wobble": 0.025,
           "sparks": 16,
@@ -16765,21 +16794,25 @@
         "tag.Tag": {
           "tag": "demo_big"
         },
-        "barrier2d.Barrier": {
-          "pool": 7,
-          "round": true,
+        "collision2d.Shape": {
           "layer": [
             "barrier"
           ],
-          "freezes": [
+          "thickness": 14,
+          "radius": 95
+        },
+        "area2d.Area": {
+          "shape": true,
+          "layers": [
             "rock"
           ],
+          "speed": 0
+        },
+        "sketch2d.Look": {
           "atlas": "barrier",
-          "bubble": 0,
-          "wall": 1,
-          "draw_layer": 14,
-          "thickness": 14,
-          "radius": 95,
+          "disc": 0,
+          "segment": 1,
+          "layer": 14,
           "appear": 0.35,
           "wobble": 0.025,
           "sparks": 16,
@@ -16858,7 +16891,7 @@
         "rules.OnAction": {
           "action": "small_up",
           "source": "demo_small",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "value": 1
         }
       }
@@ -16869,7 +16902,7 @@
         "rules.OnAction": {
           "action": "white_cost_done",
           "source": "demo_small",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "value": 0
         }
       }
@@ -16880,7 +16913,7 @@
         "rules.OnAction": {
           "action": "big_up",
           "source": "demo_big",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "value": 1
         }
       }
@@ -16891,7 +16924,7 @@
         "rules.OnAction": {
           "action": "white_cost_done",
           "source": "demo_big",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "value": 0
         }
       }
@@ -16962,7 +16995,7 @@
         "rules.OnAction": {
           "action": "white_protect_show_done",
           "source": "demo_self",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "value": 0
         }
       }
@@ -17510,22 +17543,27 @@
         "tag.Tag": {
           "tag": "demo_bridge"
         },
-        "barrier2d.Barrier": {
-          "pool": 7,
-          "round": false,
+        "collision2d.Shape": {
           "layer": [
             "barrier"
           ],
-          "freezes": [
+          "thickness": 14,
+          "round": false,
+          "end_x": 3430,
+          "end_y": 606
+        },
+        "area2d.Area": {
+          "shape": true,
+          "layers": [
             "rock"
           ],
+          "speed": 0
+        },
+        "sketch2d.Look": {
           "atlas": "barrier",
-          "bubble": 0,
-          "wall": 1,
-          "draw_layer": 14,
-          "thickness": 14,
-          "end_x": 3430,
-          "end_y": 606,
+          "disc": 0,
+          "segment": 1,
+          "layer": 14,
           "appear": 0.35,
           "wobble": 0.025,
           "sparks": 16,
@@ -17670,7 +17708,7 @@
         "rules.OnAction": {
           "action": "bridge_up",
           "source": "demo_bridge",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "value": 1
         }
       }
@@ -17681,7 +17719,7 @@
         "rules.OnAction": {
           "action": "obstacles_done",
           "source": "demo_bridge",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "value": 0
         }
       }
@@ -22179,7 +22217,7 @@
         "sound.OnChange": {
           "sound": "barrier_spawn",
           "source": "barrier",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "crosses": true,
           "at": 0.5,
           "volume": 0.6,
@@ -22193,7 +22231,7 @@
         "sound.OnChange": {
           "sound": "barrier_spawn",
           "source": "demo_self",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "crosses": true,
           "at": 0.5,
           "volume": 0.6,
@@ -22207,7 +22245,7 @@
         "sound.OnChange": {
           "sound": "barrier_spawn",
           "source": "demo_guard",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "crosses": true,
           "at": 0.5,
           "volume": 0.6,
@@ -22221,7 +22259,7 @@
         "sound.OnChange": {
           "sound": "barrier_spawn",
           "source": "demo_bubble",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "crosses": true,
           "at": 0.5,
           "volume": 0.6,
@@ -22235,7 +22273,7 @@
         "sound.OnChange": {
           "sound": "barrier_spawn",
           "source": "demo_wall",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "crosses": true,
           "at": 0.5,
           "volume": 0.6,
@@ -22249,7 +22287,7 @@
         "sound.OnChange": {
           "sound": "barrier_spawn",
           "source": "demo_small",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "crosses": true,
           "at": 0.5,
           "volume": 0.6,
@@ -22263,7 +22301,7 @@
         "sound.OnChange": {
           "sound": "barrier_spawn",
           "source": "demo_big",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "crosses": true,
           "at": 0.5,
           "volume": 0.6,
@@ -22277,7 +22315,7 @@
         "sound.OnChange": {
           "sound": "barrier_spawn",
           "source": "demo_bridge",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "crosses": true,
           "at": 0.5,
           "volume": 0.6,

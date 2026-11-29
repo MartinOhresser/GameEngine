@@ -19,13 +19,13 @@
   ],
   "expect": [
     { "at": 6, "check": "hand_right.loadout.Hand.item == 1" },
-    { "at": 12, "check": "barrier_1.barrier2d.Barrier.up == true" },
-    { "at": 12, "check": "barrier_1.barrier2d.Barrier.round == true" },
+    { "at": 12, "check": "barrier_1.collision2d.Shape.on == true" },
+    { "at": 12, "check": "barrier_1.collision2d.Shape.round == true" },
     { "at": 12, "check": "barrier_1.transform2d.Position.x == 480" },
     // 18 to start, 70 a second for two ticks after: 20.3; the rock rests on it, half of its 22
     // units of height above the bubble's top.
-    { "at": 12, "check": "barrier_1.barrier2d.Barrier.radius > 20" },
-    { "at": 12, "check": "barrier_1.barrier2d.Barrier.radius < 21" },
+    { "at": 12, "check": "barrier_1.collision2d.Shape.radius > 20" },
+    { "at": 12, "check": "barrier_1.collision2d.Shape.radius < 21" },
     "falling_rock.transform2d.Position.y > 465",
     "falling_rock.transform2d.Position.y < 471",
     "falling_rock.collision2d.Blocked.below == true",

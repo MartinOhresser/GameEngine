@@ -98,6 +98,42 @@
           },
           "additionalProperties": false
         },
+        "area2d.Area": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "boolean"
+            },
+            "radius": {
+              "type": "number"
+            },
+            "shape": {
+              "type": "boolean"
+            },
+            "layers": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "speed": {
+              "type": "number"
+            },
+            "holds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "held": {
+              "type": "number"
+            },
+            "inside": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
         "attractor2d.Attractor": {
           "type": "object",
           "properties": {
@@ -196,177 +232,6 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
-            }
-          },
-          "additionalProperties": false
-        },
-        "barrier2d.Caster": {
-          "type": "object",
-          "properties": {
-            "pool": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "start_radius": {
-              "type": "number"
-            },
-            "grow": {
-              "type": "number"
-            },
-            "max_radius": {
-              "type": "number"
-            },
-            "wall_drag": {
-              "type": "number"
-            },
-            "thickness": {
-              "type": "number"
-            },
-            "kind": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "per_unit": {
-              "type": "number"
-            },
-            "end_x": {
-              "type": "number"
-            },
-            "end_y": {
-              "type": "number"
-            },
-            "atlas": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "preview": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "layer": {
-              "type": "integer",
-              "minimum": -2147483648,
-              "maximum": 2147483647
-            },
-            "radius": {
-              "type": "number"
-            },
-            "working": {
-              "type": "boolean"
-            },
-            "raised": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "refused": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            }
-          },
-          "additionalProperties": false
-        },
-        "barrier2d.Barrier": {
-          "type": "object",
-          "properties": {
-            "pool": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "up": {
-              "type": "boolean"
-            },
-            "round": {
-              "type": "boolean"
-            },
-            "radius": {
-              "type": "number"
-            },
-            "end_x": {
-              "type": "number"
-            },
-            "end_y": {
-              "type": "number"
-            },
-            "thickness": {
-              "type": "number"
-            },
-            "layer": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "freezes": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "atlas": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "bubble": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "wall": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "draw_layer": {
-              "type": "integer",
-              "minimum": -2147483648,
-              "maximum": 2147483647
-            },
-            "appear": {
-              "type": "number"
-            },
-            "wobble": {
-              "type": "number"
-            },
-            "sparks": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "spark_speed": {
-              "type": "number"
-            },
-            "spark_life": {
-              "type": "number"
-            },
-            "spark_size": {
-              "type": "number"
-            },
-            "spark_color": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "holds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "order": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "age": {
-              "type": "number"
-            },
-            "held": {
-              "type": "number"
             }
           },
           "additionalProperties": false
@@ -714,6 +579,35 @@
           "properties": {
             "speed": {
               "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "collision2d.Shape": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "boolean"
+            },
+            "round": {
+              "type": "boolean"
+            },
+            "radius": {
+              "type": "number"
+            },
+            "end_x": {
+              "type": "number"
+            },
+            "end_y": {
+              "type": "number"
+            },
+            "thickness": {
+              "type": "number"
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -3212,6 +3106,147 @@
             },
             "keys": {
               "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "sketch2d.Sketch": {
+          "type": "object",
+          "properties": {
+            "pool": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "start_radius": {
+              "type": "number"
+            },
+            "grow": {
+              "type": "number"
+            },
+            "max_radius": {
+              "type": "number"
+            },
+            "drag": {
+              "type": "number"
+            },
+            "thickness": {
+              "type": "number"
+            },
+            "kind": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "per_unit": {
+              "type": "number"
+            },
+            "end_x": {
+              "type": "number"
+            },
+            "end_y": {
+              "type": "number"
+            },
+            "atlas": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "preview": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "radius": {
+              "type": "number"
+            },
+            "working": {
+              "type": "boolean"
+            },
+            "placed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "refused": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "sketch2d.Placed": {
+          "type": "object",
+          "properties": {
+            "pool": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "order": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "sketch2d.Look": {
+          "type": "object",
+          "properties": {
+            "atlas": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "disc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "segment": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "appear": {
+              "type": "number"
+            },
+            "wobble": {
+              "type": "number"
+            },
+            "sparks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "spark_speed": {
+              "type": "number"
+            },
+            "spark_life": {
+              "type": "number"
+            },
+            "spark_size": {
+              "type": "number"
+            },
+            "spark_color": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "age": {
+              "type": "number"
             }
           },
           "additionalProperties": false

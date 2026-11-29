@@ -24,7 +24,8 @@
     "loadout",
     "follow2d",
     "attractor2d",
-    "barrier2d",
+    "sketch2d",
+    "area2d",
     "toggle",
     "rules",
     "checkpoint",
@@ -540,7 +541,7 @@
     "seed": 11
   },
   "params": {
-    "barrier2d": {
+    "collision2d": {
       "climb": 20
     }
   },

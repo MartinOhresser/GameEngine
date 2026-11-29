@@ -3,8 +3,18 @@
   "schema_version": 1,
   "name": "collision2d",
   "version": "0.1.0",
-  "description": "Boxes that know when they overlap: walls and floors that stop moving entities, and a count of what an entity is touching. It works on positions only, so it does not depend on drawing and runs the same with or without a window.",
+  "description": "Boxes that know when they overlap: walls and floors that stop moving entities, and a count of what an entity is touching; discs and segments that stop them too (Shape). It works on positions only, so it does not depend on drawing and runs the same with or without a window.",
   "depends": ["transform2d"],
+  "params": [
+    {
+      "name": "climb",
+      "description": "A body that comes against the side of a Shape whose top is no more than this many units above its feet steps up onto it, as onto a low step of ground, instead of being stopped. 0: it is stopped.",
+      "type": "f32",
+      "default": 0,
+      "min": 0,
+      "max": 1000
+    }
+  ],
   "components": [
     {
       "name": "Collider",
@@ -51,6 +61,20 @@
       "fields": [
         { "name": "speed", "type": "f32", "default": 0 }
       ]
+    },
+    {
+      "name": "Shape",
+      "description": "A solid that is not a box: while on, a disc of radius around the entity's Position (round), or a segment from the Position to (end_x, end_y), thickness thick. It stops every Body whose Collider mask meets layer, from outside only: pushed out, the body loses the speed that went into it and its Blocked notes the side (a body stands on top of it); a body whose middle was already inside a disc stays inside (a bubble closed on something keeps it). A force field, a shield, an ice wall, a bridge of light, a round platform. Anything may set its fields while the game runs (sketch2d places shapes drawn by a player).",
+      "replicable": true,
+      "fields": [
+        { "name": "on", "type": "bool", "default": false },
+        { "name": "round", "type": "bool", "default": true },
+        { "name": "radius", "type": "f32", "default": 32 },
+        { "name": "end_x", "type": "f32", "default": 0 },
+        { "name": "end_y", "type": "f32", "default": 0 },
+        { "name": "thickness", "type": "f32", "default": 12 },
+        { "name": "layer", "type": "u32", "default": 1, "ref_set": "layer" }
+      ]
     }
   ],
   "systems": [
@@ -68,6 +92,14 @@
       "stage": "FixedUpdate",
       "reads": ["Collider", "transform2d.Position"],
       "writes": ["Contacts"],
+      "after": ["block"]
+    },
+    {
+      "name": "shapes",
+      "description": "Pushes every Body out of the Shapes that are on and stop it, from outside, and lifts it onto one whose top is low enough (climb).",
+      "stage": "FixedUpdate",
+      "reads": ["Shape", "Collider", "Body"],
+      "writes": ["transform2d.Position", "transform2d.Velocity", "Blocked"],
       "after": ["block"]
     }
   ]

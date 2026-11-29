@@ -2219,10 +2219,10 @@ def powers(harvest_locked=False):
         "transform2d.Disabled": {},
         "loadout.Ability": {"power": "white"},
         "aim2d.Aim": {"from": "hero", "range": 260, "lock": True},
-        "barrier2d.Caster": {"pool": 0, "start_radius": 18, "grow": 70, "max_radius": 140,
-                             "wall_drag": 50, "thickness": 14, "kind": "carbon",
-                             "per_unit": 0.025, "atlas": "barrier", "preview": 2,
-                             "layer": LAYERS["hero"] + 4},
+        "sketch2d.Sketch": {"pool": 0, "start_radius": 18, "grow": 70, "max_radius": 140,
+                            "drag": 50, "thickness": 14, "kind": "carbon",
+                            "per_unit": 0.025, "atlas": "barrier", "preview": 2,
+                            "layer": LAYERS["hero"] + 4},
     })
     # The harvest (GDD §7), the harvest key: a bubble grows where the pointer is; everything inside
     # it is swallowed and sorted, and comes into the reserves when the harvest ends; the ground it
@@ -2262,14 +2262,13 @@ def powers(harvest_locked=False):
                              "first": "black", "second": "white"}}}
     # One barrier at a time (D29): a new one takes the place of the last.
     walls = [entity("barrier_1", 0, 0, {"tag.Tag": {"tag": "barrier"},
-                                        "barrier2d.Barrier": dict({
-        "pool": 0, "layer": ["barrier"], "freezes": ["rock"], "atlas": "barrier", "bubble": 0,
-        "wall": 1, "draw_layer": LAYERS["hero"] + 4, "holds": ["hero"]}, **BARRIER_LOOK)})]
+                                        **barrier_parts({}, holds=["hero"]),
+                                        "sketch2d.Placed": {"pool": 0}})]
     return [
         white,
-        bind("white_reaches_x", "white_caster", "aim2d.Aim.reach_x", "barrier2d.Caster.end_x",
+        bind("white_reaches_x", "white_caster", "aim2d.Aim.reach_x", "sketch2d.Sketch.end_x",
              -100000, 100000, -100000, 100000, 1, onto="white_caster"),
-        bind("white_reaches_y", "white_caster", "aim2d.Aim.reach_y", "barrier2d.Caster.end_y",
+        bind("white_reaches_y", "white_caster", "aim2d.Aim.reach_y", "sketch2d.Sketch.end_y",
              -100000, 100000, -100000, 100000, 1, onto="white_caster"),
     ] + walls + [
         gather, shortcut, carbon_of_ground,
@@ -2299,11 +2298,11 @@ def powers(harvest_locked=False):
                 "green": 250, "blue": 245, "alpha": 230, "fade": True, "additive": True,
                 "unlit": True, "light": False, "layer": LAYERS["hero"] + 4, "area_width": 60,
                 "area_height": 60, "max": 120}}),
-        bind("white_sparkles", "white_caster", "barrier2d.Caster.radius",
+        bind("white_sparkles", "white_caster", "sketch2d.Sketch.radius",
              "particles2d.Emitter.rate", 0, 140, 0, 90, 1, onto="white_sparks"),
-        bind("white_sparkles_wide", "white_caster", "barrier2d.Caster.radius",
+        bind("white_sparkles_wide", "white_caster", "sketch2d.Sketch.radius",
              "particles2d.Emitter.area_width", 0, 140, 0, 260, 1, onto="white_sparks"),
-        bind("white_sparkles_high", "white_caster", "barrier2d.Caster.radius",
+        bind("white_sparkles_high", "white_caster", "sketch2d.Sketch.radius",
              "particles2d.Emitter.area_height", 0, 140, 0, 260, 1, onto="white_sparks"),
     ]
 
@@ -2327,6 +2326,21 @@ def power_glow(name, holder, size_field, size_high, radius, rate, area):
 # How a barrier shows (D29): it springs up, glass glints fly off it, then it breathes a little.
 BARRIER_LOOK = {"appear": 0.35, "wobble": 0.025, "sparks": 16, "spark_speed": 70,
                 "spark_life": 0.7, "spark_size": 5, "spark_color": 0xD2FAF5E6}
+
+
+def barrier_parts(shape, holds=None):
+    """What a barrier of the White is made of: a solid shape that stops from outside
+    (collision2d.Shape: a bubble or a wall), a time that stands still in a bubble for the stones
+    (area2d.Area, D6), and its picture of glass that springs up (sketch2d.Look)."""
+    area = {"shape": True, "layers": ["rock"], "speed": 0}
+    if holds:
+        area["holds"] = holds
+    return {
+        "collision2d.Shape": dict({"layer": ["barrier"]}, **shape),
+        "area2d.Area": area,
+        "sketch2d.Look": dict({"atlas": "barrier", "disc": 0, "segment": 1,
+                               "layer": LAYERS["hero"] + 4}, **BARRIER_LOOK),
+    }
 
 VORTEX_EMITTER = {"rate": 0, "lifetime": 1.6, "lifetime_spread": 0.4, "speed": 0,
                   "speed_spread": 20, "drag": 1.6, "size": 5, "end_size": 1.5, "red": 205, "green": 220,
@@ -3396,7 +3410,7 @@ AWAKE_ZOOM = ZOOM * 1.7  # the camera close to him
 AWAKENINGS = [
     ("black", "black", "black_hole", "attractor2d.Attractor.radius", 6, "hand_right", 0,
      (150, 160, 190), False),
-    ("white", "white", "white_caster", "barrier2d.Caster.radius", 6, "hand_left", 0,
+    ("white", "white", "white_caster", "sketch2d.Sketch.radius", 6, "hand_left", 0,
      (240, 244, 255), True),
     ("harvest", "harvest", "harvest_bubble", "attractor2d.Attractor.radius", 20, "hero", -10,
      (230, 236, 250), True),
@@ -3436,18 +3450,16 @@ STAND_Y = GROUND_Y - HERO_H / 2
 
 
 def demo_barrier(name, x, y, radius=None, end=None):
-    """A barrier the story raises and takes down (pool 7: not the player's)."""
+    """A barrier the story raises and takes down (not one of the player's)."""
     shape = {"radius": radius} if radius else {"round": False, "end_x": end[0], "end_y": end[1]}
-    return entity(name, x, y, {"tag.Tag": {"tag": name}, "barrier2d.Barrier": dict({
-        "pool": 7, "round": True, "layer": ["barrier"], "freezes": ["rock"], "atlas": "barrier",
-        "bubble": 0, "wall": 1, "draw_layer": LAYERS["hero"] + 4, "thickness": 14}, **shape,
-        **BARRIER_LOOK)})
+    return entity(name, x, y, {"tag.Tag": {"tag": name},
+                               **barrier_parts(dict({"thickness": 14}, **shape))})
 
 
 def raised(name, up, down):
     """The barrier name goes up on the action up, down on the action down."""
-    return [on(f"{name}_up", up, name, "barrier2d.Barrier.up", 1),
-            on(f"{name}_down", down, name, "barrier2d.Barrier.up", 0)]
+    return [on(f"{name}_up", up, name, "collision2d.Shape.on", 1),
+            on(f"{name}_down", down, name, "collision2d.Shape.on", 0)]
 
 
 def half_glow(name, part, colour, additive):
@@ -3521,10 +3533,10 @@ def demonstrations():
         # Each barrier stays up nearly two seconds (D33).
         at("entity_white", 1.0, "self_up"), at("entity_white", 2.9, "self_down"),
         at("entity_white", 3.2, "guard_up"), at("entity_white", 5.1, "guard_down"),
-        on("self_up", "self_up", "demo_self", "barrier2d.Barrier.up", 1),
-        on("self_down", "self_down", "demo_self", "barrier2d.Barrier.up", 0),
-        on("guard_up", "guard_up", "demo_guard", "barrier2d.Barrier.up", 1),
-        on("guard_down", "guard_down", "demo_guard", "barrier2d.Barrier.up", 0),
+        on("self_up", "self_up", "demo_self", "collision2d.Shape.on", 1),
+        on("self_down", "self_down", "demo_self", "collision2d.Shape.on", 0),
+        on("guard_up", "guard_up", "demo_guard", "collision2d.Shape.on", 1),
+        on("guard_down", "guard_down", "demo_guard", "collision2d.Shape.on", 0),
     ]
     # A black hole swallows a few things.
     made += hole_entity("demo_black", 920, GROUND_Y - 34, "black_show", 30, 60, ["rock"])
@@ -3554,7 +3566,7 @@ def demonstrations():
     made += [at("white_protect_show", 0.3, "self_up"),
              at("white_protect_show", 1.0, "rocks_fall"),
              on("self_down_after", ENDS["white_protect_show"], "demo_self",
-                "barrier2d.Barrier.up", 0)]
+                "collision2d.Shape.on", 0)]
     for index, dx in enumerate((-30, 10, 45)):
         name = f"falling_{index + 1}"
         rock = rock_entity(name, LANDING_X + dx, GROUND_Y - 460 - 70 * index, amount=10)
@@ -3789,10 +3801,10 @@ def story(fall=0):
               "attractor2d.Attractor.radius", "black_charge_test_ok", 80),
         on("gives_white", "white_show_done", "kit", "loadout.Kit.unlocked", 3),
         # The white raises a bubble, then a wall (two barriers).
-        watch("white_watch", "white", "white_caster", "barrier2d.Caster.raised", "white_ok",
+        watch("white_watch", "white", "white_caster", "sketch2d.Sketch.placed", "white_ok",
               2),
         # A bubble round him, three seconds inside.
-        watch("protect_watch", "white_protect", "barrier", "barrier2d.Barrier.held",
+        watch("protect_watch", "white_protect", "barrier", "area2d.Area.held",
               "white_protect_ok", 3),
         on("gives_harvest", "harvest_show_done", "harvest_key", "loadout.Shortcut.action",
            ACTIONS.index("harvest")),
@@ -4722,7 +4734,7 @@ def write_manifest():
             "transform2d", "sprite2d", "light2d", "camera2d", "collision2d", "gravity2d",
             "action_control",
             "jump", "tag", "terrain2d", "reserve", "bind", "postfx", "aim2d", "loadout",
-            "follow2d", "attractor2d", "barrier2d", "toggle", "rules", "checkpoint",
+            "follow2d", "attractor2d", "sketch2d", "area2d", "toggle", "rules", "checkpoint",
             "spawner2d", "bounds2d", "tween2d", "phase", "text2d", "particles2d",
             "scene_switch", "ui", "host", "settings", "sound"],
         "lists": {
@@ -4741,7 +4753,7 @@ def write_manifest():
         },
         "simulation": {"tick_rate": 60, "seed": 11},
         # He steps up onto a low barrier as onto a low step of ground (D32).
-        "params": {"barrier2d": {"climb": 20}},
+        "params": {"collision2d": {"climb": 20}},
         "window": {"width": SCREEN_W, "height": SCREEN_H},
         "input": "input.json",
         "strings": ["text/fr.json", "text/en.json"],
@@ -4993,10 +5005,10 @@ def scene_sounds(name, entities):
         ]
     for item in entities:
         components = item["components"]
-        if "barrier2d.Barrier" in components and "tag.Tag" in components:
+        if "collision2d.Shape" in components and "tag.Tag" in components:
             tag = components["tag.Tag"]["tag"]
             made.append({"name": f"{item['name']}_rises", "components": {"sound.OnChange": {
-                "sound": "barrier_spawn", "source": tag, "field": "barrier2d.Barrier.up",
+                "sound": "barrier_spawn", "source": tag, "field": "collision2d.Shape.on",
                 "crosses": True, "at": 0.5, "volume": 0.6, "pitch_spread": 0.06}}})
     return made
 

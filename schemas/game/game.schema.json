@@ -33,9 +33,9 @@
         "enum": [
           "action_control",
           "aim2d",
+          "area2d",
           "attractor2d",
           "autofire",
-          "barrier2d",
           "bind",
           "bounce2d",
           "bounds2d",
@@ -70,6 +70,7 @@
           "scene_switch",
           "screen_wrap",
           "settings",
+          "sketch2d",
           "slide_merge",
           "sound",
           "spawner2d",
@@ -152,6 +153,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "area2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "attractor2d": {
           "type": "object",
           "properties": {},
@@ -160,17 +166,6 @@
         "autofire": {
           "type": "object",
           "properties": {},
-          "additionalProperties": false
-        },
-        "barrier2d": {
-          "type": "object",
-          "properties": {
-            "climb": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 1000
-            }
-          },
           "additionalProperties": false
         },
         "bind": {
@@ -200,7 +195,13 @@
         },
         "collision2d": {
           "type": "object",
-          "properties": {},
+          "properties": {
+            "climb": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
           "additionalProperties": false
         },
         "combat2d": {
@@ -339,6 +340,11 @@
           "additionalProperties": false
         },
         "settings": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "sketch2d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

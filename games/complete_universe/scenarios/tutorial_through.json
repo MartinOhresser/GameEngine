@@ -1015,7 +1015,7 @@
     },
     {
       "at": 835,
-      "check": "demo_self.barrier2d.Barrier.up == true"
+      "check": "demo_self.collision2d.Shape.on == true"
     },
     {
       "at": 1920,
@@ -1047,11 +1047,11 @@
     // The white: a bubble and a wall; their cost; a shelter from falling rocks.
     {
       "at": 3220,
-      "check": "demo_self.barrier2d.Barrier.up == true"
+      "check": "demo_self.collision2d.Shape.on == true"
     },
     {
       "at": 3599,
-      "check": "barrier_1.barrier2d.Barrier.held > 2.9"
+      "check": "barrier_1.area2d.Area.held > 2.9"
     },
     // The harvest, the reserves, walking, jumping (seen close), the obstacles.
     {
@@ -1060,7 +1060,7 @@
     },
     {
       "at": 5630,
-      "check": "demo_bridge.barrier2d.Barrier.up == true"
+      "check": "demo_bridge.collision2d.Shape.on == true"
     },
     // The carbon low, the white out; then the matter; death on purpose, then back.
     {

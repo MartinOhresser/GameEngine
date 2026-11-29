@@ -11,6 +11,18 @@
 
 namespace ge::mod::collision2d {
 
+/// Settings of the module, filled from the game's manifest. Read them with
+/// `world.resource<Params>()`.
+struct Params {
+    float climb = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(climb);
+    }
+
+    [[nodiscard]] friend bool operator==(const Params&, const Params&) = default;
+};
+
 /// An axis-aligned box of the given width and height centred on the entity's Position. layer says what the entity is, mask says which layers it reacts to. Both are sets of names from the game's layer list (for example ["wall"], or ["player", "enemy"] for a mask) or plain bit sets (1 is the first name, 2 the second, 4 the third...). solid makes it a wall that stops every Body whose mask includes its layer.
 struct Collider {
     float width = 16.0F;
@@ -78,6 +90,29 @@ struct Pushable {
     [[nodiscard]] friend bool operator==(const Pushable&, const Pushable&) = default;
 };
 
+/// A solid that is not a box: while on, a disc of radius around the entity's Position (round), or a segment from the Position to (end_x, end_y), thickness thick. It stops every Body whose Collider mask meets layer, from outside only: pushed out, the body loses the speed that went into it and its Blocked notes the side (a body stands on top of it); a body whose middle was already inside a disc stays inside (a bubble closed on something keeps it). A force field, a shield, an ice wall, a bridge of light, a round platform. Anything may set its fields while the game runs (sketch2d places shapes drawn by a player).
+struct Shape {
+    bool on = false;
+    bool round = true;
+    float radius = 32.0F;
+    float end_x = 0.0F;
+    float end_y = 0.0F;
+    float thickness = 12.0F;
+    std::uint32_t layer = 1U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(on);
+        hasher.add(round);
+        hasher.add(radius);
+        hasher.add(end_x);
+        hasher.add(end_y);
+        hasher.add(thickness);
+        hasher.add(layer);
+    }
+
+    [[nodiscard]] friend bool operator==(const Shape&, const Shape&) = default;
+};
+
 /// Pushes every Body out of the solid colliders it overlaps, along the shortest way out, cancels its Velocity towards the wall, and notes in its Blocked (when it has one) the sides that stopped it; a Pushable it walks into is moved along instead, as far as it can go. Entities are handled from left to right (then in creation order), so the result is the same on every run.
 /// Runs in FixedUpdate.
 void block(::ge::ecs::World& world);
@@ -85,6 +120,10 @@ void block(::ge::ecs::World& world);
 /// Counts what every Contacts entity touches, after bodies have been moved out of walls.
 /// Runs in FixedUpdate.
 void detect(::ge::ecs::World& world);
+
+/// Pushes every Body out of the Shapes that are on and stop it, from outside, and lifts it onto one whose top is low enough (climb).
+/// Runs in FixedUpdate.
+void shapes(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;
