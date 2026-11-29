@@ -62,15 +62,17 @@ Pictures& pictures_of(ecs::World& world) {
     return world.emplace_resource<Pictures>();
 }
 
-std::uint32_t channel(std::uint32_t value) { return std::min(value, 255U); }
+std::uint32_t channel(std::uint32_t value) {
+    return std::min(value, 255U);
+}
 
 /// The cells around a part as numbers, 1 solid and 0 open, each averaged with the cells within
 /// smooth of it (a square of 2 * smooth + 1 cells): steps of one cell along a gentle slope become
 /// a slope. Outside what it keeps, a cell counts as open.
 class Solid {
 public:
-    Solid(const Grid& grid, std::int64_t first_column, std::int64_t first_row,
-          std::int64_t columns, std::int64_t rows, std::int64_t smooth)
+    Solid(const Grid& grid, std::int64_t first_column, std::int64_t first_row, std::int64_t columns,
+          std::int64_t rows, std::int64_t smooth)
         : first_column_(first_column), first_row_(first_row), columns_(columns), rows_(rows),
           values_(static_cast<std::size_t>(columns * rows), 0.0F) {
         // The cells themselves, with smooth more around, then averaged across and down.
@@ -80,8 +82,7 @@ public:
         for (std::int64_t row = 0; row < tall; row += 1) {
             for (std::int64_t column = 0; column < wide; column += 1) {
                 raw[static_cast<std::size_t>(row * wide + column)] =
-                    grid.at(first_column - smooth + column, first_row - smooth + row) ? 1.0F
-                                                                                     : 0.0F;
+                    grid.at(first_column - smooth + column, first_row - smooth + row) ? 1.0F : 0.0F;
             }
         }
         const auto count = static_cast<float>(2 * smooth + 1);
@@ -165,10 +166,10 @@ std::vector<std::uint8_t> cells_seen(const Grid& grid, std::int64_t c0, std::int
 std::uint32_t ground_colour(const Look& look, float alpha, float depth, float grain) {
     const float top = depth < 1.0F ? std::pow(1.0F - depth, 1.6F) : 0.0F;
     const auto mixed = [&](std::uint32_t body, std::uint32_t lit) {
-        const float value = static_cast<float>(channel(body)) +
-                            (static_cast<float>(channel(lit)) - static_cast<float>(channel(body))) *
-                                top +
-                            grain * 40.0F * look.grain;
+        const float value =
+            static_cast<float>(channel(body)) +
+            (static_cast<float>(channel(lit)) - static_cast<float>(channel(body))) * top +
+            grain * 40.0F * look.grain;
         return static_cast<std::uint32_t>(std::clamp(value, 0.0F, 255.0F));
     };
     const std::uint32_t red = mixed(look.red, look.top_red);
@@ -247,8 +248,8 @@ void remake(app::Renderer& renderer, Pictures& pictures, const Grid& grid, const
             }
             part.seen = std::move(seen);
             if (!part.empty) {
-                renderer.set_image(part.image, side, side,
-                                   paint(grid, look, c0, r0, above, side), true);
+                renderer.set_image(part.image, side, side, paint(grid, look, c0, r0, above, side),
+                                   true);
             }
         }
     }
@@ -313,8 +314,8 @@ void draw(ecs::World& world) {
         }
         Drawn& drawn = pictures.drawn[entity.to_link()];
         if (drawn.parts.empty()) {
-            drawn.columns = (static_cast<std::int64_t>(grid->second.columns) + part_cells - 1) /
-                            part_cells;
+            drawn.columns =
+                (static_cast<std::int64_t>(grid->second.columns) + part_cells - 1) / part_cells;
             drawn.rows =
                 (static_cast<std::int64_t>(grid->second.rows) + part_cells - 1) / part_cells;
             drawn.parts.resize(static_cast<std::size_t>(drawn.columns * drawn.rows));

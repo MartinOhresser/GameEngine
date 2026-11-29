@@ -97,9 +97,9 @@ TEST_CASE("attractor2d: what reaches the heart is swallowed and turned into the 
     made.max_radius = 30.0F;
     made.convert = stone;
     const ge::ecs::Entity hole = well(app, made);
-    const ge::ecs::Entity pebble = thing(app, 5.0F, 1U, 5.0F, coal, 7.0F); // in the heart (12)
+    const ge::ecs::Entity pebble = thing(app, 5.0F, 1U, 5.0F, coal, 7.0F);   // in the heart (12)
     const ge::ecs::Entity boulder = thing(app, 6.0F, 1U, 60.0F, coal, 7.0F); // too heavy
-    const ge::ecs::Entity far = thing(app, 25.0F, 1U, 1.0F, coal, 7.0F); // outside the heart
+    const ge::ecs::Entity far = thing(app, 25.0F, 1U, 1.0F, coal, 7.0F);     // outside the heart
     CHECK(app.world().insert(far, transform2d::Disabled{}));
     app.world().get<transform2d::Velocity>(far)->x = 0.0F;
     app.run_frames(1);

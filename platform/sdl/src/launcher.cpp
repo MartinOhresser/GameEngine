@@ -314,8 +314,8 @@ bool Session::play(std::uint32_t index) {
         play_options.save_path = options_->save_path_of(loaded.game.manifest.name);
         const std::size_t slash = play_options.save_path.find_last_of("/\\");
         if (slash != std::string::npos) {
-            play_options.settings_path = play_options.save_path.substr(0, slash + 1) +
-                                         "settings.txt";
+            play_options.settings_path =
+                play_options.save_path.substr(0, slash + 1) + "settings.txt";
         }
     }
     result_.played.push_back(summary.name);

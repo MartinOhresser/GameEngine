@@ -1,0 +1,73 @@
+# Audit de généricité des modules de la branche `complete-universe` (29 novembre 2026)
+
+Demandé par Martin avant le jalon J1 : « il faut bien vérifier la généricité de tous les modules, j'ai vu passer des `barrier2d`, ça ne me semble pas générique ».
+
+Périmètre : les 11 modules créés sur la branche (`aim2d`, `attractor2d`, `barrier2d`, `bind`, `checkpoint`, `loadout`, `reserve`, `settings`, `sound`, `terrain2d`, `toggle`) et les 14 modules étendus (`follow2d`, `gravity2d`, `host`, `jump`, `particles2d`, `phase`, `postfx`, `rules`, `scene_switch`, `sprite2d`, `text2d`, `transform2d`, `tween2d`, `ui`).
+
+## Ce qui va
+
+- **Vocabulaire** : aucun code de module ne parle du jeu (recherche de « hero », « matter », « carbon », « fossil », « planet », « tutorial » dans `src/` et `include/` : rien). Les mots du jeu (« trou noir », « pierre ») n'apparaissent que comme exemples dans les descriptions, à côté d'autres genres, ce que la règle permet.
+- **Bien découpés et génériques** : `aim2d`, `attractor2d`, `bind`, `checkpoint`, `settings`, `sound`, `terrain2d`, `toggle`, et les champs ajoutés aux modules existants. Chacun de ces champs a un défaut qui ne change rien aux autres jeux.
+
+## Ce qui ne va pas
+
+### 1. `barrier2d` : un module qui fait six choses
+
+Il regroupe :
+
+1. **des formes solides rondes ou droites** (un disque, un segment) contre lesquelles les corps butent ; `collision2d` ne connaît que des rectangles ;
+2. **un outil qui dessine une forme avec le pointeur** (maintenir : un disque qui grossit ; glisser : un segment), le `Caster` ;
+3. **un coût en réserve** proportionnel à la taille, alors que `reserve.Drain` (par unité d'un champ) et `loadout.Ability` (par usage) savent déjà faire payer ;
+4. **une zone qui fige le temps** de ce qu'elle contient : c'est l'`area_effect` prévu à la phase 5 (« change un nombre des entités d'une zone ») ;
+5. **un compteur de temps passé dedans** (`holds`, `held`) ;
+6. **des effets de dessin** (apparition, éclats, respiration), qui doublent `tween2d` et `particles2d`.
+
+Le nom n'est pas le problème : une barrière est un concept général (champ de force, bouclier, pont de lumière). Le problème est le paquet, taillé pour le Blanc.
+
+**Proposition** :
+
+- les disques et segments solides passent dans `collision2d` (`Collider.shape` : rectangle, disque, segment ; `outside_only` pour ne bloquer que de l'extérieur) ;
+- le dessin d'une forme au pointeur devient un composant d'`aim2d` (`Sketch` : un disque qui grossit tant qu'on maintient, ou un segment qu'on tire) ;
+- le temps figé et le compteur de présence vont dans un nouveau module `area2d` (une zone qui change un nombre de ce qu'elle contient : `transform2d.SpeedScale` à 0 pour figer, et le temps passé dedans) ; il servira aussi au Vert, à l'Orange, au Jaune et au Rose ;
+- le coût passe par `reserve.Drain` ou `loadout.Ability` ;
+- l'apparition et la respiration passent par `tween2d`, les éclats par `particles2d` ;
+- ce qui reste de `barrier2d` (le groupe de barrières dont la plus ancienne cède la place) se réduit à presque rien : il disparaît, ou devient un réglage du `Caster`.
+
+### 2. Des stocks en quatre exemplaires
+
+`reserve.Reserve` (quantité, maximum, consommation, plancher, sortes), `economy.Wallet` (l'argent), `pickup.Collector.score` (le score) et en partie `health.Health` gardent chacun un nombre qui monte et descend, chacun à sa façon. C'est la décision 3 en attente de l'audit du 21 novembre (« ramassage »).
+
+**Proposition** : `reserve` devient le stock commun.
+
+- `economy` paie et encaisse dans une réserve (`money`) au lieu de `Wallet`.
+- `pickup.Pickup` donne sa valeur à une réserve (comme `reserve.Yield`) au lieu de `Collector.score`.
+- `health` reste à part : la mort, les dégâts par requête et les sources qui ne connaissent pas leur cible en font plus qu'un stock.
+
+Cassant pour `tower_defense`, `coin_dash`, `treasure_run` et `doodle_jump`.
+
+### 3. Deux `Bind`
+
+`ui.Bind` (copier un champ dans le texte ou la barre de son entité) est un cas particulier de `bind.Bind` (n'importe quel champ vers n'importe quel champ, avec une plage).
+
+**Proposition** : retirer `ui.Bind` et passer `doodle_jump`, `game_2048`, `tower_defense` et `treasure_run` à `bind.Bind`.
+
+### 4. `loadout` : des noms à revoir, une roue à sortir
+
+- `loadout.Hand` porte le même nom que `inventory.Hand`, qui est un curseur sur des cases : **renommer `loadout.Hand` en `Slot`** (« un emplacement : une main, une arme, un sort »).
+- La liste du jeu s'appelle `power`, ce qui est déjà un parti pris : la renommer `ability`, comme le composant `Ability`.
+- **La roue** de choix (ouverture au maintien, ralenti, direction du pointeur) est un menu circulaire qui servirait ailleurs (armes, émotes, ordres) : la sortir dans `ui` (`ui.Wheel`), que `loadout` lit.
+
+### 5. Recouvrements acceptés
+
+- `toggle` (`ShownBy`, `ActiveBy`) et `phase` (`ShowIn`, `ActiveIn`) : deux modèles différents, des interrupteurs indépendants et une machine à états. On les garde.
+- `checkpoint` (photo en mémoire), `phase.Keep` (phase enregistrée) et `records` (meilleur score) : trois usages distincts de la sauvegarde. On les garde.
+- `attractor2d` attire ce qui l'entoure ; la gravité vers un point, prévue pour les astres ronds, ira dans `gravity2d`. Les deux devront partager le calcul, sans se dupliquer.
+
+## Ordre proposé
+
+1. `barrier2d` éclaté (le plus gros, et le seul que Martin a relevé).
+2. `ui.Bind` retiré.
+3. `loadout` renommé, roue sortie.
+4. `reserve` comme stock commun.
+
+Chaque point est une PR vers `complete-universe`, ses scénarios rejoués. Les scénarios de Complete Universe protègent le comportement du jeu (barrières, mains, roue, réserves).

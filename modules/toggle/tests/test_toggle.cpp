@@ -98,8 +98,9 @@ TEST_CASE("toggle: a Toggle that pauses stops the game; off resumes it; others w
     toggle::install(app);
     app.world().insert_resource(ge::app::ActionNames{{"pause", "resume", "map"}});
     int simulated = 0;
-    app.add_system(ge::app::Stage::FixedUpdate, [&simulated](ge::ecs::World&) { simulated += 1; },
-                   "simulation");
+    app.add_system(
+        ge::app::Stage::FixedUpdate, [&simulated](ge::ecs::World&) { simulated += 1; },
+        "simulation");
     const ge::ecs::Entity pause = app.world().spawn();
     toggle::Toggle pauses{0U};
     pauses.off = 1U;

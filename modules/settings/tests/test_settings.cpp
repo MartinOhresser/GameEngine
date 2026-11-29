@@ -63,16 +63,15 @@ struct Scene {
         ge::app::ListNames lists;
         lists.lists.emplace_back(
             "setting", std::vector<std::string>{"display_mode", "display_size", "volume_music"});
-        lists.lists.emplace_back("runtime_list",
-                                 std::vector<std::string>{"display_sizes", "keys"});
-        lists.lists.emplace_back(
-            "string", std::vector<std::string>{"full", "window", "input.key.space", "input.waiting",
-                                               "hello"});
+        lists.lists.emplace_back("runtime_list", std::vector<std::string>{"display_sizes", "keys"});
+        lists.lists.emplace_back("string",
+                                 std::vector<std::string>{"full", "window", "input.key.space",
+                                                          "input.waiting", "hello"});
         app.world().insert_resource(std::move(lists));
         ge::app::TextTable table;
-        table.languages = {{"Full screen", "Window", "Space", "Press a key", "Hello"},
-                           {"Plein écran", "Fenêtré", "Espace", "Appuie sur une touche",
-                            "Bonjour"}};
+        table.languages = {
+            {"Full screen", "Window", "Space", "Press a key", "Hello"},
+            {"Plein écran", "Fenêtré", "Espace", "Appuie sur une touche", "Bonjour"}};
         table.locales = {"en", "fr"};
         table.texts = table.languages[0];
         app.world().insert_resource(std::move(table));
@@ -178,15 +177,14 @@ TEST_CASE("settings: an option with wrap goes round its numbers") {
 
 TEST_CASE("settings: an option among the items of a list keeps the item's text") {
     Scene scene;
-    scene.app.world().resource<ge::app::RuntimeLists>()->set(
-        "display_sizes", {"1920 x 1080", "1280 x 720"});
+    scene.app.world().resource<ge::app::RuntimeLists>()->set("display_sizes",
+                                                             {"1920 x 1080", "1280 x 720"});
     scene.menu();
     settings::Setting size = setting_of(size_key);
     size.list = sizes_list;
     const ge::ecs::Entity line = scene.line(0, 0.0F, size, tag::Tag{size_tag});
     text2d::Dynamic dynamic;
-    const ge::ecs::Entity label =
-        scene.spawn(text2d::Text{}, dynamic, settings::Show{size_tag});
+    const ge::ecs::Entity label = scene.spawn(text2d::Text{}, dynamic, settings::Show{size_tag});
     scene.press(1, "accept");
     scene.app.run_frames(3);
     CHECK(scene.chosen().get("display_size") == "1280 x 720");

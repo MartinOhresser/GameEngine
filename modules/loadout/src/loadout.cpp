@@ -42,7 +42,9 @@ struct Input {
     }
 };
 
-bool in(std::uint32_t set, std::uint32_t item) { return item < 32U && ((set >> item) & 1U) != 0U; }
+bool in(std::uint32_t set, std::uint32_t item) {
+    return item < 32U && ((set >> item) & 1U) != 0U;
+}
 
 /// The powers a hand may hold, in the order of the list.
 std::vector<std::uint32_t> choices(const Kit& kit) {
@@ -58,10 +60,10 @@ std::vector<std::uint32_t> choices(const Kit& kit) {
 /// The hands, by slot (then by age).
 std::vector<std::pair<ecs::Entity, Hand*>> hands_of(ecs::World& world) {
     std::vector<std::pair<ecs::Entity, Hand*>> hands;
-    world.each<Hand>([&hands](ecs::Entity entity, Hand& hand) { hands.emplace_back(entity, &hand); });
-    std::ranges::stable_sort(hands, [](const auto& a, const auto& b) {
-        return a.second->slot < b.second->slot;
-    });
+    world.each<Hand>(
+        [&hands](ecs::Entity entity, Hand& hand) { hands.emplace_back(entity, &hand); });
+    std::ranges::stable_sort(
+        hands, [](const auto& a, const auto& b) { return a.second->slot < b.second->slot; });
     return hands;
 }
 
@@ -214,8 +216,7 @@ bool wanted(const Kit& kit, const std::vector<std::pair<ecs::Entity, Hand*>>& ha
     if (joined != none) {
         return joined == power;
     }
-    return in(kit.unlocked, power) &&
-           std::ranges::any_of(hands, [power](const auto& entry) {
+    return in(kit.unlocked, power) && std::ranges::any_of(hands, [power](const auto& entry) {
                return entry.second->acting && !entry.second->joined && entry.second->item == power;
            });
 }
@@ -240,7 +241,8 @@ void run_abilities(ecs::World& world, const Kit& kit,
                 on = false;
             }
         }
-        if (on && ability.active && !reserve::spend(world, ability.kind, ability.per_second * tick)) {
+        if (on && ability.active &&
+            !reserve::spend(world, ability.kind, ability.per_second * tick)) {
             on = false;
             ability.stopped = true;
         }
@@ -257,9 +259,8 @@ void run_abilities(ecs::World& world, const Kit& kit,
 
 /// A held Shortcut puts its powers in the two first hands and uses them together; let go, the
 /// hands get back what they held. Returns whether a Shortcut is engaged, and the power it makes.
-bool shortcut(ecs::World& world, const Kit& kit,
-              std::vector<std::pair<ecs::Entity, Hand*>>& hands, const Input& input,
-              std::uint32_t& joined) {
+bool shortcut(ecs::World& world, const Kit& kit, std::vector<std::pair<ecs::Entity, Hand*>>& hands,
+              const Input& input, std::uint32_t& joined) {
     if (hands.size() < 2U) {
         return false;
     }

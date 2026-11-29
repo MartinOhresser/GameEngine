@@ -18,8 +18,8 @@ namespace ge::game {
 
 /// The files the game reads while it runs, as paths relative to the directory of the manifest
 /// (with `/`), sorted and without duplicates: prefabs, scenes, texts, atlases and their
-/// images, the input file, the icon and the `.wav` and `.mp3` files of `sounds/`. Not the manifest itself
-/// (see `package_manifest`), not the scenarios and not the sources of the art.
+/// images, the input file, the icon and the `.wav` and `.mp3` files of `sounds/`. Not the manifest
+/// itself (see `package_manifest`), not the scenarios and not the sources of the art.
 [[nodiscard]] std::vector<std::string> package_files(const LoadedGame& loaded,
                                                      const std::string& manifest_path);
 

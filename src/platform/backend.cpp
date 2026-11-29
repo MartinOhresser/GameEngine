@@ -239,8 +239,8 @@ public:
         frame_rate_ = std::max<std::int64_t>(settings->get_int(app::setting::frame_rate, 0), 0);
         if (const auto* audio = app.world().resource<app::AudioBackend>(); audio != nullptr) {
             const auto share = [&settings](std::string_view key) {
-                return static_cast<float>(std::clamp<std::int64_t>(settings->get_int(key, 100),
-                                                                   0, 100)) /
+                return static_cast<float>(
+                           std::clamp<std::int64_t>(settings->get_int(key, 100), 0, 100)) /
                        100.0F;
             };
             audio->device().set_mix(share(app::setting::volume_master),
@@ -375,11 +375,10 @@ LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
             drawn_ms += std::chrono::duration<double, std::milli>(drawn - simulated).count();
             measured += 1;
             if (measured >= options.stats_every) {
-                const double seconds =
-                    std::chrono::duration<double>(drawn - window_start).count();
-                *options.stats << "frame: simulation " << simulated_ms / measured
-                               << " ms, drawing " << drawn_ms / measured << " ms, "
-                               << measured / seconds << " frames a second\n";
+                const double seconds = std::chrono::duration<double>(drawn - window_start).count();
+                *options.stats << "frame: simulation " << simulated_ms / measured << " ms, drawing "
+                               << drawn_ms / measured << " ms, " << measured / seconds
+                               << " frames a second\n";
                 simulated_ms = 0.0;
                 drawn_ms = 0.0;
                 measured = 0;

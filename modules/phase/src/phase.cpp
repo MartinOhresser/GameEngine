@@ -93,8 +93,7 @@ namespace {
 std::optional<std::uint32_t> way_out(ecs::World& world, std::uint32_t current) {
     std::optional<std::uint32_t> action;
     world.each<const Transition>([&](ecs::Entity, const Transition& change) {
-        if (!action && !change.from_any && in_set(change.from, current) &&
-            change.to != current) {
+        if (!action && !change.from_any && in_set(change.from, current) && change.to != current) {
             action = change.action;
         }
     });

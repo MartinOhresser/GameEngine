@@ -1,8 +1,9 @@
+#include "ge/app/settings.hpp"
+
 #include "ge/app/input.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/runtime_lists.hpp"
 #include "ge/app/scene.hpp"
-#include "ge/app/settings.hpp"
 #include "ge/app/text.hpp"
 #include "ge/mod/settings/settings.gen.hpp"
 #include "ge/mod/tag/find.hpp"
@@ -219,8 +220,8 @@ std::string source_label(const app::ListNames& lists, const app::TextTable* tabl
                          std::string_view source) {
     const std::size_t colon = source.find(':');
     const std::string_view kind = colon == std::string_view::npos ? "" : source.substr(0, colon);
-    const std::string_view name = colon == std::string_view::npos ? source
-                                                                  : source.substr(colon + 1);
+    const std::string_view name =
+        colon == std::string_view::npos ? source : source.substr(colon + 1);
     const std::string key = "input." + std::string(kind) + "." + std::string(name);
     if (const std::string_view text = text_named(lists, table, key); !text.empty()) {
         return std::string(text);
@@ -308,9 +309,9 @@ void edit(ecs::World& world) {
             setting.value = edit_options(*settings, key, *choices, change, setting.wrap);
         } else if (setting.list != none) {
             const std::string_view list = lists->name("runtime_list", setting.list);
-            setting.value = edit_item(*settings, key,
-                                      runtime == nullptr ? nullptr : runtime->find(list), change,
-                                      setting.wrap);
+            setting.value =
+                edit_item(*settings, key, runtime == nullptr ? nullptr : runtime->find(list),
+                          change, setting.wrap);
         } else {
             setting.value = edit_number(*settings, key, setting, change);
         }
@@ -326,26 +327,27 @@ void show(ecs::World& world) {
     }
     const auto options = options_of(world);
     const tag::Tagged tagged = tag::tagged(world);
-    world.each<const Show, text2d::Text>([&](ecs::Entity entity, const Show& show,
-                                             text2d::Text& text) {
-        const ecs::Entity source = tagged.find(show.setting);
-        const auto* setting = source.is_null() ? nullptr : world.get<Setting>(source);
-        if (setting == nullptr) {
-            return;
-        }
-        if (const auto* choices = choices_of(world, source, options); choices != nullptr) {
-            const auto found = std::find_if(
-                choices->begin(), choices->end(),
-                [setting](const Choice& choice) { return choice.value == setting->value; });
-            text.string = found == choices->end() ? choices->front().string : found->string;
-        } else if (auto* dynamic = world.get<text2d::Dynamic>(entity);
-                   dynamic != nullptr && setting->list != none) {
-            dynamic->list = setting->list;
-            dynamic->index = static_cast<std::uint32_t>(std::max(setting->value, 0));
-        } else {
-            text.value = static_cast<float>(setting->value);
-        }
-    });
+    world.each<const Show, text2d::Text>(
+        [&](ecs::Entity entity, const Show& show, text2d::Text& text) {
+            const ecs::Entity source = tagged.find(show.setting);
+            const auto* setting = source.is_null() ? nullptr : world.get<Setting>(source);
+            if (setting == nullptr) {
+                return;
+            }
+            if (const auto* choices = choices_of(world, source, options); choices != nullptr) {
+                const auto found =
+                    std::find_if(choices->begin(), choices->end(), [setting](const Choice& choice) {
+                        return choice.value == setting->value;
+                    });
+                text.string = found == choices->end() ? choices->front().string : found->string;
+            } else if (auto* dynamic = world.get<text2d::Dynamic>(entity);
+                       dynamic != nullptr && setting->list != none) {
+                dynamic->list = setting->list;
+                dynamic->index = static_cast<std::uint32_t>(std::max(setting->value, 0));
+            } else {
+                text.value = static_cast<float>(setting->value);
+            }
+        });
     show_controls(world, *settings, *lists);
 }
 

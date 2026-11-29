@@ -80,7 +80,9 @@ struct Table {
         set(action, 0.0F, 1);
         run(2);
     }
-    loadout::Hand& hand_of(ge::ecs::Entity entity) { return *app.world().get<loadout::Hand>(entity); }
+    loadout::Hand& hand_of(ge::ecs::Entity entity) {
+        return *app.world().get<loadout::Hand>(entity);
+    }
     loadout::Kit& rules() { return *app.world().get<loadout::Kit>(kit); }
     bool working(ge::ecs::Entity effect) { return !app.world().has<transform2d::Disabled>(effect); }
 };
@@ -106,7 +108,7 @@ TEST_CASE("loadout: change and a trigger give the next power, swapping with the 
     CHECK(table.hand_of(table.right).item == fire);
     CHECK(table.hand_of(table.left).item == wind);
     CHECK(table.rules().held == 0b101U); // fire and wind in the hands
-    CHECK(!table.rules().wheel_open); // a trigger was used: no wheel during this hold
+    CHECK(!table.rules().wheel_open);    // a trigger was used: no wheel during this hold
     table.set("change", 0.0F);
     table.run(30);
     CHECK(!table.rules().wheel_open);

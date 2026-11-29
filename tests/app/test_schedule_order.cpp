@@ -174,8 +174,8 @@ TEST_CASE("order: while the game is paused, only the systems that run paused go 
     int menus = 0;
     int drawn = 0;
     schedule.add_system(Stage::FixedUpdate, [&moved](World&) { moved += 1; }, "move");
-    schedule.add_system(Stage::FixedUpdate, [&menus](World&) { menus += 1; }, "menu",
-                        Order{}.while_paused());
+    schedule.add_system(
+        Stage::FixedUpdate, [&menus](World&) { menus += 1; }, "menu", Order{}.while_paused());
     schedule.add_system(Stage::Update, [&drawn](World&) { drawn += 1; }, "draw");
     World world;
     world.insert_resource(ge::app::Time{});

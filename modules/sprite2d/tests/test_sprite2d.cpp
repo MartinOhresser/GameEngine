@@ -478,10 +478,10 @@ TEST_CASE("sprite2d: a transition plays once between two clips, then the new cli
     CHECK(walker.frame_after(1U, 30.0F, 0.0F) == 50U); // the start, never chosen by itself
     CHECK(walker.frame_after(2U, 30.0F, 0.0F) == 51U);
     CHECK(walker.frame_after(1U, 30.0F, 0.0F) == 51U);
-    CHECK(walker.frame_after(1U, 30.0F, 0.0F) == 10U); // four ticks later, the run
+    CHECK(walker.frame_after(1U, 30.0F, 0.0F) == 10U);    // four ticks later, the run
     CHECK(walker.frame_after(1U, 30.0F, -100.0F) == 20U); // no transition from running up
     CHECK(walker.frame_after(1U, 0.0F, 0.0F) == 60U);     // any clip after going up: landing
-    CHECK(walker.frame_after(1U, 30.0F, 0.0F) == 50U); // cut short: standing to running again
+    CHECK(walker.frame_after(1U, 30.0F, 0.0F) == 50U);    // cut short: standing to running again
 }
 
 TEST_CASE("sprite2d: with finish, a transition plays to its end, then the next one") {
@@ -508,8 +508,8 @@ TEST_CASE("sprite2d: with finish, a transition plays to its end, then the next o
     CHECK(walker.frame_after(1U, 30.0F, 0.0F) == 50U); // the start
     CHECK(walker.frame_after(1U, 0.0F, 0.0F) == 51U);  // standing again: the start goes on
     CHECK(walker.frame_after(2U, 0.0F, 0.0F) == 51U);  // (not the stop, 55)
-    CHECK(walker.frame_after(1U, 0.0F, 0.0F) == 55U); // then the stop, from running, at once
-    CHECK(walker.frame_after(4U, 0.0F, 0.0F) == 0U);  // then standing
+    CHECK(walker.frame_after(1U, 0.0F, 0.0F) == 55U);  // then the stop, from running, at once
+    CHECK(walker.frame_after(4U, 0.0F, 0.0F) == 0U);   // then standing
 }
 
 TEST_CASE("sprite2d: a clip with a second condition needs both") {

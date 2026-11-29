@@ -19,7 +19,9 @@ namespace {
 
 constexpr std::uint32_t none = 0xFFFFFFFFU;
 
-float length(float dx, float dy) { return std::sqrt(dx * dx + dy * dy); }
+float length(float dx, float dy) {
+    return std::sqrt(dx * dx + dy * dy);
+}
 
 /// Whether a working caster would raise a wall (else a bubble).
 bool is_wall(const Caster& caster, const transform2d::Position& at) {
@@ -83,8 +85,8 @@ void closest_on_segment(float ax, float ay, float bx, float by, float px, float 
     const float dx = bx - ax;
     const float dy = by - ay;
     const float squared = dx * dx + dy * dy;
-    const float t = squared > 0.0F ? std::clamp(((px - ax) * dx + (py - ay) * dy) / squared, 0.0F, 1.0F)
-                                   : 0.0F;
+    const float t =
+        squared > 0.0F ? std::clamp(((px - ax) * dx + (py - ay) * dy) / squared, 0.0F, 1.0F) : 0.0F;
     qx = ax + dx * t;
     qy = ay + dy * t;
 }
@@ -368,8 +370,8 @@ app::DrawCommand barrier_picture(const Barrier& barrier, const transform2d::Posi
     const float mid_y = (at.y + barrier.end_y) / 2.0F;
     const float half_x = (barrier.end_x - at.x) / 2.0F * grown;
     const float half_y = (barrier.end_y - at.y) / 2.0F * grown;
-    return wall_picture(barrier.atlas, barrier.wall, mid_x - half_x, mid_y - half_y,
-                        mid_x + half_x, mid_y + half_y, barrier.thickness * grown * alive);
+    return wall_picture(barrier.atlas, barrier.wall, mid_x - half_x, mid_y - half_y, mid_x + half_x,
+                        mid_y + half_y, barrier.thickness * grown * alive);
 }
 
 } // namespace
@@ -377,22 +379,22 @@ app::DrawCommand barrier_picture(const Barrier& barrier, const transform2d::Posi
 void cast(ecs::World& world) {
     const float tick = world.resource<app::Time>()->fixed_delta *
                        world.resource<transform2d::Params>()->speed_scale;
-    world.each<Caster, const transform2d::Position>(
-        [&](ecs::Entity entity, Caster& caster, const transform2d::Position& at) {
-            const bool working = !world.has<transform2d::Disabled>(entity);
-            if (working) {
-                caster.radius = caster.working
-                                    ? std::min(caster.radius + caster.grow * tick, caster.max_radius)
-                                    : caster.start_radius;
-                caster.working = true;
-                return;
-            }
-            if (caster.working) {
-                raise(world, caster, at);
-            }
-            caster.working = false;
-            caster.radius = 0.0F;
-        });
+    world.each<Caster, const transform2d::Position>([&](ecs::Entity entity, Caster& caster,
+                                                        const transform2d::Position& at) {
+        const bool working = !world.has<transform2d::Disabled>(entity);
+        if (working) {
+            caster.radius = caster.working
+                                ? std::min(caster.radius + caster.grow * tick, caster.max_radius)
+                                : caster.start_radius;
+            caster.working = true;
+            return;
+        }
+        if (caster.working) {
+            raise(world, caster, at);
+        }
+        caster.working = false;
+        caster.radius = 0.0F;
+    });
 }
 
 void block(ecs::World& world) {
@@ -408,37 +410,39 @@ void block(ecs::World& world) {
     }
     const float climb = world.resource<Params>()->climb;
     world.each<const collision2d::Body, const collision2d::Collider, transform2d::Position,
-               transform2d::Velocity>([&](ecs::Entity entity, const collision2d::Body&,
-                                          const collision2d::Collider& collider,
-                                          transform2d::Position& position,
-                                          transform2d::Velocity& velocity) {
-        const auto* own = world.get<transform2d::SpeedScale>(entity);
-        const float step = tick * (own == nullptr ? 1.0F : own->factor);
-        for (const Up& barrier : up) {
-            float push_x = 0.0F;
-            float push_y = 0.0F;
-            const Box box{position.x, position.y, position.x - velocity.x * step,
-                          position.y - velocity.y * step, collider.width / 2.0F,
-                          collider.height / 2.0F};
-            if ((collider.mask & barrier.barrier->layer) == 0U ||
-                !push_of(barrier, box, push_x, push_y)) {
-                continue;
-            }
-            auto* blocked = world.get<collision2d::Blocked>(entity);
-            if (std::abs(push_x) > std::abs(push_y) && velocity.y >= 0.0F &&
-                step_up(barrier, box, climb, position)) {
-                // Up onto it, as onto a low step: it stands there.
-                velocity.y = 0.0F;
-                if (blocked != nullptr) {
-                    blocked->below = true;
+               transform2d::Velocity>(
+        [&](ecs::Entity entity, const collision2d::Body&, const collision2d::Collider& collider,
+            transform2d::Position& position, transform2d::Velocity& velocity) {
+            const auto* own = world.get<transform2d::SpeedScale>(entity);
+            const float step = tick * (own == nullptr ? 1.0F : own->factor);
+            for (const Up& barrier : up) {
+                float push_x = 0.0F;
+                float push_y = 0.0F;
+                const Box box{position.x,
+                              position.y,
+                              position.x - velocity.x * step,
+                              position.y - velocity.y * step,
+                              collider.width / 2.0F,
+                              collider.height / 2.0F};
+                if ((collider.mask & barrier.barrier->layer) == 0U ||
+                    !push_of(barrier, box, push_x, push_y)) {
+                    continue;
                 }
-                continue;
+                auto* blocked = world.get<collision2d::Blocked>(entity);
+                if (std::abs(push_x) > std::abs(push_y) && velocity.y >= 0.0F &&
+                    step_up(barrier, box, climb, position)) {
+                    // Up onto it, as onto a low step: it stands there.
+                    velocity.y = 0.0F;
+                    if (blocked != nullptr) {
+                        blocked->below = true;
+                    }
+                    continue;
+                }
+                position.x += push_x;
+                position.y += push_y;
+                stop(velocity, push_x, push_y, blocked);
             }
-            position.x += push_x;
-            position.y += push_y;
-            stop(velocity, push_x, push_y, blocked);
-        }
-    });
+        });
     freeze_inside(world, up);
 }
 
@@ -446,10 +450,10 @@ void draw(ecs::World& world) {
     auto& draws = sprite2d::layered_draws(world);
     // Between two ticks on a screen faster than the game: the age of now, not of the last tick.
     const auto* time = world.resource<app::Time>();
-    const float since_tick = time != nullptr && time->interpolate
-                                 ? time->alpha * time->fixed_delta *
-                                       world.resource<transform2d::Params>()->speed_scale
-                                 : 0.0F;
+    const float since_tick =
+        time != nullptr && time->interpolate
+            ? time->alpha * time->fixed_delta * world.resource<transform2d::Params>()->speed_scale
+            : 0.0F;
     world.each<const Barrier, const transform2d::Position>(
         [&](ecs::Entity entity, const Barrier& barrier, const transform2d::Position& at) {
             if (!barrier.up || barrier.atlas == none || world.has<transform2d::Hidden>(entity)) {
@@ -459,18 +463,17 @@ void draw(ecs::World& world) {
             draws.add(barrier.draw_layer, barrier_picture(barrier, at, age));
             add_sparks(draws, barrier, at, age);
         });
-    world.each<const Caster, const transform2d::Position>(
-        [&](ecs::Entity, const Caster& caster, const transform2d::Position& at) {
-            if (!caster.working || caster.atlas == none) {
-                return;
-            }
-            draws.add(caster.layer,
-                      is_wall(caster, at)
-                          ? wall_picture(caster.atlas, caster.preview, at.x, at.y, caster.end_x,
-                                         caster.end_y, caster.thickness)
-                          : bubble_picture(caster.atlas, caster.preview, at.x, at.y,
-                                           caster.radius));
-        });
+    world.each<const Caster, const transform2d::Position>([&](ecs::Entity, const Caster& caster,
+                                                              const transform2d::Position& at) {
+        if (!caster.working || caster.atlas == none) {
+            return;
+        }
+        draws.add(caster.layer,
+                  is_wall(caster, at)
+                      ? wall_picture(caster.atlas, caster.preview, at.x, at.y, caster.end_x,
+                                     caster.end_y, caster.thickness)
+                      : bubble_picture(caster.atlas, caster.preview, at.x, at.y, caster.radius));
+    });
 }
 
 } // namespace ge::mod::barrier2d

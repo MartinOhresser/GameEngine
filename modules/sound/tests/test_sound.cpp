@@ -43,9 +43,8 @@ struct Scene {
         app.world().insert_resource(ge::app::AudioBackend{audio});
         app.world().insert_resource(ge::app::ActionNames{{"click"}});
         ge::app::ListNames lists;
-        lists.lists.emplace_back(
-            "sound", std::vector<std::string>{"beep", "step_1", "step_2", "step_3", "music",
-                                              "hum"});
+        lists.lists.emplace_back("sound", std::vector<std::string>{"beep", "step_1", "step_2",
+                                                                   "step_3", "music", "hum"});
         app.world().insert_resource(std::move(lists));
         const auto* table = app.world().resource<ge::app::FieldTable>();
         REQUIRE(table != nullptr);
@@ -212,7 +211,7 @@ TEST_CASE("sound: Loops of one sound make one, which goes on when one of them go
     scene.app.run_frames(3);
     REQUIRE(scene.audio->started().size() == 1U);
     CHECK(scene.audio->started()[0].volume == 1.0F); // the loudest
-    CHECK(scene.app.world().despawn(first)); // a scene ends, the next one wants it too
+    CHECK(scene.app.world().despawn(first));         // a scene ends, the next one wants it too
     scene.app.run_frames(3);
     CHECK(scene.audio->started().size() == 1U);
     CHECK(scene.audio->started()[0].volume == 0.5F);

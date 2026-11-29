@@ -104,7 +104,7 @@ TEST_CASE("barrier2d: a bubble grows while the caster works and is raised when i
     CHECK(std::abs(app.world().get<reserve::Reserve>(stock)->amount - 50.0F) < 0.05F);
     CHECK(app.world().get<barrier2d::Caster>(hand)->radius == 0.0F);
     hold(app, hand, 31); // 50 more: the 50 left pay for it
-    hold(app, hand, 1); // 20 more: refused
+    hold(app, hand, 1);  // 20 more: refused
     CHECK(raised(app).size() == 2U);
     CHECK(app.world().get<barrier2d::Caster>(hand)->refused == 1U);
 }

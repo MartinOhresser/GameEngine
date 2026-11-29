@@ -45,8 +45,7 @@ void follow(ecs::World& world) {
         const ecs::Entity from = holder(tags, entity, bind.from);
         const ecs::Entity onto = holder(tags, entity, bind.onto);
         if (source == nullptr || target == nullptr || source->component->read == nullptr ||
-            target->component->write == nullptr || !world.is_alive(from) ||
-            !world.is_alive(onto)) {
+            target->component->write == nullptr || !world.is_alive(from) || !world.is_alive(onto)) {
             return;
         }
         const auto value = source->component->read(world, from, source->field);
