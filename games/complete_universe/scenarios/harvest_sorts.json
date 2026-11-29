@@ -30,5 +30,7 @@
     "harvest_bubble_white_appears.sound.OnChange.plays == 1",
     "harvest_bubble_earth.sound.OnChange.plays == 1",
     "harvest_bubble_goes.sound.OnChange.plays == 1",
+    // The ground it digs under the fossil is heard too.
+    "harvest_bubble_ground.sound.Repeat.plays >= 1",
   ],
 }

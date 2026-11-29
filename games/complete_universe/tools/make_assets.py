@@ -4965,7 +4965,8 @@ def scene_sounds(name, entities):
         if tag not in tags:
             continue
         # The harvest is the Black and the White at once: their sounds, half as loud; one of the
-        # three earth sounds only when it takes in a thing (Martin, 29 November 2026).
+        # three earth sounds only when it takes in something solid: a stone, a fossil, a deposit
+        # (swallowed), or the ground (Martin, 29 November 2026).
         radius = {"source": tag, "field": "attractor2d.Attractor.radius", "crosses": True,
                   "at": 0.5, "pitch_spread": 0.04}
         reach = tags[tag]["components"]["attractor2d.Attractor"].get("max_radius", 80)
@@ -4974,6 +4975,11 @@ def scene_sounds(name, entities):
                 "sound": "earth_1", "variants": 3, "source": tag,
                 "field": "attractor2d.Attractor.swallowed", "volume": 0.7,
                 "pitch_spread": 0.08}}},
+            # ... and while it takes in the ground (cells carved this tick), again and again.
+            {"name": f"{tag}_ground", "components": {"sound.Repeat": {
+                "sound": "earth_1", "variants": 3, "source": tag,
+                "field": "terrain2d.Digger.last", "low": 0.5, "every": 0.45,
+                "volume": 0.6, "pitch_spread": 0.08}}},
             {"name": f"{tag}_black_appears", "components": {"sound.OnChange": {
                 "sound": "blackhole_spawn", "volume": 0.35, **radius}}},
             {"name": f"{tag}_white_appears", "components": {"sound.OnChange": {

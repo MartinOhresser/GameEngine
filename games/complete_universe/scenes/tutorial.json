@@ -22005,6 +22005,21 @@
       }
     },
     {
+      "name": "harvest_bubble_ground",
+      "components": {
+        "sound.Repeat": {
+          "sound": "earth_1",
+          "variants": 3,
+          "source": "harvest_bubble",
+          "field": "terrain2d.Digger.last",
+          "low": 0.5,
+          "every": 0.45,
+          "volume": 0.6,
+          "pitch_spread": 0.08
+        }
+      }
+    },
+    {
       "name": "harvest_bubble_black_appears",
       "components": {
         "sound.OnChange": {
@@ -22076,6 +22091,21 @@
           "source": "demo_harvest",
           "field": "attractor2d.Attractor.swallowed",
           "volume": 0.7,
+          "pitch_spread": 0.08
+        }
+      }
+    },
+    {
+      "name": "demo_harvest_ground",
+      "components": {
+        "sound.Repeat": {
+          "sound": "earth_1",
+          "variants": 3,
+          "source": "demo_harvest",
+          "field": "terrain2d.Digger.last",
+          "low": 0.5,
+          "every": 0.45,
+          "volume": 0.6,
           "pitch_spread": 0.08
         }
       }
