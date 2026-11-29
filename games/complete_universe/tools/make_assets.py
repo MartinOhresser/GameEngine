@@ -2375,20 +2375,33 @@ def buried(ground_y, width):
 def inventory():
     """The inventory (GDD §7): the inventory key shows, above the body, a bubble for the matter
     and one for the carbon, as big as there is of it."""
+    # How far out they are (its x: 0 in him, 1 out), settling towards the toggle (D33).
     made = [entity("inventory", 0, 0, {"tag.Tag": {"tag": "inventory"},
-                                       "toggle.Toggle": {"action": "inventory"}})]
+                                       "toggle.Toggle": {"action": "inventory"},
+                                       "tween2d.Settle": {"field": "transform2d.Position.x",
+                                                            "toward": 0, "rate": 0.14}}),
+            bind("inventory_goes", "inventory", "toggle.Toggle.on", "tween2d.Settle.toward",
+                 0, 1, 0, 1, 1, onto="inventory")]
     for index, (kind, side) in enumerate((("matter", 1), ("carbon", -1))):
         name = f"{kind}_bubble"
         made.append(entity(name, 0, 0, {
             "tag.Tag": {"tag": name},
-            "transform2d.Hidden": {},
-            "toggle.ShownBy": {"toggle": "inventory"},
-            "sprite2d.Sprite": {"atlas": "inventory", "frame": index, "width": 64,
-                                "height": 64, "layer": LAYERS["hero"] + 6, "unlit": True},
+            "sprite2d.Sprite": {"atlas": "inventory", "frame": index, "width": 0,
+                                "height": 0, "alpha": 0, "layer": LAYERS["hero"] + 6,
+                                "unlit": True},
             "transform2d.Scale": {"factor": 1},
-            "follow2d.Follow": {"target": "hero", "offset_x": side * 36, "offset_y": -84,
-                                "stiffness": 0.25, "wave_y": 3, "wave_period": 2.2},
+            "follow2d.Follow": {"target": "hero", "offset_x": 0, "offset_y": -10,
+                                "stiffness": 0.6, "wave_y": 3, "wave_period": 2.2},
         }))
+        # Out of his chest, up over his shoulder; back in the same way.
+        for field, out_low, out_high, power in (
+                ("follow2d.Follow.offset_x", 0, side * 36, 1),
+                ("follow2d.Follow.offset_y", -10, -84, 1),
+                ("sprite2d.Sprite.width", 8, 64, 0.7), ("sprite2d.Sprite.height", 8, 64, 0.7),
+                ("sprite2d.Sprite.alpha", 0, 255, 0.5)):
+            made.append(bind(f"{name}_{field.split('.')[-1]}", "inventory",
+                             "transform2d.Position.x", field, 0, 1, out_low, out_high, power,
+                             onto=name))
         made.append(bind(f"{kind}_fills", kind, "reserve.Reserve.fill",
                          "transform2d.Scale.factor", 0, 1, 0.15, 1, 0.5, onto=name))
     return made
@@ -2817,7 +2830,7 @@ TUTORIAL = [
     ("landing", "start", 0, 0),
     ("entity_show", "demo", 5, 2),
     ("entity_black", "demo", 4, 1.5),
-    ("entity_white", "demo", 4, 1.5),
+    ("entity_white", "demo", 5.5, 1),
     ("entity_balance", "demo", 4, 2),
     ("black_show", "demo", 4, 1.5),
     ("black", "test", 0, 0),
@@ -2955,24 +2968,53 @@ def seconds(value):
     return round(value * 60)
 
 
+LETTERS_A_SECOND = 40  # the texts of the tutorial are written this fast (D33)
+TITLE_FROM = 30  # ticks into a step before its title is written (the camera may come close first)
+
+
+def wrapped(line):
+    """A step's line as it is shown, cut into lines."""
+    return "\n".join(textwrap.wrap(line, TEXT_WIDTH))
+
+
+def writing(step):
+    """When the title and the line of step are written, in ticks from its start:
+    ((title from, title to, its letters), (line from, line to, its letters))."""
+    title, line = TEXTS[step]
+    per = 60 / LETTERS_A_SECOND
+    title_n = len(title)
+    line_n = len(wrapped(line).replace("\n", ""))
+    title_to = TITLE_FROM + round(title_n * per)
+    line_from = title_to + 12
+    return ((TITLE_FROM, title_to, title_n), (line_from, line_from + round(line_n * per), line_n))
+
+
+def written_at(step):
+    """Seconds into step when its text is all written (0 for a step without text)."""
+    return writing(step)[1][1] / 60 if step in TEXTS else 0
+
+
 def step_texts():
-    """The title and the line of each step, shown during it, coming softly as it starts (the
-    camera may come close first)."""
+    """The title and the line of each step, shown during it, written letter by letter as it
+    starts (D33), not over the pause menu."""
     made = []
     for step in TEXTS:
-        for part, y, size, alpha, delay in (("title", SCREEN_H - 196, 50, 240, 30),
-                                            ("line", SCREEN_H - 100, 32, 215, 45)):
+        for (part, y, size, alpha), (start, end, letters) in zip(
+                (("title", SCREEN_H - 196, 50, 240), ("line", SCREEN_H - 100, 32, 215)),
+                writing(step)):
             name = f"text_{step}_{part}"
             made += [
                 entity(name, SCREEN_W / 2, y, {
                     "tag.Tag": {"tag": name},
                     "text2d.Text": {"string": f"tutorial.{step}.{part}", "font": "font",
                                     "size": size, "pivot_x": 0.5, "pivot_y": 0.5,
-                                    "screen": True, "alpha": 0},
+                                    "screen": True, "alpha": alpha, "letters": 0,
+                                    "in_pause": False},
                     "phase.ShowIn": {"phases": [step]},
                     "transform2d.Hidden": {}}),
-                track(f"{name}_comes", name, "text2d.Text.alpha",
-                      [(0, 0), (delay, 0), (delay + 30, alpha)], start=BEGINS[step]),
+                track(f"{name}_writes", name, "text2d.Text.letters",
+                      [(0, 0), (start, 0), (end, letters + 0.5)], start=BEGINS[step],
+                      smooth=False),
             ]
     return made
 
@@ -3145,15 +3187,14 @@ def demonstrations():
         glows("white_half", "entity_white", 0.2, 1.6),
         demo_barrier("demo_self", LANDING_X, STAND_Y, radius=66),
         demo_barrier("demo_guard", 470, GROUND_Y - 14, radius=32),
-        at("entity_white", 1.2, "self_up"), at("entity_white", 2.4, "self_down"),
-        at("entity_white", 2.7, "guard_up"), at("entity_white", 3.9, "guard_down"),
+        # Each barrier stays up nearly two seconds (D33).
+        at("entity_white", 1.0, "self_up"), at("entity_white", 2.9, "self_down"),
+        at("entity_white", 3.2, "guard_up"), at("entity_white", 5.1, "guard_down"),
         on("self_up", "self_up", "demo_self", "barrier2d.Barrier.up", 1),
         on("self_down", "self_down", "demo_self", "barrier2d.Barrier.up", 0),
         on("guard_up", "guard_up", "demo_guard", "barrier2d.Barrier.up", 1),
         on("guard_down", "guard_down", "demo_guard", "barrier2d.Barrier.up", 0),
     ]
-    # His two reserves.
-    made += inventory_shown("entity_balance")
     # A black hole swallows a few things.
     made += hole_entity("demo_black", 920, GROUND_Y - 34, "black_show", 30, 60, ["rock"])
     # One held: it grows, and wears matter as it grows (seen in his reserves).
@@ -3290,55 +3331,97 @@ def awakenings():
     return made
 
 
-CONTINUE_AFTER = 1.5  # seconds after a test is done before the next step (D32)
+CONTINUE_AFTER = 1.5  # seconds the praise is shown before the next step (D32, D33)
 # The tests and the step each one is (their watches raise "<step>_ok").
 TESTS = [step for step, kind, *_ in TUTORIAL if kind == "test" and step != "departure"]
+# A test done, what is still going on must end before the praise (D33): (tag, field, at most)
+# the watched number falls to; "<step>_finished" then.
+FINISH = {
+    "black": ("hand_right", "loadout.Hand.acting", 0),  # the button let go
+    "black_charge_test": ("hand_right", "loadout.Hand.acting", 0),
+    "jump": ("hero", "jump.Jumper.since_ground", 0.05),  # back on the ground
+}
+PRAISES = ["Très bien !", "Super !", "Exactement !", "Parfait !", "Bravo !"]
 PACE_ACTIONS = ["continue"] + [f"{step}_ready" for step, kind, *_ in TUTORIAL
-                               if kind == "demo"] + [f"{step}_ok" for step in TESTS]
+                               if kind == "demo"] + [f"{step}_ok" for step in TESTS] + [
+                                   f"{step}_finished" for step in FINISH]
+
+
+def finished(step):
+    """The action raised once the test step is done and over."""
+    return f"{step}_finished" if step in FINISH else f"{step}_ok"
+
+
+def ready_at(step, shown):
+    """Seconds into a demonstration before it may be passed: its text written, and what it
+    shows (D33)."""
+    return max(shown, written_at(step))
 
 
 def pacing():
-    """The pace of the steps (D32). A demonstration goes on until the player presses continue
-    (Enter): its seconds and its pause past, the hint says so; pressed earlier, it passes the
-    demonstration. A test done, the next step comes a moment after (CONTINUE_AFTER), or at once
-    with continue."""
+    """The pace of the steps (D32, D33). A demonstration goes on until the player presses any
+    key or button (continue), once its text is written and what it shows is over: "Passer"
+    says so; pressed before, nothing. During a demonstration the hands do nothing (a click
+    goes on, it makes no black hole nor barrier). A test done and over (FINISH), a praise is
+    shown, and the next step comes a moment after (CONTINUE_AFTER)."""
     made = [
         entity("continue_hint", SCREEN_W - 48, SCREEN_H - 40, {
             "tag.Tag": {"tag": "continue_hint"},
-            "text2d.Text": {"string": "tutorial.continue", "font": "font", "size": 26,
-                            "pivot_x": 1, "pivot_y": 0.5, "screen": True, "alpha": 0}}),
+            "text2d.Text": {"string": "tutorial.continue", "font": "font", "size": 28,
+                            "pivot_x": 1, "pivot_y": 0.5, "screen": True, "alpha": 0,
+                            "in_pause": False}}),
         # Counts the seconds since a test was done; far back while none is.
         entity("settle", HOLD_OFF, 0, {"tag.Tag": {"tag": "settle"},
                                        "transform2d.Velocity": {"x": 1}}),
     ]
-    for step, kind, shown, pause in TUTORIAL:
+    hands = (("hand_left", "hand_left"), ("hand_right", "hand_right"))
+    for index, (step, kind, shown, _) in enumerate(TUTORIAL):
         if kind == "demo":
+            passes = f"{step}_continues"
             made += [
                 on(f"{step}_clock", BEGINS[step], "clock", "transform2d.Position.x", 0),
                 watch(f"{step}_demo_watch", step, "clock", "transform2d.Position.x",
-                      f"{step}_ready", shown + pause, inside=True),
+                      f"{step}_ready", ready_at(step, shown), inside=True),
                 on(f"{step}_hint", f"{step}_ready", "continue_hint", "text2d.Text.alpha", 210),
-                {"name": f"{step}_continues", "components": {
-                    "rules.Press": {"start": "continue", "action": ENDS[step], "ticks": 1},
-                    "phase.ActiveIn": {"phases": [step]}, "transform2d.Disabled": {}}},
-            ]
-        if step in TESTS:
-            skip = f"{step}_skip"
-            made += [
-                on(f"{step}_settles", f"{step}_ok", "settle", "transform2d.Position.x", 0),
-                on(f"{step}_hint", f"{step}_ok", "continue_hint", "text2d.Text.alpha", 210),
-                watch(f"{step}_settled", step, "settle", "transform2d.Position.x", ENDS[step],
-                      CONTINUE_AFTER),
-                # continue passes the wait, once the test is done (before, it does nothing).
-                tagged({"name": skip, "components": {
+                # continue passes it once ready (before, it does nothing).
+                tagged({"name": passes, "components": {
                     "rules.Press": {"start": "locked", "action": ENDS[step], "ticks": 1},
-                    "phase.ActiveIn": {"phases": [step]}, "transform2d.Disabled": {}}}, skip),
-                on(f"{step}_skippable", f"{step}_ok", skip, "rules.Press.start",
+                    "phase.ActiveIn": {"phases": [step]}, "transform2d.Disabled": {}}}, passes),
+                on(f"{step}_passable", f"{step}_ready", passes, "rules.Press.start",
                    ACTIONS.index("continue")),
             ]
-        if step in ENDS:
+            made += [on(f"{step}_{hand}_rests", BEGINS[step], hand, "loadout.Hand.trigger",
+                        ACTIONS.index("locked")) for hand, _ in hands]
+        if kind == "test":
+            made += [on(f"{step}_{hand}_works", BEGINS[step], hand, "loadout.Hand.trigger",
+                        ACTIONS.index(trigger)) for hand, trigger in hands]
+        if step in FINISH:
+            source, field, most = FINISH[step]
+            over = f"{step}_over"
+            made += [tagged(watch(over, step, source, field, f"{step}_finished", high=-1), over),
+                     on(f"{step}_watched", f"{step}_ok", over, "rules.Watch.max", most)]
+        if step in TESTS:
+            praise = f"praise_{step}"
+            made += [
+                entity(praise, SCREEN_W / 2, SCREEN_H - 300, {
+                    "tag.Tag": {"tag": praise},
+                    "text2d.Text": {"string": f"tutorial.praise.{index % len(PRAISES)}",
+                                    "font": "font", "size": 54, "pivot_x": 0.5,
+                                    "pivot_y": 0.5, "screen": True, "alpha": 0,
+                                    "red": 255, "green": 236, "blue": 190, "in_pause": False},
+                    "transform2d.Scale": {"factor": 1},
+                    "phase.ShowIn": {"phases": [step]}, "transform2d.Hidden": {}}),
+                on(f"{praise}_shows", finished(step), praise, "text2d.Text.alpha", 240),
+                track(f"{praise}_pops", praise, "transform2d.Scale.factor",
+                      [(0, 0.6), (10, 1.12), (20, 1)], start=finished(step)),
+                on(f"{step}_settles", finished(step), "settle", "transform2d.Position.x", 0),
+                watch(f"{step}_settled", step, "settle", "transform2d.Position.x", ENDS[step],
+                      CONTINUE_AFTER),
+            ]
+        if kind == "demo":
             made.append(on(f"{step}_hint_off", ENDS[step], "continue_hint",
                            "text2d.Text.alpha", 0))
+        if step in ENDS:
             if step in TESTS:
                 made.append(on(f"{step}_unsettles", ENDS[step], "settle",
                                "transform2d.Position.x", HOLD_OFF))
@@ -3532,7 +3615,11 @@ def tutorial(arrival=False):
                                     (5400, surface_at(5400)), (6100, surface_at(6100)))):
         things += deposit(f"deposit_{index + 1}", x, y)
     # Early on the reserves cannot fall below a quarter: nothing to lose before learning.
-    return (arrival_sky_end(sky_entity(), arrival) + far_planes(scenery(GROUND_Y), arrival) +
+    planes = scenery(GROUND_Y)
+    alphas = {item["name"]: item["components"]["sprite2d.Sprite"].get("alpha", 255)
+              for item in planes if item["name"] in FAR_PLANES}
+    planes = far_planes(planes, arrival)
+    return (arrival_sky_end(sky_entity(), arrival) + planes +
             [ground, back] + shapes +
             things +
             [falling_now(hero_entity(LANDING_X, ARRIVAL_Y if arrival else 220, locked=True,
@@ -3543,7 +3630,19 @@ def tutorial(arrival=False):
             inventory() + jump_hole() +
             death(watch_story=True) + reserves(matter=80, carbon=80, floor=25) +
             story(ARRIVAL_FALL if arrival else 0) + landing(arrival) + awakenings() +
-            demonstrations() + pause_menu() + departure())
+            demonstrations() + pause_menu() + departure() + planes_go(planes, alphas))
+
+
+def planes_go(planes, alphas):
+    """Out of the atmosphere, the planes of the planet's surface fade out (D33): in space only
+    the sky is left. (Played after what brings them in, so these win.)"""
+    made = []
+    for item in planes:
+        if item["name"] in alphas:
+            tag = item["components"].setdefault("tag.Tag", {"tag": item["name"]})["tag"]
+            made.append(track(f"{item['name']}_goes", tag, "sprite2d.Sprite.alpha",
+                              [(0, alphas[item["name"]]), (90, 0)], start="departure_done"))
+    return made
 
 
 FAR_PLANES = ["mountains", "mist_far", "mist_near", "ground_far", "hills_far",
@@ -3651,10 +3750,11 @@ def departure():
                             "alpha": 0, "additive": True, "unlit": True},
         "transform2d.Scale": {"factor": 0.75},
         "follow2d.Follow": {"target": "next_planet", "stiffness": 1}})
-    to_follow = entity("to_follow", SCREEN_W / 2, SCREEN_H - 150, {
+    # At the top: the texts of the last step stay at the bottom (D33).
+    to_follow = entity("to_follow", SCREEN_W / 2, 150, {
         "tag.Tag": {"tag": "to_follow"},
         "text2d.Text": {"string": "tutorial.next", "font": "font", "size": 44, "pivot_x": 0.5,
-                        "pivot_y": 0.5, "screen": True, "alpha": 0}})
+                        "pivot_y": 0.5, "screen": True, "alpha": 0, "in_pause": False}})
     pull = entity("space_hole", 0, 0, {
         "tag.Tag": {"tag": "space_hole"},
         "sprite2d.Sprite": {"atlas": "black_hole", "width": 2, "height": 2,
@@ -4248,7 +4348,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "black_half", "white_half", "demo_spark", "demo_self", "demo_guard", "demo_charge",
         "demo_small", "demo_big", "falling_1", "falling_2", "falling_3", "demo_bridge",
         "demo_dig", "platform", "barrier", "carbon_glimpse", "orbit_watch", "continue_hint",
-        "settle", *[f"{step}_skip" for step in TESTS], "demo_black", "demo_harvest", "demo_bubble", "demo_wall", "hero", "hero_dust", "white_sparks", "black_hole_chips", "harvest_bubble_chips", "camera", "matter", "carbon", "black_hole", "white_caster", "harvest_bubble",
+        "settle", *[f"praise_{step}" for step in TESTS], *[f"{step}_continues" for step, kind, *_ in TUTORIAL if kind == "demo"], *[f"{step}_over" for step in FINISH], "demo_black", "demo_harvest", "demo_bubble", "demo_wall", "hero", "hero_dust", "white_sparks", "black_hole_chips", "harvest_bubble_chips", "camera", "matter", "carbon", "black_hole", "white_caster", "harvest_bubble",
         "harvest_key", "ground_carbon", "inventory", "matter_bubble", "carbon_bubble",
         "jump_hole", "dead", "kit", "hand_left", "hand_right", "story", "clock", "stars_1",
         "stars_2", "stars_3", "stars_4", "sky", "hold", "space_hole", "world_speed", "gas", "gas_colour", "births", "ash",
@@ -4332,9 +4432,11 @@ def write_strings():
     entries = {}
     for step, (title, line) in TEXTS.items():
         entries[f"tutorial.{step}.title"] = title
-        entries[f"tutorial.{step}.line"] = "\n".join(textwrap.wrap(line, TEXT_WIDTH))
+        entries[f"tutorial.{step}.line"] = wrapped(line)
     entries["tutorial.next"] = "À suivre…"
-    entries["tutorial.continue"] = "Entrée : continuer"
+    entries["tutorial.continue"] = "Passer"
+    for index, praise in enumerate(PRAISES):
+        entries[f"tutorial.praise.{index}"] = praise
     entries.update({"menu.title": "COMPLETE UNIVERSE", "menu.play": "Jouer",
                     "menu.quit": "Quitter", "menu.pause": "Pause", "menu.resume": "Reprendre",
                     "menu.leave": "Retour au titre"})
@@ -4422,6 +4524,15 @@ def write_pictures():
     save_font()
 
 
+def write_demo_ready():
+    """The seconds after which each demonstration may be passed, for the scenario that plays
+    the whole tutorial (tutorial_through/generate.py)."""
+    ready = {step: ready_at(step, shown) for step, kind, shown, _ in TUTORIAL if kind == "demo"}
+    with open(os.path.join(HERE, "tutorial_through", "demo_ready.json"), "w") as out:
+        json.dump(ready, out, indent=1)
+        out.write("\n")
+
+
 def main():
     import sys
     only_scenes = "--scenes" in sys.argv
@@ -4431,6 +4542,7 @@ def main():
     write_prefabs()
     write_strings()
     write_scenes()
+    write_demo_ready()
 
 
 if __name__ == "__main__":

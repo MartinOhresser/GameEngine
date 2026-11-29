@@ -54,18 +54,17 @@ SEGMENTS = {
                    (260, "move_x", 0)],
 }
 
-# The demonstrations (seconds shown and of pause, D31): Enter once they are past (D32).
-DEMOS = {"entity_show": 7, "entity_black": 5.5, "entity_white": 5.5, "entity_balance": 6,
-         "black_show": 5.5, "black_charge": 5.5, "white_show": 5.5, "white_cost": 5.5,
-         "white_protect_show": 6, "harvest_show": 7, "inventory": 4.5, "walk_show": 4,
-         "jump_show": 5.5, "obstacles": 4.5, "lack_white": 6, "lack_black": 6,
-         "after_death": 6, "orbit": 5.5}
+# The demonstrations: continue once each may be passed (D32, D33; written by make_assets.py).
+DEMOS = json.load(open("games/complete_universe/tools/tutorial_through/demo_ready.json"))
 ALL = json.load(open("games/complete_universe/tools/tutorial_through/all_starts.json"))
 for step, seconds in DEMOS.items():
     if step in ALL:
         SEGMENTS.setdefault(step, [])
-        SEGMENTS[step] += [(round(seconds * 60) + 8, "continue", 1),
-                           (round(seconds * 60) + 9, "continue", 0)]
+        # Again a second and two later: a demonstration in slow motion (the jump) is ready
+        # later; pressed in the next step, before it is ready, it does nothing.
+        for late in (4, 64, 124):
+            SEGMENTS[step] += [(round(seconds * 60) + late, "continue", 1),
+                               (round(seconds * 60) + late + 1, "continue", 0)]
 STARTS = dict(ALL, **STARTS)
 
 inputs = []
@@ -93,7 +92,12 @@ else:
         "// He is shown, seen close: his two halves, his reserves.",
         {"at": s["entity_show"] + 60, "check": "camera.camera2d.Camera.zoom > 2.5"},
         {"at": s["entity_white"] + 100, "check": "demo_self.barrier2d.Barrier.up == true"},
-        {"at": s["entity_balance"] + 60, "check": "inventory.toggle.Toggle.on == true"},
+        {"at": s["black_charge"] + 60, "check": "inventory.toggle.Toggle.on == true"},
+        {"at": s["black_charge"] + 60, "check": "matter_bubble.sprite2d.Sprite.alpha > 200"},
+        {"at": s["white_show"] + 60, "check": "matter_bubble.sprite2d.Sprite.alpha < 20"},
+        "// A test done and over, a praise, then the next step.",
+        {"at": s["white_cost"] - 20, "check": "praise_white.text2d.Text.alpha > 200"},
+        {"at": s["black_charge"] - 20, "check": "hand_right.loadout.Hand.acting == false"},
         "// The black shown: a black hole swallows a rock by itself; then the player's turn.",
         {"at": s["black"] - 6, "check": "rock_demo gone"},
         "// The black held grows (and wears matter); the player holds it.",
@@ -116,6 +120,7 @@ else:
         {"at": s["departure"] + 560, "check": "hero.transform2d.Position.y > 600"},
         {"at": s["orbit"] + 10, "check": "hero.sprite2d.Animator.set == 1"},
         {"at": s["orbit"] + 30, "check": "ground gone"},
+        {"at": s["orbit"] + 30, "check": "mountains.sprite2d.Sprite.alpha == 0"},
         "// He is shown how to fly, then flies to the platform; then 'to be continued'.",
         {"at": s["orbit"] + 50, "check": "hero.transform2d.Velocity.x > 50"},
         {"at": s["orbit_test"] + 120, "check": "hero.sprite2d.Animator.clip == 104"},

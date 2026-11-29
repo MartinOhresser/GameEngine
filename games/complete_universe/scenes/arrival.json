@@ -6738,6 +6738,27 @@
         },
         "toggle.Toggle": {
           "action": "inventory"
+        },
+        "tween2d.Settle": {
+          "field": "transform2d.Position.x",
+          "toward": 0,
+          "rate": 0.14
+        }
+      }
+    },
+    {
+      "name": "inventory_goes",
+      "components": {
+        "bind.Bind": {
+          "source": "toggle.Toggle.on",
+          "from": "inventory",
+          "target": "tween2d.Settle.toward",
+          "onto": "inventory",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
         }
       }
     },
@@ -6751,15 +6772,12 @@
         "tag.Tag": {
           "tag": "matter_bubble"
         },
-        "transform2d.Hidden": {},
-        "toggle.ShownBy": {
-          "toggle": "inventory"
-        },
         "sprite2d.Sprite": {
           "atlas": "inventory",
           "frame": 0,
-          "width": 64,
-          "height": 64,
+          "width": 0,
+          "height": 0,
+          "alpha": 0,
           "layer": 16,
           "unlit": true
         },
@@ -6768,11 +6786,91 @@
         },
         "follow2d.Follow": {
           "target": "hero",
-          "offset_x": 36,
-          "offset_y": -84,
-          "stiffness": 0.25,
+          "offset_x": 0,
+          "offset_y": -10,
+          "stiffness": 0.6,
           "wave_y": 3,
           "wave_period": 2.2
+        }
+      }
+    },
+    {
+      "name": "matter_bubble_offset_x",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "follow2d.Follow.offset_x",
+          "onto": "matter_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 36,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "matter_bubble_offset_y",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "follow2d.Follow.offset_y",
+          "onto": "matter_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": -10,
+          "out_high": -84,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "matter_bubble_width",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.width",
+          "onto": "matter_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 8,
+          "out_high": 64,
+          "power": 0.7
+        }
+      }
+    },
+    {
+      "name": "matter_bubble_height",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.height",
+          "onto": "matter_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 8,
+          "out_high": 64,
+          "power": 0.7
+        }
+      }
+    },
+    {
+      "name": "matter_bubble_alpha",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "matter_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "power": 0.5
         }
       }
     },
@@ -6802,15 +6900,12 @@
         "tag.Tag": {
           "tag": "carbon_bubble"
         },
-        "transform2d.Hidden": {},
-        "toggle.ShownBy": {
-          "toggle": "inventory"
-        },
         "sprite2d.Sprite": {
           "atlas": "inventory",
           "frame": 1,
-          "width": 64,
-          "height": 64,
+          "width": 0,
+          "height": 0,
+          "alpha": 0,
           "layer": 16,
           "unlit": true
         },
@@ -6819,11 +6914,91 @@
         },
         "follow2d.Follow": {
           "target": "hero",
-          "offset_x": -36,
-          "offset_y": -84,
-          "stiffness": 0.25,
+          "offset_x": 0,
+          "offset_y": -10,
+          "stiffness": 0.6,
           "wave_y": 3,
           "wave_period": 2.2
+        }
+      }
+    },
+    {
+      "name": "carbon_bubble_offset_x",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "follow2d.Follow.offset_x",
+          "onto": "carbon_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": -36,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "carbon_bubble_offset_y",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "follow2d.Follow.offset_y",
+          "onto": "carbon_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": -10,
+          "out_high": -84,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "carbon_bubble_width",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.width",
+          "onto": "carbon_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 8,
+          "out_high": 64,
+          "power": 0.7
+        }
+      }
+    },
+    {
+      "name": "carbon_bubble_height",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.height",
+          "onto": "carbon_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 8,
+          "out_high": 64,
+          "power": 0.7
+        }
+      }
+    },
+    {
+      "name": "carbon_bubble_alpha",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "carbon_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "power": 0.5
         }
       }
     },
@@ -7695,11 +7870,12 @@
         "text2d.Text": {
           "string": "tutorial.continue",
           "font": "font",
-          "size": 26,
+          "size": 28,
           "pivot_x": 1,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 0,
+          "in_pause": false
         }
       }
     },
@@ -7715,17 +7891,6 @@
         },
         "transform2d.Velocity": {
           "x": 1
-        }
-      }
-    },
-    {
-      "name": "landing_hint_off",
-      "components": {
-        "rules.OnAction": {
-          "action": "landing_done",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 0
         }
       }
     },
@@ -7748,7 +7913,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "entity_show_ready",
-          "min": 7,
+          "min": 5,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -7774,7 +7939,7 @@
       "name": "entity_show_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "entity_show_done",
           "ticks": 1
         },
@@ -7783,7 +7948,43 @@
             "entity_show"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "entity_show_continues"
+        }
+      }
+    },
+    {
+      "name": "entity_show_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_show_ready",
+          "source": "entity_show_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "entity_show_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "landing_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "entity_show_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "landing_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -7816,7 +8017,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "entity_black_ready",
-          "min": 5.5,
+          "min": 4,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -7842,7 +8043,7 @@
       "name": "entity_black_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "entity_black_done",
           "ticks": 1
         },
@@ -7851,7 +8052,43 @@
             "entity_black"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "entity_black_continues"
+        }
+      }
+    },
+    {
+      "name": "entity_black_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_black_ready",
+          "source": "entity_black_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "entity_black_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_show_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "entity_black_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_show_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -7910,7 +8147,7 @@
       "name": "entity_white_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "entity_white_done",
           "ticks": 1
         },
@@ -7919,7 +8156,43 @@
             "entity_white"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "entity_white_continues"
+        }
+      }
+    },
+    {
+      "name": "entity_white_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_white_ready",
+          "source": "entity_white_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "entity_white_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_black_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "entity_white_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_black_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -7952,7 +8225,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "entity_balance_ready",
-          "min": 6,
+          "min": 4,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -7978,7 +8251,7 @@
       "name": "entity_balance_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "entity_balance_done",
           "ticks": 1
         },
@@ -7987,7 +8260,43 @@
             "entity_balance"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "entity_balance_continues"
+        }
+      }
+    },
+    {
+      "name": "entity_balance_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_balance_ready",
+          "source": "entity_balance_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "entity_balance_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_white_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "entity_balance_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_white_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -8020,7 +8329,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "black_show_ready",
-          "min": 5.5,
+          "min": 4,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -8046,7 +8355,7 @@
       "name": "black_show_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "black_show_done",
           "ticks": 1
         },
@@ -8055,7 +8364,43 @@
             "black_show"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "black_show_continues"
+        }
+      }
+    },
+    {
+      "name": "black_show_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_show_ready",
+          "source": "black_show_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "black_show_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_balance_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "black_show_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_balance_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -8070,24 +8415,130 @@
       }
     },
     {
-      "name": "black_settles",
+      "name": "black_hand_left_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_show_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 5
+        }
+      }
+    },
+    {
+      "name": "black_hand_right_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_show_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 6
+        }
+      }
+    },
+    {
+      "name": "black_over",
+      "components": {
+        "rules.Watch": {
+          "source": "hand_right",
+          "own": false,
+          "field": "loadout.Hand.acting",
+          "action": "black_finished",
+          "max": -1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "black"
+          ]
+        },
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "black_over"
+        }
+      }
+    },
+    {
+      "name": "black_watched",
       "components": {
         "rules.OnAction": {
           "action": "black_ok",
-          "source": "settle",
-          "field": "transform2d.Position.x",
+          "source": "black_over",
+          "field": "rules.Watch.max",
           "value": 0
         }
       }
     },
     {
-      "name": "black_hint",
+      "name": "praise_black",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 780
+        },
+        "tag.Tag": {
+          "tag": "praise_black"
+        },
+        "text2d.Text": {
+          "string": "tutorial.praise.1",
+          "font": "font",
+          "size": 54,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 236,
+          "blue": 190,
+          "in_pause": false
+        },
+        "transform2d.Scale": {
+          "factor": 1
+        },
+        "phase.ShowIn": {
+          "phases": [
+            "black"
+          ]
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "praise_black_shows",
       "components": {
         "rules.OnAction": {
-          "action": "black_ok",
-          "source": "continue_hint",
+          "action": "black_finished",
+          "source": "praise_black",
           "field": "text2d.Text.alpha",
-          "value": 210
+          "value": 240
+        }
+      }
+    },
+    {
+      "name": "praise_black_pops",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Scale.factor",
+          "onto": "praise_black",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0.6,
+          "t1": 10,
+          "v1": 1.12,
+          "t2": 20,
+          "v2": 1,
+          "start": "black_finished"
+        }
+      }
+    },
+    {
+      "name": "black_settles",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_finished",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": 0
         }
       }
     },
@@ -8107,47 +8558,6 @@
           ]
         },
         "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "black_skip",
-      "components": {
-        "rules.Press": {
-          "start": "locked",
-          "action": "black_done",
-          "ticks": 1
-        },
-        "phase.ActiveIn": {
-          "phases": [
-            "black"
-          ]
-        },
-        "transform2d.Disabled": {},
-        "tag.Tag": {
-          "tag": "black_skip"
-        }
-      }
-    },
-    {
-      "name": "black_skippable",
-      "components": {
-        "rules.OnAction": {
-          "action": "black_ok",
-          "source": "black_skip",
-          "field": "rules.Press.start",
-          "value": 82
-        }
-      }
-    },
-    {
-      "name": "black_hint_off",
-      "components": {
-        "rules.OnAction": {
-          "action": "black_done",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 0
-        }
       }
     },
     {
@@ -8180,7 +8590,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "black_charge_ready",
-          "min": 5.5,
+          "min": 4,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -8206,7 +8616,7 @@
       "name": "black_charge_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "black_charge_done",
           "ticks": 1
         },
@@ -8215,7 +8625,43 @@
             "black_charge"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "black_charge_continues"
+        }
+      }
+    },
+    {
+      "name": "black_charge_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_charge_ready",
+          "source": "black_charge_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "black_charge_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "black_charge_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -8230,24 +8676,130 @@
       }
     },
     {
-      "name": "black_charge_test_settles",
+      "name": "black_charge_test_hand_left_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_charge_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 5
+        }
+      }
+    },
+    {
+      "name": "black_charge_test_hand_right_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_charge_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 6
+        }
+      }
+    },
+    {
+      "name": "black_charge_test_over",
+      "components": {
+        "rules.Watch": {
+          "source": "hand_right",
+          "own": false,
+          "field": "loadout.Hand.acting",
+          "action": "black_charge_test_finished",
+          "max": -1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "black_charge_test"
+          ]
+        },
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "black_charge_test_over"
+        }
+      }
+    },
+    {
+      "name": "black_charge_test_watched",
       "components": {
         "rules.OnAction": {
           "action": "black_charge_test_ok",
-          "source": "settle",
-          "field": "transform2d.Position.x",
+          "source": "black_charge_test_over",
+          "field": "rules.Watch.max",
           "value": 0
         }
       }
     },
     {
-      "name": "black_charge_test_hint",
+      "name": "praise_black_charge_test",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 780
+        },
+        "tag.Tag": {
+          "tag": "praise_black_charge_test"
+        },
+        "text2d.Text": {
+          "string": "tutorial.praise.3",
+          "font": "font",
+          "size": 54,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 236,
+          "blue": 190,
+          "in_pause": false
+        },
+        "transform2d.Scale": {
+          "factor": 1
+        },
+        "phase.ShowIn": {
+          "phases": [
+            "black_charge_test"
+          ]
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "praise_black_charge_test_shows",
       "components": {
         "rules.OnAction": {
-          "action": "black_charge_test_ok",
-          "source": "continue_hint",
+          "action": "black_charge_test_finished",
+          "source": "praise_black_charge_test",
           "field": "text2d.Text.alpha",
-          "value": 210
+          "value": 240
+        }
+      }
+    },
+    {
+      "name": "praise_black_charge_test_pops",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Scale.factor",
+          "onto": "praise_black_charge_test",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0.6,
+          "t1": 10,
+          "v1": 1.12,
+          "t2": 20,
+          "v2": 1,
+          "start": "black_charge_test_finished"
+        }
+      }
+    },
+    {
+      "name": "black_charge_test_settles",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_charge_test_finished",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": 0
         }
       }
     },
@@ -8267,47 +8819,6 @@
           ]
         },
         "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "black_charge_test_skip",
-      "components": {
-        "rules.Press": {
-          "start": "locked",
-          "action": "black_charge_test_done",
-          "ticks": 1
-        },
-        "phase.ActiveIn": {
-          "phases": [
-            "black_charge_test"
-          ]
-        },
-        "transform2d.Disabled": {},
-        "tag.Tag": {
-          "tag": "black_charge_test_skip"
-        }
-      }
-    },
-    {
-      "name": "black_charge_test_skippable",
-      "components": {
-        "rules.OnAction": {
-          "action": "black_charge_test_ok",
-          "source": "black_charge_test_skip",
-          "field": "rules.Press.start",
-          "value": 82
-        }
-      }
-    },
-    {
-      "name": "black_charge_test_hint_off",
-      "components": {
-        "rules.OnAction": {
-          "action": "black_charge_test_done",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 0
-        }
       }
     },
     {
@@ -8340,7 +8851,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "white_show_ready",
-          "min": 5.5,
+          "min": 4,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -8366,7 +8877,7 @@
       "name": "white_show_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "white_show_done",
           "ticks": 1
         },
@@ -8375,7 +8886,43 @@
             "white_show"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "white_show_continues"
+        }
+      }
+    },
+    {
+      "name": "white_show_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_show_ready",
+          "source": "white_show_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "white_show_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_charge_test_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "white_show_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_charge_test_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -8390,6 +8937,91 @@
       }
     },
     {
+      "name": "white_hand_left_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_show_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 5
+        }
+      }
+    },
+    {
+      "name": "white_hand_right_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_show_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 6
+        }
+      }
+    },
+    {
+      "name": "praise_white",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 780
+        },
+        "tag.Tag": {
+          "tag": "praise_white"
+        },
+        "text2d.Text": {
+          "string": "tutorial.praise.0",
+          "font": "font",
+          "size": 54,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 236,
+          "blue": 190,
+          "in_pause": false
+        },
+        "transform2d.Scale": {
+          "factor": 1
+        },
+        "phase.ShowIn": {
+          "phases": [
+            "white"
+          ]
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "praise_white_shows",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_ok",
+          "source": "praise_white",
+          "field": "text2d.Text.alpha",
+          "value": 240
+        }
+      }
+    },
+    {
+      "name": "praise_white_pops",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Scale.factor",
+          "onto": "praise_white",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0.6,
+          "t1": 10,
+          "v1": 1.12,
+          "t2": 20,
+          "v2": 1,
+          "start": "white_ok"
+        }
+      }
+    },
+    {
       "name": "white_settles",
       "components": {
         "rules.OnAction": {
@@ -8397,17 +9029,6 @@
           "source": "settle",
           "field": "transform2d.Position.x",
           "value": 0
-        }
-      }
-    },
-    {
-      "name": "white_hint",
-      "components": {
-        "rules.OnAction": {
-          "action": "white_ok",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 210
         }
       }
     },
@@ -8427,47 +9048,6 @@
           ]
         },
         "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "white_skip",
-      "components": {
-        "rules.Press": {
-          "start": "locked",
-          "action": "white_done",
-          "ticks": 1
-        },
-        "phase.ActiveIn": {
-          "phases": [
-            "white"
-          ]
-        },
-        "transform2d.Disabled": {},
-        "tag.Tag": {
-          "tag": "white_skip"
-        }
-      }
-    },
-    {
-      "name": "white_skippable",
-      "components": {
-        "rules.OnAction": {
-          "action": "white_ok",
-          "source": "white_skip",
-          "field": "rules.Press.start",
-          "value": 82
-        }
-      }
-    },
-    {
-      "name": "white_hint_off",
-      "components": {
-        "rules.OnAction": {
-          "action": "white_done",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 0
-        }
       }
     },
     {
@@ -8500,7 +9080,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "white_cost_ready",
-          "min": 5.5,
+          "min": 4,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -8526,7 +9106,7 @@
       "name": "white_cost_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "white_cost_done",
           "ticks": 1
         },
@@ -8535,7 +9115,43 @@
             "white_cost"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "white_cost_continues"
+        }
+      }
+    },
+    {
+      "name": "white_cost_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_cost_ready",
+          "source": "white_cost_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "white_cost_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "white_cost_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -8568,7 +9184,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "white_protect_show_ready",
-          "min": 6,
+          "min": 4,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -8594,7 +9210,7 @@
       "name": "white_protect_show_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "white_protect_show_done",
           "ticks": 1
         },
@@ -8603,7 +9219,43 @@
             "white_protect_show"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "white_protect_show_continues"
+        }
+      }
+    },
+    {
+      "name": "white_protect_show_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_protect_show_ready",
+          "source": "white_protect_show_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "white_protect_show_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_cost_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "white_protect_show_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_cost_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -8618,6 +9270,91 @@
       }
     },
     {
+      "name": "white_protect_hand_left_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_protect_show_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 5
+        }
+      }
+    },
+    {
+      "name": "white_protect_hand_right_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_protect_show_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 6
+        }
+      }
+    },
+    {
+      "name": "praise_white_protect",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 780
+        },
+        "tag.Tag": {
+          "tag": "praise_white_protect"
+        },
+        "text2d.Text": {
+          "string": "tutorial.praise.3",
+          "font": "font",
+          "size": 54,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 236,
+          "blue": 190,
+          "in_pause": false
+        },
+        "transform2d.Scale": {
+          "factor": 1
+        },
+        "phase.ShowIn": {
+          "phases": [
+            "white_protect"
+          ]
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "praise_white_protect_shows",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_protect_ok",
+          "source": "praise_white_protect",
+          "field": "text2d.Text.alpha",
+          "value": 240
+        }
+      }
+    },
+    {
+      "name": "praise_white_protect_pops",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Scale.factor",
+          "onto": "praise_white_protect",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0.6,
+          "t1": 10,
+          "v1": 1.12,
+          "t2": 20,
+          "v2": 1,
+          "start": "white_protect_ok"
+        }
+      }
+    },
+    {
       "name": "white_protect_settles",
       "components": {
         "rules.OnAction": {
@@ -8625,17 +9362,6 @@
           "source": "settle",
           "field": "transform2d.Position.x",
           "value": 0
-        }
-      }
-    },
-    {
-      "name": "white_protect_hint",
-      "components": {
-        "rules.OnAction": {
-          "action": "white_protect_ok",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 210
         }
       }
     },
@@ -8655,47 +9381,6 @@
           ]
         },
         "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "white_protect_skip",
-      "components": {
-        "rules.Press": {
-          "start": "locked",
-          "action": "white_protect_done",
-          "ticks": 1
-        },
-        "phase.ActiveIn": {
-          "phases": [
-            "white_protect"
-          ]
-        },
-        "transform2d.Disabled": {},
-        "tag.Tag": {
-          "tag": "white_protect_skip"
-        }
-      }
-    },
-    {
-      "name": "white_protect_skippable",
-      "components": {
-        "rules.OnAction": {
-          "action": "white_protect_ok",
-          "source": "white_protect_skip",
-          "field": "rules.Press.start",
-          "value": 82
-        }
-      }
-    },
-    {
-      "name": "white_protect_hint_off",
-      "components": {
-        "rules.OnAction": {
-          "action": "white_protect_done",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 0
-        }
       }
     },
     {
@@ -8728,7 +9413,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "harvest_show_ready",
-          "min": 7,
+          "min": 5,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -8754,7 +9439,7 @@
       "name": "harvest_show_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "harvest_show_done",
           "ticks": 1
         },
@@ -8763,7 +9448,43 @@
             "harvest_show"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "harvest_show_continues"
+        }
+      }
+    },
+    {
+      "name": "harvest_show_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_show_ready",
+          "source": "harvest_show_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "harvest_show_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_protect_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "harvest_show_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_protect_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -8778,6 +9499,91 @@
       }
     },
     {
+      "name": "harvest_hand_left_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_show_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 5
+        }
+      }
+    },
+    {
+      "name": "harvest_hand_right_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_show_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 6
+        }
+      }
+    },
+    {
+      "name": "praise_harvest",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 780
+        },
+        "tag.Tag": {
+          "tag": "praise_harvest"
+        },
+        "text2d.Text": {
+          "string": "tutorial.praise.0",
+          "font": "font",
+          "size": 54,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 236,
+          "blue": 190,
+          "in_pause": false
+        },
+        "transform2d.Scale": {
+          "factor": 1
+        },
+        "phase.ShowIn": {
+          "phases": [
+            "harvest"
+          ]
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "praise_harvest_shows",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_ok",
+          "source": "praise_harvest",
+          "field": "text2d.Text.alpha",
+          "value": 240
+        }
+      }
+    },
+    {
+      "name": "praise_harvest_pops",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Scale.factor",
+          "onto": "praise_harvest",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0.6,
+          "t1": 10,
+          "v1": 1.12,
+          "t2": 20,
+          "v2": 1,
+          "start": "harvest_ok"
+        }
+      }
+    },
+    {
       "name": "harvest_settles",
       "components": {
         "rules.OnAction": {
@@ -8785,17 +9591,6 @@
           "source": "settle",
           "field": "transform2d.Position.x",
           "value": 0
-        }
-      }
-    },
-    {
-      "name": "harvest_hint",
-      "components": {
-        "rules.OnAction": {
-          "action": "harvest_ok",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 210
         }
       }
     },
@@ -8815,47 +9610,6 @@
           ]
         },
         "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "harvest_skip",
-      "components": {
-        "rules.Press": {
-          "start": "locked",
-          "action": "harvest_done",
-          "ticks": 1
-        },
-        "phase.ActiveIn": {
-          "phases": [
-            "harvest"
-          ]
-        },
-        "transform2d.Disabled": {},
-        "tag.Tag": {
-          "tag": "harvest_skip"
-        }
-      }
-    },
-    {
-      "name": "harvest_skippable",
-      "components": {
-        "rules.OnAction": {
-          "action": "harvest_ok",
-          "source": "harvest_skip",
-          "field": "rules.Press.start",
-          "value": 82
-        }
-      }
-    },
-    {
-      "name": "harvest_hint_off",
-      "components": {
-        "rules.OnAction": {
-          "action": "harvest_done",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 0
-        }
       }
     },
     {
@@ -8888,7 +9642,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "inventory_ready",
-          "min": 4.5,
+          "min": 3.2666666666666666,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -8914,7 +9668,7 @@
       "name": "inventory_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "inventory_done",
           "ticks": 1
         },
@@ -8923,7 +9677,43 @@
             "inventory"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "inventory_continues"
+        }
+      }
+    },
+    {
+      "name": "inventory_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "inventory_ready",
+          "source": "inventory_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "inventory_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "inventory_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -8956,7 +9746,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "walk_show_ready",
-          "min": 4,
+          "min": 3,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -8982,7 +9772,7 @@
       "name": "walk_show_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "walk_show_done",
           "ticks": 1
         },
@@ -8991,7 +9781,43 @@
             "walk_show"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "walk_show_continues"
+        }
+      }
+    },
+    {
+      "name": "walk_show_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "walk_show_ready",
+          "source": "walk_show_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "walk_show_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "inventory_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "walk_show_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "inventory_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -9006,6 +9832,91 @@
       }
     },
     {
+      "name": "walk_hand_left_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "walk_show_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 5
+        }
+      }
+    },
+    {
+      "name": "walk_hand_right_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "walk_show_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 6
+        }
+      }
+    },
+    {
+      "name": "praise_walk",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 780
+        },
+        "tag.Tag": {
+          "tag": "praise_walk"
+        },
+        "text2d.Text": {
+          "string": "tutorial.praise.3",
+          "font": "font",
+          "size": 54,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 236,
+          "blue": 190,
+          "in_pause": false
+        },
+        "transform2d.Scale": {
+          "factor": 1
+        },
+        "phase.ShowIn": {
+          "phases": [
+            "walk"
+          ]
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "praise_walk_shows",
+      "components": {
+        "rules.OnAction": {
+          "action": "walk_ok",
+          "source": "praise_walk",
+          "field": "text2d.Text.alpha",
+          "value": 240
+        }
+      }
+    },
+    {
+      "name": "praise_walk_pops",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Scale.factor",
+          "onto": "praise_walk",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0.6,
+          "t1": 10,
+          "v1": 1.12,
+          "t2": 20,
+          "v2": 1,
+          "start": "walk_ok"
+        }
+      }
+    },
+    {
       "name": "walk_settles",
       "components": {
         "rules.OnAction": {
@@ -9013,17 +9924,6 @@
           "source": "settle",
           "field": "transform2d.Position.x",
           "value": 0
-        }
-      }
-    },
-    {
-      "name": "walk_hint",
-      "components": {
-        "rules.OnAction": {
-          "action": "walk_ok",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 210
         }
       }
     },
@@ -9043,47 +9943,6 @@
           ]
         },
         "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "walk_skip",
-      "components": {
-        "rules.Press": {
-          "start": "locked",
-          "action": "walk_done",
-          "ticks": 1
-        },
-        "phase.ActiveIn": {
-          "phases": [
-            "walk"
-          ]
-        },
-        "transform2d.Disabled": {},
-        "tag.Tag": {
-          "tag": "walk_skip"
-        }
-      }
-    },
-    {
-      "name": "walk_skippable",
-      "components": {
-        "rules.OnAction": {
-          "action": "walk_ok",
-          "source": "walk_skip",
-          "field": "rules.Press.start",
-          "value": 82
-        }
-      }
-    },
-    {
-      "name": "walk_hint_off",
-      "components": {
-        "rules.OnAction": {
-          "action": "walk_done",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 0
-        }
       }
     },
     {
@@ -9116,7 +9975,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "jump_show_ready",
-          "min": 5.5,
+          "min": 4,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -9142,7 +10001,7 @@
       "name": "jump_show_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "jump_show_done",
           "ticks": 1
         },
@@ -9151,7 +10010,43 @@
             "jump_show"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "jump_show_continues"
+        }
+      }
+    },
+    {
+      "name": "jump_show_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "jump_show_ready",
+          "source": "jump_show_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "jump_show_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "walk_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "jump_show_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "walk_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -9166,24 +10061,130 @@
       }
     },
     {
-      "name": "jump_settles",
+      "name": "jump_hand_left_works",
       "components": {
         "rules.OnAction": {
-          "action": "jump_ok",
-          "source": "settle",
-          "field": "transform2d.Position.x",
-          "value": 0
+          "action": "jump_show_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 5
         }
       }
     },
     {
-      "name": "jump_hint",
+      "name": "jump_hand_right_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "jump_show_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 6
+        }
+      }
+    },
+    {
+      "name": "jump_over",
+      "components": {
+        "rules.Watch": {
+          "source": "hero",
+          "own": false,
+          "field": "jump.Jumper.since_ground",
+          "action": "jump_finished",
+          "max": -1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "jump"
+          ]
+        },
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "jump_over"
+        }
+      }
+    },
+    {
+      "name": "jump_watched",
       "components": {
         "rules.OnAction": {
           "action": "jump_ok",
-          "source": "continue_hint",
+          "source": "jump_over",
+          "field": "rules.Watch.max",
+          "value": 0.05
+        }
+      }
+    },
+    {
+      "name": "praise_jump",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 780
+        },
+        "tag.Tag": {
+          "tag": "praise_jump"
+        },
+        "text2d.Text": {
+          "string": "tutorial.praise.0",
+          "font": "font",
+          "size": 54,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 236,
+          "blue": 190,
+          "in_pause": false
+        },
+        "transform2d.Scale": {
+          "factor": 1
+        },
+        "phase.ShowIn": {
+          "phases": [
+            "jump"
+          ]
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "praise_jump_shows",
+      "components": {
+        "rules.OnAction": {
+          "action": "jump_finished",
+          "source": "praise_jump",
           "field": "text2d.Text.alpha",
-          "value": 210
+          "value": 240
+        }
+      }
+    },
+    {
+      "name": "praise_jump_pops",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Scale.factor",
+          "onto": "praise_jump",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0.6,
+          "t1": 10,
+          "v1": 1.12,
+          "t2": 20,
+          "v2": 1,
+          "start": "jump_finished"
+        }
+      }
+    },
+    {
+      "name": "jump_settles",
+      "components": {
+        "rules.OnAction": {
+          "action": "jump_finished",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": 0
         }
       }
     },
@@ -9203,47 +10204,6 @@
           ]
         },
         "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "jump_skip",
-      "components": {
-        "rules.Press": {
-          "start": "locked",
-          "action": "jump_done",
-          "ticks": 1
-        },
-        "phase.ActiveIn": {
-          "phases": [
-            "jump"
-          ]
-        },
-        "transform2d.Disabled": {},
-        "tag.Tag": {
-          "tag": "jump_skip"
-        }
-      }
-    },
-    {
-      "name": "jump_skippable",
-      "components": {
-        "rules.OnAction": {
-          "action": "jump_ok",
-          "source": "jump_skip",
-          "field": "rules.Press.start",
-          "value": 82
-        }
-      }
-    },
-    {
-      "name": "jump_hint_off",
-      "components": {
-        "rules.OnAction": {
-          "action": "jump_done",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 0
-        }
       }
     },
     {
@@ -9276,7 +10236,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "obstacles_ready",
-          "min": 4.5,
+          "min": 4.316666666666666,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -9302,7 +10262,7 @@
       "name": "obstacles_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "obstacles_done",
           "ticks": 1
         },
@@ -9311,7 +10271,43 @@
             "obstacles"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "obstacles_continues"
+        }
+      }
+    },
+    {
+      "name": "obstacles_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "obstacles_ready",
+          "source": "obstacles_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "obstacles_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "jump_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "obstacles_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "jump_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -9326,6 +10322,91 @@
       }
     },
     {
+      "name": "obstacles_test_hand_left_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "obstacles_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 5
+        }
+      }
+    },
+    {
+      "name": "obstacles_test_hand_right_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "obstacles_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 6
+        }
+      }
+    },
+    {
+      "name": "praise_obstacles_test",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 780
+        },
+        "tag.Tag": {
+          "tag": "praise_obstacles_test"
+        },
+        "text2d.Text": {
+          "string": "tutorial.praise.2",
+          "font": "font",
+          "size": 54,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 236,
+          "blue": 190,
+          "in_pause": false
+        },
+        "transform2d.Scale": {
+          "factor": 1
+        },
+        "phase.ShowIn": {
+          "phases": [
+            "obstacles_test"
+          ]
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "praise_obstacles_test_shows",
+      "components": {
+        "rules.OnAction": {
+          "action": "obstacles_test_ok",
+          "source": "praise_obstacles_test",
+          "field": "text2d.Text.alpha",
+          "value": 240
+        }
+      }
+    },
+    {
+      "name": "praise_obstacles_test_pops",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Scale.factor",
+          "onto": "praise_obstacles_test",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0.6,
+          "t1": 10,
+          "v1": 1.12,
+          "t2": 20,
+          "v2": 1,
+          "start": "obstacles_test_ok"
+        }
+      }
+    },
+    {
       "name": "obstacles_test_settles",
       "components": {
         "rules.OnAction": {
@@ -9333,17 +10414,6 @@
           "source": "settle",
           "field": "transform2d.Position.x",
           "value": 0
-        }
-      }
-    },
-    {
-      "name": "obstacles_test_hint",
-      "components": {
-        "rules.OnAction": {
-          "action": "obstacles_test_ok",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 210
         }
       }
     },
@@ -9363,47 +10433,6 @@
           ]
         },
         "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "obstacles_test_skip",
-      "components": {
-        "rules.Press": {
-          "start": "locked",
-          "action": "obstacles_test_done",
-          "ticks": 1
-        },
-        "phase.ActiveIn": {
-          "phases": [
-            "obstacles_test"
-          ]
-        },
-        "transform2d.Disabled": {},
-        "tag.Tag": {
-          "tag": "obstacles_test_skip"
-        }
-      }
-    },
-    {
-      "name": "obstacles_test_skippable",
-      "components": {
-        "rules.OnAction": {
-          "action": "obstacles_test_ok",
-          "source": "obstacles_test_skip",
-          "field": "rules.Press.start",
-          "value": 82
-        }
-      }
-    },
-    {
-      "name": "obstacles_test_hint_off",
-      "components": {
-        "rules.OnAction": {
-          "action": "obstacles_test_done",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 0
-        }
       }
     },
     {
@@ -9436,7 +10465,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "lack_white_ready",
-          "min": 6,
+          "min": 4,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -9462,7 +10491,7 @@
       "name": "lack_white_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "lack_white_done",
           "ticks": 1
         },
@@ -9471,7 +10500,43 @@
             "lack_white"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "lack_white_continues"
+        }
+      }
+    },
+    {
+      "name": "lack_white_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_white_ready",
+          "source": "lack_white_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "lack_white_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "obstacles_test_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "lack_white_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "obstacles_test_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -9486,6 +10551,91 @@
       }
     },
     {
+      "name": "lack_white_test_hand_left_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_white_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 5
+        }
+      }
+    },
+    {
+      "name": "lack_white_test_hand_right_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_white_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 6
+        }
+      }
+    },
+    {
+      "name": "praise_lack_white_test",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 780
+        },
+        "tag.Tag": {
+          "tag": "praise_lack_white_test"
+        },
+        "text2d.Text": {
+          "string": "tutorial.praise.4",
+          "font": "font",
+          "size": 54,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 236,
+          "blue": 190,
+          "in_pause": false
+        },
+        "transform2d.Scale": {
+          "factor": 1
+        },
+        "phase.ShowIn": {
+          "phases": [
+            "lack_white_test"
+          ]
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "praise_lack_white_test_shows",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_white_test_ok",
+          "source": "praise_lack_white_test",
+          "field": "text2d.Text.alpha",
+          "value": 240
+        }
+      }
+    },
+    {
+      "name": "praise_lack_white_test_pops",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Scale.factor",
+          "onto": "praise_lack_white_test",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0.6,
+          "t1": 10,
+          "v1": 1.12,
+          "t2": 20,
+          "v2": 1,
+          "start": "lack_white_test_ok"
+        }
+      }
+    },
+    {
       "name": "lack_white_test_settles",
       "components": {
         "rules.OnAction": {
@@ -9493,17 +10643,6 @@
           "source": "settle",
           "field": "transform2d.Position.x",
           "value": 0
-        }
-      }
-    },
-    {
-      "name": "lack_white_test_hint",
-      "components": {
-        "rules.OnAction": {
-          "action": "lack_white_test_ok",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 210
         }
       }
     },
@@ -9523,47 +10662,6 @@
           ]
         },
         "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "lack_white_test_skip",
-      "components": {
-        "rules.Press": {
-          "start": "locked",
-          "action": "lack_white_test_done",
-          "ticks": 1
-        },
-        "phase.ActiveIn": {
-          "phases": [
-            "lack_white_test"
-          ]
-        },
-        "transform2d.Disabled": {},
-        "tag.Tag": {
-          "tag": "lack_white_test_skip"
-        }
-      }
-    },
-    {
-      "name": "lack_white_test_skippable",
-      "components": {
-        "rules.OnAction": {
-          "action": "lack_white_test_ok",
-          "source": "lack_white_test_skip",
-          "field": "rules.Press.start",
-          "value": 82
-        }
-      }
-    },
-    {
-      "name": "lack_white_test_hint_off",
-      "components": {
-        "rules.OnAction": {
-          "action": "lack_white_test_done",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 0
-        }
       }
     },
     {
@@ -9596,7 +10694,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "lack_black_ready",
-          "min": 6,
+          "min": 4,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -9622,7 +10720,7 @@
       "name": "lack_black_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "lack_black_done",
           "ticks": 1
         },
@@ -9631,7 +10729,43 @@
             "lack_black"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "lack_black_continues"
+        }
+      }
+    },
+    {
+      "name": "lack_black_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_black_ready",
+          "source": "lack_black_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "lack_black_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_white_test_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "lack_black_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_white_test_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -9646,6 +10780,91 @@
       }
     },
     {
+      "name": "lack_black_test_hand_left_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_black_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 5
+        }
+      }
+    },
+    {
+      "name": "lack_black_test_hand_right_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_black_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 6
+        }
+      }
+    },
+    {
+      "name": "praise_lack_black_test",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 780
+        },
+        "tag.Tag": {
+          "tag": "praise_lack_black_test"
+        },
+        "text2d.Text": {
+          "string": "tutorial.praise.1",
+          "font": "font",
+          "size": 54,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 236,
+          "blue": 190,
+          "in_pause": false
+        },
+        "transform2d.Scale": {
+          "factor": 1
+        },
+        "phase.ShowIn": {
+          "phases": [
+            "lack_black_test"
+          ]
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "praise_lack_black_test_shows",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_black_test_ok",
+          "source": "praise_lack_black_test",
+          "field": "text2d.Text.alpha",
+          "value": 240
+        }
+      }
+    },
+    {
+      "name": "praise_lack_black_test_pops",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Scale.factor",
+          "onto": "praise_lack_black_test",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0.6,
+          "t1": 10,
+          "v1": 1.12,
+          "t2": 20,
+          "v2": 1,
+          "start": "lack_black_test_ok"
+        }
+      }
+    },
+    {
       "name": "lack_black_test_settles",
       "components": {
         "rules.OnAction": {
@@ -9653,17 +10872,6 @@
           "source": "settle",
           "field": "transform2d.Position.x",
           "value": 0
-        }
-      }
-    },
-    {
-      "name": "lack_black_test_hint",
-      "components": {
-        "rules.OnAction": {
-          "action": "lack_black_test_ok",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 210
         }
       }
     },
@@ -9686,47 +10894,6 @@
       }
     },
     {
-      "name": "lack_black_test_skip",
-      "components": {
-        "rules.Press": {
-          "start": "locked",
-          "action": "lack_black_test_done",
-          "ticks": 1
-        },
-        "phase.ActiveIn": {
-          "phases": [
-            "lack_black_test"
-          ]
-        },
-        "transform2d.Disabled": {},
-        "tag.Tag": {
-          "tag": "lack_black_test_skip"
-        }
-      }
-    },
-    {
-      "name": "lack_black_test_skippable",
-      "components": {
-        "rules.OnAction": {
-          "action": "lack_black_test_ok",
-          "source": "lack_black_test_skip",
-          "field": "rules.Press.start",
-          "value": 82
-        }
-      }
-    },
-    {
-      "name": "lack_black_test_hint_off",
-      "components": {
-        "rules.OnAction": {
-          "action": "lack_black_test_done",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 0
-        }
-      }
-    },
-    {
       "name": "lack_black_test_unsettles",
       "components": {
         "rules.OnAction": {
@@ -9734,17 +10901,6 @@
           "source": "settle",
           "field": "transform2d.Position.x",
           "value": -100000
-        }
-      }
-    },
-    {
-      "name": "death_hint_off",
-      "components": {
-        "rules.OnAction": {
-          "action": "revive",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 0
         }
       }
     },
@@ -9767,7 +10923,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "after_death_ready",
-          "min": 6,
+          "min": 4.333333333333333,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -9793,7 +10949,7 @@
       "name": "after_death_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "after_death_done",
           "ticks": 1
         },
@@ -9802,7 +10958,43 @@
             "after_death"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "after_death_continues"
+        }
+      }
+    },
+    {
+      "name": "after_death_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "after_death_ready",
+          "source": "after_death_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "after_death_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "revive",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "after_death_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "revive",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -9817,13 +11009,24 @@
       }
     },
     {
-      "name": "departure_hint_off",
+      "name": "departure_hand_left_works",
       "components": {
         "rules.OnAction": {
-          "action": "in_orbit",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 0
+          "action": "after_death_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 5
+        }
+      }
+    },
+    {
+      "name": "departure_hand_right_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "after_death_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 6
         }
       }
     },
@@ -9846,7 +11049,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "orbit_ready",
-          "min": 5.5,
+          "min": 4.233333333333333,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -9872,7 +11075,7 @@
       "name": "orbit_continues",
       "components": {
         "rules.Press": {
-          "start": "continue",
+          "start": "locked",
           "action": "orbit_done",
           "ticks": 1
         },
@@ -9881,7 +11084,43 @@
             "orbit"
           ]
         },
-        "transform2d.Disabled": {}
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "orbit_continues"
+        }
+      }
+    },
+    {
+      "name": "orbit_passable",
+      "components": {
+        "rules.OnAction": {
+          "action": "orbit_ready",
+          "source": "orbit_continues",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "orbit_hand_left_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "in_orbit",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "orbit_hand_right_rests",
+      "components": {
+        "rules.OnAction": {
+          "action": "in_orbit",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 14
+        }
       }
     },
     {
@@ -9896,6 +11135,91 @@
       }
     },
     {
+      "name": "orbit_test_hand_left_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "orbit_done",
+          "source": "hand_left",
+          "field": "loadout.Hand.trigger",
+          "value": 5
+        }
+      }
+    },
+    {
+      "name": "orbit_test_hand_right_works",
+      "components": {
+        "rules.OnAction": {
+          "action": "orbit_done",
+          "source": "hand_right",
+          "field": "loadout.Hand.trigger",
+          "value": 6
+        }
+      }
+    },
+    {
+      "name": "praise_orbit_test",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 780
+        },
+        "tag.Tag": {
+          "tag": "praise_orbit_test"
+        },
+        "text2d.Text": {
+          "string": "tutorial.praise.1",
+          "font": "font",
+          "size": 54,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 236,
+          "blue": 190,
+          "in_pause": false
+        },
+        "transform2d.Scale": {
+          "factor": 1
+        },
+        "phase.ShowIn": {
+          "phases": [
+            "orbit_test"
+          ]
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "praise_orbit_test_shows",
+      "components": {
+        "rules.OnAction": {
+          "action": "orbit_test_ok",
+          "source": "praise_orbit_test",
+          "field": "text2d.Text.alpha",
+          "value": 240
+        }
+      }
+    },
+    {
+      "name": "praise_orbit_test_pops",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Scale.factor",
+          "onto": "praise_orbit_test",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0.6,
+          "t1": 10,
+          "v1": 1.12,
+          "t2": 20,
+          "v2": 1,
+          "start": "orbit_test_ok"
+        }
+      }
+    },
+    {
       "name": "orbit_test_settles",
       "components": {
         "rules.OnAction": {
@@ -9903,17 +11227,6 @@
           "source": "settle",
           "field": "transform2d.Position.x",
           "value": 0
-        }
-      }
-    },
-    {
-      "name": "orbit_test_hint",
-      "components": {
-        "rules.OnAction": {
-          "action": "orbit_test_ok",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 210
         }
       }
     },
@@ -9933,47 +11246,6 @@
           ]
         },
         "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "orbit_test_skip",
-      "components": {
-        "rules.Press": {
-          "start": "locked",
-          "action": "orbit_test_done",
-          "ticks": 1
-        },
-        "phase.ActiveIn": {
-          "phases": [
-            "orbit_test"
-          ]
-        },
-        "transform2d.Disabled": {},
-        "tag.Tag": {
-          "tag": "orbit_test_skip"
-        }
-      }
-    },
-    {
-      "name": "orbit_test_skippable",
-      "components": {
-        "rules.OnAction": {
-          "action": "orbit_test_ok",
-          "source": "orbit_test_skip",
-          "field": "rules.Press.start",
-          "value": 82
-        }
-      }
-    },
-    {
-      "name": "orbit_test_hint_off",
-      "components": {
-        "rules.OnAction": {
-          "action": "orbit_test_done",
-          "source": "continue_hint",
-          "field": "text2d.Text.alpha",
-          "value": 0
-        }
       }
     },
     {
@@ -10701,7 +11973,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -10712,19 +11986,19 @@
       }
     },
     {
-      "name": "text_entity_show_title_comes",
+      "name": "text_entity_show_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_entity_show_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 66,
+          "v2": 24.5,
           "start": "landing_done"
         }
       }
@@ -10746,7 +12020,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -10757,19 +12033,19 @@
       }
     },
     {
-      "name": "text_entity_show_line_comes",
+      "name": "text_entity_show_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_entity_show_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 78,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 188,
+          "v2": 73.5,
           "start": "landing_done"
         }
       }
@@ -10791,7 +12067,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -10802,19 +12080,19 @@
       }
     },
     {
-      "name": "text_entity_black_title_comes",
+      "name": "text_entity_black_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_entity_black_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 36,
+          "v2": 4.5,
           "start": "entity_show_done"
         }
       }
@@ -10836,7 +12114,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -10847,19 +12127,19 @@
       }
     },
     {
-      "name": "text_entity_black_line_comes",
+      "name": "text_entity_black_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_entity_black_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 48,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 160,
+          "v2": 75.5,
           "start": "entity_show_done"
         }
       }
@@ -10881,7 +12161,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -10892,19 +12174,19 @@
       }
     },
     {
-      "name": "text_entity_white_title_comes",
+      "name": "text_entity_white_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_entity_white_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 38,
+          "v2": 5.5,
           "start": "entity_black_done"
         }
       }
@@ -10926,7 +12208,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -10937,19 +12221,19 @@
       }
     },
     {
-      "name": "text_entity_white_line_comes",
+      "name": "text_entity_white_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_entity_white_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 50,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 170,
+          "v2": 80.5,
           "start": "entity_black_done"
         }
       }
@@ -10971,7 +12255,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -10982,19 +12268,19 @@
       }
     },
     {
-      "name": "text_entity_balance_title_comes",
+      "name": "text_entity_balance_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_entity_balance_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 70,
+          "v2": 27.5,
           "start": "entity_white_done"
         }
       }
@@ -11016,7 +12302,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11027,19 +12315,19 @@
       }
     },
     {
-      "name": "text_entity_balance_line_comes",
+      "name": "text_entity_balance_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_entity_balance_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 82,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 236,
+          "v2": 103.5,
           "start": "entity_white_done"
         }
       }
@@ -11061,7 +12349,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11072,19 +12362,19 @@
       }
     },
     {
-      "name": "text_black_show_title_comes",
+      "name": "text_black_show_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_black_show_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 48,
+          "v2": 12.5,
           "start": "entity_balance_done"
         }
       }
@@ -11106,7 +12396,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11117,19 +12409,19 @@
       }
     },
     {
-      "name": "text_black_show_line_comes",
+      "name": "text_black_show_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_black_show_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 60,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 182,
+          "v2": 81.5,
           "start": "entity_balance_done"
         }
       }
@@ -11151,7 +12443,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11162,19 +12456,19 @@
       }
     },
     {
-      "name": "text_black_title_comes",
+      "name": "text_black_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_black_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 54,
+          "v2": 16.5,
           "start": "black_show_done"
         }
       }
@@ -11196,7 +12490,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11207,19 +12503,19 @@
       }
     },
     {
-      "name": "text_black_line_comes",
+      "name": "text_black_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_black_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 66,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 219,
+          "v2": 102.5,
           "start": "black_show_done"
         }
       }
@@ -11241,7 +12537,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11252,19 +12550,19 @@
       }
     },
     {
-      "name": "text_black_charge_title_comes",
+      "name": "text_black_charge_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_black_charge_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 64,
+          "v2": 23.5,
           "start": "black_done"
         }
       }
@@ -11286,7 +12584,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11297,19 +12597,19 @@
       }
     },
     {
-      "name": "text_black_charge_line_comes",
+      "name": "text_black_charge_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_black_charge_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 76,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 208,
+          "v2": 88.5,
           "start": "black_done"
         }
       }
@@ -11331,7 +12631,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11342,19 +12644,19 @@
       }
     },
     {
-      "name": "text_black_charge_test_title_comes",
+      "name": "text_black_charge_test_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_black_charge_test_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
           "t2": 60,
-          "v2": 240,
+          "v2": 20.5,
           "start": "black_charge_done"
         }
       }
@@ -11376,7 +12678,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11387,19 +12691,19 @@
       }
     },
     {
-      "name": "text_black_charge_test_line_comes",
+      "name": "text_black_charge_test_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_black_charge_test_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 72,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 207,
+          "v2": 90.5,
           "start": "black_charge_done"
         }
       }
@@ -11421,7 +12725,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11432,19 +12738,19 @@
       }
     },
     {
-      "name": "text_white_show_title_comes",
+      "name": "text_white_show_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_white_show_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 46,
+          "v2": 11.5,
           "start": "black_charge_test_done"
         }
       }
@@ -11466,7 +12772,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11477,19 +12785,19 @@
       }
     },
     {
-      "name": "text_white_show_line_comes",
+      "name": "text_white_show_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_white_show_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 58,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 194,
+          "v2": 91.5,
           "start": "black_charge_test_done"
         }
       }
@@ -11511,7 +12819,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11522,19 +12832,19 @@
       }
     },
     {
-      "name": "text_white_title_comes",
+      "name": "text_white_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_white_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 56,
+          "v2": 17.5,
           "start": "white_show_done"
         }
       }
@@ -11556,7 +12866,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11567,19 +12879,19 @@
       }
     },
     {
-      "name": "text_white_line_comes",
+      "name": "text_white_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_white_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 68,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 191,
+          "v2": 82.5,
           "start": "white_show_done"
         }
       }
@@ -11601,7 +12913,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11612,19 +12926,19 @@
       }
     },
     {
-      "name": "text_white_cost_title_comes",
+      "name": "text_white_cost_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_white_cost_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 54,
+          "v2": 16.5,
           "start": "white_done"
         }
       }
@@ -11646,7 +12960,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11657,19 +12973,19 @@
       }
     },
     {
-      "name": "text_white_cost_line_comes",
+      "name": "text_white_cost_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_white_cost_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 66,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 210,
+          "v2": 96.5,
           "start": "white_done"
         }
       }
@@ -11691,7 +13007,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11702,19 +13020,19 @@
       }
     },
     {
-      "name": "text_white_protect_show_title_comes",
+      "name": "text_white_protect_show_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_white_protect_show_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 42,
+          "v2": 8.5,
           "start": "white_cost_done"
         }
       }
@@ -11736,7 +13054,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11747,19 +13067,19 @@
       }
     },
     {
-      "name": "text_white_protect_show_line_comes",
+      "name": "text_white_protect_show_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_white_protect_show_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 54,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 206,
+          "v2": 101.5,
           "start": "white_cost_done"
         }
       }
@@ -11781,7 +13101,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11792,19 +13114,19 @@
       }
     },
     {
-      "name": "text_white_protect_title_comes",
+      "name": "text_white_protect_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_white_protect_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 50,
+          "v2": 13.5,
           "start": "white_protect_show_done"
         }
       }
@@ -11826,7 +13148,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11837,19 +13161,19 @@
       }
     },
     {
-      "name": "text_white_protect_line_comes",
+      "name": "text_white_protect_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_white_protect_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 62,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 240,
+          "v2": 119.5,
           "start": "white_protect_show_done"
         }
       }
@@ -11871,7 +13195,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11882,19 +13208,19 @@
       }
     },
     {
-      "name": "text_harvest_show_title_comes",
+      "name": "text_harvest_show_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_harvest_show_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 45,
+          "v2": 10.5,
           "start": "white_protect_done"
         }
       }
@@ -11916,7 +13242,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11927,19 +13255,19 @@
       }
     },
     {
-      "name": "text_harvest_show_line_comes",
+      "name": "text_harvest_show_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_harvest_show_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 57,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 247,
+          "v2": 127.5,
           "start": "white_protect_done"
         }
       }
@@ -11961,7 +13289,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -11972,19 +13302,19 @@
       }
     },
     {
-      "name": "text_harvest_title_comes",
+      "name": "text_harvest_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_harvest_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 50,
+          "v2": 13.5,
           "start": "harvest_show_done"
         }
       }
@@ -12006,7 +13336,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12017,19 +13349,19 @@
       }
     },
     {
-      "name": "text_harvest_line_comes",
+      "name": "text_harvest_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_harvest_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 62,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 227,
+          "v2": 110.5,
           "start": "harvest_show_done"
         }
       }
@@ -12051,7 +13383,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12062,19 +13396,19 @@
       }
     },
     {
-      "name": "text_inventory_title_comes",
+      "name": "text_inventory_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_inventory_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 48,
+          "v2": 12.5,
           "start": "harvest_done"
         }
       }
@@ -12096,7 +13430,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12107,19 +13443,19 @@
       }
     },
     {
-      "name": "text_inventory_line_comes",
+      "name": "text_inventory_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_inventory_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 60,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 196,
+          "v2": 91.5,
           "start": "harvest_done"
         }
       }
@@ -12141,7 +13477,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12152,19 +13490,19 @@
       }
     },
     {
-      "name": "text_walk_show_title_comes",
+      "name": "text_walk_show_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_walk_show_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 40,
+          "v2": 7.5,
           "start": "inventory_done"
         }
       }
@@ -12186,7 +13524,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12197,19 +13537,19 @@
       }
     },
     {
-      "name": "text_walk_show_line_comes",
+      "name": "text_walk_show_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_walk_show_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 52,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 136,
+          "v2": 56.5,
           "start": "inventory_done"
         }
       }
@@ -12231,7 +13571,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12242,19 +13584,19 @@
       }
     },
     {
-      "name": "text_walk_title_comes",
+      "name": "text_walk_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_walk_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 51,
+          "v2": 14.5,
           "start": "walk_show_done"
         }
       }
@@ -12276,7 +13618,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12287,19 +13631,19 @@
       }
     },
     {
-      "name": "text_walk_line_comes",
+      "name": "text_walk_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_walk_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 63,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 165,
+          "v2": 68.5,
           "start": "walk_show_done"
         }
       }
@@ -12321,7 +13665,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12332,19 +13678,19 @@
       }
     },
     {
-      "name": "text_jump_show_title_comes",
+      "name": "text_jump_show_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_jump_show_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 39,
+          "v2": 6.5,
           "start": "walk_done"
         }
       }
@@ -12366,7 +13712,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12377,19 +13725,19 @@
       }
     },
     {
-      "name": "text_jump_show_line_comes",
+      "name": "text_jump_show_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_jump_show_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 51,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 195,
+          "v2": 96.5,
           "start": "walk_done"
         }
       }
@@ -12411,7 +13759,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12422,19 +13772,19 @@
       }
     },
     {
-      "name": "text_jump_title_comes",
+      "name": "text_jump_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_jump_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 40,
+          "v2": 7.5,
           "start": "jump_show_done"
         }
       }
@@ -12456,7 +13806,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12467,19 +13819,19 @@
       }
     },
     {
-      "name": "text_jump_line_comes",
+      "name": "text_jump_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_jump_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 52,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 182,
+          "v2": 87.5,
           "start": "jump_show_done"
         }
       }
@@ -12501,7 +13853,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12512,19 +13866,19 @@
       }
     },
     {
-      "name": "text_obstacles_title_comes",
+      "name": "text_obstacles_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_obstacles_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 51,
+          "v2": 14.5,
           "start": "jump_done"
         }
       }
@@ -12546,7 +13900,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12557,19 +13913,19 @@
       }
     },
     {
-      "name": "text_obstacles_line_comes",
+      "name": "text_obstacles_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_obstacles_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 63,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 259,
+          "v2": 131.5,
           "start": "jump_done"
         }
       }
@@ -12591,7 +13947,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12602,19 +13960,19 @@
       }
     },
     {
-      "name": "text_obstacles_test_title_comes",
+      "name": "text_obstacles_test_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_obstacles_test_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 62,
+          "v2": 21.5,
           "start": "obstacles_done"
         }
       }
@@ -12636,7 +13994,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12647,19 +14007,19 @@
       }
     },
     {
-      "name": "text_obstacles_test_line_comes",
+      "name": "text_obstacles_test_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_obstacles_test_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 74,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 224,
+          "v2": 100.5,
           "start": "obstacles_done"
         }
       }
@@ -12681,7 +14041,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12692,19 +14054,19 @@
       }
     },
     {
-      "name": "text_lack_white_title_comes",
+      "name": "text_lack_white_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_lack_white_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 58,
+          "v2": 19.5,
           "start": "obstacles_test_done"
         }
       }
@@ -12726,7 +14088,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12737,19 +14101,19 @@
       }
     },
     {
-      "name": "text_lack_white_line_comes",
+      "name": "text_lack_white_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_lack_white_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 70,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 234,
+          "v2": 109.5,
           "start": "obstacles_test_done"
         }
       }
@@ -12771,7 +14135,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12782,19 +14148,19 @@
       }
     },
     {
-      "name": "text_lack_white_test_title_comes",
+      "name": "text_lack_white_test_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_lack_white_test_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
           "t2": 60,
-          "v2": 240,
+          "v2": 20.5,
           "start": "lack_white_done"
         }
       }
@@ -12816,7 +14182,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12827,19 +14195,19 @@
       }
     },
     {
-      "name": "text_lack_white_test_line_comes",
+      "name": "text_lack_white_test_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_lack_white_test_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 72,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 190,
+          "v2": 79.5,
           "start": "lack_white_done"
         }
       }
@@ -12861,7 +14229,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12872,19 +14242,19 @@
       }
     },
     {
-      "name": "text_lack_black_title_comes",
+      "name": "text_lack_black_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_lack_black_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 58,
+          "v2": 19.5,
           "start": "lack_white_test_done"
         }
       }
@@ -12906,7 +14276,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12917,19 +14289,19 @@
       }
     },
     {
-      "name": "text_lack_black_line_comes",
+      "name": "text_lack_black_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_lack_black_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 70,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 218,
+          "v2": 99.5,
           "start": "lack_white_test_done"
         }
       }
@@ -12951,7 +14323,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -12962,19 +14336,19 @@
       }
     },
     {
-      "name": "text_lack_black_test_title_comes",
+      "name": "text_lack_black_test_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_lack_black_test_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 64,
+          "v2": 23.5,
           "start": "lack_black_done"
         }
       }
@@ -12996,7 +14370,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -13007,19 +14383,19 @@
       }
     },
     {
-      "name": "text_lack_black_test_line_comes",
+      "name": "text_lack_black_test_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_lack_black_test_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 76,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 198,
+          "v2": 81.5,
           "start": "lack_black_done"
         }
       }
@@ -13041,7 +14417,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -13052,19 +14430,19 @@
       }
     },
     {
-      "name": "text_death_title_comes",
+      "name": "text_death_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_death_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 78,
+          "v2": 32.5,
           "start": "lack_black_test_done"
         }
       }
@@ -13086,7 +14464,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -13097,19 +14477,19 @@
       }
     },
     {
-      "name": "text_death_line_comes",
+      "name": "text_death_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_death_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 90,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 200,
+          "v2": 73.5,
           "start": "lack_black_test_done"
         }
       }
@@ -13131,7 +14511,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -13142,19 +14524,19 @@
       }
     },
     {
-      "name": "text_after_death_title_comes",
+      "name": "text_after_death_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_after_death_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 76,
+          "v2": 31.5,
           "start": "revive"
         }
       }
@@ -13176,7 +14558,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -13187,19 +14571,19 @@
       }
     },
     {
-      "name": "text_after_death_line_comes",
+      "name": "text_after_death_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_after_death_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 88,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 260,
+          "v2": 115.5,
           "start": "revive"
         }
       }
@@ -13221,7 +14605,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -13232,19 +14618,19 @@
       }
     },
     {
-      "name": "text_departure_title_comes",
+      "name": "text_departure_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_departure_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 44,
+          "v2": 9.5,
           "start": "after_death_done"
         }
       }
@@ -13266,7 +14652,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -13277,19 +14665,19 @@
       }
     },
     {
-      "name": "text_departure_line_comes",
+      "name": "text_departure_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_departure_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 56,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 287,
+          "v2": 154.5,
           "start": "after_death_done"
         }
       }
@@ -13311,7 +14699,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -13322,19 +14712,19 @@
       }
     },
     {
-      "name": "text_orbit_title_comes",
+      "name": "text_orbit_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_orbit_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 42,
+          "v2": 8.5,
           "start": "in_orbit"
         }
       }
@@ -13356,7 +14746,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -13367,19 +14759,19 @@
       }
     },
     {
-      "name": "text_orbit_line_comes",
+      "name": "text_orbit_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_orbit_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 54,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 254,
+          "v2": 133.5,
           "start": "in_orbit"
         }
       }
@@ -13401,7 +14793,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 240,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -13412,19 +14806,19 @@
       }
     },
     {
-      "name": "text_orbit_test_title_comes",
+      "name": "text_orbit_test_title_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_orbit_test_title",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
           "t1": 30,
           "v1": 0,
-          "t2": 60,
-          "v2": 240,
+          "t2": 63,
+          "v2": 22.5,
           "start": "orbit_done"
         }
       }
@@ -13446,7 +14840,9 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 215,
+          "letters": 0,
+          "in_pause": false
         },
         "phase.ShowIn": {
           "phases": [
@@ -13457,19 +14853,19 @@
       }
     },
     {
-      "name": "text_orbit_test_line_comes",
+      "name": "text_orbit_test_line_writes",
       "components": {
         "tween2d.Track": {
-          "field": "text2d.Text.alpha",
+          "field": "text2d.Text.letters",
           "onto": "text_orbit_test_line",
-          "smooth": true,
+          "smooth": false,
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
+          "t1": 75,
           "v1": 0,
-          "t2": 75,
-          "v2": 215,
+          "t2": 180,
+          "v2": 70.5,
           "start": "orbit_done"
         }
       }
@@ -14483,7 +15879,7 @@
           "keys": 2,
           "t0": 0,
           "v0": 0,
-          "t1": 72,
+          "t1": 60,
           "v1": 1,
           "start": "entity_black_done",
           "end_action": "self_up"
@@ -14502,7 +15898,7 @@
           "keys": 2,
           "t0": 0,
           "v0": 0,
-          "t1": 144,
+          "t1": 174,
           "v1": 1,
           "start": "entity_black_done",
           "end_action": "self_down"
@@ -14521,7 +15917,7 @@
           "keys": 2,
           "t0": 0,
           "v0": 0,
-          "t1": 162,
+          "t1": 192,
           "v1": 1,
           "start": "entity_black_done",
           "end_action": "guard_up"
@@ -14540,7 +15936,7 @@
           "keys": 2,
           "t0": 0,
           "v0": 0,
-          "t1": 234,
+          "t1": 306,
           "v1": 1,
           "start": "entity_black_done",
           "end_action": "guard_down"
@@ -14587,28 +15983,6 @@
           "action": "guard_down",
           "source": "demo_guard",
           "field": "barrier2d.Barrier.up",
-          "value": 0
-        }
-      }
-    },
-    {
-      "name": "inventory_entity_balance",
-      "components": {
-        "rules.OnAction": {
-          "action": "entity_white_done",
-          "source": "inventory",
-          "field": "toggle.Toggle.on",
-          "value": 1
-        }
-      }
-    },
-    {
-      "name": "inventory_entity_balance_off",
-      "components": {
-        "rules.OnAction": {
-          "action": "entity_balance_done",
-          "source": "inventory",
-          "field": "toggle.Toggle.on",
           "value": 0
         }
       }
@@ -16317,7 +17691,7 @@
       "components": {
         "transform2d.Position": {
           "x": 960.0,
-          "y": 930
+          "y": 150
         },
         "tag.Tag": {
           "tag": "to_follow"
@@ -16329,7 +17703,8 @@
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
-          "alpha": 0
+          "alpha": 0,
+          "in_pause": false
         }
       }
     },
@@ -16850,6 +18225,182 @@
           "t1": 60,
           "v1": 230,
           "start": "orbit_test_done"
+        }
+      }
+    },
+    {
+      "name": "mountains_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "mountains",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 90,
+          "v1": 0,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "mist_far_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "mist_far",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 70,
+          "t1": 90,
+          "v1": 0,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "mist_near_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "mist_near",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 60,
+          "t1": 90,
+          "v1": 0,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "ground_far_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "ground_far",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 90,
+          "v1": 0,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "hills_far_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "hills_far",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 90,
+          "v1": 0,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "hills_near_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "hills_near",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 90,
+          "v1": 0,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "inside_far_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "inside_far",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 90,
+          "v1": 0,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "mountains_skirt_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "mountains_skirt",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 90,
+          "v1": 0,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "hills_far_skirt_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "hills_far_skirt",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 90,
+          "v1": 0,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "hills_near_skirt_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "hills_near_skirt",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 90,
+          "v1": 0,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "ground_far_skirt_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "ground_far_skirt",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 90,
+          "v1": 0,
+          "start": "departure_done"
         }
       }
     }

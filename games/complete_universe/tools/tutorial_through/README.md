@@ -1,8 +1,8 @@
 # Le scénario `tutorial_through`
 
 Le scénario qui joue tout le tutoriel est généré : ses entrées sont celles de chaque épreuve,
-comptées depuis le début de son étape (`generate.py`, `SEGMENTS`), plus Entrée à la fin de chaque
-démonstration (`DEMOS`, D32). Les débuts des étapes sont mesurés en jouant (`all_starts.json` pour
+comptées depuis le début de son étape (`generate.py`, `SEGMENTS`), plus « continuer » dès que chaque
+démonstration peut être passée (`DEMOS`, lu dans `demo_ready.json` qu'écrit `make_assets.py`, D33). Les débuts des étapes sont mesurés en jouant (`all_starts.json` pour
 toutes les étapes, `starts.json` pour les épreuves).
 
 Après un changement du tutoriel (une étape, une durée), depuis WSL, à la racine du dépôt :

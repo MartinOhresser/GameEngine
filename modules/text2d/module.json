@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "Text",
-      "description": "Shows the game's text named by string, in the font named by font (an atlas that has \"glyphs\"). size is the height of a line in world units, 0 meaning the font's own cell height; spacing adds room between letters and line_spacing between lines. pivot_x and pivot_y say which point of the text sits on the entity's Position: 0 is the left or top edge, 0.5 the middle, 1 the right or bottom edge. Where the text contains {value}, the number in value is written (whole numbers without decimals). red, green, blue and alpha (0 to 255) tint the letters. With screen, the Position and the size are pixels of the window and the camera does not apply, for an interface. Text is drawn over the sprites, in the order of the entities.",
+      "description": "Shows the game's text named by string, in the font named by font (an atlas that has \"glyphs\"). size is the height of a line in world units, 0 meaning the font's own cell height; spacing adds room between letters and line_spacing between lines. pivot_x and pivot_y say which point of the text sits on the entity's Position: 0 is the left or top edge, 0.5 the middle, 1 the right or bottom edge. Where the text contains {value}, the number in value is written (whole numbers without decimals). red, green, blue and alpha (0 to 255) tint the letters. With screen, the Position and the size are pixels of the window and the camera does not apply, for an interface. With letters 0 or more, only that many of its first letters are drawn (newlines not counted), each in its place: a text written letter by letter as a tween raises it; negative, all of it. Without in_pause, it is not drawn while the game is paused (a hint of play under a pause menu). Text is drawn over the sprites, in the order of the entities.",
       "replicable": false,
       "fields": [
         { "name": "string", "type": "u32", "default": 0, "ref": "string" },
@@ -23,7 +23,9 @@
         { "name": "green", "type": "u32", "default": 255 },
         { "name": "blue", "type": "u32", "default": 255 },
         { "name": "alpha", "type": "u32", "default": 255 },
-        { "name": "screen", "type": "bool", "default": false }
+        { "name": "screen", "type": "bool", "default": false },
+        { "name": "letters", "type": "f32", "default": -1 },
+        { "name": "in_pause", "type": "bool", "default": true }
       ]
     },
     {
