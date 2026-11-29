@@ -1,4 +1,6 @@
 #include "ge/app/input.hpp"
+#include "ge/app/lists.hpp"
+#include "ge/app/save.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/phase/phase.gen.hpp"
@@ -6,6 +8,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string_view>
 
 namespace ge::mod::phase {
 
@@ -80,6 +83,77 @@ void apply(ecs::World& world) {
         } else if (!should_work && !disabled) {
             commands->insert(entity, transform2d::Disabled{});
         }
+    });
+}
+
+namespace {
+
+/// The action of the Transition that leads out of `current` (the first one, whose `from`
+/// names it), or none.
+std::optional<std::uint32_t> way_out(ecs::World& world, std::uint32_t current) {
+    std::optional<std::uint32_t> action;
+    world.each<const Transition>([&](ecs::Entity, const Transition& change) {
+        if (!action && !change.from_any && in_set(change.from, current) &&
+            change.to != current) {
+            action = change.action;
+        }
+    });
+    return action;
+}
+
+/// One tick of a Keep that resumes: one more step towards the saved phase.
+void walk_on(ecs::World& world, Keep& keep, std::optional<std::uint32_t> current,
+             std::int64_t saved) {
+    auto* actions = world.resource<app::Actions>();
+    const auto* names = world.resource<app::ActionNames>();
+    // More steps than there are phases: the saved one cannot be reached; stop there.
+    constexpr std::uint32_t most = 64;
+    if (!current || saved == static_cast<std::int64_t>(*current) || keep.steps >= most ||
+        actions == nullptr || names == nullptr) {
+        keep.resumed = true;
+        return;
+    }
+    const std::optional<std::uint32_t> action = way_out(world, *current);
+    if (!action || *action >= names->names.size()) {
+        keep.resumed = true;
+        return;
+    }
+    actions->raise(names->names[*action]);
+    keep.steps += 1;
+}
+
+} // namespace
+
+void keep(ecs::World& world) {
+    auto* save = world.resource<app::SaveData>();
+    const auto* lists = world.resource<app::ListNames>();
+    const auto* actions = world.resource<app::Actions>();
+    const auto* names = world.resource<app::ActionNames>();
+    if (save == nullptr || lists == nullptr) {
+        return;
+    }
+    const std::optional<std::uint32_t> current = current_phase(world);
+    world.each<Keep>([&](ecs::Entity, Keep& keep) {
+        const std::string_view key = lists->name("record", keep.key);
+        if (key.empty()) {
+            return;
+        }
+        const bool forget = actions != nullptr && names != nullptr &&
+                            keep.forget < names->names.size() &&
+                            actions->pressed(names->names[keep.forget]);
+        if (forget) {
+            save->erase(key);
+        }
+        if (keep.resume && !keep.resumed) {
+            if (save->has(key)) {
+                walk_on(world, keep, current, save->get(key));
+            } else {
+                keep.resumed = true;
+            }
+        } else if (current && !forget) {
+            save->set(key, static_cast<std::int64_t>(*current));
+        }
+        keep.saved = save->has(key);
     });
 }
 

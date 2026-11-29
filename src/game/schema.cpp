@@ -263,6 +263,10 @@ Value scenario_schema() {
     Value filled = type_only("object");
     filled.set("additionalProperties", array_of(type_only("string")));
     properties.set("lists", std::move(filled));
+    // What a previous run of the program saved: a name, then a whole number.
+    Value saved = type_only("object");
+    saved.set("additionalProperties", type_only("integer"));
+    properties.set("save", std::move(saved));
     const Value check = check_schema();
     properties.set("expect", array_of(check));
     return document("Scenario", std::move(properties),

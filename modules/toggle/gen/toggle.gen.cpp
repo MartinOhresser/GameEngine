@@ -106,6 +106,10 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.toggle = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "inverse") {
             component.inverse = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "also") {
+            component.also = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "also_inverse") {
+            component.also_inverse = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -122,6 +126,12 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "inverse") {
         return ::ge::app::Scalar{static_cast<bool>(component->inverse)};
+    }
+    if (field == "also") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->also)};
+    }
+    if (field == "also_inverse") {
+        return ::ge::app::Scalar{static_cast<bool>(component->also_inverse)};
     }
     return std::nullopt;
 }
@@ -141,10 +151,18 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->inverse = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "also") {
+        component->also = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "also_inverse") {
+        component->also_inverse = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 2> component_1_fields{{{"toggle", "u32", "tag", false}, {"inverse", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 4> component_1_fields{{{"toggle", "u32", "tag", false}, {"inverse", "bool", "", false}, {"also", "u32", "tag", false}, {"also_inverse", "bool", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -154,6 +172,10 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.toggle = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "inverse") {
             component.inverse = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "also") {
+            component.also = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "also_inverse") {
+            component.also_inverse = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -170,6 +192,12 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     }
     if (field == "inverse") {
         return ::ge::app::Scalar{static_cast<bool>(component->inverse)};
+    }
+    if (field == "also") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->also)};
+    }
+    if (field == "also_inverse") {
+        return ::ge::app::Scalar{static_cast<bool>(component->also_inverse)};
     }
     return std::nullopt;
 }
@@ -189,14 +217,22 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->inverse = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "also") {
+        component->also = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "also_inverse") {
+        component->also_inverse = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 2> component_2_fields{{{"toggle", "u32", "tag", false}, {"inverse", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 4> component_2_fields{{{"toggle", "u32", "tag", false}, {"inverse", "bool", "", false}, {"also", "u32", "tag", false}, {"also_inverse", "bool", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Toggle", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"ShownBy", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"ActiveBy", true, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
 
-constexpr std::array<std::string_view, 4> system_0_reads{"toggle.ShownBy", "tag.Tag", "transform2d.Hidden", "toggle.ActiveBy"};
+constexpr std::array<std::string_view, 5> system_0_reads{"toggle.ShownBy", "tag.Tag", "transform2d.Hidden", "transform2d.Disabled", "toggle.ActiveBy"};
 constexpr std::array<std::string_view, 3> system_0_writes{"toggle.Toggle", "transform2d.Hidden", "transform2d.Disabled"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"toggle.flip", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 

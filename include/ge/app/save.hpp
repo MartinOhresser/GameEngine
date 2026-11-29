@@ -23,6 +23,9 @@ public:
     /// Saves `value` under `key`; the data becomes dirty only if it changed.
     void set(std::string_view key, std::int64_t value);
 
+    /// Forgets what was saved under `key`; the data becomes dirty only if there was something.
+    void erase(std::string_view key);
+
     /// True when something changed since the last `mark_clean`.
     [[nodiscard]] bool dirty() const noexcept { return dirty_; }
     void mark_clean() noexcept { dirty_ = false; }

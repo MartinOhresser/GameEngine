@@ -197,13 +197,99 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 1> component_3_fields{{{"phases", "u32", "phase", true}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Phase", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Transition", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"ShowIn", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"ActiveIn", false, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
+void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Keep component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "key") {
+            component.key = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "resume") {
+            component.resume = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "forget") {
+            component.forget = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "resumed") {
+            component.resumed = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "saved") {
+            component.saved = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "steps") {
+            component.steps = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Keep* component = world.get<Keep>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "key") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->key)};
+    }
+    if (field == "resume") {
+        return ::ge::app::Scalar{static_cast<bool>(component->resume)};
+    }
+    if (field == "forget") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->forget)};
+    }
+    if (field == "resumed") {
+        return ::ge::app::Scalar{static_cast<bool>(component->resumed)};
+    }
+    if (field == "saved") {
+        return ::ge::app::Scalar{static_cast<bool>(component->saved)};
+    }
+    if (field == "steps") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->steps)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Keep* component = world.get<Keep>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "key") {
+        component->key = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "resume") {
+        component->resume = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "forget") {
+        component->forget = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "resumed") {
+        component->resumed = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "saved") {
+        component->saved = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "steps") {
+        component->steps = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 6> component_4_fields{{{"key", "u32", "record", false}, {"resume", "bool", "", false}, {"forget", "u32", "action", false}, {"resumed", "bool", "", false}, {"saved", "bool", "", false}, {"steps", "u32", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Phase", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Transition", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"ShowIn", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"ActiveIn", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Keep", false, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
 
 constexpr std::array<std::string_view, 1> system_0_reads{"phase.Transition"};
 constexpr std::array<std::string_view, 1> system_0_writes{"phase.Phase"};
 constexpr std::array<std::string_view, 3> system_1_reads{"phase.Phase", "phase.ShowIn", "phase.ActiveIn"};
 constexpr std::array<std::string_view, 2> system_1_writes{"transform2d.Hidden", "transform2d.Disabled"};
-constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"phase.transition", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"phase.apply", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}}};
+constexpr std::array<std::string_view, 2> system_2_reads{"phase.Phase", "phase.Transition"};
+constexpr std::array<std::string_view, 1> system_2_writes{"phase.Keep"};
+constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"phase.transition", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"phase.apply", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"phase.keep", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}}};
 
 constexpr std::array<std::string_view, 1> depends{"transform2d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -219,6 +305,7 @@ void install(::ge::app::App& app) {
     app.add_module(info());
     app.add_system(::ge::app::Stage::FixedUpdate, &transition, "phase.transition", ::ge::app::Order::between({}, {}).while_paused());
     app.add_system(::ge::app::Stage::FixedUpdate, &apply, "phase.apply", ::ge::app::Order::between({"phase.transition"}, {}).while_paused());
+    app.add_system(::ge::app::Stage::FixedUpdate, &keep, "phase.keep", ::ge::app::Order::between({"phase.transition"}, {}).while_paused());
 }
 
 } // namespace ge::mod::phase

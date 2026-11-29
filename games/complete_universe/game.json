@@ -36,7 +36,8 @@
     "particles2d",
     "scene_switch",
     "ui",
-    "host"
+    "host",
+    "settings"
   ],
   "lists": {
     "action": [
@@ -77,8 +78,15 @@
       "menu_down",
       "accept",
       "menu_click",
-      "play",
       "quit",
+      "new_game",
+      "load_game",
+      "open_options",
+      "open_controls",
+      "back",
+      "menu_left",
+      "menu_right",
+      "reset_keys",
       "landing_done",
       "entity_show_done",
       "entity_black_done",
@@ -367,6 +375,20 @@
       "blast",
       "to_follow",
       "pause",
+      "keeper",
+      "title_load_game",
+      "title_load_game_label",
+      "options",
+      "controls",
+      "resume_cover",
+      "setting_display_mode",
+      "setting_display_size",
+      "setting_vsync",
+      "setting_frame_rate",
+      "setting_volume_master",
+      "setting_volume_music",
+      "setting_volume_effects",
+      "setting_language",
       "cloud_0",
       "cloud_1",
       "cloud_2",
@@ -458,7 +480,26 @@
     ],
     "menu": [
       "title",
-      "pause"
+      "pause",
+      "options",
+      "controls"
+    ],
+    "setting": [
+      "display_mode",
+      "display_size",
+      "vsync",
+      "frame_rate",
+      "volume_master",
+      "volume_music",
+      "volume_effects",
+      "language"
+    ],
+    "runtime_list": [
+      "display_sizes",
+      "keys"
+    ],
+    "record": [
+      "progress"
     ]
   },
   "simulation": {
@@ -476,9 +517,19 @@
   },
   "input": "input.json",
   "strings": [
-    "text/fr.json"
+    "text/fr.json",
+    "text/en.json"
   ],
   "locale": "fr",
+  "settings": {
+    "display_mode": 2,
+    "vsync": 1,
+    "frame_rate": 0,
+    "volume_master": 100,
+    "volume_music": 80,
+    "volume_effects": 100,
+    "language": 0
+  },
   "atlases": [
     "art/sky.json",
     "art/sky_colour.json",
@@ -520,7 +571,8 @@
     "art/bang_rays.json",
     "art/bang_core.json",
     "art/flares.json",
-    "art/clouds.json"
+    "art/clouds.json",
+    "art/row.json"
   ],
   "prefabs": [
     "prefabs/fade_white.json",
@@ -559,7 +611,12 @@
     "scenarios/pause_stops_everything.json",
     "scenarios/pause_resumes.json",
     "scenarios/title_starts.json",
-    "scenarios/jumps_sideways.json"
+    "scenarios/jumps_sideways.json",
+    "scenarios/title_continues.json",
+    "scenarios/title_new_game_forgets.json",
+    "scenarios/options_change.json",
+    "scenarios/controls_page.json",
+    "scenarios/pause_options.json"
   ],
   "start_scene": "title"
 }

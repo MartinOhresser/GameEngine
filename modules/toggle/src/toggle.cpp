@@ -21,7 +21,10 @@ void flip(ecs::World& world) {
         const auto pressed = [&](std::uint32_t action) {
             return action < names->names.size() && actions->pressed(names->names[action]);
         };
-        world.each<Toggle>([&](ecs::Entity, Toggle& toggle) {
+        world.each<Toggle>([&](ecs::Entity entity, Toggle& toggle) {
+            if (world.has<transform2d::Disabled>(entity)) {
+                return; // switched off (ActiveBy): it does not listen
+            }
             // While paused, only what pauses listens: the rest of the game is stopped.
             if (toggle.action < names->names.size() && (toggle.pauses || !was_paused)) {
                 const std::string_view action = names->names[toggle.action];
@@ -50,8 +53,14 @@ void flip(ecs::World& world) {
         const auto* toggle = holder.is_null() ? nullptr : world.get<Toggle>(holder);
         return toggle != nullptr && toggle->on;
     };
+    constexpr std::uint32_t none = 4294967295U;
+    // Both conditions: the toggle (or its inverse), and the second one when there is one.
+    const auto holds = [&](std::uint32_t first, bool inverse, std::uint32_t also,
+                           bool also_inverse) {
+        return (on_of(first) != inverse) && (also == none || on_of(also) != also_inverse);
+    };
     world.each<const ShownBy>([&](ecs::Entity entity, const ShownBy& shown) {
-        const bool show = on_of(shown.toggle) != shown.inverse;
+        const bool show = holds(shown.toggle, shown.inverse, shown.also, shown.also_inverse);
         const bool hidden = world.has<transform2d::Hidden>(entity);
         if (show && hidden) {
             commands->remove<transform2d::Hidden>(entity);
@@ -60,7 +69,7 @@ void flip(ecs::World& world) {
         }
     });
     world.each<const ActiveBy>([&](ecs::Entity entity, const ActiveBy& active) {
-        const bool work = on_of(active.toggle) != active.inverse;
+        const bool work = holds(active.toggle, active.inverse, active.also, active.also_inverse);
         const bool disabled = world.has<transform2d::Disabled>(entity);
         if (work && disabled) {
             commands->remove<transform2d::Disabled>(entity);

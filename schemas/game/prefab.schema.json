@@ -2586,6 +2586,36 @@
           },
           "additionalProperties": false
         },
+        "phase.Keep": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "resume": {
+              "type": "boolean"
+            },
+            "forget": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "resumed": {
+              "type": "boolean"
+            },
+            "saved": {
+              "type": "boolean"
+            },
+            "steps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
         "pickup.Collector": {
           "type": "object",
           "properties": {
@@ -3995,6 +4025,14 @@
             },
             "inverse": {
               "type": "boolean"
+            },
+            "also": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "also_inverse": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -4008,6 +4046,14 @@
               "maximum": 4294967295
             },
             "inverse": {
+              "type": "boolean"
+            },
+            "also": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "also_inverse": {
               "type": "boolean"
             }
           },

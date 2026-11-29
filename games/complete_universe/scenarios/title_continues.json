@@ -1,0 +1,23 @@
+// The title with a game saved at the jump (step 20): "Continuer" (focused at once, Enter) goes
+// back to the tutorial, which walks the way of the steps under a black screen up to the jump;
+// what the steps before gave is there (both hands, the harvest, walking and jumping).
+{
+  "schema_version": 1,
+  "name": "title_continues",
+  "scene": "title",
+  "ticks": 300,
+  "save": { "progress": 20 },
+  "inputs": [
+    { "tick": 20, "action": "accept", "value": 1 },
+    { "tick": 21, "action": "accept", "value": 0 },
+  ],
+  "expect": [
+    "scene is tutorial",
+    "story.phase.Phase.current == 20",
+    "progress.phase.Keep.resumed == true",
+    "kit.loadout.Kit.unlocked == 3",
+    "hero.jump.Jumper.action == 2",
+    "hero.action_control.Controlled.action_x == 0",
+    "harvest_key.loadout.Shortcut.action == 10",
+  ],
+}

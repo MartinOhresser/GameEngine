@@ -164,17 +164,23 @@ void raise(app::Actions& actions, const app::ActionNames* names, std::uint32_t a
     }
 }
 
-/// One menu's tick: keyboard focus, pointer focus, and the press.
-void run_menu(ecs::World& world, Menu& menu, app::Actions& actions, const app::ActionNames* names) {
+/// One menu's tick: keyboard focus, pointer focus, and the press. Returns the order of the
+/// button that has the focus, if any. While the button the menu remembers cannot be focused (it
+/// is switched off for now: a Continue with nothing to continue), the first one that can has
+/// the focus, but the menu keeps remembering its own until the player moves.
+std::optional<std::uint32_t> run_menu(ecs::World& world, Menu& menu, app::Actions& actions,
+                                      const app::ActionNames* names) {
     const std::vector<Candidate> buttons = buttons_of(world, menu.group);
     if (buttons.empty()) {
-        return;
+        return std::nullopt;
     }
     const auto by_order = std::find_if(buttons.begin(), buttons.end(), [&menu](const Candidate& c) {
         return c.order == menu.focused;
     });
     std::size_t current =
         by_order == buttons.end() ? 0U : static_cast<std::size_t>(by_order - buttons.begin());
+    const std::size_t first = current;
+    bool chose = by_order != buttons.end();
     const std::array<std::pair<std::uint32_t, Direction>, 4> keys = {
         {{menu.up, Direction::Up},
          {menu.down, Direction::Down},
@@ -193,6 +199,7 @@ void run_menu(ecs::World& world, Menu& menu, app::Actions& actions, const app::A
         // The pointer takes the focus only when it moves, so it does not undo the keyboard.
         if (over && (x != menu.last_x || y != menu.last_y)) {
             current = *over;
+            chose = true;
         }
         clicked = over && pressed(actions, names, menu.click);
         if (clicked) {
@@ -201,13 +208,17 @@ void run_menu(ecs::World& world, Menu& menu, app::Actions& actions, const app::A
         menu.last_x = x;
         menu.last_y = y;
     }
-    menu.focused = buttons[current].order;
-    if (clicked || pressed(actions, names, menu.accept)) {
+    const bool accepted = clicked || pressed(actions, names, menu.accept);
+    if (chose || accepted || current != first) {
+        menu.focused = buttons[current].order;
+    }
+    if (accepted) {
         raise(actions, names, buttons[current].action);
         if (auto* button = world.get<Button>(buttons[current].entity); button != nullptr) {
             button->pressed = true;
         }
     }
+    return buttons[current].order;
 }
 
 } // namespace
@@ -287,12 +298,12 @@ void menu(ecs::World& world) {
         return;
     }
     world.each<Button>([](ecs::Entity, Button& button) { button.pressed = false; });
-    world.each<Menu>(
-        [&](ecs::Entity, Menu& controller) { run_menu(world, controller, *actions, names); });
     // Show which button has the focus.
     std::vector<std::pair<std::uint32_t, std::uint32_t>> focus; // menu, focused order
-    world.each<const Menu>([&focus](ecs::Entity, const Menu& controller) {
-        focus.emplace_back(controller.group, controller.focused);
+    world.each<Menu>([&](ecs::Entity, Menu& controller) {
+        if (const auto shown = run_menu(world, controller, *actions, names)) {
+            focus.emplace_back(controller.group, *shown);
+        }
     });
     world.each<Button>([&](ecs::Entity entity, Button& button) {
         button.focused = button.enabled && !world.has<transform2d::Hidden>(entity) &&

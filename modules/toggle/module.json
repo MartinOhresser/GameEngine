@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "Toggle",
-      "description": "Flips on each time the action is pressed (and with hold, is on only while the action is held); off (an action, none when left out) only switches it off: the Resume or Close button of a menu. times counts the times it was switched on, for a rule or a test. With pauses, the game is paused while it is on (app Time paused): the simulation stops, except what runs while paused (menus, phases, a change of scene), and while paused only the Toggles that pause react to their actions. A pause menu is then an entity with ShownBy this Toggle.",
+      "description": "Flips on each time the action is pressed (and with hold, is on only while the action is held); off (an action, none when left out) only switches it off: the Resume or Close button of a menu. times counts the times it was switched on, for a rule or a test. With pauses, the game is paused while it is on (app Time paused): the simulation stops, except what runs while paused (menus, phases, a change of scene), and while paused only the Toggles that pause react to their actions. A pause menu is then an entity with ShownBy this Toggle. A Toggle whose entity has transform2d.Disabled ignores its actions.",
       "replicable": true,
       "fields": [
         { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
@@ -21,20 +21,24 @@
     },
     {
       "name": "ShownBy",
-      "description": "The entity is shown (it has no transform2d.Hidden) only while the Toggle of the entity that answers to toggle (a tag.Tag) is on, or with inverse only while it is off.",
+      "description": "The entity is shown (it has no transform2d.Hidden) only while the Toggle of the entity that answers to toggle (a tag.Tag) is on, or with inverse only while it is off. With also (another tag; none when left out), the Toggle that answers to it must be on as well (with also_inverse, off): the page of a menu shown while the menu is open and none of its sub-pages is.",
       "replicable": true,
       "fields": [
         { "name": "toggle", "type": "u32", "default": 0, "ref": "tag" },
-        { "name": "inverse", "type": "bool", "default": false }
+        { "name": "inverse", "type": "bool", "default": false },
+        { "name": "also", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "also_inverse", "type": "bool", "default": false }
       ]
     },
     {
       "name": "ActiveBy",
-      "description": "The entity works (it has no transform2d.Disabled) only while the Toggle of the entity that answers to toggle is on, or with inverse only while it is off: a character frozen while a menu is open, or while it lies dead.",
+      "description": "The entity works (it has no transform2d.Disabled) only while the Toggle of the entity that answers to toggle is on, or with inverse only while it is off: a character frozen while a menu is open, or while it lies dead. With also (another tag; none when left out), the Toggle that answers to it must be on as well (with also_inverse, off). A Toggle that does not work ignores its actions: the pause cannot be left while its options page is open.",
       "replicable": true,
       "fields": [
         { "name": "toggle", "type": "u32", "default": 0, "ref": "tag" },
-        { "name": "inverse", "type": "bool", "default": false }
+        { "name": "inverse", "type": "bool", "default": false },
+        { "name": "also", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "also_inverse", "type": "bool", "default": false }
       ]
     }
   ],
@@ -44,7 +48,7 @@
       "description": "Flips every Toggle whose action is pressed, pauses the game while a Toggle that pauses is on, then shows and hides, switches on and off, what follows them.",
       "stage": "FixedUpdate",
       "while_paused": true,
-      "reads": ["ShownBy", "tag.Tag", "transform2d.Hidden", "ActiveBy"],
+      "reads": ["ShownBy", "tag.Tag", "transform2d.Hidden", "transform2d.Disabled", "ActiveBy"],
       "writes": ["Toggle", "transform2d.Hidden", "transform2d.Disabled"]
     }
   ]
