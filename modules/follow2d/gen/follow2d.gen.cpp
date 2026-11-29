@@ -54,6 +54,10 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.way_y = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "way_turn") {
             component.way_turn = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "turned") {
+            component.turned = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "point") {
+            component.point = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -118,6 +122,12 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "way_turn") {
         return ::ge::app::Scalar{static_cast<double>(component->way_turn)};
+    }
+    if (field == "turned") {
+        return ::ge::app::Scalar{static_cast<bool>(component->turned)};
+    }
+    if (field == "point") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->point)};
     }
     return std::nullopt;
 }
@@ -201,18 +211,26 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->way_turn = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "turned") {
+        component->turned = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "point") {
+        component->point = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 18> component_0_fields{{{"target", "u32", "tag", false}, {"owner", "bool", "", false}, {"offset_x", "f32", "", false}, {"offset_y", "f32", "", false}, {"stiffness", "f32", "", false}, {"turn", "bool", "", false}, {"wave_x", "f32", "", false}, {"wave_y", "f32", "", false}, {"wave_period", "f32", "", false}, {"ahead", "f32", "", false}, {"side", "i32", "", false}, {"time", "f32", "", false}, {"speed", "f32", "", false}, {"dir_x", "f32", "", false}, {"dir_y", "f32", "", false}, {"way_x", "u32", "action", false}, {"way_y", "u32", "action", false}, {"way_turn", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 20> component_0_fields{{{"target", "u32", "tag", false}, {"owner", "bool", "", false}, {"offset_x", "f32", "", false}, {"offset_y", "f32", "", false}, {"stiffness", "f32", "", false}, {"turn", "bool", "", false}, {"wave_x", "f32", "", false}, {"wave_y", "f32", "", false}, {"wave_period", "f32", "", false}, {"ahead", "f32", "", false}, {"side", "i32", "", false}, {"time", "f32", "", false}, {"speed", "f32", "", false}, {"dir_x", "f32", "", false}, {"dir_y", "f32", "", false}, {"way_x", "u32", "action", false}, {"way_y", "u32", "action", false}, {"way_turn", "f32", "", false}, {"turned", "bool", "", false}, {"point", "u32", "point", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Follow", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
 
-constexpr std::array<std::string_view, 3> system_0_reads{"tag.Tag", "transform2d.Owner", "transform2d.Velocity"};
+constexpr std::array<std::string_view, 6> system_0_reads{"tag.Tag", "transform2d.Owner", "transform2d.Velocity", "transform2d.Rotation", "transform2d.Scale", "sprite2d.Sprite"};
 constexpr std::array<std::string_view, 2> system_0_writes{"follow2d.Follow", "transform2d.Position"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"follow2d.follow", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 
-constexpr std::array<std::string_view, 2> depends{"transform2d", "tag"};
+constexpr std::array<std::string_view, 3> depends{"transform2d", "tag", "sprite2d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
 
 } // namespace
@@ -224,7 +242,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
-    app.add_system(::ge::app::Stage::FixedUpdate, &follow, "follow2d.follow", ::ge::app::Order::between({"transform2d.integrate"}, {}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &follow, "follow2d.follow", ::ge::app::Order::between({"transform2d.integrate", "sprite2d.animate"}, {}));
 }
 
 } // namespace ge::mod::follow2d

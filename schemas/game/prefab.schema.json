@@ -1028,6 +1028,14 @@
             },
             "way_turn": {
               "type": "number"
+            },
+            "turned": {
+              "type": "boolean"
+            },
+            "point": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false

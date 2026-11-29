@@ -39,8 +39,7 @@
     "ui",
     "host",
     "settings",
-    "sound",
-    "starfield2d"
+    "sound"
   ],
   "lists": {
     "action": [
@@ -406,11 +405,7 @@
       "demo_dig_hums",
       "jump_hole_hums",
       "space_music",
-      "nebula_far",
-      "nebula_colour_far",
-      "stars_far",
-      "stars_mid",
-      "dust_near",
+      "space_sky",
       "asteroid",
       "asteroid_2",
       "asteroid_3",
@@ -459,6 +454,10 @@
     "resource": [
       "matter",
       "carbon"
+    ],
+    "point": [
+      "hand_white",
+      "hand_black"
     ],
     "phase": [
       "landing",
@@ -589,6 +588,7 @@
     "art/sky.json",
     "art/sky_colour.json",
     "art/sky_big.json",
+    "art/sky_space.json",
     "art/stars_1.json",
     "art/stars_2.json",
     "art/stars_3.json",

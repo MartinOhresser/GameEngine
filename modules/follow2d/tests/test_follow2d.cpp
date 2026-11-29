@@ -1,7 +1,9 @@
 #include "ge/app/app.hpp"
 #include "ge/app/input.hpp"
+#include "ge/app/render.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/mod/follow2d/follow2d.gen.hpp"
+#include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
@@ -22,6 +24,7 @@ ge::app::App game() {
     ge::app::App app;
     transform2d::install(app);
     tag::install(app);
+    ge::mod::sprite2d::install(app);
     follow2d::install(app);
     CHECK(app.module_problems().empty());
     CHECK(app.schedule().problems().empty());
@@ -172,4 +175,66 @@ TEST_CASE("follow2d: way_x and way_y point the way, and way_turn turns it round 
     actions->set("aim_x", 0.0F);
     app.run_frames(1);
     CHECK(std::abs(at(app, entity).x - (at(app, lead).x + 10.0F * std::sin(turned))) < 0.01F);
+}
+
+namespace {
+
+bool near(float a, float b) {
+    return std::abs(a - b) < 0.01F;
+}
+
+/// A leader showing cell 1 of atlas 0, 80 units wide for 40 pixels (2 units a pixel), whose
+/// point 0 is (10, -5) pixels from the middle of cell 1.
+ge::ecs::Entity pictured(ge::app::App& app) {
+    ge::app::AtlasPoints points;
+    points.atlases.push_back({40, 40, {{{0.0F, 0.0F}, {10.0F, -5.0F}}}});
+    app.world().insert_resource(std::move(points));
+    const ge::ecs::Entity entity = leader(app, 100.0F, 100.0F, 0.0F);
+    ge::mod::sprite2d::Sprite sprite;
+    sprite.frame = 1U;
+    sprite.width = 80.0F;
+    sprite.height = 80.0F;
+    CHECK(app.world().insert(entity, sprite));
+    return entity;
+}
+
+} // namespace
+
+TEST_CASE("follow2d: with point, the follower sits on that point of the target's picture") {
+    ge::app::App app = game();
+    const ge::ecs::Entity target = pictured(app);
+    follow2d::Follow follow;
+    follow.target = leader_tag;
+    follow.point = 0U;
+    follow.stiffness = 1.0F;
+    follow.offset_x = 500.0F; // not used while the picture has the point
+    const ge::ecs::Entity hand = follower(app, follow);
+    app.run_frames(1);
+    CHECK(near(at(app, hand).x, 120.0F));
+    CHECK(near(at(app, hand).y, 90.0F));
+    // Flipped, the point is mirrored; turned a quarter, it turns with the picture.
+    app.world().get<ge::mod::sprite2d::Sprite>(target)->flip_x = true;
+    CHECK(app.world().insert(target, transform2d::Rotation{90.0F}));
+    app.run_frames(1);
+    CHECK(near(at(app, hand).x, 110.0F)); // (-20, -10) turned a quarter: (10, -20)
+    CHECK(near(at(app, hand).y, 80.0F));
+    // A cell without the point: the offset.
+    app.world().get<ge::mod::sprite2d::Sprite>(target)->frame = 5U;
+    app.run_frames(1);
+    CHECK(near(at(app, hand).x, 600.0F));
+}
+
+TEST_CASE("follow2d: with turned, the offset turns with the target") {
+    ge::app::App app = game();
+    const ge::ecs::Entity target = leader(app, 0.0F, 0.0F, 0.0F);
+    CHECK(app.world().insert(target, transform2d::Rotation{90.0F}));
+    follow2d::Follow follow;
+    follow.target = leader_tag;
+    follow.offset_x = 10.0F;
+    follow.stiffness = 1.0F;
+    follow.turned = true;
+    const ge::ecs::Entity side = follower(app, follow);
+    app.run_frames(1);
+    CHECK(near(at(app, side).x, 0.0F));
+    CHECK(near(at(app, side).y, 10.0F)); // its right points down the screen
 }

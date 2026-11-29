@@ -151,6 +151,32 @@ struct AtlasInfo {
     friend bool operator==(const AtlasInfo&, const AtlasInfo&) = default;
 };
 
+/// Named points of the cells of the game's atlases (a hand, the mouth of a gun, a foot), read
+/// from the atlas files: for each atlas, for each name of the game's "point" list, one point a
+/// cell, in pixels from the middle of the cell (x to the right, y down). A resource of the world,
+/// made from the game's files: what follows a point of a picture reads it.
+struct AtlasPoints {
+    struct Atlas {
+        int cell_width = 0;
+        int cell_height = 0;
+        std::vector<std::vector<std::pair<float, float>>> points; ///< [point][cell]
+    };
+    std::vector<Atlas> atlases;
+
+    /// The point of a cell of an atlas, or null when the atlas does not give it.
+    [[nodiscard]] const std::pair<float, float>* at(std::size_t atlas, std::size_t point,
+                                                    std::size_t cell) const noexcept {
+        if (atlas >= atlases.size() || point >= atlases[atlas].points.size() ||
+            cell >= atlases[atlas].points[point].size()) {
+            return nullptr;
+        }
+        return &atlases[atlas].points[point][cell];
+    }
+
+    /// Data of the game's files, the same on every run: not part of the fingerprint.
+    void hash(Hasher& /*hasher*/) const noexcept {}
+};
+
 /// Where the view is looking: the world point at the centre of the screen, and
 /// how much it is enlarged. Without a camera, one world unit is one pixel and
 /// the world's origin is the top left corner of the screen.

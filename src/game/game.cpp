@@ -638,6 +638,33 @@ bool read_cell_size(Checker& checker, const json::Value& object, const char* key
     return true;
 }
 
+/// The named points of an atlas: {"name": [[x, y], ...], ...}.
+void read_points(Checker& checker, const json::Value& points, AtlasData& atlas) {
+    if (!points.is_object()) {
+        checker.error("points", "must be an object: a name, then a point [x, y] for each cell");
+        return;
+    }
+    for (const auto& [name, cells] : points.members()) {
+        const std::string path = "points." + name;
+        if (!cells.is_array()) {
+            checker.error(path, "must be a list of points [x, y], one for each cell");
+            continue;
+        }
+        std::vector<std::pair<float, float>> made;
+        for (const json::Value& point : cells.items()) {
+            const bool pair = point.is_array() && point.items().size() == 2U &&
+                              point.items()[0].is_number() && point.items()[1].is_number();
+            if (!pair) {
+                checker.error(path, "each point is [x, y]: two numbers");
+                break;
+            }
+            made.emplace_back(static_cast<float>(point.items()[0].as_real()),
+                              static_cast<float>(point.items()[1].as_real()));
+        }
+        atlas.points.emplace_back(name, std::move(made));
+    }
+}
+
 std::optional<AtlasData> read_atlas(const Context& context, const std::string& file,
                                     const json::Value& root) {
     Checker checker(file, *context.diagnostics);
@@ -647,7 +674,7 @@ std::optional<AtlasData> read_atlas(const Context& context, const std::string& f
     }
     checker.reject_unknown(*object, "",
                            {"$schema", "schema_version", "name", "image", "cell_width",
-                            "cell_height", "glyphs", "filter"});
+                            "cell_height", "glyphs", "filter", "points"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {
@@ -678,6 +705,9 @@ std::optional<AtlasData> read_atlas(const Context& context, const std::string& f
             checker.error("filter", "must be \"nearest\" (sharp pixels, the default) or "
                                     "\"linear\" (smoothed)");
         }
+    }
+    if (const json::Value* points = object->find("points"); points != nullptr) {
+        read_points(checker, *points, atlas);
     }
     return atlas;
 }
