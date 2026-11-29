@@ -213,6 +213,22 @@ TEST_CASE("tween2d: the Scale of an entity can be animated, which is how a pop i
     CHECK(app.world().get<transform2d::Scale>(tile)->factor == 1.0F);
 }
 
+namespace {
+
+/// The track of keys 0 at 10, 100 at 20 and 50 at 40, from 5 ticks in: through its keys, then it
+/// stays.
+void play_three_keys(ge::app::App& app, ge::ecs::Entity camera, ge::ecs::Entity player) {
+    app.run_frames(10); // 15 ticks in: half way from 0 to 100
+    CHECK(std::abs(x_of(app, camera) - 50.0F) < 0.01F);
+    app.run_frames(15); // 30 ticks in: half way from 100 to 50
+    CHECK(std::abs(x_of(app, camera) - 75.0F) < 0.01F);
+    app.run_frames(30);
+    CHECK(x_of(app, camera) == 50.0F);
+    CHECK(app.world().get<tween2d::Track>(player)->done);
+}
+
+} // namespace
+
 TEST_CASE("tween2d: a Track plays a number along its keys, from an action, then stays") {
     ge::app::App app = game();
     const ge::ecs::Entity camera = app.world().spawn();
@@ -238,13 +254,7 @@ TEST_CASE("tween2d: a Track plays a number along its keys, from an action, then 
     app.world().resource<ge::app::ScriptedInput>()->add(6U, "finished", 0.0F);
     app.run_frames(6); // started on tick 5: 5 ticks in, before its first key
     CHECK(x_of(app, camera) == 5.0F);
-    app.run_frames(10); // 15 ticks in: half way from 0 to 100
-    CHECK(std::abs(x_of(app, camera) - 50.0F) < 0.01F);
-    app.run_frames(15); // 30 ticks in: half way from 100 to 50
-    CHECK(std::abs(x_of(app, camera) - 75.0F) < 0.01F);
-    app.run_frames(30);
-    CHECK(x_of(app, camera) == 50.0F);
-    CHECK(app.world().get<tween2d::Track>(player)->done);
+    play_three_keys(app, camera, player);
 }
 
 TEST_CASE("tween2d: a looping Track starts again from its first key, for ever") {

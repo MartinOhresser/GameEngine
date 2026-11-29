@@ -44,7 +44,7 @@ struct Voicing {
 
 /// What the systems of a tick need.
 struct Context {
-    ecs::World& world;
+    ecs::World* world;
     app::AudioDevice* device;
     const app::ListNames* lists;
     const app::FieldTable* table;
@@ -59,7 +59,7 @@ void play(const Context& context, ecs::Entity entity, const Voicing& voicing,
     }
     const std::uint64_t chance = mixed(context.tick, entity.index(), plays);
     const std::uint32_t variants = std::max<std::uint32_t>(voicing.variants, 1U);
-    const std::uint32_t pick = static_cast<std::uint32_t>(chance % variants);
+    const auto pick = static_cast<std::uint32_t>(chance % variants);
     const std::string_view name = context.lists->name("sound", voicing.sound + pick);
     if (name.empty()) {
         return;
@@ -76,7 +76,7 @@ void play(const Context& context, ecs::Entity entity, const Voicing& voicing,
 /// The number `field` of `entity`, if both exist.
 std::optional<double> read(const Context& context, ecs::Entity entity, std::uint32_t field) {
     if (context.table == nullptr || field >= context.table->entries.size() ||
-        !context.world.is_alive(entity)) {
+        !context.world->is_alive(entity)) {
         return std::nullopt;
     }
     const app::FieldEntry& entry = context.table->entries[field];
@@ -84,7 +84,7 @@ std::optional<double> read(const Context& context, ecs::Entity entity, std::uint
         return std::nullopt;
     }
     const std::optional<app::Scalar> value =
-        entry.component->read(context.world, entity, entry.field);
+        entry.component->read(*context.world, entity, entry.field);
     if (!value) {
         return std::nullopt;
     }
@@ -113,14 +113,14 @@ bool changed_enough(const OnChange& change, double value) {
 }
 
 void on_actions(const Context& context) {
-    const auto* actions = context.world.resource<app::Actions>();
-    const auto* names = context.world.resource<app::ActionNames>();
+    const auto* actions = context.world->resource<app::Actions>();
+    const auto* names = context.world->resource<app::ActionNames>();
     if (actions == nullptr || names == nullptr) {
         return;
     }
-    context.world.each<Sound>([&](ecs::Entity entity, Sound& sound) {
+    context.world->each<Sound>([&](ecs::Entity entity, Sound& sound) {
         if (sound.action < names->names.size() && actions->pressed(names->names[sound.action]) &&
-            !context.world.has<transform2d::Disabled>(entity)) {
+            !context.world->has<transform2d::Disabled>(entity)) {
             play(
                 context, entity,
                 Voicing{sound.sound, sound.variants, sound.volume, sound.pitch, sound.pitch_spread},
@@ -130,8 +130,8 @@ void on_actions(const Context& context) {
 }
 
 void on_changes(const Context& context, const tag::Tagged& tags) {
-    context.world.each<OnChange>([&](ecs::Entity entity, OnChange& change) {
-        if (context.world.has<transform2d::Disabled>(entity)) {
+    context.world->each<OnChange>([&](ecs::Entity entity, OnChange& change) {
+        if (context.world->has<transform2d::Disabled>(entity)) {
             return;
         }
         const std::optional<double> value =
@@ -152,10 +152,10 @@ void on_changes(const Context& context, const tag::Tagged& tags) {
 }
 
 void repeats(const Context& context, const tag::Tagged& tags, float delta) {
-    context.world.each<Repeat>([&](ecs::Entity entity, Repeat& repeat) {
+    context.world->each<Repeat>([&](ecs::Entity entity, Repeat& repeat) {
         const ecs::Entity source = holder(tags, entity, repeat.source);
         const bool going =
-            !context.world.has<transform2d::Disabled>(entity) &&
+            !context.world->has<transform2d::Disabled>(entity) &&
             within(read(context, source, repeat.field), repeat.low, repeat.high, repeat.absolute) &&
             (repeat.also == none ||
              within(read(context, source, repeat.also), repeat.also_low, repeat.also_high, false));
@@ -246,7 +246,7 @@ bool fade_towards(Looping::Entry& entry, float target, float delta, const Contex
 Context context_of(ecs::World& world) {
     const auto* audio = world.resource<app::AudioBackend>();
     const auto* time = world.resource<app::Time>();
-    return Context{world, audio == nullptr ? nullptr : &audio->device(),
+    return Context{&world, audio == nullptr ? nullptr : &audio->device(),
                    world.resource<app::ListNames>(), world.resource<app::FieldTable>(),
                    time == nullptr ? 0U : time->tick};
 }

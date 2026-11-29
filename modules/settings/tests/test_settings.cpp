@@ -183,7 +183,7 @@ TEST_CASE("settings: an option among the items of a list keeps the item's text")
     settings::Setting size = setting_of(size_key);
     size.list = sizes_list;
     const ge::ecs::Entity line = scene.line(0, 0.0F, size, tag::Tag{size_tag});
-    text2d::Dynamic dynamic;
+    const text2d::Dynamic dynamic;
     const ge::ecs::Entity label = scene.spawn(text2d::Text{}, dynamic, settings::Show{size_tag});
     scene.press(1, "accept");
     scene.app.run_frames(3);
@@ -226,7 +226,7 @@ TEST_CASE("settings: a Rebind asks for a key, then shows the keys of its control
     scene.chosen().set_bound("jump", "key:space,key:w");
     scene.chosen().set_bound("move_x-", "key:left");
     scene.menu();
-    settings::Rebind rebind{jump, false, keys_list, 0, false};
+    const settings::Rebind rebind{jump, false, keys_list, 0, false};
     const ge::ecs::Entity line = scene.line(0, 0.0F, rebind);
     scene.line(1, 100.0F, settings::Rebind{move_x, true, keys_list, 1, false});
     scene.app.run_frames(1);

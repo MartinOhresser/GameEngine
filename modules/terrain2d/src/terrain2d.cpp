@@ -37,7 +37,7 @@ float lattice(std::uint32_t seed, std::int64_t at) {
 float noise(std::uint32_t seed, float at, std::int64_t period) {
     const float base = std::floor(at);
     const float t = at - base;
-    std::int64_t first = static_cast<std::int64_t>(base);
+    auto first = static_cast<std::int64_t>(base);
     std::int64_t second = first + 1;
     if (period > 0) {
         first = ((first % period) + period) % period;
@@ -110,8 +110,11 @@ void apply_shape(const Shape& shape, const transform2d::Position& at, Grid& grid
             const bool in = disc ? mx * mx + my * my <= shape.radius * shape.radius
                                  : std::abs(mx) <= half_w && std::abs(my) <= half_h;
             if (in) {
-                grid.solid[grid.index(column, row)] =
-                    shape.fill ? (shape.hard ? hard_cell : 1U) : 0U;
+                std::uint8_t cell = 0U;
+                if (shape.fill) {
+                    cell = shape.hard ? hard_cell : 1U;
+                }
+                grid.solid[grid.index(column, row)] = cell;
             }
         }
     }
@@ -159,6 +162,27 @@ struct Stops {
     bool right = false;
 };
 
+/// Lifts the box onto the ground at next when it is no more than climb higher (as little as it
+/// takes: a slope of smoothed ground is climbed evenly); false when it is higher.
+bool climb_to(const std::vector<const Grid*>& grids, Box& box, float next, float climb) {
+    const int steps = static_cast<int>(std::floor(climb));
+    for (int step = 1; step <= steps; step += 1) {
+        const auto lift = static_cast<float>(step);
+        if (free_at(grids, box, next, box.y - lift)) {
+            float low = lift;
+            float high = lift - 1.0F;
+            for (int round = 0; round < 10; round += 1) {
+                const float middle = (low + high) / 2.0F;
+                (free_at(grids, box, next, box.y - middle) ? low : high) = middle;
+            }
+            box.x = next;
+            box.y -= low;
+            return true;
+        }
+    }
+    return false;
+}
+
 /// Moves the box along x by dx in small steps; low steps of ground are climbed while it stands.
 void move_x(const std::vector<const Grid*>& grids, Box& box, float dx, float climb, Stops& stops) {
     const float side = finest(grids);
@@ -170,23 +194,7 @@ void move_x(const std::vector<const Grid*>& grids, Box& box, float dx, float cli
             continue;
         }
         const bool standing = !free_at(grids, box, box.x, box.y + 1.0F);
-        bool climbed = false;
-        for (float lift = 1.0F; standing && lift <= climb; lift += 1.0F) {
-            if (free_at(grids, box, next, box.y - lift)) {
-                // As little as it takes (a slope of smoothed ground is climbed evenly).
-                float low = lift;
-                float high = lift - 1.0F;
-                for (int round = 0; round < 10; round += 1) {
-                    const float middle = (low + high) / 2.0F;
-                    (free_at(grids, box, next, box.y - middle) ? low : high) = middle;
-                }
-                box.x = next;
-                box.y -= low;
-                climbed = true;
-                break;
-            }
-        }
-        if (!climbed) {
+        if (!standing || !climb_to(grids, box, next, climb)) {
             // Comes up against the wall, as close as a hundredth of a cell.
             float low = box.x;
             float high = next;
@@ -225,7 +233,9 @@ void move_y(const std::vector<const Grid*>& grids, Box& box, float dy, Stops& st
 /// Puts a box that walked off a low step (down a slope, down a stair) back on the ground under it,
 /// if that ground is no more than climb below; false when it is further (the body falls).
 bool step_down(const std::vector<const Grid*>& grids, Box& box, float climb) {
-    for (float drop = 1.0F; drop <= climb + 1.0F; drop += 1.0F) {
+    const int steps = static_cast<int>(std::floor(climb + 1.0F));
+    for (int step = 1; step <= steps; step += 1) {
+        const auto drop = static_cast<float>(step);
         if (free_at(grids, box, box.x, box.y + drop)) {
             continue;
         }

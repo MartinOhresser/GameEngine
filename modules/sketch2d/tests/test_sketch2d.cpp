@@ -82,6 +82,49 @@ std::vector<On> placed(ge::app::App& app) {
     return on;
 }
 
+/// A second disc costs the 50 left; a third is refused.
+void pay_then_refuse(ge::app::App& app, ge::ecs::Entity hand) {
+    hold(app, hand, 31); // 50 more: the 50 left pay for it
+    hold(app, hand, 1);  // 20 more: refused
+    CHECK(placed(app).size() == 2U);
+    CHECK(app.world().get<sketch2d::Sketch>(hand)->refused == 1U);
+    CHECK(app.world().get<sketch2d::Sketch>(hand)->placed == 2U);
+}
+
+/// Runs ticks frames; the width of the sprite the last one draws, and how many glints.
+float drawn_width(ge::app::App& app, ge::app::RecordingRenderer& renderer, std::uint32_t ticks,
+                  std::size_t& glints) {
+    app.run_frames(ticks - 1U);
+    renderer.clear(); // what the last frame draws
+    app.run_frames(1U);
+    float width = 0.0F;
+    glints = 0U;
+    for (const ge::app::DrawCommand& command : renderer.commands()) {
+        if (command.what == "sprite") {
+            width = command.width;
+        } else if (command.what == "glow") {
+            glints += 1U;
+        }
+    }
+    return width;
+}
+
+/// The Look of a disc of radius 40: not drawn while off, small with its glints once on, its own
+/// size a second later.
+void spring_up(ge::app::App& app, ge::app::RecordingRenderer& renderer, ge::ecs::Entity bubble) {
+    std::size_t glints = 0U;
+    CHECK(drawn_width(app, renderer, 2U, glints) == 0.0F); // off: not drawn
+    app.world().get<collision2d::Shape>(bubble)->on = true;
+    const float first = drawn_width(app, renderer, 2U, glints);
+    CHECK(first < 40.0F); // small at first
+    CHECK(glints == 6U);
+    // A second after: about its size, no glints left.
+    const float later = drawn_width(app, renderer, 60U, glints);
+    CHECK(glints == 0U);
+    CHECK(std::abs(later - 80.0F) < 80.0F * 0.08F);
+    CHECK(app.world().get<sketch2d::Look>(bubble)->age > 0.9F);
+}
+
 } // namespace
 
 TEST_CASE("sketch2d: a disc grows while the sketch works and is placed when it stops, paid") {
@@ -95,11 +138,7 @@ TEST_CASE("sketch2d: a disc grows while the sketch works and is placed when it s
     CHECK(placed(app)[0].shape->round);
     CHECK(std::abs(app.world().get<reserve::Reserve>(stock)->amount - 50.0F) < 0.05F);
     CHECK(app.world().get<sketch2d::Sketch>(hand)->radius == 0.0F);
-    hold(app, hand, 31); // 50 more: the 50 left pay for it
-    hold(app, hand, 1);  // 20 more: refused
-    CHECK(placed(app).size() == 2U);
-    CHECK(app.world().get<sketch2d::Sketch>(hand)->refused == 1U);
-    CHECK(app.world().get<sketch2d::Sketch>(hand)->placed == 2U);
+    pay_then_refuse(app, hand);
 }
 
 TEST_CASE("sketch2d: a fourth shape takes the place of the first; a drag places a segment") {
@@ -137,31 +176,7 @@ TEST_CASE("sketch2d: a Look springs up when its shape goes on, lets glints fly, 
     look.wobble = 0.05F;
     look.sparks = 6U;
     CHECK(app.world().insert(bubble, look));
-    const auto drawn = [&](std::uint32_t ticks, std::size_t& glints) {
-        app.run_frames(ticks - 1U);
-        renderer->clear(); // what the last frame draws
-        app.run_frames(1U);
-        float width = 0.0F;
-        glints = 0U;
-        for (const ge::app::DrawCommand& command : renderer->commands()) {
-            if (command.what == "sprite") {
-                width = command.width;
-            } else if (command.what == "glow") {
-                glints += 1U;
-            }
-        }
-        return width;
-    };
-    std::size_t glints = 0U;
-    CHECK(drawn(2U, glints) == 0.0F); // off: not drawn
-    app.world().get<collision2d::Shape>(bubble)->on = true;
-    const float first = drawn(2U, glints);
-    CHECK(first < 40.0F); // small at first
-    CHECK(glints == 6U);
-    const float later = drawn(60U, glints); // a second after: about its size, no glints left
-    CHECK(glints == 0U);
-    CHECK(std::abs(later - 80.0F) < 80.0F * 0.08F);
-    CHECK(app.world().get<sketch2d::Look>(bubble)->age > 0.9F);
+    spring_up(app, *renderer, bubble);
 }
 
 TEST_CASE("sketch2d: what a working sketch would place is shown, a disc or a segment") {
@@ -172,7 +187,8 @@ TEST_CASE("sketch2d: what a working sketch would place is shown, a disc or a seg
     app.world().get<sketch2d::Sketch>(hand)->atlas = 0U;
     CHECK(app.world().remove<transform2d::Disabled>(hand));
     app.run_frames(2);
-    CHECK(renderer->commands().back().width == app.world().get<sketch2d::Sketch>(hand)->radius * 2.0F);
+    CHECK(renderer->commands().back().width ==
+          app.world().get<sketch2d::Sketch>(hand)->radius * 2.0F);
     app.world().get<sketch2d::Sketch>(hand)->end_x = 100.0F;
     renderer->clear();
     app.run_frames(1);

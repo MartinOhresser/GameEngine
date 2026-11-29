@@ -32,6 +32,18 @@ ge::ecs::Entity mover(ge::app::App& app, float x, float speed, std::uint32_t lay
     return entity;
 }
 
+/// The area at half speed, then off: what was frozen in it moves at half, then at full speed.
+void slow_then_off(ge::app::App& app, ge::ecs::Entity zone, ge::ecs::Entity frozen) {
+    app.world().get<area2d::Area>(zone)->speed = 0.5F;
+    app.run_frames(60); // half speed while inside
+    const float x = app.world().get<transform2d::Position>(frozen)->x;
+    CHECK(x > 13.0F);
+    CHECK(x < 17.0F);
+    app.world().get<area2d::Area>(zone)->on = false;
+    app.run_frames(60);
+    CHECK(app.world().get<transform2d::Position>(frozen)->x > x + 28.0F);
+}
+
 } // namespace
 
 TEST_CASE("area2d: what is inside goes at the area's speed: 0 freezes, 0.5 halves") {
@@ -51,14 +63,7 @@ TEST_CASE("area2d: what is inside goes at the area's speed: 0 freezes, 0.5 halve
     CHECK(app.world().get<transform2d::Velocity>(frozen)->x == 30.0F); // kept for later
     CHECK(app.world().get<transform2d::Position>(other)->x > 29.0F);
     CHECK(app.world().get<transform2d::Position>(outside)->x > 229.0F);
-    app.world().get<area2d::Area>(zone)->speed = 0.5F;
-    app.run_frames(60); // half speed while inside
-    const float x = app.world().get<transform2d::Position>(frozen)->x;
-    CHECK(x > 13.0F);
-    CHECK(x < 17.0F);
-    app.world().get<area2d::Area>(zone)->on = false;
-    app.run_frames(60);
-    CHECK(app.world().get<transform2d::Position>(frozen)->x > x + 28.0F);
+    slow_then_off(app, zone, frozen);
 }
 
 TEST_CASE("area2d: held counts the seconds something stays inside, without a break") {

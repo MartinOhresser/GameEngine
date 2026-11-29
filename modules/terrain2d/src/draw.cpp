@@ -175,7 +175,7 @@ std::uint32_t ground_colour(const Look& look, float alpha, float depth, float gr
     const std::uint32_t red = mixed(look.red, look.top_red);
     const std::uint32_t green = mixed(look.green, look.top_green);
     const std::uint32_t blue = mixed(look.blue, look.top_blue);
-    const auto a = static_cast<std::uint32_t>(std::clamp(alpha, 0.0F, 1.0F) * 255.0F + 0.5F);
+    const auto a = static_cast<std::uint32_t>(std::lround(std::clamp(alpha, 0.0F, 1.0F) * 255.0F));
     return (red << 24U) | (green << 16U) | (blue << 8U) | a;
 }
 
@@ -200,7 +200,9 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
             }
             // How far up, in pixels, the open sky is (up to the lip).
             float depth = 1.0F;
-            for (float up = 1.0F; up <= lip_pixels; up += 1.0F) {
+            const int lip_steps = static_cast<int>(std::floor(lip_pixels));
+            for (int step = 1; step <= lip_steps; step += 1) {
+                const auto up = static_cast<float>(step);
                 if (field(solid, u, w - up / pixels) < 0.5F) {
                     depth = up / std::max(lip_pixels, 1.0F);
                     break;

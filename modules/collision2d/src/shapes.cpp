@@ -127,7 +127,9 @@ bool step_up(const Placed& at, const Box& box, float climb, transform2d::Positio
     }
     float push_x = 0.0F;
     float push_y = 0.0F;
-    for (float lift = 1.0F; lift <= climb; lift += 1.0F) {
+    const int steps = static_cast<int>(std::floor(climb));
+    for (int step = 1; step <= steps; step += 1) {
+        const auto lift = static_cast<float>(step);
         Box raised = box;
         raised.y -= lift;
         raised.before_y -= lift;
@@ -183,8 +185,7 @@ void shapes(ecs::World& world) {
                               position.y - velocity.y * step,
                               collider.width / 2.0F,
                               collider.height / 2.0F};
-                if ((collider.mask & at.shape->layer) == 0U ||
-                    !push_of(at, box, push_x, push_y)) {
+                if ((collider.mask & at.shape->layer) == 0U || !push_of(at, box, push_x, push_y)) {
                     continue;
                 }
                 auto* blocked = world.get<Blocked>(entity);

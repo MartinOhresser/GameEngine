@@ -54,6 +54,28 @@ struct Run {
     }
 };
 
+/// Both entities moved, then a load: the Saved one is back where it was kept, not the other.
+void move_then_load(Run& run, ge::ecs::Entity hero, ge::ecs::Entity other) {
+    run.app.world().get<transform2d::Position>(hero)->x = 500.0F;
+    run.app.world().get<transform2d::Velocity>(hero)->x = -8.0F;
+    run.app.world().get<transform2d::Position>(other)->x = 77.0F;
+    run.tap("load");
+    // Back at 10, and its speed back too: it has moved on by a tick or two since.
+    CHECK(std::abs(run.app.world().get<transform2d::Position>(hero)->x - 10.0F) < 0.2F);
+    CHECK(run.app.world().get<transform2d::Velocity>(hero)->x == 3.0F);
+    CHECK(run.app.world().get<transform2d::Position>(other)->x == 77.0F); // not Saved
+}
+
+/// A save by its action, a change, a load: the change is undone.
+void save_and_load_again(Run& run, ge::ecs::Entity point, ge::ecs::Entity hero) {
+    run.app.world().get<transform2d::Position>(hero)->y = 99.0F;
+    run.tap("save");
+    run.app.world().get<transform2d::Position>(hero)->y = 0.0F;
+    run.tap("load");
+    CHECK(run.app.world().get<transform2d::Position>(hero)->y == 99.0F);
+    CHECK(run.app.world().get<checkpoint::Checkpoint>(point)->loads == 2U);
+}
+
 } // namespace
 
 TEST_CASE("checkpoint: the numbers of the Saved entities are kept at the start and put back") {
@@ -68,20 +90,8 @@ TEST_CASE("checkpoint: the numbers of the Saved entities are kept at the start a
     CHECK(run.app.world().insert(other, transform2d::Position{5.0F, 5.0F}));
     run.run(1);
     CHECK(run.app.world().get<checkpoint::Checkpoint>(point)->saves == 1U);
-    run.app.world().get<transform2d::Position>(hero)->x = 500.0F;
-    run.app.world().get<transform2d::Velocity>(hero)->x = -8.0F;
-    run.app.world().get<transform2d::Position>(other)->x = 77.0F;
-    run.tap("load");
-    // Back at 10, and its speed back too: it has moved on by a tick or two since.
-    CHECK(std::abs(run.app.world().get<transform2d::Position>(hero)->x - 10.0F) < 0.2F);
-    CHECK(run.app.world().get<transform2d::Velocity>(hero)->x == 3.0F);
-    CHECK(run.app.world().get<transform2d::Position>(other)->x == 77.0F); // not Saved
-    run.app.world().get<transform2d::Position>(hero)->y = 99.0F;
-    run.tap("save");
-    run.app.world().get<transform2d::Position>(hero)->y = 0.0F;
-    run.tap("load");
-    CHECK(run.app.world().get<transform2d::Position>(hero)->y == 99.0F);
-    CHECK(run.app.world().get<checkpoint::Checkpoint>(point)->loads == 2U);
+    move_then_load(run, hero, other);
+    save_and_load_again(run, point, hero);
 }
 
 TEST_CASE("checkpoint: a change of the watched number keeps the numbers again") {

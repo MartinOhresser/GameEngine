@@ -87,6 +87,11 @@ TEST_CASE("reserve: spending respects the floor, giving the max") {
     CHECK(!reserve::can_spend(app.world(), water, 41.0F));
     CHECK(!reserve::spend(app.world(), water, 41.0F));
     CHECK(reserve::spend(app.world(), water, 40.0F));
+}
+
+TEST_CASE("reserve: draining stops at the floor, giving at the max") {
+    ge::app::App app = game();
+    stock(app, reserve::Reserve{water, 10.0F, 100.0F, 0.0F, 10.0F});
     CHECK(near(reserve::drain(app.world(), water, 5.0F), 0.0F));        // already at its floor
     CHECK(near(reserve::give(app.world(), water, 500.0F), 90.0F));      // up to its max
     CHECK(near(reserve::stock_of(app.world(), water)->gained, 500.0F)); // all it was given
