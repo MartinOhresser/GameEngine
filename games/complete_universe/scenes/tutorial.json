@@ -21122,17 +21122,6 @@
       }
     },
     {
-      "name": "no_powers",
-      "components": {
-        "rules.OnAction": {
-          "action": "departure_done",
-          "source": "kit",
-          "field": "loadout.Kit.unlocked",
-          "value": 512
-        }
-      }
-    },
-    {
       "name": "no_dust",
       "components": {
         "rules.OnAction": {
@@ -22706,28 +22695,6 @@
           "source": "space_hole",
           "field": "sprite2d.Sprite.alpha",
           "value": 0
-        }
-      }
-    },
-    {
-      "name": "lands_powers",
-      "components": {
-        "rules.OnAction": {
-          "action": "lands",
-          "source": "kit",
-          "field": "loadout.Kit.unlocked",
-          "value": 515
-        }
-      }
-    },
-    {
-      "name": "leaves_powers",
-      "components": {
-        "rules.OnAction": {
-          "action": "leaves",
-          "source": "kit",
-          "field": "loadout.Kit.unlocked",
-          "value": 512
         }
       }
     },
