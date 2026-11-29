@@ -76,6 +76,8 @@ La phase 1 construit les modules de base (le tableau ci-dessus, phase 1), la pha
 
 **Livrable** : après le tutoriel, on dérive d'astre en astre, on récolte et on survit indéfiniment.
 
+D37 : les planètes sont générées dès le début ; la matière bleue (Écho), visible en bleu, se récolte dès cette phase, et son seuil fait apparaître la lumière du ciel qui mène à l'Observatoire (phase 4).
+
 ### Phase 4 — Le Bleu → **J3 « Premier fragment »** (première démo, environ 1 h)
 
 1. **Perception** (`seek`) : particules de la main bleue vers la ressource de la couleur de l'autre main, grise comprise (D3). Elle coûte de l'Écho ; gisements d'Écho et absorption pendant les voyages (P11).

@@ -6,6 +6,7 @@
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/terrain2d/cells.hpp"
 #include "ge/mod/terrain2d/terrain2d.gen.hpp"
+#include "ge/mod/transform2d/frame.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -14,6 +15,7 @@
 #include <cmath>
 #include <cstdint>
 #include <memory>
+#include <numbers>
 
 namespace {
 
@@ -388,4 +390,77 @@ TEST_CASE("terrain2d: with a view, only what can be seen is painted, a few parts
     CHECK(renderer->images().size() == 4U); // two more a frame
     app.run_frames(1);
     CHECK(renderer->images().size() == 6U); // ... until the view and around it are covered
+}
+
+namespace {
+
+/// What a walk around a round terrain went through: the turn made around it (degrees), and how
+/// near and how far from its middle the body went.
+struct Round {
+    float turned = 0.0F;
+    float nearest = 1.0e9F;
+    float furthest = 0.0F;
+    bool always_on_ground = true;
+};
+
+/// A local body that falls toward the middle of a round terrain (a disc of radius 128 around
+/// (160, 160)), stands on its top and walks along its own right for ticks ticks.
+Round walk_around(std::uint32_t ticks) {
+    ge::app::App app = game();
+    terrain2d::Terrain rock;
+    rock.round = true;
+    rock.columns = 40U;
+    rock.rows = 40U;
+    rock.cell = 8.0F;
+    rock.surface = 4.0F;
+    rock.climb = 8.0F; // a cell: a step of the edge, seen aslant
+    rock.stick = true;
+    const ge::ecs::Entity land = app.world().spawn();
+    CHECK(app.world().insert(land, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(land, rock));
+    const ge::ecs::Entity middle = app.world().spawn();
+    CHECK(app.world().insert(middle, transform2d::Position{160.0F, 160.0F}));
+    CHECK(app.world().insert(middle, gravity2d::Well{1000.0F, 0.0F}));
+    const ge::ecs::Entity hero = body(app, 160.0F, 20.0F);
+    gravity2d::Gravity fall{0.0F, 0.0F, 0.0F};
+    fall.wells = true;
+    fall.orient = true;
+    *app.world().get<gravity2d::Gravity>(hero) = fall;
+    app.world().get<collision2d::Body>(hero)->local = true;
+    // A square box: it is not turned with the body, so a long one would dig in aslant.
+    app.world().get<collision2d::Collider>(hero)->height = 10.0F;
+    CHECK(app.world().insert(hero, transform2d::Rotation{0.0F}));
+    app.run_frames(30); // lands on its top
+    Round round;
+    float before = std::atan2(app.world().get<transform2d::Position>(hero)->y - 160.0F,
+                              app.world().get<transform2d::Position>(hero)->x - 160.0F);
+    for (std::uint32_t tick = 0; tick < ticks; tick += 1) {
+        auto& speed = *app.world().get<transform2d::Velocity>(hero);
+        const auto frame = transform2d::Frame::of(app.world(), hero);
+        transform2d::Velocity own = frame.to_local(speed.x, speed.y);
+        own.x = 120.0F; // walks along its own right
+        speed = frame.to_world(own.x, own.y);
+        app.run_frames(1);
+        const transform2d::Position at = *app.world().get<transform2d::Position>(hero);
+        const float distance = std::hypot(at.x - 160.0F, at.y - 160.0F);
+        round.nearest = std::min(round.nearest, distance);
+        round.furthest = std::max(round.furthest, distance);
+        round.always_on_ground =
+            round.always_on_ground && app.world().get<collision2d::Blocked>(hero)->below;
+        const float now = std::atan2(at.y - 160.0F, at.x - 160.0F);
+        round.turned += std::remainder(now - before, 2.0F * std::numbers::pi_v<float>) * 180.0F /
+                        std::numbers::pi_v<float>;
+        before = now;
+    }
+    return round;
+}
+
+} // namespace
+
+TEST_CASE("terrain2d: a local body walks all the way around a round terrain, on its ground") {
+    const Round round = walk_around(480U); // 8 s at 120: more than once around
+    CHECK(round.turned > 360.0F);
+    CHECK(round.always_on_ground);
+    CHECK(round.nearest > 125.0F);  // never inside it (its feet stay on the edge, radius 128)
+    CHECK(round.furthest < 150.0F); // never off it
 }
