@@ -452,7 +452,7 @@ def tagged(components, tag):
 
 
 def bound(components, source, field):
-    return dict(components, **{"ui.Bind": {"source": source, "field": field}})
+    return dict(components, **{"bind.Bind": {"source": field, "from": source, "target": "text2d.Text.value", "copy": True}})
 
 
 def shown_in(components, phases):
@@ -945,8 +945,8 @@ def write_manifest(scenes_list, scenarios_list):
                        "or sell it; 1 to 4 choose the tower, space calls the next wave, R "
                        "starts again.",
         "modules": ["transform2d", "collision2d", "camera2d", "grid2d", "health", "lifetime",
-                    "combat2d", "path2d", "autofire", "waves", "economy", "rules", "phase",
-                    "sprite2d", "text2d", "scene_switch", "ui"],
+                    "combat2d", "tag", "path2d", "autofire", "waves", "economy", "rules", "phase",
+                    "sprite2d", "text2d", "scene_switch", "ui", "bind"],
         "simulation": {"tick_rate": 60, "seed": 1},
         "window": {"width": WIDTH, "height": HEIGHT, "adapt": True},
         "input": "input.json",

@@ -28,7 +28,8 @@
     "sprite2d",
     "text2d",
     "scene_switch",
-    "ui"
+    "ui",
+    "bind"
   ],
   "simulation": {
     "tick_rate": 60,

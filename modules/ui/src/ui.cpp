@@ -1,10 +1,8 @@
-#include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/runtime_lists.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
-#include "ge/mod/tag/find.hpp"
 #include "ge/mod/text2d/text2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/ui/ui.gen.hpp"
@@ -250,33 +248,6 @@ void layout(ecs::World& world) {
             position.x = grid->origin.x + column * (grid->grid.cell_width + grid->grid.spacing_x);
             position.y = grid->origin.y + row * (grid->grid.cell_height + grid->grid.spacing_y);
         });
-}
-
-void bind(ecs::World& world) {
-    const auto* table = world.resource<app::FieldTable>();
-    if (table == nullptr) {
-        return;
-    }
-    // The oldest entity of each tag is the one a Bind finds.
-    const tag::Tagged tagged = tag::tagged(world);
-    world.each<const Bind>([&](ecs::Entity entity, const Bind& binding) {
-        float value = 0.0F;
-        const ecs::Entity from = binding.own ? entity : tagged.find(binding.source);
-        if (!from.is_null() && binding.field < table->entries.size()) {
-            const app::FieldEntry& field = table->entries[binding.field];
-            if (field.component != nullptr && field.component->read != nullptr) {
-                if (const auto read = field.component->read(world, from, field.field)) {
-                    value = app::scalar_as<float>(*read);
-                }
-            }
-        }
-        if (auto* text = world.get<text2d::Text>(entity); text != nullptr) {
-            text->value = value;
-        }
-        if (auto* bar = world.get<Bar>(entity); bar != nullptr) {
-            bar->value = value;
-        }
-    });
 }
 
 void fill(ecs::World& world) {

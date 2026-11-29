@@ -7134,9 +7134,11 @@
           "pivot_x": 0.0,
           "pivot_y": 0.0
         },
-        "ui.Bind": {
-          "source": "player",
-          "field": "pickup.Collector.score"
+        "bind.Bind": {
+          "source": "pickup.Collector.score",
+          "from": "player",
+          "target": "text2d.Text.value",
+          "copy": true
         }
       }
     },
@@ -7185,9 +7187,11 @@
           "length": 200,
           "thickness": 10
         },
-        "ui.Bind": {
-          "source": "player",
-          "field": "pickup.Collector.score"
+        "bind.Bind": {
+          "source": "pickup.Collector.score",
+          "from": "player",
+          "target": "ui.Bar.value",
+          "copy": true
         }
       }
     },

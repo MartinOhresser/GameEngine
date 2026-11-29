@@ -3,8 +3,8 @@
   "schema_version": 1,
   "name": "ui",
   "version": "0.1.0",
-  "description": "Interfaces made of entities: rows and grids of cells, bars that fill, texts and bars that show a number of the game, and menus whose buttons raise actions. Nothing here is a particular HUD or menu: a game assembles its own.",
-  "depends": ["transform2d", "sprite2d", "text2d", "tag"],
+  "description": "Interfaces made of entities: rows and grids of cells, bars that fill, and menus whose buttons raise actions. Nothing here is a particular HUD or menu: a game assembles its own.",
+  "depends": ["transform2d", "sprite2d", "text2d"],
   "components": [
     {
       "name": "Grid",
@@ -29,18 +29,8 @@
       ]
     },
     {
-      "name": "Bind",
-      "description": "Shows a number of the game: every tick, the value of field (written \"module.Component.field\", for example \"pickup.Collector.score\") of the entity tagged source is copied into this entity's Text value and into its Bar value, whichever it has. With own, the entity reads the field of itself instead of the entity tagged source: the number written on a tile, the health bar of a monster (put a Bind on the entity that has the Bar and the Health). A missing source or component leaves the value at 0.",
-      "replicable": false,
-      "fields": [
-        { "name": "source", "type": "u32", "default": 0, "ref": "tag" },
-        { "name": "field", "type": "u32", "default": 0, "ref": "field" },
-        { "name": "own", "type": "bool", "default": false }
-      ]
-    },
-    {
       "name": "Bar",
-      "description": "A bar that fills as value goes from 0 to max: the entity's Sprite is made length * value / max long and thickness thick (the other way round when vertical). Give the Sprite a pivot_x of 0 (pivot_y of 1 when vertical) and the bar grows from its left (bottom) end, which sits on the Position. Put a Bind on the entity to show a number of the game.",
+      "description": "A bar that fills as value goes from 0 to max: the entity's Sprite is made length * value / max long and thickness thick (the other way round when vertical). Give the Sprite a pivot_x of 0 (pivot_y of 1 when vertical) and the bar grows from its left (bottom) end, which sits on the Position. A bind.Bind with copy (target \"ui.Bar.value\") makes it show a number of the game.",
       "replicable": false,
       "fields": [
         { "name": "value", "type": "f32", "default": 0 },
@@ -135,21 +125,12 @@
       "after": ["transform2d.anchor"]
     },
     {
-      "name": "bind",
-      "description": "Copies the bound numbers into the texts and bars that show them.",
-      "stage": "FixedUpdate",
-      "while_paused": true,
-      "reads": ["Bind", "tag.Tag"],
-      "writes": ["text2d.Text", "Bar"]
-    },
-    {
       "name": "fill",
       "description": "Sizes the sprite of every bar from its value.",
       "stage": "FixedUpdate",
       "while_paused": true,
       "reads": ["Bar"],
-      "writes": ["sprite2d.Sprite"],
-      "after": ["bind"]
+      "writes": ["sprite2d.Sprite"]
     },
     {
       "name": "menu",

@@ -1888,9 +1888,11 @@
           "green": 240,
           "blue": 235
         },
-        "ui.Bind": {
-          "source": "wallet",
-          "field": "economy.Wallet.amount"
+        "bind.Bind": {
+          "source": "economy.Wallet.amount",
+          "from": "wallet",
+          "target": "text2d.Text.value",
+          "copy": true
         }
       }
     },
@@ -1915,9 +1917,11 @@
           "green": 240,
           "blue": 235
         },
-        "ui.Bind": {
-          "source": "waves",
-          "field": "waves.WaveController.current"
+        "bind.Bind": {
+          "source": "waves.WaveController.current",
+          "from": "waves",
+          "target": "text2d.Text.value",
+          "copy": true
         }
       }
     },
@@ -1942,9 +1946,11 @@
           "green": 240,
           "blue": 235
         },
-        "ui.Bind": {
-          "source": "waves",
-          "field": "waves.WaveController.last"
+        "bind.Bind": {
+          "source": "waves.WaveController.last",
+          "from": "waves",
+          "target": "text2d.Text.value",
+          "copy": true
         }
       }
     },
@@ -1969,9 +1975,11 @@
           "green": 240,
           "blue": 235
         },
-        "ui.Bind": {
-          "source": "base",
-          "field": "health.Health.amount"
+        "bind.Bind": {
+          "source": "health.Health.amount",
+          "from": "base",
+          "target": "text2d.Text.value",
+          "copy": true
         }
       }
     },
@@ -2171,9 +2179,11 @@
         "phase.ShowIn": {
           "phases": 2
         },
-        "ui.Bind": {
-          "source": "hand",
-          "field": "economy.Placer.upgrade_price"
+        "bind.Bind": {
+          "source": "economy.Placer.upgrade_price",
+          "from": "hand",
+          "target": "text2d.Text.value",
+          "copy": true
         }
       }
     },
@@ -2201,9 +2211,11 @@
         "phase.ShowIn": {
           "phases": 6
         },
-        "ui.Bind": {
-          "source": "hand",
-          "field": "economy.Placer.sell_value"
+        "bind.Bind": {
+          "source": "economy.Placer.sell_value",
+          "from": "hand",
+          "target": "text2d.Text.value",
+          "copy": true
         }
       }
     },
