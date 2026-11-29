@@ -4962,12 +4962,29 @@ def scene_sounds(name, entities):
             **follows("jump_hole_hums", "jump_hole", "transform2d.Scale.factor", 0, 2.0, 1.0,
                       power=1.6)}})
     for tag in HARVESTS:
-        if tag in tags:
-            # The ground taken in by the harvest: one of the three, again and again.
-            made.append({"name": f"{tag}_earth", "components": {"sound.Repeat": {
+        if tag not in tags:
+            continue
+        # The harvest is the Black and the White at once: their sounds, half as loud; one of the
+        # three earth sounds only when it takes in a thing (Martin, 29 November 2026).
+        radius = {"source": tag, "field": "attractor2d.Attractor.radius", "crosses": True,
+                  "at": 0.5, "pitch_spread": 0.04}
+        reach = tags[tag]["components"]["attractor2d.Attractor"].get("max_radius", 80)
+        made += [
+            {"name": f"{tag}_earth", "components": {"sound.OnChange": {
                 "sound": "earth_1", "variants": 3, "source": tag,
-                "field": "attractor2d.Attractor.radius", "low": 1, "every": 0.55,
-                "volume": 0.7, "pitch_spread": 0.08}}})
+                "field": "attractor2d.Attractor.swallowed", "volume": 0.7,
+                "pitch_spread": 0.08}}},
+            {"name": f"{tag}_black_appears", "components": {"sound.OnChange": {
+                "sound": "blackhole_spawn", "volume": 0.35, **radius}}},
+            {"name": f"{tag}_white_appears", "components": {"sound.OnChange": {
+                "sound": "barrier_spawn", "volume": 0.3, **radius}}},
+            {"name": f"{tag}_goes", "components": {"sound.OnChange": {
+                "sound": "blackhole_despawn", "volume": 0.35, "falls": True, **radius}}},
+            {"name": f"{tag}_hums", "components": {
+                "sound.Loop": {"sound": "blackhole_idle", "volume": 0, "fade": 0.25},
+                **follows(f"{tag}_hums", tag, "attractor2d.Attractor.radius", 0, reach, 0.5,
+                          power=1.6)}},
+        ]
     for item in entities:
         components = item["components"]
         if "barrier2d.Barrier" in components and "tag.Tag" in components:

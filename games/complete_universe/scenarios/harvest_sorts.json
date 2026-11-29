@@ -24,7 +24,11 @@
     "hand_left.loadout.Hand.item == 4294967295",
     "hand_right.loadout.Hand.item == 4294967295",
     "harvest_bubble.loadout.Ability.active == false",
-    // The ground taken in by the harvest is heard.,
-    "harvest_bubble_earth.sound.Repeat.plays >= 1",
+    // Heard: the bubble opening (the black and the white, half as loud), the fossil taken in
+    // (earth, once), the bubble closing.
+    "harvest_bubble_black_appears.sound.OnChange.plays == 1",
+    "harvest_bubble_white_appears.sound.OnChange.plays == 1",
+    "harvest_bubble_earth.sound.OnChange.plays == 1",
+    "harvest_bubble_goes.sound.OnChange.plays == 1",
   ],
 }
