@@ -15,11 +15,11 @@
     { "tick": 45, "action": "change", "value": 0 },
   ],
   "expect": [
-    { "at": 15, "check": "kit.loadout.Kit.wheel_open == false" },
-    { "at": 25, "check": "kit.loadout.Kit.wheel_open == true" },
-    { "at": 25, "check": "kit.loadout.Kit.wheel_choice == 4294967295" },
-    { "at": 33, "check": "kit.loadout.Kit.wheel_choice == 1" },
-    { "at": 40, "check": "hand_right.loadout.Hand.item == 1" },
-    "kit.loadout.Kit.wheel_open == false",
+    { "at": 15, "check": "kit.ui.Wheel.open == false" },
+    { "at": 25, "check": "kit.ui.Wheel.open == true" },
+    { "at": 25, "check": "kit.ui.Wheel.choice == 4294967295" },
+    { "at": 33, "check": "kit.ui.Wheel.choice == 1" },
+    { "at": 40, "check": "hand_right.loadout.Slot.item == 1" },
+    "kit.ui.Wheel.open == false",
   ],
 }

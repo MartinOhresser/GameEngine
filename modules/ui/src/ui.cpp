@@ -1,4 +1,5 @@
 #include "ge/app/input.hpp"
+#include "ge/app/time.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/runtime_lists.hpp"
 #include "ge/app/scene.hpp"
@@ -12,6 +13,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <numbers>
 #include <numeric>
 #include <optional>
 #include <utility>
@@ -397,6 +399,58 @@ void select(ecs::World& world) {
         [&](ecs::Entity, const RowButton& row, const Button& button) {
             choose(row.list, row.item, button);
         });
+}
+
+namespace {
+
+/// The choice under the pointer at (px, py) on a wheel, or none near its middle.
+std::uint32_t wheel_pick(const Wheel& wheel, float px, float py) {
+    const float dx = px - wheel.x;
+    const float dy = py - wheel.y;
+    if (wheel.count == 0U || std::sqrt(dx * dx + dy * dy) < wheel.dead) {
+        return 4294967295U;
+    }
+    // 0 at the top, growing clockwise (y goes down on the screen).
+    float turn = std::atan2(dx, -dy) / (2.0F * std::numbers::pi_v<float>);
+    if (turn < 0.0F) {
+        turn += 1.0F;
+    }
+    const float count = static_cast<float>(wheel.count);
+    return static_cast<std::uint32_t>(std::floor(turn * count + 0.5F)) % wheel.count;
+}
+
+} // namespace
+
+void wheel(ecs::World& world) {
+    const auto* actions = world.resource<app::Actions>();
+    const auto* names = world.resource<app::ActionNames>();
+    auto* params = world.resource<transform2d::Params>();
+    if (actions == nullptr || params == nullptr) {
+        return;
+    }
+    // Held time counts real game time, not the slowed one of the wheel.
+    const float tick = world.resource<app::Time>()->fixed_delta;
+    world.each<Wheel>([&](ecs::Entity, Wheel& ring) {
+        const std::string* name = action_name(names, ring.action);
+        const bool held = name != nullptr && actions->down(*name);
+        if (!held) {
+            ring.blocked = false;
+        }
+        ring.held = held && !ring.blocked ? ring.held + tick : 0.0F;
+        const float px = value_of(*actions, names, ring.pointer_x);
+        const float py = value_of(*actions, names, ring.pointer_y);
+        if (held && !ring.open && !ring.blocked && ring.held >= ring.delay) {
+            ring.open = true;
+            ring.x = px;
+            ring.y = py;
+            ring.restore = params->speed_scale;
+            params->speed_scale = ring.restore * ring.slow;
+        } else if (!held && ring.open) {
+            ring.open = false;
+            params->speed_scale = ring.restore;
+        }
+        ring.choice = ring.open ? wheel_pick(ring, px, py) : 4294967295U;
+    });
 }
 
 } // namespace ge::mod::ui

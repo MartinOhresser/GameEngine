@@ -2160,24 +2160,27 @@ def hands(fixed=True):
         # whether the other hand comes too, a power starts at once (and a wall starts where the
         # button was pressed, however fast it is drawn).
         kit["loadout.Kit"].update({"unlocked": [], "change": "locked", "together": 0})
+    # The wheel of the colours: Shift held alone (D8, P1); shut while the hands are fixed.
+    kit["ui.Wheel"] = {"action": kit["loadout.Kit"].get("change", "change"),
+                       "pointer_x": "pointer_x", "pointer_y": "pointer_y"}
     made = [entity("kit", 0, 0, kit),
             {"name": "harvest_combo", "components": {"loadout.Combo": {
                 "a": "black", "b": "white", "result": "harvest", "by_hands": False}}}]
     for name, slot, side, item in (("hand_left", 0, -1, "white"), ("hand_right", 1, 1, "black")):
-        hand = {"slot": slot, "trigger": name}
+        hand = {"order": slot, "trigger": name}
         if fixed:
             hand["item"] = item
         made.append(entity(name, 0, 0, {
             "tag.Tag": {"tag": name},
-            "loadout.Hand": hand,
+            "loadout.Slot": hand,
             "sprite2d.Sprite": {"atlas": "orb", "width": 30, "height": 30,
                                 "layer": LAYERS["hero"] + 2, "unlit": True, "alpha": 0},
-            "sprite2d.FrameBind": {"field": "loadout.Hand.item",
+            "sprite2d.FrameBind": {"field": "loadout.Slot.item",
                                    "frame_count": len(POWER_COLOURS) + 1},
             "follow2d.Follow": {"target": "hero", "offset_x": side * 18, "offset_y": 11,
                                 "stiffness": 0.6},
         }))
-        made.append(bind(f"{name}_glows", name, "loadout.Hand.acting", "sprite2d.Sprite.alpha",
+        made.append(bind(f"{name}_glows", name, "loadout.Slot.acting", "sprite2d.Sprite.alpha",
                          0, 1, 0, 240, 1, onto=name))
     return made
 
@@ -2191,7 +2194,7 @@ def powers(harvest_locked=False):
     hole = entity("black_hole", 0, 0, {
         "tag.Tag": {"tag": "black_hole"},
         "transform2d.Disabled": {},
-        "loadout.Ability": {"power": "black", "kind": "matter", "per_use": 0.5},
+        "loadout.Ability": {"item": "black", "kind": "matter", "per_use": 0.5},
         "aim2d.Aim": {"from": "hero", "range": 240},
         "attractor2d.Attractor": {"start_radius": 12, "grow": 45, "max_radius": 90,
                                   "shrink": 260, "pull": 1500, "pulls": ["rock"],
@@ -2217,7 +2220,7 @@ def powers(harvest_locked=False):
     white = entity("white_caster", 0, 0, {
         "tag.Tag": {"tag": "white_caster"},
         "transform2d.Disabled": {},
-        "loadout.Ability": {"power": "white"},
+        "loadout.Ability": {"item": "white"},
         "aim2d.Aim": {"from": "hero", "range": 260, "lock": True},
         "sketch2d.Sketch": {"pool": 0, "start_radius": 18, "grow": 70, "max_radius": 140,
                             "drag": 50, "thickness": 14, "kind": "carbon",
@@ -2231,7 +2234,7 @@ def powers(harvest_locked=False):
     gather = entity("harvest_bubble", 0, 0, {
         "tag.Tag": {"tag": "harvest_bubble"},
         "transform2d.Disabled": {},
-        "loadout.Ability": {"power": "harvest"},
+        "loadout.Ability": {"item": "harvest"},
         "aim2d.Aim": {"from": "hero", "range": 240},
         "attractor2d.Attractor": {"start_radius": 14, "grow": 40, "max_radius": 80,
                                   "shrink": 300, "pull": 300, "pulls": ["rock"], "inner": 1,
@@ -3680,8 +3683,8 @@ TESTS = [step for step, kind, *_ in TUTORIAL if kind == "test" and step != "depa
 # A test done, what is still going on must end before the praise (D33): (tag, field, at most)
 # the watched number falls to; "<step>_finished" then.
 FINISH = {
-    "black": ("hand_right", "loadout.Hand.acting", 0),  # the button let go
-    "black_charge_test": ("hand_right", "loadout.Hand.acting", 0),
+    "black": ("hand_right", "loadout.Slot.acting", 0),  # the button let go
+    "black_charge_test": ("hand_right", "loadout.Slot.acting", 0),
     "jump": ("hero", "jump.Jumper.since_ground", 0.05),  # back on the ground
 }
 PRAISES = ["Très bien !", "Super !", "Exactement !", "Parfait !", "Bravo !"]
@@ -3734,14 +3737,14 @@ def pacing():
                 on(f"{step}_passable", f"{step}_ready", passes, "rules.Press.start",
                    ACTIONS.index("continue")),
             ]
-            made += [on(f"{step}_{hand}_rests", BEGINS[step], hand, "loadout.Hand.trigger",
+            made += [on(f"{step}_{hand}_rests", BEGINS[step], hand, "loadout.Slot.trigger",
                         ACTIONS.index("locked")) for hand, _ in hands]
         if kind == "test":
             # The click that passed the demonstration may still be held: the hand waits for it
             # to be let go (no barrier, no black hole from it, D33).
-            made += [on(f"{step}_{hand}_works", BEGINS[step], hand, "loadout.Hand.trigger",
+            made += [on(f"{step}_{hand}_works", BEGINS[step], hand, "loadout.Slot.trigger",
                         ACTIONS.index(trigger)) for hand, trigger in hands]
-            made += [on(f"{step}_{hand}_waits", BEGINS[step], hand, "loadout.Hand.waiting", 1)
+            made += [on(f"{step}_{hand}_waits", BEGINS[step], hand, "loadout.Slot.waiting", 1)
                      for hand, _ in hands]
         if step in FINISH:
             source, field, most = FINISH[step]
@@ -4743,7 +4746,7 @@ def write_manifest():
             "tag": TAGS,
             "resource": ["matter", "carbon"],
             "phase": STEPS,
-            "power": POWERS,
+            "ability": POWERS,
             "animation_set": ["hero", "hero_space"],
             "menu": ["title", "pause", "options", "controls"],
             "setting": [key for key, *_ in OPTIONS],

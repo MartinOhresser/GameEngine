@@ -72,6 +72,11 @@ Cassant pour `tower_defense`, `coin_dash`, `treasure_run` et `doodle_jump`.
   - `sketch2d` : `Sketch` (la forme dessinée au pointeur, et son coût), `Placed` (les entités qui la reçoivent), `Look` (le dessin d'une forme : apparition, respiration, éclats).
   - Écart avec la proposition : le coût reste dans `Sketch`. Il dépend de la taille au moment où l'on lâche, et ni `reserve.Drain` (par seconde) ni `loadout.Ability` (par usage) ne savent le faire. L'apparition, la respiration et les éclats restent dans `Look` : ils suivent la forme (un segment qui s'ouvre depuis son milieu, des éclats le long du bord), ce que `tween2d` et `particles2d` ne savent pas faire.
 
+- **3. `loadout` renommé, roue sortie** :
+  - `loadout.Hand` devient `loadout.Slot`, et son champ `slot` devient `order` ;
+  - la liste du jeu `power` devient `ability`, et le champ `Ability.power` devient `Ability.item` ;
+  - la roue devient `ui.Wheel` : un anneau de choix qui s'ouvre au maintien d'une action, ralentit le jeu et lit la direction du pointeur ; `loadout` la lit sur l'entité du `Kit`, lui donne le nombre de choix et la garde fermée quand une gâchette a changé de capacité pendant le maintien.
+
 ## Ordre proposé
 
 1. `barrier2d` éclaté (le plus gros, et le seul que Martin a relevé).

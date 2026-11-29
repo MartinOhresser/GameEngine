@@ -97,7 +97,7 @@ else:
         {"at": s["white_show"] + 60, "check": "matter_bubble.sprite2d.Sprite.alpha < 20"},
         "// A test done and over, a praise, then the next step.",
         {"at": s["white_cost"] - 20, "check": "praise_white.text2d.Text.alpha > 200"},
-        {"at": s["black_charge"] - 20, "check": "hand_right.loadout.Hand.acting == false"},
+        {"at": s["black_charge"] - 20, "check": "hand_right.loadout.Slot.acting == false"},
         "// The black shown: a black hole swallows a rock by itself; then the player's turn.",
         {"at": s["black"] - 6, "check": "rock_demo gone"},
         "// The black held grows (and wears matter); the player holds it.",

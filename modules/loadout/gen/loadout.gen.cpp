@@ -24,30 +24,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.offered = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "change") {
             component.change = ::ge::app::scalar_as<std::uint32_t>(field.value);
-        } else if (field.name == "pointer_x") {
-            component.pointer_x = ::ge::app::scalar_as<std::uint32_t>(field.value);
-        } else if (field.name == "pointer_y") {
-            component.pointer_y = ::ge::app::scalar_as<std::uint32_t>(field.value);
-        } else if (field.name == "wheel_delay") {
-            component.wheel_delay = ::ge::app::scalar_as<float>(field.value);
-        } else if (field.name == "wheel_slow") {
-            component.wheel_slow = ::ge::app::scalar_as<float>(field.value);
-        } else if (field.name == "wheel_dead") {
-            component.wheel_dead = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "together") {
             component.together = ::ge::app::scalar_as<float>(field.value);
-        } else if (field.name == "wheel_open") {
-            component.wheel_open = ::ge::app::scalar_as<bool>(field.value);
-        } else if (field.name == "wheel_choice") {
-            component.wheel_choice = ::ge::app::scalar_as<std::uint32_t>(field.value);
-        } else if (field.name == "wheel_x") {
-            component.wheel_x = ::ge::app::scalar_as<float>(field.value);
-        } else if (field.name == "wheel_y") {
-            component.wheel_y = ::ge::app::scalar_as<float>(field.value);
-        } else if (field.name == "change_time") {
-            component.change_time = ::ge::app::scalar_as<float>(field.value);
-        } else if (field.name == "restore") {
-            component.restore = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "held") {
             component.held = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
@@ -70,41 +48,8 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     if (field == "change") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->change)};
     }
-    if (field == "pointer_x") {
-        return ::ge::app::Scalar{static_cast<std::int64_t>(component->pointer_x)};
-    }
-    if (field == "pointer_y") {
-        return ::ge::app::Scalar{static_cast<std::int64_t>(component->pointer_y)};
-    }
-    if (field == "wheel_delay") {
-        return ::ge::app::Scalar{static_cast<double>(component->wheel_delay)};
-    }
-    if (field == "wheel_slow") {
-        return ::ge::app::Scalar{static_cast<double>(component->wheel_slow)};
-    }
-    if (field == "wheel_dead") {
-        return ::ge::app::Scalar{static_cast<double>(component->wheel_dead)};
-    }
     if (field == "together") {
         return ::ge::app::Scalar{static_cast<double>(component->together)};
-    }
-    if (field == "wheel_open") {
-        return ::ge::app::Scalar{static_cast<bool>(component->wheel_open)};
-    }
-    if (field == "wheel_choice") {
-        return ::ge::app::Scalar{static_cast<std::int64_t>(component->wheel_choice)};
-    }
-    if (field == "wheel_x") {
-        return ::ge::app::Scalar{static_cast<double>(component->wheel_x)};
-    }
-    if (field == "wheel_y") {
-        return ::ge::app::Scalar{static_cast<double>(component->wheel_y)};
-    }
-    if (field == "change_time") {
-        return ::ge::app::Scalar{static_cast<double>(component->change_time)};
-    }
-    if (field == "restore") {
-        return ::ge::app::Scalar{static_cast<double>(component->restore)};
     }
     if (field == "held") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->held)};
@@ -131,52 +76,8 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->change = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
-    if (field == "pointer_x") {
-        component->pointer_x = ::ge::app::scalar_as<std::uint32_t>(value);
-        return true;
-    }
-    if (field == "pointer_y") {
-        component->pointer_y = ::ge::app::scalar_as<std::uint32_t>(value);
-        return true;
-    }
-    if (field == "wheel_delay") {
-        component->wheel_delay = ::ge::app::scalar_as<float>(value);
-        return true;
-    }
-    if (field == "wheel_slow") {
-        component->wheel_slow = ::ge::app::scalar_as<float>(value);
-        return true;
-    }
-    if (field == "wheel_dead") {
-        component->wheel_dead = ::ge::app::scalar_as<float>(value);
-        return true;
-    }
     if (field == "together") {
         component->together = ::ge::app::scalar_as<float>(value);
-        return true;
-    }
-    if (field == "wheel_open") {
-        component->wheel_open = ::ge::app::scalar_as<bool>(value);
-        return true;
-    }
-    if (field == "wheel_choice") {
-        component->wheel_choice = ::ge::app::scalar_as<std::uint32_t>(value);
-        return true;
-    }
-    if (field == "wheel_x") {
-        component->wheel_x = ::ge::app::scalar_as<float>(value);
-        return true;
-    }
-    if (field == "wheel_y") {
-        component->wheel_y = ::ge::app::scalar_as<float>(value);
-        return true;
-    }
-    if (field == "change_time") {
-        component->change_time = ::ge::app::scalar_as<float>(value);
-        return true;
-    }
-    if (field == "restore") {
-        component->restore = ::ge::app::scalar_as<float>(value);
         return true;
     }
     if (field == "held") {
@@ -186,14 +87,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 16> component_0_fields{{{"unlocked", "u32", "power", true}, {"offered", "u32", "power", true}, {"change", "u32", "action", false}, {"pointer_x", "u32", "action", false}, {"pointer_y", "u32", "action", false}, {"wheel_delay", "f32", "", false}, {"wheel_slow", "f32", "", false}, {"wheel_dead", "f32", "", false}, {"together", "f32", "", false}, {"wheel_open", "bool", "", false}, {"wheel_choice", "u32", "power", false}, {"wheel_x", "f32", "", false}, {"wheel_y", "f32", "", false}, {"change_time", "f32", "", false}, {"restore", "f32", "", false}, {"held", "u32", "power", true}}};
+constexpr std::array<::ge::app::FieldInfo, 5> component_0_fields{{{"unlocked", "u32", "ability", true}, {"offered", "u32", "ability", true}, {"change", "u32", "action", false}, {"together", "f32", "", false}, {"held", "u32", "ability", true}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
-    Hand component;
+    Slot component;
     for (const ::ge::app::FieldValue& field : values) {
-        if (field.name == "slot") {
-            component.slot = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        if (field.name == "order") {
+            component.order = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "item") {
             component.item = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "trigger") {
@@ -213,12 +114,12 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
-    const Hand* component = world.get<Hand>(entity);
+    const Slot* component = world.get<Slot>(entity);
     if (component == nullptr) {
         return std::nullopt;
     }
-    if (field == "slot") {
-        return ::ge::app::Scalar{static_cast<std::int64_t>(component->slot)};
+    if (field == "order") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->order)};
     }
     if (field == "item") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->item)};
@@ -244,12 +145,12 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
 bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
-    Hand* component = world.get<Hand>(entity);
+    Slot* component = world.get<Slot>(entity);
     if (component == nullptr) {
         return false;
     }
-    if (field == "slot") {
-        component->slot = ::ge::app::scalar_as<std::uint32_t>(value);
+    if (field == "order") {
+        component->order = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
     if (field == "item") {
@@ -279,7 +180,7 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 7> component_1_fields{{{"slot", "u32", "", false}, {"item", "u32", "power", false}, {"trigger", "u32", "action", false}, {"acting", "bool", "", false}, {"joined", "bool", "", false}, {"since", "f32", "", false}, {"waiting", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 7> component_1_fields{{{"order", "u32", "", false}, {"item", "u32", "ability", false}, {"trigger", "u32", "action", false}, {"acting", "bool", "", false}, {"joined", "bool", "", false}, {"since", "f32", "", false}, {"waiting", "bool", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -345,7 +246,7 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 4> component_2_fields{{{"a", "u32", "power", false}, {"b", "u32", "power", false}, {"result", "u32", "power", false}, {"by_hands", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 4> component_2_fields{{{"a", "u32", "ability", false}, {"b", "u32", "ability", false}, {"result", "u32", "ability", false}, {"by_hands", "bool", "", false}}};
 
 void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -429,14 +330,14 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 6> component_3_fields{{{"action", "u32", "action", false}, {"first", "u32", "power", false}, {"second", "u32", "power", false}, {"engaged", "bool", "", false}, {"held_first", "u32", "power", false}, {"held_second", "u32", "power", false}}};
+constexpr std::array<::ge::app::FieldInfo, 6> component_3_fields{{{"action", "u32", "action", false}, {"first", "u32", "ability", false}, {"second", "u32", "ability", false}, {"engaged", "bool", "", false}, {"held_first", "u32", "ability", false}, {"held_second", "u32", "ability", false}}};
 
 void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Ability component;
     for (const ::ge::app::FieldValue& field : values) {
-        if (field.name == "power") {
-            component.power = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        if (field.name == "item") {
+            component.item = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "kind") {
             component.kind = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "per_use") {
@@ -464,8 +365,8 @@ std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world,
     if (component == nullptr) {
         return std::nullopt;
     }
-    if (field == "power") {
-        return ::ge::app::Scalar{static_cast<std::int64_t>(component->power)};
+    if (field == "item") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->item)};
     }
     if (field == "kind") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->kind)};
@@ -501,8 +402,8 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     if (component == nullptr) {
         return false;
     }
-    if (field == "power") {
-        component->power = ::ge::app::scalar_as<std::uint32_t>(value);
+    if (field == "item") {
+        component->item = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
     if (field == "kind") {
@@ -540,15 +441,15 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 9> component_4_fields{{{"power", "u32", "power", false}, {"kind", "u32", "resource", false}, {"per_use", "f32", "", false}, {"per_second", "f32", "", false}, {"active", "bool", "", false}, {"uses", "u32", "", false}, {"refused", "u32", "", false}, {"stopped", "bool", "", false}, {"time", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 9> component_4_fields{{{"item", "u32", "ability", false}, {"kind", "u32", "resource", false}, {"per_use", "f32", "", false}, {"per_second", "f32", "", false}, {"active", "bool", "", false}, {"uses", "u32", "", false}, {"refused", "u32", "", false}, {"stopped", "bool", "", false}, {"time", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Kit", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Hand", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Combo", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Shortcut", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Ability", true, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
+constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Kit", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Slot", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Combo", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Shortcut", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Ability", true, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
 
-constexpr std::array<std::string_view, 4> system_0_reads{"loadout.Kit", "loadout.Combo", "reserve.Reserve", "loadout.Shortcut"};
-constexpr std::array<std::string_view, 6> system_0_writes{"loadout.Kit", "loadout.Hand", "loadout.Ability", "transform2d.Disabled", "reserve.Reserve", "loadout.Shortcut"};
+constexpr std::array<std::string_view, 5> system_0_reads{"loadout.Kit", "loadout.Combo", "reserve.Reserve", "loadout.Shortcut", "ui.Wheel"};
+constexpr std::array<std::string_view, 7> system_0_writes{"loadout.Kit", "loadout.Slot", "loadout.Ability", "transform2d.Disabled", "reserve.Reserve", "loadout.Shortcut", "ui.Wheel"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"loadout.select", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 
-constexpr std::array<std::string_view, 2> depends{"transform2d", "reserve"};
+constexpr std::array<std::string_view, 3> depends{"transform2d", "reserve", "ui"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
 
 } // namespace
@@ -560,7 +461,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
-    app.add_system(::ge::app::Stage::FixedUpdate, &select, "loadout.select", ::ge::app::Order::between({}, {"transform2d.integrate"}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &select, "loadout.select", ::ge::app::Order::between({}, {"transform2d.integrate", "ui.wheel"}));
 }
 
 } // namespace ge::mod::loadout

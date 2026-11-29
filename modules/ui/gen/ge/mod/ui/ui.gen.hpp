@@ -132,6 +132,43 @@ struct Button {
     [[nodiscard]] friend bool operator==(const Button&, const Button&) = default;
 };
 
+/// A ring of choices that opens while an action is held: a weapon wheel, a ring of spells, of orders, of emotes. Holding action delay seconds opens it (unless blocked, which the game or another module sets to keep it shut during that hold: it is cleared when the action is let go); while it is open the game runs at slow of its speed (transform2d speed_scale), and the direction of the pointer (the actions pointer_x and pointer_y) from where it was when it opened, x and y, chooses one of count choices laid around a circle, the first at the top, clockwise: choice is its number, or none (4294967295) within dead pixels of the middle. Letting the action go closes it. The module keeps open, choice, x, y, held (seconds the action has been held) and restore (the speed to go back to). Another module (loadout) or a rule reads the choice; entities with a bind.Bind can draw the ring.
+struct Wheel {
+    std::uint32_t action = 4294967295U;
+    float delay = 0.33F;
+    float slow = 0.2F;
+    float dead = 30.0F;
+    std::uint32_t pointer_x = 4294967295U;
+    std::uint32_t pointer_y = 4294967295U;
+    std::uint32_t count = 0U;
+    bool blocked = false;
+    bool open = false;
+    std::uint32_t choice = 4294967295U;
+    float x = 0.0F;
+    float y = 0.0F;
+    float held = 0.0F;
+    float restore = 1.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(action);
+        hasher.add(delay);
+        hasher.add(slow);
+        hasher.add(dead);
+        hasher.add(pointer_x);
+        hasher.add(pointer_y);
+        hasher.add(count);
+        hasher.add(blocked);
+        hasher.add(open);
+        hasher.add(choice);
+        hasher.add(x);
+        hasher.add(y);
+        hasher.add(held);
+        hasher.add(restore);
+    }
+
+    [[nodiscard]] friend bool operator==(const Wheel&, const Wheel&) = default;
+};
+
 /// A list filled while the game runs (the games a launcher found, the players of a lobby), shown a page at a time. list names an item of the game's "runtime_list" list; page_size is how many Rows show it at once and page the one shown (0 is the first). The actions previous and next (an action left out is none) change the page, which never leaves 0 to pages - 1; pages is written for you, at least 1. menu names the game's "menu" whose Buttons are the Rows: the Row that has the focus becomes the selected item of the list, and stays selected when the focus goes to another button (Previous, Play...), so host.Call can act on it.
 struct Pager {
     std::uint32_t list = 0U;
@@ -188,6 +225,10 @@ struct RowButton {
 /// Places the cells of every grid.
 /// Runs in FixedUpdate, even while paused.
 void layout(::ge::ecs::World& world);
+
+/// Opens and closes every Wheel as its action is held and let go, slows the game while it is open, and reads the choice under the pointer.
+/// Runs in FixedUpdate.
+void wheel(::ge::ecs::World& world);
 
 /// Sizes the sprite of every bar from its value.
 /// Runs in FixedUpdate, even while paused.

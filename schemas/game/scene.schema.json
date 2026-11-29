@@ -2059,46 +2059,7 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
-                  "pointer_x": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "pointer_y": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "wheel_delay": {
-                    "type": "number"
-                  },
-                  "wheel_slow": {
-                    "type": "number"
-                  },
-                  "wheel_dead": {
-                    "type": "number"
-                  },
                   "together": {
-                    "type": "number"
-                  },
-                  "wheel_open": {
-                    "type": "boolean"
-                  },
-                  "wheel_choice": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "wheel_x": {
-                    "type": "number"
-                  },
-                  "wheel_y": {
-                    "type": "number"
-                  },
-                  "change_time": {
-                    "type": "number"
-                  },
-                  "restore": {
                     "type": "number"
                   },
                   "held": {
@@ -2109,10 +2070,10 @@
                 },
                 "additionalProperties": false
               },
-              "loadout.Hand": {
+              "loadout.Slot": {
                 "type": "object",
                 "properties": {
-                  "slot": {
+                  "order": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
@@ -2203,7 +2164,7 @@
               "loadout.Ability": {
                 "type": "object",
                 "properties": {
-                  "power": {
+                  "item": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
@@ -4931,6 +4892,64 @@
                   },
                   "pressed": {
                     "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "ui.Wheel": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "delay": {
+                    "type": "number"
+                  },
+                  "slow": {
+                    "type": "number"
+                  },
+                  "dead": {
+                    "type": "number"
+                  },
+                  "pointer_x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "pointer_y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blocked": {
+                    "type": "boolean"
+                  },
+                  "open": {
+                    "type": "boolean"
+                  },
+                  "choice": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "held": {
+                    "type": "number"
+                  },
+                  "restore": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

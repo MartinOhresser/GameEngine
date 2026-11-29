@@ -3,7 +3,10 @@
 #include "ge/app/scene.hpp"
 #include "ge/mod/loadout/loadout.gen.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
+#include "ge/mod/sprite2d/sprite2d.gen.hpp"
+#include "ge/mod/text2d/text2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
+#include "ge/mod/ui/ui.gen.hpp"
 
 #include "mini_test.hpp"
 
@@ -38,23 +41,31 @@ struct Table {
     explicit Table(std::uint32_t unlocked = 0b0111U, std::uint32_t offered = 0U) {
         transform2d::install(app);
         reserve::install(app);
+        ge::mod::sprite2d::install(app);
+        ge::mod::text2d::install(app);
+        ge::mod::ui::install(app);
         loadout::install(app);
         CHECK(app.module_problems().empty());
         CHECK(app.schedule().problems().empty());
-        app.world().insert_resource(ge::app::ActionNames{{"left", "right", "change"}});
+        app.world().insert_resource(ge::app::ActionNames{{"left", "right", "change", "pointer_x", "pointer_y"}});
         loadout::Kit rules;
         rules.unlocked = unlocked;
         rules.offered = offered;
         kit = app.world().spawn();
         CHECK(app.world().insert(kit, rules));
+        ge::mod::ui::Wheel ring; // the ring of choices, held on change
+        ring.action = 2U;
+        ring.pointer_x = 3U;
+        ring.pointer_y = 4U;
+        CHECK(app.world().insert(kit, ring));
         left = hand(0U, left_button);
         right = hand(1U, right_button);
     }
 
     ge::ecs::Entity hand(std::uint32_t slot, std::uint32_t trigger) {
         const ge::ecs::Entity entity = app.world().spawn();
-        loadout::Hand made;
-        made.slot = slot;
+        loadout::Slot made;
+        made.order = slot;
         made.trigger = trigger;
         CHECK(app.world().insert(entity, made));
         return entity;
@@ -80,16 +91,17 @@ struct Table {
         set(action, 0.0F, 1);
         run(2);
     }
-    loadout::Hand& hand_of(ge::ecs::Entity entity) {
-        return *app.world().get<loadout::Hand>(entity);
+    loadout::Slot& hand_of(ge::ecs::Entity entity) {
+        return *app.world().get<loadout::Slot>(entity);
     }
     loadout::Kit& rules() { return *app.world().get<loadout::Kit>(kit); }
+    ge::mod::ui::Wheel& wheel() { return *app.world().get<ge::mod::ui::Wheel>(kit); }
     bool working(ge::ecs::Entity effect) { return !app.world().has<transform2d::Disabled>(effect); }
 };
 
 } // namespace
 
-TEST_CASE("loadout: change and a trigger give the next power, swapping with the other hand") {
+TEST_CASE("loadout: change and a trigger give the next ability, swapping with the other slot") {
     Table table;
     CHECK(table.hand_of(table.left).item == none);
     table.set("change", 1.0F);
@@ -108,10 +120,10 @@ TEST_CASE("loadout: change and a trigger give the next power, swapping with the 
     CHECK(table.hand_of(table.right).item == fire);
     CHECK(table.hand_of(table.left).item == wind);
     CHECK(table.rules().held == 0b101U); // fire and wind in the hands
-    CHECK(!table.rules().wheel_open);    // a trigger was used: no wheel during this hold
+    CHECK(!table.wheel().open);    // a trigger was used: no wheel during this hold
     table.set("change", 0.0F);
     table.run(30);
-    CHECK(!table.rules().wheel_open);
+    CHECK(!table.wheel().open);
 }
 
 TEST_CASE("loadout: holding change opens the wheel, which slows the game and chooses") {
@@ -120,28 +132,28 @@ TEST_CASE("loadout: holding change opens the wheel, which slows the game and cho
     table.set("pointer_y", 300.0F);
     table.set("change", 1.0F);
     table.run(10);
-    CHECK(!table.rules().wheel_open);
+    CHECK(!table.wheel().open);
     table.run(15); // past a third of a second
-    CHECK(table.rules().wheel_open);
+    CHECK(table.wheel().open);
     CHECK(std::abs(table.app.world().resource<transform2d::Params>()->speed_scale - 0.2F) < 1e-6F);
-    CHECK(table.rules().wheel_choice == none); // the pointer has not moved
+    CHECK(table.wheel().choice == none); // the pointer has not moved
     // Four powers around the circle: fire at the top, ice on the right, wind below, steam left.
     table.set("pointer_x", 300.0F);
     table.run(1);
-    CHECK(table.rules().wheel_choice == steam);
+    CHECK(table.wheel().choice == steam);
     table.set("pointer_x", 400.0F);
     table.set("pointer_y", 380.0F);
     table.run(1);
-    CHECK(table.rules().wheel_choice == wind);
+    CHECK(table.wheel().choice == wind);
     table.tap("left");
     CHECK(table.hand_of(table.left).item == wind);
     table.set("change", 0.0F);
     table.run(1);
-    CHECK(!table.rules().wheel_open);
+    CHECK(!table.wheel().open);
     CHECK(table.app.world().resource<transform2d::Params>()->speed_scale == 1.0F);
 }
 
-TEST_CASE("loadout: an ability works while its hand is held, and pays for it") {
+TEST_CASE("loadout: an ability works while its slot is held, and pays for it") {
     Table table;
     const ge::ecs::Entity stock = table.app.world().spawn();
     CHECK(table.app.world().insert(stock, reserve::Reserve{mana, 20.0F, 100.0F}));
@@ -167,7 +179,7 @@ TEST_CASE("loadout: an ability works while its hand is held, and pays for it") {
     CHECK(table.app.world().get<loadout::Ability>(flame)->uses == 1U);
 }
 
-TEST_CASE("loadout: a power held but not unlocked does nothing") {
+TEST_CASE("loadout: an ability held but not unlocked does nothing") {
     Table table(0b0001U, 0b0010U);
     table.hand_of(table.left).item = ice;
     const ge::ecs::Entity frost = table.ability(ice);
@@ -177,7 +189,7 @@ TEST_CASE("loadout: a power held but not unlocked does nothing") {
     CHECK(!table.working(frost));
 }
 
-TEST_CASE("loadout: both triggers together make the combined power, not the two alone") {
+TEST_CASE("loadout: both triggers together make the combined ability, not the two alone") {
     Table table;
     const ge::ecs::Entity mix = table.app.world().spawn();
     CHECK(table.app.world().insert(mix, loadout::Combo{fire, ice, wind}));
@@ -207,7 +219,7 @@ TEST_CASE("loadout: both triggers together make the combined power, not the two 
     CHECK(table.working(frost));
 }
 
-TEST_CASE("loadout: a held shortcut uses two powers together, then gives the hands back") {
+TEST_CASE("loadout: a held shortcut uses two abilities together, then gives the slots back") {
     Table table;
     const ge::ecs::Entity mix = table.app.world().spawn();
     CHECK(table.app.world().insert(mix, loadout::Combo{fire, ice, steam}));

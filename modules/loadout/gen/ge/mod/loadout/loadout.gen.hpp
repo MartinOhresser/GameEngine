@@ -11,50 +11,28 @@
 
 namespace ge::mod::loadout {
 
-/// The rules of the hands (the oldest Kit is used). unlocked is the set of powers that work; offered, the powers that may be held without working (shown, not yet earned). Holding the action change (none: the action named change) and pressing a hand's trigger gives that hand the next power, in the order of the list; holding change wheel_delay seconds without pressing a trigger opens the wheel: the game runs at wheel_slow of its speed (transform2d speed_scale) while it is open, the direction of the pointer (the actions pointer_x and pointer_y, none: those names) from where it was when it opened chooses a power (the powers are laid around a circle, the first at the top, clockwise; within wheel_dead pixels, none), and a hand's trigger gives it that power. A power given to a hand that the other hand holds is swapped: the other hand gets the first one's. Both triggers pressed within together seconds of each other use the two hands together (see Combo); a hand used alone waits that long first when a Combo could join it to the other hand. The module keeps held (the set of powers in the hands: a rule can watch that two powers are held, whichever hands hold them), wheel_open, wheel_choice, wheel_x and wheel_y (where the pointer was when it opened), change_time (how long change has been held; negative once a trigger changed a power during this hold) and restore (the speed to go back to).
+/// The rules of the slots (the oldest Kit is used). unlocked is the set of abilities that work; offered, the abilities that may be held without working (shown, not yet earned). Holding the action change (none: the action named change) and pressing a slot's trigger gives that slot the next ability, in the order of the list. With a ui.Wheel on the same entity, the abilities are laid around the wheel (the first at the top, clockwise), and a slot's trigger pressed while it is open gives the slot the one chosen; a trigger that changed an ability keeps the wheel from opening during that hold. An ability given to a slot that another slot holds is swapped: the other slot gets the first one's. Both triggers of the two first slots pressed within together seconds of each other use them together (see Combo); a slot used alone waits that long first when a Combo could join it to the other one. The module keeps held (the set of abilities in the slots: a rule can watch that two of them are held, whichever slots hold them).
 struct Kit {
     std::uint32_t unlocked = 0U;
     std::uint32_t offered = 0U;
     std::uint32_t change = 4294967295U;
-    std::uint32_t pointer_x = 4294967295U;
-    std::uint32_t pointer_y = 4294967295U;
-    float wheel_delay = 0.33F;
-    float wheel_slow = 0.2F;
-    float wheel_dead = 30.0F;
     float together = 0.1F;
-    bool wheel_open = false;
-    std::uint32_t wheel_choice = 4294967295U;
-    float wheel_x = 0.0F;
-    float wheel_y = 0.0F;
-    float change_time = 0.0F;
-    float restore = 1.0F;
     std::uint32_t held = 0U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(unlocked);
         hasher.add(offered);
         hasher.add(change);
-        hasher.add(pointer_x);
-        hasher.add(pointer_y);
-        hasher.add(wheel_delay);
-        hasher.add(wheel_slow);
-        hasher.add(wheel_dead);
         hasher.add(together);
-        hasher.add(wheel_open);
-        hasher.add(wheel_choice);
-        hasher.add(wheel_x);
-        hasher.add(wheel_y);
-        hasher.add(change_time);
-        hasher.add(restore);
         hasher.add(held);
     }
 
     [[nodiscard]] friend bool operator==(const Kit&, const Kit&) = default;
 };
 
-/// A hand (a slot): item is the power it holds (none: empty), used while the action trigger is held. slot orders the hands (the first two are the ones a Combo joins). The module keeps acting (the hand is being used, alone or with the other one), joined (it is used together with the other hand), since (seconds since its trigger was pressed) and waiting (it has been used for something else, a change of power or a joined use that ended: it does nothing until its trigger is let go).
-struct Hand {
-    std::uint32_t slot = 0U;
+/// A slot (a hand, a place on a weapon bar): item is the ability it holds (none: empty), used while the action trigger is held. order orders the slots (the first two are the ones a Combo joins). The module keeps acting (the slot is being used, alone or with the other one), joined (it is used together with the other one), since (seconds since its trigger was pressed) and waiting (it has been used for something else, a change of ability or a joined use that ended: it does nothing until its trigger is let go).
+struct Slot {
+    std::uint32_t order = 0U;
     std::uint32_t item = 4294967295U;
     std::uint32_t trigger = 4294967295U;
     bool acting = false;
@@ -63,7 +41,7 @@ struct Hand {
     bool waiting = false;
 
     void hash(::ge::Hasher& hasher) const {
-        hasher.add(slot);
+        hasher.add(order);
         hasher.add(item);
         hasher.add(trigger);
         hasher.add(acting);
@@ -72,10 +50,10 @@ struct Hand {
         hasher.add(waiting);
     }
 
-    [[nodiscard]] friend bool operator==(const Hand&, const Hand&) = default;
+    [[nodiscard]] friend bool operator==(const Slot&, const Slot&) = default;
 };
 
-/// Two powers used together, a and b (in either hand), make the power result instead: fire and wind make a storm. Both must be unlocked. Without by_hands, only a Shortcut makes it: pressing both buttons then uses each hand on its own.
+/// Two abilities used together, a and b (in either of the two first slots), make the ability result instead: fire and wind make a storm. Both must be unlocked. Without by_hands, only a Shortcut makes it: pressing both buttons then uses each slot on its own.
 struct Combo {
     std::uint32_t a = 0U;
     std::uint32_t b = 0U;
@@ -92,7 +70,7 @@ struct Combo {
     [[nodiscard]] friend bool operator==(const Combo&, const Combo&) = default;
 };
 
-/// While the action is held, the two first hands hold first and second and are used together (the Combo they make, at once, with no trigger), whatever they held before; when it is let go, they get back what they held, and wait for their triggers to be let go. A key that gathers with two powers that must otherwise be chosen by hand. The module keeps engaged and what the hands held before (held_first, held_second).
+/// While the action is held, the two first slots hold first and second and are used together (the Combo they make, at once, with no trigger), whatever they held before; when it is let go, they get back what they held, and wait for their triggers to be let go. A key that combines two abilities that must otherwise be chosen by hand. The module keeps engaged and what the slots held before (held_first, held_second).
 struct Shortcut {
     std::uint32_t action = 4294967295U;
     std::uint32_t first = 0U;
@@ -113,9 +91,9 @@ struct Shortcut {
     [[nodiscard]] friend bool operator==(const Shortcut&, const Shortcut&) = default;
 };
 
-/// The entity is the effect of power: it works (it has no transform2d.Disabled) while an unlocked hand uses that power alone, or while two hands make it together, and as long as its costs are paid: per_use of the reserve kind (none: free) when it starts, per_second of it while it works. A use that cannot be paid does not start (refused counts them); one that runs out stops; either way it does not try again until its hand is let go (stopped says so). The module keeps active, uses (the uses started) and time (seconds since the current use started: an effect that grows while it is held).
+/// The entity is the effect of item (an ability): it works (it has no transform2d.Disabled) while an unlocked slot uses that ability alone, or while two slots make it together, and as long as its costs are paid: per_use of the reserve kind (none: free) when it starts, per_second of it while it works. A use that cannot be paid does not start (refused counts them); one that runs out stops; either way it does not try again until its slot is let go (stopped says so). The module keeps active, uses (the uses started) and time (seconds since the current use started: an effect that grows while it is held).
 struct Ability {
-    std::uint32_t power = 0U;
+    std::uint32_t item = 0U;
     std::uint32_t kind = 4294967295U;
     float per_use = 0.0F;
     float per_second = 0.0F;
@@ -126,7 +104,7 @@ struct Ability {
     float time = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
-        hasher.add(power);
+        hasher.add(item);
         hasher.add(kind);
         hasher.add(per_use);
         hasher.add(per_second);
@@ -140,7 +118,7 @@ struct Ability {
     [[nodiscard]] friend bool operator==(const Ability&, const Ability&) = default;
 };
 
-/// Reads the triggers and the change action: changes the powers of the hands, opens and closes the wheel, joins the hands, then switches every Ability on or off and pays for it.
+/// Reads the triggers and the change action: changes the abilities of the slots, joins the slots, then switches every Ability on or off and pays for it.
 /// Runs in FixedUpdate.
 void select(::ge::ecs::World& world);
 

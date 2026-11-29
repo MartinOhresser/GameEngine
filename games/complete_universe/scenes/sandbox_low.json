@@ -2818,6 +2818,11 @@
             "white"
           ],
           "together": 0.12
+        },
+        "ui.Wheel": {
+          "action": "change",
+          "pointer_x": "pointer_x",
+          "pointer_y": "pointer_y"
         }
       }
     },
@@ -2842,8 +2847,8 @@
         "tag.Tag": {
           "tag": "hand_left"
         },
-        "loadout.Hand": {
-          "slot": 0,
+        "loadout.Slot": {
+          "order": 0,
           "trigger": "hand_left"
         },
         "sprite2d.Sprite": {
@@ -2855,7 +2860,7 @@
           "alpha": 0
         },
         "sprite2d.FrameBind": {
-          "field": "loadout.Hand.item",
+          "field": "loadout.Slot.item",
           "frame_count": 10
         },
         "follow2d.Follow": {
@@ -2870,7 +2875,7 @@
       "name": "hand_left_glows",
       "components": {
         "bind.Bind": {
-          "source": "loadout.Hand.acting",
+          "source": "loadout.Slot.acting",
           "from": "hand_left",
           "target": "sprite2d.Sprite.alpha",
           "onto": "hand_left",
@@ -2892,8 +2897,8 @@
         "tag.Tag": {
           "tag": "hand_right"
         },
-        "loadout.Hand": {
-          "slot": 1,
+        "loadout.Slot": {
+          "order": 1,
           "trigger": "hand_right"
         },
         "sprite2d.Sprite": {
@@ -2905,7 +2910,7 @@
           "alpha": 0
         },
         "sprite2d.FrameBind": {
-          "field": "loadout.Hand.item",
+          "field": "loadout.Slot.item",
           "frame_count": 10
         },
         "follow2d.Follow": {
@@ -2920,7 +2925,7 @@
       "name": "hand_right_glows",
       "components": {
         "bind.Bind": {
-          "source": "loadout.Hand.acting",
+          "source": "loadout.Slot.acting",
           "from": "hand_right",
           "target": "sprite2d.Sprite.alpha",
           "onto": "hand_right",
@@ -2944,7 +2949,7 @@
         },
         "transform2d.Disabled": {},
         "loadout.Ability": {
-          "power": "white"
+          "item": "white"
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -3053,7 +3058,7 @@
         },
         "transform2d.Disabled": {},
         "loadout.Ability": {
-          "power": "harvest"
+          "item": "harvest"
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -3221,7 +3226,7 @@
         },
         "transform2d.Disabled": {},
         "loadout.Ability": {
-          "power": "black",
+          "item": "black",
           "kind": "matter",
           "per_use": 0.5
         },
