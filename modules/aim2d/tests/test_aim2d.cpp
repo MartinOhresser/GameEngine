@@ -58,6 +58,22 @@ TEST_CASE("aim2d: the aim is the world point under the pointer, through the came
     CHECK(near(app.world().get<transform2d::Position>(mark)->y, 500.0F));
 }
 
+TEST_CASE("aim2d: through a turned camera, the pointer is turned back with the view") {
+    ge::app::App app = game();
+    const ge::ecs::Entity camera = app.world().spawn();
+    CHECK(app.world().insert(camera, transform2d::Position{1000.0F, 500.0F}));
+    camera2d::Camera turned{2.0F};
+    turned.angle = 90.0F; // the screen's right is the world's down
+    CHECK(app.world().insert(camera, turned));
+    const ge::ecs::Entity mark = app.world().spawn();
+    CHECK(app.world().insert(mark, transform2d::Position{}));
+    CHECK(app.world().insert(mark, aim2d::Aim{}));
+    point(app, 600.0F, 300.0F); // 200 pixels right of the middle: 100 units down at zoom 2
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Position>(mark)->x, 1000.0F));
+    CHECK(near(app.world().get<transform2d::Position>(mark)->y, 600.0F));
+}
+
 namespace {
 
 /// A mark that aims from the hero (at 100, 100) within 50 units, locked once it works; it starts

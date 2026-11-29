@@ -361,8 +361,39 @@ private:
             return;
         }
         // A far plane (parallax below 1) follows the camera only partly.
-        screen_x = (world_x - camera_->x * command.parallax_x) * camera_->zoom + half_width_;
-        screen_y = (world_y - camera_->y * command.parallax_y) * camera_->zoom + half_height_;
+        float dx = world_x - camera_->x * command.parallax_x;
+        float dy = world_y - camera_->y * command.parallax_y;
+        camera_->world_to_screen(dx, dy);
+        screen_x = dx + half_width_;
+        screen_y = dy + half_height_;
+    }
+
+    /// How much the screen turns a drawing of the world: back by the camera's angle.
+    [[nodiscard]] float view_turn(const app::DrawCommand& command) const {
+        return camera_ && !command.screen ? -camera_->angle : 0.0F;
+    }
+
+    /// A filled rectangle of the screen, w by h around (x, y), turned by degrees.
+    void fill_turned(float x, float y, float w, float h, float degrees, const app::DrawCommand& c) {
+        float ax = w / 2.0F;
+        float ay = 0.0F;
+        float bx = 0.0F;
+        float by = h / 2.0F;
+        app::CameraView::turn(ax, ay, degrees);
+        app::CameraView::turn(bx, by, degrees);
+        const std::uint32_t colour = c.color;
+        const SDL_FColor color{static_cast<float>((colour >> 24U) & 0xFFU) / 255.0F,
+                               static_cast<float>((colour >> 16U) & 0xFFU) / 255.0F,
+                               static_cast<float>((colour >> 8U) & 0xFFU) / 255.0F,
+                               static_cast<float>(colour & 0xFFU) / 255.0F};
+        const std::array<SDL_Vertex, 4> corners{
+            {{{x - ax - bx, y - ay - by}, color, {0.0F, 0.0F}},
+             {{x + ax - bx, y + ay - by}, color, {0.0F, 0.0F}},
+             {{x + ax + bx, y + ay + by}, color, {0.0F, 0.0F}},
+             {{x - ax + bx, y - ay + by}, color, {0.0F, 0.0F}}}};
+        const std::array<int, 6> order{0, 1, 2, 0, 2, 3};
+        SDL_RenderGeometry(renderer_, nullptr, corners.data(), static_cast<int>(corners.size()),
+                           order.data(), static_cast<int>(order.size()));
     }
 
     static SDL_BlendMode blend_mode(app::Blend blend) {
@@ -395,6 +426,10 @@ private:
         float x = 0.0F;
         float y = 0.0F;
         to_screen(command, x, y);
+        if (const float turn = view_turn(command); turn != 0.0F) {
+            fill_turned(x, y, size, size, turn, command);
+            return;
+        }
         const SDL_FRect rect{x - size / 2.0F, y - size / 2.0F, size, size};
         SDL_RenderFillRect(renderer_, &rect);
     }
@@ -407,6 +442,10 @@ private:
         float x = 0.0F;
         float y = 0.0F;
         to_screen(command, x, y);
+        if (const float turn = view_turn(command); turn != 0.0F) {
+            draw_turned_rect(command, x, y, width, height, turn);
+            return;
+        }
         const float left = x - width / 2.0F;
         const float top = y - height / 2.0F;
         if (command.thickness <= 0.0F) {
@@ -422,6 +461,30 @@ private:
              {left, top + edge, edge, height - 2.0F * edge},
              {left + width - edge, top + edge, edge, height - 2.0F * edge}}};
         SDL_RenderFillRects(renderer_, bars.data(), static_cast<int>(bars.size()));
+    }
+
+    /// A rectangle in a turned view: filled, or four bars along its edges.
+    void draw_turned_rect(const app::DrawCommand& command, float x, float y, float width,
+                          float height, float turn) {
+        if (command.thickness <= 0.0F) {
+            fill_turned(x, y, width, height, turn, command);
+            return;
+        }
+        const float edge = std::min(std::max(command.thickness * zoom(command), 1.0F),
+                                    std::min(width, height) / 2.0F);
+        // The middles of the four bars, from the middle of the rectangle, turned with it.
+        const std::array<std::array<float, 4>, 4> bars{{
+            {0.0F, -(height - edge) / 2.0F, width, edge},
+            {0.0F, (height - edge) / 2.0F, width, edge},
+            {-(width - edge) / 2.0F, 0.0F, edge, height - 2.0F * edge},
+            {(width - edge) / 2.0F, 0.0F, edge, height - 2.0F * edge},
+        }};
+        for (const auto& bar : bars) {
+            float dx = bar[0];
+            float dy = bar[1];
+            app::CameraView::turn(dx, dy, turn);
+            fill_turned(x + dx, y + dy, bar[2], bar[3], turn, command);
+        }
     }
 
     /// A disc or a ring, drawn one pixel row at a time.
@@ -537,7 +600,7 @@ private:
         SDL_SetTextureAlphaMod(atlas.texture, static_cast<std::uint8_t>(c & 0xFFU));
         SDL_SetTextureBlendMode(atlas.texture, blend_mode(command.blend));
         const SDL_FlipMode flip = command.flip_x ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
-        const auto angle = static_cast<double>(command.angle);
+        const auto angle = static_cast<double>(command.angle + view_turn(command));
         if (!command.repeat_x || width < 1.0F) {
             draw_cut(atlas.texture, source, target, angle, flip);
             return;

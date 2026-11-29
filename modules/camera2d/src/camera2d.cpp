@@ -30,6 +30,7 @@ float limited(float now, float next, bool smaller_only, bool bigger_only) {
 struct Target {
     transform2d::Position position;
     float speed_x = 0.0F;
+    float angle = 0.0F; ///< its transform2d.Rotation, 0 without one
 };
 
 /// The first CameraTarget (the oldest one), with its Velocity when it has one.
@@ -39,7 +40,9 @@ std::optional<Target> first_target(ecs::World& world) {
         [&](ecs::Entity entity, const CameraTarget&, const transform2d::Position& position) {
             if (!found) {
                 const auto* velocity = world.get<transform2d::Velocity>(entity);
-                found = Target{position, velocity != nullptr ? velocity->x : 0.0F};
+                const auto* rotation = world.get<transform2d::Rotation>(entity);
+                found = Target{position, velocity != nullptr ? velocity->x : 0.0F,
+                               rotation != nullptr ? rotation->angle : 0.0F};
             }
         });
     return found;
@@ -101,6 +104,12 @@ void follow(ecs::World& world) {
                 const float goal = target->position.y + follow.offset_y;
                 const float next = towards(position.y, goal, follow.dead_y, stiffness);
                 position.y = limited(position.y, next, follow.only_up, follow.only_down);
+            }
+            if (auto* turned = world.get<Camera>(entity); follow.turn && turned != nullptr) {
+                // The shortest way round, a share of it each tick.
+                const float gap = std::remainder(target->angle - turned->angle, 360.0F);
+                turned->angle = std::remainder(
+                    turned->angle + (gap * std::clamp(follow.turn_share, 0.0F, 1.0F)), 360.0F);
             }
             if (follow.bounded) {
                 const auto* camera = world.get<Camera>(entity);
@@ -170,7 +179,7 @@ void apply(ecs::World& world) {
                     position.x += shake->strength * shaken(seconds, shake->speed, 0.0F);
                     position.y += shake->strength * shaken(seconds, shake->speed, 2.1F);
                 }
-                view = {position.x, position.y, camera.zoom};
+                view = {position.x, position.y, camera.zoom, camera.angle};
                 backend->renderer().set_camera(view);
             }
         });

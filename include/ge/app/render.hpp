@@ -2,10 +2,12 @@
 
 #include "ge/core/hash.hpp"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <numbers>
 #include <optional>
 #include <string>
 #include <utility>
@@ -156,6 +158,38 @@ struct CameraView {
     float x = 0.0F;
     float y = 0.0F;
     float zoom = 1.0F;
+    /// How much the view is turned, in degrees, clockwise: what is turned this much (a
+    /// transform2d.Rotation of the same angle) looks upright on the screen.
+    float angle = 0.0F;
+
+    /// A gap in the world, from the camera's point (dx, dy), as pixels on the screen from its
+    /// middle: enlarged by the zoom and turned back by the angle.
+    void world_to_screen(float& dx, float& dy) const noexcept {
+        turn(dx, dy, -angle);
+        dx *= zoom;
+        dy *= zoom;
+    }
+
+    /// The other way: pixels from the middle of the screen as a gap in the world.
+    void screen_to_world(float& dx, float& dy) const noexcept {
+        const float scale = zoom > 0.0F ? zoom : 1.0F;
+        dx /= scale;
+        dy /= scale;
+        turn(dx, dy, angle);
+    }
+
+    /// (dx, dy) turned by degrees, clockwise on the screen (y grows downwards).
+    static void turn(float& dx, float& dy, float degrees) noexcept {
+        if (degrees == 0.0F) {
+            return;
+        }
+        const double radians = static_cast<double>(degrees) * std::numbers::pi / 180.0;
+        const auto c = static_cast<float>(std::cos(radians));
+        const auto s = static_cast<float>(std::sin(radians));
+        const float x = (dx * c) - (dy * s);
+        dy = (dx * s) + (dy * c);
+        dx = x;
+    }
 
     /// Also a resource of the world, kept by the camera (module camera2d): where the view was last
     /// drawn, for what draws only what can be seen. Presentation: not part of the fingerprint.

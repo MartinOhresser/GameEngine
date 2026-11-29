@@ -389,3 +389,23 @@ TEST_CASE("camera2d: a shaken camera settles, then shows still") {
     CHECK(view_of(*renderer).x == 100.0F);
     CHECK(view_of(*renderer).y == 50.0F);
 }
+
+TEST_CASE("camera2d: with turn, the angle follows the target's Rotation, the shortest way") {
+    auto renderer = std::make_shared<ge::app::RecordingRenderer>();
+    ge::app::App app = game(renderer);
+    const ge::ecs::Entity camera = spawn_camera(app, 0.0F, 0.0F, 1.0F);
+    app.world().get<camera2d::Camera>(camera)->angle = 10.0F;
+    camera2d::CameraFollow follow{1.0F};
+    follow.turn = true;
+    follow.turn_share = 0.5F;
+    CHECK(app.world().insert(camera, follow));
+    const ge::ecs::Entity target = app.world().spawn();
+    CHECK(app.world().insert(target, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(target, transform2d::Rotation{350.0F})); // 20 degrees the other way
+    CHECK(app.world().insert(target, camera2d::CameraTarget{}));
+    app.run_frames(1);
+    CHECK(std::abs(app.world().get<camera2d::Camera>(camera)->angle) < 0.01F); // half of it
+    CHECK(std::abs(view_of(*renderer).angle) < 0.01F);
+    app.run_frames(30);
+    CHECK(std::abs(app.world().get<camera2d::Camera>(camera)->angle - -10.0F) < 0.01F);
+}

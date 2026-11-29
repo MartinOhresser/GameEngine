@@ -11,12 +11,14 @@
 
 namespace ge::mod::camera2d {
 
-/// Marks the entity whose Position is at the centre of the screen. zoom 2 shows everything twice as big. If several entities have a Camera, the oldest one is used.
+/// Marks the entity whose Position is at the centre of the screen. zoom 2 shows everything twice as big. If several entities have a Camera, the oldest one is used. angle (degrees, clockwise) turns the view: what is turned that much (a transform2d.Rotation of the same angle) looks upright on the screen, and the pointer is turned back the same way (aim2d, grid2d).
 struct Camera {
     float zoom = 1.0F;
+    float angle = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(zoom);
+        hasher.add(angle);
     }
 
     [[nodiscard]] friend bool operator==(const Camera&, const Camera&) = default;
@@ -29,7 +31,7 @@ struct CameraTarget {
     [[nodiscard]] friend bool operator==(const CameraTarget&, const CameraTarget&) = default;
 };
 
-/// Makes the Camera's entity move towards the CameraTarget each tick. stiffness is the share of the distance covered per tick: 1 sticks to the target, 0.1 trails it smoothly, 0 does not follow. follow_x and follow_y turn an axis off (a camera that only scrolls up and down keeps follow_x false). offset_y puts the camera that many units below the target (y grows downwards), so a target that climbs is shown above the middle of the screen. only_up makes the camera never move down (y never grows): a climber that falls back does not drag the view with it. offset_x is the same for x (the camera is that many units to the right of the target), and only_down, only_left and only_right are the three other directions of only_up: a runner whose camera never goes back uses only_right. dead_x and dead_y make a dead zone: while the target stays within that distance of where the camera aims, the camera does not move, and past it the camera only follows the part that goes beyond (small steps and jumps leave the view still). look_ahead aims that far ahead of the target along x, on the side its Velocity goes, so that a moving character sees more of what comes. bounded keeps the view inside the area from (bound_left, bound_top) to (bound_right, bound_bottom): the edges of the level are never passed, whatever the size of the window, and an area smaller than the view is centred.
+/// Makes the Camera's entity move towards the CameraTarget each tick. stiffness is the share of the distance covered per tick: 1 sticks to the target, 0.1 trails it smoothly, 0 does not follow. follow_x and follow_y turn an axis off (a camera that only scrolls up and down keeps follow_x false). offset_y puts the camera that many units below the target (y grows downwards), so a target that climbs is shown above the middle of the screen. only_up makes the camera never move down (y never grows): a climber that falls back does not drag the view with it. offset_x is the same for x (the camera is that many units to the right of the target), and only_down, only_left and only_right are the three other directions of only_up: a runner whose camera never goes back uses only_right. dead_x and dead_y make a dead zone: while the target stays within that distance of where the camera aims, the camera does not move, and past it the camera only follows the part that goes beyond (small steps and jumps leave the view still). look_ahead aims that far ahead of the target along x, on the side its Velocity goes, so that a moving character sees more of what comes. bounded keeps the view inside the area from (bound_left, bound_top) to (bound_right, bound_bottom): the edges of the level are never passed, whatever the size of the window, and an area smaller than the view is centred. With turn, the Camera's angle follows the CameraTarget's transform2d.Rotation, turn_share of the way each tick (1 at once): on a round world, the ground under the target stays at the bottom of the screen; the offsets, dead zones and look-ahead stay along the world's axes.
 struct CameraFollow {
     float stiffness = 1.0F;
     bool follow_x = true;
@@ -48,6 +50,8 @@ struct CameraFollow {
     float bound_top = 0.0F;
     float bound_right = 0.0F;
     float bound_bottom = 0.0F;
+    bool turn = false;
+    float turn_share = 0.1F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(stiffness);
@@ -67,6 +71,8 @@ struct CameraFollow {
         hasher.add(bound_top);
         hasher.add(bound_right);
         hasher.add(bound_bottom);
+        hasher.add(turn);
+        hasher.add(turn_share);
     }
 
     [[nodiscard]] friend bool operator==(const CameraFollow&, const CameraFollow&) = default;

@@ -1,5 +1,6 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
+#include "ge/app/render.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/spawn.hpp"
 #include "ge/app/viewport.hpp"
@@ -97,6 +98,7 @@ struct View {
     float x = 0.0F;
     float y = 0.0F;
     float zoom = 1.0F;
+    float angle = 0.0F;
     float width = 0.0F;
     float height = 0.0F;
 
@@ -113,6 +115,7 @@ struct View {
                     x = position.x;
                     y = position.y;
                     zoom = camera.zoom > 0.0F ? camera.zoom : 1.0F;
+                    angle = camera.angle;
                 }
             });
         has_camera = has_camera && width > 0.0F && height > 0.0F;
@@ -149,8 +152,11 @@ bool steer_with_keys(GridCursor& cursor, const Layout& layout, const app::Action
 /// world); over is false when the pointer is on no cell.
 void follow_pointer(GridCursor& cursor, const Layout& layout, const View& view, float x, float y) {
     if (!layout.screen && view.has_camera) {
-        x = (x - view.width / 2.0F) / view.zoom + view.x;
-        y = (y - view.height / 2.0F) / view.zoom + view.y;
+        x -= view.width / 2.0F;
+        y -= view.height / 2.0F;
+        app::CameraView{view.x, view.y, view.zoom, view.angle}.screen_to_world(x, y);
+        x += view.x;
+        y += view.y;
     }
     const std::int32_t col = layout.col_at(x);
     const std::int32_t row = layout.row_at(y);
