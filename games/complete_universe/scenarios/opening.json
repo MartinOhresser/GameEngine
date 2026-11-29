@@ -83,5 +83,8 @@
     { "at": 500, "check": "music.sound.Loop.audible == 0" },
     { "at": 600, "check": "music.sound.Loop.audible == 1" },
     "music.sound.Loop.audible == 1",
+    // bigbang.mp3 explodes 2.8 s in: it starts 168 ticks before the explosion (tick 510).,
+    { "at": 341, "check": "bang_sound.sound.Sound.plays == 0" },
+    { "at": 342, "check": "bang_sound.sound.Sound.plays == 1" },
   ],
 }

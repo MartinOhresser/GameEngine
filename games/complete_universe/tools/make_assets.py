@@ -1049,14 +1049,49 @@ FONT_GLYPHS = (" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]
 FONT_W, FONT_H = 32, 64
 
 
+# Ubuntu Mono (Ubuntu Font Licence, fonts/UFL.txt), kept here so that the letters come out the
+# same on every machine.
+FONT_FILE = os.path.join(HERE, "fonts", "UbuntuMono-Regular.ttf")
+FONT_SIZE = 56
+FONT_BASELINE = 0.79  # of the cell's height, from its top: room for the tails of g, j, p, q, y
+ARROWS_DRAWN = {"←": (-1, 0), "→": (1, 0), "↑": (0, -1), "↓": (0, 1)}  # the font has none
+
+
+def arrow_cell(direction, width, height, baseline):
+    """An arrow drawn as the font would (it has none): a stroke as thick as a letter's, around
+    the middle of the small letters."""
+    cell = Image.new("L", (width, height), 0)
+    draw = ImageDraw.Draw(cell)
+    dx, dy = direction
+    stroke = FONT_SIZE * SUPER * 0.085
+    cx, cy = width / 2, baseline - FONT_SIZE * SUPER * 0.27
+    half = (width * 0.42) if dx else (FONT_SIZE * SUPER * 0.3)
+    head = FONT_SIZE * SUPER * 0.2
+    tip = (cx + dx * half, cy + dy * half)
+    back = (cx - dx * half, cy - dy * half)
+    neck = (tip[0] - dx * head * 0.9, tip[1] - dy * head * 0.9)
+    across = (-dy, dx)
+    draw.line([back, neck], fill=255, width=round(stroke))
+    draw.polygon([tip, (neck[0] + across[0] * head * 0.75, neck[1] + across[1] * head * 0.75),
+                  (neck[0] - across[0] * head * 0.75, neck[1] - across[1] * head * 0.75)],
+                 fill=255)
+    return cell
+
+
 def save_font():
-    """The letters of the texts, each in a cell of FONT_W by FONT_H, white on clear."""
-    face = ImageFont.truetype("/usr/share/fonts/truetype/ubuntu/UbuntuMono-R.ttf", 56 * SUPER)
+    """The letters of the texts, each in a cell of FONT_W by FONT_H, white on clear, on one
+    baseline low enough that the tails of the letters stay inside."""
+    face = ImageFont.truetype(FONT_FILE, FONT_SIZE * SUPER)
+    width, height = FONT_W * SUPER, FONT_H * SUPER
+    baseline = height * FONT_BASELINE
     sheet = Image.new("RGBA", (FONT_W * len(FONT_GLYPHS), FONT_H), (0, 0, 0, 0))
     for index, glyph in enumerate(FONT_GLYPHS):
-        cell = Image.new("L", (FONT_W * SUPER, FONT_H * SUPER), 0)
-        ImageDraw.Draw(cell).text((FONT_W * SUPER / 2, FONT_H * SUPER * 0.56), glyph, fill=255,
-                                  font=face, anchor="mm")
+        if glyph in ARROWS_DRAWN:
+            cell = arrow_cell(ARROWS_DRAWN[glyph], width, height, baseline)
+        else:
+            cell = Image.new("L", (width, height), 0)
+            ImageDraw.Draw(cell).text((width / 2, baseline), glyph, fill=255, font=face,
+                                      anchor="ms")
         alpha = cell.resize((FONT_W, FONT_H), Image.LANCZOS)
         letter = Image.new("RGBA", (FONT_W, FONT_H), (255, 255, 255, 0))
         letter.putalpha(alpha)
@@ -1913,7 +1948,7 @@ def hero_entity(x, y, locked=False, falling=0):
                                       "braking": 2400},
         # Jumping (GDD §5, D5): Space held makes a small black hole above his head that grows;
         # let go, he leaps, higher and less straight the bigger it was. Full, he takes off.
-        "jump.Jumper": {"speed": JUMP_SPEED, "charge_time": HERO_CHARGE_TIME, "charge_low": 0.55,
+        "jump.Jumper": {"speed": JUMP_SPEED, "charge_time": HERO_CHARGE_TIME, "charge_low": 0.78,
                         "charge_high": 1.8, "wobble": 160, "full_action": "take_off"},
         # Dead, he does nothing until the checkpoint puts him back (D7).
         "toggle.ActiveBy": {"toggle": "dead", "inverse": True},
@@ -2050,7 +2085,7 @@ def hero_clips():
 JUMP_HOLE_Y = -78  # the jump's black hole, over his head
 JUMP_HOLE_SIZE = 24  # its scale (and radius) at a full charge
 HOLE_GROWTH = 30  # held full three seconds, the hole's radius then grows this much a second (D31)
-JUMP_SPEED = 560  # the jump's speed (times 0.55 to 1.8 with the charge)
+JUMP_SPEED = 560  # the jump's speed (times 0.78 to 1.8 with the charge: the lowest jump twice as high as at first)
 LAUNCH_SPEED = 1900  # ... up to this, the hole growing (two seconds): out of the atmosphere
 LAUNCH_GROWTH = 2.0  # the seconds of growth to the strongest jump (D31)
 
@@ -4626,16 +4661,19 @@ SOUNDS = sorted(os.path.splitext(name)[0] for name in os.listdir(SOUNDS_DIR)
                 if name.endswith((".mp3", ".wav")))
 FOOTSTEPS = len([name for name in SOUNDS if name.startswith("footstep_")])
 BLACK_HOLES = ("black_hole", "demo_black", "demo_charge", "demo_dig")  # the Black's holes
-# The music of each scene (the tutorial's starts just after the big bang, in the opening).
-MUSIC = {"title": "music_fill", "arrival": "music_black_white", "tutorial": "music_black_white"}
+HARVESTS = ("harvest_bubble", "demo_harvest")  # the bubbles of the harvest (F)
 MUSIC_FADE = 1.5  # seconds a music takes to come in or to go
+# In space, after the departure: the music of the rest of the game (Martin, 29 November 2026).
+SPACE_STEPS = ["orbit", "orbit_test"]
+BANG_SOUND_AT = 2.8  # seconds into bigbang.mp3 when it explodes: the tick of the explosion (BANG)
 
 ACTIONS = ["move_x", "move_y", "jump", "out_of_matter", "out_of_carbon", "hand_left", "hand_right",
            "change", "pointer_x", "pointer_y", "harvest", "inventory", "take_off", "revive",
            "locked", "skip", "in_orbit", "refill", "awakens_black", "awakens_white",
            "awakens_harvest", "awakens_walk", "awakens_jump", "demo_walk", "demo_jump", "demo_wall_now", "charge_full", "charge_lost", "seed_trembles", "seed_trembles_more", "pause", "resume", "to_title", "menu_up",
            "menu_down", "accept", "menu_click", "quit", "new_game", "load_game",
-           "open_options", "open_controls", "back", "menu_left", "menu_right", "reset_keys"]
+           "open_options", "open_controls", "back", "menu_left", "menu_right", "reset_keys",
+           "bang_sound"]
 for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
     if _action not in ACTIONS:
         ACTIONS.append(_action)
@@ -4654,7 +4692,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "sleeper_bubble", "whiteout", "whitein", "runaway", "blast", "to_follow", "pause",
         "keeper", "title_load_game", "title_load_game_label", "options", "controls",
         "resume_cover", *[f"setting_{key}" for key, *_ in OPTIONS], "music", "ambience",
-        *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums"]
+        *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums", "space_music"]
 TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
          [f"glow_{index}" for index in range(GLOW_COUNT)] +
          [f"burst_{name}" for name, _ in FRAGMENT_COLOURS + [("grey", None)]])
@@ -4669,7 +4707,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options"]
+             "options_change", "controls_page", "pause_options", "space_music"]
 
 
 def write_manifest():
@@ -4729,6 +4767,7 @@ def write_manifest():
 def write_prefabs():
     os.makedirs(PREFABS, exist_ok=True)
     for prefab in PREFAB_LIST:
+        lands_with_a_sound(prefab["components"])
         with open(os.path.join(PREFABS, prefab["name"] + ".json"), "w", encoding="utf-8") as out:
             out.write("// Generated by tools/make_assets.py: edit the script, not this file.\n")
             json.dump(prefab, out, indent=2)
@@ -4849,20 +4888,45 @@ def music_loop(name, sound, volume=1.0, fade=MUSIC_FADE, music=True):
         "sound": sound, "music": music, "volume": volume, "fade": fade}}}
 
 
-def follows(name, source_tag, source, low, high, out_high):
+def follows(name, source_tag, source, low, high, out_high, power=1.0):
     """A bind that sets the volume of the Loop of its own entity from a number of another."""
     return {"bind.Bind": {"source": source, "from": source_tag, "target": "sound.Loop.volume",
                           "low": low, "high": high, "out_low": 0, "out_high": out_high,
-                          "power": 0.6}}
+                          "power": power}}
+
+
+# A stone (or a fossil) that lands: a step's sound for now (Martin, 29 November 2026).
+LANDS = {"sound.OnChange": {"sound": "footstep_1", "variants": 5,
+                            "field": "collision2d.Blocked.below", "crosses": True, "at": 0.5,
+                            "volume": 0.4, "pitch": 0.8, "pitch_spread": 0.1}}
+
+
+def lands_with_a_sound(components):
+    """Gives a stone of the ground the sound of its landing."""
+    layers = components.get("collision2d.Collider", {}).get("layer", [])
+    if "rock" in layers and "collision2d.Blocked" in components:
+        components.update(json.loads(json.dumps(LANDS)))
 
 
 def scene_sounds(name, entities):
     """What is heard in a scene, found from what is in it: the music, his steps and jumps, the
     holes of the Black (appearing, then humming as big as they are), the barriers raised."""
     made = []
-    if name in MUSIC:
-        made.append(music_loop("music", MUSIC[name]))
+    if name == "title":
+        # The title: the far hum of the dark before everything, not yet a music.
+        made.append(music_loop("ambience", "ambient_far", volume=0.6, music=False))
+    if name in ("arrival", "tutorial"):
+        # The music of the tutorial, from the big bang; in space, after the departure, the
+        # music of the rest of the game takes over.
+        on_planet = [step for step in STEPS if step not in SPACE_STEPS]
+        made += [music_loop("music", "music_black_white"),
+                 music_loop("space_music", "music_fill", fade=2.5)]
+        made[-2]["components"]["phase.ActiveIn"] = {"phases": on_planet}
+        made[-1]["components"].update({"phase.ActiveIn": {"phases": SPACE_STEPS},
+                                       "transform2d.Disabled": {}})
     tags = {item["components"].get("tag.Tag", {}).get("tag"): item for item in entities}
+    for item in entities:
+        lands_with_a_sound(item["components"])
     if "hero" in tags:
         made += [
             {"name": "steps", "components": {"sound.Repeat": {
@@ -4882,14 +4946,28 @@ def scene_sounds(name, entities):
             {"name": f"{tag}_appears", "components": {"sound.OnChange": {
                 "sound": "blackhole_spawn", "source": tag, "field": "attractor2d.Attractor.radius",
                 "crosses": True, "at": 0.5, "volume": 0.7, "pitch_spread": 0.04}}},
+            {"name": f"{tag}_goes", "components": {"sound.OnChange": {
+                "sound": "blackhole_despawn", "source": tag,
+                "field": "attractor2d.Attractor.radius", "crosses": True, "falls": True,
+                "at": 0.5, "volume": 0.7, "pitch_spread": 0.04}}},
+            # The hum as recorded is the biggest hole's: a small one is much fainter.
             {"name": f"{tag}_hums", "components": {
-                "sound.Loop": {"sound": "blackhole_idle", "volume": 0, "fade": 0.3},
-                **follows(f"{tag}_hums", tag, "attractor2d.Attractor.radius", 0, reach, 0.7)}},
+                "sound.Loop": {"sound": "blackhole_idle", "volume": 0, "fade": 0.25},
+                **follows(f"{tag}_hums", tag, "attractor2d.Attractor.radius", 0, reach, 1.0,
+                          power=1.6)}},
         ]
     if "jump_hole" in tags:
         made.append({"name": "jump_hole_hums", "components": {
-            "sound.Loop": {"sound": "blackhole_idle", "volume": 0, "fade": 0.3},
-            **follows("jump_hole_hums", "jump_hole", "transform2d.Scale.factor", 0, 1.5, 0.5)}})
+            "sound.Loop": {"sound": "blackhole_idle", "volume": 0, "fade": 0.25},
+            **follows("jump_hole_hums", "jump_hole", "transform2d.Scale.factor", 0, 2.0, 1.0,
+                      power=1.6)}})
+    for tag in HARVESTS:
+        if tag in tags:
+            # The ground taken in by the harvest: one of the three, again and again.
+            made.append({"name": f"{tag}_earth", "components": {"sound.Repeat": {
+                "sound": "earth_1", "variants": 3, "source": tag,
+                "field": "attractor2d.Attractor.radius", "low": 1, "every": 0.55,
+                "volume": 0.7, "pitch_spread": 0.08}}})
     for item in entities:
         components = item["components"]
         if "barrier2d.Barrier" in components and "tag.Tag" in components:
@@ -4901,9 +4979,16 @@ def scene_sounds(name, entities):
 
 
 def opening_sounds():
-    """The opening: a far hum in the dark before the explosion; just after it, the music of the
-    tutorial begins (Martin, 29 November 2026), and goes on into the tutorial."""
+    """The opening: a far hum in the dark before the explosion, and the rumble of bigbang.mp3,
+    started so that its explosion (2.8 s in) falls on the tick the point explodes; just after
+    it, the music of the tutorial begins (Martin, 29 November 2026), and goes on into the
+    tutorial."""
     return [
+        entity("bang_sound", 0, 0, {
+            "tween2d.Tween": {"field": "transform2d.Position.x", "from": 0, "to": 1,
+                              "ticks": BANG - round(BANG_SOUND_AT * 60) - 1, "use_action": True,
+                              "action": "bang_sound"},
+            "sound.Sound": {"sound": "bigbang", "action": "bang_sound"}}),
         music_loop("ambience", "ambient_far", volume=0.5, fade=0.2, music=False),
         track("ambience_goes", "ambience", "sound.Loop.volume",
               [(0, 0.5), (BANG - 6, 0.5), (BANG, 0)], smooth=False),

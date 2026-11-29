@@ -891,6 +891,16 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 25
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -931,6 +941,16 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 25
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -971,6 +991,16 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 25
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -1011,6 +1041,16 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 25
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -1060,6 +1100,16 @@
           "intensity": 0.45,
           "flicker": 0.25,
           "flicker_speed": 1.5
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -1109,6 +1159,16 @@
           "intensity": 0.45,
           "flicker": 0.25,
           "flicker_speed": 1.5
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -1149,6 +1209,16 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 0
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -1189,6 +1259,16 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 0
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -1229,6 +1309,16 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 0
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -1278,6 +1368,16 @@
           "intensity": 0.45,
           "flicker": 0.25,
           "flicker_speed": 1.5
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -1327,6 +1427,16 @@
           "intensity": 0.45,
           "flicker": 0.25,
           "flicker_speed": 1.5
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -1376,6 +1486,16 @@
           "intensity": 0.45,
           "flicker": 0.25,
           "flicker_speed": 1.5
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -1425,6 +1545,16 @@
           "intensity": 0.45,
           "flicker": 0.25,
           "flicker_speed": 1.5
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -1474,6 +1604,16 @@
           "intensity": 0.45,
           "flicker": 0.25,
           "flicker_speed": 1.5
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -1514,6 +1654,16 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 25
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -1554,6 +1704,16 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 25
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -1594,6 +1754,16 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 25
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -1634,6 +1804,16 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 25
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -3654,7 +3834,7 @@
         "jump.Jumper": {
           "speed": 560,
           "charge_time": 1.2,
-          "charge_low": 0.55,
+          "charge_low": 0.78,
           "charge_high": 1.8,
           "wobble": 160,
           "full_action": "take_off",
@@ -7733,7 +7913,7 @@
           "action": "entity_show_ready",
           "source": "entity_show_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -7837,7 +8017,7 @@
           "action": "entity_black_ready",
           "source": "entity_black_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -7941,7 +8121,7 @@
           "action": "entity_white_ready",
           "source": "entity_white_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -8045,7 +8225,7 @@
           "action": "entity_balance_ready",
           "source": "entity_balance_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -8149,7 +8329,7 @@
           "action": "black_show_ready",
           "source": "black_show_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -8432,7 +8612,7 @@
           "action": "black_charge_ready",
           "source": "black_charge_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -8715,7 +8895,7 @@
           "action": "white_show_ready",
           "source": "white_show_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -8966,7 +9146,7 @@
           "action": "white_cost_ready",
           "source": "white_cost_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -9070,7 +9250,7 @@
           "action": "white_protect_show_ready",
           "source": "white_protect_show_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -9321,7 +9501,7 @@
           "action": "harvest_show_ready",
           "source": "harvest_show_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -9572,7 +9752,7 @@
           "action": "inventory_ready",
           "source": "inventory_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -9676,7 +9856,7 @@
           "action": "walk_show_ready",
           "source": "walk_show_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -9927,7 +10107,7 @@
           "action": "jump_show_ready",
           "source": "jump_show_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -10210,7 +10390,7 @@
           "action": "obstacles_ready",
           "source": "obstacles_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -10461,7 +10641,7 @@
           "action": "lack_white_ready",
           "source": "lack_white_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -10712,7 +10892,7 @@
           "action": "lack_black_ready",
           "source": "lack_black_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -10963,7 +11143,7 @@
           "action": "after_death_ready",
           "source": "after_death_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -11111,7 +11291,7 @@
           "action": "orbit_ready",
           "source": "orbit_continues",
           "field": "rules.Press.start",
-          "value": 89
+          "value": 90
         }
       }
     },
@@ -16828,6 +17008,16 @@
         },
         "tag.Tag": {
           "tag": "falling_1"
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -16894,6 +17084,16 @@
         },
         "tag.Tag": {
           "tag": "falling_2"
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -16960,6 +17160,16 @@
         },
         "tag.Tag": {
           "tag": "falling_3"
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -20822,8 +21032,8 @@
           "target": "hero",
           "ahead": 95,
           "stiffness": 1,
-          "way_x": 87,
-          "way_y": 88,
+          "way_x": 88,
+          "way_y": 89,
           "way_turn": 240
         }
       }
@@ -21032,7 +21242,7 @@
           "action": "in_orbit",
           "source": "hero",
           "field": "action_control.Controlled.action_x",
-          "value": 87
+          "value": 88
         }
       }
     },
@@ -21043,7 +21253,7 @@
           "action": "in_orbit",
           "source": "hero",
           "field": "action_control.Controlled.action_y",
-          "value": 88
+          "value": 89
         }
       }
     },
@@ -21476,7 +21686,62 @@
           "music": true,
           "volume": 1.0,
           "fade": 1.5
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "landing",
+            "entity_show",
+            "entity_black",
+            "entity_white",
+            "entity_balance",
+            "black_show",
+            "black",
+            "black_charge",
+            "black_charge_test",
+            "white_show",
+            "white",
+            "white_cost",
+            "white_protect_show",
+            "white_protect",
+            "harvest_show",
+            "harvest",
+            "inventory",
+            "walk_show",
+            "walk",
+            "jump_show",
+            "jump",
+            "obstacles",
+            "obstacles_test",
+            "lack_white",
+            "lack_white_test",
+            "lack_black",
+            "lack_black_test",
+            "death",
+            "after_death",
+            "departure"
+          ]
         }
+      }
+    },
+    {
+      "name": "space_music",
+      "components": {
+        "tag.Tag": {
+          "tag": "space_music"
+        },
+        "sound.Loop": {
+          "sound": "music_fill",
+          "music": true,
+          "volume": 1.0,
+          "fade": 2.5
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "orbit",
+            "orbit_test"
+          ]
+        },
+        "transform2d.Disabled": {}
       }
     },
     {
@@ -21525,12 +21790,27 @@
       }
     },
     {
+      "name": "black_hole_goes",
+      "components": {
+        "sound.OnChange": {
+          "sound": "blackhole_despawn",
+          "source": "black_hole",
+          "field": "attractor2d.Attractor.radius",
+          "crosses": true,
+          "falls": true,
+          "at": 0.5,
+          "volume": 0.7,
+          "pitch_spread": 0.04
+        }
+      }
+    },
+    {
       "name": "black_hole_hums",
       "components": {
         "sound.Loop": {
           "sound": "blackhole_idle",
           "volume": 0,
-          "fade": 0.3
+          "fade": 0.25
         },
         "bind.Bind": {
           "source": "attractor2d.Attractor.radius",
@@ -21539,8 +21819,8 @@
           "low": 0,
           "high": 90,
           "out_low": 0,
-          "out_high": 0.7,
-          "power": 0.6
+          "out_high": 1.0,
+          "power": 1.6
         }
       }
     },
@@ -21559,12 +21839,27 @@
       }
     },
     {
+      "name": "demo_black_goes",
+      "components": {
+        "sound.OnChange": {
+          "sound": "blackhole_despawn",
+          "source": "demo_black",
+          "field": "attractor2d.Attractor.radius",
+          "crosses": true,
+          "falls": true,
+          "at": 0.5,
+          "volume": 0.7,
+          "pitch_spread": 0.04
+        }
+      }
+    },
+    {
       "name": "demo_black_hums",
       "components": {
         "sound.Loop": {
           "sound": "blackhole_idle",
           "volume": 0,
-          "fade": 0.3
+          "fade": 0.25
         },
         "bind.Bind": {
           "source": "attractor2d.Attractor.radius",
@@ -21573,8 +21868,8 @@
           "low": 0,
           "high": 60,
           "out_low": 0,
-          "out_high": 0.7,
-          "power": 0.6
+          "out_high": 1.0,
+          "power": 1.6
         }
       }
     },
@@ -21593,12 +21888,27 @@
       }
     },
     {
+      "name": "demo_charge_goes",
+      "components": {
+        "sound.OnChange": {
+          "sound": "blackhole_despawn",
+          "source": "demo_charge",
+          "field": "attractor2d.Attractor.radius",
+          "crosses": true,
+          "falls": true,
+          "at": 0.5,
+          "volume": 0.7,
+          "pitch_spread": 0.04
+        }
+      }
+    },
+    {
       "name": "demo_charge_hums",
       "components": {
         "sound.Loop": {
           "sound": "blackhole_idle",
           "volume": 0,
-          "fade": 0.3
+          "fade": 0.25
         },
         "bind.Bind": {
           "source": "attractor2d.Attractor.radius",
@@ -21607,8 +21917,8 @@
           "low": 0,
           "high": 90,
           "out_low": 0,
-          "out_high": 0.7,
-          "power": 0.6
+          "out_high": 1.0,
+          "power": 1.6
         }
       }
     },
@@ -21627,12 +21937,27 @@
       }
     },
     {
+      "name": "demo_dig_goes",
+      "components": {
+        "sound.OnChange": {
+          "sound": "blackhole_despawn",
+          "source": "demo_dig",
+          "field": "attractor2d.Attractor.radius",
+          "crosses": true,
+          "falls": true,
+          "at": 0.5,
+          "volume": 0.7,
+          "pitch_spread": 0.04
+        }
+      }
+    },
+    {
       "name": "demo_dig_hums",
       "components": {
         "sound.Loop": {
           "sound": "blackhole_idle",
           "volume": 0,
-          "fade": 0.3
+          "fade": 0.25
         },
         "bind.Bind": {
           "source": "attractor2d.Attractor.radius",
@@ -21641,8 +21966,8 @@
           "low": 0,
           "high": 26,
           "out_low": 0,
-          "out_high": 0.7,
-          "power": 0.6
+          "out_high": 1.0,
+          "power": 1.6
         }
       }
     },
@@ -21652,17 +21977,47 @@
         "sound.Loop": {
           "sound": "blackhole_idle",
           "volume": 0,
-          "fade": 0.3
+          "fade": 0.25
         },
         "bind.Bind": {
           "source": "transform2d.Scale.factor",
           "from": "jump_hole",
           "target": "sound.Loop.volume",
           "low": 0,
-          "high": 1.5,
+          "high": 2.0,
           "out_low": 0,
-          "out_high": 0.5,
-          "power": 0.6
+          "out_high": 1.0,
+          "power": 1.6
+        }
+      }
+    },
+    {
+      "name": "harvest_bubble_earth",
+      "components": {
+        "sound.Repeat": {
+          "sound": "earth_1",
+          "variants": 3,
+          "source": "harvest_bubble",
+          "field": "attractor2d.Attractor.radius",
+          "low": 1,
+          "every": 0.55,
+          "volume": 0.7,
+          "pitch_spread": 0.08
+        }
+      }
+    },
+    {
+      "name": "demo_harvest_earth",
+      "components": {
+        "sound.Repeat": {
+          "sound": "earth_1",
+          "variants": 3,
+          "source": "demo_harvest",
+          "field": "attractor2d.Attractor.radius",
+          "low": 1,
+          "every": 0.55,
+          "volume": 0.7,
+          "pitch_spread": 0.08
         }
       }
     },

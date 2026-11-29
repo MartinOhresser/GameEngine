@@ -32,5 +32,7 @@
     // The black hole is heard appearing, then humming while it is there.,
     "black_hole_appears.sound.OnChange.plays == 1",
     { "at": 60, "check": "black_hole_hums.sound.Loop.audible > 0.3" },
+    // Let go, it shrinks away: heard going.,
+    "black_hole_goes.sound.OnChange.plays == 1",
   ],
 }

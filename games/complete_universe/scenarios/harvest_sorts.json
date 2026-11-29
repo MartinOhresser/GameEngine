@@ -24,5 +24,7 @@
     "hand_left.loadout.Hand.item == 4294967295",
     "hand_right.loadout.Hand.item == 4294967295",
     "harvest_bubble.loadout.Ability.active == false",
+    // The ground taken in by the harvest is heard.,
+    "harvest_bubble_earth.sound.Repeat.plays >= 1",
   ],
 }

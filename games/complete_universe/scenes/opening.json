@@ -4687,6 +4687,27 @@
       }
     },
     {
+      "name": "bang_sound",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tween2d.Tween": {
+          "field": "transform2d.Position.x",
+          "from": 0,
+          "to": 1,
+          "ticks": 341,
+          "use_action": true,
+          "action": "bang_sound"
+        },
+        "sound.Sound": {
+          "sound": "bigbang",
+          "action": "bang_sound"
+        }
+      }
+    },
+    {
       "name": "ambience",
       "components": {
         "tag.Tag": {

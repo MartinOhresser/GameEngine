@@ -3469,15 +3469,15 @@
       }
     },
     {
-      "name": "music",
+      "name": "ambience",
       "components": {
         "tag.Tag": {
-          "tag": "music"
+          "tag": "ambience"
         },
         "sound.Loop": {
-          "sound": "music_fill",
-          "music": true,
-          "volume": 1.0,
+          "sound": "ambient_far",
+          "music": false,
+          "volume": 0.6,
           "fade": 1.5
         }
       }

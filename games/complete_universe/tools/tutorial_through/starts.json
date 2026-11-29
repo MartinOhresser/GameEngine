@@ -6,9 +6,9 @@
  "harvest": 3915,
  "walk": 4555,
  "jump": 5110,
- "obstacles_test": 5770,
- "lack_white_test": 7155,
- "lack_black_test": 7615,
- "departure": 8370,
- "orbit_test": 9840
+ "obstacles_test": 5775,
+ "lack_white_test": 7160,
+ "lack_black_test": 7620,
+ "departure": 8375,
+ "orbit_test": 9845
 }

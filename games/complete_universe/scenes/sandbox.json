@@ -626,6 +626,16 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 12
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -666,6 +676,16 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 12
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -706,6 +726,16 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 12
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -755,6 +785,16 @@
           "intensity": 0.45,
           "flicker": 0.25,
           "flicker_speed": 1.5
+        },
+        "sound.OnChange": {
+          "sound": "footstep_1",
+          "variants": 5,
+          "field": "collision2d.Blocked.below",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.4,
+          "pitch": 0.8,
+          "pitch_spread": 0.1
         }
       }
     },
@@ -819,7 +859,7 @@
         "jump.Jumper": {
           "speed": 560,
           "charge_time": 1.2,
-          "charge_low": 0.55,
+          "charge_low": 0.78,
           "charge_high": 1.8,
           "wobble": 160,
           "full_action": "take_off"
@@ -7600,12 +7640,27 @@
       }
     },
     {
+      "name": "black_hole_goes",
+      "components": {
+        "sound.OnChange": {
+          "sound": "blackhole_despawn",
+          "source": "black_hole",
+          "field": "attractor2d.Attractor.radius",
+          "crosses": true,
+          "falls": true,
+          "at": 0.5,
+          "volume": 0.7,
+          "pitch_spread": 0.04
+        }
+      }
+    },
+    {
       "name": "black_hole_hums",
       "components": {
         "sound.Loop": {
           "sound": "blackhole_idle",
           "volume": 0,
-          "fade": 0.3
+          "fade": 0.25
         },
         "bind.Bind": {
           "source": "attractor2d.Attractor.radius",
@@ -7614,8 +7669,8 @@
           "low": 0,
           "high": 90,
           "out_low": 0,
-          "out_high": 0.7,
-          "power": 0.6
+          "out_high": 1.0,
+          "power": 1.6
         }
       }
     },
@@ -7625,17 +7680,32 @@
         "sound.Loop": {
           "sound": "blackhole_idle",
           "volume": 0,
-          "fade": 0.3
+          "fade": 0.25
         },
         "bind.Bind": {
           "source": "transform2d.Scale.factor",
           "from": "jump_hole",
           "target": "sound.Loop.volume",
           "low": 0,
-          "high": 1.5,
+          "high": 2.0,
           "out_low": 0,
-          "out_high": 0.5,
-          "power": 0.6
+          "out_high": 1.0,
+          "power": 1.6
+        }
+      }
+    },
+    {
+      "name": "harvest_bubble_earth",
+      "components": {
+        "sound.Repeat": {
+          "sound": "earth_1",
+          "variants": 3,
+          "source": "harvest_bubble",
+          "field": "attractor2d.Attractor.radius",
+          "low": 1,
+          "every": 0.55,
+          "volume": 0.7,
+          "pitch_spread": 0.08
         }
       }
     },

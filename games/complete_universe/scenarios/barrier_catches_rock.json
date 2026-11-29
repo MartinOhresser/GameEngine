@@ -34,5 +34,7 @@
     "carbon.reserve.Reserve.amount > 99.1",
     // The sound of a barrier raised, once.,
     "barrier_1_rises.sound.OnChange.plays == 1",
+    // The rock lands on the bubble: heard (a step, for now).,
+    "falling_rock.sound.OnChange.plays == 1",
   ],
 }
