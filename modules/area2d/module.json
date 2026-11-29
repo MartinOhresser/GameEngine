@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "area2d",
+  "version": "0.1.0",
+  "description": "Zones that act on what is inside them: a disc where things go slower, or stand still (a field that freezes time, a patch of mud, a slow-motion bubble), and that knows how long something has stayed in it (a shelter held for a while, a zone to defend, a circle to stand in). Its disc can be the one of a collision2d.Shape of the same entity, so that a solid bubble also freezes what it closed on.",
+  "depends": ["transform2d", "collision2d"],
+  "components": [
+    {
+      "name": "Area",
+      "description": "A disc of radius around the entity's Position, while on; with shape, the disc of the collision2d.Shape of the same entity instead, while that one is on and round (a segment has no inside). Every entity with a transform2d.Velocity and a collision2d.Collider whose layer meets layers, and whose middle is inside, goes at speed times its speed (a transform2d.SpeedScale, renewed each tick and gone a tick after it leaves): 0 freezes it, 0.5 halves it, 1 leaves it alone. held counts the seconds a Collider whose layer meets holds has stayed inside, its middle within the disc, without a break (back to 0 when none is, or when the zone goes); inside is how many of them are there now.",
+      "replicable": true,
+      "fields": [
+        { "name": "on", "type": "bool", "default": true },
+        { "name": "radius", "type": "f32", "default": 32 },
+        { "name": "shape", "type": "bool", "default": false },
+        { "name": "layers", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "speed", "type": "f32", "default": 1 },
+        { "name": "holds", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "held", "type": "f32", "default": 0 },
+        { "name": "inside", "type": "u32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "apply",
+      "description": "Slows or freezes what is inside every Area, and counts how long what it holds has stayed in it.",
+      "stage": "FixedUpdate",
+      "reads": ["collision2d.Shape", "collision2d.Collider", "transform2d.Position"],
+      "writes": ["Area", "transform2d.SpeedScale"],
+      "after": ["collision2d.shapes"]
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 #include "ge/app/app.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
+#include "ge/mod/gravity2d/gravity2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
 
+#include <cmath>
 #include <cstdint>
 
 namespace {
@@ -259,4 +261,96 @@ TEST_CASE("collision2d: a heavy pushable is pushed at its own speed, and stood o
     app.run_frames(1);
     CHECK(position_of(app, rider).y == -15.0F);
     CHECK(position_of(app, pushed).x == 55.0F);
+}
+
+namespace {
+
+ge::app::App with_gravity() {
+    ge::app::App app;
+    transform2d::install(app);
+    collision2d::install(app);
+    ge::mod::gravity2d::install(app);
+    CHECK(app.module_problems().empty());
+    CHECK(app.schedule().problems().empty());
+    return app;
+}
+
+ge::ecs::Entity falling_body(ge::app::App& app, float x, float y) {
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform2d::Position{x, y}));
+    CHECK(app.world().insert(entity, transform2d::Velocity{}));
+    CHECK(app.world().insert(entity, collision2d::Collider{10.0F, 10.0F}));
+    CHECK(app.world().insert(entity, collision2d::Body{}));
+    CHECK(app.world().insert(entity, collision2d::Blocked{}));
+    CHECK(app.world().insert(entity, ge::mod::gravity2d::Gravity{0.0F, 600.0F}));
+    return entity;
+}
+
+ge::ecs::Entity shape_at(ge::app::App& app, float x, float y, const collision2d::Shape& shape) {
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform2d::Position{x, y}));
+    CHECK(app.world().insert(entity, shape));
+    return entity;
+}
+
+collision2d::Shape segment(float end_x, float end_y, float thickness) {
+    collision2d::Shape made;
+    made.on = true;
+    made.round = false;
+    made.end_x = end_x;
+    made.end_y = end_y;
+    made.thickness = thickness;
+    return made;
+}
+
+} // namespace
+
+TEST_CASE("collision2d: bodies stand on a segment and on a disc; one inside a disc stays") {
+    ge::app::App app = with_gravity();
+    shape_at(app, -100.0F, 100.0F, segment(100.0F, 100.0F, 12.0F));
+    const ge::ecs::Entity falling = falling_body(app, 0.0F, 0.0F);
+    app.run_frames(90);
+    // On the segment: its top is 6 above its line (12 thick), the body is 10 high.
+    CHECK(std::abs(app.world().get<transform2d::Position>(falling)->y - 89.0F) < 0.5F);
+    CHECK(app.world().get<collision2d::Blocked>(falling)->below);
+
+    ge::app::App bubble = with_gravity();
+    collision2d::Shape disc;
+    disc.on = true;
+    disc.radius = 20.0F;
+    const ge::ecs::Entity round = shape_at(bubble, 0.0F, 100.0F, disc);
+    const ge::ecs::Entity above = falling_body(bubble, 0.0F, 0.0F);
+    const ge::ecs::Entity inside = falling_body(bubble, 0.0F, 95.0F);
+    bubble.run_frames(90);
+    // On top of the disc: 20 above its middle, and half the body (5).
+    CHECK(std::abs(bubble.world().get<transform2d::Position>(above)->y - 75.0F) < 0.5F);
+    CHECK(bubble.world().get<collision2d::Blocked>(above)->below);
+    // Inside it from the start: not pushed out, it falls through.
+    CHECK(bubble.world().get<transform2d::Position>(inside)->y > 120.0F);
+    // A shape that is off stops nothing.
+    bubble.world().get<collision2d::Shape>(round)->on = false;
+    bubble.run_frames(60);
+    CHECK(bubble.world().get<transform2d::Position>(above)->y > 100.0F);
+}
+
+TEST_CASE("collision2d: with climb, a body steps up onto a low shape instead of being stopped") {
+    for (const float climb : {0.0F, 12.0F}) {
+        ge::app::App app = with_gravity();
+        app.world().resource<collision2d::Params>()->climb = climb;
+        shape_at(app, -500.0F, 110.0F, segment(500.0F, 110.0F, 20.0F)); // a floor, its top at 100
+        shape_at(app, 60.0F, 96.0F, segment(300.0F, 96.0F, 12.0F));     // a low wall, top at 90
+        const ge::ecs::Entity walker = falling_body(app, 0.0F, 95.0F);
+        app.run_frames(10);
+        for (int tick = 0; tick < 120; tick += 1) {
+            app.world().get<transform2d::Velocity>(walker)->x = 60.0F;
+            app.run_frames(1);
+        }
+        const transform2d::Position at = *app.world().get<transform2d::Position>(walker);
+        if (climb > 0.0F) {
+            CHECK(at.x > 90.0F); // up on it, and on along it
+            CHECK(at.y < 86.0F);
+        } else {
+            CHECK(at.x < 60.0F); // stopped against its end
+        }
+    }
 }

@@ -132,7 +132,7 @@ Chaque étape est une PR vers `complete-universe`, vérifiée comme le dit la [r
 - Il attire les corps, aspire les entités et creuse le terrain : le Noir seul ne rend que de la matière.
 - Scénarios : `black_hole_absorbs_rock`, `black_hole_costs`, `black_hole_digs`.
 
-**U6 — Le Blanc (`barrier2d`).**
+**U6 — Le Blanc (`barrier2d`, éclaté depuis en `collision2d.Shape`, `area2d` et `sketch2d`).**
 
 - Une bulle qui grossit tant qu'on maintient, ou un segment par clic glissé.
 - Coût en carbone à la pose, une seule barrière à la fois : la nouvelle remplace l'ancienne (D29). Elle apparaît en grandissant, lâche des éclats de verre, puis respire légèrement.

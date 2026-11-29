@@ -2951,12 +2951,12 @@
           "range": 260,
           "lock": true
         },
-        "barrier2d.Caster": {
+        "sketch2d.Sketch": {
           "pool": 0,
           "start_radius": 18,
           "grow": 70,
           "max_radius": 140,
-          "wall_drag": 50,
+          "drag": 50,
           "thickness": 14,
           "kind": "carbon",
           "per_unit": 0.025,
@@ -2972,7 +2972,7 @@
         "bind.Bind": {
           "source": "aim2d.Aim.reach_x",
           "from": "white_caster",
-          "target": "barrier2d.Caster.end_x",
+          "target": "sketch2d.Sketch.end_x",
           "onto": "white_caster",
           "low": -100000,
           "high": 100000,
@@ -2988,7 +2988,7 @@
         "bind.Bind": {
           "source": "aim2d.Aim.reach_y",
           "from": "white_caster",
-          "target": "barrier2d.Caster.end_y",
+          "target": "sketch2d.Sketch.end_y",
           "onto": "white_caster",
           "low": -100000,
           "high": 100000,
@@ -3008,21 +3008,26 @@
         "tag.Tag": {
           "tag": "barrier"
         },
-        "barrier2d.Barrier": {
-          "pool": 0,
+        "collision2d.Shape": {
           "layer": [
             "barrier"
-          ],
-          "freezes": [
+          ]
+        },
+        "area2d.Area": {
+          "shape": true,
+          "layers": [
             "rock"
           ],
-          "atlas": "barrier",
-          "bubble": 0,
-          "wall": 1,
-          "draw_layer": 14,
+          "speed": 0,
           "holds": [
             "hero"
-          ],
+          ]
+        },
+        "sketch2d.Look": {
+          "atlas": "barrier",
+          "disc": 0,
+          "segment": 1,
+          "layer": 14,
           "appear": 0.35,
           "wobble": 0.025,
           "sparks": 16,
@@ -3030,6 +3035,9 @@
           "spark_life": 0.7,
           "spark_size": 5,
           "spark_color": 3539662310
+        },
+        "sketch2d.Placed": {
+          "pool": 0
         }
       }
     },
@@ -3658,7 +3666,7 @@
       "name": "white_sparkles",
       "components": {
         "bind.Bind": {
-          "source": "barrier2d.Caster.radius",
+          "source": "sketch2d.Sketch.radius",
           "from": "white_caster",
           "target": "particles2d.Emitter.rate",
           "onto": "white_sparks",
@@ -3674,7 +3682,7 @@
       "name": "white_sparkles_wide",
       "components": {
         "bind.Bind": {
-          "source": "barrier2d.Caster.radius",
+          "source": "sketch2d.Sketch.radius",
           "from": "white_caster",
           "target": "particles2d.Emitter.area_width",
           "onto": "white_sparks",
@@ -3690,7 +3698,7 @@
       "name": "white_sparkles_high",
       "components": {
         "bind.Bind": {
-          "source": "barrier2d.Caster.radius",
+          "source": "sketch2d.Sketch.radius",
           "from": "white_caster",
           "target": "particles2d.Emitter.area_height",
           "onto": "white_sparks",
@@ -7791,7 +7799,7 @@
         "sound.OnChange": {
           "sound": "barrier_spawn",
           "source": "barrier",
-          "field": "barrier2d.Barrier.up",
+          "field": "collision2d.Shape.on",
           "crosses": true,
           "at": 0.5,
           "volume": 0.6,

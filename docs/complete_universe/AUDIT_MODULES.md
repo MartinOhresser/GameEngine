@@ -63,6 +63,15 @@ Cassant pour `tower_defense`, `coin_dash`, `treasure_run` et `doodle_jump`.
 - `checkpoint` (photo en mémoire), `phase.Keep` (phase enregistrée) et `records` (meilleur score) : trois usages distincts de la sauvegarde. On les garde.
 - `attractor2d` attire ce qui l'entoure ; la gravité vers un point, prévue pour les astres ronds, ira dans `gravity2d`. Les deux devront partager le calcul, sans se dupliquer.
 
+## Fait
+
+- **2. `ui.Bind` retiré** (PR #117) : `bind.Bind` gagne `copy`, et 4 jeux sont migrés.
+- **1. `barrier2d` éclaté** :
+  - `collision2d.Shape` : disque ou segment solide de l'extérieur, et réglage `climb` ;
+  - `area2d.Area` : temps ralenti ou figé dedans, temps passé dedans ;
+  - `sketch2d` : `Sketch` (la forme dessinée au pointeur, et son coût), `Placed` (les entités qui la reçoivent), `Look` (le dessin d'une forme : apparition, respiration, éclats).
+  - Écart avec la proposition : le coût reste dans `Sketch`. Il dépend de la taille au moment où l'on lâche, et ni `reserve.Drain` (par seconde) ni `loadout.Ability` (par usage) ne savent le faire. L'apparition, la respiration et les éclats restent dans `Look` : ils suivent la forme (un segment qui s'ouvre depuis son milieu, des éclats le long du bord), ce que `tween2d` et `particles2d` ne savent pas faire.
+
 ## Ordre proposé
 
 1. `barrier2d` éclaté (le plus gros, et le seul que Martin a relevé).

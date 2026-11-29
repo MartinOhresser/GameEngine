@@ -39,8 +39,8 @@
     { "at": 130, "check": "black_hole.attractor2d.Attractor.radius == 0" },
     { "at": 130, "check": "story.phase.Phase.current == 0" },
     { "at": 220, "check": "story.phase.Phase.current == 1" },
-    { "at": 220, "check": "white_caster.barrier2d.Caster.working == false" },
-    { "at": 240, "check": "white_caster.barrier2d.Caster.raised == 0" },
+    { "at": 220, "check": "white_caster.sketch2d.Sketch.working == false" },
+    { "at": 240, "check": "white_caster.sketch2d.Sketch.placed == 0" },
     { "at": 260, "check": "harvest_bubble.loadout.Ability.active == false" },
     // The text is written letter by letter: a moment in, its line is not yet.
     { "at": 235, "check": "text_entity_show_line.text2d.Text.letters < 1" },
