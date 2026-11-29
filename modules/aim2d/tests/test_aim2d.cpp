@@ -58,8 +58,11 @@ TEST_CASE("aim2d: the aim is the world point under the pointer, through the came
     CHECK(near(app.world().get<transform2d::Position>(mark)->y, 500.0F));
 }
 
-TEST_CASE("aim2d: within reach of who aims, and locked once it works") {
-    ge::app::App app = game();
+namespace {
+
+/// A mark that aims from the hero (at 100, 100) within 50 units, locked once it works; it starts
+/// Disabled.
+ge::ecs::Entity reach_mark(ge::app::App& app) {
     const ge::ecs::Entity hero = app.world().spawn();
     CHECK(app.world().insert(hero, transform2d::Position{100.0F, 100.0F}));
     CHECK(app.world().insert(hero, tag::Tag{shooter}));
@@ -71,6 +74,14 @@ TEST_CASE("aim2d: within reach of who aims, and locked once it works") {
     CHECK(app.world().insert(mark, transform2d::Position{}));
     CHECK(app.world().insert(mark, reach));
     CHECK(app.world().insert(mark, transform2d::Disabled{}));
+    return mark;
+}
+
+} // namespace
+
+TEST_CASE("aim2d: within reach of who aims") {
+    ge::app::App app = game();
+    const ge::ecs::Entity mark = reach_mark(app);
     point(app, 400.0F, 100.0F); // no camera: 300 units to the right of the hero
     app.run_frames(1);
     const aim2d::Aim& aimed = *app.world().get<aim2d::Aim>(mark);
@@ -79,6 +90,13 @@ TEST_CASE("aim2d: within reach of who aims, and locked once it works") {
     CHECK(near(aimed.x, 400.0F));
     CHECK(near(app.world().get<transform2d::Position>(mark)->x, 150.0F)); // 50 units of reach
     CHECK(near(aimed.reach_x, 150.0F));
+}
+
+TEST_CASE("aim2d: locked once it works") {
+    ge::app::App app = game();
+    const ge::ecs::Entity mark = reach_mark(app);
+    point(app, 400.0F, 100.0F);
+    app.run_frames(1);
     CHECK(app.world().remove<transform2d::Disabled>(mark));
     point(app, 100.0F, 300.0F);
     app.run_frames(1);

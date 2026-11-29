@@ -1114,7 +1114,7 @@ struct Clip {
 
 /// An MP3 file bigger than this (about 30 s at the usual rates) is decoded while it plays,
 /// not all at once: three minutes of music would take some 30 MB once decoded.
-constexpr std::size_t stream_above = 1024U * 1024U;
+constexpr std::size_t stream_above = std::size_t{1024U} * 1024U;
 
 /// Reads a whole file through SDL (paths in UTF-8 on every system).
 std::vector<std::uint8_t> read_file(const std::string& path) {
@@ -1162,7 +1162,7 @@ std::shared_ptr<const Clip> load_clip(const std::string& path, std::string& erro
         return clip;
     }
     std::vector<float> samples;
-    std::vector<float> chunk(4096U * decoder.channels);
+    std::vector<float> chunk(std::size_t{4096U} * decoder.channels);
     while (true) {
         const drmp3_uint64 frames = drmp3_read_pcm_frames_f32(&decoder, 4096, chunk.data());
         if (frames == 0) {
@@ -1172,12 +1172,10 @@ std::shared_ptr<const Clip> load_clip(const std::string& path, std::string& erro
                        chunk.begin() + static_cast<std::ptrdiff_t>(frames * decoder.channels));
     }
     drmp3_uninit(&decoder);
-    const auto* bytes = reinterpret_cast<const std::uint8_t*>(
-        samples.data()); // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
-    clip->pcm.assign(
-        bytes,
-        bytes + samples.size() *
-                    sizeof(float)); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+    const auto* bytes = reinterpret_cast<const std::uint8_t*>(samples.data());
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    clip->pcm.assign(bytes, bytes + (samples.size() * sizeof(float)));
     return clip;
 }
 
@@ -1265,7 +1263,7 @@ public:
         master_ = std::max(master, 0.0F);
         music_ = std::max(music, 0.0F);
         effects_ = std::max(effects, 0.0F);
-        for (Playing& voice : voices_) {
+        for (const Playing& voice : voices_) {
             apply_gain(voice);
         }
     }
@@ -1796,6 +1794,8 @@ std::vector<std::pair<int, int>> SdlBackend::display_sizes() const {
             sizes.push_back(size);
         }
     }
+    // SDL gives the list as one block, to free as such.
+    // NOLINTNEXTLINE(bugprone-multi-level-implicit-pointer-conversion)
     SDL_free(static_cast<void*>(modes));
     std::stable_sort(sizes.begin(), sizes.end(), [](const auto& a, const auto& b) {
         return a.first * a.second > b.first * b.second;

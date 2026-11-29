@@ -206,14 +206,24 @@ TEST_CASE("jump: a Disabled jumper does not jump, and jumps again once enabled")
     CHECK(level.jumps() == 1U);
 }
 
-TEST_CASE("jump: a charged jump goes higher the longer it was held, and wobbles at full charge") {
+namespace {
+
+/// A jumper whose jump charges from half to one and a half of its speed in a second, and wobbles
+/// at full charge.
+jump::Jumper charging() {
     jump::Jumper charged;
     charged.speed = 300.0F;
     charged.charge_time = 1.0F;
     charged.charge_low = 0.5F;
     charged.charge_high = 1.5F;
     charged.wobble = 200.0F;
-    Level level(charged);
+    return charged;
+}
+
+} // namespace
+
+TEST_CASE("jump: a charged jump goes higher the longer it was held") {
+    Level level(charging());
     level.run(3);
     level.hold(30); // half a second: half the charge
     level.run(29);
@@ -225,11 +235,11 @@ TEST_CASE("jump: a charged jump goes higher the longer it was held, and wobbles 
     CHECK(level.app.world().get<transform2d::Velocity>(level.hero)->y < -270.0F);
     CHECK(level.app.world().get<transform2d::Velocity>(level.hero)->y > -310.0F);
     CHECK(level.app.world().get<jump::Jumper>(level.hero)->full_jumps == 0U);
-    level.run(120);
-    CHECK(level.on_floor());
-    // Nothing brakes it here: the sideways part of the first leap is taken away by hand.
-    level.app.world().get<transform2d::Velocity>(level.hero)->x = 0.0F;
-    level.app.world().get<transform2d::Position>(level.hero)->x = 0.0F;
+}
+
+TEST_CASE("jump: a fully charged jump goes highest, and wobbles") {
+    Level level(charging());
+    level.run(3);
     level.hold(80); // more than the whole second: a full charge
     level.run(40);
     CHECK(level.app.world().get<jump::Jumper>(level.hero)->charge > 0.6F);

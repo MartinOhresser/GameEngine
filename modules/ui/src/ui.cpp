@@ -1,8 +1,8 @@
 #include "ge/app/input.hpp"
-#include "ge/app/time.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/runtime_lists.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/time.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/text2d/text2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -415,7 +415,7 @@ std::uint32_t wheel_pick(const Wheel& wheel, float px, float py) {
     if (turn < 0.0F) {
         turn += 1.0F;
     }
-    const float count = static_cast<float>(wheel.count);
+    const auto count = static_cast<float>(wheel.count);
     return static_cast<std::uint32_t>(std::floor(turn * count + 0.5F)) % wheel.count;
 }
 

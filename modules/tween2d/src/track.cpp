@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <vector>
 
 namespace ge::mod::tween2d {
 
@@ -22,14 +23,14 @@ struct Key {
     float value = 0.0F;
 };
 
-std::array<Key, most_keys> keys_of(const Track& track) {
+std::vector<Key> keys_of(const Track& track) {
     return {Key{track.t0, track.v0}, Key{track.t1, track.v1}, Key{track.t2, track.v2},
             Key{track.t3, track.v3}, Key{track.t4, track.v4}, Key{track.t5, track.v5}};
 }
 
 /// How fast the curve goes through a key (Catmull-Rom): as from its key before to its key after;
 /// still at the first and the last.
-float slope_at(const std::array<Key, most_keys>& keys, std::uint32_t count, std::uint32_t index) {
+float slope_at(const std::vector<Key>& keys, std::uint32_t count, std::uint32_t index) {
     if (index == 0U || index + 1U >= count) {
         return 0.0F;
     }
@@ -40,8 +41,7 @@ float slope_at(const std::array<Key, most_keys>& keys, std::uint32_t count, std:
 }
 
 /// The number between two keys of a curve: a cubic through both, with the slopes of the keys.
-float curved(const std::array<Key, most_keys>& keys, std::uint32_t count, std::uint32_t index,
-             float t) {
+float curved(const std::vector<Key>& keys, std::uint32_t count, std::uint32_t index, float t) {
     const Key& from = keys[index - 1U];
     const Key& to = keys[index];
     const auto span = static_cast<float>(std::max(to.tick - from.tick, 1U));
@@ -55,7 +55,7 @@ float curved(const std::array<Key, most_keys>& keys, std::uint32_t count, std::u
 
 /// The number at a tick of the track; false before its first key.
 bool value_at(const Track& track, std::uint32_t tick, float& value) {
-    const std::array<Key, most_keys> keys = keys_of(track);
+    const std::vector<Key> keys = keys_of(track);
     const std::uint32_t count = std::clamp(track.keys, 1U, most_keys);
     if (tick < keys[0].tick) {
         return false;

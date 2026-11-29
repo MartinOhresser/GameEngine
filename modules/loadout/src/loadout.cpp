@@ -132,9 +132,10 @@ std::uint32_t combined(ecs::World& world, const Kit& kit, std::uint32_t a, std::
 
 /// Follows the triggers of the hands: who acts, alone or joined. Returns the power the two first
 /// hands make together, or none.
-std::uint32_t use_hands(ecs::World& world, const Kit& kit, bool wheel_open,
-                        std::vector<std::pair<ecs::Entity, Slot*>>& hands, const Input& input,
-                        float tick) {
+/// The time since each trigger was pressed; a hand let go stops waiting and leaves a joined use,
+/// and one held while the wheel is open waits to be let go.
+void follow_triggers(bool wheel_open, std::vector<std::pair<ecs::Entity, Slot*>>& hands,
+                     const Input& input, float tick) {
     for (auto& [entity, hand] : hands) {
         const bool down = input.down(hand->trigger);
         hand->since = input.pressed(hand->trigger) ? 0.0F : hand->since + tick;
@@ -146,6 +147,12 @@ std::uint32_t use_hands(ecs::World& world, const Kit& kit, bool wheel_open,
             hand->waiting = true;
         }
     }
+}
+
+std::uint32_t use_hands(ecs::World& world, const Kit& kit, bool wheel_open,
+                        std::vector<std::pair<ecs::Entity, Slot*>>& hands, const Input& input,
+                        float tick) {
+    follow_triggers(wheel_open, hands, input, tick);
     if (hands.size() < 2U) {
         for (auto& [entity, hand] : hands) {
             hand->acting = input.down(hand->trigger) && !hand->waiting;

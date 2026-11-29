@@ -96,7 +96,7 @@ app::DrawCommand sprite(std::uint32_t atlas, std::uint32_t frame, float x, float
 }
 
 app::DrawCommand disc_picture(std::uint32_t atlas, std::uint32_t frame, float x, float y,
-                                float radius) {
+                              float radius) {
     app::DrawCommand command = sprite(atlas, frame, x, y);
     command.width = radius * 2.0F;
     command.height = radius * 2.0F;
@@ -104,7 +104,7 @@ app::DrawCommand disc_picture(std::uint32_t atlas, std::uint32_t frame, float x,
 }
 
 app::DrawCommand segment_picture(std::uint32_t atlas, std::uint32_t frame, float x, float y,
-                              float end_x, float end_y, float thickness) {
+                                 float end_x, float end_y, float thickness) {
     app::DrawCommand command = sprite(atlas, frame, (x + end_x) / 2.0F, (y + end_y) / 2.0F);
     command.width = length(end_x - x, end_y - y) + thickness;
     command.height = thickness;
@@ -202,8 +202,8 @@ app::DrawCommand shape_picture(const Look& look, const collision2d::Shape& shape
     const float mid_y = (at.y + shape.end_y) / 2.0F;
     const float half_x = (shape.end_x - at.x) / 2.0F * grown;
     const float half_y = (shape.end_y - at.y) / 2.0F * grown;
-    return segment_picture(look.atlas, look.segment, mid_x - half_x, mid_y - half_y,
-                           mid_x + half_x, mid_y + half_y, shape.thickness * grown * alive);
+    return segment_picture(look.atlas, look.segment, mid_x - half_x, mid_y - half_y, mid_x + half_x,
+                           mid_y + half_y, shape.thickness * grown * alive);
 }
 
 } // namespace
@@ -252,17 +252,17 @@ void draw(ecs::World& world) {
             const auto* placed = world.get<Placed>(entity);
             add_sparks(draws, look, shape, at, age, placed == nullptr ? 0U : placed->order);
         });
-    world.each<const Sketch, const transform2d::Position>([&](ecs::Entity, const Sketch& sketch,
-                                                              const transform2d::Position& at) {
-        if (!sketch.working || sketch.atlas == none) {
-            return;
-        }
-        draws.add(sketch.layer,
-                  is_segment(sketch, at)
-                      ? segment_picture(sketch.atlas, sketch.preview, at.x, at.y, sketch.end_x,
-                                        sketch.end_y, sketch.thickness)
-                      : disc_picture(sketch.atlas, sketch.preview, at.x, at.y, sketch.radius));
-    });
+    world.each<const Sketch, const transform2d::Position>(
+        [&](ecs::Entity, const Sketch& sketch, const transform2d::Position& at) {
+            if (!sketch.working || sketch.atlas == none) {
+                return;
+            }
+            draws.add(sketch.layer,
+                      is_segment(sketch, at)
+                          ? segment_picture(sketch.atlas, sketch.preview, at.x, at.y, sketch.end_x,
+                                            sketch.end_y, sketch.thickness)
+                          : disc_picture(sketch.atlas, sketch.preview, at.x, at.y, sketch.radius));
+        });
 }
 
 } // namespace ge::mod::sketch2d

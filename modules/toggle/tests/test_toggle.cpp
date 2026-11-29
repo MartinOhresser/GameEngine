@@ -91,6 +91,32 @@ TEST_CASE("toggle: ActiveBy switches an entity off while its toggle is on") {
     CHECK(screen.app.world().has<transform2d::Disabled>(hero));
 }
 
+namespace {
+
+/// Two ticks after resume is pressed: the game is no longer paused, and runs again.
+void check_resumed(ge::app::App& app, ge::ecs::Entity pause, const int& simulated) {
+    app.run_frames(2);
+    CHECK(!app.world().resource<ge::app::Time>()->paused);
+    CHECK(!app.world().get<toggle::Toggle>(pause)->on);
+    app.run_frames(1);
+    CHECK(simulated > 3);
+}
+
+/// The sub-page opens: the first page hides, and the menu, switched off, does not close.
+void open_page_then_try_closing(ge::app::App& app, ge::ecs::Entity menu, ge::ecs::Entity first) {
+    auto* input = app.world().resource<ge::app::ScriptedInput>();
+    input->add(3, "page", 1.0F);
+    input->add(4, "page", 0.0F);
+    app.run_frames(3);
+    CHECK(app.world().has<transform2d::Hidden>(first));
+    input->add(6, "menu", 1.0F); // ignored: the menu is switched off
+    input->add(7, "menu", 0.0F);
+    app.run_frames(3);
+    CHECK(app.world().get<toggle::Toggle>(menu)->on);
+}
+
+} // namespace
+
 TEST_CASE("toggle: a Toggle that pauses stops the game; off resumes it; others wait") {
     ge::app::App app;
     transform2d::install(app);
@@ -122,11 +148,7 @@ TEST_CASE("toggle: a Toggle that pauses stops the game; off resumes it; others w
     app.run_frames(5);
     CHECK(simulated == 3); // the tick of the press still ran, then it waited
     CHECK(!app.world().get<toggle::Toggle>(map)->on);
-    app.run_frames(2);
-    CHECK(!app.world().resource<ge::app::Time>()->paused);
-    CHECK(!app.world().get<toggle::Toggle>(pause)->on);
-    app.run_frames(1);
-    CHECK(simulated > 3);
+    check_resumed(app, pause, simulated);
 }
 
 TEST_CASE("toggle: with also, a second toggle must hold too; a Toggle switched off ignores keys") {
@@ -148,19 +170,12 @@ TEST_CASE("toggle: with also, a second toggle must hold too; a Toggle switched o
     shown.also_inverse = true;
     CHECK(app.world().insert(first, shown));
     // The menu cannot be closed while the sub-page is open.
-    toggle::ActiveBy active{2U, true};
+    const toggle::ActiveBy active{2U, true};
     CHECK(app.world().insert(menu, active));
     auto* input = app.world().resource<ge::app::ScriptedInput>();
     input->add(0, "menu", 1.0F);
     input->add(1, "menu", 0.0F);
     app.run_frames(3);
     CHECK(!app.world().has<transform2d::Hidden>(first));
-    input->add(3, "page", 1.0F);
-    input->add(4, "page", 0.0F);
-    app.run_frames(3);
-    CHECK(app.world().has<transform2d::Hidden>(first));
-    input->add(6, "menu", 1.0F); // ignored: the menu is switched off
-    input->add(7, "menu", 0.0F);
-    app.run_frames(3);
-    CHECK(app.world().get<toggle::Toggle>(menu)->on);
+    open_page_then_try_closing(app, menu, first);
 }

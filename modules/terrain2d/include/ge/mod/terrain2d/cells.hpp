@@ -14,6 +14,15 @@
 
 namespace ge::mod::terrain2d {
 
+/// i as a float between first and last; before first, low (the edge of a box), after last, high.
+[[nodiscard]] inline float edge_or(std::int64_t i, std::int64_t first, std::int64_t last, float low,
+                                   float high) {
+    if (i < first) {
+        return low;
+    }
+    return i > last ? high : static_cast<float>(i);
+}
+
 /// The value of a solid cell that cannot be dug (any other solid cell is 1).
 inline constexpr std::uint8_t hard_cell = 2U;
 
@@ -76,9 +85,9 @@ struct Grid {
         const auto first_w = static_cast<std::int64_t>(std::floor(w0)) + 1;
         const auto last_w = static_cast<std::int64_t>(std::ceil(w1)) - 1;
         for (std::int64_t i = first_w - 1; i <= last_w + 1; i += 1) {
-            const float w = i < first_w ? w0 : (i > last_w ? w1 : static_cast<float>(i));
+            const float w = edge_or(i, first_w, last_w, w0, w1);
             for (std::int64_t k = first_u - 1; k <= last_u + 1; k += 1) {
-                const float u = k < first_u ? u0 : (k > last_u ? u1 : static_cast<float>(k));
+                const float u = edge_or(k, first_u, last_u, u0, u1);
                 if (field_at(u, w) >= 0.5F) {
                     return true;
                 }
@@ -113,7 +122,7 @@ struct Grid {
         }
         field.resize(solid.size(), 0.0F);
         const auto span = static_cast<std::int64_t>(blur);
-        const float count = static_cast<float>(((2 * span) + 1) * ((2 * span) + 1));
+        const auto count = static_cast<float>(((2 * span) + 1) * ((2 * span) + 1));
         const std::int64_t c0 = std::max<std::int64_t>(first_column - span, 0);
         const std::int64_t c1 =
             std::min<std::int64_t>(last_column + span, static_cast<std::int64_t>(columns) - 1);

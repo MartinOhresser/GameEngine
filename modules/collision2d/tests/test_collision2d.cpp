@@ -333,24 +333,28 @@ TEST_CASE("collision2d: bodies stand on a segment and on a disc; one inside a di
     CHECK(bubble.world().get<transform2d::Position>(above)->y > 100.0F);
 }
 
-TEST_CASE("collision2d: with climb, a body steps up onto a low shape instead of being stopped") {
-    for (const float climb : {0.0F, 12.0F}) {
-        ge::app::App app = with_gravity();
-        app.world().resource<collision2d::Params>()->climb = climb;
-        shape_at(app, -500.0F, 110.0F, segment(500.0F, 110.0F, 20.0F)); // a floor, its top at 100
-        shape_at(app, 60.0F, 96.0F, segment(300.0F, 96.0F, 12.0F));     // a low wall, top at 90
-        const ge::ecs::Entity walker = falling_body(app, 0.0F, 95.0F);
-        app.run_frames(10);
-        for (int tick = 0; tick < 120; tick += 1) {
-            app.world().get<transform2d::Velocity>(walker)->x = 60.0F;
-            app.run_frames(1);
-        }
-        const transform2d::Position at = *app.world().get<transform2d::Position>(walker);
-        if (climb > 0.0F) {
-            CHECK(at.x > 90.0F); // up on it, and on along it
-            CHECK(at.y < 86.0F);
-        } else {
-            CHECK(at.x < 60.0F); // stopped against its end
-        }
+namespace {
+
+/// Where a body that walks right for two seconds ends, with climb, against a low wall.
+transform2d::Position walk_against_low_wall(float climb) {
+    ge::app::App app = with_gravity();
+    app.world().resource<collision2d::Params>()->climb = climb;
+    shape_at(app, -500.0F, 110.0F, segment(500.0F, 110.0F, 20.0F)); // a floor, its top at 100
+    shape_at(app, 60.0F, 96.0F, segment(300.0F, 96.0F, 12.0F));     // a low wall, top at 90
+    const ge::ecs::Entity walker = falling_body(app, 0.0F, 95.0F);
+    app.run_frames(10);
+    for (int tick = 0; tick < 120; tick += 1) {
+        app.world().get<transform2d::Velocity>(walker)->x = 60.0F;
+        app.run_frames(1);
     }
+    return *app.world().get<transform2d::Position>(walker);
+}
+
+} // namespace
+
+TEST_CASE("collision2d: with climb, a body steps up onto a low shape instead of being stopped") {
+    const transform2d::Position climbed = walk_against_low_wall(12.0F);
+    CHECK(climbed.x > 90.0F); // up on it, and on along it
+    CHECK(climbed.y < 86.0F);
+    CHECK(walk_against_low_wall(0.0F).x < 60.0F); // without climb: stopped against its end
 }

@@ -76,6 +76,29 @@ struct Scene {
     }
 };
 
+namespace {
+
+/// One of the variants of the step, at a pitch within its spread, not a loop.
+void check_step(const ge::app::RecordingAudio::Started& started) {
+    CHECK(started.sound.starts_with("step_"));
+    CHECK(started.pitch >= 0.9F);
+    CHECK(started.pitch <= 1.1F);
+    CHECK(!started.loop);
+}
+
+/// A playing Loop follows its volume, and stops once its entity is Disabled.
+void quieter_then_stopped(Scene& scene, ge::ecs::Entity entity) {
+    scene.app.world().get<sound::Loop>(entity)->volume = 0.25F;
+    scene.app.run_frames(60);
+    CHECK(scene.audio->started()[0].volume == 0.25F);
+    CHECK(scene.app.world().insert(entity, transform2d::Disabled{})); // no longer wanted
+    scene.app.run_frames(60);
+    CHECK(scene.audio->started()[0].stopped);
+    CHECK(scene.audio->playing() == 0U);
+}
+
+} // namespace
+
 TEST_CASE("sound: a Sound plays on its action, once a press, a variant each time") {
     Scene scene;
     sound::Sound click;
@@ -90,10 +113,7 @@ TEST_CASE("sound: a Sound plays on its action, once a press, a variant each time
     scene.app.run_frames(10);
     REQUIRE(scene.audio->started().size() == 3U);
     for (const auto& started : scene.audio->started()) {
-        CHECK(started.sound.starts_with("step_"));
-        CHECK(started.pitch >= 0.9F);
-        CHECK(started.pitch <= 1.1F);
-        CHECK(!started.loop);
+        check_step(started);
     }
     CHECK(scene.app.world().get<sound::Sound>(entity)->plays == 3U);
 }
@@ -191,13 +211,7 @@ TEST_CASE("sound: a Loop starts when wanted, fades, follows its volume, stops wh
     CHECK(started.volume < 0.55F);
     scene.app.run_frames(30);
     CHECK(scene.app.world().get<sound::Loop>(entity)->audible == 1.0F);
-    scene.app.world().get<sound::Loop>(entity)->volume = 0.25F;
-    scene.app.run_frames(60);
-    CHECK(scene.audio->started()[0].volume == 0.25F);
-    CHECK(scene.app.world().insert(entity, transform2d::Disabled{})); // no longer wanted
-    scene.app.run_frames(60);
-    CHECK(scene.audio->started()[0].stopped);
-    CHECK(scene.audio->playing() == 0U);
+    quieter_then_stopped(scene, entity);
 }
 
 TEST_CASE("sound: Loops of one sound make one, which goes on when one of them goes") {

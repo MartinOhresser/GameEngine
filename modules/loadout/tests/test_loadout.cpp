@@ -47,7 +47,8 @@ struct Table {
         loadout::install(app);
         CHECK(app.module_problems().empty());
         CHECK(app.schedule().problems().empty());
-        app.world().insert_resource(ge::app::ActionNames{{"left", "right", "change", "pointer_x", "pointer_y"}});
+        app.world().insert_resource(
+            ge::app::ActionNames{{"left", "right", "change", "pointer_x", "pointer_y"}});
         loadout::Kit rules;
         rules.unlocked = unlocked;
         rules.offered = offered;
@@ -99,6 +100,75 @@ struct Table {
     bool working(ge::ecs::Entity effect) { return !app.world().has<transform2d::Disabled>(effect); }
 };
 
+/// The right trigger goes through the powers, swapping with the left hand, without a wheel.
+void swap_through_right(Table& table) {
+    table.tap("right"); // fire, then ice: the left hand held it, it takes fire
+    CHECK(table.hand_of(table.right).item == ice);
+    CHECK(table.hand_of(table.left).item == fire);
+    table.tap("right");
+    table.tap("right"); // wind, then round to fire again: swapped with the left hand
+    CHECK(table.hand_of(table.right).item == fire);
+    CHECK(table.hand_of(table.left).item == wind);
+    CHECK(table.rules().held == 0b101U); // fire and wind in the hands
+    CHECK(!table.wheel().open);          // a trigger was used: no wheel during this hold
+    table.set("change", 0.0F);
+    table.run(30);
+    CHECK(!table.wheel().open);
+}
+
+/// The open wheel chooses by the pointer's direction; a trigger takes the choice; it closes.
+void choose_on_wheel(Table& table) {
+    table.set("pointer_x", 300.0F);
+    table.run(1);
+    CHECK(table.wheel().choice == steam);
+    table.set("pointer_x", 400.0F);
+    table.set("pointer_y", 380.0F);
+    table.run(1);
+    CHECK(table.wheel().choice == wind);
+    table.tap("left");
+    CHECK(table.hand_of(table.left).item == wind);
+    table.set("change", 0.0F);
+    table.run(1);
+    CHECK(!table.wheel().open);
+    CHECK(table.app.world().resource<transform2d::Params>()->speed_scale == 1.0F);
+}
+
+/// Out of mana, the ability stops; with too little to start, it is refused.
+void run_out_then_refused(Table& table, ge::ecs::Entity stock, ge::ecs::Entity flame) {
+    table.run(120); // runs out of mana and stops
+    CHECK(!table.working(flame));
+    table.set("left", 0.0F);
+    table.run(1);
+    table.app.world().get<reserve::Reserve>(stock)->amount = 2.0F;
+    table.tap("left"); // 5 to start: refused
+    CHECK(!table.working(flame));
+    CHECK(table.app.world().get<loadout::Ability>(flame)->refused == 1U);
+    CHECK(table.app.world().get<loadout::Ability>(flame)->uses == 1U);
+}
+
+/// One hand lets go of the combined use: the other waits to be let go, then acts alone.
+void let_go_of_combo(Table& table, ge::ecs::Entity gust, ge::ecs::Entity frost) {
+    table.set("right", 0.0F);
+    table.run(2);
+    CHECK(!table.working(gust));
+    CHECK(!table.working(frost)); // the left hand waits to be let go
+    CHECK(table.hand_of(table.left).waiting);
+    table.set("left", 0.0F);
+    table.run(1);
+    table.set("left", 1.0F);
+    table.run(10); // alone: it acts once the tenth of a second has passed
+    CHECK(table.working(frost));
+}
+
+/// The shortcut let go: the slots get their abilities back.
+void let_go_of_shortcut(Table& table, ge::ecs::Entity cloud) {
+    table.set("gather", 0.0F);
+    table.run(2);
+    CHECK(!table.working(cloud));
+    CHECK(table.hand_of(table.left).item == wind);
+    CHECK(table.hand_of(table.right).item == none);
+}
+
 } // namespace
 
 TEST_CASE("loadout: change and a trigger give the next ability, swapping with the other slot") {
@@ -112,18 +182,7 @@ TEST_CASE("loadout: change and a trigger give the next ability, swapping with th
     CHECK(table.hand_of(table.left).item == ice);
     table.tap("right");
     CHECK(table.hand_of(table.right).item == fire);
-    table.tap("right"); // fire, then ice: the left hand held it, it takes fire
-    CHECK(table.hand_of(table.right).item == ice);
-    CHECK(table.hand_of(table.left).item == fire);
-    table.tap("right");
-    table.tap("right"); // wind, then round to fire again: swapped with the left hand
-    CHECK(table.hand_of(table.right).item == fire);
-    CHECK(table.hand_of(table.left).item == wind);
-    CHECK(table.rules().held == 0b101U); // fire and wind in the hands
-    CHECK(!table.wheel().open);    // a trigger was used: no wheel during this hold
-    table.set("change", 0.0F);
-    table.run(30);
-    CHECK(!table.wheel().open);
+    swap_through_right(table);
 }
 
 TEST_CASE("loadout: holding change opens the wheel, which slows the game and chooses") {
@@ -138,19 +197,7 @@ TEST_CASE("loadout: holding change opens the wheel, which slows the game and cho
     CHECK(std::abs(table.app.world().resource<transform2d::Params>()->speed_scale - 0.2F) < 1e-6F);
     CHECK(table.wheel().choice == none); // the pointer has not moved
     // Four powers around the circle: fire at the top, ice on the right, wind below, steam left.
-    table.set("pointer_x", 300.0F);
-    table.run(1);
-    CHECK(table.wheel().choice == steam);
-    table.set("pointer_x", 400.0F);
-    table.set("pointer_y", 380.0F);
-    table.run(1);
-    CHECK(table.wheel().choice == wind);
-    table.tap("left");
-    CHECK(table.hand_of(table.left).item == wind);
-    table.set("change", 0.0F);
-    table.run(1);
-    CHECK(!table.wheel().open);
-    CHECK(table.app.world().resource<transform2d::Params>()->speed_scale == 1.0F);
+    choose_on_wheel(table);
 }
 
 TEST_CASE("loadout: an ability works while its slot is held, and pays for it") {
@@ -168,15 +215,7 @@ TEST_CASE("loadout: an ability works while its slot is held, and pays for it") {
     table.run(60); // 5 to start, then 6 a second for a second
     CHECK(std::abs(table.app.world().get<reserve::Reserve>(stock)->amount - 9.0F) < 0.05F);
     CHECK(table.app.world().get<loadout::Ability>(flame)->time > 0.95F);
-    table.run(120); // runs out of mana and stops
-    CHECK(!table.working(flame));
-    table.set("left", 0.0F);
-    table.run(1);
-    table.app.world().get<reserve::Reserve>(stock)->amount = 2.0F;
-    table.tap("left"); // 5 to start: refused
-    CHECK(!table.working(flame));
-    CHECK(table.app.world().get<loadout::Ability>(flame)->refused == 1U);
-    CHECK(table.app.world().get<loadout::Ability>(flame)->uses == 1U);
+    run_out_then_refused(table, stock, flame);
 }
 
 TEST_CASE("loadout: an ability held but not unlocked does nothing") {
@@ -207,16 +246,7 @@ TEST_CASE("loadout: both triggers together make the combined ability, not the tw
     CHECK(!table.working(flame));
     CHECK(!table.working(frost));
     CHECK(table.hand_of(table.left).joined);
-    table.set("right", 0.0F);
-    table.run(2);
-    CHECK(!table.working(gust));
-    CHECK(!table.working(frost)); // the left hand waits to be let go
-    CHECK(table.hand_of(table.left).waiting);
-    table.set("left", 0.0F);
-    table.run(1);
-    table.set("left", 1.0F);
-    table.run(10); // alone: it acts once the tenth of a second has passed
-    CHECK(table.working(frost));
+    let_go_of_combo(table, gust, frost);
 }
 
 TEST_CASE("loadout: a held shortcut uses two abilities together, then gives the slots back") {
@@ -235,11 +265,7 @@ TEST_CASE("loadout: a held shortcut uses two abilities together, then gives the 
     CHECK(!table.working(gust));
     CHECK(table.hand_of(table.left).item == fire);
     CHECK(table.hand_of(table.right).item == ice);
-    table.set("gather", 0.0F);
-    table.run(2);
-    CHECK(!table.working(cloud));
-    CHECK(table.hand_of(table.left).item == wind);
-    CHECK(table.hand_of(table.right).item == none);
+    let_go_of_shortcut(table, cloud);
 }
 
 TEST_CASE("loadout: a combo without by_hands is made by its shortcut only") {

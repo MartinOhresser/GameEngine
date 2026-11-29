@@ -228,7 +228,11 @@ std::string source_label(const app::ListNames& lists, const app::TextTable* tabl
     }
     std::string label;
     for (const char c : name) {
-        label += c == '_' ? ' ' : (c >= 'a' && c <= 'z' ? static_cast<char>(c - 'a' + 'A') : c);
+        if (c == '_') {
+            label += ' ';
+        } else {
+            label += c >= 'a' && c <= 'z' ? static_cast<char>(c - 'a' + 'A') : c;
+        }
     }
     return label;
 }

@@ -11,41 +11,42 @@
 
 namespace ge::mod::toggle {
 
-void flip(ecs::World& world) {
-    const auto* actions = world.resource<app::Actions>();
-    const auto* names = world.resource<app::ActionNames>();
-    auto* time = world.resource<app::Time>();
-    const bool was_paused = time != nullptr && time->paused;
-    bool pausing = false;
-    if (actions != nullptr && names != nullptr) {
-        const auto pressed = [&](std::uint32_t action) {
-            return action < names->names.size() && actions->pressed(names->names[action]);
-        };
-        world.each<Toggle>([&](ecs::Entity entity, Toggle& toggle) {
-            if (world.has<transform2d::Disabled>(entity)) {
-                return; // switched off (ActiveBy): it does not listen
+namespace {
+
+constexpr std::uint32_t none = 4294967295U;
+
+/// A toggle follows its action (held, or flipped by a press) and its off action. While the game is
+/// paused, only what pauses listens: the rest of the game is stopped.
+void listen(ecs::World& world, const app::Actions& actions, const app::ActionNames& names,
+            bool was_paused) {
+    const auto pressed = [&](std::uint32_t action) {
+        return action < names.names.size() && actions.pressed(names.names[action]);
+    };
+    world.each<Toggle>([&](ecs::Entity entity, Toggle& toggle) {
+        if (world.has<transform2d::Disabled>(entity)) {
+            return; // switched off (ActiveBy): it does not listen
+        }
+        const bool listens = toggle.pauses || !was_paused;
+        if (toggle.action < names.names.size() && listens) {
+            const std::string_view action = names.names[toggle.action];
+            const bool was = toggle.on;
+            if (toggle.hold) {
+                toggle.on = actions.down(action);
+            } else if (actions.pressed(action)) {
+                toggle.on = !toggle.on;
             }
-            // While paused, only what pauses listens: the rest of the game is stopped.
-            if (toggle.action < names->names.size() && (toggle.pauses || !was_paused)) {
-                const std::string_view action = names->names[toggle.action];
-                const bool was = toggle.on;
-                toggle.on = toggle.hold ? actions->down(action)
-                                        : (actions->pressed(action) ? !toggle.on : toggle.on);
-                if (toggle.on && !was) {
-                    toggle.times += 1U;
-                }
+            if (toggle.on && !was) {
+                toggle.times += 1U;
             }
-            if ((toggle.pauses || !was_paused) && pressed(toggle.off)) {
-                toggle.on = false;
-            }
-        });
-    }
-    world.each<const Toggle>([&](ecs::Entity, const Toggle& toggle) {
-        pausing = pausing || (toggle.pauses && toggle.on);
+        }
+        if (listens && pressed(toggle.off)) {
+            toggle.on = false;
+        }
     });
-    if (time != nullptr) {
-        time->paused = pausing;
-    }
+}
+
+/// Hides or shows, disables or enables what follows a toggle.
+void follow(ecs::World& world) {
     const tag::Tagged tags(world);
     auto* commands = world.resource<ecs::Commands>();
     const auto on_of = [&](std::uint32_t name) {
@@ -53,7 +54,6 @@ void flip(ecs::World& world) {
         const auto* toggle = holder.is_null() ? nullptr : world.get<Toggle>(holder);
         return toggle != nullptr && toggle->on;
     };
-    constexpr std::uint32_t none = 4294967295U;
     // Both conditions: the toggle (or its inverse), and the second one when there is one.
     const auto holds = [&](std::uint32_t first, bool inverse, std::uint32_t also,
                            bool also_inverse) {
@@ -77,6 +77,26 @@ void flip(ecs::World& world) {
             commands->insert(entity, transform2d::Disabled{});
         }
     });
+}
+
+} // namespace
+
+void flip(ecs::World& world) {
+    const auto* actions = world.resource<app::Actions>();
+    const auto* names = world.resource<app::ActionNames>();
+    auto* time = world.resource<app::Time>();
+    const bool was_paused = time != nullptr && time->paused;
+    if (actions != nullptr && names != nullptr) {
+        listen(world, *actions, *names, was_paused);
+    }
+    bool pausing = false;
+    world.each<const Toggle>([&](ecs::Entity, const Toggle& toggle) {
+        pausing = pausing || (toggle.pauses && toggle.on);
+    });
+    if (time != nullptr) {
+        time->paused = pausing;
+    }
+    follow(world);
 }
 
 } // namespace ge::mod::toggle

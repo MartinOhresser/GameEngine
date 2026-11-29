@@ -29,8 +29,10 @@ ecs::Entity holder(const tag::Tagged& tags, ecs::Entity self, std::uint32_t name
 /// The share from 0 to 1 that value is of the way from low to high, raised to power.
 float share(const Bind& bind, float value) {
     const float span = bind.high - bind.low;
-    const float t = span == 0.0F ? (value >= bind.high ? 1.0F : 0.0F)
-                                 : std::clamp((value - bind.low) / span, 0.0F, 1.0F);
+    float t = value >= bind.high ? 1.0F : 0.0F; // no span: a step at high
+    if (span != 0.0F) {
+        t = std::clamp((value - bind.low) / span, 0.0F, 1.0F);
+    }
     return bind.power == 1.0F ? t : std::pow(t, std::max(bind.power, 0.0F));
 }
 
@@ -53,12 +55,12 @@ void follow(ecs::World& world) {
             return;
         }
         if (bind.copy) {
-            const double as_is = app::scalar_as<double>(*value);
+            const auto as_is = app::scalar_as<double>(*value);
             static_cast<void>(target->component->write(
                 world, onto, target->field, app::Scalar{bind.absolute ? std::abs(as_is) : as_is}));
             return;
         }
-        const float raw = app::scalar_as<float>(*value);
+        const auto raw = app::scalar_as<float>(*value);
         const float t = share(bind, bind.absolute ? std::abs(raw) : raw);
         const float out = bind.out_low + (bind.out_high - bind.out_low) * t;
         static_cast<void>(target->component->write(world, onto, target->field,

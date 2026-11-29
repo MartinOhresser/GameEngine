@@ -113,6 +113,99 @@ TEST_CASE("terrain2d: a wall stops a walking body, a low step is climbed") {
     CHECK(near(flat.world().get<transform2d::Position>(walker)->y, 110.0F));
 }
 
+namespace {
+
+/// The dig of a tick: cells taken from the ground, then the body falls into the hole.
+void check_carved(ge::app::App& app, ge::ecs::Entity land, ge::ecs::Entity drill,
+                  ge::ecs::Entity hero) {
+    const std::uint32_t carved = app.world().get<terrain2d::Digger>(drill)->removed;
+    CHECK(carved > 10U);
+    CHECK(app.world().get<terrain2d::Digger>(drill)->last == carved);
+    CHECK(app.world().get<terrain2d::Terrain>(land)->solid_cells == 64U * 16U - carved);
+    app.run_frames(30);
+    CHECK(app.world().get<terrain2d::Digger>(drill)->last == 0U);
+    CHECK(app.world().get<transform2d::Position>(hero)->y > 130.0F);
+}
+
+/// The first picture of a ground 20 cells deep: clear above, the ground's colour deep under, and
+/// one sprite a part.
+void check_first_picture(const ge::app::RecordingRenderer& renderer) {
+    const auto& picture = renderer.images().begin()->second;
+    // 64 cells of 4 pixels, and a pixel more on each side.
+    CHECK(picture.width == 258);
+    // Above the surface the picture is clear; deep under it, it is the ground's own colour.
+    CHECK((picture.pixels[static_cast<std::size_t>(10 * 258 + 10)] & 0xFFU) == 0U);
+    const std::uint32_t deep = picture.pixels[static_cast<std::size_t>(150 * 258 + 10)];
+    const bool ground_colour = deep == 0x0E0E10FFU || (deep & 0xFFU) == 0xFFU;
+    CHECK(ground_colour);
+    std::size_t sprites = 0;
+    for (const auto& command : renderer.commands()) {
+        sprites += command.atlas >= ge::app::Renderer::first_made_image ? 1U : 0U;
+    }
+    CHECK(sprites == 2U);
+}
+
+/// The alpha of the cell just after a step of one cell, drawn smoothed over smooth cells.
+std::uint32_t open_after_step(std::uint32_t smooth) {
+    auto renderer = std::make_shared<ge::app::RecordingRenderer>();
+    ge::app::App app = game();
+    app.world().insert_resource(ge::app::RenderBackend{renderer});
+    terrain2d::Terrain terrain;
+    terrain.columns = 64U;
+    terrain.rows = 32U;
+    terrain.surface = 10.0F;
+    const ge::ecs::Entity land = app.world().spawn();
+    CHECK(app.world().insert(land, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(land, terrain));
+    terrain2d::Look look;
+    look.smooth = smooth;
+    CHECK(app.world().insert(land, look));
+    terrain2d::Shape step;
+    step.width = 32.0F * 8.0F;
+    step.height = 8.0F;
+    step.fill = false;
+    shape(app, 48.0F * 8.0F, 10.5F * 8.0F, step);
+    app.run_frames(1);
+    CHECK(renderer->images().size() == 1U);
+    const auto& picture = renderer->images().begin()->second;
+    // The middle of cell (33, 10): 4 pixels a cell, a pixel more on the left and the top.
+    const std::size_t at = (std::size_t{10 * 4 + 2 + 1} * static_cast<std::size_t>(picture.width)) +
+                           std::size_t{33 * 4 + 2 + 1};
+    return picture.pixels[at] & 0xFFU;
+}
+
+/// A dig under four cells in the air, with crumble reach.
+void dig_under_crumbs(std::uint32_t reach) {
+    ge::app::App app = game();
+    terrain2d::Terrain made;
+    made.crumble = reach;
+    ground(app, made);
+    // Four cells in the air just over the ground, too few to be drawn smoothed over 2 cells.
+    shape(app, 200.0F, 104.0F, terrain2d::Shape{16.0F, 16.0F, 0.0F, true});
+    app.run_frames(1);
+    const ge::ecs::Entity drill = app.world().spawn();
+    CHECK(app.world().insert(drill, transform2d::Position{200.0F, 130.0F}));
+    CHECK(app.world().insert(drill, terrain2d::Digger{10.0F}));
+    app.run_frames(1);
+    const terrain2d::Grid& grid = app.world().resource<terrain2d::Cells>()->grids.begin()->second;
+    CHECK(grid.at(grid.column_of(200.0F), grid.row_of(104.0F)) == (reach == 0U));
+    CHECK(grid.at(grid.column_of(400.0F), grid.row_of(140.0F))); // far from the dig: kept
+    CHECK(grid.at(grid.column_of(200.0F), grid.row_of(180.0F))); // deep in the ground: kept
+}
+/// A tick with nothing changed remakes nothing; a dig remakes only the part that was dug.
+void remade_where_dug(ge::app::App& app, const ge::app::RecordingRenderer& renderer,
+                      std::size_t made) {
+    app.run_frames(1);
+    CHECK(renderer.image_updates() == made); // nothing changed: nothing remade
+    const ge::ecs::Entity drill = app.world().spawn();
+    CHECK(app.world().insert(drill, transform2d::Position{40.0F, 170.0F}));
+    CHECK(app.world().insert(drill, terrain2d::Digger{12.0F}));
+    app.run_frames(1);
+    CHECK(renderer.image_updates() == made + 1U); // only the part that was dug
+}
+
+} // namespace
+
 TEST_CASE("terrain2d: a digger carves a hole and the body falls into it") {
     ge::app::App app = game();
     const ge::ecs::Entity land = ground(app);
@@ -126,13 +219,7 @@ TEST_CASE("terrain2d: a digger carves a hole and the body falls into it") {
     CHECK(app.world().get<terrain2d::Digger>(drill)->removed == 0U);
     CHECK(app.world().remove<transform2d::Disabled>(drill));
     app.run_frames(1);
-    const std::uint32_t carved = app.world().get<terrain2d::Digger>(drill)->removed;
-    CHECK(carved > 10U);
-    CHECK(app.world().get<terrain2d::Digger>(drill)->last == carved);
-    CHECK(app.world().get<terrain2d::Terrain>(land)->solid_cells == 64U * 16U - carved);
-    app.run_frames(30);
-    CHECK(app.world().get<terrain2d::Digger>(drill)->last == 0U);
-    CHECK(app.world().get<transform2d::Position>(hero)->y > 130.0F);
+    check_carved(app, land, drill, hero);
 }
 
 TEST_CASE("terrain2d: a round terrain is a disc, and a body stands on its top") {
@@ -185,25 +272,8 @@ TEST_CASE("terrain2d: a Look terrain is drawn as pictures, remade only where it 
     app.run_frames(1);
     CHECK(renderer->images().size() == 2U);
     const std::size_t made = renderer->image_updates();
-    const auto& picture = renderer->images().begin()->second;
-    // 64 cells of 4 pixels, and a pixel more on each side.
-    CHECK(picture.width == 258);
-    // Above the surface the picture is clear; deep under it, it is the ground's own colour.
-    CHECK((picture.pixels[static_cast<std::size_t>(10 * 258 + 10)] & 0xFFU) == 0U);
-    CHECK(picture.pixels[static_cast<std::size_t>(150 * 258 + 10)] == 0x0E0E10FFU ||
-          (picture.pixels[static_cast<std::size_t>(150 * 258 + 10)] & 0xFFU) == 0xFFU);
-    std::size_t sprites = 0;
-    for (const auto& command : renderer->commands()) {
-        sprites += command.atlas >= ge::app::Renderer::first_made_image ? 1U : 0U;
-    }
-    CHECK(sprites == 2U);
-    app.run_frames(1);
-    CHECK(renderer->image_updates() == made); // nothing changed: nothing remade
-    const ge::ecs::Entity drill = app.world().spawn();
-    CHECK(app.world().insert(drill, transform2d::Position{40.0F, 170.0F}));
-    CHECK(app.world().insert(drill, terrain2d::Digger{12.0F}));
-    app.run_frames(1);
-    CHECK(renderer->image_updates() == made + 1U); // only the part that was dug
+    check_first_picture(*renderer);
+    remade_where_dug(app, *renderer, made);
     app.world().despawn(land);
     app.run_frames(2);
     CHECK(renderer->images().empty());
@@ -213,33 +283,6 @@ TEST_CASE("terrain2d: a smoothed Look draws a step of one cell as a slope") {
     // A ground solid from row 10 on its left half, from row 11 on its right half: a step of one
     // cell at column 32. Drawn as it is, the cell just after the step, in row 10, is open; drawn
     // smoothed over 3 cells, the step becomes a slope that reaches into it.
-    const auto open_after_step = [](std::uint32_t smooth) {
-        auto renderer = std::make_shared<ge::app::RecordingRenderer>();
-        ge::app::App app = game();
-        app.world().insert_resource(ge::app::RenderBackend{renderer});
-        terrain2d::Terrain terrain;
-        terrain.columns = 64U;
-        terrain.rows = 32U;
-        terrain.surface = 10.0F;
-        const ge::ecs::Entity land = app.world().spawn();
-        CHECK(app.world().insert(land, transform2d::Position{0.0F, 0.0F}));
-        CHECK(app.world().insert(land, terrain));
-        terrain2d::Look look;
-        look.smooth = smooth;
-        CHECK(app.world().insert(land, look));
-        terrain2d::Shape step;
-        step.width = 32.0F * 8.0F;
-        step.height = 8.0F;
-        step.fill = false;
-        shape(app, 48.0F * 8.0F, 10.5F * 8.0F, step);
-        app.run_frames(1);
-        CHECK(renderer->images().size() == 1U);
-        const auto& picture = renderer->images().begin()->second;
-        // The middle of cell (33, 10): 4 pixels a cell, a pixel more on the left and the top.
-        const std::size_t at =
-            static_cast<std::size_t>((10 * 4 + 2 + 1) * picture.width + 33 * 4 + 2 + 1);
-        return picture.pixels[at] & 0xFFU;
-    };
     CHECK(open_after_step(0U) == 0U);
     CHECK(open_after_step(3U) > 0U);
 }
@@ -266,24 +309,8 @@ TEST_CASE("terrain2d: the cells of a hard shape cannot be dug") {
 }
 
 TEST_CASE("terrain2d: with crumble, a dig takes the crumbs a smoothed drawing would not show") {
-    for (const std::uint32_t reach : {0U, 2U}) {
-        ge::app::App app = game();
-        terrain2d::Terrain made;
-        made.crumble = reach;
-        ground(app, made);
-        // Four cells in the air just over the ground, too few to be drawn smoothed over 2 cells.
-        shape(app, 200.0F, 104.0F, terrain2d::Shape{16.0F, 16.0F, 0.0F, true});
-        app.run_frames(1);
-        const ge::ecs::Entity drill = app.world().spawn();
-        CHECK(app.world().insert(drill, transform2d::Position{200.0F, 130.0F}));
-        CHECK(app.world().insert(drill, terrain2d::Digger{10.0F}));
-        app.run_frames(1);
-        const terrain2d::Grid& grid =
-            app.world().resource<terrain2d::Cells>()->grids.begin()->second;
-        CHECK(grid.at(grid.column_of(200.0F), grid.row_of(104.0F)) == (reach == 0U));
-        CHECK(grid.at(grid.column_of(400.0F), grid.row_of(140.0F))); // far from the dig: kept
-        CHECK(grid.at(grid.column_of(200.0F), grid.row_of(180.0F))); // deep in the ground: kept
-    }
+    dig_under_crumbs(0U);
+    dig_under_crumbs(2U);
 }
 
 TEST_CASE("terrain2d: with stick, a walking body stays on the ground down a low step") {
@@ -316,7 +343,7 @@ TEST_CASE("terrain2d: with smooth, a body walks up steps of cells as an even slo
         ground(app, made);
         // A stair: one cell higher every two columns, from x 160.
         for (int step = 0; step < 8; step += 1) {
-            terrain2d::Shape stair{16.0F, 8.0F * static_cast<float>(step + 1), 0.0F, true};
+            const terrain2d::Shape stair{16.0F, 8.0F * static_cast<float>(step + 1), 0.0F, true};
             shape(app, 168.0F + (16.0F * static_cast<float>(step)),
                   128.0F - (4.0F * static_cast<float>(step + 1)), stair);
         }
