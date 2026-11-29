@@ -16,7 +16,7 @@
         "sprite2d.Sprite": {
           "atlas": "sky_big",
           "width": 1536.0,
-          "height": 1764.0000000000002,
+          "height": 2592.0,
           "layer": -100,
           "unlit": true
         },
@@ -22935,39 +22935,6 @@
       }
     },
     {
-      "name": "no_harvest",
-      "components": {
-        "rules.OnAction": {
-          "action": "departure_done",
-          "source": "harvest_key",
-          "field": "loadout.Shortcut.action",
-          "value": 14
-        }
-      }
-    },
-    {
-      "name": "lands_harvest",
-      "components": {
-        "rules.OnAction": {
-          "action": "lands",
-          "source": "harvest_key",
-          "field": "loadout.Shortcut.action",
-          "value": 10
-        }
-      }
-    },
-    {
-      "name": "leaves_harvest",
-      "components": {
-        "rules.OnAction": {
-          "action": "leaves",
-          "source": "harvest_key",
-          "field": "loadout.Shortcut.action",
-          "value": 14
-        }
-      }
-    },
-    {
       "name": "lands_hold",
       "components": {
         "rules.OnAction": {
@@ -23025,83 +22992,6 @@
           ]
         },
         "transform2d.Disabled": {}
-      }
-    },
-    {
-      "name": "space_sky",
-      "components": {
-        "transform2d.Position": {
-          "x": 0,
-          "y": 0
-        },
-        "tag.Tag": {
-          "tag": "space_sky"
-        },
-        "sprite2d.Sprite": {
-          "atlas": "sky_space",
-          "width": 1468.6047800548656,
-          "height": 1468.6047800548656,
-          "layer": -100,
-          "unlit": true,
-          "alpha": 0
-        },
-        "sprite2d.Parallax": {
-          "x": 0,
-          "y": 0
-        },
-        "transform2d.Scale": {
-          "factor": 1
-        }
-      }
-    },
-    {
-      "name": "space_sky_covers",
-      "components": {
-        "bind.Bind": {
-          "source": "camera2d.Camera.zoom",
-          "from": "camera",
-          "target": "transform2d.Scale.factor",
-          "onto": "space_sky",
-          "low": 0.9,
-          "high": 1.5,
-          "out_low": 1.6666666666666665,
-          "out_high": 1.0,
-          "power": 1
-        }
-      }
-    },
-    {
-      "name": "space_sky_comes",
-      "components": {
-        "tween2d.Track": {
-          "field": "sprite2d.Sprite.alpha",
-          "onto": "space_sky",
-          "smooth": true,
-          "keys": 2,
-          "t0": 0,
-          "v0": 0,
-          "t1": 120,
-          "v1": 255,
-          "start": "departure_done"
-        }
-      }
-    },
-    {
-      "name": "sky_goes",
-      "components": {
-        "tween2d.Track": {
-          "field": "sprite2d.Sprite.alpha",
-          "onto": "sky",
-          "smooth": true,
-          "keys": 3,
-          "t0": 0,
-          "v0": 255,
-          "t1": 60,
-          "v1": 255,
-          "t2": 180,
-          "v2": 0,
-          "start": "departure_done"
-        }
       }
     },
     {

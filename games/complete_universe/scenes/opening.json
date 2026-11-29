@@ -3866,7 +3866,7 @@
         "sprite2d.Sprite": {
           "atlas": "sky_big",
           "width": 1536.0,
-          "height": 1764.0000000000002,
+          "height": 2592.0,
           "layer": -118,
           "alpha": 0,
           "unlit": true
