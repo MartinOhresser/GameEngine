@@ -21591,6 +21591,606 @@
       }
     },
     {
+      "name": "asteroid_2",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 65,
+          "rows": 65,
+          "cell": 8,
+          "layer": [
+            "ground"
+          ],
+          "surface": 5.0,
+          "crumble": 0,
+          "stick": true,
+          "smooth": 2,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 12,
+          "climb": 8
+        },
+        "terrain2d.Look": {
+          "layer": 0,
+          "pixels": 6,
+          "red": 12,
+          "green": 12,
+          "blue": 14,
+          "top_red": 176,
+          "top_green": 180,
+          "top_blue": 190,
+          "lip": 10,
+          "grain": 0.08,
+          "smooth": 2
+        },
+        "tag.Tag": {
+          "tag": "asteroid_2"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": 3540.0,
+          "offset_y": 40.0,
+          "stiffness": 0
+        }
+      }
+    },
+    {
+      "name": "asteroid_2_core",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "tag.Tag": {
+          "tag": "asteroid_2_core"
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_2",
+          "offset_x": 260.0,
+          "offset_y": 260.0,
+          "stiffness": 1
+        },
+        "gravity2d.Well": {
+          "strength": 1200,
+          "reach": 580
+        },
+        "light2d.Light": {
+          "radius": 352.0,
+          "red": 200,
+          "green": 210,
+          "blue": 230,
+          "intensity": 0.35
+        }
+      }
+    },
+    {
+      "name": "asteroid_2_follows",
+      "components": {
+        "rules.OnAction": {
+          "action": "departure_done",
+          "source": "asteroid_2",
+          "field": "follow2d.Follow.stiffness",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "asteroid_2_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "in_orbit",
+          "source": "asteroid_2",
+          "field": "follow2d.Follow.stiffness",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "asteroid_3",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 115,
+          "rows": 115,
+          "cell": 8,
+          "layer": [
+            "ground"
+          ],
+          "surface": 5.0,
+          "crumble": 0,
+          "stick": true,
+          "smooth": 2,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 13,
+          "climb": 8
+        },
+        "terrain2d.Look": {
+          "layer": 0,
+          "pixels": 6,
+          "red": 12,
+          "green": 12,
+          "blue": 14,
+          "top_red": 176,
+          "top_green": 180,
+          "top_blue": 190,
+          "lip": 10,
+          "grain": 0.08,
+          "smooth": 2
+        },
+        "tag.Tag": {
+          "tag": "asteroid_3"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": 4740.0,
+          "offset_y": -2060.0,
+          "stiffness": 0
+        }
+      }
+    },
+    {
+      "name": "asteroid_3_core",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "tag.Tag": {
+          "tag": "asteroid_3_core"
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_3",
+          "offset_x": 460.0,
+          "offset_y": 460.0,
+          "stiffness": 1
+        },
+        "gravity2d.Well": {
+          "strength": 1200,
+          "reach": 780
+        },
+        "light2d.Light": {
+          "radius": 672.0,
+          "red": 200,
+          "green": 210,
+          "blue": 230,
+          "intensity": 0.35
+        }
+      }
+    },
+    {
+      "name": "asteroid_3_follows",
+      "components": {
+        "rules.OnAction": {
+          "action": "departure_done",
+          "source": "asteroid_3",
+          "field": "follow2d.Follow.stiffness",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "asteroid_3_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "in_orbit",
+          "source": "asteroid_3",
+          "field": "follow2d.Follow.stiffness",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "asteroid_4",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 55,
+          "rows": 55,
+          "cell": 8,
+          "layer": [
+            "ground"
+          ],
+          "surface": 5.0,
+          "crumble": 0,
+          "stick": true,
+          "smooth": 2,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 14,
+          "climb": 8
+        },
+        "terrain2d.Look": {
+          "layer": 0,
+          "pixels": 6,
+          "red": 12,
+          "green": 12,
+          "blue": 14,
+          "top_red": 176,
+          "top_green": 180,
+          "top_blue": 190,
+          "lip": 10,
+          "grain": 0.08,
+          "smooth": 2
+        },
+        "tag.Tag": {
+          "tag": "asteroid_4"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": 980.0,
+          "offset_y": -2820.0,
+          "stiffness": 0
+        }
+      }
+    },
+    {
+      "name": "asteroid_4_core",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "tag.Tag": {
+          "tag": "asteroid_4_core"
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_4",
+          "offset_x": 220.0,
+          "offset_y": 220.0,
+          "stiffness": 1
+        },
+        "gravity2d.Well": {
+          "strength": 1200,
+          "reach": 540
+        },
+        "light2d.Light": {
+          "radius": 288.0,
+          "red": 200,
+          "green": 210,
+          "blue": 230,
+          "intensity": 0.35
+        }
+      }
+    },
+    {
+      "name": "asteroid_4_follows",
+      "components": {
+        "rules.OnAction": {
+          "action": "departure_done",
+          "source": "asteroid_4",
+          "field": "follow2d.Follow.stiffness",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "asteroid_4_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "in_orbit",
+          "source": "asteroid_4",
+          "field": "follow2d.Follow.stiffness",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "wandering_hole",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "tag.Tag": {
+          "tag": "wandering_hole"
+        },
+        "transform2d.Velocity": {
+          "x": -25,
+          "y": 12
+        },
+        "sprite2d.Sprite": {
+          "atlas": "black_hole",
+          "width": 150,
+          "height": 150,
+          "layer": 7,
+          "unlit": true
+        },
+        "sprite2d.SpriteAnimation": {
+          "first_frame": 0,
+          "frame_count": 24,
+          "ticks_per_frame": 3,
+          "looping": true
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": 3000,
+          "offset_y": -2200,
+          "stiffness": 0
+        },
+        "attractor2d.Attractor": {
+          "start_radius": 520,
+          "max_radius": 520,
+          "pull": 500,
+          "pulls": [
+            "hero"
+          ],
+          "inner": 0.12
+        },
+        "collision2d.Collider": {
+          "width": 50,
+          "height": 50,
+          "layer": [
+            "rock"
+          ],
+          "mask": [
+            "hero"
+          ]
+        },
+        "collision2d.Contacts": {},
+        "reserve.Drain": {
+          "kind": "matter",
+          "field": "collision2d.Contacts.count",
+          "per_unit": 10
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_heart",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "follow2d.Follow": {
+          "target": "wandering_hole",
+          "stiffness": 1
+        },
+        "collision2d.Collider": {
+          "width": 50,
+          "height": 50,
+          "layer": [
+            "rock"
+          ],
+          "mask": [
+            "hero"
+          ]
+        },
+        "collision2d.Contacts": {},
+        "reserve.Drain": {
+          "kind": "carbon",
+          "field": "collision2d.Contacts.count",
+          "per_unit": 10
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_turns",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Rotation.angle",
+          "onto": "wandering_hole",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 90,
+          "v1": 360,
+          "loop": true
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_follows",
+      "components": {
+        "rules.OnAction": {
+          "action": "departure_done",
+          "source": "wandering_hole",
+          "field": "follow2d.Follow.stiffness",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "in_orbit",
+          "source": "wandering_hole",
+          "field": "follow2d.Follow.stiffness",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_bite_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "wandering_hole",
+          "own": false,
+          "field": "collision2d.Contacts.count",
+          "min": 1,
+          "action": "hole_bites"
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "orbit",
+            "orbit_test"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "wandering_hole_2",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "tag.Tag": {
+          "tag": "wandering_hole_2"
+        },
+        "transform2d.Velocity": {
+          "x": -14,
+          "y": -18
+        },
+        "sprite2d.Sprite": {
+          "atlas": "black_hole",
+          "width": 150,
+          "height": 150,
+          "layer": 7,
+          "unlit": true
+        },
+        "sprite2d.SpriteAnimation": {
+          "first_frame": 0,
+          "frame_count": 24,
+          "ticks_per_frame": 3,
+          "looping": true
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": 4600,
+          "offset_y": -300,
+          "stiffness": 0
+        },
+        "attractor2d.Attractor": {
+          "start_radius": 520,
+          "max_radius": 520,
+          "pull": 500,
+          "pulls": [
+            "hero"
+          ],
+          "inner": 0.12
+        },
+        "collision2d.Collider": {
+          "width": 50,
+          "height": 50,
+          "layer": [
+            "rock"
+          ],
+          "mask": [
+            "hero"
+          ]
+        },
+        "collision2d.Contacts": {},
+        "reserve.Drain": {
+          "kind": "matter",
+          "field": "collision2d.Contacts.count",
+          "per_unit": 10
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_2_heart",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "follow2d.Follow": {
+          "target": "wandering_hole_2",
+          "stiffness": 1
+        },
+        "collision2d.Collider": {
+          "width": 50,
+          "height": 50,
+          "layer": [
+            "rock"
+          ],
+          "mask": [
+            "hero"
+          ]
+        },
+        "collision2d.Contacts": {},
+        "reserve.Drain": {
+          "kind": "carbon",
+          "field": "collision2d.Contacts.count",
+          "per_unit": 10
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_2_turns",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Rotation.angle",
+          "onto": "wandering_hole_2",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 90,
+          "v1": 360,
+          "loop": true
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_2_follows",
+      "components": {
+        "rules.OnAction": {
+          "action": "departure_done",
+          "source": "wandering_hole_2",
+          "field": "follow2d.Follow.stiffness",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_2_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "in_orbit",
+          "source": "wandering_hole_2",
+          "field": "follow2d.Follow.stiffness",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_2_bite_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "wandering_hole_2",
+          "own": false,
+          "field": "collision2d.Contacts.count",
+          "min": 1,
+          "action": "hole_bites"
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "orbit",
+            "orbit_test"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "bite_shakes",
+      "components": {
+        "rules.OnAction": {
+          "action": "hole_bites",
+          "source": "camera",
+          "field": "camera2d.CameraShake.strength",
+          "value": 14
+        }
+      }
+    },
+    {
       "name": "space_wells",
       "components": {
         "rules.OnAction": {
@@ -21861,6 +22461,28 @@
           "action": "lands",
           "source": "space_hole",
           "field": "sprite2d.Sprite.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "lands_powers",
+      "components": {
+        "rules.OnAction": {
+          "action": "lands",
+          "source": "kit",
+          "field": "loadout.Kit.unlocked",
+          "value": 3
+        }
+      }
+    },
+    {
+      "name": "leaves_powers",
+      "components": {
+        "rules.OnAction": {
+          "action": "leaves",
+          "source": "kit",
+          "field": "loadout.Kit.unlocked",
           "value": 0
         }
       }
