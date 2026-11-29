@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -20,6 +21,24 @@ struct FontInfo {
 struct TextTable {
     std::vector<std::string> texts;
     std::vector<FontInfo> fonts;
+    /// Every language of the game, in the manifest's order of its strings files: the texts of
+    /// each (same order as `texts`) and its name ("fr"). `language` is the one `texts` holds.
+    std::vector<std::vector<std::string>> languages;
+    std::vector<std::string> locales;
+    std::size_t language = 0;
+
+    /// Shows the words of language number `index` from now on; false (nothing changes) when the
+    /// game has no such language.
+    bool use_language(std::size_t index) {
+        if (index >= languages.size()) {
+            return false;
+        }
+        if (index != language) {
+            texts = languages[index];
+            language = index;
+        }
+        return true;
+    }
 };
 
 /// The characters of a UTF-8 text; an invalid byte becomes U+FFFD.

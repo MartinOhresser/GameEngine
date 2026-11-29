@@ -69,6 +69,7 @@
           "rules",
           "scene_switch",
           "screen_wrap",
+          "settings",
           "slide_merge",
           "spawner2d",
           "sprite2d",
@@ -336,6 +337,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "settings": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "slide_merge": {
           "type": "object",
           "properties": {},
@@ -455,6 +461,22 @@
     "start_scene": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      }
     }
   },
   "additionalProperties": false,

@@ -73,7 +73,7 @@
     },
     {
       "name": "Button",
-      "description": "A button of the menu of the same group: number order in the focus order, centred on the Position and width by height pixels big (for the pointer). Pressing it raises the action named by action (none when left out), which lasts one tick: a GoToScene that uses that action then changes the scene, an inventory or any rule can listen to it too. The entity's Sprite shows cell normal_frame, or focus_frame while the button is focused. A button that is not enabled cannot be focused, hovered or pressed, and shows disabled_frame (a Row turns its button off when the page has no item for it).",
+      "description": "A button of the menu of the same group: number order in the focus order, centred on the Position and width by height pixels big (for the pointer). Pressing it raises the action named by action (none when left out), which lasts one tick: a GoToScene that uses that action then changes the scene, an inventory or any rule can listen to it too. The entity's Sprite shows cell normal_frame, or focus_frame while the button is focused. A button that is not enabled cannot be focused, hovered or pressed, and shows disabled_frame (a Row turns its button off when the page has no item for it). focused is on while the button has the focus, and pressed during the tick it is pressed (both written for you), so another component of the entity can answer to it: an option of a settings menu that changes when its line is pressed.",
       "replicable": false,
       "fields": [
         { "name": "menu", "type": "u32", "default": 0, "ref": "menu" },
@@ -84,7 +84,9 @@
         { "name": "normal_frame", "type": "u32", "default": 0 },
         { "name": "focus_frame", "type": "u32", "default": 0 },
         { "name": "enabled", "type": "bool", "default": true },
-        { "name": "disabled_frame", "type": "u32", "default": 0 }
+        { "name": "disabled_frame", "type": "u32", "default": 0 },
+        { "name": "focused", "type": "bool", "default": false },
+        { "name": "pressed", "type": "bool", "default": false }
       ]
     },
     {
@@ -155,7 +157,7 @@
       "stage": "FixedUpdate",
       "while_paused": true,
       "reads": ["Button", "transform2d.Position"],
-      "writes": ["Menu", "sprite2d.Sprite"],
+      "writes": ["Menu", "Button", "sprite2d.Sprite"],
       "after": ["layout", "pager"]
     },
     {

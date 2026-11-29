@@ -456,6 +456,10 @@ void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.enabled = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "disabled_frame") {
             component.disabled_frame = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "focused") {
+            component.focused = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "pressed") {
+            component.pressed = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -493,6 +497,12 @@ std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world,
     }
     if (field == "disabled_frame") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->disabled_frame)};
+    }
+    if (field == "focused") {
+        return ::ge::app::Scalar{static_cast<bool>(component->focused)};
+    }
+    if (field == "pressed") {
+        return ::ge::app::Scalar{static_cast<bool>(component->pressed)};
     }
     return std::nullopt;
 }
@@ -540,10 +550,18 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->disabled_frame = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "focused") {
+        component->focused = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "pressed") {
+        component->pressed = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 9> component_5_fields{{{"menu", "u32", "menu", false}, {"order", "u32", "", false}, {"action", "u32", "action", false}, {"width", "f32", "", false}, {"height", "f32", "", false}, {"normal_frame", "u32", "", false}, {"focus_frame", "u32", "", false}, {"enabled", "bool", "", false}, {"disabled_frame", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 11> component_5_fields{{{"menu", "u32", "menu", false}, {"order", "u32", "", false}, {"action", "u32", "action", false}, {"width", "f32", "", false}, {"height", "f32", "", false}, {"normal_frame", "u32", "", false}, {"focus_frame", "u32", "", false}, {"enabled", "bool", "", false}, {"disabled_frame", "u32", "", false}, {"focused", "bool", "", false}, {"pressed", "bool", "", false}}};
 
 void insert_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -761,7 +779,7 @@ constexpr std::array<std::string_view, 2> system_1_writes{"text2d.Text", "ui.Bar
 constexpr std::array<std::string_view, 1> system_2_reads{"ui.Bar"};
 constexpr std::array<std::string_view, 1> system_2_writes{"sprite2d.Sprite"};
 constexpr std::array<std::string_view, 2> system_3_reads{"ui.Button", "transform2d.Position"};
-constexpr std::array<std::string_view, 2> system_3_writes{"ui.Menu", "sprite2d.Sprite"};
+constexpr std::array<std::string_view, 3> system_3_writes{"ui.Menu", "ui.Button", "sprite2d.Sprite"};
 constexpr std::array<std::string_view, 3> system_4_reads{"ui.Pager", "ui.Row", "ui.RowButton"};
 constexpr std::array<std::string_view, 5> system_4_writes{"ui.Pager", "ui.Row", "ui.RowButton", "ui.Button", "text2d.Dynamic"};
 constexpr std::array<std::string_view, 5> system_5_reads{"ui.Pager", "ui.Row", "ui.RowButton", "ui.Menu", "ui.Button"};

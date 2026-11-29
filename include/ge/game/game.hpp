@@ -164,6 +164,9 @@ struct Manifest {
     /// The file that binds keys and buttons to actions; empty if the game has none.
     std::string input_file;
     std::string start_scene;
+    /// The defaults of the player's options (`settings`), name then value, in file order: what
+    /// `app::Settings` gives while the player chose nothing.
+    std::vector<std::pair<std::string, std::string>> settings;
 };
 
 /// A whole game: its manifest and the prefabs, scenes and scenarios the manifest lists.

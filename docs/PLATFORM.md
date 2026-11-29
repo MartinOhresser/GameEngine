@@ -41,6 +41,8 @@ Les valeurs de `LiveInput` sont posées sur `Actions` **au début de chaque tick
 
 La simulation ne change pas : pas fixe, déterministe, et la logique de jeu ne lit que des actions.
 
+Entre deux images, la boucle applique aussi les **options du joueur** (la ressource `app::Settings`) chaque fois qu'elles changent : `Backend::apply_display` (plein écran, fenêtré ou sans bordure, taille, VSync), le nombre d'images par seconde au plus (`Backend::wait`), et les touches choisies par le joueur à la place de celles du fichier d'entrées (`rebound`). Elle remplit la liste d'exécution `display_sizes` avec les tailles de l'écran (`Backend::display_sizes`). Quand le jeu attend une touche (`Settings::request_capture`), la première touche ou le premier bouton de souris pressé devient la touche du contrôle et le jeu ne le voit pas ; Échap abandonne. `LoopOptions::apply_display` à `false` laisse la fenêtre telle quelle (`geplay --size` ou `--window`). Le détail : [SETTINGS.md](SETTINGS.md).
+
 ### Sortir de la boucle
 
 La boucle rend un `LoopResult` qui dit pourquoi elle s'est arrêtée :

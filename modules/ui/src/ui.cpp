@@ -204,6 +204,9 @@ void run_menu(ecs::World& world, Menu& menu, app::Actions& actions, const app::A
     menu.focused = buttons[current].order;
     if (clicked || pressed(actions, names, menu.accept)) {
         raise(actions, names, buttons[current].action);
+        if (auto* button = world.get<Button>(buttons[current].entity); button != nullptr) {
+            button->pressed = true;
+        }
     }
 }
 
@@ -283,6 +286,7 @@ void menu(ecs::World& world) {
     if (actions == nullptr) {
         return;
     }
+    world.each<Button>([](ecs::Entity, Button& button) { button.pressed = false; });
     world.each<Menu>(
         [&](ecs::Entity, Menu& controller) { run_menu(world, controller, *actions, names); });
     // Show which button has the focus.
@@ -290,17 +294,19 @@ void menu(ecs::World& world) {
     world.each<const Menu>([&focus](ecs::Entity, const Menu& controller) {
         focus.emplace_back(controller.group, controller.focused);
     });
-    world.each<const Button, sprite2d::Sprite>(
-        [&focus](ecs::Entity, const Button& button, sprite2d::Sprite& sprite) {
-            const bool focused = std::any_of(focus.begin(), focus.end(), [&button](const auto& f) {
-                return f.first == button.menu && f.second == button.order;
-            });
+    world.each<Button>([&](ecs::Entity entity, Button& button) {
+        button.focused = button.enabled && !world.has<transform2d::Hidden>(entity) &&
+                         std::any_of(focus.begin(), focus.end(), [&button](const auto& f) {
+                             return f.first == button.menu && f.second == button.order;
+                         });
+        if (auto* sprite = world.get<sprite2d::Sprite>(entity); sprite != nullptr) {
             if (!button.enabled) {
-                sprite.frame = button.disabled_frame;
+                sprite->frame = button.disabled_frame;
             } else {
-                sprite.frame = focused ? button.focus_frame : button.normal_frame;
+                sprite->frame = button.focused ? button.focus_frame : button.normal_frame;
             }
-        });
+        }
+    });
 }
 
 namespace {
