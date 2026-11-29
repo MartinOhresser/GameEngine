@@ -39,7 +39,8 @@
     "ui",
     "host",
     "settings",
-    "sound"
+    "sound",
+    "starfield2d"
   ],
   "lists": {
     "action": [
@@ -168,7 +169,8 @@
       "jump_finished",
       "lands",
       "leaves",
-      "hole_bites"
+      "wandering_hole_absorbed",
+      "wandering_hole_2_absorbed"
     ],
     "layer": [
       "hero",
@@ -404,6 +406,11 @@
       "demo_dig_hums",
       "jump_hole_hums",
       "space_music",
+      "nebula_far",
+      "nebula_colour_far",
+      "stars_far",
+      "stars_mid",
+      "dust_near",
       "asteroid",
       "asteroid_2",
       "asteroid_3",
@@ -668,7 +675,7 @@
     "scenarios/space_music.json",
     "scenarios/skip_tutorial.json",
     "scenarios/asteroid_landing.json",
-    "scenarios/wandering_hole_bites.json"
+    "scenarios/wandering_hole_absorbed.json"
   ],
   "start_scene": "title"
 }

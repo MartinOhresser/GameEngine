@@ -75,6 +75,7 @@
           "sound",
           "spawner2d",
           "sprite2d",
+          "starfield2d",
           "tag",
           "terrain2d",
           "text2d",
@@ -365,6 +366,11 @@
           "additionalProperties": false
         },
         "sprite2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "starfield2d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

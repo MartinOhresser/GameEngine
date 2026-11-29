@@ -3951,6 +3951,69 @@
           },
           "additionalProperties": false
         },
+        "starfield2d.Starfield": {
+          "type": "object",
+          "properties": {
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "cell": {
+              "type": "number"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "parallax": {
+              "type": "number"
+            },
+            "size": {
+              "type": "number"
+            },
+            "size_spread": {
+              "type": "number"
+            },
+            "alpha": {
+              "type": "number"
+            },
+            "dim": {
+              "type": "number"
+            },
+            "red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "twinkle": {
+              "type": "number"
+            },
+            "additive": {
+              "type": "boolean"
+            },
+            "lit": {
+              "type": "boolean"
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            }
+          },
+          "additionalProperties": false
+        },
         "tag.Tag": {
           "type": "object",
           "properties": {
