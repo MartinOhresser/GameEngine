@@ -46,6 +46,7 @@
     { "at": 1200, "check": "story.phase.Phase.current == 31" },
     { "at": 1280, "check": "harvest_bubble.loadout.Ability.uses == 1" },
     { "at": 1500, "check": "hero.gravity2d.Gravity.pulled == false" },
+    { "at": 1500, "check": "kit.loadout.Kit.unlocked == 3" },  // the Black and the White, flying
     { "at": 1600, "check": "hero.gravity2d.Gravity.pulled == true" },
     { "at": 1690, "check": "hero.collision2d.Blocked.below == true" },
     { "at": 1690, "check": "hero.collision2d.Body.local == true" },

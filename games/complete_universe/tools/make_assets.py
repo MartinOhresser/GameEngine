@@ -4204,11 +4204,11 @@ def departure():
                     "delay": 20 + 55 * index, "ticks": 50}}})
     return shown + [
         platform, to_follow, pull,
-        # Out of the atmosphere: no control, no powers, his reserves kept; the
-        # planet's pull slows him down and bends his way.
+        # Out of the atmosphere: no control, his reserves kept (his powers stay, Martin, 30
+        # November: the Black, the White and the harvest in flight too); the planet's pull slows
+        # him down and bends his way.
         on("no_steering", "departure_done", "hero", "action_control.Controlled.horizontal", 0),
         on("no_jump", "departure_done", "hero", "jump.Jumper.action", ACTIONS.index("locked")),
-        on("no_powers", "departure_done", "kit", "loadout.Kit.unlocked", POWERS_FLYING),
         on("no_dust", "departure_done", "hero_dust", "particles2d.Emitter.max", 0),
         on("matter_kept", "departure_done", "matter", "reserve.Reserve.drain", 0),
         on("carbon_kept", "departure_done", "carbon", "reserve.Reserve.drain", 0),
@@ -4290,12 +4290,6 @@ SPACE_BOX = 40  # his box in space: square, since it does not turn with him (T23
 # His picture, lifted so that his feet stay at the bottom of that box (feet 42 under his middle).
 SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
 
-
-
-# What his hands may do: on the ground, the Black, the White and the harvest; flying, only the
-# harvest (masks of the game's ability list, for loadout.Kit.unlocked).
-POWERS_FLYING = 1 << POWERS.index("harvest")
-POWERS_GROUND = (1 << POWERS.index("black")) | (1 << POWERS.index("white")) | POWERS_FLYING
 
 
 def one_asteroid(tag, at, radius, seed):
@@ -4423,10 +4417,6 @@ def asteroid():
         made.append(on(name, "leaves", "hero", field, value))
     made += [
         on("lands_hole", "lands", "space_hole", "sprite2d.Sprite.alpha", 0),
-        # On the ground, his powers come back (the Black and the White); in flight only the
-        # harvest works (Martin: he harvests as he flies).
-        on("lands_powers", "lands", "kit", "loadout.Kit.unlocked", POWERS_GROUND),
-        on("leaves_powers", "leaves", "kit", "loadout.Kit.unlocked", POWERS_FLYING),
         # His jumps there are the ones of the planet, not the departure's (its clock stopped).
         on("lands_hold", "lands", "hold", "transform2d.Position.x", HOLD_OFF),
         on("leaves_hole", "leaves", "space_hole", "sprite2d.Sprite.alpha", 255),
