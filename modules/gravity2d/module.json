@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "Gravity",
-      "description": "Adds x and y (world units per second, per second) to the entity's Velocity every tick. terminal_speed, when it is not 0, is the fastest the entity may fall along each axis that gravity pulls on, in units per second: a falling body stops speeding up there (the speed in the other direction, a jump upwards, is not limited). With wells, the entity falls toward the nearest Well that reaches it instead (at that Well's strength, terminal_speed then limiting the speed toward it), and by x and y when none does. With orient, its transform2d.Rotation turns so that its own down points the way it falls (toward the Well, or along x and y), by at most turn degrees a second (0: at once): a body that walks around a round world stands on it everywhere (see action_control.Controlled.local, jump.Jumper.local and collision2d.Body.local).",
+      "description": "Adds x and y (world units per second, per second) to the entity's Velocity every tick. terminal_speed, when it is not 0, is the fastest the entity may fall along each axis that gravity pulls on, in units per second: a falling body stops speeding up there (the speed in the other direction, a jump upwards, is not limited). With wells, the entity falls toward the nearest Well that reaches it instead (at that Well's strength, terminal_speed then limiting the speed toward it), and by x and y when none does. With orient, its transform2d.Rotation turns so that its own down points the way it falls (toward the Well, or along x and y), by at most turn degrees a second (0: at once), and back upright when nothing pulls it: a body that walks around a round world stands on it everywhere (see action_control.Controlled.local, jump.Jumper.local and collision2d.Body.local). pulled is on while a Well pulls it (for a rule: it lands on a round world, it leaves it).",
       "replicable": true,
       "fields": [
         { "name": "x", "type": "f32", "default": 0 },
@@ -16,7 +16,8 @@
         { "name": "terminal_speed", "type": "f32", "default": 0 },
         { "name": "wells", "type": "bool", "default": false },
         { "name": "orient", "type": "bool", "default": false },
-        { "name": "turn", "type": "f32", "default": 0 }
+        { "name": "turn", "type": "f32", "default": 0 },
+        { "name": "pulled", "type": "bool", "default": false }
       ]
     },
     {
@@ -35,7 +36,7 @@
       "description": "Speeds up the Velocity of every Gravity entity by its gravity (or the pull of its Well) times the tick duration (and the transform2d speed_scale and WorldSpeed, and the entity's own transform2d.SpeedScale), then applies the terminal speed, and turns the Rotation of those that orient. Runs before transform2d.integrate, so a body that was thrown moves the very tick it is thrown.",
       "stage": "FixedUpdate",
       "reads": ["Gravity", "Well", "transform2d.Position", "transform2d.Disabled", "transform2d.SpeedScale", "transform2d.WorldSpeed"],
-      "writes": ["transform2d.Velocity", "transform2d.Rotation"],
+      "writes": ["transform2d.Velocity", "transform2d.Rotation", "Gravity"],
       "before": ["transform2d.integrate"]
     }
   ]

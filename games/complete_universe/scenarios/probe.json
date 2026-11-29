@@ -1,0 +1,308 @@
+{
+ "schema_version": 1,
+ "name": "probe",
+ "scene": "tutorial",
+ "ticks": 1500,
+ "inputs": [
+  {
+   "tick": 30,
+   "action": "skip_tutorial",
+   "value": 1
+  },
+  {
+   "tick": 31,
+   "action": "skip_tutorial",
+   "value": 0
+  },
+  {
+   "tick": 200,
+   "action": "jump",
+   "value": 1
+  },
+  {
+   "tick": 420,
+   "action": "jump",
+   "value": 0
+  },
+  {
+   "tick": 600,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 601,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 640,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 641,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 680,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 681,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 720,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 721,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 760,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 761,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 800,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 801,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 840,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 841,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 880,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 881,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 920,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 921,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 960,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 961,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 1000,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 1001,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 1040,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 1041,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 1080,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 1081,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 1120,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 1121,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 1160,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 1161,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 1200,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 1201,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 1240,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 1241,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 1280,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 1281,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 1320,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 1321,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 1360,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 1361,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 1400,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 1401,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 1440,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 1441,
+   "action": "continue",
+   "value": 0
+  },
+  {
+   "tick": 1480,
+   "action": "continue",
+   "value": 1
+  },
+  {
+   "tick": 1481,
+   "action": "continue",
+   "value": 0
+  }
+ ],
+ "expect": [
+  {
+   "at": 420,
+   "check": "story.phase.Phase.current == 99"
+  },
+  {
+   "at": 500,
+   "check": "story.phase.Phase.current == 99"
+  },
+  {
+   "at": 700,
+   "check": "story.phase.Phase.current == 99"
+  },
+  {
+   "at": 900,
+   "check": "story.phase.Phase.current == 99"
+  },
+  {
+   "at": 1200,
+   "check": "story.phase.Phase.current == 99"
+  },
+  {
+   "at": 1499,
+   "check": "story.phase.Phase.current == 99"
+  },
+  {
+   "at": 500,
+   "check": "hero.transform2d.Position.y == 0"
+  },
+  {
+   "at": 700,
+   "check": "hero.transform2d.Position.y == 0"
+  },
+  {
+   "at": 1499,
+   "check": "hero.transform2d.Position.y == 0"
+  },
+  {
+   "at": 1499,
+   "check": "hero.transform2d.Position.x == 0"
+  },
+  {
+   "at": 1499,
+   "check": "asteroid_core.transform2d.Position.x == 0"
+  },
+  {
+   "at": 1499,
+   "check": "asteroid_core.transform2d.Position.y == 0"
+  }
+ ]
+}

@@ -429,7 +429,11 @@ void build(ecs::World& world) {
         [&](ecs::Entity entity, Terrain& terrain, const transform2d::Position& at) {
             const std::uint64_t link = entity.to_link();
             alive.push_back(link);
-            if (terrain.generated && cells.grids.contains(link)) {
+            if (const auto found = cells.grids.find(link);
+                terrain.generated && found != cells.grids.end()) {
+                // Moved: its cells go with it.
+                found->second.x = at.x;
+                found->second.y = at.y;
                 return;
             }
             Grid grid;

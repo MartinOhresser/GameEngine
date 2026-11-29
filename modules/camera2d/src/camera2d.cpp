@@ -77,6 +77,25 @@ float shaken(float seconds, float speed, float phase) {
     return (0.6F * std::sin(a + phase)) + (0.4F * std::sin((2.37F * a) + (1.9F * phase)));
 }
 
+/// The camera's angle a share of the shortest way round toward the target's.
+void turn_toward(Camera* camera, float angle, float share) {
+    if (camera == nullptr) {
+        return;
+    }
+    const float gap = std::remainder(angle - camera->angle, 360.0F);
+    camera->angle = std::remainder(camera->angle + (gap * std::clamp(share, 0.0F, 1.0F)), 360.0F);
+}
+
+/// Every Camera that turns (CameraFollow.turn) follows the target's angle.
+void turn_cameras(ecs::World& world, float angle) {
+    world.each<const CameraFollow, Camera>(
+        [angle](ecs::Entity, const CameraFollow& follow, Camera& camera) {
+            if (follow.turn) {
+                turn_toward(&camera, angle, follow.turn_share);
+            }
+        });
+}
+
 /// Speeds below this (units per second) are standing still for the look-ahead.
 constexpr float still_speed = 1.0F;
 
@@ -105,12 +124,6 @@ void follow(ecs::World& world) {
                 const float next = towards(position.y, goal, follow.dead_y, stiffness);
                 position.y = limited(position.y, next, follow.only_up, follow.only_down);
             }
-            if (auto* turned = world.get<Camera>(entity); follow.turn && turned != nullptr) {
-                // The shortest way round, a share of it each tick.
-                const float gap = std::remainder(target->angle - turned->angle, 360.0F);
-                turned->angle = std::remainder(
-                    turned->angle + (gap * std::clamp(follow.turn_share, 0.0F, 1.0F)), 360.0F);
-            }
             if (follow.bounded) {
                 const auto* camera = world.get<Camera>(entity);
                 const float zoom = camera != nullptr && camera->zoom > 0.0F ? camera->zoom : 1.0F;
@@ -123,6 +136,7 @@ void follow(ecs::World& world) {
                     bounded(position.y, half_height, follow.bound_top, follow.bound_bottom);
             }
         });
+    turn_cameras(world, target->angle);
 }
 
 void settle(ecs::World& world) {

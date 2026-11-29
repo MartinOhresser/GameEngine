@@ -11,7 +11,7 @@
 
 namespace ge::mod::gravity2d {
 
-/// Adds x and y (world units per second, per second) to the entity's Velocity every tick. terminal_speed, when it is not 0, is the fastest the entity may fall along each axis that gravity pulls on, in units per second: a falling body stops speeding up there (the speed in the other direction, a jump upwards, is not limited). With wells, the entity falls toward the nearest Well that reaches it instead (at that Well's strength, terminal_speed then limiting the speed toward it), and by x and y when none does. With orient, its transform2d.Rotation turns so that its own down points the way it falls (toward the Well, or along x and y), by at most turn degrees a second (0: at once): a body that walks around a round world stands on it everywhere (see action_control.Controlled.local, jump.Jumper.local and collision2d.Body.local).
+/// Adds x and y (world units per second, per second) to the entity's Velocity every tick. terminal_speed, when it is not 0, is the fastest the entity may fall along each axis that gravity pulls on, in units per second: a falling body stops speeding up there (the speed in the other direction, a jump upwards, is not limited). With wells, the entity falls toward the nearest Well that reaches it instead (at that Well's strength, terminal_speed then limiting the speed toward it), and by x and y when none does. With orient, its transform2d.Rotation turns so that its own down points the way it falls (toward the Well, or along x and y), by at most turn degrees a second (0: at once), and back upright when nothing pulls it: a body that walks around a round world stands on it everywhere (see action_control.Controlled.local, jump.Jumper.local and collision2d.Body.local). pulled is on while a Well pulls it (for a rule: it lands on a round world, it leaves it).
 struct Gravity {
     float x = 0.0F;
     float y = 900.0F;
@@ -19,6 +19,7 @@ struct Gravity {
     bool wells = false;
     bool orient = false;
     float turn = 0.0F;
+    bool pulled = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(x);
@@ -27,6 +28,7 @@ struct Gravity {
         hasher.add(wells);
         hasher.add(orient);
         hasher.add(turn);
+        hasher.add(pulled);
     }
 
     [[nodiscard]] friend bool operator==(const Gravity&, const Gravity&) = default;

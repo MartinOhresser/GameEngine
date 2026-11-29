@@ -1115,6 +1115,9 @@
             },
             "turn": {
               "type": "number"
+            },
+            "pulled": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false

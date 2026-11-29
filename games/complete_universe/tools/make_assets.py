@@ -1938,6 +1938,8 @@ def hero_entity(x, y, locked=False, falling=0):
                           "flicker_speed": 2},
         "tag.Tag": {"tag": "hero"},
         "transform2d.Velocity": {"y": falling},
+        # Turned by the wells of space (his feet toward them), upright on the planet.
+        "transform2d.Rotation": {},
         "collision2d.Collider": {"width": HERO_W, "height": HERO_H, "layer": ["hero"],
                                  "mask": ["ground", "barrier"]},
         "collision2d.Body": {},
@@ -2492,7 +2494,9 @@ def camera(bound_right, bound_bottom, y=None, stiffness=0.06):
         # The dark between the lights: what the hero's glow does not reach stays dim.
         "light2d.Ambient": {"red": 92, "green": 94, "blue": 106},
         # Ori's camera: soft, a little ahead, the hero a little below the middle.
+        # It turns as he does (on a round world, his ground stays at the bottom of the screen).
         "camera2d.CameraFollow": {"stiffness": stiffness, "dead_x": 30, "dead_y": 60,
+                                  "turn": True, "turn_share": 0.08,
                                   "offset_y": -40, "look_ahead": 0.25,
                                   "bounded": True, "bound_left": 0, "bound_right": bound_right,
                                   "bound_top": -2000, "bound_bottom": bound_bottom},
@@ -3981,7 +3985,7 @@ def tutorial(arrival=False):
             inventory() + jump_hole() +
             death(watch_story=True) + reserves(matter=80, carbon=80, floor=25) +
             story(ARRIVAL_FALL if arrival else 0) + landing(arrival) + awakenings() +
-            demonstrations() + pause_menu() + departure() + planes_go(planes, alphas) +
+            demonstrations() + pause_menu() + departure() + asteroid() + planes_go(planes, alphas) +
             keep_progress(resume=not arrival))
 
 
@@ -4199,6 +4203,96 @@ def departure():
         track("to_follow_shows", "to_follow", "text2d.Text.alpha", [(0, 0), (60, 230)],
               start=ENDS["orbit_test"]),
     ]
+
+
+# The first asteroid (phase 3, D37): a round ground in space, set where he is as he reaches
+# orbit, ahead of him and up; a well at its middle pulls him onto it when he comes near.
+ASTEROID_RADIUS = 360  # world units, to the edge of its ground
+ASTEROID_GRID = 800  # the side of its grid of cells (some room around the disc)
+ASTEROID_AT = (2200, -1000)  # its middle, from where he is as he reaches orbit
+ASTEROID_REACH = ASTEROID_RADIUS + 360  # its pull reaches this far from its middle
+ASTEROID_PULL = 1200  # how hard it pulls (a full jump gets away from it, a smaller one not)
+SPACE_BOX = 40  # his box in space: square, since it does not turn with him (T23)
+# His picture, lifted so that his feet stay at the bottom of that box (feet 42 under his middle).
+SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
+
+
+def asteroid():
+    """The asteroid, its well, and the rules that turn his flight into a walk on it (his own
+    down toward its middle, the camera turning with him) and back once he jumps away."""
+    half = ASTEROID_GRID / 2
+    rock = terrain_entity("asteroid", -100000, -100000, ASTEROID_GRID, ASTEROID_GRID, 0, {
+        "round": True, "surface": (half - ASTEROID_RADIUS) / TERRAIN_CELL,
+        "amplitude": 2.5, "wavelength": 30, "seed": 11, "climb": TERRAIN_CELL, "crumble": 0})
+    rock["components"]["tag.Tag"] = {"tag": "asteroid"}
+    # Far from everything during the tutorial; once he is out of the atmosphere it follows him,
+    # too far to be reached, and stays where it is as he reaches orbit.
+    rock["components"]["follow2d.Follow"] = {
+        "target": "hero", "offset_x": ASTEROID_AT[0] - half, "offset_y": ASTEROID_AT[1] - half,
+        "stiffness": 0}
+    core = entity("asteroid_core", -100000, -100000, {
+        "tag.Tag": {"tag": "asteroid_core"},
+        "follow2d.Follow": {"target": "asteroid", "offset_x": half, "offset_y": half,
+                            "stiffness": 1},
+        "gravity2d.Well": {"strength": ASTEROID_PULL, "reach": ASTEROID_REACH},
+        "light2d.Light": {"radius": ASTEROID_RADIUS * 1.6, "red": 200, "green": 210,
+                          "blue": 230, "intensity": 0.35}})
+    landed = [
+        # On it: he walks along its ground and jumps away from it, the sides of his box his own.
+        ("lands_walks", "action_control.Controlled.vertical", 0),
+        ("lands_local", "action_control.Controlled.local", 1),
+        ("lands_speed", "action_control.Controlled.speed", 240),
+        ("lands_start", "action_control.Controlled.acceleration", 1600),
+        ("lands_stop", "action_control.Controlled.braking", 2400),
+        ("lands_jump", "jump.Jumper.action", ACTIONS.index("jump")),
+        ("lands_jump_local", "jump.Jumper.local", 1),
+        ("lands_body", "collision2d.Body.local", 1),
+        ("lands_clips", "sprite2d.Animator.set", 0),
+    ]
+    flying = [
+        ("leaves_flies", "action_control.Controlled.vertical", 1),
+        ("leaves_local", "action_control.Controlled.local", 0),
+        ("leaves_speed", "action_control.Controlled.speed", SPACE_SPEED),
+        ("leaves_start", "action_control.Controlled.acceleration", 260),
+        ("leaves_stop", "action_control.Controlled.braking", 70),
+        ("leaves_jump", "jump.Jumper.action", ACTIONS.index("locked")),
+        ("leaves_jump_local", "jump.Jumper.local", 0),
+        ("leaves_body", "collision2d.Body.local", 0),
+        ("leaves_clips", "sprite2d.Animator.set", 1),
+    ]
+    made = [rock, core,
+            on("asteroid_follows", "departure_done", "asteroid", "follow2d.Follow.stiffness", 1),
+            on("asteroid_stays", "in_orbit", "asteroid", "follow2d.Follow.stiffness", 0),
+            # In space: wells pull him, and turn him (his feet toward them), upright again
+            # between them; his box is square, his picture lifted to stand at its bottom.
+            on("space_wells", "in_orbit", "hero", "gravity2d.Gravity.wells", 1),
+            on("space_orient", "in_orbit", "hero", "gravity2d.Gravity.orient", 1),
+            on("space_turn", "in_orbit", "hero", "gravity2d.Gravity.turn", 240),
+            on("space_box_w", "in_orbit", "hero", "collision2d.Collider.width", SPACE_BOX),
+            on("space_box_h", "in_orbit", "hero", "collision2d.Collider.height", SPACE_BOX),
+            on("space_pivot", "in_orbit", "hero", "sprite2d.Sprite.pivot_y", SPACE_PIVOT_Y)]
+    for name, field, value in landed:
+        made.append(on(name, "lands", "hero", field, value))
+    for name, field, value in flying:
+        made.append(on(name, "leaves", "hero", field, value))
+    made += [
+        on("lands_hole", "lands", "space_hole", "sprite2d.Sprite.alpha", 0),
+        # His jumps there are the ones of the planet, not the departure's (its clock stopped).
+        on("lands_hold", "lands", "hold", "transform2d.Position.x", HOLD_OFF),
+        on("leaves_hole", "leaves", "space_hole", "sprite2d.Sprite.alpha", 255),
+        # Watched in space only: a well pulls him (he comes to it), none does (he got away).
+        {"name": "lands_watch", "components": {
+            "rules.Watch": {"source": "hero", "own": False, "field": "gravity2d.Gravity.pulled", "min": 1,
+                            "action": "lands"},
+            # Off from the first tick (it would count his "no well" there as a coming in).
+            "phase.ActiveIn": {"phases": SPACE_STEPS}, "transform2d.Disabled": {}}},
+        {"name": "leaves_watch", "components": {
+            "rules.Watch": {"source": "hero", "own": False, "field": "gravity2d.Gravity.pulled", "max": 0,
+                            "action": "leaves"},
+            # Off from the first tick (it would count his "no well" there as a coming in).
+            "phase.ActiveIn": {"phases": SPACE_STEPS}, "transform2d.Disabled": {}}},
+    ]
+    return made
 
 
 # The colours of the seven fragments, and the order they go out after the explosion (GDD §2:
@@ -4702,6 +4796,7 @@ ACTIONS = ["move_x", "move_y", "jump", "out_of_matter", "out_of_carbon", "hand_l
 for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
     if _action not in ACTIONS:
         ACTIONS.append(_action)
+ACTIONS += ["lands", "leaves"]  # on an asteroid, and away from it (phase 3)
 TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gathers", "jump_gathers",
         "black_shines", "white_shines", "harvest_shines", "walk_shines", "jump_shines",
         *[f"text_{step}_{part}" for step in TEXTS for part in ("title", "line")],
@@ -4718,6 +4813,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "keeper", "title_load_game", "title_load_game_label", "options", "controls",
         "resume_cover", "skip_cover", *[f"setting_{key}" for key, *_ in OPTIONS], "music", "ambience",
         *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums", "space_music"]
+TAGS += ["asteroid", "asteroid_core"]
 TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
          [f"glow_{index}" for index in range(GLOW_COUNT)] +
          [f"burst_{name}" for name, _ in FRAGMENT_COLOURS + [("grey", None)]])
@@ -4732,7 +4828,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial"]
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing"]
 
 
 def write_manifest():
