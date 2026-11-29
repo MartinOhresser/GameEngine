@@ -2,6 +2,7 @@
 
 #include "ge/app/host.hpp"
 #include "ge/app/save.hpp"
+#include "ge/app/settings.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/core/path.hpp"
 #include "ge/platform/sdl/assets.hpp"
@@ -67,20 +68,33 @@ void warn_if_nothing_draws(const game::LoadedGame& loaded, const std::string& ma
     }
 }
 
-/// Reads the save file into the game, and arranges for it to be written when it changes.
-void keep_save_data(app::App& app, const std::string& path, LoopOptions& options,
-                    std::ostream& err) {
-    if (path.empty()) {
+/// Reads the save file and the file of the options into the game, and arranges for each to be
+/// written when it changes.
+void keep_save_data(app::App& app, const std::string& path, const std::string& settings_path,
+                    LoopOptions& options, std::ostream& err) {
+    if (!path.empty()) {
+        if (const std::optional<std::string> text = read_text(path); text) {
+            app.world().resource<app::SaveData>()->from_text(*text);
+        }
+    }
+    if (!settings_path.empty()) {
+        if (const std::optional<std::string> text = read_text(settings_path); text) {
+            app.world().resource<app::Settings>()->from_text(*text);
+        }
+    }
+    if (path.empty() && settings_path.empty()) {
         return;
     }
-    if (const std::optional<std::string> text = read_text(path); text) {
-        app.world().resource<app::SaveData>()->from_text(*text);
-    }
-    options.after_frame = [path, &err](app::App& running) {
+    options.after_frame = [path, settings_path, &err](app::App& running) {
         auto* save = running.world().resource<app::SaveData>();
-        if (save != nullptr && save->dirty()) {
+        if (!path.empty() && save != nullptr && save->dirty()) {
             write_text(path, save->to_text(), err);
             save->mark_clean();
+        }
+        auto* settings = running.world().resource<app::Settings>();
+        if (!settings_path.empty() && settings != nullptr && settings->dirty()) {
+            write_text(settings_path, settings->to_text(), err);
+            settings->mark_clean();
         }
     };
 }
@@ -140,7 +154,10 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
     loop.max_frames = options.max_frames;
     loop.back_sources = options.back_sources;
     loop.stats = options.stats;
-    keep_save_data(app, options.save_path, loop, err);
+    // A window whose size the caller fixed (a phone tried on a computer) stays as it was asked.
+    loop.apply_display = options.width <= 0 && options.height <= 0 && options.window_width <= 0 &&
+                         options.window_height <= 0;
+    keep_save_data(app, options.save_path, options.settings_path, loop, err);
     result.started = true;
     result.loop = run_loop(app, backend, loaded.game.input, loop);
     result.ticks = app.tick_count();

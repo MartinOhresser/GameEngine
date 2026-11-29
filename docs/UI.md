@@ -42,6 +42,8 @@ La position du pointeur arrive comme des actions : liez `mouse:x` et `mouse:y` �
 
 | `Pager` + `Row` | une liste de textes remplie pendant la partie (voir plus bas), montrée une page à la fois : `page_size` rangées (`Row`), des actions `previous` / `next` pour tourner les pages |
 
+Un bouton écrit aussi `focused` (il a le focus) et `pressed` (le tick où il est pressé) : un autre composant de la même entité peut y répondre, comme les lignes d'un menu d'options (module `settings`, voir [SETTINGS.md](SETTINGS.md)).
+
 Un bouton **lève une action** nommée (`start_game`) pendant un tick entier. Rien d'autre n'est imposé : un `scene_switch.GoToScene` qui écoute cette action change de scène, mais n'importe quel système peut la lire. Un menu est donc une scène ordinaire.
 
 Un champ d'action laissé de côté vaut « aucune » : il ne fait rien.

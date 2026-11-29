@@ -116,7 +116,7 @@ struct Menu {
     [[nodiscard]] friend bool operator==(const Menu&, const Menu&) = default;
 };
 
-/// A button of the menu of the same group: number order in the focus order, centred on the Position and width by height pixels big (for the pointer). Pressing it raises the action named by action (none when left out), which lasts one tick: a GoToScene that uses that action then changes the scene, an inventory or any rule can listen to it too. The entity's Sprite shows cell normal_frame, or focus_frame while the button is focused. A button that is not enabled cannot be focused, hovered or pressed, and shows disabled_frame (a Row turns its button off when the page has no item for it).
+/// A button of the menu of the same group: number order in the focus order, centred on the Position and width by height pixels big (for the pointer). Pressing it raises the action named by action (none when left out), which lasts one tick: a GoToScene that uses that action then changes the scene, an inventory or any rule can listen to it too. The entity's Sprite shows cell normal_frame, or focus_frame while the button is focused. A button that is not enabled cannot be focused, hovered or pressed, and shows disabled_frame (a Row turns its button off when the page has no item for it). focused is on while the button has the focus, and pressed during the tick it is pressed (both written for you), so another component of the entity can answer to it: an option of a settings menu that changes when its line is pressed.
 struct Button {
     std::uint32_t menu = 0U;
     std::uint32_t order = 0U;
@@ -127,6 +127,8 @@ struct Button {
     std::uint32_t focus_frame = 0U;
     bool enabled = true;
     std::uint32_t disabled_frame = 0U;
+    bool focused = false;
+    bool pressed = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(menu);
@@ -138,6 +140,8 @@ struct Button {
         hasher.add(focus_frame);
         hasher.add(enabled);
         hasher.add(disabled_frame);
+        hasher.add(focused);
+        hasher.add(pressed);
     }
 
     [[nodiscard]] friend bool operator==(const Button&, const Button&) = default;

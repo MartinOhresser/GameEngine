@@ -43,6 +43,7 @@ Les fichiers acceptent les **commentaires** (`// …`, `/* … */`) et les **vir
 | `scenarios` | scénarios de test, facultatif : voir [TESTING.md](TESTING.md) |
 | `input` | fichier qui associe touches et boutons aux actions, facultatif : voir [PLATFORM.md](PLATFORM.md) |
 | `start_scene` | scène créée au démarrage |
+| `settings` | valeurs par défaut des options du joueur, facultatif : `{"display_mode": 2, "volume_music": 80}` (nombre entier, `true`/`false` ou texte) ; voir [SETTINGS.md](SETTINGS.md) |
 
 ## Préfabs
 

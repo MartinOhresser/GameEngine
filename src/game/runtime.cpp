@@ -1,6 +1,7 @@
 #include "ge/game/runtime.hpp"
 
 #include "ge/app/lists.hpp"
+#include "ge/app/settings.hpp"
 #include "ge/app/spawn.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/core/random.hpp"
@@ -249,13 +250,23 @@ void spawn_prefab(app::App& app, const Game& game, const app::SpawnRequest& requ
 
 app::TextTable text_table_of(const Game& game) {
     app::TextTable table;
-    if (const StringsData* words = game.active_strings(); words != nullptr) {
-        for (const std::string& key : game.ref_names("string")) {
+    const std::vector<std::string> keys = game.ref_names("string");
+    const StringsData* active = game.active_strings();
+    for (const StringsData& words : game.strings) {
+        std::vector<std::string> texts;
+        texts.reserve(keys.size());
+        for (const std::string& key : keys) {
             const auto found =
-                std::find_if(words->entries.begin(), words->entries.end(),
+                std::find_if(words.entries.begin(), words.entries.end(),
                              [&key](const auto& entry) { return entry.first == key; });
-            table.texts.push_back(found == words->entries.end() ? std::string() : found->second);
+            texts.push_back(found == words.entries.end() ? std::string() : found->second);
         }
+        if (&words == active) {
+            table.language = table.languages.size();
+            table.texts = texts;
+        }
+        table.languages.push_back(std::move(texts));
+        table.locales.push_back(words.locale);
     }
     for (const AtlasData& atlas : game.atlases) {
         table.fonts.push_back(
@@ -282,6 +293,14 @@ SetupResult setup_game(app::App& app, const Game& game, std::span<const ModuleEn
     app.world().insert_resource(Random{manifest.seed});
     app.world().insert_resource(app::Viewport{manifest.window_width, manifest.window_height});
     app.world().insert_resource(text_table_of(game));
+    {
+        app::Settings settings;
+        for (const auto& [key, value] : manifest.settings) {
+            settings.set_default(key, value);
+        }
+        platform::publish_controls(game.input, settings);
+        app.world().insert_resource(std::move(settings));
+    }
     app.world().insert_resource(app::ActionNames{game.ref_names("action")});
     app.world().insert_resource(list_names_of(game));
     {

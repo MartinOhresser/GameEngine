@@ -28,6 +28,9 @@ struct PlayOptions {
     /// The file the game keeps what must last between two runs in (high scores);
     /// nothing is read or written when empty.
     std::string save_path;
+    /// The file the player's options are kept in (`app::Settings`): the size of the window, the
+    /// volumes, the keys. Nothing is read or written when empty.
+    std::string settings_path;
     /// Where to write how long frames take (LoopOptions::stats); nowhere when null.
     std::ostream* stats = nullptr;
     /// Raw sources that leave the game for the host (the way back to a launcher): Escape, and the

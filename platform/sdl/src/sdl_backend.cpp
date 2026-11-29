@@ -1461,6 +1461,102 @@ bool SdlBackend::load_sound(const std::string& name, const std::string& path, st
     return impl_->audio->load(name, path, error);
 }
 
+namespace {
+
+/// A window of `width` x `height` made small enough to fit in the part of the screen that
+/// windows may use (without the task bar), with room for its border, keeping its shape.
+std::pair<int, int> fitted_window(SDL_DisplayID screen, int width, int height) {
+    SDL_Rect usable{};
+    if (!SDL_GetDisplayUsableBounds(screen, &usable) || usable.w <= 0 || usable.h <= 0) {
+        return {width, height};
+    }
+    constexpr float room = 0.92F; // the border and the title bar of the window
+    const float scale = std::min({1.0F, room * static_cast<float>(usable.w) / static_cast<float>(width),
+                                  room * static_cast<float>(usable.h) / static_cast<float>(height)});
+    return {std::max(1, static_cast<int>(static_cast<float>(width) * scale)),
+            std::max(1, static_cast<int>(static_cast<float>(height) * scale))};
+}
+
+} // namespace
+
+bool SdlBackend::apply_display(const DisplaySettings& display) {
+    if (impl_->headless) {
+        return false;
+    }
+    SDL_Window* window = impl_->session->window;
+    SDL_SetRenderVSync(impl_->session->renderer, display.vsync ? 1 : 0);
+#if defined(__ANDROID__) || defined(SDL_PLATFORM_IOS) || defined(__EMSCRIPTEN__)
+    // A phone, or a page of a browser: the game fills what it is given, always.
+    return true;
+#else
+    const SDL_DisplayID screen = SDL_GetDisplayForWindow(window);
+    const SDL_DisplayMode* desktop = SDL_GetDesktopDisplayMode(screen);
+    const int screen_width = desktop != nullptr ? desktop->w : impl_->design_width;
+    const int screen_height = desktop != nullptr ? desktop->h : impl_->design_height;
+    const bool sized = display.width > 0 && display.height > 0;
+    switch (display.mode) {
+    case DisplayMode::Fullscreen: {
+        SDL_DisplayMode chosen{};
+        const bool found = SDL_GetClosestFullscreenDisplayMode(
+            screen, sized ? display.width : screen_width, sized ? display.height : screen_height,
+            0.0F, true, &chosen);
+        SDL_SetWindowFullscreenMode(window, found ? &chosen : nullptr);
+        SDL_SetWindowFullscreen(window, true);
+        break;
+    }
+    case DisplayMode::Borderless:
+        SDL_SetWindowFullscreenMode(window, nullptr); // the screen keeps its own size
+        SDL_SetWindowFullscreen(window, true);
+        break;
+    case DisplayMode::Windowed: {
+        SDL_SetWindowFullscreen(window, false);
+        SDL_SetWindowBordered(window, true);
+        const auto [width, height] =
+            fitted_window(screen, sized ? display.width : impl_->design_width,
+                          sized ? display.height : impl_->design_height);
+        SDL_SetWindowSize(window, width, height);
+        SDL_SetWindowPosition(window, static_cast<int>(SDL_WINDOWPOS_CENTERED_DISPLAY(screen)),
+                              static_cast<int>(SDL_WINDOWPOS_CENTERED_DISPLAY(screen)));
+        break;
+    }
+    }
+    SDL_SyncWindow(window);
+    return true;
+#endif
+}
+
+std::vector<std::pair<int, int>> SdlBackend::display_sizes() const {
+    std::vector<std::pair<int, int>> sizes;
+    if (impl_->headless) {
+        return sizes;
+    }
+    int count = 0;
+    SDL_DisplayMode** modes =
+        SDL_GetFullscreenDisplayModes(SDL_GetDisplayForWindow(impl_->session->window), &count);
+    if (modes == nullptr) {
+        return sizes;
+    }
+    constexpr int smallest_width = 640; // below, a game made for a computer is unreadable
+    for (int i = 0; i < count; ++i) {
+        const SDL_DisplayMode* mode = modes[i]; // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+        const std::pair<int, int> size{mode->w, mode->h};
+        if (mode->w >= smallest_width && std::find(sizes.begin(), sizes.end(), size) == sizes.end()) {
+            sizes.push_back(size);
+        }
+    }
+    SDL_free(static_cast<void*>(modes));
+    std::stable_sort(sizes.begin(), sizes.end(), [](const auto& a, const auto& b) {
+        return a.first * a.second > b.first * b.second;
+    });
+    return sizes;
+}
+
+void SdlBackend::wait(std::chrono::nanoseconds duration) {
+    if (duration.count() > 0) {
+        SDL_DelayPrecise(static_cast<Uint64>(duration.count()));
+    }
+}
+
 bool SdlBackend::inject_key(std::string_view key_name, bool down) {
     const std::string name(key_name);
     const SDL_Keycode key = SDL_GetKeyFromName(name.c_str());

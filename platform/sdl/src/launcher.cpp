@@ -161,6 +161,8 @@ bool Session::start() {
 /// The window and the assets of the launcher: at the start and each time it comes back.
 void Session::show_launcher() {
     backend_->reset_assets();
+    // A game may have gone full screen (its player's options): the launcher is a window again.
+    backend_->apply_display(DisplaySettings{});
     backend_->resize(static_cast<int>(launcher_->game.manifest.window_width),
                      static_cast<int>(launcher_->game.manifest.window_height));
     for (const std::string& problem : game::load_atlases(launcher_->game, *backend_->renderer())) {
@@ -310,6 +312,11 @@ bool Session::play(std::uint32_t index) {
     PlayOptions play_options;
     if (options_->save_path_of) {
         play_options.save_path = options_->save_path_of(loaded.game.manifest.name);
+        const std::size_t slash = play_options.save_path.find_last_of("/\\");
+        if (slash != std::string::npos) {
+            play_options.settings_path = play_options.save_path.substr(0, slash + 1) +
+                                         "settings.txt";
+        }
     }
     result_.played.push_back(summary.name);
     const PlayResult played =

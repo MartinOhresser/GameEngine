@@ -291,6 +291,38 @@ void read_window(Checker& checker, const json::Value& root, Manifest& manifest) 
     read_window_adapt(checker, *object, manifest);
 }
 
+/// `settings`: the defaults of the player's options, {"display_mode": 2, "volume_music": 80}.
+/// A value is a whole number, true or false (1 or 0), or a text; a name is lower_snake_case.
+void read_settings(Checker& checker, const json::Value& root, Manifest& manifest) {
+    const json::Value* settings = root.find("settings");
+    if (settings == nullptr) {
+        return;
+    }
+    const json::Value* object = checker.object(*settings, "settings");
+    if (object == nullptr) {
+        return;
+    }
+    for (const auto& [key, value] : object->members()) {
+        const std::string path = join_path("settings", key);
+        if (!is_snake(key)) {
+            checker.error(path, "\"" + key +
+                                    "\" must be lower_snake_case (lowercase letters, digits, "
+                                    "underscores)");
+            continue;
+        }
+        if (value.is_int()) {
+            manifest.settings.emplace_back(key, std::to_string(value.as_int()));
+        } else if (value.is_bool()) {
+            manifest.settings.emplace_back(key, value.as_bool() ? "1" : "0");
+        } else if (value.is_string()) {
+            manifest.settings.emplace_back(key, value.as_string());
+        } else {
+            checker.error(path, "expected a whole number, true, false or a string, found " +
+                                    describe(value));
+        }
+    }
+}
+
 void read_modules(const Context& context, Checker& checker, const json::Value& root,
                   Manifest& manifest) {
     manifest.modules = checker.texts(root, "modules", "");
@@ -561,7 +593,7 @@ bool read_manifest(const Context& context, Checker& checker, const json::Value& 
                                          "modules",    "simulation",     "window",    "params",
                                          "lists",      "locale",         "strings",   "atlases",
                                          "prefabs",    "scenes",         "scenarios", "input",
-                                         "start_scene"});
+                                         "start_scene", "settings"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {
@@ -582,6 +614,7 @@ bool read_manifest(const Context& context, Checker& checker, const json::Value& 
     manifest.scene_files = read_file_list(checker, *object, "scenes");
     manifest.scenario_files = read_file_list(checker, *object, "scenarios");
     read_input_file(checker, *object, manifest);
+    read_settings(checker, *object, manifest);
     static_cast<void>(checker.name(*object, "start_scene", "", true, manifest.start_scene));
     return true;
 }

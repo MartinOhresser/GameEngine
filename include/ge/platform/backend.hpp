@@ -3,6 +3,7 @@
 #include "ge/app/app.hpp"
 #include "ge/app/audio.hpp"
 #include "ge/app/render.hpp"
+#include "ge/app/settings.hpp"
 #include "ge/platform/input_map.hpp"
 
 #include <chrono>
@@ -12,10 +13,30 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
 namespace ge::platform {
+
+/// How the game is shown on a computer (`app::setting::display_mode`).
+enum class DisplayMode : std::uint8_t {
+    Fullscreen = 0, ///< The screen itself takes the size asked for.
+    Windowed = 1,   ///< A window of the size asked for, with its border.
+    Borderless = 2, ///< A window without border over the whole screen, at the screen's size.
+};
+
+/// What the options of the player ask of the screen, as the loop gives it to the backend.
+struct DisplaySettings {
+    DisplayMode mode = DisplayMode::Windowed;
+    /// The size asked for, in pixels of the screen; 0 x 0: the screen's own size in full screen,
+    /// the game's size (made to fit the screen) in a window.
+    int width = 0;
+    int height = 0;
+    bool vsync = true;
+
+    friend bool operator==(const DisplaySettings&, const DisplaySettings&) = default;
+};
 
 /// What the game needs from a machine: input, time, a screen, a speaker.
 ///
@@ -90,7 +111,34 @@ public:
         error = "this backend plays no sound";
         return false;
     }
+
+    /// Shows the game as the player's options say: full screen, in a window or without border,
+    /// at a size, waiting for the screen's refresh or not. A phone always fills its screen.
+    /// Backends without a window ignore it and return false.
+    virtual bool apply_display(const DisplaySettings& display) {
+        (void)display;
+        return false;
+    }
+
+    /// The sizes the screen can take in full screen, largest first, each once; empty when the
+    /// backend has no screen.
+    [[nodiscard]] virtual std::vector<std::pair<int, int>> display_sizes() const { return {}; }
+
+    /// Waits this long (a little less is fine, never much more): how the loop keeps to the most
+    /// frames a second the player allowed.
+    virtual void wait(std::chrono::nanoseconds duration);
 };
+
+/// "1920 x 1080": how a size is written in `app::setting::display_size` and in the runtime list
+/// of the sizes of the screen.
+[[nodiscard]] std::string size_label(int width, int height);
+
+/// The size that `size_label` wrote; 0 x 0 when the text is not one.
+[[nodiscard]] std::pair<int, int> parse_size_label(std::string_view label);
+
+/// What the settings ask of the screen (`app::setting::display_mode`, `display_size`, `vsync`);
+/// a mode that is not 0, 1 or 2 is a window.
+[[nodiscard]] DisplaySettings display_settings_of(const app::Settings& settings);
 
 /// The drawing area of a game of `width` x `height` on a screen of `screen_width` x
 /// `screen_height` pixels, if it follows the screen: a game taller than wide keeps its width and
@@ -134,6 +182,23 @@ public:
         screen_height_ = height;
     }
     void reset_assets() override;
+    /// Remembers what it was asked to show (no screen), so tests can see it.
+    bool apply_display(const DisplaySettings& display) override {
+        display_ = display;
+        displays_ += 1;
+        return true;
+    }
+    [[nodiscard]] const DisplaySettings& display() const noexcept { return display_; }
+    /// How many times `apply_display` was called.
+    [[nodiscard]] int displays() const noexcept { return displays_; }
+    /// The sizes it pretends the screen offers (none until set).
+    void set_display_sizes(std::vector<std::pair<int, int>> sizes) { sizes_ = std::move(sizes); }
+    [[nodiscard]] std::vector<std::pair<int, int>> display_sizes() const override {
+        return sizes_;
+    }
+    /// Its clock moves by itself, a tick a frame: waiting adds up the time only.
+    void wait(std::chrono::nanoseconds duration) override { waited_ += duration; }
+    [[nodiscard]] std::chrono::nanoseconds waited() const noexcept { return waited_; }
     /// Remembers the names it was asked to load (it plays nothing, but accepts them).
     bool load_sound(const std::string& name, const std::string& path, std::string& error) override;
     [[nodiscard]] const std::vector<std::string>& sounds() const noexcept { return sounds_; }
@@ -151,6 +216,10 @@ private:
     int screen_width_ = 0;
     int screen_height_ = 0;
     int resets_ = 0;
+    DisplaySettings display_;
+    int displays_ = 0;
+    std::vector<std::pair<int, int>> sizes_;
+    std::chrono::nanoseconds waited_{0};
     std::vector<std::string> sounds_;
     std::int64_t step_ns_;
     std::uint64_t frames_;
@@ -177,6 +246,10 @@ struct LoopOptions {
     /// it is null: what a developer looks at to see what a game costs.
     std::ostream* stats = nullptr;
     std::uint32_t stats_every = 120;
+    /// Whether the player's options (`app::Settings`) decide how the game is shown: full screen
+    /// or not, size, vsync. Off when the caller fixed the window (a phone tried on a computer).
+    /// The frame rate, the keys and the rest of the options apply either way.
+    bool apply_display = true;
 };
 
 struct LoopResult {
@@ -194,6 +267,12 @@ struct LoopResult {
 /// into actions with `map`, then advances the game by the time that really
 /// passed. The backend's renderer and audio replace the app's. Game logic is
 /// unchanged by this: ticks stay fixed (see `App::advance`).
+///
+/// Between two frames it applies the player's options (`app::Settings`) whenever they change:
+/// the screen (`apply_display`), the most frames a second, and the keys (the player's keys
+/// replace those of `map`, see `rebound`). It fills the runtime list of the sizes of the screen,
+/// and when the game asks for a key (`Settings::request_capture`), it takes the next key or mouse
+/// button pressed, which the game does not see (Escape gives up).
 LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
                     const LoopOptions& options = {});
 
