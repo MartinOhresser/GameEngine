@@ -167,7 +167,8 @@
       "black_charge_test_finished",
       "jump_finished",
       "lands",
-      "leaves"
+      "leaves",
+      "hole_bites"
     ],
     "layer": [
       "hero",
@@ -404,7 +405,15 @@
       "jump_hole_hums",
       "space_music",
       "asteroid",
+      "asteroid_2",
+      "asteroid_3",
+      "asteroid_4",
       "asteroid_core",
+      "asteroid_2_core",
+      "asteroid_3_core",
+      "asteroid_4_core",
+      "wandering_hole",
+      "wandering_hole_2",
       "cloud_0",
       "cloud_1",
       "cloud_2",
@@ -658,7 +667,8 @@
     "scenarios/pause_options.json",
     "scenarios/space_music.json",
     "scenarios/skip_tutorial.json",
-    "scenarios/asteroid_landing.json"
+    "scenarios/asteroid_landing.json",
+    "scenarios/wandering_hole_bites.json"
   ],
   "start_scene": "title"
 }

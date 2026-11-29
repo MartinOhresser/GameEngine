@@ -1,0 +1,42 @@
+// A black hole wandering in space (phase 3.6): F9, the departure, the steps of space passed;
+// he stays where he is, and the black hole that drifts between the asteroids comes near him.
+// It draws him in (he does not steer), its heart drains his matter, he dies, and comes back
+// where space began, his reserves as they were then.
+{
+  "schema_version": 1,
+  "name": "wandering_hole_bites",
+  "scene": "tutorial",
+  "ticks": 7600,
+  "inputs": [
+    { "tick": 30, "action": "skip_tutorial", "value": 1 },
+    { "tick": 31, "action": "skip_tutorial", "value": 0 },
+    { "tick": 200, "action": "jump", "value": 1 },
+    { "tick": 700, "action": "jump", "value": 0 },
+    { "tick": 900, "action": "continue", "value": 1 },
+    { "tick": 901, "action": "continue", "value": 0 },
+    { "tick": 940, "action": "continue", "value": 1 },
+    { "tick": 941, "action": "continue", "value": 0 },
+    { "tick": 980, "action": "continue", "value": 1 },
+    { "tick": 981, "action": "continue", "value": 0 },
+    { "tick": 1020, "action": "continue", "value": 1 },
+    { "tick": 1021, "action": "continue", "value": 0 },
+    { "tick": 1060, "action": "continue", "value": 1 },
+    { "tick": 1061, "action": "continue", "value": 0 },
+    { "tick": 1100, "action": "continue", "value": 1 },
+    { "tick": 1101, "action": "continue", "value": 0 },
+    { "tick": 1140, "action": "continue", "value": 1 },
+    { "tick": 1141, "action": "continue", "value": 0 },
+    { "tick": 1180, "action": "continue", "value": 1 },
+    { "tick": 1181, "action": "continue", "value": 0 },
+    { "tick": 1220, "action": "continue", "value": 1 },
+    { "tick": 1221, "action": "continue", "value": 0 },
+  ],
+  "expect": [
+    { "at": 5800, "check": "hero.transform2d.Position.x == 1242.19873046875" },  // still
+    { "at": 6200, "check": "hero.transform2d.Position.y < -3550" },  // drawn toward it
+    { "at": 6600, "check": "wandering_hole.collision2d.Contacts.count == 1" },  // at its heart
+    { "at": 6600, "check": "dead.toggle.Toggle.on == true" },
+    "dead.toggle.Toggle.on == false",
+    "matter.reserve.Reserve.amount > 18",
+  ],
+}
