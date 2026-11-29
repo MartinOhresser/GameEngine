@@ -42,9 +42,13 @@ struct Collider {
     [[nodiscard]] friend bool operator==(const Collider&, const Collider&) = default;
 };
 
-/// The entity is pushed out of solid colliders (and loses the speed that went into them) instead of crossing them. Needs a Collider. Moves faster than its own size in one tick can jump over a thin wall: keep walls at least as thick as the fastest body travels per tick.
+/// The entity is pushed out of solid colliders (and loses the speed that went into them) instead of crossing them. Needs a Collider. Moves faster than its own size in one tick can jump over a thin wall: keep walls at least as thick as the fastest body travels per tick. With local, the sides of its Blocked are those of its own frame (its transform2d.Rotation): below is the ground under its feet wherever they point, on a round world (see gravity2d.Gravity.orient).
 struct Body {
-    void hash(::ge::Hasher& /*hasher*/) const {}
+    bool local = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(local);
+    }
 
     [[nodiscard]] friend bool operator==(const Body&, const Body&) = default;
 };
@@ -62,7 +66,7 @@ struct Contacts {
     [[nodiscard]] friend bool operator==(const Contacts&, const Contacts&) = default;
 };
 
-/// Filled in every tick for a Body: the sides on which a solid collider stopped it during that tick. below is a floor under it (it stands on something), above a ceiling, left and right a wall on that side. A body resting on a floor is pulled into it by gravity every tick and pushed back out, so below stays true while it stands. Put it on the bodies whose rules depend on it (a jump allowed only from the ground, a slide along a wall).
+/// Filled in every tick for a Body: the sides on which a solid collider stopped it during that tick. below is a floor under it (it stands on something), above a ceiling, left and right a wall on that side. A body resting on a floor is pulled into it by gravity every tick and pushed back out, so below stays true while it stands. Put it on the bodies whose rules depend on it (a jump allowed only from the ground, a slide along a wall). The sides are those of the world, or of the body's own frame when its Body is local.
 struct Blocked {
     bool below = false;
     bool above = false;

@@ -358,3 +358,22 @@ TEST_CASE("collision2d: with climb, a body steps up onto a low shape instead of 
     CHECK(climbed.y < 86.0F);
     CHECK(walk_against_low_wall(0.0F).x < 60.0F); // without climb: stopped against its end
 }
+
+TEST_CASE("collision2d: a local body names the sides of its own frame, on a Shape too") {
+    ge::app::App app = with_gravity();
+    collision2d::Shape disc;
+    disc.on = true;
+    disc.radius = 50.0F;
+    shape_at(app, 0.0F, 0.0F, disc);
+    // On the right of the disc, pulled toward it, turned so that its down points left.
+    const ge::ecs::Entity side = falling_body(app, 56.0F, 0.0F);
+    *app.world().get<ge::mod::gravity2d::Gravity>(side) =
+        ge::mod::gravity2d::Gravity{-600.0F, 0.0F};
+    CHECK(app.world().insert(side, transform2d::Rotation{90.0F}));
+    app.world().get<collision2d::Body>(side)->local = true;
+    app.run_frames(10);
+    const collision2d::Blocked& sides = *app.world().get<collision2d::Blocked>(side);
+    CHECK(sides.below);
+    CHECK(!sides.left);
+    CHECK(!sides.right);
+}

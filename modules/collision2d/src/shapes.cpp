@@ -1,5 +1,6 @@
 #include "ge/app/time.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
+#include "ge/mod/collision2d/sides.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
@@ -101,7 +102,8 @@ bool push_of(const Placed& at, const Box& box, float& push_x, float& push_y) {
     return true;
 }
 
-void stop(transform2d::Velocity& velocity, float push_x, float push_y, Blocked* blocked) {
+void stop(transform2d::Velocity& velocity, float push_x, float push_y, Blocked* blocked,
+          const transform2d::Frame& frame) {
     const float distance = length(push_x, push_y);
     const float nx = push_x / distance;
     const float ny = push_y / distance;
@@ -113,10 +115,7 @@ void stop(transform2d::Velocity& velocity, float push_x, float push_y, Blocked* 
     if (blocked == nullptr) {
         return;
     }
-    blocked->below = blocked->below || ny < -0.5F;
-    blocked->above = blocked->above || ny > 0.5F;
-    blocked->left = blocked->left || nx > 0.5F;
-    blocked->right = blocked->right || nx < -0.5F;
+    note_side(*blocked, frame, nx, ny);
 }
 
 /// Lifts a box that came against the side of a shape onto it when its top is no more than climb
@@ -200,7 +199,7 @@ void shapes(ecs::World& world) {
                 }
                 position.x += push_x;
                 position.y += push_y;
-                stop(velocity, push_x, push_y, blocked);
+                stop(velocity, push_x, push_y, blocked, sides_frame(world, entity));
             }
         });
 }

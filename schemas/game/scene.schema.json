@@ -52,6 +52,9 @@
                   },
                   "braking": {
                     "type": "number"
+                  },
+                  "local": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -546,7 +549,11 @@
               },
               "collision2d.Body": {
                 "type": "object",
-                "properties": {},
+                "properties": {
+                  "local": {
+                    "type": "boolean"
+                  }
+                },
                 "additionalProperties": false
               },
               "collision2d.Contacts": {
@@ -1098,6 +1105,27 @@
                     "type": "number"
                   },
                   "terminal_speed": {
+                    "type": "number"
+                  },
+                  "wells": {
+                    "type": "boolean"
+                  },
+                  "orient": {
+                    "type": "boolean"
+                  },
+                  "turn": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "gravity2d.Well": {
+                "type": "object",
+                "properties": {
+                  "strength": {
+                    "type": "number"
+                  },
+                  "reach": {
                     "type": "number"
                   }
                 },
@@ -1965,6 +1993,9 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "local": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false

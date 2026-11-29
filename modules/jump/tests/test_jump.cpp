@@ -251,3 +251,31 @@ TEST_CASE("jump: a fully charged jump goes highest, and wobbles") {
     CHECK(level.app.world().get<transform2d::Velocity>(level.hero)->y < -400.0F);
     CHECK(level.app.world().get<transform2d::Velocity>(level.hero)->x != 0.0F);
 }
+
+TEST_CASE("jump: a local jumper on a wall it falls toward stands on it and jumps away from it") {
+    ge::app::App app;
+    transform2d::install(app);
+    collision2d::install(app);
+    gravity2d::install(app);
+    jump::install(app);
+    // A wall (x -10..10) and a jumper pulled to the left, turned so that its down points left.
+    static_cast<void>(
+        spawn_box(app, 0.0F, 0.0F, collision2d::Collider{20.0F, 200.0F, 1U, 0xFFFFFFFFU, true}));
+    jump::Jumper jumper;
+    jumper.local = true;
+    const ge::ecs::Entity hero = spawn_jumper(app, 15.0F, 0.0F, jumper, 0.0F);
+    app.world().get<gravity2d::Gravity>(hero)->x = -1000.0F;
+    app.world().get<collision2d::Body>(hero)->local = true;
+    CHECK(app.world().insert(hero, transform2d::Rotation{90.0F}));
+    app.run_frames(3);
+    const collision2d::Blocked& sides = *app.world().get<collision2d::Blocked>(hero);
+    CHECK(sides.below); // the wall is under its feet
+    CHECK(!sides.left);
+    auto* input = app.world().resource<ge::app::ScriptedInput>();
+    input->add(3, "jump", 1.0F);
+    input->add(10, "jump", 0.0F);
+    app.run_frames(1);
+    CHECK(app.world().get<jump::Jumper>(hero)->jumps == 1U);
+    CHECK(app.world().get<transform2d::Velocity>(hero)->x > 300.0F); // away from the wall
+    CHECK(std::abs(app.world().get<transform2d::Velocity>(hero)->y) < 0.01F);
+}

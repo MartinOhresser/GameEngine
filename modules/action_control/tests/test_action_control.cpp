@@ -6,6 +6,8 @@
 
 #include "mini_test.hpp"
 
+#include <cmath>
+
 namespace {
 
 namespace action_control = ge::mod::action_control;
@@ -111,4 +113,24 @@ TEST_CASE("action_control: a Disabled entity is steered as if nothing were press
     CHECK(velocity_of(app, entity).x == 40.0F); // slowing down, the key still held
     app.run_frames(2);
     CHECK(velocity_of(app, entity).x == 0.0F);
+}
+
+TEST_CASE("action_control: a local entity steers along its own axes, keeping the other one") {
+    ge::app::App app;
+    transform2d::install(app);
+    action_control::install(app);
+    action_control::Controlled walker{100.0F};
+    walker.vertical = false;
+    walker.local = true;
+    const auto turned = spawn_controlled(app, walker);
+    // Turned a quarter: its right points down the screen, its down to the left.
+    CHECK(app.world().insert(turned, transform2d::Rotation{90.0F}));
+    app.world().get<transform2d::Velocity>(turned)->x = -50.0F; // falling to its down
+    const auto upright = spawn_controlled(app, walker);         // no Rotation: the world's axes
+    app.world().resource<ge::app::Actions>()->set("move_x", 1.0F);
+    app.run_frames(1);
+    const transform2d::Velocity moved = velocity_of(app, turned);
+    CHECK(std::abs(moved.x - -50.0F) < 0.01F); // its fall is kept
+    CHECK(std::abs(moved.y - 100.0F) < 0.01F); // it walks along its right
+    CHECK(std::abs(velocity_of(app, upright).x - 100.0F) < 0.01F);
 }
