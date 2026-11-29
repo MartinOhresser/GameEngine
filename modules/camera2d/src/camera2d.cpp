@@ -30,6 +30,7 @@ float limited(float now, float next, bool smaller_only, bool bigger_only) {
 struct Target {
     transform2d::Position position;
     float speed_x = 0.0F;
+    float angle = 0.0F; ///< its transform2d.Rotation, 0 without one
 };
 
 /// The first CameraTarget (the oldest one), with its Velocity when it has one.
@@ -39,7 +40,9 @@ std::optional<Target> first_target(ecs::World& world) {
         [&](ecs::Entity entity, const CameraTarget&, const transform2d::Position& position) {
             if (!found) {
                 const auto* velocity = world.get<transform2d::Velocity>(entity);
-                found = Target{position, velocity != nullptr ? velocity->x : 0.0F};
+                const auto* rotation = world.get<transform2d::Rotation>(entity);
+                found = Target{position, velocity != nullptr ? velocity->x : 0.0F,
+                               rotation != nullptr ? rotation->angle : 0.0F};
             }
         });
     return found;
@@ -72,6 +75,25 @@ float bounded(float centre, float half, float low, float high) {
 float shaken(float seconds, float speed, float phase) {
     const float a = seconds * speed * 2.0F * std::numbers::pi_v<float>;
     return (0.6F * std::sin(a + phase)) + (0.4F * std::sin((2.37F * a) + (1.9F * phase)));
+}
+
+/// The camera's angle a share of the shortest way round toward the target's.
+void turn_toward(Camera* camera, float angle, float share) {
+    if (camera == nullptr) {
+        return;
+    }
+    const float gap = std::remainder(angle - camera->angle, 360.0F);
+    camera->angle = std::remainder(camera->angle + (gap * std::clamp(share, 0.0F, 1.0F)), 360.0F);
+}
+
+/// Every Camera that turns (CameraFollow.turn) follows the target's angle.
+void turn_cameras(ecs::World& world, float angle) {
+    world.each<const CameraFollow, Camera>(
+        [angle](ecs::Entity, const CameraFollow& follow, Camera& camera) {
+            if (follow.turn) {
+                turn_toward(&camera, angle, follow.turn_share);
+            }
+        });
 }
 
 /// Speeds below this (units per second) are standing still for the look-ahead.
@@ -114,6 +136,7 @@ void follow(ecs::World& world) {
                     bounded(position.y, half_height, follow.bound_top, follow.bound_bottom);
             }
         });
+    turn_cameras(world, target->angle);
 }
 
 void settle(ecs::World& world) {
@@ -170,7 +193,7 @@ void apply(ecs::World& world) {
                     position.x += shake->strength * shaken(seconds, shake->speed, 0.0F);
                     position.y += shake->strength * shaken(seconds, shake->speed, 2.1F);
                 }
-                view = {position.x, position.y, camera.zoom};
+                view = {position.x, position.y, camera.zoom, camera.angle};
                 backend->renderer().set_camera(view);
             }
         });

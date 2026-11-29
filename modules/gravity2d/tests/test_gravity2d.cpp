@@ -164,3 +164,20 @@ TEST_CASE("gravity2d: a Disabled Well pulls nothing, and one out of reach neithe
     CHECK(near(app.world().get<transform2d::Velocity>(body)->x, 0.0F));
     CHECK(near(speed_y(app, body), 0.0F));
 }
+
+TEST_CASE("gravity2d: pulled tells a Well pulls; without one, an oriented body turns upright") {
+    auto app = game();
+    const auto well = well_at(app, 0.0F, 0.0F, gravity2d::Well{100.0F, 150.0F});
+    gravity2d::Gravity turning{0.0F, 0.0F, 0.0F};
+    turning.orient = true;
+    turning.turn = 100.0F; // 10 degrees a tick
+    const auto body = faller(app, 100.0F, 0.0F, turning);
+    CHECK(app.world().insert(body, transform2d::Rotation{0.0F}));
+    app.run_frames(1);
+    CHECK(app.world().get<gravity2d::Gravity>(body)->pulled);
+    CHECK(app.world().insert(well, transform2d::Disabled{}));
+    app.world().get<transform2d::Rotation>(body)->angle = 25.0F;
+    app.run_frames(1);
+    CHECK(!app.world().get<gravity2d::Gravity>(body)->pulled);
+    CHECK(near(app.world().get<transform2d::Rotation>(body)->angle, 15.0F));
+}

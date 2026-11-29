@@ -361,6 +361,9 @@
                 "properties": {
                   "zoom": {
                     "type": "number"
+                  },
+                  "angle": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -422,6 +425,12 @@
                     "type": "number"
                   },
                   "bound_bottom": {
+                    "type": "number"
+                  },
+                  "turn": {
+                    "type": "boolean"
+                  },
+                  "turn_share": {
                     "type": "number"
                   }
                 },
@@ -1115,6 +1124,9 @@
                   },
                   "turn": {
                     "type": "number"
+                  },
+                  "pulled": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false

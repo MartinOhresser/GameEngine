@@ -464,3 +464,15 @@ TEST_CASE("terrain2d: a local body walks all the way around a round terrain, on 
     CHECK(round.nearest > 125.0F);  // never inside it (its feet stay on the edge, radius 128)
     CHECK(round.furthest < 150.0F); // never off it
 }
+
+TEST_CASE("terrain2d: a terrain whose entity moves takes its cells along") {
+    ge::app::App app = game();
+    const ge::ecs::Entity land = ground(app);
+    app.run_frames(1);
+    app.world().get<transform2d::Position>(land)->x = 1000.0F;
+    app.run_frames(1);
+    const terrain2d::Grid& grid = app.world().resource<terrain2d::Cells>()->grids.begin()->second;
+    CHECK(grid.x == 1000.0F);
+    CHECK(grid.at(grid.column_of(1100.0F), grid.row_of(200.0F)));               // its ground, moved
+    CHECK(app.world().get<terrain2d::Terrain>(land)->solid_cells == 64U * 16U); // not remade
+}

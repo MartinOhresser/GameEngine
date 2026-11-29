@@ -165,7 +165,9 @@
       "orbit_test_ok",
       "black_finished",
       "black_charge_test_finished",
-      "jump_finished"
+      "jump_finished",
+      "lands",
+      "leaves"
     ],
     "layer": [
       "hero",
@@ -401,6 +403,8 @@
       "demo_dig_hums",
       "jump_hole_hums",
       "space_music",
+      "asteroid",
+      "asteroid_core",
       "cloud_0",
       "cloud_1",
       "cloud_2",
@@ -653,7 +657,8 @@
     "scenarios/controls_page.json",
     "scenarios/pause_options.json",
     "scenarios/space_music.json",
-    "scenarios/skip_tutorial.json"
+    "scenarios/skip_tutorial.json",
+    "scenarios/asteroid_landing.json"
   ],
   "start_scene": "title"
 }

@@ -3806,6 +3806,7 @@
         "transform2d.Velocity": {
           "y": 0
         },
+        "transform2d.Rotation": {},
         "collision2d.Collider": {
           "width": 34,
           "height": 84,
@@ -3896,6 +3897,8 @@
           "stiffness": 0.06,
           "dead_x": 30,
           "dead_y": 60,
+          "turn": true,
+          "turn_share": 0.08,
           "offset_y": -40,
           "look_ahead": 0.25,
           "bounded": true,
@@ -21486,6 +21489,440 @@
           "v1": 230,
           "start": "orbit_test_done"
         }
+      }
+    },
+    {
+      "name": "asteroid",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 100,
+          "rows": 100,
+          "cell": 8,
+          "layer": [
+            "ground"
+          ],
+          "surface": 5.0,
+          "crumble": 0,
+          "stick": true,
+          "smooth": 2,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 11,
+          "climb": 8
+        },
+        "terrain2d.Look": {
+          "layer": 0,
+          "pixels": 6,
+          "red": 12,
+          "green": 12,
+          "blue": 14,
+          "top_red": 176,
+          "top_green": 180,
+          "top_blue": 190,
+          "lip": 10,
+          "grain": 0.08,
+          "smooth": 2
+        },
+        "tag.Tag": {
+          "tag": "asteroid"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": 1800.0,
+          "offset_y": -1400.0,
+          "stiffness": 0
+        }
+      }
+    },
+    {
+      "name": "asteroid_core",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "tag.Tag": {
+          "tag": "asteroid_core"
+        },
+        "follow2d.Follow": {
+          "target": "asteroid",
+          "offset_x": 400.0,
+          "offset_y": 400.0,
+          "stiffness": 1
+        },
+        "gravity2d.Well": {
+          "strength": 1200,
+          "reach": 720
+        },
+        "light2d.Light": {
+          "radius": 576.0,
+          "red": 200,
+          "green": 210,
+          "blue": 230,
+          "intensity": 0.35
+        }
+      }
+    },
+    {
+      "name": "asteroid_follows",
+      "components": {
+        "rules.OnAction": {
+          "action": "departure_done",
+          "source": "asteroid",
+          "field": "follow2d.Follow.stiffness",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "asteroid_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "in_orbit",
+          "source": "asteroid",
+          "field": "follow2d.Follow.stiffness",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "space_wells",
+      "components": {
+        "rules.OnAction": {
+          "action": "in_orbit",
+          "source": "hero",
+          "field": "gravity2d.Gravity.wells",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "space_orient",
+      "components": {
+        "rules.OnAction": {
+          "action": "in_orbit",
+          "source": "hero",
+          "field": "gravity2d.Gravity.orient",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "space_turn",
+      "components": {
+        "rules.OnAction": {
+          "action": "in_orbit",
+          "source": "hero",
+          "field": "gravity2d.Gravity.turn",
+          "value": 240
+        }
+      }
+    },
+    {
+      "name": "space_box_w",
+      "components": {
+        "rules.OnAction": {
+          "action": "in_orbit",
+          "source": "hero",
+          "field": "collision2d.Collider.width",
+          "value": 40
+        }
+      }
+    },
+    {
+      "name": "space_box_h",
+      "components": {
+        "rules.OnAction": {
+          "action": "in_orbit",
+          "source": "hero",
+          "field": "collision2d.Collider.height",
+          "value": 40
+        }
+      }
+    },
+    {
+      "name": "space_pivot",
+      "components": {
+        "rules.OnAction": {
+          "action": "in_orbit",
+          "source": "hero",
+          "field": "sprite2d.Sprite.pivot_y",
+          "value": 0.671875
+        }
+      }
+    },
+    {
+      "name": "lands_walks",
+      "components": {
+        "rules.OnAction": {
+          "action": "lands",
+          "source": "hero",
+          "field": "action_control.Controlled.vertical",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "lands_local",
+      "components": {
+        "rules.OnAction": {
+          "action": "lands",
+          "source": "hero",
+          "field": "action_control.Controlled.local",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "lands_speed",
+      "components": {
+        "rules.OnAction": {
+          "action": "lands",
+          "source": "hero",
+          "field": "action_control.Controlled.speed",
+          "value": 240
+        }
+      }
+    },
+    {
+      "name": "lands_start",
+      "components": {
+        "rules.OnAction": {
+          "action": "lands",
+          "source": "hero",
+          "field": "action_control.Controlled.acceleration",
+          "value": 1600
+        }
+      }
+    },
+    {
+      "name": "lands_stop",
+      "components": {
+        "rules.OnAction": {
+          "action": "lands",
+          "source": "hero",
+          "field": "action_control.Controlled.braking",
+          "value": 2400
+        }
+      }
+    },
+    {
+      "name": "lands_jump",
+      "components": {
+        "rules.OnAction": {
+          "action": "lands",
+          "source": "hero",
+          "field": "jump.Jumper.action",
+          "value": 2
+        }
+      }
+    },
+    {
+      "name": "lands_jump_local",
+      "components": {
+        "rules.OnAction": {
+          "action": "lands",
+          "source": "hero",
+          "field": "jump.Jumper.local",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "lands_body",
+      "components": {
+        "rules.OnAction": {
+          "action": "lands",
+          "source": "hero",
+          "field": "collision2d.Body.local",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "lands_clips",
+      "components": {
+        "rules.OnAction": {
+          "action": "lands",
+          "source": "hero",
+          "field": "sprite2d.Animator.set",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "leaves_flies",
+      "components": {
+        "rules.OnAction": {
+          "action": "leaves",
+          "source": "hero",
+          "field": "action_control.Controlled.vertical",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "leaves_local",
+      "components": {
+        "rules.OnAction": {
+          "action": "leaves",
+          "source": "hero",
+          "field": "action_control.Controlled.local",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "leaves_speed",
+      "components": {
+        "rules.OnAction": {
+          "action": "leaves",
+          "source": "hero",
+          "field": "action_control.Controlled.speed",
+          "value": 220
+        }
+      }
+    },
+    {
+      "name": "leaves_start",
+      "components": {
+        "rules.OnAction": {
+          "action": "leaves",
+          "source": "hero",
+          "field": "action_control.Controlled.acceleration",
+          "value": 260
+        }
+      }
+    },
+    {
+      "name": "leaves_stop",
+      "components": {
+        "rules.OnAction": {
+          "action": "leaves",
+          "source": "hero",
+          "field": "action_control.Controlled.braking",
+          "value": 70
+        }
+      }
+    },
+    {
+      "name": "leaves_jump",
+      "components": {
+        "rules.OnAction": {
+          "action": "leaves",
+          "source": "hero",
+          "field": "jump.Jumper.action",
+          "value": 14
+        }
+      }
+    },
+    {
+      "name": "leaves_jump_local",
+      "components": {
+        "rules.OnAction": {
+          "action": "leaves",
+          "source": "hero",
+          "field": "jump.Jumper.local",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "leaves_body",
+      "components": {
+        "rules.OnAction": {
+          "action": "leaves",
+          "source": "hero",
+          "field": "collision2d.Body.local",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "leaves_clips",
+      "components": {
+        "rules.OnAction": {
+          "action": "leaves",
+          "source": "hero",
+          "field": "sprite2d.Animator.set",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "lands_hole",
+      "components": {
+        "rules.OnAction": {
+          "action": "lands",
+          "source": "space_hole",
+          "field": "sprite2d.Sprite.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "lands_hold",
+      "components": {
+        "rules.OnAction": {
+          "action": "lands",
+          "source": "hold",
+          "field": "transform2d.Position.x",
+          "value": -100000
+        }
+      }
+    },
+    {
+      "name": "leaves_hole",
+      "components": {
+        "rules.OnAction": {
+          "action": "leaves",
+          "source": "space_hole",
+          "field": "sprite2d.Sprite.alpha",
+          "value": 255
+        }
+      }
+    },
+    {
+      "name": "lands_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "hero",
+          "own": false,
+          "field": "gravity2d.Gravity.pulled",
+          "min": 1,
+          "action": "lands"
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "orbit",
+            "orbit_test"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "leaves_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "hero",
+          "own": false,
+          "field": "gravity2d.Gravity.pulled",
+          "max": 0,
+          "action": "leaves"
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "orbit",
+            "orbit_test"
+          ]
+        },
+        "transform2d.Disabled": {}
       }
     },
     {

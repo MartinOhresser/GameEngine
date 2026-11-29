@@ -20,6 +20,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     for (const ::ge::app::FieldValue& field : values) {
         if (field.name == "zoom") {
             component.zoom = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "angle") {
+            component.angle = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -33,6 +35,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "zoom") {
         return ::ge::app::Scalar{static_cast<double>(component->zoom)};
+    }
+    if (field == "angle") {
+        return ::ge::app::Scalar{static_cast<double>(component->angle)};
     }
     return std::nullopt;
 }
@@ -48,10 +53,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->zoom = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "angle") {
+        component->angle = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 1> component_0_fields{{{"zoom", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 2> component_0_fields{{{"zoom", "f32", "", false}, {"angle", "f32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -118,6 +127,10 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.bound_right = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "bound_bottom") {
             component.bound_bottom = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "turn") {
+            component.turn = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "turn_share") {
+            component.turn_share = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -179,6 +192,12 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     }
     if (field == "bound_bottom") {
         return ::ge::app::Scalar{static_cast<double>(component->bound_bottom)};
+    }
+    if (field == "turn") {
+        return ::ge::app::Scalar{static_cast<bool>(component->turn)};
+    }
+    if (field == "turn_share") {
+        return ::ge::app::Scalar{static_cast<double>(component->turn_share)};
     }
     return std::nullopt;
 }
@@ -258,10 +277,18 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->bound_bottom = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "turn") {
+        component->turn = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "turn_share") {
+        component->turn_share = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 17> component_2_fields{{{"stiffness", "f32", "", false}, {"follow_x", "bool", "", false}, {"follow_y", "bool", "", false}, {"offset_y", "f32", "", false}, {"only_up", "bool", "", false}, {"offset_x", "f32", "", false}, {"only_down", "bool", "", false}, {"only_left", "bool", "", false}, {"only_right", "bool", "", false}, {"dead_x", "f32", "", false}, {"dead_y", "f32", "", false}, {"look_ahead", "f32", "", false}, {"bounded", "bool", "", false}, {"bound_left", "f32", "", false}, {"bound_top", "f32", "", false}, {"bound_right", "f32", "", false}, {"bound_bottom", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 19> component_2_fields{{{"stiffness", "f32", "", false}, {"follow_x", "bool", "", false}, {"follow_y", "bool", "", false}, {"offset_y", "f32", "", false}, {"only_up", "bool", "", false}, {"offset_x", "f32", "", false}, {"only_down", "bool", "", false}, {"only_left", "bool", "", false}, {"only_right", "bool", "", false}, {"dead_x", "f32", "", false}, {"dead_y", "f32", "", false}, {"look_ahead", "f32", "", false}, {"bounded", "bool", "", false}, {"bound_left", "f32", "", false}, {"bound_top", "f32", "", false}, {"bound_right", "f32", "", false}, {"bound_bottom", "f32", "", false}, {"turn", "bool", "", false}, {"turn_share", "f32", "", false}}};
 
 void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -433,8 +460,8 @@ constexpr std::array<::ge::app::FieldInfo, 9> component_4_fields{{{"width", "f32
 
 constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Camera", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"CameraTarget", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"CameraFollow", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"CameraShake", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"CameraFit", false, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
 
-constexpr std::array<std::string_view, 4> system_0_reads{"camera2d.CameraFollow", "camera2d.CameraTarget", "camera2d.Camera", "transform2d.Velocity"};
-constexpr std::array<std::string_view, 1> system_0_writes{"transform2d.Position"};
+constexpr std::array<std::string_view, 5> system_0_reads{"camera2d.CameraFollow", "camera2d.CameraTarget", "camera2d.Camera", "transform2d.Velocity", "transform2d.Rotation"};
+constexpr std::array<std::string_view, 2> system_0_writes{"transform2d.Position", "camera2d.Camera"};
 constexpr std::array<std::string_view, 3> system_1_reads{"camera2d.Camera", "camera2d.CameraShake", "transform2d.Position"};
 constexpr std::array<std::string_view, 0> system_1_writes{};
 constexpr std::array<std::string_view, 0> system_2_reads{};

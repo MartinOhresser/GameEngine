@@ -832,6 +832,7 @@
         "transform2d.Velocity": {
           "y": 0
         },
+        "transform2d.Rotation": {},
         "collision2d.Collider": {
           "width": 34,
           "height": 84,
@@ -920,6 +921,8 @@
           "stiffness": 0.06,
           "dead_x": 30,
           "dead_y": 60,
+          "turn": true,
+          "turn_share": 0.08,
           "offset_y": -40,
           "look_ahead": 0.25,
           "bounded": true,

@@ -1,4 +1,5 @@
 #include "ge/app/input.hpp"
+#include "ge/app/render.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/mod/aim2d/aim2d.gen.hpp"
@@ -22,6 +23,7 @@ struct View {
     float x = 0.0F;
     float y = 0.0F;
     float zoom = 1.0F;
+    float angle = 0.0F;
     float width = 0.0F;
     float height = 0.0F;
 
@@ -38,6 +40,7 @@ struct View {
                     x = position.x;
                     y = position.y;
                     zoom = camera.zoom > 0.0F ? camera.zoom : 1.0F;
+                    angle = camera.angle;
                 }
             });
     }
@@ -47,8 +50,11 @@ struct View {
         if (!has_camera) {
             return; // without a camera, one unit is one pixel from the top left corner
         }
-        px = (px - width / 2.0F) / zoom + x;
-        py = (py - height / 2.0F) / zoom + y;
+        px -= width / 2.0F;
+        py -= height / 2.0F;
+        app::CameraView{x, y, zoom, angle}.screen_to_world(px, py);
+        px += x;
+        py += y;
     }
 };
 

@@ -81,10 +81,9 @@ void fall_toward(const Fall& fall, float terminal, float step, transform2d::Velo
 /// Turns the Rotation so that the entity's down points along the fall, by at most most degrees
 /// (0 or less: at once), the shortest way.
 void orient(transform2d::Rotation& rotation, const Fall& fall, float most) {
-    if (fall.strength <= 0.0F) {
-        return;
-    }
-    const float wanted = transform2d::angle_down_to(fall.dir_x, fall.dir_y);
+    // Nothing pulls it: back upright.
+    const float wanted =
+        fall.strength <= 0.0F ? 0.0F : transform2d::angle_down_to(fall.dir_x, fall.dir_y);
     float gap = std::remainder(wanted - rotation.angle, 360.0F); // from -180 to 180
     if (most > 0.0F) {
         gap = std::clamp(gap, -most, most);
@@ -108,8 +107,8 @@ std::vector<WellAt> wells_of(ecs::World& world) {
 void pull(ecs::World& world) {
     const float step = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
     const std::vector<WellAt> wells = wells_of(world);
-    world.each<const Gravity, transform2d::Velocity>(
-        [&](ecs::Entity entity, const Gravity& gravity, transform2d::Velocity& velocity) {
+    world.each<Gravity, transform2d::Velocity>(
+        [&](ecs::Entity entity, Gravity& gravity, transform2d::Velocity& velocity) {
             // An entity slowed on its own (transform2d.SpeedScale) falls as slowly as it moves.
             const auto* own = world.get<transform2d::SpeedScale>(entity);
             const float scaled = own == nullptr ? step : step * own->factor;
@@ -118,6 +117,7 @@ void pull(ecs::World& world) {
                 gravity.wells && at != nullptr) {
                 fall = toward_wells(wells, at->x, at->y);
             }
+            gravity.pulled = fall.to_well;
             if (fall.to_well) {
                 fall_toward(fall, gravity.terminal_speed, scaled, velocity);
             } else {

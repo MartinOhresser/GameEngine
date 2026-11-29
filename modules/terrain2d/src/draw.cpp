@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstdint>
 #include <map>
+#include <numbers>
 #include <vector>
 
 namespace ge::mod::terrain2d {
@@ -284,8 +285,14 @@ Window window_of(const ecs::World& world, const Grid& grid, const Drawn& drawn) 
         return window;
     }
     const float span = static_cast<float>(part_cells) * grid.cell;
-    const float half_w = static_cast<float>(viewport->width) / (2.0F * view->zoom);
-    const float half_h = static_cast<float>(viewport->height) / (2.0F * view->zoom);
+    const float screen_w = static_cast<float>(viewport->width) / (2.0F * view->zoom);
+    const float screen_h = static_cast<float>(viewport->height) / (2.0F * view->zoom);
+    // A turned view sees a turned rectangle: the box around it.
+    const double radians = static_cast<double>(view->angle) * std::numbers::pi / 180.0;
+    const auto c = static_cast<float>(std::abs(std::cos(radians)));
+    const auto s = static_cast<float>(std::abs(std::sin(radians)));
+    const float half_w = (c * screen_w) + (s * screen_h);
+    const float half_h = (s * screen_w) + (c * screen_h);
     const auto part_at = [span](float at, float origin) {
         return static_cast<std::int64_t>(std::floor((at - origin) / span));
     };
