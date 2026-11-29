@@ -298,3 +298,23 @@ TEST_CASE("loadout: a combo without by_hands is made by its shortcut only") {
     CHECK(table.working(cloud));
     CHECK(!table.working(flame));
 }
+
+TEST_CASE("loadout: a combo unlocked itself is made by its shortcut, its parts locked") {
+    Table table(0b0000U);
+    const ge::ecs::Entity mix = table.app.world().spawn();
+    CHECK(table.app.world().insert(mix, loadout::Combo{fire, ice, steam}));
+    table.rules().unlocked = 1U << steam; // the steam alone: neither fire nor ice
+    table.app.world().insert_resource(ge::app::ActionNames{{"left", "right", "change", "gather"}});
+    const ge::ecs::Entity key = table.app.world().spawn();
+    CHECK(table.app.world().insert(key, loadout::Shortcut{3U, fire, ice}));
+    const ge::ecs::Entity cloud = table.ability(steam);
+    const ge::ecs::Entity flame = table.ability(fire);
+    table.set("gather", 1.0F);
+    table.run(2);
+    CHECK(table.working(cloud));
+    CHECK(!table.working(flame));
+    table.set("gather", 0.0F);
+    table.set("left", 1.0F); // fire alone stays locked
+    table.run(2);
+    CHECK(!table.working(flame));
+}

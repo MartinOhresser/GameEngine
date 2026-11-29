@@ -13,8 +13,8 @@
     { "tick": 60, "action": "harvest", "value": 0 },
   ],
   "expect": [
-    { "at": 10, "check": "hand_left.loadout.Slot.item == 0" },
-    { "at": 10, "check": "hand_right.loadout.Slot.item == 1" },
+    { "at": 10, "check": "hand_left.loadout.Slot.item == 1" },
+    { "at": 10, "check": "hand_right.loadout.Slot.item == 0" },
     { "at": 10, "check": "harvest_bubble.loadout.Ability.active == true" },
     { "at": 50, "check": "fossil_1 gone" },
     { "at": 50, "check": "harvest_bubble.attractor2d.Attractor.pending == 15" },

@@ -6135,8 +6135,8 @@
         },
         "loadout.Shortcut": {
           "action": "locked",
-          "first": "black",
-          "second": "white"
+          "first": "white",
+          "second": "black"
         }
       }
     },
@@ -21128,7 +21128,7 @@
           "action": "departure_done",
           "source": "kit",
           "field": "loadout.Kit.unlocked",
-          "value": 0
+          "value": 512
         }
       }
     },
@@ -22716,7 +22716,7 @@
           "action": "lands",
           "source": "kit",
           "field": "loadout.Kit.unlocked",
-          "value": 3
+          "value": 515
         }
       }
     },
@@ -22727,7 +22727,7 @@
           "action": "leaves",
           "source": "kit",
           "field": "loadout.Kit.unlocked",
-          "value": 0
+          "value": 512
         }
       }
     },
