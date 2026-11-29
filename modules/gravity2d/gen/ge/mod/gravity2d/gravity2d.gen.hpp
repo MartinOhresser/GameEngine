@@ -11,22 +11,41 @@
 
 namespace ge::mod::gravity2d {
 
-/// Adds x and y (world units per second, per second) to the entity's Velocity every tick. terminal_speed, when it is not 0, is the fastest the entity may fall along each axis that gravity pulls on, in units per second: a falling body stops speeding up there (the speed in the other direction, a jump upwards, is not limited).
+/// Adds x and y (world units per second, per second) to the entity's Velocity every tick. terminal_speed, when it is not 0, is the fastest the entity may fall along each axis that gravity pulls on, in units per second: a falling body stops speeding up there (the speed in the other direction, a jump upwards, is not limited). With wells, the entity falls toward the nearest Well that reaches it instead (at that Well's strength, terminal_speed then limiting the speed toward it), and by x and y when none does. With orient, its transform2d.Rotation turns so that its own down points the way it falls (toward the Well, or along x and y), by at most turn degrees a second (0: at once): a body that walks around a round world stands on it everywhere (see action_control.Controlled.local, jump.Jumper.local and collision2d.Body.local).
 struct Gravity {
     float x = 0.0F;
     float y = 900.0F;
     float terminal_speed = 0.0F;
+    bool wells = false;
+    bool orient = false;
+    float turn = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(x);
         hasher.add(y);
         hasher.add(terminal_speed);
+        hasher.add(wells);
+        hasher.add(orient);
+        hasher.add(turn);
     }
 
     [[nodiscard]] friend bool operator==(const Gravity&, const Gravity&) = default;
 };
 
-/// Speeds up the Velocity of every Gravity entity by its gravity times the tick duration (and the transform2d speed_scale and WorldSpeed, and the entity's own transform2d.SpeedScale), then applies the terminal speed. Runs before transform2d.integrate, so a body that was thrown moves the very tick it is thrown.
+/// Pulls the entities whose Gravity has wells toward its Position, by strength (world units per second, per second), when they are no further than reach from it (0: at any distance). Of several Wells, an entity falls toward the nearest one that reaches it (the oldest one on a tie). A transform2d.Disabled Well pulls nothing.
+struct Well {
+    float strength = 900.0F;
+    float reach = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(strength);
+        hasher.add(reach);
+    }
+
+    [[nodiscard]] friend bool operator==(const Well&, const Well&) = default;
+};
+
+/// Speeds up the Velocity of every Gravity entity by its gravity (or the pull of its Well) times the tick duration (and the transform2d speed_scale and WorldSpeed, and the entity's own transform2d.SpeedScale), then applies the terminal speed, and turns the Rotation of those that orient. Runs before transform2d.integrate, so a body that was thrown moves the very tick it is thrown.
 /// Runs in FixedUpdate.
 void pull(::ge::ecs::World& world);
 

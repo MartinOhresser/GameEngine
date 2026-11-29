@@ -11,7 +11,7 @@
 
 namespace ge::mod::action_control {
 
-/// The entity's Velocity follows the actions action_x and action_y (move_x and move_y when they are none), multiplied by speed. horizontal and vertical turn an axis off: the entity then leaves that part of its Velocity alone (a jumper steered left and right keeps vertical false, so gravity decides how it moves up and down). acceleration, when it is more than 0, makes the speed reach the asked one gradually instead of at once: it changes by at most acceleration units per second, every second (a character that takes a few steps to reach full speed). braking is the same when the speed has to go down or turn around (the action let go, or pushed the other way); 0 uses acceleration. A transform2d.Disabled entity is steered as if nothing were pressed: it slows to a stop (a character during a cutscene).
+/// The entity's Velocity follows the actions action_x and action_y (move_x and move_y when they are none), multiplied by speed. horizontal and vertical turn an axis off: the entity then leaves that part of its Velocity alone (a jumper steered left and right keeps vertical false, so gravity decides how it moves up and down). acceleration, when it is more than 0, makes the speed reach the asked one gradually instead of at once: it changes by at most acceleration units per second, every second (a character that takes a few steps to reach full speed). braking is the same when the speed has to go down or turn around (the action let go, or pushed the other way); 0 uses acceleration. A transform2d.Disabled entity is steered as if nothing were pressed: it slows to a stop (a character during a cutscene). With local, the two actions steer along the entity's own axes (its transform2d.Rotation): the horizontal one along its right, the vertical one along its down, and what the other axis holds (a fall, a jump) is kept; a body that walks around a round world (see gravity2d.Gravity.orient) walks along its ground.
 struct Controlled {
     float speed = 100.0F;
     bool horizontal = true;
@@ -20,6 +20,7 @@ struct Controlled {
     std::uint32_t action_y = 4294967295U;
     float acceleration = 0.0F;
     float braking = 0.0F;
+    bool local = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(speed);
@@ -29,6 +30,7 @@ struct Controlled {
         hasher.add(action_y);
         hasher.add(acceleration);
         hasher.add(braking);
+        hasher.add(local);
     }
 
     [[nodiscard]] friend bool operator==(const Controlled&, const Controlled&) = default;

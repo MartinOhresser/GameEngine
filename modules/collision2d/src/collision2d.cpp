@@ -1,5 +1,6 @@
 #include "ge/app/time.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
+#include "ge/mod/collision2d/sides.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
@@ -90,7 +91,7 @@ void push_out(ecs::World& world, Box& body, const Box& wall) {
         const float shift = left < right ? -left : right;
         if (blocked != nullptr) {
             // Pushed to the left: the wall is on the right.
-            (shift < 0.0F ? blocked->right : blocked->left) = true;
+            note_side(*blocked, sides_frame(world, body.entity), shift < 0.0F ? -1.0F : 1.0F, 0.0F);
         }
         position->x += shift;
         body.min_x += shift;
@@ -102,7 +103,7 @@ void push_out(ecs::World& world, Box& body, const Box& wall) {
         const float shift = up < down ? -up : down;
         if (blocked != nullptr) {
             // Pushed up (y grows downwards): the floor is below.
-            (shift < 0.0F ? blocked->below : blocked->above) = true;
+            note_side(*blocked, sides_frame(world, body.entity), 0.0F, shift < 0.0F ? -1.0F : 1.0F);
         }
         position->y += shift;
         body.min_y += shift;
@@ -143,7 +144,8 @@ void after_push(ecs::World& world, ecs::Entity body, float push, float moved, fl
     auto* velocity = world.get<transform2d::Velocity>(body);
     if (moved == 0.0F) {
         if (auto* blocked = world.get<Blocked>(body); blocked != nullptr) {
-            (push > 0.0F ? blocked->right : blocked->left) = true;
+            // Stopped while pushing to the right: the crate is on its right.
+            note_side(*blocked, sides_frame(world, body), push > 0.0F ? -1.0F : 1.0F, 0.0F);
         }
         if (velocity != nullptr && velocity->x * push > 0.0F) {
             velocity->x = 0.0F;

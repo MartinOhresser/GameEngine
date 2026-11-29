@@ -1,9 +1,12 @@
 #include "ge/app/time.hpp"
 #include "ge/mod/gravity2d/gravity2d.gen.hpp"
+#include "ge/mod/transform2d/frame.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/transform2d/world_speed.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <vector>
 
 namespace ge::mod::gravity2d {
 
@@ -22,18 +25,110 @@ float pulled(float speed, float pull, float step, float terminal) {
     return pull < 0.0F ? std::max(speed, -terminal) : speed;
 }
 
+struct WellAt {
+    float x = 0.0F;
+    float y = 0.0F;
+    float strength = 0.0F;
+    float reach = 0.0F;
+};
+
+/// Where an entity falls: a direction (unit length) and how hard, toward a Well or along x and y.
+struct Fall {
+    float dir_x = 0.0F;
+    float dir_y = 0.0F;
+    float strength = 0.0F;
+    bool to_well = false;
+};
+
+/// The nearest Well that reaches (x, y), or none (strength 0).
+Fall toward_wells(const std::vector<WellAt>& wells, float x, float y) {
+    Fall fall;
+    float nearest = 0.0F;
+    for (const WellAt& well : wells) {
+        const float dx = well.x - x;
+        const float dy = well.y - y;
+        const float distance = std::sqrt((dx * dx) + (dy * dy));
+        const bool reaches = well.reach <= 0.0F || distance <= well.reach;
+        if (!reaches || distance <= 0.0F || (fall.to_well && distance >= nearest)) {
+            continue;
+        }
+        nearest = distance;
+        fall = Fall{dx / distance, dy / distance, well.strength, true};
+    }
+    return fall;
+}
+
+/// The fall along x and y, as a direction and a strength.
+Fall straight(const Gravity& gravity) {
+    const float strength = std::sqrt((gravity.x * gravity.x) + (gravity.y * gravity.y));
+    if (strength <= 0.0F) {
+        return Fall{};
+    }
+    return Fall{gravity.x / strength, gravity.y / strength, strength, false};
+}
+
+/// Toward a Well: the pull, then at most terminal along it (the speed across it is kept).
+void fall_toward(const Fall& fall, float terminal, float step, transform2d::Velocity& velocity) {
+    velocity.x += fall.dir_x * fall.strength * step;
+    velocity.y += fall.dir_y * fall.strength * step;
+    const float along = (velocity.x * fall.dir_x) + (velocity.y * fall.dir_y);
+    if (terminal > 0.0F && along > terminal) {
+        velocity.x -= (along - terminal) * fall.dir_x;
+        velocity.y -= (along - terminal) * fall.dir_y;
+    }
+}
+
+/// Turns the Rotation so that the entity's down points along the fall, by at most most degrees
+/// (0 or less: at once), the shortest way.
+void orient(transform2d::Rotation& rotation, const Fall& fall, float most) {
+    if (fall.strength <= 0.0F) {
+        return;
+    }
+    const float wanted = transform2d::angle_down_to(fall.dir_x, fall.dir_y);
+    float gap = std::remainder(wanted - rotation.angle, 360.0F); // from -180 to 180
+    if (most > 0.0F) {
+        gap = std::clamp(gap, -most, most);
+    }
+    rotation.angle = std::remainder(rotation.angle + gap, 360.0F);
+}
+
+std::vector<WellAt> wells_of(ecs::World& world) {
+    std::vector<WellAt> wells;
+    world.each<const Well, const transform2d::Position>(
+        [&](ecs::Entity entity, const Well& well, const transform2d::Position& at) {
+            if (!world.has<transform2d::Disabled>(entity)) {
+                wells.push_back(WellAt{at.x, at.y, well.strength, well.reach});
+            }
+        });
+    return wells;
+}
+
 } // namespace
 
 void pull(ecs::World& world) {
     const float step = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
+    const std::vector<WellAt> wells = wells_of(world);
     world.each<const Gravity, transform2d::Velocity>(
-        [&world, step](ecs::Entity entity, const Gravity& gravity,
-                       transform2d::Velocity& velocity) {
+        [&](ecs::Entity entity, const Gravity& gravity, transform2d::Velocity& velocity) {
             // An entity slowed on its own (transform2d.SpeedScale) falls as slowly as it moves.
             const auto* own = world.get<transform2d::SpeedScale>(entity);
             const float scaled = own == nullptr ? step : step * own->factor;
-            velocity.x = pulled(velocity.x, gravity.x, scaled, gravity.terminal_speed);
-            velocity.y = pulled(velocity.y, gravity.y, scaled, gravity.terminal_speed);
+            Fall fall;
+            if (const auto* at = world.get<transform2d::Position>(entity);
+                gravity.wells && at != nullptr) {
+                fall = toward_wells(wells, at->x, at->y);
+            }
+            if (fall.to_well) {
+                fall_toward(fall, gravity.terminal_speed, scaled, velocity);
+            } else {
+                velocity.x = pulled(velocity.x, gravity.x, scaled, gravity.terminal_speed);
+                velocity.y = pulled(velocity.y, gravity.y, scaled, gravity.terminal_speed);
+                fall = straight(gravity);
+            }
+            if (auto* rotation = world.get<transform2d::Rotation>(entity);
+                gravity.orient && rotation != nullptr) {
+                orient(*rotation, fall, gravity.turn * scaled);
+            }
         });
 }
 

@@ -92,6 +92,11 @@ constexpr std::array<::ge::app::FieldInfo, 5> component_0_fields{{{"width", "f32
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Body component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "local") {
+            component.local = ::ge::app::scalar_as<bool>(field.value);
+        }
+    }
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
@@ -100,6 +105,9 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     const Body* component = world.get<Body>(entity);
     if (component == nullptr) {
         return std::nullopt;
+    }
+    if (field == "local") {
+        return ::ge::app::Scalar{static_cast<bool>(component->local)};
     }
     return std::nullopt;
 }
@@ -111,10 +119,14 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     if (component == nullptr) {
         return false;
     }
+    if (field == "local") {
+        component->local = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 0> component_1_fields{};
+constexpr std::array<::ge::app::FieldInfo, 1> component_1_fields{{{"local", "bool", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

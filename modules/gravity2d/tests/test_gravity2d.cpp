@@ -4,6 +4,8 @@
 
 #include "mini_test.hpp"
 
+#include <cmath>
+
 namespace {
 
 namespace gravity2d = ge::mod::gravity2d;
@@ -82,4 +84,83 @@ TEST_CASE("gravity2d: gravity may pull sideways") {
     app.run_frames(2);
     CHECK(app.world().get<transform2d::Velocity>(leaf)->x == -8.0F);
     CHECK(app.world().get<transform2d::Velocity>(leaf)->y == 0.0F);
+}
+
+namespace {
+
+/// A Well at (x, y).
+ge::ecs::Entity well_at(ge::app::App& app, float x, float y, gravity2d::Well well) {
+    const auto entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform2d::Position{x, y}));
+    CHECK(app.world().insert(entity, well));
+    return entity;
+}
+
+/// A body at (x, y), at rest, that falls toward Wells (and by gravity x and y when none reaches).
+ge::ecs::Entity faller(ge::app::App& app, float x, float y, gravity2d::Gravity gravity = {}) {
+    gravity.wells = true;
+    const auto entity = spawn(app, 0.0F, gravity);
+    app.world().get<transform2d::Position>(entity)->x = x;
+    app.world().get<transform2d::Position>(entity)->y = y;
+    return entity;
+}
+
+bool near(float a, float b) {
+    return std::abs(a - b) < 0.01F;
+}
+
+} // namespace
+
+TEST_CASE("gravity2d: a body falls toward the nearest Well that reaches it, else by x and y") {
+    auto app = game();
+    static_cast<void>(well_at(app, 0.0F, 0.0F, gravity2d::Well{100.0F, 0.0F}));
+    static_cast<void>(well_at(app, 300.0F, 0.0F, gravity2d::Well{50.0F, 50.0F}));
+    const auto first = faller(app, 100.0F, 0.0F);
+    const auto second = faller(app, 260.0F, 0.0F);             // nearer the other, which reaches it
+    const auto beyond = faller(app, 0.0F, 0.0F);               // on the Well itself: no direction
+    const auto plain = spawn(app, 0.0F, gravity2d::Gravity{}); // without wells: down
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Velocity>(first)->x, -10.0F)); // 100 × 0.1 s
+    CHECK(near(app.world().get<transform2d::Velocity>(second)->x, 5.0F));
+    CHECK(near(speed_y(app, beyond), 90.0F)); // no Well to fall toward: gravity's y
+    CHECK(near(speed_y(app, plain), 90.0F));
+}
+
+TEST_CASE("gravity2d: terminal_speed limits the fall toward a Well, not the speed across it") {
+    auto app = game();
+    static_cast<void>(well_at(app, 0.0F, 0.0F, gravity2d::Well{1000.0F, 0.0F}));
+    gravity2d::Gravity limited;
+    limited.terminal_speed = 50.0F;
+    const auto body = faller(app, 0.0F, -500.0F, limited);
+    app.world().get<transform2d::Velocity>(body)->x = 30.0F; // across the fall
+    app.run_frames(1);
+    CHECK(near(speed_y(app, body), 50.0F));
+    CHECK(near(app.world().get<transform2d::Velocity>(body)->x, 30.0F));
+}
+
+TEST_CASE(
+    "gravity2d: with orient, the body turns its down toward its Well, at most turn a second") {
+    auto app = game();
+    static_cast<void>(well_at(app, 0.0F, 0.0F, gravity2d::Well{100.0F, 0.0F}));
+    gravity2d::Gravity turning;
+    turning.orient = true;
+    const auto at_once = faller(app, 100.0F, 0.0F, turning); // the Well on its left
+    CHECK(app.world().insert(at_once, transform2d::Rotation{0.0F}));
+    turning.turn = 30.0F;                                  // 3 degrees a tick
+    const auto slow = faller(app, 0.0F, -100.0F, turning); // the Well under it: upright
+    CHECK(app.world().insert(slow, transform2d::Rotation{20.0F}));
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Rotation>(at_once)->angle, 90.0F));
+    CHECK(near(app.world().get<transform2d::Rotation>(slow)->angle, 17.0F));
+}
+
+TEST_CASE("gravity2d: a Disabled Well pulls nothing, and one out of reach neither") {
+    auto app = game();
+    const auto off = well_at(app, 0.0F, 0.0F, gravity2d::Well{100.0F, 0.0F});
+    CHECK(app.world().insert(off, transform2d::Disabled{}));
+    static_cast<void>(well_at(app, 1000.0F, 0.0F, gravity2d::Well{100.0F, 50.0F}));
+    const auto body = faller(app, 100.0F, 0.0F, gravity2d::Gravity{0.0F, 0.0F, 0.0F});
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Velocity>(body)->x, 0.0F));
+    CHECK(near(speed_y(app, body), 0.0F));
 }

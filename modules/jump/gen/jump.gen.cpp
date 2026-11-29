@@ -54,6 +54,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.charge = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "full_jumps") {
             component.full_jumps = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "local") {
+            component.local = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -118,6 +120,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "full_jumps") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->full_jumps)};
+    }
+    if (field == "local") {
+        return ::ge::app::Scalar{static_cast<bool>(component->local)};
     }
     return std::nullopt;
 }
@@ -201,14 +206,18 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->full_jumps = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "local") {
+        component->local = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 18> component_0_fields{{{"speed", "f32", "", false}, {"action", "u32", "action", false}, {"coyote_time", "f32", "", false}, {"buffer_time", "f32", "", false}, {"cut", "f32", "", false}, {"air_jumps", "u32", "", false}, {"jumps", "u32", "", false}, {"since_ground", "f32", "", false}, {"since_press", "f32", "", false}, {"air_jumps_used", "u32", "", false}, {"holding", "bool", "", false}, {"charge_time", "f32", "", false}, {"charge_low", "f32", "", false}, {"charge_high", "f32", "", false}, {"wobble", "f32", "", false}, {"full_action", "u32", "action", false}, {"charge", "f32", "", false}, {"full_jumps", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 19> component_0_fields{{{"speed", "f32", "", false}, {"action", "u32", "action", false}, {"coyote_time", "f32", "", false}, {"buffer_time", "f32", "", false}, {"cut", "f32", "", false}, {"air_jumps", "u32", "", false}, {"jumps", "u32", "", false}, {"since_ground", "f32", "", false}, {"since_press", "f32", "", false}, {"air_jumps_used", "u32", "", false}, {"holding", "bool", "", false}, {"charge_time", "f32", "", false}, {"charge_low", "f32", "", false}, {"charge_high", "f32", "", false}, {"wobble", "f32", "", false}, {"full_action", "u32", "action", false}, {"charge", "f32", "", false}, {"full_jumps", "u32", "", false}, {"local", "bool", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Jumper", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
 
-constexpr std::array<std::string_view, 2> system_0_reads{"collision2d.Blocked", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 3> system_0_reads{"collision2d.Blocked", "transform2d.Disabled", "transform2d.Rotation"};
 constexpr std::array<std::string_view, 2> system_0_writes{"jump.Jumper", "transform2d.Velocity"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"jump.launch", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 
