@@ -196,3 +196,28 @@ TEST_CASE("phase: a Keep's forget action forgets what was saved, even without a 
     CHECK(!story.save().has("progress"));
     CHECK(!story.app.world().get<phase::Keep>(keeper)->saved);
 }
+
+TEST_CASE("phase: a Keep's skip action goes the way to skip_to, forward only") {
+    Story story;
+    story.app.world().insert_resource(
+        ge::app::ActionNames{{"win", "pause", "resume", "restart", "skip"}});
+    int wins = 0;
+    story.app.add_system(ge::app::Stage::FixedUpdate, [&wins](ge::ecs::World& world) {
+        wins += world.resource<ge::app::Actions>()->pressed("win") ? 1 : 0;
+    });
+    const auto keeper = story.keeper(false);
+    story.app.world().get<phase::Keep>(keeper)->skip = 4U;
+    story.app.world().get<phase::Keep>(keeper)->skip_to = paused;
+    story.app.run_frames(2);
+    story.press("skip");
+    story.app.run_frames(5);
+    CHECK(story.current() == paused);
+    CHECK(wins == 1); // what answers to the way's actions saw them
+    CHECK(!story.app.world().get<phase::Keep>(keeper)->skipping);
+    CHECK(story.save().get("progress", -1) == paused);
+    story.app.world().get<phase::Keep>(keeper)->skip_to = play; // behind: nothing to skip
+    story.press("skip");
+    story.app.run_frames(5);
+    CHECK(story.current() == paused);
+    CHECK(wins == 1);
+}

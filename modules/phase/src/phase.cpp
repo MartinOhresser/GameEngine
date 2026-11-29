@@ -143,7 +143,19 @@ void keep(ecs::World& world) {
         if (forget) {
             save->erase(key);
         }
-        if (keep.resume && !keep.resumed) {
+        if (actions != nullptr && names != nullptr && keep.skip < names->names.size() &&
+            actions->pressed(names->names[keep.skip])) {
+            // Only forward: from a phase that comes before skip_to in the game's phase list.
+            keep.skipping = current && *current < keep.skip_to;
+            keep.steps = 0;
+        }
+        if (keep.skipping) {
+            // Toward skip_to as a resume goes toward the saved phase; then saved as usual.
+            keep.resumed = false;
+            walk_on(world, keep, current, static_cast<std::int64_t>(keep.skip_to));
+            keep.skipping = !keep.resumed;
+            keep.resumed = true;
+        } else if (keep.resume && !keep.resumed) {
             if (save->has(key)) {
                 walk_on(world, keep, current, save->get(key));
             } else {

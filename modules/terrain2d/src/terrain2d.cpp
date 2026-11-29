@@ -2,6 +2,7 @@
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/terrain2d/cells.hpp"
 #include "ge/mod/terrain2d/terrain2d.gen.hpp"
+#include "ge/mod/transform2d/frame.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
@@ -274,6 +275,140 @@ bool lift_out(const std::vector<const Grid*>& grids, Box& box) {
     return false;
 }
 
+/// The solving of a body that is local (collision2d.Body.local): the same as for an upright one,
+/// along its own right and its own down instead of the world's x and y, so that it climbs low
+/// steps, sticks to the ground and comes out of it toward its own up, on a round world.
+struct Along {
+    const std::vector<const Grid*>* grids = nullptr;
+    transform2d::Frame frame;
+
+    [[nodiscard]] bool free(const Box& box, float right, float down) const {
+        const transform2d::Velocity at = frame.to_world(right, down);
+        return free_at(*grids, box, box.x + at.x, box.y + at.y);
+    }
+    void shift(Box& box, float right, float down) const {
+        const transform2d::Velocity at = frame.to_world(right, down);
+        box.x += at.x;
+        box.y += at.y;
+    }
+
+    /// Up onto the ground ahead (right more along its right) when it is no more than climb
+    /// higher; false when it is higher.
+    bool climb_to(Box& box, float right, float climb) const {
+        const int steps = static_cast<int>(std::floor(climb));
+        for (int step = 1; step <= steps; step += 1) {
+            const auto lift = static_cast<float>(step);
+            if (!free(box, right, -lift)) {
+                continue;
+            }
+            float low = lift;
+            float high = lift - 1.0F;
+            for (int round = 0; round < 10; round += 1) {
+                const float middle = (low + high) / 2.0F;
+                (free(box, right, -middle) ? low : high) = middle;
+            }
+            shift(box, right, -low);
+            return true;
+        }
+        return false;
+    }
+
+    /// Moves the box by distance along its right (sideways) or its down, in small steps; true when
+    /// something stopped it (then it is as close as a hundredth of a cell).
+    bool move(Box& box, float distance, bool sideways, float climb) const {
+        const float side = finest(*grids);
+        const auto steps = static_cast<int>(std::ceil(std::abs(distance) / (side * 0.5F)));
+        const float each = steps == 0 ? 0.0F : distance / static_cast<float>(steps);
+        for (int step = 0; step < steps; step += 1) {
+            const float right = sideways ? each : 0.0F;
+            const float down = sideways ? 0.0F : each;
+            if (free(box, right, down)) {
+                shift(box, right, down);
+                continue;
+            }
+            if (sideways && climb > 0.0F && climb_to(box, right, climb)) {
+                continue;
+            }
+            float low = 0.0F;
+            float high = 1.0F;
+            for (int round = 0; round < 12; round += 1) {
+                const float middle = (low + high) / 2.0F;
+                (free(box, right * middle, down * middle) ? low : high) = middle;
+            }
+            shift(box, right * low, down * low);
+            return true;
+        }
+        return false;
+    }
+
+    /// Back on the ground under it, no more than climb below; false when it is further.
+    bool step_down(Box& box, float climb) const {
+        const int steps = static_cast<int>(std::floor(climb + 1.0F));
+        for (int step = 1; step <= steps; step += 1) {
+            const auto drop = static_cast<float>(step);
+            if (free(box, 0.0F, drop)) {
+                continue;
+            }
+            float low = drop - 1.0F;
+            float high = drop;
+            for (int round = 0; round < 12; round += 1) {
+                const float middle = (low + high) / 2.0F;
+                (free(box, 0.0F, middle) ? low : high) = middle;
+            }
+            shift(box, 0.0F, low);
+            return true;
+        }
+        return false;
+    }
+
+    /// Out of the ground toward its up, to the first free place.
+    bool lift_out(Box& box) const {
+        if (free(box, 0.0F, 0.0F)) {
+            return false;
+        }
+        const float side = finest(*grids);
+        for (int step = 1; step < 4096; step += 1) {
+            const float up = side * static_cast<float>(step);
+            if (free(box, 0.0F, -up)) {
+                float low = up;
+                float high = up - side;
+                for (int round = 0; round < 12; round += 1) {
+                    const float middle = (low + high) / 2.0F;
+                    (free(box, 0.0F, -middle) ? low : high) = middle;
+                }
+                shift(box, 0.0F, -low);
+                return true;
+            }
+        }
+        return false;
+    }
+};
+
+/// What the tick of a local body does: its box moved, what stopped it, its speed (all in its own
+/// frame), the speed of what stopped it taken away.
+void solve_local(const Along& along, Box& box, transform2d::Velocity& own, float step, float climb,
+                 bool stick, Stops& stops) {
+    const float right = own.x * step;
+    const float down = own.y * step;
+    stops.below = along.lift_out(box);
+    const bool standing = !along.free(box, 0.0F, 1.0F);
+    if (along.move(box, right, true, standing ? climb : 0.0F)) {
+        (right > 0.0F ? stops.right : stops.left) = true;
+    }
+    if (along.move(box, down, false, 0.0F)) {
+        (down > 0.0F ? stops.below : stops.above) = true;
+    }
+    if (stick && standing && !stops.below && own.y >= 0.0F && right != 0.0F) {
+        stops.below = along.step_down(box, climb);
+    }
+    if ((stops.below && own.y > 0.0F) || (stops.above && own.y < 0.0F)) {
+        own.y = 0.0F;
+    }
+    if ((stops.left && own.x < 0.0F) || (stops.right && own.x > 0.0F)) {
+        own.x = 0.0F;
+    }
+}
+
 void note(collision2d::Blocked* blocked, const Stops& stops) {
     if (blocked == nullptr) {
         return;
@@ -389,7 +524,7 @@ void collide(ecs::World& world) {
     const float tick = world.resource<app::Time>()->fixed_delta *
                        world.resource<transform2d::Params>()->speed_scale;
     world.each<const collision2d::Body, const collision2d::Collider, transform2d::Position,
-               transform2d::Velocity>([&](ecs::Entity entity, const collision2d::Body&,
+               transform2d::Velocity>([&](ecs::Entity entity, const collision2d::Body& body,
                                           const collision2d::Collider& collider,
                                           transform2d::Position& position,
                                           transform2d::Velocity& velocity) {
@@ -412,6 +547,16 @@ void collide(ecs::World& world) {
         const float dy = velocity.y * tick * scale;
         Box box{position.x - dx, position.y - dy, collider.width / 2.0F, collider.height / 2.0F};
         Stops stops;
+        if (body.local) {
+            const Along along{&grids, transform2d::Frame::of(world, entity)};
+            transform2d::Velocity own = along.frame.to_local(velocity.x, velocity.y);
+            solve_local(along, box, own, tick * scale, climb, stick, stops);
+            velocity = along.frame.to_world(own.x, own.y);
+            position.x = box.x;
+            position.y = box.y;
+            note(world.get<collision2d::Blocked>(entity), stops);
+            return;
+        }
         stops.below = lift_out(grids, box);
         const bool standing = !free_at(grids, box, box.x, box.y + 1.0F);
         move_x(grids, box, dx, climb, stops);

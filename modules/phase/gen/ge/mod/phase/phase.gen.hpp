@@ -61,7 +61,7 @@ struct ActiveIn {
     [[nodiscard]] friend bool operator==(const ActiveIn&, const ActiveIn&) = default;
 };
 
-/// Keeps the phase reached between two runs of the program, and comes back to it: each time the current phase changes it is saved under key (a name of the game's "record" list, in the save data). With resume, on the first ticks, if a phase was saved, the game goes the way the player went: one tick after the other it presses the action of the Transition out of the current phase, so that every entity that answers to these actions (a rule, an ability given at a step) does as it did, until the saved phase is reached (resumed is then on; at once when nothing is saved). The forget action (none when left out) forgets what was saved: a New game button. saved is on while something is saved under key (a Continue button that is enabled only then). It works without a Phase too, to forget or to tell whether something is saved.
+/// Keeps the phase reached between two runs of the program, and comes back to it: each time the current phase changes it is saved under key (a name of the game's "record" list, in the save data). With resume, on the first ticks, if a phase was saved, the game goes the way the player went: one tick after the other it presses the action of the Transition out of the current phase, so that every entity that answers to these actions (a rule, an ability given at a step) does as it did, until the saved phase is reached (resumed is then on; at once when nothing is saved). The forget action (none when left out) forgets what was saved: a New game button. saved is on while something is saved under key (a Continue button that is enabled only then). It works without a Phase too, to forget or to tell whether something is saved. The skip action (none when left out) goes the same way, one step a tick, from the current phase to skip_to, when the current one comes before it in the game's phase list: skipping a chapter, a tutorial, to test what comes after (skipping is on until it is reached).
 struct Keep {
     std::uint32_t key = 0U;
     bool resume = false;
@@ -69,6 +69,9 @@ struct Keep {
     bool resumed = false;
     bool saved = false;
     std::uint32_t steps = 0U;
+    std::uint32_t skip = 4294967295U;
+    std::uint32_t skip_to = 0U;
+    bool skipping = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(key);
@@ -77,6 +80,9 @@ struct Keep {
         hasher.add(resumed);
         hasher.add(saved);
         hasher.add(steps);
+        hasher.add(skip);
+        hasher.add(skip_to);
+        hasher.add(skipping);
     }
 
     [[nodiscard]] friend bool operator==(const Keep&, const Keep&) = default;

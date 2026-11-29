@@ -213,6 +213,12 @@ void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.saved = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "steps") {
             component.steps = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "skip") {
+            component.skip = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "skip_to") {
+            component.skip_to = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "skipping") {
+            component.skipping = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -241,6 +247,15 @@ std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world,
     }
     if (field == "steps") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->steps)};
+    }
+    if (field == "skip") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->skip)};
+    }
+    if (field == "skip_to") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->skip_to)};
+    }
+    if (field == "skipping") {
+        return ::ge::app::Scalar{static_cast<bool>(component->skipping)};
     }
     return std::nullopt;
 }
@@ -276,10 +291,22 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->steps = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "skip") {
+        component->skip = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "skip_to") {
+        component->skip_to = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "skipping") {
+        component->skipping = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 6> component_4_fields{{{"key", "u32", "record", false}, {"resume", "bool", "", false}, {"forget", "u32", "action", false}, {"resumed", "bool", "", false}, {"saved", "bool", "", false}, {"steps", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 9> component_4_fields{{{"key", "u32", "record", false}, {"resume", "bool", "", false}, {"forget", "u32", "action", false}, {"resumed", "bool", "", false}, {"saved", "bool", "", false}, {"steps", "u32", "", false}, {"skip", "u32", "action", false}, {"skip_to", "u32", "phase", false}, {"skipping", "bool", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Phase", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Transition", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"ShowIn", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"ActiveIn", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Keep", false, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
 

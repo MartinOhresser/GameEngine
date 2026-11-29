@@ -3985,11 +3985,21 @@ def tutorial(arrival=False):
             keep_progress(resume=not arrival))
 
 
+# Where F9 brings the player: the departure, the last step on the planet (D38).
+SKIP_TO = "departure"
+
+
 def keep_progress(resume):
     """The step reached is saved (phase.Keep), for Continue. Through Continue (resume), the
     tutorial goes again, one tick a step, the way to the step saved, under a black screen that
-    then clears."""
-    made = [entity("progress", 0, 0, {"phase.Keep": {"key": "progress", "resume": resume}})]
+    then clears; F9 does the same up to the departure."""
+    # F9 skips the tutorial (to test what comes after): the same walk, up to the departure.
+    made = [entity("progress", 0, 0, {"phase.Keep": {"key": "progress", "resume": resume,
+                                                     "skip": "skip_tutorial",
+                                                     "skip_to": SKIP_TO}}),
+            cover("skip_cover", 0, (0, 0, 0)),
+            track("skip_clears", "skip_cover", "sprite2d.Sprite.alpha",
+                  [(0, 255), (60, 255), (120, 0)], start="skip_tutorial")]
     if resume:
         made += [cover("resume_cover", 255, (0, 0, 0)),
                  track("resume_clears", "resume_cover", "sprite2d.Sprite.alpha",
@@ -4706,7 +4716,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "wanderer", "void", "core", "seed", "pause_hero", "veil", *FAR_PLANES, "sky_t", "veil_t", "planet_near", "rays_a", "rays_b", "streak", "ghost_0", "ghost_1", "ghost_2", "ghost_3",
         "sleeper_bubble", "whiteout", "whitein", "runaway", "blast", "to_follow", "pause",
         "keeper", "title_load_game", "title_load_game_label", "options", "controls",
-        "resume_cover", *[f"setting_{key}" for key, *_ in OPTIONS], "music", "ambience",
+        "resume_cover", "skip_cover", *[f"setting_{key}" for key, *_ in OPTIONS], "music", "ambience",
         *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums", "space_music"]
 TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
          [f"glow_{index}" for index in range(GLOW_COUNT)] +
@@ -4722,7 +4732,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music"]
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial"]
 
 
 def write_manifest():

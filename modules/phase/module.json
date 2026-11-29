@@ -43,7 +43,7 @@
     },
     {
       "name": "Keep",
-      "description": "Keeps the phase reached between two runs of the program, and comes back to it: each time the current phase changes it is saved under key (a name of the game's \"record\" list, in the save data). With resume, on the first ticks, if a phase was saved, the game goes the way the player went: one tick after the other it presses the action of the Transition out of the current phase, so that every entity that answers to these actions (a rule, an ability given at a step) does as it did, until the saved phase is reached (resumed is then on; at once when nothing is saved). The forget action (none when left out) forgets what was saved: a New game button. saved is on while something is saved under key (a Continue button that is enabled only then). It works without a Phase too, to forget or to tell whether something is saved.",
+      "description": "Keeps the phase reached between two runs of the program, and comes back to it: each time the current phase changes it is saved under key (a name of the game's \"record\" list, in the save data). With resume, on the first ticks, if a phase was saved, the game goes the way the player went: one tick after the other it presses the action of the Transition out of the current phase, so that every entity that answers to these actions (a rule, an ability given at a step) does as it did, until the saved phase is reached (resumed is then on; at once when nothing is saved). The forget action (none when left out) forgets what was saved: a New game button. saved is on while something is saved under key (a Continue button that is enabled only then). It works without a Phase too, to forget or to tell whether something is saved. The skip action (none when left out) goes the same way, one step a tick, from the current phase to skip_to, when the current one comes before it in the game's phase list: skipping a chapter, a tutorial, to test what comes after (skipping is on until it is reached).",
       "replicable": false,
       "fields": [
         { "name": "key", "type": "u32", "default": 0, "ref": "record" },
@@ -51,7 +51,10 @@
         { "name": "forget", "type": "u32", "default": 4294967295, "ref": "action" },
         { "name": "resumed", "type": "bool", "default": false },
         { "name": "saved", "type": "bool", "default": false },
-        { "name": "steps", "type": "u32", "default": 0 }
+        { "name": "steps", "type": "u32", "default": 0 },
+        { "name": "skip", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "skip_to", "type": "u32", "default": 0, "ref": "phase" },
+        { "name": "skipping", "type": "bool", "default": false }
       ]
     }
   ],
