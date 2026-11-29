@@ -72,6 +72,9 @@ Le jeu ne dessine pas : un système (ici `debug_draw.draw`, qui dessine un carr�
 
 Pour le son, une interface `AudioDevice` (`play("nom")`), un périphérique nul par défaut et un enregistreur pour les tests. Avec SDL, les sons sont les `.wav` du dossier `sounds/` du jeu, nommés par leur nom de fichier sans extension. Le même son joué deux fois de suite se met en file ; des sons différents se mélangent.
 
+
+Le son (fichiers `.wav` et `.mp3`, voix, bus, volumes du joueur, module `sound`) : [SOUND.md](SOUND.md).
+
 ## Jouer : `geplay`
 
 ```

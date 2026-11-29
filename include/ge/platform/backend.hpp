@@ -103,7 +103,7 @@ public:
     /// working for whoever still holds them.
     virtual void reset_assets() {}
 
-    /// Loads a .wav file so that `AudioDevice::play(name)` plays it. False, with
+    /// Loads a .wav or .mp3 file so that `AudioDevice::start` plays it under `name`. False, with
     /// `error` filled, when the backend has no sound or the file cannot be read.
     virtual bool load_sound(const std::string& name, const std::string& path, std::string& error) {
         (void)name;

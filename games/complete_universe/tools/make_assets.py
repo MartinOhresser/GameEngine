@@ -4620,6 +4620,16 @@ def opening():
 # ---------------------------------------------------------------------------------------------
 # The manifest
 
+# The sounds of sounds/, given by Martin (29 November 2026): see scene_sounds().
+SOUNDS_DIR = os.path.join(GAME, "sounds")
+SOUNDS = sorted(os.path.splitext(name)[0] for name in os.listdir(SOUNDS_DIR)
+                if name.endswith((".mp3", ".wav")))
+FOOTSTEPS = len([name for name in SOUNDS if name.startswith("footstep_")])
+BLACK_HOLES = ("black_hole", "demo_black", "demo_charge", "demo_dig")  # the Black's holes
+# The music of each scene (the tutorial's starts just after the big bang, in the opening).
+MUSIC = {"title": "music_fill", "arrival": "music_black_white", "tutorial": "music_black_white"}
+MUSIC_FADE = 1.5  # seconds a music takes to come in or to go
+
 ACTIONS = ["move_x", "move_y", "jump", "out_of_matter", "out_of_carbon", "hand_left", "hand_right",
            "change", "pointer_x", "pointer_y", "harvest", "inventory", "take_off", "revive",
            "locked", "skip", "in_orbit", "refill", "awakens_black", "awakens_white",
@@ -4643,7 +4653,8 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "wanderer", "void", "core", "seed", "pause_hero", "veil", *FAR_PLANES, "sky_t", "veil_t", "planet_near", "rays_a", "rays_b", "streak", "ghost_0", "ghost_1", "ghost_2", "ghost_3",
         "sleeper_bubble", "whiteout", "whitein", "runaway", "blast", "to_follow", "pause",
         "keeper", "title_load_game", "title_load_game_label", "options", "controls",
-        "resume_cover", *[f"setting_{key}" for key, *_ in OPTIONS]]
+        "resume_cover", *[f"setting_{key}" for key, *_ in OPTIONS], "music", "ambience",
+        *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums"]
 TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
          [f"glow_{index}" for index in range(GLOW_COUNT)] +
          [f"burst_{name}" for name, _ in FRAGMENT_COLOURS + [("grey", None)]])
@@ -4675,7 +4686,7 @@ def write_manifest():
             "jump", "tag", "terrain2d", "reserve", "bind", "postfx", "aim2d", "loadout",
             "follow2d", "attractor2d", "barrier2d", "toggle", "rules", "checkpoint",
             "spawner2d", "bounds2d", "tween2d", "phase", "text2d", "particles2d",
-            "scene_switch", "ui", "host", "settings"],
+            "scene_switch", "ui", "host", "settings", "sound"],
         "lists": {
             "action": ACTIONS,
             "layer": ["hero", "ground", "rock", "barrier", "back"],
@@ -4688,6 +4699,7 @@ def write_manifest():
             "setting": [key for key, *_ in OPTIONS],
             "runtime_list": ["display_sizes", "keys"],
             "record": ["progress"],
+            "sound": SOUNDS,
         },
         "simulation": {"tick_rate": 60, "seed": 11},
         # He steps up onto a low barrier as onto a low step of ground (D32).
@@ -4827,8 +4839,85 @@ def smoothed(entities):
     return entities
 
 
+# ---------------------------------------------------------------------------------------------
+# Sounds and music (module sound): the files of sounds/, given by Martin (29 November 2026).
+
+
+
+def music_loop(name, sound, volume=1.0, fade=MUSIC_FADE, music=True):
+    return {"name": name, "components": {"tag.Tag": {"tag": name}, "sound.Loop": {
+        "sound": sound, "music": music, "volume": volume, "fade": fade}}}
+
+
+def follows(name, source_tag, source, low, high, out_high):
+    """A bind that sets the volume of the Loop of its own entity from a number of another."""
+    return {"bind.Bind": {"source": source, "from": source_tag, "target": "sound.Loop.volume",
+                          "low": low, "high": high, "out_low": 0, "out_high": out_high,
+                          "power": 0.6}}
+
+
+def scene_sounds(name, entities):
+    """What is heard in a scene, found from what is in it: the music, his steps and jumps, the
+    holes of the Black (appearing, then humming as big as they are), the barriers raised."""
+    made = []
+    if name in MUSIC:
+        made.append(music_loop("music", MUSIC[name]))
+    tags = {item["components"].get("tag.Tag", {}).get("tag"): item for item in entities}
+    if "hero" in tags:
+        made += [
+            {"name": "steps", "components": {"sound.Repeat": {
+                "sound": "footstep_1", "variants": FOOTSTEPS, "source": "hero",
+                "field": "transform2d.Velocity.x", "low": 40, "absolute": True,
+                "also": "collision2d.Blocked.below", "also_low": 0.5, "every": 0.34,
+                "first": 0.1, "volume": 0.5, "pitch_spread": 0.06}}},
+            {"name": "jump_sound", "components": {"sound.OnChange": {
+                "sound": "swoosh", "source": "hero", "field": "jump.Jumper.jumps",
+                "volume": 0.6, "pitch_spread": 0.05}}},
+        ]
+    for tag in BLACK_HOLES:
+        if tag not in tags:
+            continue
+        reach = tags[tag]["components"]["attractor2d.Attractor"].get("max_radius", 90)
+        made += [
+            {"name": f"{tag}_appears", "components": {"sound.OnChange": {
+                "sound": "blackhole_spawn", "source": tag, "field": "attractor2d.Attractor.radius",
+                "crosses": True, "at": 0.5, "volume": 0.7, "pitch_spread": 0.04}}},
+            {"name": f"{tag}_hums", "components": {
+                "sound.Loop": {"sound": "blackhole_idle", "volume": 0, "fade": 0.3},
+                **follows(f"{tag}_hums", tag, "attractor2d.Attractor.radius", 0, reach, 0.7)}},
+        ]
+    if "jump_hole" in tags:
+        made.append({"name": "jump_hole_hums", "components": {
+            "sound.Loop": {"sound": "blackhole_idle", "volume": 0, "fade": 0.3},
+            **follows("jump_hole_hums", "jump_hole", "transform2d.Scale.factor", 0, 1.5, 0.5)}})
+    for item in entities:
+        components = item["components"]
+        if "barrier2d.Barrier" in components and "tag.Tag" in components:
+            tag = components["tag.Tag"]["tag"]
+            made.append({"name": f"{item['name']}_rises", "components": {"sound.OnChange": {
+                "sound": "barrier_spawn", "source": tag, "field": "barrier2d.Barrier.up",
+                "crosses": True, "at": 0.5, "volume": 0.6, "pitch_spread": 0.06}}})
+    return made
+
+
+def opening_sounds():
+    """The opening: a far hum in the dark before the explosion; just after it, the music of the
+    tutorial begins (Martin, 29 November 2026), and goes on into the tutorial."""
+    return [
+        music_loop("ambience", "ambient_far", volume=0.5, fade=0.2, music=False),
+        track("ambience_goes", "ambience", "sound.Loop.volume",
+              [(0, 0.5), (BANG - 6, 0.5), (BANG, 0)], smooth=False),
+        music_loop("music", "music_black_white", volume=0, fade=0.4),
+        track("music_comes", "music", "sound.Loop.volume",
+              [(0, 0), (BANG + 20, 0), (BANG + 21, 1)], smooth=False),
+    ]
+
+
 def write_scene(name, entities):
     smoothed(entities)
+    entities = entities + scene_sounds(name, entities)
+    if name == "opening":
+        entities += opening_sounds()
     os.makedirs(SCENES, exist_ok=True)
     with open(os.path.join(SCENES, name + ".json"), "w", encoding="utf-8") as out:
         out.write("// Generated by tools/make_assets.py: edit the script, not this file.\n")

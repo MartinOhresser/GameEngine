@@ -24,5 +24,7 @@
     { "at": 135, "check": "hero.transform2d.Position.y < 460" },
     "hero.jump.Jumper.jumps == 2",
     "hero.collision2d.Blocked.below == true",
+    // A swoosh each jump.,
+    "jump_sound.sound.OnChange.plays == 2",
   ],
 }

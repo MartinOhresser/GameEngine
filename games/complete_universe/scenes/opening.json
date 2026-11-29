@@ -4685,6 +4685,68 @@
           "action": "skip"
         }
       }
+    },
+    {
+      "name": "ambience",
+      "components": {
+        "tag.Tag": {
+          "tag": "ambience"
+        },
+        "sound.Loop": {
+          "sound": "ambient_far",
+          "music": false,
+          "volume": 0.5,
+          "fade": 0.2
+        }
+      }
+    },
+    {
+      "name": "ambience_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sound.Loop.volume",
+          "onto": "ambience",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0.5,
+          "t1": 504,
+          "v1": 0.5,
+          "t2": 510,
+          "v2": 0
+        }
+      }
+    },
+    {
+      "name": "music",
+      "components": {
+        "tag.Tag": {
+          "tag": "music"
+        },
+        "sound.Loop": {
+          "sound": "music_black_white",
+          "music": true,
+          "volume": 0,
+          "fade": 0.4
+        }
+      }
+    },
+    {
+      "name": "music_comes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sound.Loop.volume",
+          "onto": "music",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0,
+          "t1": 530,
+          "v1": 0,
+          "t2": 531,
+          "v2": 1
+        }
+      }
     }
   ]
 }

@@ -17,5 +17,8 @@
     { "at": 120, "check": "hero.transform2d.Velocity.x == 0" },
     // Standing on the ground: its top (600) minus half the hero's height (42).
     "hero.transform2d.Position.y == 558",
+    // His steps: one each 0.34 s while he walks on the ground (module sound).,
+    "steps.sound.Repeat.plays >= 3",
+    "steps.sound.Repeat.plays <= 4",
   ],
 }

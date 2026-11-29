@@ -59,7 +59,7 @@ struct PlayResult {
 /// Starts `loaded` (a valid game read from `manifest_path`) on `backend` and plays it
 /// until the player leaves, closes the window, or `max_frames` is reached. It starts
 /// the backend's assets afresh, gives the window the game's size, loads the sounds
-/// (the .wav files of the game's `sounds/` directory) and the atlases, and keeps the
+/// (the .wav and .mp3 files of the game's `sounds/` directory) and the atlases, and keeps the
 /// save data. It does not restore the window afterwards: that is the host's business.
 PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
                        const std::string& manifest_path, std::span<const game::ModuleEntry> modules,
