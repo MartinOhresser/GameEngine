@@ -1,7 +1,7 @@
 #include "ge/app/app.hpp"
-#include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/app/render.hpp"
 #include "ge/app/viewport.hpp"
+#include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/gravity2d/gravity2d.gen.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/terrain2d/cells.hpp"
@@ -66,7 +66,9 @@ ge::ecs::Entity shape(ge::app::App& app, float x, float y, const terrain2d::Shap
     return entity;
 }
 
-bool near(float a, float b) { return std::abs(a - b) < 0.05F; }
+bool near(float a, float b) {
+    return std::abs(a - b) < 0.05F;
+}
 
 } // namespace
 
@@ -156,7 +158,8 @@ TEST_CASE("terrain2d: a round terrain is a disc, and a body stands on its top") 
 TEST_CASE("terrain2d: a carved shape opens a gap; a removed terrain is forgotten") {
     ge::app::App app = game();
     const ge::ecs::Entity land = ground(app);
-    const ge::ecs::Entity gap = shape(app, 100.0F, 160.0F, terrain2d::Shape{32.0F, 64.0F, 0.0F, false});
+    const ge::ecs::Entity gap =
+        shape(app, 100.0F, 160.0F, terrain2d::Shape{32.0F, 64.0F, 0.0F, false});
     const ge::ecs::Entity hero = body(app, 100.0F, 100.0F);
     app.run_frames(40);
     CHECK(app.world().get<terrain2d::Shape>(gap)->applied);
@@ -233,8 +236,8 @@ TEST_CASE("terrain2d: a smoothed Look draws a step of one cell as a slope") {
         CHECK(renderer->images().size() == 1U);
         const auto& picture = renderer->images().begin()->second;
         // The middle of cell (33, 10): 4 pixels a cell, a pixel more on the left and the top.
-        const std::size_t at = static_cast<std::size_t>((10 * 4 + 2 + 1) * picture.width +
-                                                        33 * 4 + 2 + 1);
+        const std::size_t at =
+            static_cast<std::size_t>((10 * 4 + 2 + 1) * picture.width + 33 * 4 + 2 + 1);
         return picture.pixels[at] & 0xFFU;
     };
     CHECK(open_after_step(0U) == 0U);
@@ -352,7 +355,7 @@ TEST_CASE("terrain2d: with a view, only what can be seen is painted, a few parts
     app.run_frames(1);
     CHECK(renderer->images().size() == 2U); // the part seen and the one beside it
     app.run_frames(3);
-    CHECK(renderer->images().size() == 2U); // not the far ones
+    CHECK(renderer->images().size() == 2U);                   // not the far ones
     app.world().resource<ge::app::CameraView>()->x = 2000.0F; // looking further on
     app.run_frames(1);
     CHECK(renderer->images().size() == 4U); // two more a frame

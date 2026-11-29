@@ -9,14 +9,14 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <dr_mp3.h>
 #include <initializer_list>
 #include <iterator>
 #include <map>
 #include <memory>
 #include <optional>
-#include <string>
-#include <dr_mp3.h>
 #include <stb_image.h>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -102,7 +102,8 @@ public:
         for (const auto& [index, image] : images_) {
             SDL_DestroyTexture(image.texture);
         }
-        for (SDL_Texture* texture : {glow_, light_map_, world_, mask_, vignette_, edge_glow_, grain_}) {
+        for (SDL_Texture* texture :
+             {glow_, light_map_, world_, mask_, vignette_, edge_glow_, grain_}) {
             if (texture != nullptr) {
                 SDL_DestroyTexture(texture);
             }
@@ -158,7 +159,8 @@ public:
             slot.cell_width = width;
             slot.cell_height = height;
         }
-        SDL_SetTextureScaleMode(slot.texture, smooth ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
+        SDL_SetTextureScaleMode(slot.texture,
+                                smooth ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
         return SDL_UpdateTexture(slot.texture, nullptr, pixels.data(), width * 4);
     }
 
@@ -556,8 +558,8 @@ private:
         const float view_height = half_height_ * 2.0F;
         const float right = target.x + target.w;
         const float bottom = target.y + target.h;
-        const bool beyond = target.x < 0.0F || target.y < 0.0F || right > view_width ||
-                            bottom > view_height;
+        const bool beyond =
+            target.x < 0.0F || target.y < 0.0F || right > view_width || bottom > view_height;
         if (angle == 0.0 && beyond && target.w > 0.0F && target.h > 0.0F) {
             const float left = std::max(target.x, 0.0F);
             const float top = std::max(target.y, 0.0F);
@@ -652,9 +654,9 @@ private:
             }
             // The light map is soft: half the size is enough, and a quarter of the pixels to fill.
             const int divide = texture == &light_map_ ? light_map_divide : 1;
-            *texture = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA32,
-                                         SDL_TEXTUREACCESS_TARGET, std::max(width / divide, 1),
-                                         std::max(height / divide, 1));
+            *texture =
+                SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET,
+                                  std::max(width / divide, 1), std::max(height / divide, 1));
         }
         if (light_map_ == nullptr || world_ == nullptr || mask_ == nullptr) {
             return false;
@@ -809,8 +811,8 @@ private:
                 return;
             }
             SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
-            SDL_SetTextureAlphaMod(texture, static_cast<std::uint8_t>(
-                                                std::lround(std::min(alpha, 1.0F) * 255.0F)));
+            SDL_SetTextureAlphaMod(
+                texture, static_cast<std::uint8_t>(std::lround(std::min(alpha, 1.0F) * 255.0F)));
             SDL_RenderTexture(renderer_, texture, nullptr, nullptr);
             SDL_SetTextureAlphaMod(texture, 255U);
             SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_NONE);
@@ -854,10 +856,9 @@ private:
             const float share = static_cast<float>(copy) / static_cast<float>(copies);
             const float grow = 1.0F + (effects_.rays_length * share);
             const float fade = (1.0F - share) * strength * 2.4F / static_cast<float>(copies);
-            SDL_SetTextureAlphaMod(bright_, static_cast<std::uint8_t>(
-                                                std::lround(std::min(fade, 1.0F) * 255.0F)));
-            const SDL_FRect grown{cx - (cx * grow), cy - (cy * grow), width * grow,
-                                  height * grow};
+            SDL_SetTextureAlphaMod(
+                bright_, static_cast<std::uint8_t>(std::lround(std::min(fade, 1.0F) * 255.0F)));
+            const SDL_FRect grown{cx - (cx * grow), cy - (cy * grow), width * grow, height * grow};
             SDL_RenderTexture(renderer_, bright_, nullptr, &grown);
         }
         SDL_SetTextureBlendMode(bright_, SDL_BLENDMODE_NONE);
@@ -931,8 +932,8 @@ private:
         SDL_SetTextureColorMod(texture, static_cast<std::uint8_t>((color >> 24U) & 0xFFU),
                                static_cast<std::uint8_t>((color >> 16U) & 0xFFU),
                                static_cast<std::uint8_t>((color >> 8U) & 0xFFU));
-        SDL_SetTextureAlphaMod(texture, static_cast<std::uint8_t>(
-                                            std::lround(std::min(strength, 1.0F) * 255.0F)));
+        SDL_SetTextureAlphaMod(
+            texture, static_cast<std::uint8_t>(std::lround(std::min(strength, 1.0F) * 255.0F)));
         SDL_RenderTexture(renderer_, texture, nullptr, nullptr);
     }
 
@@ -1123,7 +1124,8 @@ std::vector<std::uint8_t> read_file(const std::string& path) {
         return {};
     }
     const auto* bytes = static_cast<const std::uint8_t*>(data);
-    std::vector<std::uint8_t> file(bytes, bytes + size); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    std::vector<std::uint8_t> file(
+        bytes, bytes + size); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
     SDL_free(data);
     return file;
 }
@@ -1131,7 +1133,8 @@ std::vector<std::uint8_t> read_file(const std::string& path) {
 /// A .wav or .mp3 file, ready to play; null (with `error`) when it cannot be read.
 std::shared_ptr<const Clip> load_clip(const std::string& path, std::string& error) {
     auto clip = std::make_shared<Clip>();
-    const bool mp3 = path.size() >= 4 && SDL_strcasecmp(path.c_str() + path.size() - 4, ".mp3") == 0;
+    const bool mp3 =
+        path.size() >= 4 && SDL_strcasecmp(path.c_str() + path.size() - 4, ".mp3") == 0;
     if (!mp3) {
         std::uint8_t* data = nullptr;
         std::uint32_t length = 0;
@@ -1139,7 +1142,8 @@ std::shared_ptr<const Clip> load_clip(const std::string& path, std::string& erro
             error = "cannot load \"" + path + "\": " + sdl_error();
             return nullptr;
         }
-        clip->pcm.assign(data, data + length); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+        clip->pcm.assign(data,
+                         data + length); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
         SDL_free(data);
         return clip;
     }
@@ -1168,8 +1172,12 @@ std::shared_ptr<const Clip> load_clip(const std::string& path, std::string& erro
                        chunk.begin() + static_cast<std::ptrdiff_t>(frames * decoder.channels));
     }
     drmp3_uninit(&decoder);
-    const auto* bytes = reinterpret_cast<const std::uint8_t*>(samples.data()); // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
-    clip->pcm.assign(bytes, bytes + samples.size() * sizeof(float)); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    const auto* bytes = reinterpret_cast<const std::uint8_t*>(
+        samples.data()); // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
+    clip->pcm.assign(
+        bytes,
+        bytes + samples.size() *
+                    sizeof(float)); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
     return clip;
 }
 
@@ -1341,9 +1349,11 @@ private:
             return;
         }
         const Clip& clip = *voice.clip;
-        const int frame_bytes = static_cast<int>((static_cast<unsigned>(clip.spec.format) & 0xFFU) / 8U) * clip.spec.channels; // SDL_AUDIO_FRAMESIZE, without its sign conversions
-        const auto wanted = static_cast<int>(ahead * static_cast<float>(clip.spec.freq)) *
-                            frame_bytes;
+        const int frame_bytes =
+            static_cast<int>((static_cast<unsigned>(clip.spec.format) & 0xFFU) / 8U) *
+            clip.spec.channels; // SDL_AUDIO_FRAMESIZE, without its sign conversions
+        const auto wanted =
+            static_cast<int>(ahead * static_cast<float>(clip.spec.freq)) * frame_bytes;
         if (voice.decoder == nullptr) {
             // A decoded sound: all of it at once; a loop, again each time it runs low.
             if (clip.pcm.empty()) {
@@ -1710,8 +1720,9 @@ std::pair<int, int> fitted_window(SDL_DisplayID screen, int width, int height) {
         return {width, height};
     }
     constexpr float room = 0.92F; // the border and the title bar of the window
-    const float scale = std::min({1.0F, room * static_cast<float>(usable.w) / static_cast<float>(width),
-                                  room * static_cast<float>(usable.h) / static_cast<float>(height)});
+    const float scale =
+        std::min({1.0F, room * static_cast<float>(usable.w) / static_cast<float>(width),
+                  room * static_cast<float>(usable.h) / static_cast<float>(height)});
     return {std::max(1, static_cast<int>(static_cast<float>(width) * scale)),
             std::max(1, static_cast<int>(static_cast<float>(height) * scale))};
 }
@@ -1777,9 +1788,11 @@ std::vector<std::pair<int, int>> SdlBackend::display_sizes() const {
     }
     constexpr int smallest_width = 640; // below, a game made for a computer is unreadable
     for (int i = 0; i < count; ++i) {
-        const SDL_DisplayMode* mode = modes[i]; // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+        const SDL_DisplayMode* mode =
+            modes[i]; // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
         const std::pair<int, int> size{mode->w, mode->h};
-        if (mode->w >= smallest_width && std::find(sizes.begin(), sizes.end(), size) == sizes.end()) {
+        if (mode->w >= smallest_width &&
+            std::find(sizes.begin(), sizes.end(), size) == sizes.end()) {
             sizes.push_back(size);
         }
     }

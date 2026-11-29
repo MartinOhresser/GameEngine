@@ -167,8 +167,8 @@ const AnimationClip* transition(std::uint32_t set, std::uint32_t from, std::uint
 }
 
 SpriteAnimation animation_of(const AnimationClip& clip) {
-    return SpriteAnimation{clip.first_frame, clip.frame_count, clip.ticks_per_frame,
-                           clip.looping, 0U};
+    return SpriteAnimation{clip.first_frame, clip.frame_count, clip.ticks_per_frame, clip.looping,
+                           0U};
 }
 
 /// What the Animator plays this tick, given the clip its state asks for: a transition when it
@@ -189,9 +189,8 @@ std::optional<SpriteAnimation> next_animation(Animator& animator, const Animatio
         const std::uint32_t from = animator.clip;
         animator.clip = clip.id;
         if (const AnimationClip* bridge = transition(animator.set, from, clip.id, clips)) {
-            animator.transition =
-                std::max<std::uint32_t>(bridge->frame_count, 1U) *
-                std::max<std::uint32_t>(bridge->ticks_per_frame, 1U);
+            animator.transition = std::max<std::uint32_t>(bridge->frame_count, 1U) *
+                                  std::max<std::uint32_t>(bridge->ticks_per_frame, 1U);
             return animation_of(*bridge);
         }
         animator.transition = 0U;
@@ -267,22 +266,22 @@ void animate(ecs::World& world) {
     // The world slowed down plays a tick of animation every few ticks (carry keeps the rest).
     constexpr float most_ticks = 8.0F;
     const float speed = std::clamp(transform2d::world_speed(world), 0.0F, most_ticks);
-    world.each<Sprite, SpriteAnimation>([speed](ecs::Entity, Sprite& sprite,
-                                                SpriteAnimation& anim) {
-        const std::uint32_t count = std::max<std::uint32_t>(anim.frame_count, 1U);
-        const std::uint32_t length = std::max<std::uint32_t>(anim.ticks_per_frame, 1U);
-        const std::uint32_t total = count * length;
-        anim.carry += speed;
-        while (anim.carry >= 1.0F) {
-            anim.carry -= 1.0F;
-            if (anim.looping) {
-                anim.elapsed = (anim.elapsed + 1U) % total;
-            } else if (anim.elapsed < total - 1U) {
-                anim.elapsed += 1U; // stops on the last tick of the last cell
+    world.each<Sprite, SpriteAnimation>(
+        [speed](ecs::Entity, Sprite& sprite, SpriteAnimation& anim) {
+            const std::uint32_t count = std::max<std::uint32_t>(anim.frame_count, 1U);
+            const std::uint32_t length = std::max<std::uint32_t>(anim.ticks_per_frame, 1U);
+            const std::uint32_t total = count * length;
+            anim.carry += speed;
+            while (anim.carry >= 1.0F) {
+                anim.carry -= 1.0F;
+                if (anim.looping) {
+                    anim.elapsed = (anim.elapsed + 1U) % total;
+                } else if (anim.elapsed < total - 1U) {
+                    anim.elapsed += 1U; // stops on the last tick of the last cell
+                }
             }
-        }
-        sprite.frame = anim.first_frame + std::min(anim.elapsed / length, count - 1U);
-    });
+            sprite.frame = anim.first_frame + std::min(anim.elapsed / length, count - 1U);
+        });
 }
 
 void bind_frame(ecs::World& world) {

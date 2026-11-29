@@ -359,9 +359,9 @@ void read_system(Reader& reader, const json::Value& value, const std::string& pa
     if (object == nullptr) {
         return;
     }
-    reader.reject_unknown(*object, path,
-                          {"name", "description", "stage", "reads", "writes", "after", "before",
-                           "while_paused"});
+    reader.reject_unknown(
+        *object, path,
+        {"name", "description", "stage", "reads", "writes", "after", "before", "while_paused"});
     SystemSpec system;
     if (reader.string_at(*object, "name", path, true, system.name)) {
         check_name(reader, Reader::join_path(path, "name"), system.name, false);

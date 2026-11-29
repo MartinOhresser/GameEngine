@@ -588,12 +588,12 @@ bool read_manifest(const Context& context, Checker& checker, const json::Value& 
     if (object == nullptr) {
         return false;
     }
-    checker.reject_unknown(*object, "", {"$schema",    "schema_version", "name",      "description",
-                                         "title",      "version",        "id",        "icon",
-                                         "modules",    "simulation",     "window",    "params",
-                                         "lists",      "locale",         "strings",   "atlases",
-                                         "prefabs",    "scenes",         "scenarios", "input",
-                                         "start_scene", "settings"});
+    checker.reject_unknown(
+        *object, "",
+        {"$schema",   "schema_version", "name",        "description", "title",   "version",
+         "id",        "icon",           "modules",     "simulation",  "window",  "params",
+         "lists",     "locale",         "strings",     "atlases",     "prefabs", "scenes",
+         "scenarios", "input",          "start_scene", "settings"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {

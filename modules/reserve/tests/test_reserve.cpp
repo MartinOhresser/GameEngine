@@ -45,15 +45,16 @@ ge::ecs::Entity stock(ge::app::App& app, const reserve::Reserve& made) {
     return entity;
 }
 
-bool near(float a, float b) { return std::abs(a - b) < 0.01F; }
+bool near(float a, float b) {
+    return std::abs(a - b) < 0.01F;
+}
 
 } // namespace
 
 TEST_CASE("reserve: a reserve drains by itself down to 0 and presses its action then") {
     ge::app::App app = game();
     // 30 a second: from 20 to 10 in 20 ticks, to 0 in 40.
-    const ge::ecs::Entity tank =
-        stock(app, reserve::Reserve{water, 20.0F, 40.0F, 30.0F, 0.0F, 0U});
+    const ge::ecs::Entity tank = stock(app, reserve::Reserve{water, 20.0F, 40.0F, 30.0F, 0.0F, 0U});
     app.run_frames(20);
     CHECK(near(app.world().get<reserve::Reserve>(tank)->amount, 10.0F));
     CHECK(near(app.world().get<reserve::Reserve>(tank)->fill, 0.25F));
@@ -68,14 +69,12 @@ TEST_CASE("reserve: a reserve drains by itself down to 0 and presses its action 
 
 TEST_CASE("reserve: a floor stops the drain; a Disabled reserve does not drain") {
     ge::app::App spared = game();
-    const ge::ecs::Entity kept =
-        stock(spared, reserve::Reserve{water, 20.0F, 40.0F, 30.0F, 15.0F});
+    const ge::ecs::Entity kept = stock(spared, reserve::Reserve{water, 20.0F, 40.0F, 30.0F, 15.0F});
     spared.run_frames(60);
     CHECK(near(spared.world().get<reserve::Reserve>(kept)->amount, 15.0F));
 
     ge::app::App app = game();
-    const ge::ecs::Entity tank =
-        stock(app, reserve::Reserve{water, 50.0F, 100.0F, 60.0F, 10.0F});
+    const ge::ecs::Entity tank = stock(app, reserve::Reserve{water, 50.0F, 100.0F, 60.0F, 10.0F});
     CHECK(app.world().insert(tank, transform2d::Disabled{}));
     app.run_frames(30);
     CHECK(app.world().get<reserve::Reserve>(tank)->amount == 50.0F);
@@ -88,8 +87,8 @@ TEST_CASE("reserve: spending respects the floor, giving the max") {
     CHECK(!reserve::can_spend(app.world(), water, 41.0F));
     CHECK(!reserve::spend(app.world(), water, 41.0F));
     CHECK(reserve::spend(app.world(), water, 40.0F));
-    CHECK(near(reserve::drain(app.world(), water, 5.0F), 0.0F)); // already at its floor
-    CHECK(near(reserve::give(app.world(), water, 500.0F), 90.0F)); // up to its max
+    CHECK(near(reserve::drain(app.world(), water, 5.0F), 0.0F));        // already at its floor
+    CHECK(near(reserve::give(app.world(), water, 500.0F), 90.0F));      // up to its max
     CHECK(near(reserve::stock_of(app.world(), water)->gained, 500.0F)); // all it was given
     CHECK(reserve::spend(app.world(), stone, 1000.0F)); // a kind nobody keeps costs nothing
     CHECK(reserve::give(app.world(), stone, 5.0F) == 0.0F);

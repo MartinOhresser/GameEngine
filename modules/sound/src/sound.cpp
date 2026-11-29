@@ -83,8 +83,8 @@ std::optional<double> read(const Context& context, ecs::Entity entity, std::uint
     if (entry.component == nullptr || entry.component->read == nullptr) {
         return std::nullopt;
     }
-    const std::optional<app::Scalar> value = entry.component->read(context.world, entity,
-                                                                   entry.field);
+    const std::optional<app::Scalar> value =
+        entry.component->read(context.world, entity, entry.field);
     if (!value) {
         return std::nullopt;
     }
@@ -107,8 +107,7 @@ bool within(std::optional<double> value, float low, float high, bool absolute) {
 bool changed_enough(const OnChange& change, double value) {
     const auto at = static_cast<double>(change.at);
     if (change.crosses) {
-        return change.falls ? (change.last >= at && value < at)
-                            : (change.last <= at && value > at);
+        return change.falls ? (change.last >= at && value < at) : (change.last <= at && value > at);
     }
     return change.falls ? (change.last - value > at) : (value - change.last > at);
 }
@@ -122,10 +121,10 @@ void on_actions(const Context& context) {
     context.world.each<Sound>([&](ecs::Entity entity, Sound& sound) {
         if (sound.action < names->names.size() && actions->pressed(names->names[sound.action]) &&
             !context.world.has<transform2d::Disabled>(entity)) {
-            play(context, entity,
-                 Voicing{sound.sound, sound.variants, sound.volume, sound.pitch,
-                         sound.pitch_spread},
-                 sound.plays);
+            play(
+                context, entity,
+                Voicing{sound.sound, sound.variants, sound.volume, sound.pitch, sound.pitch_spread},
+                sound.plays);
         }
     });
 }
@@ -157,11 +156,9 @@ void repeats(const Context& context, const tag::Tagged& tags, float delta) {
         const ecs::Entity source = holder(tags, entity, repeat.source);
         const bool going =
             !context.world.has<transform2d::Disabled>(entity) &&
-            within(read(context, source, repeat.field), repeat.low, repeat.high,
-                   repeat.absolute) &&
+            within(read(context, source, repeat.field), repeat.low, repeat.high, repeat.absolute) &&
             (repeat.also == none ||
-             within(read(context, source, repeat.also), repeat.also_low, repeat.also_high,
-                    false));
+             within(read(context, source, repeat.also), repeat.also_low, repeat.also_high, false));
         if (!going) {
             repeat.clock = repeat.first;
             return;
@@ -232,12 +229,13 @@ bool fade_towards(Looping::Entry& entry, float target, float delta, const Contex
     }
     if (!entry.tried) {
         entry.tried = true;
-        const std::string_view name =
-            context.lists == nullptr ? std::string_view{} : context.lists->name("sound", entry.sound);
+        const std::string_view name = context.lists == nullptr
+                                          ? std::string_view{}
+                                          : context.lists->name("sound", entry.sound);
         if (!name.empty()) {
-            entry.voice = context.device->start(app::SoundStart{
-                name, entry.level, 1.0F, true,
-                entry.music ? app::AudioBus::Music : app::AudioBus::Effects});
+            entry.voice = context.device->start(
+                app::SoundStart{name, entry.level, 1.0F, true,
+                                entry.music ? app::AudioBus::Music : app::AudioBus::Effects});
         }
     } else if (entry.voice != 0) {
         context.device->set_volume(entry.voice, entry.level);
@@ -275,13 +273,12 @@ void loops(ecs::World& world) {
     }
     const std::map<std::uint32_t, Wanted> wanted = wanted_loops(world);
     for (const auto& [sound, want] : wanted) {
-        const auto known = std::find_if(looping->entries.begin(), looping->entries.end(),
-                                        [sound](const Looping::Entry& e) {
-                                            return e.sound == sound;
-                                        });
+        const auto known =
+            std::find_if(looping->entries.begin(), looping->entries.end(),
+                         [sound](const Looping::Entry& e) { return e.sound == sound; });
         if (known == looping->entries.end()) {
-            looping->entries.push_back(Looping::Entry{sound, 0, false, 0.0F, want.fade,
-                                                      want.music});
+            looping->entries.push_back(
+                Looping::Entry{sound, 0, false, 0.0F, want.fade, want.music});
         } else {
             known->fade = want.fade;
         }
@@ -298,9 +295,9 @@ void loops(ecs::World& world) {
     }
     looping->entries = std::move(kept);
     world.each<Loop>([&](ecs::Entity, Loop& loop) {
-        const auto found = std::find_if(
-            looping->entries.begin(), looping->entries.end(),
-            [&loop](const Looping::Entry& e) { return e.sound == loop.sound; });
+        const auto found =
+            std::find_if(looping->entries.begin(), looping->entries.end(),
+                         [&loop](const Looping::Entry& e) { return e.sound == loop.sound; });
         loop.audible = found == looping->entries.end() ? 0.0F : found->level;
     });
 }

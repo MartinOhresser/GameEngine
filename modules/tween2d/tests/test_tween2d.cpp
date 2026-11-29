@@ -291,8 +291,8 @@ TEST_CASE("tween2d: a curved Track goes through its keys without slowing down at
         app.run_frames(1);
         xs.push_back(x_of(app, thing));
     }
-    CHECK(std::abs(xs[5] - 37.5F) < 0.01F);   // starting slowly
-    CHECK(std::abs(xs[10] - 100.0F) < 0.01F); // through the key...
+    CHECK(std::abs(xs[5] - 37.5F) < 0.01F);                       // starting slowly
+    CHECK(std::abs(xs[10] - 100.0F) < 0.01F);                     // through the key...
     CHECK(std::abs((xs[11] - xs[10]) - (xs[10] - xs[9])) < 0.5F); // ... at full speed
     CHECK(std::abs(xs[15] - 162.5F) < 0.01F);
     CHECK(std::abs(xs[20] - 200.0F) < 0.01F); // and stopping on the last

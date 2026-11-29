@@ -52,8 +52,8 @@ struct Well {
 void pull_around(ecs::World& world, const Well& well, float tick) {
     const float radius = well.attractor->radius;
     world.each<transform2d::Velocity, const transform2d::Position, const collision2d::Collider>(
-        [&](ecs::Entity entity, transform2d::Velocity& velocity,
-            const transform2d::Position& at, const collision2d::Collider& collider) {
+        [&](ecs::Entity entity, transform2d::Velocity& velocity, const transform2d::Position& at,
+            const collision2d::Collider& collider) {
             if (entity == well.entity || (collider.layer & well.attractor->pulls) == 0U) {
                 return;
             }

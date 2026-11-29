@@ -27,7 +27,8 @@ float pulled(float speed, float pull, float step, float terminal) {
 void pull(ecs::World& world) {
     const float step = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
     world.each<const Gravity, transform2d::Velocity>(
-        [&world, step](ecs::Entity entity, const Gravity& gravity, transform2d::Velocity& velocity) {
+        [&world, step](ecs::Entity entity, const Gravity& gravity,
+                       transform2d::Velocity& velocity) {
             // An entity slowed on its own (transform2d.SpeedScale) falls as slowly as it moves.
             const auto* own = world.get<transform2d::SpeedScale>(entity);
             const float scaled = own == nullptr ? step : step * own->factor;

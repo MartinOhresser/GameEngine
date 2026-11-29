@@ -152,11 +152,12 @@ struct Grid {
     }
 
     /// Whether a hard cell overlaps the box (its right and bottom edges excluded).
-    [[nodiscard]] bool any_hard_in(float left, float top, float right, float bottom) const noexcept {
+    [[nodiscard]] bool any_hard_in(float left, float top, float right,
+                                   float bottom) const noexcept {
         const float shave = cell * 0.001F;
         const std::int64_t first_column = std::max<std::int64_t>(column_of(left), 0);
-        const std::int64_t last_column =
-            std::min<std::int64_t>(column_of(right - shave), static_cast<std::int64_t>(columns) - 1);
+        const std::int64_t last_column = std::min<std::int64_t>(
+            column_of(right - shave), static_cast<std::int64_t>(columns) - 1);
         const std::int64_t first_row = std::max<std::int64_t>(row_of(top), 0);
         const std::int64_t last_row =
             std::min<std::int64_t>(row_of(bottom - shave), static_cast<std::int64_t>(rows) - 1);
@@ -174,8 +175,8 @@ struct Grid {
     [[nodiscard]] bool any_in(float left, float top, float right, float bottom) const noexcept {
         const float shave = cell * 0.001F;
         const std::int64_t first_column = std::max<std::int64_t>(column_of(left), 0);
-        const std::int64_t last_column =
-            std::min<std::int64_t>(column_of(right - shave), static_cast<std::int64_t>(columns) - 1);
+        const std::int64_t last_column = std::min<std::int64_t>(
+            column_of(right - shave), static_cast<std::int64_t>(columns) - 1);
         const std::int64_t first_row = std::max<std::int64_t>(row_of(top), 0);
         const std::int64_t last_row =
             std::min<std::int64_t>(row_of(bottom - shave), static_cast<std::int64_t>(rows) - 1);

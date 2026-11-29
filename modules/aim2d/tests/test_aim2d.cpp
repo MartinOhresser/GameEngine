@@ -38,7 +38,9 @@ void point(ge::app::App& app, float x, float y) {
     app.world().resource<ge::app::Actions>()->set("pointer_y", y);
 }
 
-bool near(float a, float b) { return std::abs(a - b) < 0.01F; }
+bool near(float a, float b) {
+    return std::abs(a - b) < 0.01F;
+}
 
 } // namespace
 

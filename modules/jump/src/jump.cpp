@@ -65,7 +65,8 @@ void charged(ecs::World& world, Jumper& jumper, transform2d::Velocity& velocity,
     // Let go: the leap.
     const float charge = jumper.charge;
     jumper.charge = 0.0F;
-    velocity.y = -jumper.speed * (jumper.charge_low + (jumper.charge_high - jumper.charge_low) * charge);
+    velocity.y =
+        -jumper.speed * (jumper.charge_low + (jumper.charge_high - jumper.charge_low) * charge);
     jumper.jumps += 1U;
     jumper.since_ground = long_ago;
     if (auto* random = world.resource<Random>(); random != nullptr && jumper.wobble > 0.0F) {

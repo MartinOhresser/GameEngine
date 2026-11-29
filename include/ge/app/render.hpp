@@ -129,9 +129,9 @@ struct ScreenEffects {
 
     /// Whether any effect is asked for.
     [[nodiscard]] bool any() const noexcept {
-        return bloom > 0.0F || vignette > 0.0F || edge_glow > 0.0F || grain > 0.0F || (tint | 0xFFU) != 0xFFFFFFFFU ||
-               (lift & 0xFFFFFF00U) != 0U || letterbox > 0.0F || rays > 0.0F ||
-               blur > 0.0F;
+        return bloom > 0.0F || vignette > 0.0F || edge_glow > 0.0F || grain > 0.0F ||
+               (tint | 0xFFU) != 0xFFFFFFFFU || (lift & 0xFFFFFF00U) != 0U || letterbox > 0.0F ||
+               rays > 0.0F || blur > 0.0F;
     }
 
     friend bool operator==(const ScreenEffects&, const ScreenEffects&) = default;

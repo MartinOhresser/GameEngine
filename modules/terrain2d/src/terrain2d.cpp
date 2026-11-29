@@ -56,9 +56,9 @@ float hills(std::uint32_t seed, float at, std::int64_t period) {
 void generate_flat(const Terrain& terrain, Grid& grid) {
     const float wavelength = std::max(terrain.wavelength, 1.0F);
     for (std::uint32_t column = 0; column < grid.columns; column += 1) {
-        const float top = terrain.surface +
-                          terrain.amplitude *
-                              hills(terrain.seed, static_cast<float>(column) / wavelength, 0);
+        const float top =
+            terrain.surface +
+            terrain.amplitude * hills(terrain.seed, static_cast<float>(column) / wavelength, 0);
         for (std::uint32_t row = 0; row < grid.rows; row += 1) {
             if (static_cast<float>(row) + 0.5F >= top) {
                 grid.solid[grid.index(column, row)] = 1U;
@@ -72,16 +72,16 @@ void generate_round(const Terrain& terrain, Grid& grid) {
     const float cy = static_cast<float>(grid.rows) / 2.0F;
     const float radius = std::min(cx, cy) - terrain.surface;
     const float around = 2.0F * std::numbers::pi_v<float> * std::max(radius, 1.0F);
-    const auto period =
-        std::max<std::int64_t>(static_cast<std::int64_t>(around / std::max(terrain.wavelength, 1.0F)), 3);
+    const auto period = std::max<std::int64_t>(
+        static_cast<std::int64_t>(around / std::max(terrain.wavelength, 1.0F)), 3);
     for (std::uint32_t row = 0; row < grid.rows; row += 1) {
         for (std::uint32_t column = 0; column < grid.columns; column += 1) {
             const float dx = static_cast<float>(column) + 0.5F - cx;
             const float dy = static_cast<float>(row) + 0.5F - cy;
-            const float turn = (std::atan2(dy, dx) / (2.0F * std::numbers::pi_v<float>) + 0.5F);
+            const float turn = (std::atan2(dy, dx) / (2.0F * std::numbers::pi_v<float>)+0.5F);
             const float edge =
-                radius + terrain.amplitude *
-                             hills(terrain.seed, turn * static_cast<float>(period), period);
+                radius +
+                terrain.amplitude * hills(terrain.seed, turn * static_cast<float>(period), period);
             if (dx * dx + dy * dy <= edge * edge) {
                 grid.solid[grid.index(column, row)] = 1U;
             }
@@ -101,8 +101,8 @@ void apply_shape(const Shape& shape, const transform2d::Position& at, Grid& grid
     const std::int64_t last_column = std::min<std::int64_t>(
         grid.column_of(at.x + half_w), static_cast<std::int64_t>(grid.columns) - 1);
     const std::int64_t first_row = std::max<std::int64_t>(grid.row_of(at.y - half_h), 0);
-    const std::int64_t last_row =
-        std::min<std::int64_t>(grid.row_of(at.y + half_h), static_cast<std::int64_t>(grid.rows) - 1);
+    const std::int64_t last_row = std::min<std::int64_t>(grid.row_of(at.y + half_h),
+                                                         static_cast<std::int64_t>(grid.rows) - 1);
     for (std::int64_t row = first_row; row <= last_row; row += 1) {
         for (std::int64_t column = first_column; column <= last_column; column += 1) {
             const float mx = grid.x + (static_cast<float>(column) + 0.5F) * grid.cell - at.x;
@@ -110,7 +110,8 @@ void apply_shape(const Shape& shape, const transform2d::Position& at, Grid& grid
             const bool in = disc ? mx * mx + my * my <= shape.radius * shape.radius
                                  : std::abs(mx) <= half_w && std::abs(my) <= half_h;
             if (in) {
-                grid.solid[grid.index(column, row)] = shape.fill ? (shape.hard ? hard_cell : 1U) : 0U;
+                grid.solid[grid.index(column, row)] =
+                    shape.fill ? (shape.hard ? hard_cell : 1U) : 0U;
             }
         }
     }

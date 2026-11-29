@@ -193,9 +193,7 @@ public:
     [[nodiscard]] int displays() const noexcept { return displays_; }
     /// The sizes it pretends the screen offers (none until set).
     void set_display_sizes(std::vector<std::pair<int, int>> sizes) { sizes_ = std::move(sizes); }
-    [[nodiscard]] std::vector<std::pair<int, int>> display_sizes() const override {
-        return sizes_;
-    }
+    [[nodiscard]] std::vector<std::pair<int, int>> display_sizes() const override { return sizes_; }
     /// Its clock moves by itself, a tick a frame: waiting adds up the time only.
     void wait(std::chrono::nanoseconds duration) override { waited_ += duration; }
     [[nodiscard]] std::chrono::nanoseconds waited() const noexcept { return waited_; }

@@ -187,8 +187,8 @@ Value game_schema(const Catalog& catalog) {
     properties.set("input", type_only("string"));
     properties.set("start_scene", name_schema());
     Value setting = Value::object();
-    setting.set("oneOf", Value::array({type_only("integer"), type_only("boolean"),
-                                       type_only("string")}));
+    setting.set("oneOf",
+                Value::array({type_only("integer"), type_only("boolean"), type_only("string")}));
     Value settings = type_only("object");
     settings.set("additionalProperties", std::move(setting));
     properties.set("settings", std::move(settings));

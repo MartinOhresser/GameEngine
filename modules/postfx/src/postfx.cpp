@@ -33,7 +33,8 @@ void apply(ecs::World& world) {
         screen.bloom = std::clamp(effects.bloom, 0.0F, 1.0F);
         screen.vignette = std::clamp(effects.vignette, 0.0F, 1.0F);
         screen.vignette_size = std::clamp(effects.vignette_size, -4.0F, 1.0F);
-        screen.vignette_color = rgba(effects.vignette_red, effects.vignette_green, effects.vignette_blue);
+        screen.vignette_color =
+            rgba(effects.vignette_red, effects.vignette_green, effects.vignette_blue);
         screen.edge_glow = std::clamp(effects.edge_glow, 0.0F, 1.0F);
         screen.edge_glow_size = std::clamp(effects.edge_glow_size, -4.0F, 1.0F);
         screen.edge_glow_color =
