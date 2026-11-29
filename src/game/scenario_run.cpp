@@ -2,6 +2,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/runtime_lists.hpp"
+#include "ge/app/save.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/game/scenario.hpp"
 #include "ge/platform/backend.hpp"
@@ -208,6 +209,12 @@ std::optional<std::uint64_t> run_once(const Game& game, const ScenarioData& scen
         for (const auto& list : scenario.lists) {
             lists->set(list.first, list.second);
         }
+    }
+    if (auto* save = run.app.world().resource<app::SaveData>(); save != nullptr) {
+        for (const auto& [key, value] : scenario.save) {
+            save->set(key, value);
+        }
+        save->mark_clean();
     }
     auto* script = run.app.world().resource<app::ScriptedInput>();
     for (const ScenarioInput& input : scenario.inputs) {

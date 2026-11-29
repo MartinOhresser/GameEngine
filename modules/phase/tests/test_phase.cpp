@@ -1,10 +1,16 @@
 #include "ge/app/app.hpp"
 #include "ge/app/input.hpp"
+#include "ge/app/lists.hpp"
+#include "ge/app/save.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/mod/phase/phase.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
+
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace {
 
@@ -109,4 +115,84 @@ TEST_CASE("phase: a game with no Phase entity leaves everything alone") {
     CHECK(app.world().insert(entity, phase::ShowIn{1U}));
     app.run_frames(3);
     CHECK(!app.world().has<transform2d::Hidden>(entity));
+}
+
+namespace {
+
+/// A game of three steps in a row, kept under the record "progress".
+struct Story : Scene {
+    Story() {
+        ge::app::ListNames lists;
+        lists.lists.emplace_back("record", std::vector<std::string>{"progress"});
+        app.world().insert_resource(std::move(lists));
+        // play -(win)-> won -(pause)-> paused
+        with_transition(0, 1U << play, false, won);
+        with_transition(1, 1U << won, false, paused);
+    }
+
+    ge::ecs::Entity keeper(bool resume, std::uint32_t forget = 4294967295U) {
+        const auto entity = app.world().spawn();
+        phase::Keep keep;
+        keep.resume = resume;
+        keep.forget = forget;
+        CHECK(app.world().insert(entity, keep));
+        return entity;
+    }
+
+    ge::app::SaveData& save() { return *app.world().resource<ge::app::SaveData>(); }
+};
+
+} // namespace
+
+TEST_CASE("phase: a Keep saves the phase reached each time it changes") {
+    Story story;
+    const auto keeper = story.keeper(false);
+    story.app.run_frames(1);
+    CHECK(story.save().get("progress", -1) == play);
+    CHECK(story.app.world().get<phase::Keep>(keeper)->saved);
+    story.press("win");
+    CHECK(story.save().get("progress", -1) == won);
+}
+
+TEST_CASE("phase: a Keep that resumes goes the player's way to the saved phase") {
+    Story story;
+    int wins = 0;
+    story.app.add_system(ge::app::Stage::FixedUpdate, [&wins](ge::ecs::World& world) {
+        wins += world.resource<ge::app::Actions>()->pressed("win") ? 1 : 0;
+    });
+    story.save().set("progress", paused);
+    const auto keeper = story.keeper(true);
+    story.app.run_frames(10);
+    CHECK(story.current() == paused);
+    CHECK(wins == 1); // what answers to the way's actions saw them
+    CHECK(story.app.world().get<phase::Keep>(keeper)->resumed);
+    CHECK(story.app.world().get<phase::Keep>(keeper)->steps == 2U);
+    CHECK(story.save().get("progress", -1) == paused);
+}
+
+TEST_CASE("phase: a Keep that resumes with nothing saved, or no way there, stops") {
+    Story story;
+    const auto fresh = story.keeper(true);
+    story.app.run_frames(2);
+    CHECK(story.app.world().get<phase::Keep>(fresh)->resumed);
+    CHECK(story.current() == play);
+    Story lost;
+    lost.save().set("progress", 9); // no such phase: the way ends
+    const auto keeper = lost.keeper(true);
+    lost.app.run_frames(10);
+    CHECK(lost.app.world().get<phase::Keep>(keeper)->resumed);
+    CHECK(lost.current() == paused);
+}
+
+TEST_CASE("phase: a Keep's forget action forgets what was saved, even without a phase") {
+    Story story;
+    story.save().set("progress", won);
+    // A title screen: no Phase there.
+    CHECK(story.app.world().despawn(story.holder));
+    const auto keeper = story.keeper(false, 3);
+    story.app.run_frames(1);
+    CHECK(story.app.world().get<phase::Keep>(keeper)->saved);
+    story.press("restart");
+    CHECK(!story.save().has("progress"));
+    CHECK(!story.app.world().get<phase::Keep>(keeper)->saved);
 }

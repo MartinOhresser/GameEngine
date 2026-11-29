@@ -40,6 +40,19 @@
       "fields": [
         { "name": "phases", "type": "u32", "default": 0, "ref_set": "phase" }
       ]
+    },
+    {
+      "name": "Keep",
+      "description": "Keeps the phase reached between two runs of the program, and comes back to it: each time the current phase changes it is saved under key (a name of the game's \"record\" list, in the save data). With resume, on the first ticks, if a phase was saved, the game goes the way the player went: one tick after the other it presses the action of the Transition out of the current phase, so that every entity that answers to these actions (a rule, an ability given at a step) does as it did, until the saved phase is reached (resumed is then on; at once when nothing is saved). The forget action (none when left out) forgets what was saved: a New game button. saved is on while something is saved under key (a Continue button that is enabled only then). It works without a Phase too, to forget or to tell whether something is saved.",
+      "replicable": false,
+      "fields": [
+        { "name": "key", "type": "u32", "default": 0, "ref": "record" },
+        { "name": "resume", "type": "bool", "default": false },
+        { "name": "forget", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "resumed", "type": "bool", "default": false },
+        { "name": "saved", "type": "bool", "default": false },
+        { "name": "steps", "type": "u32", "default": 0 }
+      ]
     }
   ],
   "systems": [
@@ -58,6 +71,15 @@
       "while_paused": true,
       "reads": ["Phase", "ShowIn", "ActiveIn"],
       "writes": ["transform2d.Hidden", "transform2d.Disabled"],
+      "after": ["transition"]
+    },
+    {
+      "name": "keep",
+      "description": "Saves the current phase of every Keep when it changes, walks a resuming Keep's game to the saved phase one Transition a tick, and forgets on a Keep's forget action.",
+      "stage": "FixedUpdate",
+      "while_paused": true,
+      "reads": ["Phase", "Transition"],
+      "writes": ["Keep"],
       "after": ["transition"]
     }
   ]

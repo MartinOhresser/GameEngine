@@ -61,6 +61,27 @@ struct ActiveIn {
     [[nodiscard]] friend bool operator==(const ActiveIn&, const ActiveIn&) = default;
 };
 
+/// Keeps the phase reached between two runs of the program, and comes back to it: each time the current phase changes it is saved under key (a name of the game's "record" list, in the save data). With resume, on the first ticks, if a phase was saved, the game goes the way the player went: one tick after the other it presses the action of the Transition out of the current phase, so that every entity that answers to these actions (a rule, an ability given at a step) does as it did, until the saved phase is reached (resumed is then on; at once when nothing is saved). The forget action (none when left out) forgets what was saved: a New game button. saved is on while something is saved under key (a Continue button that is enabled only then). It works without a Phase too, to forget or to tell whether something is saved.
+struct Keep {
+    std::uint32_t key = 0U;
+    bool resume = false;
+    std::uint32_t forget = 4294967295U;
+    bool resumed = false;
+    bool saved = false;
+    std::uint32_t steps = 0U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(key);
+        hasher.add(resume);
+        hasher.add(forget);
+        hasher.add(resumed);
+        hasher.add(saved);
+        hasher.add(steps);
+    }
+
+    [[nodiscard]] friend bool operator==(const Keep&, const Keep&) = default;
+};
+
 /// Moves the current phase on the action of the first Transition that is pressed and allowed.
 /// Runs in FixedUpdate, even while paused.
 void transition(::ge::ecs::World& world);
@@ -68,6 +89,10 @@ void transition(::ge::ecs::World& world);
 /// Hides and switches off the entities that do not belong to the current phase, shows and switches on the others.
 /// Runs in FixedUpdate, even while paused.
 void apply(::ge::ecs::World& world);
+
+/// Saves the current phase of every Keep when it changes, walks a resuming Keep's game to the saved phase one Transition a tick, and forgets on a Keep's forget action.
+/// Runs in FixedUpdate, even while paused.
+void keep(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

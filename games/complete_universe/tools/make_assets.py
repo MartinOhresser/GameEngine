@@ -930,6 +930,25 @@ def button(focused):
     return to_image(rgb, alpha)
 
 
+ROW = (1024, 64)  # a cell of the atlas of the lines of the options
+
+
+def option_row(focused):
+    """A line of the options: a thin rule of light under it; focused, a soft band of light
+    across it, brighter on the left."""
+    width, height = ROW
+    y, x = np.mgrid[0:height, 0:width].astype(np.float64)
+    across = np.clip(np.minimum(x, width - 1 - x) / 90.0, 0, 1) ** 1.5
+    rule = np.exp(-((y - (height - 5)) / 1.6) ** 2) * across * (0.55 if focused else 0.22)
+    band = 0.0
+    if focused:
+        middle = np.exp(-((y - height / 2) / (height * 0.32)) ** 4)
+        band = middle * across * (0.10 + 0.14 * np.exp(-x / (width * 0.35)))
+    alpha = np.clip(rule + band, 0, 1)
+    rgb = np.dstack([np.full_like(x, 236), np.full_like(x, 244), np.full_like(x, 248)])
+    return to_image(rgb, alpha)
+
+
 def wall_pane(size=BARRIER):
     """A wall of the white: a flat pane of glass seen edge on, its two faces bright and the
     inside clear. Stretched along its length, it stays the same across."""
@@ -2694,17 +2713,35 @@ def cover(name, alpha=0, colour=(255, 255, 255)):
 MENU_LAYER = 900  # the menus, over the interface of the game
 
 
-def menu_buttons(menu, labels, top, shown_by=None):
-    """The buttons of a menu (ui), one under the other from top, centred on the screen. Each
-    label is (string, action). The keyboard, the pad and the mouse all choose."""
-    made = [entity(f"{menu}_menu", 0, 0, {"ui.Menu": {
+def shown_by(toggle, inverse=False, also=None, also_inverse=False):
+    """Shown only while the toggle is on (off with inverse), and the second one too when given."""
+    shown = {"toggle": toggle}
+    if inverse:
+        shown["inverse"] = True
+    if also:
+        shown["also"] = also
+        if also_inverse:
+            shown["also_inverse"] = True
+    return {"toggle.ShownBy": shown, "transform2d.Hidden": {}}
+
+
+def menu_controller(menu, focused=0):
+    """The controller of a menu (ui): the keyboard, the pad and the mouse all choose."""
+    return entity(f"{menu}_menu", 0, 0, {"ui.Menu": {
         "group": menu, "up": "menu_up", "down": "menu_down", "accept": "accept",
         "use_pointer": True, "pointer_x": "pointer_x", "pointer_y": "pointer_y",
-        "click": "menu_click"}})]
+        "click": "menu_click", "focused": focused}})
+
+
+def menu_buttons(menu, labels, top, shown_by=None, shown=None):
+    """The buttons of a menu (ui), one under the other from top, centred on the screen. Each
+    label is (string, action). The keyboard, the pad and the mouse all choose. shown_by names
+    the toggle they are shown by, or shown gives the whole condition (see shown_by())."""
+    made = [menu_controller(menu)]
     for order, (string, action) in enumerate(labels):
         y = top + order * 118
-        hidden = {"toggle.ShownBy": {"toggle": shown_by}, "transform2d.Hidden": {}} if (
-            shown_by) else {}
+        hidden = shown if shown else ({"toggle.ShownBy": {"toggle": shown_by},
+                                       "transform2d.Hidden": {}} if shown_by else {})
         made.append(entity(f"{menu}_{action}", SCREEN_W / 2, y, {
             "ui.Button": {"menu": menu, "order": order, "action": action, "width": 440,
                           "height": 104, "normal_frame": 0, "focus_frame": 1},
@@ -2718,6 +2755,160 @@ def menu_buttons(menu, labels, top, shown_by=None):
     return made
 
 
+def tagged_buttons(made):
+    """The Continue button and its label answer to their names, for the binds that switch them
+    on only when there is a game to continue."""
+    for item in made:
+        if item["name"].startswith("title_load_game"):
+            item["components"]["tag.Tag"] = {"tag": item["name"]}
+    return made
+
+
+ROW_W, ROW_H = 1100, 58  # a line of the options
+ROW_GAP = 66
+ROW_LEFT = SCREEN_W / 2 - ROW_W / 2 + 40  # where the name of an option starts
+ROW_VALUE = SCREEN_W / 2 + 300  # the middle of its value
+ARROWS = (SCREEN_W / 2 + 110, SCREEN_W / 2 + 490)  # the pointer's arrows beside the value
+FIRST_ROW = 100  # the lines are numbered from here: the arrows, before them, win the pointer
+
+# The options (docs/SETTINGS.md), in the order of the page: (name, string, choices). The choices
+# are Options (value, string), "list" (the sizes of the screen) or (min, max, step) numbers.
+OPTIONS = [
+    ("display_mode", "options.display", [(0, "options.display.full"),
+                                         (1, "options.display.window"),
+                                         (2, "options.display.borderless")]),
+    ("display_size", "options.size", "list"),
+    ("vsync", "options.vsync", [(0, "options.off"), (1, "options.on")]),
+    ("frame_rate", "options.fps", [(rate, f"options.fps.{rate}")
+                                   for rate in (30, 60, 120, 144, 240, 0)]),
+    ("volume_master", "options.volume_master", (0, 100, 10)),
+    ("volume_music", "options.volume_music", (0, 100, 10)),
+    ("volume_effects", "options.volume_effects", (0, 100, 10)),
+    ("language", "options.language", [(0, "options.language.fr"),
+                                      (1, "options.language.en")]),
+]
+SETTING_DEFAULTS = {"display_mode": 2, "vsync": 1, "frame_rate": 0, "volume_master": 100,
+                    "volume_music": 80, "volume_effects": 100, "language": 0}
+# The controls the player may give other keys to: (string, action, the negative side).
+CONTROLS = [
+    ("controls.left", "move_x", True), ("controls.right", "move_x", False),
+    ("controls.up", "move_y", True), ("controls.down", "move_y", False),
+    ("controls.jump", "jump", False), ("controls.hand_left", "hand_left", False),
+    ("controls.hand_right", "hand_right", False), ("controls.change", "change", False),
+    ("controls.harvest", "harvest", False), ("controls.inventory", "inventory", False),
+]
+
+
+def menu_text(name, x, y, string, shown, size=34, pivot_x=0.0, alpha=230, extra=None):
+    """A text of a menu page, on the screen, over the game."""
+    text = {"string": string, "font": "font", "size": size, "pivot_x": pivot_x,
+            "pivot_y": 0.5, "screen": True, "alpha": alpha}
+    return entity(name, x, y, {"text2d.Text": text, **(extra or {}), **shown})
+
+
+def menu_row(menu, name, order, y, string, shown, action=None, extra=None):
+    """A line of a menu page: its name on the left, the whole line lit while it has the focus."""
+    button = {"menu": menu, "order": order, "width": ROW_W, "height": ROW_H, "normal_frame": 0,
+              "focus_frame": 1}
+    if action:
+        button["action"] = action
+    return [
+        entity(name, SCREEN_W / 2, y, {
+            "ui.Button": button,
+            "sprite2d.Sprite": {"atlas": "row", "width": ROW_W, "height": ROW_H + 6,
+                                "screen": True, "layer": MENU_LAYER + 20, "unlit": True},
+            **(extra or {}), **shown}),
+        menu_text(f"{name}_name", ROW_LEFT, y + 2, string, shown),
+    ]
+
+
+def option_line(key, string, choices, order, y, shown):
+    """One option: its line, its value and its two arrows (for the pointer)."""
+    name = f"setting_{key}"
+    setting = {"key": key, "less": "menu_left", "more": "menu_right"}
+    value = {"settings.Show": {"setting": name}}
+    if choices == "list":
+        setting.update({"list": "display_sizes"})
+        value["text2d.Dynamic"] = {"list": "display_sizes", "index": 0}
+    elif isinstance(choices, tuple):
+        setting.update({"min": choices[0], "max": choices[1], "step": choices[2]})
+    made = menu_row("options", name, FIRST_ROW + order, y, string, shown,
+                    extra={"settings.Setting": setting, "tag.Tag": {"tag": name}})
+    made.append(menu_text(f"{name}_value", ROW_VALUE, y + 2,
+                          "options.percent" if isinstance(choices, tuple) else "options.none",
+                          shown, pivot_x=0.5, alpha=245, extra=value))
+    if isinstance(choices, list):
+        for index, (number, label) in enumerate(choices):
+            made.append({"name": f"{name}_{index}", "components": {"settings.Option": {
+                "setting": name, "order": index, "value": number, "string": label}}})
+    for side, (x, by, glyph) in enumerate(((ARROWS[0], -1, "options.less"),
+                                           (ARROWS[1], 1, "options.more"))):
+        arrow = f"{name}_arrow_{side}"
+        made += [
+            entity(arrow, x, y, {
+                "ui.Button": {"menu": "options", "order": 2 * order + side, "width": 56,
+                              "height": ROW_H},
+                "settings.Step": {"setting": name, "by": by}, **shown}),
+            menu_text(f"{arrow}_glyph", x, y + 2, glyph, shown, size=34, pivot_x=0.5,
+                      alpha=200),
+        ]
+    return made
+
+
+def options_menu(pauses):
+    """The options (docs/SETTINGS.md): a page over the title or the pause, and its page of the
+    keys. Escape (back) closes the page that is open, the options, or the keys back to them."""
+    page = shown_by("options", also="controls", also_inverse=True)
+    keys = shown_by("controls")
+    made = [
+        # Open while in the keys too, so that Escape there closes the keys only.
+        entity("options", 0, 0, {"tag.Tag": {"tag": "options"}, "toggle.Toggle": {
+            "action": "open_options", "off": "back", "pauses": pauses},
+            "toggle.ActiveBy": {"toggle": "controls", "inverse": True}}),
+        entity("controls", 0, 0, {"tag.Tag": {"tag": "controls"}, "toggle.Toggle": {
+            "action": "open_controls", "off": "back", "pauses": pauses}}),
+        # The game dims behind the pages.
+        cover("options_shade", 190, (0, 0, 0)),
+        menu_controller("options", focused=FIRST_ROW),
+        menu_controller("controls"),
+        menu_text("options_title", SCREEN_W / 2, 150, "options.title", page, size=64,
+                  pivot_x=0.5, alpha=245),
+        menu_text("controls_title", SCREEN_W / 2, 110, "controls.title", keys, size=64,
+                  pivot_x=0.5, alpha=245),
+        entity("resets_keys", 0, 0, {"settings.Reset": {"action": "reset_keys", "keys": True}}),
+    ]
+    shade = made[2]["components"]
+    shade["sprite2d.Sprite"]["layer"] = MENU_LAYER
+    shade.update(shown_by("options"))
+    del shade["tag.Tag"]
+    top = 260
+    for order, (key, string, choices) in enumerate(OPTIONS):
+        made += option_line(key, string, choices, order, top + order * ROW_GAP, page)
+    rows = len(OPTIONS)
+    made += menu_row("options", "options_keys", FIRST_ROW + rows, top + rows * ROW_GAP,
+                     "options.controls", page, action="open_controls")
+    made.append(menu_text("options_keys_value", ROW_VALUE, top + rows * ROW_GAP + 2,
+                          "options.more", page, pivot_x=0.5, alpha=200))
+    made += menu_row("options", "options_back", FIRST_ROW + rows + 1,
+                     top + (rows + 1) * ROW_GAP, "options.back", page, action="back")
+    top = 200
+    gap = 60
+    for order, (string, action, negative) in enumerate(CONTROLS):
+        name = f"key_{order}"
+        y = top + order * gap
+        made += menu_row("controls", name, order, y, string, keys, extra={"settings.Rebind": {
+            "action": action, "negative": negative, "list": "keys", "item": order}})
+        made.append(menu_text(f"{name}_value", ROW_VALUE, y + 2, "options.none", keys,
+                              pivot_x=0.5, alpha=245,
+                              extra={"text2d.Dynamic": {"list": "keys", "index": order}}))
+    rows = len(CONTROLS)
+    made += menu_row("controls", "keys_reset", rows, top + rows * gap + 20, "controls.reset",
+                     keys, action="reset_keys")
+    made += menu_row("controls", "keys_back", rows + 1, top + (rows + 1) * gap + 20,
+                     "options.back", keys, action="back")
+    return made
+
+
 def pause_menu():
     """The pause (D6, D25): Escape shuts him in a bubble, everything stops (toggle.Toggle.pauses),
     all around him goes soft (postfx paused_blur); he and his bubble stay sharp (drawn over the
@@ -2725,7 +2916,9 @@ def pause_menu():
     shown = {"toggle.ShownBy": {"toggle": "pause"}, "transform2d.Hidden": {}}
     return [
         entity("pause", 0, 0, {"tag.Tag": {"tag": "pause"}, "toggle.Toggle": {
-            "action": "pause", "off": "resume", "pauses": True}}),
+            "action": "pause", "off": "resume", "pauses": True},
+            # Escape closes the options, not the pause, while they are open.
+            "toggle.ActiveBy": {"toggle": "options", "inverse": True}}),
         # Him as he is, sharp over the blur, and his bubble.
         entity("pause_hero", 0, 0, {"tag.Tag": {"tag": "pause_hero"}, "sprite2d.Sprite": {
             "atlas": "hero", "width": CELL, "height": CELL, "layer": LAYERS["hero"] + 1,
@@ -2739,8 +2932,10 @@ def pause_menu():
             "follow2d.Follow": {"target": "hero", "stiffness": 1}, **shown}),
         entity("to_title", 0, 0, {"scene_switch.GoToScene": {
             "scene": "title", "use_action": True, "action": "to_title"}}),
-    ] + menu_buttons("pause", [("menu.resume", "resume"), ("menu.leave", "to_title")],
-                     SCREEN_H - 220, shown_by="pause")
+    ] + menu_buttons("pause", [("menu.resume", "resume"), ("menu.options", "open_options"),
+                               ("menu.leave", "to_title")],
+                     SCREEN_H - 340, shown=shown_by("pause", also="options", also_inverse=True)
+                     ) + options_menu(pauses=True)
 
 
 def title():
@@ -2775,11 +2970,24 @@ def title():
             "layer": 20, "area_width": VIEW_W, "area_height": VIEW_H, "max": 140}}),
         entity("title_name", SCREEN_W / 2, 230, {"text2d.Text": {
             "string": "menu.title", "font": "font", "size": 92, "spacing": 10,
-            "pivot_x": 0.5, "pivot_y": 0.5, "screen": True, "alpha": 245}}),
+            "pivot_x": 0.5, "pivot_y": 0.5, "screen": True, "alpha": 245},
+            **shown_by("options", inverse=True)}),
+        # The progress: Continue is there only when a game was started; New game forgets it.
+        entity("keeper", 0, 0, {"tag.Tag": {"tag": "keeper"}, "phase.Keep": {
+            "key": "progress", "forget": "new_game"}}),
+        bind("load_enabled", "keeper", "phase.Keep.saved", "ui.Button.enabled", 0, 1, 0, 1, 1,
+             onto="title_load_game"),
+        bind("load_dimmed", "keeper", "phase.Keep.saved", "text2d.Text.alpha", 0, 1, 90, 240,
+             1, onto="title_load_game_label"),
         entity("to_opening", 0, 0, {"scene_switch.GoToScene": {
-            "scene": "opening", "use_action": True, "action": "play"}}),
+            "scene": "opening", "use_action": True, "action": "new_game"}}),
+        entity("to_continue", 0, 0, {"scene_switch.GoToScene": {
+            "scene": "tutorial", "use_action": True, "action": "load_game"}}),
         entity("quits", 0, 0, {"host.Quit": {"action": "quit"}}),
-    ] + menu_buttons("title", [("menu.play", "play"), ("menu.quit", "quit")], 700)
+    ] + tagged_buttons(menu_buttons(
+        "title", [("menu.continue", "load_game"), ("menu.new_game", "new_game"),
+                  ("menu.options", "open_options"), ("menu.quit", "quit")], 560,
+        shown=shown_by("options", inverse=True))) + options_menu(pauses=False)
 
 
 def sandbox():
@@ -2957,6 +3165,92 @@ TEXTS = {
     "orbit_test": ("Le déplacement orbital",
                    "Les quatre directions permettent de rejoindre la prochaine plateforme."),
 }
+# The same in English (the language option, docs/SETTINGS.md).
+TEXTS_EN = {
+    "entity_show": ("One entity, two halves",
+                    "Black and White. Two opposing forces, bound within a single body."),
+    "entity_black": ("Black",
+                     "A gravitational force. It attracts, warps and absorbs what surrounds it."),
+    "entity_white": ("White",
+                     "A protective force. A barrier able to preserve whatever it encloses."),
+    "entity_balance": ("Two complementary forces",
+                       "Black needs matter. White needs carbon. Their balance is essential to "
+                       "survival."),
+    "black_show": ("The black hole",
+                   "The right hand creates a black hole. It attracts and absorbs whatever it "
+                   "touches."),
+    "black": ("Using Black",
+              "Right-click creates a black hole where you aim. Stones can be destroyed this "
+              "way."),
+    "black_charge": ("A power that consumes",
+                     "The longer the black hole is held, the bigger and stronger it grows, and "
+                     "the more matter it consumes."),
+    "black_charge_test": ("The power of Black",
+                          "Holding the right mouse button makes the black hole grow. Its size "
+                          "increases over time."),
+    "white_show": ("The barrier",
+                   "The left hand raises a barrier. It can form a bubble, or a wall between two "
+                   "points."),
+    "white": ("Using White",
+              "Left-click creates a bubble. Left-click and drag creates a wall between two "
+              "points."),
+    "white_cost": ("The cost of White",
+                   "Each barrier consumes carbon when it is created. The bigger it is, the more "
+                   "it costs."),
+    "white_protect_show": ("Sheltered",
+                           "Whatever lies inside a barrier is protected from the outside. Not "
+                           "even time can reach it."),
+    "white_protect": ("Protection",
+                      "A bubble can be created around the character to protect it. Inside, "
+                      "nothing from the outside can act."),
+    "harvest_show": ("The harvest",
+                     "With Black and White together, resources can be absorbed without being "
+                     "destroyed. They are sorted and stored in the inventory."),
+    "harvest": ("Harvesting more",
+                "The F key harvests a fossil. The resources join the inventory once the "
+                "harvest is over."),
+    "inventory": ("The reserves",
+                  "The Tab key opens the inventory. Matter feeds Black, carbon feeds White."),
+    "walk_show": ("Walking",
+                  "The character walks freely on the ground of the planet."),
+    "walk": ("Moving",
+             "The A / D keys (Q / D on AZERTY) or the arrows move forwards and backwards."),
+    "jump_show": ("Jumping",
+                  "A black hole grows above the character. The charge it builds up then "
+                  "propels it."),
+    "jump": ("The jump",
+             "Holding Space charges the jump. Releasing it sets off the launch."),
+    "obstacles": ("Both hands",
+                  "Black destroys what it absorbs. White protects from what comes from "
+                  "outside. Together, they open up new possibilities."),
+    "obstacles_test": ("Combining the powers",
+                       "The pillar must be destroyed with Black, then a wall of White must "
+                       "carry you across the chasm."),
+    "lack_white": ("Carbon runs out",
+                   "Without carbon, White goes out. Vision darkens. Fossils and some deposits "
+                   "hold carbon."),
+    "lack_white_test": ("Recovering carbon",
+                        "The F key harvests fossils and the ground to recover carbon."),
+    "lack_black": ("Matter runs out",
+                   "Without matter, Black goes out. Vision turns white. Stones and the ground "
+                   "hold matter."),
+    "lack_black_test": ("Recovering matter",
+                        "The F key harvests stones and the ground to recover matter."),
+    "death": ("Without matter, the body comes apart",
+              "The world turns white. Movement stops. Then everything fades away..."),
+    "after_death": ("Without carbon, it would be darkness",
+                    "Without carbon, the character is consumed by its own black hole. Both "
+                    "reserves are essential to survival."),
+    "departure": ("Departure",
+                  "Holding Space charges the black hole. After a few seconds, it grows "
+                  "considerably. Releasing it sets off the launch."),
+    "orbit": ("Space",
+              "The W A S D keys (Z Q S D on AZERTY) or the arrows move the character. A black "
+              "hole appears in the chosen direction and pulls it along."),
+    "orbit_test": ("Moving in orbit",
+                   "The four directions lead to the next platform."),
+}
+assert TEXTS_EN.keys() == TEXTS.keys()
 DEPARTURE_HOLD = 3.0  # seconds of the jump held for the departure (D31)
 HOLD_OFF = -100000  # the clock of the hold when the jump is not held at full charge
 HERO_CHARGE_TIME = 1.2  # seconds to charge a jump fully
@@ -3012,9 +3306,11 @@ def step_texts():
                                     "in_pause": False},
                     "phase.ShowIn": {"phases": [step]},
                     "transform2d.Hidden": {}}),
+                # Written at the pace of the French text; a longer one (another language)
+                # shows its last letters at once.
                 track(f"{name}_writes", name, "text2d.Text.letters",
-                      [(0, 0), (start, 0), (end, letters + 0.5)], start=BEGINS[step],
-                      smooth=False),
+                      [(0, 0), (start, 0), (end, letters + 0.5), (end + 1, 1000)],
+                      start=BEGINS[step], smooth=False),
             ]
     return made
 
@@ -3342,6 +3638,7 @@ FINISH = {
     "jump": ("hero", "jump.Jumper.since_ground", 0.05),  # back on the ground
 }
 PRAISES = ["Très bien !", "Super !", "Exactement !", "Parfait !", "Bravo !"]
+PRAISES_EN = ["Very good!", "Great!", "Exactly!", "Perfect!", "Well done!"]
 PACE_ACTIONS = ["continue"] + [f"{step}_ready" for step, kind, *_ in TUTORIAL
                                if kind == "demo"] + [f"{step}_ok" for step in TESTS] + [
                                    f"{step}_finished" for step in FINISH]
@@ -3634,7 +3931,20 @@ def tutorial(arrival=False):
             inventory() + jump_hole() +
             death(watch_story=True) + reserves(matter=80, carbon=80, floor=25) +
             story(ARRIVAL_FALL if arrival else 0) + landing(arrival) + awakenings() +
-            demonstrations() + pause_menu() + departure() + planes_go(planes, alphas))
+            demonstrations() + pause_menu() + departure() + planes_go(planes, alphas) +
+            keep_progress(resume=not arrival))
+
+
+def keep_progress(resume):
+    """The step reached is saved (phase.Keep), for Continue. Through Continue (resume), the
+    tutorial goes again, one tick a step, the way to the step saved, under a black screen that
+    then clears."""
+    made = [entity("progress", 0, 0, {"phase.Keep": {"key": "progress", "resume": resume}})]
+    if resume:
+        made += [cover("resume_cover", 255, (0, 0, 0)),
+                 track("resume_clears", "resume_cover", "sprite2d.Sprite.alpha",
+                       [(0, 255), (75, 255), (150, 0)])]
+    return made
 
 
 def planes_go(planes, alphas):
@@ -4314,7 +4624,8 @@ ACTIONS = ["move_x", "move_y", "jump", "out_of_matter", "out_of_carbon", "hand_l
            "change", "pointer_x", "pointer_y", "harvest", "inventory", "take_off", "revive",
            "locked", "skip", "in_orbit", "refill", "awakens_black", "awakens_white",
            "awakens_harvest", "awakens_walk", "awakens_jump", "demo_walk", "demo_jump", "demo_wall_now", "charge_full", "charge_lost", "seed_trembles", "seed_trembles_more", "pause", "resume", "to_title", "menu_up",
-           "menu_down", "accept", "menu_click", "play", "quit"]
+           "menu_down", "accept", "menu_click", "quit", "new_game", "load_game",
+           "open_options", "open_controls", "back", "menu_left", "menu_right", "reset_keys"]
 for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
     if _action not in ACTIONS:
         ACTIONS.append(_action)
@@ -4330,21 +4641,24 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "stars_2", "stars_3", "stars_4", "sky", "hold", "space_hole", "world_speed", "gas", "gas_colour", "births", "ash",
         "nebula", "nebula_colour", "flash", "planet", "planet_dot", "sleeper",
         "wanderer", "void", "core", "seed", "pause_hero", "veil", *FAR_PLANES, "sky_t", "veil_t", "planet_near", "rays_a", "rays_b", "streak", "ghost_0", "ghost_1", "ghost_2", "ghost_3",
-        "sleeper_bubble", "whiteout", "whitein", "runaway", "blast", "to_follow", "pause"]
+        "sleeper_bubble", "whiteout", "whitein", "runaway", "blast", "to_follow", "pause",
+        "keeper", "title_load_game", "title_load_game_label", "options", "controls",
+        "resume_cover", *[f"setting_{key}" for key, *_ in OPTIONS]]
 TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
          [f"glow_{index}" for index in range(GLOW_COUNT)] +
          [f"burst_{name}" for name, _ in FRAGMENT_COLOURS + [("grey", None)]])
 ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
            "hero_curled", "orb", "black_hole", "rock", "fossil", "barrier", "harvest",
            "inventory", "plain", "font", "glow", "planet", "button", "crystal", "cave_glints",
-           "cave_far", "ore", "planet_near", "bang_rays", "bang_core", "flares", "clouds"]
+           "cave_far", "ore", "planet_near", "bang_rays", "bang_core", "flares", "clouds", "row"]
 SCENE_NAMES = ["title", "opening", "arrival", "tutorial", "sandbox", "sandbox_low"]
 SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_hands", "wheel",
              "hands_apart", "black_hole", "barrier_catches_rock", "harvest_sorts",
              "inventory_opens", "charged_jump", "dies_and_restarts",
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
-             "title_starts", "jumps_sideways"]
+             "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
+             "options_change", "controls_page", "pause_options"]
 
 
 def write_manifest():
@@ -4361,7 +4675,7 @@ def write_manifest():
             "jump", "tag", "terrain2d", "reserve", "bind", "postfx", "aim2d", "loadout",
             "follow2d", "attractor2d", "barrier2d", "toggle", "rules", "checkpoint",
             "spawner2d", "bounds2d", "tween2d", "phase", "text2d", "particles2d",
-            "scene_switch", "ui", "host"],
+            "scene_switch", "ui", "host", "settings"],
         "lists": {
             "action": ACTIONS,
             "layer": ["hero", "ground", "rock", "barrier", "back"],
@@ -4370,15 +4684,21 @@ def write_manifest():
             "phase": STEPS,
             "power": POWERS,
             "animation_set": ["hero", "hero_space"],
-            "menu": ["title", "pause"],
+            "menu": ["title", "pause", "options", "controls"],
+            "setting": [key for key, *_ in OPTIONS],
+            "runtime_list": ["display_sizes", "keys"],
+            "record": ["progress"],
         },
         "simulation": {"tick_rate": 60, "seed": 11},
         # He steps up onto a low barrier as onto a low step of ground (D32).
         "params": {"barrier2d": {"climb": 20}},
         "window": {"width": SCREEN_W, "height": SCREEN_H},
         "input": "input.json",
-        "strings": ["text/fr.json"],
+        "strings": ["text/fr.json", "text/en.json"],
         "locale": "fr",
+        # The player's options start so (docs/SETTINGS.md): a window without border over the
+        # whole screen, waiting for its refresh, no limit, music a little under the rest.
+        "settings": SETTING_DEFAULTS,
         "atlases": [f"art/{name}.json" for name in ATLASES],
         "prefabs": [f"prefabs/{prefab['name']}.json" for prefab in PREFAB_LIST],
         "scenes": [f"scenes/{name}.json" for name in SCENE_NAMES],
@@ -4403,23 +4723,92 @@ def write_prefabs():
             out.write("\n")
 
 
+# The words of the menus, in French then in English (the tutorial's are TEXTS and TEXTS_EN).
+MENU_WORDS = {
+    "menu.title": ("COMPLETE UNIVERSE", "COMPLETE UNIVERSE"),
+    "menu.continue": ("Continuer", "Continue"),
+    "menu.new_game": ("Nouvelle partie", "New game"),
+    "menu.options": ("Options", "Options"),
+    "menu.quit": ("Quitter", "Quit"),
+    "menu.pause": ("Pause", "Pause"),
+    "menu.resume": ("Reprendre", "Resume"),
+    "menu.leave": ("Retour au titre", "Back to title"),
+    "options.title": ("Options", "Options"),
+    "options.display": ("Affichage", "Display"),
+    "options.display.full": ("Plein écran", "Full screen"),
+    "options.display.window": ("Fenêtré", "Windowed"),
+    "options.display.borderless": ("Sans bordure", "Borderless"),
+    "options.size": ("Résolution", "Resolution"),
+    "options.vsync": ("Synchronisation verticale", "Vertical sync"),
+    "options.off": ("Non", "Off"),
+    "options.on": ("Oui", "On"),
+    "options.fps": ("Images par seconde", "Frames per second"),
+    **{f"options.fps.{rate}": (str(rate), str(rate)) for rate in (30, 60, 120, 144, 240)},
+    "options.fps.0": ("Illimitées", "Unlimited"),
+    "options.volume_master": ("Volume général", "Master volume"),
+    "options.volume_music": ("Musique", "Music"),
+    "options.volume_effects": ("Effets sonores", "Sound effects"),
+    "options.percent": ("{value} %", "{value} %"),
+    "options.language": ("Langue", "Language"),
+    "options.language.fr": ("Français", "Français"),
+    "options.language.en": ("English", "English"),
+    "options.controls": ("Commandes", "Controls"),
+    "options.back": ("Retour", "Back"),
+    "options.less": ("←", "←"),
+    "options.more": ("→", "→"),
+    "options.none": ("", ""),
+    "controls.title": ("Commandes", "Controls"),
+    "controls.left": ("Gauche", "Left"),
+    "controls.right": ("Droite", "Right"),
+    "controls.up": ("Haut", "Up"),
+    "controls.down": ("Bas", "Down"),
+    "controls.jump": ("Sauter", "Jump"),
+    "controls.hand_left": ("Main gauche (Blanc)", "Left hand (White)"),
+    "controls.hand_right": ("Main droite (Noir)", "Right hand (Black)"),
+    "controls.change": ("Changer de couleur", "Change colour"),
+    "controls.harvest": ("Récolter", "Harvest"),
+    "controls.inventory": ("Inventaire", "Inventory"),
+    "controls.reset": ("Touches par défaut", "Default keys"),
+    # How keys are shown (module settings: "input.<kind>.<name>"); others in capitals.
+    "input.key.left": ("←", "←"),
+    "input.key.right": ("→", "→"),
+    "input.key.up": ("↑", "↑"),
+    "input.key.down": ("↓", "↓"),
+    "input.key.space": ("Espace", "Space"),
+    "input.key.return": ("Entrée", "Enter"),
+    "input.key.escape": ("Échap", "Esc"),
+    "input.key.tab": ("Tab", "Tab"),
+    "input.key.backspace": ("Retour arrière", "Backspace"),
+    "input.key.left_shift": ("Maj gauche", "Left Shift"),
+    "input.key.right_shift": ("Maj droite", "Right Shift"),
+    "input.key.left_ctrl": ("Ctrl gauche", "Left Ctrl"),
+    "input.key.right_ctrl": ("Ctrl droit", "Right Ctrl"),
+    "input.key.left_alt": ("Alt gauche", "Left Alt"),
+    "input.key.right_alt": ("Alt Gr", "Right Alt"),
+    "input.mouse.left": ("Clic gauche", "Left click"),
+    "input.mouse.right": ("Clic droit", "Right click"),
+    "input.mouse.middle": ("Clic milieu", "Middle click"),
+    "input.waiting": ("Appuie sur une touche… (Échap : annuler)", "Press a key… (Esc: cancel)"),
+}
+
+
 def write_strings():
     os.makedirs(TEXT, exist_ok=True)
-    entries = {}
-    for step, (title, line) in TEXTS.items():
-        entries[f"tutorial.{step}.title"] = title
-        entries[f"tutorial.{step}.line"] = wrapped(line)
-    entries["tutorial.next"] = "À suivre…"
-    entries["tutorial.continue"] = "Passer"
-    for index, praise in enumerate(PRAISES):
-        entries[f"tutorial.praise.{index}"] = praise
-    entries.update({"menu.title": "COMPLETE UNIVERSE", "menu.play": "Jouer",
-                    "menu.quit": "Quitter", "menu.pause": "Pause", "menu.resume": "Reprendre",
-                    "menu.leave": "Retour au titre"})
-    with open(os.path.join(TEXT, "fr.json"), "w", encoding="utf-8") as out:
-        json.dump({"schema_version": 1, "locale": "fr", "entries": entries}, out, indent=2,
-                  ensure_ascii=False)
-        out.write("\n")
+    for locale, texts, praises, words in (("fr", TEXTS, PRAISES, 0),
+                                          ("en", TEXTS_EN, PRAISES_EN, 1)):
+        entries = {}
+        for step, (title, line) in texts.items():
+            entries[f"tutorial.{step}.title"] = title
+            entries[f"tutorial.{step}.line"] = wrapped(line)
+        entries["tutorial.next"] = "À suivre…" if locale == "fr" else "To be continued…"
+        entries["tutorial.continue"] = "Passer" if locale == "fr" else "Skip"
+        for index, praise in enumerate(praises):
+            entries[f"tutorial.praise.{index}"] = praise
+        entries.update({key: pair[words] for key, pair in MENU_WORDS.items()})
+        with open(os.path.join(TEXT, f"{locale}.json"), "w", encoding="utf-8") as out:
+            json.dump({"schema_version": 1, "locale": locale, "entries": entries}, out,
+                      indent=2, ensure_ascii=False)
+            out.write("\n")
 
 
 HERO_SMOOTH = {"share": 0.3, "most": 20, "snap": 300}
@@ -4486,6 +4875,7 @@ def write_pictures():
     save(rock(9, colour=(120, 118, 110), light=(226, 224, 214), spiral=True), "fossil")
     save(barriers(), "barrier", cell=(BARRIER, BARRIER))
     save(sheet_of([button(False), button(True)], 2, *BUTTON), "button", cell=BUTTON)
+    save(sheet_of([option_row(False), option_row(True)], 2, *ROW), "row", cell=ROW)
     save(harvest(), "harvest")
     save(inventory_bubbles(), "inventory", cell=(INVENTORY, INVENTORY))
     save(Image.new("RGBA", (4, 4), (255, 255, 255, 255)), "plain")

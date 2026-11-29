@@ -94,6 +94,9 @@ struct ScenarioData {
     std::vector<ScenarioInput> inputs;
     /// Run-time lists (`RuntimeLists`) filled before the first tick, as a host would: name, items.
     std::vector<std::pair<std::string, std::vector<std::string>>> lists;
+    /// What the save data holds before the first tick (`SaveData`), as a previous run of the
+    /// program left it: name, whole number.
+    std::vector<std::pair<std::string, std::int64_t>> save;
     std::vector<Check> checks;
 };
 

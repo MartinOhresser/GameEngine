@@ -237,6 +237,59 @@
           "pivot_y": 0.5,
           "screen": true,
           "alpha": 245
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "keeper",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "keeper"
+        },
+        "phase.Keep": {
+          "key": "progress",
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "load_enabled",
+      "components": {
+        "bind.Bind": {
+          "source": "phase.Keep.saved",
+          "from": "keeper",
+          "target": "ui.Button.enabled",
+          "onto": "title_load_game",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "load_dimmed",
+      "components": {
+        "bind.Bind": {
+          "source": "phase.Keep.saved",
+          "from": "keeper",
+          "target": "text2d.Text.alpha",
+          "onto": "title_load_game_label",
+          "low": 0,
+          "high": 1,
+          "out_low": 90,
+          "out_high": 240,
+          "power": 1
         }
       }
     },
@@ -250,7 +303,21 @@
         "scene_switch.GoToScene": {
           "scene": "opening",
           "use_action": true,
-          "action": "play"
+          "action": "new_game"
+        }
+      }
+    },
+    {
+      "name": "to_continue",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "tutorial",
+          "use_action": true,
+          "action": "load_game"
         }
       }
     },
@@ -281,21 +348,22 @@
           "use_pointer": true,
           "pointer_x": "pointer_x",
           "pointer_y": "pointer_y",
-          "click": "menu_click"
+          "click": "menu_click",
+          "focused": 0
         }
       }
     },
     {
-      "name": "title_play",
+      "name": "title_load_game",
       "components": {
         "transform2d.Position": {
           "x": 960.0,
-          "y": 700
+          "y": 560
         },
         "ui.Button": {
           "menu": "title",
           "order": 0,
-          "action": "play",
+          "action": "load_game",
           "width": 440,
           "height": 104,
           "normal_frame": 0,
@@ -308,25 +376,149 @@
           "screen": true,
           "layer": 920,
           "unlit": true
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "inverse": true
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "title_load_game"
         }
       }
     },
     {
-      "name": "title_play_label",
+      "name": "title_load_game_label",
       "components": {
         "transform2d.Position": {
           "x": 960.0,
-          "y": 702
+          "y": 562
         },
         "text2d.Text": {
-          "string": "menu.play",
+          "string": "menu.continue",
           "font": "font",
           "size": 38,
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,
           "alpha": 240
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "inverse": true
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "title_load_game_label"
         }
+      }
+    },
+    {
+      "name": "title_new_game",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 678
+        },
+        "ui.Button": {
+          "menu": "title",
+          "order": 1,
+          "action": "new_game",
+          "width": 440,
+          "height": 104,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "button",
+          "width": 440,
+          "height": 110,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "title_new_game_label",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 680
+        },
+        "text2d.Text": {
+          "string": "menu.new_game",
+          "font": "font",
+          "size": 38,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 240
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "title_open_options",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 796
+        },
+        "ui.Button": {
+          "menu": "title",
+          "order": 2,
+          "action": "open_options",
+          "width": 440,
+          "height": 104,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "button",
+          "width": 440,
+          "height": 110,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "title_open_options_label",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 798
+        },
+        "text2d.Text": {
+          "string": "menu.options",
+          "font": "font",
+          "size": 38,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 240
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "inverse": true
+        },
+        "transform2d.Hidden": {}
       }
     },
     {
@@ -334,11 +526,11 @@
       "components": {
         "transform2d.Position": {
           "x": 960.0,
-          "y": 818
+          "y": 914
         },
         "ui.Button": {
           "menu": "title",
-          "order": 1,
+          "order": 3,
           "action": "quit",
           "width": 440,
           "height": 104,
@@ -352,7 +544,12 @@
           "screen": true,
           "layer": 920,
           "unlit": true
-        }
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "inverse": true
+        },
+        "transform2d.Hidden": {}
       }
     },
     {
@@ -360,7 +557,7 @@
       "components": {
         "transform2d.Position": {
           "x": 960.0,
-          "y": 820
+          "y": 916
         },
         "text2d.Text": {
           "string": "menu.quit",
@@ -370,7 +567,2905 @@
           "pivot_y": 0.5,
           "screen": true,
           "alpha": 240
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "options",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "options"
+        },
+        "toggle.Toggle": {
+          "action": "open_options",
+          "off": "back",
+          "pauses": false
+        },
+        "toggle.ActiveBy": {
+          "toggle": "controls",
+          "inverse": true
         }
+      }
+    },
+    {
+      "name": "controls",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "controls"
+        },
+        "toggle.Toggle": {
+          "action": "open_controls",
+          "off": "back",
+          "pauses": false
+        }
+      }
+    },
+    {
+      "name": "options_shade",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 540.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "plain",
+          "width": 1984,
+          "height": 1144,
+          "screen": true,
+          "red": 0,
+          "green": 0,
+          "blue": 0,
+          "alpha": 190,
+          "unlit": true,
+          "layer": 900
+        },
+        "toggle.ShownBy": {
+          "toggle": "options"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "options_menu",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "ui.Menu": {
+          "group": "options",
+          "up": "menu_up",
+          "down": "menu_down",
+          "accept": "accept",
+          "use_pointer": true,
+          "pointer_x": "pointer_x",
+          "pointer_y": "pointer_y",
+          "click": "menu_click",
+          "focused": 100
+        }
+      }
+    },
+    {
+      "name": "controls_menu",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "ui.Menu": {
+          "group": "controls",
+          "up": "menu_up",
+          "down": "menu_down",
+          "accept": "accept",
+          "use_pointer": true,
+          "pointer_x": "pointer_x",
+          "pointer_y": "pointer_y",
+          "click": "menu_click",
+          "focused": 0
+        }
+      }
+    },
+    {
+      "name": "options_title",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 150
+        },
+        "text2d.Text": {
+          "string": "options.title",
+          "font": "font",
+          "size": 64,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "controls_title",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 110
+        },
+        "text2d.Text": {
+          "string": "controls.title",
+          "font": "font",
+          "size": 64,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "resets_keys",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "settings.Reset": {
+          "action": "reset_keys",
+          "keys": true
+        }
+      }
+    },
+    {
+      "name": "setting_display_mode",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 260
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 100,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Setting": {
+          "key": "display_mode",
+          "less": "menu_left",
+          "more": "menu_right"
+        },
+        "tag.Tag": {
+          "tag": "setting_display_mode"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_display_mode_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 262
+        },
+        "text2d.Text": {
+          "string": "options.display",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_display_mode_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 262
+        },
+        "text2d.Text": {
+          "string": "options.none",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "settings.Show": {
+          "setting": "setting_display_mode"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_display_mode_0",
+      "components": {
+        "settings.Option": {
+          "setting": "setting_display_mode",
+          "order": 0,
+          "value": 0,
+          "string": "options.display.full"
+        }
+      }
+    },
+    {
+      "name": "setting_display_mode_1",
+      "components": {
+        "settings.Option": {
+          "setting": "setting_display_mode",
+          "order": 1,
+          "value": 1,
+          "string": "options.display.window"
+        }
+      }
+    },
+    {
+      "name": "setting_display_mode_2",
+      "components": {
+        "settings.Option": {
+          "setting": "setting_display_mode",
+          "order": 2,
+          "value": 2,
+          "string": "options.display.borderless"
+        }
+      }
+    },
+    {
+      "name": "setting_display_mode_arrow_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 260
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 0,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_display_mode",
+          "by": -1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_display_mode_arrow_0_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 262
+        },
+        "text2d.Text": {
+          "string": "options.less",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_display_mode_arrow_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 260
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 1,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_display_mode",
+          "by": 1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_display_mode_arrow_1_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 262
+        },
+        "text2d.Text": {
+          "string": "options.more",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_display_size",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 326
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 101,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Setting": {
+          "key": "display_size",
+          "less": "menu_left",
+          "more": "menu_right",
+          "list": "display_sizes"
+        },
+        "tag.Tag": {
+          "tag": "setting_display_size"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_display_size_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 328
+        },
+        "text2d.Text": {
+          "string": "options.size",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_display_size_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 328
+        },
+        "text2d.Text": {
+          "string": "options.none",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "settings.Show": {
+          "setting": "setting_display_size"
+        },
+        "text2d.Dynamic": {
+          "list": "display_sizes",
+          "index": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_display_size_arrow_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 326
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 2,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_display_size",
+          "by": -1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_display_size_arrow_0_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 328
+        },
+        "text2d.Text": {
+          "string": "options.less",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_display_size_arrow_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 326
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 3,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_display_size",
+          "by": 1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_display_size_arrow_1_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 328
+        },
+        "text2d.Text": {
+          "string": "options.more",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_vsync",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 392
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 102,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Setting": {
+          "key": "vsync",
+          "less": "menu_left",
+          "more": "menu_right"
+        },
+        "tag.Tag": {
+          "tag": "setting_vsync"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_vsync_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 394
+        },
+        "text2d.Text": {
+          "string": "options.vsync",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_vsync_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 394
+        },
+        "text2d.Text": {
+          "string": "options.none",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "settings.Show": {
+          "setting": "setting_vsync"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_vsync_0",
+      "components": {
+        "settings.Option": {
+          "setting": "setting_vsync",
+          "order": 0,
+          "value": 0,
+          "string": "options.off"
+        }
+      }
+    },
+    {
+      "name": "setting_vsync_1",
+      "components": {
+        "settings.Option": {
+          "setting": "setting_vsync",
+          "order": 1,
+          "value": 1,
+          "string": "options.on"
+        }
+      }
+    },
+    {
+      "name": "setting_vsync_arrow_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 392
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 4,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_vsync",
+          "by": -1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_vsync_arrow_0_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 394
+        },
+        "text2d.Text": {
+          "string": "options.less",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_vsync_arrow_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 392
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 5,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_vsync",
+          "by": 1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_vsync_arrow_1_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 394
+        },
+        "text2d.Text": {
+          "string": "options.more",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_frame_rate",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 458
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 103,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Setting": {
+          "key": "frame_rate",
+          "less": "menu_left",
+          "more": "menu_right"
+        },
+        "tag.Tag": {
+          "tag": "setting_frame_rate"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_frame_rate_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 460
+        },
+        "text2d.Text": {
+          "string": "options.fps",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_frame_rate_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 460
+        },
+        "text2d.Text": {
+          "string": "options.none",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "settings.Show": {
+          "setting": "setting_frame_rate"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_frame_rate_0",
+      "components": {
+        "settings.Option": {
+          "setting": "setting_frame_rate",
+          "order": 0,
+          "value": 30,
+          "string": "options.fps.30"
+        }
+      }
+    },
+    {
+      "name": "setting_frame_rate_1",
+      "components": {
+        "settings.Option": {
+          "setting": "setting_frame_rate",
+          "order": 1,
+          "value": 60,
+          "string": "options.fps.60"
+        }
+      }
+    },
+    {
+      "name": "setting_frame_rate_2",
+      "components": {
+        "settings.Option": {
+          "setting": "setting_frame_rate",
+          "order": 2,
+          "value": 120,
+          "string": "options.fps.120"
+        }
+      }
+    },
+    {
+      "name": "setting_frame_rate_3",
+      "components": {
+        "settings.Option": {
+          "setting": "setting_frame_rate",
+          "order": 3,
+          "value": 144,
+          "string": "options.fps.144"
+        }
+      }
+    },
+    {
+      "name": "setting_frame_rate_4",
+      "components": {
+        "settings.Option": {
+          "setting": "setting_frame_rate",
+          "order": 4,
+          "value": 240,
+          "string": "options.fps.240"
+        }
+      }
+    },
+    {
+      "name": "setting_frame_rate_5",
+      "components": {
+        "settings.Option": {
+          "setting": "setting_frame_rate",
+          "order": 5,
+          "value": 0,
+          "string": "options.fps.0"
+        }
+      }
+    },
+    {
+      "name": "setting_frame_rate_arrow_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 458
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 6,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_frame_rate",
+          "by": -1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_frame_rate_arrow_0_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 460
+        },
+        "text2d.Text": {
+          "string": "options.less",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_frame_rate_arrow_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 458
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 7,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_frame_rate",
+          "by": 1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_frame_rate_arrow_1_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 460
+        },
+        "text2d.Text": {
+          "string": "options.more",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_master",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 524
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 104,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Setting": {
+          "key": "volume_master",
+          "less": "menu_left",
+          "more": "menu_right",
+          "min": 0,
+          "max": 100,
+          "step": 10
+        },
+        "tag.Tag": {
+          "tag": "setting_volume_master"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_master_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 526
+        },
+        "text2d.Text": {
+          "string": "options.volume_master",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_master_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 526
+        },
+        "text2d.Text": {
+          "string": "options.percent",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "settings.Show": {
+          "setting": "setting_volume_master"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_master_arrow_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 524
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 8,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_volume_master",
+          "by": -1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_master_arrow_0_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 526
+        },
+        "text2d.Text": {
+          "string": "options.less",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_master_arrow_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 524
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 9,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_volume_master",
+          "by": 1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_master_arrow_1_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 526
+        },
+        "text2d.Text": {
+          "string": "options.more",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_music",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 590
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 105,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Setting": {
+          "key": "volume_music",
+          "less": "menu_left",
+          "more": "menu_right",
+          "min": 0,
+          "max": 100,
+          "step": 10
+        },
+        "tag.Tag": {
+          "tag": "setting_volume_music"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_music_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 592
+        },
+        "text2d.Text": {
+          "string": "options.volume_music",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_music_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 592
+        },
+        "text2d.Text": {
+          "string": "options.percent",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "settings.Show": {
+          "setting": "setting_volume_music"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_music_arrow_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 590
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 10,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_volume_music",
+          "by": -1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_music_arrow_0_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 592
+        },
+        "text2d.Text": {
+          "string": "options.less",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_music_arrow_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 590
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 11,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_volume_music",
+          "by": 1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_music_arrow_1_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 592
+        },
+        "text2d.Text": {
+          "string": "options.more",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_effects",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 656
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 106,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Setting": {
+          "key": "volume_effects",
+          "less": "menu_left",
+          "more": "menu_right",
+          "min": 0,
+          "max": 100,
+          "step": 10
+        },
+        "tag.Tag": {
+          "tag": "setting_volume_effects"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_effects_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 658
+        },
+        "text2d.Text": {
+          "string": "options.volume_effects",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_effects_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 658
+        },
+        "text2d.Text": {
+          "string": "options.percent",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "settings.Show": {
+          "setting": "setting_volume_effects"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_effects_arrow_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 656
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 12,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_volume_effects",
+          "by": -1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_effects_arrow_0_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 658
+        },
+        "text2d.Text": {
+          "string": "options.less",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_effects_arrow_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 656
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 13,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_volume_effects",
+          "by": 1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_effects_arrow_1_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 658
+        },
+        "text2d.Text": {
+          "string": "options.more",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_language",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 722
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 107,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Setting": {
+          "key": "language",
+          "less": "menu_left",
+          "more": "menu_right"
+        },
+        "tag.Tag": {
+          "tag": "setting_language"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_language_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 724
+        },
+        "text2d.Text": {
+          "string": "options.language",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_language_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 724
+        },
+        "text2d.Text": {
+          "string": "options.none",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "settings.Show": {
+          "setting": "setting_language"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_language_0",
+      "components": {
+        "settings.Option": {
+          "setting": "setting_language",
+          "order": 0,
+          "value": 0,
+          "string": "options.language.fr"
+        }
+      }
+    },
+    {
+      "name": "setting_language_1",
+      "components": {
+        "settings.Option": {
+          "setting": "setting_language",
+          "order": 1,
+          "value": 1,
+          "string": "options.language.en"
+        }
+      }
+    },
+    {
+      "name": "setting_language_arrow_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 722
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 14,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_language",
+          "by": -1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_language_arrow_0_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1070.0,
+          "y": 724
+        },
+        "text2d.Text": {
+          "string": "options.less",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_language_arrow_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 722
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 15,
+          "width": 56,
+          "height": 58
+        },
+        "settings.Step": {
+          "setting": "setting_language",
+          "by": 1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_language_arrow_1_glyph",
+      "components": {
+        "transform2d.Position": {
+          "x": 1450.0,
+          "y": 724
+        },
+        "text2d.Text": {
+          "string": "options.more",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "options_keys",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 788
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 108,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1,
+          "action": "open_controls"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "options_keys_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 790
+        },
+        "text2d.Text": {
+          "string": "options.controls",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "options_keys_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 790
+        },
+        "text2d.Text": {
+          "string": "options.more",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "options_back",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 854
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 109,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1,
+          "action": "back"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "options_back_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 856
+        },
+        "text2d.Text": {
+          "string": "options.back",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "options",
+          "also": "controls",
+          "also_inverse": true
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 200
+        },
+        "ui.Button": {
+          "menu": "controls",
+          "order": 0,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Rebind": {
+          "action": "move_x",
+          "negative": true,
+          "list": "keys",
+          "item": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_0_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 202
+        },
+        "text2d.Text": {
+          "string": "controls.left",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_0_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 202
+        },
+        "text2d.Text": {
+          "string": "options.none",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "text2d.Dynamic": {
+          "list": "keys",
+          "index": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 260
+        },
+        "ui.Button": {
+          "menu": "controls",
+          "order": 1,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Rebind": {
+          "action": "move_x",
+          "negative": false,
+          "list": "keys",
+          "item": 1
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_1_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 262
+        },
+        "text2d.Text": {
+          "string": "controls.right",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_1_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 262
+        },
+        "text2d.Text": {
+          "string": "options.none",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "text2d.Dynamic": {
+          "list": "keys",
+          "index": 1
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 320
+        },
+        "ui.Button": {
+          "menu": "controls",
+          "order": 2,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Rebind": {
+          "action": "move_y",
+          "negative": true,
+          "list": "keys",
+          "item": 2
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_2_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 322
+        },
+        "text2d.Text": {
+          "string": "controls.up",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_2_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 322
+        },
+        "text2d.Text": {
+          "string": "options.none",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "text2d.Dynamic": {
+          "list": "keys",
+          "index": 2
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_3",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 380
+        },
+        "ui.Button": {
+          "menu": "controls",
+          "order": 3,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Rebind": {
+          "action": "move_y",
+          "negative": false,
+          "list": "keys",
+          "item": 3
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_3_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 382
+        },
+        "text2d.Text": {
+          "string": "controls.down",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_3_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 382
+        },
+        "text2d.Text": {
+          "string": "options.none",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "text2d.Dynamic": {
+          "list": "keys",
+          "index": 3
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_4",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 440
+        },
+        "ui.Button": {
+          "menu": "controls",
+          "order": 4,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Rebind": {
+          "action": "jump",
+          "negative": false,
+          "list": "keys",
+          "item": 4
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_4_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 442
+        },
+        "text2d.Text": {
+          "string": "controls.jump",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_4_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 442
+        },
+        "text2d.Text": {
+          "string": "options.none",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "text2d.Dynamic": {
+          "list": "keys",
+          "index": 4
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_5",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 500
+        },
+        "ui.Button": {
+          "menu": "controls",
+          "order": 5,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Rebind": {
+          "action": "hand_left",
+          "negative": false,
+          "list": "keys",
+          "item": 5
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_5_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 502
+        },
+        "text2d.Text": {
+          "string": "controls.hand_left",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_5_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 502
+        },
+        "text2d.Text": {
+          "string": "options.none",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "text2d.Dynamic": {
+          "list": "keys",
+          "index": 5
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_6",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 560
+        },
+        "ui.Button": {
+          "menu": "controls",
+          "order": 6,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Rebind": {
+          "action": "hand_right",
+          "negative": false,
+          "list": "keys",
+          "item": 6
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_6_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 562
+        },
+        "text2d.Text": {
+          "string": "controls.hand_right",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_6_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 562
+        },
+        "text2d.Text": {
+          "string": "options.none",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "text2d.Dynamic": {
+          "list": "keys",
+          "index": 6
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_7",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 620
+        },
+        "ui.Button": {
+          "menu": "controls",
+          "order": 7,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Rebind": {
+          "action": "change",
+          "negative": false,
+          "list": "keys",
+          "item": 7
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_7_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 622
+        },
+        "text2d.Text": {
+          "string": "controls.change",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_7_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 622
+        },
+        "text2d.Text": {
+          "string": "options.none",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "text2d.Dynamic": {
+          "list": "keys",
+          "index": 7
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_8",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 680
+        },
+        "ui.Button": {
+          "menu": "controls",
+          "order": 8,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Rebind": {
+          "action": "harvest",
+          "negative": false,
+          "list": "keys",
+          "item": 8
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_8_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 682
+        },
+        "text2d.Text": {
+          "string": "controls.harvest",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_8_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 682
+        },
+        "text2d.Text": {
+          "string": "options.none",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "text2d.Dynamic": {
+          "list": "keys",
+          "index": 8
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_9",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 740
+        },
+        "ui.Button": {
+          "menu": "controls",
+          "order": 9,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "settings.Rebind": {
+          "action": "inventory",
+          "negative": false,
+          "list": "keys",
+          "item": 9
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_9_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 742
+        },
+        "text2d.Text": {
+          "string": "controls.inventory",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "key_9_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 1260.0,
+          "y": 742
+        },
+        "text2d.Text": {
+          "string": "options.none",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 245
+        },
+        "text2d.Dynamic": {
+          "list": "keys",
+          "index": 9
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "keys_reset",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 820
+        },
+        "ui.Button": {
+          "menu": "controls",
+          "order": 10,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1,
+          "action": "reset_keys"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "keys_reset_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 822
+        },
+        "text2d.Text": {
+          "string": "controls.reset",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "keys_back",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 880
+        },
+        "ui.Button": {
+          "menu": "controls",
+          "order": 11,
+          "width": 1100,
+          "height": 58,
+          "normal_frame": 0,
+          "focus_frame": 1,
+          "action": "back"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "row",
+          "width": 1100,
+          "height": 64,
+          "screen": true,
+          "layer": 920,
+          "unlit": true
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "keys_back_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 450.0,
+          "y": 882
+        },
+        "text2d.Text": {
+          "string": "options.back",
+          "font": "font",
+          "size": 34,
+          "pivot_x": 0.0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "controls"
+        },
+        "transform2d.Hidden": {}
       }
     }
   ]

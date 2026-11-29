@@ -278,6 +278,22 @@ void read_lists(Checker& checker, const json::Value& root, ScenarioData& scenari
     }
 }
 
+/// The optional "save": what a previous run of the program saved, as `name: whole number`.
+void read_save(Checker& checker, const json::Value& root, ScenarioData& scenario) {
+    const json::Value* save = root.find("save");
+    if (save == nullptr || checker.object(*save, "save") == nullptr) {
+        return;
+    }
+    for (const auto& member : save->members()) {
+        if (member.second.is_int()) {
+            scenario.save.emplace_back(member.first, member.second.as_int());
+        } else {
+            checker.error(join_path("save", member.first),
+                          "expected a whole number, found " + describe(member.second));
+        }
+    }
+}
+
 void read_check(Checker& checker, const json::Value& value, const std::string& path,
                 ScenarioData& scenario) {
     Check check;
@@ -320,7 +336,7 @@ std::optional<ScenarioData> read_scenario(const Context& context, const std::str
     }
     checker.reject_unknown(*object, "",
                            {"$schema", "schema_version", "name", "description", "scene", "ticks",
-                            "screen", "inputs", "lists", "expect"});
+                            "screen", "inputs", "lists", "save", "expect"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {
@@ -341,6 +357,7 @@ std::optional<ScenarioData> read_scenario(const Context& context, const std::str
     read_screen(checker, *object, scenario);
     read_inputs(checker, *object, scenario);
     read_lists(checker, *object, scenario);
+    read_save(checker, *object, scenario);
     if (const json::Value* expect = checker.array(*object, "expect", ""); expect != nullptr) {
         for (std::size_t i = 0; i < expect->items().size(); ++i) {
             read_check(checker, expect->items()[i], index_path("expect", i), scenario);
