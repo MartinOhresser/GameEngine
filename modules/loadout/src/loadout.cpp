@@ -122,8 +122,10 @@ std::uint32_t combined(ecs::World& world, const Kit& kit, std::uint32_t a, std::
     std::uint32_t result = none;
     world.each<const Combo>([&](ecs::Entity, const Combo& combo) {
         const bool pair = (combo.a == a && combo.b == b) || (combo.a == b && combo.b == a);
-        if (result == none && pair && (combo.by_hands || !by_hands) && in(kit.unlocked, a) &&
-            in(kit.unlocked, b)) {
+        // Made when both parts are unlocked, or when it is itself (it alone may be used).
+        const bool open =
+            (in(kit.unlocked, a) && in(kit.unlocked, b)) || in(kit.unlocked, combo.result);
+        if (result == none && pair && (combo.by_hands || !by_hands) && open) {
             result = combo.result;
         }
     });

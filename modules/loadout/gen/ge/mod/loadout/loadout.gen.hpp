@@ -53,7 +53,7 @@ struct Slot {
     [[nodiscard]] friend bool operator==(const Slot&, const Slot&) = default;
 };
 
-/// Two abilities used together, a and b (in either of the two first slots), make the ability result instead: fire and wind make a storm. Both must be unlocked. Without by_hands, only a Shortcut makes it: pressing both buttons then uses each slot on its own.
+/// Two abilities used together, a and b (in either of the two first slots), make the ability result instead: fire and wind make a storm. Without by_hands, only a Shortcut makes it: pressing both buttons then uses each slot on its own. It is made when both a and b are unlocked (Kit.unlocked), or when result is unlocked itself: the combination alone may then be used, not its parts.
 struct Combo {
     std::uint32_t a = 0U;
     std::uint32_t b = 0U;

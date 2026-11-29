@@ -34,6 +34,8 @@
     { "tick": 1221, "action": "continue", "value": 0 },
     // To the asteroid, then along its ground, then away from it.
     { "tick": 1250, "action": "move_x", "value": 1 },
+    { "tick": 1260, "action": "harvest", "value": 1 },  // he harvests as he flies
+    { "tick": 1290, "action": "harvest", "value": 0 },
     { "tick": 1560, "action": "move_x", "value": 0 },
     { "tick": 1700, "action": "move_x", "value": 1 },
     { "tick": 1940, "action": "move_x", "value": 0 },
@@ -42,6 +44,7 @@
   ],
   "expect": [
     { "at": 1200, "check": "story.phase.Phase.current == 31" },
+    { "at": 1280, "check": "harvest_bubble.loadout.Ability.uses == 1" },
     { "at": 1500, "check": "hero.gravity2d.Gravity.pulled == false" },
     { "at": 1600, "check": "hero.gravity2d.Gravity.pulled == true" },
     { "at": 1690, "check": "hero.collision2d.Blocked.below == true" },

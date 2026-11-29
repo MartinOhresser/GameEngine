@@ -3159,8 +3159,8 @@
         },
         "loadout.Shortcut": {
           "action": "harvest",
-          "first": "black",
-          "second": "white"
+          "first": "white",
+          "second": "black"
         }
       }
     },
