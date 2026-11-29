@@ -334,7 +334,7 @@ private:
         if (slot.texture != nullptr) {
             SDL_DestroyTexture(slot.texture);
         }
-        slot = Atlas{texture, width, height, atlas.cell_width, atlas.cell_height};
+        slot = Atlas{texture, width, height, atlas.cell_width, atlas.cell_height, atlas.smooth};
         return true;
     }
 
@@ -348,6 +348,7 @@ private:
         int height = 0;
         int cell_width = 0;
         int cell_height = 0;
+        bool smooth = false; ///< smoothed when drawn bigger or smaller
     };
 
     /// The world point seen through the camera, as pixels of the screen.
@@ -512,10 +513,13 @@ private:
         const int frame = static_cast<int>(command.frame) % (columns * rows);
         const int column = frame % columns;
         const int row = frame / columns;
-        const SDL_FRect source{static_cast<float>(column * atlas.cell_width),
-                               static_cast<float>(row * atlas.cell_height),
-                               static_cast<float>(atlas.cell_width),
-                               static_cast<float>(atlas.cell_height)};
+        // A smoothed picture is sampled between pixels: half a pixel in from the edges of its
+        // cell, so that the edge of the cell next to it (opaque, say) never shows as a line.
+        const float inset = atlas.smooth && columns * rows > 1 ? 0.5F : 0.0F;
+        const SDL_FRect source{static_cast<float>(column * atlas.cell_width) + inset,
+                               static_cast<float>(row * atlas.cell_height) + inset,
+                               static_cast<float>(atlas.cell_width) - (2.0F * inset),
+                               static_cast<float>(atlas.cell_height) - (2.0F * inset)};
         const float width =
             (command.width > 0.0F ? command.width : static_cast<float>(atlas.cell_width)) *
             zoom(command) * command.scale;
