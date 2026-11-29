@@ -1,0 +1,40 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "starfield2d",
+  "version": "0.1.0",
+  "description": "A sky made as it is seen instead of a picture: stars, dust or soft clouds of light (a nebula, a mist) scattered without end around the camera, on planes at a distance. Each plane is a Starfield; what it holds is worked out from its seed for every square of the sky the view reaches, so it never repeats, turns with a turned view without leaving a corner empty, and changes all at once when the seed does (another region, another voyage). Presentation only: it is drawn among the sprites (sprite2d).",
+  "depends": ["transform2d", "sprite2d"],
+  "components": [
+    {
+      "name": "Starfield",
+      "description": "One plane of the sky. The sky is cut into squares of cell world units; each holds count lights, placed, sized and dimmed at random from seed (the same seed, the same sky). parallax says how much of the camera's movement the plane follows (0: stays on the screen, 0.1: a far plane, 1: with the world). A light is a soft glow of radius size, up to size × (1 + size_spread), as bright as alpha (0 to 255) down to alpha × (1 - dim), tinted red, green and blue; with twinkle, its brightness wavers twinkle times a second, each light at its own moment. additive adds its light to what is behind; without lit, the lighting of the scene (light2d) does not darken it. A transform2d.Hidden Starfield is not drawn. layer places it among the sprites (behind them for a sky).",
+      "replicable": false,
+      "fields": [
+        { "name": "seed", "type": "u32", "default": 0 },
+        { "name": "cell", "type": "f32", "default": 400 },
+        { "name": "count", "type": "u32", "default": 8 },
+        { "name": "parallax", "type": "f32", "default": 0.1 },
+        { "name": "size", "type": "f32", "default": 2 },
+        { "name": "size_spread", "type": "f32", "default": 1 },
+        { "name": "alpha", "type": "f32", "default": 220 },
+        { "name": "dim", "type": "f32", "default": 0.7 },
+        { "name": "red", "type": "u32", "default": 255 },
+        { "name": "green", "type": "u32", "default": 255 },
+        { "name": "blue", "type": "u32", "default": 255 },
+        { "name": "twinkle", "type": "f32", "default": 0 },
+        { "name": "additive", "type": "bool", "default": true },
+        { "name": "lit", "type": "bool", "default": false },
+        { "name": "layer", "type": "i32", "default": -100 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "draw",
+      "description": "Puts the lights of every Starfield that the view can see among the sprites, on its layer: the squares of its plane around the camera (turned or not), as far as the corners of the screen. Presentation only.",
+      "stage": "Update",
+      "reads": ["Starfield", "transform2d.Hidden"]
+    }
+  ]
+}

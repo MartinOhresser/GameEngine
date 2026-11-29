@@ -52,6 +52,9 @@
           "x": 0,
           "y": 0
         },
+        "tag.Tag": {
+          "tag": "veil"
+        },
         "sprite2d.Sprite": {
           "atlas": "veil",
           "width": 2560.0,
@@ -21588,8 +21591,8 @@
           "stiffness": 1
         },
         "gravity2d.Well": {
-          "strength": 1200,
-          "reach": 720
+          "strength": 1080.0,
+          "reach": 648.0
         },
         "light2d.Light": {
           "radius": 576.0,
@@ -21597,6 +21600,22 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
+        }
+      }
+    },
+    {
+      "name": "asteroid_pulls_as_big",
+      "components": {
+        "bind.Bind": {
+          "source": "terrain2d.Terrain.solid_cells",
+          "from": "asteroid",
+          "target": "gravity2d.Well.strength",
+          "onto": "asteroid_core",
+          "low": 1590.4312808798327,
+          "high": 6361.725123519331,
+          "out_low": 0,
+          "out_high": 1080.0,
+          "power": 0.5
         }
       }
     },
@@ -21687,8 +21706,8 @@
           "stiffness": 1
         },
         "gravity2d.Well": {
-          "strength": 1200,
-          "reach": 580
+          "strength": 660.0,
+          "reach": 396.0
         },
         "light2d.Light": {
           "radius": 352.0,
@@ -21696,6 +21715,22 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
+        }
+      }
+    },
+    {
+      "name": "asteroid_2_pulls_as_big",
+      "components": {
+        "bind.Bind": {
+          "source": "terrain2d.Terrain.solid_cells",
+          "from": "asteroid_2",
+          "target": "gravity2d.Well.strength",
+          "onto": "asteroid_2_core",
+          "low": 593.9573610693203,
+          "high": 2375.8294442772813,
+          "out_low": 0,
+          "out_high": 660.0,
+          "power": 0.5
         }
       }
     },
@@ -21786,8 +21821,8 @@
           "stiffness": 1
         },
         "gravity2d.Well": {
-          "strength": 1200,
-          "reach": 780
+          "strength": 1260.0,
+          "reach": 756.0
         },
         "light2d.Light": {
           "radius": 672.0,
@@ -21795,6 +21830,22 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
+        }
+      }
+    },
+    {
+      "name": "asteroid_3_pulls_as_big",
+      "components": {
+        "bind.Bind": {
+          "source": "terrain2d.Terrain.solid_cells",
+          "from": "asteroid_3",
+          "target": "gravity2d.Well.strength",
+          "onto": "asteroid_3_core",
+          "low": 2164.7536878642168,
+          "high": 8659.014751456867,
+          "out_low": 0,
+          "out_high": 1260.0,
+          "power": 0.5
         }
       }
     },
@@ -21885,8 +21936,8 @@
           "stiffness": 1
         },
         "gravity2d.Well": {
-          "strength": 1200,
-          "reach": 540
+          "strength": 540.0,
+          "reach": 324.0
         },
         "light2d.Light": {
           "radius": 288.0,
@@ -21894,6 +21945,22 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
+        }
+      }
+    },
+    {
+      "name": "asteroid_4_pulls_as_big",
+      "components": {
+        "bind.Bind": {
+          "source": "terrain2d.Terrain.solid_cells",
+          "from": "asteroid_4",
+          "target": "gravity2d.Well.strength",
+          "onto": "asteroid_4_core",
+          "low": 397.60782021995817,
+          "high": 1590.4312808798327,
+          "out_low": 0,
+          "out_high": 540.0,
+          "power": 0.5
         }
       }
     },
@@ -21971,41 +22038,7 @@
             "hero"
           ]
         },
-        "collision2d.Contacts": {},
-        "reserve.Drain": {
-          "kind": "matter",
-          "field": "collision2d.Contacts.count",
-          "per_unit": 10
-        }
-      }
-    },
-    {
-      "name": "wandering_hole_heart",
-      "components": {
-        "transform2d.Position": {
-          "x": -100000,
-          "y": -100000
-        },
-        "follow2d.Follow": {
-          "target": "wandering_hole",
-          "stiffness": 1
-        },
-        "collision2d.Collider": {
-          "width": 50,
-          "height": 50,
-          "layer": [
-            "rock"
-          ],
-          "mask": [
-            "hero"
-          ]
-        },
-        "collision2d.Contacts": {},
-        "reserve.Drain": {
-          "kind": "carbon",
-          "field": "collision2d.Contacts.count",
-          "per_unit": 10
-        }
+        "collision2d.Contacts": {}
       }
     },
     {
@@ -22047,14 +22080,15 @@
       }
     },
     {
-      "name": "wandering_hole_bite_watch",
+      "name": "wandering_hole_heart_watch",
       "components": {
         "rules.Watch": {
           "source": "wandering_hole",
           "own": false,
           "field": "collision2d.Contacts.count",
           "min": 1,
-          "action": "hole_bites"
+          "action": "wandering_hole_absorbed",
+          "once": true
         },
         "phase.ActiveIn": {
           "phases": [
@@ -22063,6 +22097,95 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "wandering_hole_shrinks",
+      "components": {
+        "tween2d.Track": {
+          "field": "attractor2d.Attractor.max_radius",
+          "onto": "wandering_hole",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 520,
+          "t1": 60,
+          "v1": 0,
+          "start": "wandering_hole_absorbed"
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_shrinks_start",
+      "components": {
+        "tween2d.Track": {
+          "field": "attractor2d.Attractor.start_radius",
+          "onto": "wandering_hole",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 520,
+          "t1": 60,
+          "v1": 0,
+          "start": "wandering_hole_absorbed"
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_shows",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.radius",
+          "from": "wandering_hole",
+          "target": "sprite2d.Sprite.width",
+          "onto": "wandering_hole",
+          "low": 0,
+          "high": 520,
+          "out_low": 0,
+          "out_high": 150,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_shows_high",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.radius",
+          "from": "wandering_hole",
+          "target": "sprite2d.Sprite.height",
+          "onto": "wandering_hole",
+          "low": 0,
+          "high": 520,
+          "out_low": 0,
+          "out_high": 150,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_feeds",
+      "components": {
+        "rules.OnAction": {
+          "action": "wandering_hole_absorbed",
+          "source": "matter",
+          "field": "reserve.Reserve.amount",
+          "value": 40,
+          "add": true
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_goes",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "sound.Sound": {
+          "sound": "blackhole_despawn",
+          "action": "wandering_hole_absorbed"
+        }
       }
     },
     {
@@ -22117,41 +22240,7 @@
             "hero"
           ]
         },
-        "collision2d.Contacts": {},
-        "reserve.Drain": {
-          "kind": "matter",
-          "field": "collision2d.Contacts.count",
-          "per_unit": 10
-        }
-      }
-    },
-    {
-      "name": "wandering_hole_2_heart",
-      "components": {
-        "transform2d.Position": {
-          "x": -100000,
-          "y": -100000
-        },
-        "follow2d.Follow": {
-          "target": "wandering_hole_2",
-          "stiffness": 1
-        },
-        "collision2d.Collider": {
-          "width": 50,
-          "height": 50,
-          "layer": [
-            "rock"
-          ],
-          "mask": [
-            "hero"
-          ]
-        },
-        "collision2d.Contacts": {},
-        "reserve.Drain": {
-          "kind": "carbon",
-          "field": "collision2d.Contacts.count",
-          "per_unit": 10
-        }
+        "collision2d.Contacts": {}
       }
     },
     {
@@ -22193,14 +22282,15 @@
       }
     },
     {
-      "name": "wandering_hole_2_bite_watch",
+      "name": "wandering_hole_2_heart_watch",
       "components": {
         "rules.Watch": {
           "source": "wandering_hole_2",
           "own": false,
           "field": "collision2d.Contacts.count",
           "min": 1,
-          "action": "hole_bites"
+          "action": "wandering_hole_2_absorbed",
+          "once": true
         },
         "phase.ActiveIn": {
           "phases": [
@@ -22212,13 +22302,91 @@
       }
     },
     {
-      "name": "bite_shakes",
+      "name": "wandering_hole_2_shrinks",
+      "components": {
+        "tween2d.Track": {
+          "field": "attractor2d.Attractor.max_radius",
+          "onto": "wandering_hole_2",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 520,
+          "t1": 60,
+          "v1": 0,
+          "start": "wandering_hole_2_absorbed"
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_2_shrinks_start",
+      "components": {
+        "tween2d.Track": {
+          "field": "attractor2d.Attractor.start_radius",
+          "onto": "wandering_hole_2",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 520,
+          "t1": 60,
+          "v1": 0,
+          "start": "wandering_hole_2_absorbed"
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_2_shows",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.radius",
+          "from": "wandering_hole_2",
+          "target": "sprite2d.Sprite.width",
+          "onto": "wandering_hole_2",
+          "low": 0,
+          "high": 520,
+          "out_low": 0,
+          "out_high": 150,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_2_shows_high",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.radius",
+          "from": "wandering_hole_2",
+          "target": "sprite2d.Sprite.height",
+          "onto": "wandering_hole_2",
+          "low": 0,
+          "high": 520,
+          "out_low": 0,
+          "out_high": 150,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_2_feeds",
       "components": {
         "rules.OnAction": {
-          "action": "hole_bites",
-          "source": "camera",
-          "field": "camera2d.CameraShake.strength",
-          "value": 14
+          "action": "wandering_hole_2_absorbed",
+          "source": "matter",
+          "field": "reserve.Reserve.amount",
+          "value": 40,
+          "add": true
+        }
+      }
+    },
+    {
+      "name": "wandering_hole_2_goes",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "sound.Sound": {
+          "sound": "blackhole_despawn",
+          "action": "wandering_hole_2_absorbed"
         }
       }
     },
@@ -22577,6 +22745,253 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "sky_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "sky",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 180,
+          "v1": 0,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "veil_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "veil",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 200,
+          "t1": 180,
+          "v1": 0,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "nebula_far",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "nebula_far"
+        },
+        "starfield2d.Starfield": {
+          "seed": 29,
+          "cell": 1500,
+          "count": 2,
+          "parallax": 0.02,
+          "size": 420,
+          "size_spread": 1.2,
+          "alpha": 0,
+          "dim": 0.6,
+          "twinkle": 0,
+          "red": 200,
+          "green": 205,
+          "blue": 215,
+          "layer": -106
+        }
+      }
+    },
+    {
+      "name": "nebula_far_comes",
+      "components": {
+        "tween2d.Track": {
+          "field": "starfield2d.Starfield.alpha",
+          "onto": "nebula_far",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 180,
+          "v1": 18,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "nebula_colour_far",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "nebula_colour_far"
+        },
+        "starfield2d.Starfield": {
+          "seed": 29,
+          "cell": 1700,
+          "count": 1,
+          "parallax": 0.025,
+          "size": 520,
+          "size_spread": 1.0,
+          "alpha": 0,
+          "dim": 0.5,
+          "twinkle": 0,
+          "red": 90,
+          "green": 130,
+          "blue": 230,
+          "layer": -105
+        }
+      }
+    },
+    {
+      "name": "nebula_colour_far_comes",
+      "components": {
+        "tween2d.Track": {
+          "field": "starfield2d.Starfield.alpha",
+          "onto": "nebula_colour_far",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 180,
+          "v1": 0,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "stars_far",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "stars_far"
+        },
+        "starfield2d.Starfield": {
+          "seed": 29,
+          "cell": 220,
+          "count": 4,
+          "parallax": 0.05,
+          "size": 1.4,
+          "size_spread": 1.0,
+          "alpha": 0,
+          "dim": 0.75,
+          "twinkle": 0.3,
+          "red": 235,
+          "green": 238,
+          "blue": 245,
+          "layer": -104
+        }
+      }
+    },
+    {
+      "name": "stars_far_comes",
+      "components": {
+        "tween2d.Track": {
+          "field": "starfield2d.Starfield.alpha",
+          "onto": "stars_far",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 180,
+          "v1": 190,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "stars_mid",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "stars_mid"
+        },
+        "starfield2d.Starfield": {
+          "seed": 29,
+          "cell": 320,
+          "count": 3,
+          "parallax": 0.15,
+          "size": 2.2,
+          "size_spread": 1.0,
+          "alpha": 0,
+          "dim": 0.6,
+          "twinkle": 0.2,
+          "red": 245,
+          "green": 246,
+          "blue": 250,
+          "layer": -103
+        }
+      }
+    },
+    {
+      "name": "stars_mid_comes",
+      "components": {
+        "tween2d.Track": {
+          "field": "starfield2d.Starfield.alpha",
+          "onto": "stars_mid",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 180,
+          "v1": 220,
+          "start": "departure_done"
+        }
+      }
+    },
+    {
+      "name": "dust_near",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "dust_near"
+        },
+        "starfield2d.Starfield": {
+          "seed": 29,
+          "cell": 520,
+          "count": 2,
+          "parallax": 0.45,
+          "size": 3.5,
+          "size_spread": 1.5,
+          "alpha": 0,
+          "dim": 0.7,
+          "twinkle": 0,
+          "red": 220,
+          "green": 224,
+          "blue": 232,
+          "layer": -102
+        }
+      }
+    },
+    {
+      "name": "dust_near_comes",
+      "components": {
+        "tween2d.Track": {
+          "field": "starfield2d.Starfield.alpha",
+          "onto": "dust_near",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 180,
+          "v1": 90,
+          "start": "departure_done"
+        }
       }
     },
     {

@@ -2514,6 +2514,7 @@ def sky_entity(coloured=False):
         bind("sky_covers", "camera", "camera2d.Camera.zoom", "transform2d.Scale.factor",
              0.9, ZOOM, ZOOM / 0.9, 1.0, 1, onto="sky"),
         entity("veil", 0, 0, {
+            "tag.Tag": {"tag": "veil"},
             "sprite2d.Sprite": {"atlas": "veil_colour" if coloured else "veil",
                                 "width": 1600 * 1.6, "height": 900 * 1.6,
                                 "layer": LAYERS["sky"] + 5, "unlit": True, "alpha": 200},
@@ -3985,7 +3986,7 @@ def tutorial(arrival=False):
             inventory() + jump_hole() +
             death(watch_story=True) + reserves(matter=80, carbon=80, floor=25) +
             story(ARRIVAL_FALL if arrival else 0) + landing(arrival) + awakenings() +
-            demonstrations() + pause_menu() + departure() + asteroid() + planes_go(planes, alphas) +
+            demonstrations() + pause_menu() + departure() + asteroid() + space_sky() + planes_go(planes, alphas) +
             keep_progress(resume=not arrival))
 
 
@@ -4216,18 +4217,56 @@ def departure():
 # ground, the seed of its relief). Their pulls (radius + ASTEROID_ROOM) never meet.
 ASTEROIDS = [("asteroid", (2200, -1000), 360, 11), ("asteroid_2", (3800, 300), 220, 12),
              ("asteroid_3", (5200, -1600), 420, 13), ("asteroid_4", (1200, -2600), 180, 14)]
-ASTEROID_ROOM = 360  # its pull reaches this far above its ground
-ASTEROID_PULL = 1200  # how hard it pulls (a full jump gets away from it, a smaller one not)
+# Its pull grows with its size: it reaches 0.8 radius above its ground, as hard as 3 times its
+# radius (a full jump gets away from all of them, a smaller one not). Dug, it pulls less, as the
+# square root of what is left of it; under a quarter left, not at all.
+ASTEROID_ROOM = 0.8
+ASTEROID_PULL = 3.0
+ASTEROID_LEFT = 0.25
 # The black holes that wander between them (phase 3.6): (tag, where, how they drift a second).
 WANDERING_HOLES = [("wandering_hole", (3000, -2200), (-25, 12)),
                    ("wandering_hole_2", (4600, -300), (-14, -18))]
 WANDERING_REACH = 520  # they pull him from this far
 WANDERING_PULL = 500  # at their heart: near it, he cannot fly out any more (he flies at 260)
 WANDERING_SIZE = 150  # the picture of their black hole
-WANDERING_BITE = 10  # their heart touched, he loses this much matter and carbon a second
+WANDERING_MATTER = 40  # what he gets from one he swallows
 SPACE_BOX = 40  # his box in space: square, since it does not turn with him (T23)
 # His picture, lifted so that his feet stay at the bottom of that box (feet 42 under his middle).
 SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
+
+
+# The sky of space (starfield2d): made as it is seen, without end, turning with the view. Planes
+# from the farthest: (tag, parallax, cell, count, size, size_spread, alpha, dim, twinkle, colour,
+# layer). The nebulae are soft and grey for now; a coloured plane waits, unlit, for the colours
+# to come back (alpha 0 until then).
+SPACE_SKY = [
+    ("nebula_far", 0.02, 1500, 2, 420, 1.2, 18, 0.6, 0, (200, 205, 215), -106),
+    ("nebula_colour_far", 0.025, 1700, 1, 520, 1.0, 0, 0.5, 0, (90, 130, 230), -105),
+    ("stars_far", 0.05, 220, 4, 1.4, 1.0, 190, 0.75, 0.3, (235, 238, 245), -104),
+    ("stars_mid", 0.15, 320, 3, 2.2, 1.0, 220, 0.6, 0.2, (245, 246, 250), -103),
+    ("dust_near", 0.45, 520, 2, 3.5, 1.5, 90, 0.7, 0, (220, 224, 232), -102),
+]
+SPACE_SKY_SEED = 29
+
+
+def space_sky():
+    """Out of the atmosphere, the picture of the sky and its veil go, and the sky of space comes:
+    stars and nebulae worked out as they are seen, which turn with him around an asteroid."""
+    made = [track("sky_goes", "sky", "sprite2d.Sprite.alpha", [(0, 255), (180, 0)],
+                  start="departure_done"),
+            track("veil_goes", "veil", "sprite2d.Sprite.alpha", [(0, 200), (180, 0)],
+                  start="departure_done")]
+    for tag, parallax, cell, count, size, spread, alpha, dim, twinkle, colour, layer in SPACE_SKY:
+        made += [
+            entity(tag, 0, 0, {"tag.Tag": {"tag": tag}, "starfield2d.Starfield": {
+                "seed": SPACE_SKY_SEED, "cell": cell, "count": count, "parallax": parallax,
+                "size": size, "size_spread": spread, "alpha": 0, "dim": dim,
+                "twinkle": twinkle, "red": colour[0], "green": colour[1], "blue": colour[2],
+                "layer": layer}}),
+            track(f"{tag}_comes", tag, "starfield2d.Starfield.alpha", [(0, 0), (180, alpha)],
+                  start="departure_done"),
+        ]
+    return made
 
 
 def one_asteroid(tag, at, radius, seed):
@@ -4245,20 +4284,25 @@ def one_asteroid(tag, at, radius, seed):
     core = entity(f"{tag}_core", -100000, -100000, {
         "tag.Tag": {"tag": f"{tag}_core"},
         "follow2d.Follow": {"target": tag, "offset_x": half, "offset_y": half, "stiffness": 1},
-        "gravity2d.Well": {"strength": ASTEROID_PULL, "reach": radius + ASTEROID_ROOM},
+        "gravity2d.Well": {"strength": ASTEROID_PULL * radius,
+                           "reach": radius * (1 + ASTEROID_ROOM)},
         "light2d.Light": {"radius": radius * 1.6, "red": 200, "green": 210, "blue": 230,
                           "intensity": 0.35}})
-    return [rock, core,
+    cells = math.pi * (radius / TERRAIN_CELL) ** 2  # about, at first
+    pull = bind(f"{tag}_pulls_as_big", tag, "terrain2d.Terrain.solid_cells",
+                "gravity2d.Well.strength", cells * ASTEROID_LEFT, cells, 0, ASTEROID_PULL * radius,
+                0.5, onto=f"{tag}_core")
+    return [rock, core, pull,
             on(f"{tag}_follows", "departure_done", tag, "follow2d.Follow.stiffness", 1),
             on(f"{tag}_stays", "in_orbit", tag, "follow2d.Follow.stiffness", 0)]
 
 
 def wandering_holes():
-    """Black holes drifting between the asteroids: they pull him, and their heart drains his
-    matter and carbon while he touches it, the camera shaken. Far enough from it, he flies out;
-    too near, he is drawn in, and dies (back where space began)."""
+    """Black holes drifting between the asteroids. He is one himself: they pull him in, and as he
+    reaches the heart of one he swallows it: it shrinks away, and its matter is his."""
     made = []
     for tag, at, drift in WANDERING_HOLES:
+        absorbed = f"{tag}_absorbed"
         made += [
             entity(tag, -100000, -100000, {
                 "tag.Tag": {"tag": tag},
@@ -4273,31 +4317,33 @@ def wandering_holes():
                                           "max_radius": WANDERING_REACH,
                                           "pull": WANDERING_PULL, "pulls": ["hero"],
                                           "inner": 0.12},
-                # Its heart: what he touches there bites.
+                # Its heart: what he touches there.
                 "collision2d.Collider": {"width": 50, "height": 50, "layer": ["rock"],
                                          "mask": ["hero"]},
-                "collision2d.Contacts": {},
-                "reserve.Drain": {"kind": "matter", "field": "collision2d.Contacts.count",
-                                  "per_unit": WANDERING_BITE}}),
-            entity(f"{tag}_heart", -100000, -100000, {
-                "follow2d.Follow": {"target": tag, "stiffness": 1},
-                "collision2d.Collider": {"width": 50, "height": 50, "layer": ["rock"],
-                                         "mask": ["hero"]},
-                "collision2d.Contacts": {},
-                "reserve.Drain": {"kind": "carbon", "field": "collision2d.Contacts.count",
-                                  "per_unit": WANDERING_BITE}}),
+                "collision2d.Contacts": {}}),
             spin(f"{tag}_turns", tag, 90),
             on(f"{tag}_follows", "departure_done", tag, "follow2d.Follow.stiffness", 1),
             on(f"{tag}_stays", "in_orbit", tag, "follow2d.Follow.stiffness", 0),
-            {"name": f"{tag}_bite_watch", "components": {
+            {"name": f"{tag}_heart_watch", "components": {
                 "rules.Watch": {"source": tag, "own": False,
                                 "field": "collision2d.Contacts.count", "min": 1,
-                                "action": "hole_bites"},
+                                "action": absorbed, "once": True},
                 "phase.ActiveIn": {"phases": SPACE_STEPS}, "transform2d.Disabled": {}}},
+            # Swallowed: it shrinks to nothing in a second, its picture with it.
+            track(f"{tag}_shrinks", tag, "attractor2d.Attractor.max_radius",
+                  [(0, WANDERING_REACH), (60, 0)], start=absorbed),
+            track(f"{tag}_shrinks_start", tag, "attractor2d.Attractor.start_radius",
+                  [(0, WANDERING_REACH), (60, 0)], start=absorbed),
+            bind(f"{tag}_shows", tag, "attractor2d.Attractor.radius", "sprite2d.Sprite.width",
+                 0, WANDERING_REACH, 0, WANDERING_SIZE, 1, onto=tag),
+            bind(f"{tag}_shows_high", tag, "attractor2d.Attractor.radius",
+                 "sprite2d.Sprite.height", 0, WANDERING_REACH, 0, WANDERING_SIZE, 1, onto=tag),
+            on(f"{tag}_feeds", absorbed, "matter", "reserve.Reserve.amount", WANDERING_MATTER,
+               add=True),
+            entity(f"{tag}_goes", 0, 0, {
+                "sound.Sound": {"sound": "blackhole_despawn", "action": absorbed}}),
         ]
-    return made + [
-        on("bite_shakes", "hole_bites", "camera", "camera2d.CameraShake.strength", 14)]
-
+    return made
 
 def asteroid():
     """The asteroids, their wells, the black holes between them, and the rules that turn his flight into a walk on it (his own
@@ -4866,7 +4912,7 @@ ACTIONS = ["move_x", "move_y", "jump", "out_of_matter", "out_of_carbon", "hand_l
 for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
     if _action not in ACTIONS:
         ACTIONS.append(_action)
-ACTIONS += ["lands", "leaves", "hole_bites"]  # on an asteroid, and away from it (phase 3)
+ACTIONS += ["lands", "leaves"] + [f"{tag}_absorbed" for tag, *_ in WANDERING_HOLES]  # on an asteroid, and away from it (phase 3)
 TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gathers", "jump_gathers",
         "black_shines", "white_shines", "harvest_shines", "walk_shines", "jump_shines",
         *[f"text_{step}_{part}" for step in TEXTS for part in ("title", "line")],
@@ -4883,6 +4929,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "keeper", "title_load_game", "title_load_game_label", "options", "controls",
         "resume_cover", "skip_cover", *[f"setting_{key}" for key, *_ in OPTIONS], "music", "ambience",
         *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums", "space_music"]
+TAGS += [tag for tag, *_ in SPACE_SKY]
 TAGS += ([tag for tag, *_ in ASTEROIDS] + [f"{tag}_core" for tag, *_ in ASTEROIDS] +
          [tag for tag, *_ in WANDERING_HOLES])
 TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
@@ -4899,7 +4946,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_bites"]
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed"]
 
 
 def write_manifest():
@@ -4916,7 +4963,7 @@ def write_manifest():
             "jump", "tag", "terrain2d", "reserve", "bind", "postfx", "aim2d", "loadout",
             "follow2d", "attractor2d", "sketch2d", "area2d", "toggle", "rules", "checkpoint",
             "spawner2d", "bounds2d", "tween2d", "phase", "text2d", "particles2d",
-            "scene_switch", "ui", "host", "settings", "sound"],
+            "scene_switch", "ui", "host", "settings", "sound", "starfield2d"],
         "lists": {
             "action": ACTIONS,
             "layer": ["hero", "ground", "rock", "barrier", "back"],

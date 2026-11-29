@@ -95,7 +95,8 @@ std::vector<WellAt> wells_of(ecs::World& world) {
     std::vector<WellAt> wells;
     world.each<const Well, const transform2d::Position>(
         [&](ecs::Entity entity, const Well& well, const transform2d::Position& at) {
-            if (!world.has<transform2d::Disabled>(entity)) {
+            // Off, or without any strength (a world dug away), it pulls nothing.
+            if (!world.has<transform2d::Disabled>(entity) && well.strength > 0.0F) {
                 wells.push_back(WellAt{at.x, at.y, well.strength, well.reach});
             }
         });

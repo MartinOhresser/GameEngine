@@ -52,6 +52,9 @@
           "x": 0,
           "y": 0
         },
+        "tag.Tag": {
+          "tag": "veil"
+        },
         "sprite2d.Sprite": {
           "atlas": "veil",
           "width": 2560.0,

@@ -1,10 +1,10 @@
 // A black hole wandering in space (phase 3.6): F9, the departure, the steps of space passed;
 // he stays where he is, and the black hole that drifts between the asteroids comes near him.
-// It draws him in (he does not steer), its heart drains his matter, he dies, and comes back
-// where space began, his reserves as they were then.
+// It draws him in (he does not steer); reaching its heart he swallows it (he is one himself):
+// it shrinks away, and he gets its matter.
 {
   "schema_version": 1,
-  "name": "wandering_hole_bites",
+  "name": "wandering_hole_absorbed",
   "scene": "tutorial",
   "ticks": 7600,
   "inputs": [
@@ -34,9 +34,9 @@
   "expect": [
     { "at": 5800, "check": "hero.transform2d.Position.x == 1242.19873046875" },  // still
     { "at": 6200, "check": "hero.transform2d.Position.y < -3550" },  // drawn toward it
-    { "at": 6600, "check": "wandering_hole.collision2d.Contacts.count == 1" },  // at its heart
-    { "at": 6600, "check": "dead.toggle.Toggle.on == true" },
-    "dead.toggle.Toggle.on == false",
-    "matter.reserve.Reserve.amount > 18",
+    { "at": 6600, "check": "matter.reserve.Reserve.amount > 55" },  // 19 and its 40
+    { "at": 6600, "check": "dead.toggle.Toggle.on == false" },
+    "wandering_hole.attractor2d.Attractor.radius == 0",
+    "wandering_hole.sprite2d.Sprite.width == 0",
   ],
 }
