@@ -829,11 +829,6 @@
           "inverse": true
         },
         "checkpoint.Saved": {},
-        "reserve.Drain": {
-          "kind": "matter",
-          "field": "transform2d.Velocity.x",
-          "per_unit": 0.0008
-        },
         "transform2d.Smooth": {
           "share": 0.3,
           "most": 20,

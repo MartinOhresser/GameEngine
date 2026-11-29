@@ -54,6 +54,20 @@ SEGMENTS = {
                    (260, "move_x", 0)],
 }
 
+# The demonstrations (seconds shown and of pause, D31): Enter once they are past (D32).
+DEMOS = {"entity_show": 7, "entity_black": 5.5, "entity_white": 5.5, "entity_balance": 6,
+         "black_show": 5.5, "black_charge": 5.5, "white_show": 5.5, "white_cost": 5.5,
+         "white_protect_show": 6, "harvest_show": 7, "inventory": 4.5, "walk_show": 4,
+         "jump_show": 5.5, "obstacles": 4.5, "lack_white": 6, "lack_black": 6,
+         "after_death": 6, "orbit": 5.5}
+ALL = json.load(open("games/complete_universe/tools/tutorial_through/all_starts.json"))
+for step, seconds in DEMOS.items():
+    if step in ALL:
+        SEGMENTS.setdefault(step, [])
+        SEGMENTS[step] += [(round(seconds * 60) + 8, "continue", 1),
+                           (round(seconds * 60) + 9, "continue", 0)]
+STARTS = dict(ALL, **STARTS)
+
 inputs = []
 for step, segment in SEGMENTS.items():
     if step in STARTS:

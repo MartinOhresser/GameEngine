@@ -11,6 +11,18 @@
 
 namespace ge::mod::barrier2d {
 
+/// Settings of the module, filled from the game's manifest. Read them with
+/// `world.resource<Params>()`.
+struct Params {
+    float climb = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(climb);
+    }
+
+    [[nodiscard]] friend bool operator==(const Params&, const Params&) = default;
+};
+
 /// Raises the barriers of pool (an entity is a Barrier of the pool when its pool is the same number; give the pool count of them). While the entity is not transform2d.Disabled, it shows what it would raise at its Position: a bubble that grows from start_radius by grow units a second up to max_radius, or, once (end_x, end_y) is more than wall_drag units away, a wall from its Position to that point. When it becomes Disabled, it raises it: the Barrier of its pool that is down, or else the one raised longest ago, takes that shape, thickness units thick. It costs per_unit of the reserve kind for each unit of the bubble's radius or of the wall's length: a barrier that cannot be paid is not raised (refused counts them). end_x and end_y are written by the game (a bind.Bind from where the pointer is). Shown with cell preview of atlas, on layer. The module keeps radius, working and raised (the barriers raised).
 struct Caster {
     std::uint32_t pool = 0U;

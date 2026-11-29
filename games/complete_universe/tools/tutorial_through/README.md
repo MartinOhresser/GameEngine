@@ -1,19 +1,21 @@
 # Le scénario `tutorial_through`
 
 Le scénario qui joue tout le tutoriel est généré : ses entrées sont celles de chaque épreuve,
-comptées depuis le début de son étape (`generate.py`, `SEGMENTS`), et les débuts des étapes sont
-mesurés en jouant (`starts.json` pour les épreuves, `all_starts.json` pour toutes les étapes).
+comptées depuis le début de son étape (`generate.py`, `SEGMENTS`), plus Entrée à la fin de chaque
+démonstration (`DEMOS`, D32). Les débuts des étapes sont mesurés en jouant (`all_starts.json` pour
+toutes les étapes, `starts.json` pour les épreuves).
 
 Après un changement du tutoriel (une étape, une durée), depuis WSL, à la racine du dépôt :
 
 ```bash
-python3 -u games/complete_universe/tools/tutorial_through/calibrate.py   # recale starts.json
-python3 games/complete_universe/tools/tutorial_through/generate.py \
-  games/complete_universe/tools/tutorial_through/starts.json \
-  games/complete_universe/scenarios/tutorial_through.json
+python3 -u games/complete_universe/tools/tutorial_through/calibrate.py
 ```
 
-`calibrate.py` rejoue le scénario en mode mesure (la phase tous les 5 ticks) jusqu'à ce que les
-débuts se stabilisent ; il faut `build/dev/runner/gerun.exe` compilé. Recopier ensuite les débuts de
-toutes les étapes du journal (`build/tutorial_through_probe.log`) dans `all_starts.json` si les
-démonstrations ont changé de durée.
+`calibrate.py` rejoue le scénario en mode mesure (la phase tous les 5 ticks). À chaque passe, il
+trouve la première étape qui ne commence pas où prévu et la décale, avec toutes les suivantes, puis
+recommence jusqu'à ce que tout tombe juste ; il écrit ensuite le scénario et le joue. Avec `gerun`
+compilé en Release (`build/launcher`, cible `gerun`), une minute suffit ; sinon il prend celui de
+`build/dev`, bien plus lent.
+
+Si une épreuve n'aboutit plus (« stuck before »), ses entrées sont à revoir dans `SEGMENTS` :
+`build/tutorial_through_probe.log` garde la dernière passe.

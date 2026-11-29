@@ -3,6 +3,7 @@
 // cells it shows changes. Presentation only: nothing here is part of the world's state.
 
 #include "ge/app/render.hpp"
+#include "ge/app/viewport.hpp"
 #include "ge/mod/sprite2d/layered.hpp"
 #include "ge/mod/terrain2d/cells.hpp"
 #include "ge/mod/terrain2d/terrain2d.gen.hpp"
@@ -25,10 +26,23 @@ struct Part {
     int image = 0;
     std::vector<std::uint8_t> seen; ///< The cells the picture was made from (with a border).
     bool empty = true;
+    std::uint32_t revision = 0xFFFFFFFFU; ///< The terrain's revision it was checked against.
 };
 
+/// The parts to look at this frame (columns and rows, both ends included), and how many may be
+/// painted (a picture of a part is long to make: a few a frame, not a whole world at once).
+struct Window {
+    std::int64_t first_column = 0;
+    std::int64_t last_column = 0;
+    std::int64_t first_row = 0;
+    std::int64_t last_row = 0;
+    int budget = 0; ///< Pictures that may still be painted this frame; negative: no limit.
+};
+
+/// The most part pictures painted in one frame when the view is known.
+constexpr int paints_a_frame = 2;
+
 struct Drawn {
-    std::uint32_t revision = 0xFFFFFFFFU;
     std::int64_t columns = 0; ///< Parts across, and down.
     std::int64_t rows = 0;
     std::vector<Part> parts;
@@ -200,22 +214,29 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
     return out;
 }
 
+/// Makes again, within the window, the pictures of the parts whose cells changed since they
+/// were made, and of those never made, as far as the window's budget goes.
 void remake(app::Renderer& renderer, Pictures& pictures, const Grid& grid, const Look& look,
-            Drawn& drawn) {
+            Drawn& drawn, std::uint32_t revision, Window& window) {
     const auto pixels = static_cast<int>(std::max(look.pixels, 1U));
     const int side = static_cast<int>(part_cells) * pixels + 2;
     const auto above =
         static_cast<std::int64_t>(std::ceil(std::max(look.lip, 0.0F) / grid.cell)) + 1;
-    for (std::int64_t pr = 0; pr < drawn.rows; pr += 1) {
-        for (std::int64_t pc = 0; pc < drawn.columns; pc += 1) {
+    for (std::int64_t pr = window.first_row; pr <= window.last_row; pr += 1) {
+        for (std::int64_t pc = window.first_column; pc <= window.last_column; pc += 1) {
             Part& part = drawn.parts[static_cast<std::size_t>(pr * drawn.columns + pc)];
+            if (part.revision == revision || window.budget == 0) {
+                continue;
+            }
             const std::int64_t c0 = pc * part_cells;
             const std::int64_t r0 = pr * part_cells;
             std::vector<std::uint8_t> seen =
                 cells_seen(grid, c0, r0, above, static_cast<std::int64_t>(look.smooth));
+            part.revision = revision;
             if (part.image != 0 && seen == part.seen) {
                 continue;
             }
+            window.budget -= window.budget > 0 ? 1 : 0;
             part.empty = !grid.any_in(grid.x + static_cast<float>(c0) * grid.cell,
                                       grid.y + static_cast<float>(r0) * grid.cell,
                                       grid.x + static_cast<float>(c0 + part_cells) * grid.cell,
@@ -250,6 +271,30 @@ void forget_gone(app::Renderer& renderer, Pictures& pictures, const Cells& cells
 
 } // namespace
 
+/// The parts of a terrain that can be seen (with one part more all round, made before they come
+/// into view), or all of them when the view is not known (no camera, a test).
+Window window_of(const ecs::World& world, const Grid& grid, const Drawn& drawn) {
+    Window window{0, drawn.columns - 1, 0, drawn.rows - 1, -1};
+    const auto* view = world.resource<app::CameraView>();
+    const auto* viewport = world.resource<app::Viewport>();
+    if (view == nullptr || viewport == nullptr || view->zoom <= 0.0F) {
+        return window;
+    }
+    const float span = static_cast<float>(part_cells) * grid.cell;
+    const float half_w = static_cast<float>(viewport->width) / (2.0F * view->zoom);
+    const float half_h = static_cast<float>(viewport->height) / (2.0F * view->zoom);
+    const auto part_at = [span](float at, float origin) {
+        return static_cast<std::int64_t>(std::floor((at - origin) / span));
+    };
+    window.first_column = std::max<std::int64_t>(part_at(view->x - half_w, grid.x) - 1, 0);
+    window.last_column =
+        std::min<std::int64_t>(part_at(view->x + half_w, grid.x) + 1, drawn.columns - 1);
+    window.first_row = std::max<std::int64_t>(part_at(view->y - half_h, grid.y) - 1, 0);
+    window.last_row = std::min<std::int64_t>(part_at(view->y + half_h, grid.y) + 1, drawn.rows - 1);
+    window.budget = paints_a_frame;
+    return window;
+}
+
 void draw(ecs::World& world) {
     const auto* backend = world.resource<app::RenderBackend>();
     const auto* cells = world.resource<Cells>();
@@ -274,10 +319,8 @@ void draw(ecs::World& world) {
                 (static_cast<std::int64_t>(grid->second.rows) + part_cells - 1) / part_cells;
             drawn.parts.resize(static_cast<std::size_t>(drawn.columns * drawn.rows));
         }
-        if (drawn.revision != terrain.revision) {
-            remake(renderer, pictures, grid->second, look, drawn);
-            drawn.revision = terrain.revision;
-        }
+        Window window = window_of(world, grid->second, drawn);
+        remake(renderer, pictures, grid->second, look, drawn, terrain.revision, window);
         if (world.has<transform2d::Hidden>(entity)) {
             return;
         }

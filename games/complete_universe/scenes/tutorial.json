@@ -572,9 +572,9 @@
             "back"
           ],
           "surface": 200.0,
-          "crumble": 2,
-          "stick": true,
-          "smooth": 2,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
           "amplitude": 2.0,
           "wavelength": 40,
           "seed": 3
@@ -617,6 +617,32 @@
       "name": "relief_1",
       "components": {
         "transform2d.Position": {
+          "x": 430,
+          "y": 1042.0
+        },
+        "terrain2d.Shape": {
+          "radius": 458.0,
+          "fill": true
+        }
+      }
+    },
+    {
+      "name": "relief_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 800,
+          "y": 0.0
+        },
+        "terrain2d.Shape": {
+          "radius": 610.0,
+          "fill": false
+        }
+      }
+    },
+    {
+      "name": "relief_3",
+      "components": {
+        "transform2d.Position": {
           "x": 1300,
           "y": -511.66666666666674
         },
@@ -627,7 +653,7 @@
       }
     },
     {
-      "name": "relief_2",
+      "name": "relief_4",
       "components": {
         "transform2d.Position": {
           "x": 5300,
@@ -640,7 +666,7 @@
       }
     },
     {
-      "name": "relief_3",
+      "name": "relief_5",
       "components": {
         "transform2d.Position": {
           "x": 5800,
@@ -653,7 +679,7 @@
       }
     },
     {
-      "name": "relief_4",
+      "name": "relief_6",
       "components": {
         "transform2d.Position": {
           "x": 6280,
@@ -711,25 +737,11 @@
       }
     },
     {
-      "name": "landing_air",
-      "components": {
-        "transform2d.Position": {
-          "x": 600.0,
-          "y": 500
-        },
-        "terrain2d.Shape": {
-          "width": 800,
-          "height": 200,
-          "fill": false
-        }
-      }
-    },
-    {
       "name": "landing_rock",
       "components": {
         "transform2d.Position": {
           "x": 600.0,
-          "y": 800
+          "y": 820
         },
         "terrain2d.Shape": {
           "width": 600,
@@ -3620,11 +3632,6 @@
           "inverse": true
         },
         "checkpoint.Saved": {},
-        "reserve.Drain": {
-          "kind": "matter",
-          "field": "transform2d.Velocity.x",
-          "per_unit": 0.0008
-        },
         "transform2d.Smooth": {
           "share": 0.3,
           "most": 20,
@@ -7415,6 +7422,53 @@
       }
     },
     {
+      "name": "continue_hint",
+      "components": {
+        "transform2d.Position": {
+          "x": 1872,
+          "y": 1040
+        },
+        "tag.Tag": {
+          "tag": "continue_hint"
+        },
+        "text2d.Text": {
+          "string": "tutorial.continue",
+          "font": "font",
+          "size": 26,
+          "pivot_x": 1,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0
+        }
+      }
+    },
+    {
+      "name": "settle",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "settle"
+        },
+        "transform2d.Velocity": {
+          "x": 1
+        }
+      }
+    },
+    {
+      "name": "landing_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "landing_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
       "name": "entity_show_clock",
       "components": {
         "rules.OnAction": {
@@ -7432,7 +7486,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "entity_show_done",
+          "action": "entity_show_ready",
           "min": 7,
           "inside": true
         },
@@ -7442,6 +7496,44 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "entity_show_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_show_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "entity_show_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "entity_show_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "entity_show"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "entity_show_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_show_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
       }
     },
     {
@@ -7462,7 +7554,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "entity_black_done",
+          "action": "entity_black_ready",
           "min": 5.5,
           "inside": true
         },
@@ -7472,6 +7564,44 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "entity_black_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_black_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "entity_black_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "entity_black_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "entity_black"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "entity_black_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_black_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
       }
     },
     {
@@ -7492,7 +7622,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "entity_white_done",
+          "action": "entity_white_ready",
           "min": 5.5,
           "inside": true
         },
@@ -7502,6 +7632,44 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "entity_white_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_white_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "entity_white_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "entity_white_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "entity_white"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "entity_white_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_white_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
       }
     },
     {
@@ -7522,7 +7690,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "entity_balance_done",
+          "action": "entity_balance_ready",
           "min": 6,
           "inside": true
         },
@@ -7532,6 +7700,44 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "entity_balance_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_balance_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "entity_balance_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "entity_balance_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "entity_balance"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "entity_balance_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "entity_balance_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
       }
     },
     {
@@ -7552,7 +7758,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "black_show_done",
+          "action": "black_show_ready",
           "min": 5.5,
           "inside": true
         },
@@ -7562,6 +7768,136 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "black_show_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_show_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "black_show_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "black_show_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "black_show"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "black_show_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_show_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "black_settles",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_ok",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "black_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_ok",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "black_settled",
+      "components": {
+        "rules.Watch": {
+          "source": "settle",
+          "own": false,
+          "field": "transform2d.Position.x",
+          "action": "black_done",
+          "min": 1.5
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "black"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "black_skip",
+      "components": {
+        "rules.Press": {
+          "start": "locked",
+          "action": "black_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "black"
+          ]
+        },
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "black_skip"
+        }
+      }
+    },
+    {
+      "name": "black_skippable",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_ok",
+          "source": "black_skip",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "black_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "black_unsettles",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_done",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": -100000
+        }
       }
     },
     {
@@ -7582,7 +7918,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "black_charge_done",
+          "action": "black_charge_ready",
           "min": 5.5,
           "inside": true
         },
@@ -7592,6 +7928,136 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "black_charge_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_charge_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "black_charge_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "black_charge_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "black_charge"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "black_charge_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_charge_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "black_charge_test_settles",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_charge_test_ok",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "black_charge_test_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_charge_test_ok",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "black_charge_test_settled",
+      "components": {
+        "rules.Watch": {
+          "source": "settle",
+          "own": false,
+          "field": "transform2d.Position.x",
+          "action": "black_charge_test_done",
+          "min": 1.5
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "black_charge_test"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "black_charge_test_skip",
+      "components": {
+        "rules.Press": {
+          "start": "locked",
+          "action": "black_charge_test_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "black_charge_test"
+          ]
+        },
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "black_charge_test_skip"
+        }
+      }
+    },
+    {
+      "name": "black_charge_test_skippable",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_charge_test_ok",
+          "source": "black_charge_test_skip",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "black_charge_test_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_charge_test_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "black_charge_test_unsettles",
+      "components": {
+        "rules.OnAction": {
+          "action": "black_charge_test_done",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": -100000
+        }
       }
     },
     {
@@ -7612,7 +8078,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "white_show_done",
+          "action": "white_show_ready",
           "min": 5.5,
           "inside": true
         },
@@ -7622,6 +8088,136 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "white_show_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_show_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "white_show_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "white_show_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "white_show"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "white_show_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_show_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "white_settles",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_ok",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "white_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_ok",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "white_settled",
+      "components": {
+        "rules.Watch": {
+          "source": "settle",
+          "own": false,
+          "field": "transform2d.Position.x",
+          "action": "white_done",
+          "min": 1.5
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "white"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "white_skip",
+      "components": {
+        "rules.Press": {
+          "start": "locked",
+          "action": "white_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "white"
+          ]
+        },
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "white_skip"
+        }
+      }
+    },
+    {
+      "name": "white_skippable",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_ok",
+          "source": "white_skip",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "white_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "white_unsettles",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_done",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": -100000
+        }
       }
     },
     {
@@ -7642,7 +8238,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "white_cost_done",
+          "action": "white_cost_ready",
           "min": 5.5,
           "inside": true
         },
@@ -7652,6 +8248,44 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "white_cost_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_cost_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "white_cost_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "white_cost_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "white_cost"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "white_cost_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_cost_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
       }
     },
     {
@@ -7672,7 +8306,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "white_protect_show_done",
+          "action": "white_protect_show_ready",
           "min": 6,
           "inside": true
         },
@@ -7682,6 +8316,136 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "white_protect_show_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_protect_show_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "white_protect_show_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "white_protect_show_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "white_protect_show"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "white_protect_show_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_protect_show_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "white_protect_settles",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_protect_ok",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "white_protect_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_protect_ok",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "white_protect_settled",
+      "components": {
+        "rules.Watch": {
+          "source": "settle",
+          "own": false,
+          "field": "transform2d.Position.x",
+          "action": "white_protect_done",
+          "min": 1.5
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "white_protect"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "white_protect_skip",
+      "components": {
+        "rules.Press": {
+          "start": "locked",
+          "action": "white_protect_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "white_protect"
+          ]
+        },
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "white_protect_skip"
+        }
+      }
+    },
+    {
+      "name": "white_protect_skippable",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_protect_ok",
+          "source": "white_protect_skip",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "white_protect_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_protect_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "white_protect_unsettles",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_protect_done",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": -100000
+        }
       }
     },
     {
@@ -7702,7 +8466,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "harvest_show_done",
+          "action": "harvest_show_ready",
           "min": 7,
           "inside": true
         },
@@ -7712,6 +8476,136 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "harvest_show_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_show_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "harvest_show_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "harvest_show_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "harvest_show"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "harvest_show_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_show_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "harvest_settles",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_ok",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "harvest_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_ok",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "harvest_settled",
+      "components": {
+        "rules.Watch": {
+          "source": "settle",
+          "own": false,
+          "field": "transform2d.Position.x",
+          "action": "harvest_done",
+          "min": 1.5
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "harvest"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "harvest_skip",
+      "components": {
+        "rules.Press": {
+          "start": "locked",
+          "action": "harvest_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "harvest"
+          ]
+        },
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "harvest_skip"
+        }
+      }
+    },
+    {
+      "name": "harvest_skippable",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_ok",
+          "source": "harvest_skip",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "harvest_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "harvest_unsettles",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_done",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": -100000
+        }
       }
     },
     {
@@ -7732,7 +8626,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "inventory_done",
+          "action": "inventory_ready",
           "min": 4.5,
           "inside": true
         },
@@ -7742,6 +8636,44 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "inventory_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "inventory_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "inventory_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "inventory_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "inventory"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "inventory_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "inventory_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
       }
     },
     {
@@ -7762,7 +8694,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "walk_show_done",
+          "action": "walk_show_ready",
           "min": 4,
           "inside": true
         },
@@ -7772,6 +8704,136 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "walk_show_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "walk_show_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "walk_show_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "walk_show_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "walk_show"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "walk_show_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "walk_show_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "walk_settles",
+      "components": {
+        "rules.OnAction": {
+          "action": "walk_ok",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "walk_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "walk_ok",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "walk_settled",
+      "components": {
+        "rules.Watch": {
+          "source": "settle",
+          "own": false,
+          "field": "transform2d.Position.x",
+          "action": "walk_done",
+          "min": 1.5
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "walk"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "walk_skip",
+      "components": {
+        "rules.Press": {
+          "start": "locked",
+          "action": "walk_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "walk"
+          ]
+        },
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "walk_skip"
+        }
+      }
+    },
+    {
+      "name": "walk_skippable",
+      "components": {
+        "rules.OnAction": {
+          "action": "walk_ok",
+          "source": "walk_skip",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "walk_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "walk_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "walk_unsettles",
+      "components": {
+        "rules.OnAction": {
+          "action": "walk_done",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": -100000
+        }
       }
     },
     {
@@ -7792,7 +8854,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "jump_show_done",
+          "action": "jump_show_ready",
           "min": 5.5,
           "inside": true
         },
@@ -7802,6 +8864,136 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "jump_show_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "jump_show_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "jump_show_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "jump_show_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "jump_show"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "jump_show_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "jump_show_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "jump_settles",
+      "components": {
+        "rules.OnAction": {
+          "action": "jump_ok",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "jump_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "jump_ok",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "jump_settled",
+      "components": {
+        "rules.Watch": {
+          "source": "settle",
+          "own": false,
+          "field": "transform2d.Position.x",
+          "action": "jump_done",
+          "min": 1.5
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "jump"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "jump_skip",
+      "components": {
+        "rules.Press": {
+          "start": "locked",
+          "action": "jump_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "jump"
+          ]
+        },
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "jump_skip"
+        }
+      }
+    },
+    {
+      "name": "jump_skippable",
+      "components": {
+        "rules.OnAction": {
+          "action": "jump_ok",
+          "source": "jump_skip",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "jump_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "jump_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "jump_unsettles",
+      "components": {
+        "rules.OnAction": {
+          "action": "jump_done",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": -100000
+        }
       }
     },
     {
@@ -7822,7 +9014,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "obstacles_done",
+          "action": "obstacles_ready",
           "min": 4.5,
           "inside": true
         },
@@ -7832,6 +9024,136 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "obstacles_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "obstacles_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "obstacles_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "obstacles_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "obstacles"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "obstacles_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "obstacles_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "obstacles_test_settles",
+      "components": {
+        "rules.OnAction": {
+          "action": "obstacles_test_ok",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "obstacles_test_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "obstacles_test_ok",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "obstacles_test_settled",
+      "components": {
+        "rules.Watch": {
+          "source": "settle",
+          "own": false,
+          "field": "transform2d.Position.x",
+          "action": "obstacles_test_done",
+          "min": 1.5
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "obstacles_test"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "obstacles_test_skip",
+      "components": {
+        "rules.Press": {
+          "start": "locked",
+          "action": "obstacles_test_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "obstacles_test"
+          ]
+        },
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "obstacles_test_skip"
+        }
+      }
+    },
+    {
+      "name": "obstacles_test_skippable",
+      "components": {
+        "rules.OnAction": {
+          "action": "obstacles_test_ok",
+          "source": "obstacles_test_skip",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "obstacles_test_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "obstacles_test_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "obstacles_test_unsettles",
+      "components": {
+        "rules.OnAction": {
+          "action": "obstacles_test_done",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": -100000
+        }
       }
     },
     {
@@ -7852,7 +9174,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "lack_white_done",
+          "action": "lack_white_ready",
           "min": 6,
           "inside": true
         },
@@ -7862,6 +9184,136 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "lack_white_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_white_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "lack_white_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "lack_white_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "lack_white"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "lack_white_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_white_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "lack_white_test_settles",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_white_test_ok",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "lack_white_test_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_white_test_ok",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "lack_white_test_settled",
+      "components": {
+        "rules.Watch": {
+          "source": "settle",
+          "own": false,
+          "field": "transform2d.Position.x",
+          "action": "lack_white_test_done",
+          "min": 1.5
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "lack_white_test"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "lack_white_test_skip",
+      "components": {
+        "rules.Press": {
+          "start": "locked",
+          "action": "lack_white_test_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "lack_white_test"
+          ]
+        },
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "lack_white_test_skip"
+        }
+      }
+    },
+    {
+      "name": "lack_white_test_skippable",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_white_test_ok",
+          "source": "lack_white_test_skip",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "lack_white_test_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_white_test_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "lack_white_test_unsettles",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_white_test_done",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": -100000
+        }
       }
     },
     {
@@ -7882,7 +9334,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "lack_black_done",
+          "action": "lack_black_ready",
           "min": 6,
           "inside": true
         },
@@ -7892,6 +9344,147 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "lack_black_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_black_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "lack_black_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "lack_black_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "lack_black"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "lack_black_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_black_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "lack_black_test_settles",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_black_test_ok",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "lack_black_test_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_black_test_ok",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "lack_black_test_settled",
+      "components": {
+        "rules.Watch": {
+          "source": "settle",
+          "own": false,
+          "field": "transform2d.Position.x",
+          "action": "lack_black_test_done",
+          "min": 1.5
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "lack_black_test"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "lack_black_test_skip",
+      "components": {
+        "rules.Press": {
+          "start": "locked",
+          "action": "lack_black_test_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "lack_black_test"
+          ]
+        },
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "lack_black_test_skip"
+        }
+      }
+    },
+    {
+      "name": "lack_black_test_skippable",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_black_test_ok",
+          "source": "lack_black_test_skip",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "lack_black_test_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_black_test_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "lack_black_test_unsettles",
+      "components": {
+        "rules.OnAction": {
+          "action": "lack_black_test_done",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": -100000
+        }
+      }
+    },
+    {
+      "name": "death_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "revive",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
       }
     },
     {
@@ -7912,7 +9505,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "after_death_done",
+          "action": "after_death_ready",
           "min": 6,
           "inside": true
         },
@@ -7922,6 +9515,55 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "after_death_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "after_death_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "after_death_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "after_death_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "after_death"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "after_death_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "after_death_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "departure_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "in_orbit",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
       }
     },
     {
@@ -7942,7 +9584,7 @@
           "source": "clock",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "orbit_done",
+          "action": "orbit_ready",
           "min": 5.5,
           "inside": true
         },
@@ -7952,6 +9594,136 @@
           ]
         },
         "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "orbit_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "orbit_ready",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "orbit_continues",
+      "components": {
+        "rules.Press": {
+          "start": "continue",
+          "action": "orbit_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "orbit"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "orbit_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "orbit_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "orbit_test_settles",
+      "components": {
+        "rules.OnAction": {
+          "action": "orbit_test_ok",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "orbit_test_hint",
+      "components": {
+        "rules.OnAction": {
+          "action": "orbit_test_ok",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 210
+        }
+      }
+    },
+    {
+      "name": "orbit_test_settled",
+      "components": {
+        "rules.Watch": {
+          "source": "settle",
+          "own": false,
+          "field": "transform2d.Position.x",
+          "action": "orbit_test_done",
+          "min": 1.5
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "orbit_test"
+          ]
+        },
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "orbit_test_skip",
+      "components": {
+        "rules.Press": {
+          "start": "locked",
+          "action": "orbit_test_done",
+          "ticks": 1
+        },
+        "phase.ActiveIn": {
+          "phases": [
+            "orbit_test"
+          ]
+        },
+        "transform2d.Disabled": {},
+        "tag.Tag": {
+          "tag": "orbit_test_skip"
+        }
+      }
+    },
+    {
+      "name": "orbit_test_skippable",
+      "components": {
+        "rules.OnAction": {
+          "action": "orbit_test_ok",
+          "source": "orbit_test_skip",
+          "field": "rules.Press.start",
+          "value": 82
+        }
+      }
+    },
+    {
+      "name": "orbit_test_hint_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "orbit_test_done",
+          "source": "continue_hint",
+          "field": "text2d.Text.alpha",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "orbit_test_unsettles",
+      "components": {
+        "rules.OnAction": {
+          "action": "orbit_test_done",
+          "source": "settle",
+          "field": "transform2d.Position.x",
+          "value": -100000
+        }
       }
     },
     {
@@ -7989,7 +9761,7 @@
           "source": "black_hole",
           "own": false,
           "field": "attractor2d.Attractor.swallowed",
-          "action": "black_done",
+          "action": "black_ok",
           "min": 2
         },
         "phase.ActiveIn": {
@@ -8007,7 +9779,7 @@
           "source": "black_hole",
           "own": false,
           "field": "attractor2d.Attractor.radius",
-          "action": "black_charge_test_done",
+          "action": "black_charge_test_ok",
           "min": 80
         },
         "phase.ActiveIn": {
@@ -8036,7 +9808,7 @@
           "source": "white_caster",
           "own": false,
           "field": "barrier2d.Caster.raised",
-          "action": "white_done",
+          "action": "white_ok",
           "min": 2
         },
         "phase.ActiveIn": {
@@ -8054,7 +9826,7 @@
           "source": "barrier",
           "own": false,
           "field": "barrier2d.Barrier.held",
-          "action": "white_protect_done",
+          "action": "white_protect_ok",
           "min": 3
         },
         "phase.ActiveIn": {
@@ -8083,7 +9855,7 @@
           "source": "carbon",
           "own": false,
           "field": "reserve.Reserve.gained",
-          "action": "harvest_done",
+          "action": "harvest_ok",
           "min": 15
         },
         "phase.ActiveIn": {
@@ -8113,7 +9885,7 @@
           "own": false,
           "field": "transform2d.Position.x",
           "action": "fossil_again",
-          "min": 12,
+          "min": 5,
           "inside": true
         },
         "phase.ActiveIn": {
@@ -8186,7 +9958,7 @@
           "source": "hero",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "walk_done",
+          "action": "walk_ok",
           "min": 1600
         },
         "phase.ActiveIn": {
@@ -8204,7 +9976,7 @@
           "source": "hero",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "jump_done",
+          "action": "jump_ok",
           "min": 2160
         },
         "phase.ActiveIn": {
@@ -8222,7 +9994,7 @@
           "source": "hero",
           "own": false,
           "field": "transform2d.Position.x",
-          "action": "obstacles_test_done",
+          "action": "obstacles_test_ok",
           "min": 3480
         },
         "phase.ActiveIn": {
@@ -8317,7 +10089,7 @@
           "source": "carbon",
           "own": false,
           "field": "reserve.Reserve.amount",
-          "action": "lack_white_test_done",
+          "action": "lack_white_test_ok",
           "min": 50,
           "inside": true
         },
@@ -8402,7 +10174,7 @@
           "source": "matter",
           "own": false,
           "field": "reserve.Reserve.amount",
-          "action": "lack_black_test_done",
+          "action": "lack_black_test_ok",
           "min": 50,
           "inside": true
         },
@@ -8640,7 +10412,7 @@
           "source": "platform",
           "own": false,
           "field": "collision2d.Contacts.count",
-          "action": "orbit_test_done",
+          "action": "orbit_test_ok",
           "min": 1
         },
         "phase.ActiveIn": {
@@ -13231,7 +15003,8 @@
           "atlas": "rock",
           "width": 40,
           "height": 40,
-          "layer": 8
+          "layer": 8,
+          "alpha": 0
         },
         "transform2d.Velocity": {},
         "collision2d.Collider": {
@@ -13275,6 +15048,17 @@
       }
     },
     {
+      "name": "falling_1_shows",
+      "components": {
+        "rules.OnAction": {
+          "action": "rocks_fall",
+          "source": "falling_1",
+          "field": "sprite2d.Sprite.alpha",
+          "value": 255
+        }
+      }
+    },
+    {
       "name": "falling_2",
       "components": {
         "transform2d.Position": {
@@ -13285,7 +15069,8 @@
           "atlas": "rock",
           "width": 40,
           "height": 40,
-          "layer": 8
+          "layer": 8,
+          "alpha": 0
         },
         "transform2d.Velocity": {},
         "collision2d.Collider": {
@@ -13329,6 +15114,17 @@
       }
     },
     {
+      "name": "falling_2_shows",
+      "components": {
+        "rules.OnAction": {
+          "action": "rocks_fall",
+          "source": "falling_2",
+          "field": "sprite2d.Sprite.alpha",
+          "value": 255
+        }
+      }
+    },
+    {
       "name": "falling_3",
       "components": {
         "transform2d.Position": {
@@ -13339,7 +15135,8 @@
           "atlas": "rock",
           "width": 40,
           "height": 40,
-          "layer": 8
+          "layer": 8,
+          "alpha": 0
         },
         "transform2d.Velocity": {},
         "collision2d.Collider": {
@@ -13379,6 +15176,17 @@
           "source": "falling_3",
           "field": "gravity2d.Gravity.y",
           "value": 1800
+        }
+      }
+    },
+    {
+      "name": "falling_3_shows",
+      "components": {
+        "rules.OnAction": {
+          "action": "rocks_fall",
+          "source": "falling_3",
+          "field": "sprite2d.Sprite.alpha",
+          "value": 255
         }
       }
     },
@@ -13509,6 +15317,19 @@
         "spawner2d.Shooter": {
           "prefab": "fossil",
           "action": "fossil_again"
+        }
+      }
+    },
+    {
+      "name": "fossil_first",
+      "components": {
+        "transform2d.Position": {
+          "x": 450,
+          "y": 520
+        },
+        "spawner2d.Shooter": {
+          "prefab": "fossil",
+          "action": "harvest_show_done"
         }
       }
     },

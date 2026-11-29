@@ -72,7 +72,7 @@ de l'étape en cours (D7).
 | 14 | La récolte | démo | les deux mains, puis une bulle de récolte avale un fossile | 5 s + 2 s |
 | 15 | Récolter plus | test | récolter un fossile entier (sinon un nouveau tombe toutes les 12 s) | — |
 | 16 | Les réserves | démo | les deux réserves et les mains qu'elles nourrissent | 3 s + 1,5 s |
-| 17 | Marcher | démo | quelques pas, les petits trous noirs sous les pieds | 3 s + 1 s |
+| 17 | Marcher | démo | quelques pas (il marche normalement, D32) | 3 s + 1 s |
 | 18 | Le déplacement | test | traverser le chemin | — |
 | 19 | Sauter | démo | la charge, le trou noir, la propulsion, au ralenti | 4 s + 1,5 s |
 | 20 | Le saut | test | franchir le fossé, atteindre le rebord | — |

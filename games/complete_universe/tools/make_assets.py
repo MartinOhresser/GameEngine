@@ -194,7 +194,6 @@ class Pose:
         self.blink = 1.0  # how open the eyes are
         self.look_x = 0.0
         self.look_y = 0.0
-        self.hole = None  # (x, y, size): a small black hole pulling a foot
         self.ground = True  # the lower foot stands on the ground
         # How the soft shapes give with the motion (set by follow_through): each limb bends, its
         # tip lagging behind where it goes, and stretches with its speed; the head squashes.
@@ -369,21 +368,9 @@ def hero_frame(pose):
     rgb = rgb * (1 - eyes[..., None]) + np.array([252, 253, 255]) * eyes[..., None]
     alpha = layers["alpha"]
 
-    # The small black hole that pulls a foot as he walks (D15).
-    hole_glow = np.zeros((HN, HN))
-    if pose.hole is not None and pose.hole[2] > 0.05:
-        hx, hy, size = pose.hole
-        disc = ovoid(hx, hy, 3.0 * size, 1.4 * size)[0]
-        ring = np.clip(ovoid(hx, hy, 4.2 * size, 2.0 * size)[0] - disc, 0, 1)
-        rgb = rgb * (1 - ring[..., None]) + np.array([200, 222, 255]) * ring[..., None]
-        rgb = rgb * (1 - disc[..., None])
-        alpha = np.maximum(alpha, np.maximum(disc, ring))
-        hole_glow = blur(ring, 2 * HS) * 0.8
-
     # The glow: strong around the white half, none around the black; and around the eyes.
     white_body = layers["white"] * layers["alpha"]
-    halo = np.clip(np.maximum(blur(white_body, 5.5 * HS) * 0.85 + blur(white_body, 1.6 * HS)
-                              * 0.35, hole_glow), 0, 1)
+    halo = np.clip(blur(white_body, 5.5 * HS) * 0.85 + blur(white_body, 1.6 * HS) * 0.35, 0, 1)
     out_alpha = alpha + halo * (1 - alpha)
     out_rgb = (rgb * alpha[..., None] + np.array([236, 240, 255]) * (halo * (1 - alpha))[
         ..., None]) / np.maximum(out_alpha[..., None], 1e-4)
@@ -434,8 +421,7 @@ def idle_poses(count=160):
 
 
 def walk_poses(facing, count=48):
-    """Two steps, the face and chest turned towards where he goes. Before each foot lands, a
-    small black hole opens where it will land and pulls it in (D15)."""
+    """Two steps, the face and chest turned towards where he goes (he walks plainly, D32)."""
     poses = []
     swing = 32.0
     for index in range(count):
@@ -444,23 +430,13 @@ def walk_poses(facing, count=48):
         leg_w, leg_b = facing * swing * s, -facing * swing * s
         # The leg that swings forward is in the air: a little shorter.
         lift_w, lift_b = max(0.0, c) ** 1.5, max(0.0, -c) ** 1.5
-        # The hole of the foot that is about to land: it opens during the swing.
-        air_w = ((p + 0.25) % 1.0) / 0.5
-        air_b = ((p + 0.75) % 1.0) / 0.5
-        hole = None
-        for air, white in ((air_w, True), (air_b, False)):
-            if air <= 1.3:
-                size = smooth(air / 0.9) if air <= 1.0 else 1 - smooth((air - 1.0) / 0.3)
-                hip = CELL / 2 + (-5.2 if white else 5.2) * 0.6
-                land = hip + facing * math.sin(math.radians(swing)) * LEG_L + facing * 4
-                hole = (land, FEET + 1.5, 1.7 * size)
         poses.append(Pose(turn=0.72 * facing, lean=6 * facing, leg_w=leg_w, leg_b=leg_b,
                           leg_len_w=LEG_L * (1 - 0.16 * lift_w),
                           leg_len_b=LEG_L * (1 - 0.16 * lift_b),
                           arm_w=-22 - facing * 24 * s, arm_b=22 - facing * 24 * s,
                           squash=1 + 0.045 * math.cos(4 * math.pi * p),
                           tilt=2.5 * facing + 1.5 * math.sin(4 * math.pi * p),
-                          look_x=1.2 * facing, hole=hole))
+                          look_x=1.2 * facing))
     return poses
 
 
@@ -1923,9 +1899,6 @@ def hero_entity(x, y, locked=False, falling=0):
         # Dead, he does nothing until the checkpoint puts him back (D7).
         "toggle.ActiveBy": {"toggle": "dead", "inverse": True},
         "checkpoint.Saved": {},
-        # Walking (GDD §5): small black holes pull his legs where his steps fall, at a small cost.
-        "reserve.Drain": {"kind": "matter", "field": "transform2d.Velocity.x",
-                          "per_unit": WALK_COST},
     })
     if locked:
         # He does not know how to walk yet (D4): the tutorial gives him move_x and jump.
@@ -2115,7 +2088,6 @@ BASE_VIGNETTE = 0.42
 BASE_VIGNETTE_SIZE = 0.48
 
 # Costs and gains (docs: the resources must last and come back well).
-WALK_COST = 0.0008  # matter for each unit of speed, each second: 0.19 a second walking
 LIFE_DRAIN = 100 / 720  # full, the body lasts twelve minutes
 DIG_MATTER = 0.25  # for each cell of ground dug
 DIG_CARBON = 0.15  # ... and the carbon of the ground, for the harvest
@@ -2595,8 +2567,8 @@ def terrain_entity(name, left, top, width, height, surface_y, extra=None):
 
 # The relief of the tutorial's ground (D20): over the small bumps of its noise, gentle hills
 # (height above 0) and hollows (below), each a big disc's arc: (x, height, half width).
-RELIEF = [(100, 30, 100), (1300, -30, 260), (5300, 55, 380), (5800, -30, 220),
-          (6280, 60, 250)]
+RELIEF = [(100, 30, 100), (430, 16, 120), (800, -10, 110), (1300, -30, 260), (5300, 55, 380),
+          (5800, -30, 220), (6280, 60, 250)]
 TERRAIN_RELIEF = {"amplitude": 2.0, "wavelength": 40, "seed": 3}  # +/- 16 units of bumps
 
 
@@ -2930,8 +2902,7 @@ TEXTS = {
                   "La touche Tab ouvre l'inventaire. La matière alimente le Noir, le carbone "
                   "alimente le Blanc."),
     "walk_show": ("Marcher",
-                  "À chaque pas, un petit trou noir s'ouvre devant le personnage et attire sa "
-                  "jambe."),
+                  "Le personnage marche librement sur le sol de la planète."),
     "walk": ("Le déplacement",
              "Les touches Q / D ou les flèches permettent d'avancer et de reculer."),
     "jump_show": ("Sauter",
@@ -2977,7 +2948,7 @@ DEPARTURE_HOLD = 3.0  # seconds of the jump held for the departure (D31)
 HOLD_OFF = -100000  # the clock of the hold when the jump is not held at full charge
 HERO_CHARGE_TIME = 1.2  # seconds to charge a jump fully
 TEXT_WIDTH = 78  # letters a line of text holds on the screen: longer ones go on two
-FOSSIL_AGAIN = 12  # seconds: no fossil harvested yet, a new one comes
+FOSSIL_AGAIN = 5  # seconds: no fossil harvested yet, a new one comes (one at once, too: D32)
 
 
 def seconds(value):
@@ -3215,8 +3186,10 @@ def demonstrations():
         name = f"falling_{index + 1}"
         rock = rock_entity(name, LANDING_X + dx, GROUND_Y - 460 - 70 * index, amount=10)
         rock["components"]["gravity2d.Gravity"]["y"] = 0
+        rock["components"]["sprite2d.Sprite"]["alpha"] = 0  # unseen until they fall (D32)
         rock["components"]["tag.Tag"] = {"tag": name}
-        made += [rock, on(f"{name}_falls", "rocks_fall", name, "gravity2d.Gravity.y", 1800)]
+        made += [rock, on(f"{name}_falls", "rocks_fall", name, "gravity2d.Gravity.y", 1800),
+                 on(f"{name}_shows", "rocks_fall", name, "sprite2d.Sprite.alpha", 255)]
     # The harvest: both hands, then the bubble that swallows a fossil.
     made += [
         glows("black_half", "harvest_show", 0.2, 1.4),
@@ -3238,6 +3211,8 @@ def demonstrations():
         # No fossil harvested yet after a while: a new one comes down by him.
         entity("fossil_source", LANDING_X - 150, GROUND_Y - 80, {
             "spawner2d.Shooter": {"prefab": "fossil", "action": "fossil_again"}}),
+        entity("fossil_first", LANDING_X - 150, GROUND_Y - 80, {
+            "spawner2d.Shooter": {"prefab": "fossil", "action": BEGINS["harvest"]}}),
     ]
     # His reserves, and the hands they feed.
     made += inventory_shown("inventory")
@@ -3314,6 +3289,61 @@ def awakenings():
     return made
 
 
+CONTINUE_AFTER = 1.5  # seconds after a test is done before the next step (D32)
+# The tests and the step each one is (their watches raise "<step>_ok").
+TESTS = [step for step, kind, *_ in TUTORIAL if kind == "test" and step != "departure"]
+PACE_ACTIONS = ["continue"] + [f"{step}_ready" for step, kind, *_ in TUTORIAL
+                               if kind == "demo"] + [f"{step}_ok" for step in TESTS]
+
+
+def pacing():
+    """The pace of the steps (D32). A demonstration goes on until the player presses continue
+    (Enter): its seconds and its pause past, the hint says so; pressed earlier, it passes the
+    demonstration. A test done, the next step comes a moment after (CONTINUE_AFTER), or at once
+    with continue."""
+    made = [
+        entity("continue_hint", SCREEN_W - 48, SCREEN_H - 40, {
+            "tag.Tag": {"tag": "continue_hint"},
+            "text2d.Text": {"string": "tutorial.continue", "font": "font", "size": 26,
+                            "pivot_x": 1, "pivot_y": 0.5, "screen": True, "alpha": 0}}),
+        # Counts the seconds since a test was done; far back while none is.
+        entity("settle", HOLD_OFF, 0, {"tag.Tag": {"tag": "settle"},
+                                       "transform2d.Velocity": {"x": 1}}),
+    ]
+    for step, kind, shown, pause in TUTORIAL:
+        if kind == "demo":
+            made += [
+                on(f"{step}_clock", BEGINS[step], "clock", "transform2d.Position.x", 0),
+                watch(f"{step}_demo_watch", step, "clock", "transform2d.Position.x",
+                      f"{step}_ready", shown + pause, inside=True),
+                on(f"{step}_hint", f"{step}_ready", "continue_hint", "text2d.Text.alpha", 210),
+                {"name": f"{step}_continues", "components": {
+                    "rules.Press": {"start": "continue", "action": ENDS[step], "ticks": 1},
+                    "phase.ActiveIn": {"phases": [step]}, "transform2d.Disabled": {}}},
+            ]
+        if step in TESTS:
+            skip = f"{step}_skip"
+            made += [
+                on(f"{step}_settles", f"{step}_ok", "settle", "transform2d.Position.x", 0),
+                on(f"{step}_hint", f"{step}_ok", "continue_hint", "text2d.Text.alpha", 210),
+                watch(f"{step}_settled", step, "settle", "transform2d.Position.x", ENDS[step],
+                      CONTINUE_AFTER),
+                # continue passes the wait, once the test is done (before, it does nothing).
+                tagged({"name": skip, "components": {
+                    "rules.Press": {"start": "locked", "action": ENDS[step], "ticks": 1},
+                    "phase.ActiveIn": {"phases": [step]}, "transform2d.Disabled": {}}}, skip),
+                on(f"{step}_skippable", f"{step}_ok", skip, "rules.Press.start",
+                   ACTIONS.index("continue")),
+            ]
+        if step in ENDS:
+            made.append(on(f"{step}_hint_off", ENDS[step], "continue_hint",
+                           "text2d.Text.alpha", 0))
+            if step in TESTS:
+                made.append(on(f"{step}_unsettles", ENDS[step], "settle",
+                               "transform2d.Position.x", HOLD_OFF))
+    return made
+
+
 def story(fall=0):
     """The steps of the tutorial (module phase), what ends each one (the clock, for a
     demonstration; rules.Watch, for a test) and what each one gives (rules.OnAction)."""
@@ -3324,13 +3354,7 @@ def story(fall=0):
     for index, step in enumerate(STEPS[:-1]):
         made.append({"name": f"after_{step}", "components": {"phase.Transition": {
             "action": ENDS[step], "from": [step], "from_any": False, "to": STEPS[index + 1]}}})
-    # A demonstration: the clock starts again as it starts; its seconds and its pause, then the
-    # next step.
-    for step, kind, shown, pause in TUTORIAL:
-        if kind == "demo":
-            made += [on(f"{step}_clock", BEGINS[step], "clock", "transform2d.Position.x", 0),
-                     watch(f"{step}_demo_watch", step, "clock", "transform2d.Position.x",
-                           ENDS[step], shown + pause, inside=True)]
+    made += pacing()
     made += [
         # The landing: he wakes, a moment, then he is shown (D4: he does not move yet).
         entity("landing_timer", 0, 0, {"tween2d.Tween": {
@@ -3339,22 +3363,22 @@ def story(fall=0):
         on("gives_black", "black_show_done", "kit", "loadout.Kit.unlocked", 1),
         # The black swallows two rocks.
         watch("black_watch", "black", "black_hole", "attractor2d.Attractor.swallowed",
-              "black_done", 2),
+              "black_ok", 2),
         # ... and grows held, nearly as big as it gets.
         watch("black_charge_watch", "black_charge_test", "black_hole",
-              "attractor2d.Attractor.radius", "black_charge_test_done", 80),
+              "attractor2d.Attractor.radius", "black_charge_test_ok", 80),
         on("gives_white", "white_show_done", "kit", "loadout.Kit.unlocked", 3),
         # The white raises a bubble, then a wall (two barriers).
-        watch("white_watch", "white", "white_caster", "barrier2d.Caster.raised", "white_done",
+        watch("white_watch", "white", "white_caster", "barrier2d.Caster.raised", "white_ok",
               2),
         # A bubble round him, three seconds inside.
         watch("protect_watch", "white_protect", "barrier", "barrier2d.Barrier.held",
-              "white_protect_done", 3),
+              "white_protect_ok", 3),
         on("gives_harvest", "harvest_show_done", "harvest_key", "loadout.Shortcut.action",
            ACTIONS.index("harvest")),
         # A fossil harvested whole (its carbon comes in as the harvest ends); none for a while: a
         # new one comes.
-        watch("harvest_watch", "harvest", "carbon", "reserve.Reserve.gained", "harvest_done",
+        watch("harvest_watch", "harvest", "carbon", "reserve.Reserve.gained", "harvest_ok",
               15),
         on("harvest_clock", BEGINS["harvest"], "clock", "transform2d.Position.x", 0),
         watch("fossil_watch", "harvest", "clock", "transform2d.Position.x", "fossil_again",
@@ -3370,12 +3394,12 @@ def story(fall=0):
            ACTIONS.index("demo_jump")),
         on("jumps_again", ENDS["jump_show"], "hero", "jump.Jumper.action",
            ACTIONS.index("jump")),
-        watch("walk_watch", "walk", "hero", "transform2d.Position.x", "walk_done", WALK_TO),
-        watch("jump_watch", "jump", "hero", "transform2d.Position.x", "jump_done",
+        watch("walk_watch", "walk", "hero", "transform2d.Position.x", "walk_ok", WALK_TO),
+        watch("jump_watch", "jump", "hero", "transform2d.Position.x", "jump_ok",
               LEDGE[0] + 60),
         # The obstacles: past the chasm.
         watch("obstacles_watch", "obstacles_test", "hero", "transform2d.Position.x",
-              "obstacles_test_done", CHASM[1] + 60),
+              "obstacles_test_ok", CHASM[1] + 60),
         # From now on the reserves can run out.
         on("matter_unguarded", "obstacles_test_done", "matter", "reserve.Reserve.floor", 0),
         on("carbon_unguarded", "obstacles_test_done", "carbon", "reserve.Reserve.floor", 0),
@@ -3387,7 +3411,7 @@ def story(fall=0):
         on("white_slows", ENDS["lack_white"], "carbon", "reserve.Reserve.drain", 1.2),
         on("white_back", ENDS["lack_white"], "kit", "loadout.Kit.unlocked", 3),
         watch("white_watch_back", "lack_white_test", "carbon", "reserve.Reserve.amount",
-              "lack_white_test_done", 50, inside=True),
+              "lack_white_test_ok", 50, inside=True),
         on("white_steadies", "lack_white_test_done", "carbon", "reserve.Reserve.drain",
            LIFE_DRAIN),
         # Then the matter.
@@ -3397,7 +3421,7 @@ def story(fall=0):
         on("black_slows", ENDS["lack_black"], "matter", "reserve.Reserve.drain", 1.2),
         on("black_back", ENDS["lack_black"], "kit", "loadout.Kit.unlocked", 3),
         watch("black_watch_back", "lack_black_test", "matter", "reserve.Reserve.amount",
-              "lack_black_test_done", 50, inside=True),
+              "lack_black_test_ok", 50, inside=True),
         on("black_steadies", "lack_black_test_done", "matter", "reserve.Reserve.drain",
            LIFE_DRAIN),
         # Death, on purpose: the matter runs out in four seconds whatever he does, he can no
@@ -3432,7 +3456,7 @@ def story(fall=0):
               "departure_done", high=LEAVING_Y),
         # In orbit, the platform reached.
         watch("platform_watch", "orbit_test", "platform", "collision2d.Contacts.count",
-              "orbit_test_done", 1),
+              "orbit_test_ok", 1),
     ]
     return made + step_texts()
 
@@ -3451,6 +3475,8 @@ def tutorial(arrival=False):
     back = terrain_entity("ground_back", 0, TUTORIAL_TOP, TUTORIAL_W,
                           GROUND_Y + CAVE_TOP + 160 - TUTORIAL_TOP, GROUND_Y,
                           {**TERRAIN_RELIEF, "layer": ["back"]})
+    # Nothing stands on it: no smoothing to keep for collisions (D32).
+    back["components"]["terrain2d.Terrain"].update({"smooth": 0, "stick": False, "crumble": 0})
     back["components"]["terrain2d.Look"].update({
         "layer": LAYERS["ground"] - 6, "pixels": 3, "red": 40, "green": 40, "blue": 45,
         "top_red": 50, "top_green": 50, "top_blue": 56, "lip": 4, "grain": 0.18, "smooth": 3})
@@ -3465,10 +3491,8 @@ def tutorial(arrival=False):
         shape("wall_right", TUTORIAL_W - 8, (TUTORIAL_TOP + bottom) / 2, 16, height, True,
               hard=True),
         shape("bedrock", TUTORIAL_W / 2, bottom - 32, TUTORIAL_W, 64, True, hard=True),
-        # The landing is flat, on hard rock.
-        shape("landing_air", (LANDING_ROCK[0] + LANDING_ROCK[1]) / 2, GROUND_Y - 100,
-              rock_w + 200, 200, False),
-        shape("landing_rock", (LANDING_ROCK[0] + LANDING_ROCK[1]) / 2, GROUND_Y + 200, rock_w,
+        # The landing has the bumps of the ground (D32), on hard rock a little under it.
+        shape("landing_rock", (LANDING_ROCK[0] + LANDING_ROCK[1]) / 2, GROUND_Y + 220, rock_w,
               400, True, hard=True),
         # The pit, then the ledge.
         shape("pit", (GAP[0] + GAP[1]) / 2, GROUND_Y + 90, GAP[1] - GAP[0], 180, False),
@@ -4214,7 +4238,7 @@ ACTIONS = ["move_x", "move_y", "jump", "out_of_matter", "out_of_carbon", "hand_l
            "locked", "skip", "in_orbit", "refill", "awakens_black", "awakens_white",
            "awakens_harvest", "awakens_walk", "awakens_jump", "demo_walk", "demo_jump", "demo_wall_now", "charge_full", "charge_lost", "seed_trembles", "seed_trembles_more", "pause", "resume", "to_title", "menu_up",
            "menu_down", "accept", "menu_click", "play", "quit"]
-for _action in list(ENDS.values()) + DEMO_ACTIONS:
+for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
     if _action not in ACTIONS:
         ACTIONS.append(_action)
 TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gathers", "jump_gathers",
@@ -4222,7 +4246,8 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         *[f"text_{step}_{part}" for step in TEXTS for part in ("title", "line")],
         "black_half", "white_half", "demo_spark", "demo_self", "demo_guard", "demo_charge",
         "demo_small", "demo_big", "falling_1", "falling_2", "falling_3", "demo_bridge",
-        "demo_dig", "platform", "barrier", "carbon_glimpse", "orbit_watch", "demo_black", "demo_harvest", "demo_bubble", "demo_wall", "hero", "hero_dust", "white_sparks", "black_hole_chips", "harvest_bubble_chips", "camera", "matter", "carbon", "black_hole", "white_caster", "harvest_bubble",
+        "demo_dig", "platform", "barrier", "carbon_glimpse", "orbit_watch", "continue_hint",
+        "settle", *[f"{step}_skip" for step in TESTS], "demo_black", "demo_harvest", "demo_bubble", "demo_wall", "hero", "hero_dust", "white_sparks", "black_hole_chips", "harvest_bubble_chips", "camera", "matter", "carbon", "black_hole", "white_caster", "harvest_bubble",
         "harvest_key", "ground_carbon", "inventory", "matter_bubble", "carbon_bubble",
         "jump_hole", "dead", "kit", "hand_left", "hand_right", "story", "clock", "stars_1",
         "stars_2", "stars_3", "stars_4", "sky", "hold", "space_hole", "world_speed", "gas", "gas_colour", "births", "ash",
@@ -4239,7 +4264,7 @@ ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "sta
 SCENE_NAMES = ["title", "opening", "arrival", "tutorial", "sandbox", "sandbox_low"]
 SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_hands", "wheel",
              "hands_apart", "black_hole", "barrier_catches_rock", "harvest_sorts",
-             "inventory_opens", "walking_costs", "charged_jump", "dies_and_restarts",
+             "inventory_opens", "charged_jump", "dies_and_restarts",
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways"]
@@ -4271,6 +4296,8 @@ def write_manifest():
             "menu": ["title", "pause"],
         },
         "simulation": {"tick_rate": 60, "seed": 11},
+        # He steps up onto a low barrier as onto a low step of ground (D32).
+        "params": {"barrier2d": {"climb": 20}},
         "window": {"width": SCREEN_W, "height": SCREEN_H},
         "input": "input.json",
         "strings": ["text/fr.json"],
@@ -4306,6 +4333,7 @@ def write_strings():
         entries[f"tutorial.{step}.title"] = title
         entries[f"tutorial.{step}.line"] = "\n".join(textwrap.wrap(line, TEXT_WIDTH))
     entries["tutorial.next"] = "À suivre…"
+    entries["tutorial.continue"] = "Entrée : continuer"
     entries.update({"menu.title": "COMPLETE UNIVERSE", "menu.play": "Jouer",
                     "menu.quit": "Quitter", "menu.pause": "Pause", "menu.resume": "Reprendre",
                     "menu.leave": "Retour au titre"})

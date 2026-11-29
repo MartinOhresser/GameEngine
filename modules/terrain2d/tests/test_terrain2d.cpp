@@ -1,6 +1,7 @@
 #include "ge/app/app.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/app/render.hpp"
+#include "ge/app/viewport.hpp"
 #include "ge/mod/gravity2d/gravity2d.gen.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/terrain2d/cells.hpp"
@@ -331,4 +332,30 @@ TEST_CASE("terrain2d: with smooth, a body walks up steps of cells as an even slo
         // Cells: a whole step at once; smoothed: a little each tick (2 units forward, 1 up).
         CHECK((biggest > 6.0F) == (blur == 0U));
     }
+}
+
+TEST_CASE("terrain2d: with a view, only what can be seen is painted, a few parts a frame") {
+    auto renderer = std::make_shared<ge::app::RecordingRenderer>();
+    ge::app::App app = game();
+    app.world().insert_resource(ge::app::RenderBackend{renderer});
+    // A small view (100 by 100 pixels) on the left of a ground of eight parts across.
+    app.world().insert_resource(ge::app::Viewport{100, 100});
+    app.world().insert_resource(ge::app::CameraView{50.0F, 150.0F, 1.0F});
+    terrain2d::Terrain terrain;
+    terrain.columns = 512U; // eight parts of 64 cells (512 units) across, one down
+    terrain.rows = 40U;
+    terrain.surface = 20.0F;
+    const ge::ecs::Entity land = app.world().spawn();
+    CHECK(app.world().insert(land, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(land, terrain));
+    CHECK(app.world().insert(land, terrain2d::Look{}));
+    app.run_frames(1);
+    CHECK(renderer->images().size() == 2U); // the part seen and the one beside it
+    app.run_frames(3);
+    CHECK(renderer->images().size() == 2U); // not the far ones
+    app.world().resource<ge::app::CameraView>()->x = 2000.0F; // looking further on
+    app.run_frames(1);
+    CHECK(renderer->images().size() == 4U); // two more a frame
+    app.run_frames(1);
+    CHECK(renderer->images().size() == 6U); // ... until the view and around it are covered
 }

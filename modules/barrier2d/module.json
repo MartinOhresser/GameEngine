@@ -5,6 +5,16 @@
   "version": "0.1.0",
   "description": "Barriers raised while the game runs: a bubble that grows while a button is held, or a wall drawn from one point to another, a few at a time (the oldest gives way to a new one). From outside they are solid: bodies stand on them and are stopped by them. What is inside a bubble is frozen in time. Force fields, ice walls, magic shields, a bridge of light.",
   "depends": ["transform2d", "collision2d", "reserve", "sprite2d"],
+  "params": [
+    {
+      "name": "climb",
+      "description": "A body that comes against the side of a barrier whose top is no more than this many units above its feet steps up onto it, as onto a low step of ground, instead of being stopped. 0: it is stopped.",
+      "type": "f32",
+      "default": 0,
+      "min": 0,
+      "max": 1000
+    }
+  ],
   "components": [
     {
       "name": "Caster",
