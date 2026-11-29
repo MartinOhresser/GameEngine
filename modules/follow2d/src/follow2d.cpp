@@ -1,8 +1,11 @@
 #include "ge/app/input.hpp"
+#include "ge/app/render.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
 #include "ge/mod/follow2d/follow2d.gen.hpp"
+#include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
+#include "ge/mod/transform2d/frame.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
@@ -95,6 +98,64 @@ void track_way(const ecs::World& world, ecs::Entity target, Follow& follow, floa
     turn_towards(follow, x, y, follow.way_turn * std::numbers::pi_v<float> / 180.0F * step);
 }
 
+/// The named point of the picture the target shows, from its Position, as it is drawn (size,
+/// pivot, flip, turn); false when its atlas does not give it.
+bool point_of(const ecs::World& world, ecs::Entity target, std::uint32_t point, float& x,
+              float& y) {
+    const auto* points = world.resource<app::AtlasPoints>();
+    const auto* sprite = world.get<sprite2d::Sprite>(target);
+    if (points == nullptr || sprite == nullptr) {
+        return false;
+    }
+    const auto* at = points->at(sprite->atlas, point, sprite->frame);
+    if (at == nullptr) {
+        return false;
+    }
+    const auto& atlas = points->atlases[sprite->atlas];
+    if (atlas.cell_width <= 0 || atlas.cell_height <= 0) {
+        return false;
+    }
+    const auto* scale = world.get<transform2d::Scale>(target);
+    const float factor = scale == nullptr ? 1.0F : scale->factor;
+    // A size of 0 is the cell's own: one unit a pixel.
+    const float width =
+        (sprite->width > 0.0F ? sprite->width : static_cast<float>(atlas.cell_width)) * factor;
+    const float height =
+        (sprite->height > 0.0F ? sprite->height : static_cast<float>(atlas.cell_height)) * factor;
+    // A flipped picture is mirrored around its middle.
+    const float along = sprite->flip_x ? -at->first : at->first;
+    // From the Position (the pivot) to the middle of the picture (as sprite2d puts it: by its
+    // own size, not scaled), then to the point (in the picture as drawn, scaled).
+    const float right = ((0.5F - sprite->pivot_x) * sprite->width) +
+                        (along * width / static_cast<float>(atlas.cell_width));
+    const float down = ((0.5F - sprite->pivot_y) * sprite->height) +
+                       (at->second * height / static_cast<float>(atlas.cell_height));
+    const transform2d::Velocity turned =
+        transform2d::Frame::of(world, target).to_world(right, down);
+    x = turned.x;
+    y = turned.y;
+    return true;
+}
+
+/// Where the follower goes from its target: its point, else its offset (turned with the target
+/// when asked).
+void offset_of(const ecs::World& world, ecs::Entity target, Follow& follow, float& x, float& y) {
+    if (follow.point != no_action && point_of(world, target, follow.point, x, y)) {
+        return;
+    }
+    x = follow.offset_x;
+    y = follow.offset_y;
+    if (follow.turn) {
+        track_side(world, target, follow);
+        x *= follow.side < 0 ? -1.0F : 1.0F;
+    }
+    if (follow.turned) {
+        const transform2d::Velocity turned = transform2d::Frame::of(world, target).to_world(x, y);
+        x = turned.x;
+        y = turned.y;
+    }
+}
+
 } // namespace
 
 void follow(ecs::World& world) {
@@ -109,14 +170,12 @@ void follow(ecs::World& world) {
             if (place == nullptr) {
                 return;
             }
-            float offset_x = follow.offset_x;
-            if (follow.turn) {
-                track_side(world, target, follow);
-                offset_x *= follow.side < 0 ? -1.0F : 1.0F;
-            }
+            float offset_x = 0.0F;
+            float offset_y = 0.0F;
+            offset_of(world, target, follow, offset_x, offset_y);
             track_way(world, target, follow, step);
             float aim_x = place->x + offset_x + follow.ahead * follow.dir_x;
-            float aim_y = place->y + follow.offset_y + follow.ahead * follow.dir_y;
+            float aim_y = place->y + offset_y + follow.ahead * follow.dir_y;
             if (follow.wave_period > 0.0F && (follow.wave_x != 0.0F || follow.wave_y != 0.0F)) {
                 follow.time = std::fmod(follow.time + step, follow.wave_period);
                 const float turn_angle =

@@ -119,6 +119,9 @@ struct AtlasData {
     /// `"filter": "linear"`: smoothed when scaled or turned; `"nearest"` (the default) keeps
     /// pixel art sharp.
     bool smooth = false;
+    /// `"points": {"hand": [[x, y], ...]}`: named points of the cells, one a cell in cell order,
+    /// in pixels from the middle of the cell. Each name is an item of the game's "point" list.
+    std::vector<std::pair<std::string, std::vector<std::pair<float, float>>>> points;
 };
 
 /// The words of one language: `entries` in file order, key then text.

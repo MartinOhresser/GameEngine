@@ -37,6 +37,6 @@
     { "at": 6600, "check": "matter.reserve.Reserve.amount > 55" },  // 19 and its 40
     { "at": 6600, "check": "dead.toggle.Toggle.on == false" },
     "wandering_hole.attractor2d.Attractor.radius == 0",
-    "wandering_hole.sprite2d.Sprite.width == 0",
+    "wandering_hole.sprite2d.Sprite.alpha == 0",
   ],
 }

@@ -275,6 +275,25 @@ app::TextTable text_table_of(const Game& game) {
     return table;
 }
 
+/// The named points of the atlases, in the order of the game's "point" list.
+app::AtlasPoints atlas_points_of(const Game& game) {
+    const std::vector<std::string> names = game.ref_names("point");
+    app::AtlasPoints made;
+    for (const AtlasData& atlas : game.atlases) {
+        app::AtlasPoints::Atlas cells{atlas.cell_width, atlas.cell_height, {}};
+        for (const std::string& name : names) {
+            const auto found =
+                std::find_if(atlas.points.begin(), atlas.points.end(),
+                             [&name](const auto& entry) { return entry.first == name; });
+            cells.points.push_back(found == atlas.points.end()
+                                       ? std::vector<std::pair<float, float>>{}
+                                       : found->second);
+        }
+        made.atlases.push_back(std::move(cells));
+    }
+    return made;
+}
+
 app::ListNames list_names_of(const Game& game) {
     app::ListNames result;
     for (const char* built_in : {"atlas", "string", "scene", "action", "field", "prefab"}) {
@@ -293,6 +312,7 @@ SetupResult setup_game(app::App& app, const Game& game, std::span<const ModuleEn
     app.world().insert_resource(Random{manifest.seed});
     app.world().insert_resource(app::Viewport{manifest.window_width, manifest.window_height});
     app.world().insert_resource(text_table_of(game));
+    app.world().insert_resource(atlas_points_of(game));
     {
         app::Settings settings;
         for (const auto& [key, value] : manifest.settings) {

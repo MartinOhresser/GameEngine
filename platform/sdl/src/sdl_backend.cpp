@@ -373,11 +373,10 @@ private:
         screen_y = dy + half_height_;
     }
 
-    /// Whether a drawing turns with a turned view: the world does, and so do its far planes; a
-    /// backdrop fixed on the screen (a parallax of 0: a gradient of sky) or an endless band
-    /// stays upright, since turned it would not cover the screen any more.
+    /// Whether a drawing turns with a turned view: everything does (a backdrop too: give it room
+    /// to cover the screen turned) but an endless band, whose copies are laid along the screen.
     [[nodiscard]] static bool turned_with_view(const app::DrawCommand& command) {
-        return (command.parallax_x != 0.0F || command.parallax_y != 0.0F) && !command.repeat_x;
+        return !command.repeat_x;
     }
 
     /// How much the screen turns a drawing of the world: back by the camera's angle.

@@ -2871,9 +2871,15 @@
         },
         "follow2d.Follow": {
           "target": "hero",
+          "point": "hand_white",
           "offset_x": -18,
           "offset_y": 11,
-          "stiffness": 0.6
+          "stiffness": 1
+        },
+        "transform2d.Smooth": {
+          "share": 0.3,
+          "most": 20,
+          "snap": 300
         }
       }
     },
@@ -2921,9 +2927,15 @@
         },
         "follow2d.Follow": {
           "target": "hero",
+          "point": "hand_black",
           "offset_x": 18,
           "offset_y": 11,
-          "stiffness": 0.6
+          "stiffness": 1
+        },
+        "transform2d.Smooth": {
+          "share": 0.3,
+          "most": 20,
+          "snap": 300
         }
       }
     },

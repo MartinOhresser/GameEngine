@@ -761,6 +761,50 @@ def hero_sheet():
     return sheet_of(frames, HERO_COLUMNS, CELL_PX, CELL_PX)
 
 
+def hands_of(pose):
+    """Where the white and the black hands of a pose are (the tips of the arms, as hero_frame
+    lays them), in pixels from the middle of its cell."""
+    cx = CELL / 2 + pose.x
+    reach = max(math.cos(math.radians(pose.leg_w)) * pose.leg_len_w,
+                math.cos(math.radians(pose.leg_b)) * pose.leg_len_b)
+    hip_y = (FEET - reach + 3 if pose.ground else FEET - LEG_L + 2) + pose.bob
+    body_b = BODY_B * pose.squash
+    body_a = BODY_A / math.sqrt(pose.squash)
+    lean = math.radians(pose.lean)
+    body_cx = cx + math.sin(lean) * body_b * 0.6
+    body_cy = hip_y - body_b * 0.62
+    shoulder_y = body_cy - body_b * 0.56
+    shoulder_dx = body_a * 0.62 * math.cos(math.radians(pose.turn * 38))
+    made = []
+    for jx, angle, part in ((body_cx - shoulder_dx + math.sin(lean) * 8, pose.arm_w, "arm_w"),
+                            (body_cx + shoulder_dx + math.sin(lean) * 8, pose.arm_b, "arm_b")):
+        a = math.radians(angle)
+        length = ARM_L * pose.stretch[part] * 0.85  # the hand, a little in from the tip
+        made.append([round((jx + math.sin(a) * length - CELL / 2) * CELL_PX / CELL, 1),
+                     round((shoulder_y + math.cos(a) * length - CELL / 2) * CELL_PX / CELL, 1)])
+    return made
+
+
+def hero_poses():
+    """The poses of the hero's atlas, in the order of its cells (as hero_sheet draws them)."""
+    poses = []
+    for clip in HERO_CLIPS + HERO_TRANSITIONS:
+        if not isinstance(clip[1], str):
+            poses += list(clip[1])
+    poses += list(SPACE_FLOAT)
+    for clip in SPACE_TRANSITIONS:
+        poses += list(clip[1])
+    return poses
+
+
+def hero_points():
+    """The named points of the hero's cells (sprite2d atlas points): his two hands, so that what
+    is in a hand stays in it whatever he does (the hand of a power, follow2d.Follow.point)."""
+    hands = [hands_of(pose) for pose in hero_poses()]
+    return {"hand_white": [white for white, _ in hands],
+            "hand_black": [black for _, black in hands]}
+
+
 def hero_curled():
     """The hero asleep, as he drifts in his barrier: floating as in Martin's picture, limbs loose,
     eyes shut."""
@@ -2179,8 +2223,9 @@ def hands(fixed=True):
                                 "layer": LAYERS["hero"] + 2, "unlit": True, "alpha": 0},
             "sprite2d.FrameBind": {"field": "loadout.Slot.item",
                                    "frame_count": len(POWER_COLOURS) + 1},
-            "follow2d.Follow": {"target": "hero", "offset_x": side * 18, "offset_y": 11,
-                                "stiffness": 0.6},
+            # In his hand, whatever he does (the hand of each picture, turned with him).
+            "follow2d.Follow": {"target": "hero", "point": f"hand_{item}",
+                                "offset_x": side * 18, "offset_y": 11, "stiffness": 1},
         }))
         made.append(bind(f"{name}_glows", name, "loadout.Slot.acting", "sprite2d.Sprite.alpha",
                          0, 1, 0, 240, 1, onto=name))
@@ -4235,38 +4280,27 @@ SPACE_BOX = 40  # his box in space: square, since it does not turn with him (T23
 SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
 
 
-# The sky of space (starfield2d): made as it is seen, without end, turning with the view. Planes
-# from the farthest: (tag, parallax, cell, count, size, size_spread, alpha, dim, twinkle, colour,
-# layer). The nebulae are soft and grey for now; a coloured plane waits, unlit, for the colours
-# to come back (alpha 0 until then).
-SPACE_SKY = [
-    ("nebula_far", 0.02, 1500, 2, 420, 1.2, 18, 0.6, 0, (200, 205, 215), -106),
-    ("nebula_colour_far", 0.025, 1700, 1, 520, 1.0, 0, 0.5, 0, (90, 130, 230), -105),
-    ("stars_far", 0.05, 220, 4, 1.4, 1.0, 190, 0.75, 0.3, (235, 238, 245), -104),
-    ("stars_mid", 0.15, 320, 3, 2.2, 1.0, 220, 0.6, 0.2, (245, 246, 250), -103),
-    ("dust_near", 0.45, 520, 2, 3.5, 1.5, 90, 0.7, 0, (220, 224, 232), -102),
-]
-SPACE_SKY_SEED = 29
+# The sky of space: the same sky, drawn square and as wide as the screen's diagonal, so that it
+# still covers the screen however the view turns around an asteroid (Martin, 30 November 2026).
+VIEW_DIAG = math.hypot(VIEW_W, VIEW_H)
 
 
 def space_sky():
-    """Out of the atmosphere, the picture of the sky and its veil go, and the sky of space comes:
-    stars and nebulae worked out as they are seen, which turn with him around an asteroid."""
-    made = [track("sky_goes", "sky", "sprite2d.Sprite.alpha", [(0, 255), (180, 0)],
-                  start="departure_done"),
-            track("veil_goes", "veil", "sprite2d.Sprite.alpha", [(0, 200), (180, 0)],
-                  start="departure_done")]
-    for tag, parallax, cell, count, size, spread, alpha, dim, twinkle, colour, layer in SPACE_SKY:
-        made += [
-            entity(tag, 0, 0, {"tag.Tag": {"tag": tag}, "starfield2d.Starfield": {
-                "seed": SPACE_SKY_SEED, "cell": cell, "count": count, "parallax": parallax,
-                "size": size, "size_spread": spread, "alpha": 0, "dim": dim,
-                "twinkle": twinkle, "red": colour[0], "green": colour[1], "blue": colour[2],
-                "layer": layer}}),
-            track(f"{tag}_comes", tag, "starfield2d.Starfield.alpha", [(0, 0), (180, alpha)],
-                  start="departure_done"),
-        ]
-    return made
+    """Out of the atmosphere, the sky of the planet makes way for the same sky, bigger and
+    square, which turns with the view."""
+    return [
+        entity("space_sky", 0, 0, {
+            "tag.Tag": {"tag": "space_sky"},
+            "sprite2d.Sprite": {"atlas": "sky_space", "width": VIEW_DIAG, "height": VIEW_DIAG,
+                                "layer": LAYERS["sky"], "unlit": True, "alpha": 0},
+            "sprite2d.Parallax": {"x": 0, "y": 0}, "transform2d.Scale": {"factor": 1}}),
+        bind("space_sky_covers", "camera", "camera2d.Camera.zoom", "transform2d.Scale.factor",
+             0.9, ZOOM, ZOOM / 0.9, 1.0, 1, onto="space_sky"),
+        track("space_sky_comes", "space_sky", "sprite2d.Sprite.alpha", [(0, 0), (120, 255)],
+              start="departure_done"),
+        track("sky_goes", "sky", "sprite2d.Sprite.alpha", [(0, 255), (60, 255), (180, 0)],
+              start="departure_done"),
+    ]
 
 
 def one_asteroid(tag, at, radius, seed):
@@ -4334,10 +4368,14 @@ def wandering_holes():
                   [(0, WANDERING_REACH), (60, 0)], start=absorbed),
             track(f"{tag}_shrinks_start", tag, "attractor2d.Attractor.start_radius",
                   [(0, WANDERING_REACH), (60, 0)], start=absorbed),
+            # (A sprite of size 0 is drawn at its picture's size: it never goes below 1, and it
+            # fades out as it goes.)
             bind(f"{tag}_shows", tag, "attractor2d.Attractor.radius", "sprite2d.Sprite.width",
-                 0, WANDERING_REACH, 0, WANDERING_SIZE, 1, onto=tag),
+                 0, WANDERING_REACH, 1, WANDERING_SIZE, 1, onto=tag),
             bind(f"{tag}_shows_high", tag, "attractor2d.Attractor.radius",
-                 "sprite2d.Sprite.height", 0, WANDERING_REACH, 0, WANDERING_SIZE, 1, onto=tag),
+                 "sprite2d.Sprite.height", 0, WANDERING_REACH, 1, WANDERING_SIZE, 1, onto=tag),
+            bind(f"{tag}_fades", tag, "attractor2d.Attractor.radius", "sprite2d.Sprite.alpha",
+                 0, WANDERING_REACH * 0.3, 0, 255, 1, onto=tag),
             on(f"{tag}_feeds", absorbed, "matter", "reserve.Reserve.amount", WANDERING_MATTER,
                add=True),
             entity(f"{tag}_goes", 0, 0, {
@@ -4393,6 +4431,13 @@ def asteroid():
         # On the ground, his powers come back (the Black and the White); in flight, they go.
         on("lands_powers", "lands", "kit", "loadout.Kit.unlocked", 3),
         on("leaves_powers", "leaves", "kit", "loadout.Kit.unlocked", 0),
+        # The harvest too: on the ground only (out of the atmosphere, until he lands).
+        on("no_harvest", "departure_done", "harvest_key", "loadout.Shortcut.action",
+           ACTIONS.index("locked")),
+        on("lands_harvest", "lands", "harvest_key", "loadout.Shortcut.action",
+           ACTIONS.index("harvest")),
+        on("leaves_harvest", "leaves", "harvest_key", "loadout.Shortcut.action",
+           ACTIONS.index("locked")),
         # His jumps there are the ones of the planet, not the departure's (its clock stopped).
         on("lands_hold", "lands", "hold", "transform2d.Position.x", HOLD_OFF),
         on("leaves_hole", "leaves", "space_hole", "sprite2d.Sprite.alpha", 255),
@@ -4929,13 +4974,13 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "keeper", "title_load_game", "title_load_game_label", "options", "controls",
         "resume_cover", "skip_cover", *[f"setting_{key}" for key, *_ in OPTIONS], "music", "ambience",
         *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums", "space_music"]
-TAGS += [tag for tag, *_ in SPACE_SKY]
+TAGS += ["space_sky"]
 TAGS += ([tag for tag, *_ in ASTEROIDS] + [f"{tag}_core" for tag, *_ in ASTEROIDS] +
          [tag for tag, *_ in WANDERING_HOLES])
 TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
          [f"glow_{index}" for index in range(GLOW_COUNT)] +
          [f"burst_{name}" for name, _ in FRAGMENT_COLOURS + [("grey", None)]])
-ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
+ATLASES = ["sky", "sky_colour", "sky_big", "sky_space", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
            "hero_curled", "orb", "black_hole", "rock", "fossil", "barrier", "harvest",
            "inventory", "plain", "font", "glow", "planet", "button", "crystal", "cave_glints",
            "cave_far", "ore", "planet_near", "bang_rays", "bang_core", "flares", "clouds", "row"]
@@ -4963,12 +5008,13 @@ def write_manifest():
             "jump", "tag", "terrain2d", "reserve", "bind", "postfx", "aim2d", "loadout",
             "follow2d", "attractor2d", "sketch2d", "area2d", "toggle", "rules", "checkpoint",
             "spawner2d", "bounds2d", "tween2d", "phase", "text2d", "particles2d",
-            "scene_switch", "ui", "host", "settings", "sound", "starfield2d"],
+            "scene_switch", "ui", "host", "settings", "sound"],
         "lists": {
             "action": ACTIONS,
             "layer": ["hero", "ground", "rock", "barrier", "back"],
             "tag": TAGS,
             "resource": ["matter", "carbon"],
+            "point": ["hand_white", "hand_black"],
             "phase": STEPS,
             "ability": POWERS,
             "animation_set": ["hero", "hero_space"],
@@ -5283,11 +5329,13 @@ def write_scenes():
 
 
 def write_pictures():
-    save(hero_sheet(), "hero", cell=(CELL_PX, CELL_PX))
+    save(hero_sheet(), "hero", cell=(CELL_PX, CELL_PX), extra={"points": hero_points()})
     save(hero_curled(), "hero_curled")
     save(sky(), "sky")
     save(sky(coloured=True), "sky_colour")
-    save(sky(SKY_WIDE, SKY_TALL), "sky_big")  # the arrival's, taller: it slides
+    save(sky(SKY_WIDE, SKY_TALL), "sky_big")
+    side = math.hypot(VIEW_W, VIEW_H) / VIEW_H  # the diagonal, as a share of the screen's height
+    save(sky(side * SCREEN_H / SCREEN_W, side), "sky_space")  # the arrival's, taller: it slides
     for index, picture in enumerate(star_layers()):
         save(picture, f"stars_{index + 1}")
     save(gas(), "gas")
