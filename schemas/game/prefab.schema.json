@@ -411,6 +411,9 @@
             },
             "absolute": {
               "type": "boolean"
+            },
+            "copy": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -4744,25 +4747,6 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
-            }
-          },
-          "additionalProperties": false
-        },
-        "ui.Bind": {
-          "type": "object",
-          "properties": {
-            "source": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "field": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4294967295
-            },
-            "own": {
-              "type": "boolean"
             }
           },
           "additionalProperties": false

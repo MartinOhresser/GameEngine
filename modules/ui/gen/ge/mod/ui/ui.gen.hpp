@@ -45,22 +45,7 @@ struct Cell {
     [[nodiscard]] friend bool operator==(const Cell&, const Cell&) = default;
 };
 
-/// Shows a number of the game: every tick, the value of field (written "module.Component.field", for example "pickup.Collector.score") of the entity tagged source is copied into this entity's Text value and into its Bar value, whichever it has. With own, the entity reads the field of itself instead of the entity tagged source: the number written on a tile, the health bar of a monster (put a Bind on the entity that has the Bar and the Health). A missing source or component leaves the value at 0.
-struct Bind {
-    std::uint32_t source = 0U;
-    std::uint32_t field = 0U;
-    bool own = false;
-
-    void hash(::ge::Hasher& hasher) const {
-        hasher.add(source);
-        hasher.add(field);
-        hasher.add(own);
-    }
-
-    [[nodiscard]] friend bool operator==(const Bind&, const Bind&) = default;
-};
-
-/// A bar that fills as value goes from 0 to max: the entity's Sprite is made length * value / max long and thickness thick (the other way round when vertical). Give the Sprite a pivot_x of 0 (pivot_y of 1 when vertical) and the bar grows from its left (bottom) end, which sits on the Position. Put a Bind on the entity to show a number of the game.
+/// A bar that fills as value goes from 0 to max: the entity's Sprite is made length * value / max long and thickness thick (the other way round when vertical). Give the Sprite a pivot_x of 0 (pivot_y of 1 when vertical) and the bar grows from its left (bottom) end, which sits on the Position. A bind.Bind with copy (target "ui.Bar.value") makes it show a number of the game.
 struct Bar {
     float value = 0.0F;
     float max = 1.0F;
@@ -203,10 +188,6 @@ struct RowButton {
 /// Places the cells of every grid.
 /// Runs in FixedUpdate, even while paused.
 void layout(::ge::ecs::World& world);
-
-/// Copies the bound numbers into the texts and bars that show them.
-/// Runs in FixedUpdate, even while paused.
-void bind(::ge::ecs::World& world);
 
 /// Sizes the sprite of every bar from its value.
 /// Runs in FixedUpdate, even while paused.

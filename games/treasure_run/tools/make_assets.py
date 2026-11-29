@@ -231,7 +231,8 @@ def bar_pair(name, x, y, max_value):
              "sprite2d.Sprite": {"atlas": "ui", "frame": 0, "screen": True, "layer": 12,
                                  "pivot_x": 0, "red": 90, "green": 220, "blue": 110},
              "ui.Bar": {"max": max_value, "length": 200, "thickness": 10},
-             "ui.Bind": {"source": "player", "field": "pickup.Collector.score"}}
+             "bind.Bind": {"source": "pickup.Collector.score", "from": "player",
+                           "target": "ui.Bar.value", "copy": True}}
     return [{"name": name + "_back", "components": back}, {"name": name, "components": front}]
 
 
@@ -241,7 +242,8 @@ def hud():
         {"name": "title", "components": text("title", 20, 12, 10)},
         {"name": "hint", "components": text("hint", 12, 12, 34, red=200, green=200, blue=200)},
         {"name": "score", "components": dict(text("hud.score", 18, 12, 56), **{
-            "ui.Bind": {"source": "player", "field": "pickup.Collector.score"}})},
+            "bind.Bind": {"source": "pickup.Collector.score", "from": "player",
+                          "target": "text2d.Text.value", "copy": True}})},
     ]
     out += bar_pair("progress", 12, 86, 140)
     # The hotbar: five slots in a row at the bottom of the window. Slot 0 only holds

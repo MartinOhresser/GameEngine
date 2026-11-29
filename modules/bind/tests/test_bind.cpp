@@ -102,3 +102,30 @@ TEST_CASE("bind: with absolute the source counts without its sign") {
     app.run_frames(1);
     CHECK(near(app.world().get<transform2d::Position>(walker)->y, 5.0F));
 }
+
+TEST_CASE("bind: with copy, the number is written as it is, on any field") {
+    ge::app::App app;
+    transform2d::install(app);
+    tag::install(app);
+    bind::install(app);
+    const auto source = app.world().spawn();
+    CHECK(app.world().insert(source, transform2d::Position{123456.0F, -7.0F}));
+    CHECK(app.world().insert(source, tag::Tag{1U}));
+    bind::Bind copy;
+    copy.source = field_index(app, "transform2d.Position.x");
+    copy.from = 1U;
+    copy.target = field_index(app, "transform2d.Position.y");
+    copy.copy = true;
+    const auto shown = app.world().spawn();
+    CHECK(app.world().insert(shown, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(shown, copy));
+    bind::Bind own; // the entity's own number, without its sign
+    own.source = field_index(app, "transform2d.Position.y");
+    own.target = field_index(app, "transform2d.Position.x");
+    own.copy = true;
+    own.absolute = true;
+    CHECK(app.world().insert(source, own));
+    app.run_frames(1);
+    CHECK(app.world().get<transform2d::Position>(shown)->y == 123456.0F);
+    CHECK(app.world().get<transform2d::Position>(source)->x == 7.0F);
+}

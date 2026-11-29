@@ -22,7 +22,7 @@ On touche (ou on clique) une case libre pour y construire la tour choisie (le ca
 | L'or : primes des monstres, prix, remboursement | `economy.Wallet`, `Bounty` (payée une fois à la mort), `Upgradable`, `Sellable` |
 | Construire, sélectionner, améliorer, vendre | `economy.Placer`, porté par la même entité que `grid2d.GridCursor` : un clic sur une case libre achète, un clic sur une tour la sélectionne ; l'anneau jaune suit la sélection |
 | Le choix de la tour à construire | quatre boutons, chacun faisant deux `rules.OnAction` qui règlent `Placer.prefab` et `Placer.price` ; le bouton de la tour choisie change d'image |
-| « Améliorer 40 », « Vendre 30 » : les prix de la tour touchée | `ui.Bind` sur `Placer.upgrade_price` et `Placer.sell_value` |
+| « Améliorer 40 », « Vendre 30 » : les prix de la tour touchée | `bind.Bind` (`copy`) sur `Placer.upgrade_price` et `Placer.sell_value` |
 | Choisir une tour, une tour de dernier niveau, partie gagnée ou perdue | `phase` : `playing`, `tower`, `tower_final`, `won`, `lost` ; `phase.ShowIn` (boutons, textes) et `phase.ActiveIn` (plus rien ne bouge après la fin) |
 | Nouvelle partie à tout moment | `scene_switch.GoToScene` sur `new_game` |
 

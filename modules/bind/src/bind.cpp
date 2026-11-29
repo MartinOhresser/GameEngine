@@ -52,6 +52,12 @@ void follow(ecs::World& world) {
         if (!value) {
             return;
         }
+        if (bind.copy) {
+            const double as_is = app::scalar_as<double>(*value);
+            static_cast<void>(target->component->write(
+                world, onto, target->field, app::Scalar{bind.absolute ? std::abs(as_is) : as_is}));
+            return;
+        }
         const float raw = app::scalar_as<float>(*value);
         const float t = share(bind, bind.absolute ? std::abs(raw) : raw);
         const float out = bind.out_low + (bind.out_high - bind.out_low) * t;
