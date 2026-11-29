@@ -1,0 +1,14 @@
+// In space after the departure (Continue, at the orbit), the music of the rest of the game takes
+// over from the tutorial's.
+{
+  "schema_version": 1,
+  "name": "space_music",
+  "scene": "tutorial",
+  "ticks": 400,
+  "save": { "progress": 30 },
+  "expect": [
+    "story.phase.Phase.current == 30",
+    "space_music.sound.Loop.audible == 1",
+    "music.sound.Loop.audible == 0",
+  ],
+}

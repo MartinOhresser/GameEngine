@@ -42,6 +42,16 @@
       "intensity": 0.45,
       "flicker": 0.25,
       "flicker_speed": 1.5
+    },
+    "sound.OnChange": {
+      "sound": "footstep_1",
+      "variants": 5,
+      "field": "collision2d.Blocked.below",
+      "crosses": true,
+      "at": 0.5,
+      "volume": 0.4,
+      "pitch": 0.8,
+      "pitch_spread": 0.1
     }
   }
 }

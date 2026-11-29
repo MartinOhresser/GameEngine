@@ -1,4 +1,4 @@
-// A tap of Space jumps a little (a small black hole); held half of the 1.2 seconds of a full
+// A tap of Space jumps a little (a small black hole), twice as high as at first; held half of the 1.2 seconds of a full
 // charge, the jump goes much higher. Either way the hero lands back on the ground.
 {
   "schema_version": 1,
@@ -13,9 +13,10 @@
   ],
   "expect": [
     { "at": 12, "check": "hero.jump.Jumper.jumps == 1" },
-    // A tap: 560 × 0.57 up, about 28 units high (v² / 2g): it stays above 520.
-    { "at": 20, "check": "hero.transform2d.Position.y < 545" },
-    { "at": 20, "check": "hero.transform2d.Position.y > 520" },
+    // A tap: 560 × 0.79 up, about 54 units high (v² / 2g), twice as high as the first jumps
+    // (Martin, 29 November 2026): ten ticks after, about 49 units up.
+    { "at": 20, "check": "hero.transform2d.Position.y < 515" },
+    { "at": 20, "check": "hero.transform2d.Position.y > 500" },
     { "at": 70, "check": "hero.transform2d.Position.y == 558" },
     // Held: the charge grows, he has not left the ground yet.
     { "at": 110, "check": "hero.jump.Jumper.charge > 0.4" },

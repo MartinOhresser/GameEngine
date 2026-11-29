@@ -88,6 +88,7 @@
       "menu_left",
       "menu_right",
       "reset_keys",
+      "bang_sound",
       "landing_done",
       "entity_show_done",
       "entity_black_done",
@@ -397,6 +398,7 @@
       "demo_charge_hums",
       "demo_dig_hums",
       "jump_hole_hums",
+      "space_music",
       "cloud_0",
       "cloud_1",
       "cloud_2",
@@ -512,8 +514,13 @@
     "sound": [
       "ambient_far",
       "barrier_spawn",
+      "bigbang",
+      "blackhole_despawn",
       "blackhole_idle",
       "blackhole_spawn",
+      "earth_1",
+      "earth_2",
+      "earth_3",
       "footstep_1",
       "footstep_2",
       "footstep_3",
@@ -642,7 +649,8 @@
     "scenarios/title_new_game_forgets.json",
     "scenarios/options_change.json",
     "scenarios/controls_page.json",
-    "scenarios/pause_options.json"
+    "scenarios/pause_options.json",
+    "scenarios/space_music.json"
   ],
   "start_scene": "title"
 }
