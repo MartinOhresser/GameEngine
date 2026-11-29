@@ -363,14 +363,26 @@ private:
         // A far plane (parallax below 1) follows the camera only partly.
         float dx = world_x - camera_->x * command.parallax_x;
         float dy = world_y - camera_->y * command.parallax_y;
-        camera_->world_to_screen(dx, dy);
+        if (turned_with_view(command)) {
+            camera_->world_to_screen(dx, dy);
+        } else {
+            dx *= camera_->zoom;
+            dy *= camera_->zoom;
+        }
         screen_x = dx + half_width_;
         screen_y = dy + half_height_;
     }
 
+    /// Whether a drawing turns with a turned view: the world does; a far plane (a parallax other
+    /// than 1: the sky, the stars) or an endless band stays upright, so that it still covers the
+    /// screen.
+    [[nodiscard]] static bool turned_with_view(const app::DrawCommand& command) {
+        return command.parallax_x == 1.0F && command.parallax_y == 1.0F && !command.repeat_x;
+    }
+
     /// How much the screen turns a drawing of the world: back by the camera's angle.
     [[nodiscard]] float view_turn(const app::DrawCommand& command) const {
-        return camera_ && !command.screen ? -camera_->angle : 0.0F;
+        return camera_ && !command.screen && turned_with_view(command) ? -camera_->angle : 0.0F;
     }
 
     /// A filled rectangle of the screen, w by h around (x, y), turned by degrees.

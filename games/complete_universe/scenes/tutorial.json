@@ -21476,17 +21476,49 @@
       }
     },
     {
-      "name": "to_follow_shows",
+      "name": "orbit_title_goes",
       "components": {
         "tween2d.Track": {
           "field": "text2d.Text.alpha",
-          "onto": "to_follow",
+          "onto": "text_orbit_test_title",
           "smooth": true,
           "keys": 2,
           "t0": 0,
-          "v0": 0,
+          "v0": 240,
           "t1": 60,
-          "v1": 230,
+          "v1": 0,
+          "start": "orbit_test_done"
+        }
+      }
+    },
+    {
+      "name": "orbit_line_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "text2d.Text.alpha",
+          "onto": "text_orbit_test_line",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 215,
+          "t1": 60,
+          "v1": 0,
+          "start": "orbit_test_done"
+        }
+      }
+    },
+    {
+      "name": "orbit_praise_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "text2d.Text.alpha",
+          "onto": "praise_orbit_test",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 240,
+          "t1": 60,
+          "v1": 0,
           "start": "orbit_test_done"
         }
       }
