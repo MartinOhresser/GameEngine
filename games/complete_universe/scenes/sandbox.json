@@ -7697,15 +7697,76 @@
     {
       "name": "harvest_bubble_earth",
       "components": {
-        "sound.Repeat": {
+        "sound.OnChange": {
           "sound": "earth_1",
           "variants": 3,
           "source": "harvest_bubble",
-          "field": "attractor2d.Attractor.radius",
-          "low": 1,
-          "every": 0.55,
+          "field": "attractor2d.Attractor.swallowed",
           "volume": 0.7,
           "pitch_spread": 0.08
+        }
+      }
+    },
+    {
+      "name": "harvest_bubble_black_appears",
+      "components": {
+        "sound.OnChange": {
+          "sound": "blackhole_spawn",
+          "volume": 0.35,
+          "source": "harvest_bubble",
+          "field": "attractor2d.Attractor.radius",
+          "crosses": true,
+          "at": 0.5,
+          "pitch_spread": 0.04
+        }
+      }
+    },
+    {
+      "name": "harvest_bubble_white_appears",
+      "components": {
+        "sound.OnChange": {
+          "sound": "barrier_spawn",
+          "volume": 0.3,
+          "source": "harvest_bubble",
+          "field": "attractor2d.Attractor.radius",
+          "crosses": true,
+          "at": 0.5,
+          "pitch_spread": 0.04
+        }
+      }
+    },
+    {
+      "name": "harvest_bubble_goes",
+      "components": {
+        "sound.OnChange": {
+          "sound": "blackhole_despawn",
+          "volume": 0.35,
+          "falls": true,
+          "source": "harvest_bubble",
+          "field": "attractor2d.Attractor.radius",
+          "crosses": true,
+          "at": 0.5,
+          "pitch_spread": 0.04
+        }
+      }
+    },
+    {
+      "name": "harvest_bubble_hums",
+      "components": {
+        "sound.Loop": {
+          "sound": "blackhole_idle",
+          "volume": 0,
+          "fade": 0.25
+        },
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.radius",
+          "from": "harvest_bubble",
+          "target": "sound.Loop.volume",
+          "low": 0,
+          "high": 80,
+          "out_low": 0,
+          "out_high": 0.5,
+          "power": 1.6
         }
       }
     },
