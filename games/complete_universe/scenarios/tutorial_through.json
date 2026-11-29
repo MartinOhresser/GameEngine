@@ -1106,7 +1106,7 @@
       "at": 9615,
       "check": "mountains.sprite2d.Sprite.alpha == 0"
     },
-    // He is shown how to fly, then flies to the platform; then 'to be continued'.
+    // He is shown how to fly, then flies to the platform; then the texts go.
     {
       "at": 9635,
       "check": "hero.transform2d.Velocity.x > 50"
@@ -1244,6 +1244,7 @@
       "at": 9855,
       "check": "story.phase.Phase.current == 31"
     },
-    "to_follow.text2d.Text.alpha > 200"
+    "text_orbit_test_title.text2d.Text.alpha == 0",
+    "praise_orbit_test.text2d.Text.alpha == 0"
   ]
 }

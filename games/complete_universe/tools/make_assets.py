@@ -4200,8 +4200,13 @@ def departure():
         track("voyage_zoom", "camera", "camera2d.Camera.zoom",
               [(0, ZOOM), (240, 0.72 * ZOOM), (VOYAGE_TICKS - 60, 0.72 * ZOOM),
                (VOYAGE_TICKS + 120, 0.9 * ZOOM)], start="in_orbit"),
-        track("to_follow_shows", "to_follow", "text2d.Text.alpha", [(0, 0), (60, 230)],
-              start=ENDS["orbit_test"]),
+        # Flying learnt, the texts of the step go (no more "to be continued": space goes on).
+        track("orbit_title_goes", "text_orbit_test_title", "text2d.Text.alpha",
+              [(0, 240), (60, 0)], start=ENDS["orbit_test"]),
+        track("orbit_line_goes", "text_orbit_test_line", "text2d.Text.alpha",
+              [(0, 215), (60, 0)], start=ENDS["orbit_test"]),
+        track("orbit_praise_goes", "praise_orbit_test", "text2d.Text.alpha",
+              [(0, 240), (60, 0)], start=ENDS["orbit_test"]),
     ]
 
 
