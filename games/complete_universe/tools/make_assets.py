@@ -4351,11 +4351,10 @@ def space_field():
     return worlds + made, clouds
 
 # Its pull grows with its size: it reaches 0.8 radius above its ground, as hard as 3 times its
-# radius (a full jump gets away from all of them, a smaller one not). Dug, it pulls less, as the
-# square root of what is left of it; under a quarter left, not at all.
+# radius (a full jump gets away from all of them, a smaller one not). Dug, it pulls as much
+# (Martin: its back wall stays), but less inside it, to nothing at its middle.
 ASTEROID_ROOM = 0.8
 ASTEROID_PULL = 3.0
-ASTEROID_LEFT = 0.25
 # The black holes that wander between them (phase 3.6): (tag, where, how they drift a second).
 WANDERING_HOLES = [("wandering_hole", (3000, -2200), (-25, 12)),
                    ("wandering_hole_2", (4600, -300), (-14, -18))]
@@ -4495,18 +4494,25 @@ def one_asteroid(tag, at, radius, seed, crystals=0):
     rock["components"]["tag.Tag"] = {"tag": tag}
     rock["components"]["follow2d.Follow"] = {
         "target": "hero", "offset_x": at[0] - half, "offset_y": at[1] - half, "stiffness": 0}
+    # Its back wall, as on the planet: the same disc, paler, never dug, nothing stands on it;
+    # what he digs (the plane he is on) shows it (Martin, 30 November 2026).
+    back = terrain_entity(f"{tag}_back", -100000, -100000, side, side, 0, {
+        "round": True, "surface": (half - radius) / TERRAIN_CELL, "amplitude": 2.5,
+        "wavelength": 30, "seed": seed, "layer": ["back"], "smooth": 0, "stick": False,
+        "crumble": 0})
+    back["components"]["terrain2d.Look"].update({
+        "layer": LAYERS["ground"] - 6, "pixels": 3, "red": 40, "green": 40, "blue": 45,
+        "top_red": 50, "top_green": 50, "top_blue": 56, "lip": 4, "grain": 0.18, "smooth": 3})
+    back["components"]["follow2d.Follow"] = {"target": tag, "stiffness": 1}
     core = entity(f"{tag}_core", -100000, -100000, {
         "tag.Tag": {"tag": f"{tag}_core"},
         "follow2d.Follow": {"target": tag, "offset_x": half, "offset_y": half, "stiffness": 1},
+        # Its pull lessens inside it, to nothing at its middle (dug into, he does not spin).
         "gravity2d.Well": {"strength": reach_of(radius)[1],
-                           "reach": radius + reach_of(radius)[0]},
+                           "reach": radius + reach_of(radius)[0], "body": radius},
         "light2d.Light": {"radius": radius * 1.6, "red": 200, "green": 210, "blue": 230,
                           "intensity": 0.35}})
-    cells = math.pi * (radius / TERRAIN_CELL) ** 2  # about, at first
-    pull = bind(f"{tag}_pulls_as_big", tag, "terrain2d.Terrain.solid_cells",
-                "gravity2d.Well.strength", cells * ASTEROID_LEFT, cells, 0, reach_of(radius)[1],
-                0.5, onto=f"{tag}_core")
-    return [rock, core, pull] + blue_crystals(tag, half, radius, crystals, seed) + [
+    return [rock, back, core] + blue_crystals(tag, half, radius, crystals, seed) + [
             on(f"{tag}_follows", "departure_done", tag, "follow2d.Follow.stiffness", 1),
             on(f"{tag}_stays", "in_orbit", tag, "follow2d.Follow.stiffness", 0)]
 
@@ -4600,7 +4606,8 @@ def asteroid():
             # between them; his box is square, his picture lifted to stand at its bottom.
             on("space_wells", "in_orbit", "hero", "gravity2d.Gravity.wells", 1),
             on("space_orient", "in_orbit", "hero", "gravity2d.Gravity.orient", 1),
-            on("space_turn", "in_orbit", "hero", "gravity2d.Gravity.turn", 240),
+            # Slowly enough that he does not spin (Martin, 30 November 2026).
+            on("space_turn", "in_orbit", "hero", "gravity2d.Gravity.turn", 120),
             on("space_box_w", "in_orbit", "hero", "collision2d.Collider.width", SPACE_BOX),
             on("space_box_h", "in_orbit", "hero", "collision2d.Collider.height", SPACE_BOX),
             on("space_pivot", "in_orbit", "hero", "sprite2d.Sprite.pivot_y", SPACE_PIVOT_Y)]

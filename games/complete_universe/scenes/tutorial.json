@@ -21713,6 +21713,48 @@
       }
     },
     {
+      "name": "asteroid_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 100,
+          "rows": 100,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.0,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 11
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_core",
       "components": {
         "transform2d.Position": {
@@ -21730,7 +21772,8 @@
         },
         "gravity2d.Well": {
           "strength": 900,
-          "reach": 648.0
+          "reach": 648.0,
+          "body": 360
         },
         "light2d.Light": {
           "radius": 576.0,
@@ -21738,22 +21781,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_core",
-          "low": 1590.4312808798327,
-          "high": 6361.725123519331,
-          "out_low": 0,
-          "out_high": 900,
-          "power": 0.5
         }
       }
     },
@@ -21828,6 +21855,48 @@
       }
     },
     {
+      "name": "asteroid_2_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 65,
+          "rows": 65,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.0,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 12
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_2",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_2_core",
       "components": {
         "transform2d.Position": {
@@ -21845,7 +21914,8 @@
         },
         "gravity2d.Well": {
           "strength": 660.0,
-          "reach": 396.0
+          "reach": 396.0,
+          "body": 220
         },
         "light2d.Light": {
           "radius": 352.0,
@@ -21853,22 +21923,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_2_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_2",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_2_core",
-          "low": 593.9573610693203,
-          "high": 2375.8294442772813,
-          "out_low": 0,
-          "out_high": 660.0,
-          "power": 0.5
         }
       }
     },
@@ -21943,6 +21997,48 @@
       }
     },
     {
+      "name": "asteroid_3_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 115,
+          "rows": 115,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.0,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 13
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_3",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_3_core",
       "components": {
         "transform2d.Position": {
@@ -21960,7 +22056,8 @@
         },
         "gravity2d.Well": {
           "strength": 900,
-          "reach": 756.0
+          "reach": 756.0,
+          "body": 420
         },
         "light2d.Light": {
           "radius": 672.0,
@@ -21968,22 +22065,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_3_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_3",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_3_core",
-          "low": 2164.7536878642168,
-          "high": 8659.014751456867,
-          "out_low": 0,
-          "out_high": 900,
-          "power": 0.5
         }
       }
     },
@@ -22058,6 +22139,48 @@
       }
     },
     {
+      "name": "asteroid_4_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 55,
+          "rows": 55,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.0,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 14
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_4",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_4_core",
       "components": {
         "transform2d.Position": {
@@ -22075,7 +22198,8 @@
         },
         "gravity2d.Well": {
           "strength": 540.0,
-          "reach": 324.0
+          "reach": 324.0,
+          "body": 180
         },
         "light2d.Light": {
           "radius": 288.0,
@@ -22083,22 +22207,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_4_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_4",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_4_core",
-          "low": 397.60782021995817,
-          "high": 1590.4312808798327,
-          "out_low": 0,
-          "out_high": 540.0,
-          "power": 0.5
         }
       }
     },
@@ -22173,6 +22281,48 @@
       }
     },
     {
+      "name": "planet_1_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 253,
+          "rows": 253,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.0,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 100
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "planet_1",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "planet_1_core",
       "components": {
         "transform2d.Position": {
@@ -22190,7 +22340,8 @@
         },
         "gravity2d.Well": {
           "strength": 900,
-          "reach": 1472
+          "reach": 1472,
+          "body": 972
         },
         "light2d.Light": {
           "radius": 1555.2,
@@ -22198,22 +22349,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "planet_1_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "planet_1",
-          "target": "gravity2d.Well.strength",
-          "onto": "planet_1_core",
-          "low": 11594.24403761398,
-          "high": 46376.97615045592,
-          "out_low": 0,
-          "out_high": 900,
-          "power": 0.5
         }
       }
     },
@@ -22496,6 +22631,48 @@
       }
     },
     {
+      "name": "planet_2_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 271,
+          "rows": 271,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.25,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 101
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "planet_2",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "planet_2_core",
       "components": {
         "transform2d.Position": {
@@ -22513,7 +22690,8 @@
         },
         "gravity2d.Well": {
           "strength": 900,
-          "reach": 1542
+          "reach": 1542,
+          "body": 1042
         },
         "light2d.Light": {
           "radius": 1667.2,
@@ -22521,22 +22699,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "planet_2_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "planet_2",
-          "target": "gravity2d.Well.strength",
-          "onto": "planet_2_core",
-          "low": 13324.328929422922,
-          "high": 53297.31571769169,
-          "out_low": 0,
-          "out_high": 900,
-          "power": 0.5
         }
       }
     },
@@ -22871,6 +23033,48 @@
       }
     },
     {
+      "name": "planet_3_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 253,
+          "rows": 253,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.125,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 102
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "planet_3",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "planet_3_core",
       "components": {
         "transform2d.Position": {
@@ -22888,7 +23092,8 @@
         },
         "gravity2d.Well": {
           "strength": 900,
-          "reach": 1471
+          "reach": 1471,
+          "body": 971
         },
         "light2d.Light": {
           "radius": 1553.6000000000001,
@@ -22896,22 +23101,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "planet_3_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "planet_3",
-          "target": "gravity2d.Well.strength",
-          "onto": "planet_3_core",
-          "low": 11570.399840247086,
-          "high": 46281.599360988344,
-          "out_low": 0,
-          "out_high": 900,
-          "power": 0.5
         }
       }
     },
@@ -23194,6 +23383,48 @@
       }
     },
     {
+      "name": "asteroid_5_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 101,
+          "rows": 101,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.125,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 103
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_5",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_5_core",
       "components": {
         "transform2d.Position": {
@@ -23211,7 +23442,8 @@
         },
         "gravity2d.Well": {
           "strength": 900,
-          "reach": 653.4000000000001
+          "reach": 653.4000000000001,
+          "body": 363
         },
         "light2d.Light": {
           "radius": 580.8000000000001,
@@ -23219,22 +23451,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_5_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_5",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_5_core",
-          "low": 1617.0489155112243,
-          "high": 6468.195662044897,
-          "out_low": 0,
-          "out_high": 900,
-          "power": 0.5
         }
       }
     },
@@ -23309,6 +23525,48 @@
       }
     },
     {
+      "name": "asteroid_6_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 73,
+          "rows": 73,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.125,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 104
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_6",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_6_core",
       "components": {
         "transform2d.Position": {
@@ -23326,7 +23584,8 @@
         },
         "gravity2d.Well": {
           "strength": 753.0,
-          "reach": 451.8
+          "reach": 451.8,
+          "body": 251
         },
         "light2d.Light": {
           "radius": 401.6,
@@ -23334,22 +23593,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_6_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_6",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_6_core",
-          "low": 773.1385889406662,
-          "high": 3092.5543557626647,
-          "out_low": 0,
-          "out_high": 753.0,
-          "power": 0.5
         }
       }
     },
@@ -23424,6 +23667,48 @@
       }
     },
     {
+      "name": "asteroid_7_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 79,
+          "rows": 79,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.0,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 105
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_7",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_7_core",
       "components": {
         "transform2d.Position": {
@@ -23441,7 +23726,8 @@
         },
         "gravity2d.Well": {
           "strength": 828.0,
-          "reach": 496.8
+          "reach": 496.8,
+          "body": 276
         },
         "light2d.Light": {
           "radius": 441.6,
@@ -23449,22 +23735,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_7_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_7",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_7_core",
-          "low": 934.8201639838128,
-          "high": 3739.280655935251,
-          "out_low": 0,
-          "out_high": 828.0,
-          "power": 0.5
         }
       }
     },
@@ -23539,6 +23809,48 @@
       }
     },
     {
+      "name": "asteroid_8_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 75,
+          "rows": 75,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.125,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 106
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_8",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_8_core",
       "components": {
         "transform2d.Position": {
@@ -23556,7 +23868,8 @@
         },
         "gravity2d.Well": {
           "strength": 777.0,
-          "reach": 466.20000000000005
+          "reach": 466.20000000000005,
+          "body": 259
         },
         "light2d.Light": {
           "radius": 414.40000000000003,
@@ -23564,22 +23877,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_8_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_8",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_8_core",
-          "low": 823.2077218572535,
-          "high": 3292.830887429014,
-          "out_low": 0,
-          "out_high": 777.0,
-          "power": 0.5
         }
       }
     },
@@ -23654,6 +23951,48 @@
       }
     },
     {
+      "name": "asteroid_9_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 71,
+          "rows": 71,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.375,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 107
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_9",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_9_core",
       "components": {
         "transform2d.Position": {
@@ -23671,7 +24010,8 @@
         },
         "gravity2d.Well": {
           "strength": 723.0,
-          "reach": 433.8
+          "reach": 433.8,
+          "body": 241
         },
         "light2d.Light": {
           "radius": 385.6,
@@ -23679,22 +24019,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_9_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_9",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_9_core",
-          "low": 712.7611051294874,
-          "high": 2851.0444205179497,
-          "out_low": 0,
-          "out_high": 723.0,
-          "power": 0.5
         }
       }
     },
@@ -23769,6 +24093,48 @@
       }
     },
     {
+      "name": "asteroid_10_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 91,
+          "rows": 91,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.0,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 108
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_10",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_10_core",
       "components": {
         "transform2d.Position": {
@@ -23786,7 +24152,8 @@
         },
         "gravity2d.Well": {
           "strength": 900,
-          "reach": 583.2
+          "reach": 583.2,
+          "body": 324
         },
         "light2d.Light": {
           "radius": 518.4,
@@ -23794,22 +24161,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_10_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_10",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_10_core",
-          "low": 1288.2493375126646,
-          "high": 5152.9973500506585,
-          "out_low": 0,
-          "out_high": 900,
-          "power": 0.5
         }
       }
     },
@@ -23884,6 +24235,48 @@
       }
     },
     {
+      "name": "asteroid_11_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 80,
+          "rows": 80,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.375,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 109
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_11",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_11_core",
       "components": {
         "transform2d.Position": {
@@ -23901,7 +24294,8 @@
         },
         "gravity2d.Well": {
           "strength": 831.0,
-          "reach": 498.6
+          "reach": 498.6,
+          "body": 277
         },
         "light2d.Light": {
           "radius": 443.20000000000005,
@@ -23909,22 +24303,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_11_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_11",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_11_core",
-          "low": 941.6064949894189,
-          "high": 3766.4259799576757,
-          "out_low": 0,
-          "out_high": 831.0,
-          "power": 0.5
         }
       }
     },
@@ -23999,6 +24377,48 @@
       }
     },
     {
+      "name": "asteroid_12_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 72,
+          "rows": 72,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.375,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 110
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_12",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_12_core",
       "components": {
         "transform2d.Position": {
@@ -24016,7 +24436,8 @@
         },
         "gravity2d.Well": {
           "strength": 735.0,
-          "reach": 441.0
+          "reach": 441.0,
+          "body": 245
         },
         "light2d.Light": {
           "radius": 392.0,
@@ -24024,22 +24445,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_12_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_12",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_12_core",
-          "low": 736.6175743426849,
-          "high": 2946.4702973707394,
-          "out_low": 0,
-          "out_high": 735.0,
-          "power": 0.5
         }
       }
     },
@@ -24374,6 +24779,48 @@
       }
     },
     {
+      "name": "asteroid_13_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 84,
+          "rows": 84,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.375,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 111
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_13",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_13_core",
       "components": {
         "transform2d.Position": {
@@ -24391,7 +24838,8 @@
         },
         "gravity2d.Well": {
           "strength": 879.0,
-          "reach": 527.4
+          "reach": 527.4,
+          "body": 293
         },
         "light2d.Light": {
           "radius": 468.8,
@@ -24399,22 +24847,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_13_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_13",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_13_core",
-          "low": 1053.5257332735553,
-          "high": 4214.102933094221,
-          "out_low": 0,
-          "out_high": 879.0,
-          "power": 0.5
         }
       }
     },
@@ -24489,6 +24921,48 @@
       }
     },
     {
+      "name": "asteroid_14_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 87,
+          "rows": 87,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.0,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 112
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_14",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_14_core",
       "components": {
         "transform2d.Position": {
@@ -24506,7 +24980,8 @@
         },
         "gravity2d.Well": {
           "strength": 900,
-          "reach": 554.4
+          "reach": 554.4,
+          "body": 308
         },
         "light2d.Light": {
           "radius": 492.8,
@@ -24514,22 +24989,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_14_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_14",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_14_core",
-          "low": 1164.1564276958677,
-          "high": 4656.625710783471,
-          "out_low": 0,
-          "out_high": 900,
-          "power": 0.5
         }
       }
     },
@@ -24604,6 +25063,48 @@
       }
     },
     {
+      "name": "asteroid_15_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 96,
+          "rows": 96,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.25,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 113
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_15",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_15_core",
       "components": {
         "transform2d.Position": {
@@ -24621,7 +25122,8 @@
         },
         "gravity2d.Well": {
           "strength": 900,
-          "reach": 615.6
+          "reach": 615.6,
+          "body": 342
         },
         "light2d.Light": {
           "radius": 547.2,
@@ -24629,22 +25131,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_15_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_15",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_15_core",
-          "low": 1435.364230994049,
-          "high": 5741.456923976196,
-          "out_low": 0,
-          "out_high": 900,
-          "power": 0.5
         }
       }
     },
@@ -24719,6 +25205,48 @@
       }
     },
     {
+      "name": "asteroid_16_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 57,
+          "rows": 57,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.375,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 114
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_16",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_16_core",
       "components": {
         "transform2d.Position": {
@@ -24736,7 +25264,8 @@
         },
         "gravity2d.Well": {
           "strength": 555.0,
-          "reach": 333.0
+          "reach": 333.0,
+          "body": 185
         },
         "light2d.Light": {
           "radius": 296.0,
@@ -24744,22 +25273,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_16_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_16",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_16_core",
-          "low": 420.00393972308854,
-          "high": 1680.0157588923541,
-          "out_low": 0,
-          "out_high": 555.0,
-          "power": 0.5
         }
       }
     },
@@ -25042,6 +25555,48 @@
       }
     },
     {
+      "name": "asteroid_17_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 100,
+          "rows": 100,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.375,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 115
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_17",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_17_core",
       "components": {
         "transform2d.Position": {
@@ -25059,7 +25614,8 @@
         },
         "gravity2d.Well": {
           "strength": 900,
-          "reach": 642.6
+          "reach": 642.6,
+          "body": 357
         },
         "light2d.Light": {
           "radius": 571.2,
@@ -25067,22 +25623,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_17_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_17",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_17_core",
-          "low": 1564.0345394818967,
-          "high": 6256.138157927587,
-          "out_low": 0,
-          "out_high": 900,
-          "power": 0.5
         }
       }
     },
@@ -25157,6 +25697,48 @@
       }
     },
     {
+      "name": "asteroid_18_back",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": -100000
+        },
+        "terrain2d.Terrain": {
+          "columns": 103,
+          "rows": 103,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 5.375,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "round": true,
+          "amplitude": 2.5,
+          "wavelength": 30,
+          "seed": 116
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "follow2d.Follow": {
+          "target": "asteroid_18",
+          "stiffness": 1
+        }
+      }
+    },
+    {
       "name": "asteroid_18_core",
       "components": {
         "transform2d.Position": {
@@ -25174,7 +25756,8 @@
         },
         "gravity2d.Well": {
           "strength": 900,
-          "reach": 664.2
+          "reach": 664.2,
+          "body": 369
         },
         "light2d.Light": {
           "radius": 590.4,
@@ -25182,22 +25765,6 @@
           "green": 210,
           "blue": 230,
           "intensity": 0.35
-        }
-      }
-    },
-    {
-      "name": "asteroid_18_pulls_as_big",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Terrain.solid_cells",
-          "from": "asteroid_18",
-          "target": "gravity2d.Well.strength",
-          "onto": "asteroid_18_core",
-          "low": 1670.9468644743743,
-          "high": 6683.787457897497,
-          "out_low": 0,
-          "out_high": 900,
-          "power": 0.5
         }
       }
     },
@@ -26724,7 +27291,7 @@
           "action": "in_orbit",
           "source": "hero",
           "field": "gravity2d.Gravity.turn",
-          "value": 240
+          "value": 120
         }
       }
     },

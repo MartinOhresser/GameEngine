@@ -30,6 +30,7 @@ struct WellAt {
     float y = 0.0F;
     float strength = 0.0F;
     float reach = 0.0F;
+    float body = 0.0F;
 };
 
 /// Where an entity falls: a direction (unit length) and how hard, toward a Well or along x and y.
@@ -38,6 +39,7 @@ struct Fall {
     float dir_y = 0.0F;
     float strength = 0.0F;
     bool to_well = false;
+    float share = 1.0F; ///< of its full pull: less inside the body of its Well
 };
 
 /// The nearest Well that reaches (x, y), or none (strength 0).
@@ -53,7 +55,9 @@ Fall toward_wells(const std::vector<WellAt>& wells, float x, float y) {
             continue;
         }
         nearest = distance;
-        fall = Fall{dx / distance, dy / distance, well.strength, true};
+        // Inside its body, less and less toward the middle.
+        const float share = well.body > 0.0F ? std::min(distance / well.body, 1.0F) : 1.0F;
+        fall = Fall{dx / distance, dy / distance, well.strength * share, true, share};
     }
     return fall;
 }
@@ -97,7 +101,7 @@ std::vector<WellAt> wells_of(ecs::World& world) {
         [&](ecs::Entity entity, const Well& well, const transform2d::Position& at) {
             // Off, or without any strength (a world dug away), it pulls nothing.
             if (!world.has<transform2d::Disabled>(entity) && well.strength > 0.0F) {
-                wells.push_back(WellAt{at.x, at.y, well.strength, well.reach});
+                wells.push_back(WellAt{at.x, at.y, well.strength, well.reach, well.body});
             }
         });
     return wells;
@@ -108,29 +112,32 @@ std::vector<WellAt> wells_of(ecs::World& world) {
 void pull(ecs::World& world) {
     const float step = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
     const std::vector<WellAt> wells = wells_of(world);
-    world.each<Gravity, transform2d::Velocity>(
-        [&](ecs::Entity entity, Gravity& gravity, transform2d::Velocity& velocity) {
-            // An entity slowed on its own (transform2d.SpeedScale) falls as slowly as it moves.
-            const auto* own = world.get<transform2d::SpeedScale>(entity);
-            const float scaled = own == nullptr ? step : step * own->factor;
-            Fall fall;
-            if (const auto* at = world.get<transform2d::Position>(entity);
-                gravity.wells && at != nullptr) {
-                fall = toward_wells(wells, at->x, at->y);
-            }
-            gravity.pulled = fall.to_well;
-            if (fall.to_well) {
-                fall_toward(fall, gravity.terminal_speed, scaled, velocity);
-            } else {
-                velocity.x = pulled(velocity.x, gravity.x, scaled, gravity.terminal_speed);
-                velocity.y = pulled(velocity.y, gravity.y, scaled, gravity.terminal_speed);
-                fall = straight(gravity);
-            }
-            if (auto* rotation = world.get<transform2d::Rotation>(entity);
-                gravity.orient && rotation != nullptr) {
-                orient(*rotation, fall, gravity.turn * scaled);
-            }
-        });
+    world.each<Gravity, transform2d::Velocity>([&](ecs::Entity entity, Gravity& gravity,
+                                                   transform2d::Velocity& velocity) {
+        // An entity slowed on its own (transform2d.SpeedScale) falls as slowly as it moves.
+        const auto* own = world.get<transform2d::SpeedScale>(entity);
+        const float scaled = own == nullptr ? step : step * own->factor;
+        Fall fall;
+        if (const auto* at = world.get<transform2d::Position>(entity);
+            gravity.wells && at != nullptr) {
+            fall = toward_wells(wells, at->x, at->y);
+        }
+        gravity.pulled = fall.to_well;
+        if (fall.to_well) {
+            fall_toward(fall, gravity.terminal_speed, scaled, velocity);
+        } else {
+            velocity.x = pulled(velocity.x, gravity.x, scaled, gravity.terminal_speed);
+            velocity.y = pulled(velocity.y, gravity.y, scaled, gravity.terminal_speed);
+            fall = straight(gravity);
+        }
+        if (auto* rotation = world.get<transform2d::Rotation>(entity);
+            gravity.orient && rotation != nullptr) {
+            // At the very middle the share is 0: barely turning, not at once.
+            const float most =
+                gravity.turn > 0.0F ? std::max(gravity.turn * scaled * fall.share, 1.0e-6F) : 0.0F;
+            orient(*rotation, fall, most);
+        }
+    });
 }
 
 } // namespace ge::mod::gravity2d
