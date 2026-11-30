@@ -3898,6 +3898,18 @@
             },
             "repeat_x": {
               "type": "boolean"
+            },
+            "from_here": {
+              "type": "boolean"
+            },
+            "from_x": {
+              "type": "number"
+            },
+            "from_y": {
+              "type": "number"
+            },
+            "started": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -9273,6 +9285,18 @@
                     "type": "number"
                   },
                   "repeat_x": {
+                    "type": "boolean"
+                  },
+                  "from_here": {
+                    "type": "boolean"
+                  },
+                  "from_x": {
+                    "type": "number"
+                  },
+                  "from_y": {
+                    "type": "number"
+                  },
+                  "started": {
                     "type": "boolean"
                   }
                 },

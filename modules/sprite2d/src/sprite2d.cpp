@@ -75,6 +75,12 @@ app::DrawCommand sprite_command(const ecs::World& world, ecs::Entity entity, con
     if (const auto* parallax = world.get<Parallax>(entity); parallax != nullptr) {
         command.parallax_x = parallax->x;
         command.parallax_y = parallax->y;
+        if (parallax->from_here) {
+            // Seen from (from_x, from_y) it is where its Position says: the camera's moves count
+            // from there.
+            command.x += parallax->from_x * parallax->x;
+            command.y += parallax->from_y * parallax->y;
+        }
         command.repeat_x = parallax->repeat_x;
     }
     command.atlas = static_cast<int>(std::min<std::uint32_t>(sprite.atlas, 0x7FFFFFFFU));
@@ -309,6 +315,19 @@ void bind_frame(ecs::World& world) {
             }
             sprite.frame = bind.first_frame + step;
         });
+}
+
+void start_planes(ecs::World& world) {
+    const auto* view = world.resource<app::CameraView>();
+    const float x = view != nullptr ? view->x : 0.0F;
+    const float y = view != nullptr ? view->y : 0.0F;
+    world.each<Parallax>([x, y](ecs::Entity, Parallax& parallax) {
+        if (parallax.from_here && !parallax.started) {
+            parallax.from_x = x;
+            parallax.from_y = y;
+            parallax.started = true;
+        }
+    });
 }
 
 void draw(ecs::World& world) {

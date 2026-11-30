@@ -216,6 +216,14 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.y = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "repeat_x") {
             component.repeat_x = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "from_here") {
+            component.from_here = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "from_x") {
+            component.from_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "from_y") {
+            component.from_y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "started") {
+            component.started = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -235,6 +243,18 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "repeat_x") {
         return ::ge::app::Scalar{static_cast<bool>(component->repeat_x)};
+    }
+    if (field == "from_here") {
+        return ::ge::app::Scalar{static_cast<bool>(component->from_here)};
+    }
+    if (field == "from_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->from_x)};
+    }
+    if (field == "from_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->from_y)};
+    }
+    if (field == "started") {
+        return ::ge::app::Scalar{static_cast<bool>(component->started)};
     }
     return std::nullopt;
 }
@@ -258,10 +278,26 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->repeat_x = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "from_here") {
+        component->from_here = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "from_x") {
+        component->from_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "from_y") {
+        component->from_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "started") {
+        component->started = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 3> component_1_fields{{{"x", "f32", "", false}, {"y", "f32", "", false}, {"repeat_x", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 7> component_1_fields{{{"x", "f32", "", false}, {"y", "f32", "", false}, {"repeat_x", "bool", "", false}, {"from_here", "bool", "", false}, {"from_x", "f32", "", false}, {"from_y", "f32", "", false}, {"started", "bool", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -727,11 +763,13 @@ constexpr std::array<std::string_view, 1> system_1_reads{"transform2d.WorldSpeed
 constexpr std::array<std::string_view, 2> system_1_writes{"sprite2d.Sprite", "sprite2d.SpriteAnimation"};
 constexpr std::array<std::string_view, 2> system_2_reads{"sprite2d.Facing", "transform2d.Velocity"};
 constexpr std::array<std::string_view, 1> system_2_writes{"sprite2d.Sprite"};
-constexpr std::array<std::string_view, 6> system_3_reads{"sprite2d.Sprite", "sprite2d.Parallax", "transform2d.Position", "transform2d.Hidden", "transform2d.Scale", "transform2d.Rotation"};
-constexpr std::array<std::string_view, 0> system_3_writes{};
-constexpr std::array<std::string_view, 0> system_4_reads{};
-constexpr std::array<std::string_view, 1> system_4_writes{"sprite2d.Sprite"};
-constexpr std::array<::ge::app::SystemInfo, 5> systems{{{"sprite2d.choose_clip", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"sprite2d.animate", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"sprite2d.face", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"sprite2d.draw", ::ge::app::Stage::PostUpdate, system_3_reads, system_3_writes}, {"sprite2d.bind_frame", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}}};
+constexpr std::array<std::string_view, 0> system_3_reads{};
+constexpr std::array<std::string_view, 1> system_3_writes{"sprite2d.Parallax"};
+constexpr std::array<std::string_view, 6> system_4_reads{"sprite2d.Sprite", "sprite2d.Parallax", "transform2d.Position", "transform2d.Hidden", "transform2d.Scale", "transform2d.Rotation"};
+constexpr std::array<std::string_view, 0> system_4_writes{};
+constexpr std::array<std::string_view, 0> system_5_reads{};
+constexpr std::array<std::string_view, 1> system_5_writes{"sprite2d.Sprite"};
+constexpr std::array<::ge::app::SystemInfo, 6> systems{{{"sprite2d.choose_clip", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"sprite2d.animate", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"sprite2d.face", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"sprite2d.start_planes", ::ge::app::Stage::PostUpdate, system_3_reads, system_3_writes}, {"sprite2d.draw", ::ge::app::Stage::PostUpdate, system_4_reads, system_4_writes}, {"sprite2d.bind_frame", ::ge::app::Stage::FixedUpdate, system_5_reads, system_5_writes}}};
 
 constexpr std::array<std::string_view, 1> depends{"transform2d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -748,6 +786,7 @@ void install(::ge::app::App& app) {
     app.add_system(::ge::app::Stage::FixedUpdate, &choose_clip, "sprite2d.choose_clip", ::ge::app::Order::between({}, {"sprite2d.animate"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &animate, "sprite2d.animate");
     app.add_system(::ge::app::Stage::FixedUpdate, &face, "sprite2d.face");
+    app.add_system(::ge::app::Stage::PostUpdate, &start_planes, "sprite2d.start_planes", ::ge::app::Order::between({}, {"sprite2d.draw"}));
     app.add_system(::ge::app::Stage::PostUpdate, &draw, "sprite2d.draw");
     app.add_system(::ge::app::Stage::FixedUpdate, &bind_frame, "sprite2d.bind_frame", ::ge::app::Order::between({"sprite2d.animate"}, {}));
 }
