@@ -41,7 +41,7 @@
       "description": "A thing of a Scatter (the one that answers to scatter): the prefab of a Choice has it, and the Scatter sets it: the square it is in (x, y) and its room. It goes when its square is forgotten, or when it is further than the Scatter's forget from its target. A thing put there by hand can have one: it is kept apart from what is laid (its room), and forgotten the same way.",
       "replicable": false,
       "fields": [
-        { "name": "scatter", "type": "u32", "default": 0 },
+        { "name": "scatter", "type": "u32", "default": 0, "ref": "tag" },
         { "name": "x", "type": "i64", "default": 0 },
         { "name": "y", "type": "i64", "default": 0 },
         { "name": "room", "type": "f32", "default": 0 }
@@ -52,7 +52,7 @@
       "description": "A square a Scatter has laid (whatever it holds): made and removed by the Scatter.",
       "replicable": false,
       "fields": [
-        { "name": "scatter", "type": "u32", "default": 0 },
+        { "name": "scatter", "type": "u32", "default": 0, "ref": "tag" },
         { "name": "x", "type": "i64", "default": 0 },
         { "name": "y", "type": "i64", "default": 0 }
       ]

@@ -1,46 +1,23 @@
-// Blue matter (D37): F9, the departure, the steps of space passed; he flies up to the
-// nearest cloud of blue matter and gathers it as he goes through: it is gone, and the blue
-// reserve holds what it held. The first blue he gathers, his inventory opens a moment on its new
-// bubble (a new matter), then closes.
+// Blue matter (D37): in space, he flies up to the nearest cloud of blue matter and gathers it as
+// he goes through: it is gone, and the blue reserve holds what it held. The first blue he
+// gathers, his inventory opens a moment on its new bubble (a new matter), then closes.
 {
   "schema_version": 1,
   "name": "blue_cloud_gathered",
-  "scene": "tutorial",
-  "ticks": 2400,
+  "scene": "space",
+  "ticks": 1000,
   "inputs": [
-    { "tick": 30, "action": "skip_tutorial", "value": 1 },
-    { "tick": 31, "action": "skip_tutorial", "value": 0 },
-    { "tick": 200, "action": "jump", "value": 1 },
-    { "tick": 700, "action": "jump", "value": 0 },
-    { "tick": 900, "action": "continue", "value": 1 },
-    { "tick": 901, "action": "continue", "value": 0 },
-    { "tick": 940, "action": "continue", "value": 1 },
-    { "tick": 941, "action": "continue", "value": 0 },
-    { "tick": 980, "action": "continue", "value": 1 },
-    { "tick": 981, "action": "continue", "value": 0 },
-    { "tick": 1020, "action": "continue", "value": 1 },
-    { "tick": 1021, "action": "continue", "value": 0 },
-    { "tick": 1060, "action": "continue", "value": 1 },
-    { "tick": 1061, "action": "continue", "value": 0 },
-    { "tick": 1100, "action": "continue", "value": 1 },
-    { "tick": 1101, "action": "continue", "value": 0 },
-    { "tick": 1140, "action": "continue", "value": 1 },
-    { "tick": 1141, "action": "continue", "value": 0 },
-    { "tick": 1180, "action": "continue", "value": 1 },
-    { "tick": 1181, "action": "continue", "value": 0 },
-    { "tick": 1220, "action": "continue", "value": 1 },
-    { "tick": 1221, "action": "continue", "value": 0 },
-    { "tick": 1250, "action": "move_y", "value": -1 },
-    { "tick": 1250, "action": "move_x", "value": -0.07 },
-    { "tick": 2150, "action": "move_y", "value": 0 },
-    { "tick": 2150, "action": "move_x", "value": 0 },
+    { "tick": 10, "action": "move_y", "value": -1 },
+    { "tick": 10, "action": "move_x", "value": -0.07 },
+    { "tick": 560, "action": "move_y", "value": 0 },
+    { "tick": 560, "action": "move_x", "value": 0 },
   ],
   "expect": [
-    { "at": 1250, "check": "blue.reserve.Reserve.amount == 0" },
-    "blue.reserve.Reserve.amount == 8",
-    "blue_cloud_5 gone",
-    "blue_cloud_4 alive",
-    { "at": 2080, "check": "inventory.toggle.Toggle.on == true" },  // shown a moment
+    { "at": 10, "check": "blue.reserve.Reserve.amount == 0" },
+    { "at": 400, "check": "blue.reserve.Reserve.amount == 8" },
+        { "at": 450, "check": "inventory.toggle.Toggle.on == true" },  // shown a moment
+    "blue_cloud_0 gone",
+    "blue_cloud_1 alive",
     "inventory.toggle.Toggle.on == false",
   ],
 }

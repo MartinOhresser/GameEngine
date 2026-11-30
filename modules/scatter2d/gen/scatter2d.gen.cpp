@@ -282,7 +282,7 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 4> component_2_fields{{{"scatter", "u32", "", false}, {"x", "i64", "", false}, {"y", "i64", "", false}, {"room", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 4> component_2_fields{{{"scatter", "u32", "tag", false}, {"x", "i64", "", false}, {"y", "i64", "", false}, {"room", "f32", "", false}}};
 
 void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -339,7 +339,7 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 3> component_3_fields{{{"scatter", "u32", "", false}, {"x", "i64", "", false}, {"y", "i64", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 3> component_3_fields{{{"scatter", "u32", "tag", false}, {"x", "i64", "", false}, {"y", "i64", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Scatter", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Choice", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Placed", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Square", false, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
 

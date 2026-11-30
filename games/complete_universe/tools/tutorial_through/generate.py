@@ -124,13 +124,13 @@ else:
         "// He is shown how to fly, then flies to the platform; then the texts go.",
         {"at": s["orbit"] + 50, "check": "hero.transform2d.Velocity.x > 50"},
         {"at": s["orbit_test"] + 120, "check": "hero.sprite2d.Animator.clip == 104"},
-        "story.phase.Phase.current == 31",
     ] + [
         {"at": s[step] + 10, "check": f"story.phase.Phase.current == {index}"}
         for index, step in enumerate(STEPS) if step in s
     ] + [
-        "text_orbit_test_title.text2d.Text.alpha == 0",
-        "praise_orbit_test.text2d.Text.alpha == 0",
+        "// Flying learnt, he goes on to space: the tutorial is left behind (D40).",
+        "story gone",
+        "space_field alive",
     ]
 
 scenario = {"schema_version": 1, "name": "tutorial_through", "scene": "tutorial", "ticks": end,
