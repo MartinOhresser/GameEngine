@@ -238,3 +238,20 @@ TEST_CASE("follow2d: with turned, the offset turns with the target") {
     CHECK(near(at(app, side).x, 0.0F));
     CHECK(near(at(app, side).y, 10.0F)); // its right points down the screen
 }
+
+TEST_CASE("follow2d: with toward, ahead points to another entity, wherever the target goes") {
+    ge::app::App app = game();
+    static_cast<void>(leader(app, 0.0F, 0.0F, 50.0F)); // going right
+    const ge::ecs::Entity far = app.world().spawn();
+    CHECK(app.world().insert(far, transform2d::Position{0.0F, -1000.0F}));
+    CHECK(app.world().insert(far, tag::Tag{9U}));
+    follow2d::Follow follow;
+    follow.target = leader_tag;
+    follow.toward = 9U;
+    follow.ahead = 20.0F;
+    follow.stiffness = 1.0F;
+    const ge::ecs::Entity guide = follower(app, follow);
+    app.run_frames(1);
+    const transform2d::Position& leader_at = at(app, guide);
+    CHECK(std::abs(leader_at.y - -20.0F) < 0.5F); // up, toward it, not along the way it goes
+}

@@ -2525,6 +2525,25 @@ def inventory():
                              onto=name))
         made.append(bind(f"{kind}_fills", kind, "reserve.Reserve.fill",
                          "transform2d.Scale.factor", 0, 1, 0.15, 1, 0.5, onto=name))
+    # The blue matter (D37): a third bubble, blue, above the two, as big as he has of it up to
+    # the hundred that calls (BLUE_CALL).
+    made.append(entity("blue_bubble", 0, 0, {
+        "tag.Tag": {"tag": "blue_bubble"},
+        "sprite2d.Sprite": {"atlas": "inventory", "frame": 1, "width": 0, "height": 0,
+                            "alpha": 0, "layer": LAYERS["hero"] + 6, "unlit": True,
+                            "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
+        "transform2d.Scale": {"factor": 1},
+        "follow2d.Follow": {"target": "hero", "offset_x": 0, "offset_y": -10, "stiffness": 0.6,
+                            "wave_y": 3, "wave_period": 2.6}}))
+    for field, out_low, out_high, power in (
+            ("follow2d.Follow.offset_y", -10, -128, 1),
+            ("sprite2d.Sprite.width", 8, 64, 0.7), ("sprite2d.Sprite.height", 8, 64, 0.7),
+            ("sprite2d.Sprite.alpha", 0, 255, 0.5)):
+        made.append(bind(f"blue_bubble_{field.split('.')[-1]}", "inventory",
+                         "transform2d.Position.x", field, 0, 1, out_low, out_high, power,
+                         onto="blue_bubble"))
+    made.append(bind("blue_fills", "blue", "reserve.Reserve.amount", "transform2d.Scale.factor",
+                     0, BLUE_CALL, 0.15, 1, 0.5, onto="blue_bubble"))
     return made
 
 
@@ -4404,6 +4423,66 @@ def blue_clouds():
     return made
 
 
+BLUE_CALL = 100  # the blue matter that calls him to the Observatory (D37, D39)
+# Where the light of the Observatory is (phase 4 builds it): beyond the field, from where he
+# reaches orbit.
+OBSERVATORY_AT = (13000, -6500)
+
+
+def blue_call():
+    """The blue matter (D37): the first he gathers, his inventory opens a moment on its new
+    bubble (a new matter); at BLUE_CALL, far away a light comes on, the Observatory's, and a blue
+    glow by him points to it."""
+    first = {"name": "first_blue_watch", "components": {
+        "rules.Watch": {"source": "blue", "own": False, "field": "reserve.Reserve.gained",
+                        "min": 0.5, "action": "first_blue", "once": True}}}
+    calls = {"name": "blue_calls_watch", "components": {
+        "rules.Watch": {"source": "blue", "own": False, "field": "reserve.Reserve.gained",
+                        "min": BLUE_CALL, "action": "blue_calls", "once": True}}}
+    beacon = entity("observatory", -100000, -100000, {
+        "tag.Tag": {"tag": "observatory"},
+        "sprite2d.Sprite": {"atlas": "glow", "width": 900, "height": 900,
+                            "layer": LAYERS["hero"] - 6, "unlit": True, "additive": True,
+                            "alpha": 0, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
+        "light2d.Light": {"radius": 0, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2],
+                          "intensity": 0.9},
+        "follow2d.Follow": {"target": "hero", "offset_x": OBSERVATORY_AT[0],
+                            "offset_y": OBSERVATORY_AT[1], "stiffness": 0}})
+    guide = entity("blue_guide", 0, 0, {
+        "tag.Tag": {"tag": "blue_guide"},
+        "sprite2d.Sprite": {"atlas": "glow", "width": 70, "height": 70,
+                            "layer": LAYERS["hero"] + 3, "unlit": True, "additive": True,
+                            "alpha": 0, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
+        # Ahead of him, the way to the Observatory, turning round slowly as he goes.
+        "follow2d.Follow": {"target": "hero", "toward": "observatory", "ahead": 150,
+                            "stiffness": 0.2, "way_turn": 120, "wave_y": 6, "wave_period": 1.8},
+        "particles2d.Emitter": {
+            "rate": 0, "lifetime": 1.4, "lifetime_spread": 0.4, "speed": 12, "speed_spread": 8,
+            "spread": 360, "size": 6, "end_size": 1, "red": BLUE[0], "green": BLUE[1],
+            "blue": BLUE[2], "alpha": 200, "fade": True, "additive": True, "unlit": True,
+            "layer": LAYERS["hero"] + 2, "max": 40}})
+    return [
+        first, calls, beacon, guide,
+        on("observatory_follows", "departure_done", "observatory", "follow2d.Follow.stiffness",
+           1),
+        on("observatory_stays", "in_orbit", "observatory", "follow2d.Follow.stiffness", 0),
+        # A new matter: the inventory shows it a moment (opened, then closed).
+        {"name": "first_blue_shows", "components": {"rules.Press": {
+            "start": "first_blue", "action": "inventory", "value": 1, "delay": 20, "ticks": 2}}},
+        {"name": "first_blue_hides", "components": {"rules.Press": {
+            "start": "first_blue", "action": "inventory", "value": 1, "delay": 200,
+            "ticks": 2}}},
+        # The call: the light far away, and the glow by him that points to it.
+        track("observatory_lights", "observatory", "sprite2d.Sprite.alpha", [(0, 0), (240, 255)],
+              start="blue_calls"),
+        track("observatory_shines", "observatory", "light2d.Light.radius", [(0, 0), (240, 1400)],
+              start="blue_calls"),
+        track("blue_guide_shows", "blue_guide", "sprite2d.Sprite.alpha", [(0, 0), (90, 230)],
+              start="blue_calls"),
+        on("blue_guide_sparks", "blue_calls", "blue_guide", "particles2d.Emitter.rate", 14),
+    ]
+
+
 def one_asteroid(tag, at, radius, seed, crystals=0):
     """A round ground and its well. Far from everything during the tutorial; once he is out of
     the atmosphere it follows him, too far to be reached, and stays where it is as he reaches
@@ -4492,7 +4571,7 @@ def asteroid():
     rocks = []
     for tag, at, radius, seed, crystals in WORLDS:
         rocks += one_asteroid(tag, at, radius, seed, crystals)
-    rocks += wandering_holes() + blue_clouds()
+    rocks += wandering_holes() + blue_clouds() + blue_call()
     landed = [
         # On it: he walks along its ground and jumps away from it, the sides of his box his own.
         ("lands_walks", "action_control.Controlled.vertical", 0),
@@ -5054,7 +5133,7 @@ ACTIONS = ["move_x", "move_y", "jump", "out_of_matter", "out_of_carbon", "hand_l
 for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
     if _action not in ACTIONS:
         ACTIONS.append(_action)
-ACTIONS += ["lands", "leaves"] + [f"{tag}_absorbed" for tag, *_ in WANDERING_HOLES]  # on an asteroid, and away from it (phase 3)
+ACTIONS += ["lands", "leaves", "first_blue", "blue_calls"] + [f"{tag}_absorbed" for tag, *_ in WANDERING_HOLES]  # on an asteroid, and away from it (phase 3)
 TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gathers", "jump_gathers",
         "black_shines", "white_shines", "harvest_shines", "walk_shines", "jump_shines",
         *[f"text_{step}_{part}" for step in TEXTS for part in ("title", "line")],
@@ -5071,7 +5150,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "keeper", "title_load_game", "title_load_game_label", "options", "controls",
         "resume_cover", "skip_cover", *[f"setting_{key}" for key, *_ in OPTIONS], "music", "ambience",
         *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums", "space_music"]
-TAGS += ["blue"] + [f"blue_cloud_{index}" for index in range(len(CLOUDS))]
+TAGS += ["blue", "blue_bubble", "observatory", "blue_guide"] + [f"blue_cloud_{index}" for index in range(len(CLOUDS))]
 TAGS += ([tag for tag, *_ in WORLDS] + [f"{tag}_core" for tag, *_ in WORLDS] +
          [tag for tag, *_ in WANDERING_HOLES])
 TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
