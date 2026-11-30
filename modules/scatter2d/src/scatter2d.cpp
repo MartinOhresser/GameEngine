@@ -65,6 +65,7 @@ std::uint32_t field_index(const ecs::World& world, std::string_view name) {
 /// What a Scatter needs to lay a square.
 struct Sower {
     Scatter* scatter = nullptr;
+    ecs::Entity entity;
     std::uint32_t tag = 0;
     float home_x = 0.0F;
     float home_y = 0.0F;
@@ -156,17 +157,29 @@ void forget_far(ecs::World& world, const Sower& sower, float x, float y) {
             commands->despawn(entity);
         }
     });
-    if (gone.empty()) {
-        return;
-    }
     world.each<const Placed>([&](ecs::Entity entity, const Placed& placed) {
-        const bool in_gone =
-            placed.scatter == sower.tag &&
-            std::find(gone.begin(), gone.end(), std::make_pair(placed.x, placed.y)) != gone.end();
-        if (in_gone) {
+        if (placed.scatter != sower.tag) {
+            return;
+        }
+        const auto* there = world.get<transform2d::Position>(entity);
+        const bool far =
+            there != nullptr && std::hypot(there->x - x, there->y - y) > scatter.forget;
+        if (far ||
+            std::find(gone.begin(), gone.end(), std::make_pair(placed.x, placed.y)) != gone.end()) {
             commands->despawn(entity);
         }
     });
+}
+
+/// The first time a Scatter with at_target lays, it moves to its target: its clear zone is
+/// where the traveller starts.
+void start_at(ecs::World& world, Sower& sower, float x, float y) {
+    sower.home_x = x;
+    sower.home_y = y;
+    if (auto* home = world.get<transform2d::Position>(sower.entity); home != nullptr) {
+        home->x = x;
+        home->y = y;
+    }
 }
 
 /// Lays the squares around (x, y) that are not laid yet, nearest first, a few a tick.
@@ -236,6 +249,7 @@ void lay(ecs::World& world) {
             }
             const auto* home = world.get<transform2d::Position>(entity);
             sowers.push_back(Sower{&scatter,
+                                   entity,
                                    own.tag,
                                    home != nullptr ? home->x : 0.0F,
                                    home != nullptr ? home->y : 0.0F,
@@ -258,6 +272,9 @@ void lay(ecs::World& world) {
         }
         const float x = at->x;
         const float y = at->y;
+        if (sower.scatter->at_target && sower.scatter->laid == 0U) {
+            start_at(world, sower, x, y);
+        }
         forget_far(world, sower, x, y);
         lay_near(world, sower, x, y, fields);
     }

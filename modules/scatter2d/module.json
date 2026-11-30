@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "Scatter",
-      "description": "Lays out squares of cell world units around the entity that answers to target, as long as the middle of a square is within reach of it; each square holds one thing (a Choice of this Scatter, by its tag) with chance, placed at random inside it where it has room. Squares further than forget are forgotten, with what they hold (and the parts of it). Nothing is laid within clear of the Scatter's own Position (where the traveller arrives). seed makes the world; laid counts the squares laid so far (each draws its own numbers from it, so a square laid again is another).",
+      "description": "Lays out squares of cell world units around the entity that answers to target, as long as the middle of a square is within reach of it; each square holds one thing (a Choice of this Scatter, by its tag) with chance, placed at random inside it where it has room. Squares further than forget are forgotten, with what they hold (and the parts of it), and so is every thing of this Scatter further than forget (one put there by hand too). Nothing is laid within clear of the Scatter's own Position (where the traveller arrives); with at_target, the Scatter first moves to where its target is (the traveller comes from elsewhere). seed makes the world; laid counts the squares laid so far (each draws its own numbers from it, so a square laid again is another).",
       "replicable": false,
       "fields": [
         { "name": "target", "type": "u32", "default": 0, "ref": "tag" },
@@ -17,6 +17,7 @@
         { "name": "forget", "type": "f32", "default": 9000 },
         { "name": "chance", "type": "f32", "default": 0.5 },
         { "name": "clear", "type": "f32", "default": 0 },
+        { "name": "at_target", "type": "bool", "default": false },
         { "name": "seed", "type": "u32", "default": 0 },
         { "name": "laid", "type": "u32", "default": 0 }
       ]
@@ -37,7 +38,7 @@
     },
     {
       "name": "Placed",
-      "description": "A thing laid by a Scatter: the prefab of a Choice has it, and the Scatter sets it: the square it is in (x, y), the Scatter's tag (scatter) and its room. It goes when its square is forgotten.",
+      "description": "A thing of a Scatter (the one that answers to scatter): the prefab of a Choice has it, and the Scatter sets it: the square it is in (x, y) and its room. It goes when its square is forgotten, or when it is further than the Scatter's forget from its target. A thing put there by hand can have one: it is kept apart from what is laid (its room), and forgotten the same way.",
       "replicable": false,
       "fields": [
         { "name": "scatter", "type": "u32", "default": 0 },

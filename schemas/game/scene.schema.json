@@ -2973,6 +2973,9 @@
                   "clear": {
                     "type": "number"
                   },
+                  "at_target": {
+                    "type": "boolean"
+                  },
                   "seed": {
                     "type": "integer",
                     "minimum": 0,

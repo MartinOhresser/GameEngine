@@ -11,7 +11,7 @@
 
 namespace ge::mod::scatter2d {
 
-/// Lays out squares of cell world units around the entity that answers to target, as long as the middle of a square is within reach of it; each square holds one thing (a Choice of this Scatter, by its tag) with chance, placed at random inside it where it has room. Squares further than forget are forgotten, with what they hold (and the parts of it). Nothing is laid within clear of the Scatter's own Position (where the traveller arrives). seed makes the world; laid counts the squares laid so far (each draws its own numbers from it, so a square laid again is another).
+/// Lays out squares of cell world units around the entity that answers to target, as long as the middle of a square is within reach of it; each square holds one thing (a Choice of this Scatter, by its tag) with chance, placed at random inside it where it has room. Squares further than forget are forgotten, with what they hold (and the parts of it), and so is every thing of this Scatter further than forget (one put there by hand too). Nothing is laid within clear of the Scatter's own Position (where the traveller arrives); with at_target, the Scatter first moves to where its target is (the traveller comes from elsewhere). seed makes the world; laid counts the squares laid so far (each draws its own numbers from it, so a square laid again is another).
 struct Scatter {
     std::uint32_t target = 0U;
     float cell = 2000.0F;
@@ -19,6 +19,7 @@ struct Scatter {
     float forget = 9000.0F;
     float chance = 0.5F;
     float clear = 0.0F;
+    bool at_target = false;
     std::uint32_t seed = 0U;
     std::uint32_t laid = 0U;
 
@@ -29,6 +30,7 @@ struct Scatter {
         hasher.add(forget);
         hasher.add(chance);
         hasher.add(clear);
+        hasher.add(at_target);
         hasher.add(seed);
         hasher.add(laid);
     }
@@ -59,7 +61,7 @@ struct Choice {
     [[nodiscard]] friend bool operator==(const Choice&, const Choice&) = default;
 };
 
-/// A thing laid by a Scatter: the prefab of a Choice has it, and the Scatter sets it: the square it is in (x, y), the Scatter's tag (scatter) and its room. It goes when its square is forgotten.
+/// A thing of a Scatter (the one that answers to scatter): the prefab of a Choice has it, and the Scatter sets it: the square it is in (x, y) and its room. It goes when its square is forgotten, or when it is further than the Scatter's forget from its target. A thing put there by hand can have one: it is kept apart from what is laid (its room), and forgotten the same way.
 struct Placed {
     std::uint32_t scatter = 0U;
     std::int64_t x = 0LL;

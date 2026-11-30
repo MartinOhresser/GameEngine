@@ -30,6 +30,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.chance = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "clear") {
             component.clear = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "at_target") {
+            component.at_target = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "seed") {
             component.seed = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "laid") {
@@ -62,6 +64,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "clear") {
         return ::ge::app::Scalar{static_cast<double>(component->clear)};
+    }
+    if (field == "at_target") {
+        return ::ge::app::Scalar{static_cast<bool>(component->at_target)};
     }
     if (field == "seed") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->seed)};
@@ -103,6 +108,10 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->clear = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "at_target") {
+        component->at_target = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     if (field == "seed") {
         component->seed = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
@@ -114,7 +123,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 8> component_0_fields{{{"target", "u32", "tag", false}, {"cell", "f32", "", false}, {"reach", "f32", "", false}, {"forget", "f32", "", false}, {"chance", "f32", "", false}, {"clear", "f32", "", false}, {"seed", "u32", "", false}, {"laid", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 9> component_0_fields{{{"target", "u32", "tag", false}, {"cell", "f32", "", false}, {"reach", "f32", "", false}, {"forget", "f32", "", false}, {"chance", "f32", "", false}, {"clear", "f32", "", false}, {"at_target", "bool", "", false}, {"seed", "u32", "", false}, {"laid", "u32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

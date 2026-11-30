@@ -144,3 +144,32 @@ TEST_CASE("scatter2d: a Choice can give each thing its own number, whole between
         });
     CHECK(varied);
 }
+
+TEST_CASE("scatter2d: with at_target the clear zone is where the traveller starts") {
+    World world;
+    world.app.world().get<transform2d::Position>(world.traveller)->x = 3000.0F;
+    world.app.world().get<scatter2d::Scatter>(world.sower)->at_target = true;
+    world.app.run_frames(3);
+    CHECK(world.app.world().get<transform2d::Position>(world.sower)->x == 3000.0F);
+    const auto things = world.things();
+    CHECK(!things.empty());
+    for (const auto& at : things) {
+        CHECK(std::hypot(at.x - 3000.0F, at.y) >= 70.0F);
+    }
+}
+
+TEST_CASE("scatter2d: a thing put by hand is kept apart, and forgotten once far") {
+    World world;
+    const Entity by_hand = world.app.world().spawn();
+    CHECK(world.app.world().insert(by_hand, transform2d::Position{200.0F, 0.0F}));
+    CHECK(world.app.world().insert(by_hand, scatter2d::Placed{sower_tag, 0, 0, 120.0F}));
+    world.app.run_frames(3);
+    for (const auto& at : world.things()) {
+        const float apart = std::hypot(at.x - 200.0F, at.y);
+        CHECK(apart == 0.0F || apart >= 140.0F); // itself, or apart from it
+    }
+    CHECK(world.app.world().is_alive(by_hand));
+    world.app.world().get<transform2d::Position>(world.traveller)->y = 600.0F;
+    world.app.run_frames(2);
+    CHECK(!world.app.world().is_alive(by_hand)); // 632 away, more than 450
+}
