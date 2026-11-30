@@ -854,6 +854,9 @@
           "terminal_speed": 1100
         },
         "camera2d.CameraTarget": {},
+        "pickup.Collector": {
+          "radius": 30
+        },
         "action_control.Controlled": {
           "speed": 240,
           "vertical": false,
@@ -7558,6 +7561,25 @@
         "spawner2d.Shooter": {
           "prefab": "fade_black",
           "action": "out_of_carbon"
+        }
+      }
+    },
+    {
+      "name": "blue",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "blue"
+        },
+        "checkpoint.Saved": {},
+        "reserve.Reserve": {
+          "kind": "blue",
+          "amount": 0,
+          "max": 1000,
+          "drain": 0
         }
       }
     },

@@ -1990,6 +1990,8 @@ def hero_entity(x, y, locked=False, falling=0):
         "collision2d.Blocked": {},
         "gravity2d.Gravity": {"y": 1800, "terminal_speed": 1100},
         "camera2d.CameraTarget": {},
+        # He gathers the clouds of blue matter he flies through.
+        "pickup.Collector": {"radius": 30},
         "action_control.Controlled": {"speed": 240, "vertical": False, "acceleration": 1600,
                                       "braking": 2400},
         # Jumping (GDD §5, D5): Space held makes a small black hole above his head that grows;
@@ -2750,6 +2752,10 @@ def reserves(matter=100, carbon=100, floor=0):
             "reserve.Reserve": {"kind": kind, "amount": amount, "max": 100, "drain": LIFE_DRAIN,
                                 "floor": floor, "empty_action": f"out_of_{kind}"},
             "spawner2d.Shooter": {"prefab": fade_prefab, "action": f"out_of_{kind}"}}))
+    # The blue matter (the Echo, D37): gathered in space, it does not wear away.
+    made.append(entity("blue", 0, 0, {
+        "tag.Tag": {"tag": "blue"}, "checkpoint.Saved": {},
+        "reserve.Reserve": {"kind": "blue", "amount": 0, "max": 1000, "drain": 0}}))
     return made + [
         bind("carbon_darkens", "carbon", "reserve.Reserve.fill", "postfx.Effects.vignette",
              0.5, 0, BASE_VIGNETTE, 1, 1.5),
@@ -4273,6 +4279,58 @@ def departure():
 # ground, the seed of its relief). Their pulls (radius + ASTEROID_ROOM) never meet.
 ASTEROIDS = [("asteroid", (2200, -1000), 360, 11), ("asteroid_2", (3800, 300), 220, 12),
              ("asteroid_3", (5200, -1600), 420, 13), ("asteroid_4", (1200, -2600), 180, 14)]
+SPACE_SEED = 2026  # the field of space around his orbit (D37: drawn again each voyage, later)
+SPACE_FIELD = (3200, 9500)  # how far from where he reaches orbit the field is laid out
+PLANETS_ROUND = 3  # big round planets (the flat ones have their own scenes, later)
+GENERATED_ASTEROIDS = 14
+BLUE_CLOUDS = 12  # clouds of blue matter (the Echo, GDD) in the void, gathered flying through
+BLUE_CLOUD_AMOUNT = 8
+BLUE_CRYSTAL_AMOUNT = 6  # what one blue crystal holds
+BLUE = (90, 150, 255)  # the first colour he meets: visible before he has the Blue (D37)
+
+
+def reach_of(radius):
+    """How far above its ground a round world pulls, and how hard: as its size (3 times its
+    radius, up to 0.8 radius above it) for an asteroid, capped for a planet, so that a full jump
+    always gets away (two times pull times room under the full jump's speed squared)."""
+    return min(ASTEROID_ROOM * radius, 500), min(ASTEROID_PULL * radius, 900)
+
+
+def space_field():
+    """The worlds and clouds of space, laid out at random from SPACE_SEED around where he
+    reaches orbit, apart from each other (their pulls never meet) and from the hand-placed
+    ones: (asteroids and planets as (tag, at, radius, seed, crystals), blue clouds as (x, y))."""
+    rng = np.random.default_rng(SPACE_SEED)
+    worlds = [(tag, at, radius, seed, 0) for tag, at, radius, seed in ASTEROIDS]
+    taken = [(at, radius + reach_of(radius)[0]) for _, at, radius, *_ in worlds]
+    made = []
+
+    def place(radius, room):
+        for _ in range(400):
+            angle = float(rng.uniform(0, 2 * math.pi))
+            far = float(rng.uniform(*SPACE_FIELD))
+            at = (round(math.cos(angle) * far), round(math.sin(angle) * far))
+            if all(math.dist(at, other) > room + other_room + 300 for other, other_room in taken):
+                taken.append((at, room))
+                return at
+        return None
+
+    for index in range(PLANETS_ROUND + GENERATED_ASTEROIDS):
+        planet = index < PLANETS_ROUND
+        radius = round(float(rng.uniform(900, 1300) if planet else rng.uniform(160, 430)))
+        at = place(radius, radius + reach_of(radius)[0])
+        if at is None:
+            continue
+        crystals = int(rng.integers(4, 7)) if planet or rng.uniform() < 0.35 else 0
+        tag = f"planet_{index + 1}" if planet else f"asteroid_{index + 5 - PLANETS_ROUND}"
+        made.append((tag, at, radius, 100 + index, crystals))
+    clouds = []
+    for _ in range(BLUE_CLOUDS):
+        at = place(0, 260)
+        if at is not None:
+            clouds.append(at)
+    return worlds + made, clouds
+
 # Its pull grows with its size: it reaches 0.8 radius above its ground, as hard as 3 times its
 # radius (a full jump gets away from all of them, a smaller one not). Dug, it pulls less, as the
 # square root of what is left of it; under a quarter left, not at all.
@@ -4286,13 +4344,67 @@ WANDERING_REACH = 520  # they pull him from this far
 WANDERING_PULL = 500  # at their heart: near it, he cannot fly out any more (he flies at 260)
 WANDERING_SIZE = 150  # the picture of their black hole
 WANDERING_MATTER = 40  # what he gets from one he swallows
+WORLDS, CLOUDS = space_field()  # (after the sizes of the pulls)
 SPACE_BOX = 40  # his box in space: square, since it does not turn with him (T23)
 # His picture, lifted so that his feet stay at the bottom of that box (feet 42 under his middle).
 SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
 
 
 
-def one_asteroid(tag, at, radius, seed):
+def blue_crystals(tag, half, radius, count, seed):
+    """Blue crystals half in the ground of a round world, spread around it: the harvest (or a
+    black hole) swallows them one by one, each holding blue matter. They stand out of the ground
+    (turned with it), glowing blue."""
+    rng = np.random.default_rng(seed)
+    made = []
+    for index in range(count):
+        angle = float(rng.uniform(0, 2 * math.pi))
+        size = round(float(rng.uniform(30, 46)))
+        out = radius + size * 0.18  # half in the ground
+        made.append(entity(f"{tag}_blue_{index}", -100000, -100000, {
+            "sprite2d.Sprite": {"atlas": "crystal", "width": size, "height": size,
+                                "layer": LAYERS["hero"] - 3, "unlit": True,
+                                "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
+            # Standing out of the ground: its foot toward the middle of its world.
+            "transform2d.Rotation": {"angle": round(math.degrees(math.atan2(
+                math.cos(angle), -math.sin(angle))), 1)},
+            "follow2d.Follow": {"target": tag, "offset_x": round(half + out * math.cos(angle), 1),
+                                "offset_y": round(half + out * math.sin(angle), 1),
+                                "stiffness": 1},
+            "collision2d.Collider": {"width": 20, "height": 20, "layer": ["rock"], "mask": []},
+            "attractor2d.Absorbable": {"mass": 10},
+            "reserve.Yield": {"kind": "blue", "amount": BLUE_CRYSTAL_AMOUNT},
+            "light2d.Light": {"radius": 110, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2],
+                              "intensity": 0.55, "flicker": 0.15, "flicker_speed": 1.2}}))
+    return made
+
+
+def blue_clouds():
+    """Clouds of blue matter in the void: he gathers one flying through it (pickup), and it is
+    gone. Far from everything during the tutorial, set where they are as he reaches orbit."""
+    made = []
+    for index, at in enumerate(CLOUDS):
+        made += [
+            entity(f"blue_cloud_{index}", -100000, -100000, {
+                "tag.Tag": {"tag": f"blue_cloud_{index}"},
+                "sprite2d.Sprite": {"atlas": "clouds", "frame": index % 4, "width": 420,
+                                    "height": 420, "layer": LAYERS["hero"] - 4, "unlit": True,
+                                    "additive": True, "alpha": 170, "red": BLUE[0],
+                                    "green": BLUE[1], "blue": BLUE[2]},
+                "transform2d.Rotation": {"angle": index * 47 % 360},
+                "light2d.Light": {"radius": 260, "red": BLUE[0], "green": BLUE[1],
+                                  "blue": BLUE[2], "intensity": 0.45},
+                "pickup.Pickup": {"kind": "blue", "value": BLUE_CLOUD_AMOUNT, "radius": 130},
+                "follow2d.Follow": {"target": "hero", "offset_x": at[0], "offset_y": at[1],
+                                    "stiffness": 0}}),
+            on(f"blue_cloud_{index}_follows", "departure_done", f"blue_cloud_{index}",
+               "follow2d.Follow.stiffness", 1),
+            on(f"blue_cloud_{index}_stays", "in_orbit", f"blue_cloud_{index}",
+               "follow2d.Follow.stiffness", 0)]
+    return made
+
+
+def one_asteroid(tag, at, radius, seed, crystals=0):
     """A round ground and its well. Far from everything during the tutorial; once he is out of
     the atmosphere it follows him, too far to be reached, and stays where it is as he reaches
     orbit."""
@@ -4307,15 +4419,15 @@ def one_asteroid(tag, at, radius, seed):
     core = entity(f"{tag}_core", -100000, -100000, {
         "tag.Tag": {"tag": f"{tag}_core"},
         "follow2d.Follow": {"target": tag, "offset_x": half, "offset_y": half, "stiffness": 1},
-        "gravity2d.Well": {"strength": ASTEROID_PULL * radius,
-                           "reach": radius * (1 + ASTEROID_ROOM)},
+        "gravity2d.Well": {"strength": reach_of(radius)[1],
+                           "reach": radius + reach_of(radius)[0]},
         "light2d.Light": {"radius": radius * 1.6, "red": 200, "green": 210, "blue": 230,
                           "intensity": 0.35}})
     cells = math.pi * (radius / TERRAIN_CELL) ** 2  # about, at first
     pull = bind(f"{tag}_pulls_as_big", tag, "terrain2d.Terrain.solid_cells",
-                "gravity2d.Well.strength", cells * ASTEROID_LEFT, cells, 0, ASTEROID_PULL * radius,
+                "gravity2d.Well.strength", cells * ASTEROID_LEFT, cells, 0, reach_of(radius)[1],
                 0.5, onto=f"{tag}_core")
-    return [rock, core, pull,
+    return [rock, core, pull] + blue_crystals(tag, half, radius, crystals, seed) + [
             on(f"{tag}_follows", "departure_done", tag, "follow2d.Follow.stiffness", 1),
             on(f"{tag}_stays", "in_orbit", tag, "follow2d.Follow.stiffness", 0)]
 
@@ -4324,10 +4436,12 @@ def wandering_holes():
     """Black holes drifting between the asteroids. He is one himself: they pull him in, and as he
     reaches the heart of one he swallows it: it shrinks away, and its matter is his."""
     made = []
-    for tag, at, drift in WANDERING_HOLES:
+    for index, (tag, at, drift) in enumerate(WANDERING_HOLES):
         absorbed = f"{tag}_absorbed"
         made += [
-            entity(tag, -100000, -100000, {
+            # Waiting far from the rest (the crystals wait where the worlds do: it would eat
+            # them), until it is set in space.
+            entity(tag, 100000 + 5000 * index, 100000, {
                 "tag.Tag": {"tag": tag},
                 "transform2d.Velocity": {"x": drift[0], "y": drift[1]},
                 "sprite2d.Sprite": {"atlas": "black_hole", "width": WANDERING_SIZE,
@@ -4376,9 +4490,9 @@ def asteroid():
     """The asteroids, their wells, the black holes between them, and the rules that turn his flight into a walk on it (his own
     down toward its middle, the camera turning with him) and back once he jumps away."""
     rocks = []
-    for tag, at, radius, seed in ASTEROIDS:
-        rocks += one_asteroid(tag, at, radius, seed)
-    rocks += wandering_holes()
+    for tag, at, radius, seed, crystals in WORLDS:
+        rocks += one_asteroid(tag, at, radius, seed, crystals)
+    rocks += wandering_holes() + blue_clouds()
     landed = [
         # On it: he walks along its ground and jumps away from it, the sides of his box his own.
         ("lands_walks", "action_control.Controlled.vertical", 0),
@@ -4957,7 +5071,8 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "keeper", "title_load_game", "title_load_game_label", "options", "controls",
         "resume_cover", "skip_cover", *[f"setting_{key}" for key, *_ in OPTIONS], "music", "ambience",
         *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums", "space_music"]
-TAGS += ([tag for tag, *_ in ASTEROIDS] + [f"{tag}_core" for tag, *_ in ASTEROIDS] +
+TAGS += ["blue"] + [f"blue_cloud_{index}" for index in range(len(CLOUDS))]
+TAGS += ([tag for tag, *_ in WORLDS] + [f"{tag}_core" for tag, *_ in WORLDS] +
          [tag for tag, *_ in WANDERING_HOLES])
 TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
          [f"glow_{index}" for index in range(GLOW_COUNT)] +
@@ -4973,7 +5088,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed"]
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered"]
 
 
 def write_manifest():
@@ -4990,12 +5105,12 @@ def write_manifest():
             "jump", "tag", "terrain2d", "reserve", "bind", "postfx", "aim2d", "loadout",
             "follow2d", "attractor2d", "sketch2d", "area2d", "toggle", "rules", "checkpoint",
             "spawner2d", "bounds2d", "tween2d", "phase", "text2d", "particles2d",
-            "scene_switch", "ui", "host", "settings", "sound"],
+            "scene_switch", "ui", "host", "settings", "sound", "pickup"],
         "lists": {
             "action": ACTIONS,
             "layer": ["hero", "ground", "rock", "barrier", "back"],
             "tag": TAGS,
-            "resource": ["matter", "carbon"],
+            "resource": ["matter", "carbon", "blue"],
             "point": ["hand_white", "hand_black"],
             "phase": STEPS,
             "ability": POWERS,
