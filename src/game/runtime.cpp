@@ -1,5 +1,6 @@
 #include "ge/game/runtime.hpp"
 
+#include "ge/app/fields.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/settings.hpp"
 #include "ge/app/spawn.hpp"
@@ -222,21 +223,102 @@ void put(app::App& app, ecs::Entity entity, std::string_view component,
 
 } // namespace
 
+namespace {
+
+/// The parts of a prefab: its own, else its base's (the nearest that has some).
+const std::vector<std::vector<ComponentData>>* parts_of(const Game& game, std::string_view name) {
+    std::size_t hops = 0;
+    for (const PrefabData* step = game.find_prefab(name);
+         step != nullptr && hops <= game.prefabs.size(); step = game.find_prefab(step->extends)) {
+        if (!step->parts.empty()) {
+            return &step->parts;
+        }
+        hops += 1;
+    }
+    return nullptr;
+}
+
+/// A number of a component of a game file (0 when it is not there).
+double number_of(const std::vector<ComponentData>& components, std::string_view component,
+                 std::string_view field) {
+    for (const ComponentData& data : components) {
+        if (data.name == component) {
+            const json::Value* value = data.fields.find(std::string(field));
+            return value != nullptr && value->is_number() ? value->as_real() : 0.0;
+        }
+    }
+    return 0.0;
+}
+
+void insert_all(app::App& app, const Game& game, ecs::Entity entity,
+                const std::vector<ComponentData>& components) {
+    for (const ComponentData& component : components) {
+        const app::ComponentInfo* info = find_component_info(app, component.name);
+        if (info != nullptr && info->insert != nullptr) {
+            info->insert(app.world(), entity, to_fields(game, *info, component.fields));
+        }
+    }
+}
+
+/// The parts of a new entity: each owned by it, placed by its own Position from it.
+std::vector<ecs::Entity> spawn_parts(app::App& app, const Game& game, std::string_view prefab,
+                                     ecs::Entity owner, float x, float y) {
+    std::vector<ecs::Entity> made;
+    const auto* parts = parts_of(game, prefab);
+    if (parts == nullptr) {
+        return made;
+    }
+    for (const std::vector<ComponentData>& part : *parts) {
+        const ecs::Entity entity = app.world().spawn();
+        insert_all(app, game, entity, part);
+        put(app, entity, "transform2d.Position",
+            {app::FieldValue{"x",
+                             static_cast<double>(x) + number_of(part, "transform2d.Position", "x")},
+             app::FieldValue{"y", static_cast<double>(y) +
+                                      number_of(part, "transform2d.Position", "y")}});
+        put(app, entity, "transform2d.Owner",
+            {app::FieldValue{"entity", static_cast<std::int64_t>(owner.to_link())}});
+        made.push_back(entity);
+    }
+    return made;
+}
+
+/// The fields a request sets, on each entity that has them.
+void set_fields(app::App& app, const app::SpawnRequest& request,
+                const std::vector<ecs::Entity>& entities) {
+    const auto* table = app.world().resource<app::FieldTable>();
+    if (table == nullptr) {
+        return;
+    }
+    for (const auto& [index, value] : request.fields) {
+        if (index >= table->entries.size() || table->entries[index].component == nullptr ||
+            table->entries[index].component->write == nullptr) {
+            continue;
+        }
+        const app::FieldEntry& field = table->entries[index];
+        for (const ecs::Entity entity : entities) {
+            static_cast<void>(
+                field.component->write(app.world(), entity, field.field, app::Scalar{value}));
+        }
+    }
+}
+
+} // namespace
+
 void spawn_prefab(app::App& app, const Game& game, const app::SpawnRequest& request) {
     const std::vector<std::string> names = game.ref_names("prefab");
     if (request.prefab >= names.size()) {
         return; // validated games only name prefabs that exist
     }
     const ecs::Entity entity = app.world().spawn();
-    for (const ComponentData& component : resolve_components(game, names[request.prefab], {})) {
-        const app::ComponentInfo* info = find_component_info(app, component.name);
-        if (info != nullptr && info->insert != nullptr) {
-            info->insert(app.world(), entity, to_fields(game, *info, component.fields));
-        }
-    }
+    insert_all(app, game, entity, resolve_components(game, names[request.prefab], {}));
     put(app, entity, "transform2d.Position",
         {app::FieldValue{"x", static_cast<double>(request.x)},
          app::FieldValue{"y", static_cast<double>(request.y)}});
+    std::vector<ecs::Entity> all =
+        spawn_parts(app, game, names[request.prefab], entity, request.x, request.y);
+    all.insert(all.begin(), entity);
+    set_fields(app, request, all);
     if (request.owner != 0U) {
         put(app, entity, "transform2d.Owner",
             {app::FieldValue{"entity", static_cast<std::int64_t>(request.owner)}});

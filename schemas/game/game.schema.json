@@ -67,6 +67,7 @@
           "records",
           "reserve",
           "rules",
+          "scatter2d",
           "scene_switch",
           "screen_wrap",
           "settings",
@@ -326,6 +327,11 @@
           "additionalProperties": false
         },
         "rules": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "scatter2d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

@@ -27,6 +27,10 @@ struct PrefabData {
     std::string name;
     std::string extends;
     std::vector<ComponentData> components;
+    /// `"parts": [{"components": {...}}, ...]`: more entities made with it, each owned by it
+    /// (`transform2d.Owner`), placed by its own Position from the prefab's (the back wall of a
+    /// world, its well, the crystals on it). A prefab without parts takes its base's.
+    std::vector<std::vector<ComponentData>> parts;
 };
 
 /// One entity of a scene: optionally built from a prefab, then adjusted by its own components.
