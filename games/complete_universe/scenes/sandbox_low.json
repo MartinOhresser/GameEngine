@@ -4029,6 +4029,121 @@
       }
     },
     {
+      "name": "blue_bubble",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "blue_bubble"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "inventory",
+          "frame": 1,
+          "width": 0,
+          "height": 0,
+          "alpha": 0,
+          "layer": 16,
+          "unlit": true,
+          "red": 90,
+          "green": 150,
+          "blue": 255
+        },
+        "transform2d.Scale": {
+          "factor": 1
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": 0,
+          "offset_y": -10,
+          "stiffness": 0.6,
+          "wave_y": 3,
+          "wave_period": 2.6
+        }
+      }
+    },
+    {
+      "name": "blue_bubble_offset_y",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "follow2d.Follow.offset_y",
+          "onto": "blue_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": -10,
+          "out_high": -128,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "blue_bubble_width",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.width",
+          "onto": "blue_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 8,
+          "out_high": 64,
+          "power": 0.7
+        }
+      }
+    },
+    {
+      "name": "blue_bubble_height",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.height",
+          "onto": "blue_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 8,
+          "out_high": 64,
+          "power": 0.7
+        }
+      }
+    },
+    {
+      "name": "blue_bubble_alpha",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "blue_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "power": 0.5
+        }
+      }
+    },
+    {
+      "name": "blue_fills",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "blue",
+          "target": "transform2d.Scale.factor",
+          "onto": "blue_bubble",
+          "low": 0,
+          "high": 100,
+          "out_low": 0.15,
+          "out_high": 1,
+          "power": 0.5
+        }
+      }
+    },
+    {
       "name": "jump_hole",
       "components": {
         "transform2d.Position": {

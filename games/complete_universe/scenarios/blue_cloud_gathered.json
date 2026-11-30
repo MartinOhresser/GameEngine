@@ -1,6 +1,7 @@
 // Blue matter (D37): F9, the departure, the steps of space passed; he flies up to the
 // nearest cloud of blue matter and gathers it as he goes through: it is gone, and the blue
-// reserve holds what it held.
+// reserve holds what it held. The first blue he gathers, his inventory opens a moment on its new
+// bubble (a new matter), then closes.
 {
   "schema_version": 1,
   "name": "blue_cloud_gathered",
@@ -39,5 +40,7 @@
     "blue.reserve.Reserve.amount == 8",
     "blue_cloud_5 gone",
     "blue_cloud_4 alive",
+    { "at": 2080, "check": "inventory.toggle.Toggle.on == true" },  // shown a moment
+    "inventory.toggle.Toggle.on == false",
   ],
 }

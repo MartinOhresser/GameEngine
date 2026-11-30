@@ -69,14 +69,22 @@ void turn_towards(Follow& follow, float x, float y, float most) {
 
 /// How fast the target goes, and the way it last went (kept while it stands still), or the way
 /// the actions point; turned round at most way_turn degrees a second.
-void track_way(const ecs::World& world, ecs::Entity target, Follow& follow, float step) {
+void track_way(const ecs::World& world, const tag::Tagged& tagged, ecs::Entity target,
+               Follow& follow, float step) {
     constexpr float still = 1.0F;
     constexpr float pointing = 0.2F;
     const auto* velocity = world.get<transform2d::Velocity>(target);
     follow.speed = velocity == nullptr ? 0.0F : std::hypot(velocity->x, velocity->y);
     float x = 0.0F;
     float y = 0.0F;
-    if (follow.way_x != no_action || follow.way_y != no_action) {
+    const ecs::Entity goal =
+        follow.toward == no_action ? ecs::Entity{} : tagged.find(follow.toward);
+    const auto* from = world.get<transform2d::Position>(target);
+    const auto* to = goal.is_null() ? nullptr : world.get<transform2d::Position>(goal);
+    if (from != nullptr && to != nullptr) {
+        x = to->x - from->x;
+        y = to->y - from->y;
+    } else if (follow.way_x != no_action || follow.way_y != no_action) {
         x = action_value(world, follow.way_x);
         y = action_value(world, follow.way_y);
     } else if (velocity != nullptr) {
@@ -173,7 +181,7 @@ void follow(ecs::World& world) {
             float offset_x = 0.0F;
             float offset_y = 0.0F;
             offset_of(world, target, follow, offset_x, offset_y);
-            track_way(world, target, follow, step);
+            track_way(world, tagged, target, follow, step);
             float aim_x = place->x + offset_x + follow.ahead * follow.dir_x;
             float aim_y = place->y + offset_y + follow.ahead * follow.dir_y;
             if (follow.wave_period > 0.0F && (follow.wave_x != 0.0F || follow.wave_y != 0.0F)) {

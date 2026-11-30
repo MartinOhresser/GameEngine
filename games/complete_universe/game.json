@@ -169,6 +169,8 @@
       "jump_finished",
       "lands",
       "leaves",
+      "first_blue",
+      "blue_calls",
       "wandering_hole_absorbed",
       "wandering_hole_2_absorbed"
     ],
@@ -407,6 +409,9 @@
       "jump_hole_hums",
       "space_music",
       "blue",
+      "blue_bubble",
+      "observatory",
+      "blue_guide",
       "blue_cloud_0",
       "blue_cloud_1",
       "blue_cloud_2",
