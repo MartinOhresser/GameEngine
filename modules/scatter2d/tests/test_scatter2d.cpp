@@ -166,7 +166,8 @@ TEST_CASE("scatter2d: a thing put by hand is kept apart, and forgotten once far"
     world.app.run_frames(3);
     for (const auto& at : world.things()) {
         const float apart = std::hypot(at.x - 200.0F, at.y);
-        CHECK(apart == 0.0F || apart >= 140.0F); // itself, or apart from it
+        const bool kept_apart = apart == 0.0F || apart >= 140.0F; // itself, or apart from it
+        CHECK(kept_apart);
     }
     CHECK(world.app.world().is_alive(by_hand));
     world.app.world().get<transform2d::Position>(world.traveller)->y = 600.0F;
