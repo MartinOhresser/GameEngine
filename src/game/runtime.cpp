@@ -9,6 +9,9 @@
 
 #include <algorithm>
 #include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace ge::game {
 
@@ -146,6 +149,39 @@ ecs::Entity SetupResult::find(std::string_view name) const {
     return found == named.end() ? ecs::Entity{} : found->second;
 }
 
+namespace {
+
+std::vector<ecs::Entity> spawn_parts(app::App& app, const Game& game, std::string_view prefab,
+                                     ecs::Entity owner, float x, float y);
+
+/// The names of the entities there before a scene is made: those kept from the previous scene
+/// (`scene_switch.Persistent`). Each stands in for the new scene's entity of the same name (the
+/// player carried from a level to the next, while the level played on its own has one).
+std::vector<std::string> kept_names(const app::App& app, const app::EntityNames* names) {
+    std::vector<std::string> kept;
+    if (names != nullptr) {
+        for (const auto& [name, entity] : names->all()) {
+            if (app.world().is_alive(entity)) {
+                kept.push_back(name);
+            }
+        }
+    }
+    return kept;
+}
+
+/// Where an entity is (its `transform2d.Position`, nothing when the game does not use it).
+std::pair<float, float> position_of(const app::App& app, ecs::Entity entity) {
+    const app::ComponentInfo* info = find_component_info(app, "transform2d.Position");
+    if (info == nullptr || info->read == nullptr) {
+        return {0.0F, 0.0F};
+    }
+    const auto x = info->read(app.world(), entity, "x");
+    const auto y = info->read(app.world(), entity, "y");
+    return {x ? app::scalar_as<float>(*x) : 0.0F, y ? app::scalar_as<float>(*y) : 0.0F};
+}
+
+} // namespace
+
 SetupResult spawn_scene(app::App& app, const Game& game, std::string_view scene_name) {
     SetupResult result;
     const SceneData* scene = game.find_scene(scene_name);
@@ -153,7 +189,12 @@ SetupResult spawn_scene(app::App& app, const Game& game, std::string_view scene_
         result.problems.push_back("no scene named '" + std::string(scene_name) + "'");
         return result;
     }
+    auto* names = app.world().resource<app::EntityNames>();
+    const std::vector<std::string> kept = kept_names(app, names);
     for (const EntityData& data : scene->entities) {
+        if (!data.name.empty() && std::find(kept.begin(), kept.end(), data.name) != kept.end()) {
+            continue;
+        }
         const ecs::Entity entity = app.world().spawn();
         for (const ComponentData& component :
              resolve_components(game, data.prefab, data.components)) {
@@ -168,9 +209,13 @@ SetupResult spawn_scene(app::App& app, const Game& game, std::string_view scene_
         }
         if (!data.name.empty()) {
             result.named.emplace_back(data.name, entity);
-            if (auto* names = app.world().resource<app::EntityNames>(); names != nullptr) {
+            if (names != nullptr) {
                 names->set(data.name, entity);
             }
+        }
+        if (!data.prefab.empty()) {
+            const auto [x, y] = position_of(app, entity);
+            static_cast<void>(spawn_parts(app, game, data.prefab, entity, x, y));
         }
     }
     return result;

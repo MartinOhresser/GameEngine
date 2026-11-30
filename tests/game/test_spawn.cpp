@@ -235,3 +235,44 @@ TEST_CASE("spawn: parts must be objects with components") {
         "components": {}, "parts": [{"stuff": 1}]})";
     CHECK(!load(files).ok());
 }
+
+TEST_CASE("spawn: an entity of a scene made from a prefab gets its parts too") {
+    Files files = with_parts();
+    files["g/scenes/a.json"] = R"({"schema_version": 1, "name": "a", "entities": [
+        {"name": "one", "prefab": "pair", "components": {"transform2d.Position": {"x": 50}}}]})";
+    const auto loaded = load(files);
+    REQUIRE(loaded.ok());
+    ge::app::App app;
+    REQUIRE(ge::game::setup_game(app, loaded.game, linked).ok());
+    const auto entities = app.world().entities();
+    REQUIRE(entities.size() == 3U);
+    CHECK(app.world().get<transform2d::Position>(entities[1])->x == 60.0F);
+    CHECK(app.world().get<transform2d::Owner>(entities[2])->entity == entities[0].to_link());
+}
+
+TEST_CASE("spawn: a kept entity stands in for the new scene's entity of the same name") {
+    Files files = sample();
+    files["g/scenes/a.json"] = R"({"schema_version": 1, "name": "a", "entities": [
+        {"name": "player", "components": {"transform2d.Position": {"x": 7},
+                                          "scene_switch.Persistent": {}}},
+        {"name": "door", "components": {"transform2d.Position": {"x": 1}}}]})";
+    files["g/scenes/b.json"] = R"({"schema_version": 1, "name": "b", "entities": [
+        {"name": "player", "components": {"transform2d.Position": {"x": 99}}},
+        {"name": "door", "components": {"transform2d.Position": {"x": 2}}}]})";
+    const auto loaded = load(files);
+    REQUIRE(loaded.ok());
+    ge::app::App app;
+    REQUIRE(ge::game::setup_game(app, loaded.game, linked).ok());
+    app.world().get<transform2d::Position>(app.world().entities()[0])->x = 8.0F;
+    ge::game::change_scene(app, loaded.game, 1);
+    const auto entities = app.world().entities();
+    REQUIRE(entities.size() == 2U); // the kept player and the new door, no second player
+    float player = 0.0F;
+    float door = 0.0F;
+    for (const auto entity : entities) {
+        const float x = app.world().get<transform2d::Position>(entity)->x;
+        (app.world().has<ge::mod::scene_switch::Persistent>(entity) ? player : door) = x;
+    }
+    CHECK(player == 8.0F);
+    CHECK(door == 2.0F);
+}
