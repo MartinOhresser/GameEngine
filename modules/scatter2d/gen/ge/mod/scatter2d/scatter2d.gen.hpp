@@ -11,7 +11,7 @@
 
 namespace ge::mod::scatter2d {
 
-/// Lays out squares of cell world units around the entity that answers to target, as long as the middle of a square is within reach of it; each square holds one thing (a Choice of this Scatter, by its tag) with chance, placed at random inside it where it has room. Squares further than forget are forgotten, with what they hold (and the parts of it), and so is every thing of this Scatter further than forget (one put there by hand too). Nothing is laid within clear of the Scatter's own Position (where the traveller arrives); with at_target, the Scatter first moves to where its target is (the traveller comes from elsewhere). seed makes the world; laid counts the squares laid so far (each draws its own numbers from it, so a square laid again is another).
+/// Lays out squares of cell world units around the entity that answers to target, as long as the middle of a square is within reach of it; each square holds one thing (a Choice of this Scatter, by its tag) with chance, placed at random inside it where it has room. Squares further than forget are forgotten, with what they hold (and the parts of it), and so is every thing of this Scatter further than forget (one put there by hand too). Nothing is laid within clear of the Scatter's own Position (where the traveller arrives); with at_target, the Scatter first moves to where its target is whenever it has no square (it starts, or it was kept from a scene to the next while its squares were not: the traveller comes from elsewhere). seed makes the world; laid counts the squares laid so far (each draws its own numbers from it, so a square laid again is another).
 struct Scatter {
     std::uint32_t target = 0U;
     float cell = 2000.0F;

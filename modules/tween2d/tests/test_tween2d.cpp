@@ -257,6 +257,27 @@ TEST_CASE("tween2d: a Track plays a number along its keys, from an action, then 
     play_three_keys(app, camera, player);
 }
 
+TEST_CASE("tween2d: a Track that lets go writes nothing once played: the number is free") {
+    ge::app::App app = game();
+    tween2d::Track track;
+    track.field = field_index(app, "transform2d.Position.x");
+    track.smooth = false;
+    track.let_go = true;
+    track.keys = 2U;
+    track.t0 = 0U;
+    track.v0 = 30.0F;
+    track.t1 = 1U;
+    track.v1 = 30.0F;
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform2d::Position{}));
+    CHECK(app.world().insert(entity, track));
+    app.run_frames(3);
+    CHECK(x_of(app, entity) == 30.0F); // set as it starts
+    app.world().get<transform2d::Position>(entity)->x = 70.0F;
+    app.run_frames(3);
+    CHECK(x_of(app, entity) == 70.0F); // and left alone (without let_go, it stays at 30)
+}
+
 TEST_CASE("tween2d: a looping Track starts again from its first key, for ever") {
     ge::app::App app = game();
     tween2d::Track track;

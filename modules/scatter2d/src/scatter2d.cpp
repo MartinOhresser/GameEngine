@@ -171,7 +171,15 @@ void forget_far(ecs::World& world, const Sower& sower, float x, float y) {
     });
 }
 
-/// The first time a Scatter with at_target lays, it moves to its target: its clear zone is
+/// Whether a Scatter has laid squares that are still there.
+bool has_squares(ecs::World& world, std::uint32_t tag) {
+    bool found = false;
+    world.each<const Square>(
+        [&](ecs::Entity, const Square& square) { found = found || square.scatter == tag; });
+    return found;
+}
+
+/// When a Scatter with at_target has no square, it moves to its target: its clear zone is
 /// where the traveller starts.
 void start_at(ecs::World& world, Sower& sower, float x, float y) {
     sower.home_x = x;
@@ -272,7 +280,7 @@ void lay(ecs::World& world) {
         }
         const float x = at->x;
         const float y = at->y;
-        if (sower.scatter->at_target && sower.scatter->laid == 0U) {
+        if (sower.scatter->at_target && !has_squares(world, sower.tag)) {
             start_at(world, sower, x, y);
         }
         forget_far(world, sower, x, y);

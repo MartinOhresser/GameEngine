@@ -1219,7 +1219,7 @@ PLANET_TURN, PLANET_TILT = 0.0, -0.3  # how the planet is turned: a land at its 
 PLANET_LIGHT = np.array([-0.55, -0.6, 0.58]) / np.linalg.norm([-0.55, -0.6, 0.58])
 
 
-def planet_at(nx, ny, detail=7):
+def planet_at(nx, ny, detail=7, blue=False):
     """The planet of the tutorial seen from space, at the points (nx, ny) of its disc (-1 to 1,
     any resolution): in black and white, seas dark and smooth, lands grey with mountain ridges,
     ice at its poles, swirls of cloud; lit from the upper left, a thin bright edge of air.
@@ -1269,6 +1269,12 @@ def planet_at(nx, ny, detail=7):
     alpha = np.clip(inside + rim + air, 0, 1)
     value = np.where(r < 1, value * (1 - haze) + 215 * haze + 110 * rim, 225)
     rgb = np.dstack([value * 0.96, value * 0.99, value * 1.05])
+    if blue:
+        # Blue ore (D41): veins of blue in its lands, glowing a little on the night side too.
+        veins = value_noise(x, y, z, 320, 3.0, detail)
+        ore = (np.clip((veins - 0.6) / 0.05, 0, 1) * land * (1 - clouds) * (r < 1))[..., None]
+        tint = np.array(BLUE, dtype=np.float64) * (0.5 + 0.9 * light[..., None] ** 0.7)
+        rgb = rgb * (1 - ore * 0.85) + np.clip(tint, 0, 255) * ore * 0.85
     return rgb, alpha
 
 
@@ -1280,22 +1286,22 @@ PLANET_MARGIN = 1.2  # the picture of the whole planet: its disc and as much aga
 PLANET_NEAR_PX = 2048
 
 
-def planet():
+def planet(blue=False):
     """The whole planet, PLANET_PX wide."""
     t = ((np.arange(PLANET_PX) + 0.5) / PLANET_PX * 2 - 1) * PLANET_MARGIN
     nx, ny = np.meshgrid(t, t)
-    rgb, alpha = planet_at(nx, ny)
+    rgb, alpha = planet_at(nx, ny, blue=blue)
     return to_image(rgb, alpha)
 
 
-def planet_near():
+def planet_near(blue=False):
     """The top of the planet, PLANET_NEAR of its disc, finer: seen when it fills the screen."""
     x0, y0, x1, y1 = PLANET_NEAR
     height = round(PLANET_NEAR_PX * (y1 - y0) / (x1 - x0))
     xs = x0 + (np.arange(PLANET_NEAR_PX) + 0.5) / PLANET_NEAR_PX * (x1 - x0)
     ys = y0 + (np.arange(height) + 0.5) / height * (y1 - y0)
     nx, ny = np.meshgrid(xs, ys)
-    rgb, alpha = planet_at(nx, ny, detail=9)
+    rgb, alpha = planet_at(nx, ny, detail=9, blue=blue)
     # Its edges fade out: the whole planet, under it, shows the same there (no line).
     u = np.linspace(0, 1, PLANET_NEAR_PX)[None, :]
     v = np.linspace(0, 1, height)[:, None]
@@ -1941,7 +1947,8 @@ def bind(name, source_tag, source, target, low, high, out_low, out_high, power,
                       "power": power}}}
 
 
-def track(name, onto, field, keys, start=None, end_action=None, smooth=True, loop=False):
+def track(name, onto, field, keys, start=None, end_action=None, smooth=True, loop=False,
+          let_go=False):
     """A number of the tagged entity played along (tick, value) keys (module tween2d)."""
     made = {"field": field, "onto": onto, "smooth": smooth, "keys": len(keys)}
     for index, (tick, value) in enumerate(keys):
@@ -1953,6 +1960,8 @@ def track(name, onto, field, keys, start=None, end_action=None, smooth=True, loo
         made["end_action"] = end_action
     if loop:
         made["loop"] = True
+    if let_go:
+        made["let_go"] = True
     return {"name": name, "components": {"tween2d.Track": made}}
 
 
@@ -4333,7 +4342,8 @@ SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
 # planet is left behind for good. What he is and has comes with him (scene_switch.Persistent):
 # a scene's entity named like one kept is not made, the kept one stands in for it; played on its
 # own (the scenarios), the scene has its own.
-KEPT = ["hero", "camera", "sky", "veil", "matter", "carbon", "blue", "space_music"]
+KEPT = ["hero", "camera", "sky", "veil", "matter", "carbon", "blue", "space_music",
+        "space_field", "first_blue_watch", "blue_calls_watch"]
 SPACE_FIELD_TAG = "space_field"
 SPACE_ZOOM = 0.9 * ZOOM  # the camera in space, a little back
 SPACE_ZOOM_AT = 420  # ... reached this long after the orbit, before he can be sent to space
@@ -4349,7 +4359,7 @@ FIELD_CLEAR = 3000
 # What it lays: (prefab, radius of its ground, blue crystals, weight); a round planet, rarely.
 ASTEROID_KINDS = [("asteroid_small", 180, 0, 3), ("asteroid_medium", 300, 0, 3),
                   ("asteroid_medium_blue", 300, 4, 2), ("asteroid_big", 420, 0, 2),
-                  ("asteroid_big_blue", 420, 6, 1), ("planet_round", 1000, 6, 0.4)]
+                  ("asteroid_big_blue", 420, 6, 1)]
 BLUE_CLOUD_WEIGHT = 4
 # The first asteroids and clouds, by hand, from where he comes in: (tag, middle, radius, seed).
 ASTEROIDS = [("asteroid", (2200, -1000), 360, 11), ("asteroid_2", (3800, 300), 180, 12),
@@ -4375,7 +4385,7 @@ def set_near_him(at):
 
 def stays_there(tag):
     return track(f"{tag}_set", tag, "follow2d.Follow.stiffness", [(0, 1), (2, 1), (3, 0)],
-                 smooth=False)
+                 smooth=False, let_go=True)
 
 
 def room_of(radius):
@@ -4455,14 +4465,40 @@ def blue_cloud_prefab():
         "scatter2d.Placed": {"room": 260}}}
 
 
+
+
+# The planets (D41): seen in the background, as big as the screen and more, not landed on; nearing
+# the middle of one starts the landing (its scene). (prefab, picture, scene, weight in the field)
+# Some have blue ore (blue in their picture), not all.
+PLANET_KINDS = [("planet_far", "planet", "planet", 0.5),
+                ("planet_far_blue", "planet_blue", "planet_blue", 0.35)]
+PLANET_DISC = 3100  # its disc in space: at the camera's zoom, as big as the landing's first picture
+PLANET_ENTER = 360  # the middle reached (a square this wide): the landing starts
+
+
+def planet_far_prefab(name, atlas, scene):
+    """A planet in the field (prefab): far behind everything but the sky; he flies over it. Its
+    middle reached, the game goes to its scene."""
+    return {"schema_version": 1, "name": name, "components": {
+        "sprite2d.Sprite": {"atlas": atlas, "width": PLANET_DISC * PLANET_MARGIN,
+                            "height": PLANET_DISC * PLANET_MARGIN, "layer": LAYERS["sky"] + 10,
+                            "unlit": True},
+        "collision2d.Collider": {"width": PLANET_ENTER, "height": PLANET_ENTER,
+                                 "layer": ["planet"], "mask": ["hero"]},
+        "collision2d.Contacts": {},
+        "scene_switch.GoToScene": {"scene": scene, "touch_layers": ["hero"]},
+        "scatter2d.Placed": {"room": PLANET_DISC / 2 + 300}}}
+
+
 SPACE_PREFABS = ([asteroid_prefab(name, radius, crystals) for name, radius, crystals, _ in
-                  ASTEROID_KINDS] + [blue_cloud_prefab()])
+                  ASTEROID_KINDS] + [blue_cloud_prefab()] +
+                 [planet_far_prefab(*kind[:3]) for kind in PLANET_KINDS])
 PREFAB_LIST += SPACE_PREFABS
 
 
-def space_field():
-    """The field around him (scatter2d): asteroids, a round planet now and then, clouds of blue
-    matter, laid square by square as he goes, in every direction; forgotten far behind."""
+def space_field(first=True):
+    """The field around him (scatter2d): asteroids, clouds of blue matter, now and then a planet,
+    laid square by square as he goes, in every direction; forgotten far behind."""
     made = [entity(SPACE_FIELD_TAG, 0, 0, {
         "tag.Tag": {"tag": SPACE_FIELD_TAG},
         "scatter2d.Scatter": {"target": "hero", "cell": FIELD_CELL, "reach": FIELD_REACH,
@@ -4476,6 +4512,12 @@ def space_field():
     made.append({"name": "field_blue_cloud", "components": {"scatter2d.Choice": {
         "scatter": SPACE_FIELD_TAG, "prefab": "blue_cloud", "weight": BLUE_CLOUD_WEIGHT,
         "room": 260, "field": "sprite2d.Sprite.frame", "low": 0, "high": 3}}})
+    for name, _, _, weight in PLANET_KINDS:
+        made.append({"name": f"field_{name}", "components": {"scatter2d.Choice": {
+            "scatter": SPACE_FIELD_TAG, "prefab": name, "weight": weight,
+            "room": PLANET_DISC / 2 + 300}}})
+    if not first:
+        return made
     # By hand, near where he comes in: the first asteroids, black holes and clouds.
     for tag, at, radius, seed in ASTEROIDS:
         kind = min(ASTEROID_KINDS, key=lambda one: abs(one[1] - radius))[0]
@@ -4549,6 +4591,58 @@ def blue_call():
               start="blue_calls"),
         on("blue_guide_sparks", "blue_calls", "blue_guide", "particles2d.Emitter.rate", 14),
     ]
+
+
+def blue_called():
+    """The Observatory's light and the glow that points to it, as the blue gathered says (the
+    voyage: the call may have come before, on another voyage)."""
+    made = [item for item in blue_call() if item["name"] in ("observatory", "blue_guide",
+                                                              "observatory_set")]
+    return made + [
+        bind("observatory_lit", "blue", "reserve.Reserve.gained", "sprite2d.Sprite.alpha",
+             BLUE_CALL - 1, BLUE_CALL, 0, 255, 1, onto="observatory"),
+        bind("observatory_shines_now", "blue", "reserve.Reserve.gained", "light2d.Light.radius",
+             BLUE_CALL - 1, BLUE_CALL, 0, 1400, 1, onto="observatory"),
+        bind("blue_guide_lit", "blue", "reserve.Reserve.gained", "sprite2d.Sprite.alpha",
+             BLUE_CALL - 1, BLUE_CALL, 0, 230, 1, onto="blue_guide"),
+        bind("blue_guide_sparks_now", "blue", "reserve.Reserve.gained",
+             "particles2d.Emitter.rate", BLUE_CALL - 1, BLUE_CALL, 0, 14, 1, onto="blue_guide"),
+    ]
+
+
+def at_start(name, tag, field, value):
+    """Sets a number of an entity as the scene starts (one kept from the last scene too)."""
+    return track(name, tag, field, [(0, value), (1, value)], smooth=False, let_go=True)
+
+
+def flying():
+    """His numbers in flight (as the departure and the asteroids' rules leave them)."""
+    return [("gravity2d.Gravity.x", 0), ("gravity2d.Gravity.y", 0), ("gravity2d.Gravity.wells", 1),
+          ("gravity2d.Gravity.orient", 1), ("gravity2d.Gravity.turn", 120),
+          ("collision2d.Collider.width", SPACE_BOX), ("collision2d.Collider.height", SPACE_BOX),
+          ("sprite2d.Sprite.pivot_y", SPACE_PIVOT_Y), ("sprite2d.Animator.set", 1),
+          ("action_control.Controlled.horizontal", 1), ("action_control.Controlled.vertical", 1),
+          ("action_control.Controlled.local", 0), ("action_control.Controlled.speed", SPACE_SPEED),
+          ("action_control.Controlled.acceleration", 260),
+          ("action_control.Controlled.braking", 70),
+          ("action_control.Controlled.action_x", ACTIONS.index("move_x")),
+          ("action_control.Controlled.action_y", ACTIONS.index("move_y")),
+          ("jump.Jumper.action", ACTIONS.index("locked")), ("jump.Jumper.local", 0),
+          ("collision2d.Body.local", 0)]
+
+
+def flies_again():
+    """Back in space from a planet: he flies (and his reserves no longer wear away); the camera
+    goes back a little, free."""
+    made = [at_start(f"flies_{index}", "hero", field, value)
+            for index, (field, value) in enumerate(flying())]
+    made += [at_start(f"{kind}_kept_in_space", kind, "reserve.Reserve.drain", 0)
+             for kind in ("matter", "carbon")]
+    return made + [
+        at_start("camera_free", "camera", "camera2d.CameraFollow.bounded", 0),
+        at_start("camera_soft", "camera", "camera2d.CameraFollow.stiffness", 0.06),
+        track("camera_backs", "camera", "camera2d.Camera.zoom", [(0, ZOOM), (120, SPACE_ZOOM)],
+              let_go=True)]
 
 
 def wandering_holes():
@@ -4691,8 +4785,10 @@ def in_flight(made):
 def space_drifts():
     """The sky drifts a little as he travels, from where it is as he comes in (no jump)."""
     return [track(f"sky_drifts_{axis}", "sky", f"sprite2d.Parallax.{axis}",
-                  [(0, SKY_DRIFT), (2, SKY_DRIFT)], smooth=False) for axis in ("x", "y")] + [
-        track("sky_starts", "sky", "sprite2d.Parallax.started", [(0, 0), (2, 0)], smooth=False)]
+                  [(0, SKY_DRIFT), (2, SKY_DRIFT)], smooth=False, let_go=True)
+            for axis in ("x", "y")] + [
+        track("sky_starts", "sky", "sprite2d.Parallax.started", [(0, 0), (2, 0)], smooth=False,
+              let_go=True)]
 
 
 def space_pull():
@@ -4713,11 +4809,13 @@ def space_pull():
             spin("space_hole_turns", "space_hole", 120)]
 
 
-def space():
+def space(first=True):
     """Space (D40): the field laid as he goes, the black holes that wander, the blue matter and
-    the light it calls; he lands on what pulls him and leaves it with a full jump."""
-    made = (space_kit() + space_drifts() + space_pull() + space_field() + wandering_holes() +
-            blue_call() + asteroid_rules())
+    the light it calls; he lands on what pulls him and leaves it with a full jump. Not first
+    (the voyage, back from a planet, D41): another place, nothing set by hand; he flies again."""
+    made = (space_kit() + space_drifts() + space_pull() + space_field(first) +
+            (wandering_holes() + blue_call() if first else blue_called() + flies_again()) +
+            asteroid_rules())
     # On a round world, a point to start again from: each time he lands.
     for item in made:
         if item["name"] == "checkpoint":
@@ -5243,7 +5341,8 @@ ACTIONS = ["move_x", "move_y", "jump", "out_of_matter", "out_of_carbon", "hand_l
 for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
     if _action not in ACTIONS:
         ACTIONS.append(_action)
-ACTIONS += ["lands", "leaves", "first_blue", "blue_calls", "to_space"] + [f"{tag}_absorbed" for tag, *_ in WANDERING_HOLES]  # on an asteroid, and away from it (phase 3)
+ACTIONS += ["lands", "leaves", "first_blue", "blue_calls", "to_space", "planet_landed",
+            "planet_left"] + [f"{tag}_absorbed" for tag, *_ in WANDERING_HOLES]  # on an asteroid, and away from it (phase 3)
 TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gathers", "jump_gathers",
         "black_shines", "white_shines", "harvest_shines", "walk_shines", "jump_shines",
         *[f"text_{step}_{part}" for step in TEXTS for part in ("title", "line")],
@@ -5260,7 +5359,8 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "keeper", "title_load_game", "title_load_game_label", "options", "controls",
         "resume_cover", "skip_cover", *[f"setting_{key}" for key, *_ in OPTIONS], "music", "ambience",
         *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums", "space_music"]
-TAGS += ["blue", "blue_bubble", "observatory", "blue_guide", SPACE_FIELD_TAG]
+TAGS += ["blue", "blue_bubble", "observatory", "blue_guide", SPACE_FIELD_TAG, "planet_t",
+         "planet_near_t"]
 TAGS += ([f"blue_cloud_{index}" for index in range(len(NEAR_CLOUDS))] +
          [tag for tag, *_ in ASTEROIDS] + [tag for tag, *_ in WANDERING_HOLES])
 TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
@@ -5269,15 +5369,218 @@ TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
 ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
            "hero_curled", "orb", "black_hole", "rock", "fossil", "barrier", "harvest",
            "inventory", "plain", "font", "glow", "planet", "button", "crystal", "cave_glints",
-           "cave_far", "ore", "planet_near", "bang_rays", "bang_core", "flares", "clouds", "row"]
-SCENE_NAMES = ["title", "opening", "arrival", "tutorial", "space", "sandbox", "sandbox_low"]
+           "cave_far", "ore", "planet_near", "planet_blue", "planet_near_blue", "bang_rays", "bang_core", "flares", "clouds", "row"]
+SCENE_NAMES = ["title", "opening", "arrival", "tutorial", "space", "voyage", "planet",
+               "planet_blue", "sandbox", "sandbox_low"]
 SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_hands", "wheel",
              "hands_apart", "black_hole", "barrier_catches_rock", "harvest_sorts",
              "inventory_opens", "charged_jump", "dies_and_restarts",
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space"]
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing"]
+
+
+# A planet's scene (D41): a flat ground, wide, to dig; matter and carbon in it, blue ore when it
+# has some. It starts as the opening ends (its pivot): the planet fills the screen and slides down
+# out of it, the sky after it, slower and slower; he hangs in front of it, then falls and lands.
+# A jump at full charge throws him back to space (the voyage: another place).
+PLANET_SCENE_W = 6400
+PLANET_PIVOT = ARRIVAL[1] - SKY_SLIDE_TICKS[0]  # the planet out of the screen (the opening's pivot)
+PLANET_PULL = ARRIVAL_PULL - SKY_SLIDE_TICKS[0]  # he starts falling
+PLANET_SKY_END = SKY_SLIDE_TICKS[1] - SKY_SLIDE_TICKS[0]  # the sky stops: he is down
+PLANET_FALL_Y = ARRIVAL_Y - 400  # where he hangs (falling from there, at ARRIVAL_Y as the arrival)
+PLANET_LEAVE_Y = TUTORIAL_TOP - 1500  # thrown that high: out of its sky, back in space
+PLANET_SEEDS = {"planet": 21, "planet_blue": 22}
+
+
+def planet_ground(seed, blue):
+    """The ground of a planet, its back wall, its edges, and what is on it and in it."""
+    bottom = GROUND_Y + TUTORIAL_DEPTH
+    height = bottom - TUTORIAL_TOP
+    width = PLANET_SCENE_W
+    ground = terrain_entity("ground", 0, TUTORIAL_TOP, width, height, GROUND_Y,
+                            {"amplitude": 3.0, "wavelength": 70, "seed": seed, "climb": 20})
+    back = terrain_entity("ground_back", 0, TUTORIAL_TOP, width,
+                          GROUND_Y + CAVE_TOP + 160 - TUTORIAL_TOP, GROUND_Y,
+                          {"amplitude": 3.0, "wavelength": 70, "seed": seed, "layer": ["back"]})
+    back["components"]["terrain2d.Terrain"].update({"smooth": 0, "stick": False, "crumble": 0})
+    back["components"]["terrain2d.Look"].update({
+        "layer": LAYERS["ground"] - 6, "pixels": 3, "red": 40, "green": 40, "blue": 45,
+        "top_red": 50, "top_green": 50, "top_blue": 56, "lip": 4, "grain": 0.18, "smooth": 3})
+    middle = (TUTORIAL_TOP + bottom) / 2
+    made = [ground, back,
+            shape("wall_left", 8, middle, 16, height, True, hard=True),
+            shape("wall_right", width - 8, middle, 16, height, True, hard=True),
+            shape("bedrock", width / 2, bottom - 32, width, 64, True, hard=True)]
+    rng = np.random.default_rng(seed)
+    # Stones and fossils on it (they fall to its ground), deposits of carbon here and there.
+    for index, x in enumerate(range(900, width - 300, 260)):
+        roll = rng.uniform()
+        if roll < 0.35:
+            made.append(rock_entity(f"rock_{index}", x + rng.uniform(-60, 60), GROUND_Y - 60))
+        elif roll < 0.5:
+            made.append(fossil_entity(f"fossil_{index}", x + rng.uniform(-60, 60),
+                                      GROUND_Y - 60))
+    for index, x in enumerate(range(1400, width - 400, 1100)):
+        made += deposit(f"deposit_{index}", x, GROUND_Y - 30)
+    made += buried(GROUND_Y, width)
+    if blue:
+        # Blue ore (D41): crystals of blue in its ground, a few near its surface.
+        for index in range(18):
+            x = float(rng.uniform(400, width - 400))
+            depth = float(rng.uniform(20, 120) if index < 5 else rng.uniform(120, 900))
+            made.append(entity(f"blue_ore_{index}", round(x), round(GROUND_Y + depth), {
+                "sprite2d.Sprite": {"atlas": "ore", "width": 34, "height": 34,
+                                    "layer": LAYERS["hero"] - 3, "unlit": True,
+                                    "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
+                "collision2d.Collider": {"width": 22, "height": 22, "layer": ["rock"],
+                                         "mask": []},
+                "attractor2d.Absorbable": {"mass": 10},
+                "reserve.Yield": {"kind": "blue", "amount": BLUE_CRYSTAL_AMOUNT},
+                "light2d.Light": {"radius": 90, "red": BLUE[0], "green": BLUE[1],
+                                  "blue": BLUE[2], "intensity": 0.5, "flicker": 0.15,
+                                  "flicker_speed": 1.2}}))
+    return made
+
+
+def planet_landing(atlas):
+    """The opening's pivot again: the planet over the whole screen slides down out of it, growing,
+    the sky after it, slower and slower until he lands. (The kept sky is put back where the
+    arrival has it: hidden by the planet, it is centred again, D41.)"""
+    near_x = (PLANET_NEAR[0] + PLANET_NEAR[2]) / 2 * PLANET_W / 2
+    near_y = (PLANET_NEAR[1] + PLANET_NEAR[3]) / 2 * PLANET_W / 2
+    near_w = (PLANET_NEAR[2] - PLANET_NEAR[0]) * PLANET_W / 2
+    near_h = (PLANET_NEAR[3] - PLANET_NEAR[1]) * PLANET_W / 2
+    # (tick, x, y, scale): first as space showed it (its middle on the screen, as big), then as
+    # the opening's pivot.
+    keys = [(0, 0, 0, 7.0), (90, 0, 380, 7.4), (PLANET_PIVOT, 0, 2700, 10.0)]
+    near = atlas.replace("planet", "planet_near")
+    made = [
+        screen_entity("planet_t", 0, 0, {
+            "atlas": atlas, "width": PLANET_W * PLANET_MARGIN,
+            "height": PLANET_W * PLANET_MARGIN, "layer": LAYERS["sky"] + 8, "unlit": True}, 7.0),
+        screen_entity("planet_near_t", round(near_x * 7, 1), round(near_y * 7, 1), {
+            "atlas": near, "width": near_w, "height": near_h, "layer": LAYERS["sky"] + 9,
+            "unlit": True}, 7.0),
+        at_start("planet_t_gone", "planet_t", "sprite2d.Sprite.alpha", 255),
+        track("planet_t_goes", "planet_t", "sprite2d.Sprite.alpha",
+              [(PLANET_PIVOT, 255), (PLANET_PIVOT + 1, 0)], smooth=False),
+        track("planet_near_t_goes", "planet_near_t", "sprite2d.Sprite.alpha",
+              [(PLANET_PIVOT, 255), (PLANET_PIVOT + 1, 0)], smooth=False),
+    ]
+    for name in ("planet_t", "planet_near_t"):
+        dx, dy = (near_x, near_y) if name == "planet_near_t" else (0, 0)
+        made += [
+            curve(f"{name}_x", name, "transform2d.Position.x",
+                  [(t, round(x + dx * scale, 1)) for t, x, y, scale in keys]),
+            curve(f"{name}_y", name, "transform2d.Position.y",
+                  [(t, round(y + dy * scale, 1)) for t, x, y, scale in keys]),
+            curve(f"{name}_grows", name, "transform2d.Scale.factor",
+                  [(t, scale) for t, x, y, scale in keys])]
+    # (Six keys at most: the curve goes through them.)
+    ticks = [0, 150, PLANET_PULL, OPENING_TICKS - SKY_SLIDE_TICKS[0], PLANET_SKY_END - 40,
+             PLANET_SKY_END]
+    sky_keys = [(tick, sky_slide(SKY_SLIDE_TICKS[0] + tick)) for tick in ticks]
+    for tag in ("sky", "veil"):
+        made += [at_start(f"{tag}_put_x", tag, "transform2d.Position.x", 0),
+                 curve(f"{tag}_lands", tag, "transform2d.Position.y", sky_keys)]
+    made += [at_start(f"sky_still_{axis}", "sky", f"sprite2d.Parallax.{axis}", 0)
+             for axis in ("x", "y")]
+    return made
+
+
+def walks_again():
+    """He as the planet takes him (kept from space, or its own): hanging in front of it, then
+    falling; landed, he walks and jumps (the planet's rules, the tutorial's numbers)."""
+    hold = [("transform2d.Position.x", LANDING_X), ("transform2d.Position.y", PLANET_FALL_Y),
+            ("transform2d.Velocity.x", 0), ("transform2d.Velocity.y", 0),
+            ("transform2d.Rotation.angle", 0), ("gravity2d.Gravity.x", 0),
+            ("gravity2d.Gravity.wells", 0), ("gravity2d.Gravity.orient", 0),
+            ("gravity2d.Gravity.turn", 0), ("collision2d.Collider.width", HERO_W),
+            ("collision2d.Collider.height", HERO_H), ("sprite2d.Sprite.pivot_y", 0.5),
+            ("action_control.Controlled.horizontal", 0),
+            ("action_control.Controlled.vertical", 0), ("action_control.Controlled.local", 0),
+            ("action_control.Controlled.speed", 240),
+            ("action_control.Controlled.acceleration", 1600),
+            ("action_control.Controlled.braking", 2400),
+            ("action_control.Controlled.action_x", ACTIONS.index("move_x")),
+            ("action_control.Controlled.action_y", ACTIONS.index("move_y")),
+            ("jump.Jumper.action", ACTIONS.index("locked")), ("jump.Jumper.local", 0),
+            ("collision2d.Body.local", 0)]
+    made = [at_start(f"hangs_{index}", "hero", field, value)
+            for index, (field, value) in enumerate(hold)]
+    made += [
+        # Still in front of the planet as it slides, then pulled down: he falls.
+        track("hangs_then_falls", "hero", "gravity2d.Gravity.y",
+              [(0, 0), (PLANET_PULL, 0), (PLANET_PULL + 1, 1800)], smooth=False, let_go=True),
+        track("falls_as_on_planets", "hero", "sprite2d.Animator.set",
+              [(0, 1), (PLANET_PULL, 1), (PLANET_PULL + 1, 0)], smooth=False, let_go=True),
+        at_start("camera_put_x", "camera", "transform2d.Position.x", LANDING_X),
+        at_start("camera_put_y", "camera", "transform2d.Position.y",
+                 PLANET_FALL_Y - ARRIVAL_CAMERA_DY),
+        at_start("camera_zoom", "camera", "camera2d.Camera.zoom", ZOOM),
+        at_start("camera_upright", "camera", "camera2d.Camera.angle", 0),
+        at_start("camera_close", "camera", "camera2d.CameraFollow.stiffness", 0.25),
+        at_start("camera_bounded", "camera", "camera2d.CameraFollow.bounded", 1),
+        at_start("camera_left", "camera", "camera2d.CameraFollow.bound_left", 0),
+        at_start("camera_right", "camera", "camera2d.CameraFollow.bound_right", PLANET_SCENE_W),
+        at_start("camera_top", "camera", "camera2d.CameraFollow.bound_top", -3000),
+        at_start("camera_bottom", "camera", "camera2d.CameraFollow.bound_bottom",
+                 GROUND_Y + TUTORIAL_DEPTH)]
+    # On a planet his body wears away again.
+    made += [at_start(f"{kind}_wears", kind, "reserve.Reserve.drain", LIFE_DRAIN)
+             for kind in ("matter", "carbon")]
+    landed = {"name": "planet_landed_watch", "components": {"rules.Watch": {
+        "source": "hero", "own": False, "field": "collision2d.Blocked.below", "min": 1,
+        "action": "planet_landed", "once": True}}}
+    return made + [
+        landed,
+        on("planet_walks", "planet_landed", "hero", "action_control.Controlled.horizontal", 1),
+        on("planet_jumps", "planet_landed", "hero", "jump.Jumper.action", ACTIONS.index("jump")),
+        on("planet_camera_soft", "planet_landed", "camera", "camera2d.CameraFollow.stiffness",
+           0.06),
+    ]
+
+
+def leaves_planet():
+    """A jump at full charge throws him up out of its sky: then the voyage (D41)."""
+    return [
+        on("planet_throws", "take_off", "hero", "gravity2d.Gravity.y", -700),
+        on("planet_sky_opens", "take_off", "camera", "camera2d.CameraFollow.bound_top", -100000),
+        {"name": "planet_left_watch", "components": {"rules.Watch": {
+            "source": "hero", "own": False, "field": "transform2d.Position.y",
+            "max": PLANET_LEAVE_Y, "action": "planet_left", "once": True}}},
+        entity("to_voyage", 0, 0, {"scene_switch.GoToScene": {
+            "scene": "voyage", "use_action": True, "action": "planet_left"}}),
+    ]
+
+
+def planet_scene(name, blue):
+    """A planet (D41), from its landing to its leaving."""
+    planes = scenery(GROUND_Y)
+    for item in planes:
+        if item["name"] in FAR_PLANES:
+            sprite = item["components"]["sprite2d.Sprite"]
+            alpha = sprite.get("alpha", 255)
+            sprite["alpha"] = 0
+            tag = item["components"].setdefault("tag.Tag", {"tag": item["name"]})["tag"]
+            planes = planes + [track(f"{item['name']}_comes", tag, "sprite2d.Sprite.alpha",
+                                     [(PLANET_PULL + 30, 0), (PLANET_SKY_END + 10, alpha)])]
+    sky = arrival_sky_end(sky_entity(), False)
+    hero = hero_entity(LANDING_X, PLANET_FALL_Y)
+    camera_made = camera(PLANET_SCENE_W, GROUND_Y + TUTORIAL_DEPTH,
+                         PLANET_FALL_Y - ARRIVAL_CAMERA_DY, stiffness=0.25)
+    kit = hands() + powers()
+    for item in kit:
+        if item["name"] == "kit":
+            item["components"]["loadout.Kit"]["unlocked"] = ["black", "white"]
+    return (sky + planes + planet_landing("planet_blue" if blue else "planet") +
+            planet_ground(PLANET_SEEDS[name], blue) +
+            [hero, camera_made] + hero_clips() + hero_trail() + kit + inventory() + jump_hole() +
+            [entity("hold", HOLD_OFF, 0, {"tag.Tag": {"tag": "hold"}})] +
+            death() + reserves(matter=80, carbon=80) + pause_menu() + walks_again() +
+            leaves_planet())
 
 
 def write_manifest():
@@ -5297,7 +5600,7 @@ def write_manifest():
             "scene_switch", "ui", "host", "settings", "sound", "pickup", "scatter2d"],
         "lists": {
             "action": ACTIONS,
-            "layer": ["hero", "ground", "rock", "barrier", "back"],
+            "layer": ["hero", "ground", "rock", "barrier", "back", "planet"],
             "tag": TAGS,
             "resource": ["matter", "carbon", "blue"],
             "point": ["hand_white", "hand_black"],
@@ -5486,8 +5789,8 @@ def scene_sounds(name, entities):
     if name == "title":
         # The title: the far hum of the dark before everything, not yet a music.
         made.append(music_loop("ambience", "ambient_far", volume=0.6, music=False))
-    if name == "space":
-        # (Kept from the tutorial when he comes from it: the same music goes on.)
+    if name in ("space", "voyage", "planet", "planet_blue"):
+        # (Kept from the scene he comes from: the same music goes on.)
         made.append(music_loop("space_music", "music_fill", fade=2.5))
     if name in ("arrival", "tutorial"):
         # The music of the tutorial, from the big bang; in space, after the departure, the
@@ -5598,7 +5901,7 @@ def opening_sounds():
 def write_scene(name, entities):
     smoothed(entities)
     entities = entities + scene_sounds(name, entities)
-    if name in ("arrival", "tutorial", "space"):
+    if name in ("arrival", "tutorial", "space", "voyage", "planet", "planet_blue"):
         kept(entities)
     if name == "opening":
         entities += opening_sounds()
@@ -5615,6 +5918,9 @@ def write_scenes():
     write_scene("sandbox_low", sandbox_scene(matter=20, carbon=8))
     write_scene("tutorial", tutorial())
     write_scene("space", space())
+    write_scene("voyage", space(first=False))
+    write_scene("planet", planet_scene("planet", blue=False))
+    write_scene("planet_blue", planet_scene("planet_blue", blue=True))
     write_scene("arrival", tutorial(arrival=True))
     write_scene("opening", opening())
     write_scene("title", title())
@@ -5657,6 +5963,8 @@ def write_pictures():
     save(crystal(), "crystal")
     save(planet(), "planet")
     save(planet_near(), "planet_near")
+    save(planet(blue=True), "planet_blue")
+    save(planet_near(blue=True), "planet_near_blue")
     save(bang_rays(), "bang_rays")
     save(bang_core(), "bang_core")
     save(flares(), "flares", cell=(512, 128))
