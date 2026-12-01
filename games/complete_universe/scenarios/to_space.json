@@ -52,6 +52,13 @@
     { "at": 1900, "check": "camera.camera2d.Camera.zoom == 1.35" },
     { "at": 1900, "check": "space_field.scatter2d.Scatter.laid > 10" },
     { "at": 1900, "check": "dust.particles2d.Emitter.rate == 7" },
+    // Near its middle, its air takes him (he no longer steers) and rises over the screen; the
+    // planet's scene starts in it, and it clears (Martin: fluid, no jump).
+    { "at": 3400, "check": "hero.action_control.Controlled.horizontal == false" },
+    { "at": 3400, "check": "air.sprite2d.Sprite.alpha > 100" },
+    { "at": 3400, "check": "story gone" },
+    { "at": 3450, "check": "air.sprite2d.Sprite.alpha == 255" },
+    { "at": 3550, "check": "air.sprite2d.Sprite.alpha == 0" },
     // The first planet reached: its landing; he stays on it.
     { "at": 3800, "check": "first_planet gone" },
     { "at": 3800, "check": "blue_ore_0 alive" },

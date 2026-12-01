@@ -155,9 +155,12 @@
           ],
           "mask": [
             "ground",
-            "barrier"
+            "barrier",
+            "planet",
+            "planet_blue"
           ]
         },
+        "collision2d.Contacts": {},
         "collision2d.Body": {},
         "collision2d.Blocked": {},
         "gravity2d.Gravity": {
@@ -7230,7 +7233,7 @@
         },
         "scatter2d.Scatter": {
           "target": "hero",
-          "cell": 6000,
+          "cell": 5000,
           "reach": 9000,
           "forget": 13000,
           "chance": 0.9,
@@ -7355,7 +7358,7 @@
           "scatter": "planet_field",
           "prefab": "planet_far",
           "weight": 0.5,
-          "room": 1850.0
+          "room": 930.0
         }
       }
     },
@@ -7366,7 +7369,7 @@
           "scatter": "planet_field",
           "prefab": "planet_far_blue",
           "weight": 0.35,
-          "room": 1850.0
+          "room": 930.0
         }
       }
     },
@@ -8187,6 +8190,186 @@
           "field": "gravity2d.Gravity.pulled",
           "max": 0,
           "action": "leaves"
+        }
+      }
+    },
+    {
+      "name": "air",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 540.0
+        },
+        "tag.Tag": {
+          "tag": "air"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "plain",
+          "width": 1984,
+          "height": 1144,
+          "screen": true,
+          "red": 196,
+          "green": 202,
+          "blue": 214,
+          "alpha": 0,
+          "unlit": true,
+          "layer": 1000
+        }
+      }
+    },
+    {
+      "name": "planet_air_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "hero",
+          "own": false,
+          "field": "collision2d.Contacts.layers",
+          "min": 32,
+          "max": 63,
+          "action": "planet_nears"
+        }
+      }
+    },
+    {
+      "name": "planet_entry",
+      "components": {
+        "rules.Press": {
+          "start": "planet_nears",
+          "action": "planet_entry",
+          "value": 1,
+          "ticks": 1
+        }
+      }
+    },
+    {
+      "name": "planet_goes",
+      "components": {
+        "rules.Press": {
+          "start": "planet_nears",
+          "action": "to_planet",
+          "value": 1,
+          "delay": 80,
+          "ticks": 2
+        }
+      }
+    },
+    {
+      "name": "to_planet",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "planet",
+          "use_action": true,
+          "action": "to_planet"
+        }
+      }
+    },
+    {
+      "name": "planet_blue_air_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "hero",
+          "own": false,
+          "field": "collision2d.Contacts.layers",
+          "min": 64,
+          "max": 127,
+          "action": "planet_blue_nears"
+        }
+      }
+    },
+    {
+      "name": "planet_blue_entry",
+      "components": {
+        "rules.Press": {
+          "start": "planet_blue_nears",
+          "action": "planet_entry",
+          "value": 1,
+          "ticks": 1
+        }
+      }
+    },
+    {
+      "name": "planet_blue_goes",
+      "components": {
+        "rules.Press": {
+          "start": "planet_blue_nears",
+          "action": "to_planet_blue",
+          "value": 1,
+          "delay": 80,
+          "ticks": 2
+        }
+      }
+    },
+    {
+      "name": "to_planet_blue",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "planet_blue",
+          "use_action": true,
+          "action": "to_planet_blue"
+        }
+      }
+    },
+    {
+      "name": "entry_holds_x",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_entry",
+          "source": "hero",
+          "field": "action_control.Controlled.horizontal",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "entry_holds_y",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_entry",
+          "source": "hero",
+          "field": "action_control.Controlled.vertical",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "entry_closer",
+      "components": {
+        "tween2d.Track": {
+          "field": "camera2d.Camera.zoom",
+          "onto": "camera",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 1.35,
+          "t1": 80,
+          "v1": 1.6875,
+          "start": "planet_entry",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "air_rises",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "air",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 70,
+          "v1": 255,
+          "start": "planet_entry",
+          "let_go": true
         }
       }
     },

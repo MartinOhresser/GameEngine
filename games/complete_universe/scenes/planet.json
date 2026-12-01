@@ -726,6 +726,47 @@
       }
     },
     {
+      "name": "air",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 540.0
+        },
+        "tag.Tag": {
+          "tag": "air"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "plain",
+          "width": 1984,
+          "height": 1144,
+          "screen": true,
+          "red": 196,
+          "green": 202,
+          "blue": 214,
+          "alpha": 255,
+          "unlit": true,
+          "layer": 1000
+        }
+      }
+    },
+    {
+      "name": "air_clears",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "air",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 255,
+          "t1": 15,
+          "v1": 255,
+          "t2": 75,
+          "v2": 0
+        }
+      }
+    },
+    {
       "name": "planet_t",
       "components": {
         "transform2d.Position": {
@@ -3447,9 +3488,12 @@
           ],
           "mask": [
             "ground",
-            "barrier"
+            "barrier",
+            "planet",
+            "planet_blue"
           ]
         },
+        "collision2d.Contacts": {},
         "collision2d.Body": {},
         "collision2d.Blocked": {},
         "gravity2d.Gravity": {
