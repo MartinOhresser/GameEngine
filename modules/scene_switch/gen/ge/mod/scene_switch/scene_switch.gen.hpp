@@ -32,7 +32,7 @@ struct GoToScene {
     [[nodiscard]] friend bool operator==(const GoToScene&, const GoToScene&) = default;
 };
 
-/// The entity stays when the scene changes: the player, their inventory, a score. keep false has the same effect as not having the component.
+/// The entity stays when the scene changes: the player, their inventory, a score. A named entity of the new scene with the same name is not made: the kept one stands in for it (the level played on its own still has its own). keep false has the same effect as not having the component.
 struct Persistent {
     bool keep = true;
 

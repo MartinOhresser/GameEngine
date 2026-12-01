@@ -1,6 +1,7 @@
 // Creating entities from prefabs while the game runs, the names of the game's
 // lists, and the data that outlives a run.
 #include "ge/app/app.hpp"
+#include "ge/app/fields.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/save.hpp"
 #include "ge/app/spawn.hpp"
@@ -14,6 +15,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <map>
 #include <string>
 
@@ -170,4 +172,107 @@ TEST_CASE("save: lines that end with a carriage return are read like the others"
     CHECK(loaded.get("other") == 7);
     CHECK(loaded.get("last") == 9);
     CHECK(!loaded.dirty());
+}
+
+namespace {
+
+Files with_parts() {
+    Files files = sample();
+    files["g/game.json"] = R"({
+        "schema_version": 1, "name": "spawning",
+        "modules": ["transform2d", "collision2d", "scene_switch"],
+        "prefabs": ["prefabs/rock.json", "prefabs/pair.json"],
+        "scenes": ["scenes/a.json", "scenes/b.json"],
+        "start_scene": "a",
+    })";
+    files["g/prefabs/pair.json"] = R"({"schema_version": 1, "name": "pair",
+        "components": {"transform2d.Velocity": {"x": 1}},
+        "parts": [
+            {"components": {"transform2d.Position": {"x": 10, "y": -5},
+                            "transform2d.Velocity": {"x": 2}}},
+            {"components": {"transform2d.Position": {"x": -3}}}
+        ]})";
+    return files;
+}
+
+std::uint32_t field_index(const ge::app::App& app, const std::string& name) {
+    const auto* table = app.world().resource<ge::app::FieldTable>();
+    const auto found = std::find_if(table->entries.begin(), table->entries.end(),
+                                    [&name](const auto& entry) { return entry.name == name; });
+    CHECK(found != table->entries.end());
+    return static_cast<std::uint32_t>(found - table->entries.begin());
+}
+
+} // namespace
+
+TEST_CASE("spawn: a prefab's parts come with it, placed from it and owned by it") {
+    const auto loaded = load(with_parts());
+    REQUIRE(loaded.ok());
+    REQUIRE(loaded.game.prefabs[1].parts.size() == 2U);
+    ge::app::App app;
+    REQUIRE(ge::game::setup_game(app, loaded.game, linked).ok());
+    const std::uint32_t speed = field_index(app, "transform2d.Velocity.x");
+    app.world().resource<ge::app::SpawnRequests>()->spawn_with(1, 100.0F, 200.0F, {{speed, 9.0}});
+    app.run_frames(1);
+    const auto entities = app.world().entities();
+    REQUIRE(entities.size() == 3U);
+    const auto root = entities[0];
+    const auto& world = app.world();
+    CHECK(world.get<transform2d::Velocity>(root)->x == 9.0F); // the asked field, on the root
+    const auto* first = world.get<transform2d::Position>(entities[1]);
+    CHECK(first->x == 110.0F);
+    CHECK(first->y == 195.0F);
+    CHECK(world.get<transform2d::Velocity>(entities[1])->x == 9.0F); // and on a part that has it
+    CHECK(world.get<transform2d::Position>(entities[2])->x == 97.0F);
+    CHECK(!world.has<transform2d::Velocity>(entities[2])); // not given to a part without it
+    CHECK(world.get<transform2d::Owner>(entities[1])->entity == root.to_link());
+    CHECK(world.get<transform2d::Owner>(entities[2])->entity == root.to_link());
+}
+
+TEST_CASE("spawn: parts must be objects with components") {
+    Files files = with_parts();
+    files["g/prefabs/pair.json"] = R"({"schema_version": 1, "name": "pair",
+        "components": {}, "parts": [{"stuff": 1}]})";
+    CHECK(!load(files).ok());
+}
+
+TEST_CASE("spawn: an entity of a scene made from a prefab gets its parts too") {
+    Files files = with_parts();
+    files["g/scenes/a.json"] = R"({"schema_version": 1, "name": "a", "entities": [
+        {"name": "one", "prefab": "pair", "components": {"transform2d.Position": {"x": 50}}}]})";
+    const auto loaded = load(files);
+    REQUIRE(loaded.ok());
+    ge::app::App app;
+    REQUIRE(ge::game::setup_game(app, loaded.game, linked).ok());
+    const auto entities = app.world().entities();
+    REQUIRE(entities.size() == 3U);
+    CHECK(app.world().get<transform2d::Position>(entities[1])->x == 60.0F);
+    CHECK(app.world().get<transform2d::Owner>(entities[2])->entity == entities[0].to_link());
+}
+
+TEST_CASE("spawn: a kept entity stands in for the new scene's entity of the same name") {
+    Files files = sample();
+    files["g/scenes/a.json"] = R"({"schema_version": 1, "name": "a", "entities": [
+        {"name": "player", "components": {"transform2d.Position": {"x": 7},
+                                          "scene_switch.Persistent": {}}},
+        {"name": "door", "components": {"transform2d.Position": {"x": 1}}}]})";
+    files["g/scenes/b.json"] = R"({"schema_version": 1, "name": "b", "entities": [
+        {"name": "player", "components": {"transform2d.Position": {"x": 99}}},
+        {"name": "door", "components": {"transform2d.Position": {"x": 2}}}]})";
+    const auto loaded = load(files);
+    REQUIRE(loaded.ok());
+    ge::app::App app;
+    REQUIRE(ge::game::setup_game(app, loaded.game, linked).ok());
+    app.world().get<transform2d::Position>(app.world().entities()[0])->x = 8.0F;
+    ge::game::change_scene(app, loaded.game, 1);
+    const auto entities = app.world().entities();
+    REQUIRE(entities.size() == 2U); // the kept player and the new door, no second player
+    float player = 0.0F;
+    float door = 0.0F;
+    for (const auto entity : entities) {
+        const float x = app.world().get<transform2d::Position>(entity)->x;
+        (app.world().has<ge::mod::scene_switch::Persistent>(entity) ? player : door) = x;
+    }
+    CHECK(player == 8.0F);
+    CHECK(door == 2.0F);
 }

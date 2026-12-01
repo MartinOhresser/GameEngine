@@ -834,7 +834,7 @@ std::optional<PrefabData> read_prefab(const Context& context, const std::string&
         return std::nullopt;
     }
     checker.reject_unknown(*object, "",
-                           {"$schema", "schema_version", "name", "extends", "components"});
+                           {"$schema", "schema_version", "name", "extends", "components", "parts"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {
@@ -845,6 +845,21 @@ std::optional<PrefabData> read_prefab(const Context& context, const std::string&
     static_cast<void>(checker.name(*object, "extends", "", false, prefab.extends));
     if (const json::Value* components = object->find("components"); components != nullptr) {
         prefab.components = read_components(context, checker, *components, "components");
+    }
+    if (const json::Value* parts = checker.array(*object, "parts", ""); parts != nullptr) {
+        for (std::size_t i = 0; i < parts->items().size(); ++i) {
+            const std::string path = index_path("parts", i);
+            const json::Value* part = checker.object(parts->items()[i], path);
+            if (part == nullptr) {
+                continue;
+            }
+            checker.reject_unknown(*part, path, {"components"});
+            const json::Value* components = part->find("components");
+            prefab.parts.push_back(components == nullptr
+                                       ? std::vector<ComponentData>{}
+                                       : read_components(context, checker, *components,
+                                                         join_path(path, "components")));
+        }
     }
     return prefab;
 }

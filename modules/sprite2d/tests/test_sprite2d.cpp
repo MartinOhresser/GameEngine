@@ -363,6 +363,30 @@ TEST_CASE("sprite2d: a Parallax makes a plane that follows the camera partly") {
     CHECK(renderer->commands()[1].repeat_x);
 }
 
+TEST_CASE("sprite2d: a Parallax from_here counts the camera's moves from where it first shows") {
+    auto renderer = std::make_shared<ge::app::RecordingRenderer>();
+    ge::app::App app = game(renderer);
+    app.world().insert_resource(ge::app::CameraView{1000.0F, -400.0F, 1.0F, 0.0F});
+    const ge::ecs::Entity far = spawn(app, 10.0F, 20.0F, sprite2d::Sprite{});
+    sprite2d::Parallax plane;
+    plane.x = 0.1F;
+    plane.y = 0.5F;
+    plane.from_here = true;
+    CHECK(app.world().insert(far, plane));
+    app.run_frames(1);
+    REQUIRE(renderer->commands().size() == 1U);
+    // Drawn at its Position plus the camera's place times its parallax: the backend takes that
+    // back off, so it shows where its Position says.
+    CHECK(renderer->commands()[0].x == 110.0F);
+    CHECK(renderer->commands()[0].y == -180.0F);
+    const auto* started = app.world().get<sprite2d::Parallax>(far);
+    CHECK(started->started);
+    CHECK(started->from_x == 1000.0F);
+    app.world().resource<ge::app::CameraView>()->x = 2000.0F;
+    app.run_frames(1);
+    CHECK(app.world().get<sprite2d::Parallax>(far)->from_x == 1000.0F); // counted from there
+}
+
 TEST_CASE("sprite2d: drawings other modules put on a layer are drawn among the sprites") {
     auto renderer = std::make_shared<ge::app::RecordingRenderer>();
     ge::app::App app = game(renderer);

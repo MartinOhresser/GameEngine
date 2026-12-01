@@ -1,0 +1,49 @@
+// Leaving the tutorial (D40): F9 skips to the departure; the jump held long throws him into
+// space; shown how to fly, he flies to the floating rock; flying learnt, he goes on to space: the
+// tutorial's planet is gone for good, the field is laid around him. He, his reserves, the camera
+// and the sky are the same (the tutorial's reserves, kept in flight, do not wear away).
+{
+  "schema_version": 1,
+  "name": "to_space",
+  "scene": "tutorial",
+  "ticks": 1900,
+  "inputs": [
+    { "tick": 30, "action": "skip_tutorial", "value": 1 },
+    { "tick": 31, "action": "skip_tutorial", "value": 0 },
+    { "tick": 200, "action": "jump", "value": 1 },
+    { "tick": 700, "action": "jump", "value": 0 },
+    { "tick": 900, "action": "continue", "value": 1 },
+    { "tick": 901, "action": "continue", "value": 0 },
+    { "tick": 940, "action": "continue", "value": 1 },
+    { "tick": 941, "action": "continue", "value": 0 },
+    { "tick": 980, "action": "continue", "value": 1 },
+    { "tick": 981, "action": "continue", "value": 0 },
+    { "tick": 1020, "action": "continue", "value": 1 },
+    { "tick": 1021, "action": "continue", "value": 0 },
+    { "tick": 1060, "action": "continue", "value": 1 },
+    { "tick": 1061, "action": "continue", "value": 0 },
+    { "tick": 1100, "action": "continue", "value": 1 },
+    { "tick": 1101, "action": "continue", "value": 0 },
+    { "tick": 1140, "action": "continue", "value": 1 },
+    { "tick": 1141, "action": "continue", "value": 0 },
+    { "tick": 1180, "action": "continue", "value": 1 },
+    { "tick": 1181, "action": "continue", "value": 0 },
+    { "tick": 1220, "action": "continue", "value": 1 },
+    { "tick": 1221, "action": "continue", "value": 0 },
+    { "tick": 1240, "action": "move_x", "value": 1 },
+    { "tick": 1240, "action": "move_y", "value": -0.6 },
+    { "tick": 1600, "action": "move_x", "value": 0 },
+    { "tick": 1600, "action": "move_y", "value": 0 },
+  ],
+  "expect": [
+    { "at": 1200, "check": "story.phase.Phase.current == 31" },
+    { "at": 1200, "check": "to_space alive" },
+    "ground gone",
+    "story gone",
+    "space_field alive",
+    "matter.reserve.Reserve.drain == 0",  // the tutorial's (in flight, kept); space's own drain
+    "hero.transform2d.Position.x > 1000",  // where the tutorial left him; space's own starts at 0
+    "camera.camera2d.Camera.zoom == 1.35",
+    "space_field.scatter2d.Scatter.laid > 10",
+  ],
+}

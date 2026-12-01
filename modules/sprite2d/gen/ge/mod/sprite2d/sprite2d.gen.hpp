@@ -56,16 +56,24 @@ struct Sprite {
     [[nodiscard]] friend bool operator==(const Sprite&, const Sprite&) = default;
 };
 
-/// Makes the entity's Sprite a plane at a distance: x and y say how much of the camera's movement it follows (1 moves with the world, 0.5 half as much, as a far plane does; 0 stays put on the screen, as the sky does; above 1 moves faster, as a plane nearer than the action does). The zoom applies to it as to the rest. With repeat_x the picture is drawn again side by side, every width, across the whole view: one picture makes an endless band (hills, clouds, a ground). Put the farthest planes on the lowest layers.
+/// Makes the entity's Sprite a plane at a distance: x and y say how much of the camera's movement it follows (1 moves with the world, 0.5 half as much, as a far plane does; 0 stays put on the screen, as the sky does; above 1 moves faster, as a plane nearer than the action does). The zoom applies to it as to the rest. With repeat_x the picture is drawn again side by side, every width, across the whole view: one picture makes an endless band (hills, clouds, a ground). Put the farthest planes on the lowest layers. With from_here, its movement counts from where the camera is the first time it is drawn (from_x, from_y, then started is set): it shows where its Position puts it on the screen whatever the camera's place then (a backdrop that comes in while the camera is far from the start of the world). Clear started (with a new x or y) to count again from there, without a jump.
 struct Parallax {
     float x = 1.0F;
     float y = 1.0F;
     bool repeat_x = false;
+    bool from_here = false;
+    float from_x = 0.0F;
+    float from_y = 0.0F;
+    bool started = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(x);
         hasher.add(y);
         hasher.add(repeat_x);
+        hasher.add(from_here);
+        hasher.add(from_x);
+        hasher.add(from_y);
+        hasher.add(started);
     }
 
     [[nodiscard]] friend bool operator==(const Parallax&, const Parallax&) = default;
@@ -195,6 +203,10 @@ void animate(::ge::ecs::World& world);
 /// Turns every Sprite that has a Facing towards where its entity goes.
 /// Runs in FixedUpdate.
 void face(::ge::ecs::World& world);
+
+/// Gives every Parallax with from_here that has not started the camera's place (the app's CameraView), before it is drawn.
+/// Runs in PostUpdate.
+void start_planes(::ge::ecs::World& world);
 
 /// Asks the renderer to draw every Sprite, lowest layer first, with the drawings other modules put on a layer (LayeredDraws, ge/mod/sprite2d/layered.hpp). Presentation only: it never changes the simulation. The frame is ended by whoever runs the loop.
 /// Runs in PostUpdate.

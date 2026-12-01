@@ -1,63 +1,40 @@
-// The first asteroid (phase 3, D37): F9 skips to the departure; the jump held long throws
-// him into space; the steps of space passed, he flies right to the asteroid, whose well pulls
-// him onto it: his feet toward its middle, the camera turned with him. He walks a good part
-// of the way round, on its ground all along; a full jump takes him away from it, and he and
+// The first asteroid (phase 3, D37, D40): in space, he flies up and right to the asteroid, whose
+// well pulls him onto it: his feet toward its middle, the camera turned with him. He walks a good
+// part of the way round, on its ground all along; a full jump takes him away from it, and he and
 // the camera turn upright again.
 {
   "schema_version": 1,
   "name": "asteroid_landing",
-  "scene": "tutorial",
-  "ticks": 2400,
+  "scene": "space",
+  "ticks": 1700,
   "inputs": [
-    { "tick": 30, "action": "skip_tutorial", "value": 1 },
-    { "tick": 31, "action": "skip_tutorial", "value": 0 },
-    { "tick": 200, "action": "jump", "value": 1 },
-    { "tick": 700, "action": "jump", "value": 0 },
-    // The steps of space: passed.
-    { "tick": 900, "action": "continue", "value": 1 },
-    { "tick": 901, "action": "continue", "value": 0 },
-    { "tick": 940, "action": "continue", "value": 1 },
-    { "tick": 941, "action": "continue", "value": 0 },
-    { "tick": 980, "action": "continue", "value": 1 },
-    { "tick": 981, "action": "continue", "value": 0 },
-    { "tick": 1020, "action": "continue", "value": 1 },
-    { "tick": 1021, "action": "continue", "value": 0 },
-    { "tick": 1060, "action": "continue", "value": 1 },
-    { "tick": 1061, "action": "continue", "value": 0 },
-    { "tick": 1100, "action": "continue", "value": 1 },
-    { "tick": 1101, "action": "continue", "value": 0 },
-    { "tick": 1140, "action": "continue", "value": 1 },
-    { "tick": 1141, "action": "continue", "value": 0 },
-    { "tick": 1180, "action": "continue", "value": 1 },
-    { "tick": 1181, "action": "continue", "value": 0 },
-    { "tick": 1220, "action": "continue", "value": 1 },
-    { "tick": 1221, "action": "continue", "value": 0 },
     // To the asteroid, then along its ground, then away from it.
-    { "tick": 1250, "action": "move_x", "value": 1 },
-    { "tick": 1260, "action": "harvest", "value": 1 },  // he harvests as he flies
-    { "tick": 1290, "action": "harvest", "value": 0 },
-    { "tick": 1560, "action": "move_x", "value": 0 },
-    { "tick": 1700, "action": "move_x", "value": 1 },
-    { "tick": 1940, "action": "move_x", "value": 0 },
-    { "tick": 2000, "action": "jump", "value": 1 },
-    { "tick": 2100, "action": "jump", "value": 0 },
+    { "tick": 10, "action": "move_x", "value": 1 },
+    { "tick": 10, "action": "move_y", "value": -0.45 },
+    { "tick": 20, "action": "harvest", "value": 1 },  // he harvests as he flies
+    { "tick": 50, "action": "harvest", "value": 0 },
+    { "tick": 620, "action": "move_x", "value": 0 },
+    { "tick": 620, "action": "move_y", "value": 0 },
+    { "tick": 800, "action": "move_x", "value": 1 },
+    { "tick": 1040, "action": "move_x", "value": 0 },
+    { "tick": 1100, "action": "jump", "value": 1 },
+    { "tick": 1200, "action": "jump", "value": 0 },
   ],
   "expect": [
-    { "at": 1200, "check": "story.phase.Phase.current == 31" },
-    { "at": 1280, "check": "harvest_bubble.loadout.Ability.uses == 1" },
-    { "at": 1500, "check": "hero.gravity2d.Gravity.pulled == false" },
-    { "at": 1500, "check": "kit.loadout.Kit.unlocked == 3" },  // the Black and the White, flying
-    { "at": 1600, "check": "hero.gravity2d.Gravity.pulled == true" },
-    { "at": 1690, "check": "hero.collision2d.Blocked.below == true" },
-    { "at": 1690, "check": "hero.collision2d.Body.local == true" },
-    { "at": 1690, "check": "hero.action_control.Controlled.local == true" },
-    { "at": 1690, "check": "hero.transform2d.Rotation.angle < -100" },  // his feet toward it
-    { "at": 1690, "check": "camera.camera2d.Camera.angle < -100" },
-    { "at": 1940, "check": "hero.collision2d.Blocked.below == true" },
-    { "at": 1940, "check": "hero.transform2d.Rotation.angle > 0" },  // a good part of the way
-    { "at": 2200, "check": "hero.gravity2d.Gravity.pulled == false" },
-    { "at": 2200, "check": "hero.collision2d.Body.local == false" },
-    { "at": 2200, "check": "hero.jump.Jumper.jumps == 2" },
+    { "at": 40, "check": "harvest_bubble.loadout.Ability.uses == 1" },
+    { "at": 40, "check": "kit.loadout.Kit.unlocked == 3" },  // the Black and the White, flying
+    { "at": 300, "check": "hero.gravity2d.Gravity.pulled == false" },
+    { "at": 700, "check": "hero.gravity2d.Gravity.pulled == true" },
+    { "at": 790, "check": "hero.collision2d.Blocked.below == true" },
+    { "at": 790, "check": "hero.collision2d.Body.local == true" },
+    { "at": 790, "check": "hero.action_control.Controlled.local == true" },
+    { "at": 790, "check": "hero.transform2d.Rotation.angle < -40" },  // his feet toward it
+    { "at": 790, "check": "camera.camera2d.Camera.angle < -40" },
+    { "at": 1040, "check": "hero.collision2d.Blocked.below == true" },
+    { "at": 1040, "check": "hero.transform2d.Rotation.angle > 90" },  // a good part of the way
+    { "at": 1400, "check": "hero.gravity2d.Gravity.pulled == false" },
+    { "at": 1400, "check": "hero.collision2d.Body.local == false" },
+    { "at": 1400, "check": "hero.jump.Jumper.jumps == 1" },
     "hero.transform2d.Rotation.angle == 0",
     "camera.camera2d.Camera.angle < 1",
     "camera.camera2d.Camera.angle > -1",

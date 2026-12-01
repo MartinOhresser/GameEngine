@@ -202,6 +202,15 @@ Value prefab_schema(const Catalog& catalog) {
     properties.set("name", name_schema());
     properties.set("extends", name_schema());
     properties.set("components", components_schema(catalog));
+    // More entities made with it, each owned by it.
+    Value part = type_only("object");
+    Value part_properties = Value::object();
+    part_properties.set("components", components_schema(catalog));
+    part.set("properties", std::move(part_properties));
+    part.set("additionalProperties", Value::boolean(false));
+    Value parts = type_only("array");
+    parts.set("items", std::move(part));
+    properties.set("parts", std::move(parts));
     return document("Prefab", std::move(properties), required({"schema_version", "name"}));
 }
 
