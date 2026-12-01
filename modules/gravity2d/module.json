@@ -22,11 +22,12 @@
     },
     {
       "name": "Well",
-      "description": "Pulls the entities whose Gravity has wells toward its Position, by strength (world units per second, per second), when they are no further than reach from it (0: at any distance). Of several Wells, an entity falls toward the nearest one that reaches it (the oldest one on a tie). A transform2d.Disabled Well, or one whose strength is 0 or less, pulls nothing (bind its strength to what is left of a world, so that a world dug away stops pulling).",
+      "description": "Pulls the entities whose Gravity has wells toward its Position, by strength (world units per second, per second), when they are no further than reach from it (0: at any distance). Of several Wells, an entity falls toward the nearest one that reaches it (the oldest one on a tie). A transform2d.Disabled Well, or one whose strength is 0 or less, pulls nothing (bind its strength to what is left of a world, so that a world dug away stops pulling). With body (the radius of the world it is the middle of), inside it the pull lessens to nothing at the middle (strength times distance over body), as inside a world dug into: and a body there turns as much slower (Gravity.turn), so that it does not spin round near the middle.",
       "replicable": true,
       "fields": [
         { "name": "strength", "type": "f32", "default": 900 },
-        { "name": "reach", "type": "f32", "default": 0 }
+        { "name": "reach", "type": "f32", "default": 0 },
+        { "name": "body", "type": "f32", "default": 0 }
       ]
     }
   ],

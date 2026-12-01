@@ -1152,6 +1152,9 @@
                   },
                   "reach": {
                     "type": "number"
+                  },
+                  "body": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

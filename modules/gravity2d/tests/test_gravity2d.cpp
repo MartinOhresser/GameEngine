@@ -181,3 +181,20 @@ TEST_CASE("gravity2d: pulled tells a Well pulls; without one, an oriented body t
     CHECK(!app.world().get<gravity2d::Gravity>(body)->pulled);
     CHECK(near(app.world().get<transform2d::Rotation>(body)->angle, 15.0F));
 }
+
+TEST_CASE("gravity2d: inside the body of a Well the pull and the turning lessen toward the middle") {
+    auto app = game();
+    gravity2d::Well world{100.0F, 0.0F};
+    world.body = 200.0F;
+    static_cast<void>(well_at(app, 0.0F, 0.0F, world));
+    gravity2d::Gravity turning{0.0F, 0.0F, 0.0F};
+    turning.orient = true;
+    turning.turn = 100.0F; // 10 degrees a tick, at the edge of the body
+    const auto inside = faller(app, 50.0F, 0.0F, turning); // a quarter of the way out
+    CHECK(app.world().insert(inside, transform2d::Rotation{0.0F}));
+    const auto outside = faller(app, 300.0F, 0.0F);
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Velocity>(inside)->x, -2.5F)); // 100 / 4 × 0.1 s
+    CHECK(near(app.world().get<transform2d::Velocity>(outside)->x, -10.0F));
+    CHECK(near(app.world().get<transform2d::Rotation>(inside)->angle, 2.5F)); // 10 / 4
+}

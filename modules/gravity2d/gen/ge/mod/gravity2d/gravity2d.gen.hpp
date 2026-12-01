@@ -34,14 +34,16 @@ struct Gravity {
     [[nodiscard]] friend bool operator==(const Gravity&, const Gravity&) = default;
 };
 
-/// Pulls the entities whose Gravity has wells toward its Position, by strength (world units per second, per second), when they are no further than reach from it (0: at any distance). Of several Wells, an entity falls toward the nearest one that reaches it (the oldest one on a tie). A transform2d.Disabled Well, or one whose strength is 0 or less, pulls nothing (bind its strength to what is left of a world, so that a world dug away stops pulling).
+/// Pulls the entities whose Gravity has wells toward its Position, by strength (world units per second, per second), when they are no further than reach from it (0: at any distance). Of several Wells, an entity falls toward the nearest one that reaches it (the oldest one on a tie). A transform2d.Disabled Well, or one whose strength is 0 or less, pulls nothing (bind its strength to what is left of a world, so that a world dug away stops pulling). With body (the radius of the world it is the middle of), inside it the pull lessens to nothing at the middle (strength times distance over body), as inside a world dug into: and a body there turns as much slower (Gravity.turn), so that it does not spin round near the middle.
 struct Well {
     float strength = 900.0F;
     float reach = 0.0F;
+    float body = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(strength);
         hasher.add(reach);
+        hasher.add(body);
     }
 
     [[nodiscard]] friend bool operator==(const Well&, const Well&) = default;
