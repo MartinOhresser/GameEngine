@@ -5,30 +5,30 @@
   "components": {
     "sprite2d.Sprite": {
       "atlas": "planet_blue",
-      "width": 3720.0,
-      "height": 3720.0,
+      "width": 1512.0,
+      "height": 1512.0,
       "layer": -90,
       "unlit": true
     },
     "collision2d.Collider": {
-      "width": 360,
-      "height": 360,
+      "width": 806.4,
+      "height": 806.4,
       "layer": [
-        "planet"
+        "planet_blue"
       ],
-      "mask": [
-        "hero"
-      ]
+      "mask": []
     },
-    "collision2d.Contacts": {},
-    "scene_switch.GoToScene": {
-      "scene": "planet_blue",
-      "touch_layers": [
+    "attractor2d.Attractor": {
+      "start_radius": 520,
+      "max_radius": 520,
+      "pull": 420,
+      "pulls": [
         "hero"
-      ]
+      ],
+      "inner": 0
     },
     "scatter2d.Placed": {
-      "room": 1850.0
+      "room": 930.0
     }
   }
 }

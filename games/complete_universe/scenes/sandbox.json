@@ -845,9 +845,12 @@
           ],
           "mask": [
             "ground",
-            "barrier"
+            "barrier",
+            "planet",
+            "planet_blue"
           ]
         },
+        "collision2d.Contacts": {},
         "collision2d.Body": {},
         "collision2d.Blocked": {},
         "gravity2d.Gravity": {

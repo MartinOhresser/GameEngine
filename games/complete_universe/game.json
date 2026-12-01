@@ -176,6 +176,11 @@
       "planet_landed",
       "planet_left",
       "flies_away",
+      "planet_nears",
+      "planet_blue_nears",
+      "planet_entry",
+      "to_planet",
+      "to_planet_blue",
       "wandering_hole_absorbed",
       "wandering_hole_2_absorbed"
     ],
@@ -185,7 +190,8 @@
       "rock",
       "barrier",
       "back",
-      "planet"
+      "planet",
+      "planet_blue"
     ],
     "tag": [
       "front",
@@ -424,6 +430,7 @@
       "orbit_zone",
       "planet_left_watch",
       "first_planet",
+      "air",
       "planet_field",
       "first_blue_watch",
       "blue_calls_watch",
