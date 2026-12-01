@@ -174,3 +174,24 @@ TEST_CASE("scatter2d: a thing put by hand is kept apart, and forgotten once far"
     world.app.run_frames(2);
     CHECK(!world.app.world().is_alive(by_hand)); // 632 away, more than 450
 }
+
+TEST_CASE("scatter2d: with at_target, a Scatter left without squares starts again where he is") {
+    World world;
+    world.app.world().get<scatter2d::Scatter>(world.sower)->at_target = true;
+    world.app.run_frames(2);
+    // As a scene change does: its squares and things gone, the Scatter kept, he elsewhere.
+    std::vector<Entity> gone;
+    world.app.world().each<const scatter2d::Square>(
+        [&gone](Entity entity, const scatter2d::Square&) { gone.push_back(entity); });
+    world.app.world().each<const scatter2d::Placed>(
+        [&gone](Entity entity, const scatter2d::Placed&) { gone.push_back(entity); });
+    for (const Entity entity : gone) {
+        CHECK(world.app.world().despawn(entity));
+    }
+    world.app.world().get<transform2d::Position>(world.traveller)->y = 8000.0F;
+    world.app.run_frames(2);
+    CHECK(world.app.world().get<transform2d::Position>(world.sower)->y == 8000.0F);
+    for (const auto& at : world.things()) {
+        CHECK(std::hypot(at.x, at.y - 8000.0F) >= 70.0F);
+    }
+}

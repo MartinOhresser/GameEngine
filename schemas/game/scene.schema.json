@@ -4956,6 +4956,9 @@
                   "loop": {
                     "type": "boolean"
                   },
+                  "let_go": {
+                    "type": "boolean"
+                  },
                   "started": {
                     "type": "boolean"
                   },

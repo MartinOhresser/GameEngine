@@ -173,6 +173,8 @@
       "first_blue",
       "blue_calls",
       "to_space",
+      "planet_landed",
+      "planet_left",
       "wandering_hole_absorbed",
       "wandering_hole_2_absorbed"
     ],
@@ -181,7 +183,8 @@
       "ground",
       "rock",
       "barrier",
-      "back"
+      "back",
+      "planet"
     ],
     "tag": [
       "front",
@@ -415,6 +418,8 @@
       "observatory",
       "blue_guide",
       "space_field",
+      "planet_t",
+      "planet_near_t",
       "blue_cloud_0",
       "blue_cloud_1",
       "blue_cloud_2",
@@ -630,6 +635,8 @@
     "art/cave_far.json",
     "art/ore.json",
     "art/planet_near.json",
+    "art/planet_blue.json",
+    "art/planet_near_blue.json",
     "art/bang_rays.json",
     "art/bang_core.json",
     "art/flares.json",
@@ -646,8 +653,9 @@
     "prefabs/asteroid_medium_blue.json",
     "prefabs/asteroid_big.json",
     "prefabs/asteroid_big_blue.json",
-    "prefabs/planet_round.json",
-    "prefabs/blue_cloud.json"
+    "prefabs/blue_cloud.json",
+    "prefabs/planet_far.json",
+    "prefabs/planet_far_blue.json"
   ],
   "scenes": [
     "scenes/title.json",
@@ -655,6 +663,9 @@
     "scenes/arrival.json",
     "scenes/tutorial.json",
     "scenes/space.json",
+    "scenes/voyage.json",
+    "scenes/planet.json",
+    "scenes/planet_blue.json",
     "scenes/sandbox.json",
     "scenes/sandbox_low.json"
   ],
@@ -692,7 +703,8 @@
     "scenarios/asteroid_landing.json",
     "scenarios/wandering_hole_absorbed.json",
     "scenarios/blue_cloud_gathered.json",
-    "scenarios/to_space.json"
+    "scenarios/to_space.json",
+    "scenarios/planet_landing.json"
   ],
   "start_scene": "title"
 }

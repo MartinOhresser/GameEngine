@@ -7071,7 +7071,8 @@
           "t0": 0,
           "v0": 0.006,
           "t1": 2,
-          "v1": 0.006
+          "v1": 0.006,
+          "let_go": true
         }
       }
     },
@@ -7086,7 +7087,8 @@
           "t0": 0,
           "v0": 0.006,
           "t1": 2,
-          "v1": 0.006
+          "v1": 0.006,
+          "let_go": true
         }
       }
     },
@@ -7101,7 +7103,8 @@
           "t0": 0,
           "v0": 0,
           "t1": 2,
-          "v1": 0
+          "v1": 0,
+          "let_go": true
         }
       }
     },
@@ -7193,7 +7196,8 @@
           "clear": 3000,
           "at_target": true,
           "seed": 2026
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -7267,20 +7271,6 @@
       }
     },
     {
-      "name": "field_planet_round",
-      "components": {
-        "scatter2d.Choice": {
-          "scatter": "space_field",
-          "prefab": "planet_round",
-          "weight": 0.4,
-          "room": 1700,
-          "field": "terrain2d.Terrain.seed",
-          "low": 1,
-          "high": 100000
-        }
-      }
-    },
-    {
       "name": "field_blue_cloud",
       "components": {
         "scatter2d.Choice": {
@@ -7291,6 +7281,28 @@
           "field": "sprite2d.Sprite.frame",
           "low": 0,
           "high": 3
+        }
+      }
+    },
+    {
+      "name": "field_planet_far",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "space_field",
+          "prefab": "planet_far",
+          "weight": 0.5,
+          "room": 1850.0
+        }
+      }
+    },
+    {
+      "name": "field_planet_far_blue",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "space_field",
+          "prefab": "planet_far_blue",
+          "weight": 0.35,
+          "room": 1850.0
         }
       }
     },
@@ -7330,7 +7342,8 @@
           "t1": 2,
           "v1": 1,
           "t2": 3,
-          "v2": 0
+          "v2": 0,
+          "let_go": true
         }
       }
     },
@@ -7370,7 +7383,8 @@
           "t1": 2,
           "v1": 1,
           "t2": 3,
-          "v2": 0
+          "v2": 0,
+          "let_go": true
         }
       }
     },
@@ -7410,7 +7424,8 @@
           "t1": 2,
           "v1": 1,
           "t2": 3,
-          "v2": 0
+          "v2": 0,
+          "let_go": true
         }
       }
     },
@@ -7453,7 +7468,8 @@
           "t1": 2,
           "v1": 1,
           "t2": 3,
-          "v2": 0
+          "v2": 0,
+          "let_go": true
         }
       }
     },
@@ -7496,7 +7512,8 @@
           "t1": 2,
           "v1": 1,
           "t2": 3,
-          "v2": 0
+          "v2": 0,
+          "let_go": true
         }
       }
     },
@@ -7539,7 +7556,8 @@
           "t1": 2,
           "v1": 1,
           "t2": 3,
-          "v2": 0
+          "v2": 0,
+          "let_go": true
         }
       }
     },
@@ -7636,7 +7654,8 @@
           "t1": 2,
           "v1": 1,
           "t2": 3,
-          "v2": 0
+          "v2": 0,
+          "let_go": true
         }
       }
     },
@@ -7851,7 +7870,8 @@
           "t1": 2,
           "v1": 1,
           "t2": 3,
-          "v2": 0
+          "v2": 0,
+          "let_go": true
         }
       }
     },
@@ -7983,7 +8003,8 @@
           "min": 0.5,
           "action": "first_blue",
           "once": true
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -7996,7 +8017,8 @@
           "min": 100,
           "action": "blue_calls",
           "once": true
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -8106,7 +8128,8 @@
           "t1": 2,
           "v1": 1,
           "t2": 3,
-          "v2": 0
+          "v2": 0,
+          "let_go": true
         }
       }
     },

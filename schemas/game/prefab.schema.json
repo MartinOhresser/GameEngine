@@ -4947,6 +4947,9 @@
             "loop": {
               "type": "boolean"
             },
+            "let_go": {
+              "type": "boolean"
+            },
             "started": {
               "type": "boolean"
             },
@@ -10333,6 +10336,9 @@
                     "maximum": 4294967295
                   },
                   "loop": {
+                    "type": "boolean"
+                  },
+                  "let_go": {
                     "type": "boolean"
                   },
                   "started": {

@@ -109,6 +109,8 @@ void play(ecs::World& world) {
             }
         } else if (!track.done) {
             track.elapsed += 1U;
+        } else if (track.let_go) {
+            return; // played: the number is free again
         }
         const ecs::Entity target = track.onto == none ? entity : tags.find(track.onto);
         float value = 0.0F;
