@@ -1,6 +1,7 @@
 // A planet (D41), played on its own: as the opening ends, the planet fills the screen and slides
 // down out of it, the sky after it; he hangs in front of it, then falls and lands. On it he
-// walks; a jump at full charge throws him out of its sky, back to space: another place.
+// walks; as in the tutorial, the jump held full three seconds more throws him up, and far from
+// any ground he is weightless: back to space, another place.
 {
   "schema_version": 1,
   "name": "planet_landing",
@@ -9,8 +10,8 @@
   "inputs": [
     { "tick": 600, "action": "move_x", "value": 1 },
     { "tick": 700, "action": "move_x", "value": 0 },
-    { "tick": 760, "action": "jump", "value": 1 },
-    { "tick": 1000, "action": "jump", "value": 0 },
+    { "tick": 760, "action": "jump", "value": 1 },  // full in 1.2 s, then held 3 s and more
+    { "tick": 1170, "action": "jump", "value": 0 },
   ],
   "expect": [
     { "at": 200, "check": "hero.transform2d.Position.y == -1800" },
@@ -20,7 +21,8 @@
     { "at": 590, "check": "hero.transform2d.Position.x == 600" },
     { "at": 700, "check": "hero.transform2d.Position.x > 900" },
     { "at": 700, "check": "sky.transform2d.Position.y == -500" },  // the sky at rest (centred again)
-    { "at": 1100, "check": "hero.transform2d.Position.y < -1000" },  // thrown up
+    { "at": 1100, "check": "hold.transform2d.Position.x > 3" },  // held full three seconds
+    { "at": 1100, "check": "hero.collision2d.Blocked.below == true" },  // not thrown yet
     "ground gone",
     "space_field alive",
     "hero.gravity2d.Gravity.wells == true",

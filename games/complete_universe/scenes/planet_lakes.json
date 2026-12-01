@@ -900,6 +900,30 @@
       }
     },
     {
+      "name": "cave_dark",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 540.0
+        },
+        "tag.Tag": {
+          "tag": "cave_dark"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "plain",
+          "width": 1984,
+          "height": 1144,
+          "screen": true,
+          "red": 0,
+          "green": 0,
+          "blue": 0,
+          "alpha": 0,
+          "unlit": true,
+          "layer": 1000
+        }
+      }
+    },
+    {
       "name": "planet_t",
       "components": {
         "transform2d.Position": {
@@ -1314,6 +1338,22 @@
       }
     },
     {
+      "name": "planet_way",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "planet_way"
+        },
+        "rules.Number": {
+          "value": 1
+        },
+        "scene_switch.Persistent": {}
+      }
+    },
+    {
       "name": "planet_ground",
       "components": {
         "transform2d.Position": {
@@ -1420,16 +1460,16 @@
         },
         "scatter2d.Scatter": {
           "target": "hero",
-          "cell": 230,
+          "cell": 50,
           "reach": 2600,
           "forget": 4800,
           "chance": 0.8,
           "seed": 23,
           "stable": true,
           "exact": false,
-          "rows": 5,
-          "top": 660,
-          "flat": false
+          "rows": 1,
+          "top": 200,
+          "flat": true
         }
       }
     },
@@ -1440,7 +1480,10 @@
           "scatter": "planet_buried",
           "prefab": "ore_buried",
           "weight": 1,
-          "room": 40
+          "room": 20,
+          "field": "terrain2d.Settle.offset_y",
+          "low": 50,
+          "high": 1300
         }
       }
     },
@@ -1451,7 +1494,10 @@
           "scatter": "planet_buried",
           "prefab": "buried_crystals",
           "weight": 1,
-          "room": 40
+          "room": 20,
+          "field": "terrain2d.Settle.offset_y",
+          "low": 50,
+          "high": 1300
         }
       }
     },
@@ -1625,6 +1671,97 @@
       }
     },
     {
+      "name": "planet_pools",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "planet_pools"
+        },
+        "scatter2d.Scatter": {
+          "target": "hero",
+          "cell": 1024,
+          "reach": 3200,
+          "forget": 4800,
+          "chance": 0.85,
+          "seed": 28,
+          "stable": true,
+          "exact": false,
+          "rows": 1,
+          "top": 200,
+          "flat": true
+        }
+      }
+    },
+    {
+      "name": "planet_pools_seeded",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_seed",
+          "target": "scatter2d.Scatter.seed",
+          "onto": "planet_pools",
+          "low": 0,
+          "high": 999999,
+          "out_low": 7,
+          "out_high": 1000006,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "pool_surface_70",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_pools",
+          "prefab": "pool_water_surface_70",
+          "weight": 1,
+          "room": 150
+        }
+      }
+    },
+    {
+      "name": "pool_under_70",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_pools",
+          "prefab": "pool_water_under_70",
+          "weight": 0.4,
+          "room": 150,
+          "field": "terrain2d.Settle.offset_y",
+          "low": 300,
+          "high": 1500
+        }
+      }
+    },
+    {
+      "name": "pool_surface_110",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_pools",
+          "prefab": "pool_water_surface_110",
+          "weight": 1,
+          "room": 190
+        }
+      }
+    },
+    {
+      "name": "pool_under_110",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_pools",
+          "prefab": "pool_water_under_110",
+          "weight": 0.4,
+          "room": 190,
+          "field": "terrain2d.Settle.offset_y",
+          "low": 300,
+          "high": 1500
+        }
+      }
+    },
+    {
       "name": "planet_crossroads",
       "components": {
         "transform2d.Position": {
@@ -1677,48 +1814,133 @@
       }
     },
     {
-      "name": "turn_watch",
+      "name": "cave_near_watch",
       "components": {
         "rules.Watch": {
           "source": "hero",
           "own": false,
           "field": "collision2d.Contacts.layers",
           "min": 128,
-          "max": 255,
+          "max": 1000000000.0,
+          "action": "cave_near",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "cave_far_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "hero",
+          "own": false,
+          "field": "collision2d.Contacts.layers",
+          "min": -1000000000.0,
+          "max": 127,
+          "action": "cave_far",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "screen_stops",
+      "components": {
+        "rules.OnAction": {
+          "action": "cave_near",
+          "source": "camera",
+          "field": "camera2d.CameraFollow.follow_x",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "screen_goes",
+      "components": {
+        "rules.OnAction": {
+          "action": "cave_far",
+          "source": "camera",
+          "field": "camera2d.CameraFollow.follow_x",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "turn_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "hero",
+          "own": false,
+          "field": "collision2d.Contacts.layers",
+          "min": 256,
+          "max": 1000000000.0,
           "action": "turning",
           "once": true
         }
       }
     },
     {
-      "name": "turn_air",
+      "name": "goes_right_watch",
       "components": {
-        "tween2d.Track": {
-          "field": "sprite2d.Sprite.alpha",
-          "onto": "air",
-          "smooth": true,
-          "keys": 2,
-          "t0": 0,
-          "v0": 0,
-          "t1": 45,
-          "v1": 255,
-          "start": "turning",
-          "let_go": true
+        "rules.Watch": {
+          "source": "hero",
+          "own": false,
+          "field": "transform2d.Velocity.x",
+          "min": 1,
+          "max": 1000000000.0,
+          "action": "goes_right",
+          "once": false
         }
       }
     },
     {
-      "name": "turn_sky",
+      "name": "goes_left_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "hero",
+          "own": false,
+          "field": "transform2d.Velocity.x",
+          "min": -1000000000.0,
+          "max": -1,
+          "action": "goes_left",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "way_right",
+      "components": {
+        "rules.OnAction": {
+          "action": "goes_right",
+          "source": "planet_way",
+          "field": "rules.Number.value",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "way_left",
+      "components": {
+        "rules.OnAction": {
+          "action": "goes_left",
+          "source": "planet_way",
+          "field": "rules.Number.value",
+          "value": -1
+        }
+      }
+    },
+    {
+      "name": "cave_darkens",
       "components": {
         "tween2d.Track": {
-          "field": "transform2d.Position.x",
-          "onto": "sky",
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "cave_dark",
           "smooth": true,
-          "keys": 2,
+          "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 45,
-          "v1": -1400,
+          "t1": 16,
+          "v1": 0,
+          "t2": 24,
+          "v2": 255,
           "start": "turning",
           "let_go": true
         }
@@ -1731,7 +1953,7 @@
           "start": "turning",
           "action": "turn_pick",
           "value": 1,
-          "delay": 45,
+          "delay": 28,
           "ticks": 2
         }
       }
@@ -1858,33 +2080,6 @@
       }
     },
     {
-      "name": "turn_to_shore",
-      "components": {
-        "tag.Tag": {
-          "tag": "turn_to_shore"
-        },
-        "rules.Chance": {
-          "start": "turn_pick",
-          "action": "to_turn_shore",
-          "weight": 1
-        }
-      }
-    },
-    {
-      "name": "to_turn_shore",
-      "components": {
-        "transform2d.Position": {
-          "x": 0,
-          "y": 0
-        },
-        "scene_switch.GoToScene": {
-          "scene": "turn_shore",
-          "use_action": true,
-          "action": "to_turn_shore"
-        }
-      }
-    },
-    {
       "name": "turn_to_volcanic",
       "components": {
         "tag.Tag": {
@@ -2003,7 +2198,7 @@
           "low": 0,
           "high": 1,
           "out_low": 0,
-          "out_high": 2.6666666666666665,
+          "out_high": 2.3333333333333335,
           "power": 1
         }
       }
@@ -2054,6 +2249,7 @@
             "barrier",
             "planet",
             "planet_blue",
+            "turn_near",
             "turn"
           ]
         },
@@ -2061,6 +2257,12 @@
         "collision2d.Body": {},
         "collision2d.Blocked": {},
         "terrain2d.Immersed": {},
+        "terrain2d.Clearance": {
+          "layers": [
+            "ground"
+          ],
+          "reach": 600
+        },
         "gravity2d.Gravity": {
           "y": 1800,
           "terminal_speed": 1100
@@ -5590,18 +5792,6 @@
           "out_low": 560,
           "out_high": 1900,
           "power": 1
-        }
-      }
-    },
-    {
-      "name": "hold",
-      "components": {
-        "transform2d.Position": {
-          "x": -100000,
-          "y": 0
-        },
-        "tag.Tag": {
-          "tag": "hold"
         }
       }
     },
@@ -9364,6 +9554,22 @@
       }
     },
     {
+      "name": "camera_put_x",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Position.x",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 600,
+          "t1": 1,
+          "v1": 600,
+          "let_go": true
+        }
+      }
+    },
+    {
       "name": "hangs_then_falls",
       "components": {
         "tween2d.Track": {
@@ -9395,22 +9601,6 @@
           "v1": 1,
           "t2": 306,
           "v2": 0,
-          "let_go": true
-        }
-      }
-    },
-    {
-      "name": "camera_put_x",
-      "components": {
-        "tween2d.Track": {
-          "field": "transform2d.Position.x",
-          "onto": "camera",
-          "smooth": false,
-          "keys": 2,
-          "t0": 0,
-          "v0": 600,
-          "t1": 1,
-          "v1": 600,
           "let_go": true
         }
       }
@@ -9592,13 +9782,50 @@
       }
     },
     {
+      "name": "planet_landed_watch_armed",
+      "components": {
+        "tween2d.Track": {
+          "field": "rules.Watch.min",
+          "onto": "planet_landed_watch",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 2,
+          "t1": 10,
+          "v1": 2,
+          "t2": 11,
+          "v2": 1
+        }
+      }
+    },
+    {
+      "name": "planet_swims_watch_armed",
+      "components": {
+        "tween2d.Track": {
+          "field": "rules.Watch.min",
+          "onto": "planet_swims_watch",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 2,
+          "t1": 10,
+          "v1": 2,
+          "t2": 11,
+          "v2": 1
+        }
+      }
+    },
+    {
       "name": "planet_landed_watch",
       "components": {
+        "tag.Tag": {
+          "tag": "planet_landed_watch"
+        },
         "rules.Watch": {
           "source": "hero",
           "own": false,
           "field": "collision2d.Blocked.below",
-          "min": 1,
+          "min": 2,
           "action": "planet_landed",
           "once": true
         }
@@ -9607,11 +9834,14 @@
     {
       "name": "planet_swims_watch",
       "components": {
+        "tag.Tag": {
+          "tag": "planet_swims_watch"
+        },
         "rules.Watch": {
           "source": "hero",
           "own": false,
           "field": "terrain2d.Immersed.inside",
-          "min": 1,
+          "min": 2,
           "action": "planet_landed",
           "once": true
         }
@@ -9651,13 +9881,81 @@
       }
     },
     {
-      "name": "planet_throws",
+      "name": "hold",
+      "components": {
+        "transform2d.Position": {
+          "x": -100000,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "hold"
+        },
+        "transform2d.Velocity": {
+          "x": 1
+        }
+      }
+    },
+    {
+      "name": "charge_full_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "hero",
+          "own": false,
+          "field": "jump.Jumper.charge",
+          "min": 0.995,
+          "max": 1000000000.0,
+          "action": "charge_full",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "hold_starts",
       "components": {
         "rules.OnAction": {
-          "action": "take_off",
+          "action": "charge_full",
+          "source": "hold",
+          "field": "transform2d.Position.x",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "charge_lost_watch",
+      "components": {
+        "rules.Watch": {
           "source": "hero",
-          "field": "gravity2d.Gravity.y",
-          "value": -700
+          "own": false,
+          "field": "jump.Jumper.charge",
+          "min": -1000000000.0,
+          "max": 0.5,
+          "action": "charge_lost",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "hold_lost",
+      "components": {
+        "rules.OnAction": {
+          "action": "charge_lost",
+          "source": "hold",
+          "field": "transform2d.Position.x",
+          "value": -100000
+        }
+      }
+    },
+    {
+      "name": "launched_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "hero",
+          "own": false,
+          "field": "transform2d.Velocity.y",
+          "min": -1000000000.0,
+          "max": -1300,
+          "action": "launched",
+          "once": false
         }
       }
     },
@@ -9665,7 +9963,7 @@
       "name": "planet_sky_opens",
       "components": {
         "rules.OnAction": {
-          "action": "take_off",
+          "action": "launched",
           "source": "camera",
           "field": "camera2d.CameraFollow.bound_top",
           "value": -100000
@@ -9675,16 +9973,17 @@
     {
       "name": "planet_left_watch",
       "components": {
-        "tag.Tag": {
-          "tag": "planet_left_watch"
-        },
         "rules.Watch": {
           "source": "hero",
           "own": false,
-          "field": "transform2d.Position.y",
-          "max": -1000000000.0,
+          "field": "terrain2d.Clearance.distance",
+          "min": 1000000000.0,
+          "max": 1000000000.0,
           "action": "planet_left",
           "once": true
+        },
+        "tag.Tag": {
+          "tag": "planet_left_watch"
         }
       }
     },
@@ -9692,10 +9991,57 @@
       "name": "planet_left_armed",
       "components": {
         "rules.OnAction": {
-          "action": "take_off",
+          "action": "launched",
           "source": "planet_left_watch",
-          "field": "rules.Watch.max",
-          "value": -2500
+          "field": "rules.Watch.min",
+          "value": 500
+        }
+      }
+    },
+    {
+      "name": "touches_ground_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "hero",
+          "own": false,
+          "field": "collision2d.Blocked.below",
+          "min": 1,
+          "max": 1000000000.0,
+          "action": "touches_ground",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "planet_left_disarmed",
+      "components": {
+        "rules.OnAction": {
+          "action": "touches_ground",
+          "source": "planet_left_watch",
+          "field": "rules.Watch.min",
+          "value": 1000000000.0
+        }
+      }
+    },
+    {
+      "name": "planet_weightless",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_left",
+          "source": "hero",
+          "field": "gravity2d.Gravity.y",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_drifts",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_left",
+          "source": "hero",
+          "field": "transform2d.Velocity.y",
+          "value": -320
         }
       }
     },
@@ -10049,6 +10395,17 @@
         "rules.OnAction": {
           "action": "to_title",
           "source": "planet_rich",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_way_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "planet_way",
           "field": "scene_switch.Persistent.keep",
           "value": 0
         }

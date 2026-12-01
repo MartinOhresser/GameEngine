@@ -307,11 +307,6 @@ std::vector<std::uint32_t> paint_liquid(const Grid& grid, const Liquid& liquid, 
     const float surface = std::max(liquid.surface, 0.01F);
     for (int py = 0; py < side; py += 1) {
         const float w = static_cast<float>(r0) + (static_cast<float>(py) - 0.5F) / pixels;
-        const float below = grid.y + (w * grid.cell) - liquid.level;
-        if (below < 0.0F) {
-            continue;
-        }
-        const float lit = below < surface ? 1.0F - (below / surface) : 0.0F;
         const auto row = static_cast<std::int64_t>(std::floor(w));
         for (int px = 0; px < side; px += 1) {
             const float u = static_cast<float>(c0) + (static_cast<float>(px) - 0.5F) / pixels;
@@ -319,6 +314,11 @@ std::vector<std::uint32_t> paint_liquid(const Grid& grid, const Liquid& liquid, 
             if (!grid.wet_at(column, row) || (smooth > 0 && field(solid, u, w) >= 0.5F)) {
                 continue;
             }
+            // Its surface: the top of a cell with no liquid over it, lit.
+            const float below = grid.wet_at(column, row - 1)
+                                    ? surface
+                                    : (w - static_cast<float>(row)) * grid.cell;
+            const float lit = below < surface ? 1.0F - (below / surface) : 0.0F;
             const auto mix = [lit](std::uint32_t body, std::uint32_t top) {
                 return static_cast<std::uint32_t>(std::lround(
                     static_cast<float>(channel(body)) +
@@ -461,20 +461,20 @@ void draw(ecs::World& world) {
             put_parts(draws, grid->second, drawn, look.layer, look.pixels, look.unlit);
         }
     });
-    world.each<const Terrain, const Liquid>([&](ecs::Entity entity, const Terrain& terrain,
-                                                const Liquid& liquid) {
-        const auto grid = cells->grids.find(entity.to_link());
-        if (grid == cells->grids.end() || grid->second.wet.empty()) {
-            return;
+    // The liquids, by the grid they lie in (drawn as the first one in it is).
+    for (const auto& [link, grid] : cells->grids) {
+        const auto* liquid = grid.liquid == 0U || grid.wet.empty()
+                                 ? nullptr
+                                 : world.get<Liquid>(ecs::Entity::from_link(grid.liquid));
+        if (liquid == nullptr) {
+            continue;
         }
-        Drawn& drawn = pictures.wet[entity.to_link()];
-        size_parts(drawn, grid->second);
-        Window window = window_of(world, grid->second, drawn);
-        remake_liquid(renderer, pictures, grid->second, liquid, drawn, terrain.revision, window);
-        if (!world.has<transform2d::Hidden>(entity)) {
-            put_parts(draws, grid->second, drawn, liquid.layer, liquid.pixels, liquid.unlit);
-        }
-    });
+        Drawn& drawn = pictures.wet[link];
+        size_parts(drawn, grid);
+        Window window = window_of(world, grid, drawn);
+        remake_liquid(renderer, pictures, grid, *liquid, drawn, grid.wet_revision, window);
+        put_parts(draws, grid, drawn, liquid->layer, liquid->pixels, liquid->unlit);
+    }
 }
 
 } // namespace ge::mod::terrain2d

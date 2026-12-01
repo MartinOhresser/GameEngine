@@ -4386,8 +4386,15 @@
               "terrain2d.Liquid": {
                 "type": "object",
                 "properties": {
-                  "level": {
-                    "type": "number"
+                  "volume": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "ground": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   },
                   "drag": {
                     "type": "number"
@@ -4490,8 +4497,28 @@
                   "offset_y": {
                     "type": "number"
                   },
+                  "embed": {
+                    "type": "boolean"
+                  },
                   "settled": {
                     "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "terrain2d.Clearance": {
+                "type": "object",
+                "properties": {
+                  "layers": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "reach": {
+                    "type": "number"
+                  },
+                  "distance": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

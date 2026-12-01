@@ -3828,6 +3828,7 @@
             "barrier",
             "planet",
             "planet_blue",
+            "turn_near",
             "turn"
           ]
         },
@@ -3835,6 +3836,12 @@
         "collision2d.Body": {},
         "collision2d.Blocked": {},
         "terrain2d.Immersed": {},
+        "terrain2d.Clearance": {
+          "layers": [
+            "ground"
+          ],
+          "reach": 600
+        },
         "gravity2d.Gravity": {
           "y": 1800,
           "terminal_speed": 1100
