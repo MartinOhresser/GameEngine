@@ -2158,7 +2158,9 @@ def jump_hole():
             "transform2d.Scale": {"factor": 0},
             **HOLE_LOOP,
             "transform2d.Rotation": {},
-            "follow2d.Follow": {"target": "hero", "offset_y": JUMP_HOLE_Y, "stiffness": 1},
+            # Over his head whichever way he stands (on a round world too: turned with him).
+            "follow2d.Follow": {"target": "hero", "offset_y": JUMP_HOLE_Y, "stiffness": 1,
+                                "turned": True},
             "reserve.Drain": {"kind": "matter", "field": "transform2d.Scale.factor",
                               "per_unit": 0.05},
             "light2d.Light": {"radius": 0, "red": 190, "green": 210, "blue": 255,

@@ -32,6 +32,10 @@
     { "at": 790, "check": "camera.camera2d.Camera.angle < -40" },
     { "at": 1040, "check": "hero.collision2d.Blocked.below == true" },
     { "at": 1040, "check": "hero.transform2d.Rotation.angle > 90" },  // a good part of the way
+    // The jump's black hole over his head, whichever way he stands: here outward, right and down
+    // (he is at 2492, -857, turned 116 degrees).
+    { "at": 1150, "check": "jump_hole.transform2d.Position.x > 2540" },
+    { "at": 1150, "check": "jump_hole.transform2d.Position.y > -840" },
     { "at": 1400, "check": "hero.gravity2d.Gravity.pulled == false" },
     { "at": 1400, "check": "hero.collision2d.Body.local == false" },
     { "at": 1400, "check": "hero.jump.Jumper.jumps == 1" },
