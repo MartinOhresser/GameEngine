@@ -25,7 +25,15 @@
       "amount": 14
     },
     "scatter2d.Placed": {
-      "room": 40
+      "room": 20
+    },
+    "terrain2d.Settle": {
+      "layers": [
+        "ground"
+      ],
+      "reach": 3000,
+      "offset_y": 200,
+      "embed": true
     }
   }
 }

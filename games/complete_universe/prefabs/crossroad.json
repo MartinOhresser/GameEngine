@@ -6,22 +6,16 @@
     "sprite2d.Sprite": {
       "atlas": "crossroad",
       "width": 300,
-      "height": 300,
-      "layer": -3,
-      "unlit": true
-    },
-    "light2d.Light": {
-      "radius": 260,
-      "red": 230,
-      "green": 236,
-      "blue": 246,
-      "intensity": 0.55,
-      "flicker": 0.1,
-      "flicker_speed": 0.6
+      "height": 255.0,
+      "layer": 12,
+      "pivot_y": 1.0,
+      "red": 140,
+      "green": 140,
+      "blue": 146
     },
     "collision2d.Collider": {
-      "width": 60,
-      "height": 300,
+      "width": 24,
+      "height": 90,
       "layer": [
         "turn"
       ],
@@ -32,10 +26,32 @@
         "ground"
       ],
       "reach": 8000,
-      "offset_y": -132.0
+      "offset_y": 16
     },
     "scatter2d.Placed": {
       "room": 18000
     }
-  }
+  },
+  "parts": [
+    {
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": -200
+        },
+        "transform2d.Attach": {
+          "offset_x": 0,
+          "offset_y": -200
+        },
+        "collision2d.Collider": {
+          "width": 1040,
+          "height": 700,
+          "layer": [
+            "turn_near"
+          ],
+          "mask": []
+        }
+      }
+    }
+  ]
 }

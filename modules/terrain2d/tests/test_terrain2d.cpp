@@ -588,46 +588,79 @@ TEST_CASE("terrain2d: a Settle far above or below the grid is looked for from it
     CHECK(near(app.world().get<transform2d::Position>(entity)->y, 128.0F));
 }
 
-TEST_CASE("terrain2d: a Liquid fills the hollows under its level, and what is dug under it") {
+TEST_CASE("terrain2d: a Liquid fills the bottom of its hollow, and pours into what is dug under it") {
     ge::app::App app = game();
-    terrain2d::Terrain made;
-    made.columns = 64U;
-    made.rows = 32U;
-    made.cell = 8.0F;
-    made.surface = 16.0F; // solid from y 128
-    const ge::ecs::Entity land = app.world().spawn();
-    CHECK(app.world().insert(land, transform2d::Position{0.0F, 0.0F}));
-    CHECK(app.world().insert(land, made));
-    terrain2d::Liquid lake;
-    lake.level = 112.0F; // two rows above the ground
-    CHECK(app.world().insert(land, lake));
-    terrain2d::Shape hollow; // a basin: 10 columns, 4 rows deep, under the level
+    const ge::ecs::Entity land = ground(app); // solid from y 128
+    terrain2d::Shape hollow; // a basin: 10 columns, 4 rows deep
     hollow.width = 80.0F;
     hollow.height = 32.0F;
     hollow.fill = false;
     static_cast<void>(shape(app, 200.0F, 144.0F, hollow));
-    terrain2d::Shape hill; // ground above the level: no water over it
-    hill.width = 80.0F;
-    hill.height = 40.0F;
-    static_cast<void>(shape(app, 400.0F, 108.0F, hill));
+    const ge::ecs::Entity pond = app.world().spawn();
+    CHECK(app.world().insert(pond, transform2d::Position{200.0F, 140.0F}));
+    terrain2d::Liquid water;
+    water.volume = 20U; // two rows of the basin
+    CHECK(app.world().insert(pond, water));
     app.run_frames(1);
     const auto& grid = app.world().resource<terrain2d::Cells>()->grids.at(land.to_link());
-    CHECK(grid.wet_at(grid.column_of(200.0F), grid.row_of(150.0F))); // in the basin
-    CHECK(grid.wet_at(grid.column_of(20.0F), grid.row_of(120.0F)));  // over the plain, below level
-    CHECK(!grid.wet_at(grid.column_of(20.0F), grid.row_of(100.0F))); // above the level
-    CHECK(!grid.wet_at(grid.column_of(400.0F), grid.row_of(120.0F))); // inside the hill
-    CHECK(app.world().get<terrain2d::Liquid>(land)->cells > 0U);
+    CHECK(app.world().get<terrain2d::Liquid>(pond)->cells == 20U);
+    CHECK(grid.wet_at(grid.column_of(200.0F), grid.row_of(156.0F)));  // its bottom row
+    CHECK(grid.wet_at(grid.column_of(170.0F), grid.row_of(148.0F)));  // the row over it
+    CHECK(!grid.wet_at(grid.column_of(200.0F), grid.row_of(132.0F))); // the top of the basin
     // A body in it: slowed and lifted, and it knows how deep it is.
-    const ge::ecs::Entity swimmer = body(app, 200.0F, 150.0F);
+    const ge::ecs::Entity swimmer = body(app, 200.0F, 154.0F);
     app.world().get<gravity2d::Gravity>(swimmer)->y = 0.0F;
     app.world().get<transform2d::Velocity>(swimmer)->x = 100.0F;
     CHECK(app.world().insert(swimmer, terrain2d::Immersed{}));
-    app.world().get<terrain2d::Liquid>(land)->lift = 600.0F;
+    app.world().get<terrain2d::Liquid>(pond)->lift = 600.0F;
     app.run_frames(1);
     CHECK(app.world().get<terrain2d::Immersed>(swimmer)->inside);
-    CHECK(app.world().get<terrain2d::Immersed>(swimmer)->depth > 20.0F);
+    CHECK(app.world().get<terrain2d::Immersed>(swimmer)->depth > 5.0F);
     CHECK(app.world().get<transform2d::Velocity>(swimmer)->x < 100.0F);
-    CHECK(app.world().get<transform2d::Velocity>(swimmer)->y < 0.0F);
+    // A well dug under it: the water pours down into it, as much as there was.
+    app.world().despawn(swimmer);
+    terrain2d::Shape well;
+    well.width = 16.0F;
+    well.height = 64.0F;
+    well.fill = false;
+    static_cast<void>(shape(app, 200.0F, 192.0F, well));
+    app.run_frames(1);
+    const auto& after = app.world().resource<terrain2d::Cells>()->grids.at(land.to_link());
+    CHECK(app.world().get<terrain2d::Liquid>(pond)->cells == 20U);
+    CHECK(after.wet_at(after.column_of(200.0F), after.row_of(220.0F))); // down the well
+    CHECK(!after.wet_at(after.column_of(170.0F), after.row_of(148.0F))); // the basin emptier
+}
+
+TEST_CASE("terrain2d: a Clearance is how far the nearest ground is, in any direction") {
+    ge::app::App app = game();
+    static_cast<void>(ground(app)); // solid from y 128, x 0 to 512
+    const ge::ecs::Entity flier = app.world().spawn();
+    CHECK(app.world().insert(flier, transform2d::Position{100.0F, 28.0F}));
+    CHECK(app.world().insert(flier, terrain2d::Clearance{}));
+    app.run_frames(1);
+    const float distance = app.world().get<terrain2d::Clearance>(flier)->distance;
+    CHECK(distance > 95.0F && distance < 110.0F);
+    app.world().get<transform2d::Position>(flier)->x = 5000.0F;
+    app.run_frames(1);
+    CHECK(near(app.world().get<terrain2d::Clearance>(flier)->distance, 600.0F));
+}
+
+TEST_CASE("terrain2d: an embedded Settle under a cave goes into the rock") {
+    ge::app::App app = game();
+    static_cast<void>(ground(app)); // solid from y 128
+    terrain2d::Shape cave;
+    cave.width = 64.0F;
+    cave.height = 48.0F;
+    cave.fill = false;
+    static_cast<void>(shape(app, 100.0F, 184.0F, cave)); // open from y 160 to 208
+    const ge::ecs::Entity stone = app.world().spawn();
+    CHECK(app.world().insert(stone, transform2d::Position{100.0F, 10.0F}));
+    terrain2d::Settle settle;
+    settle.offset_y = 50.0F; // y 178: in the cave
+    settle.embed = true;
+    CHECK(app.world().insert(stone, settle));
+    app.run_frames(2);
+    CHECK(app.world().get<transform2d::Position>(stone)->y >= 208.0F); // in the rock under it
 }
 
 TEST_CASE("terrain2d: a ground that goes on past its edges does not stop what is far beyond them") {

@@ -3,6 +3,6 @@
   "name": "crossroad",
   "image": "crossroad.png",
   "cell_width": 600,
-  "cell_height": 600,
+  "cell_height": 510,
   "filter": "linear"
 }

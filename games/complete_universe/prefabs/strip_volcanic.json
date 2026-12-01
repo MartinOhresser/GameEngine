@@ -43,26 +43,6 @@
     },
     "scatter2d.Placed": {
       "room": 0
-    },
-    "terrain2d.Liquid": {
-      "drag": 4.0,
-      "lift": 600,
-      "layers": [
-        "hero"
-      ],
-      "layer": 11,
-      "pixels": 4,
-      "red": 150,
-      "green": 150,
-      "blue": 146,
-      "alpha": 235,
-      "top_red": 250,
-      "top_green": 250,
-      "top_blue": 244,
-      "top_alpha": 255,
-      "surface": 10,
-      "unlit": true,
-      "level": 800
     }
   },
   "parts": [

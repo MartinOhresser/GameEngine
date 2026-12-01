@@ -4,39 +4,148 @@
   "name": "terrain2d",
   "version": "0.1.0",
   "description": "Ground that can be dug: a grid of small square cells, each solid or empty, that bodies stand on and walk along in any direction, and that diggers carve holes in. The ground of a planet, a cave, an asteroid, a wall blown open; rolling hills or a round rock come from a few numbers and a seed, hand-made steps, ledges and gaps from shapes laid over it. The cells are kept out of the components (ge/mod/terrain2d/cells.hpp), so that other modules can read and change them.",
-  "depends": ["transform2d", "collision2d", "sprite2d"],
+  "depends": [
+    "transform2d",
+    "collision2d",
+    "sprite2d"
+  ],
   "components": [
     {
       "name": "Terrain",
       "description": "A grid of columns by rows square cells, cell units wide, whose top-left corner is the entity's Position (the grid does not move). It is built on the first tick: a cell is solid below a surface line surface cells from the top, which rises and falls by up to amplitude cells in hills about wavelength cells wide (a smooth noise drawn from seed); with round, it is a disc in the middle of the grid instead, whose top is surface cells from the top of the grid, its edge rising and falling the same way all around; with filled, every cell is solid. relief adds a second, broader rise and fall, up to relief cells over about relief_wavelength cells (mountains and valleys under the hills). With world, the noise is drawn at the cells' places in the world rather than in the grid, and surface counts cells from the world's y = 0: grids laid side by side (pieces of one endless ground, the same seed) join into one ground; the ground is then taken to go on past the grid's left and right edges, so that neither its drawing nor its smoothing rounds them off. Under the surface of a flat ground, deeper than cave_depth cells, caves (0 to 1: how much of the rock is hollow) opens rounded caverns about cave_size cells wide, and tunnels (0 to 1: how wide) winding galleries, longer than tall, about tunnel_size cells between their bends. The last hard_rows rows are solid and cannot be dug (the bottom of a world). Shapes then add or carve what the game draws by hand. layer is what the terrain is (a set of names of the game's layer list): it stops every collision2d.Body whose Collider mask includes it, which may climb steps up to climb units high while walking. With crumble, a dig also carves the cells near it that are left mostly surrounded by open ones (fewer than half of the cells within crumble of them solid): the crumbs a drawing smoothed over that many cells (terrain2d.Look smooth) would not show, and that would stop a body where nothing is seen. With stick, a body that walks stays on the ground down a slope or a step no higher than climb, instead of falling off each step (and looking like it falls). With smooth, bodies collide with the ground as a terrain2d.Look smoothed over that many cells draws it: solid where the cells around are more than half solid, so that steps of cells are slopes walked evenly and nothing unseen stops them (hard cells, the edges of a world, stop them whatever is drawn). The module keeps generated, solid_cells (how many cells are solid: a rule or a test can watch the ground being dug) and revision (one more every time a cell changes). A collision2d.Body that is local climbs, sticks and comes out of the ground along its own frame (its transform2d.Rotation), so that it walks all the way around a round terrain; its box is not turned with it, so a square one does best. The ground goes where the entity's Position goes (a floating island, an asteroid set in place when it is needed); what stands on it is not carried.",
       "replicable": true,
       "fields": [
-        { "name": "columns", "type": "u32", "default": 256 },
-        { "name": "rows", "type": "u32", "default": 64 },
-        { "name": "cell", "type": "f32", "default": 8 },
-        { "name": "layer", "type": "u32", "default": 1, "ref_set": "layer" },
-        { "name": "surface", "type": "f32", "default": 32 },
-        { "name": "amplitude", "type": "f32", "default": 0 },
-        { "name": "wavelength", "type": "f32", "default": 32 },
-        { "name": "seed", "type": "u32", "default": 0 },
-        { "name": "round", "type": "bool", "default": false },
-        { "name": "filled", "type": "bool", "default": false },
-        { "name": "world", "type": "bool", "default": false },
-        { "name": "relief", "type": "f32", "default": 0 },
-        { "name": "relief_wavelength", "type": "f32", "default": 400 },
-        { "name": "caves", "type": "f32", "default": 0 },
-        { "name": "cave_size", "type": "f32", "default": 24 },
-        { "name": "cave_depth", "type": "f32", "default": 8 },
-        { "name": "tunnels", "type": "f32", "default": 0 },
-        { "name": "tunnel_size", "type": "f32", "default": 64 },
-        { "name": "hard_rows", "type": "u32", "default": 0 },
-        { "name": "climb", "type": "f32", "default": 12 },
-        { "name": "crumble", "type": "u32", "default": 0 },
-        { "name": "stick", "type": "bool", "default": false },
-        { "name": "smooth", "type": "u32", "default": 0 },
-        { "name": "generated", "type": "bool", "default": false },
-        { "name": "solid_cells", "type": "u32", "default": 0 },
-        { "name": "revision", "type": "u32", "default": 0 }
+        {
+          "name": "columns",
+          "type": "u32",
+          "default": 256
+        },
+        {
+          "name": "rows",
+          "type": "u32",
+          "default": 64
+        },
+        {
+          "name": "cell",
+          "type": "f32",
+          "default": 8
+        },
+        {
+          "name": "layer",
+          "type": "u32",
+          "default": 1,
+          "ref_set": "layer"
+        },
+        {
+          "name": "surface",
+          "type": "f32",
+          "default": 32
+        },
+        {
+          "name": "amplitude",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "wavelength",
+          "type": "f32",
+          "default": 32
+        },
+        {
+          "name": "seed",
+          "type": "u32",
+          "default": 0
+        },
+        {
+          "name": "round",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "filled",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "world",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "relief",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "relief_wavelength",
+          "type": "f32",
+          "default": 400
+        },
+        {
+          "name": "caves",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "cave_size",
+          "type": "f32",
+          "default": 24
+        },
+        {
+          "name": "cave_depth",
+          "type": "f32",
+          "default": 8
+        },
+        {
+          "name": "tunnels",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "tunnel_size",
+          "type": "f32",
+          "default": 64
+        },
+        {
+          "name": "hard_rows",
+          "type": "u32",
+          "default": 0
+        },
+        {
+          "name": "climb",
+          "type": "f32",
+          "default": 12
+        },
+        {
+          "name": "crumble",
+          "type": "u32",
+          "default": 0
+        },
+        {
+          "name": "stick",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "smooth",
+          "type": "u32",
+          "default": 0
+        },
+        {
+          "name": "generated",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "solid_cells",
+          "type": "u32",
+          "default": 0
+        },
+        {
+          "name": "revision",
+          "type": "u32",
+          "default": 0
+        }
       ]
     },
     {
@@ -44,38 +153,146 @@
       "description": "A hand-made change to every Terrain it overlaps whose layer meets layers, made once, right after the terrain is built: a rectangle width by height centred on the entity's Position, or a disc of that radius when radius is more than 0. fill makes its cells solid (a ledge, a pillar, a bridge), otherwise it carves them (a gap, a cave, a tunnel). With hard, its solid cells cannot be dug (bedrock under a place that must stay). With lasting, it is also made in every terrain built later that it overlaps (a ground laid piece by piece as one goes: a lake's bed, a gallery). A shape whose entity has a Settle waits until it is settled. applied is set once it is done.",
       "replicable": true,
       "fields": [
-        { "name": "width", "type": "f32", "default": 0 },
-        { "name": "height", "type": "f32", "default": 0 },
-        { "name": "radius", "type": "f32", "default": 0 },
-        { "name": "fill", "type": "bool", "default": true },
-        { "name": "hard", "type": "bool", "default": false },
-        { "name": "layers", "type": "u32", "default": 4294967295, "ref_set": "layer" },
-        { "name": "lasting", "type": "bool", "default": false },
-        { "name": "applied", "type": "bool", "default": false }
+        {
+          "name": "width",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "height",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "radius",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "fill",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "name": "hard",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "layers",
+          "type": "u32",
+          "default": 4294967295,
+          "ref_set": "layer"
+        },
+        {
+          "name": "lasting",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "applied",
+          "type": "bool",
+          "default": false
+        }
       ]
     },
     {
       "name": "Liquid",
-      "description": "Water, lava, any liquid lying in the hollows of the Terrain of the same entity: a lake in a valley, a sea up to its shore, a river in its bed, a flooded cave, a pool of lava. Every column of the terrain open at level (a world y: the liquid's surface) is filled from there down to its first solid cell; what is dug under it fills too (dig under a lake: it pours down). Every collision2d.Body whose Collider layer meets layers loses drag of its speed every second while its middle is in it, and is pushed up by lift units a second, every second (it floats when lift beats its gravity); one with an Immersed knows how deep it is. It is drawn among the sprites on layer (in front of what is in it, so that it shows through), pixels pixels to a cell side, in red, green, blue and alpha (0 to 255), its surface lit over surface units in top_red, top_green, top_blue and top_alpha; unlit keeps its colours whatever the light (lava glows). cells counts the cells it fills.",
+      "description": "A body of water, lava, any liquid: a pond, a pool in a cave, a spring's basin. It holds volume cells of liquid, poured from the entity's Position into the open cells of the Terrain there (one whose layer meets ground): the lowest it can reach first, so that it lies in the hollow it is in, its surface flat. It does not grow: what is dug under it or beside it, if lower, is where it goes, and its surface goes down (dig under a pond: it pours into the hole). Every collision2d.Body whose Collider layer meets layers loses drag of its speed every second while its middle is in it, and is pushed up by lift units a second, every second (it floats when lift beats its gravity); one with an Immersed knows how deep it is. It is drawn among the sprites on layer (in front of what is in it, so that it shows through), pixels pixels to a cell side, in red, green, blue and alpha (0 to 255), its surface lit over surface units in top_red, top_green, top_blue and top_alpha; unlit keeps its colours whatever the light (lava glows). cells counts the cells it fills.",
       "replicable": false,
       "fields": [
-        { "name": "level", "type": "f32", "default": 0 },
-        { "name": "drag", "type": "f32", "default": 3 },
-        { "name": "lift", "type": "f32", "default": 0 },
-        { "name": "layers", "type": "u32", "default": 4294967295, "ref_set": "layer" },
-        { "name": "layer", "type": "i32", "default": 1 },
-        { "name": "pixels", "type": "u32", "default": 4 },
-        { "name": "red", "type": "u32", "default": 40 },
-        { "name": "green", "type": "u32", "default": 46 },
-        { "name": "blue", "type": "u32", "default": 54 },
-        { "name": "alpha", "type": "u32", "default": 170 },
-        { "name": "top_red", "type": "u32", "default": 190 },
-        { "name": "top_green", "type": "u32", "default": 198 },
-        { "name": "top_blue", "type": "u32", "default": 210 },
-        { "name": "top_alpha", "type": "u32", "default": 230 },
-        { "name": "surface", "type": "f32", "default": 3 },
-        { "name": "unlit", "type": "bool", "default": false },
-        { "name": "cells", "type": "u32", "default": 0 }
+        {
+          "name": "volume",
+          "type": "u32",
+          "default": 200
+        },
+        {
+          "name": "ground",
+          "type": "u32",
+          "default": 4294967295,
+          "ref_set": "layer"
+        },
+        {
+          "name": "drag",
+          "type": "f32",
+          "default": 3
+        },
+        {
+          "name": "lift",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "layers",
+          "type": "u32",
+          "default": 4294967295,
+          "ref_set": "layer"
+        },
+        {
+          "name": "layer",
+          "type": "i32",
+          "default": 1
+        },
+        {
+          "name": "pixels",
+          "type": "u32",
+          "default": 4
+        },
+        {
+          "name": "red",
+          "type": "u32",
+          "default": 40
+        },
+        {
+          "name": "green",
+          "type": "u32",
+          "default": 46
+        },
+        {
+          "name": "blue",
+          "type": "u32",
+          "default": 54
+        },
+        {
+          "name": "alpha",
+          "type": "u32",
+          "default": 170
+        },
+        {
+          "name": "top_red",
+          "type": "u32",
+          "default": 190
+        },
+        {
+          "name": "top_green",
+          "type": "u32",
+          "default": 198
+        },
+        {
+          "name": "top_blue",
+          "type": "u32",
+          "default": 210
+        },
+        {
+          "name": "top_alpha",
+          "type": "u32",
+          "default": 230
+        },
+        {
+          "name": "surface",
+          "type": "f32",
+          "default": 3
+        },
+        {
+          "name": "unlit",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "cells",
+          "type": "u32",
+          "default": 0
+        }
       ]
     },
     {
@@ -83,19 +300,72 @@
       "description": "How a body is in a Liquid, kept up to date: inside while its middle is in one, and depth, how far under that liquid's surface its middle is (0 out of it). A rule can watch it: swimming, drowning, burning in lava.",
       "replicable": false,
       "fields": [
-        { "name": "inside", "type": "bool", "default": false },
-        { "name": "depth", "type": "f32", "default": 0 }
+        {
+          "name": "inside",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "depth",
+          "type": "f32",
+          "default": 0
+        }
       ]
     },
     {
       "name": "Settle",
-      "description": "Puts the entity on the ground once, wherever the ground was made from noise: as soon as a Terrain whose layer meets layers covers its column, it is moved along that column, up out of the ground or down onto it (as far as reach units), so that its Position is offset_y units below the top of the ground there (negative: above it); put above or below the terrain's grid, it is looked for from the top of the grid down. A tree, a stone, a door, a house, a spring laid on an endless ground. settled is set once done; with no ground within reach, it stays where it is and tries again on the next tick.",
+      "description": "Puts the entity on the ground once, wherever the ground was made from noise: as soon as a Terrain whose layer meets layers covers its column, it is moved along that column, up out of the ground or down onto it (as far as reach units), so that its Position is offset_y units below the top of the ground there (negative: above it); put above or below the terrain's grid, it is looked for from the top of the grid down. A tree, a stone, a door, a house, a spring laid on an endless ground. With embed, a place under the top that is in the open (a cave) is taken further down, into the rock under it (a stone buried in the ground, not floating in a cave). settled is set once done; with no ground within reach, it stays where it is and tries again on the next tick.",
       "replicable": true,
       "fields": [
-        { "name": "layers", "type": "u32", "default": 4294967295, "ref_set": "layer" },
-        { "name": "reach", "type": "f32", "default": 2000 },
-        { "name": "offset_y", "type": "f32", "default": 0 },
-        { "name": "settled", "type": "bool", "default": false }
+        {
+          "name": "layers",
+          "type": "u32",
+          "default": 4294967295,
+          "ref_set": "layer"
+        },
+        {
+          "name": "reach",
+          "type": "f32",
+          "default": 2000
+        },
+        {
+          "name": "offset_y",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "embed",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "settled",
+          "type": "bool",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "Clearance",
+      "description": "How far the entity is from the ground: distance is the distance from its Position to the nearest solid cell of the terrains whose layer meets layers, in any direction (a mountain beside it counts as much as the ground under it), up to reach (reach when there is none that near). A flier out of reach of any ground, a body high in the air, a creature far from walls.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "layers",
+          "type": "u32",
+          "default": 4294967295,
+          "ref_set": "layer"
+        },
+        {
+          "name": "reach",
+          "type": "f32",
+          "default": 600
+        },
+        {
+          "name": "distance",
+          "type": "f32",
+          "default": 0
+        }
       ]
     },
     {
@@ -103,10 +373,27 @@
       "description": "Carves every tick the cells whose middle is within radius of the entity's Position, in every Terrain whose layer meets layers: a drill, an explosion, the mouth of something that eats the ground. A transform2d.Disabled digger does not dig. The module keeps removed, every cell it ever carved, and last, the cells it carved this tick: another module can turn them into something (a resource gathered, a score).",
       "replicable": true,
       "fields": [
-        { "name": "radius", "type": "f32", "default": 16 },
-        { "name": "layers", "type": "u32", "default": 4294967295, "ref_set": "layer" },
-        { "name": "removed", "type": "u32", "default": 0 },
-        { "name": "last", "type": "u32", "default": 0 }
+        {
+          "name": "radius",
+          "type": "f32",
+          "default": 16
+        },
+        {
+          "name": "layers",
+          "type": "u32",
+          "default": 4294967295,
+          "ref_set": "layer"
+        },
+        {
+          "name": "removed",
+          "type": "u32",
+          "default": 0
+        },
+        {
+          "name": "last",
+          "type": "u32",
+          "default": 0
+        }
       ]
     },
     {
@@ -114,67 +401,187 @@
       "description": "How the Terrain of the same entity is drawn, among the sprites on layer: its cells become smooth pictures (pixels pixels to a cell side), rounded along their edges rather than square. The ground is red, green and blue (0 to 255); every surface that faces up shows its top, lit, in top_red, top_green and top_blue, fading into the ground lip units down (the edge of a cliff, a lawn, the lit rim of a rock), so that a little of the top of the ground shows, as from slightly above. grain (0 to 1) speckles it. smooth evens the drawing out over that many cells around each one: a gentle slope, which the cells make into small steps, is drawn as a slope, and corners are rounder (0: each cell as it is). unlit keeps its colours whatever the light. Pictures are remade only where cells change.",
       "replicable": false,
       "fields": [
-        { "name": "layer", "type": "i32", "default": 0 },
-        { "name": "pixels", "type": "u32", "default": 4 },
-        { "name": "red", "type": "u32", "default": 14 },
-        { "name": "green", "type": "u32", "default": 14 },
-        { "name": "blue", "type": "u32", "default": 16 },
-        { "name": "top_red", "type": "u32", "default": 130 },
-        { "name": "top_green", "type": "u32", "default": 130 },
-        { "name": "top_blue", "type": "u32", "default": 134 },
-        { "name": "lip", "type": "f32", "default": 10 },
-        { "name": "grain", "type": "f32", "default": 0.05 },
-        { "name": "smooth", "type": "u32", "default": 0 },
-        { "name": "unlit", "type": "bool", "default": false }
+        {
+          "name": "layer",
+          "type": "i32",
+          "default": 0
+        },
+        {
+          "name": "pixels",
+          "type": "u32",
+          "default": 4
+        },
+        {
+          "name": "red",
+          "type": "u32",
+          "default": 14
+        },
+        {
+          "name": "green",
+          "type": "u32",
+          "default": 14
+        },
+        {
+          "name": "blue",
+          "type": "u32",
+          "default": 16
+        },
+        {
+          "name": "top_red",
+          "type": "u32",
+          "default": 130
+        },
+        {
+          "name": "top_green",
+          "type": "u32",
+          "default": 130
+        },
+        {
+          "name": "top_blue",
+          "type": "u32",
+          "default": 134
+        },
+        {
+          "name": "lip",
+          "type": "f32",
+          "default": 10
+        },
+        {
+          "name": "grain",
+          "type": "f32",
+          "default": 0.05
+        },
+        {
+          "name": "smooth",
+          "type": "u32",
+          "default": 0
+        },
+        {
+          "name": "unlit",
+          "type": "bool",
+          "default": false
+        }
       ]
     }
   ],
   "systems": [
     {
       "name": "build",
-      "description": "Builds the cells of every Terrain not generated yet, settles every Settle not settled yet, then applies the Shapes not applied yet (and the lasting ones to the terrains just built); forgets the cells of terrains that are gone.",
+      "description": "Builds the cells of every Terrain not generated yet, applies the Shapes not applied yet (and the lasting ones to the terrains just built; a shape waiting for its Settle on the next tick), then settles every Settle not settled yet; forgets the cells of terrains that are gone.",
       "stage": "FixedUpdate",
-      "reads": ["Terrain", "Shape", "Settle", "transform2d.Position"],
-      "writes": ["Terrain", "Shape", "Settle", "transform2d.Position"],
-      "before": ["transform2d.integrate"]
+      "reads": [
+        "Terrain",
+        "Shape",
+        "Settle",
+        "transform2d.Position"
+      ],
+      "writes": [
+        "Terrain",
+        "Shape",
+        "Settle",
+        "transform2d.Position"
+      ],
+      "before": [
+        "transform2d.integrate"
+      ]
     },
     {
       "name": "dig",
       "description": "Carves the cells around every Digger that is not Disabled, and counts them.",
       "stage": "FixedUpdate",
-      "reads": ["Digger", "transform2d.Position", "transform2d.Disabled"],
-      "writes": ["Digger", "Terrain"],
-      "after": ["build", "transform2d.integrate"]
+      "reads": [
+        "Digger",
+        "transform2d.Position",
+        "transform2d.Disabled"
+      ],
+      "writes": [
+        "Digger",
+        "Terrain"
+      ],
+      "after": [
+        "build",
+        "transform2d.integrate"
+      ]
     },
     {
       "name": "flood",
-      "description": "Fills with its Liquid every terrain whose cells changed since it was last filled (built, shaped, dug), and counts its cells.",
+      "description": "Pours every Liquid into the terrain it is in when it is new, or when that terrain's cells changed (built, shaped, dug), and counts its cells.",
       "stage": "FixedUpdate",
-      "reads": ["Liquid", "Terrain"],
-      "writes": ["Liquid"],
-      "after": ["dig"]
+      "reads": [
+        "Liquid",
+        "Terrain",
+        "transform2d.Position"
+      ],
+      "writes": [
+        "Liquid"
+      ],
+      "after": [
+        "dig"
+      ]
     },
     {
       "name": "collide",
       "description": "Stops every collision2d.Body at the solid cells of the terrains its mask includes: it is moved back along x, then along y, to the last place it could reach since the previous tick, climbs low steps while it walks, loses the speed that went into the ground, and its collision2d.Blocked notes the sides that stopped it. A body that ends up inside the ground (dug over it, or put there) is lifted out.",
       "stage": "FixedUpdate",
-      "reads": ["Terrain", "collision2d.Collider", "collision2d.Body"],
-      "writes": ["transform2d.Position", "transform2d.Velocity", "collision2d.Blocked"],
-      "after": ["dig", "collision2d.block"]
+      "reads": [
+        "Terrain",
+        "collision2d.Collider",
+        "collision2d.Body"
+      ],
+      "writes": [
+        "transform2d.Position",
+        "transform2d.Velocity",
+        "collision2d.Blocked"
+      ],
+      "after": [
+        "dig",
+        "collision2d.block"
+      ]
     },
     {
       "name": "soak",
       "description": "Slows and lifts every collision2d.Body whose middle is in a Liquid that holds its layer, and notes in its Immersed how deep it is.",
       "stage": "FixedUpdate",
-      "reads": ["Liquid", "collision2d.Body", "collision2d.Collider", "transform2d.Position"],
-      "writes": ["transform2d.Velocity", "Immersed"],
-      "after": ["collide", "flood"]
+      "reads": [
+        "Liquid",
+        "collision2d.Body",
+        "collision2d.Collider",
+        "transform2d.Position"
+      ],
+      "writes": [
+        "transform2d.Velocity",
+        "Immersed"
+      ],
+      "after": [
+        "collide",
+        "flood"
+      ]
     },
     {
       "name": "draw",
       "description": "Remakes the pictures of the parts of every Look terrain, and of every Liquid, whose cells changed (when the renderer shows pictures made while the game runs) and puts them among the sprites. Presentation only.",
       "stage": "Update",
-      "reads": ["Terrain", "Look", "Liquid", "transform2d.Hidden"]
+      "reads": [
+        "Terrain",
+        "Look",
+        "Liquid",
+        "transform2d.Hidden"
+      ]
+    },
+    {
+      "name": "clear",
+      "description": "Measures the Clearance of every entity that has one: how far the nearest ground is.",
+      "stage": "FixedUpdate",
+      "reads": [
+        "Clearance",
+        "transform2d.Position"
+      ],
+      "writes": [
+        "Clearance"
+      ],
+      "after": [
+        "collide"
+      ]
     }
   ]
 }

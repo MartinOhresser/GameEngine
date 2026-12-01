@@ -607,19 +607,6 @@ void build(ecs::World& world) {
         return std::ranges::find(alive, entry.first) == alive.end();
     });
 
-    world.each<Settle, transform2d::Position>(
-        [&](ecs::Entity, Settle& settle, transform2d::Position& at) {
-            if (settle.settled) {
-                return;
-            }
-            const std::vector<const Grid*> grids = grids_for(cells, settle.layers);
-            float top = 0.0F;
-            if (!grids.empty() && ground_top(grids, at.x, at.y, settle.reach, top)) {
-                at.y = top + settle.offset_y;
-                settle.settled = true;
-            }
-        });
-
     const std::vector<std::uint64_t> built = touched;
     world.each<Shape, const transform2d::Position>(
         [&](ecs::Entity entity, Shape& shape, const transform2d::Position& at) {
@@ -648,6 +635,31 @@ void build(ecs::World& world) {
             found->second.refresh_all();
         }
     }
+    world.each<Settle, transform2d::Position>(
+        [&](ecs::Entity, Settle& settle, transform2d::Position& at) {
+            if (settle.settled) {
+                return;
+            }
+            const std::vector<const Grid*> grids = grids_for(cells, settle.layers);
+            float top = 0.0F;
+            if (!grids.empty() && ground_top(grids, at.x, at.y, settle.reach, top)) {
+                at.y = top + settle.offset_y;
+                settle.settled = true;
+                bool covered = false;
+                const float step = grids.front()->cell;
+                // Buried in a cave: further down, into the rock.
+                for (float down = 0.0F; settle.embed && down < settle.reach; down += step) {
+                    if (solid_at(grids, at.x, at.y, covered) || !covered) {
+                        break;
+                    }
+                    at.y += step;
+                }
+                if (settle.embed && solid_at(grids, at.x, at.y, covered)) {
+                    at.y += step;
+                }
+            }
+        });
+
     world.each<Terrain>([&](ecs::Entity entity, Terrain& terrain) {
         if (const auto found = cells.grids.find(entity.to_link()); found != cells.grids.end()) {
             terrain.solid_cells = count_solid(found->second);
@@ -687,14 +699,94 @@ void dig(ecs::World& world) {
 
 void flood(ecs::World& world) {
     Cells& cells = cells_of(world);
-    world.each<Liquid, const Terrain>(
-        [&](ecs::Entity entity, Liquid& liquid, const Terrain& terrain) {
-            const auto found = cells.grids.find(entity.to_link());
-            if (found == cells.grids.end() || found->second.flooded == terrain.revision) {
+    std::vector<std::uint64_t> changed; // the grids whose liquids moved
+    world.each<Liquid, const transform2d::Position>(
+        [&](ecs::Entity entity, Liquid& liquid, const transform2d::Position& at) {
+            const std::uint64_t link = entity.to_link();
+            // The grid it is in: the one that holds its place (the first, where grids overlap).
+            for (auto& [grid_link, grid] : cells.grids) {
+                const std::int64_t column = grid.column_of(at.x);
+                const std::int64_t row = grid.row_of(at.y);
+                if ((grid.layer & liquid.ground) == 0U || !grid.inside(column, row)) {
+                    continue;
+                }
+                const auto* terrain = world.get<Terrain>(ecs::Entity::from_link(grid_link));
+                const std::uint32_t revision = terrain != nullptr ? terrain->revision : 0U;
+                Pool& pool = cells.pools[link];
+                if (pool.grid == grid_link && pool.revision == revision) {
+                    return;
+                }
+                if (pool.grid != 0U && pool.grid != grid_link) {
+                    changed.push_back(pool.grid);
+                }
+                pool.grid = grid_link;
+                pool.revision = revision;
+                pool.cells = grid.pour(column, row, liquid.volume);
+                liquid.cells = static_cast<std::uint32_t>(pool.cells.size());
+                changed.push_back(grid_link);
                 return;
             }
-            found->second.flooded = terrain.revision;
-            liquid.cells = found->second.flood(liquid.level);
+        });
+    // Liquids gone: their grids lose them.
+    for (auto pool = cells.pools.begin(); pool != cells.pools.end();) {
+        if (world.is_alive(ecs::Entity::from_link(pool->first)) &&
+            world.has<Liquid>(ecs::Entity::from_link(pool->first))) {
+            ++pool;
+            continue;
+        }
+        changed.push_back(pool->second.grid);
+        pool = cells.pools.erase(pool);
+    }
+    for (const std::uint64_t grid_link : changed) {
+        const auto grid = cells.grids.find(grid_link);
+        if (grid == cells.grids.end()) {
+            continue;
+        }
+        grid->second.wet.assign(grid->second.solid.size(), 0U);
+        grid->second.liquid = 0U;
+        for (const auto& [link, pool] : cells.pools) {
+            if (pool.grid != grid_link) {
+                continue;
+            }
+            for (const std::size_t cell : pool.cells) {
+                grid->second.wet[cell] = 1U;
+            }
+            grid->second.liquid = grid->second.liquid == 0U ? link : grid->second.liquid;
+        }
+        grid->second.wet_revision += 1U;
+    }
+}
+
+void clear(ecs::World& world) {
+    const Cells& cells = cells_of(world);
+    world.each<Clearance, const transform2d::Position>(
+        [&](ecs::Entity, Clearance& clearance, const transform2d::Position& at) {
+            float nearest = clearance.reach;
+            for (const auto& [link, grid] : cells.grids) {
+                if ((grid.layer & clearance.layers) == 0U) {
+                    continue;
+                }
+                const std::int64_t c0 = std::max<std::int64_t>(grid.column_of(at.x - nearest), 0);
+                const std::int64_t c1 = std::min<std::int64_t>(
+                    grid.column_of(at.x + nearest), static_cast<std::int64_t>(grid.columns) - 1);
+                const std::int64_t r0 = std::max<std::int64_t>(grid.row_of(at.y - nearest), 0);
+                const std::int64_t r1 = std::min<std::int64_t>(
+                    grid.row_of(at.y + nearest), static_cast<std::int64_t>(grid.rows) - 1);
+                // Every other cell: the ground is never thinner than two cells where it matters.
+                for (std::int64_t row = r0; row <= r1; row += 2) {
+                    for (std::int64_t column = c0; column <= c1; column += 2) {
+                        if (!grid.at(column, row)) {
+                            continue;
+                        }
+                        const float dx = grid.x + (static_cast<float>(column) + 0.5F) * grid.cell -
+                                         at.x;
+                        const float dy = grid.y + (static_cast<float>(row) + 0.5F) * grid.cell -
+                                         at.y;
+                        nearest = std::min(nearest, std::sqrt(dx * dx + dy * dy));
+                    }
+                }
+            }
+            clearance.distance = nearest;
         });
 }
 
@@ -704,29 +796,42 @@ void soak(ecs::World& world) {
                        world.resource<transform2d::Params>()->speed_scale;
     // The liquids and their grids.
     std::vector<std::pair<const Liquid*, const Grid*>> pools;
-    world.each<const Liquid>([&](ecs::Entity entity, const Liquid& liquid) {
-        const auto found = cells.grids.find(entity.to_link());
-        if (found != cells.grids.end() && !found->second.wet.empty()) {
-            pools.emplace_back(&liquid, &found->second);
+    for (const auto& [link, grid] : cells.grids) {
+        if (grid.liquid == 0U || grid.wet.empty()) {
+            continue;
         }
-    });
+        if (const auto* liquid = world.get<Liquid>(ecs::Entity::from_link(grid.liquid));
+            liquid != nullptr) {
+            pools.emplace_back(liquid, &grid);
+        }
+    }
     world.each<const collision2d::Body, const collision2d::Collider, const transform2d::Position,
                transform2d::Velocity>([&](ecs::Entity entity, const collision2d::Body&,
                                           const collision2d::Collider& collider,
                                           const transform2d::Position& at,
                                           transform2d::Velocity& velocity) {
         const Liquid* in = nullptr;
+        float depth = 0.0F;
         for (const auto& [liquid, grid] : pools) {
-            if ((liquid->layers & collider.layer) != 0U &&
-                grid->wet_at(grid->column_of(at.x), grid->row_of(at.y))) {
-                in = liquid;
-                break;
+            const std::int64_t column = grid->column_of(at.x);
+            std::int64_t row = grid->row_of(at.y);
+            if ((liquid->layers & collider.layer) == 0U || !grid->wet_at(column, row)) {
+                continue;
             }
+            in = liquid;
+            // How deep: from its middle up to the liquid's surface.
+            const float inside = at.y - (grid->y + static_cast<float>(row) * grid->cell);
+            while (grid->wet_at(column, row - 1)) {
+                row -= 1;
+            }
+            depth = at.y - (grid->y + static_cast<float>(row) * grid->cell);
+            depth = std::max(depth, inside);
+            break;
         }
         auto* immersed = world.get<Immersed>(entity);
         if (immersed != nullptr) {
             immersed->inside = in != nullptr;
-            immersed->depth = in != nullptr ? std::max(at.y - in->level, 0.0F) : 0.0F;
+            immersed->depth = depth;
         }
         if (in == nullptr) {
             return;

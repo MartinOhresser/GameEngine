@@ -97,9 +97,10 @@ struct Shape {
     [[nodiscard]] friend bool operator==(const Shape&, const Shape&) = default;
 };
 
-/// Water, lava, any liquid lying in the hollows of the Terrain of the same entity: a lake in a valley, a sea up to its shore, a river in its bed, a flooded cave, a pool of lava. Every column of the terrain open at level (a world y: the liquid's surface) is filled from there down to its first solid cell; what is dug under it fills too (dig under a lake: it pours down). Every collision2d.Body whose Collider layer meets layers loses drag of its speed every second while its middle is in it, and is pushed up by lift units a second, every second (it floats when lift beats its gravity); one with an Immersed knows how deep it is. It is drawn among the sprites on layer (in front of what is in it, so that it shows through), pixels pixels to a cell side, in red, green, blue and alpha (0 to 255), its surface lit over surface units in top_red, top_green, top_blue and top_alpha; unlit keeps its colours whatever the light (lava glows). cells counts the cells it fills.
+/// A body of water, lava, any liquid: a pond, a pool in a cave, a spring's basin. It holds volume cells of liquid, poured from the entity's Position into the open cells of the Terrain there (one whose layer meets ground): the lowest it can reach first, so that it lies in the hollow it is in, its surface flat. It does not grow: what is dug under it or beside it, if lower, is where it goes, and its surface goes down (dig under a pond: it pours into the hole). Every collision2d.Body whose Collider layer meets layers loses drag of its speed every second while its middle is in it, and is pushed up by lift units a second, every second (it floats when lift beats its gravity); one with an Immersed knows how deep it is. It is drawn among the sprites on layer (in front of what is in it, so that it shows through), pixels pixels to a cell side, in red, green, blue and alpha (0 to 255), its surface lit over surface units in top_red, top_green, top_blue and top_alpha; unlit keeps its colours whatever the light (lava glows). cells counts the cells it fills.
 struct Liquid {
-    float level = 0.0F;
+    std::uint32_t volume = 200U;
+    std::uint32_t ground = 4294967295U;
     float drag = 3.0F;
     float lift = 0.0F;
     std::uint32_t layers = 4294967295U;
@@ -118,7 +119,8 @@ struct Liquid {
     std::uint32_t cells = 0U;
 
     void hash(::ge::Hasher& hasher) const {
-        hasher.add(level);
+        hasher.add(volume);
+        hasher.add(ground);
         hasher.add(drag);
         hasher.add(lift);
         hasher.add(layers);
@@ -153,21 +155,38 @@ struct Immersed {
     [[nodiscard]] friend bool operator==(const Immersed&, const Immersed&) = default;
 };
 
-/// Puts the entity on the ground once, wherever the ground was made from noise: as soon as a Terrain whose layer meets layers covers its column, it is moved along that column, up out of the ground or down onto it (as far as reach units), so that its Position is offset_y units below the top of the ground there (negative: above it); put above or below the terrain's grid, it is looked for from the top of the grid down. A tree, a stone, a door, a house, a spring laid on an endless ground. settled is set once done; with no ground within reach, it stays where it is and tries again on the next tick.
+/// Puts the entity on the ground once, wherever the ground was made from noise: as soon as a Terrain whose layer meets layers covers its column, it is moved along that column, up out of the ground or down onto it (as far as reach units), so that its Position is offset_y units below the top of the ground there (negative: above it); put above or below the terrain's grid, it is looked for from the top of the grid down. A tree, a stone, a door, a house, a spring laid on an endless ground. With embed, a place under the top that is in the open (a cave) is taken further down, into the rock under it (a stone buried in the ground, not floating in a cave). settled is set once done; with no ground within reach, it stays where it is and tries again on the next tick.
 struct Settle {
     std::uint32_t layers = 4294967295U;
     float reach = 2000.0F;
     float offset_y = 0.0F;
+    bool embed = false;
     bool settled = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(layers);
         hasher.add(reach);
         hasher.add(offset_y);
+        hasher.add(embed);
         hasher.add(settled);
     }
 
     [[nodiscard]] friend bool operator==(const Settle&, const Settle&) = default;
+};
+
+/// How far the entity is from the ground: distance is the distance from its Position to the nearest solid cell of the terrains whose layer meets layers, in any direction (a mountain beside it counts as much as the ground under it), up to reach (reach when there is none that near). A flier out of reach of any ground, a body high in the air, a creature far from walls.
+struct Clearance {
+    std::uint32_t layers = 4294967295U;
+    float reach = 600.0F;
+    float distance = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(layers);
+        hasher.add(reach);
+        hasher.add(distance);
+    }
+
+    [[nodiscard]] friend bool operator==(const Clearance&, const Clearance&) = default;
 };
 
 /// Carves every tick the cells whose middle is within radius of the entity's Position, in every Terrain whose layer meets layers: a drill, an explosion, the mouth of something that eats the ground. A transform2d.Disabled digger does not dig. The module keeps removed, every cell it ever carved, and last, the cells it carved this tick: another module can turn them into something (a resource gathered, a score).
@@ -220,7 +239,7 @@ struct Look {
     [[nodiscard]] friend bool operator==(const Look&, const Look&) = default;
 };
 
-/// Builds the cells of every Terrain not generated yet, settles every Settle not settled yet, then applies the Shapes not applied yet (and the lasting ones to the terrains just built); forgets the cells of terrains that are gone.
+/// Builds the cells of every Terrain not generated yet, applies the Shapes not applied yet (and the lasting ones to the terrains just built; a shape waiting for its Settle on the next tick), then settles every Settle not settled yet; forgets the cells of terrains that are gone.
 /// Runs in FixedUpdate.
 void build(::ge::ecs::World& world);
 
@@ -228,7 +247,7 @@ void build(::ge::ecs::World& world);
 /// Runs in FixedUpdate.
 void dig(::ge::ecs::World& world);
 
-/// Fills with its Liquid every terrain whose cells changed since it was last filled (built, shaped, dug), and counts its cells.
+/// Pours every Liquid into the terrain it is in when it is new, or when that terrain's cells changed (built, shaped, dug), and counts its cells.
 /// Runs in FixedUpdate.
 void flood(::ge::ecs::World& world);
 
@@ -243,6 +262,10 @@ void soak(::ge::ecs::World& world);
 /// Remakes the pictures of the parts of every Look terrain, and of every Liquid, whose cells changed (when the renderer shows pictures made while the game runs) and puts them among the sprites. Presentation only.
 /// Runs in Update.
 void draw(::ge::ecs::World& world);
+
+/// Measures the Clearance of every entity that has one: how far the nearest ground is.
+/// Runs in FixedUpdate.
+void clear(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

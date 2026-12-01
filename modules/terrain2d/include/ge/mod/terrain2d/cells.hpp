@@ -42,30 +42,63 @@ struct Grid {
     /// Whether the ground goes on past the left and right edges (a piece of a wider ground, laid
     /// beside others): for smoothing and drawing, a cell beyond them is the edge cell of its row.
     bool edges_continue = false;
-    /// The cells a liquid lies in (terrain2d.Liquid), 1 where it does; empty without one. Derived
-    /// from solid and the liquid's level by flood.
+    /// The cells a liquid lies in (terrain2d.Liquid), 1 where one does; empty without one.
+    /// Derived from solid and the liquids poured into it.
     std::vector<std::uint8_t> wet;
-    /// The terrain's revision the liquid was last poured for.
-    std::uint32_t flooded = 0xFFFFFFFFU;
+    /// The first liquid lying in it (the link of its entity): how what is in it is drawn and
+    /// slowed.
+    std::uint64_t liquid = 0U;
+    /// One more each time wet changes.
+    std::uint32_t wet_revision = 0U;
 
     /// Whether the liquid lies in the cell (none outside the grid).
     [[nodiscard]] bool wet_at(std::int64_t column, std::int64_t row) const noexcept {
         return inside(column, row) && !wet.empty() && wet[index(column, row)] != 0U;
     }
 
-    /// Pours a liquid whose surface is at world y level: every column open at that height is
-    /// filled from there down to its first solid cell. Returns the cells filled.
-    std::uint32_t flood(float level) {
-        wet.assign(solid.size(), 0U);
-        std::uint32_t filled = 0U;
-        const std::int64_t first = std::max<std::int64_t>(row_of(level), 0);
-        for (std::int64_t column = 0; column < static_cast<std::int64_t>(columns); column += 1) {
-            for (std::int64_t row = first; row < static_cast<std::int64_t>(rows); row += 1) {
-                if (at(column, row)) {
-                    break;
+    /// The cells volume cells of liquid fill, poured at (column, row): the lowest open cells it
+    /// can reach first (a hollow fills from its bottom, then over its rim if there is more),
+    /// none outside the grid. Poured into rock, it starts from the first open cell above.
+    [[nodiscard]] std::vector<std::size_t> pour(std::int64_t column, std::int64_t row,
+                                                std::uint32_t volume) const {
+        std::vector<std::size_t> filled;
+        if (!inside(column, row)) {
+            return filled;
+        }
+        for (int up = 0; up < 64 && at(column, row); up += 1) {
+            row -= 1;
+        }
+        if (!inside(column, row) || at(column, row)) {
+            return filled;
+        }
+        // The open cells next to what is filled, deepest first (then nearest the start).
+        struct Next {
+            std::int64_t row;
+            std::int64_t column;
+            std::int64_t apart;
+        };
+        const auto shallower = [](const Next& a, const Next& b) {
+            return a.row != b.row ? a.row < b.row : a.apart > b.apart;
+        };
+        std::vector<Next> frontier{{row, column, 0}};
+        std::vector<std::uint8_t> seen(solid.size(), 0U);
+        seen[index(column, row)] = 1U;
+        const std::int64_t start = column;
+        while (!frontier.empty() && filled.size() < volume) {
+            std::pop_heap(frontier.begin(), frontier.end(), shallower);
+            const Next next = frontier.back();
+            frontier.pop_back();
+            filled.push_back(index(next.column, next.row));
+            for (const auto& [dc, dr] : {std::pair{0, 1}, std::pair{-1, 0}, std::pair{1, 0},
+                                         std::pair{0, -1}}) {
+                const std::int64_t c = next.column + dc;
+                const std::int64_t r = next.row + dr;
+                if (!inside(c, r) || at(c, r) || seen[index(c, r)] != 0U) {
+                    continue;
                 }
-                wet[index(column, row)] = 1U;
-                filled += 1U;
+                seen[index(c, r)] = 1U;
+                frontier.push_back(Next{r, c, std::abs(c - start)});
+                std::push_heap(frontier.begin(), frontier.end(), shallower);
             }
         }
         return filled;
@@ -346,8 +379,18 @@ struct Grid {
 };
 
 /// Every terrain's cells, by the link of its entity (`Entity::to_link`). A world resource.
+/// A liquid poured into a grid: which grid (the link of its entity), the terrain's revision it
+/// was poured for, and the cells it fills.
+struct Pool {
+    std::uint64_t grid = 0U;
+    std::uint32_t revision = 0xFFFFFFFFU;
+    std::vector<std::size_t> cells;
+};
+
 struct Cells {
     std::map<std::uint64_t, Grid> grids;
+    /// The liquids, by the link of their entity.
+    std::map<std::uint64_t, Pool> pools;
 
     void hash(Hasher& hasher) const {
         for (const auto& [link, grid] : grids) {

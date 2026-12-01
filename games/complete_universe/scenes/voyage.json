@@ -158,6 +158,7 @@
             "barrier",
             "planet",
             "planet_blue",
+            "turn_near",
             "turn"
           ]
         },
@@ -165,6 +166,12 @@
         "collision2d.Body": {},
         "collision2d.Blocked": {},
         "terrain2d.Immersed": {},
+        "terrain2d.Clearance": {
+          "layers": [
+            "ground"
+          ],
+          "reach": 600
+        },
         "gravity2d.Gravity": {
           "x": 0,
           "y": 0,
@@ -8400,6 +8407,22 @@
       }
     },
     {
+      "name": "planet_way",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "planet_way"
+        },
+        "rules.Number": {
+          "value": 1
+        },
+        "scene_switch.Persistent": {}
+      }
+    },
+    {
       "name": "land_reseeds",
       "components": {
         "rules.OnAction": {
@@ -8505,30 +8528,6 @@
           "scene": "planet_lakes",
           "use_action": true,
           "action": "to_planet_lakes"
-        }
-      }
-    },
-    {
-      "name": "land_shore",
-      "components": {
-        "rules.Chance": {
-          "start": "land_pick",
-          "action": "to_planet_shore",
-          "weight": 1
-        }
-      }
-    },
-    {
-      "name": "to_planet_shore",
-      "components": {
-        "transform2d.Position": {
-          "x": 0,
-          "y": 0
-        },
-        "scene_switch.GoToScene": {
-          "scene": "planet_shore",
-          "use_action": true,
-          "action": "to_planet_shore"
         }
       }
     },
@@ -8787,6 +8786,17 @@
         "rules.OnAction": {
           "action": "to_title",
           "source": "planet_rich",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_way_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "planet_way",
           "field": "scene_switch.Persistent.keep",
           "value": 0
         }

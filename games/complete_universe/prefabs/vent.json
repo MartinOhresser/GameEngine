@@ -56,7 +56,7 @@
           "layers": [
             "hero"
           ],
-          "push_y": -6500
+          "push_y": -4000
         },
         "tween2d.Track": {
           "field": "area2d.Area.on",
