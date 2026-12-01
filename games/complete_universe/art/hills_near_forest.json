@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "hills_near_forest",
+  "image": "hills_near_forest.png",
+  "cell_width": 2048,
+  "cell_height": 400,
+  "filter": "linear"
+}

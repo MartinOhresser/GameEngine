@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "geyser",
+  "image": "geyser.png",
+  "cell_width": 128,
+  "cell_height": 384,
+  "filter": "linear"
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "prop_tree",
+  "image": "prop_tree.png",
+  "cell_width": 256,
+  "cell_height": 320,
+  "filter": "linear"
+}

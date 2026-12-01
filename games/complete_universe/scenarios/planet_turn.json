@@ -1,0 +1,33 @@
+// A turn on a planet (D42), played on its own: landed, he walks; through a crossroads (here
+// raised by hand: they are minutes of walking apart) the air covers the screen and the sky turns
+// away; then another place of the same planet, from a new seed: he falls to its ground under the
+// air, which clears, and walks on.
+{
+  "schema_version": 1,
+  "name": "planet_turn",
+  "scene": "planet_plain",
+  "ticks": 1200,
+  "inputs": [
+    { "tick": 600, "action": "move_x", "value": 1 },
+    { "tick": 660, "action": "turning", "value": 1 },
+    { "tick": 661, "action": "turning", "value": 0 },
+    { "tick": 900, "action": "move_x", "value": 0 },
+    { "tick": 902, "action": "move_x", "value": 1 },  // (a scene change lets go of what a script held)
+    { "tick": 1100, "action": "move_x", "value": 0 },
+  ],
+  "expect": [
+    { "at": 590, "check": "hero.collision2d.Blocked.below == true" },
+    { "at": 590, "check": "planet_crossroads.scatter2d.Scatter.laid > 0" },
+    { "at": 590, "check": "planet_seed.rules.Number.value == 21" },
+    { "at": 700, "check": "air.sprite2d.Sprite.alpha > 200" },  // the air over everything
+    { "at": 700, "check": "sky.transform2d.Position.x < -1000" },  // the sky turned away
+    // Another scene of the planet: a new seed, the hero kept, high above its ground.
+    { "at": 712, "check": "planet_seed.rules.Number.value != 21" },
+    { "at": 712, "check": "hero.transform2d.Position.y < 0" },
+    { "at": 900, "check": "air.sprite2d.Sprite.alpha == 0" },
+    { "at": 900, "check": "hero.action_control.Controlled.horizontal == true" },  // down
+    "planet_ground.scatter2d.Scatter.laid > 4",
+    "hero.transform2d.Position.x > 800",  // walking on
+    "sky.transform2d.Position.x == 0",
+  ],
+}

@@ -46,6 +46,8 @@ struct Slowing {
     Disc disc;
     std::uint32_t layers = 0;
     float speed = 1.0F;
+    float push_x = 0.0F;
+    float push_y = 0.0F;
 };
 
 } // namespace
@@ -72,26 +74,32 @@ void apply(ecs::World& world) {
                     });
             }
             area.held = area.inside > 0U ? area.held + tick : 0.0F;
-            if (area.layers != 0U && area.speed != 1.0F) {
-                slowing.push_back(Slowing{*disc, area.layers, area.speed});
+            if (area.layers != 0U &&
+                (area.speed != 1.0F || area.push_x != 0.0F || area.push_y != 0.0F)) {
+                slowing.push_back(Slowing{*disc, area.layers, area.speed, area.push_x, area.push_y});
             }
         });
     if (slowing.empty()) {
         return;
     }
     auto* commands = world.resource<ecs::Commands>();
-    world.each<const transform2d::Velocity, const transform2d::Position,
-               const collision2d::Collider>([&](ecs::Entity entity, const transform2d::Velocity&,
-                                                const transform2d::Position& at,
-                                                const collision2d::Collider& collider) {
-        for (const Slowing& zone : slowing) {
-            if ((collider.layer & zone.layers) != 0U && zone.disc.holds(at)) {
-                // Renewed every tick: it ends one tick after the zone goes.
-                commands->insert(entity, transform2d::SpeedScale{zone.speed, 2U});
-                return;
+    world.each<transform2d::Velocity, const transform2d::Position, const collision2d::Collider>(
+        [&](ecs::Entity entity, transform2d::Velocity& velocity, const transform2d::Position& at,
+            const collision2d::Collider& collider) {
+            bool slowed = false;
+            for (const Slowing& zone : slowing) {
+                if ((collider.layer & zone.layers) == 0U || !zone.disc.holds(at)) {
+                    continue;
+                }
+                velocity.x += zone.push_x * tick;
+                velocity.y += zone.push_y * tick;
+                if (!slowed && zone.speed != 1.0F) {
+                    // Renewed every tick: it ends one tick after the zone goes.
+                    commands->insert(entity, transform2d::SpeedScale{zone.speed, 2U});
+                    slowed = true;
+                }
             }
-        }
-    });
+        });
 }
 
 } // namespace ge::mod::area2d

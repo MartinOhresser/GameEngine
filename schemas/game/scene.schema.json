@@ -130,6 +130,12 @@
                   "speed": {
                     "type": "number"
                   },
+                  "push_x": {
+                    "type": "number"
+                  },
+                  "push_y": {
+                    "type": "number"
+                  },
                   "holds": {
                     "type": "integer",
                     "minimum": 0,
@@ -2915,6 +2921,12 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "random": {
+                    "type": "boolean"
+                  },
+                  "high": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -2944,6 +2956,39 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "rules.Number": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "rules.Chance": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "weight": {
+                    "type": "number"
                   },
                   "times": {
                     "type": "integer",
@@ -2984,7 +3029,32 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
+                  "stable": {
+                    "type": "boolean"
+                  },
+                  "exact": {
+                    "type": "boolean"
+                  },
+                  "rows": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "top": {
+                    "type": "number"
+                  },
+                  "flat": {
+                    "type": "boolean"
+                  },
+                  "parallax": {
+                    "type": "number"
+                  },
                   "laid": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "sown": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
@@ -3021,6 +3091,11 @@
                   },
                   "high": {
                     "type": "number"
+                  },
+                  "share": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -4215,6 +4290,35 @@
                   "filled": {
                     "type": "boolean"
                   },
+                  "world": {
+                    "type": "boolean"
+                  },
+                  "relief": {
+                    "type": "number"
+                  },
+                  "relief_wavelength": {
+                    "type": "number"
+                  },
+                  "caves": {
+                    "type": "number"
+                  },
+                  "cave_size": {
+                    "type": "number"
+                  },
+                  "cave_depth": {
+                    "type": "number"
+                  },
+                  "tunnels": {
+                    "type": "number"
+                  },
+                  "tunnel_size": {
+                    "type": "number"
+                  },
+                  "hard_rows": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
                   "climb": {
                     "type": "number"
                   },
@@ -4270,7 +4374,123 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
+                  "lasting": {
+                    "type": "boolean"
+                  },
                   "applied": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "terrain2d.Liquid": {
+                "type": "object",
+                "properties": {
+                  "level": {
+                    "type": "number"
+                  },
+                  "drag": {
+                    "type": "number"
+                  },
+                  "lift": {
+                    "type": "number"
+                  },
+                  "layers": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "layer": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "pixels": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "alpha": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "top_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "top_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "top_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "top_alpha": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "surface": {
+                    "type": "number"
+                  },
+                  "unlit": {
+                    "type": "boolean"
+                  },
+                  "cells": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "terrain2d.Immersed": {
+                "type": "object",
+                "properties": {
+                  "inside": {
+                    "type": "boolean"
+                  },
+                  "depth": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "terrain2d.Settle": {
+                "type": "object",
+                "properties": {
+                  "layers": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "reach": {
+                    "type": "number"
+                  },
+                  "offset_y": {
+                    "type": "number"
+                  },
+                  "settled": {
                     "type": "boolean"
                   }
                 },

@@ -54,16 +54,104 @@ float hills(std::uint32_t seed, float at, std::int64_t period) {
            0.3F * noise(seed + 1U, at * 2.0F + 17.0F, period > 0 ? period * 2 : 0);
 }
 
+/// A number in [-1, 1] for a whole point of a plane and a seed.
+float lattice2(std::uint32_t seed, std::int64_t x, std::int64_t y) {
+    return lattice(seed, x * 0x632BE59BD9B4E019LL + y);
+}
+
+/// Smooth noise over a plane, in [-1, 1].
+float noise2(std::uint32_t seed, float x, float y) {
+    const float bx = std::floor(x);
+    const float by = std::floor(y);
+    const auto ix = static_cast<std::int64_t>(bx);
+    const auto iy = static_cast<std::int64_t>(by);
+    const float tx = (x - bx) * (x - bx) * (3.0F - 2.0F * (x - bx));
+    const float ty = (y - by) * (y - by) * (3.0F - 2.0F * (y - by));
+    const float top = lattice2(seed, ix, iy) + (lattice2(seed, ix + 1, iy) - lattice2(seed, ix, iy)) * tx;
+    const float bottom = lattice2(seed, ix, iy + 1) +
+                         (lattice2(seed, ix + 1, iy + 1) - lattice2(seed, ix, iy + 1)) * tx;
+    return top + (bottom - top) * ty;
+}
+
+/// Three layers of plane noise, in about [-1, 1]: shapes with rougher edges.
+float rough2(std::uint32_t seed, float x, float y) {
+    return (0.6F * noise2(seed, x, y)) + (0.28F * noise2(seed + 1U, x * 2.1F + 5.3F, y * 2.1F)) +
+           (0.12F * noise2(seed + 2U, x * 4.3F, y * 4.3F + 11.0F));
+}
+
+/// Where a grid's cells are in the cells of the noise: the world's (world) or its own.
+struct Origin {
+    std::int64_t column = 0;
+    std::int64_t row = 0;
+};
+
+Origin origin_of(const Terrain& terrain, const Grid& grid) {
+    if (!terrain.world) {
+        return {};
+    }
+    return {static_cast<std::int64_t>(std::lround(grid.x / grid.cell)),
+            static_cast<std::int64_t>(std::lround(grid.y / grid.cell))};
+}
+
+/// The top of the ground at a column of the noise, in rows of the noise.
+float surface_of(const Terrain& terrain, std::int64_t column) {
+    const auto at = static_cast<float>(column);
+    float top = terrain.surface +
+                terrain.amplitude * hills(terrain.seed, at / std::max(terrain.wavelength, 1.0F), 0);
+    if (terrain.relief != 0.0F) {
+        top += terrain.relief *
+               hills(terrain.seed + 7U, at / std::max(terrain.relief_wavelength, 1.0F), 0);
+    }
+    return top;
+}
+
+/// Whether a cell of the noise, depth rows under the surface, is hollow (a cave, a gallery).
+bool hollow(const Terrain& terrain, std::int64_t column, std::int64_t row, float depth) {
+    if (depth < terrain.cave_depth) {
+        return false;
+    }
+    const auto x = static_cast<float>(column);
+    const auto y = static_cast<float>(row);
+    if (terrain.caves > 0.0F) {
+        const float size = std::max(terrain.cave_size, 1.0F);
+        const float value = rough2(terrain.seed + 101U, x / size, y / size);
+        if (value > 0.75F - (1.5F * terrain.caves)) {
+            return true;
+        }
+    }
+    if (terrain.tunnels > 0.0F) {
+        const float size = std::max(terrain.tunnel_size, 1.0F);
+        // Stretched across: galleries that run more than they climb.
+        const float value = noise2(terrain.seed + 211U, x / size, y / (size * 0.4F));
+        if (std::abs(value) < terrain.tunnels * 0.12F) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void generate_flat(const Terrain& terrain, Grid& grid) {
-    const float wavelength = std::max(terrain.wavelength, 1.0F);
+    const Origin origin = origin_of(terrain, grid);
+    const bool hollows = terrain.caves > 0.0F || terrain.tunnels > 0.0F;
     for (std::uint32_t column = 0; column < grid.columns; column += 1) {
-        const float top =
-            terrain.surface +
-            terrain.amplitude * hills(terrain.seed, static_cast<float>(column) / wavelength, 0);
+        const std::int64_t at = origin.column + column;
+        const float top = surface_of(terrain, at) - static_cast<float>(origin.row);
         for (std::uint32_t row = 0; row < grid.rows; row += 1) {
-            if (static_cast<float>(row) + 0.5F >= top) {
+            const float depth = static_cast<float>(row) + 0.5F - top;
+            if (depth >= 0.0F &&
+                !(hollows && hollow(terrain, at, origin.row + row, depth))) {
                 grid.solid[grid.index(column, row)] = 1U;
             }
+        }
+    }
+}
+
+/// The last hard_rows rows: solid, never dug.
+void harden_bottom(const Terrain& terrain, Grid& grid) {
+    const std::uint32_t rows = std::min(terrain.hard_rows, grid.rows);
+    for (std::uint32_t row = grid.rows - rows; row < grid.rows; row += 1) {
+        for (std::uint32_t column = 0; column < grid.columns; column += 1) {
+            grid.solid[grid.index(column, row)] = hard_cell;
         }
     }
 }
@@ -119,6 +207,62 @@ void apply_shape(const Shape& shape, const transform2d::Position& at, Grid& grid
             }
         }
     }
+}
+
+/// Whether a point of the world is in a solid cell of one of the grids; covered tells whether
+/// any of them holds that point's column at all.
+bool solid_at(const std::vector<const Grid*>& grids, float x, float y, bool& covered) {
+    covered = false;
+    for (const Grid* grid : grids) {
+        const std::int64_t column = grid->column_of(x);
+        if (column < 0 || column >= static_cast<std::int64_t>(grid->columns)) {
+            continue;
+        }
+        covered = true;
+        if (grid->at(column, grid->row_of(y))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/// The top of the ground in the column of (x, y) within reach of y (up out of it, or down onto
+/// it), or false when there is none.
+bool ground_top(const std::vector<const Grid*>& grids, float x, float y, float reach, float& top) {
+    bool covered = false;
+    // Above or below every grid that holds its column: looked for from the top of the highest.
+    bool within = false;
+    float highest = 0.0F;
+    for (const Grid* grid : grids) {
+        const std::int64_t column = grid->column_of(x);
+        if (column < 0 || column >= static_cast<std::int64_t>(grid->columns)) {
+            continue;
+        }
+        highest = covered ? std::min(highest, grid->y) : grid->y;
+        covered = true;
+        const std::int64_t row = grid->row_of(y);
+        within = within || (row >= 0 && row < static_cast<std::int64_t>(grid->rows));
+    }
+    if (!covered) {
+        return false;
+    }
+    if (!within) {
+        y = highest;
+    }
+    const bool inside = solid_at(grids, x, y, covered);
+    const float step = grids.front()->cell;
+    for (float moved = 0.0F; moved <= reach; moved += step) {
+        const float at = inside ? y - moved : y + moved;
+        const bool solid = solid_at(grids, x, at, covered);
+        if (inside != solid) {
+            // The first open cell above, or the first solid one below: its edge is the top.
+            const Grid* grid = grids.front();
+            const float edge = grid->y + (static_cast<float>(grid->row_of(at)) * grid->cell);
+            top = inside ? edge + grid->cell : edge;
+            return true;
+        }
+    }
+    return false;
 }
 
 /// The terrains a body collides with: those whose layer its mask includes.
@@ -444,6 +588,7 @@ void build(ecs::World& world) {
             grid.y = at.y;
             grid.layer = terrain.layer;
             grid.blur = terrain.smooth;
+            grid.edges_continue = terrain.world;
             grid.solid.assign(static_cast<std::size_t>(grid.columns) * grid.rows, 0U);
             if (terrain.filled) {
                 std::ranges::fill(grid.solid, std::uint8_t{1});
@@ -452,6 +597,7 @@ void build(ecs::World& world) {
             } else {
                 generate_flat(terrain, grid);
             }
+            harden_bottom(terrain, grid);
             cells.grids[link] = std::move(grid);
             touched.push_back(link);
             terrain.generated = true;
@@ -461,13 +607,32 @@ void build(ecs::World& world) {
         return std::ranges::find(alive, entry.first) == alive.end();
     });
 
+    world.each<Settle, transform2d::Position>(
+        [&](ecs::Entity, Settle& settle, transform2d::Position& at) {
+            if (settle.settled) {
+                return;
+            }
+            const std::vector<const Grid*> grids = grids_for(cells, settle.layers);
+            float top = 0.0F;
+            if (!grids.empty() && ground_top(grids, at.x, at.y, settle.reach, top)) {
+                at.y = top + settle.offset_y;
+                settle.settled = true;
+            }
+        });
+
+    const std::vector<std::uint64_t> built = touched;
     world.each<Shape, const transform2d::Position>(
-        [&](ecs::Entity, Shape& shape, const transform2d::Position& at) {
-            if (shape.applied) {
+        [&](ecs::Entity entity, Shape& shape, const transform2d::Position& at) {
+            if (const auto* settle = world.get<Settle>(entity);
+                settle != nullptr && !settle->settled) {
+                return;
+            }
+            if (shape.applied && !shape.lasting) {
                 return;
             }
             for (auto& [link, grid] : cells.grids) {
-                if ((grid.layer & shape.layers) != 0U) {
+                const bool fresh = !shape.applied || std::ranges::find(built, link) != built.end();
+                if (fresh && (grid.layer & shape.layers) != 0U) {
                     apply_shape(shape, at, grid);
                     touched.push_back(link);
                     if (auto* terrain = world.get<Terrain>(ecs::Entity::from_link(link));
@@ -518,6 +683,58 @@ void dig(ecs::World& world) {
             }
             digger.removed += digger.last;
         });
+}
+
+void flood(ecs::World& world) {
+    Cells& cells = cells_of(world);
+    world.each<Liquid, const Terrain>(
+        [&](ecs::Entity entity, Liquid& liquid, const Terrain& terrain) {
+            const auto found = cells.grids.find(entity.to_link());
+            if (found == cells.grids.end() || found->second.flooded == terrain.revision) {
+                return;
+            }
+            found->second.flooded = terrain.revision;
+            liquid.cells = found->second.flood(liquid.level);
+        });
+}
+
+void soak(ecs::World& world) {
+    const Cells& cells = cells_of(world);
+    const float tick = world.resource<app::Time>()->fixed_delta *
+                       world.resource<transform2d::Params>()->speed_scale;
+    // The liquids and their grids.
+    std::vector<std::pair<const Liquid*, const Grid*>> pools;
+    world.each<const Liquid>([&](ecs::Entity entity, const Liquid& liquid) {
+        const auto found = cells.grids.find(entity.to_link());
+        if (found != cells.grids.end() && !found->second.wet.empty()) {
+            pools.emplace_back(&liquid, &found->second);
+        }
+    });
+    world.each<const collision2d::Body, const collision2d::Collider, const transform2d::Position,
+               transform2d::Velocity>([&](ecs::Entity entity, const collision2d::Body&,
+                                          const collision2d::Collider& collider,
+                                          const transform2d::Position& at,
+                                          transform2d::Velocity& velocity) {
+        const Liquid* in = nullptr;
+        for (const auto& [liquid, grid] : pools) {
+            if ((liquid->layers & collider.layer) != 0U &&
+                grid->wet_at(grid->column_of(at.x), grid->row_of(at.y))) {
+                in = liquid;
+                break;
+            }
+        }
+        auto* immersed = world.get<Immersed>(entity);
+        if (immersed != nullptr) {
+            immersed->inside = in != nullptr;
+            immersed->depth = in != nullptr ? std::max(at.y - in->level, 0.0F) : 0.0F;
+        }
+        if (in == nullptr) {
+            return;
+        }
+        const float kept = std::max(1.0F - (in->drag * tick), 0.0F);
+        velocity.x *= kept;
+        velocity.y = (velocity.y * kept) - (in->lift * tick);
+    });
 }
 
 void collide(ecs::World& world) {

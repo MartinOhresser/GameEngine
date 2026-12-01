@@ -92,3 +92,20 @@ TEST_CASE("area2d: held counts the seconds something stays inside, without a bre
     app.run_frames(10);
     CHECK(app.world().get<area2d::Area>(zone)->held == 0.0F);
 }
+
+TEST_CASE("area2d: an area pushes what is inside it, not what is outside") {
+    ge::app::App app = game();
+    const ge::ecs::Entity zone = app.world().spawn();
+    CHECK(app.world().insert(zone, transform2d::Position{0.0F, 0.0F}));
+    area2d::Area jet;
+    jet.radius = 50.0F;
+    jet.layers = 1U;
+    jet.push_y = -600.0F;
+    CHECK(app.world().insert(zone, jet));
+    const ge::ecs::Entity inside = mover(app, 0.0F, 0.0F, 1U);
+    const ge::ecs::Entity outside = mover(app, 200.0F, 0.0F, 1U);
+    app.run_frames(1);
+    CHECK(app.world().get<transform2d::Velocity>(inside)->y < -5.0F);
+    CHECK(app.world().get<transform2d::Velocity>(outside)->y == 0.0F);
+    CHECK(!app.world().has<transform2d::SpeedScale>(inside)); // pushed, not slowed
+}

@@ -11,7 +11,7 @@
 
 namespace ge::mod::terrain2d {
 
-/// A grid of columns by rows square cells, cell units wide, whose top-left corner is the entity's Position (the grid does not move). It is built on the first tick: a cell is solid below a surface line surface cells from the top, which rises and falls by up to amplitude cells in hills about wavelength cells wide (a smooth noise drawn from seed); with round, it is a disc in the middle of the grid instead, whose top is surface cells from the top of the grid, its edge rising and falling the same way all around; with filled, every cell is solid. Shapes then add or carve what the game draws by hand. layer is what the terrain is (a set of names of the game's layer list): it stops every collision2d.Body whose Collider mask includes it, which may climb steps up to climb units high while walking. With crumble, a dig also carves the cells near it that are left mostly surrounded by open ones (fewer than half of the cells within crumble of them solid): the crumbs a drawing smoothed over that many cells (terrain2d.Look smooth) would not show, and that would stop a body where nothing is seen. With stick, a body that walks stays on the ground down a slope or a step no higher than climb, instead of falling off each step (and looking like it falls). With smooth, bodies collide with the ground as a terrain2d.Look smoothed over that many cells draws it: solid where the cells around are more than half solid, so that steps of cells are slopes walked evenly and nothing unseen stops them (hard cells, the edges of a world, stop them whatever is drawn). The module keeps generated, solid_cells (how many cells are solid: a rule or a test can watch the ground being dug) and revision (one more every time a cell changes). A collision2d.Body that is local climbs, sticks and comes out of the ground along its own frame (its transform2d.Rotation), so that it walks all the way around a round terrain; its box is not turned with it, so a square one does best. The ground goes where the entity's Position goes (a floating island, an asteroid set in place when it is needed); what stands on it is not carried.
+/// A grid of columns by rows square cells, cell units wide, whose top-left corner is the entity's Position (the grid does not move). It is built on the first tick: a cell is solid below a surface line surface cells from the top, which rises and falls by up to amplitude cells in hills about wavelength cells wide (a smooth noise drawn from seed); with round, it is a disc in the middle of the grid instead, whose top is surface cells from the top of the grid, its edge rising and falling the same way all around; with filled, every cell is solid. relief adds a second, broader rise and fall, up to relief cells over about relief_wavelength cells (mountains and valleys under the hills). With world, the noise is drawn at the cells' places in the world rather than in the grid, and surface counts cells from the world's y = 0: grids laid side by side (pieces of one endless ground, the same seed) join into one ground; the ground is then taken to go on past the grid's left and right edges, so that neither its drawing nor its smoothing rounds them off. Under the surface of a flat ground, deeper than cave_depth cells, caves (0 to 1: how much of the rock is hollow) opens rounded caverns about cave_size cells wide, and tunnels (0 to 1: how wide) winding galleries, longer than tall, about tunnel_size cells between their bends. The last hard_rows rows are solid and cannot be dug (the bottom of a world). Shapes then add or carve what the game draws by hand. layer is what the terrain is (a set of names of the game's layer list): it stops every collision2d.Body whose Collider mask includes it, which may climb steps up to climb units high while walking. With crumble, a dig also carves the cells near it that are left mostly surrounded by open ones (fewer than half of the cells within crumble of them solid): the crumbs a drawing smoothed over that many cells (terrain2d.Look smooth) would not show, and that would stop a body where nothing is seen. With stick, a body that walks stays on the ground down a slope or a step no higher than climb, instead of falling off each step (and looking like it falls). With smooth, bodies collide with the ground as a terrain2d.Look smoothed over that many cells draws it: solid where the cells around are more than half solid, so that steps of cells are slopes walked evenly and nothing unseen stops them (hard cells, the edges of a world, stop them whatever is drawn). The module keeps generated, solid_cells (how many cells are solid: a rule or a test can watch the ground being dug) and revision (one more every time a cell changes). A collision2d.Body that is local climbs, sticks and comes out of the ground along its own frame (its transform2d.Rotation), so that it walks all the way around a round terrain; its box is not turned with it, so a square one does best. The ground goes where the entity's Position goes (a floating island, an asteroid set in place when it is needed); what stands on it is not carried.
 struct Terrain {
     std::uint32_t columns = 256U;
     std::uint32_t rows = 64U;
@@ -23,6 +23,15 @@ struct Terrain {
     std::uint32_t seed = 0U;
     bool round = false;
     bool filled = false;
+    bool world = false;
+    float relief = 0.0F;
+    float relief_wavelength = 400.0F;
+    float caves = 0.0F;
+    float cave_size = 24.0F;
+    float cave_depth = 8.0F;
+    float tunnels = 0.0F;
+    float tunnel_size = 64.0F;
+    std::uint32_t hard_rows = 0U;
     float climb = 12.0F;
     std::uint32_t crumble = 0U;
     bool stick = false;
@@ -42,6 +51,15 @@ struct Terrain {
         hasher.add(seed);
         hasher.add(round);
         hasher.add(filled);
+        hasher.add(world);
+        hasher.add(relief);
+        hasher.add(relief_wavelength);
+        hasher.add(caves);
+        hasher.add(cave_size);
+        hasher.add(cave_depth);
+        hasher.add(tunnels);
+        hasher.add(tunnel_size);
+        hasher.add(hard_rows);
         hasher.add(climb);
         hasher.add(crumble);
         hasher.add(stick);
@@ -54,7 +72,7 @@ struct Terrain {
     [[nodiscard]] friend bool operator==(const Terrain&, const Terrain&) = default;
 };
 
-/// A hand-made change to every Terrain it overlaps whose layer meets layers, made once, right after the terrain is built: a rectangle width by height centred on the entity's Position, or a disc of that radius when radius is more than 0. fill makes its cells solid (a ledge, a pillar, a bridge), otherwise it carves them (a gap, a cave, a tunnel). With hard, its solid cells cannot be dug (bedrock under a place that must stay). applied is set once it is done.
+/// A hand-made change to every Terrain it overlaps whose layer meets layers, made once, right after the terrain is built: a rectangle width by height centred on the entity's Position, or a disc of that radius when radius is more than 0. fill makes its cells solid (a ledge, a pillar, a bridge), otherwise it carves them (a gap, a cave, a tunnel). With hard, its solid cells cannot be dug (bedrock under a place that must stay). With lasting, it is also made in every terrain built later that it overlaps (a ground laid piece by piece as one goes: a lake's bed, a gallery). A shape whose entity has a Settle waits until it is settled. applied is set once it is done.
 struct Shape {
     float width = 0.0F;
     float height = 0.0F;
@@ -62,6 +80,7 @@ struct Shape {
     bool fill = true;
     bool hard = false;
     std::uint32_t layers = 4294967295U;
+    bool lasting = false;
     bool applied = false;
 
     void hash(::ge::Hasher& hasher) const {
@@ -71,10 +90,84 @@ struct Shape {
         hasher.add(fill);
         hasher.add(hard);
         hasher.add(layers);
+        hasher.add(lasting);
         hasher.add(applied);
     }
 
     [[nodiscard]] friend bool operator==(const Shape&, const Shape&) = default;
+};
+
+/// Water, lava, any liquid lying in the hollows of the Terrain of the same entity: a lake in a valley, a sea up to its shore, a river in its bed, a flooded cave, a pool of lava. Every column of the terrain open at level (a world y: the liquid's surface) is filled from there down to its first solid cell; what is dug under it fills too (dig under a lake: it pours down). Every collision2d.Body whose Collider layer meets layers loses drag of its speed every second while its middle is in it, and is pushed up by lift units a second, every second (it floats when lift beats its gravity); one with an Immersed knows how deep it is. It is drawn among the sprites on layer (in front of what is in it, so that it shows through), pixels pixels to a cell side, in red, green, blue and alpha (0 to 255), its surface lit over surface units in top_red, top_green, top_blue and top_alpha; unlit keeps its colours whatever the light (lava glows). cells counts the cells it fills.
+struct Liquid {
+    float level = 0.0F;
+    float drag = 3.0F;
+    float lift = 0.0F;
+    std::uint32_t layers = 4294967295U;
+    std::int32_t layer = 1;
+    std::uint32_t pixels = 4U;
+    std::uint32_t red = 40U;
+    std::uint32_t green = 46U;
+    std::uint32_t blue = 54U;
+    std::uint32_t alpha = 170U;
+    std::uint32_t top_red = 190U;
+    std::uint32_t top_green = 198U;
+    std::uint32_t top_blue = 210U;
+    std::uint32_t top_alpha = 230U;
+    float surface = 3.0F;
+    bool unlit = false;
+    std::uint32_t cells = 0U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(level);
+        hasher.add(drag);
+        hasher.add(lift);
+        hasher.add(layers);
+        hasher.add(layer);
+        hasher.add(pixels);
+        hasher.add(red);
+        hasher.add(green);
+        hasher.add(blue);
+        hasher.add(alpha);
+        hasher.add(top_red);
+        hasher.add(top_green);
+        hasher.add(top_blue);
+        hasher.add(top_alpha);
+        hasher.add(surface);
+        hasher.add(unlit);
+        hasher.add(cells);
+    }
+
+    [[nodiscard]] friend bool operator==(const Liquid&, const Liquid&) = default;
+};
+
+/// How a body is in a Liquid, kept up to date: inside while its middle is in one, and depth, how far under that liquid's surface its middle is (0 out of it). A rule can watch it: swimming, drowning, burning in lava.
+struct Immersed {
+    bool inside = false;
+    float depth = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(inside);
+        hasher.add(depth);
+    }
+
+    [[nodiscard]] friend bool operator==(const Immersed&, const Immersed&) = default;
+};
+
+/// Puts the entity on the ground once, wherever the ground was made from noise: as soon as a Terrain whose layer meets layers covers its column, it is moved along that column, up out of the ground or down onto it (as far as reach units), so that its Position is offset_y units below the top of the ground there (negative: above it); put above or below the terrain's grid, it is looked for from the top of the grid down. A tree, a stone, a door, a house, a spring laid on an endless ground. settled is set once done; with no ground within reach, it stays where it is and tries again on the next tick.
+struct Settle {
+    std::uint32_t layers = 4294967295U;
+    float reach = 2000.0F;
+    float offset_y = 0.0F;
+    bool settled = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(layers);
+        hasher.add(reach);
+        hasher.add(offset_y);
+        hasher.add(settled);
+    }
+
+    [[nodiscard]] friend bool operator==(const Settle&, const Settle&) = default;
 };
 
 /// Carves every tick the cells whose middle is within radius of the entity's Position, in every Terrain whose layer meets layers: a drill, an explosion, the mouth of something that eats the ground. A transform2d.Disabled digger does not dig. The module keeps removed, every cell it ever carved, and last, the cells it carved this tick: another module can turn them into something (a resource gathered, a score).
@@ -127,7 +220,7 @@ struct Look {
     [[nodiscard]] friend bool operator==(const Look&, const Look&) = default;
 };
 
-/// Builds the cells of every Terrain not generated yet, then applies the Shapes not applied yet; forgets the cells of terrains that are gone.
+/// Builds the cells of every Terrain not generated yet, settles every Settle not settled yet, then applies the Shapes not applied yet (and the lasting ones to the terrains just built); forgets the cells of terrains that are gone.
 /// Runs in FixedUpdate.
 void build(::ge::ecs::World& world);
 
@@ -135,11 +228,19 @@ void build(::ge::ecs::World& world);
 /// Runs in FixedUpdate.
 void dig(::ge::ecs::World& world);
 
+/// Fills with its Liquid every terrain whose cells changed since it was last filled (built, shaped, dug), and counts its cells.
+/// Runs in FixedUpdate.
+void flood(::ge::ecs::World& world);
+
 /// Stops every collision2d.Body at the solid cells of the terrains its mask includes: it is moved back along x, then along y, to the last place it could reach since the previous tick, climbs low steps while it walks, loses the speed that went into the ground, and its collision2d.Blocked notes the sides that stopped it. A body that ends up inside the ground (dug over it, or put there) is lifted out.
 /// Runs in FixedUpdate.
 void collide(::ge::ecs::World& world);
 
-/// Remakes the pictures of the parts of every Look terrain whose cells changed (when the renderer shows pictures made while the game runs) and puts them among the sprites. Presentation only.
+/// Slows and lifts every collision2d.Body whose middle is in a Liquid that holds its layer, and notes in its Immersed how deep it is.
+/// Runs in FixedUpdate.
+void soak(::ge::ecs::World& world);
+
+/// Remakes the pictures of the parts of every Look terrain, and of every Liquid, whose cells changed (when the renderer shows pictures made while the game runs) and puts them among the sprites. Presentation only.
 /// Runs in Update.
 void draw(::ge::ecs::World& world);
 

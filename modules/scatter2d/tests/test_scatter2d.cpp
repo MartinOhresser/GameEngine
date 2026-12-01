@@ -7,6 +7,7 @@
 
 #include "mini_test.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <vector>
@@ -194,4 +195,97 @@ TEST_CASE("scatter2d: with at_target, a Scatter left without squares starts agai
     for (const auto& at : world.things()) {
         CHECK(std::hypot(at.x, at.y - 8000.0F) >= 70.0F);
     }
+}
+
+TEST_CASE("scatter2d: a stable world is laid the same when come back") {
+    World world;
+    world.app.world().get<scatter2d::Scatter>(world.sower)->stable = true;
+    world.app.run_frames(3);
+    auto first = world.things();
+    world.app.world().get<transform2d::Position>(world.traveller)->x = 5000.0F;
+    world.app.run_frames(3);
+    world.app.world().get<transform2d::Position>(world.traveller)->x = 0.0F;
+    world.app.run_frames(3);
+    auto again = world.things();
+    const auto by_place = [](const transform2d::Position& a, const transform2d::Position& b) {
+        return a.x < b.x || (a.x == b.x && a.y < b.y);
+    };
+    std::sort(first.begin(), first.end(), by_place);
+    std::sort(again.begin(), again.end(), by_place);
+    CHECK(again.size() == first.size());
+    for (std::size_t i = 0; i < std::min(again.size(), first.size()); ++i) {
+        CHECK(again[i].x == first[i].x && again[i].y == first[i].y);
+    }
+}
+
+TEST_CASE("scatter2d: exact pieces on a strip of rows, sharing the seed") {
+    World world;
+    auto* scatter = world.app.world().get<scatter2d::Scatter>(world.sower);
+    scatter->exact = true;
+    scatter->rows = 1U;
+    scatter->top = -250.0F; // the row of squares from y -300
+    scatter->clear = 0.0F;
+    const auto* table = world.app.world().resource<ge::app::FieldTable>();
+    std::uint32_t seed_field = 0U;
+    for (std::size_t i = 0; i < table->entries.size(); ++i) {
+        if (table->entries[i].name == "scatter2d.Scatter.seed") {
+            seed_field = static_cast<std::uint32_t>(i);
+        }
+    }
+    world.app.world().get<scatter2d::Choice>(world.choice)->share = seed_field;
+    world.app.run_frames(3);
+    const auto things = world.things();
+    CHECK(things.size() == 6U); // the columns within 300 across: -3 to 2
+    for (const auto& at : things) {
+        CHECK(at.y == -300.0F);
+        CHECK(std::fmod(at.x, 100.0F) == 0.0F);
+    }
+}
+
+TEST_CASE("scatter2d: on a far plane, things are laid around where that plane is seen") {
+    World world;
+    world.app.world().get<scatter2d::Scatter>(world.sower)->parallax = 0.5F;
+    world.app.world().get<transform2d::Position>(world.traveller)->x = 2000.0F;
+    world.app.run_frames(3);
+    const auto things = world.things();
+    CHECK(!things.empty());
+    for (const auto& at : things) {
+        CHECK(std::abs(at.x - 1000.0F) <= 400.0F);
+    }
+}
+
+TEST_CASE("scatter2d: another seed lays another world in place of the first") {
+    World world;
+    world.app.run_frames(3);
+    const auto first = world.things();
+    world.app.world().get<scatter2d::Scatter>(world.sower)->seed = 8U;
+    world.app.run_frames(4);
+    const auto again = world.things();
+    CHECK(!again.empty());
+    bool same = again.size() == first.size();
+    for (std::size_t i = 0; same && i < again.size(); ++i) {
+        same = again[i].x == first[i].x && again[i].y == first[i].y;
+    }
+    CHECK(!same);
+    CHECK(world.app.world().get<scatter2d::Scatter>(world.sower)->sown == 8U);
+}
+
+TEST_CASE("scatter2d: flat things stand on the line y = top, spread across") {
+    World world;
+    auto* scatter = world.app.world().get<scatter2d::Scatter>(world.sower);
+    scatter->rows = 1U;
+    scatter->top = 37.0F;
+    scatter->flat = true;
+    scatter->clear = 0.0F;
+    world.app.run_frames(3);
+    const auto things = world.things();
+    CHECK(things.size() >= 4U);
+    float lowest = things.empty() ? 0.0F : things.front().x;
+    float highest = lowest;
+    for (const auto& at : things) {
+        CHECK(at.y == 37.0F);
+        lowest = std::min(lowest, at.x);
+        highest = std::max(highest, at.x);
+    }
+    CHECK(highest - lowest > 200.0F);
 }

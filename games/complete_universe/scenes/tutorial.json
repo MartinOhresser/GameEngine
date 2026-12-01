@@ -3827,12 +3827,14 @@
             "ground",
             "barrier",
             "planet",
-            "planet_blue"
+            "planet_blue",
+            "turn"
           ]
         },
         "collision2d.Contacts": {},
         "collision2d.Body": {},
         "collision2d.Blocked": {},
+        "terrain2d.Immersed": {},
         "gravity2d.Gravity": {
           "y": 1800,
           "terminal_speed": 1100

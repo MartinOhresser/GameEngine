@@ -11,7 +11,7 @@
 
 namespace ge::mod::scatter2d {
 
-/// Lays out squares of cell world units around the entity that answers to target, as long as the middle of a square is within reach of it; each square holds one thing (a Choice of this Scatter, by its tag) with chance, placed at random inside it where it has room. Squares further than forget are forgotten, with what they hold (and the parts of it), and so is every thing of this Scatter further than forget (one put there by hand too). Nothing is laid within clear of the Scatter's own Position (where the traveller arrives); with at_target, the Scatter first moves to where its target is whenever it has no square (it starts, or it was kept from a scene to the next while its squares were not: the traveller comes from elsewhere). seed makes the world; laid counts the squares laid so far (each draws its own numbers from it, so a square laid again is another).
+/// Lays out squares of cell world units around the entity that answers to target, as long as the middle of a square is within reach of it; each square holds one thing (a Choice of this Scatter, by its tag) with chance, placed at random inside it where it has room. Squares further than forget are forgotten, with what they hold (and the parts of it), and so is every thing of this Scatter further than forget (one put there by hand too). Nothing is laid within clear of the Scatter's own Position (where the traveller arrives); with at_target, the Scatter first moves to where its target is whenever it has no square (it starts, or it was kept from a scene to the next while its squares were not: the traveller comes from elsewhere). seed makes the world; laid counts the squares laid so far (each draws its own numbers from it, so a square laid again is another). With stable, a square draws its numbers from the seed and its place only: found again, it is laid the same (a world one can come back to). With exact, a thing is put at the top-left corner of its square, whatever room it keeps (pieces of a ground or a wall that join edge to edge). With rows more than 0, only that many rows of squares are laid, from the one that holds top downwards (a strip of world: a ground, a sea, a band of sky), and reach and forget are then measured across only; with flat, its things all stand on the line y = top, spread across only (trees along a horizon, things on the ground of a plane at a distance). parallax is the share of the target's movement the squares follow (sprite2d.Parallax): below 1, they are laid around the target's Position times parallax, where a plane at that distance is seen (things scattered on a far plane); 1 lays them in the world. sown is the seed what is there was laid from: when seed changes, everything laid is forgotten and laid again from the new seed (another world, another region).
 struct Scatter {
     std::uint32_t target = 0U;
     float cell = 2000.0F;
@@ -21,7 +21,14 @@ struct Scatter {
     float clear = 0.0F;
     bool at_target = false;
     std::uint32_t seed = 0U;
+    bool stable = false;
+    bool exact = false;
+    std::uint32_t rows = 0U;
+    float top = 0.0F;
+    bool flat = false;
+    float parallax = 1.0F;
     std::uint32_t laid = 0U;
+    std::uint32_t sown = 0U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(target);
@@ -32,13 +39,20 @@ struct Scatter {
         hasher.add(clear);
         hasher.add(at_target);
         hasher.add(seed);
+        hasher.add(stable);
+        hasher.add(exact);
+        hasher.add(rows);
+        hasher.add(top);
+        hasher.add(flat);
+        hasher.add(parallax);
         hasher.add(laid);
+        hasher.add(sown);
     }
 
     [[nodiscard]] friend bool operator==(const Scatter&, const Scatter&) = default;
 };
 
-/// One thing a Scatter (the one that answers to scatter) may lay: prefab, chosen as often as weight against the others, with room around it (no other thing laid nearer than both their rooms). Its prefab has a Placed. When field is given, that field of the thing (and of its parts) gets a number between low and high (whole when both are: a seed, a size, a colour).
+/// One thing a Scatter (the one that answers to scatter) may lay: prefab, chosen as often as weight against the others, with room around it (no other thing laid nearer than both their rooms). Its prefab has a Placed. When field is given, that field of the thing (and of its parts) gets a number between low and high (whole when both are: a seed, a size, a colour). When share is given, that field of the thing gets the Scatter's own seed: the pieces of one ground, laid apart, drawn from the same seed so that they join.
 struct Choice {
     std::uint32_t scatter = 0U;
     std::uint32_t prefab = 0U;
@@ -47,6 +61,7 @@ struct Choice {
     std::uint32_t field = 4294967295U;
     double low = 0.0;
     double high = 0.0;
+    std::uint32_t share = 4294967295U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(scatter);
@@ -56,6 +71,7 @@ struct Choice {
         hasher.add(field);
         hasher.add(low);
         hasher.add(high);
+        hasher.add(share);
     }
 
     [[nodiscard]] friend bool operator==(const Choice&, const Choice&) = default;
