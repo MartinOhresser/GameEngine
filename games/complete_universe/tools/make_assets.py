@@ -4347,7 +4347,7 @@ SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
 # a scene's entity named like one kept is not made, the kept one stands in for it; played on its
 # own (the scenarios), the scene has its own.
 KEPT = ["hero", "camera", "sky", "veil", "matter", "carbon", "blue", "space_music",
-        "space_field", "first_blue_watch", "blue_calls_watch", "dust"]
+        "space_field", "planet_field", "first_blue_watch", "blue_calls_watch", "dust"]
 SPACE_FIELD_TAG = "space_field"
 SPACE_ZOOM = 0.9 * ZOOM  # the camera in space, a little back
 SPACE_ZOOM_AT = 420  # ... reached this long after the orbit, before he can be sent to space
@@ -4361,6 +4361,11 @@ SKY_DRIFT = 0.006
 # (Denser after Martin's tests of 1 December 2026: about one thing every 1 900 units.)
 FIELD_CELL, FIELD_REACH, FIELD_FORGET, FIELD_CHANCE = 1800, 6000, 9000, 0.7
 FIELD_CLEAR = 2200
+# The planets' own field: one square of PLANET_CELL in ten holds none, laid as far as PLANET_REACH
+# (before the rest): one or two seen in two minutes of flight.
+PLANET_FIELD_TAG = "planet_field"
+PLANET_CELL, PLANET_REACH, PLANET_FORGET, PLANET_CHANCE = 6000, 9000, 13000, 0.9
+PLANET_CLEAR = 3500
 # What it lays: (prefab, radius of its ground, blue crystals, weight); a round planet, rarely.
 ASTEROID_KINDS = [("asteroid_small", 180, 0, 3), ("asteroid_medium", 300, 0, 3),
                   ("asteroid_medium_blue", 300, 4, 2), ("asteroid_big", 420, 0, 2),
@@ -4532,7 +4537,15 @@ def first_planet():
 def space_field(first=True):
     """The field around him (scatter2d): asteroids, clouds of blue matter, now and then a planet,
     laid square by square as he goes, in every direction; forgotten far behind."""
-    made = [entity(SPACE_FIELD_TAG, 0, 0, {
+    # The planets first, on their own wider squares and further ahead: the rest is laid around
+    # them (else, laid last, they rarely found room: Martin saw none in a long flight).
+    made = [entity(PLANET_FIELD_TAG, 0, 0, {
+        "tag.Tag": {"tag": PLANET_FIELD_TAG},
+        "scatter2d.Scatter": {"target": "hero", "cell": PLANET_CELL, "reach": PLANET_REACH,
+                              "forget": PLANET_FORGET, "chance": PLANET_CHANCE,
+                              "clear": PLANET_CLEAR, "at_target": True,
+                              "seed": SPACE_SEED + 1}})]
+    made += [entity(SPACE_FIELD_TAG, 0, 0, {
         "tag.Tag": {"tag": SPACE_FIELD_TAG},
         "scatter2d.Scatter": {"target": "hero", "cell": FIELD_CELL, "reach": FIELD_REACH,
                               "forget": FIELD_FORGET, "chance": FIELD_CHANCE,
@@ -4547,7 +4560,7 @@ def space_field(first=True):
         "room": 260, "field": "sprite2d.Sprite.frame", "low": 0, "high": 3}}})
     for name, _, _, weight in PLANET_KINDS:
         made.append({"name": f"field_{name}", "components": {"scatter2d.Choice": {
-            "scatter": SPACE_FIELD_TAG, "prefab": name, "weight": weight,
+            "scatter": PLANET_FIELD_TAG, "prefab": name, "weight": weight,
             "room": PLANET_DISC / 2 + 300}}})
     if not first:
         return made

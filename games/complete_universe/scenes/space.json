@@ -7219,6 +7219,29 @@
       }
     },
     {
+      "name": "planet_field",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "planet_field"
+        },
+        "scatter2d.Scatter": {
+          "target": "hero",
+          "cell": 6000,
+          "reach": 9000,
+          "forget": 13000,
+          "chance": 0.9,
+          "clear": 3500,
+          "at_target": true,
+          "seed": 2027
+        },
+        "scene_switch.Persistent": {}
+      }
+    },
+    {
       "name": "space_field",
       "components": {
         "transform2d.Position": {
@@ -7329,7 +7352,7 @@
       "name": "field_planet_far",
       "components": {
         "scatter2d.Choice": {
-          "scatter": "space_field",
+          "scatter": "planet_field",
           "prefab": "planet_far",
           "weight": 0.5,
           "room": 1850.0
@@ -7340,7 +7363,7 @@
       "name": "field_planet_far_blue",
       "components": {
         "scatter2d.Choice": {
-          "scatter": "space_field",
+          "scatter": "planet_field",
           "prefab": "planet_far_blue",
           "weight": 0.35,
           "room": 1850.0
@@ -9015,6 +9038,17 @@
         "rules.OnAction": {
           "action": "to_title",
           "source": "space_field",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_field_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "planet_field",
           "field": "scene_switch.Persistent.keep",
           "value": 0
         }
