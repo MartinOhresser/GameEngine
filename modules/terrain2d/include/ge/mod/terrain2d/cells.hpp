@@ -39,6 +39,37 @@ struct Grid {
     std::uint32_t blur = 0U;
     /// The average of the cells within blur of each cell, kept by refresh (derived from solid).
     std::vector<float> field;
+    /// Whether the ground goes on past the left and right edges (a piece of a wider ground, laid
+    /// beside others): for smoothing and drawing, a cell beyond them is the edge cell of its row.
+    bool edges_continue = false;
+    /// The cells a liquid lies in (terrain2d.Liquid), 1 where it does; empty without one. Derived
+    /// from solid and the liquid's level by flood.
+    std::vector<std::uint8_t> wet;
+    /// The terrain's revision the liquid was last poured for.
+    std::uint32_t flooded = 0xFFFFFFFFU;
+
+    /// Whether the liquid lies in the cell (none outside the grid).
+    [[nodiscard]] bool wet_at(std::int64_t column, std::int64_t row) const noexcept {
+        return inside(column, row) && !wet.empty() && wet[index(column, row)] != 0U;
+    }
+
+    /// Pours a liquid whose surface is at world y level: every column open at that height is
+    /// filled from there down to its first solid cell. Returns the cells filled.
+    std::uint32_t flood(float level) {
+        wet.assign(solid.size(), 0U);
+        std::uint32_t filled = 0U;
+        const std::int64_t first = std::max<std::int64_t>(row_of(level), 0);
+        for (std::int64_t column = 0; column < static_cast<std::int64_t>(columns); column += 1) {
+            for (std::int64_t row = first; row < static_cast<std::int64_t>(rows); row += 1) {
+                if (at(column, row)) {
+                    break;
+                }
+                wet[index(column, row)] = 1U;
+                filled += 1U;
+            }
+        }
+        return filled;
+    }
 
     [[nodiscard]] bool inside(std::int64_t column, std::int64_t row) const noexcept {
         return column >= 0 && row >= 0 && column < static_cast<std::int64_t>(columns) &&
@@ -52,6 +83,20 @@ struct Grid {
     /// Whether the cell is solid; outside the grid nothing is.
     [[nodiscard]] bool at(std::int64_t column, std::int64_t row) const noexcept {
         return inside(column, row) && solid[index(column, row)] != 0U;
+    }
+
+    /// The column, brought inside the grid when the ground goes on past its edges.
+    [[nodiscard]] std::int64_t continued(std::int64_t column) const noexcept {
+        if (!edges_continue || columns == 0U) {
+            return column;
+        }
+        return std::clamp<std::int64_t>(column, 0, static_cast<std::int64_t>(columns) - 1);
+    }
+
+    /// Whether the cell is solid as smoothing sees it: past the left and right edges of a ground
+    /// that goes on, the edge cell of its row.
+    [[nodiscard]] bool around(std::int64_t column, std::int64_t row) const noexcept {
+        return at(continued(column), row);
     }
 
     /// The column, or row, of a world coordinate (it may be outside the grid).
@@ -110,7 +155,8 @@ struct Grid {
 
     /// The average of the cells within blur of a cell (0 outside the grid).
     [[nodiscard]] float averaged(std::int64_t column, std::int64_t row) const noexcept {
-        return inside(column, row) ? field[index(column, row)] : 0.0F;
+        const std::int64_t kept = continued(column);
+        return inside(kept, row) ? field[index(kept, row)] : 0.0F;
     }
 
     /// Recomputes the averages of the cells within blur of the columns and rows given (all the
@@ -139,7 +185,7 @@ struct Grid {
                 const std::int64_t column = c0 - span + k;
                 std::int64_t sum = 0;
                 for (std::int64_t r = row - span; r <= row + span; r += 1) {
-                    sum += at(column, r) ? 1 : 0;
+                    sum += around(column, r) ? 1 : 0;
                 }
                 down[static_cast<std::size_t>(k)] = sum;
             }
@@ -273,7 +319,7 @@ struct Grid {
         std::int64_t count = 0;
         for (std::int64_t r = row - span; r <= row + span; r += 1) {
             for (std::int64_t c = column - span; c <= column + span; c += 1) {
-                count += at(c, r) ? 1 : 0;
+                count += around(c, r) ? 1 : 0;
             }
         }
         return count;

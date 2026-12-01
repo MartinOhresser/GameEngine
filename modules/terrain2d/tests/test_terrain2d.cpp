@@ -476,3 +476,156 @@ TEST_CASE("terrain2d: a terrain whose entity moves takes its cells along") {
     CHECK(grid.at(grid.column_of(1100.0F), grid.row_of(200.0F)));               // its ground, moved
     CHECK(app.world().get<terrain2d::Terrain>(land)->solid_cells == 64U * 16U); // not remade
 }
+
+TEST_CASE("terrain2d: grids of the world, side by side, make one ground") {
+    ge::app::App app = game();
+    terrain2d::Terrain made;
+    made.columns = 40U;
+    made.rows = 60U;
+    made.cell = 8.0F;
+    made.world = true;
+    made.surface = 20.0F; // world y 160
+    made.amplitude = 6.0F;
+    made.wavelength = 10.0F;
+    made.relief = 4.0F;
+    made.seed = 5U;
+    made.hard_rows = 2U;
+    const auto piece = [&](float x) {
+        const ge::ecs::Entity entity = app.world().spawn();
+        CHECK(app.world().insert(entity, transform2d::Position{x, -80.0F}));
+        CHECK(app.world().insert(entity, made));
+        return entity;
+    };
+    const ge::ecs::Entity left = piece(0.0F);
+    const ge::ecs::Entity right = piece(32.0F * 8.0F); // overlaps the left one by 8 columns
+    app.run_frames(1);
+    const auto& cells = app.world().resource<terrain2d::Cells>()->grids;
+    const auto& a = cells.at(left.to_link());
+    const auto& b = cells.at(right.to_link());
+    for (std::int64_t column = 32; column < 40; column += 1) {
+        for (std::int64_t row = 0; row < 58; row += 1) {
+            CHECK(a.at(column, row) == b.at(column - 32, row));
+        }
+    }
+    CHECK(a.solid[a.index(3, 59)] == terrain2d::hard_cell);
+}
+
+TEST_CASE("terrain2d: caves and galleries open the rock under the surface only") {
+    ge::app::App app = game();
+    terrain2d::Terrain made;
+    made.columns = 200U;
+    made.rows = 120U;
+    made.cell = 8.0F;
+    made.surface = 10.0F;
+    made.caves = 0.4F;
+    made.cave_size = 12.0F;
+    made.cave_depth = 6.0F;
+    made.tunnels = 0.5F;
+    made.tunnel_size = 30.0F;
+    made.seed = 9U;
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(entity, made));
+    app.run_frames(1);
+    const auto& grid = app.world().resource<terrain2d::Cells>()->grids.at(entity.to_link());
+    std::uint32_t open = 0U;
+    for (std::int64_t column = 0; column < 200; column += 1) {
+        for (std::int64_t row = 10; row < 16; row += 1) {
+            CHECK(grid.at(column, row)); // the first rows under the surface stay whole
+        }
+        for (std::int64_t row = 16; row < 120; row += 1) {
+            open += grid.at(column, row) ? 0U : 1U;
+        }
+    }
+    CHECK(open > 2000U);  // hollows
+    CHECK(open < 15000U); // but rock remains
+}
+
+TEST_CASE("terrain2d: a Settle puts its entity on the ground, from above or from inside it") {
+    ge::app::App app = game();
+    static_cast<void>(ground(app)); // solid from y 128
+    const auto settled = [&](float y, float offset) {
+        const ge::ecs::Entity entity = app.world().spawn();
+        CHECK(app.world().insert(entity, transform2d::Position{100.0F, y}));
+        terrain2d::Settle settle;
+        settle.offset_y = offset;
+        CHECK(app.world().insert(entity, settle));
+        return entity;
+    };
+    const ge::ecs::Entity above = settled(10.0F, 0.0F);
+    const ge::ecs::Entity inside = settled(200.0F, -20.0F);
+    const ge::ecs::Entity away = settled(-500.0F, 0.0F);
+    app.world().get<transform2d::Position>(away)->x = 5000.0F; // no ground in its column
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Position>(above)->y, 128.0F));
+    CHECK(near(app.world().get<transform2d::Position>(inside)->y, 108.0F));
+    CHECK(app.world().get<terrain2d::Settle>(above)->settled);
+    CHECK(!app.world().get<terrain2d::Settle>(away)->settled);
+}
+
+TEST_CASE("terrain2d: a lasting Shape is made in the terrains built after it") {
+    ge::app::App app = game();
+    terrain2d::Shape hole;
+    hole.radius = 20.0F;
+    hole.fill = false;
+    hole.lasting = true;
+    static_cast<void>(shape(app, 100.0F, 140.0F, hole));
+    app.run_frames(1);
+    const ge::ecs::Entity later = ground(app);
+    app.run_frames(1);
+    const auto& grid = app.world().resource<terrain2d::Cells>()->grids.at(later.to_link());
+    CHECK(!grid.at(grid.column_of(100.0F), grid.row_of(140.0F)));
+    CHECK(grid.at(grid.column_of(300.0F), grid.row_of(140.0F)));
+}
+
+TEST_CASE("terrain2d: a Settle far above or below the grid is looked for from its top") {
+    ge::app::App app = game();
+    static_cast<void>(ground(app)); // rows 0 to 31 from y 0, solid from y 128
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform2d::Position{100.0F, 9000.0F}));
+    CHECK(app.world().insert(entity, terrain2d::Settle{}));
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Position>(entity)->y, 128.0F));
+}
+
+TEST_CASE("terrain2d: a Liquid fills the hollows under its level, and what is dug under it") {
+    ge::app::App app = game();
+    terrain2d::Terrain made;
+    made.columns = 64U;
+    made.rows = 32U;
+    made.cell = 8.0F;
+    made.surface = 16.0F; // solid from y 128
+    const ge::ecs::Entity land = app.world().spawn();
+    CHECK(app.world().insert(land, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(land, made));
+    terrain2d::Liquid lake;
+    lake.level = 112.0F; // two rows above the ground
+    CHECK(app.world().insert(land, lake));
+    terrain2d::Shape hollow; // a basin: 10 columns, 4 rows deep, under the level
+    hollow.width = 80.0F;
+    hollow.height = 32.0F;
+    hollow.fill = false;
+    static_cast<void>(shape(app, 200.0F, 144.0F, hollow));
+    terrain2d::Shape hill; // ground above the level: no water over it
+    hill.width = 80.0F;
+    hill.height = 40.0F;
+    static_cast<void>(shape(app, 400.0F, 108.0F, hill));
+    app.run_frames(1);
+    const auto& grid = app.world().resource<terrain2d::Cells>()->grids.at(land.to_link());
+    CHECK(grid.wet_at(grid.column_of(200.0F), grid.row_of(150.0F))); // in the basin
+    CHECK(grid.wet_at(grid.column_of(20.0F), grid.row_of(120.0F)));  // over the plain, below level
+    CHECK(!grid.wet_at(grid.column_of(20.0F), grid.row_of(100.0F))); // above the level
+    CHECK(!grid.wet_at(grid.column_of(400.0F), grid.row_of(120.0F))); // inside the hill
+    CHECK(app.world().get<terrain2d::Liquid>(land)->cells > 0U);
+    // A body in it: slowed and lifted, and it knows how deep it is.
+    const ge::ecs::Entity swimmer = body(app, 200.0F, 150.0F);
+    app.world().get<gravity2d::Gravity>(swimmer)->y = 0.0F;
+    app.world().get<transform2d::Velocity>(swimmer)->x = 100.0F;
+    CHECK(app.world().insert(swimmer, terrain2d::Immersed{}));
+    app.world().get<terrain2d::Liquid>(land)->lift = 600.0F;
+    app.run_frames(1);
+    CHECK(app.world().get<terrain2d::Immersed>(swimmer)->inside);
+    CHECK(app.world().get<terrain2d::Immersed>(swimmer)->depth > 20.0F);
+    CHECK(app.world().get<transform2d::Velocity>(swimmer)->x < 100.0F);
+    CHECK(app.world().get<transform2d::Velocity>(swimmer)->y < 0.0F);
+}

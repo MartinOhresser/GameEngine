@@ -28,6 +28,10 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.layers = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "speed") {
             component.speed = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "push_x") {
+            component.push_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "push_y") {
+            component.push_y = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "holds") {
             component.holds = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "held") {
@@ -59,6 +63,12 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "speed") {
         return ::ge::app::Scalar{static_cast<double>(component->speed)};
+    }
+    if (field == "push_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->push_x)};
+    }
+    if (field == "push_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->push_y)};
     }
     if (field == "holds") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->holds)};
@@ -99,6 +109,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->speed = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "push_x") {
+        component->push_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "push_y") {
+        component->push_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "holds") {
         component->holds = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
@@ -114,12 +132,12 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 8> component_0_fields{{{"on", "bool", "", false}, {"radius", "f32", "", false}, {"shape", "bool", "", false}, {"layers", "u32", "layer", true}, {"speed", "f32", "", false}, {"holds", "u32", "layer", true}, {"held", "f32", "", false}, {"inside", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 10> component_0_fields{{{"on", "bool", "", false}, {"radius", "f32", "", false}, {"shape", "bool", "", false}, {"layers", "u32", "layer", true}, {"speed", "f32", "", false}, {"push_x", "f32", "", false}, {"push_y", "f32", "", false}, {"holds", "u32", "layer", true}, {"held", "f32", "", false}, {"inside", "u32", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Area", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"collision2d.Shape", "collision2d.Collider", "transform2d.Position"};
-constexpr std::array<std::string_view, 2> system_0_writes{"area2d.Area", "transform2d.SpeedScale"};
+constexpr std::array<std::string_view, 3> system_0_writes{"area2d.Area", "transform2d.SpeedScale", "transform2d.Velocity"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"area2d.apply", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 
 constexpr std::array<std::string_view, 2> depends{"transform2d", "collision2d"};

@@ -4,7 +4,7 @@
 {
   "schema_version": 1,
   "name": "planet_landing",
-  "scene": "planet",
+  "scene": "planet_plain",
   "ticks": 1500,
   "inputs": [
     { "tick": 600, "action": "move_x", "value": 1 },

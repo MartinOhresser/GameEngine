@@ -3,12 +3,12 @@
   "schema_version": 1,
   "name": "scatter2d",
   "version": "0.1.0",
-  "description": "A world laid out as one goes, without end and without a map: things scattered at random (asteroids, clouds, ruins, enemies, trees) square by square around a traveller, apart from each other, forgotten once far behind. A square forgotten and found again is laid anew, differently: going back does not bring back what was left (a world that drifts). The squares and the things come from prefabs and a seed: the same seed and the same way, the same world.",
+  "description": "A world laid out as one goes, without end and without a map: things scattered at random (asteroids, clouds, ruins, enemies, trees) square by square around a traveller, apart from each other, forgotten once far behind. A square forgotten and found again is laid anew, differently: going back does not bring back what was left (a world that drifts), unless the Scatter is stable (a world that stays, laid again the same). The pieces of a ground laid side by side, a band of scenery on a plane at a distance, come the same way. The squares and the things come from prefabs and a seed: the same seed and the same way, the same world.",
   "depends": ["transform2d", "tag"],
   "components": [
     {
       "name": "Scatter",
-      "description": "Lays out squares of cell world units around the entity that answers to target, as long as the middle of a square is within reach of it; each square holds one thing (a Choice of this Scatter, by its tag) with chance, placed at random inside it where it has room. Squares further than forget are forgotten, with what they hold (and the parts of it), and so is every thing of this Scatter further than forget (one put there by hand too). Nothing is laid within clear of the Scatter's own Position (where the traveller arrives); with at_target, the Scatter first moves to where its target is whenever it has no square (it starts, or it was kept from a scene to the next while its squares were not: the traveller comes from elsewhere). seed makes the world; laid counts the squares laid so far (each draws its own numbers from it, so a square laid again is another).",
+      "description": "Lays out squares of cell world units around the entity that answers to target, as long as the middle of a square is within reach of it; each square holds one thing (a Choice of this Scatter, by its tag) with chance, placed at random inside it where it has room. Squares further than forget are forgotten, with what they hold (and the parts of it), and so is every thing of this Scatter further than forget (one put there by hand too). Nothing is laid within clear of the Scatter's own Position (where the traveller arrives); with at_target, the Scatter first moves to where its target is whenever it has no square (it starts, or it was kept from a scene to the next while its squares were not: the traveller comes from elsewhere). seed makes the world; laid counts the squares laid so far (each draws its own numbers from it, so a square laid again is another). With stable, a square draws its numbers from the seed and its place only: found again, it is laid the same (a world one can come back to). With exact, a thing is put at the top-left corner of its square, whatever room it keeps (pieces of a ground or a wall that join edge to edge). With rows more than 0, only that many rows of squares are laid, from the one that holds top downwards (a strip of world: a ground, a sea, a band of sky), and reach and forget are then measured across only; with flat, its things all stand on the line y = top, spread across only (trees along a horizon, things on the ground of a plane at a distance). parallax is the share of the target's movement the squares follow (sprite2d.Parallax): below 1, they are laid around the target's Position times parallax, where a plane at that distance is seen (things scattered on a far plane); 1 lays them in the world. sown is the seed what is there was laid from: when seed changes, everything laid is forgotten and laid again from the new seed (another world, another region).",
       "replicable": false,
       "fields": [
         { "name": "target", "type": "u32", "default": 0, "ref": "tag" },
@@ -19,12 +19,19 @@
         { "name": "clear", "type": "f32", "default": 0 },
         { "name": "at_target", "type": "bool", "default": false },
         { "name": "seed", "type": "u32", "default": 0 },
-        { "name": "laid", "type": "u32", "default": 0 }
+        { "name": "stable", "type": "bool", "default": false },
+        { "name": "exact", "type": "bool", "default": false },
+        { "name": "rows", "type": "u32", "default": 0 },
+        { "name": "top", "type": "f32", "default": 0 },
+        { "name": "flat", "type": "bool", "default": false },
+        { "name": "parallax", "type": "f32", "default": 1 },
+        { "name": "laid", "type": "u32", "default": 0 },
+        { "name": "sown", "type": "u32", "default": 0 }
       ]
     },
     {
       "name": "Choice",
-      "description": "One thing a Scatter (the one that answers to scatter) may lay: prefab, chosen as often as weight against the others, with room around it (no other thing laid nearer than both their rooms). Its prefab has a Placed. When field is given, that field of the thing (and of its parts) gets a number between low and high (whole when both are: a seed, a size, a colour).",
+      "description": "One thing a Scatter (the one that answers to scatter) may lay: prefab, chosen as often as weight against the others, with room around it (no other thing laid nearer than both their rooms). Its prefab has a Placed. When field is given, that field of the thing (and of its parts) gets a number between low and high (whole when both are: a seed, a size, a colour). When share is given, that field of the thing gets the Scatter's own seed: the pieces of one ground, laid apart, drawn from the same seed so that they join.",
       "replicable": false,
       "fields": [
         { "name": "scatter", "type": "u32", "default": 0, "ref": "tag" },
@@ -33,7 +40,8 @@
         { "name": "room", "type": "f32", "default": 100 },
         { "name": "field", "type": "u32", "default": 4294967295, "ref": "field" },
         { "name": "low", "type": "f64", "default": 0 },
-        { "name": "high", "type": "f64", "default": 0 }
+        { "name": "high", "type": "f64", "default": 0 },
+        { "name": "share", "type": "u32", "default": 4294967295, "ref": "field" }
       ]
     },
     {

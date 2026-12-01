@@ -1759,6 +1759,349 @@ def foreground():
     return to_image(np.full((h, w, 3), 5.0), alpha)
 
 
+# ---------------------------------------------------------------------------------------------
+# The scenery of the biomes (D42): bands of depth drawn for each kind of land, and things that
+# stand on the planes between them (trees, rocks, volcanoes, falls, geysers), in silhouette.
+# Black and white until the colours come back: what has a colour (plants, water, lava) is drawn
+# in grey and tinted per plane, ready to be tinted in its colour.
+
+BAND_W = 2048  # world units of a band (one pixel each), repeated side by side
+FAR_BAND_H = 300
+FAR_KINDS = ["peaks", "jagged", "cones", "mesas", "domes", "sea"]
+
+
+def top_line(seed, w, terms, power=1.0):
+    """A ridge line from 0 to 1 along w pixels: a sum of (frequency, amplitude) waves."""
+    rng = np.random.default_rng(seed)
+    xs = np.arange(w)
+    line = np.zeros(w)
+    for k, amp in terms:
+        line += amp * np.abs(np.sin(math.pi * k * xs / w + rng.uniform(0, math.pi)))
+    line = (line - line.min()) / max(line.max() - line.min(), 1e-6)
+    return line ** power
+
+
+def far_band(kind, seed):
+    """The farthest land of a biome, pale in the haze: peaks, jagged ranges, volcano cones,
+    mesas, domes, or the horizon of a sea with its islands."""
+    w, h = BAND_W, FAR_BAND_H
+    xs = np.arange(w)
+    ys = np.arange(h)[:, None]
+    glow = np.zeros((h, w))
+    if kind == "peaks":
+        top = h - 40 - (h - 110) * top_line(seed, w, [(k, 1 / k ** 0.9) for k in
+                                                      (1, 2, 3, 5, 7, 11, 17, 29)], 1.6)
+    elif kind == "jagged":
+        top = h - 30 - (h - 50) * top_line(seed, w, [(k, 1 / k ** 0.6) for k in
+                                                     (2, 3, 5, 8, 13, 21, 34, 55)], 2.2)
+    elif kind == "cones":
+        rng = np.random.default_rng(seed)
+        top = np.full(w, float(h - 30))
+        for _ in range(5):
+            c, peak, slope = rng.uniform(0, w), rng.uniform(80, 230), rng.uniform(0.45, 0.9)
+            for shift in (-w, 0, w):
+                d = np.abs(xs - c - shift)
+                cone = h - 30 - np.maximum(peak - d * slope, 0)
+                crater = np.clip(14 - d, 0, None) * 0.9  # a notch at its top
+                cone = np.where(d < 14, cone + crater, cone)
+                top = np.minimum(top, cone)
+                # Its crater glows (lava, pale until its colour comes back).
+                near = (np.abs(xs - c - shift) < 12)[None, :]
+                glow += near * np.exp(-np.clip(ys - (h - 30 - peak + 12), 0, None) / 10.0) * \
+                    (ys > h - 30 - peak) * (peak > 60)
+    elif kind == "mesas":
+        line = top_line(seed, w, [(1, 1), (2, 0.6), (3, 0.4), (5, 0.2)])
+        steps = np.round(line * 3) / 3
+        smooth_steps = np.convolve(steps, np.ones(31) / 31, mode="same")
+        top = h - 40 - (h - 120) * smooth_steps
+    elif kind == "domes":
+        rng = np.random.default_rng(seed)
+        bumps = np.zeros(w)
+        for _ in range(9):
+            c, tall, wide = rng.uniform(0, w), rng.uniform(60, 170), rng.uniform(60, 180)
+            for shift in (-w, 0, w):
+                bumps = np.maximum(bumps, tall * np.sqrt(np.clip(
+                    1 - ((xs - c - shift) / wide) ** 2, 0, 1)))
+        top = h - 40 - bumps
+    else:  # sea: a flat horizon, a few islands
+        rng = np.random.default_rng(seed)
+        top = np.full(w, float(h - 80))
+        for _ in range(4):
+            c, tall, wide = rng.uniform(0, w), rng.uniform(10, 45), rng.uniform(30, 120)
+            for shift in (-w, 0, w):
+                top = np.minimum(top, h - 80 - tall * np.clip(
+                    1 - ((xs - c - shift) / wide) ** 2, 0, 1) ** 0.6)
+    alpha = np.clip(ys - top[None, :], 0, 1)
+    depth = np.clip((ys - top.min()) / max(h - top.min(), 1), 0, 1)
+    slope = np.convolve(np.gradient(top), np.ones(25) / 25, mode="same")[None, :]
+    lit = np.clip(-slope * 0.6, 0, 1) * np.clip(1 - (ys - top[None, :]) / 120, 0, 1)
+    value = 20 + 16 * lit + 12 * depth ** 1.4 + 150 * np.clip(glow, 0, 1)
+    if kind == "sea":
+        # The sea below its horizon: a lit line, then long streaks of light on dark water.
+        sea = ys >= h - 80
+        streaks = noise(w // 4, h // 4, seed + 5, ((64, 1.0), (16, 0.4)))
+        streaks = np.asarray(Image.fromarray((streaks * 255).astype(np.uint8)).resize(
+            (w, h), Image.BICUBIC), dtype=np.float64) / 255.0
+        horizon = np.exp(-np.abs(ys - (h - 80)) / 2.0)
+        value = np.where(sea, 22 + 40 * horizon + 18 * (streaks > 0.62) * np.exp(
+            -(ys - (h - 80)) / 90.0), value)
+    picture = to_image(np.dstack([value, value, value * 1.06]), alpha)
+    return picture.filter(ImageFilter.GaussianBlur(1.0))
+
+
+def plant(draw, style, x, base, tall, rng, scale=1.0):
+    """One plant (or a thing standing like one) on a band, in white on the mask."""
+    s = scale
+    if style == "dead":
+        lean = rng.uniform(-0.15, 0.15)
+        draw.line([(x, base), (x + lean * tall, base - tall)], fill=255, width=max(2, int(3 * s)))
+        for _ in range(rng.integers(2, 5)):
+            t = rng.uniform(0.35, 0.9)
+            bx, by = x + lean * tall * t, base - tall * t
+            length = rng.uniform(0.1, 0.25) * tall
+            side = rng.choice([-1, 1])
+            draw.line([(bx, by), (bx + side * length, by - length * rng.uniform(0.3, 0.9))],
+                      fill=255, width=max(1, int(2 * s)))
+    elif style == "pines":
+        wide = tall * rng.uniform(0.28, 0.4)
+        draw.line([(x, base), (x, base - tall)], fill=255, width=max(2, int(3 * s)))
+        for k in range(4):
+            y0 = base - tall * (0.25 + 0.2 * k)
+            half = wide * (1 - 0.2 * k)
+            draw.polygon([(x - half, y0), (x + half, y0), (x, y0 - tall * 0.32)], fill=255)
+    elif style == "canopy":
+        draw.line([(x, base), (x + rng.uniform(-6, 6) * s, base - tall * 0.6)], fill=255,
+                  width=max(3, int(5 * s)))
+        for _ in range(rng.integers(4, 8)):
+            cx = x + rng.uniform(-0.3, 0.3) * tall
+            cy = base - tall * rng.uniform(0.55, 0.95)
+            r = tall * rng.uniform(0.12, 0.24)
+            draw.ellipse([cx - r * 1.3, cy - r, cx + r * 1.3, cy + r], fill=255)
+    elif style == "fronds":
+        bend = rng.uniform(-0.3, 0.3) * tall
+        points = [(x + bend * (t / 8) ** 2, base - tall * t / 8) for t in range(9)]
+        for (x1, y1), (x2, y2) in zip(points, points[1:]):
+            draw.line([(x1, y1), (x2, y2)], fill=255, width=max(2, int(3 * s)))
+        tx, ty = points[-1]
+        for k in range(7):
+            a = math.pi * (0.1 + 0.8 * k / 6)
+            length = tall * rng.uniform(0.25, 0.4)
+            mid = (tx + math.cos(a) * length * 0.6, ty - math.sin(a) * length * 0.3)
+            end = (tx + math.cos(a) * length, ty + length * 0.35)
+            draw.line([(tx, ty), mid, end], fill=255, width=max(1, int(2 * s)))
+    elif style == "reeds":
+        for _ in range(rng.integers(5, 11)):
+            lean = rng.uniform(-8, 8) * s
+            t = tall * rng.uniform(0.3, 0.6)
+            draw.line([(x, base), (x + lean, base - t)], fill=255, width=max(1, int(2 * s)))
+            x += rng.uniform(1, 5) * s
+    elif style == "spikes":
+        for _ in range(rng.integers(1, 4)):
+            t = tall * rng.uniform(0.3, 0.7)
+            half = rng.uniform(3, 7) * s
+            draw.polygon([(x - half, base), (x + half, base), (x + rng.uniform(-4, 4) * s,
+                                                                 base - t)], fill=255)
+            x += rng.uniform(6, 16) * s
+    elif style == "towers":
+        half = tall * 0.22
+        draw.line([(x - half, base), (x, base - tall)], fill=255, width=max(2, int(3 * s)))
+        draw.line([(x + half, base), (x, base - tall)], fill=255, width=max(2, int(3 * s)))
+        for k in range(1, 4):
+            y0 = base - tall * k / 4
+            off = half * (1 - k / 4)
+            draw.line([(x - off, y0), (x + off, y0)], fill=255, width=max(1, int(2 * s)))
+        r = tall * 0.12
+        draw.ellipse([x - r, base - tall - r, x + r, base - tall + r], outline=255,
+                     width=max(2, int(3 * s)))
+    elif style == "crystals":
+        for _ in range(rng.integers(2, 5)):
+            t = tall * rng.uniform(0.25, 0.7)
+            lean = rng.uniform(-0.4, 0.4) * t
+            half = t * rng.uniform(0.08, 0.15)
+            draw.polygon([(x - half, base), (x + half, base), (x + lean + half * 0.4, base - t),
+                          (x + lean - half * 0.4, base - t * 0.92)], fill=255)
+            x += rng.uniform(4, 14) * s
+
+
+def hill_band(seed, height, tone, fog, style, count):
+    """A band of hills in silhouette, endless side by side (as hills), its plants or things in
+    the style of the biome."""
+    rng = np.random.default_rng(seed)
+    w, h = HILLS_W, HILLS_H
+    xs = np.arange(w)
+    top = np.zeros(w)
+    for k, amp in ((1, 0.5), (2, 0.25), (3, 0.15), (5, 0.07), (9, 0.03)):
+        top += amp * np.sin(2 * math.pi * k * xs / w + rng.uniform(0, 2 * math.pi))
+    top = h - height * (0.55 + 0.45 * top)
+    ys = np.arange(h)[:, None]
+    mask = np.clip(ys - top[None, :], 0, 1)
+    picture = Image.fromarray((mask * 255).astype(np.uint8), "L")
+    draw = ImageDraw.Draw(picture)
+    for _ in range(count):
+        x = rng.uniform(30, w - 30)  # whole within the band: its ends meet
+        base = top[int(x) % w] + 4
+        plant(draw, style, x, base, rng.uniform(60, 150) * height / 200, rng)
+    alpha = np.asarray(picture.filter(ImageFilter.GaussianBlur(0.7)), dtype=np.float64) / 255.0
+    depth = np.clip((ys - top.min()) / (h - top.min()), 0, 1)
+    value = tone + fog * depth ** 1.5 * np.ones((1, w))
+    return to_image(np.dstack([value, value, value * 1.05]), alpha)
+
+
+PROP_BODY = 64  # the grey of a prop's body: tinted per plane, its lit parts stay lighter
+PROP_CELL = (256, 320)  # a cell of the props' sheets, in pixels (world units: a plane scales it)
+
+
+def prop_cell(kind, index):
+    """One thing standing on a far plane, in silhouette on a cell of PROP_CELL: its foot at the
+    bottom middle."""
+    w, h = PROP_CELL
+    rng = np.random.default_rng(300 + index * 17 + sorted(PROP_KINDS).index(kind) * 1000)
+    mask = Image.new("L", (w * SUPER, h * SUPER), 0)
+    draw = ImageDraw.Draw(mask)
+    lit = Image.new("L", (w * SUPER, h * SUPER), 0)
+    lit_draw = ImageDraw.Draw(lit)
+    s = SUPER
+    if kind == "tree":
+        style = ["canopy", "canopy", "pines", "pines", "fronds", "fronds", "dead", "dead"][index]
+        plant(draw, style, w / 2 * s, h * s, h * 0.68 * s, rng, scale=s * 1.8)
+    elif kind == "rock":
+        if index % 3 == 0:  # a spire
+            wide = rng.uniform(30, 55)
+            corners = [(w / 2 - wide, h), (w / 2 + wide, h), (w / 2 + wide * 0.3, h * 0.15),
+                       (w / 2 - wide * 0.4, h * 0.2)]
+            draw.polygon([(x * s, y * s) for x, y in corners], fill=255)
+        elif index == 6:  # a cliff, a notch in its top where water pours
+            top = h * 0.12
+            draw.polygon([(x * s, y * s) for x, y in [
+                (0, h), (8, top + 20), (w * 0.38, top), (w * 0.45, top + 10), (w * 0.55, top + 10),
+                (w * 0.62, top), (w - 8, top + 24), (w, h)]], fill=255)
+        elif index % 3 == 1:  # a hoodoo: a pillar and the stone it holds up
+            wide = rng.uniform(22, 34)
+            corners = [(w / 2 - wide, h), (w / 2 + wide, h), (w / 2 + wide * 0.6, h * 0.42),
+                       (w / 2 - wide * 0.7, h * 0.4)]
+            draw.polygon([(x * s, y * s) for x, y in corners], fill=255)
+            cap = rng.uniform(55, 75)
+            draw.ellipse([(w / 2 - cap) * s, (h * 0.3) * s, (w / 2 + cap) * s, (h * 0.46) * s],
+                         fill=255)
+        else:  # boulders
+            for _ in range(4):
+                r = rng.uniform(30, 70)
+                cx = w / 2 + rng.uniform(-60, 60)
+                draw.ellipse([(cx - r * 1.2) * s, (h - r * 1.6) * s, (cx + r * 1.2) * s,
+                              (h + r * 0.2) * s], fill=255)
+    elif kind == "volcano":
+        peak = h * rng.uniform(0.35, 0.55)
+        draw.polygon([(0, h * s), (w * s, h * s), (w * 0.58 * s, peak * s),
+                      (w * 0.42 * s, peak * s)], fill=255)
+        # Its crater and a trail of lava down its side: they glow.
+        lit_draw.polygon([(w * 0.44 * s, peak * s), (w * 0.56 * s, peak * s),
+                          (w * 0.5 * s, (peak + 14) * s)], fill=255)
+        lit_draw.line([(w * 0.5 * s, (peak + 6) * s), (w * 0.62 * s, (peak + 60) * s),
+                       (w * 0.66 * s, (peak + 120) * s)], fill=200, width=int(4 * s))
+    elif kind == "crystal":
+        plant(draw, "crystals", w / 2 * s - 30 * s, h * s, h * 0.9 * s, rng, scale=s * 2.2)
+        plant(lit_draw, "crystals", w / 2 * s - 30 * s, h * s, h * 0.9 * s,
+              np.random.default_rng(300 + index * 17 + sorted(PROP_KINDS).index(kind) * 1000), scale=s * 2.2)
+    elif kind == "ruin":  # the structure of a mine, an old tower
+        plant(draw, "towers", w / 2 * s, h * s, h * 0.85 * s, rng, scale=s * 2.0)
+        draw.rectangle([(w / 2 - 50) * s, (h - 40) * s, (w / 2 + 50) * s, h * s], fill=255)
+    alpha = np.asarray(mask.resize((w, h), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.8)),
+                       dtype=np.float64) / 255.0
+    shine = np.asarray(lit.resize((w, h), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.5)),
+                       dtype=np.float64) / 255.0
+    if kind == "crystal":
+        shine = shine * 0.6
+    value = PROP_BODY + (255 - PROP_BODY) * shine
+    return to_image(np.dstack([value, value, value]), np.maximum(alpha, shine))
+
+
+PROP_KINDS = {"tree": 8, "rock": 7, "volcano": 4, "crystal": 4, "ruin": 4}
+
+
+def prop_sheet(kind):
+    return sheet_of([prop_cell(kind, index) for index in range(PROP_KINDS[kind])],
+                    PROP_KINDS[kind], *PROP_CELL)
+
+
+FALL_CELL = (96, 384)  # a frame of a waterfall
+FALL_FRAMES = 8
+
+
+def waterfall():
+    """A waterfall seen from afar (FALL_FRAMES frames, looping): pale streaks pouring down, a
+    little spray at its foot. Grey: tinted, it is water, lava or light."""
+    w, h = FALL_CELL
+    frames = []
+    rng = np.random.default_rng(91)
+    streaks = rng.uniform(0, 1, (w // 3,))
+    ys = np.arange(h)[:, None].astype(np.float64)
+    xs = np.arange(w)[None, :].astype(np.float64)
+    body = np.clip(1 - np.abs(xs - w / 2) / (w * 0.32), 0, 1) ** 0.6
+    for frame in range(FALL_FRAMES):
+        shift = frame / FALL_FRAMES * h
+        column = np.repeat(streaks, 3)[None, :w]
+        flow = 0.5 + 0.5 * np.sin((ys - shift) / h * 2 * math.pi * 6 + column * 40)
+        alpha = body * (0.45 + 0.4 * flow) * np.clip(ys / 30, 0, 1)
+        spray = np.exp(-((ys - h + 20) / 22) ** 2) * np.clip(1 - np.abs(xs - w / 2) / (w / 2),
+                                                             0, 1)
+        alpha = np.clip(alpha + spray * (0.5 + 0.3 * math.sin(frame)), 0, 1)
+        value = 170 + 70 * flow
+        frames.append(to_image(np.dstack([value, value, value]), alpha))
+    return sheet_of(frames, FALL_FRAMES, w, h)
+
+
+GEYSER_CELL = (128, 384)
+GEYSER_FRAMES = 16
+
+
+def geyser():
+    """A geyser (GEYSER_FRAMES frames, looping): steam, then a jet that rises and falls back."""
+    w, h = GEYSER_CELL
+    frames = []
+    ys = np.arange(h)[:, None].astype(np.float64)
+    xs = np.arange(w)[None, :].astype(np.float64)
+    rng = np.random.default_rng(93)
+    puff = blur(rng.uniform(0, 1, (h, w)), 5)
+    puff = (puff - puff.min()) / (puff.max() - puff.min())
+    for frame in range(GEYSER_FRAMES):
+        t = frame / GEYSER_FRAMES
+        tall = h * max(math.sin(t * math.pi * 2) * 0.95, 0.08)  # up, then down to steam
+        width = 8 + 30 * (ys / h)
+        jet = np.clip(1 - np.abs(xs - w / 2) / np.maximum(width * (1 - ys / h) + 6, 1), 0, 1)
+        jet = jet * (ys > h - tall)
+        steam = puff * np.exp(-((ys - (h - tall)) / 40) ** 2) * 0.7
+        alpha = np.clip(jet * 0.85 + steam, 0, 1)
+        value = 200 + 40 * jet
+        frames.append(to_image(np.dstack([value, value, value]), alpha))
+    return sheet_of(frames, GEYSER_FRAMES, w, h)
+
+
+BEAM_PX = (140, 160)
+
+
+def beam():
+    """The timber frame of a gallery: two posts and a beam over them, their edges lit."""
+    w, h = BEAM_PX
+    picture, draw = canvas(w, h)
+    s = SUPER
+    for x0 in (10, w - 26):
+        draw.rectangle([x0 * s, 18 * s, (x0 + 16) * s, h * s], fill=(26, 25, 24, 255))
+        draw.rectangle([x0 * s, 18 * s, (x0 + 4) * s, h * s], fill=(70, 68, 64, 255))
+    draw.rectangle([0, 6 * s, w * s, 24 * s], fill=(30, 29, 27, 255))
+    draw.rectangle([0, 6 * s, w * s, 10 * s], fill=(84, 82, 78, 255))
+    return reduce(picture, w, h)
+
+
+# The bands of the biomes: (kind of the far land, style of the hills, how many plants).
+BIOME_BANDS = {
+    "plain": ("peaks", "dead", 9), "caverns": ("domes", "spikes", 10),
+    "highlands": ("jagged", "pines", 16), "lakes": ("domes", "reeds", 22),
+    "shore": ("sea", "reeds", 14), "volcanic": ("cones", "spikes", 18),
+    "forest": ("peaks", "canopy", 26), "mines": ("mesas", "towers", 7),
+    "veins": ("jagged", "crystals", 18),
+}
+
+
 CAVE_W, CAVE_H = 1024, 1536  # world units of the inside of the ground, behind what is dug
 CAVE_TOP = 40  # how far under the ground's surface its picture starts (it fades in, ragged)
 
@@ -1995,10 +2338,12 @@ def hero_entity(x, y, locked=False, falling=0):
         "transform2d.Rotation": {},
         # (He feels a planet's air, near its middle, without being stopped: not solid.)
         "collision2d.Collider": {"width": HERO_W, "height": HERO_H, "layer": ["hero"],
-                                 "mask": ["ground", "barrier", "planet", "planet_blue"]},
+                                 "mask": ["ground", "barrier", "planet", "planet_blue",
+                                          "turn"]},
         "collision2d.Contacts": {},
         "collision2d.Body": {},
         "collision2d.Blocked": {},
+        "terrain2d.Immersed": {},
         "gravity2d.Gravity": {"y": 1800, "terminal_speed": 1100},
         "camera2d.CameraTarget": {},
         # He gathers the clouds of blue matter he flies through.
@@ -2634,9 +2979,31 @@ def foot_colour(atlas):
     return [int(round(c)) for c in colour]
 
 
-def scenery(ground_y):
+def scenery(ground_y, biome=None):
     """Planes of depth, from the far mountains to black grass in front of the camera, with mist
-    between them; dust and ash floating in the light."""
+    between them; dust and ash floating in the light. A biome (D42) has its own far land and
+    hills, and things standing on the planes between them."""
+    made = scenery_planes(ground_y)
+    if biome is None:
+        return made
+    # Its ground rises and falls (D42): no picture of the inside at a fixed depth (it would show
+    # above a valley); its back wall shows in what is dug.
+    made = [item for item in made if not item["name"].startswith("inside")]
+    far_kind = BIOME_BANDS[biome][0]
+    atlases = {"mountains": f"far_{far_kind}", "hills_far": f"hills_far_{biome}",
+               "hills_near": f"hills_near_{biome}"}
+    for item in made:
+        if item["name"] in atlases:
+            item["components"]["sprite2d.Sprite"]["atlas"] = atlases[item["name"]]
+    for item in made:
+        if item["name"] == "mountains":
+            # The far bands of the biomes are taller: their foot where the mountains' is.
+            item["components"]["sprite2d.Sprite"]["height"] = FAR_BAND_H
+            item["components"]["transform2d.Position"]["y"] -= (FAR_BAND_H - MOUNTAINS_H) / 2
+    return made + biome_things(ground_y, biome)
+
+
+def scenery_planes(ground_y):
     camera_y = ground_y - 100  # where the camera usually is: the planes' feet at the ground there
     made = [
         layer_entity("mountains", "mountains", (MOUNTAINS_W, MOUNTAINS_H), ground_y + 30, 0.12,
@@ -2704,6 +3071,244 @@ def scenery(ground_y):
             "end_size": 5, "red": 200, "green": 200, "blue": 208, "alpha": 110,
             "fade": True, "unlit": True, "layer": 55, "area_width": 1700, "area_height": 200,
             "max": 260}}))
+    return made
+
+
+# The planes the things of a biome stand on (D42), between the bands that hide their feet:
+# (parallax, layer, foot under GROUND_Y, tint, size of a cell of their sheet, square, chance).
+THING_PLANES = {
+    "far": (0.16, LAYERS["far"] - 15, 40, 135, (600, 750), 700, 0.5),
+    "mid": (0.4, LAYERS["far"] + 15, 40, 96, (200, 250), 260, 0.65),
+    "near": (0.72, LAYERS["near"] + 10, 110, 56, (300, 375), 380, 0.5),
+}
+# What stands on them, by biome: (plane, kind, first frame, last frame, weight).
+TREES = {"canopy": (0, 1), "pines": (2, 3), "fronds": (4, 5), "dead": (6, 7)}
+BIOME_THINGS = {
+    "plain": [("far", "rock", 0, 5, 1), ("mid", "dead", 0, 0, 3), ("mid", "rock", 0, 5, 1),
+              ("near", "dead", 0, 0, 2), ("near", "rock", 2, 2, 1)],
+    "caverns": [("far", "rock", 0, 5, 1), ("mid", "rock", 0, 5, 3), ("mid", "dead", 0, 0, 1),
+                ("near", "rock", 0, 5, 2)],
+    "highlands": [("far", "rock", 0, 0, 1), ("mid", "pines", 0, 0, 4), ("mid", "fall", 0, 0, 1),
+                  ("mid", "rock", 0, 3, 1), ("near", "pines", 0, 0, 3)],
+    "lakes": [("far", "rock", 2, 2, 1), ("mid", "fronds", 0, 0, 3), ("mid", "fall", 0, 0, 1),
+              ("mid", "geyser", 0, 0, 1), ("near", "fronds", 0, 0, 2), ("near", "canopy", 0, 0, 1)],
+    "shore": [("far", "rock", 0, 0, 1), ("mid", "fronds", 0, 0, 2), ("mid", "rock", 0, 5, 1),
+              ("near", "fronds", 0, 0, 1)],
+    "volcanic": [("far", "volcano", 0, 3, 3), ("mid", "geyser", 0, 0, 2), ("mid", "dead", 0, 0, 1),
+                 ("mid", "rock", 0, 5, 1), ("near", "rock", 0, 5, 1), ("near", "dead", 0, 0, 1)],
+    "forest": [("far", "rock", 2, 2, 1), ("mid", "canopy", 0, 0, 4), ("mid", "pines", 0, 0, 2),
+               ("near", "canopy", 0, 0, 3), ("near", "fronds", 0, 0, 1)],
+    "mines": [("far", "ruin", 0, 3, 1), ("far", "rock", 0, 5, 1), ("mid", "ruin", 0, 3, 2),
+              ("mid", "rock", 0, 5, 2), ("near", "rock", 0, 5, 1), ("near", "dead", 0, 0, 1)],
+    "veins": [("far", "crystal", 0, 3, 2), ("far", "rock", 0, 0, 1), ("mid", "crystal", 0, 3, 3),
+              ("mid", "rock", 0, 5, 1), ("near", "crystal", 0, 3, 2)],
+}
+
+
+# What stands on the ground he walks, behind him (D42), by biome: (kind, weight), and how
+# often a square of FLORA_CELL holds one. Plants and rocks in silhouette, lit by his glow.
+FLORA_CELL = 170
+FLORA = {
+    "plain": (0.3, [("dead", 3), ("rock", 1)]),
+    "caverns": (0.35, [("rock", 2), ("dead", 1)]),
+    "highlands": (0.45, [("pines", 3), ("rock", 1)]),
+    "lakes": (0.5, [("fronds", 3), ("canopy", 1)]),
+    "shore": (0.3, [("fronds", 2), ("rock", 1)]),
+    "volcanic": (0.35, [("dead", 2), ("rock", 2)]),
+    "forest": (0.85, [("canopy", 4), ("pines", 1), ("fronds", 1)]),
+    "mines": (0.3, [("ruin", 1), ("dead", 1), ("rock", 1)]),
+    "veins": (0.5, [("crystal", 3), ("rock", 1)]),
+}
+FLORA_SIZE = {"tree": (230, 288), "rock": (180, 225), "crystal": (150, 188), "ruin": (200, 250)}
+# Geysers (lakes, volcanic): a jet that throws him up, every GEYSER_FRAMES frames of its loop;
+# mines (mines, and now and then elsewhere): a shaft and a gallery under the ground, its frames
+# and lamps. (square, chance) by biome.
+VENTS = {"lakes": (1600, 0.35), "volcanic": (1200, 0.5)}
+MINES = {"mines": (2200, 0.8), "plain": (6000, 0.15), "highlands": (6000, 0.2)}
+MINE_DEPTH, MINE_LENGTH, MINE_STEP = 230, 980, 48
+
+
+def flora_prefab(kind):
+    """A thing on the ground he walks (prefab), settled on it, behind him and the ground's
+    edge (its foot in the ground); crystals glow a little (pale blue where the blue ore is)."""
+    sheet = "tree" if kind in TREES else kind
+    w, h = FLORA_SIZE[sheet]
+    tint = 80
+    components = {
+        "sprite2d.Sprite": {"atlas": f"prop_{sheet}", "width": w, "height": h,
+                            "layer": LAYERS["ground"] - 2, "pivot_y": 1.0, "red": tint,
+                            "green": tint, "blue": tint + 4},
+        "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": 10},
+        "scatter2d.Placed": {"room": w * 0.3}}
+    if sheet == "crystal":
+        components["sprite2d.Sprite"].update({"unlit": True, "red": 150, "green": 176,
+                                              "blue": 230})
+        components["light2d.Light"] = {"radius": 160, "red": BLUE[0], "green": BLUE[1],
+                                       "blue": BLUE[2], "intensity": 0.35, "offset_y": -60,
+                                       "flicker": 0.1, "flicker_speed": 0.8}
+    return {"schema_version": 1, "name": f"flora_{kind}", "components": components}
+
+
+def vent_prefab():
+    """A geyser on the ground (prefab): its jet plays in a loop; while it is up, its zone throws
+    him up (area2d push)."""
+    loop = GEYSER_FRAMES * 14
+    return {"schema_version": 1, "name": "vent", "components": {
+        "sprite2d.Sprite": {"atlas": "geyser", "width": 120, "height": 360,
+                            "layer": LAYERS["hero"] - 1, "pivot_y": 1.0, "unlit": True,
+                            "red": 205, "green": 208, "blue": 216, "alpha": 225},
+        "sprite2d.SpriteAnimation": {"frame_count": GEYSER_FRAMES, "ticks_per_frame": 14,
+                                     "looping": True},
+        "light2d.Light": {"radius": 180, "red": 220, "green": 226, "blue": 236,
+                          "intensity": 0.3, "offset_y": -60},
+        "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": 6},
+        "scatter2d.Placed": {"room": 200}},
+        "parts": [{"components": {
+            "transform2d.Position": {"x": 0, "y": -150},
+            "transform2d.Attach": {"offset_x": 0, "offset_y": -150},
+            "area2d.Area": {"on": False, "radius": 120, "layers": ["hero"], "push_y": -6500},
+            "tween2d.Track": {"field": "area2d.Area.on", "smooth": False, "keys": 4,
+                              "t0": 0, "v0": 0, "t1": 16, "v1": 1, "t2": 100, "v2": 0,
+                              "t3": loop, "v3": 0, "loop": True}}}]}
+
+
+def mine_prefab():
+    """An old mine (prefab): its tower at the surface, a shaft down, then a gallery that runs
+    under the ground at the same depth, on timber frames, a lamp now and then. Each piece is
+    settled under the ground where it is (it follows the land), and carved in every strip of
+    ground, the ones laid later too (terrain2d.Shape lasting)."""
+    def carved(x, y_under, width, height):
+        return {"components": {
+            "transform2d.Position": {"x": x, "y": 0},
+            "terrain2d.Shape": {"width": width, "height": height, "fill": False,
+                                "layers": ["ground"], "lasting": True},
+            "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": y_under}}}
+
+    parts = [carved(0, MINE_DEPTH / 2 - 10, 72, MINE_DEPTH + 20)]
+    for index, x in enumerate(range(0, MINE_LENGTH, MINE_STEP)):
+        parts.append(carved(x + 30, MINE_DEPTH, 64, 78))
+        if index % 4 == 1:
+            frame = {"components": {
+                "transform2d.Position": {"x": x + 30, "y": 0},
+                "sprite2d.Sprite": {"atlas": "beam", "width": 76, "height": 86,
+                                    "layer": LAYERS["ground"] - 2},
+                "terrain2d.Settle": {"layers": ["ground"], "reach": 3000,
+                                     "offset_y": MINE_DEPTH - 2}}}
+            if index % 8 == 1:
+                frame["components"]["light2d.Light"] = {
+                    "radius": 150, "red": 236, "green": 232, "blue": 220, "intensity": 0.55,
+                    "offset_y": -30, "flicker": 0.2, "flicker_speed": 2.5}
+            parts.append(frame)
+    return {"schema_version": 1, "name": "mine", "components": {
+        "sprite2d.Sprite": {"atlas": "prop_ruin", "width": 200, "height": 250,
+                            "layer": LAYERS["ground"] - 2, "pivot_y": 1.0, "red": 80,
+                            "green": 80, "blue": 84},
+        "light2d.Light": {"radius": 200, "red": 236, "green": 232, "blue": 220,
+                          "intensity": 0.5, "offset_y": -40, "flicker": 0.2,
+                          "flicker_speed": 2.0},
+        "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": 10},
+        "scatter2d.Placed": {"room": MINE_LENGTH}},
+        "parts": parts}
+
+
+def ground_things(biome):
+    """What stands on the ground of a biome, and what is under it (D42)."""
+    chance, kinds = FLORA[biome]
+    made = [field_of("planet_flora", FLORA_CELL, GROUND_REACH - 400, GROUND_FORGET, chance,
+                     PLANET_SEED + 4, 1, GROUND_Y - 400, flat=True),
+            seeded("planet_flora", 4)]
+    for kind, weight in kinds:
+        first, last = TREES.get(kind, (0, 5 if kind == "rock" else PROP_KINDS.get(kind, 1) - 1))
+        made.append({"name": f"flora_{kind}_choice", "components": {"scatter2d.Choice": {
+            "scatter": "planet_flora", "prefab": f"flora_{kind}", "weight": weight,
+            "room": FLORA_SIZE["tree" if kind in TREES else kind][0] * 0.3,
+            "field": "sprite2d.Sprite.frame", "low": first, "high": last}}})
+    for field, table, prefab, offset in (("planet_vents", VENTS, "vent", 5),
+                                         ("planet_mines", MINES, "mine", 6)):
+        if biome not in table:
+            continue
+        cell, chance = table[biome]
+        made += [field_of(field, cell, GROUND_REACH, GROUND_FORGET, chance, PLANET_SEED + offset,
+                          1, GROUND_Y - 400, flat=True),
+                 seeded(field, offset),
+                 choice(f"{field}_choice", field, prefab, 1,
+                        room=MINE_LENGTH if prefab == "mine" else 200)]
+    if BIOMES[biome].get("rare"):
+        # The blue ore shows here (D42): crystals of it half out of the ground, glowing.
+        made.append(choice("things_blue", THINGS_FIELD, "blue_ore_lying", 6))
+    return made
+
+
+FLORA_KINDS = sorted({kind for _, kinds in FLORA.values() for kind, _ in kinds})
+
+
+def thing_prefab(plane, kind):
+    """A thing of a plane (prefab): its picture standing on its foot, tinted to the plane's
+    haze (lighter for water and steam), at the plane's distance."""
+    parallax, layer, _, tint, (w, h), _, _ = THING_PLANES[plane]
+    atlas, width, height, colour = f"prop_{kind}", w, h, (tint, tint, tint + 6)
+    if kind in TREES:
+        atlas = "prop_tree"
+    components = {}
+    parts = []
+    if kind == "fall":
+        atlas, width, height = "waterfall", w * 0.3, h * 1.25
+        colour = (190, 196, 206)
+        components["sprite2d.SpriteAnimation"] = {"frame_count": FALL_FRAMES,
+                                                  "ticks_per_frame": 5, "looping": True}
+        # The cliff it pours from, behind it (the rocks' sheet, its last cell).
+        parts.append({"components": {
+            "transform2d.Position": {"x": 0, "y": 0},
+            "transform2d.Attach": {"offset_x": 0, "offset_y": 0},
+            "sprite2d.Sprite": {"atlas": "prop_rock", "frame": 6, "width": w * 1.6,
+                                "height": h * 1.5, "layer": layer - 1, "pivot_y": 1.0,
+                                "unlit": True, "red": tint, "green": tint, "blue": tint + 6},
+            "sprite2d.Parallax": {"x": parallax, "y": parallax}}})
+    elif kind == "geyser":
+        atlas, width, height = "geyser", w * 0.45, h * 1.35
+        colour = (200, 204, 212)
+        components["sprite2d.SpriteAnimation"] = {"frame_count": GEYSER_FRAMES,
+                                                  "ticks_per_frame": 14, "looping": True}
+    components.update({
+        "sprite2d.Sprite": {"atlas": atlas, "width": width, "height": height, "layer": layer,
+                            "pivot_y": 1.0, "unlit": True, "red": colour[0],
+                            "green": colour[1], "blue": colour[2]},
+        "sprite2d.Parallax": {"x": parallax, "y": parallax},
+        "scatter2d.Placed": {"room": width * 0.45}})
+    made = {"schema_version": 1, "name": f"thing_{plane}_{kind}", "components": components}
+    if parts:
+        made["parts"] = parts
+    return made
+
+
+THING_PREFABS = sorted({(plane, kind) for things in BIOME_THINGS.values()
+                        for plane, kind, *_ in things})
+
+
+def biome_things(ground_y, biome):
+    """The things standing on the planes of a biome, laid as he goes from the planet's seed."""
+    camera_y = ground_y - 100
+    made = []
+    for index, (plane, (parallax, _, foot, _, _, cell, chance)) in enumerate(THING_PLANES.items()):
+        field = f"things_{plane}"
+        y = ground_y + foot - camera_y * (1 - parallax)
+        made.append(entity(field, 0, 0, {
+            "tag.Tag": {"tag": field},
+            "scatter2d.Scatter": {"target": "hero", "cell": cell, "reach": 1500,
+                                  "forget": 2300, "chance": chance, "seed": PLANET_SEED + 10,
+                                  "stable": True, "rows": 1, "top": y, "flat": True,
+                                  "parallax": parallax}}))
+        made.append(seeded(field, 10 + index))
+        for number, (on_plane, kind, first, last, weight) in enumerate(BIOME_THINGS[biome]):
+            if on_plane != plane:
+                continue
+            if kind in TREES:
+                first, last = TREES[kind]
+            parallax_room = THING_PLANES[plane][4][0] * 0.45
+            made.append({"name": f"{field}_{number}", "components": {"scatter2d.Choice": {
+                "scatter": field, "prefab": f"thing_{plane}_{kind}", "weight": weight,
+                "room": parallax_room, "field": "sprite2d.Sprite.frame", "low": first,
+                "high": last}}})
     return made
 
 
@@ -4349,7 +4954,8 @@ SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
 # a scene's entity named like one kept is not made, the kept one stands in for it; played on its
 # own (the scenarios), the scene has its own.
 KEPT = ["hero", "camera", "sky", "veil", "matter", "carbon", "blue", "space_music",
-        "space_field", "planet_field", "first_blue_watch", "blue_calls_watch", "dust"]
+        "space_field", "planet_field", "first_blue_watch", "blue_calls_watch", "dust",
+        "planet_seed", "planet_rich"]
 SPACE_FIELD_TAG = "space_field"
 SPACE_ZOOM = 0.9 * ZOOM  # the camera in space, a little back
 SPACE_ZOOM_AT = 420  # ... reached this long after the orbit, before he can be sent to space
@@ -4540,11 +5146,23 @@ def planet_entry():
             {"name": f"{scene}_entry", "components": {"rules.Press": {
                 "start": f"{scene}_nears", "action": "planet_entry", "value": 1, "ticks": 1}}},
             {"name": f"{scene}_goes", "components": {"rules.Press": {
-                "start": f"{scene}_nears", "action": f"to_{scene}", "value": 1,
+                "start": f"{scene}_nears", "action": "land_pick", "value": 1,
                 "delay": PLANET_ENTRY, "ticks": 2}}},
-            entity(f"to_{scene}", 0, 0, {"scene_switch.GoToScene": {
-                "scene": scene, "use_action": True, "action": f"to_{scene}"}}),
+            # Whether it has blue ore (D41): its rare biome can be found on it (D42).
+            on(f"{scene}_marks_rich", f"{scene}_nears", "planet_rich", "rules.Number.value",
+               1 if scene == "planet_blue" else 0),
         ]
+    # A planet of its own (a new seed), landed on in one of its common biomes (D42).
+    made += planet_holders() + [{"name": "land_reseeds", "components": {"rules.OnAction": {
+        "action": "land_pick", "source": "planet_seed", "field": "rules.Number.value",
+        "value": 1, "high": PLANET_SEED_MAX, "random": True}}}]
+    for biome in COMMON_BIOMES:
+        made += [{"name": f"land_{biome}", "components": {"rules.Chance": {
+                     "start": "land_pick", "action": f"to_planet_{biome}",
+                     "weight": BIOMES[biome]["weight"]}}},
+                 entity(f"to_planet_{biome}", 0, 0, {"scene_switch.GoToScene": {
+                     "scene": f"planet_{biome}", "use_action": True,
+                     "action": f"to_planet_{biome}"}})]
     return made + [
         on("entry_holds_x", "planet_entry", "hero", "action_control.Controlled.horizontal", 0),
         on("entry_holds_y", "planet_entry", "hero", "action_control.Controlled.vertical", 0),
@@ -5450,7 +6068,7 @@ for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
         ACTIONS.append(_action)
 ACTIONS += ["lands", "leaves", "first_blue", "blue_calls", "to_space", "planet_landed",
             "planet_left", "flies_away", "planet_nears", "planet_blue_nears", "planet_entry",
-            "to_planet", "to_planet_blue"] + [f"{tag}_absorbed" for tag, *_ in WANDERING_HOLES]  # on an asteroid, and away from it (phase 3)
+            "turning", "turn_pick", "land_pick", "burns", "cools"] + [f"{tag}_absorbed" for tag, *_ in WANDERING_HOLES]
 TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gathers", "jump_gathers",
         "black_shines", "white_shines", "harvest_shines", "walk_shines", "jump_shines",
         *[f"text_{step}_{part}" for step in TEXTS for part in ("title", "line")],
@@ -5468,7 +6086,10 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "resume_cover", "skip_cover", *[f"setting_{key}" for key, *_ in OPTIONS], "music", "ambience",
         *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums", "space_music"]
 TAGS += ["blue", "blue_bubble", "observatory", "blue_guide", SPACE_FIELD_TAG, "planet_t",
-         "planet_near_t", "orbit_zone", "planet_left_watch", "first_planet", "air"]
+         "planet_near_t", "orbit_zone", "planet_left_watch", "first_planet", "air",
+         "planet_ground", "planet_things", "planet_buried", "planet_crossroads",
+         "things_far", "things_mid", "things_near", "planet_flora", "planet_vents",
+         "planet_mines"]
 TAGS += [name for name in KEPT if name not in TAGS]
 TAGS += ([f"blue_cloud_{index}" for index in range(len(NEAR_CLOUDS))] +
          [tag for tag, *_ in ASTEROIDS] + [tag for tag, *_ in WANDERING_HOLES])
@@ -5478,16 +6099,18 @@ TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
 ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
            "hero_curled", "orb", "black_hole", "rock", "fossil", "barrier", "harvest",
            "inventory", "plain", "font", "glow", "planet", "button", "crystal", "cave_glints",
-           "cave_far", "ore", "planet_near", "planet_blue", "planet_near_blue", "bang_rays", "bang_core", "flares", "clouds", "row"]
-SCENE_NAMES = ["title", "opening", "arrival", "tutorial", "space", "voyage", "planet",
-               "planet_blue", "sandbox", "sandbox_low"]
+           "cave_far", "ore", "planet_near", "planet_blue", "planet_near_blue", "bang_rays", "bang_core", "flares", "clouds", "row", "crossroad"]
+ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
+ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
+ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "beam"]
 SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_hands", "wheel",
              "hands_apart", "black_hole", "barrier_catches_rock", "harvest_sorts",
              "inventory_opens", "charged_jump", "dies_and_restarts",
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "to_space_away", "back_to_title"]
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "to_space_away", "back_to_title",
+             "planet_turn"]
 
 
 # A planet's scene (D41): a flat ground, wide, to dig; matter and carbon in it, blue ore when it
@@ -5500,57 +6123,346 @@ PLANET_PULL = ARRIVAL_PULL - SKY_SLIDE_TICKS[0]  # he starts falling
 PLANET_SKY_END = SKY_SLIDE_TICKS[1] - SKY_SLIDE_TICKS[0]  # the sky stops: he is down
 PLANET_FALL_Y = ARRIVAL_Y - 400  # where he hangs (falling from there, at ARRIVAL_Y as the arrival)
 PLANET_LEAVE_Y = TUTORIAL_TOP - 1500  # thrown that high: out of its sky, back in space
-PLANET_SEEDS = {"planet": 21, "planet_blue": 22}
 
 
-def planet_ground(seed, blue):
-    """The ground of a planet, its back wall, its edges, and what is on it and in it."""
-    bottom = GROUND_Y + TUTORIAL_DEPTH
-    height = bottom - TUTORIAL_TOP
-    width = PLANET_SCENE_W
-    ground = terrain_entity("ground", 0, TUTORIAL_TOP, width, height, GROUND_Y,
-                            {"amplitude": 3.0, "wavelength": 70, "seed": seed, "climb": 20})
-    back = terrain_entity("ground_back", 0, TUTORIAL_TOP, width,
-                          GROUND_Y + CAVE_TOP + 160 - TUTORIAL_TOP, GROUND_Y,
-                          {"amplitude": 3.0, "wavelength": 70, "seed": seed, "layer": ["back"]})
-    back["components"]["terrain2d.Terrain"].update({"smooth": 0, "stick": False, "crumble": 0})
+# An endless planet (D42): its ground is laid strip by strip around him as he walks, from the
+# planet's seed (scatter2d, stable: coming back finds the same ground), each strip a piece of one
+# ground drawn in the world's cells (terrain2d world), each one going a little over the next so
+# that nothing shows or stops him where they join. No wall at its ends: it has none.
+STRIP = 1024  # the width of a strip (a square of its Scatter)
+STRIP_OVERLAP = 64  # ... and how far each one goes over the next (more than its smoothing)
+STRIP_TOP = -STRIP  # its top, in the sky (above the highest mountain)
+PLANET_DEPTH = 2400  # how deep its ground goes under GROUND_Y
+STRIP_BOTTOM = GROUND_Y + PLANET_DEPTH
+GROUND_REACH = 3200  # strips laid this far from him, across ...
+GROUND_FORGET = 4800  # ... and forgotten (with what was dug in them) beyond this
+GROUND_FIELD = "planet_ground"  # the Scatter of the strips
+THINGS_FIELD = "planet_things"  # ... of what lies on the ground
+BURIED_FIELD = "planet_buried"  # ... of what is in it
+
+# The biomes (D42): one per scene of a planet, between two turns. Each has its ground (the numbers
+# of its terrain2d.Terrain, in cells of 8 units) and how often a turn (or a landing) leads to it.
+# The rare one holds the resource seen from space (the blue ore): never where he lands, about
+# one scene in four after a turn, and only on a planet that has it.
+BIOMES = {
+    # Rolling hills over a few caves.
+    "plain": {"weight": 1, "ground": {
+        "amplitude": 3.0, "wavelength": 70, "relief": 22, "relief_wavelength": 520,
+        "caves": 0.22, "cave_size": 18, "cave_depth": 14, "tunnels": 0.35, "tunnel_size": 90}},
+    # Caverns open to the sky, galleries everywhere.
+    "caverns": {"weight": 1, "liquid": ("water", 520), "ground": {
+        "amplitude": 4.0, "wavelength": 60, "relief": 18, "relief_wavelength": 400,
+        "caves": 0.5, "cave_size": 26, "cave_depth": 3, "tunnels": 0.7, "tunnel_size": 70}},
+    # Mountains: high slopes, cliffs, deep valleys.
+    "highlands": {"weight": 1, "liquid": ("water", 330), "ground": {
+        "amplitude": 9.0, "wavelength": 45, "relief": 85, "relief_wavelength": 280,
+        "caves": 0.2, "cave_size": 20, "cave_depth": 20, "tunnels": 0.3, "tunnel_size": 80}},
+    # Hollows that hold water: lakes, rivers.
+    "lakes": {"weight": 1, "liquid": ("water", 60), "ground": {
+        "amplitude": 5.0, "wavelength": 80, "relief": 32, "relief_wavelength": 240,
+        "caves": 0.15, "cave_size": 18, "cave_depth": 16, "tunnels": 0.25, "tunnel_size": 90}},
+    # A sea and its shores: islands and long stretches of water to swim.
+    "shore": {"weight": 1, "liquid": ("water", -30), "ground": {
+        "amplitude": 4.0, "wavelength": 60, "relief": 55, "relief_wavelength": 700,
+        "caves": 0.15, "cave_size": 18, "cave_depth": 16, "tunnels": 0.2, "tunnel_size": 90}},
+    # Fire: steep cones, lava in the hollows, cracked rock.
+    "volcanic": {"weight": 1, "liquid": ("lava", 200), "ground": {
+        "amplitude": 6.0, "wavelength": 40, "relief": 55, "relief_wavelength": 330,
+        "caves": 0.3, "cave_size": 16, "cave_depth": 10, "tunnels": 0.2, "tunnel_size": 60}},
+    # Gentle ground under trees and roots.
+    "forest": {"weight": 1, "liquid": ("water", 90), "ground": {
+        "amplitude": 3.0, "wavelength": 90, "relief": 15, "relief_wavelength": 600,
+        "caves": 0.15, "cave_size": 18, "cave_depth": 16, "tunnels": 0.25, "tunnel_size": 100}},
+    # Old mines: long straight-ish galleries under the hills.
+    "mines": {"weight": 1, "liquid": ("water", 760), "ground": {
+        "amplitude": 3.0, "wavelength": 70, "relief": 20, "relief_wavelength": 450,
+        "caves": 0.1, "cave_size": 16, "cave_depth": 14, "tunnels": 0.9, "tunnel_size": 130}},
+    # The rare one: veins and crystal caves where the blue ore is.
+    "veins": {"rare": True, "weight": 0, "ground": {
+        "amplitude": 4.0, "wavelength": 50, "relief": 30, "relief_wavelength": 360,
+        "caves": 0.4, "cave_size": 22, "cave_depth": 6, "tunnels": 0.45, "tunnel_size": 80}},
+}
+COMMON_BIOMES = [name for name, biome in BIOMES.items() if not biome.get("rare")]
+RARE_BIOMES = [name for name, biome in BIOMES.items() if biome.get("rare")]
+# The weight of the rare biome on a planet that has it: one turn in four leads to it.
+RARE_WEIGHT = sum(BIOMES[name]["weight"] for name in COMMON_BIOMES) / 3
+ACTIONS += ([f"to_planet_{biome}" for biome in COMMON_BIOMES] +
+            [f"to_turn_{biome}" for biome in BIOMES])
+TAGS += [f"turn_to_{biome}" for biome in BIOMES]
+# The liquids (terrain2d.Liquid), black and white until their colour comes back: water, dark
+# and clear, its surface lit; lava, pale and glowing (unlit), that burns (his reserves drain
+# fast while he is in it). He floats in water (its lift beats his gravity), not in lava.
+LIQUIDS = {
+    "water": {"drag": 2.5, "lift": 2100, "layers": ["hero"], "layer": LAYERS["hero"] + 1,
+              "pixels": 4, "red": 30, "green": 34, "blue": 42, "alpha": 165, "top_red": 196,
+              "top_green": 204, "top_blue": 216, "top_alpha": 235, "surface": 4},
+    "lava": {"drag": 4.0, "lift": 600, "layers": ["hero"], "layer": LAYERS["hero"] + 1,
+             "pixels": 4, "red": 150, "green": 150, "blue": 146, "alpha": 235, "top_red": 250,
+             "top_green": 250, "top_blue": 244, "top_alpha": 255, "surface": 10, "unlit": True},
+}
+LAVA_DRAIN = LIFE_DRAIN * 40  # in lava, his body wears away forty times as fast
+PLANET_SEED = 21  # the seed of a planet played on its own (a scenario): a new one is drawn on entry
+PLANET_SEED_MAX = 999999  # seeds drawn between 1 and this (exact as the f32 of a Bind)
+
+# The crossroads (D42): one in each square of CROSS_CELL along the ground (about five minutes of
+# walking), kept CROSS_ROOM from the next (so 2.5 to 7.5 minutes apart), none within CROSS_CLEAR
+# plus its room of where he comes in. Walking through one turns (automatically).
+CROSS_FIELD = "planet_crossroads"
+CROSS_CELL, CROSS_ROOM, CROSS_CLEAR = 72000, 18000, 4000
+CROSS_SIZE = 300  # its picture, in world units
+CROSS_PX = 600
+
+
+def crossroad():
+    """A crossroads seen from the side: two standing stones and the stone over them, black, their
+    edges lit; between them, the light of the way that turns off (into the depth)."""
+    size = CROSS_PX
+    y, x = np.mgrid[0:size, 0:size].astype(np.float64) / size
+    rng = np.random.default_rng(71)
+    wobble = blur(rng.normal(0, 1, (size, size)), 6) * 0.012
+    left = (np.abs(x - 0.26 + wobble) < 0.07 - (0.62 - y).clip(0) * 0.03) & (y > 0.3)
+    right = (np.abs(x - 0.74 + wobble) < 0.07 - (0.62 - y).clip(0) * 0.03) & (y > 0.33)
+    top = (np.abs(y - 0.29 + wobble) < 0.045 + 0.01 * np.sin(x * 9)) & (np.abs(x - 0.5) < 0.33)
+    stone = (left | right | top).astype(np.float64)
+    stone = blur(stone, 1.2)
+    # The way: a soft light between the stones, brighter low, a path narrowing into the depth.
+    light = np.clip(1 - np.hypot((x - 0.5) / 0.22, (y - 0.66) / 0.34), 0, 1) ** 1.6
+    path = np.clip(1 - np.abs(x - 0.5) / (0.04 + 0.2 * (y - 0.62).clip(0)), 0, 1) * (y > 0.62)
+    light = np.maximum(light * 0.85, path * 0.6)
+    lit_edge = np.clip(stone - blur(stone, 3) * 0.9, 0, 1) * (1 - y) * 2.2
+    rgb = np.zeros((size, size, 3))
+    rgb[...] = 10
+    rgb += (lit_edge[..., None] * np.array([170, 175, 186])).clip(0, 200)
+    glow = light * (1 - stone)
+    rgb = rgb * stone[..., None] + np.array([236, 240, 246]) * glow[..., None] * (1 - stone[..., None])
+    alpha = np.clip(stone + glow * 0.9, 0, 1)
+    rgb = np.where(alpha[..., None] > 0, rgb / np.maximum(alpha[..., None], 1e-4), 0)
+    return to_image(rgb, alpha)
+
+
+def crossroad_prefab():
+    """A crossroads (prefab), laid by its field and settled on the ground: its picture, its light,
+    and its zone (the layer turn) that makes him turn as he walks through."""
+    return {"schema_version": 1, "name": "crossroad", "components": {
+        "sprite2d.Sprite": {"atlas": "crossroad", "width": CROSS_SIZE, "height": CROSS_SIZE,
+                            "layer": LAYERS["ground"] - 3, "unlit": True},
+        "light2d.Light": {"radius": 260, "red": 230, "green": 236, "blue": 246,
+                          "intensity": 0.55, "flicker": 0.1, "flicker_speed": 0.6},
+        "collision2d.Collider": {"width": 60, "height": 300, "layer": ["turn"], "mask": []},
+        "terrain2d.Settle": {"layers": ["ground"], "reach": 8000,
+                             "offset_y": -(CROSS_SIZE / 2 - 18)},
+        "scatter2d.Placed": {"room": CROSS_ROOM}}}
+
+
+def without_position(components):
+    return {key: value for key, value in components.items() if key != "transform2d.Position"}
+
+
+def part_at(components, x, y):
+    """A part of a prefab at (x, y) from its middle, following it."""
+    return {"components": {**without_position(components),
+                           "transform2d.Position": {"x": x, "y": y},
+                           "transform2d.Attach": {"offset_x": x, "offset_y": y}}}
+
+
+def strip_prefab(biome):
+    """A strip of the ground of a biome (prefab): the ground, dug where he is, and behind it its
+    back wall (never dug: what is dug shows it). Its seed is the planet's (the Scatter's)."""
+    numbers = dict(BIOMES[biome]["ground"], world=True, seed=0, hard_rows=8, climb=20)
+    width = STRIP + STRIP_OVERLAP
+    height = STRIP_BOTTOM - STRIP_TOP
+    ground = terrain_entity("strip", 0, STRIP_TOP, width, height, GROUND_Y, numbers)
+    ground["components"]["terrain2d.Terrain"]["surface"] = GROUND_Y / TERRAIN_CELL
+    back_numbers = {key: value for key, value in numbers.items()
+                    if key not in ("caves", "tunnels", "climb")}
+    back = terrain_entity("strip_back", 0, STRIP_TOP, width, height, GROUND_Y,
+                          dict(back_numbers, layer=["back"]))
+    back["components"]["terrain2d.Terrain"].update({
+        "surface": GROUND_Y / TERRAIN_CELL, "smooth": 0, "stick": False, "crumble": 0})
     back["components"]["terrain2d.Look"].update({
         "layer": LAYERS["ground"] - 6, "pixels": 3, "red": 40, "green": 40, "blue": 45,
         "top_red": 50, "top_green": 50, "top_blue": 56, "lip": 4, "grain": 0.18, "smooth": 3})
-    middle = (TUTORIAL_TOP + bottom) / 2
-    made = [ground, back,
-            shape("wall_left", 8, middle, 16, height, True, hard=True),
-            shape("wall_right", width - 8, middle, 16, height, True, hard=True),
-            shape("bedrock", width / 2, bottom - 32, width, 64, True, hard=True)]
-    rng = np.random.default_rng(seed)
-    # Stones and fossils on it (they fall to its ground), deposits of carbon here and there.
-    for index, x in enumerate(range(900, width - 300, 260)):
-        roll = rng.uniform()
-        if roll < 0.35:
-            made.append(rock_entity(f"rock_{index}", x + rng.uniform(-60, 60), GROUND_Y - 60))
-        elif roll < 0.5:
-            made.append(fossil_entity(f"fossil_{index}", x + rng.uniform(-60, 60),
-                                      GROUND_Y - 60))
-    for index, x in enumerate(range(1400, width - 400, 1100)):
-        made += deposit(f"deposit_{index}", x, GROUND_Y - 30)
-    made += buried(GROUND_Y, width)
-    if blue:
-        # Blue ore (D41): crystals of blue in its ground, a few near its surface.
-        for index in range(18):
-            x = float(rng.uniform(400, width - 400))
-            depth = float(rng.uniform(20, 120) if index < 5 else rng.uniform(120, 900))
-            made.append(entity(f"blue_ore_{index}", round(x), round(GROUND_Y + depth), {
-                "sprite2d.Sprite": {"atlas": "ore", "width": 34, "height": 34,
-                                    "layer": LAYERS["hero"] - 3, "unlit": True,
-                                    "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
-                "collision2d.Collider": {"width": 22, "height": 22, "layer": ["rock"],
-                                         "mask": []},
-                "attractor2d.Absorbable": {"mass": 10},
-                "reserve.Yield": {"kind": "blue", "amount": BLUE_CRYSTAL_AMOUNT},
-                "light2d.Light": {"radius": 90, "red": BLUE[0], "green": BLUE[1],
-                                  "blue": BLUE[2], "intensity": 0.5, "flicker": 0.15,
-                                  "flicker_speed": 1.2}}))
+    components = without_position(ground["components"])
+    components["scatter2d.Placed"] = {"room": 0}
+    if "liquid" in BIOMES[biome]:
+        kind, depth = BIOMES[biome]["liquid"]
+        components["terrain2d.Liquid"] = dict(LIQUIDS[kind], level=GROUND_Y + depth)
+    return {"schema_version": 1, "name": f"strip_{biome}", "components": components,
+            "parts": [part_at(back["components"], 0, 0)]}
+
+
+def lying_prefab(name, made, settle_y):
+    """A thing laid on (or in) the planet's ground by one of its Scatters: settled on the ground
+    when settle_y is given (its middle that far over the top of the ground), left where it is
+    otherwise."""
+    components = without_position(made["components"])
+    components["scatter2d.Placed"] = {"room": 40}
+    if settle_y is not None:
+        components["terrain2d.Settle"] = {"layers": ["ground"], "reach": 3000,
+                                          "offset_y": -settle_y}
+    return {"schema_version": 1, "name": name, "components": components}
+
+
+def cluster_prefab(name, crystals, settle_y, middle_index):
+    """Crystals that stay together (a deposit), as one prefab: one of them, the others its
+    parts."""
+    middle = crystals[middle_index]
+    mx = middle["components"]["transform2d.Position"]["x"]
+    my = middle["components"]["transform2d.Position"]["y"]
+    prefab = lying_prefab(name, middle, settle_y)
+    prefab["parts"] = [part_at(made["components"],
+                               made["components"]["transform2d.Position"]["x"] - mx,
+                               made["components"]["transform2d.Position"]["y"] - my)
+                       for made in crystals if made is not middle]
+    return prefab
+
+
+def buried_prefabs():
+    """What is in the ground: a stone of matter, a pair of carbon crystals, and the blue ore of
+    the planets that have it (D41)."""
+    matter = buried(GROUND_Y, 700)[0]
+    blue = entity("blue_ore", 0, 0, {
+        "sprite2d.Sprite": {"atlas": "ore", "width": 34, "height": 34,
+                            "layer": LAYERS["hero"] - 3, "unlit": True,
+                            "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
+        "collision2d.Collider": {"width": 22, "height": 22, "layer": ["rock"], "mask": []},
+        "attractor2d.Absorbable": {"mass": 10},
+        "reserve.Yield": {"kind": "blue", "amount": BLUE_CRYSTAL_AMOUNT},
+        "light2d.Light": {"radius": 90, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2],
+                          "intensity": 0.5, "flicker": 0.15, "flicker_speed": 1.2}})
+    return [lying_prefab("ore_buried", matter, None),
+            cluster_prefab("buried_crystals", deposit("buried", 0, 0, count=2, amount=10), None,
+                           0),
+            lying_prefab("blue_ore", blue, None), lying_prefab("blue_ore_lying", blue, 10)]
+
+
+PLANET_PREFABS = ([strip_prefab(biome) for biome in BIOMES] + [crossroad_prefab()] +
+                  [lying_prefab("rock_lying", rock_entity("rock", 0, 0), 11),
+                   lying_prefab("fossil_lying", fossil_entity("fossil", 0, 0), 11),
+                   cluster_prefab("deposit_lying", deposit("deposit", 0, 0), 44 * 0.32, 1)] +
+                  buried_prefabs())
+PREFAB_LIST += PLANET_PREFABS
+PREFAB_LIST += [thing_prefab(plane, kind) for plane, kind in THING_PREFABS]
+PREFAB_LIST += [flora_prefab(kind) for kind in FLORA_KINDS] + [vent_prefab(), mine_prefab()]
+
+
+def field_of(tag, cell, reach, forget, chance, seed, rows, top, exact=False, flat=False):
+    """A Scatter of the planet around him: stable (coming back finds the same), on rows of
+    squares from top down."""
+    return entity(tag, 0, 0, {
+        "tag.Tag": {"tag": tag},
+        "scatter2d.Scatter": {"target": "hero", "cell": cell, "reach": reach, "forget": forget,
+                              "chance": chance, "seed": seed, "stable": True, "exact": exact,
+                              "rows": rows, "top": top, "flat": flat}})
+
+
+def choice(name, field, prefab, weight, room=40, share=None):
+    made = {"scatter": field, "prefab": prefab, "weight": weight, "room": room}
+    if share:
+        made["share"] = share
+    return {"name": name, "components": {"scatter2d.Choice": made}}
+
+
+def planet_holders():
+    """What a planet is, kept from scene to scene while he is on it (scene_switch.Persistent): its
+    seed (drawn as he enters it, again at each turn: another place of it) and whether it has the
+    rare resource (its rare biome can then be found)."""
+    return [entity("planet_seed", 0, 0, {"tag.Tag": {"tag": "planet_seed"},
+                                         "rules.Number": {"value": PLANET_SEED}}),
+            entity("planet_rich", 0, 0, {"tag.Tag": {"tag": "planet_rich"},
+                                         "rules.Number": {"value": 0}})]
+
+
+def seeded(field, offset):
+    """The seed of a Scatter of the planet: the planet's, plus offset (each its own numbers)."""
+    return bind(f"{field}_seeded", "planet_seed", "rules.Number.value", "scatter2d.Scatter.seed",
+                0, PLANET_SEED_MAX, offset, PLANET_SEED_MAX + offset, 1, onto=field)
+
+
+def planet_ground(biome):
+    """The ground of a planet in a biome (endless, D42) and what is on it and in it, laid as he
+    goes from the planet's seed. The blue ore only in the rare biome."""
+    made = [field_of(GROUND_FIELD, STRIP, GROUND_REACH, GROUND_FORGET, 1.0, PLANET_SEED, 1,
+                     STRIP_TOP, exact=True),
+            choice("ground_strips", GROUND_FIELD, f"strip_{biome}", 1, room=0,
+                   share="terrain2d.Terrain.seed"),
+            # Stones and fossils on it (settled on its ground), deposits of carbon here and
+            # there; matter and carbon in it, at depths that change.
+            field_of(THINGS_FIELD, 260, GROUND_REACH - 600, GROUND_FORGET, 0.55, PLANET_SEED + 1,
+                     1, GROUND_Y - 260),
+            choice("things_rock", THINGS_FIELD, "rock_lying", 35),
+            choice("things_fossil", THINGS_FIELD, "fossil_lying", 15),
+            choice("things_deposit", THINGS_FIELD, "deposit_lying", 5, room=80),
+            field_of(BURIED_FIELD, 230, GROUND_REACH - 600, GROUND_FORGET, 0.8, PLANET_SEED + 2,
+                     5, GROUND_Y + 60),
+            choice("buried_ore", BURIED_FIELD, "ore_buried", 1),
+            choice("buried_crystals", BURIED_FIELD, "buried_crystals", 1)]
+    if BIOMES[biome].get("rare"):
+        # The blue ore (D41, D42): plenty, here only.
+        made.append(choice("buried_blue", BURIED_FIELD, "blue_ore", 1.2))
+    return made + [seeded(GROUND_FIELD, 0), seeded(THINGS_FIELD, 1), seeded(BURIED_FIELD, 2)]
+
+
+def crossroads():
+    """The crossroads of the planet (D42), laid far apart along its ground from its seed."""
+    field = entity(CROSS_FIELD, 0, 0, {
+        "tag.Tag": {"tag": CROSS_FIELD},
+        "scatter2d.Scatter": {"target": "hero", "cell": CROSS_CELL, "reach": CROSS_CELL * 0.6,
+                              "forget": CROSS_CELL * 1.6, "chance": 1, "seed": PLANET_SEED + 3,
+                              "stable": True, "rows": 1, "top": GROUND_Y, "at_target": True,
+                              "clear": CROSS_CLEAR}})
+    return [field, choice("crossroad", CROSS_FIELD, "crossroad", 1, room=CROSS_ROOM),
+            seeded(CROSS_FIELD, 3)]
+
+
+TURN_TICKS = 45  # walking through a crossroads: the air covers the screen, the sky turns away
+SKY_TURN = 1400  # ... this far across (a quarter of the way round)
+TURN_IN_Y = STRIP_TOP + 260  # after a turn, he falls from here under the air to the new ground
+TURN_IN_HOLD = 75  # ... the air staying over everything this long, then clearing
+
+
+def turn_out():
+    """Walking through a crossroads (D42): the air rises over the screen as the sky turns away;
+    then another place of the same planet, drawn from a new seed: a common biome, or its rare
+    one if it has the rare resource (planet_rich), about one turn in four."""
+    made = [
+        {"name": "turn_watch", "components": {"rules.Watch": {
+            "source": "hero", "own": False, "field": "collision2d.Contacts.layers",
+            "min": 128, "max": 255, "action": "turning", "once": True}}},
+        track("turn_air", "air", "sprite2d.Sprite.alpha", [(0, 0), (TURN_TICKS, 255)],
+              start="turning", let_go=True),
+        track("turn_sky", "sky", "transform2d.Position.x", [(0, 0), (TURN_TICKS, -SKY_TURN)],
+              start="turning", let_go=True),
+        {"name": "turn_goes", "components": {"rules.Press": {
+            "start": "turning", "action": "turn_pick", "value": 1, "delay": TURN_TICKS,
+            "ticks": 2}}},
+        {"name": "turn_reseeds", "components": {"rules.OnAction": {
+            "action": "turn_pick", "source": "planet_seed", "field": "rules.Number.value",
+            "value": 1, "high": PLANET_SEED_MAX, "random": True}}}]
+    for biome in BIOMES:
+        made += [{"name": f"turn_to_{biome}", "components": {
+                     "tag.Tag": {"tag": f"turn_to_{biome}"},
+                     "rules.Chance": {"start": "turn_pick", "action": f"to_turn_{biome}",
+                                      "weight": BIOMES[biome]["weight"]}}},
+                 entity(f"to_turn_{biome}", 0, 0, {"scene_switch.GoToScene": {
+                     "scene": f"turn_{biome}", "use_action": True,
+                     "action": f"to_turn_{biome}"}})]
+        if BIOMES[biome].get("rare"):
+            made.append(bind(f"turn_to_{biome}_rich", "planet_rich", "rules.Number.value",
+                             "rules.Chance.weight", 0, 1, 0, RARE_WEIGHT, 1,
+                             onto=f"turn_to_{biome}"))
     return made
+
+
+def turn_in():
+    """Arriving by a turn: the air over everything, clearing; the sky coming round from the
+    other side to where it rests."""
+    return [
+        track("air_clears", "air", "sprite2d.Sprite.alpha",
+              [(0, 255), (TURN_IN_HOLD, 255), (TURN_IN_HOLD + 40, 0)]),
+        curve("sky_turns_in", "sky", "transform2d.Position.x",
+              [(0, SKY_TURN), (TURN_IN_HOLD + 40, 0)]),
+    ]
 
 
 def planet_landing(atlas):
@@ -5596,13 +6508,20 @@ def planet_landing(atlas):
                  curve(f"{tag}_lands", tag, "transform2d.Position.y", sky_keys)]
     made += [at_start(f"sky_still_{axis}", "sky", f"sprite2d.Parallax.{axis}", 0)
              for axis in ("x", "y")]
+    # The planet he entered: blue veins when it has blue ore (planet_rich).
+    for name, grey in (("planet_t", "planet"), ("planet_near_t", "planet_near")):
+        made.append(bind(f"{name}_rich", "planet_rich", "rules.Number.value",
+                         "sprite2d.Sprite.atlas", 0, 1, ATLASES.index(grey),
+                         ATLASES.index(grey + "_blue"), 1, onto=name))
     return made
 
 
-def walks_again():
-    """He as the planet takes him (kept from space, or its own): hanging in front of it, then
-    falling; landed, he walks and jumps (the planet's rules, the tutorial's numbers)."""
-    hold = [("transform2d.Position.x", LANDING_X), ("transform2d.Position.y", PLANET_FALL_Y),
+def walks_again(landing=True):
+    """He as the planet takes him (kept from space or from the last scene, or its own): landing,
+    hanging in front of it, then falling; after a turn, falling under the air from high above
+    the new ground; landed, he walks and jumps (the planet's rules, the tutorial's numbers)."""
+    start_y = PLANET_FALL_Y if landing else TURN_IN_Y
+    hold = [("transform2d.Position.x", LANDING_X), ("transform2d.Position.y", start_y),
             ("transform2d.Velocity.x", 0), ("transform2d.Velocity.y", 0),
             ("transform2d.Rotation.angle", 0), ("gravity2d.Gravity.x", 0),
             ("gravity2d.Gravity.wells", 0), ("gravity2d.Gravity.orient", 0),
@@ -5619,32 +6538,37 @@ def walks_again():
             ("collision2d.Body.local", 0)]
     made = [at_start(f"hangs_{index}", "hero", field, value)
             for index, (field, value) in enumerate(hold)]
+    pull = PLANET_PULL if landing else 0
     made += [
         # Still in front of the planet as it slides, then pulled down: he falls.
         track("hangs_then_falls", "hero", "gravity2d.Gravity.y",
-              [(0, 0), (PLANET_PULL, 0), (PLANET_PULL + 1, 1800)], smooth=False, let_go=True),
+              [(0, 0), (pull, 0), (pull + 1, 1800)], smooth=False, let_go=True),
         track("falls_as_on_planets", "hero", "sprite2d.Animator.set",
-              [(0, 1), (PLANET_PULL, 1), (PLANET_PULL + 1, 0)], smooth=False, let_go=True),
+              [(0, 1), (pull, 1), (pull + 1, 0)], smooth=False, let_go=True),
         at_start("camera_put_x", "camera", "transform2d.Position.x", LANDING_X),
         at_start("camera_put_y", "camera", "transform2d.Position.y",
-                 PLANET_FALL_Y - ARRIVAL_CAMERA_DY),
+                 start_y - ARRIVAL_CAMERA_DY),
         at_start("camera_zoom", "camera", "camera2d.Camera.zoom", ZOOM),
         at_start("camera_upright", "camera", "camera2d.Camera.angle", 0),
         at_start("camera_close", "camera", "camera2d.CameraFollow.stiffness", 0.25),
         at_start("camera_bounded", "camera", "camera2d.CameraFollow.bounded", 1),
-        at_start("camera_left", "camera", "camera2d.CameraFollow.bound_left", 0),
-        at_start("camera_right", "camera", "camera2d.CameraFollow.bound_right", PLANET_SCENE_W),
+        at_start("camera_left", "camera", "camera2d.CameraFollow.bound_left", -1e9),
+        at_start("camera_right", "camera", "camera2d.CameraFollow.bound_right", 1e9),
         at_start("camera_top", "camera", "camera2d.CameraFollow.bound_top", -3000),
         at_start("camera_bottom", "camera", "camera2d.CameraFollow.bound_bottom",
-                 GROUND_Y + TUTORIAL_DEPTH)]
+                 STRIP_BOTTOM)]
     # On a planet his body wears away again.
     made += [at_start(f"{kind}_wears", kind, "reserve.Reserve.drain", LIFE_DRAIN)
              for kind in ("matter", "carbon")]
     landed = {"name": "planet_landed_watch", "components": {"rules.Watch": {
         "source": "hero", "own": False, "field": "collision2d.Blocked.below", "min": 1,
         "action": "planet_landed", "once": True}}}
+    # Fallen into a lake or the sea (D42): landed too, he swims.
+    swims = {"name": "planet_swims_watch", "components": {"rules.Watch": {
+        "source": "hero", "own": False, "field": "terrain2d.Immersed.inside", "min": 1,
+        "action": "planet_landed", "once": True}}}
     return made + [
-        landed,
+        landed, swims,
         on("planet_walks", "planet_landed", "hero", "action_control.Controlled.horizontal", 1),
         on("planet_jumps", "planet_landed", "hero", "jump.Jumper.action", ACTIONS.index("jump")),
         on("planet_camera_soft", "planet_landed", "camera", "camera2d.CameraFollow.stiffness",
@@ -5668,33 +6592,64 @@ def leaves_planet():
     ]
 
 
-def planet_scene(name, blue):
-    """A planet (D41), from its landing to its leaving."""
-    planes = scenery(GROUND_Y)
-    for item in planes:
-        if item["name"] in FAR_PLANES:
-            sprite = item["components"]["sprite2d.Sprite"]
-            alpha = sprite.get("alpha", 255)
-            sprite["alpha"] = 0
-            tag = item["components"].setdefault("tag.Tag", {"tag": item["name"]})["tag"]
-            planes = planes + [track(f"{item['name']}_comes", tag, "sprite2d.Sprite.alpha",
-                                     [(PLANET_PULL + 30, 0), (PLANET_SKY_END + 10, alpha)])]
+def planet_scene(biome, landing):
+    """A scene of a planet (D41, D42): one biome of it, endless, entered from space (landing) or
+    by a turn; left by a turn at a crossroads, or by a jump back to space."""
+    planes = scenery(GROUND_Y, biome)
+    if landing:
+        for item in planes:
+            if item["name"] in FAR_PLANES:
+                sprite = item["components"]["sprite2d.Sprite"]
+                alpha = sprite.get("alpha", 255)
+                sprite["alpha"] = 0
+                tag = item["components"].setdefault("tag.Tag", {"tag": item["name"]})["tag"]
+                planes = planes + [track(f"{item['name']}_comes", tag, "sprite2d.Sprite.alpha",
+                                         [(PLANET_PULL + 30, 0), (PLANET_SKY_END + 10, alpha)])]
     sky = arrival_sky_end(sky_entity(), False)
-    hero = hero_entity(LANDING_X, PLANET_FALL_Y)
-    camera_made = camera(PLANET_SCENE_W, GROUND_Y + TUTORIAL_DEPTH,
-                         PLANET_FALL_Y - ARRIVAL_CAMERA_DY, stiffness=0.25)
+    start_y = PLANET_FALL_Y if landing else TURN_IN_Y
+    hero = hero_entity(LANDING_X, start_y)
+    camera_made = camera(1e9, STRIP_BOTTOM, start_y - ARRIVAL_CAMERA_DY, stiffness=0.25)
     kit = hands() + powers()
     for item in kit:
         if item["name"] == "kit":
             item["components"]["loadout.Kit"]["unlocked"] = ["black", "white"]
-    air = [cover("air", 255, PLANET_AIR_COLOUR),
-           track("air_clears", "air", "sprite2d.Sprite.alpha", [(0, 255), (15, 255), (75, 0)])]
-    return (sky + planes + air + planet_landing("planet_blue" if blue else "planet") +
-            planet_ground(PLANET_SEEDS[name], blue) +
+    if landing:
+        air = [cover("air", 255, PLANET_AIR_COLOUR),
+               track("air_clears", "air", "sprite2d.Sprite.alpha",
+                     [(0, 255), (15, 255), (75, 0)])]
+        arrival = planet_landing("planet")
+    else:
+        air = [cover("air", 255, PLANET_AIR_COLOUR)]
+        arrival = turn_in()
+    return (sky + planes + air + arrival + planet_holders() + planet_ground(biome) +
+            ground_things(biome) + crossroads() + turn_out() + burns(biome) +
             [hero, camera_made] + hero_clips() + hero_trail() + kit + inventory() + jump_hole() +
             [entity("hold", HOLD_OFF, 0, {"tag.Tag": {"tag": "hold"}})] +
-            death() + reserves(matter=80, carbon=80) + pause_menu() + walks_again() +
+            death() + reserves(matter=80, carbon=80) + pause_menu() + walks_again(landing) +
             leaves_planet())
+
+
+def burns(biome):
+    """In lava (D42), his reserves drain fast; out of it, as before."""
+    if BIOMES[biome].get("liquid", ("", 0))[0] != "lava":
+        return []
+    made = [
+        {"name": "lava_watch", "components": {"rules.Watch": {
+            "source": "hero", "own": False, "field": "terrain2d.Immersed.inside", "min": 1,
+            "action": "burns"}}},
+        {"name": "lava_left_watch", "components": {"rules.Watch": {
+            "source": "hero", "own": False, "field": "terrain2d.Immersed.inside", "max": 0,
+            "action": "cools"}}}]
+    for kind in ("matter", "carbon"):
+        made += [on(f"{kind}_burns", "burns", kind, "reserve.Reserve.drain", LAVA_DRAIN),
+                 on(f"{kind}_cools", "cools", kind, "reserve.Reserve.drain", LIFE_DRAIN)]
+    return made
+
+
+PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
+                 [f"turn_{biome}" for biome in BIOMES])
+SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage"] + PLANET_SCENES +
+               ["sandbox", "sandbox_low"])
 
 
 def write_manifest():
@@ -5714,7 +6669,8 @@ def write_manifest():
             "scene_switch", "ui", "host", "settings", "sound", "pickup", "scatter2d"],
         "lists": {
             "action": ACTIONS,
-            "layer": ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue"],
+            "layer": ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue",
+                      "turn"],
             "tag": TAGS,
             "resource": ["matter", "carbon", "blue"],
             "point": ["hand_white", "hand_black"],
@@ -5903,7 +6859,7 @@ def scene_sounds(name, entities):
     if name == "title":
         # The title: the far hum of the dark before everything, not yet a music.
         made.append(music_loop("ambience", "ambient_far", volume=0.6, music=False))
-    if name in ("space", "voyage", "planet", "planet_blue"):
+    if name in ("space", "voyage") or name in PLANET_SCENES:
         # (Kept from the scene he comes from: the same music goes on.)
         made.append(music_loop("space_music", "music_fill", fade=2.5))
     if name in ("arrival", "tutorial"):
@@ -6015,7 +6971,7 @@ def opening_sounds():
 def write_scene(name, entities):
     smoothed(entities)
     entities = entities + scene_sounds(name, entities)
-    if name in ("arrival", "tutorial", "space", "voyage", "planet", "planet_blue"):
+    if name in ("arrival", "tutorial", "space", "voyage") or name in PLANET_SCENES:
         kept(entities)
     if name == "opening":
         entities += opening_sounds()
@@ -6033,8 +6989,10 @@ def write_scenes():
     write_scene("tutorial", tutorial())
     write_scene("space", space())
     write_scene("voyage", space(first=False))
-    write_scene("planet", planet_scene("planet", blue=False))
-    write_scene("planet_blue", planet_scene("planet_blue", blue=True))
+    for biome in COMMON_BIOMES:
+        write_scene(f"planet_{biome}", planet_scene(biome, landing=True))
+    for biome in BIOMES:
+        write_scene(f"turn_{biome}", planet_scene(biome, landing=False))
     write_scene("arrival", tutorial(arrival=True))
     write_scene("opening", opening())
     write_scene("title", title())
@@ -6079,11 +7037,29 @@ def write_pictures():
     save(planet_near(), "planet_near")
     save(planet(blue=True), "planet_blue")
     save(planet_near(blue=True), "planet_near_blue")
+    save(crossroad(), "crossroad")
+    write_biome_pictures()
     save(bang_rays(), "bang_rays")
     save(bang_core(), "bang_core")
     save(flares(), "flares", cell=(512, 128))
     save(clouds(), "clouds", cell=(CLOUD, CLOUD))
     save_font()
+
+
+def write_biome_pictures():
+    """The bands and things of the biomes' scenery (D42)."""
+    for kind in sorted({bands[0] for bands in BIOME_BANDS.values()}):
+        save(far_band(kind, 400 + FAR_KINDS.index(kind)), f"far_{kind}")
+    for index, (biome, (_, style, count)) in enumerate(sorted(BIOME_BANDS.items())):
+        save(hill_band(500 + index, 170, 30, 9 if style != "reeds" else 14, style, count),
+             f"hills_far_{biome}")
+        save(hill_band(600 + index, 120, 13, 8, style, count + count // 2),
+             f"hills_near_{biome}")
+    for kind in PROP_KINDS:
+        save(prop_sheet(kind), f"prop_{kind}", cell=PROP_CELL)
+    save(waterfall(), "waterfall", cell=FALL_CELL)
+    save(beam(), "beam")
+    save(geyser(), "geyser", cell=GEYSER_CELL)
 
 
 def write_demo_ready():

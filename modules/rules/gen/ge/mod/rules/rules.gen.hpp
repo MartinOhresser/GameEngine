@@ -38,7 +38,7 @@ struct Watch {
     [[nodiscard]] friend bool operator==(const Watch&, const Watch&) = default;
 };
 
-/// When the action is pressed, sets the number field of the target to value, or with add adds value to it. The target is this entity with own, otherwise the oldest entity with the tag source. Choose what a shop button places (the Placer's prefab), double the speed, empty a score, count something up. Raise the action from a button, a key, a Watch or another module. With link (a field holding an entity link, such as grid2d.Zone.entered), the target is instead the entity that this entity (or the tagged one) points to with that field: the piece a zone has just seen, the enemy a tower aims at. A missing target or component is ignored.
+/// When the action is pressed, sets the number field of the target to value, or with add adds value to it. The target is this entity with own, otherwise the oldest entity with the tag source. Choose what a shop button places (the Placer's prefab), double the speed, empty a score, count something up. Raise the action from a button, a key, a Watch or another module. With link (a field holding an entity link, such as grid2d.Zone.entered), the target is instead the entity that this entity (or the tagged one) points to with that field: the piece a zone has just seen, the enemy a tower aims at. A missing target or component is ignored. With random, the number is drawn at random between value and high instead (whole when both are): a new seed, a place, a surprise.
 struct OnAction {
     std::uint32_t action = 0U;
     std::uint32_t source = 0U;
@@ -47,6 +47,8 @@ struct OnAction {
     float value = 0.0F;
     bool add = false;
     std::uint32_t link = 4294967295U;
+    bool random = false;
+    float high = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(action);
@@ -56,6 +58,8 @@ struct OnAction {
         hasher.add(value);
         hasher.add(add);
         hasher.add(link);
+        hasher.add(random);
+        hasher.add(high);
     }
 
     [[nodiscard]] friend bool operator==(const OnAction&, const OnAction&) = default;
@@ -82,6 +86,34 @@ struct Press {
     [[nodiscard]] friend bool operator==(const Press&, const Press&) = default;
 };
 
+/// A number kept on an entity, for the rules of a game to set, add to, watch and bind: a counter, a seed, a choice, a flag, what one scene hands to the next (with scene_switch.Persistent).
+struct Number {
+    double value = 0.0;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(value);
+    }
+
+    [[nodiscard]] friend bool operator==(const Number&, const Number&) = default;
+};
+
+/// One of the outcomes of a draw: when start is pressed, one of the Chances with that start (that do not have transform2d.Disabled) is chosen at random, as often as its weight against the others, and its action is raised. The next place to go, a reward, an event, which way a path leads. A weight of 0 is never chosen (bind it to a number to make an outcome possible or not). times counts the times it was chosen.
+struct Chance {
+    std::uint32_t start = 0U;
+    std::uint32_t action = 0U;
+    float weight = 1.0F;
+    std::uint32_t times = 0U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(start);
+        hasher.add(action);
+        hasher.add(weight);
+        hasher.add(times);
+    }
+
+    [[nodiscard]] friend bool operator==(const Chance&, const Chance&) = default;
+};
+
 /// Checks every Watch against its number and raises the action of the ones that just came into their range.
 /// Runs in FixedUpdate.
 void watch(::ge::ecs::World& world);
@@ -89,6 +121,10 @@ void watch(::ge::ecs::World& world);
 /// Applies every OnAction whose action is pressed this tick.
 /// Runs in FixedUpdate.
 void on_action(::ge::ecs::World& world);
+
+/// For every start pressed this tick, chooses one of its Chances by weight and raises its action.
+/// Runs in FixedUpdate.
+void draw(::ge::ecs::World& world);
 
 /// Starts every Press whose start is pressed this tick: its action is held from the next tick on (after its delay), then let go.
 /// Runs in FixedUpdate.

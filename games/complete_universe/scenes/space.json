@@ -157,12 +157,14 @@
             "ground",
             "barrier",
             "planet",
-            "planet_blue"
+            "planet_blue",
+            "turn"
           ]
         },
         "collision2d.Contacts": {},
         "collision2d.Body": {},
         "collision2d.Blocked": {},
+        "terrain2d.Immersed": {},
         "gravity2d.Gravity": {
           "x": 0,
           "y": 0,
@@ -9011,7 +9013,7 @@
       "components": {
         "rules.Press": {
           "start": "planet_nears",
-          "action": "to_planet",
+          "action": "land_pick",
           "value": 1,
           "delay": 80,
           "ticks": 2
@@ -9019,16 +9021,13 @@
       }
     },
     {
-      "name": "to_planet",
+      "name": "planet_marks_rich",
       "components": {
-        "transform2d.Position": {
-          "x": 0,
-          "y": 0
-        },
-        "scene_switch.GoToScene": {
-          "scene": "planet",
-          "use_action": true,
-          "action": "to_planet"
+        "rules.OnAction": {
+          "action": "planet_nears",
+          "source": "planet_rich",
+          "field": "rules.Number.value",
+          "value": 0
         }
       }
     },
@@ -9061,7 +9060,7 @@
       "components": {
         "rules.Press": {
           "start": "planet_blue_nears",
-          "action": "to_planet_blue",
+          "action": "land_pick",
           "value": 1,
           "delay": 80,
           "ticks": 2
@@ -9069,16 +9068,250 @@
       }
     },
     {
-      "name": "to_planet_blue",
+      "name": "planet_blue_marks_rich",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_blue_nears",
+          "source": "planet_rich",
+          "field": "rules.Number.value",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "planet_seed",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "planet_seed"
+        },
+        "rules.Number": {
+          "value": 21
+        },
+        "scene_switch.Persistent": {}
+      }
+    },
+    {
+      "name": "planet_rich",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "planet_rich"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "scene_switch.Persistent": {}
+      }
+    },
+    {
+      "name": "land_reseeds",
+      "components": {
+        "rules.OnAction": {
+          "action": "land_pick",
+          "source": "planet_seed",
+          "field": "rules.Number.value",
+          "value": 1,
+          "high": 999999,
+          "random": true
+        }
+      }
+    },
+    {
+      "name": "land_plain",
+      "components": {
+        "rules.Chance": {
+          "start": "land_pick",
+          "action": "to_planet_plain",
+          "weight": 1
+        }
+      }
+    },
+    {
+      "name": "to_planet_plain",
       "components": {
         "transform2d.Position": {
           "x": 0,
           "y": 0
         },
         "scene_switch.GoToScene": {
-          "scene": "planet_blue",
+          "scene": "planet_plain",
           "use_action": true,
-          "action": "to_planet_blue"
+          "action": "to_planet_plain"
+        }
+      }
+    },
+    {
+      "name": "land_caverns",
+      "components": {
+        "rules.Chance": {
+          "start": "land_pick",
+          "action": "to_planet_caverns",
+          "weight": 1
+        }
+      }
+    },
+    {
+      "name": "to_planet_caverns",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "planet_caverns",
+          "use_action": true,
+          "action": "to_planet_caverns"
+        }
+      }
+    },
+    {
+      "name": "land_highlands",
+      "components": {
+        "rules.Chance": {
+          "start": "land_pick",
+          "action": "to_planet_highlands",
+          "weight": 1
+        }
+      }
+    },
+    {
+      "name": "to_planet_highlands",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "planet_highlands",
+          "use_action": true,
+          "action": "to_planet_highlands"
+        }
+      }
+    },
+    {
+      "name": "land_lakes",
+      "components": {
+        "rules.Chance": {
+          "start": "land_pick",
+          "action": "to_planet_lakes",
+          "weight": 1
+        }
+      }
+    },
+    {
+      "name": "to_planet_lakes",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "planet_lakes",
+          "use_action": true,
+          "action": "to_planet_lakes"
+        }
+      }
+    },
+    {
+      "name": "land_shore",
+      "components": {
+        "rules.Chance": {
+          "start": "land_pick",
+          "action": "to_planet_shore",
+          "weight": 1
+        }
+      }
+    },
+    {
+      "name": "to_planet_shore",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "planet_shore",
+          "use_action": true,
+          "action": "to_planet_shore"
+        }
+      }
+    },
+    {
+      "name": "land_volcanic",
+      "components": {
+        "rules.Chance": {
+          "start": "land_pick",
+          "action": "to_planet_volcanic",
+          "weight": 1
+        }
+      }
+    },
+    {
+      "name": "to_planet_volcanic",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "planet_volcanic",
+          "use_action": true,
+          "action": "to_planet_volcanic"
+        }
+      }
+    },
+    {
+      "name": "land_forest",
+      "components": {
+        "rules.Chance": {
+          "start": "land_pick",
+          "action": "to_planet_forest",
+          "weight": 1
+        }
+      }
+    },
+    {
+      "name": "to_planet_forest",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "planet_forest",
+          "use_action": true,
+          "action": "to_planet_forest"
+        }
+      }
+    },
+    {
+      "name": "land_mines",
+      "components": {
+        "rules.Chance": {
+          "start": "land_pick",
+          "action": "to_planet_mines",
+          "weight": 1
+        }
+      }
+    },
+    {
+      "name": "to_planet_mines",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "planet_mines",
+          "use_action": true,
+          "action": "to_planet_mines"
         }
       }
     },
@@ -9265,6 +9498,28 @@
         "rules.OnAction": {
           "action": "to_title",
           "source": "dust",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_seed_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "planet_seed",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_rich_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "planet_rich",
           "field": "scene_switch.Persistent.keep",
           "value": 0
         }

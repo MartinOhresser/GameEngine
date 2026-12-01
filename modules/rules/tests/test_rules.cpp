@@ -251,3 +251,50 @@ TEST_CASE("rules: OnAction with a link to nobody, or to an entity that is gone, 
     scene.app.run_frames(2);
     CHECK(scene.x(holder) == 0.0F);
 }
+
+TEST_CASE("rules: OnAction with random draws a whole number between value and high") {
+    Scene scene;
+    const auto holder = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(holder, rules::Number{}));
+    CHECK(scene.app.world().insert(holder, tag::Tag{2}));
+    rules::OnAction draw;
+    draw.action = 1; // set_x
+    draw.source = 2;
+    draw.field = scene.field("rules.Number.value");
+    draw.value = 10.0F;
+    draw.high = 20.0F;
+    draw.random = true;
+    CHECK(scene.app.world().insert(scene.app.world().spawn(), draw));
+    for (int round = 0; round < 5; round += 1) {
+        scene.app.world().resource<ge::app::Actions>()->raise("set_x");
+        scene.app.run_frames(1);
+        const double value = scene.app.world().get<rules::Number>(holder)->value;
+        CHECK(value >= 10.0 && value <= 20.0);
+        CHECK(value == static_cast<double>(static_cast<int>(value)));
+    }
+}
+
+TEST_CASE("rules: a draw chooses one Chance of a start, by weight, never one of weight 0") {
+    Scene scene;
+    const auto make = [&](std::uint32_t action, float weight) {
+        const auto entity = scene.app.world().spawn();
+        rules::Chance chance;
+        chance.start = 0U; // reached
+        chance.action = action;
+        chance.weight = weight;
+        CHECK(scene.app.world().insert(entity, chance));
+        return entity;
+    };
+    const auto often = make(1U, 3.0F);
+    const auto rarely = make(2U, 1.0F);
+    const auto never = make(3U, 0.0F);
+    for (int round = 0; round < 200; round += 1) {
+        scene.app.world().resource<ge::app::Actions>()->raise("reached");
+        scene.app.run_frames(2); // pressed again only after a tick without it
+    }
+    const std::uint32_t a = scene.app.world().get<rules::Chance>(often)->times;
+    const std::uint32_t b = scene.app.world().get<rules::Chance>(rarely)->times;
+    CHECK(a + b == 200U); // one of them every time
+    CHECK(a > 110U && b > 20U);
+    CHECK(scene.app.world().get<rules::Chance>(never)->times == 0U);
+}

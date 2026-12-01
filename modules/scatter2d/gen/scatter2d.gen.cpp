@@ -34,8 +34,22 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.at_target = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "seed") {
             component.seed = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "stable") {
+            component.stable = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "exact") {
+            component.exact = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "rows") {
+            component.rows = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "top") {
+            component.top = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "flat") {
+            component.flat = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "parallax") {
+            component.parallax = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "laid") {
             component.laid = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "sown") {
+            component.sown = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -71,8 +85,29 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     if (field == "seed") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->seed)};
     }
+    if (field == "stable") {
+        return ::ge::app::Scalar{static_cast<bool>(component->stable)};
+    }
+    if (field == "exact") {
+        return ::ge::app::Scalar{static_cast<bool>(component->exact)};
+    }
+    if (field == "rows") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->rows)};
+    }
+    if (field == "top") {
+        return ::ge::app::Scalar{static_cast<double>(component->top)};
+    }
+    if (field == "flat") {
+        return ::ge::app::Scalar{static_cast<bool>(component->flat)};
+    }
+    if (field == "parallax") {
+        return ::ge::app::Scalar{static_cast<double>(component->parallax)};
+    }
     if (field == "laid") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->laid)};
+    }
+    if (field == "sown") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->sown)};
     }
     return std::nullopt;
 }
@@ -116,14 +151,42 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->seed = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "stable") {
+        component->stable = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "exact") {
+        component->exact = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "rows") {
+        component->rows = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "top") {
+        component->top = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "flat") {
+        component->flat = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "parallax") {
+        component->parallax = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "laid") {
         component->laid = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "sown") {
+        component->sown = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 9> component_0_fields{{{"target", "u32", "tag", false}, {"cell", "f32", "", false}, {"reach", "f32", "", false}, {"forget", "f32", "", false}, {"chance", "f32", "", false}, {"clear", "f32", "", false}, {"at_target", "bool", "", false}, {"seed", "u32", "", false}, {"laid", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 16> component_0_fields{{{"target", "u32", "tag", false}, {"cell", "f32", "", false}, {"reach", "f32", "", false}, {"forget", "f32", "", false}, {"chance", "f32", "", false}, {"clear", "f32", "", false}, {"at_target", "bool", "", false}, {"seed", "u32", "", false}, {"stable", "bool", "", false}, {"exact", "bool", "", false}, {"rows", "u32", "", false}, {"top", "f32", "", false}, {"flat", "bool", "", false}, {"parallax", "f32", "", false}, {"laid", "u32", "", false}, {"sown", "u32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -143,6 +206,8 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.low = ::ge::app::scalar_as<double>(field.value);
         } else if (field.name == "high") {
             component.high = ::ge::app::scalar_as<double>(field.value);
+        } else if (field.name == "share") {
+            component.share = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -174,6 +239,9 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "high") {
         return ::ge::app::Scalar{static_cast<double>(component->high)};
+    }
+    if (field == "share") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->share)};
     }
     return std::nullopt;
 }
@@ -213,10 +281,14 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->high = ::ge::app::scalar_as<double>(value);
         return true;
     }
+    if (field == "share") {
+        component->share = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 7> component_1_fields{{{"scatter", "u32", "tag", false}, {"prefab", "u32", "prefab", false}, {"weight", "f32", "", false}, {"room", "f32", "", false}, {"field", "u32", "field", false}, {"low", "f64", "", false}, {"high", "f64", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 8> component_1_fields{{{"scatter", "u32", "tag", false}, {"prefab", "u32", "prefab", false}, {"weight", "f32", "", false}, {"room", "f32", "", false}, {"field", "u32", "field", false}, {"low", "f64", "", false}, {"high", "f64", "", false}, {"share", "u32", "field", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

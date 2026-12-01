@@ -73,6 +73,17 @@ struct Sower {
     float total = 0.0F;
 };
 
+/// How far a square's middle, or a thing, is from where the Scatter lays around: across only for
+/// a strip of rows.
+float apart(const Scatter& scatter, float dx, float dy) {
+    return scatter.rows > 0U ? std::abs(dx) : std::hypot(dx, dy);
+}
+
+/// The first row of squares a Scatter with rows lays.
+std::int64_t first_row_of(const Scatter& scatter) {
+    return static_cast<std::int64_t>(std::floor(scatter.top / scatter.cell));
+}
+
 bool fits(const std::vector<Taken>& taken, const Sower& sower, float x, float y, float room) {
     if (std::hypot(x - sower.home_x, y - sower.home_y) < sower.scatter->clear + room) {
         return false;
@@ -104,7 +115,9 @@ struct Fields {
 void lay_square(ecs::World& world, Sower& sower, std::int64_t column, std::int64_t row,
                 std::vector<Taken>& taken, const Fields& fields) {
     Scatter& scatter = *sower.scatter;
-    Dice dice{mixed(mixed(static_cast<std::uint64_t>(scatter.seed) ^ mixed(scatter.laid)) ^
+    // A stable world draws a square's numbers from its place only: laid again, the same.
+    const std::uint64_t round = scatter.stable ? 0U : mixed(scatter.laid);
+    Dice dice{mixed(mixed(static_cast<std::uint64_t>(scatter.seed) ^ round) ^
                     mixed(static_cast<std::uint64_t>(column) * 0x100000001B3ULL ^
                           static_cast<std::uint64_t>(row)))};
     scatter.laid += 1U;
@@ -118,13 +131,18 @@ void lay_square(ecs::World& world, Sower& sower, std::int64_t column, std::int64
     if (choice == nullptr) {
         return;
     }
-    const float span = std::max(scatter.cell - (2.0F * choice->room), 0.0F);
-    const float x = (static_cast<float>(column) * scatter.cell) + ((scatter.cell - span) / 2.0F) +
-                    (dice.next() * span);
-    const float y = (static_cast<float>(row) * scatter.cell) + ((scatter.cell - span) / 2.0F) +
-                    (dice.next() * span);
-    if (!fits(taken, sower, x, y, choice->room)) {
-        return;
+    float x = static_cast<float>(column) * scatter.cell;
+    float y = static_cast<float>(row) * scatter.cell;
+    if (!scatter.exact) {
+        const float span = std::max(scatter.cell - (2.0F * choice->room), 0.0F);
+        x += ((scatter.cell - span) / 2.0F) + (dice.next() * span);
+        y += ((scatter.cell - span) / 2.0F) + (dice.next() * span);
+        if (scatter.flat) {
+            y = scatter.top;
+        }
+        if (!fits(taken, sower, x, y, choice->room)) {
+            return;
+        }
     }
     taken.push_back(Taken{x, y, choice->room});
     std::vector<std::pair<std::uint32_t, double>> set{
@@ -140,6 +158,9 @@ void lay_square(ecs::World& world, Sower& sower, std::int64_t column, std::int64
         }
         set.emplace_back(choice->field, value);
     }
+    if (choice->share != none) {
+        set.emplace_back(choice->share, static_cast<double>(scatter.seed));
+    }
     requests->spawn_with(choice->prefab, x, y, std::move(set));
 }
 
@@ -152,7 +173,7 @@ void forget_far(ecs::World& world, const Sower& sower, float x, float y) {
         const float middle_x = (static_cast<float>(square.x) + 0.5F) * scatter.cell;
         const float middle_y = (static_cast<float>(square.y) + 0.5F) * scatter.cell;
         if (square.scatter == sower.tag &&
-            std::hypot(middle_x - x, middle_y - y) > scatter.forget) {
+            apart(scatter, middle_x - x, middle_y - y) > scatter.forget) {
             gone.emplace_back(square.x, square.y);
             commands->despawn(entity);
         }
@@ -163,9 +184,32 @@ void forget_far(ecs::World& world, const Sower& sower, float x, float y) {
         }
         const auto* there = world.get<transform2d::Position>(entity);
         const bool far =
-            there != nullptr && std::hypot(there->x - x, there->y - y) > scatter.forget;
+            there != nullptr && apart(scatter, there->x - x, there->y - y) > scatter.forget;
         if (far ||
             std::find(gone.begin(), gone.end(), std::make_pair(placed.x, placed.y)) != gone.end()) {
+            commands->despawn(entity);
+        }
+    });
+}
+
+/// Forgets everything a Scatter has laid (its seed changed), and what it asked for that is not
+/// made yet.
+void forget_all(ecs::World& world, std::uint32_t tag, std::uint32_t scatter_field) {
+    if (auto* requests = world.resource<app::SpawnRequests>(); requests != nullptr) {
+        std::erase_if(requests->queue, [&](const app::SpawnRequest& request) {
+            return std::ranges::any_of(request.fields, [&](const auto& field) {
+                return field.first == scatter_field && field.second == static_cast<double>(tag);
+            });
+        });
+    }
+    auto* commands = world.resource<ecs::Commands>();
+    world.each<const Square>([&](ecs::Entity entity, const Square& square) {
+        if (square.scatter == tag) {
+            commands->despawn(entity);
+        }
+    });
+    world.each<const Placed>([&](ecs::Entity entity, const Placed& placed) {
+        if (placed.scatter == tag) {
             commands->despawn(entity);
         }
     });
@@ -197,9 +241,12 @@ void lay_near(ecs::World& world, Sower& sower, float x, float y, const Fields& f
         static_cast<std::int64_t>(std::floor((x - scatter.reach) / scatter.cell));
     const auto last_column =
         static_cast<std::int64_t>(std::floor((x + scatter.reach) / scatter.cell));
-    const auto first_row =
-        static_cast<std::int64_t>(std::floor((y - scatter.reach) / scatter.cell));
-    const auto last_row = static_cast<std::int64_t>(std::floor((y + scatter.reach) / scatter.cell));
+    auto first_row = static_cast<std::int64_t>(std::floor((y - scatter.reach) / scatter.cell));
+    auto last_row = static_cast<std::int64_t>(std::floor((y + scatter.reach) / scatter.cell));
+    if (scatter.rows > 0U) {
+        first_row = first_row_of(scatter);
+        last_row = first_row + static_cast<std::int64_t>(scatter.rows) - 1;
+    }
     std::vector<std::pair<std::int64_t, std::int64_t>> laid;
     world.each<const Square>([&](ecs::Entity, const Square& square) {
         if (square.scatter == sower.tag) {
@@ -209,8 +256,8 @@ void lay_near(ecs::World& world, Sower& sower, float x, float y, const Fields& f
     std::vector<std::pair<float, std::pair<std::int64_t, std::int64_t>>> wanted;
     for (std::int64_t row = first_row; row <= last_row; row += 1) {
         for (std::int64_t column = first_column; column <= last_column; column += 1) {
-            const float far = std::hypot(((static_cast<float>(column) + 0.5F) * scatter.cell) - x,
-                                         ((static_cast<float>(row) + 0.5F) * scatter.cell) - y);
+            const float far = apart(scatter, ((static_cast<float>(column) + 0.5F) * scatter.cell) - x,
+                                    ((static_cast<float>(row) + 0.5F) * scatter.cell) - y);
             const auto at = std::make_pair(column, row);
             if (far <= scatter.reach && std::find(laid.begin(), laid.end(), at) == laid.end()) {
                 wanted.emplace_back(far, at);
@@ -278,9 +325,18 @@ void lay(ecs::World& world) {
         if (at == nullptr || sower.total <= 0.0F) {
             continue;
         }
-        const float x = at->x;
-        const float y = at->y;
-        if (sower.scatter->at_target && !has_squares(world, sower.tag)) {
+        // On a plane at a distance, around where that plane is seen.
+        const float x = at->x * sower.scatter->parallax;
+        const float y = at->y * sower.scatter->parallax;
+        const bool laid = has_squares(world, sower.tag);
+        if (laid && sower.scatter->sown != sower.scatter->seed) {
+            // Another seed: another world, laid again from the next tick.
+            forget_all(world, sower.tag, fields.scatter);
+            sower.scatter->sown = sower.scatter->seed;
+            continue;
+        }
+        sower.scatter->sown = sower.scatter->seed;
+        if (sower.scatter->at_target && !laid) {
             start_at(world, sower, x, y);
         }
         forget_far(world, sower, x, y);
