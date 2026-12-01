@@ -175,6 +175,7 @@
       "to_space",
       "planet_landed",
       "planet_left",
+      "flies_away",
       "wandering_hole_absorbed",
       "wandering_hole_2_absorbed"
     ],
@@ -420,6 +421,12 @@
       "space_field",
       "planet_t",
       "planet_near_t",
+      "orbit_zone",
+      "planet_left_watch",
+      "first_planet",
+      "first_blue_watch",
+      "blue_calls_watch",
+      "dust",
       "blue_cloud_0",
       "blue_cloud_1",
       "blue_cloud_2",
@@ -704,7 +711,9 @@
     "scenarios/wandering_hole_absorbed.json",
     "scenarios/blue_cloud_gathered.json",
     "scenarios/to_space.json",
-    "scenarios/planet_landing.json"
+    "scenarios/planet_landing.json",
+    "scenarios/to_space_away.json",
+    "scenarios/back_to_title.json"
   ],
   "start_scene": "title"
 }

@@ -1,12 +1,13 @@
 // Leaving the tutorial (D40): F9 skips to the departure; the jump held long throws him into
 // space; shown how to fly, he flies to the floating rock; flying learnt, he goes on to space: the
 // tutorial's planet is gone for good, the field is laid around him. He, his reserves, the camera
-// and the sky are the same (the tutorial's reserves, kept in flight, do not wear away).
+// and the sky are the same; he falls to what pulls him, the camera is free. Then he flies to the
+// first planet (D41): reaching its middle, he lands on it, and stays.
 {
   "schema_version": 1,
   "name": "to_space",
   "scene": "tutorial",
-  "ticks": 1900,
+  "ticks": 4400,
   "inputs": [
     { "tick": 30, "action": "skip_tutorial", "value": 1 },
     { "tick": 31, "action": "skip_tutorial", "value": 0 },
@@ -34,16 +35,28 @@
     { "tick": 1240, "action": "move_y", "value": -0.6 },
     { "tick": 1600, "action": "move_x", "value": 0 },
     { "tick": 1600, "action": "move_y", "value": 0 },
+    // In space: to the first planet, up and left, to its middle.
+    { "tick": 1900, "action": "move_x", "value": -0.832 },
+    { "tick": 1900, "action": "move_y", "value": -0.555 },
+    { "tick": 3700, "action": "move_x", "value": 0 },
+    { "tick": 3700, "action": "move_y", "value": 0 },
   ],
   "expect": [
     { "at": 1200, "check": "story.phase.Phase.current == 31" },
     { "at": 1200, "check": "to_space alive" },
-    "ground gone",
-    "story gone",
-    "space_field alive",
-    "matter.reserve.Reserve.drain == 0",  // the tutorial's (in flight, kept); space's own drain
-    "hero.transform2d.Position.x > 1000",  // where the tutorial left him; space's own starts at 0
-    "camera.camera2d.Camera.zoom == 1.35",
-    "space_field.scatter2d.Scatter.laid > 10",
+    { "at": 1900, "check": "story gone" },
+    { "at": 1900, "check": "space_field alive" },
+    { "at": 1900, "check": "hero.transform2d.Position.x > 1000" },  // where the tutorial left him
+    { "at": 1900, "check": "hero.gravity2d.Gravity.wells == true" },  // he falls to asteroids
+    { "at": 1900, "check": "camera.camera2d.CameraFollow.bounded == false" },
+    { "at": 1900, "check": "camera.camera2d.Camera.zoom == 1.35" },
+    { "at": 1900, "check": "space_field.scatter2d.Scatter.laid > 10" },
+    { "at": 1900, "check": "dust.particles2d.Emitter.rate == 7" },
+    // The first planet reached: its landing; he stays on it.
+    { "at": 3800, "check": "first_planet gone" },
+    { "at": 3800, "check": "blue_ore_0 alive" },
+    "hero.collision2d.Blocked.below == true",
+    "hero.transform2d.Position.x == 600",  // landed where the landing puts him
+    "blue_ore_0 alive",
   ],
 }

@@ -22,7 +22,8 @@
         },
         "sprite2d.Parallax": {
           "x": 0,
-          "y": 0
+          "y": 0,
+          "from_here": true
         },
         "transform2d.Scale": {
           "factor": 1
@@ -512,6 +513,10 @@
           "area_width": 1500,
           "area_height": 900,
           "max": 90
+        },
+        "scene_switch.Persistent": {},
+        "tag.Tag": {
+          "tag": "dust"
         }
       }
     },
@@ -11047,13 +11052,27 @@
     {
       "name": "planet_left_watch",
       "components": {
+        "tag.Tag": {
+          "tag": "planet_left_watch"
+        },
         "rules.Watch": {
           "source": "hero",
           "own": false,
           "field": "transform2d.Position.y",
-          "max": -2500,
+          "max": -1000000000.0,
           "action": "planet_left",
           "once": true
+        }
+      }
+    },
+    {
+      "name": "planet_left_armed",
+      "components": {
+        "rules.OnAction": {
+          "action": "take_off",
+          "source": "planet_left_watch",
+          "field": "rules.Watch.max",
+          "value": -2500
         }
       }
     },
@@ -11288,6 +11307,105 @@
           "at": 0.5,
           "volume": 0.6,
           "pitch_spread": 0.06
+        }
+      }
+    },
+    {
+      "name": "hero_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "hero",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "camera_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "camera",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "sky_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "sky",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "veil_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "veil",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "matter_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "matter",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "carbon_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "carbon",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "blue_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "blue",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "space_music_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "space_music",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "dust_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "dust",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
         }
       }
     }

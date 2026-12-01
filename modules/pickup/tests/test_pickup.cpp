@@ -5,6 +5,7 @@
 
 #include "mini_test.hpp"
 
+#include <cmath>
 #include <cstdint>
 
 namespace {
@@ -45,7 +46,7 @@ Entity spawn_collector(ge::app::App& app, float x, float y, float radius) {
 Entity spawn_pickup(ge::app::App& app, float x, float y, int value, std::uint32_t kind = 0) {
     const Entity entity = app.world().spawn();
     CHECK(app.world().insert(entity, transform2d::Position{x, y}));
-    CHECK(app.world().insert(entity, pickup::Pickup{kind, static_cast<float>(value), 8.0F}));
+    CHECK(app.world().insert(entity, pickup::Pickup{kind, static_cast<float>(value), 8.0F, 0.0F}));
     return entity;
 }
 
@@ -154,4 +155,23 @@ TEST_CASE("pickup: without a Reserve of its kind, a pickup only disappears") {
     CHECK(!app.world().is_alive(coin));
     CHECK(count(app, ship) == 1U);
     CHECK(stock(app) == 0);
+}
+
+TEST_CASE("pickup: one with a rate is taken little by little while touched, then goes") {
+    auto app = game();
+    const Entity ship = spawn_collector(app, 0.0F, 0.0F, 16.0F);
+    const Entity cloud = spawn_pickup(app, 5.0F, 0.0F, 6);
+    app.world().get<pickup::Pickup>(cloud)->rate = 6.0F; // a second to take it all
+    app.run_frames(30);
+    const float left = app.world().get<pickup::Pickup>(cloud)->value;
+    CHECK(std::abs(left - 3.0F) < 0.01F); // half of it in half a second
+    CHECK(count(app, ship) == 0U);
+    app.world().get<transform2d::Position>(ship)->x = 500.0F; // away: nothing more is taken
+    app.run_frames(30);
+    CHECK(app.world().get<pickup::Pickup>(cloud)->value == left);
+    app.world().get<transform2d::Position>(ship)->x = 0.0F;
+    app.run_frames(31);
+    CHECK(stock(app) == 6);
+    CHECK(count(app, ship) == 1U);
+    CHECK(!app.world().is_alive(cloud));
 }

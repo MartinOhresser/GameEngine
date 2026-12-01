@@ -2572,6 +2572,9 @@
             },
             "radius": {
               "type": "number"
+            },
+            "rate": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -7962,6 +7965,9 @@
                     "type": "number"
                   },
                   "radius": {
+                    "type": "number"
+                  },
+                  "rate": {
                     "type": "number"
                   }
                 },

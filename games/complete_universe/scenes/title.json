@@ -22,7 +22,8 @@
         },
         "sprite2d.Parallax": {
           "x": 0,
-          "y": 0
+          "y": 0,
+          "from_here": true
         },
         "transform2d.Scale": {
           "factor": 1

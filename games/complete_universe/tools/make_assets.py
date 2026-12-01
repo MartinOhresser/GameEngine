@@ -2585,7 +2585,8 @@ def sky_entity(coloured=False):
             "tag.Tag": {"tag": "sky"},
             "sprite2d.Sprite": {"atlas": "sky_colour" if coloured else "sky", "width": VIEW_W,
                                 "height": VIEW_H, "layer": LAYERS["sky"], "unlit": True},
-            "sprite2d.Parallax": {"x": 0, "y": 0}, "transform2d.Scale": {"factor": 1}}),
+            "sprite2d.Parallax": {"x": 0, "y": 0, "from_here": True},
+            "transform2d.Scale": {"factor": 1}}),
         # The camera going back (the voyage), the sky grows with it: it always covers the screen.
         bind("sky_covers", "camera", "camera2d.Camera.zoom", "transform2d.Scale.factor",
              0.9, ZOOM, ZOOM / 0.9, 1.0, 1, onto="sky"),
@@ -4309,6 +4310,7 @@ ASTEROIDS = [("asteroid", (2200, -1000), 360, 11), ("asteroid_2", (3800, 300), 2
              ("asteroid_3", (5200, -1600), 420, 13), ("asteroid_4", (1200, -2600), 180, 14)]
 SPACE_SEED = 2026  # the field of space (scatter2d): another each voyage, later
 BLUE_CLOUD_AMOUNT = 8
+BLUE_CLOUD_RATE = 4  # a second, while he is in it: two seconds to drain one
 BLUE_CRYSTAL_AMOUNT = 6  # what one blue crystal holds
 BLUE = (90, 150, 255)  # the first colour he meets: visible before he has the Blue (D37)
 
@@ -4343,7 +4345,7 @@ SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
 # a scene's entity named like one kept is not made, the kept one stands in for it; played on its
 # own (the scenarios), the scene has its own.
 KEPT = ["hero", "camera", "sky", "veil", "matter", "carbon", "blue", "space_music",
-        "space_field", "first_blue_watch", "blue_calls_watch"]
+        "space_field", "first_blue_watch", "blue_calls_watch", "dust"]
 SPACE_FIELD_TAG = "space_field"
 SPACE_ZOOM = 0.9 * ZOOM  # the camera in space, a little back
 SPACE_ZOOM_AT = 420  # ... reached this long after the orbit, before he can be sent to space
@@ -4354,8 +4356,9 @@ SKY_DRIFT = 0.006
 # The field (scatter2d, D40): squares of FIELD_CELL around him, laid within FIELD_REACH, forgotten
 # beyond FIELD_FORGET (a square found again is laid anew: going back does not bring back what
 # was left); nothing within FIELD_CLEAR of where he comes in (the hand-placed ones are there).
-FIELD_CELL, FIELD_REACH, FIELD_FORGET, FIELD_CHANCE = 2400, 7000, 10000, 0.55
-FIELD_CLEAR = 3000
+# (Denser after Martin's tests of 1 December 2026: about one thing every 1 900 units.)
+FIELD_CELL, FIELD_REACH, FIELD_FORGET, FIELD_CHANCE = 1800, 6000, 9000, 0.7
+FIELD_CLEAR = 2200
 # What it lays: (prefab, radius of its ground, blue crystals, weight); a round planet, rarely.
 ASTEROID_KINDS = [("asteroid_small", 180, 0, 3), ("asteroid_medium", 300, 0, 3),
                   ("asteroid_medium_blue", 300, 4, 2), ("asteroid_big", 420, 0, 2),
@@ -4368,11 +4371,21 @@ NEAR_CLOUDS = [(-120, -1300), (900, 700), (-1600, -400)]
 
 
 def kept(made):
-    """The entities of KEPT stay when the scene changes (from the tutorial to space)."""
+    """The entities of KEPT stay when the scene changes (from the tutorial to space, to a planet
+    and back), not when the game goes back to its title: then they are let go (keep off)."""
     for item in made:
         if item.get("name") in KEPT:
             item["components"]["scene_switch.Persistent"] = {}
+            item["components"].setdefault("tag.Tag", {"tag": item["name"]})
+    names = {item.get("name") for item in made}
+    made += [on(f"{name}_let_go", "to_title", item_tag(made, name),
+                "scene_switch.Persistent.keep", 0)
+             for name in KEPT if name in names and f"{name}_let_go" not in names]
     return made
+
+
+def item_tag(made, name):
+    return next(item for item in made if item.get("name") == name)["components"]["tag.Tag"]["tag"]
 
 
 def set_near_him(at):
@@ -4461,7 +4474,14 @@ def blue_cloud_prefab():
         "transform2d.Rotation": {},
         "light2d.Light": {"radius": 260, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2],
                           "intensity": 0.45},
-        "pickup.Pickup": {"kind": "blue", "value": BLUE_CLOUD_AMOUNT, "radius": 130},
+        # Drained little by little as he goes through it (Martin, 1 December 2026): it shrinks with
+        # what is left.
+        "pickup.Pickup": {"kind": "blue", "value": BLUE_CLOUD_AMOUNT, "radius": 150,
+                          "rate": BLUE_CLOUD_RATE},
+        "transform2d.Scale": {"factor": 1},
+        "bind.Bind": {"source": "pickup.Pickup.value", "target": "transform2d.Scale.factor",
+                      "low": 0, "high": BLUE_CLOUD_AMOUNT, "out_low": 0.1, "out_high": 1,
+                      "power": 0.7},
         "scatter2d.Placed": {"room": 260}}}
 
 
@@ -4494,6 +4514,17 @@ SPACE_PREFABS = ([asteroid_prefab(name, radius, crystals) for name, radius, crys
                   ASTEROID_KINDS] + [blue_cloud_prefab()] +
                  [planet_far_prefab(*kind[:3]) for kind in PLANET_KINDS])
 PREFAB_LIST += SPACE_PREFABS
+
+
+FIRST_PLANET = (-4500, -3000)  # up and left: away from the first asteroids
+
+
+def first_planet():
+    """The first planet he sees, set by hand beyond the first asteroids: one with blue ore."""
+    return [{"name": "first_planet", "prefab": "planet_far_blue", "components": {
+                "tag.Tag": {"tag": "first_planet"}, **set_near_him(FIRST_PLANET),
+                "scatter2d.Placed": {"scatter": SPACE_FIELD_TAG, "room": PLANET_DISC / 2 + 300}}},
+            stays_there("first_planet")]
 
 
 def space_field(first=True):
@@ -4631,18 +4662,19 @@ def flying():
           ("collision2d.Body.local", 0)]
 
 
-def flies_again():
-    """Back in space from a planet: he flies (and his reserves no longer wear away); the camera
-    goes back a little, free."""
+def flies_again(first):
+    """In space he flies (as the tutorial leaves him, or back from a planet), his reserves no
+    longer wear away, the camera is free (and back from a planet goes back a little)."""
     made = [at_start(f"flies_{index}", "hero", field, value)
             for index, (field, value) in enumerate(flying())]
     made += [at_start(f"{kind}_kept_in_space", kind, "reserve.Reserve.drain", 0)
              for kind in ("matter", "carbon")]
-    return made + [
-        at_start("camera_free", "camera", "camera2d.CameraFollow.bounded", 0),
-        at_start("camera_soft", "camera", "camera2d.CameraFollow.stiffness", 0.06),
-        track("camera_backs", "camera", "camera2d.Camera.zoom", [(0, ZOOM), (120, SPACE_ZOOM)],
-              let_go=True)]
+    made += [at_start("camera_free", "camera", "camera2d.CameraFollow.bounded", 0),
+             at_start("camera_soft", "camera", "camera2d.CameraFollow.stiffness", 0.06)]
+    if not first:
+        made.append(track("camera_backs", "camera", "camera2d.Camera.zoom",
+                          [(0, ZOOM), (120, SPACE_ZOOM)], let_go=True))
+    return made
 
 
 def wandering_holes():
@@ -4767,7 +4799,8 @@ def space_kit():
     for item in kit:
         if item["name"] == "kit":
             item["components"]["loadout.Kit"]["unlocked"] = ["black", "white"]
-    return (sky + [space_hero(), camera_made] + hero_clips() + hero_trail() + kit +
+    dust = next(item for item in scenery(GROUND_Y) if item["name"] == "dust")
+    return (sky + [dust, space_hero(), camera_made] + hero_clips() + hero_trail() + kit +
             inventory() + jump_hole() +
             # The jump at rest (the departure's clock stopped).
             [entity("hold", HOLD_OFF, 0, {"tag.Tag": {"tag": "hold"}})] +
@@ -4813,8 +4846,8 @@ def space(first=True):
     """Space (D40): the field laid as he goes, the black holes that wander, the blue matter and
     the light it calls; he lands on what pulls him and leaves it with a full jump. Not first
     (the voyage, back from a planet, D41): another place, nothing set by hand; he flies again."""
-    made = (space_kit() + space_drifts() + space_pull() + space_field(first) +
-            (wandering_holes() + blue_call() if first else blue_called() + flies_again()) +
+    made = (space_kit() + space_drifts() + space_pull() + space_field(first) + flies_again(first) +
+            (wandering_holes() + blue_call() + first_planet() if first else blue_called()) +
             asteroid_rules())
     # On a round world, a point to start again from: each time he lands.
     for item in made:
@@ -4824,10 +4857,27 @@ def space(first=True):
     return kept(made)
 
 
+TUTORIAL_ZONE = 3000  # flying farther than this from the floating rock: he goes on, to space
+
+
 def to_space():
     """Flying learnt, its texts gone: he leaves the tutorial for space (D40). The planet and its
-    planes stay behind for good; he, his reserves, the camera and the sky go on."""
-    return [
+    planes stay behind for good; he, his reserves, the camera and the sky go on. He goes too if
+    he flies away instead of to the floating rock."""
+    zone = entity("orbit_zone", 0, 0, {
+        "tag.Tag": {"tag": "orbit_zone"},
+        "follow2d.Follow": {"target": "platform", "stiffness": 1},
+        "collision2d.Collider": {"width": TUTORIAL_ZONE * 2, "height": TUTORIAL_ZONE * 2,
+                                 "layer": ["rock"], "mask": ["hero"]},
+        "collision2d.Contacts": {}})
+    away = {"name": "orbit_zone_watch", "components": {
+        "rules.Watch": {"source": "orbit_zone", "own": False,
+                        "field": "collision2d.Contacts.count", "max": 0, "action": "flies_away",
+                        "once": True},
+        "phase.ActiveIn": {"phases": ["orbit_test"]}, "transform2d.Disabled": {}}}
+    return [zone, away,
+        {"name": "to_space_away", "components": {"rules.Press": {
+            "start": "flies_away", "action": "to_space", "value": 1, "ticks": 2}}},
         entity("to_space", 0, 0, {"scene_switch.GoToScene": {
             "scene": "space", "use_action": True, "action": "to_space"}}),
         {"name": "to_space_press", "components": {"rules.Press": {
@@ -5342,7 +5392,7 @@ for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
     if _action not in ACTIONS:
         ACTIONS.append(_action)
 ACTIONS += ["lands", "leaves", "first_blue", "blue_calls", "to_space", "planet_landed",
-            "planet_left"] + [f"{tag}_absorbed" for tag, *_ in WANDERING_HOLES]  # on an asteroid, and away from it (phase 3)
+            "planet_left", "flies_away"] + [f"{tag}_absorbed" for tag, *_ in WANDERING_HOLES]  # on an asteroid, and away from it (phase 3)
 TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gathers", "jump_gathers",
         "black_shines", "white_shines", "harvest_shines", "walk_shines", "jump_shines",
         *[f"text_{step}_{part}" for step in TEXTS for part in ("title", "line")],
@@ -5360,7 +5410,8 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "resume_cover", "skip_cover", *[f"setting_{key}" for key, *_ in OPTIONS], "music", "ambience",
         *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums", "space_music"]
 TAGS += ["blue", "blue_bubble", "observatory", "blue_guide", SPACE_FIELD_TAG, "planet_t",
-         "planet_near_t"]
+         "planet_near_t", "orbit_zone", "planet_left_watch", "first_planet"]
+TAGS += [name for name in KEPT if name not in TAGS]
 TAGS += ([f"blue_cloud_{index}" for index in range(len(NEAR_CLOUDS))] +
          [tag for tag, *_ in ASTEROIDS] + [tag for tag, *_ in WANDERING_HOLES])
 TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
@@ -5378,7 +5429,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing"]
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "to_space_away", "back_to_title"]
 
 
 # A planet's scene (D41): a flat ground, wide, to dig; matter and carbon in it, blue ore when it
@@ -5548,9 +5599,12 @@ def leaves_planet():
     return [
         on("planet_throws", "take_off", "hero", "gravity2d.Gravity.y", -700),
         on("planet_sky_opens", "take_off", "camera", "camera2d.CameraFollow.bound_top", -100000),
-        {"name": "planet_left_watch", "components": {"rules.Watch": {
-            "source": "hero", "own": False, "field": "transform2d.Position.y",
-            "max": PLANET_LEAVE_Y, "action": "planet_left", "once": True}}},
+        {"name": "planet_left_watch", "components": {
+            "tag.Tag": {"tag": "planet_left_watch"},
+            "rules.Watch": {"source": "hero", "own": False, "field": "transform2d.Position.y",
+                            "max": -1e9, "action": "planet_left", "once": True}}},
+        on("planet_left_armed", "take_off", "planet_left_watch", "rules.Watch.max",
+           PLANET_LEAVE_Y),
         entity("to_voyage", 0, 0, {"scene_switch.GoToScene": {
             "scene": "voyage", "use_action": True, "action": "planet_left"}}),
     ]

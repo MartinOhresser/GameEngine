@@ -17,22 +17,23 @@
     },
     {
       "name": "Pickup",
-      "description": "Can be collected: value goes to the Reserve of kind (nothing when the game keeps none of that kind: the Pickup only disappears). Touching means the distance between the two Positions is at most the sum of both radii.",
+      "description": "Can be collected: value goes to the Reserve of kind (nothing when the game keeps none of that kind: the Pickup only disappears). Touching means the distance between the two Positions is at most the sum of both radii. With rate above 0, it is taken little by little: rate a second while it is touched, its value going down (a cloud drained, a fountain that refills a flask), until nothing is left; then it is counted and disappears.",
       "replicable": true,
       "fields": [
         { "name": "kind", "type": "u32", "default": 0, "ref": "resource" },
         { "name": "value", "type": "f32", "default": 1 },
-        { "name": "radius", "type": "f32", "default": 8 }
+        { "name": "radius", "type": "f32", "default": 8 },
+        { "name": "rate", "type": "f32", "default": 0 }
       ]
     }
   ],
   "systems": [
     {
       "name": "collect",
-      "description": "Gives the value of every touched Pickup to the Reserve of its kind, counts it on the Collector and removes the Pickup. A Pickup touched by several Collectors goes to the first one.",
+      "description": "Gives the value of every touched Pickup to the Reserve of its kind (rate a second for one taken little by little), counts it on the Collector and removes the Pickup once it is all taken. A Pickup touched by several Collectors goes to the first one.",
       "stage": "FixedUpdate",
       "reads": ["Pickup", "transform2d.Position"],
-      "writes": ["Collector", "reserve.Reserve"],
+      "writes": ["Collector", "Pickup", "reserve.Reserve"],
       "after": ["transform2d.integrate"]
     }
   ]
