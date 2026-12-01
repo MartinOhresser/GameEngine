@@ -4174,7 +4174,8 @@
         "follow2d.Follow": {
           "target": "hero",
           "offset_y": -78,
-          "stiffness": 1
+          "stiffness": 1,
+          "turned": true
         },
         "reserve.Drain": {
           "kind": "matter",
