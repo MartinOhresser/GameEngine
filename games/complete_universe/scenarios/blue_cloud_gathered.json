@@ -1,6 +1,7 @@
-// Blue matter (D37): in space, he flies up to the nearest cloud of blue matter and gathers it as
-// he goes through: it is gone, and the blue reserve holds what it held. The first blue he
-// gathers, his inventory opens a moment on its new bubble (a new matter), then closes.
+// Blue matter (D37): in space, he flies up to the nearest cloud of blue matter and stops in it:
+// he drains it little by little (Martin, 1 December 2026), it shrinks, and once empty it is
+// gone; the blue reserve holds what it held. The first blue he gathers, his inventory opens a
+// moment on its new bubble (a new matter), then closes.
 {
   "schema_version": 1,
   "name": "blue_cloud_gathered",
@@ -9,13 +10,16 @@
   "inputs": [
     { "tick": 10, "action": "move_y", "value": -1 },
     { "tick": 10, "action": "move_x", "value": -0.07 },
-    { "tick": 560, "action": "move_y", "value": 0 },
-    { "tick": 560, "action": "move_x", "value": 0 },
+    { "tick": 296, "action": "move_y", "value": 0 },
+    { "tick": 296, "action": "move_x", "value": 0 },
   ],
   "expect": [
     { "at": 10, "check": "blue.reserve.Reserve.amount == 0" },
-    { "at": 400, "check": "blue.reserve.Reserve.amount == 8" },
-        { "at": 450, "check": "inventory.toggle.Toggle.on == true" },  // shown a moment
+    { "at": 400, "check": "blue.reserve.Reserve.amount > 1" },  // taken little by little
+    { "at": 400, "check": "blue.reserve.Reserve.amount < 7" },
+    { "at": 400, "check": "blue_cloud_0.transform2d.Scale.factor < 0.9" },  // it shrinks
+    { "at": 450, "check": "inventory.toggle.Toggle.on == true" },  // shown a moment
+    { "at": 700, "check": "blue.reserve.Reserve.amount > 7.99" },
     "blue_cloud_0 gone",
     "blue_cloud_1 alive",
     "inventory.toggle.Toggle.on == false",

@@ -1,0 +1,19 @@
+// Back to the title from space (pause, "back to title"): what was kept from scene to scene (he,
+// the camera, the sky, his reserves, the field) is let go; the title is the title's alone.
+{
+  "schema_version": 1,
+  "name": "back_to_title",
+  "scene": "space",
+  "ticks": 200,
+  "inputs": [
+    { "tick": 60, "action": "to_title", "value": 1 },
+    { "tick": 61, "action": "to_title", "value": 0 },
+  ],
+  "expect": [
+    { "at": 50, "check": "space_field alive" },
+    "space_field gone",
+    "matter gone",
+    "hero gone",
+    "dust gone",
+  ],
+}

@@ -22,7 +22,8 @@
         },
         "sprite2d.Parallax": {
           "x": 0,
-          "y": 0
+          "y": 0,
+          "from_here": true
         },
         "transform2d.Scale": {
           "factor": 1
@@ -69,6 +70,45 @@
           "y": 0.06
         },
         "scene_switch.Persistent": {}
+      }
+    },
+    {
+      "name": "dust",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "follow2d.Follow": {
+          "target": "camera",
+          "stiffness": 1
+        },
+        "particles2d.Emitter": {
+          "rate": 7,
+          "lifetime": 9,
+          "lifetime_spread": 3,
+          "speed": 8,
+          "speed_spread": 6,
+          "spread": 360,
+          "wander": 10,
+          "size": 4,
+          "end_size": 2,
+          "red": 220,
+          "green": 225,
+          "blue": 235,
+          "alpha": 170,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 30,
+          "area_width": 1500,
+          "area_height": 900,
+          "max": 90
+        },
+        "scene_switch.Persistent": {},
+        "tag.Tag": {
+          "tag": "dust"
+        }
       }
     },
     {
@@ -7189,11 +7229,11 @@
         },
         "scatter2d.Scatter": {
           "target": "hero",
-          "cell": 2400,
-          "reach": 7000,
-          "forget": 10000,
-          "chance": 0.55,
-          "clear": 3000,
+          "cell": 1800,
+          "reach": 6000,
+          "forget": 9000,
+          "chance": 0.7,
+          "clear": 2200,
           "at_target": true,
           "seed": 2026
         },
@@ -7557,6 +7597,390 @@
           "v1": 1,
           "t2": 3,
           "v2": 0,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_0",
+      "components": {
+        "tween2d.Track": {
+          "field": "gravity2d.Gravity.x",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 1,
+          "v1": 0,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_1",
+      "components": {
+        "tween2d.Track": {
+          "field": "gravity2d.Gravity.y",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 1,
+          "v1": 0,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_2",
+      "components": {
+        "tween2d.Track": {
+          "field": "gravity2d.Gravity.wells",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 1,
+          "t1": 1,
+          "v1": 1,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_3",
+      "components": {
+        "tween2d.Track": {
+          "field": "gravity2d.Gravity.orient",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 1,
+          "t1": 1,
+          "v1": 1,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_4",
+      "components": {
+        "tween2d.Track": {
+          "field": "gravity2d.Gravity.turn",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 120,
+          "t1": 1,
+          "v1": 120,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_5",
+      "components": {
+        "tween2d.Track": {
+          "field": "collision2d.Collider.width",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 40,
+          "t1": 1,
+          "v1": 40,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_6",
+      "components": {
+        "tween2d.Track": {
+          "field": "collision2d.Collider.height",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 40,
+          "t1": 1,
+          "v1": 40,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_7",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.pivot_y",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0.671875,
+          "t1": 1,
+          "v1": 0.671875,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_8",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Animator.set",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 1,
+          "t1": 1,
+          "v1": 1,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_9",
+      "components": {
+        "tween2d.Track": {
+          "field": "action_control.Controlled.horizontal",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 1,
+          "t1": 1,
+          "v1": 1,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_10",
+      "components": {
+        "tween2d.Track": {
+          "field": "action_control.Controlled.vertical",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 1,
+          "t1": 1,
+          "v1": 1,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_11",
+      "components": {
+        "tween2d.Track": {
+          "field": "action_control.Controlled.local",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 1,
+          "v1": 0,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_12",
+      "components": {
+        "tween2d.Track": {
+          "field": "action_control.Controlled.speed",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 220,
+          "t1": 1,
+          "v1": 220,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_13",
+      "components": {
+        "tween2d.Track": {
+          "field": "action_control.Controlled.acceleration",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 260,
+          "t1": 1,
+          "v1": 260,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_14",
+      "components": {
+        "tween2d.Track": {
+          "field": "action_control.Controlled.braking",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 70,
+          "t1": 1,
+          "v1": 70,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_15",
+      "components": {
+        "tween2d.Track": {
+          "field": "action_control.Controlled.action_x",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 1,
+          "v1": 0,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_16",
+      "components": {
+        "tween2d.Track": {
+          "field": "action_control.Controlled.action_y",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 1,
+          "t1": 1,
+          "v1": 1,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_17",
+      "components": {
+        "tween2d.Track": {
+          "field": "jump.Jumper.action",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 14,
+          "t1": 1,
+          "v1": 14,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_18",
+      "components": {
+        "tween2d.Track": {
+          "field": "jump.Jumper.local",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 1,
+          "v1": 0,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "flies_19",
+      "components": {
+        "tween2d.Track": {
+          "field": "collision2d.Body.local",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 1,
+          "v1": 0,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "matter_kept_in_space",
+      "components": {
+        "tween2d.Track": {
+          "field": "reserve.Reserve.drain",
+          "onto": "matter",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 1,
+          "v1": 0,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "carbon_kept_in_space",
+      "components": {
+        "tween2d.Track": {
+          "field": "reserve.Reserve.drain",
+          "onto": "carbon",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 1,
+          "v1": 0,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "camera_free",
+      "components": {
+        "tween2d.Track": {
+          "field": "camera2d.CameraFollow.bounded",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 1,
+          "v1": 0,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "camera_soft",
+      "components": {
+        "tween2d.Track": {
+          "field": "camera2d.CameraFollow.stiffness",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0.06,
+          "t1": 1,
+          "v1": 0.06,
           "let_go": true
         }
       }
@@ -8004,7 +8428,10 @@
           "action": "first_blue",
           "once": true
         },
-        "scene_switch.Persistent": {}
+        "scene_switch.Persistent": {},
+        "tag.Tag": {
+          "tag": "first_blue_watch"
+        }
       }
     },
     {
@@ -8018,7 +8445,10 @@
           "action": "blue_calls",
           "once": true
         },
-        "scene_switch.Persistent": {}
+        "scene_switch.Persistent": {},
+        "tag.Tag": {
+          "tag": "blue_calls_watch"
+        }
       }
     },
     {
@@ -8213,6 +8643,47 @@
           "source": "blue_guide",
           "field": "particles2d.Emitter.rate",
           "value": 14
+        }
+      }
+    },
+    {
+      "name": "first_planet",
+      "prefab": "planet_far_blue",
+      "components": {
+        "tag.Tag": {
+          "tag": "first_planet"
+        },
+        "transform2d.Position": {
+          "x": -4500,
+          "y": -3000
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": -4500,
+          "offset_y": -3000,
+          "stiffness": 1
+        },
+        "scatter2d.Placed": {
+          "scatter": "space_field",
+          "room": 1850.0
+        }
+      }
+    },
+    {
+      "name": "first_planet_set",
+      "components": {
+        "tween2d.Track": {
+          "field": "follow2d.Follow.stiffness",
+          "onto": "first_planet",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 1,
+          "t1": 2,
+          "v1": 1,
+          "t2": 3,
+          "v2": 0,
+          "let_go": true
         }
       }
     },
@@ -8461,6 +8932,127 @@
       }
     },
     {
+      "name": "hero_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "hero",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "camera_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "camera",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "sky_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "sky",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "veil_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "veil",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "matter_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "matter",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "carbon_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "carbon",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "blue_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "blue",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "space_field_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "space_field",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "first_blue_watch_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "first_blue_watch",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "blue_calls_watch_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "blue_calls_watch",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "dust_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "dust",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
       "name": "space_music",
       "components": {
         "tag.Tag": {
@@ -8677,6 +9269,17 @@
           "at": 0.5,
           "volume": 0.6,
           "pitch_spread": 0.06
+        }
+      }
+    },
+    {
+      "name": "space_music_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "space_music",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
         }
       }
     }

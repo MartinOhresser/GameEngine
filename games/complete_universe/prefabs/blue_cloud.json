@@ -27,7 +27,20 @@
     "pickup.Pickup": {
       "kind": "blue",
       "value": 8,
-      "radius": 130
+      "radius": 150,
+      "rate": 4
+    },
+    "transform2d.Scale": {
+      "factor": 1
+    },
+    "bind.Bind": {
+      "source": "pickup.Pickup.value",
+      "target": "transform2d.Scale.factor",
+      "low": 0,
+      "high": 8,
+      "out_low": 0.1,
+      "out_high": 1,
+      "power": 0.7
     },
     "scatter2d.Placed": {
       "room": 260

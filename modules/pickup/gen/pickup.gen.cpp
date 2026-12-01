@@ -72,6 +72,8 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.value = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "radius") {
             component.radius = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "rate") {
+            component.rate = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -91,6 +93,9 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "radius") {
         return ::ge::app::Scalar{static_cast<double>(component->radius)};
+    }
+    if (field == "rate") {
+        return ::ge::app::Scalar{static_cast<double>(component->rate)};
     }
     return std::nullopt;
 }
@@ -114,15 +119,19 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->radius = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "rate") {
+        component->rate = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 3> component_1_fields{{{"kind", "u32", "resource", false}, {"value", "f32", "", false}, {"radius", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 4> component_1_fields{{{"kind", "u32", "resource", false}, {"value", "f32", "", false}, {"radius", "f32", "", false}, {"rate", "f32", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Collector", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Pickup", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"pickup.Pickup", "transform2d.Position"};
-constexpr std::array<std::string_view, 2> system_0_writes{"pickup.Collector", "reserve.Reserve"};
+constexpr std::array<std::string_view, 3> system_0_writes{"pickup.Collector", "pickup.Pickup", "reserve.Reserve"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"pickup.collect", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 
 constexpr std::array<std::string_view, 2> depends{"transform2d", "reserve"};

@@ -24,22 +24,24 @@ struct Collector {
     [[nodiscard]] friend bool operator==(const Collector&, const Collector&) = default;
 };
 
-/// Can be collected: value goes to the Reserve of kind (nothing when the game keeps none of that kind: the Pickup only disappears). Touching means the distance between the two Positions is at most the sum of both radii.
+/// Can be collected: value goes to the Reserve of kind (nothing when the game keeps none of that kind: the Pickup only disappears). Touching means the distance between the two Positions is at most the sum of both radii. With rate above 0, it is taken little by little: rate a second while it is touched, its value going down (a cloud drained, a fountain that refills a flask), until nothing is left; then it is counted and disappears.
 struct Pickup {
     std::uint32_t kind = 0U;
     float value = 1.0F;
     float radius = 8.0F;
+    float rate = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(kind);
         hasher.add(value);
         hasher.add(radius);
+        hasher.add(rate);
     }
 
     [[nodiscard]] friend bool operator==(const Pickup&, const Pickup&) = default;
 };
 
-/// Gives the value of every touched Pickup to the Reserve of its kind, counts it on the Collector and removes the Pickup. A Pickup touched by several Collectors goes to the first one.
+/// Gives the value of every touched Pickup to the Reserve of its kind (rate a second for one taken little by little), counts it on the Collector and removes the Pickup once it is all taken. A Pickup touched by several Collectors goes to the first one.
 /// Runs in FixedUpdate.
 void collect(::ge::ecs::World& world);
 
