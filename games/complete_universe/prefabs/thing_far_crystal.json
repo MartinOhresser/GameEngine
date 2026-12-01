@@ -3,6 +3,14 @@
   "schema_version": 1,
   "name": "thing_far_crystal",
   "components": {
+    "tween2d.Track": {
+      "field": "sprite2d.Sprite.alpha",
+      "keys": 2,
+      "t0": 0,
+      "v0": 0,
+      "t1": 60,
+      "v1": 255
+    },
     "sprite2d.Sprite": {
       "atlas": "prop_crystal",
       "width": 600,
@@ -12,7 +20,8 @@
       "unlit": true,
       "red": 135,
       "green": 135,
-      "blue": 141
+      "blue": 141,
+      "alpha": 0
     },
     "sprite2d.Parallax": {
       "x": 0.16,

@@ -85,12 +85,19 @@ struct Grid {
         return inside(column, row) && solid[index(column, row)] != 0U;
     }
 
-    /// The column, brought inside the grid when the ground goes on past its edges.
+    /// How far past its left and right edges a ground that goes on is taken to go on: enough for
+    /// its smoothing (and a drawing's), no more (beyond, other grids hold the ground).
+    static constexpr std::int64_t continued_cells = 8;
+
+    /// The column, brought inside the grid when the ground goes on past its edges and it is just
+    /// past them (further, it stays outside: nothing is there).
     [[nodiscard]] std::int64_t continued(std::int64_t column) const noexcept {
-        if (!edges_continue || columns == 0U) {
+        const auto last = static_cast<std::int64_t>(columns) - 1;
+        if (!edges_continue || columns == 0U || column < -continued_cells ||
+            column > last + continued_cells) {
             return column;
         }
-        return std::clamp<std::int64_t>(column, 0, static_cast<std::int64_t>(columns) - 1);
+        return std::clamp<std::int64_t>(column, 0, last);
     }
 
     /// Whether the cell is solid as smoothing sees it: past the left and right edges of a ground

@@ -8,6 +8,14 @@
       "ticks_per_frame": 5,
       "looping": true
     },
+    "tween2d.Track": {
+      "field": "sprite2d.Sprite.alpha",
+      "keys": 2,
+      "t0": 0,
+      "v0": 0,
+      "t1": 60,
+      "v1": 255
+    },
     "sprite2d.Sprite": {
       "atlas": "waterfall",
       "width": 60.0,
@@ -17,7 +25,8 @@
       "unlit": true,
       "red": 190,
       "green": 196,
-      "blue": 206
+      "blue": 206,
+      "alpha": 0
     },
     "sprite2d.Parallax": {
       "x": 0.4,
@@ -48,7 +57,16 @@
           "unlit": true,
           "red": 96,
           "green": 96,
-          "blue": 102
+          "blue": 102,
+          "alpha": 0
+        },
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 60,
+          "v1": 255
         },
         "sprite2d.Parallax": {
           "x": 0.4,

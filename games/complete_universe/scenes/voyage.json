@@ -7776,6 +7776,38 @@
       }
     },
     {
+      "name": "space_field_again",
+      "components": {
+        "tween2d.Track": {
+          "field": "scatter2d.Scatter.chance",
+          "onto": "space_field",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0.7,
+          "t1": 1,
+          "v1": 0.7,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "planet_field_again",
+      "components": {
+        "tween2d.Track": {
+          "field": "scatter2d.Scatter.chance",
+          "onto": "planet_field",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0.9,
+          "t1": 1,
+          "v1": 0.9,
+          "let_go": true
+        }
+      }
+    },
+    {
       "name": "observatory",
       "components": {
         "transform2d.Position": {
@@ -8310,6 +8342,28 @@
           "source": "planet_rich",
           "field": "rules.Number.value",
           "value": 1
+        }
+      }
+    },
+    {
+      "name": "space_field_stops",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_entry",
+          "source": "space_field",
+          "field": "scatter2d.Scatter.chance",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_field_stops",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_entry",
+          "source": "planet_field",
+          "field": "scatter2d.Scatter.chance",
+          "value": 0
         }
       }
     },

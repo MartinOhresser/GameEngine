@@ -8,6 +8,14 @@
       "ticks_per_frame": 14,
       "looping": true
     },
+    "tween2d.Track": {
+      "field": "sprite2d.Sprite.alpha",
+      "keys": 2,
+      "t0": 0,
+      "v0": 0,
+      "t1": 60,
+      "v1": 255
+    },
     "sprite2d.Sprite": {
       "atlas": "geyser",
       "width": 90.0,
@@ -17,7 +25,8 @@
       "unlit": true,
       "red": 200,
       "green": 204,
-      "blue": 212
+      "blue": 212,
+      "alpha": 0
     },
     "sprite2d.Parallax": {
       "x": 0.4,

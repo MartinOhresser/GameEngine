@@ -3,6 +3,14 @@
   "schema_version": 1,
   "name": "thing_mid_pines",
   "components": {
+    "tween2d.Track": {
+      "field": "sprite2d.Sprite.alpha",
+      "keys": 2,
+      "t0": 0,
+      "v0": 0,
+      "t1": 60,
+      "v1": 255
+    },
     "sprite2d.Sprite": {
       "atlas": "prop_tree",
       "width": 200,
@@ -12,7 +20,8 @@
       "unlit": true,
       "red": 96,
       "green": 96,
-      "blue": 102
+      "blue": 102,
+      "alpha": 0
     },
     "sprite2d.Parallax": {
       "x": 0.4,

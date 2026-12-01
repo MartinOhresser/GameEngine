@@ -267,6 +267,7 @@ TEST_CASE("scatter2d: another seed lays another world in place of the first") {
         same = again[i].x == first[i].x && again[i].y == first[i].y;
     }
     CHECK(!same);
+    CHECK(again.size() <= first.size() + 4U); // the first world is gone, not kept beside it
     CHECK(world.app.world().get<scatter2d::Scatter>(world.sower)->sown == 8U);
 }
 

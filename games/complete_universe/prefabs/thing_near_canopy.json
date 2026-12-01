@@ -3,6 +3,14 @@
   "schema_version": 1,
   "name": "thing_near_canopy",
   "components": {
+    "tween2d.Track": {
+      "field": "sprite2d.Sprite.alpha",
+      "keys": 2,
+      "t0": 0,
+      "v0": 0,
+      "t1": 60,
+      "v1": 255
+    },
     "sprite2d.Sprite": {
       "atlas": "prop_tree",
       "width": 300,
@@ -12,7 +20,8 @@
       "unlit": true,
       "red": 56,
       "green": 56,
-      "blue": 62
+      "blue": 62,
+      "alpha": 0
     },
     "sprite2d.Parallax": {
       "x": 0.72,

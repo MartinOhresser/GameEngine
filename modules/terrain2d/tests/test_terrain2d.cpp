@@ -629,3 +629,22 @@ TEST_CASE("terrain2d: a Liquid fills the hollows under its level, and what is du
     CHECK(app.world().get<transform2d::Velocity>(swimmer)->x < 100.0F);
     CHECK(app.world().get<transform2d::Velocity>(swimmer)->y < 0.0F);
 }
+
+TEST_CASE("terrain2d: a ground that goes on past its edges does not stop what is far beyond them") {
+    ge::app::App app = game();
+    terrain2d::Terrain made;
+    made.columns = 40U;
+    made.rows = 60U;
+    made.cell = 8.0F;
+    made.world = true;
+    made.surface = 20.0F;
+    made.smooth = 2U;
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform2d::Position{0.0F, -80.0F}));
+    CHECK(app.world().insert(entity, made));
+    app.run_frames(1);
+    const auto& grid = app.world().resource<terrain2d::Cells>()->grids.at(entity.to_link());
+    CHECK(grid.blocks(-20.0F, 200.0F, -10.0F, 210.0F));    // just past its edge: smoothing
+    CHECK(!grid.blocks(-900.0F, 200.0F, -880.0F, 210.0F)); // far beyond: nothing
+    CHECK(!grid.blocks(1200.0F, 200.0F, 1220.0F, 210.0F));
+}

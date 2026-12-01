@@ -9079,6 +9079,28 @@
       }
     },
     {
+      "name": "space_field_stops",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_entry",
+          "source": "space_field",
+          "field": "scatter2d.Scatter.chance",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_field_stops",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_entry",
+          "source": "planet_field",
+          "field": "scatter2d.Scatter.chance",
+          "value": 0
+        }
+      }
+    },
+    {
       "name": "planet_seed",
       "components": {
         "transform2d.Position": {

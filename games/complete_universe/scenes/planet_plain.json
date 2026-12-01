@@ -492,6 +492,23 @@
       }
     },
     {
+      "name": "things_far_waits",
+      "components": {
+        "tween2d.Track": {
+          "field": "scatter2d.Scatter.chance",
+          "onto": "things_far",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0,
+          "t1": 335,
+          "v1": 0,
+          "t2": 336,
+          "v2": 0.5
+        }
+      }
+    },
+    {
       "name": "things_far_0",
       "components": {
         "scatter2d.Choice": {
@@ -543,6 +560,23 @@
           "out_low": 11,
           "out_high": 1000010,
           "power": 1
+        }
+      }
+    },
+    {
+      "name": "things_mid_waits",
+      "components": {
+        "tween2d.Track": {
+          "field": "scatter2d.Scatter.chance",
+          "onto": "things_mid",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0,
+          "t1": 335,
+          "v1": 0,
+          "t2": 336,
+          "v2": 0.65
         }
       }
     },
@@ -612,6 +646,23 @@
           "out_low": 12,
           "out_high": 1000011,
           "power": 1
+        }
+      }
+    },
+    {
+      "name": "things_near_waits",
+      "components": {
+        "tween2d.Track": {
+          "field": "scatter2d.Scatter.chance",
+          "onto": "things_near",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0,
+          "t1": 335,
+          "v1": 0,
+          "t2": 336,
+          "v2": 0.5
         }
       }
     },
@@ -1181,6 +1232,38 @@
           "out_low": 36,
           "out_high": 38,
           "power": 1
+        }
+      }
+    },
+    {
+      "name": "space_field_stops",
+      "components": {
+        "tween2d.Track": {
+          "field": "scatter2d.Scatter.chance",
+          "onto": "space_field",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 1,
+          "v1": 0,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "planet_field_stops",
+      "components": {
+        "tween2d.Track": {
+          "field": "scatter2d.Scatter.chance",
+          "onto": "planet_field",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 1,
+          "v1": 0,
+          "let_go": true
         }
       }
     },

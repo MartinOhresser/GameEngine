@@ -667,6 +667,38 @@
       }
     },
     {
+      "name": "space_field_stops",
+      "components": {
+        "tween2d.Track": {
+          "field": "scatter2d.Scatter.chance",
+          "onto": "space_field",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 1,
+          "v1": 0,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "planet_field_stops",
+      "components": {
+        "tween2d.Track": {
+          "field": "scatter2d.Scatter.chance",
+          "onto": "planet_field",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 1,
+          "v1": 0,
+          "let_go": true
+        }
+      }
+    },
+    {
       "name": "planet_seed",
       "components": {
         "transform2d.Position": {

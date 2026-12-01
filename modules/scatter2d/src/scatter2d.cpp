@@ -164,10 +164,25 @@ void lay_square(ecs::World& world, Sower& sower, std::int64_t column, std::int64
     requests->spawn_with(choice->prefab, x, y, std::move(set));
 }
 
+/// Forgets the parts of the things forgotten (the entities they own), whether they follow them
+/// or not (a part settled on the ground on its own).
+void forget_parts(ecs::World& world, const std::vector<std::uint64_t>& gone) {
+    if (gone.empty()) {
+        return;
+    }
+    auto* commands = world.resource<ecs::Commands>();
+    world.each<const transform2d::Owner>([&](ecs::Entity entity, const transform2d::Owner& owner) {
+        if (std::find(gone.begin(), gone.end(), owner.entity) != gone.end()) {
+            commands->despawn(entity);
+        }
+    });
+}
+
 /// Forgets the squares of a Scatter far from its target, with the things in them.
 void forget_far(ecs::World& world, const Sower& sower, float x, float y) {
     const Scatter& scatter = *sower.scatter;
     std::vector<std::pair<std::int64_t, std::int64_t>> gone;
+    std::vector<std::uint64_t> things;
     auto* commands = world.resource<ecs::Commands>();
     world.each<const Square>([&](ecs::Entity entity, const Square& square) {
         const float middle_x = (static_cast<float>(square.x) + 0.5F) * scatter.cell;
@@ -188,8 +203,10 @@ void forget_far(ecs::World& world, const Sower& sower, float x, float y) {
         if (far ||
             std::find(gone.begin(), gone.end(), std::make_pair(placed.x, placed.y)) != gone.end()) {
             commands->despawn(entity);
+            things.push_back(entity.to_link());
         }
     });
+    forget_parts(world, things);
 }
 
 /// Forgets everything a Scatter has laid (its seed changed), and what it asked for that is not
@@ -208,11 +225,14 @@ void forget_all(ecs::World& world, std::uint32_t tag, std::uint32_t scatter_fiel
             commands->despawn(entity);
         }
     });
+    std::vector<std::uint64_t> things;
     world.each<const Placed>([&](ecs::Entity entity, const Placed& placed) {
         if (placed.scatter == tag) {
             commands->despawn(entity);
+            things.push_back(entity.to_link());
         }
     });
+    forget_parts(world, things);
 }
 
 /// Whether a Scatter has laid squares that are still there.

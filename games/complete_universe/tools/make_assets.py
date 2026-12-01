@@ -2979,7 +2979,7 @@ def foot_colour(atlas):
     return [int(round(c)) for c in colour]
 
 
-def scenery(ground_y, biome=None):
+def scenery(ground_y, biome=None, landing=False):
     """Planes of depth, from the far mountains to black grass in front of the camera, with mist
     between them; dust and ash floating in the light. A biome (D42) has its own far land and
     hills, and things standing on the planes between them."""
@@ -3000,7 +3000,7 @@ def scenery(ground_y, biome=None):
             # The far bands of the biomes are taller: their foot where the mountains' is.
             item["components"]["sprite2d.Sprite"]["height"] = FAR_BAND_H
             item["components"]["transform2d.Position"]["y"] -= (FAR_BAND_H - MOUNTAINS_H) / 2
-    return made + biome_things(ground_y, biome)
+    return made + biome_things(ground_y, biome, landing)
 
 
 def scenery_planes(ground_y):
@@ -3262,7 +3262,10 @@ def thing_prefab(plane, kind):
             "transform2d.Attach": {"offset_x": 0, "offset_y": 0},
             "sprite2d.Sprite": {"atlas": "prop_rock", "frame": 6, "width": w * 1.6,
                                 "height": h * 1.5, "layer": layer - 1, "pivot_y": 1.0,
-                                "unlit": True, "red": tint, "green": tint, "blue": tint + 6},
+                                "unlit": True, "red": tint, "green": tint, "blue": tint + 6,
+                                "alpha": 0},
+            "tween2d.Track": {"field": "sprite2d.Sprite.alpha", "keys": 2, "t0": 0, "v0": 0,
+                              "t1": THING_FADE, "v1": 255},
             "sprite2d.Parallax": {"x": parallax, "y": parallax}}})
     elif kind == "geyser":
         atlas, width, height = "geyser", w * 0.45, h * 1.35
@@ -3270,9 +3273,12 @@ def thing_prefab(plane, kind):
         components["sprite2d.SpriteAnimation"] = {"frame_count": GEYSER_FRAMES,
                                                   "ticks_per_frame": 14, "looping": True}
     components.update({
+        # Laid, it fades in (laid in view as he lands, it does not pop up).
+        "tween2d.Track": {"field": "sprite2d.Sprite.alpha", "keys": 2, "t0": 0, "v0": 0,
+                          "t1": THING_FADE, "v1": 255},
         "sprite2d.Sprite": {"atlas": atlas, "width": width, "height": height, "layer": layer,
                             "pivot_y": 1.0, "unlit": True, "red": colour[0],
-                            "green": colour[1], "blue": colour[2]},
+                            "green": colour[1], "blue": colour[2], "alpha": 0},
         "sprite2d.Parallax": {"x": parallax, "y": parallax},
         "scatter2d.Placed": {"room": width * 0.45}})
     made = {"schema_version": 1, "name": f"thing_{plane}_{kind}", "components": components}
@@ -3281,12 +3287,16 @@ def thing_prefab(plane, kind):
     return made
 
 
+THING_FADE = 60  # the ticks a thing of a plane takes to fade in
+
+
 THING_PREFABS = sorted({(plane, kind) for things in BIOME_THINGS.values()
                         for plane, kind, *_ in things})
 
 
-def biome_things(ground_y, biome):
-    """The things standing on the planes of a biome, laid as he goes from the planet's seed."""
+def biome_things(ground_y, biome, landing=False):
+    """The things standing on the planes of a biome, laid as he goes from the planet's seed;
+    landing, only once the planes come out of the dark (nothing over the planet he falls to)."""
     camera_y = ground_y - 100
     made = []
     for index, (plane, (parallax, _, foot, _, _, cell, chance)) in enumerate(THING_PLANES.items()):
@@ -3299,6 +3309,10 @@ def biome_things(ground_y, biome):
                                   "stable": True, "rows": 1, "top": y, "flat": True,
                                   "parallax": parallax}}))
         made.append(seeded(field, 10 + index))
+        if landing:
+            made.append(track(f"{field}_waits", field, "scatter2d.Scatter.chance",
+                              [(0, 0), (PLANET_PULL + 30, 0), (PLANET_PULL + 31, chance)],
+                              smooth=False))
         for number, (on_plane, kind, first, last, weight) in enumerate(BIOME_THINGS[biome]):
             if on_plane != plane:
                 continue
@@ -5152,6 +5166,10 @@ def planet_entry():
             on(f"{scene}_marks_rich", f"{scene}_nears", "planet_rich", "rules.Number.value",
                1 if scene == "planet_blue" else 0),
         ]
+    # Entering it, the fields of space stop laying (they are kept, and would lay asteroids over
+    # its ground); the voyage starts them again.
+    made += [on(f"{tag}_stops", "planet_entry", tag, "scatter2d.Scatter.chance", 0)
+             for tag in (SPACE_FIELD_TAG, PLANET_FIELD_TAG)]
     # A planet of its own (a new seed), landed on in one of its common biomes (D42).
     made += planet_holders() + [{"name": "land_reseeds", "components": {"rules.OnAction": {
         "action": "land_pick", "source": "planet_seed", "field": "rules.Number.value",
@@ -5349,6 +5367,11 @@ def flies_again(first):
     if not first:
         made.append(track("camera_backs", "camera", "camera2d.Camera.zoom",
                           [(0, ZOOM), (120, SPACE_ZOOM)], let_go=True))
+        # Back from a planet: the fields kept from space lay again (a planet stops them).
+        made += [at_start("space_field_again", SPACE_FIELD_TAG, "scatter2d.Scatter.chance",
+                          FIELD_CHANCE),
+                 at_start("planet_field_again", PLANET_FIELD_TAG, "scatter2d.Scatter.chance",
+                          PLANET_CHANCE)]
     return made
 
 
@@ -6595,7 +6618,7 @@ def leaves_planet():
 def planet_scene(biome, landing):
     """A scene of a planet (D41, D42): one biome of it, endless, entered from space (landing) or
     by a turn; left by a turn at a crossroads, or by a jump back to space."""
-    planes = scenery(GROUND_Y, biome)
+    planes = scenery(GROUND_Y, biome, landing)
     if landing:
         for item in planes:
             if item["name"] in FAR_PLANES:
@@ -6621,7 +6644,10 @@ def planet_scene(biome, landing):
     else:
         air = [cover("air", 255, PLANET_AIR_COLOUR)]
         arrival = turn_in()
-    return (sky + planes + air + arrival + planet_holders() + planet_ground(biome) +
+    # The fields kept from space lay nothing on a planet (no asteroid over its ground).
+    stopped = [at_start(f"{tag}_stops", tag, "scatter2d.Scatter.chance", 0)
+               for tag in (SPACE_FIELD_TAG, PLANET_FIELD_TAG)]
+    return (sky + planes + air + arrival + stopped + planet_holders() + planet_ground(biome) +
             ground_things(biome) + crossroads() + turn_out() + burns(biome) +
             [hero, camera_made] + hero_clips() + hero_trail() + kit + inventory() + jump_hole() +
             [entity("hold", HOLD_OFF, 0, {"tag.Tag": {"tag": "hold"}})] +
