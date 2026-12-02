@@ -11,13 +11,14 @@
 
 namespace ge::mod::loadout {
 
-/// The rules of the slots (the oldest Kit is used). unlocked is the set of abilities that work; offered, the abilities that may be held without working (shown, not yet earned). Holding the action change (none: the action named change) and pressing a slot's trigger gives that slot the next ability, in the order of the list. With a ui.Wheel on the same entity, the abilities are laid around the wheel (the first at the top, clockwise), and a slot's trigger pressed while it is open gives the slot the one chosen; a trigger that changed an ability keeps the wheel from opening during that hold. An ability given to a slot that another slot holds is swapped: the other slot gets the first one's. Both triggers of the two first slots pressed within together seconds of each other use them together (see Combo); a slot used alone waits that long first when a Combo could join it to the other one. The module keeps held (the set of abilities in the slots: a rule can watch that two of them are held, whichever slots hold them).
+/// The rules of the slots (the oldest Kit is used). unlocked is the set of abilities that work; offered, the abilities that may be held without working (shown, not yet earned). Holding the action change (none: the action named change) and pressing a slot's trigger gives that slot the next ability, in the order of the list. With a ui.Wheel on the same entity, the abilities are laid around the wheel (the first at the top, clockwise), and a slot's trigger pressed while it is open gives the slot the one chosen; a trigger that changed an ability keeps the wheel from opening during that hold. An ability given to a slot that another slot holds is swapped: the other slot gets the first one's. Both triggers of the two first slots pressed within together seconds of each other use them together (see Combo); a slot used alone waits that long first when a Combo could join it to the other one. The module keeps held (the set of abilities in the slots: a rule can watch that two of them are held, whichever slots hold them). With late, a slot used alone never waits: the other trigger pressed while it is held joins them at once (its own use ends, the Combo begins), however late it comes.
 struct Kit {
     std::uint32_t unlocked = 0U;
     std::uint32_t offered = 0U;
     std::uint32_t change = 4294967295U;
     float together = 0.1F;
     std::uint32_t held = 0U;
+    bool late = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(unlocked);
@@ -25,6 +26,7 @@ struct Kit {
         hasher.add(change);
         hasher.add(together);
         hasher.add(held);
+        hasher.add(late);
     }
 
     [[nodiscard]] friend bool operator==(const Kit&, const Kit&) = default;

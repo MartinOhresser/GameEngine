@@ -2157,6 +2157,7 @@
             "white"
           ],
           "together": 0,
+          "late": true,
           "change": "locked"
         },
         "ui.Wheel": {
@@ -2169,11 +2170,14 @@
     {
       "name": "harvest_combo",
       "components": {
+        "tag.Tag": {
+          "tag": "harvest_combo"
+        },
         "loadout.Combo": {
           "a": "black",
           "b": "white",
           "result": "harvest",
-          "by_hands": false
+          "by_hands": true
         }
       }
     },
@@ -2318,7 +2322,7 @@
           "drag": 50,
           "thickness": 14,
           "kind": "carbon",
-          "per_unit": 0.025,
+          "per_unit": 0.075,
           "atlas": "barrier",
           "preview": 2,
           "layer": 14
