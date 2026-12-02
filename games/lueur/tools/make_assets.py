@@ -23,7 +23,7 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
                                 "tools"))
 from artkit.silhouettes import (branch, foreground_mask, forest_band, glow_picture,  # noqa: E402
-                                 lerp, mist_picture, mix, periodic_noise, ray_picture, reduce,
+                                 leaf_frames, lerp, mist_picture, mix, periodic_noise, ray_picture, reduce,
                                  tapered_segment, tinted, tree)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -232,30 +232,7 @@ LEAF = 32
 
 
 def leaves():
-    frames = []
-    for index, angle in enumerate([0.3, 1.4, 2.4, 3.6]):
-        s = SUPER * 4
-        size = LEAF * s
-        mask = Image.new("L", (size, size), 0)
-        draw = ImageDraw.Draw(mask)
-        c = size / 2
-        length = size * (0.42 - 0.03 * index)
-        width = length * 0.42
-        # A pointed oval along `angle`, with a short stalk.
-        points = []
-        for step in range(33):
-            t = step / 32 * 2 * math.pi
-            along = math.cos(t) * length / 2
-            across = math.sin(t) * width / 2 * (1 - 0.35 * math.cos(t))
-            points.append((c + along * math.cos(angle) - across * math.sin(angle),
-                           c + along * math.sin(angle) + across * math.cos(angle)))
-        draw.polygon(points, fill=255)
-        tip = (c - length / 2 * math.cos(angle), c - length / 2 * math.sin(angle))
-        draw.line([tip, (tip[0] - length * 0.18 * math.cos(angle),
-                         tip[1] - length * 0.18 * math.sin(angle))], fill=255, width=s)
-        frames.append(tinted(reduce(mask, (LEAF, LEAF)), INK))
-    save_sheet(frames, "leaves")
-
+    save_sheet(leaf_frames(LEAF, SUPER * 4, INK), "leaves")
 
 # The hero's box: its feet are at the bottom of the picture, a little above the bottom of the cell.
 HERO_W, HERO_H = 34, 92

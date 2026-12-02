@@ -73,17 +73,115 @@
       }
     },
     {
-      "name": "mountains",
+      "name": "look_sky",
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 40.0
+          "y": 0
         },
         "sprite2d.Sprite": {
-          "atlas": "far_peaks",
+          "atlas": "forest_sky",
+          "width": 1536.0,
+          "height": 864.0,
+          "layer": -97,
+          "unlit": true
+        },
+        "sprite2d.Parallax": {
+          "x": 0,
+          "y": 0,
+          "from_here": true
+        }
+      }
+    },
+    {
+      "name": "look_sun",
+      "components": {
+        "transform2d.Position": {
+          "x": -220,
+          "y": 10
+        },
+        "sprite2d.Sprite": {
+          "atlas": "look_glow",
+          "width": 900,
+          "height": 700,
+          "red": 232,
+          "green": 238,
+          "blue": 214,
+          "alpha": 200,
+          "additive": true,
+          "layer": -94,
+          "unlit": true
+        },
+        "sprite2d.Parallax": {
+          "x": 0,
+          "y": 0.05,
+          "from_here": true
+        }
+      }
+    },
+    {
+      "name": "look_haze",
+      "components": {
+        "transform2d.Position": {
+          "x": -220,
+          "y": -10
+        },
+        "sprite2d.Sprite": {
+          "atlas": "look_glow",
+          "width": 1400,
+          "height": 900,
+          "red": 232,
+          "green": 238,
+          "blue": 214,
+          "alpha": 90,
+          "additive": true,
+          "layer": -74,
+          "unlit": true
+        },
+        "sprite2d.Parallax": {
+          "x": 0,
+          "y": 0.3,
+          "from_here": true
+        }
+      }
+    },
+    {
+      "name": "look_sunlight",
+      "components": {
+        "transform2d.Position": {
+          "x": -260,
+          "y": 10
+        },
+        "sprite2d.Sprite": {
+          "atlas": "look_glow",
+          "width": 1500,
+          "height": 1100,
+          "red": 232,
+          "green": 238,
+          "blue": 214,
+          "alpha": 210,
+          "light": true,
+          "layer": -74
+        },
+        "sprite2d.Parallax": {
+          "x": 0,
+          "y": 0.3,
+          "from_here": true
+        }
+      }
+    },
+    {
+      "name": "look_ridge",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": -440.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "forest_ridge",
           "width": 2048,
-          "height": 300,
-          "layer": -80,
+          "height": 1600,
+          "layer": -84,
           "alpha": 255,
           "unlit": true
         },
@@ -95,83 +193,85 @@
       }
     },
     {
-      "name": "mist_far",
+      "name": "look_ridge_skirt",
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 179.99999999999994
+          "y": 3358.0
         },
         "sprite2d.Sprite": {
-          "atlas": "mist",
-          "width": 2048,
-          "height": 240,
-          "layer": -70,
-          "alpha": 70,
-          "unlit": true
+          "atlas": "plain",
+          "width": 200000,
+          "height": 6000,
+          "layer": -84,
+          "unlit": true,
+          "red": 150,
+          "green": 158,
+          "blue": 146
         },
         "sprite2d.Parallax": {
-          "x": 0.18,
-          "y": 0.18,
-          "repeat_x": true
+          "x": 0.12,
+          "y": 0.12
         }
       }
     },
     {
-      "name": "mist_near",
+      "name": "look_far",
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 325.0
+          "y": -350.0
         },
         "sprite2d.Sprite": {
-          "atlas": "mist",
+          "atlas": "forest_far",
           "width": 2048,
-          "height": 240,
-          "layer": -35,
-          "alpha": 60,
-          "unlit": true
-        },
-        "sprite2d.Parallax": {
-          "x": 0.45,
-          "y": 0.45,
-          "repeat_x": true
-        }
-      }
-    },
-    {
-      "name": "hills_far",
-      "components": {
-        "transform2d.Position": {
-          "x": 0,
-          "y": 65.0
-        },
-        "sprite2d.Sprite": {
-          "atlas": "hills_far_forest",
-          "width": 2048,
-          "height": 400,
-          "layer": -60,
+          "height": 1600,
+          "layer": -76,
           "alpha": 255,
           "unlit": true
         },
         "sprite2d.Parallax": {
-          "x": 0.25,
-          "y": 0.25,
+          "x": 0.3,
+          "y": 0.3,
           "repeat_x": true
         }
       }
     },
     {
-      "name": "hills_near",
+      "name": "look_far_skirt",
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 215.00000000000003
+          "y": 3448.0
         },
         "sprite2d.Sprite": {
-          "atlas": "hills_near_forest",
+          "atlas": "plain",
+          "width": 200000,
+          "height": 6000,
+          "layer": -76,
+          "unlit": true,
+          "red": 110,
+          "green": 122,
+          "blue": 112
+        },
+        "sprite2d.Parallax": {
+          "x": 0.3,
+          "y": 0.3
+        }
+      }
+    },
+    {
+      "name": "look_mid",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": -224.99999999999997
+        },
+        "sprite2d.Sprite": {
+          "atlas": "forest_mid",
           "width": 2048,
-          "height": 400,
-          "layer": -30,
+          "height": 1600,
+          "layer": -68,
           "alpha": 255,
           "unlit": true
         },
@@ -183,67 +283,21 @@
       }
     },
     {
-      "name": "mountains_skirt",
+      "name": "look_mid_skirt",
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 3188.0
+          "y": 3573.0
         },
         "sprite2d.Sprite": {
           "atlas": "plain",
           "width": 200000,
           "height": 6000,
-          "layer": -80,
+          "layer": -68,
           "unlit": true,
-          "red": 31,
-          "green": 31,
-          "blue": 33
-        },
-        "sprite2d.Parallax": {
-          "x": 0.12,
-          "y": 0.12
-        }
-      }
-    },
-    {
-      "name": "hills_far_skirt",
-      "components": {
-        "transform2d.Position": {
-          "x": 0,
-          "y": 3263.0
-        },
-        "sprite2d.Sprite": {
-          "atlas": "plain",
-          "width": 200000,
-          "height": 6000,
-          "layer": -60,
-          "unlit": true,
-          "red": 58,
-          "green": 58,
+          "red": 56,
+          "green": 68,
           "blue": 62
-        },
-        "sprite2d.Parallax": {
-          "x": 0.25,
-          "y": 0.25
-        }
-      }
-    },
-    {
-      "name": "hills_near_skirt",
-      "components": {
-        "transform2d.Position": {
-          "x": 0,
-          "y": 3413.0
-        },
-        "sprite2d.Sprite": {
-          "atlas": "plain",
-          "width": 200000,
-          "height": 6000,
-          "layer": -30,
-          "unlit": true,
-          "red": 20,
-          "green": 20,
-          "blue": 21
         },
         "sprite2d.Parallax": {
           "x": 0.55,
@@ -252,7 +306,257 @@
       }
     },
     {
-      "name": "dust",
+      "name": "look_near",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": -109.99999999999999
+        },
+        "sprite2d.Sprite": {
+          "atlas": "forest_near",
+          "width": 2048,
+          "height": 1600,
+          "layer": -30,
+          "alpha": 255
+        },
+        "sprite2d.Parallax": {
+          "x": 0.78,
+          "y": 0.78,
+          "repeat_x": true
+        }
+      }
+    },
+    {
+      "name": "look_near_skirt",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 3688.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "plain",
+          "width": 200000,
+          "height": 6000,
+          "layer": -30,
+          "unlit": false,
+          "red": 20,
+          "green": 27,
+          "blue": 24
+        },
+        "sprite2d.Parallax": {
+          "x": 0.78,
+          "y": 0.78
+        }
+      }
+    },
+    {
+      "name": "look_mist_far",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 80.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "look_mist_far",
+          "width": 2048,
+          "height": 240,
+          "layer": -80,
+          "alpha": 120,
+          "unlit": true,
+          "red": 214,
+          "green": 222,
+          "blue": 206
+        },
+        "sprite2d.Parallax": {
+          "x": 0.2,
+          "y": 0.2,
+          "repeat_x": true
+        }
+      }
+    },
+    {
+      "name": "look_mist_mid",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 239.99999999999994
+        },
+        "sprite2d.Sprite": {
+          "atlas": "look_mist_mid",
+          "width": 2048,
+          "height": 240,
+          "layer": -72,
+          "alpha": 110,
+          "unlit": true,
+          "red": 190,
+          "green": 204,
+          "blue": 192
+        },
+        "sprite2d.Parallax": {
+          "x": 0.42,
+          "y": 0.42,
+          "repeat_x": true
+        }
+      }
+    },
+    {
+      "name": "look_mist_near",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 550.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "look_mist_near",
+          "width": 2048,
+          "height": 240,
+          "layer": -26,
+          "alpha": 80,
+          "unlit": true,
+          "red": 150,
+          "green": 164,
+          "blue": 156
+        },
+        "sprite2d.Parallax": {
+          "x": 0.9,
+          "y": 0.9,
+          "repeat_x": true
+        }
+      }
+    },
+    {
+      "name": "look_ray_0",
+      "components": {
+        "transform2d.Position": {
+          "x": -340,
+          "y": -420
+        },
+        "sprite2d.Sprite": {
+          "atlas": "look_ray",
+          "width": 180,
+          "height": 900,
+          "pivot_y": 0.0,
+          "red": 232,
+          "green": 238,
+          "blue": 214,
+          "alpha": 70,
+          "additive": true,
+          "layer": -64,
+          "unlit": true
+        },
+        "sprite2d.Parallax": {
+          "x": 0,
+          "y": 0.1,
+          "from_here": true
+        },
+        "transform2d.Rotation": {
+          "angle": -28
+        }
+      }
+    },
+    {
+      "name": "look_ray_1",
+      "components": {
+        "transform2d.Position": {
+          "x": -120,
+          "y": -420
+        },
+        "sprite2d.Sprite": {
+          "atlas": "look_ray",
+          "width": 180,
+          "height": 900,
+          "pivot_y": 0.0,
+          "red": 232,
+          "green": 238,
+          "blue": 214,
+          "alpha": 50,
+          "additive": true,
+          "layer": -64,
+          "unlit": true
+        },
+        "sprite2d.Parallax": {
+          "x": 0,
+          "y": 0.1,
+          "from_here": true
+        },
+        "transform2d.Rotation": {
+          "angle": -24
+        }
+      }
+    },
+    {
+      "name": "look_ray_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 120,
+          "y": -420
+        },
+        "sprite2d.Sprite": {
+          "atlas": "look_ray",
+          "width": 180,
+          "height": 900,
+          "pivot_y": 0.0,
+          "red": 232,
+          "green": 238,
+          "blue": 214,
+          "alpha": 40,
+          "additive": true,
+          "layer": -64,
+          "unlit": true
+        },
+        "sprite2d.Parallax": {
+          "x": 0,
+          "y": 0.1,
+          "from_here": true
+        },
+        "transform2d.Rotation": {
+          "angle": -31
+        }
+      }
+    },
+    {
+      "name": "look_foreground",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "look_foreground"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "forest_foreground",
+          "width": 2048,
+          "height": 756.0,
+          "layer": 60,
+          "unlit": true
+        },
+        "sprite2d.Parallax": {
+          "x": 1.35,
+          "y": 0,
+          "repeat_x": true,
+          "from_here": true
+        }
+      }
+    },
+    {
+      "name": "look_foreground_fades",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.y",
+          "from": "camera",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "look_foreground",
+          "low": 540,
+          "high": 720,
+          "out_low": 255,
+          "out_high": 0,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "look_fireflies",
       "components": {
         "transform2d.Position": {
           "x": 0,
@@ -260,266 +564,63 @@
         },
         "follow2d.Follow": {
           "target": "camera",
+          "offset_y": 60,
           "stiffness": 1
         },
         "particles2d.Emitter": {
-          "rate": 7,
-          "lifetime": 9,
-          "lifetime_spread": 3,
-          "speed": 8,
-          "speed_spread": 6,
-          "spread": 360,
-          "wander": 10,
-          "size": 4,
-          "end_size": 2,
-          "red": 220,
-          "green": 225,
-          "blue": 235,
-          "alpha": 170,
-          "fade": true,
+          "rate": 3,
+          "lifetime": 6,
+          "lifetime_spread": 2,
+          "speed": 6,
+          "speed_spread": 4,
+          "wander": 22,
+          "area_width": 1500,
+          "area_height": 300,
+          "size": 12,
+          "end_size": 9,
+          "red": 210,
+          "green": 240,
+          "blue": 180,
+          "alpha": 220,
           "additive": true,
           "unlit": true,
-          "layer": 30,
-          "area_width": 1500,
-          "area_height": 900,
-          "max": 90
-        },
-        "scene_switch.Persistent": {},
-        "tag.Tag": {
-          "tag": "dust"
+          "layer": 11,
+          "max": 40
         }
       }
     },
     {
-      "name": "ash",
+      "name": "look_leaves",
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": -500
-        },
-        "tag.Tag": {
-          "tag": "ash"
+          "y": -460
         },
         "follow2d.Follow": {
           "target": "camera",
-          "offset_y": -500,
+          "offset_y": -460,
           "stiffness": 1
         },
         "particles2d.Emitter": {
-          "rate": 16,
-          "lifetime": 14,
-          "lifetime_spread": 4,
-          "speed": 10,
-          "speed_spread": 8,
+          "rate": 1.4,
+          "lifetime": 11,
+          "lifetime_spread": 3,
+          "speed": 30,
+          "speed_spread": 10,
           "angle": 100,
           "spread": 40,
-          "gravity_y": 6,
-          "wander": 14,
-          "size": 3,
-          "end_size": 5,
-          "red": 200,
-          "green": 200,
-          "blue": 208,
-          "alpha": 110,
-          "fade": true,
-          "unlit": true,
-          "layer": 55,
-          "area_width": 1700,
-          "area_height": 200,
-          "max": 260
-        }
-      }
-    },
-    {
-      "name": "things_far",
-      "components": {
-        "transform2d.Position": {
-          "x": 0,
-          "y": 0
-        },
-        "tag.Tag": {
-          "tag": "things_far"
-        },
-        "scatter2d.Scatter": {
-          "target": "hero",
-          "cell": 700,
-          "reach": 1500,
-          "forget": 2300,
-          "chance": 0.5,
-          "seed": 31,
-          "stable": true,
-          "rows": 1,
-          "top": 220.0,
-          "flat": true,
-          "parallax": 0.16
-        }
-      }
-    },
-    {
-      "name": "things_far_seeded",
-      "components": {
-        "bind.Bind": {
-          "source": "rules.Number.value",
-          "from": "planet_seed",
-          "target": "scatter2d.Scatter.seed",
-          "onto": "things_far",
-          "low": 0,
-          "high": 999999,
-          "out_low": 10,
-          "out_high": 1000009,
-          "power": 1
-        }
-      }
-    },
-    {
-      "name": "things_far_0",
-      "components": {
-        "scatter2d.Choice": {
-          "scatter": "things_far",
-          "prefab": "thing_far_rock",
-          "weight": 1,
-          "room": 270.0,
-          "field": "sprite2d.Sprite.frame",
-          "low": 2,
-          "high": 2
-        }
-      }
-    },
-    {
-      "name": "things_mid",
-      "components": {
-        "transform2d.Position": {
-          "x": 0,
-          "y": 0
-        },
-        "tag.Tag": {
-          "tag": "things_mid"
-        },
-        "scatter2d.Scatter": {
-          "target": "hero",
-          "cell": 260,
-          "reach": 1500,
-          "forget": 2300,
-          "chance": 0.65,
-          "seed": 31,
-          "stable": true,
-          "rows": 1,
-          "top": 340.0,
-          "flat": true,
-          "parallax": 0.4
-        }
-      }
-    },
-    {
-      "name": "things_mid_seeded",
-      "components": {
-        "bind.Bind": {
-          "source": "rules.Number.value",
-          "from": "planet_seed",
-          "target": "scatter2d.Scatter.seed",
-          "onto": "things_mid",
-          "low": 0,
-          "high": 999999,
-          "out_low": 11,
-          "out_high": 1000010,
-          "power": 1
-        }
-      }
-    },
-    {
-      "name": "things_mid_1",
-      "components": {
-        "scatter2d.Choice": {
-          "scatter": "things_mid",
-          "prefab": "thing_mid_canopy",
-          "weight": 4,
-          "room": 90.0,
-          "field": "sprite2d.Sprite.frame",
-          "low": 0,
-          "high": 1
-        }
-      }
-    },
-    {
-      "name": "things_mid_2",
-      "components": {
-        "scatter2d.Choice": {
-          "scatter": "things_mid",
-          "prefab": "thing_mid_pines",
-          "weight": 2,
-          "room": 90.0,
-          "field": "sprite2d.Sprite.frame",
-          "low": 2,
-          "high": 3
-        }
-      }
-    },
-    {
-      "name": "things_near",
-      "components": {
-        "transform2d.Position": {
-          "x": 0,
-          "y": 0
-        },
-        "tag.Tag": {
-          "tag": "things_near"
-        },
-        "scatter2d.Scatter": {
-          "target": "hero",
-          "cell": 380,
-          "reach": 1500,
-          "forget": 2300,
-          "chance": 0.5,
-          "seed": 31,
-          "stable": true,
-          "rows": 1,
-          "top": 570.0,
-          "flat": true,
-          "parallax": 0.72
-        }
-      }
-    },
-    {
-      "name": "things_near_seeded",
-      "components": {
-        "bind.Bind": {
-          "source": "rules.Number.value",
-          "from": "planet_seed",
-          "target": "scatter2d.Scatter.seed",
-          "onto": "things_near",
-          "low": 0,
-          "high": 999999,
-          "out_low": 12,
-          "out_high": 1000011,
-          "power": 1
-        }
-      }
-    },
-    {
-      "name": "things_near_3",
-      "components": {
-        "scatter2d.Choice": {
-          "scatter": "things_near",
-          "prefab": "thing_near_canopy",
-          "weight": 3,
-          "room": 135.0,
-          "field": "sprite2d.Sprite.frame",
-          "low": 0,
-          "high": 1
-        }
-      }
-    },
-    {
-      "name": "things_near_4",
-      "components": {
-        "scatter2d.Choice": {
-          "scatter": "things_near",
-          "prefab": "thing_near_fronds",
-          "weight": 1,
-          "room": 135.0,
-          "field": "sprite2d.Sprite.frame",
-          "low": 4,
-          "high": 5
+          "gravity_y": 4,
+          "drag": 0.05,
+          "wander": 45,
+          "area_width": 1600,
+          "size": 22,
+          "end_size": 20,
+          "red": 25,
+          "green": 27,
+          "blue": 26,
+          "atlas": "look_leaves",
+          "layer": 12,
+          "max": 30
         }
       }
     },
@@ -909,15 +1010,17 @@
         "terrain2d.Look": {
           "layer": 0,
           "pixels": 6,
-          "red": 12,
-          "green": 12,
-          "blue": 14,
-          "top_red": 176,
-          "top_green": 180,
-          "top_blue": 190,
-          "lip": 10,
+          "red": 7,
+          "green": 9,
+          "blue": 8,
+          "top_red": 46,
+          "top_green": 54,
+          "top_blue": 48,
+          "lip": 5,
           "grain": 0.08,
-          "smooth": 2
+          "smooth": 2,
+          "tufts": 20,
+          "tuft_density": 0.75
         },
         "tag.Tag": {
           "tag": "ground"
@@ -958,12 +1061,12 @@
         "terrain2d.Look": {
           "layer": -6,
           "pixels": 3,
-          "red": 40,
-          "green": 40,
-          "blue": 45,
-          "top_red": 50,
-          "top_green": 50,
-          "top_blue": 56,
+          "red": 30,
+          "green": 35,
+          "blue": 32,
+          "top_red": 38,
+          "top_green": 44,
+          "top_blue": 40,
           "lip": 4,
           "grain": 0.18,
           "smooth": 3
@@ -9906,6 +10009,102 @@
       }
     },
     {
+      "name": "ambient_red",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Ambient.red",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 84,
+          "t1": 1,
+          "v1": 84,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "ambient_green",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Ambient.green",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 96,
+          "t1": 1,
+          "v1": 96,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "ambient_blue",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Ambient.blue",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 98,
+          "t1": 1,
+          "v1": 98,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "tint_red",
+      "components": {
+        "tween2d.Track": {
+          "field": "postfx.Effects.tint_red",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 246,
+          "t1": 1,
+          "v1": 246,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "tint_green",
+      "components": {
+        "tween2d.Track": {
+          "field": "postfx.Effects.tint_green",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 252,
+          "t1": 1,
+          "v1": 252,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "tint_blue",
+      "components": {
+        "tween2d.Track": {
+          "field": "postfx.Effects.tint_blue",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 242,
+          "t1": 1,
+          "v1": 242,
+          "let_go": true
+        }
+      }
+    },
+    {
       "name": "space_music",
       "components": {
         "tag.Tag": {
@@ -10219,17 +10418,6 @@
         "rules.OnAction": {
           "action": "to_title",
           "source": "space_music",
-          "field": "scene_switch.Persistent.keep",
-          "value": 0
-        }
-      }
-    },
-    {
-      "name": "dust_let_go",
-      "components": {
-        "rules.OnAction": {
-          "action": "to_title",
-          "source": "dust",
           "field": "scene_switch.Persistent.keep",
           "value": 0
         }

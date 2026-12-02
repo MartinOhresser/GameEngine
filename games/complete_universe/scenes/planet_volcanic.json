@@ -10390,6 +10390,102 @@
       }
     },
     {
+      "name": "ambient_red",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Ambient.red",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 92,
+          "t1": 1,
+          "v1": 92,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "ambient_green",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Ambient.green",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 94,
+          "t1": 1,
+          "v1": 94,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "ambient_blue",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Ambient.blue",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 106,
+          "t1": 1,
+          "v1": 106,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "tint_red",
+      "components": {
+        "tween2d.Track": {
+          "field": "postfx.Effects.tint_red",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 1,
+          "v1": 255,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "tint_green",
+      "components": {
+        "tween2d.Track": {
+          "field": "postfx.Effects.tint_green",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 1,
+          "v1": 255,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "tint_blue",
+      "components": {
+        "tween2d.Track": {
+          "field": "postfx.Effects.tint_blue",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 1,
+          "v1": 255,
+          "let_go": true
+        }
+      }
+    },
+    {
       "name": "space_music",
       "components": {
         "tag.Tag": {

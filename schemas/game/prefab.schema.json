@@ -4641,6 +4641,12 @@
               "minimum": 0,
               "maximum": 4294967295
             },
+            "tufts": {
+              "type": "number"
+            },
+            "tuft_density": {
+              "type": "number"
+            },
             "unlit": {
               "type": "boolean"
             }
@@ -10334,6 +10340,12 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "tufts": {
+                    "type": "number"
+                  },
+                  "tuft_density": {
+                    "type": "number"
                   },
                   "unlit": {
                     "type": "boolean"
