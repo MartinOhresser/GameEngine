@@ -36,6 +36,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.convert = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "deferred") {
             component.deferred = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "wastes") {
+            component.wastes = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "radius") {
             component.radius = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "heart") {
@@ -81,6 +83,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "deferred") {
         return ::ge::app::Scalar{static_cast<bool>(component->deferred)};
+    }
+    if (field == "wastes") {
+        return ::ge::app::Scalar{static_cast<bool>(component->wastes)};
     }
     if (field == "radius") {
         return ::ge::app::Scalar{static_cast<double>(component->radius)};
@@ -140,6 +145,10 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->deferred = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "wastes") {
+        component->wastes = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     if (field == "radius") {
         component->radius = ::ge::app::scalar_as<float>(value);
         return true;
@@ -159,7 +168,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 13> component_0_fields{{{"start_radius", "f32", "", false}, {"grow", "f32", "", false}, {"max_radius", "f32", "", false}, {"shrink", "f32", "", false}, {"pull", "f32", "", false}, {"pulls", "u32", "layer", true}, {"inner", "f32", "", false}, {"convert", "u32", "resource", false}, {"deferred", "bool", "", false}, {"radius", "f32", "", false}, {"heart", "f32", "", false}, {"swallowed", "u32", "", false}, {"pending", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 14> component_0_fields{{{"start_radius", "f32", "", false}, {"grow", "f32", "", false}, {"max_radius", "f32", "", false}, {"shrink", "f32", "", false}, {"pull", "f32", "", false}, {"pulls", "u32", "layer", true}, {"inner", "f32", "", false}, {"convert", "u32", "resource", false}, {"deferred", "bool", "", false}, {"wastes", "bool", "", false}, {"radius", "f32", "", false}, {"heart", "f32", "", false}, {"swallowed", "u32", "", false}, {"pending", "f32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

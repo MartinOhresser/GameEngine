@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "Attractor",
-      "description": "While the entity is not transform2d.Disabled, it grows from start_radius by grow units a second up to max_radius; once Disabled it shrinks by shrink units a second down to 0 (radius is kept by the module). Within radius, every entity with a Velocity and a collision2d.Collider whose layer meets pulls is pulled towards it, pull units a second faster each second at its heart, less towards the edge. Every Absorbable whose middle is within inner × radius of it, and whose mass is no more than radius, is swallowed (destroyed): what it holds (reserve.Yield) goes to the reserve of convert (none: its own kind), at once, or with deferred when the well stops. The module keeps radius, heart (inner × radius: a digger or a picture can follow it), swallowed (things swallowed) and pending (what will be given when it stops).",
+      "description": "While the entity is not transform2d.Disabled, it grows from start_radius by grow units a second up to max_radius; once Disabled it shrinks by shrink units a second down to 0 (radius is kept by the module). Within radius, every entity with a Velocity and a collision2d.Collider whose layer meets pulls is pulled towards it, pull units a second faster each second at its heart, less towards the edge. Every Absorbable whose middle is within inner × radius of it, and whose mass is no more than radius, is swallowed (destroyed): what it holds (reserve.Yield) goes to the reserve of convert (none: its own kind), at once, or with deferred when the well stops; with wastes, it goes nowhere (what is swallowed is destroyed for nothing: a void, a furnace). The module keeps radius, heart (inner × radius: a digger or a picture can follow it), swallowed (things swallowed) and pending (what will be given when it stops).",
       "replicable": true,
       "fields": [
         { "name": "start_radius", "type": "f32", "default": 8 },
@@ -20,6 +20,7 @@
         { "name": "inner", "type": "f32", "default": 0.4 },
         { "name": "convert", "type": "u32", "default": 4294967295, "ref": "resource" },
         { "name": "deferred", "type": "bool", "default": false },
+        { "name": "wastes", "type": "bool", "default": false },
         { "name": "radius", "type": "f32", "default": 0 },
         { "name": "heart", "type": "f32", "default": 0 },
         { "name": "swallowed", "type": "u32", "default": 0 },

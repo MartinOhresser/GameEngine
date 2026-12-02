@@ -186,6 +186,9 @@
                   "deferred": {
                     "type": "boolean"
                   },
+                  "wastes": {
+                    "type": "boolean"
+                  },
                   "radius": {
                     "type": "number"
                   },

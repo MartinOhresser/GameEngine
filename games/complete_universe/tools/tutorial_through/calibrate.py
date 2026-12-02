@@ -12,7 +12,9 @@ import re
 import subprocess
 import sys
 
-ROOT = "/mnt/c/Users/marti/Desktop/GameEngine"
+# The repository: this file is four folders under it.
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
+                                    ".."))
 HERE = "games/complete_universe/tools/tutorial_through"
 STEPS = ["landing", "entity_show", "entity_black", "entity_white", "entity_balance",
          "black_show", "black", "black_charge", "black_charge_test", "white_show", "white",
@@ -23,7 +25,8 @@ STEPS = ["landing", "entity_show", "entity_black", "entity_white", "entity_balan
 TESTS = ["black", "black_charge_test", "white", "white_protect", "harvest", "walk", "jump",
          "obstacles_test", "lack_white_test", "lack_black_test", "departure", "orbit_test"]
 RELEASE = f"{ROOT}/build/launcher/runner/Release/gerun.exe"
-GERUN = RELEASE if os.path.exists(RELEASE) else f"{ROOT}/build/dev/runner/gerun.exe"
+GERUN = os.environ.get("GERUN") or (RELEASE if os.path.exists(RELEASE)
+                                     else f"{ROOT}/build/dev/runner/gerun.exe")
 
 
 def write(known, probe):

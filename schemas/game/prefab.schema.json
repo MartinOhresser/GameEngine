@@ -177,6 +177,9 @@
             "deferred": {
               "type": "boolean"
             },
+            "wastes": {
+              "type": "boolean"
+            },
             "radius": {
               "type": "number"
             },
@@ -5875,6 +5878,9 @@
                     "maximum": 4294967295
                   },
                   "deferred": {
+                    "type": "boolean"
+                  },
+                  "wastes": {
                     "type": "boolean"
                   },
                   "radius": {

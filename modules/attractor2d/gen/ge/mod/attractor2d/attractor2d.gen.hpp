@@ -11,7 +11,7 @@
 
 namespace ge::mod::attractor2d {
 
-/// While the entity is not transform2d.Disabled, it grows from start_radius by grow units a second up to max_radius; once Disabled it shrinks by shrink units a second down to 0 (radius is kept by the module). Within radius, every entity with a Velocity and a collision2d.Collider whose layer meets pulls is pulled towards it, pull units a second faster each second at its heart, less towards the edge. Every Absorbable whose middle is within inner × radius of it, and whose mass is no more than radius, is swallowed (destroyed): what it holds (reserve.Yield) goes to the reserve of convert (none: its own kind), at once, or with deferred when the well stops. The module keeps radius, heart (inner × radius: a digger or a picture can follow it), swallowed (things swallowed) and pending (what will be given when it stops).
+/// While the entity is not transform2d.Disabled, it grows from start_radius by grow units a second up to max_radius; once Disabled it shrinks by shrink units a second down to 0 (radius is kept by the module). Within radius, every entity with a Velocity and a collision2d.Collider whose layer meets pulls is pulled towards it, pull units a second faster each second at its heart, less towards the edge. Every Absorbable whose middle is within inner × radius of it, and whose mass is no more than radius, is swallowed (destroyed): what it holds (reserve.Yield) goes to the reserve of convert (none: its own kind), at once, or with deferred when the well stops; with wastes, it goes nowhere (what is swallowed is destroyed for nothing: a void, a furnace). The module keeps radius, heart (inner × radius: a digger or a picture can follow it), swallowed (things swallowed) and pending (what will be given when it stops).
 struct Attractor {
     float start_radius = 8.0F;
     float grow = 40.0F;
@@ -22,6 +22,7 @@ struct Attractor {
     float inner = 0.4F;
     std::uint32_t convert = 4294967295U;
     bool deferred = false;
+    bool wastes = false;
     float radius = 0.0F;
     float heart = 0.0F;
     std::uint32_t swallowed = 0U;
@@ -37,6 +38,7 @@ struct Attractor {
         hasher.add(inner);
         hasher.add(convert);
         hasher.add(deferred);
+        hasher.add(wastes);
         hasher.add(radius);
         hasher.add(heart);
         hasher.add(swallowed);

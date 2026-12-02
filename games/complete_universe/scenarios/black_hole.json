@@ -1,5 +1,6 @@
-// The black in the left hand: held on the first rock, the black hole grows, swallows it (its
-// matter comes in) and digs the ground under it; the second rock, further, is left.
+// The black in the left hand: held on the first rock, the black hole grows, swallows it and digs
+// the ground under it, and gives nothing back: it only costs matter (Martin, 3 December 2026);
+// the second rock, further, is left.
 {
   "schema_version": 1,
   "name": "black_hole",
@@ -24,9 +25,9 @@
     "black_hole.attractor2d.Attractor.swallowed == 1",
     // A heart of up to 31 units, 11 above the ground: a slice of about 13 cells of 8 by 8.
     "black_hole.terrain2d.Digger.removed > 8",
-    // From 20: the life drain (0.8) and the costs of the hole (about 4) take some; the rock (12)
-    // and the dug cells (about 1) give more: about 28.
-    "matter.reserve.Reserve.amount > 25",
+    // From 20: the life drain (0.8) and the costs of the hole (about 1.6) take some; the rock
+    // and the dug cells give nothing: about 18.
+    "matter.reserve.Reserve.amount < 19",
     { "at": 120, "check": "black_hole.loadout.Ability.active == false" },
     "black_hole.attractor2d.Attractor.radius == 0",
     // The black hole is heard appearing, then humming while it is there.,

@@ -85,7 +85,7 @@ void swallow(ecs::World& world, const Well& well, std::set<std::uint64_t>& gone,
             commands->despawn(entity);
             attractor.swallowed += 1U;
             const auto* held = world.get<reserve::Yield>(entity);
-            if (held == nullptr) {
+            if (held == nullptr || attractor.wastes) {
                 return;
             }
             const std::uint32_t kind = attractor.convert == none ? held->kind : attractor.convert;

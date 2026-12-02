@@ -2647,7 +2647,6 @@ BASE_VIGNETTE_SIZE = 0.48
 # Costs and gains (docs: the resources must last and come back well).
 LIFE_DRAIN = 100 / 720  # full, the body lasts twelve minutes
 DIG_MATTER = 0.25  # for each cell of ground dug
-DIG_CARBON = 0.15  # ... and the carbon of the ground, for the harvest
 
 
 def hands(fixed=True, harvest_by_hands=True):
@@ -2698,7 +2697,8 @@ def powers(harvest_locked=False):
 
     The black (GDD, Noir): a black hole where the pointer is, within reach, that grows while the
     button is held and costs more matter the bigger it is. It pulls loose things, swallows what
-    reaches its heart and digs the ground there: alone, it turns everything into matter."""
+    reaches its heart and digs the ground there: it destroys, it gives nothing back (Martin,
+    3 December 2026: used without stop, even on matter, it only costs matter)."""
     hole = entity("black_hole", 0, 0, {
         "tag.Tag": {"tag": "black_hole"},
         "transform2d.Disabled": {},
@@ -2706,13 +2706,11 @@ def powers(harvest_locked=False):
         "aim2d.Aim": {"from": "hero", "range": 240},
         "attractor2d.Attractor": {"start_radius": 12, "grow": 45, "max_radius": 90,
                                   "shrink": 260, "pull": 1500, "pulls": ["rock"],
-                                  "inner": HEART, "convert": "matter"},
+                                  "inner": HEART, "wastes": True},
         # Matter a second for each unit of radius: about a unit a second at full size.
         "reserve.Drain": {"kind": "matter", "field": "attractor2d.Attractor.radius",
                           "per_unit": 0.012},
         "terrain2d.Digger": {"radius": 0, "layers": ["ground"]},
-        "reserve.Gain": {"kind": "matter", "field": "terrain2d.Digger.last",
-                         "per_unit": DIG_MATTER},
         "sprite2d.Sprite": {"atlas": "black_hole", "width": 2, "height": 2,
                             "layer": LAYERS["hero"] + 5, "unlit": True},
         "transform2d.Scale": {"factor": 0},
@@ -2738,8 +2736,9 @@ def powers(harvest_locked=False):
     })
     # The harvest (GDD §7), the harvest key: a bubble grows where the pointer is; everything inside
     # it is swallowed and sorted, and comes into the reserves when the harvest ends; the ground it
-    # digs gives matter and carbon. It is free to start (it is how one comes back from too little),
-    # and wears a little matter while it lasts.
+    # digs gives matter, and only matter (the ground feeds the black, not the white: Martin,
+    # 3 December 2026). It is free to start (it is how one comes back from too little), and wears
+    # a little matter while it lasts.
     gather = entity("harvest_bubble", 0, 0, {
         "tag.Tag": {"tag": "harvest_bubble"},
         "transform2d.Disabled": {},
@@ -2760,13 +2759,6 @@ def powers(harvest_locked=False):
         "particles2d.Emitter": dict(VORTEX_EMITTER, pull=700, swirl=260, red=215, green=250,
                                     blue=245),
     })
-    # The carbon of the dug ground: a second gain that follows the harvest's digging.
-    carbon_of_ground = entity("ground_carbon", 0, 0, {
-        "tag.Tag": {"tag": "ground_carbon"},
-        "transform2d.Scale": {"factor": 0},
-        "reserve.Gain": {"kind": "carbon", "field": "transform2d.Scale.factor",
-                         "per_unit": DIG_CARBON},
-    })
     shortcut = {"name": "harvest_key", "components": {
         "tag.Tag": {"tag": "harvest_key"},
         # Locked, the key does nothing until the tutorial gives it.
@@ -2784,14 +2776,12 @@ def powers(harvest_locked=False):
         bind("white_reaches_y", "white_caster", "aim2d.Aim.reach_y", "sketch2d.Sketch.end_y",
              -100000, 100000, -100000, 100000, 1, onto="white_caster"),
     ] + walls + [
-        gather, shortcut, carbon_of_ground,
+        gather, shortcut,
         # The harvest leaves a hole, most of its bubble wide.
         bind("harvest_digs", "harvest_bubble", "attractor2d.Attractor.heart",
              "terrain2d.Digger.radius", 0, 1000, 0, 700, 1, onto="harvest_bubble"),
         bind("harvest_shows", "harvest_bubble", "attractor2d.Attractor.radius",
              "transform2d.Scale.factor", 0, 1000, 0, 1000, 1, onto="harvest_bubble"),
-        bind("ground_gives_carbon", "harvest_bubble", "terrain2d.Digger.last",
-             "transform2d.Scale.factor", 0, 100000, 0, 100000, 1, onto="ground_carbon"),
         hole,
         bind("black_hole_digs", "black_hole", "attractor2d.Attractor.heart",
              "terrain2d.Digger.radius", 0, 1000, 0, 1000, 1, onto="black_hole"),
@@ -3624,7 +3614,7 @@ def ground_things(biome):
     """What stands on the ground of a biome, and what is under it (D42)."""
     chance, kinds = FLORA[biome]
     made = [field_of("planet_flora", FLORA_CELL, GROUND_REACH - 400, GROUND_FORGET, chance,
-                     PLANET_SEED + 4, 1, GROUND_Y - 400, flat=True),
+                     PLANET_SEED + 4, 1, SURFACE_SEARCH, flat=True),
             seeded("planet_flora", 4)]
     for kind, weight in kinds:
         first, last = TREES.get(kind, (0, 5 if kind == "rock" else PROP_KINDS.get(kind, 1) - 1))
@@ -3642,7 +3632,7 @@ def ground_things(biome):
             continue
         cell, chance = table[biome]
         made += [field_of(field, cell, GROUND_REACH, GROUND_FORGET, chance, PLANET_SEED + offset,
-                          1, GROUND_Y - 400, flat=True),
+                          1, SURFACE_SEARCH, flat=True),
                  seeded(field, offset),
                  choice(f"{field}_choice", field, prefab, 1,
                         room=MINE_LENGTH if prefab == "mine" else 200)]
@@ -4333,7 +4323,7 @@ TEXTS = {
                    "gisements contiennent du carbone."),
     "lack_white_test": ("Récupérer du carbone",
                         "La touche F, ou les deux boutons de la souris ensemble, permet de "
-                        "récolter les fossiles et le sol pour récupérer du carbone."),
+                        "récolter les fossiles et les gisements blancs pour récupérer du carbone."),
     "lack_black": ("La matière s'épuise",
                    "Sans matière, le Noir s'éteint. La vision blanchit. Les pierres et le sol "
                    "contiennent de la matière."),
@@ -4420,8 +4410,8 @@ TEXTS_EN = {
                    "Without carbon, White goes out. Vision darkens. Fossils and some deposits "
                    "hold carbon."),
     "lack_white_test": ("Recovering carbon",
-                        "The F key, or both mouse buttons together, harvests fossils and the "
-                        "ground to recover carbon."),
+                        "The F key, or both mouse buttons together, harvests fossils and white "
+                        "deposits to recover carbon."),
     "lack_black": ("Matter runs out",
                    "Without matter, Black goes out. Vision turns white. Stones and the ground "
                    "hold matter."),
@@ -6541,7 +6531,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "demo_small", "demo_big", "falling_1", "falling_2", "falling_3", "demo_bridge",
         "demo_dig", "platform", "barrier", "carbon_glimpse", "orbit_watch", "continue_hint",
         "settle", *[f"praise_{step}" for step in TESTS], *[f"{step}_continues" for step, kind, *_ in TUTORIAL if kind == "demo"], *[f"{step}_over" for step in FINISH], "demo_black", "demo_harvest", "demo_bubble", "demo_wall", "hero", "hero_dust", "white_sparks", "black_hole_chips", "harvest_bubble_chips", "camera", "matter", "carbon", "black_hole", "white_caster", "harvest_bubble",
-        "harvest_key", "harvest_combo", "ground_carbon", "inventory", "matter_bubble",
+        "harvest_key", "harvest_combo", "inventory", "matter_bubble",
         "carbon_bubble",
         "jump_hole", "dead", "kit", "hand_left", "hand_right", "story", "clock", "stars_1",
         "stars_2", "stars_3", "stars_4", "sky", "hold", "space_hole", "world_speed", "gas", "gas_colour", "births", "ash",
@@ -6610,6 +6600,11 @@ PLANET_LEAVE_Y = TUTORIAL_TOP - 1500  # thrown that high: out of its sky, back i
 STRIP = 1024  # the width of a strip (a square of its Scatter)
 STRIP_OVERLAP = 64  # ... and how far each one goes over the next (more than its smoothing)
 STRIP_TOP = -STRIP  # its top, in the sky (above the highest mountain)
+# Where what stands on the ground (or lies in it, at a depth under its top) is laid before it
+# settles: in the sky, above every mountain, so that it comes down onto the top of the ground.
+# Laid in the rock of a mountain, it went up to the first open place: a cave (Martin: trees in
+# caves, under the ground).
+SURFACE_SEARCH = STRIP_TOP + 40
 PLANET_DEPTH = 2400  # how deep its ground goes under GROUND_Y
 DEEP_LOW, DEEP_HIGH = 600, 1700  # the white crystals and the blue ore: this deep under its top
 STRIP_BOTTOM = GROUND_Y + PLANET_DEPTH
@@ -6836,7 +6831,7 @@ def planet_pools(biome):
     a pond at its surface or a pool in a cave under it."""
     kind, chance, surface, under = BIOMES[biome]["pools"]
     made = [field_of(POOLS_FIELD, STRIP, GROUND_REACH, GROUND_FORGET, chance, PLANET_SEED + 7, 1,
-                     GROUND_Y - 400, flat=True),
+                     SURFACE_SEARCH, flat=True),
             seeded(POOLS_FIELD, 7)]
     for radius in POOL_SIZES:
         made.append(choice(f"pool_surface_{radius}", POOLS_FIELD,
@@ -6977,13 +6972,13 @@ def planet_ground(biome):
     made = sliding_ground(biome) + [
             # Now and then a stone or a fossil out on its ground (most are in it).
             field_of(THINGS_FIELD, 260, GROUND_REACH - 600, GROUND_FORGET, 0.3, PLANET_SEED + 1,
-                     1, GROUND_Y - 260),
+                     1, SURFACE_SEARCH),
             choice("things_rock", THINGS_FIELD, "rock_lying", 3),
             choice("things_fossil", THINGS_FIELD, "fossil_lying", 1),
             # In it (D43): fossils just under its top; matter, carbon and blue ore deeper, in the
             # rock or on the floor, the walls and the ceilings of its caves.
             field_of(BURIED_FIELD, 50, GROUND_REACH - 600, GROUND_FORGET, 0.8, PLANET_SEED + 2,
-                     1, GROUND_Y - 400, flat=True)]
+                     1, SURFACE_SEARCH, flat=True)]
     # The white crystals (carbon) and the blue ore deep down: he has to dig well down for them
     # (Martin, 2 December 2026); the matter's stones from a little under the top.
     buried_kinds = [("buried_ore", "ore_buried", 1.2, 140, 1300),
@@ -7004,7 +6999,7 @@ def crossroads():
         "tag.Tag": {"tag": CROSS_FIELD},
         "scatter2d.Scatter": {"target": "hero", "cell": CROSS_CELL, "reach": CROSS_CELL * 0.6,
                               "forget": CROSS_CELL * 1.6, "chance": 1, "seed": PLANET_SEED + 3,
-                              "stable": True, "rows": 1, "top": GROUND_Y, "at_target": True,
+                              "stable": True, "rows": 1, "top": SURFACE_SEARCH, "at_target": True,
                               "clear": CROSS_CLEAR}})
     return [field, choice("crossroad", CROSS_FIELD, "crossroad", 1, room=CROSS_ROOM),
             seeded(CROSS_FIELD, 3)]
@@ -7677,18 +7672,26 @@ def write_scene(name, entities):
         out.write("\n")
 
 
+def dev_jumps():
+    """For the developers (input.json: F1 to F8, in the order of BIOMES): straight to a scene of
+    each biome, as after a cave. On a planet, its caves' own GoToScene do it (turn_out)."""
+    return [entity(f"to_turn_{biome}", 0, 0, {"scene_switch.GoToScene": {
+        "scene": f"turn_{biome}", "use_action": True, "action": f"to_turn_{biome}"}})
+            for biome in BIOMES]
+
+
 def write_scenes():
     write_scene("sandbox", sandbox_scene())
     write_scene("sandbox_low", sandbox_scene(matter=20, carbon=8))
     write_scene("sandbox_trees", sandbox_trees())
-    write_scene("tutorial", tutorial())
-    write_scene("space", space())
-    write_scene("voyage", space(first=False))
+    write_scene("tutorial", tutorial() + dev_jumps())
+    write_scene("space", space() + dev_jumps())
+    write_scene("voyage", space(first=False) + dev_jumps())
     for biome in COMMON_BIOMES:
         write_scene(f"planet_{biome}", planet_scene(biome, landing=True))
     for biome in BIOMES:
         write_scene(f"turn_{biome}", planet_scene(biome, landing=False))
-    write_scene("arrival", tutorial(arrival=True))
+    write_scene("arrival", tutorial(arrival=True) + dev_jumps())
     write_scene("opening", opening())
     write_scene("title", title())
 
