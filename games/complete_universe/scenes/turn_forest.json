@@ -1004,8 +1004,8 @@
           "weight": 1,
           "room": 20,
           "field": "terrain2d.Settle.offset_y",
-          "low": 140,
-          "high": 1300
+          "low": 600,
+          "high": 1700
         }
       }
     },
@@ -3711,6 +3711,7 @@
             "white"
           ],
           "together": 0,
+          "late": true,
           "change": "locked"
         },
         "ui.Wheel": {
@@ -3723,11 +3724,14 @@
     {
       "name": "harvest_combo",
       "components": {
+        "tag.Tag": {
+          "tag": "harvest_combo"
+        },
         "loadout.Combo": {
           "a": "black",
           "b": "white",
           "result": "harvest",
-          "by_hands": false
+          "by_hands": true
         }
       }
     },
@@ -3872,7 +3876,7 @@
           "drag": 50,
           "thickness": 14,
           "kind": "carbon",
-          "per_unit": 0.025,
+          "per_unit": 0.075,
           "atlas": "barrier",
           "preview": 2,
           "layer": 14
@@ -9524,6 +9528,107 @@
           "scene": "voyage",
           "use_action": true,
           "action": "planet_left"
+        }
+      }
+    },
+    {
+      "name": "observatory",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": -100000
+        },
+        "tag.Tag": {
+          "tag": "observatory"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_y": -100000,
+          "stiffness": 1
+        }
+      }
+    },
+    {
+      "name": "blue_guide",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "blue_guide"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 70,
+          "height": 70,
+          "layer": 13,
+          "unlit": true,
+          "additive": true,
+          "alpha": 0,
+          "red": 90,
+          "green": 150,
+          "blue": 255
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "toward": "observatory",
+          "ahead": 150,
+          "stiffness": 0.2,
+          "way_turn": 120,
+          "wave_y": 6,
+          "wave_period": 1.8
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 1.4,
+          "lifetime_spread": 0.4,
+          "speed": 12,
+          "speed_spread": 8,
+          "spread": 360,
+          "size": 6,
+          "end_size": 1,
+          "red": 90,
+          "green": 150,
+          "blue": 255,
+          "alpha": 200,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 12,
+          "max": 40
+        }
+      }
+    },
+    {
+      "name": "blue_guide_lit",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.gained",
+          "from": "blue",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "blue_guide",
+          "low": 99,
+          "high": 100,
+          "out_low": 0,
+          "out_high": 230,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "blue_guide_sparks_now",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.gained",
+          "from": "blue",
+          "target": "particles2d.Emitter.rate",
+          "onto": "blue_guide",
+          "low": 99,
+          "high": 100,
+          "out_low": 0,
+          "out_high": 14,
+          "power": 1
         }
       }
     },

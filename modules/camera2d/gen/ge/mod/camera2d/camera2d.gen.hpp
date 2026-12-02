@@ -78,14 +78,16 @@ struct CameraFollow {
     [[nodiscard]] friend bool operator==(const CameraFollow&, const CameraFollow&) = default;
 };
 
-/// A place the view of a following camera does not go past (a door, the mouth of a cave, the end of a road): while the CameraTarget is within reach of it (along x), the camera stops where the entity's Position is margin units inside the edge of the view, on the side it is from the target, whatever the target does: walking to it, the target goes to the edge of a still screen; walking away, the camera follows again.
+/// A place the view of a following camera does not go past (a door, the mouth of a cave, the end of a road): while the CameraTarget is within reach of it (along x) and within reach_y of it (along y; 0: at any height), the camera stops where the entity's Position is margin units inside the edge of the view, on the side it is from the target, whatever the target does: walking to it, the target goes to the edge of a still screen; walking away, the camera follows again.
 struct CameraStop {
     float reach = 1500.0F;
     float margin = 0.0F;
+    float reach_y = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(reach);
         hasher.add(margin);
+        hasher.add(reach_y);
     }
 
     [[nodiscard]] friend bool operator==(const CameraStop&, const CameraStop&) = default;

@@ -167,7 +167,7 @@ std::uint32_t use_hands(ecs::World& world, const Kit& kit, bool wheel_open,
     const bool both = input.down(first.trigger) && input.down(second.trigger) && !first.waiting &&
                       !second.waiting;
     if (pair != none && both && !first.joined &&
-        std::abs(first.since - second.since) <= kit.together) {
+        (kit.late || std::abs(first.since - second.since) <= kit.together)) {
         first.joined = true;
         second.joined = true;
     }
@@ -179,7 +179,7 @@ std::uint32_t use_hands(ecs::World& world, const Kit& kit, bool wheel_open,
         }
     }
     for (auto& [entity, hand] : hands) {
-        const bool may_join = pair != none && hand->since < kit.together;
+        const bool may_join = pair != none && !kit.late && hand->since < kit.together;
         hand->acting = input.down(hand->trigger) && !hand->waiting && (hand->joined || !may_join);
     }
     return first.joined ? pair : none;

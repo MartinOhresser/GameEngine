@@ -6046,6 +6046,7 @@
         "loadout.Kit": {
           "unlocked": [],
           "together": 0,
+          "late": true,
           "change": "locked"
         },
         "ui.Wheel": {
@@ -6058,6 +6059,9 @@
     {
       "name": "harvest_combo",
       "components": {
+        "tag.Tag": {
+          "tag": "harvest_combo"
+        },
         "loadout.Combo": {
           "a": "black",
           "b": "white",
@@ -6207,7 +6211,7 @@
           "drag": 50,
           "thickness": 14,
           "kind": "carbon",
-          "per_unit": 0.025,
+          "per_unit": 0.075,
           "atlas": "barrier",
           "preview": 2,
           "layer": 14
@@ -12016,6 +12020,17 @@
       }
     },
     {
+      "name": "gives_harvest_hands",
+      "components": {
+        "rules.OnAction": {
+          "action": "harvest_show_done",
+          "source": "harvest_combo",
+          "field": "loadout.Combo.by_hands",
+          "value": 1
+        }
+      }
+    },
+    {
       "name": "harvest_watch",
       "components": {
         "rules.Watch": {
@@ -12191,6 +12206,17 @@
           "source": "carbon",
           "field": "reserve.Reserve.floor",
           "value": 0
+        }
+      }
+    },
+    {
+      "name": "carbon_for_shelter",
+      "components": {
+        "rules.OnAction": {
+          "action": "white_cost_done",
+          "source": "carbon",
+          "field": "reserve.Reserve.amount",
+          "value": 75
         }
       }
     },
@@ -14052,9 +14078,9 @@
           "v0": 0,
           "t1": 62,
           "v1": 0,
-          "t2": 227,
-          "v2": 110.5,
-          "t3": 228,
+          "t2": 306,
+          "v2": 163.5,
+          "t3": 307,
           "v3": 1000,
           "start": "harvest_show_done"
         }
@@ -14934,9 +14960,9 @@
           "v0": 0,
           "t1": 72,
           "v1": 0,
-          "t2": 190,
-          "v2": 79.5,
-          "t3": 191,
+          "t2": 256,
+          "v2": 123.5,
+          "t3": 257,
           "v3": 1000,
           "start": "lack_white_done"
         }
@@ -15130,9 +15156,9 @@
           "v0": 0,
           "t1": 76,
           "v1": 0,
-          "t2": 198,
-          "v2": 81.5,
-          "t3": 199,
+          "t2": 264,
+          "v2": 125.5,
+          "t3": 265,
           "v3": 1000,
           "start": "lack_black_done"
         }
@@ -17256,7 +17282,7 @@
           "action": "small_up",
           "source": "carbon",
           "field": "reserve.Reserve.amount",
-          "value": -3,
+          "value": -9,
           "add": true
         }
       }
@@ -17268,7 +17294,7 @@
           "action": "big_up",
           "source": "carbon",
           "field": "reserve.Reserve.amount",
-          "value": -10,
+          "value": -30,
           "add": true
         }
       }

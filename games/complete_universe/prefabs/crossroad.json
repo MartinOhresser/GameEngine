@@ -13,17 +13,10 @@
       "green": 140,
       "blue": 146
     },
-    "collision2d.Collider": {
-      "width": 24,
-      "height": 900,
-      "layer": [
-        "turn"
-      ],
-      "mask": []
-    },
     "camera2d.CameraStop": {
       "reach": 1400,
-      "margin": 180.0
+      "margin": 180.0,
+      "reach_y": 700
     },
     "terrain2d.Settle": {
       "layers": [
@@ -84,6 +77,26 @@
           ],
           "reach": 8000,
           "offset_y": -150
+        }
+      }
+    },
+    {
+      "components": {
+        "collision2d.Collider": {
+          "width": 24,
+          "height": 900,
+          "layer": [
+            "turn"
+          ],
+          "mask": []
+        },
+        "transform2d.Position": {
+          "x": 0,
+          "y": -450
+        },
+        "transform2d.Attach": {
+          "offset_x": 0,
+          "offset_y": -450
         }
       }
     }

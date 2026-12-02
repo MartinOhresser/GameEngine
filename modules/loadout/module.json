@@ -8,14 +8,15 @@
   "components": [
     {
       "name": "Kit",
-      "description": "The rules of the slots (the oldest Kit is used). unlocked is the set of abilities that work; offered, the abilities that may be held without working (shown, not yet earned). Holding the action change (none: the action named change) and pressing a slot's trigger gives that slot the next ability, in the order of the list. With a ui.Wheel on the same entity, the abilities are laid around the wheel (the first at the top, clockwise), and a slot's trigger pressed while it is open gives the slot the one chosen; a trigger that changed an ability keeps the wheel from opening during that hold. An ability given to a slot that another slot holds is swapped: the other slot gets the first one's. Both triggers of the two first slots pressed within together seconds of each other use them together (see Combo); a slot used alone waits that long first when a Combo could join it to the other one. The module keeps held (the set of abilities in the slots: a rule can watch that two of them are held, whichever slots hold them).",
+      "description": "The rules of the slots (the oldest Kit is used). unlocked is the set of abilities that work; offered, the abilities that may be held without working (shown, not yet earned). Holding the action change (none: the action named change) and pressing a slot's trigger gives that slot the next ability, in the order of the list. With a ui.Wheel on the same entity, the abilities are laid around the wheel (the first at the top, clockwise), and a slot's trigger pressed while it is open gives the slot the one chosen; a trigger that changed an ability keeps the wheel from opening during that hold. An ability given to a slot that another slot holds is swapped: the other slot gets the first one's. Both triggers of the two first slots pressed within together seconds of each other use them together (see Combo); a slot used alone waits that long first when a Combo could join it to the other one. The module keeps held (the set of abilities in the slots: a rule can watch that two of them are held, whichever slots hold them). With late, a slot used alone never waits: the other trigger pressed while it is held joins them at once (its own use ends, the Combo begins), however late it comes.",
       "replicable": true,
       "fields": [
         { "name": "unlocked", "type": "u32", "default": 0, "ref_set": "ability" },
         { "name": "offered", "type": "u32", "default": 0, "ref_set": "ability" },
         { "name": "change", "type": "u32", "default": 4294967295, "ref": "action" },
         { "name": "together", "type": "f32", "default": 0.1 },
-        { "name": "held", "type": "u32", "default": 0, "ref_set": "ability" }
+        { "name": "held", "type": "u32", "default": 0, "ref_set": "ability" },
+        { "name": "late", "type": "bool", "default": false }
       ]
     },
     {

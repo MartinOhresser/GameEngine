@@ -249,6 +249,25 @@ TEST_CASE("loadout: both triggers together make the combined ability, not the tw
     let_go_of_combo(table, gust, frost);
 }
 
+TEST_CASE("loadout: with a late Kit, one hand starts at once, and the other joins it any time") {
+    Table table;
+    table.app.world().get<loadout::Kit>(table.kit)->late = true;
+    const ge::ecs::Entity mix = table.app.world().spawn();
+    CHECK(table.app.world().insert(mix, loadout::Combo{fire, ice, wind}));
+    table.hand_of(table.left).item = ice;
+    table.hand_of(table.right).item = fire;
+    const ge::ecs::Entity frost = table.ability(ice);
+    const ge::ecs::Entity gust = table.ability(wind);
+    table.set("left", 1.0F);
+    table.run(2);
+    CHECK(table.working(frost)); // no waiting for a second hand
+    table.set("right", 1.0F);
+    table.run(40); // long after: still joined
+    CHECK(table.working(gust));
+    CHECK(!table.working(frost));
+    CHECK(table.hand_of(table.left).joined);
+}
+
 TEST_CASE("loadout: a held shortcut uses two abilities together, then gives the slots back") {
     Table table;
     const ge::ecs::Entity mix = table.app.world().spawn();
