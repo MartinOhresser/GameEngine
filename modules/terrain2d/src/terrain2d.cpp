@@ -637,6 +637,15 @@ void build(ecs::World& world) {
     }
     world.each<Settle, transform2d::Position>(
         [&](ecs::Entity, Settle& settle, transform2d::Position& at) {
+            if (settle.settled && settle.keep) {
+                bool held = false;
+                const std::vector<const Grid*> under = grids_for(cells, settle.layers);
+                const float top = at.y - settle.offset_y;
+                if (!under.empty() &&
+                    !solid_at(under, at.x, top + (under.front()->cell * 0.5F), held) && held) {
+                    settle.settled = false; // its ground is gone: down to the next
+                }
+            }
             if (settle.settled) {
                 return;
             }
@@ -697,64 +706,164 @@ void dig(ecs::World& world) {
         });
 }
 
+namespace {
+
+/// Liquid in cells that have become solid goes up to the open cell over them (or is lost).
+void displace(Grid& grid) {
+    for (std::int64_t row = 0; row < static_cast<std::int64_t>(grid.rows); row += 1) {
+        for (std::int64_t column = 0; column < static_cast<std::int64_t>(grid.columns);
+             column += 1) {
+            float& here = grid.water[grid.index(column, row)];
+            if (here <= 0.0F || !grid.at(column, row)) {
+                continue;
+            }
+            for (std::int64_t up = row - 1; up >= 0; up -= 1) {
+                if (!grid.at(column, up)) {
+                    grid.water[grid.index(column, up)] += here;
+                    break;
+                }
+            }
+            here = 0.0F;
+        }
+    }
+}
+
+/// One tick of a terrain's liquid: from the bottom up, each cell's liquid falls into the cell
+/// under it (up to flow), and what lies on something evens out with its sides (spread of the
+/// difference). Returns how much moved.
+float flow_once(Grid& grid, float flow, float spread) {
+    std::vector<float> next = grid.water;
+    float moved = 0.0F;
+    const auto columns = static_cast<std::int64_t>(grid.columns);
+    for (std::int64_t row = static_cast<std::int64_t>(grid.rows) - 1; row >= 0; row -= 1) {
+        for (std::int64_t column = 0; column < columns; column += 1) {
+            const std::size_t here = grid.index(column, row);
+            float left_over = grid.water[here];
+            if (left_over <= 0.0F) {
+                continue;
+            }
+            const bool open_below = grid.inside(column, row + 1) && !grid.at(column, row + 1);
+            if (open_below) {
+                const std::size_t below = grid.index(column, row + 1);
+                const float fall =
+                    std::min({left_over, flow, std::max(1.0F - next[below], 0.0F)});
+                next[here] -= fall;
+                next[below] += fall;
+                left_over -= fall;
+                moved += fall;
+            }
+            const bool lies =
+                !open_below || grid.water[grid.index(column, row + 1)] >= 0.95F;
+            for (const std::int64_t side : {column - 1, column + 1}) {
+                if (!lies || left_over <= 0.0F || !grid.inside(side, row) || grid.at(side, row)) {
+                    continue;
+                }
+                const std::size_t there = grid.index(side, row);
+                const float even = std::min({(left_over - grid.water[there]) * spread * 0.5F,
+                                             left_over * 0.5F, 1.0F - next[there]});
+                if (even > 0.001F) {
+                    next[here] -= even;
+                    next[there] += even;
+                    left_over -= even;
+                    moved += even;
+                }
+            }
+        }
+    }
+    for (float& cell : next) {
+        cell = cell < 0.002F ? 0.0F : cell;
+    }
+    grid.water = std::move(next);
+    return moved;
+}
+
+/// Whether the entity's Settle and Shape (when it has them) are done.
+bool ready(const ecs::World& world, ecs::Entity entity) {
+    const auto* settle = world.get<Settle>(entity);
+    const auto* shape = world.get<Shape>(entity);
+    return (settle == nullptr || settle->settled) && (shape == nullptr || shape->applied);
+}
+
+} // namespace
+
 void flood(ecs::World& world) {
     Cells& cells = cells_of(world);
-    std::vector<std::uint64_t> changed; // the grids whose liquids moved
-    world.each<Liquid, const transform2d::Position>(
-        [&](ecs::Entity entity, Liquid& liquid, const transform2d::Position& at) {
+    // New liquids (or their terrain laid again): poured in.
+    world.each<const Liquid, const transform2d::Position>(
+        [&](ecs::Entity entity, const Liquid& liquid, const transform2d::Position& at) {
             const std::uint64_t link = entity.to_link();
-            // The grid it is in: the one that holds its place (the first, where grids overlap).
+            Pool& pool = cells.pools[link];
+            if ((pool.grid != 0U && cells.grids.contains(pool.grid)) || !ready(world, entity)) {
+                return;
+            }
             for (auto& [grid_link, grid] : cells.grids) {
                 const std::int64_t column = grid.column_of(at.x);
                 const std::int64_t row = grid.row_of(at.y);
                 if ((grid.layer & liquid.ground) == 0U || !grid.inside(column, row)) {
                     continue;
                 }
-                const auto* terrain = world.get<Terrain>(ecs::Entity::from_link(grid_link));
-                const std::uint32_t revision = terrain != nullptr ? terrain->revision : 0U;
-                Pool& pool = cells.pools[link];
-                if (pool.grid == grid_link && pool.revision == revision) {
-                    return;
+                if (grid.water.empty()) {
+                    grid.water.assign(grid.solid.size(), 0.0F);
                 }
-                if (pool.grid != 0U && pool.grid != grid_link) {
-                    changed.push_back(pool.grid);
+                for (const std::size_t cell : grid.pour(column, row, liquid.volume)) {
+                    grid.water[cell] = 1.0F;
                 }
+                grid.liquid = grid.liquid == 0U ? link : grid.liquid;
+                grid.still = false;
+                grid.quiet = 0U;
+                grid.wet_revision += 1U;
                 pool.grid = grid_link;
-                pool.revision = revision;
-                pool.cells = grid.pour(column, row, liquid.volume);
-                liquid.cells = static_cast<std::uint32_t>(pool.cells.size());
-                changed.push_back(grid_link);
                 return;
             }
         });
-    // Liquids gone: their grids lose them.
-    for (auto pool = cells.pools.begin(); pool != cells.pools.end();) {
-        if (world.is_alive(ecs::Entity::from_link(pool->first)) &&
-            world.has<Liquid>(ecs::Entity::from_link(pool->first))) {
-            ++pool;
+    std::erase_if(cells.pools, [&](const auto& entry) {
+        return !world.is_alive(ecs::Entity::from_link(entry.first));
+    });
+    // Then every terrain's liquid moves on its own.
+    for (auto& [grid_link, grid] : cells.grids) {
+        if (grid.water.empty()) {
             continue;
         }
-        changed.push_back(pool->second.grid);
-        pool = cells.pools.erase(pool);
-    }
-    for (const std::uint64_t grid_link : changed) {
-        const auto grid = cells.grids.find(grid_link);
-        if (grid == cells.grids.end()) {
+        const Liquid* liquid = world.get<Liquid>(ecs::Entity::from_link(grid.liquid));
+        if (liquid == nullptr) {
+            // Its first liquid is gone: another poured into it gives the look.
+            grid.liquid = 0U;
+            for (const auto& [link, pool] : cells.pools) {
+                if (pool.grid == grid_link) {
+                    grid.liquid = link;
+                    liquid = world.get<Liquid>(ecs::Entity::from_link(link));
+                    break;
+                }
+            }
+        }
+        const auto* terrain = world.get<Terrain>(ecs::Entity::from_link(grid_link));
+        const std::uint32_t revision = terrain != nullptr ? terrain->revision : 0U;
+        if (grid.flowed != revision) {
+            grid.flowed = revision;
+            displace(grid);
+            grid.still = false;
+            grid.quiet = 0U;
+        }
+        if (grid.still || liquid == nullptr) {
             continue;
         }
-        grid->second.wet.assign(grid->second.solid.size(), 0U);
-        grid->second.liquid = 0U;
-        for (const auto& [link, pool] : cells.pools) {
-            if (pool.grid != grid_link) {
-                continue;
-            }
-            for (const std::size_t cell : pool.cells) {
-                grid->second.wet[cell] = 1U;
-            }
-            grid->second.liquid = grid->second.liquid == 0U ? link : grid->second.liquid;
-        }
-        grid->second.wet_revision += 1U;
+        const float moved = flow_once(grid, liquid->flow, liquid->spread);
+        grid.wet_revision += 1U;
+        grid.quiet = moved < 0.02F ? grid.quiet + 1U : 0U;
+        grid.still = grid.quiet > 30U;
     }
+    world.each<Liquid>([&](ecs::Entity entity, Liquid& liquid) {
+        const auto pool = cells.pools.find(entity.to_link());
+        const auto grid = pool == cells.pools.end() ? cells.grids.end()
+                                                    : cells.grids.find(pool->second.grid);
+        if (grid != cells.grids.end() && (!grid->second.still || liquid.cells == 0U)) {
+            float total = 0.0F;
+            for (const float cell : grid->second.water) {
+                total += cell;
+            }
+            liquid.cells = static_cast<std::uint32_t>(std::lround(total));
+        }
+    });
 }
 
 void clear(ecs::World& world) {
@@ -797,7 +906,7 @@ void soak(ecs::World& world) {
     // The liquids and their grids.
     std::vector<std::pair<const Liquid*, const Grid*>> pools;
     for (const auto& [link, grid] : cells.grids) {
-        if (grid.liquid == 0U || grid.wet.empty()) {
+        if (grid.liquid == 0U || grid.water.empty()) {
             continue;
         }
         if (const auto* liquid = world.get<Liquid>(ecs::Entity::from_link(grid.liquid));

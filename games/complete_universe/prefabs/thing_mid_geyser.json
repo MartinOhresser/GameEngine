@@ -4,8 +4,8 @@
   "name": "thing_mid_geyser",
   "components": {
     "sprite2d.SpriteAnimation": {
-      "frame_count": 16,
-      "ticks_per_frame": 14,
+      "frame_count": 32,
+      "ticks_per_frame": 4,
       "looping": true
     },
     "tween2d.Track": {

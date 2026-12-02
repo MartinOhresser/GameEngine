@@ -198,7 +198,7 @@
     },
     {
       "name": "Liquid",
-      "description": "A body of water, lava, any liquid: a pond, a pool in a cave, a spring's basin. It holds volume cells of liquid, poured from the entity's Position into the open cells of the Terrain there (one whose layer meets ground): the lowest it can reach first, so that it lies in the hollow it is in, its surface flat. It does not grow: what is dug under it or beside it, if lower, is where it goes, and its surface goes down (dig under a pond: it pours into the hole). Every collision2d.Body whose Collider layer meets layers loses drag of its speed every second while its middle is in it, and is pushed up by lift units a second, every second (it floats when lift beats its gravity); one with an Immersed knows how deep it is. It is drawn among the sprites on layer (in front of what is in it, so that it shows through), pixels pixels to a cell side, in red, green, blue and alpha (0 to 255), its surface lit over surface units in top_red, top_green, top_blue and top_alpha; unlit keeps its colours whatever the light (lava glows). cells counts the cells it fills.",
+      "description": "A body of water, lava, any liquid: a pond, a pool in a cave, a spring's basin. It brings volume cells of liquid, poured from the entity's Position into the open cells of the Terrain there (one whose layer meets ground; once the Settle and the Shape of the entity, if it has them, are done): the lowest it can reach first. Then the liquid of a terrain lives on its own, cell by cell: every tick it falls (up to flow of a cell), and where it lies on something it spreads to the sides, evening out (spread of the difference), so that it runs down what is dug under it in a thin stream of drops and fills the hollow below, the one above emptying; never more nor less of it. Every collision2d.Body whose Collider layer meets layers loses drag of its speed every second while its middle is in it, and is pushed up by lift units a second, every second (it floats when lift beats its gravity); one with an Immersed knows how deep it is. It is drawn smooth among the sprites on layer (in front of what is in it, so that it shows through), pixels pixels to a cell side, in red, green, blue and alpha (0 to 255), its surface lit over surface units in top_red, top_green, top_blue and top_alpha; unlit keeps its colours whatever the light (lava glows). The liquids of one terrain are drawn and felt as the first of them. cells is how much liquid its terrain holds, in cells.",
       "replicable": false,
       "fields": [
         {
@@ -221,6 +221,16 @@
           "name": "lift",
           "type": "f32",
           "default": 0
+        },
+        {
+          "name": "flow",
+          "type": "f32",
+          "default": 0.35
+        },
+        {
+          "name": "spread",
+          "type": "f32",
+          "default": 0.25
         },
         {
           "name": "layers",
@@ -314,7 +324,7 @@
     },
     {
       "name": "Settle",
-      "description": "Puts the entity on the ground once, wherever the ground was made from noise: as soon as a Terrain whose layer meets layers covers its column, it is moved along that column, up out of the ground or down onto it (as far as reach units), so that its Position is offset_y units below the top of the ground there (negative: above it); put above or below the terrain's grid, it is looked for from the top of the grid down. A tree, a stone, a door, a house, a spring laid on an endless ground. With embed, a place under the top that is in the open (a cave) is taken further down, into the rock under it (a stone buried in the ground, not floating in a cave). settled is set once done; with no ground within reach, it stays where it is and tries again on the next tick.",
+      "description": "Puts the entity on the ground once, wherever the ground was made from noise: as soon as a Terrain whose layer meets layers covers its column, it is moved along that column, up out of the ground or down onto it (as far as reach units), so that its Position is offset_y units below the top of the ground there (negative: above it); put above or below the terrain's grid, it is looked for from the top of the grid down. A tree, a stone, a door, a house, a spring laid on an endless ground. With embed, a place under the top that is in the open (a cave) is taken further down, into the rock under it (a stone buried in the ground, not floating in a cave). With keep, it settles again whenever the ground under it is gone (dug, carved, poured away): a tree, a rock that never floats. settled is set once done; with no ground within reach, it stays where it is and tries again on the next tick.",
       "replicable": true,
       "fields": [
         {
@@ -335,6 +345,11 @@
         },
         {
           "name": "embed",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "keep",
           "type": "bool",
           "default": false
         },
@@ -505,7 +520,7 @@
     },
     {
       "name": "flood",
-      "description": "Pours every Liquid into the terrain it is in when it is new, or when that terrain's cells changed (built, shaped, dug), and counts its cells.",
+      "description": "Pours every new Liquid into the terrain it is in, then lets the liquid of every terrain fall and spread for one tick (until it is still, and again when the terrain's cells change).",
       "stage": "FixedUpdate",
       "reads": [
         "Liquid",

@@ -4393,6 +4393,12 @@
             "lift": {
               "type": "number"
             },
+            "flow": {
+              "type": "number"
+            },
+            "spread": {
+              "type": "number"
+            },
             "layers": {
               "type": "integer",
               "minimum": 0,
@@ -4489,6 +4495,9 @@
               "type": "number"
             },
             "embed": {
+              "type": "boolean"
+            },
+            "keep": {
               "type": "boolean"
             },
             "settled": {
@@ -10034,6 +10043,12 @@
                   "lift": {
                     "type": "number"
                   },
+                  "flow": {
+                    "type": "number"
+                  },
+                  "spread": {
+                    "type": "number"
+                  },
                   "layers": {
                     "type": "integer",
                     "minimum": 0,
@@ -10130,6 +10145,9 @@
                     "type": "number"
                   },
                   "embed": {
+                    "type": "boolean"
+                  },
+                  "keep": {
                     "type": "boolean"
                   },
                   "settled": {

@@ -42,18 +42,28 @@ struct Grid {
     /// Whether the ground goes on past the left and right edges (a piece of a wider ground, laid
     /// beside others): for smoothing and drawing, a cell beyond them is the edge cell of its row.
     bool edges_continue = false;
-    /// The cells a liquid lies in (terrain2d.Liquid), 1 where one does; empty without one.
-    /// Derived from solid and the liquids poured into it.
-    std::vector<std::uint8_t> wet;
+    /// How much liquid each cell holds (terrain2d.Liquid), 0 to 1; empty without any.
+    std::vector<float> water;
+    /// Whether its liquid has stopped moving (it moves again when cells change).
+    bool still = true;
+    /// The ticks its liquid has barely moved.
+    std::uint32_t quiet = 0U;
+    /// The terrain's revision its liquid last knew.
+    std::uint32_t flowed = 0xFFFFFFFFU;
     /// The first liquid lying in it (the link of its entity): how what is in it is drawn and
     /// slowed.
     std::uint64_t liquid = 0U;
     /// One more each time wet changes.
     std::uint32_t wet_revision = 0U;
 
-    /// Whether the liquid lies in the cell (none outside the grid).
+    /// How much liquid the cell holds (none outside the grid).
+    [[nodiscard]] float water_at(std::int64_t column, std::int64_t row) const noexcept {
+        return inside(column, row) && !water.empty() ? water[index(column, row)] : 0.0F;
+    }
+
+    /// Whether the liquid fills enough of the cell to be in (a body, its middle there).
     [[nodiscard]] bool wet_at(std::int64_t column, std::int64_t row) const noexcept {
-        return inside(column, row) && !wet.empty() && wet[index(column, row)] != 0U;
+        return water_at(column, row) > 0.25F;
     }
 
     /// The cells volume cells of liquid fill, poured at (column, row): the lowest open cells it
@@ -379,12 +389,10 @@ struct Grid {
 };
 
 /// Every terrain's cells, by the link of its entity (`Entity::to_link`). A world resource.
-/// A liquid poured into a grid: which grid (the link of its entity), the terrain's revision it
-/// was poured for, and the cells it fills.
+/// A liquid poured into a grid: which grid (the link of its entity); poured once, it lives in
+/// the grid's water.
 struct Pool {
     std::uint64_t grid = 0U;
-    std::uint32_t revision = 0xFFFFFFFFU;
-    std::vector<std::size_t> cells;
 };
 
 struct Cells {
