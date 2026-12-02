@@ -151,8 +151,23 @@ ecs::Entity SetupResult::find(std::string_view name) const {
 
 namespace {
 
+const PrefabData* with_parts(const Game& game, std::string_view name);
+
 std::vector<ecs::Entity> spawn_parts(app::App& app, const Game& game, std::string_view prefab,
                                      ecs::Entity owner, float x, float y);
+
+/// The parts of an entity of a scene that have a name, named after it ("<entity>_<part>").
+void name_parts(app::EntityNames* names, const EntityData& data, const PrefabData* prefab,
+                const std::vector<ecs::Entity>& parts) {
+    if (names == nullptr || prefab == nullptr || data.name.empty()) {
+        return;
+    }
+    for (std::size_t i = 0; i < parts.size() && i < prefab->part_names.size(); ++i) {
+        if (!prefab->part_names[i].empty()) {
+            names->set(data.name + "_" + prefab->part_names[i], parts[i]);
+        }
+    }
+}
 
 /// The names of the entities there before a scene is made: those kept from the previous scene
 /// (`scene_switch.Persistent`). Each stands in for the new scene's entity of the same name (the
@@ -215,7 +230,8 @@ SetupResult spawn_scene(app::App& app, const Game& game, std::string_view scene_
         }
         if (!data.prefab.empty()) {
             const auto [x, y] = position_of(app, entity);
-            static_cast<void>(spawn_parts(app, game, data.prefab, entity, x, y));
+            name_parts(names, data, with_parts(game, data.prefab),
+                       spawn_parts(app, game, data.prefab, entity, x, y));
         }
     }
     return result;
@@ -271,16 +287,22 @@ void put(app::App& app, ecs::Entity entity, std::string_view component,
 namespace {
 
 /// The parts of a prefab: its own, else its base's (the nearest that has some).
-const std::vector<std::vector<ComponentData>>* parts_of(const Game& game, std::string_view name) {
+/// The prefab (it, or the one it extends) whose parts it has.
+const PrefabData* with_parts(const Game& game, std::string_view name) {
     std::size_t hops = 0;
     for (const PrefabData* step = game.find_prefab(name);
          step != nullptr && hops <= game.prefabs.size(); step = game.find_prefab(step->extends)) {
         if (!step->parts.empty()) {
-            return &step->parts;
+            return step;
         }
         hops += 1;
     }
     return nullptr;
+}
+
+const std::vector<std::vector<ComponentData>>* parts_of(const Game& game, std::string_view name) {
+    const PrefabData* prefab = with_parts(game, name);
+    return prefab != nullptr ? &prefab->parts : nullptr;
 }
 
 /// A number of a component of a game file (0 when it is not there).

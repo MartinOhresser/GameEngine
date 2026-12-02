@@ -69,7 +69,7 @@ struct Owner {
     [[nodiscard]] friend bool operator==(const Owner&, const Owner&) = default;
 };
 
-/// The entity follows its Owner: each tick its Position is the Owner's Position moved by offset_x and offset_y, and it disappears with the Owner (a health bar, a range circle, a shadow, a shield). Without an Owner, or while its Owner has no Position, it stays where it is.
+/// The entity follows its Owner: each tick its Position is the Owner's Position moved by offset_x and offset_y (and its Velocity, if it has one, the Owner's, or none: let go, it does not start at a speed gathered while held), and it disappears with the Owner (a health bar, a range circle, a shadow, a shield). Without an Owner, or while its Owner has no Position, it stays where it is.
 struct Attach {
     float offset_x = 0.0F;
     float offset_y = 0.0F;
@@ -179,7 +179,7 @@ struct Anchor {
 /// Runs in FixedUpdate.
 void integrate(::ge::ecs::World& world);
 
-/// Moves every Attach entity onto its Owner's Position, plus its offset; removes the ones whose Owner is gone when despawn_with_owner is on.
+/// Moves every Attach entity onto its Owner's Position, plus its offset, at its Owner's Velocity; removes the ones whose Owner is gone when despawn_with_owner is on.
 /// Runs in FixedUpdate.
 void attach(::ge::ecs::World& world);
 

@@ -434,6 +434,24 @@ void check_names_of_game(Checker& checker, const Game& game, const std::string& 
     }
 }
 
+
+/// The names of the named parts of an entity made from a prefab ("<entity>_<part>").
+void add_part_names(const Game& game, const EntityData& entity, std::vector<std::string>& named) {
+    std::size_t hops = 0;
+    for (const PrefabData* step = game.find_prefab(entity.prefab);
+         step != nullptr && hops <= game.prefabs.size(); step = game.find_prefab(step->extends)) {
+        if (!step->parts.empty()) {
+            for (const std::string& part : step->part_names) {
+                if (!part.empty()) {
+                    named.push_back(entity.name + "_" + part);
+                }
+            }
+            return;
+        }
+        hops += 1;
+    }
+}
+
 void check_one_scenario(const Context& context, const Game& game, const ScenarioData& scenario,
                         const std::string& file) {
     Checker checker(file, *context.diagnostics);
@@ -463,6 +481,7 @@ void check_one_scenario(const Context& context, const Game& game, const Scenario
         for (const EntityData& entity : scene->entities) {
             if (!entity.name.empty()) {
                 named.push_back(entity.name);
+                add_part_names(game, entity, named);
             }
         }
     }

@@ -853,7 +853,10 @@ std::optional<PrefabData> read_prefab(const Context& context, const std::string&
             if (part == nullptr) {
                 continue;
             }
-            checker.reject_unknown(*part, path, {"components"});
+            checker.reject_unknown(*part, path, {"name", "components"});
+            const json::Value* named = part->find("name");
+            prefab.part_names.push_back(named != nullptr && named->is_string() ? named->as_string()
+                                                                              : std::string{});
             const json::Value* components = part->find("components");
             prefab.parts.push_back(components == nullptr
                                        ? std::vector<ComponentData>{}

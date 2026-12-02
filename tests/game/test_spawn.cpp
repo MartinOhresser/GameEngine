@@ -276,3 +276,20 @@ TEST_CASE("spawn: a kept entity stands in for the new scene's entity of the same
     CHECK(player == 8.0F);
     CHECK(door == 2.0F);
 }
+
+TEST_CASE("spawn: a named part of a scene's entity is named after it") {
+    Files files = with_parts();
+    files["g/prefabs/pair.json"] = R"({"schema_version": 1, "name": "pair",
+        "components": {"transform2d.Velocity": {"x": 1}},
+        "parts": [{"name": "top", "components": {"transform2d.Position": {"y": -5}}}]})";
+    files["g/scenes/a.json"] = R"({"schema_version": 1, "name": "a", "entities": [
+        {"name": "one", "prefab": "pair", "components": {"transform2d.Position": {"x": 50}}}]})";
+    const auto loaded = load(files);
+    REQUIRE(loaded.ok());
+    CHECK(loaded.game.prefabs[1].part_names.front() == "top");
+    ge::app::App app;
+    REQUIRE(ge::game::setup_game(app, loaded.game, linked).ok());
+    const auto top = app.world().resource<ge::app::EntityNames>()->find("one_top");
+    REQUIRE(app.world().is_alive(top));
+    CHECK(app.world().get<transform2d::Position>(top)->y == -5.0F);
+}

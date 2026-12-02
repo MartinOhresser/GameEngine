@@ -31,6 +31,9 @@ struct PrefabData {
     /// (`transform2d.Owner`), placed by its own Position from the prefab's (the back wall of a
     /// world, its well, the crystals on it). A prefab without parts takes its base's.
     std::vector<std::vector<ComponentData>> parts;
+    /// The name of each part (empty: none): an entity of a scene made from the prefab names it
+    /// "<its name>_<the part's name>".
+    std::vector<std::string> part_names;
 };
 
 /// One entity of a scene: optionally built from a prefab, then adjusted by its own components.

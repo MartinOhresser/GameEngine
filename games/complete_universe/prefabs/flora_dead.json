@@ -7,20 +7,19 @@
       "atlas": "prop_tree",
       "width": 230,
       "height": 288,
-      "layer": -2,
+      "layer": -7,
       "pivot_y": 1.0,
-      "red": 80,
-      "green": 80,
-      "blue": 84
+      "red": 66,
+      "green": 66,
+      "blue": 70
     },
     "terrain2d.Settle": {
       "layers": [
-        "ground"
+        "back"
       ],
       "reach": 3000,
-      "offset_y": 10,
-      "keep": true,
-      "fall": 700
+      "offset_y": 40,
+      "keep": true
     },
     "scatter2d.Placed": {
       "room": 69.0

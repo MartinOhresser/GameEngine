@@ -5,22 +5,8 @@
   "version": "0.1.0",
   "description": "Position and velocity in the 2D plane, and the movement that links them; also what only concerns where an entity is shown or who it belongs to: hiding or switching it off, resizing its drawing, giving it an owner and letting it follow that owner, and placing it relative to the edges of the window.",
   "params": [
-    {
-      "name": "speed_scale",
-      "description": "Multiplies every velocity: 0.5 runs the whole game at half speed.",
-      "type": "f32",
-      "default": 1,
-      "min": 0,
-      "max": 10
-    },
-    {
-      "name": "snap_distance",
-      "description": "When the game is drawn in real time, each entity is drawn between where it was one tick before and where it is now, so that it moves smoothly on any screen; a move longer than this, in world units in one tick, is a jump (a teleport, a wrap around the screen) and is drawn at once instead of sliding. 0 never snaps.",
-      "type": "f32",
-      "default": 256,
-      "min": 0,
-      "max": 100000
-    }
+    { "name": "speed_scale", "description": "Multiplies every velocity: 0.5 runs the whole game at half speed.", "type": "f32", "default": 1, "min": 0, "max": 10 },
+    { "name": "snap_distance", "description": "When the game is drawn in real time, each entity is drawn between where it was one tick before and where it is now, so that it moves smoothly on any screen; a move longer than this, in world units in one tick, is a jump (a teleport, a wrap around the screen) and is drawn at once instead of sliding. 0 never snaps.", "type": "f32", "default": 256, "min": 0, "max": 100000 }
   ],
   "components": [
     {
@@ -57,7 +43,7 @@
     },
     {
       "name": "Attach",
-      "description": "The entity follows its Owner: each tick its Position is the Owner's Position moved by offset_x and offset_y, and it disappears with the Owner (a health bar, a range circle, a shadow, a shield). Without an Owner, or while its Owner has no Position, it stays where it is.",
+      "description": "The entity follows its Owner: each tick its Position is the Owner's Position moved by offset_x and offset_y (and its Velocity, if it has one, the Owner's, or none: let go, it does not start at a speed gathered while held), and it disappears with the Owner (a health bar, a range circle, a shadow, a shield). Without an Owner, or while its Owner has no Position, it stays where it is.",
       "replicable": false,
       "fields": [
         { "name": "offset_x", "type": "f32", "default": 0 },
@@ -139,10 +125,10 @@
     },
     {
       "name": "attach",
-      "description": "Moves every Attach entity onto its Owner's Position, plus its offset; removes the ones whose Owner is gone when despawn_with_owner is on.",
+      "description": "Moves every Attach entity onto its Owner's Position, plus its offset, at its Owner's Velocity; removes the ones whose Owner is gone when despawn_with_owner is on.",
       "stage": "FixedUpdate",
       "reads": ["Owner", "Attach"],
-      "writes": ["Position"],
+      "writes": ["Position", "Velocity"],
       "after": ["integrate"]
     },
     {

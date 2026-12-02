@@ -5703,6 +5703,10 @@
       "items": {
         "type": "object",
         "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
           "components": {
             "type": "object",
             "properties": {

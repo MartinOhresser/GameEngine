@@ -2019,6 +2019,21 @@ def prop_cell(kind, index):
 PROP_KINDS = {"tree": 8, "rock": 7, "volcano": 4, "crystal": 4, "ruin": 4}
 
 
+TRUNK_SHARE = 0.3  # a tree of his plane: its trunk is the bottom of its picture, its crown the rest
+
+
+def tree_parts():
+    """The trees of the props cut in two (D44): the trunk (the bottom TRUNK_SHARE of each
+    picture) and the crown over it, two sheets whose frames are the trees' (put together, the
+    tree)."""
+    w, h = PROP_CELL
+    cut = round(h * (1 - TRUNK_SHARE))
+    trees = [prop_cell("tree", index) for index in range(PROP_KINDS["tree"])]
+    low = sheet_of([tree.crop((0, cut, w, h)) for tree in trees], len(trees), w, h - cut)
+    high = sheet_of([tree.crop((0, 0, w, cut)) for tree in trees], len(trees), w, cut)
+    return (low, (w, h - cut)), (high, (w, cut))
+
+
 def prop_sheet(kind):
     return sheet_of([prop_cell(kind, index) for index in range(PROP_KINDS[kind])],
                     PROP_KINDS[kind], *PROP_CELL)
@@ -2916,6 +2931,24 @@ def inventory():
                          onto="blue_bubble"))
     made.append(bind("blue_fills", "blue", "reserve.Reserve.amount", "transform2d.Scale.factor",
                      0, BLUE_CALL, 0.15, 1, 0.5, onto="blue_bubble"))
+    # Biomass (D44): a grey bubble up on the left, there once he has some (grey: not known yet).
+    made.append(entity("green_bubble", 0, 0, {
+        "tag.Tag": {"tag": "green_bubble"},
+        "sprite2d.Sprite": {"atlas": "inventory", "frame": 1, "width": 0, "height": 0,
+                            "alpha": 0, "layer": LAYERS["hero"] + 6, "unlit": True,
+                            "red": 150, "green": 152, "blue": 150},
+        "transform2d.Scale": {"factor": 0},
+        "follow2d.Follow": {"target": "hero", "offset_x": 0, "offset_y": -10, "stiffness": 0.6,
+                            "wave_y": 3, "wave_period": 2.4}}))
+    for field, out_low, out_high, power in (
+            ("follow2d.Follow.offset_x", 0, -78, 1), ("follow2d.Follow.offset_y", -10, -140, 1),
+            ("sprite2d.Sprite.width", 8, 56, 0.7), ("sprite2d.Sprite.height", 8, 56, 0.7),
+            ("sprite2d.Sprite.alpha", 0, 255, 0.5)):
+        made.append(bind(f"green_bubble_{field.split('.')[-1]}", "inventory",
+                         "transform2d.Position.x", field, 0, 1, out_low, out_high, power,
+                         onto="green_bubble"))
+    made.append(bind("green_fills", "green", "reserve.Reserve.amount",
+                     "transform2d.Scale.factor", 0, 60, 0, 1, 0.5, onto="green_bubble"))
     return made
 
 
@@ -3148,10 +3181,21 @@ MINE_DEPTH, MINE_LENGTH, MINE_STEP = 230, 980, 48
 
 def flora_prefab(kind):
     """A thing on the ground he walks (prefab), settled on it, behind him and the ground's
-    edge (its foot in the ground); crystals glow a little (pale blue where the blue ore is)."""
+    edge (its foot in the ground); crystals glow a little (pale blue where the blue ore is). A
+    tree here is one of the second plane (D44): just behind him, on the back wall (never dug),
+    drawn behind it, its foot deep in it: dug in front of it, its trunk goes into the ground of
+    the back wall as a tree's does; it is not his to take, and does not fall."""
     sheet = "tree" if kind in TREES else kind
     w, h = FLORA_SIZE[sheet]
     tint = 80
+    if sheet == "tree":
+        return {"schema_version": 1, "name": f"flora_{kind}", "components": {
+            "sprite2d.Sprite": {"atlas": "prop_tree", "width": w, "height": h,
+                                "layer": LAYERS["ground"] - 7, "pivot_y": 1.0, "red": 66,
+                                "green": 66, "blue": 70},
+            "terrain2d.Settle": {"layers": ["back"], "reach": 3000, "offset_y": TREE_ROOTS,
+                                 "keep": True},
+            "scatter2d.Placed": {"room": w * 0.3}}}
     components = {
         "sprite2d.Sprite": {"atlas": f"prop_{sheet}", "width": w, "height": h,
                             "layer": LAYERS["ground"] - 2, "pivot_y": 1.0, "red": tint,
@@ -3163,6 +3207,50 @@ def flora_prefab(kind):
         # Grey, as the rest of what has no colour yet: not mistaken for the blue ore.
         components["sprite2d.Sprite"].update({"red": 120, "green": 122, "blue": 128})
     return {"schema_version": 1, "name": f"flora_{kind}", "components": components}
+
+
+TREE_ROOTS = 40  # a tree of the second plane: its foot this deep in the back wall (hidden by it)
+TREE_GREEN = (8, 14)  # the biomass of a trunk, of a crown (green: not known yet, grey, D44)
+
+
+def tree_front_prefab(kind):
+    """A tree of his plane (D44): his to take. Its trunk stands on the ground (it falls into what
+    is dug under it); its crown is held up by the trunk, solid (he can stand on it). The trunk
+    taken (harvest, black hole), the crown is let go: it falls, and can be taken or stood on.
+    Both are biomass (the green), grey and unknown for now."""
+    w, h = FLORA_SIZE["tree"]
+    trunk_h = h * TRUNK_SHARE
+    crown_h = h - trunk_h
+    tint = {"red": 92, "green": 92, "blue": 96}
+    # The trunk's place is its middle (what swallows it reaches it there); the crown's middle
+    # over it.
+    middle = -(trunk_h / 2 + crown_h / 2)
+    crown = {
+        "transform2d.Position": {"x": 0, "y": middle},
+        "transform2d.Attach": {"offset_x": 0, "offset_y": middle, "despawn_with_owner": False},
+        "sprite2d.Sprite": {"atlas": "tree_high", "width": w, "height": crown_h,
+                            "layer": LAYERS["hero"] - 3, **tint},
+        "transform2d.Velocity": {},
+        "gravity2d.Gravity": {"y": 1800, "terminal_speed": 1100},
+        # Its leaves: solid, he lands on them (a barrier's layer: what lands on barriers lands
+        # on it).
+        "collision2d.Collider": {"width": w * 0.55, "height": crown_h * 0.45,
+                                 "layer": ["barrier"], "mask": ["ground", "barrier"],
+                                 "solid": True},
+        "collision2d.Body": {}, "collision2d.Blocked": {},
+        "attractor2d.Absorbable": {"mass": 50},
+        "reserve.Yield": {"kind": "green", "amount": TREE_GREEN[1]}}
+    return {"schema_version": 1, "name": f"tree_{kind}", "components": {
+        "sprite2d.Sprite": {"atlas": "tree_low", "width": w, "height": trunk_h,
+                            "layer": LAYERS["hero"] - 3, **tint},
+        "collision2d.Collider": {"width": 24, "height": trunk_h, "layer": ["rock"], "mask": []},
+        "attractor2d.Absorbable": {"mass": 30},
+        "reserve.Yield": {"kind": "green", "amount": TREE_GREEN[0]},
+        "terrain2d.Settle": {"layers": ["ground"], "reach": 3000,
+                             "offset_y": round(6 - trunk_h / 2, 1), "keep": True,
+                             "fall": THING_FALL},
+        "scatter2d.Placed": {"room": w * 0.3}},
+        "parts": [{"name": "crown", "components": crown}]}
 
 
 VENT_LOOP = 224  # the ticks of a geyser's cycle: a jet, then rest
@@ -3277,10 +3365,14 @@ def ground_things(biome):
             seeded("planet_flora", 4)]
     for kind, weight in kinds:
         first, last = TREES.get(kind, (0, 5 if kind == "rock" else PROP_KINDS.get(kind, 1) - 1))
-        made.append({"name": f"flora_{kind}_choice", "components": {"scatter2d.Choice": {
-            "scatter": "planet_flora", "prefab": f"flora_{kind}", "weight": weight,
-            "room": FLORA_SIZE["tree" if kind in TREES else kind][0] * 0.3,
-            "field": "sprite2d.Sprite.frame", "low": first, "high": last}}})
+        # A tree: half of them on his plane (his to take), half on the one behind (D44).
+        prefabs = ([(f"flora_{kind}", weight / 2), (f"tree_{kind}", weight / 2)]
+                   if kind in TREES else [(f"flora_{kind}", weight)])
+        for prefab, share in prefabs:
+            made.append({"name": f"{prefab}_choice", "components": {"scatter2d.Choice": {
+                "scatter": "planet_flora", "prefab": prefab, "weight": share,
+                "room": FLORA_SIZE["tree" if kind in TREES else kind][0] * 0.3,
+                "field": "sprite2d.Sprite.frame", "low": first, "high": last}}})
     for field, table, prefab, offset in (("planet_vents", VENTS, "vent", 5),
                                          ("planet_mines", MINES, "mine", 6)):
         if biome not in table:
@@ -3465,6 +3557,11 @@ def reserves(matter=100, carbon=100, floor=0):
             "reserve.Reserve": {"kind": kind, "amount": amount, "max": 100, "drain": LIFE_DRAIN,
                                 "floor": floor, "empty_action": f"out_of_{kind}"},
             "spawner2d.Shooter": {"prefab": fade_prefab, "action": f"out_of_{kind}"}}))
+    # Biomass (the green, D44): taken from the trees, not known yet (its fragment is not there:
+    # grey, unnamed); it does not wear away.
+    made.append(entity("green", 0, 0, {
+        "tag.Tag": {"tag": "green"}, "checkpoint.Saved": {},
+        "reserve.Reserve": {"kind": "green", "amount": 0, "max": 100, "drain": 0}}))
     # The blue matter (the Echo, D37): gathered in space, it does not wear away.
     made.append(entity("blue", 0, 0, {
         "tag.Tag": {"tag": "blue"}, "checkpoint.Saved": {},
@@ -3834,6 +3931,13 @@ def sandbox():
 
 def sandbox_scene(matter=100, carbon=100):
     return sandbox() + reserves(matter, carbon)
+
+
+def sandbox_trees():
+    """The test ground with a tree of his plane in front of him (D44): its trunk taken, its crown
+    falls."""
+    return sandbox_scene() + [{"name": "test_tree", "prefab": "tree_dead", "components": {
+        "transform2d.Position": {"x": 620, "y": GROUND_Y - 50}}}]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -5038,7 +5142,7 @@ SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
 # planet is left behind for good. What he is and has comes with him (scene_switch.Persistent):
 # a scene's entity named like one kept is not made, the kept one stands in for it; played on its
 # own (the scenarios), the scene has its own.
-KEPT = ["hero", "camera", "sky", "veil", "matter", "carbon", "blue", "space_music",
+KEPT = ["hero", "camera", "sky", "veil", "matter", "carbon", "blue", "green", "space_music",
         "space_field", "planet_field", "first_blue_watch", "blue_calls_watch", "dust",
         "planet_seed", "planet_rich", "planet_way"]
 SPACE_FIELD_TAG = "space_field"
@@ -6184,6 +6288,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "keeper", "title_load_game", "title_load_game_label", "options", "controls",
         "resume_cover", "skip_cover", *[f"setting_{key}" for key, *_ in OPTIONS], "music", "ambience",
         *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums", "space_music"]
+TAGS += ["green", "green_bubble"]
 TAGS += ["blue", "blue_bubble", "observatory", "blue_guide", SPACE_FIELD_TAG, "planet_t",
          "planet_near_t", "orbit_zone", "planet_left_watch", "first_planet", "air",
          "planet_ground", "ground", "ground_back", "planet_things", "planet_buried",
@@ -6203,14 +6308,15 @@ ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "sta
            "cave_far", "ore", "planet_near", "planet_blue", "planet_near_blue", "bang_rays", "bang_core", "flares", "clouds", "row", "crossroad"]
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
-ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "beam"]
+ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "beam", "tree_low",
+                                                     "tree_high"]
 SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_hands", "wheel",
              "hands_harvest", "black_hole", "barrier_catches_rock", "harvest_sorts",
              "inventory_opens", "charged_jump", "dies_and_restarts",
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken",
              "planet_turn"]
 
 
@@ -6547,7 +6653,8 @@ PLANET_PREFABS = ([crossroad_prefab()] +
                   buried_prefabs())
 PREFAB_LIST += PLANET_PREFABS
 PREFAB_LIST += [thing_prefab(plane, kind) for plane, kind in THING_PREFABS]
-PREFAB_LIST += [flora_prefab(kind) for kind in FLORA_KINDS] + [vent_prefab(), mine_prefab()]
+PREFAB_LIST += ([flora_prefab(kind) for kind in FLORA_KINDS] +
+                [tree_front_prefab(kind) for kind in TREES] + [vent_prefab(), mine_prefab()])
 
 
 def field_of(tag, cell, reach, forget, chance, seed, rows, top, exact=False, flat=False):
@@ -6959,7 +7066,7 @@ def burns(biome):
 PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
                  [f"turn_{biome}" for biome in BIOMES])
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage"] + PLANET_SCENES +
-               ["sandbox", "sandbox_low"])
+               ["sandbox", "sandbox_low", "sandbox_trees"])
 
 
 def write_manifest():
@@ -6982,7 +7089,7 @@ def write_manifest():
             "layer": ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue",
                       "turn_near", "turn"],
             "tag": TAGS,
-            "resource": ["matter", "carbon", "blue"],
+            "resource": ["matter", "carbon", "blue", "green"],
             "point": ["hand_white", "hand_black"],
             "phase": STEPS,
             "ability": POWERS,
@@ -7296,6 +7403,7 @@ def write_scene(name, entities):
 def write_scenes():
     write_scene("sandbox", sandbox_scene())
     write_scene("sandbox_low", sandbox_scene(matter=20, carbon=8))
+    write_scene("sandbox_trees", sandbox_trees())
     write_scene("tutorial", tutorial())
     write_scene("space", space())
     write_scene("voyage", space(first=False))
@@ -7367,6 +7475,8 @@ def write_biome_pictures():
              f"hills_near_{biome}")
     for kind in PROP_KINDS:
         save(prop_sheet(kind), f"prop_{kind}", cell=PROP_CELL)
+    for (sheet, cell), name in zip(tree_parts(), ("tree_low", "tree_high")):
+        save(sheet, name, cell=cell)
     save(waterfall(), "waterfall", cell=FALL_CELL)
     save(beam(), "beam")
     save(geyser(), "geyser", cell=GEYSER_CELL)
