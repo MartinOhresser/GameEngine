@@ -704,3 +704,46 @@ TEST_CASE("terrain2d: a ground that goes on past its edges does not stop what is
     CHECK(!grid.blocks(-900.0F, 200.0F, -880.0F, 210.0F)); // far beyond: nothing
     CHECK(!grid.blocks(1200.0F, 200.0F, 1220.0F, 210.0F));
 }
+
+TEST_CASE("terrain2d: a clinging Settle in a cave holds to its nearest side, turned to it") {
+    ge::app::App app = game();
+    static_cast<void>(ground(app)); // solid from y 128
+    terrain2d::Shape cave;
+    cave.width = 64.0F;
+    cave.height = 48.0F;
+    cave.fill = false;
+    static_cast<void>(shape(app, 100.0F, 184.0F, cave)); // open from y 160 to 208
+    const ge::ecs::Entity crystal = app.world().spawn();
+    CHECK(app.world().insert(crystal, transform2d::Position{100.0F, 10.0F}));
+    CHECK(app.world().insert(crystal, transform2d::Rotation{}));
+    terrain2d::Settle settle;
+    settle.offset_y = 40.0F; // y 168: in the cave, nearest its ceiling
+    settle.cling = true;
+    CHECK(app.world().insert(crystal, settle));
+    app.run_frames(2);
+    CHECK(near(app.world().get<transform2d::Position>(crystal)->y, 160.0F)); // on the ceiling
+    CHECK(std::abs(std::abs(app.world().get<transform2d::Rotation>(crystal)->angle) - 180.0F) <
+          1.0F); // upside down
+}
+
+TEST_CASE("terrain2d: settling again, a thing falls to its new ground at its speed") {
+    ge::app::App app = game();
+    static_cast<void>(ground(app)); // solid from y 128
+    const ge::ecs::Entity tree = app.world().spawn();
+    CHECK(app.world().insert(tree, transform2d::Position{100.0F, 10.0F}));
+    terrain2d::Settle settle;
+    settle.keep = true;
+    settle.fall = 60.0F; // a unit a tick
+    CHECK(app.world().insert(tree, settle));
+    app.run_frames(1);
+    terrain2d::Shape pit;
+    pit.width = 48.0F;
+    pit.height = 48.0F;
+    pit.fill = false;
+    static_cast<void>(shape(app, 100.0F, 152.0F, pit)); // open from y 128 to 176
+    app.run_frames(10);
+    const float y = app.world().get<transform2d::Position>(tree)->y;
+    CHECK(y > 129.0F && y < 145.0F); // on its way down
+    app.run_frames(60);
+    CHECK(near(app.world().get<transform2d::Position>(tree)->y, 176.0F));
+}

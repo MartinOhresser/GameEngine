@@ -434,9 +434,9 @@
           "prefab": "thing_mid_geyser",
           "weight": 2,
           "room": 90.0,
-          "field": "sprite2d.Sprite.frame",
+          "field": "sprite2d.SpriteAnimation.elapsed",
           "low": 0,
-          "high": 0
+          "high": 160
         }
       }
     },
@@ -752,7 +752,30 @@
           "action": "exit_right",
           "source": "camera",
           "field": "transform2d.Position.x",
-          "value": 1030
+          "value": 1120
+        }
+      }
+    },
+    {
+      "name": "screen_right_again",
+      "components": {
+        "rules.Press": {
+          "start": "exit_right",
+          "action": "screen_right_put",
+          "value": 1,
+          "delay": 4,
+          "ticks": 2
+        }
+      }
+    },
+    {
+      "name": "screen_right_put",
+      "components": {
+        "rules.OnAction": {
+          "action": "screen_right_put",
+          "source": "camera",
+          "field": "transform2d.Position.x",
+          "value": 1120
         }
       }
     },
@@ -763,7 +786,30 @@
           "action": "exit_left",
           "source": "camera",
           "field": "transform2d.Position.x",
-          "value": 170
+          "value": 80
+        }
+      }
+    },
+    {
+      "name": "screen_left_again",
+      "components": {
+        "rules.Press": {
+          "start": "exit_left",
+          "action": "screen_left_put",
+          "value": 1,
+          "delay": 4,
+          "ticks": 2
+        }
+      }
+    },
+    {
+      "name": "screen_left_put",
+      "components": {
+        "rules.OnAction": {
+          "action": "screen_left_put",
+          "source": "camera",
+          "field": "transform2d.Position.x",
+          "value": 80
         }
       }
     },
@@ -948,7 +994,7 @@
           "cell": 260,
           "reach": 2600,
           "forget": 4800,
-          "chance": 0.55,
+          "chance": 0.3,
           "seed": 22,
           "stable": true,
           "exact": false,
@@ -964,7 +1010,7 @@
         "scatter2d.Choice": {
           "scatter": "planet_things",
           "prefab": "rock_lying",
-          "weight": 35,
+          "weight": 3,
           "room": 40
         }
       }
@@ -975,19 +1021,8 @@
         "scatter2d.Choice": {
           "scatter": "planet_things",
           "prefab": "fossil_lying",
-          "weight": 15,
+          "weight": 1,
           "room": 40
-        }
-      }
-    },
-    {
-      "name": "things_deposit",
-      "components": {
-        "scatter2d.Choice": {
-          "scatter": "planet_things",
-          "prefab": "deposit_lying",
-          "weight": 5,
-          "room": 80
         }
       }
     },
@@ -1022,25 +1057,39 @@
         "scatter2d.Choice": {
           "scatter": "planet_buried",
           "prefab": "ore_buried",
-          "weight": 1,
+          "weight": 1.2,
           "room": 20,
           "field": "terrain2d.Settle.offset_y",
-          "low": 50,
+          "low": 140,
           "high": 1300
         }
       }
     },
     {
-      "name": "buried_crystals",
+      "name": "buried_crystal",
       "components": {
         "scatter2d.Choice": {
           "scatter": "planet_buried",
-          "prefab": "buried_crystals",
+          "prefab": "crystal_buried",
           "weight": 1,
           "room": 20,
           "field": "terrain2d.Settle.offset_y",
-          "low": 50,
+          "low": 140,
           "high": 1300
+        }
+      }
+    },
+    {
+      "name": "buried_fossil",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_buried",
+          "prefab": "fossil_buried",
+          "weight": 0.6,
+          "room": 20,
+          "field": "terrain2d.Settle.offset_y",
+          "low": 20,
+          "high": 90
         }
       }
     },
@@ -1316,16 +1365,16 @@
         },
         "scatter2d.Scatter": {
           "target": "hero",
-          "cell": 72000,
-          "reach": 43200.0,
-          "forget": 115200.0,
+          "cell": 36000,
+          "reach": 21600.0,
+          "forget": 57600.0,
           "chance": 1,
           "seed": 24,
           "stable": true,
           "rows": 1,
           "top": 600,
           "at_target": true,
-          "clear": 4000
+          "clear": 2000
         }
       }
     },
@@ -1336,7 +1385,7 @@
           "scatter": "planet_crossroads",
           "prefab": "crossroad",
           "weight": 1,
-          "room": 18000
+          "room": 9000
         }
       }
     },

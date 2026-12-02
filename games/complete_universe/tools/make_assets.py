@@ -2051,46 +2051,52 @@ def waterfall():
     return sheet_of(frames, FALL_FRAMES, w, h)
 
 
-GEYSER_CELL = (128, 384)
+GEYSER_CELL = (160, 384)
 GEYSER_FRAMES = 32
 
 
 def geyser():
-    """A geyser (GEYSER_FRAMES frames, looping): steam, then a jet that rises and falls back."""
+    """A geyser seen from afar (GEYSER_FRAMES frames, looping): it breathes a little steam, then
+    its jet rises, wavering, its top bursting into spray and drops that fall back around it,
+    and dies down; its foot splashes. Soft everywhere (no edge of its frame shows)."""
     w, h = GEYSER_CELL
     frames = []
     ys = np.arange(h)[:, None].astype(np.float64)
     xs = np.arange(w)[None, :].astype(np.float64)
     rng = np.random.default_rng(93)
-    puff = blur(rng.uniform(0, 1, (h, w)), 5)
-    puff = (puff - puff.min()) / (puff.max() - puff.min())
+    drops = rng.uniform(0, 1, (60, 3))  # (side, speed, start) of the drops of the spray
+    soft_x = np.clip(1 - (np.abs(xs - w / 2) / (w / 2)) ** 2, 0, 1)  # nothing at its sides
     for frame in range(GEYSER_FRAMES):
         t = frame / GEYSER_FRAMES
-        tall = h * max(math.sin(t * math.pi * 2) * 0.95, 0.08)  # up, then down to steam
-        width = 8 + 30 * (ys / h)
-        jet = np.clip(1 - np.abs(xs - w / 2) / np.maximum(width * (1 - ys / h) + 6, 1), 0, 1)
-        jet = jet * (ys > h - tall)
-        steam = puff * np.exp(-((ys - (h - tall)) / 40) ** 2) * 0.7
-        alpha = np.clip(jet * 0.85 + steam, 0, 1)
-        value = 200 + 40 * jet
+        rise = np.clip(t / 0.2, 0, 1)
+        fall = np.clip((0.7 - t) / 0.25, 0, 1)
+        tall = (h - 40) * smooth(rise) * smooth(fall)
+        top = h - tall
+        # The jet: thin at its foot, wider up, its sides wavering (moving up with time).
+        sway = 1.2 * np.sin(ys / 31.0 - t * 25) + 0.8 * np.sin(ys / 11.0 + t * 40)
+        half = 6 + 20 * np.clip((h - ys) / max(tall, 1), 0, 1) ** 0.6
+        jet = np.clip(1 - np.abs(xs - w / 2 - sway) / half, 0, 1) ** 0.8 * (ys > top) * \
+            np.clip((ys - top) / 30, 0, 1)
+        alpha = jet * 0.9
+        # Spray at its top: a soft round burst, and drops thrown out that fall back.
+        burst = np.exp(-(((xs - w / 2) / 26) ** 2 + ((ys - top) / 20) ** 2)) * (tall > 30)
+        alpha = np.maximum(alpha, burst * 0.6 * smooth(fall))
+        for side, speed, start in drops:
+            age = (t - start * 0.6) % 1.0
+            if age > 0.35 or tall < 60:
+                continue
+            dx = (side - 0.5) * 2 * (20 + 40 * speed) * age / 0.35
+            dy = -tall + (80 + 120 * speed) * (age / 0.35) ** 2 - 40 * age / 0.35
+            px, py = w / 2 + dx, h + dy
+            alpha = np.maximum(alpha, np.exp(-(((xs - px) / 2.2) ** 2 + ((ys - py) / 2.6) ** 2))
+                               * 0.9)
+        # Steam: a soft breath at its foot, always, rising and spreading.
+        steam = np.exp(-(((xs - w / 2) / (14 + 10 * (1 - rise))) ** 2 +
+                         ((ys - (h - 30 - 20 * t)) / 30) ** 2)) * 0.35
+        alpha = np.clip(np.maximum(alpha, steam) * soft_x, 0, 1)
+        value = 200 + 45 * np.clip(jet + burst, 0, 1)
         frames.append(to_image(np.dstack([value, value, value]), alpha))
     return sheet_of(frames, GEYSER_FRAMES, w, h)
-
-
-BEAM_PX = (140, 160)
-
-
-def beam():
-    """The timber frame of a gallery: two posts and a beam over them, their edges lit."""
-    w, h = BEAM_PX
-    picture, draw = canvas(w, h)
-    s = SUPER
-    for x0 in (10, w - 26):
-        draw.rectangle([x0 * s, 18 * s, (x0 + 16) * s, h * s], fill=(26, 25, 24, 255))
-        draw.rectangle([x0 * s, 18 * s, (x0 + 4) * s, h * s], fill=(70, 68, 64, 255))
-    draw.rectangle([0, 6 * s, w * s, 24 * s], fill=(30, 29, 27, 255))
-    draw.rectangle([0, 6 * s, w * s, 10 * s], fill=(84, 82, 78, 255))
-    return reduce(picture, w, h)
 
 
 # The bands of the biomes: (kind of the far land, style of the hills, how many plants).
@@ -3114,6 +3120,7 @@ BIOME_THINGS = {
 # What stands on the ground he walks, behind him (D42), by biome: (kind, weight), and how
 # often a square of FLORA_CELL holds one. Plants and rocks in silhouette, lit by his glow.
 FLORA_CELL = 170
+THING_FALL = 700  # units a second: what stands on the ground falls when it is dug from under it
 FLORA = {
     "plain": (0.3, [("dead", 3), ("rock", 1)]),
     "caverns": (0.35, [("rock", 2), ("dead", 1)]),
@@ -3145,14 +3152,11 @@ def flora_prefab(kind):
                             "layer": LAYERS["ground"] - 2, "pivot_y": 1.0, "red": tint,
                             "green": tint, "blue": tint + 4},
         "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": 10,
-                             "keep": True},
+                             "keep": True, "fall": THING_FALL},
         "scatter2d.Placed": {"room": w * 0.3}}
     if sheet == "crystal":
-        components["sprite2d.Sprite"].update({"unlit": True, "red": 150, "green": 176,
-                                              "blue": 230})
-        components["light2d.Light"] = {"radius": 160, "red": BLUE[0], "green": BLUE[1],
-                                       "blue": BLUE[2], "intensity": 0.35, "offset_y": -60,
-                                       "flicker": 0.1, "flicker_speed": 0.8}
+        # Grey, as the rest of what has no colour yet: not mistaken for the blue ore.
+        components["sprite2d.Sprite"].update({"red": 120, "green": 122, "blue": 128})
     return {"schema_version": 1, "name": f"flora_{kind}", "components": components}
 
 
@@ -3181,7 +3185,7 @@ def vent_prefab():
         "light2d.Light": {"radius": 180, "red": 220, "green": 226, "blue": 236,
                           "intensity": 0.3, "offset_y": -60},
         "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": 30,
-                             "keep": True},
+                             "keep": True, "fall": THING_FALL},
         "scatter2d.Placed": {"room": 200}},
         "parts": [
             at_mouth({
@@ -3282,9 +3286,7 @@ def ground_things(biome):
                  seeded(field, offset),
                  choice(f"{field}_choice", field, prefab, 1,
                         room=MINE_LENGTH if prefab == "mine" else 200)]
-    if BIOMES[biome].get("rare"):
-        # The blue ore shows here (D42): crystals of it half out of the ground, glowing.
-        made.append(choice("things_blue", THINGS_FIELD, "blue_ore_lying", 6))
+    # (The blue ore of the rare biome is in its ground and on the sides of its caves.)
     return made
 
 
@@ -3320,7 +3322,7 @@ def thing_prefab(plane, kind):
         atlas, width, height = "geyser", w * 0.45, h * 1.35
         colour = (200, 204, 212)
         components["sprite2d.SpriteAnimation"] = {"frame_count": GEYSER_FRAMES,
-                                                  "ticks_per_frame": 4, "looping": True}
+                                                  "ticks_per_frame": 5, "looping": True}
     components.update({
         # Laid, it fades in (laid in view as he lands, it does not pop up).
         "tween2d.Track": {"field": "sprite2d.Sprite.alpha", "keys": 2, "t0": 0, "v0": 0,
@@ -3368,10 +3370,15 @@ def biome_things(ground_y, biome, landing=False):
             if kind in TREES:
                 first, last = TREES[kind]
             parallax_room = THING_PLANES[plane][4][0] * 0.45
+            numbers = {"field": "sprite2d.Sprite.frame", "low": first, "high": last}
+            if kind in ("geyser", "fall"):
+                # Each at its own moment of its loop (never all together).
+                numbers = {"field": "sprite2d.SpriteAnimation.elapsed", "low": 0,
+                           "high": (GEYSER_FRAMES * 5 if kind == "geyser" else
+                                    FALL_FRAMES * 5)}
             made.append({"name": f"{field}_{number}", "components": {"scatter2d.Choice": {
                 "scatter": field, "prefab": f"thing_{plane}_{kind}", "weight": weight,
-                "room": parallax_room, "field": "sprite2d.Sprite.frame", "low": first,
-                "high": last}}})
+                "room": parallax_room, **numbers}}})
     return made
 
 
@@ -6142,6 +6149,7 @@ ACTIONS += ["lands", "leaves", "first_blue", "blue_calls", "to_space", "planet_l
             "planet_left", "flies_away", "planet_nears", "planet_blue_nears", "planet_entry",
             "turning", "turn_pick", "land_pick", "burns", "cools", "cave_near", "cave_far",
             "goes_right", "goes_left", "exit_right", "exit_left", "cave_left", "launched",
+            "screen_right_put", "screen_left_put",
             "touches_ground"] + [f"{tag}_absorbed" for tag, *_ in WANDERING_HOLES]
 TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gathers", "jump_gathers",
         "black_shines", "white_shines", "harvest_shines", "walk_shines", "jump_shines",
@@ -6281,7 +6289,7 @@ PLANET_SEED_MAX = 999999  # seeds drawn between 1 and this (exact as the f32 of 
 # walking), kept CROSS_ROOM from the next (so 2.5 to 7.5 minutes apart), none within CROSS_CLEAR
 # plus its room of where he comes in. Walking through one turns (automatically).
 CROSS_FIELD = "planet_crossroads"
-CROSS_CELL, CROSS_ROOM, CROSS_CLEAR = 72000, 18000, 4000
+CROSS_CELL, CROSS_ROOM, CROSS_CLEAR = 36000, 9000, 2000  # half as long (Martin, 2 December)
 CROSS_SIZE = 300  # its picture's width, in world units (its height 0.85 of it)
 CROSS_NEAR = 520  # this near a cave, the screen stops going with him
 CROSS_PX = 600
@@ -6321,7 +6329,7 @@ def crossroad_prefab():
                             "pivot_y": 1.0, "red": 140, "green": 140, "blue": 146},
         "collision2d.Collider": {"width": 24, "height": 90, "layer": ["turn"], "mask": []},
         "terrain2d.Settle": {"layers": ["ground"], "reach": 8000, "offset_y": 16,
-                             "keep": True},
+                             "keep": True, "fall": THING_FALL},
         "scatter2d.Placed": {"room": CROSS_ROOM}},
         "parts": [{"components": {
             "transform2d.Position": {"x": 0, "y": -200},
@@ -6412,7 +6420,8 @@ def lying_prefab(name, made, settle_y):
     components["scatter2d.Placed"] = {"room": 40}
     if settle_y is not None:
         components["terrain2d.Settle"] = {"layers": ["ground"], "reach": 3000,
-                                          "offset_y": -settle_y, "keep": True}
+                                          "offset_y": -settle_y, "keep": True,
+                                          "fall": THING_FALL}
     return {"schema_version": 1, "name": name, "components": components}
 
 
@@ -6430,40 +6439,58 @@ def cluster_prefab(name, crystals, settle_y, middle_index):
     return prefab
 
 
-def buried_settled(prefab):
-    """A buried thing, settled in the rock under the top of the ground (its depth drawn by its
-    field), never left in a cave: it follows the land (Martin: no stones over the ground)."""
+def buried_settled(prefab, cling=True):
+    """A buried thing (D43, Martin, 2 December 2026): settled under the top of the ground (its
+    depth drawn by its field), following the land; where that is in a cave, it holds to the
+    nearest side of it, turned to it (floor, wall or ceiling), or with cling off, goes down into
+    the rock."""
     prefab["components"]["terrain2d.Settle"] = {"layers": ["ground"], "reach": 3000,
-                                                "offset_y": 200, "embed": True}
+                                                "offset_y": 200, "embed": not cling,
+                                                "cling": cling}
+    prefab["components"]["transform2d.Rotation"] = {}
     prefab["components"]["scatter2d.Placed"] = {"room": 20}
     return prefab
 
 
+BLUE_ORE_SIZE = 46  # bigger than the grey ore: seen for what it is
+
+
 def buried_prefabs():
-    """What is in the ground: a stone of matter, a pair of carbon crystals, and the blue ore of
-    the planets that have it (D41)."""
+    """What is in the ground: a stone of matter, a crystal of carbon, a fossil (just under the
+    top, now and then out on it), and the blue ore of the planets that have it (D41): bright
+    blue, glowing, sparkling, deep in the rare biome."""
     matter = buried(GROUND_Y, 700)[0]
+    carbon = deposit("buried", 0, 0, count=1, amount=20)[0]
+    fossil = fossil_entity("fossil", 0, 0)
+    for name in ("collision2d.Body", "collision2d.Blocked", "gravity2d.Gravity",
+                 "transform2d.Velocity"):
+        fossil["components"].pop(name, None)  # in the rock, it stays (dug out: harvested)
     blue = entity("blue_ore", 0, 0, {
-        "sprite2d.Sprite": {"atlas": "ore", "width": 34, "height": 34,
-                            "layer": LAYERS["hero"] - 3, "unlit": True,
-                            "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
-        "collision2d.Collider": {"width": 22, "height": 22, "layer": ["rock"], "mask": []},
+        "sprite2d.Sprite": {"atlas": "crystal", "width": BLUE_ORE_SIZE,
+                            "height": BLUE_ORE_SIZE, "layer": LAYERS["hero"] - 3,
+                            "unlit": True, "red": BLUE[0], "green": BLUE[1],
+                            "blue": BLUE[2]},
+        "collision2d.Collider": {"width": 26, "height": 26, "layer": ["rock"], "mask": []},
         "attractor2d.Absorbable": {"mass": 10},
         "reserve.Yield": {"kind": "blue", "amount": BLUE_CRYSTAL_AMOUNT},
-        "light2d.Light": {"radius": 90, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2],
-                          "intensity": 0.5, "flicker": 0.15, "flicker_speed": 1.2}})
+        "light2d.Light": {"radius": 150, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2],
+                          "intensity": 0.8, "flicker": 0.2, "flicker_speed": 1.4},
+        "particles2d.Emitter": {"rate": 3, "lifetime": 1.4, "lifetime_spread": 0.4,
+                                "speed": 14, "speed_spread": 8, "spread": 360, "size": 4,
+                                "end_size": 1, "red": 150, "green": 200, "blue": 255,
+                                "alpha": 230, "fade": True, "additive": True, "unlit": True,
+                                "layer": LAYERS["hero"] - 2, "area_width": 30,
+                                "area_height": 30, "max": 8}})
     return [buried_settled(lying_prefab("ore_buried", matter, None)),
-            buried_settled(cluster_prefab("buried_crystals",
-                                          deposit("buried", 0, 0, count=2, amount=10), None, 0)),
-            buried_settled(lying_prefab("blue_ore", blue, None)),
-            lying_prefab("blue_ore_lying", blue, 10)]
+            buried_settled(lying_prefab("crystal_buried", carbon, None)),
+            buried_settled(lying_prefab("fossil_buried", fossil, None), cling=False),
+            buried_settled(lying_prefab("blue_ore", blue, None))]
 
 
 PLANET_PREFABS = ([strip_prefab(biome) for biome in BIOMES] + [crossroad_prefab()] +
                   POOL_PREFABS +
                   [lying_prefab("rock_lying", rock_entity("rock", 0, 0), 11),
-                   lying_prefab("fossil_lying", fossil_entity("fossil", 0, 0), 11),
-                   cluster_prefab("deposit_lying", deposit("deposit", 0, 0), 44 * 0.32, 1)] +
+                   lying_prefab("fossil_lying", fossil_entity("fossil", 0, 0), 11)] +
                   buried_prefabs())
 PREFAB_LIST += PLANET_PREFABS
 PREFAB_LIST += [thing_prefab(plane, kind) for plane, kind in THING_PREFABS]
@@ -6515,22 +6542,24 @@ def planet_ground(biome):
                      STRIP_TOP, exact=True),
             choice("ground_strips", GROUND_FIELD, f"strip_{biome}", 1, room=0,
                    share="terrain2d.Terrain.seed"),
-            # Stones and fossils on it (settled on its ground), deposits of carbon here and
-            # there; matter and carbon in it, at depths that change.
-            field_of(THINGS_FIELD, 260, GROUND_REACH - 600, GROUND_FORGET, 0.55, PLANET_SEED + 1,
+            # Now and then a stone or a fossil out on its ground (most are in it).
+            field_of(THINGS_FIELD, 260, GROUND_REACH - 600, GROUND_FORGET, 0.3, PLANET_SEED + 1,
                      1, GROUND_Y - 260),
-            choice("things_rock", THINGS_FIELD, "rock_lying", 35),
-            choice("things_fossil", THINGS_FIELD, "fossil_lying", 15),
-            choice("things_deposit", THINGS_FIELD, "deposit_lying", 5, room=80),
+            choice("things_rock", THINGS_FIELD, "rock_lying", 3),
+            choice("things_fossil", THINGS_FIELD, "fossil_lying", 1),
+            # In it (D43): fossils just under its top; matter, carbon and blue ore deeper, in the
+            # rock or on the floor, the walls and the ceilings of its caves.
             field_of(BURIED_FIELD, 50, GROUND_REACH - 600, GROUND_FORGET, 0.8, PLANET_SEED + 2,
                      1, GROUND_Y - 400, flat=True)]
-    buried_kinds = [("buried_ore", "ore_buried", 1), ("buried_crystals", "buried_crystals", 1)]
+    buried_kinds = [("buried_ore", "ore_buried", 1.2, 140, 1300),
+                    ("buried_crystal", "crystal_buried", 1, 140, 1300),
+                    ("buried_fossil", "fossil_buried", 0.6, 20, 90)]
     if BIOMES[biome].get("rare"):
         # The blue ore (D41, D42): plenty, here only.
-        buried_kinds.append(("buried_blue", "blue_ore", 1.2))
+        buried_kinds.append(("buried_blue", "blue_ore", 1.4, 100, 1300))
     made += [choice(name, BURIED_FIELD, prefab, weight, room=20,
-                    field="terrain2d.Settle.offset_y", low=50, high=1300)
-             for name, prefab, weight in buried_kinds]
+                    field="terrain2d.Settle.offset_y", low=low, high=high)
+             for name, prefab, weight, low, high in buried_kinds]
     return made + [seeded(GROUND_FIELD, 0), seeded(THINGS_FIELD, 1), seeded(BURIED_FIELD, 2)]
 
 
@@ -6549,7 +6578,7 @@ def crossroads():
 TURN_TICKS = 24  # in the cave's mouth, hidden, this long: then the dark, then the next place
 TURN_IN_Y = STRIP_TOP + 260  # after a turn, he falls from here, in the dark, to the new ground
 TURN_IN_HOLD = 80  # ... the dark staying this long, then clearing
-CAVE_VIEW = 430  # coming out of a cave: it is this far to the side of the screen
+CAVE_VIEW = CROSS_NEAR  # coming out of a cave: as far to the side as going in (the edge)
 TURN_LAYERS = 128  # the bit of turn_near in the layers of his contacts; turn is the next
 
 
@@ -6635,8 +6664,14 @@ def turn_in():
         track("glow_out_of_the_dark", "hero", "light2d.Light.radius",
               [(0, 0), (12, 0), (40, HERO_GLOW)], start="planet_landed", let_go=True)]
     for way, sign in (("right", 1), ("left", -1)):
-        made.append(on(f"screen_{way}", f"exit_{way}", "camera", "transform2d.Position.x",
-                       LANDING_X + sign * CAVE_VIEW))
+        # Put, then put again once the screen is still (the first tick it still follows him).
+        made += [on(f"screen_{way}", f"exit_{way}", "camera", "transform2d.Position.x",
+                    LANDING_X + sign * CAVE_VIEW),
+                 {"name": f"screen_{way}_again", "components": {"rules.Press": {
+                     "start": f"exit_{way}", "action": f"screen_{way}_put", "value": 1,
+                     "delay": 4, "ticks": 2}}},
+                 on(f"screen_{way}_put", f"screen_{way}_put", "camera", "transform2d.Position.x",
+                    LANDING_X + sign * CAVE_VIEW)]
     return made + [
         # Down, he walks out of the cave the way he was going (left: the press turned round).
         {"name": "walks_out", "components": {

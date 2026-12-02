@@ -43,7 +43,8 @@
       ],
       "reach": 3000,
       "offset_y": -11,
-      "keep": true
+      "keep": true,
+      "fall": 700
     },
     "sound.OnChange": {
       "sound": "footstep_1",

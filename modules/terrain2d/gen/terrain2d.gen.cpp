@@ -652,8 +652,14 @@ void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.embed = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "keep") {
             component.keep = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "cling") {
+            component.cling = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "fall") {
+            component.fall = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "settled") {
             component.settled = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "landed") {
+            component.landed = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -680,8 +686,17 @@ std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world,
     if (field == "keep") {
         return ::ge::app::Scalar{static_cast<bool>(component->keep)};
     }
+    if (field == "cling") {
+        return ::ge::app::Scalar{static_cast<bool>(component->cling)};
+    }
+    if (field == "fall") {
+        return ::ge::app::Scalar{static_cast<double>(component->fall)};
+    }
     if (field == "settled") {
         return ::ge::app::Scalar{static_cast<bool>(component->settled)};
+    }
+    if (field == "landed") {
+        return ::ge::app::Scalar{static_cast<bool>(component->landed)};
     }
     return std::nullopt;
 }
@@ -713,14 +728,26 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->keep = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "cling") {
+        component->cling = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "fall") {
+        component->fall = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "settled") {
         component->settled = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "landed") {
+        component->landed = ::ge::app::scalar_as<bool>(value);
         return true;
     }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 6> component_4_fields{{{"layers", "u32", "layer", true}, {"reach", "f32", "", false}, {"offset_y", "f32", "", false}, {"embed", "bool", "", false}, {"keep", "bool", "", false}, {"settled", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 9> component_4_fields{{{"layers", "u32", "layer", true}, {"reach", "f32", "", false}, {"offset_y", "f32", "", false}, {"embed", "bool", "", false}, {"keep", "bool", "", false}, {"cling", "bool", "", false}, {"fall", "f32", "", false}, {"settled", "bool", "", false}, {"landed", "bool", "", false}}};
 
 void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -986,7 +1013,7 @@ constexpr std::array<::ge::app::FieldInfo, 12> component_7_fields{{{"layer", "i3
 constexpr std::array<::ge::app::ComponentInfo, 8> components{{{"Terrain", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Shape", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Liquid", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Immersed", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Settle", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Clearance", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Digger", true, component_6_fields, insert_component_6, read_component_6, write_component_6}, {"Look", false, component_7_fields, insert_component_7, read_component_7, write_component_7}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"terrain2d.Terrain", "terrain2d.Shape", "terrain2d.Settle", "transform2d.Position"};
-constexpr std::array<std::string_view, 4> system_0_writes{"terrain2d.Terrain", "terrain2d.Shape", "terrain2d.Settle", "transform2d.Position"};
+constexpr std::array<std::string_view, 5> system_0_writes{"terrain2d.Settle", "terrain2d.Shape", "terrain2d.Terrain", "transform2d.Position", "transform2d.Rotation"};
 constexpr std::array<std::string_view, 3> system_1_reads{"terrain2d.Digger", "transform2d.Position", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 2> system_1_writes{"terrain2d.Digger", "terrain2d.Terrain"};
 constexpr std::array<std::string_view, 3> system_2_reads{"terrain2d.Liquid", "terrain2d.Terrain", "transform2d.Position"};

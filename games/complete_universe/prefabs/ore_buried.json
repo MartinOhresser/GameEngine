@@ -33,7 +33,9 @@
       ],
       "reach": 3000,
       "offset_y": 200,
-      "embed": true
-    }
+      "embed": false,
+      "cling": true
+    },
+    "transform2d.Rotation": {}
   }
 }
