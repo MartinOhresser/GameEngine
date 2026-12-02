@@ -22,8 +22,9 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
                                 "tools"))
-from artkit.silhouettes import (branch, lerp, mix, periodic_noise, tapered_segment,  # noqa: E402
-                                 tree)
+from artkit.silhouettes import (branch, foreground_mask, forest_band, glow_picture,  # noqa: E402
+                                 lerp, mist_picture, mix, periodic_noise, ray_picture, reduce,
+                                 tapered_segment, tinted, tree)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.normpath(os.path.join(HERE, ".."))
@@ -45,18 +46,6 @@ INK = (4, 6, 8)  # the silhouettes in front: almost black
 
 # ---------------------------------------------------------------------------------------------
 # Small tools
-
-
-def tinted(mask, color, opacity=1.0):
-    """An RGBA picture of `color`, as opaque as the grey `mask` (L mode) says."""
-    picture = Image.new("RGBA", mask.size, color + (0,))
-    alpha = mask if opacity >= 1.0 else mask.point(lambda v: int(v * opacity))
-    picture.putalpha(alpha)
-    return picture
-
-
-def reduce(mask, size):
-    return mask.resize(size, Image.LANCZOS)
 
 
 def save(picture, name):
@@ -98,43 +87,23 @@ def save_sheet(frames, name):
 
 
 # ---------------------------------------------------------------------------------------------
-# Trees: a trunk that leans and tapers, branches that split, clumps of leaves at their ends.
-
-
-def forest_band(seed, width, height, ground_level, hill, trees, tree_height, trunk, leafy,
-                grass):
-    """The mask of a band of forest that repeats sideways: hills, trees and grass, all one shape.
-    Drawn `SUPER` times bigger and reduced."""
-    rng = np.random.default_rng(seed)
-    big_w, big_h = width * SUPER, height * SUPER
-    mask = Image.new("L", (big_w, big_h), 0)
-    draw = ImageDraw.Draw(mask)
-    line = periodic_noise(rng, big_w, [(1, 1.0), (3, 0.5), (7, 0.25), (17, 0.1)])
-    ground = ground_level * SUPER + line * hill * SUPER
-    draw.polygon([(0, big_h)] + [(x, ground[x]) for x in range(0, big_w, 4)] +
-                 [(big_w - 1, ground[-1]), (big_w, big_h)], fill=255)
-    for _ in range(trees):
-        x = rng.uniform(0, big_w)
-        h = tree_height * SUPER * rng.uniform(0.7, 1.2)
-        w = trunk * SUPER * rng.uniform(0.7, 1.3)
-        for shift in (-big_w, 0, big_w):  # seamless: the parts that stick out come back
-            sub = np.random.default_rng(int(x * 1000) + seed)
-            g = ground[int(x) % big_w] + 6 * SUPER
-            tree(draw, sub, x + shift, g, h, w, leafy)
-    if grass:
-        for x in range(0, big_w, 3):
-            if rng.random() < 0.55:
-                g = ground[x] + 2
-                blade = rng.uniform(4, grass) * SUPER
-                lean = rng.normal(0, blade * 0.35)
-                for shift in (-big_w, 0, big_w):
-                    draw.polygon([(x + shift - 2, g), (x + shift + lean, g - blade),
-                                  (x + shift + 2, g)], fill=255)
-    return reduce(mask, (width, height))
-
-
-# ---------------------------------------------------------------------------------------------
 # The planes
+
+
+def glow():
+    save(glow_picture(), "glow")
+
+
+def ray():
+    save(ray_picture(), "ray")
+
+
+def mist(name, seed, width, height, density):
+    save(mist_picture(seed, width, height, density), name)
+
+
+def foreground():
+    save(tinted(foreground_mask(31, 2048, VIEW_H, SUPER), INK), "foreground")
 
 
 def sky():
@@ -152,49 +121,6 @@ def sky():
     column = np.array(rows, dtype=np.uint8).reshape(height, 1, 4)
     picture = np.repeat(column, 64, axis=1)
     save(Image.fromarray(picture, "RGBA"), "sky")
-
-
-def glow():
-    """A round soft light, white: tinted by the Sprite and added (additive) to what is under it.
-    The setting sun, a lantern, the spirit, a firefly."""
-    size = 256
-    y, x = np.mgrid[0:size, 0:size]
-    r = np.hypot(x - size / 2 + 0.5, y - size / 2 + 0.5) / (size / 2)
-    core = np.clip(1 - r, 0, 1)
-    light = core ** 2.2 * 0.85 + np.exp(-(r * 6) ** 2) * 0.15 * 1.0
-    alpha = np.clip(light, 0, 1) * 255
-    picture = np.zeros((size, size, 4), dtype=np.uint8)
-    picture[..., :3] = 255
-    picture[..., 3] = alpha.astype(np.uint8)
-    save(Image.fromarray(picture, "RGBA"), "glow")
-
-
-def ray():
-    """A shaft of light: soft across, fading towards its end. Turned (transform2d.Rotation) and
-    added on top of the scene."""
-    width, height = 128, 1024
-    y, x = np.mgrid[0:height, 0:width]
-    across = np.exp(-((x - width / 2 + 0.5) / (width * 0.22)) ** 2)
-    along = np.clip(1 - y / height, 0, 1) ** 1.5 * np.clip(y / (height * 0.08), 0, 1)
-    alpha = across * along * 255
-    picture = np.zeros((height, width, 4), dtype=np.uint8)
-    picture[..., :3] = 255
-    picture[..., 3] = alpha.astype(np.uint8)
-    save(Image.fromarray(picture, "RGBA"), "ray")
-
-
-def mist(name, seed, width, height, density):
-    """A band of fog that repeats sideways: soft at the top and bottom, uneven along."""
-    rng = np.random.default_rng(seed)
-    along = periodic_noise(rng, width, [(2, 1.0), (5, 0.6), (11, 0.3), (23, 0.15)])
-    y = np.arange(height)[:, None] / (height - 1)
-    across = np.exp(-((y - 0.5) / 0.22) ** 2)
-    thickness = 0.55 + 0.45 * along[None, :]
-    alpha = np.clip(across * thickness * density, 0, 1) * 255
-    picture = np.zeros((height, width, 4), dtype=np.uint8)
-    picture[..., :3] = 255
-    picture[..., 3] = alpha.astype(np.uint8)
-    save(Image.fromarray(picture, "RGBA"), name)
 
 
 # The forest planes, far to near. Each is a tall band (PLANE_H) whose ground line sits at `ground`
@@ -221,7 +147,7 @@ def plane_ground_in_picture(ground_on_screen):
 def planes():
     for name, seed, _, ground, hill, trees, tall, trunk, leafy, grass, color, blur in PLANES:
         mask = forest_band(seed, 2048, PLANE_H, plane_ground_in_picture(ground), hill, trees,
-                           tall, trunk, leafy, grass)
+                           tall, trunk, leafy, grass, SUPER)
         if blur > 0:
             mask = mask.filter(ImageFilter.GaussianBlur(blur))
         save(tinted(mask, color), name)
@@ -247,36 +173,6 @@ def ground():
                               (x + shift + 2.5, line[x] + 4)], fill=255)
     mask = reduce(mask, (width, height))
     save(tinted(mask, INK), "ground")
-
-
-def foreground():
-    """What hangs and grows between the camera and the hero: branches from the top, tall grass
-    and ferns at the bottom. Black, blurred a little (too close to be in focus). A band that
-    repeats sideways, with an empty middle."""
-    width, height = 2048, VIEW_H
-    rng = np.random.default_rng(31)
-    big_w, big_h = width * SUPER, height * SUPER
-    mask = Image.new("L", (big_w, big_h), 0)
-    draw = ImageDraw.Draw(mask)
-    for _ in range(5):  # branches that hang from above the view
-        x = rng.uniform(0, big_w)
-        reach = rng.uniform(140, 260) * SUPER
-        for shift in (-big_w, 0, big_w):
-            sub = np.random.default_rng(int(x) + 7)
-            branch(draw, sub, x + shift, -20, math.pi / 2 + sub.normal(0, 0.4), reach,
-                   18 * SUPER, 2, True)
-    for _ in range(9):  # clumps of tall grass at the bottom
-        x = rng.uniform(0, big_w)
-        for blade in range(40):
-            sub = np.random.default_rng(int(x) * 50 + blade)
-            bx = x + sub.normal(0, 40 * SUPER)
-            tall = sub.uniform(60, 170) * SUPER
-            lean = sub.normal(0, tall * 0.35)
-            for shift in (-big_w, 0, big_w):
-                draw.polygon([(bx + shift - 5, big_h + 4), (bx + shift + lean, big_h - tall),
-                              (bx + shift + 5, big_h + 4)], fill=255)
-    mask = reduce(mask, (width, height)).filter(ImageFilter.GaussianBlur(2.5))
-    save(tinted(mask, INK), "foreground")
 
 
 # ---------------------------------------------------------------------------------------------
