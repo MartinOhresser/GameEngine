@@ -32,6 +32,7 @@ VIEW_W, VIEW_H = 1280, 720
 SUPER = 3  # shapes are drawn this many times bigger, then reduced: smooth edges
 
 HERO_W, HERO_H = 34, 84  # the hero's box: his Position is its middle
+HERO_GLOW = 340  # the radius of the light of his white half
 CELL = 128  # one picture of the hero, in world units
 CELL_PX = 160  # ... and in pixels (about its size on the screen)
 
@@ -2051,7 +2052,7 @@ def waterfall():
 
 
 GEYSER_CELL = (128, 384)
-GEYSER_FRAMES = 16
+GEYSER_FRAMES = 32
 
 
 def geyser():
@@ -2329,7 +2330,7 @@ def hero_entity(x, y, locked=False, falling=0):
         # Each passage between two animations plays to its end (D29).
         "sprite2d.Animator": {"set": "hero", "finish": True},
         # His white half lights what is around him (Ori's glow in Limbo's dark).
-        "light2d.Light": {"radius": 340, "red": 232, "green": 236, "blue": 246,
+        "light2d.Light": {"radius": HERO_GLOW, "red": 232, "green": 236, "blue": 246,
                           "intensity": 0.95, "offset_y": -24, "flicker": 0.05,
                           "flicker_speed": 2},
         "tag.Tag": {"tag": "hero"},
@@ -2989,8 +2990,11 @@ def scenery(ground_y, biome=None, landing=False):
     if biome is None:
         return made
     # Its ground rises and falls (D42): no picture of the inside at a fixed depth (it would show
-    # above a valley); its back wall shows in what is dug.
-    made = [item for item in made if not item["name"].startswith("inside")]
+    # above a valley); its back wall shows in what is dug. No band of ground near the action
+    # nor grass in front at a fixed height either: down in a valley they looked like a second
+    # ground (Martin).
+    made = [item for item in made if not item["name"].startswith("inside") and
+            item["name"] not in ("ground_far", "ground_far_skirt", "front", "front_fades")]
     far_kind = BIOME_BANDS[biome][0]
     atlases = {"mountains": f"far_{far_kind}", "hills_far": f"hills_far_{biome}",
                "hills_near": f"hills_near_{biome}"}
@@ -3140,7 +3144,8 @@ def flora_prefab(kind):
         "sprite2d.Sprite": {"atlas": f"prop_{sheet}", "width": w, "height": h,
                             "layer": LAYERS["ground"] - 2, "pivot_y": 1.0, "red": tint,
                             "green": tint, "blue": tint + 4},
-        "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": 10},
+        "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": 10,
+                             "keep": True},
         "scatter2d.Placed": {"room": w * 0.3}}
     if sheet == "crystal":
         components["sprite2d.Sprite"].update({"unlit": True, "red": 150, "green": 176,
@@ -3151,27 +3156,68 @@ def flora_prefab(kind):
     return {"schema_version": 1, "name": f"flora_{kind}", "components": components}
 
 
+VENT_LOOP = 224  # the ticks of a geyser's cycle: a jet, then rest
+VENT_JET = (16, 100)  # ... the jet's ticks in it
+
+
 def vent_prefab():
-    """A geyser on the ground (prefab): its jet plays in a loop; while it is up, its zone throws
-    him up (area2d push)."""
-    loop = GEYSER_FRAMES * 14
+    """A geyser on the ground (prefab): a low mound, a breath of steam always, and in its cycle
+    a jet of drops that rise fast and fall back (particles, fluid); while it plays, its zone
+    throws him up (area2d push)."""
+    def jet(rate):
+        return {"field": "particles2d.Emitter.rate", "smooth": True, "keys": 5,
+                "t0": 0, "v0": 0, "t1": VENT_JET[0], "v1": rate, "t2": VENT_JET[1] - 12,
+                "v2": rate, "t3": VENT_JET[1], "v3": 0, "t4": VENT_LOOP, "v4": 0, "loop": True}
+
+    def at_mouth(components, up=8):
+        return {"components": {"transform2d.Position": {"x": 0, "y": -up},
+                               "transform2d.Attach": {"offset_x": 0, "offset_y": -up},
+                               **components}}
+
     return {"schema_version": 1, "name": "vent", "components": {
-        "sprite2d.Sprite": {"atlas": "geyser", "width": 120, "height": 360,
-                            "layer": LAYERS["hero"] - 1, "pivot_y": 1.0, "unlit": True,
-                            "red": 205, "green": 208, "blue": 216, "alpha": 225},
-        "sprite2d.SpriteAnimation": {"frame_count": GEYSER_FRAMES, "ticks_per_frame": 14,
-                                     "looping": True},
+        "sprite2d.Sprite": {"atlas": "prop_rock", "frame": 2, "width": 110, "height": 90,
+                            "layer": LAYERS["hero"] - 1, "pivot_y": 1.0, "red": 70,
+                            "green": 70, "blue": 74},
         "light2d.Light": {"radius": 180, "red": 220, "green": 226, "blue": 236,
                           "intensity": 0.3, "offset_y": -60},
-        "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": 6},
+        "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": 30,
+                             "keep": True},
         "scatter2d.Placed": {"room": 200}},
-        "parts": [{"components": {
-            "transform2d.Position": {"x": 0, "y": -150},
-            "transform2d.Attach": {"offset_x": 0, "offset_y": -150},
-            "area2d.Area": {"on": False, "radius": 120, "layers": ["hero"], "push_y": -4000},
-            "tween2d.Track": {"field": "area2d.Area.on", "smooth": False, "keys": 4,
-                              "t0": 0, "v0": 0, "t1": 16, "v1": 1, "t2": 100, "v2": 0,
-                              "t3": loop, "v3": 0, "loop": True}}}]}
+        "parts": [
+            at_mouth({
+                "area2d.Area": {"on": False, "radius": 120, "layers": ["hero"],
+                                "push_y": -4000},
+                "tween2d.Track": {"field": "area2d.Area.on", "smooth": False, "keys": 4,
+                                  "t0": 0, "v0": 0, "t1": VENT_JET[0], "v1": 1,
+                                  "t2": VENT_JET[1], "v2": 0, "t3": VENT_LOOP, "v3": 0,
+                                  "loop": True}}, up=150),
+            # The jet: drops thrown up, slowing, falling back, spreading a little.
+            at_mouth({
+                "particles2d.Emitter": {
+                    "rate": 0, "lifetime": 1.15, "lifetime_spread": 0.35, "speed": 640,
+                    "speed_spread": 160, "angle": -90, "spread": 12, "gravity_y": 760,
+                    "drag": 0.15, "wander": 30, "size": 9, "end_size": 20, "red": 226,
+                    "green": 232, "blue": 242, "alpha": 220, "fade": True, "unlit": True,
+                    "layer": LAYERS["hero"] + 1, "area_width": 20, "area_height": 6,
+                    "max": 260},
+                "tween2d.Track": jet(170)}),
+            # Its spray at the top and the drops that splash around its foot.
+            at_mouth({
+                "particles2d.Emitter": {
+                    "rate": 0, "lifetime": 0.9, "lifetime_spread": 0.3, "speed": 260,
+                    "speed_spread": 120, "angle": -90, "spread": 70, "gravity_y": 900,
+                    "size": 5, "end_size": 7, "red": 236, "green": 240, "blue": 248,
+                    "alpha": 230, "fade": True, "unlit": True, "layer": LAYERS["hero"] + 1,
+                    "area_width": 40, "area_height": 6, "max": 120},
+                "tween2d.Track": jet(70)}),
+            # Steam, always.
+            at_mouth({
+                "particles2d.Emitter": {
+                    "rate": 10, "lifetime": 2.6, "lifetime_spread": 0.6, "speed": 45,
+                    "speed_spread": 20, "angle": -90, "spread": 40, "wander": 24,
+                    "size": 18, "end_size": 60, "red": 210, "green": 214, "blue": 222,
+                    "alpha": 70, "fade": True, "unlit": True, "layer": LAYERS["hero"] + 1,
+                    "area_width": 30, "area_height": 6, "max": 60}}, up=20)]}
 
 
 def mine_prefab():
@@ -3208,7 +3254,8 @@ def mine_prefab():
         "light2d.Light": {"radius": 200, "red": 236, "green": 232, "blue": 220,
                           "intensity": 0.5, "offset_y": -40, "flicker": 0.2,
                           "flicker_speed": 2.0},
-        "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": 10},
+        "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": 10,
+                             "keep": True},
         "scatter2d.Placed": {"room": MINE_LENGTH}},
         "parts": parts}
 
@@ -3273,7 +3320,7 @@ def thing_prefab(plane, kind):
         atlas, width, height = "geyser", w * 0.45, h * 1.35
         colour = (200, 204, 212)
         components["sprite2d.SpriteAnimation"] = {"frame_count": GEYSER_FRAMES,
-                                                  "ticks_per_frame": 14, "looping": True}
+                                                  "ticks_per_frame": 4, "looping": True}
     components.update({
         # Laid, it fades in (laid in view as he lands, it does not pop up).
         "tween2d.Track": {"field": "sprite2d.Sprite.alpha", "keys": 2, "t0": 0, "v0": 0,
@@ -6220,8 +6267,8 @@ TAGS += [f"turn_to_{biome}" for biome in BIOMES]
 # that pours into what is dug under it.
 LIQUIDS = {
     "water": {"drag": 2.5, "lift": 2100, "layers": ["hero"], "layer": LAYERS["hero"] + 1,
-              "pixels": 4, "red": 30, "green": 34, "blue": 42, "alpha": 165, "top_red": 196,
-              "top_green": 204, "top_blue": 216, "top_alpha": 235, "surface": 4},
+              "pixels": 4, "red": 96, "green": 106, "blue": 122, "alpha": 170, "top_red": 214,
+              "top_green": 222, "top_blue": 234, "top_alpha": 240, "surface": 5},
     "lava": {"drag": 4.0, "lift": 600, "layers": ["hero"], "layer": LAYERS["hero"] + 1,
              "pixels": 4, "red": 150, "green": 150, "blue": 146, "alpha": 235, "top_red": 250,
              "top_green": 250, "top_blue": 244, "top_alpha": 255, "surface": 10, "unlit": True},
@@ -6268,11 +6315,13 @@ def crossroad_prefab():
     layer turn_near), the screen stops going with him: he walks to the side of the screen and
     in."""
     return {"schema_version": 1, "name": "crossroad", "components": {
+        # Behind him: he walks into its black mouth, and fades into it.
         "sprite2d.Sprite": {"atlas": "crossroad", "width": CROSS_SIZE,
-                            "height": CROSS_SIZE * 0.85, "layer": LAYERS["hero"] + 2,
+                            "height": CROSS_SIZE * 0.85, "layer": LAYERS["hero"] - 2,
                             "pivot_y": 1.0, "red": 140, "green": 140, "blue": 146},
         "collision2d.Collider": {"width": 24, "height": 90, "layer": ["turn"], "mask": []},
-        "terrain2d.Settle": {"layers": ["ground"], "reach": 8000, "offset_y": 16},
+        "terrain2d.Settle": {"layers": ["ground"], "reach": 8000, "offset_y": 16,
+                             "keep": True},
         "scatter2d.Placed": {"room": CROSS_ROOM}},
         "parts": [{"components": {
             "transform2d.Position": {"x": 0, "y": -200},
@@ -6363,7 +6412,7 @@ def lying_prefab(name, made, settle_y):
     components["scatter2d.Placed"] = {"room": 40}
     if settle_y is not None:
         components["terrain2d.Settle"] = {"layers": ["ground"], "reach": 3000,
-                                          "offset_y": -settle_y}
+                                          "offset_y": -settle_y, "keep": True}
     return {"schema_version": 1, "name": name, "components": components}
 
 
@@ -6532,6 +6581,10 @@ def turn_out():
         raw_watch("goes_left_watch", "hero", "transform2d.Velocity.x", "goes_left", high=-1),
         on("way_right", "goes_right", "planet_way", "rules.Number.value", 1),
         on("way_left", "goes_left", "planet_way", "rules.Number.value", -1),
+        track("into_the_dark", "hero", "sprite2d.Sprite.alpha",
+              [(0, 255), (TURN_TICKS - 6, 0)], start="turning", let_go=True),
+        track("glow_into_the_dark", "hero", "light2d.Light.radius",
+              [(0, HERO_GLOW), (TURN_TICKS - 6, 0)], start="turning", let_go=True),
         track("cave_darkens", "cave_dark", "sprite2d.Sprite.alpha",
               [(0, 0), (TURN_TICKS - 8, 0), (TURN_TICKS, 255)], start="turning", let_go=True),
         {"name": "turn_goes", "components": {"rules.Press": {
@@ -6566,12 +6619,21 @@ def turn_in():
         entity("cave_exit", LANDING_X, TURN_IN_Y, {
             "tag.Tag": {"tag": "cave_exit"},
             "sprite2d.Sprite": {"atlas": "crossroad", "width": CROSS_SIZE,
-                                "height": CROSS_SIZE * 0.85, "layer": LAYERS["hero"] + 2,
+                                "height": CROSS_SIZE * 0.85, "layer": LAYERS["hero"] - 2,
                                 "pivot_y": 1.0, "red": 140, "green": 140, "blue": 146},
-            "terrain2d.Settle": {"layers": ["ground"], "reach": 8000, "offset_y": 16}}),
+            "terrain2d.Settle": {"layers": ["ground"], "reach": 8000, "offset_y": 16,
+                                 "keep": True}}),
         at_start("screen_still", "camera", "camera2d.CameraFollow.follow_x", 0),
-        raw_watch("exit_right_watch", "planet_way", "rules.Number.value", "exit_right", low=0),
-        raw_watch("exit_left_watch", "planet_way", "rules.Number.value", "exit_left", high=-0.5)]
+        raw_watch("exit_right_watch", "planet_way", "rules.Number.value", "exit_right", low=0,
+                  once=True),
+        raw_watch("exit_left_watch", "planet_way", "rules.Number.value", "exit_left",
+                  high=-0.5, once=True),
+        at_start("hidden_in_cave", "hero", "sprite2d.Sprite.alpha", 0),
+        at_start("glow_in_cave", "hero", "light2d.Light.radius", 0),
+        track("out_of_the_dark", "hero", "sprite2d.Sprite.alpha", [(0, 0), (12, 0), (40, 255)],
+              start="planet_landed", let_go=True),
+        track("glow_out_of_the_dark", "hero", "light2d.Light.radius",
+              [(0, 0), (12, 0), (40, HERO_GLOW)], start="planet_landed", let_go=True)]
     for way, sign in (("right", 1), ("left", -1)):
         made.append(on(f"screen_{way}", f"exit_{way}", "camera", "transform2d.Position.x",
                        LANDING_X + sign * CAVE_VIEW))
@@ -6663,6 +6725,8 @@ def walks_again(landing=True):
             for index, (field, value) in enumerate(hold)]
     if landing:
         made.append(at_start("camera_put_x", "camera", "transform2d.Position.x", LANDING_X))
+        made += [at_start("seen", "hero", "sprite2d.Sprite.alpha", 255),
+                 at_start("glows", "hero", "light2d.Light.radius", HERO_GLOW)]
     pull = PLANET_PULL if landing else 0
     made += [
         # Still in front of the planet as it slides, then pulled down: he falls.

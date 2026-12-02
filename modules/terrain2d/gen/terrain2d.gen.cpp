@@ -392,6 +392,10 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.drag = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "lift") {
             component.lift = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "flow") {
+            component.flow = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "spread") {
+            component.spread = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "layers") {
             component.layers = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "layer") {
@@ -442,6 +446,12 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     }
     if (field == "lift") {
         return ::ge::app::Scalar{static_cast<double>(component->lift)};
+    }
+    if (field == "flow") {
+        return ::ge::app::Scalar{static_cast<double>(component->flow)};
+    }
+    if (field == "spread") {
+        return ::ge::app::Scalar{static_cast<double>(component->spread)};
     }
     if (field == "layers") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->layers)};
@@ -511,6 +521,14 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->lift = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "flow") {
+        component->flow = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "spread") {
+        component->spread = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "layers") {
         component->layers = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
@@ -570,7 +588,7 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 18> component_2_fields{{{"volume", "u32", "", false}, {"ground", "u32", "layer", true}, {"drag", "f32", "", false}, {"lift", "f32", "", false}, {"layers", "u32", "layer", true}, {"layer", "i32", "", false}, {"pixels", "u32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"alpha", "u32", "", false}, {"top_red", "u32", "", false}, {"top_green", "u32", "", false}, {"top_blue", "u32", "", false}, {"top_alpha", "u32", "", false}, {"surface", "f32", "", false}, {"unlit", "bool", "", false}, {"cells", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 20> component_2_fields{{{"volume", "u32", "", false}, {"ground", "u32", "layer", true}, {"drag", "f32", "", false}, {"lift", "f32", "", false}, {"flow", "f32", "", false}, {"spread", "f32", "", false}, {"layers", "u32", "layer", true}, {"layer", "i32", "", false}, {"pixels", "u32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"alpha", "u32", "", false}, {"top_red", "u32", "", false}, {"top_green", "u32", "", false}, {"top_blue", "u32", "", false}, {"top_alpha", "u32", "", false}, {"surface", "f32", "", false}, {"unlit", "bool", "", false}, {"cells", "u32", "", false}}};
 
 void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -632,6 +650,8 @@ void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.offset_y = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "embed") {
             component.embed = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "keep") {
+            component.keep = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "settled") {
             component.settled = ::ge::app::scalar_as<bool>(field.value);
         }
@@ -656,6 +676,9 @@ std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world,
     }
     if (field == "embed") {
         return ::ge::app::Scalar{static_cast<bool>(component->embed)};
+    }
+    if (field == "keep") {
+        return ::ge::app::Scalar{static_cast<bool>(component->keep)};
     }
     if (field == "settled") {
         return ::ge::app::Scalar{static_cast<bool>(component->settled)};
@@ -686,6 +709,10 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->embed = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "keep") {
+        component->keep = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     if (field == "settled") {
         component->settled = ::ge::app::scalar_as<bool>(value);
         return true;
@@ -693,7 +720,7 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 5> component_4_fields{{{"layers", "u32", "layer", true}, {"reach", "f32", "", false}, {"offset_y", "f32", "", false}, {"embed", "bool", "", false}, {"settled", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 6> component_4_fields{{{"layers", "u32", "layer", true}, {"reach", "f32", "", false}, {"offset_y", "f32", "", false}, {"embed", "bool", "", false}, {"keep", "bool", "", false}, {"settled", "bool", "", false}}};
 
 void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

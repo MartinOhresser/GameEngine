@@ -97,12 +97,14 @@ struct Shape {
     [[nodiscard]] friend bool operator==(const Shape&, const Shape&) = default;
 };
 
-/// A body of water, lava, any liquid: a pond, a pool in a cave, a spring's basin. It holds volume cells of liquid, poured from the entity's Position into the open cells of the Terrain there (one whose layer meets ground): the lowest it can reach first, so that it lies in the hollow it is in, its surface flat. It does not grow: what is dug under it or beside it, if lower, is where it goes, and its surface goes down (dig under a pond: it pours into the hole). Every collision2d.Body whose Collider layer meets layers loses drag of its speed every second while its middle is in it, and is pushed up by lift units a second, every second (it floats when lift beats its gravity); one with an Immersed knows how deep it is. It is drawn among the sprites on layer (in front of what is in it, so that it shows through), pixels pixels to a cell side, in red, green, blue and alpha (0 to 255), its surface lit over surface units in top_red, top_green, top_blue and top_alpha; unlit keeps its colours whatever the light (lava glows). cells counts the cells it fills.
+/// A body of water, lava, any liquid: a pond, a pool in a cave, a spring's basin. It brings volume cells of liquid, poured from the entity's Position into the open cells of the Terrain there (one whose layer meets ground; once the Settle and the Shape of the entity, if it has them, are done): the lowest it can reach first. Then the liquid of a terrain lives on its own, cell by cell: every tick it falls (up to flow of a cell), and where it lies on something it spreads to the sides, evening out (spread of the difference), so that it runs down what is dug under it in a thin stream of drops and fills the hollow below, the one above emptying; never more nor less of it. Every collision2d.Body whose Collider layer meets layers loses drag of its speed every second while its middle is in it, and is pushed up by lift units a second, every second (it floats when lift beats its gravity); one with an Immersed knows how deep it is. It is drawn smooth among the sprites on layer (in front of what is in it, so that it shows through), pixels pixels to a cell side, in red, green, blue and alpha (0 to 255), its surface lit over surface units in top_red, top_green, top_blue and top_alpha; unlit keeps its colours whatever the light (lava glows). The liquids of one terrain are drawn and felt as the first of them. cells is how much liquid its terrain holds, in cells.
 struct Liquid {
     std::uint32_t volume = 200U;
     std::uint32_t ground = 4294967295U;
     float drag = 3.0F;
     float lift = 0.0F;
+    float flow = 0.35F;
+    float spread = 0.25F;
     std::uint32_t layers = 4294967295U;
     std::int32_t layer = 1;
     std::uint32_t pixels = 4U;
@@ -123,6 +125,8 @@ struct Liquid {
         hasher.add(ground);
         hasher.add(drag);
         hasher.add(lift);
+        hasher.add(flow);
+        hasher.add(spread);
         hasher.add(layers);
         hasher.add(layer);
         hasher.add(pixels);
@@ -155,12 +159,13 @@ struct Immersed {
     [[nodiscard]] friend bool operator==(const Immersed&, const Immersed&) = default;
 };
 
-/// Puts the entity on the ground once, wherever the ground was made from noise: as soon as a Terrain whose layer meets layers covers its column, it is moved along that column, up out of the ground or down onto it (as far as reach units), so that its Position is offset_y units below the top of the ground there (negative: above it); put above or below the terrain's grid, it is looked for from the top of the grid down. A tree, a stone, a door, a house, a spring laid on an endless ground. With embed, a place under the top that is in the open (a cave) is taken further down, into the rock under it (a stone buried in the ground, not floating in a cave). settled is set once done; with no ground within reach, it stays where it is and tries again on the next tick.
+/// Puts the entity on the ground once, wherever the ground was made from noise: as soon as a Terrain whose layer meets layers covers its column, it is moved along that column, up out of the ground or down onto it (as far as reach units), so that its Position is offset_y units below the top of the ground there (negative: above it); put above or below the terrain's grid, it is looked for from the top of the grid down. A tree, a stone, a door, a house, a spring laid on an endless ground. With embed, a place under the top that is in the open (a cave) is taken further down, into the rock under it (a stone buried in the ground, not floating in a cave). With keep, it settles again whenever the ground under it is gone (dug, carved, poured away): a tree, a rock that never floats. settled is set once done; with no ground within reach, it stays where it is and tries again on the next tick.
 struct Settle {
     std::uint32_t layers = 4294967295U;
     float reach = 2000.0F;
     float offset_y = 0.0F;
     bool embed = false;
+    bool keep = false;
     bool settled = false;
 
     void hash(::ge::Hasher& hasher) const {
@@ -168,6 +173,7 @@ struct Settle {
         hasher.add(reach);
         hasher.add(offset_y);
         hasher.add(embed);
+        hasher.add(keep);
         hasher.add(settled);
     }
 
@@ -247,7 +253,7 @@ void build(::ge::ecs::World& world);
 /// Runs in FixedUpdate.
 void dig(::ge::ecs::World& world);
 
-/// Pours every Liquid into the terrain it is in when it is new, or when that terrain's cells changed (built, shaped, dug), and counts its cells.
+/// Pours every new Liquid into the terrain it is in, then lets the liquid of every terrain fall and spread for one tick (until it is still, and again when the terrain's cells change).
 /// Runs in FixedUpdate.
 void flood(::ge::ecs::World& world);
 

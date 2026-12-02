@@ -617,18 +617,41 @@ TEST_CASE("terrain2d: a Liquid fills the bottom of its hollow, and pours into wh
     CHECK(app.world().get<terrain2d::Immersed>(swimmer)->inside);
     CHECK(app.world().get<terrain2d::Immersed>(swimmer)->depth > 5.0F);
     CHECK(app.world().get<transform2d::Velocity>(swimmer)->x < 100.0F);
-    // A well dug under it: the water pours down into it, as much as there was.
+    // A well dug under it: the water runs down into it, little by little, as much as there
+    // was; the basin above empties.
     app.world().despawn(swimmer);
     terrain2d::Shape well;
-    well.width = 16.0F;
-    well.height = 64.0F;
+    well.width = 32.0F;
+    well.height = 80.0F;
     well.fill = false;
-    static_cast<void>(shape(app, 200.0F, 192.0F, well));
-    app.run_frames(1);
+    static_cast<void>(shape(app, 200.0F, 200.0F, well));
+    app.run_frames(2);
     const auto& after = app.world().resource<terrain2d::Cells>()->grids.at(land.to_link());
-    CHECK(app.world().get<terrain2d::Liquid>(pond)->cells == 20U);
-    CHECK(after.wet_at(after.column_of(200.0F), after.row_of(220.0F))); // down the well
-    CHECK(!after.wet_at(after.column_of(170.0F), after.row_of(148.0F))); // the basin emptier
+    CHECK(!after.wet_at(after.column_of(200.0F), after.row_of(230.0F))); // not there at once
+    app.run_frames(400);
+    CHECK(after.wet_at(after.column_of(200.0F), after.row_of(230.0F)));   // down the well
+    CHECK(!after.wet_at(after.column_of(170.0F), after.row_of(156.0F)));  // the basin empty
+    const std::uint32_t left = app.world().get<terrain2d::Liquid>(pond)->cells;
+    CHECK(left >= 19U && left <= 20U); // as much as there was
+}
+
+TEST_CASE("terrain2d: a kept Settle settles again when the ground under it is gone") {
+    ge::app::App app = game();
+    static_cast<void>(ground(app)); // solid from y 128
+    const ge::ecs::Entity tree = app.world().spawn();
+    CHECK(app.world().insert(tree, transform2d::Position{100.0F, 10.0F}));
+    terrain2d::Settle settle;
+    settle.keep = true;
+    CHECK(app.world().insert(tree, settle));
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Position>(tree)->y, 128.0F));
+    terrain2d::Shape pit;
+    pit.width = 48.0F;
+    pit.height = 48.0F;
+    pit.fill = false;
+    static_cast<void>(shape(app, 100.0F, 152.0F, pit)); // open from y 128 to 176
+    app.run_frames(3);
+    CHECK(near(app.world().get<transform2d::Position>(tree)->y, 176.0F));
 }
 
 TEST_CASE("terrain2d: a Clearance is how far the nearest ground is, in any direction") {

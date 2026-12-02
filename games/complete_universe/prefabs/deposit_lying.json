@@ -42,7 +42,8 @@
         "ground"
       ],
       "reach": 3000,
-      "offset_y": -14.08
+      "offset_y": -14.08,
+      "keep": true
     }
   },
   "parts": [

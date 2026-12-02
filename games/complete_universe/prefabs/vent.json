@@ -4,21 +4,15 @@
   "name": "vent",
   "components": {
     "sprite2d.Sprite": {
-      "atlas": "geyser",
-      "width": 120,
-      "height": 360,
+      "atlas": "prop_rock",
+      "frame": 2,
+      "width": 110,
+      "height": 90,
       "layer": 9,
       "pivot_y": 1.0,
-      "unlit": true,
-      "red": 205,
-      "green": 208,
-      "blue": 216,
-      "alpha": 225
-    },
-    "sprite2d.SpriteAnimation": {
-      "frame_count": 16,
-      "ticks_per_frame": 14,
-      "looping": true
+      "red": 70,
+      "green": 70,
+      "blue": 74
     },
     "light2d.Light": {
       "radius": 180,
@@ -33,7 +27,8 @@
         "ground"
       ],
       "reach": 3000,
-      "offset_y": 6
+      "offset_y": 30,
+      "keep": true
     },
     "scatter2d.Placed": {
       "room": 200
@@ -71,6 +66,142 @@
           "t3": 224,
           "v3": 0,
           "loop": true
+        }
+      }
+    },
+    {
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": -8
+        },
+        "transform2d.Attach": {
+          "offset_x": 0,
+          "offset_y": -8
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 1.15,
+          "lifetime_spread": 0.35,
+          "speed": 640,
+          "speed_spread": 160,
+          "angle": -90,
+          "spread": 12,
+          "gravity_y": 760,
+          "drag": 0.15,
+          "wander": 30,
+          "size": 9,
+          "end_size": 20,
+          "red": 226,
+          "green": 232,
+          "blue": 242,
+          "alpha": 220,
+          "fade": true,
+          "unlit": true,
+          "layer": 11,
+          "area_width": 20,
+          "area_height": 6,
+          "max": 260
+        },
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "smooth": true,
+          "keys": 5,
+          "t0": 0,
+          "v0": 0,
+          "t1": 16,
+          "v1": 170,
+          "t2": 88,
+          "v2": 170,
+          "t3": 100,
+          "v3": 0,
+          "t4": 224,
+          "v4": 0,
+          "loop": true
+        }
+      }
+    },
+    {
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": -8
+        },
+        "transform2d.Attach": {
+          "offset_x": 0,
+          "offset_y": -8
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 0.9,
+          "lifetime_spread": 0.3,
+          "speed": 260,
+          "speed_spread": 120,
+          "angle": -90,
+          "spread": 70,
+          "gravity_y": 900,
+          "size": 5,
+          "end_size": 7,
+          "red": 236,
+          "green": 240,
+          "blue": 248,
+          "alpha": 230,
+          "fade": true,
+          "unlit": true,
+          "layer": 11,
+          "area_width": 40,
+          "area_height": 6,
+          "max": 120
+        },
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "smooth": true,
+          "keys": 5,
+          "t0": 0,
+          "v0": 0,
+          "t1": 16,
+          "v1": 70,
+          "t2": 88,
+          "v2": 70,
+          "t3": 100,
+          "v3": 0,
+          "t4": 224,
+          "v4": 0,
+          "loop": true
+        }
+      }
+    },
+    {
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": -20
+        },
+        "transform2d.Attach": {
+          "offset_x": 0,
+          "offset_y": -20
+        },
+        "particles2d.Emitter": {
+          "rate": 10,
+          "lifetime": 2.6,
+          "lifetime_spread": 0.6,
+          "speed": 45,
+          "speed_spread": 20,
+          "angle": -90,
+          "spread": 40,
+          "wander": 24,
+          "size": 18,
+          "end_size": 60,
+          "red": 210,
+          "green": 214,
+          "blue": 222,
+          "alpha": 70,
+          "fade": true,
+          "unlit": true,
+          "layer": 11,
+          "area_width": 30,
+          "area_height": 6,
+          "max": 60
         }
       }
     }
