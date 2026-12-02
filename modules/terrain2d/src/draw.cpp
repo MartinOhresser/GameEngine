@@ -47,6 +47,7 @@ struct Drawn {
     std::int64_t columns = 0; ///< Parts across, and down.
     std::int64_t rows = 0;
     std::vector<Part> parts;
+    std::int64_t slid = 0; ///< The Grid's slid its parts were laid out for.
 };
 
 /// The pictures of every terrain, by the link of its entity. Presentation: not hashed.
@@ -85,7 +86,7 @@ public:
             for (std::int64_t column = 0; column < wide; column += 1) {
                 raw[static_cast<std::size_t>(row * wide + column)] =
                     grid.around(first_column - smooth + column, first_row - smooth + row) ? 1.0F
-                                                                                         : 0.0F;
+                                                                                          : 0.0F;
             }
         }
         const auto count = static_cast<float>(2 * smooth + 1);
@@ -224,9 +225,9 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
                 }
             }
             // Its speckle where it is in the world: the same across grids side by side.
-            const float grain = speckle(
-                static_cast<std::int64_t>(std::floor((u + grid.x / grid.cell) * pixels)),
-                static_cast<std::int64_t>(std::floor((w + grid.y / grid.cell) * pixels)));
+            const float grain =
+                speckle(static_cast<std::int64_t>(std::floor((u + grid.x / grid.cell) * pixels)),
+                        static_cast<std::int64_t>(std::floor((w + grid.y / grid.cell) * pixels)));
             out[static_cast<std::size_t>(py) * static_cast<std::size_t>(side) +
                 static_cast<std::size_t>(px)] = ground_colour(look, alpha, depth, grain);
         }
@@ -300,8 +301,8 @@ std::vector<std::uint8_t> wet_seen(const Grid& grid, std::int64_t c0, std::int64
              column += 1) {
             const auto amount = static_cast<std::uint8_t>(
                 std::lround(std::clamp(grid.water_at(column, row), 0.0F, 1.0F) * 15.0F));
-            seen.push_back(static_cast<std::uint8_t>((amount << 1U) |
-                                                     (grid.around(column, row) ? 1U : 0U)));
+            seen.push_back(
+                static_cast<std::uint8_t>((amount << 1U) | (grid.around(column, row) ? 1U : 0U)));
         }
     }
     return seen;
@@ -409,9 +410,8 @@ std::uint32_t rgba(std::uint32_t red, std::uint32_t green, std::uint32_t blue, f
 
 /// The picture of a liquid's part: its colour where it lies and the ground (as smoothed) is
 /// not, its surface lit.
-std::vector<std::uint32_t> paint_liquid(const Cells& cells, const Grid& grid,
-                                        const Liquid& liquid, std::int64_t c0, std::int64_t r0,
-                                        int side) {
+std::vector<std::uint32_t> paint_liquid(const Cells& cells, const Grid& grid, const Liquid& liquid,
+                                        std::int64_t c0, std::int64_t r0, int side) {
     const LiquidView view(cells, grid, c0, r0, part_cells);
     const auto pixels = static_cast<float>(std::max(liquid.pixels, 1U));
     const auto smooth = static_cast<std::int64_t>(grid.blur);
@@ -442,8 +442,7 @@ std::vector<std::uint32_t> paint_liquid(const Cells& cells, const Grid& grid,
             const auto mix = [lit](std::uint32_t body, std::uint32_t top) {
                 return static_cast<std::uint32_t>(std::lround(
                     static_cast<float>(channel(body)) +
-                    (static_cast<float>(channel(top)) - static_cast<float>(channel(body))) *
-                        lit));
+                    (static_cast<float>(channel(top)) - static_cast<float>(channel(body))) * lit));
             };
             out[static_cast<std::size_t>(py) * static_cast<std::size_t>(side) +
                 static_cast<std::size_t>(px)] =
@@ -457,10 +456,10 @@ std::vector<std::uint32_t> paint_liquid(const Cells& cells, const Grid& grid,
 
 /// Makes again, within the window, the pictures of a liquid's parts whose cells changed.
 void remake_liquid(app::Renderer& renderer, Pictures& pictures, const Cells& cells,
-                   const Grid& grid,
-                   const Liquid& liquid, Drawn& drawn, std::uint32_t revision, Window& window) {
-    const int side = static_cast<int>(part_cells) * static_cast<int>(std::max(liquid.pixels, 1U)) +
-                     2;
+                   const Grid& grid, const Liquid& liquid, Drawn& drawn, std::uint32_t revision,
+                   Window& window) {
+    const int side =
+        static_cast<int>(part_cells) * static_cast<int>(std::max(liquid.pixels, 1U)) + 2;
     for (std::int64_t pr = window.first_row; pr <= window.last_row; pr += 1) {
         for (std::int64_t pc = window.first_column; pc <= window.last_column; pc += 1) {
             Part& part = drawn.parts[static_cast<std::size_t>(pr * drawn.columns + pc)];
@@ -485,8 +484,8 @@ void remake_liquid(app::Renderer& renderer, Pictures& pictures, const Cells& cel
                 part.image = pictures.next_image;
                 pictures.next_image += 1;
             }
-            renderer.set_image(part.image, side, side, paint_liquid(cells, grid, liquid, c0, r0, side),
-                               true);
+            renderer.set_image(part.image, side, side,
+                               paint_liquid(cells, grid, liquid, c0, r0, side), true);
         }
     }
 }
@@ -523,6 +522,39 @@ void size_parts(Drawn& drawn, const Grid& grid) {
     drawn.columns = (static_cast<std::int64_t>(grid.columns) + part_cells - 1) / part_cells;
     drawn.rows = (static_cast<std::int64_t>(grid.rows) + part_cells - 1) / part_cells;
     drawn.parts.resize(static_cast<std::size_t>(drawn.columns * drawn.rows));
+}
+
+/// A part to be painted again from nothing (it now shows other cells), its picture kept.
+void reset(Part& part) {
+    part.seen.clear();
+    part.empty = true;
+    part.revision = 0xFFFFFFFFU;
+}
+
+/// The parts of a sliding grid moved along with its cells: those that still show the same cells
+/// keep their pictures; those that came in are painted again.
+void follow_slide(Drawn& drawn, const Grid& grid) {
+    const std::int64_t delta = grid.slid - drawn.slid;
+    drawn.slid = grid.slid;
+    if (delta == 0 || drawn.columns == 0) {
+        return;
+    }
+    const std::int64_t by = delta / part_cells;
+    if (delta % part_cells != 0 || std::abs(by) >= drawn.columns) {
+        std::ranges::for_each(drawn.parts, reset);
+        return;
+    }
+    for (std::int64_t row = 0; row < drawn.rows; row += 1) {
+        const auto begin = drawn.parts.begin() + static_cast<std::ptrdiff_t>(row * drawn.columns);
+        const auto end = begin + static_cast<std::ptrdiff_t>(drawn.columns);
+        if (by > 0) {
+            std::rotate(begin, begin + static_cast<std::ptrdiff_t>(by), end);
+            std::for_each(end - static_cast<std::ptrdiff_t>(by), end, reset);
+        } else {
+            std::rotate(begin, end + static_cast<std::ptrdiff_t>(by), end);
+            std::for_each(begin, begin - static_cast<std::ptrdiff_t>(by), reset);
+        }
+    }
 }
 
 } // namespace
@@ -568,20 +600,21 @@ void draw(ecs::World& world) {
     forget_gone(renderer, pictures.drawn, *cells);
     forget_gone(renderer, pictures.wet, *cells);
     auto& draws = sprite2d::layered_draws(world);
-    world.each<const Terrain, const Look>([&](ecs::Entity entity, const Terrain& terrain,
-                                              const Look& look) {
-        const auto grid = cells->grids.find(entity.to_link());
-        if (grid == cells->grids.end()) {
-            return;
-        }
-        Drawn& drawn = pictures.drawn[entity.to_link()];
-        size_parts(drawn, grid->second);
-        Window window = window_of(world, grid->second, drawn);
-        remake(renderer, pictures, grid->second, look, drawn, terrain.revision, window);
-        if (!world.has<transform2d::Hidden>(entity)) {
-            put_parts(draws, grid->second, drawn, look.layer, look.pixels, look.unlit);
-        }
-    });
+    world.each<const Terrain, const Look>(
+        [&](ecs::Entity entity, const Terrain& terrain, const Look& look) {
+            const auto grid = cells->grids.find(entity.to_link());
+            if (grid == cells->grids.end()) {
+                return;
+            }
+            Drawn& drawn = pictures.drawn[entity.to_link()];
+            size_parts(drawn, grid->second);
+            follow_slide(drawn, grid->second);
+            Window window = window_of(world, grid->second, drawn);
+            remake(renderer, pictures, grid->second, look, drawn, terrain.revision, window);
+            if (!world.has<transform2d::Hidden>(entity)) {
+                put_parts(draws, grid->second, drawn, look.layer, look.pixels, look.unlit);
+            }
+        });
     // The liquids, by the grid they lie in (drawn as the first one in it is).
     for (const auto& [link, grid] : cells->grids) {
         const auto* liquid = grid.liquid == 0U || grid.water.empty()
@@ -592,6 +625,7 @@ void draw(ecs::World& world) {
         }
         Drawn& drawn = pictures.wet[link];
         size_parts(drawn, grid);
+        follow_slide(drawn, grid);
         Window window = window_of(world, grid, drawn);
         remake_liquid(renderer, pictures, *cells, grid, *liquid, drawn, grid.wet_revision, window);
         put_parts(draws, grid, drawn, liquid->layer, liquid->pixels, liquid->unlit);

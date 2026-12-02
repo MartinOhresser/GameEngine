@@ -4,6 +4,7 @@
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/gravity2d/gravity2d.gen.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/terrain2d/cells.hpp"
 #include "ge/mod/terrain2d/terrain2d.gen.hpp"
 #include "ge/mod/transform2d/frame.hpp"
@@ -24,6 +25,7 @@ namespace gravity2d = ge::mod::gravity2d;
 namespace sprite2d = ge::mod::sprite2d;
 namespace terrain2d = ge::mod::terrain2d;
 namespace transform2d = ge::mod::transform2d;
+namespace tag = ge::mod::tag;
 
 ge::app::App game() {
     ge::app::App app;
@@ -31,6 +33,7 @@ ge::app::App game() {
     collision2d::install(app);
     gravity2d::install(app);
     sprite2d::install(app);
+    tag::install(app);
     terrain2d::install(app);
     CHECK(app.module_problems().empty());
     CHECK(app.schedule().problems().empty());
@@ -588,10 +591,11 @@ TEST_CASE("terrain2d: a Settle far above or below the grid is looked for from it
     CHECK(near(app.world().get<transform2d::Position>(entity)->y, 128.0F));
 }
 
-TEST_CASE("terrain2d: a Liquid fills the bottom of its hollow, and pours into what is dug under it") {
+TEST_CASE(
+    "terrain2d: a Liquid fills the bottom of its hollow, and pours into what is dug under it") {
     ge::app::App app = game();
     const ge::ecs::Entity land = ground(app); // solid from y 128
-    terrain2d::Shape hollow; // a basin: 10 columns, 4 rows deep
+    terrain2d::Shape hollow;                  // a basin: 10 columns, 4 rows deep
     hollow.width = 80.0F;
     hollow.height = 32.0F;
     hollow.fill = false;
@@ -629,8 +633,8 @@ TEST_CASE("terrain2d: a Liquid fills the bottom of its hollow, and pours into wh
     const auto& after = app.world().resource<terrain2d::Cells>()->grids.at(land.to_link());
     CHECK(!after.wet_at(after.column_of(200.0F), after.row_of(230.0F))); // not there at once
     app.run_frames(400);
-    CHECK(after.wet_at(after.column_of(200.0F), after.row_of(230.0F)));   // down the well
-    CHECK(!after.wet_at(after.column_of(170.0F), after.row_of(156.0F)));  // the basin empty
+    CHECK(after.wet_at(after.column_of(200.0F), after.row_of(230.0F)));  // down the well
+    CHECK(!after.wet_at(after.column_of(170.0F), after.row_of(156.0F))); // the basin empty
     const std::uint32_t left = app.world().get<terrain2d::Liquid>(pond)->cells;
     CHECK(left >= 19U && left <= 20U); // as much as there was
 }
@@ -817,4 +821,129 @@ TEST_CASE("terrain2d: liquid runs from one grid of a ground into the grid beside
         }
     }
     CHECK(total > 38.0F && total < 41.0F); // as much as there was
+}
+
+namespace {
+
+/// A ground of the world 64 columns wide, laid at x, that slides with the entity tagged 1 when
+/// slide is above 0.
+terrain2d::Terrain world_ground(std::uint32_t columns, std::uint32_t slide) {
+    terrain2d::Terrain made;
+    made.columns = columns;
+    made.rows = 40U;
+    made.cell = 8.0F;
+    made.world = true;
+    made.surface = 16.0F;
+    made.amplitude = 6.0F;
+    made.wavelength = 10.0F;
+    made.caves = 0.3F;
+    made.cave_size = 6.0F;
+    made.cave_depth = 4.0F;
+    made.seed = 9U;
+    made.follow = slide > 0U ? 1U : 0xFFFFFFFFU;
+    made.slide = slide;
+    return made;
+}
+
+/// Whether the sliding grid holds the same cells as the fixed one where both are.
+bool same_as_fixed(const terrain2d::Grid& sliding, const terrain2d::Grid& fixed) {
+    const std::int64_t offset = fixed.column_of(sliding.x + 4.0F);
+    for (std::int64_t column = 0; column < static_cast<std::int64_t>(sliding.columns);
+         column += 1) {
+        for (std::int64_t row = 0; row < 40; row += 1) {
+            if (fixed.inside(column + offset, row) &&
+                sliding.at(column, row) != fixed.at(column + offset, row)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+} // namespace
+
+TEST_CASE("terrain2d: a sliding ground goes with its entity, the same ground all along") {
+    ge::app::App app = game();
+    const ge::ecs::Entity walker = app.world().spawn();
+    CHECK(app.world().insert(walker, transform2d::Position{200.0F, 0.0F}));
+    CHECK(app.world().insert(walker, tag::Tag{1U}));
+    const ge::ecs::Entity reference = app.world().spawn(); // the whole stretch, fixed
+    CHECK(app.world().insert(reference, transform2d::Position{0.0F, 0.0F}));
+    terrain2d::Terrain wide = world_ground(400U, 0U);
+    wide.layer = 2U;
+    CHECK(app.world().insert(reference, wide));
+    const ge::ecs::Entity sliding = app.world().spawn();
+    CHECK(app.world().insert(sliding, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(sliding, world_ground(64U, 16U)));
+    app.run_frames(1);
+    app.world().get<transform2d::Position>(walker)->x = 1000.0F; // column 125
+    app.run_frames(1);
+    const auto& cells = app.world().resource<terrain2d::Cells>()->grids;
+    const auto& grid = cells.at(sliding.to_link());
+    CHECK(grid.x == 640.0F); // moved by 80 columns: he is within 16 of its middle
+    CHECK(app.world().get<transform2d::Position>(sliding)->x == 640.0F);
+    CHECK(grid.slid == 80);
+    CHECK(same_as_fixed(grid, cells.at(reference.to_link())));
+    // Back: the ground of the start is made again, the same.
+    app.world().get<transform2d::Position>(walker)->x = 100.0F;
+    app.run_frames(1);
+    CHECK(grid.x < 100.0F);
+    CHECK(same_as_fixed(cells.at(sliding.to_link()), cells.at(reference.to_link())));
+}
+
+TEST_CASE("terrain2d: a lasting Shape is made again in the columns a sliding ground brings") {
+    ge::app::App app = game();
+    const ge::ecs::Entity walker = app.world().spawn();
+    CHECK(app.world().insert(walker, transform2d::Position{200.0F, 0.0F}));
+    CHECK(app.world().insert(walker, tag::Tag{1U}));
+    const ge::ecs::Entity sliding = app.world().spawn();
+    CHECK(app.world().insert(sliding, transform2d::Position{0.0F, 0.0F}));
+    terrain2d::Terrain made = world_ground(64U, 16U);
+    made.caves = 0.0F;
+    CHECK(app.world().insert(sliding, made));
+    terrain2d::Shape pit; // far right, out of the grid at first
+    pit.width = 40.0F;
+    pit.height = 40.0F;
+    pit.fill = false;
+    pit.lasting = true;
+    static_cast<void>(shape(app, 1200.0F, 200.0F, pit));
+    app.run_frames(1);
+    app.world().get<transform2d::Position>(walker)->x = 1150.0F;
+    app.run_frames(1);
+    const auto& grid = app.world().resource<terrain2d::Cells>()->grids.at(sliding.to_link());
+    CHECK(!grid.at(grid.column_of(1200.0F), grid.row_of(200.0F))); // carved where it is
+    CHECK(grid.at(grid.column_of(1260.0F), grid.row_of(200.0F)));  // the rock beside it
+}
+
+TEST_CASE("terrain2d: a sliding ground given another seed is made again, what lay on it too") {
+    ge::app::App app = game();
+    const ge::ecs::Entity walker = app.world().spawn();
+    CHECK(app.world().insert(walker, transform2d::Position{200.0F, 0.0F}));
+    CHECK(app.world().insert(walker, tag::Tag{1U}));
+    const ge::ecs::Entity sliding = app.world().spawn();
+    CHECK(app.world().insert(sliding, transform2d::Position{0.0F, 0.0F}));
+    terrain2d::Terrain made = world_ground(64U, 16U);
+    made.caves = 0.0F;
+    made.amplitude = 12.0F;
+    CHECK(app.world().insert(sliding, made));
+    const ge::ecs::Entity stone = app.world().spawn();
+    CHECK(app.world().insert(stone, transform2d::Position{300.0F, 0.0F}));
+    terrain2d::Settle settle;
+    CHECK(app.world().insert(stone, settle));
+    app.run_frames(2);
+    const auto top_of = [&app, sliding](float x) {
+        const auto& grid = app.world().resource<terrain2d::Cells>()->grids.at(sliding.to_link());
+        std::int64_t row = 0;
+        while (row < 40 && !grid.at(grid.column_of(x), row)) {
+            row += 1;
+        }
+        return grid.y + static_cast<float>(row) * grid.cell;
+    };
+    const float before = top_of(300.0F);
+    CHECK(std::abs(app.world().get<transform2d::Position>(stone)->y - before) < 9.0F);
+    app.world().get<terrain2d::Terrain>(sliding)->seed = 77U;
+    app.run_frames(3);
+    const float after = top_of(300.0F);
+    CHECK(after != before); // another ground
+    CHECK(std::abs(app.world().get<transform2d::Position>(stone)->y - after) < 9.0F); // on it
 }
