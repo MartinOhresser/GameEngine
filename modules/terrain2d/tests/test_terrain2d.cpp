@@ -179,6 +179,32 @@ std::uint32_t open_after_step(std::uint32_t smooth) {
     return picture.pixels[at] & 0xFFU;
 }
 
+/// How many pixels of the row of cells just over the ground are drawn, with tufts that tall.
+std::size_t drawn_over_ground(float tufts) {
+    auto renderer = std::make_shared<ge::app::RecordingRenderer>();
+    ge::app::App app = game();
+    app.world().insert_resource(ge::app::RenderBackend{renderer});
+    terrain2d::Terrain terrain;
+    terrain.columns = 64U;
+    terrain.rows = 32U;
+    terrain.surface = 10.0F;
+    const ge::ecs::Entity land = app.world().spawn();
+    CHECK(app.world().insert(land, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(land, terrain));
+    terrain2d::Look look;
+    look.tufts = tufts;
+    CHECK(app.world().insert(land, look));
+    app.run_frames(1);
+    const auto& picture = renderer->images().begin()->second;
+    std::size_t drawn = 0;
+    // Row 9 of cells, its middle (4 pixels a cell, a pixel more at the top).
+    const std::size_t row = std::size_t{9 * 4 + 2 + 1} * static_cast<std::size_t>(picture.width);
+    for (std::size_t x = 0; x < static_cast<std::size_t>(picture.width); x += 1) {
+        drawn += (picture.pixels[row + x] & 0xFFU) > 0U ? 1U : 0U;
+    }
+    return drawn;
+}
+
 /// A dig under four cells in the air, with crumble reach.
 void dig_under_crumbs(std::uint32_t reach) {
     ge::app::App app = game();
@@ -290,6 +316,13 @@ TEST_CASE("terrain2d: a smoothed Look draws a step of one cell as a slope") {
     // smoothed over 3 cells, the step becomes a slope that reaches into it.
     CHECK(open_after_step(0U) == 0U);
     CHECK(open_after_step(3U) > 0U);
+}
+
+TEST_CASE("terrain2d: a Look with tufts grows blades over the surfaces that face up") {
+    CHECK(drawn_over_ground(0.0F) == 0U);
+    const std::size_t blades = drawn_over_ground(16.0F);
+    CHECK(blades > 20U);
+    CHECK(blades < 64U * 4U); // not every column: tuft_density of them
 }
 
 TEST_CASE("terrain2d: the cells of a hard shape cannot be dug") {

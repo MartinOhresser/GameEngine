@@ -153,11 +153,12 @@ float speckle(std::int64_t x, std::int64_t y) {
 }
 
 /// The cells a part's picture depends on: its own, one around it (and the ones it is smoothed
-/// with), and those above it that its lit tops look up to.
+/// with), those above it that its lit tops look up to, and those below whose tufts reach it.
 std::vector<std::uint8_t> cells_seen(const Grid& grid, std::int64_t c0, std::int64_t r0,
-                                     std::int64_t above, std::int64_t smooth) {
+                                     std::int64_t above, std::int64_t below, std::int64_t smooth) {
     std::vector<std::uint8_t> seen;
-    for (std::int64_t row = r0 - above - 1 - smooth; row <= r0 + part_cells + smooth; row += 1) {
+    for (std::int64_t row = r0 - above - 1 - smooth; row <= r0 + part_cells + below + smooth;
+         row += 1) {
         for (std::int64_t column = c0 - 1 - smooth; column <= c0 + part_cells + smooth;
              column += 1) {
             seen.push_back(grid.around(column, row) ? 1U : 0U);
@@ -192,14 +193,43 @@ std::uint32_t ground_colour(const Look& look, float alpha, float depth, float gr
     return (red << 24U) | (green << 16U) | (blue << 8U) | a;
 }
 
+/// The rows of cells under a part that the tufts of their tops reach into it from.
+std::int64_t tuft_rows(const Grid& grid, const Look& look) {
+    return look.tufts > 0.0F ? static_cast<std::int64_t>(std::ceil(look.tufts / grid.cell)) + 1
+                             : 0;
+}
+
+/// How much of a tuft is at an open point (u, w) of the ground, in cells (0 to 1): the blade of
+/// its column of pixels (x, in the world: the same across grids side by side), if that column
+/// has one, rising from the surface under the point when it is near enough.
+float tuft_at(const Solid& solid, const Look& look, float u, float w, float pixels,
+              std::int64_t x, float tall) {
+    const float roll = (speckle(x, 7919) + 1.0F) * 0.5F;
+    if (roll >= look.tuft_density) {
+        return 0.0F;
+    }
+    const float height = tall * (0.35F + 0.65F * (speckle(x, 104729) + 1.0F) * 0.5F);
+    const int steps = static_cast<int>(std::ceil(height));
+    for (int step = 1; step <= steps; step += 1) {
+        if (field(solid, u, w + static_cast<float>(step) / pixels) >= 0.5F) {
+            // Opaque at its foot, thinning out to its tip.
+            return std::clamp((height - static_cast<float>(step) + 1.0F) / (height * 0.6F),
+                              0.0F, 1.0F);
+        }
+    }
+    return 0.0F;
+}
+
 /// The picture of the part whose top-left cell is (c0, r0), with one pixel more on each side
 /// so that parts side by side join without a seam.
 std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_t c0,
                                  std::int64_t r0, std::int64_t above, int side) {
     const auto pixels = static_cast<float>(std::max(look.pixels, 1U));
     const float lip_pixels = std::max(look.lip, 0.0F) / grid.cell * pixels;
-    const Solid solid(grid, c0 - 1, r0 - above - 1, part_cells + 2, part_cells + above + 2,
-                      static_cast<std::int64_t>(look.smooth));
+    const std::int64_t below = tuft_rows(grid, look);
+    const Solid solid(grid, c0 - 1, r0 - above - 1, part_cells + 2,
+                      part_cells + above + below + 2, static_cast<std::int64_t>(look.smooth));
+    const float tall = std::max(look.tufts, 0.0F) / grid.cell * pixels;
     std::vector<std::uint32_t> out(static_cast<std::size_t>(side) * static_cast<std::size_t>(side),
                                    0U);
     for (int py = 0; py < side; py += 1) {
@@ -210,7 +240,11 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
                 continue;
             }
             const float value = field(solid, u, w);
-            const float alpha = (value - 0.5F) * pixels + 0.5F;
+            const auto column = static_cast<std::int64_t>(std::floor((u + grid.x / grid.cell) * pixels));
+            float alpha = (value - 0.5F) * pixels + 0.5F;
+            if (alpha <= 0.0F && tall > 0.0F) {
+                alpha = tuft_at(solid, look, u, w, pixels, column, tall);
+            }
             if (alpha <= 0.0F) {
                 continue;
             }
@@ -226,8 +260,7 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
             }
             // Its speckle where it is in the world: the same across grids side by side.
             const float grain =
-                speckle(static_cast<std::int64_t>(std::floor((u + grid.x / grid.cell) * pixels)),
-                        static_cast<std::int64_t>(std::floor((w + grid.y / grid.cell) * pixels)));
+                speckle(column, static_cast<std::int64_t>(std::floor((w + grid.y / grid.cell) * pixels)));
             out[static_cast<std::size_t>(py) * static_cast<std::size_t>(side) +
                 static_cast<std::size_t>(px)] = ground_colour(look, alpha, depth, grain);
         }
@@ -251,8 +284,9 @@ void remake(app::Renderer& renderer, Pictures& pictures, const Grid& grid, const
             }
             const std::int64_t c0 = pc * part_cells;
             const std::int64_t r0 = pr * part_cells;
+            const std::int64_t below = tuft_rows(grid, look);
             std::vector<std::uint8_t> seen =
-                cells_seen(grid, c0, r0, above, static_cast<std::int64_t>(look.smooth));
+                cells_seen(grid, c0, r0, above, below, static_cast<std::int64_t>(look.smooth));
             part.revision = revision;
             if (part.image != 0 && seen == part.seen) {
                 continue;
@@ -261,7 +295,8 @@ void remake(app::Renderer& renderer, Pictures& pictures, const Grid& grid, const
             part.empty = !grid.any_in(grid.x + static_cast<float>(c0) * grid.cell,
                                       grid.y + static_cast<float>(r0) * grid.cell,
                                       grid.x + static_cast<float>(c0 + part_cells) * grid.cell,
-                                      grid.y + static_cast<float>(r0 + part_cells) * grid.cell);
+                                      grid.y + static_cast<float>(r0 + part_cells + below) *
+                                                   grid.cell);
             if (part.image == 0) {
                 part.image = pictures.next_image;
                 pictures.next_image += 1;

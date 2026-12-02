@@ -22,7 +22,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
                                 "tools"))
-from artkit.silhouettes import conifer, palm, tree  # noqa: E402
+from artkit.silhouettes import (conifer, foreground_mask, forest_band, glow_picture,  # noqa: E402
+                                leaf_frames, mist_picture, palm, ray_picture, tinted, tree)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.normpath(os.path.join(HERE, ".."))
@@ -3098,10 +3099,199 @@ def foot_colour(atlas):
     return [int(round(c)) for c in colour]
 
 
+# ---------------------------------------------------------------------------------------------
+# The looks of the biomes (D45): at least the quality of Lueur (docs/GAME_LUEUR.md), from its
+# drawing (tools/artkit): planes of silhouettes that fade into the fog as they go back, mist
+# between them, a low light and its shafts, a blurred foreground, fireflies and leaves. Before
+# the fragments, a light tint by biome (D45). A biome with an atmosphere has its sky (a
+# gradient over the stars); one without keeps space.
+
+LOOK_PLANE_H = 1600  # the height of a plane's picture: tall, its tops never seen; its ground line,
+# then down past the view
+LOOK_PLANE_W = 2048
+LOOK_HERO_ON_SCREEN = 560  # in Lueur, where the hero's ground is on the screen (VIEW_H 720)
+BIOME_LOOKS = {
+    # Lueur's forest at dusk, almost grey, a little green.
+    "forest": {
+        "sky": ((10, 15, 16), (40, 52, 50), (172, 180, 162)),
+        "sun": (232, 238, 214), "sun_strength": 1.0,
+        # name, seed, parallax, ground on Lueur's screen, hill, trees, tree height, trunk,
+        # leafy, grass, colour, blur
+        "planes": [("ridge", 11, 0.12, 430, 50, 0, 0, 0, False, 0, (150, 158, 146), 3.0),
+                   ("far", 12, 0.3, 470, 26, 40, 330, 7, True, 0, (110, 122, 112), 2.2),
+                   ("mid", 13, 0.55, 510, 20, 22, 470, 12, True, 8, (56, 68, 62), 1.2),
+                   ("near", 14, 0.78, 548, 14, 12, 640, 20, False, 14, (20, 27, 24), 0.5)],
+        "mists": [("mist_far", 0.2, 440, (214, 222, 206, 120)),
+                  ("mist_mid", 0.42, 490, (190, 204, 192, 110)),
+                  ("mist_near", 0.9, 560, (150, 164, 156, 80))],
+        "ink": (5, 7, 6),
+        # Its ground: dark earth under grass (Lueur's), the lit edge just a hint; dug, its back
+        # wall a little green.
+        "ground": {"red": 7, "green": 9, "blue": 8, "top_red": 46, "top_green": 54,
+                   "top_blue": 48, "lip": 5, "tufts": 20, "tuft_density": 0.75},
+        "back": {"red": 30, "green": 35, "blue": 32, "top_red": 38, "top_green": 44,
+                 "top_blue": 40},
+        "fireflies": (210, 240, 180), "leaves": True,
+        "ambient": (84, 96, 98), "tint": (246, 252, 242),
+    },
+}
+LOOK_LAYERS = {"sky": LAYERS["sky"] + 3, "sun": LAYERS["sky"] + 6, "ridge": LAYERS["far"] - 24,
+               "mist_far": LAYERS["far"] - 20, "far": LAYERS["far"] - 16,
+               "haze": LAYERS["far"] - 14, "mist_mid": LAYERS["far"] - 12,
+               "mid": LAYERS["far"] - 8, "rays": LAYERS["far"] - 4, "near": LAYERS["near"],
+               "mist_near": LAYERS["near"] + 4, "foreground": 60}
+
+
+def look_sky(colours):
+    """A sky of an atmosphere, from top to horizon, light low down (Lueur's): a thin picture
+    stretched across the view."""
+    top, middle, low = colours
+    rows = []
+    for y in range(VIEW_H):
+        t = y / (VIEW_H - 1)
+        if t < 0.55:
+            colour = [a + (b - a) * t / 0.55 for a, b in zip(top, middle)]
+        else:
+            colour = [a + (b - a) * ((t - 0.55) / 0.45) ** 1.6 for a, b in zip(middle, low)]
+        rows.append(colour)
+    rgb = np.repeat(np.array(rows, dtype=np.float64)[:, None, :], 64, axis=1)
+    return to_image(rgb, np.ones(rgb.shape[:2]))
+
+
+def look_pictures():
+    """The pictures of the looks of the biomes, and the lights they share."""
+    save(glow_picture(), "look_glow")
+    save(ray_picture(), "look_ray")
+    for index, name in enumerate(("mist_far", "mist_mid", "mist_near")):
+        save(mist_picture(41 + index, LOOK_PLANE_W, 240, (0.9, 0.85, 0.8)[index]),
+             f"look_{name}")
+    save(sheet_of(leaf_frames(32, 8, (255, 255, 255)), 4, 32, 32), "look_leaves", cell=(32, 32))
+    for biome, look in BIOME_LOOKS.items():
+        save(look_sky(look["sky"]), f"{biome}_sky")
+        for name, seed, _, ground, hill, trees, tall, trunk, leafy, grass, colour, soft in \
+                look["planes"]:
+            line = LOOK_PLANE_H - (VIEW_H + 40 - ground)
+            mask = forest_band(seed, LOOK_PLANE_W, LOOK_PLANE_H, line, hill, trees, tall, trunk,
+                               leafy, grass, SUPER)
+            if soft > 0:
+                mask = mask.filter(ImageFilter.GaussianBlur(soft))
+            save(tinted(mask, colour), f"{biome}_{name}")
+        save(tinted(foreground_mask(31, LOOK_PLANE_W, VIEW_H, SUPER), look["ink"]),
+             f"{biome}_foreground")
+
+
+def on_screen(name, x, y, sprite, parallax_x, parallax_y, extra=None):
+    """Something of a look where it shows on the screen (x, y from the middle of the view),
+    moving by the share of the camera's movement given."""
+    return entity(name, x, y, {"sprite2d.Sprite": sprite,
+                               "sprite2d.Parallax": {"x": parallax_x, "y": parallax_y,
+                                                     "from_here": True},
+                               **(extra or {})})
+
+
+def look_scenery(ground_y, biome):
+    """The planes of a biome's look (BIOME_LOOKS), from its sky to its foreground."""
+    look = BIOME_LOOKS[biome]
+    camera_y = ground_y - 100
+    sun = look["sun_strength"]
+    r, g, b = look["sun"]
+    made = [
+        on_screen("look_sky", 0, 0, {"atlas": f"{biome}_sky", "width": VIEW_W * 1.2,
+                                     "height": VIEW_H * 1.2, "layer": LOOK_LAYERS["sky"],
+                                     "unlit": True}, 0, 0),
+        on_screen("look_sun", -220, 10, {
+            "atlas": "look_glow", "width": 900, "height": 700, "red": r, "green": g,
+            "blue": b, "alpha": round(200 * sun), "additive": True,
+            "layer": LOOK_LAYERS["sun"], "unlit": True}, 0, 0.05),
+        # The low light again, in front of the far planes: it bleeds through the trees; and as a
+        # light, it lights the near planes on its side.
+        on_screen("look_haze", -220, -10, {
+            "atlas": "look_glow", "width": 1400, "height": 900, "red": r, "green": g,
+            "blue": b, "alpha": round(90 * sun), "additive": True,
+            "layer": LOOK_LAYERS["haze"], "unlit": True}, 0, 0.3),
+        on_screen("look_sunlight", -260, 10, {
+            "atlas": "look_glow", "width": 1500, "height": 1100, "red": r, "green": g,
+            "blue": b, "alpha": round(210 * sun), "light": True,
+            "layer": LOOK_LAYERS["haze"]}, 0, 0.3),
+    ]
+    for name, _, parallax, ground, *_rest, colour, _soft in look["planes"]:
+        foot = ground_y + 200  # Lueur's planes end 40 under the view: 200 under his ground
+        made.append(layer_entity(f"look_{name}", f"{biome}_{name}", (LOOK_PLANE_W, LOOK_PLANE_H),
+                                 foot, parallax, LOOK_LAYERS[name], camera_y,
+                                 lit=name == "near"))
+        # Under it, its colour all the way down: the camera down in the ground (a dig), no edge.
+        y = foot - camera_y * (1 - parallax) - 2
+        made.append(entity(f"look_{name}_skirt", 0, y + 3000, {
+            "sprite2d.Sprite": {"atlas": "plain", "width": 200000, "height": 6000,
+                                "layer": LOOK_LAYERS[name], "unlit": name != "near",
+                                "red": colour[0], "green": colour[1], "blue": colour[2]},
+            "sprite2d.Parallax": {"x": parallax, "y": parallax}}))
+    for name, parallax, ground, (mr, mg, mb, ma) in look["mists"]:
+        made.append(layer_entity(f"look_{name}", f"look_{name}", (LOOK_PLANE_W, 240),
+                                 ground_y + (ground - LOOK_HERO_ON_SCREEN) + 120, parallax,
+                                 LOOK_LAYERS[name], camera_y, alpha=ma))
+        made[-1]["components"]["sprite2d.Sprite"].update({"red": mr, "green": mg, "blue": mb})
+    # Shafts of light through the trees, from the low light.
+    for index, (x, angle, alpha) in enumerate([(-340, -28, 70), (-120, -24, 50), (120, -31, 40)]):
+        made.append(on_screen(f"look_ray_{index}", x, -420, {
+            "atlas": "look_ray", "width": 180, "height": 900, "pivot_y": 0.0, "red": r,
+            "green": g, "blue": b, "alpha": round(alpha * sun), "additive": True,
+            "layer": LOOK_LAYERS["rays"], "unlit": True}, 0, 0.1,
+            {"transform2d.Rotation": {"angle": angle}}))
+    # What hangs and grows between the camera and him: blurred; it fades as the camera goes
+    # down into the ground (its foot would show).
+    # Held on the screen up and down (its branches always hang from its top, its grass at its
+    # bottom), it goes by faster than the world sideways.
+    made.append(entity("look_foreground", 0, 0, {
+        "tag.Tag": {"tag": "look_foreground"},
+        "sprite2d.Sprite": {"atlas": f"{biome}_foreground", "width": LOOK_PLANE_W,
+                            "height": VIEW_H * 1.05, "layer": LOOK_LAYERS["foreground"],
+                            "unlit": True},
+        "sprite2d.Parallax": {"x": 1.35, "y": 0, "repeat_x": True, "from_here": True}}))
+    made.append(bind("look_foreground_fades", "camera", "transform2d.Position.y",
+                     "sprite2d.Sprite.alpha", camera_y + 40, camera_y + 220, 255, 0, 1,
+                     onto="look_foreground"))
+    fr, fg, fb = look["fireflies"]
+    made.append(entity("look_fireflies", 0, 0, {
+        "follow2d.Follow": {"target": "camera", "offset_y": 60, "stiffness": 1},
+        "particles2d.Emitter": {
+            "rate": 3, "lifetime": 6, "lifetime_spread": 2, "speed": 6, "speed_spread": 4,
+            "wander": 22, "area_width": 1500, "area_height": 300, "size": 12, "end_size": 9,
+            "red": fr, "green": fg, "blue": fb, "alpha": 220, "additive": True,
+            "unlit": True, "layer": LAYERS["hero"] + 1, "max": 40}}))
+    if look["leaves"]:
+        ir, ig, ib = look["ink"]
+        made.append(entity("look_leaves", 0, -460, {
+            "follow2d.Follow": {"target": "camera", "offset_y": -460, "stiffness": 1},
+            "particles2d.Emitter": {
+                "rate": 1.4, "lifetime": 11, "lifetime_spread": 3, "speed": 30,
+                "speed_spread": 10, "angle": 100, "spread": 40, "gravity_y": 4, "drag": 0.05,
+                "wander": 45, "area_width": 1600, "size": 22, "end_size": 20, "red": ir + 20,
+                "green": ig + 20, "blue": ib + 20, "atlas": "look_leaves",
+                "layer": LAYERS["hero"] + 2, "max": 30}}))
+    return made
+
+
+def look_light(biome):
+    """The light of the place, set as the scene starts (the camera is kept from the last one):
+    its ambient and the tint of the picture; a biome without a look, the usual ones."""
+    look = BIOME_LOOKS.get(biome, {"ambient": (92, 94, 106), "tint": (255, 255, 255)})
+    made = []
+    for channel, value in zip(("red", "green", "blue"), look["ambient"]):
+        made.append(at_start(f"ambient_{channel}", "camera", f"light2d.Ambient.{channel}",
+                             value))
+    for channel, value in zip(("red", "green", "blue"), look["tint"]):
+        made.append(at_start(f"tint_{channel}", "camera", f"postfx.Effects.tint_{channel}",
+                             value))
+    return made
+
+
 def scenery(ground_y, biome=None, landing=False):
     """Planes of depth, from the far mountains to black grass in front of the camera, with mist
     between them; dust and ash floating in the light. A biome (D42) has its own far land and
     hills, and things standing on the planes between them."""
+    if biome in BIOME_LOOKS:
+        return look_scenery(ground_y, biome)
     made = scenery_planes(ground_y)
     if biome is None:
         return made
@@ -6383,6 +6573,14 @@ ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
 ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "beam", "tree_low",
                                                      "tree_high", "tree_tall"]
+TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
+         "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
+TAGS += sorted({f"look_{plane[0]}{end}" for look in BIOME_LOOKS.values() for plane in look["planes"]
+                for end in ("", "_skirt")})
+ATLASES += ["look_glow", "look_ray", "look_mist_far", "look_mist_mid", "look_mist_near",
+            "look_leaves"]
+ATLASES += [f"{biome}_{name}" for biome, look in sorted(BIOME_LOOKS.items())
+            for name in ["sky", "foreground"] + [plane[0] for plane in look["planes"]]]
 SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_hands", "wheel",
              "hands_harvest", "black_hole", "barrier_catches_rock", "harvest_sorts",
              "inventory_opens", "charged_jump", "dies_and_restarts",
@@ -6598,6 +6796,10 @@ def sliding_ground(biome):
         "layer": LAYERS["ground"] - 6, "pixels": 3, "red": 40, "green": 40, "blue": 45,
         "top_red": 50, "top_green": 50, "top_blue": 56, "lip": 4, "grain": 0.18, "smooth": 3})
     back["components"]["tag.Tag"] = {"tag": "ground_back"}
+    # Its look (D45): the biome's ground and back wall, if it has one.
+    look = BIOME_LOOKS.get(biome, {})
+    ground["components"]["terrain2d.Look"].update(look.get("ground", {}))
+    back["components"]["terrain2d.Look"].update(look.get("back", {}))
     # The planet's seed makes its ground (a new seed: another world, made again).
     seeds = [bind(f"{tag}_seeded", "planet_seed", "rules.Number.value", "terrain2d.Terrain.seed",
                   0, PLANET_SEED_MAX, 0, PLANET_SEED_MAX, 1, onto=tag)
@@ -7065,7 +7267,8 @@ def planet_scene(biome, landing):
     planes = scenery(GROUND_Y, biome, landing)
     if landing:
         for item in planes:
-            if item["name"] in FAR_PLANES:
+            if item["name"] in FAR_PLANES or (item["name"].startswith("look_") and
+                                               "sprite2d.Sprite" in item["components"]):
                 sprite = item["components"]["sprite2d.Sprite"]
                 alpha = sprite.get("alpha", 255)
                 sprite["alpha"] = 0
@@ -7098,7 +7301,7 @@ def planet_scene(biome, landing):
             burns(biome) +
             [hero, camera_made] + hero_clips() + hero_trail() + kit + inventory() + jump_hole() +
             death() + reserves(matter=80, carbon=80) + pause_menu() + walks_again(landing) +
-            leaves_planet() + blue_points_up())
+            leaves_planet() + blue_points_up() + look_light(biome))
 
 
 def blue_points_up():
@@ -7554,6 +7757,7 @@ def write_biome_pictures():
     for (sheet, cell), name in zip(tree_parts(trees), ("tree_low", "tree_high")):
         save(sheet, name, cell=cell)
     save(waterfall(), "waterfall", cell=FALL_CELL)
+    look_pictures()
     save(beam(), "beam")
     save(geyser(), "geyser", cell=GEYSER_CELL)
 
