@@ -130,3 +130,19 @@ TEST_CASE("attractor2d: a deferred well gives each kind its own, once it stops")
     CHECK(amount(app, stones) == 3.0F);
     CHECK(app.world().get<attractor2d::Attractor>(bubble)->pending == 0.0F);
 }
+
+TEST_CASE("attractor2d: a well that wastes swallows and gives nothing") {
+    ge::app::App app = game();
+    const ge::ecs::Entity coals = stock(app, coal);
+    attractor2d::Attractor made;
+    made.start_radius = 30.0F;
+    made.grow = 0.0F;
+    made.max_radius = 30.0F;
+    made.wastes = true;
+    const ge::ecs::Entity hole = well(app, made);
+    const ge::ecs::Entity pebble = thing(app, 5.0F, 1U, 5.0F, coal, 7.0F);
+    app.run_frames(1);
+    CHECK(!app.world().is_alive(pebble));
+    CHECK(app.world().get<attractor2d::Attractor>(hole)->swallowed == 1U);
+    CHECK(amount(app, coals) == 0.0F);
+}

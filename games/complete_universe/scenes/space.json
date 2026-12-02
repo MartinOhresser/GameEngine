@@ -2505,26 +2505,6 @@
       }
     },
     {
-      "name": "ground_carbon",
-      "components": {
-        "transform2d.Position": {
-          "x": 0,
-          "y": 0
-        },
-        "tag.Tag": {
-          "tag": "ground_carbon"
-        },
-        "transform2d.Scale": {
-          "factor": 0
-        },
-        "reserve.Gain": {
-          "kind": "carbon",
-          "field": "transform2d.Scale.factor",
-          "per_unit": 0.15
-        }
-      }
-    },
-    {
       "name": "harvest_digs",
       "components": {
         "bind.Bind": {
@@ -2552,22 +2532,6 @@
           "high": 1000,
           "out_low": 0,
           "out_high": 1000,
-          "power": 1
-        }
-      }
-    },
-    {
-      "name": "ground_gives_carbon",
-      "components": {
-        "bind.Bind": {
-          "source": "terrain2d.Digger.last",
-          "from": "harvest_bubble",
-          "target": "transform2d.Scale.factor",
-          "onto": "ground_carbon",
-          "low": 0,
-          "high": 100000,
-          "out_low": 0,
-          "out_high": 100000,
           "power": 1
         }
       }
@@ -2602,7 +2566,7 @@
             "rock"
           ],
           "inner": 0.4,
-          "convert": "matter"
+          "wastes": true
         },
         "reserve.Drain": {
           "kind": "matter",
@@ -2614,11 +2578,6 @@
           "layers": [
             "ground"
           ]
-        },
-        "reserve.Gain": {
-          "kind": "matter",
-          "field": "terrain2d.Digger.last",
-          "per_unit": 0.25
         },
         "sprite2d.Sprite": {
           "atlas": "black_hole",
@@ -9736,6 +9695,118 @@
           "source": "planet_way",
           "field": "scene_switch.Persistent.keep",
           "value": 0
+        }
+      }
+    },
+    {
+      "name": "to_turn_plain",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_plain",
+          "use_action": true,
+          "action": "to_turn_plain"
+        }
+      }
+    },
+    {
+      "name": "to_turn_caverns",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_caverns",
+          "use_action": true,
+          "action": "to_turn_caverns"
+        }
+      }
+    },
+    {
+      "name": "to_turn_highlands",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_highlands",
+          "use_action": true,
+          "action": "to_turn_highlands"
+        }
+      }
+    },
+    {
+      "name": "to_turn_lakes",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_lakes",
+          "use_action": true,
+          "action": "to_turn_lakes"
+        }
+      }
+    },
+    {
+      "name": "to_turn_volcanic",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_volcanic",
+          "use_action": true,
+          "action": "to_turn_volcanic"
+        }
+      }
+    },
+    {
+      "name": "to_turn_forest",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_forest",
+          "use_action": true,
+          "action": "to_turn_forest"
+        }
+      }
+    },
+    {
+      "name": "to_turn_mines",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_mines",
+          "use_action": true,
+          "action": "to_turn_mines"
+        }
+      }
+    },
+    {
+      "name": "to_turn_veins",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_veins",
+          "use_action": true,
+          "action": "to_turn_veins"
         }
       }
     },
