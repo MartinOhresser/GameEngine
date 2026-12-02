@@ -42,6 +42,15 @@ struct Grid {
     /// Whether the ground goes on past the left and right edges (a piece of a wider ground, laid
     /// beside others): for smoothing and drawing, a cell beyond them is the edge cell of its row.
     bool edges_continue = false;
+    /// The columns this grid stands for, from the left (all when -1): past them, a grid of the
+    /// same layer laid further right overlaps it and stands for the ground there (drawn,
+    /// stopping bodies, holding liquid), so that two never disagree where they overlap.
+    std::int64_t owned = -1;
+
+    /// How many columns it stands for.
+    [[nodiscard]] std::int64_t owned_columns() const noexcept {
+        return owned < 0 ? static_cast<std::int64_t>(columns) : owned;
+    }
     /// How much liquid each cell holds (terrain2d.Liquid), 0 to 1; empty without any.
     std::vector<float> water;
     /// Whether its liquid has stopped moving (it moves again when cells change).
@@ -163,6 +172,12 @@ struct Grid {
     /// middles, so that steps of cells are slopes; hard cells stop it whatever the average (the
     /// edges of a world). The field must be up to date (refresh).
     [[nodiscard]] bool blocks(float left, float top, float right, float bottom) const noexcept {
+        // (right is narrowed below to the columns it stands for.)
+        // Past the columns it stands for, the grid beside stops what is there.
+        right = std::min(right, x + static_cast<float>(owned_columns()) * cell);
+        if (right <= left) {
+            return false;
+        }
         if (blur == 0U || field.size() != solid.size()) {
             return any_in(left, top, right, bottom);
         }
@@ -397,6 +412,9 @@ struct Pool {
 
 struct Cells {
     std::map<std::uint64_t, Grid> grids;
+    /// The last place each body was free, by the link of its entity (a way out of the ground
+    /// when it is pushed into it). Not part of the world's state.
+    std::map<std::uint64_t, std::pair<float, float>> free_at;
     /// The liquids, by the link of their entity.
     std::map<std::uint64_t, Pool> pools;
 

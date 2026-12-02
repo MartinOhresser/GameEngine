@@ -747,3 +747,74 @@ TEST_CASE("terrain2d: settling again, a thing falls to its new ground at its spe
     app.run_frames(60);
     CHECK(near(app.world().get<transform2d::Position>(tree)->y, 176.0F));
 }
+
+TEST_CASE("terrain2d: where grids of a ground overlap, the one laid further right stands for it") {
+    ge::app::App app = game();
+    terrain2d::Terrain made;
+    made.columns = 40U;
+    made.rows = 30U;
+    made.cell = 8.0F;
+    made.world = true;
+    made.surface = 20.0F; // world y 160
+    made.smooth = 2U;
+    const auto piece = [&](float x) {
+        const ge::ecs::Entity entity = app.world().spawn();
+        CHECK(app.world().insert(entity, transform2d::Position{x, 0.0F}));
+        CHECK(app.world().insert(entity, made));
+        return entity;
+    };
+    const ge::ecs::Entity left = piece(0.0F);
+    const ge::ecs::Entity right = piece(256.0F); // overlaps the left one by 8 columns
+    app.run_frames(1);
+    auto& cells = app.world().resource<terrain2d::Cells>()->grids;
+    CHECK(cells.at(left.to_link()).owned_columns() == 32);
+    CHECK(cells.at(right.to_link()).owned_columns() == 40);
+    // A pit dug in the left grid only, where the right one stands for the ground: nothing open.
+    auto& left_grid = cells.at(left.to_link());
+    for (std::int64_t row = 20; row < 26; row += 1) {
+        left_grid.solid[left_grid.index(36, row)] = 0U;
+    }
+    left_grid.refresh_all();
+    CHECK(!left_grid.blocks(290.0F, 170.0F, 298.0F, 178.0F)); // not its column any more
+    CHECK(cells.at(right.to_link()).blocks(290.0F, 170.0F, 298.0F, 178.0F));
+}
+
+TEST_CASE("terrain2d: liquid runs from one grid of a ground into the grid beside it") {
+    ge::app::App app = game();
+    terrain2d::Terrain made;
+    made.columns = 40U;
+    made.rows = 30U;
+    made.cell = 8.0F;
+    made.world = true;
+    made.surface = 20.0F; // world y 160
+    const auto piece = [&](float x) {
+        const ge::ecs::Entity entity = app.world().spawn();
+        CHECK(app.world().insert(entity, transform2d::Position{x, 0.0F}));
+        CHECK(app.world().insert(entity, made));
+        return entity;
+    };
+    const ge::ecs::Entity left = piece(0.0F);
+    const ge::ecs::Entity right = piece(256.0F);
+    terrain2d::Shape trench; // a long trench across both, 2 rows deep
+    trench.width = 400.0F;
+    trench.height = 16.0F;
+    trench.fill = false;
+    static_cast<void>(shape(app, 300.0F, 168.0F, trench));
+    const ge::ecs::Entity pond = app.world().spawn();
+    CHECK(app.world().insert(pond, transform2d::Position{120.0F, 168.0F}));
+    terrain2d::Liquid water;
+    water.volume = 40U;
+    CHECK(app.world().insert(pond, water));
+    app.run_frames(600);
+    const auto& cells = app.world().resource<terrain2d::Cells>()->grids;
+    const auto& beyond = cells.at(right.to_link());
+    CHECK(beyond.water_at(beyond.column_of(400.0F), beyond.row_of(172.0F)) > 0.05F); // it ran on
+    const auto& start = cells.at(left.to_link());
+    float total = 0.0F;
+    for (const auto* grid : {&start, &beyond}) {
+        for (const float cell : grid->water) {
+            total += cell;
+        }
+    }
+    CHECK(total > 38.0F && total < 41.0F); // as much as there was
+}

@@ -78,6 +78,19 @@ struct CameraFollow {
     [[nodiscard]] friend bool operator==(const CameraFollow&, const CameraFollow&) = default;
 };
 
+/// A place the view of a following camera does not go past (a door, the mouth of a cave, the end of a road): while the CameraTarget is within reach of it (along x), the camera stops where the entity's Position is margin units inside the edge of the view, on the side it is from the target, whatever the target does: walking to it, the target goes to the edge of a still screen; walking away, the camera follows again.
+struct CameraStop {
+    float reach = 1500.0F;
+    float margin = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(reach);
+        hasher.add(margin);
+    }
+
+    [[nodiscard]] friend bool operator==(const CameraStop&, const CameraStop&) = default;
+};
+
 /// Shakes the view of the Camera's entity: while strength is more than 0, the picture is moved by up to strength world units in every direction, speed times a second, and strength goes down by decay units a second until it is 0 again. A game shakes the camera by setting strength (a fall, a blow, an explosion); the camera's Position is left alone, only the drawing moves.
 struct CameraShake {
     float strength = 0.0F;
@@ -120,7 +133,7 @@ struct CameraFit {
     [[nodiscard]] friend bool operator==(const CameraFit&, const CameraFit&) = default;
 };
 
-/// Moves every Camera that has a CameraFollow towards the CameraTarget's Position (and ahead of its Velocity), then keeps its view within its bounds.
+/// Moves every Camera that has a CameraFollow towards the CameraTarget's Position (and ahead of its Velocity), then keeps its view within its bounds, and short of every CameraStop near it.
 /// Runs in FixedUpdate.
 void follow(::ge::ecs::World& world);
 

@@ -15,11 +15,15 @@
     },
     "collision2d.Collider": {
       "width": 24,
-      "height": 90,
+      "height": 900,
       "layer": [
         "turn"
       ],
       "mask": []
+    },
+    "camera2d.CameraStop": {
+      "reach": 1400,
+      "margin": 180.0
     },
     "terrain2d.Settle": {
       "layers": [
@@ -31,7 +35,7 @@
       "fall": 700
     },
     "scatter2d.Placed": {
-      "room": 9000
+      "room": 4500
     }
   },
   "parts": [
@@ -39,19 +43,47 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": -200
+          "y": 0
         },
-        "transform2d.Attach": {
-          "offset_x": 0,
-          "offset_y": -200
-        },
-        "collision2d.Collider": {
-          "width": 1040,
-          "height": 700,
-          "layer": [
-            "turn_near"
+        "terrain2d.Shape": {
+          "width": 380,
+          "height": 240,
+          "fill": true,
+          "layers": [
+            "ground"
           ],
-          "mask": []
+          "lasting": true
+        },
+        "terrain2d.Settle": {
+          "layers": [
+            "ground"
+          ],
+          "reach": 8000,
+          "offset_y": 130
+        }
+      }
+    },
+    {
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "terrain2d.Shape": {
+          "width": 380,
+          "height": 280,
+          "fill": false,
+          "layers": [
+            "ground"
+          ],
+          "lasting": true
+        },
+        "terrain2d.Settle": {
+          "layers": [
+            "ground"
+          ],
+          "reach": 8000,
+          "offset_y": -150
         }
       }
     }

@@ -96,6 +96,29 @@ void turn_cameras(ecs::World& world, float angle) {
         });
 }
 
+/// A camera kept short of every CameraStop within reach of the target: the stop margin inside
+/// the edge of its view, on the side it is from the target.
+void stop_short(ecs::World& world, ecs::Entity camera_entity, float target_x,
+                transform2d::Position& position) {
+    const auto* viewport = world.resource<app::Viewport>();
+    const auto* camera = world.get<Camera>(camera_entity);
+    const float zoom = camera != nullptr && camera->zoom > 0.0F ? camera->zoom : 1.0F;
+    const float half_width =
+        viewport != nullptr ? static_cast<float>(viewport->width) / 2.0F / zoom : 0.0F;
+    world.each<const CameraStop, const transform2d::Position>(
+        [&](ecs::Entity, const CameraStop& stop, const transform2d::Position& at) {
+            const float apart = at.x - target_x;
+            if (std::abs(apart) > stop.reach) {
+                return;
+            }
+            if (apart >= 0.0F) {
+                position.x = std::min(position.x, at.x + stop.margin - half_width);
+            } else {
+                position.x = std::max(position.x, at.x - stop.margin + half_width);
+            }
+        });
+}
+
 /// Speeds below this (units per second) are standing still for the look-ahead.
 constexpr float still_speed = 1.0F;
 
@@ -135,6 +158,7 @@ void follow(ecs::World& world) {
                 position.y =
                     bounded(position.y, half_height, follow.bound_top, follow.bound_bottom);
             }
+            stop_short(world, entity, target->position.x, position);
         });
     turn_cameras(world, target->angle);
 }

@@ -433,6 +433,18 @@
           },
           "additionalProperties": false
         },
+        "camera2d.CameraStop": {
+          "type": "object",
+          "properties": {
+            "reach": {
+              "type": "number"
+            },
+            "margin": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "camera2d.CameraShake": {
           "type": "object",
           "properties": {
@@ -6087,6 +6099,18 @@
                     "type": "boolean"
                   },
                   "turn_share": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "camera2d.CameraStop": {
+                "type": "object",
+                "properties": {
+                  "reach": {
+                    "type": "number"
+                  },
+                  "margin": {
                     "type": "number"
                   }
                 },
