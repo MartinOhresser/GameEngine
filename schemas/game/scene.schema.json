@@ -4353,6 +4353,16 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
+                  "follow": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "slide": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
                   "generated": {
                     "type": "boolean"
                   },
@@ -4365,6 +4375,9 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "slid": {
+                    "type": "integer"
                   }
                 },
                 "additionalProperties": false

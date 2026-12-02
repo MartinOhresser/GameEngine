@@ -61,9 +61,9 @@
     { "at": 3550, "check": "air.sprite2d.Sprite.alpha == 0" },
     // The first planet reached: its landing; he stays on it.
     { "at": 3800, "check": "first_planet gone" },
-    { "at": 3800, "check": "planet_ground.scatter2d.Scatter.laid > 4" },  // its endless ground, laid
+    { "at": 3800, "check": "ground.terrain2d.Terrain.generated == true" },  // its endless ground
     "hero.action_control.Controlled.horizontal == true",  // landed (or in a lake): he walks
     "hero.transform2d.Position.x == 600",  // where the landing puts him
-    "planet_ground alive",
+    "ground alive",
   ],
 }

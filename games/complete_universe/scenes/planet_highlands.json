@@ -1217,39 +1217,135 @@
       }
     },
     {
-      "name": "planet_ground",
+      "name": "ground",
       "components": {
         "transform2d.Position": {
-          "x": 0,
-          "y": 0
+          "x": -3496.0,
+          "y": -1024
+        },
+        "terrain2d.Terrain": {
+          "columns": 1024,
+          "rows": 503,
+          "cell": 8,
+          "layer": [
+            "ground"
+          ],
+          "surface": 75.0,
+          "crumble": 2,
+          "stick": true,
+          "smooth": 2,
+          "amplitude": 9.0,
+          "wavelength": 45,
+          "relief": 85,
+          "relief_wavelength": 280,
+          "caves": 0.2,
+          "cave_size": 20,
+          "cave_depth": 20,
+          "tunnels": 0.3,
+          "tunnel_size": 80,
+          "world": true,
+          "seed": 0,
+          "hard_rows": 8,
+          "climb": 20,
+          "follow": "hero",
+          "slide": 64
+        },
+        "terrain2d.Look": {
+          "layer": 0,
+          "pixels": 6,
+          "red": 12,
+          "green": 12,
+          "blue": 14,
+          "top_red": 176,
+          "top_green": 180,
+          "top_blue": 190,
+          "lip": 10,
+          "grain": 0.08,
+          "smooth": 2
         },
         "tag.Tag": {
-          "tag": "planet_ground"
-        },
-        "scatter2d.Scatter": {
-          "target": "hero",
-          "cell": 1024,
-          "reach": 3200,
-          "forget": 4800,
-          "chance": 1.0,
-          "seed": 21,
-          "stable": true,
-          "exact": true,
-          "rows": 1,
-          "top": -1024,
-          "flat": false
+          "tag": "ground"
         }
       }
     },
     {
-      "name": "ground_strips",
+      "name": "ground_back",
       "components": {
-        "scatter2d.Choice": {
-          "scatter": "planet_ground",
-          "prefab": "strip_highlands",
-          "weight": 1,
-          "room": 0,
-          "share": "terrain2d.Terrain.seed"
+        "transform2d.Position": {
+          "x": -3496.0,
+          "y": -1024
+        },
+        "terrain2d.Terrain": {
+          "columns": 1024,
+          "rows": 503,
+          "cell": 8,
+          "layer": [
+            "back"
+          ],
+          "surface": 75.0,
+          "crumble": 0,
+          "stick": false,
+          "smooth": 0,
+          "amplitude": 9.0,
+          "wavelength": 45,
+          "relief": 85,
+          "relief_wavelength": 280,
+          "cave_size": 20,
+          "cave_depth": 20,
+          "tunnel_size": 80,
+          "world": true,
+          "seed": 0,
+          "hard_rows": 8,
+          "follow": "hero",
+          "slide": 64
+        },
+        "terrain2d.Look": {
+          "layer": -6,
+          "pixels": 3,
+          "red": 40,
+          "green": 40,
+          "blue": 45,
+          "top_red": 50,
+          "top_green": 50,
+          "top_blue": 56,
+          "lip": 4,
+          "grain": 0.18,
+          "smooth": 3
+        },
+        "tag.Tag": {
+          "tag": "ground_back"
+        }
+      }
+    },
+    {
+      "name": "ground_seeded",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_seed",
+          "target": "terrain2d.Terrain.seed",
+          "onto": "ground",
+          "low": 0,
+          "high": 999999,
+          "out_low": 0,
+          "out_high": 999999,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "ground_back_seeded",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_seed",
+          "target": "terrain2d.Terrain.seed",
+          "onto": "ground_back",
+          "low": 0,
+          "high": 999999,
+          "out_low": 0,
+          "out_high": 999999,
+          "power": 1
         }
       }
     },
@@ -1364,22 +1460,6 @@
           "field": "terrain2d.Settle.offset_y",
           "low": 20,
           "high": 90
-        }
-      }
-    },
-    {
-      "name": "planet_ground_seeded",
-      "components": {
-        "bind.Bind": {
-          "source": "rules.Number.value",
-          "from": "planet_seed",
-          "target": "scatter2d.Scatter.seed",
-          "onto": "planet_ground",
-          "low": 0,
-          "high": 999999,
-          "out_low": 0,
-          "out_high": 999999,
-          "power": 1
         }
       }
     },

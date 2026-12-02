@@ -64,12 +64,18 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.stick = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "smooth") {
             component.smooth = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "follow") {
+            component.follow = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "slide") {
+            component.slide = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "generated") {
             component.generated = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "solid_cells") {
             component.solid_cells = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "revision") {
             component.revision = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "slid") {
+            component.slid = ::ge::app::scalar_as<std::int64_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -150,6 +156,12 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     if (field == "smooth") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->smooth)};
     }
+    if (field == "follow") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->follow)};
+    }
+    if (field == "slide") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->slide)};
+    }
     if (field == "generated") {
         return ::ge::app::Scalar{static_cast<bool>(component->generated)};
     }
@@ -158,6 +170,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "revision") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->revision)};
+    }
+    if (field == "slid") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->slid)};
     }
     return std::nullopt;
 }
@@ -261,6 +276,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->smooth = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "follow") {
+        component->follow = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "slide") {
+        component->slide = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     if (field == "generated") {
         component->generated = ::ge::app::scalar_as<bool>(value);
         return true;
@@ -273,10 +296,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->revision = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "slid") {
+        component->slid = ::ge::app::scalar_as<std::int64_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 26> component_0_fields{{{"columns", "u32", "", false}, {"rows", "u32", "", false}, {"cell", "f32", "", false}, {"layer", "u32", "layer", true}, {"surface", "f32", "", false}, {"amplitude", "f32", "", false}, {"wavelength", "f32", "", false}, {"seed", "u32", "", false}, {"round", "bool", "", false}, {"filled", "bool", "", false}, {"world", "bool", "", false}, {"relief", "f32", "", false}, {"relief_wavelength", "f32", "", false}, {"caves", "f32", "", false}, {"cave_size", "f32", "", false}, {"cave_depth", "f32", "", false}, {"tunnels", "f32", "", false}, {"tunnel_size", "f32", "", false}, {"hard_rows", "u32", "", false}, {"climb", "f32", "", false}, {"crumble", "u32", "", false}, {"stick", "bool", "", false}, {"smooth", "u32", "", false}, {"generated", "bool", "", false}, {"solid_cells", "u32", "", false}, {"revision", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 29> component_0_fields{{{"columns", "u32", "", false}, {"rows", "u32", "", false}, {"cell", "f32", "", false}, {"layer", "u32", "layer", true}, {"surface", "f32", "", false}, {"amplitude", "f32", "", false}, {"wavelength", "f32", "", false}, {"seed", "u32", "", false}, {"round", "bool", "", false}, {"filled", "bool", "", false}, {"world", "bool", "", false}, {"relief", "f32", "", false}, {"relief_wavelength", "f32", "", false}, {"caves", "f32", "", false}, {"cave_size", "f32", "", false}, {"cave_depth", "f32", "", false}, {"tunnels", "f32", "", false}, {"tunnel_size", "f32", "", false}, {"hard_rows", "u32", "", false}, {"climb", "f32", "", false}, {"crumble", "u32", "", false}, {"stick", "bool", "", false}, {"smooth", "u32", "", false}, {"follow", "u32", "tag", false}, {"slide", "u32", "", false}, {"generated", "bool", "", false}, {"solid_cells", "u32", "", false}, {"revision", "u32", "", false}, {"slid", "i64", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -1012,23 +1039,25 @@ constexpr std::array<::ge::app::FieldInfo, 12> component_7_fields{{{"layer", "i3
 
 constexpr std::array<::ge::app::ComponentInfo, 8> components{{{"Terrain", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Shape", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Liquid", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Immersed", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Settle", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Clearance", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Digger", true, component_6_fields, insert_component_6, read_component_6, write_component_6}, {"Look", false, component_7_fields, insert_component_7, read_component_7, write_component_7}}};
 
-constexpr std::array<std::string_view, 4> system_0_reads{"terrain2d.Terrain", "terrain2d.Shape", "terrain2d.Settle", "transform2d.Position"};
-constexpr std::array<std::string_view, 5> system_0_writes{"terrain2d.Settle", "terrain2d.Shape", "terrain2d.Terrain", "transform2d.Position", "transform2d.Rotation"};
-constexpr std::array<std::string_view, 3> system_1_reads{"terrain2d.Digger", "transform2d.Position", "transform2d.Disabled"};
-constexpr std::array<std::string_view, 2> system_1_writes{"terrain2d.Digger", "terrain2d.Terrain"};
-constexpr std::array<std::string_view, 3> system_2_reads{"terrain2d.Liquid", "terrain2d.Terrain", "transform2d.Position"};
-constexpr std::array<std::string_view, 1> system_2_writes{"terrain2d.Liquid"};
-constexpr std::array<std::string_view, 3> system_3_reads{"terrain2d.Terrain", "collision2d.Collider", "collision2d.Body"};
-constexpr std::array<std::string_view, 3> system_3_writes{"transform2d.Position", "transform2d.Velocity", "collision2d.Blocked"};
-constexpr std::array<std::string_view, 4> system_4_reads{"terrain2d.Liquid", "collision2d.Body", "collision2d.Collider", "transform2d.Position"};
-constexpr std::array<std::string_view, 2> system_4_writes{"transform2d.Velocity", "terrain2d.Immersed"};
-constexpr std::array<std::string_view, 4> system_5_reads{"terrain2d.Terrain", "terrain2d.Look", "terrain2d.Liquid", "transform2d.Hidden"};
-constexpr std::array<std::string_view, 0> system_5_writes{};
-constexpr std::array<std::string_view, 2> system_6_reads{"terrain2d.Clearance", "transform2d.Position"};
-constexpr std::array<std::string_view, 1> system_6_writes{"terrain2d.Clearance"};
-constexpr std::array<::ge::app::SystemInfo, 7> systems{{{"terrain2d.build", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"terrain2d.dig", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"terrain2d.flood", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"terrain2d.collide", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}, {"terrain2d.soak", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}, {"terrain2d.draw", ::ge::app::Stage::Update, system_5_reads, system_5_writes}, {"terrain2d.clear", ::ge::app::Stage::FixedUpdate, system_6_reads, system_6_writes}}};
+constexpr std::array<std::string_view, 3> system_0_reads{"transform2d.Position", "terrain2d.Shape", "terrain2d.Liquid"};
+constexpr std::array<std::string_view, 2> system_0_writes{"terrain2d.Terrain", "transform2d.Position"};
+constexpr std::array<std::string_view, 4> system_1_reads{"terrain2d.Terrain", "terrain2d.Shape", "terrain2d.Settle", "transform2d.Position"};
+constexpr std::array<std::string_view, 5> system_1_writes{"terrain2d.Settle", "terrain2d.Shape", "terrain2d.Terrain", "transform2d.Position", "transform2d.Rotation"};
+constexpr std::array<std::string_view, 3> system_2_reads{"terrain2d.Digger", "transform2d.Position", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 2> system_2_writes{"terrain2d.Digger", "terrain2d.Terrain"};
+constexpr std::array<std::string_view, 3> system_3_reads{"terrain2d.Liquid", "terrain2d.Terrain", "transform2d.Position"};
+constexpr std::array<std::string_view, 1> system_3_writes{"terrain2d.Liquid"};
+constexpr std::array<std::string_view, 3> system_4_reads{"terrain2d.Terrain", "collision2d.Collider", "collision2d.Body"};
+constexpr std::array<std::string_view, 3> system_4_writes{"transform2d.Position", "transform2d.Velocity", "collision2d.Blocked"};
+constexpr std::array<std::string_view, 4> system_5_reads{"terrain2d.Liquid", "collision2d.Body", "collision2d.Collider", "transform2d.Position"};
+constexpr std::array<std::string_view, 2> system_5_writes{"transform2d.Velocity", "terrain2d.Immersed"};
+constexpr std::array<std::string_view, 4> system_6_reads{"terrain2d.Terrain", "terrain2d.Look", "terrain2d.Liquid", "transform2d.Hidden"};
+constexpr std::array<std::string_view, 0> system_6_writes{};
+constexpr std::array<std::string_view, 2> system_7_reads{"terrain2d.Clearance", "transform2d.Position"};
+constexpr std::array<std::string_view, 1> system_7_writes{"terrain2d.Clearance"};
+constexpr std::array<::ge::app::SystemInfo, 8> systems{{{"terrain2d.slide", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"terrain2d.build", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"terrain2d.dig", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"terrain2d.flood", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}, {"terrain2d.collide", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}, {"terrain2d.soak", ::ge::app::Stage::FixedUpdate, system_5_reads, system_5_writes}, {"terrain2d.draw", ::ge::app::Stage::Update, system_6_reads, system_6_writes}, {"terrain2d.clear", ::ge::app::Stage::FixedUpdate, system_7_reads, system_7_writes}}};
 
-constexpr std::array<std::string_view, 3> depends{"transform2d", "collision2d", "sprite2d"};
+constexpr std::array<std::string_view, 4> depends{"transform2d", "collision2d", "sprite2d", "tag"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
 
 } // namespace
@@ -1040,6 +1069,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    app.add_system(::ge::app::Stage::FixedUpdate, &slide, "terrain2d.slide", ::ge::app::Order::between({}, {"terrain2d.build"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &build, "terrain2d.build", ::ge::app::Order::between({}, {"transform2d.integrate"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &dig, "terrain2d.dig", ::ge::app::Order::between({"terrain2d.build", "transform2d.integrate"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &flood, "terrain2d.flood", ::ge::app::Order::between({"terrain2d.dig"}, {}));

@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdint>
 #include <map>
+#include <utility>
 #include <vector>
 
 namespace ge::mod::terrain2d {
@@ -51,6 +52,11 @@ struct Grid {
     [[nodiscard]] std::int64_t owned_columns() const noexcept {
         return owned < 0 ? static_cast<std::int64_t>(columns) : owned;
     }
+    /// How many columns its cells have moved along so far (a sliding ground, Terrain.slide):
+    /// what is drawn moves with them.
+    std::int64_t slid = 0;
+    /// The seed its cells were made from (a sliding ground whose seed changes is made again).
+    std::uint32_t seed = 0U;
     /// How much liquid each cell holds (terrain2d.Liquid), 0 to 1; empty without any.
     std::vector<float> water;
     /// Whether its liquid has stopped moving (it moves again when cells change).
@@ -108,8 +114,8 @@ struct Grid {
             const Next next = frontier.back();
             frontier.pop_back();
             filled.push_back(index(next.column, next.row));
-            for (const auto& [dc, dr] : {std::pair{0, 1}, std::pair{-1, 0}, std::pair{1, 0},
-                                         std::pair{0, -1}}) {
+            for (const auto& [dc, dr] :
+                 {std::pair{0, 1}, std::pair{-1, 0}, std::pair{1, 0}, std::pair{0, -1}}) {
                 const std::int64_t c = next.column + dc;
                 const std::int64_t r = next.row + dr;
                 if (!inside(c, r) || at(c, r) || seen[index(c, r)] != 0U) {
@@ -121,6 +127,40 @@ struct Grid {
             }
         }
         return filled;
+    }
+
+    /// Moves the window of the grid by delta columns over the world (right when positive): its
+    /// cells, liquid and smoothing move the other way, those that leave are gone, and the
+    /// delta columns that come in are left open and dry (to be made). Returns the first and
+    /// last columns that came in.
+    std::pair<std::int64_t, std::int64_t> move_along(std::int64_t delta) {
+        const auto width = static_cast<std::int64_t>(columns);
+        const std::int64_t kept = std::clamp<std::int64_t>(delta, -width, width);
+        const auto shift = [&](auto& values, auto open) {
+            if (values.size() != solid.size()) {
+                return;
+            }
+            for (std::int64_t row = 0; row < static_cast<std::int64_t>(rows); row += 1) {
+                const auto begin = values.begin() + static_cast<std::ptrdiff_t>(index(0, row));
+                const auto end = begin + static_cast<std::ptrdiff_t>(width);
+                if (kept > 0) {
+                    std::copy(begin + static_cast<std::ptrdiff_t>(kept), end, begin);
+                    std::fill(end - static_cast<std::ptrdiff_t>(kept), end, open);
+                } else if (kept < 0) {
+                    std::copy_backward(begin, end + static_cast<std::ptrdiff_t>(kept), end);
+                    std::fill(begin, begin - static_cast<std::ptrdiff_t>(kept), open);
+                }
+            }
+        };
+        shift(solid, std::uint8_t{0});
+        shift(water, 0.0F);
+        shift(field, 0.0F);
+        x += static_cast<float>(delta) * cell;
+        slid += delta;
+        if (kept > 0) {
+            return {width - kept, width - 1};
+        }
+        return {0, -kept - 1};
     }
 
     [[nodiscard]] bool inside(std::int64_t column, std::int64_t row) const noexcept {
@@ -397,6 +437,7 @@ struct Grid {
         hasher.add(x);
         hasher.add(y);
         hasher.add(layer);
+        hasher.add(slid);
         for (const std::uint8_t value : solid) {
             hasher.add(value);
         }

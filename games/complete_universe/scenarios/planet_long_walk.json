@@ -1,0 +1,25 @@
+// The ground of a planet goes with him (one grid that slides, no strips side by side, Martin, 2
+// December 2026): coming out of a cave, he jumps out of its hollow and walks a long way right,
+// over many moves of the grid, on its ground all along (no invisible floor, no wall where strips
+// met), up to the next cave.
+{
+  "schema_version": 1,
+  "name": "planet_long_walk",
+  "scene": "turn_plain",
+  "ticks": 1150,
+  "inputs": [
+    { "tick": 200, "action": "move_x", "value": 1 },
+    { "tick": 260, "action": "jump", "value": 1 },
+    { "tick": 300, "action": "jump", "value": 0 },
+  ],
+  "expect": [
+    { "at": 199, "check": "hero.collision2d.Blocked.below == true" },
+    { "at": 199, "check": "ground.terrain2d.Terrain.slid == 0" },
+    { "at": 700, "check": "hero.transform2d.Position.x > 2500" },
+    { "at": 700, "check": "hero.collision2d.Blocked.below == true" },
+    { "at": 1100, "check": "hero.transform2d.Position.x > 4200" },
+    { "at": 1100, "check": "hero.collision2d.Blocked.below == true" },
+    { "at": 1100, "check": "ground.terrain2d.Terrain.slid > 400" },  // moved along with him
+    { "at": 1100, "check": "ground_back.terrain2d.Terrain.slid > 400" },
+  ],
+}

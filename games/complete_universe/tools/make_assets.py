@@ -6186,7 +6186,8 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums", "space_music"]
 TAGS += ["blue", "blue_bubble", "observatory", "blue_guide", SPACE_FIELD_TAG, "planet_t",
          "planet_near_t", "orbit_zone", "planet_left_watch", "first_planet", "air",
-         "planet_ground", "planet_things", "planet_buried", "planet_crossroads",
+         "planet_ground", "ground", "ground_back", "planet_things", "planet_buried",
+         "planet_crossroads",
          "things_far", "things_mid", "things_near", "planet_flora", "planet_vents",
          "planet_mines", "planet_pools", "planet_way", "cave_dark", "cave_exit",
          "planet_landed_watch", "planet_swims_watch", "walks_out"]
@@ -6209,7 +6210,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "to_space_away", "back_to_title",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title",
              "planet_turn"]
 
 
@@ -6237,7 +6238,12 @@ DEEP_LOW, DEEP_HIGH = 600, 1700  # the white crystals and the blue ore: this dee
 STRIP_BOTTOM = GROUND_Y + PLANET_DEPTH
 GROUND_REACH = 3200  # strips laid this far from him, across ...
 GROUND_FORGET = 4800  # ... and forgotten (with what was dug in them) beyond this
-GROUND_FIELD = "planet_ground"  # the Scatter of the strips
+# The ground's one grid (sliding_ground): this wide, centred on him, moved along by this many
+# columns (whole pictures) when he is that far from its middle. Its edges stay between 3 584 and
+# 4 608 from him: further than the things laid (GROUND_REACH), nearer than they are forgotten
+# (GROUND_FORGET): a reservoir's columns always go before it does.
+GROUND_WINDOW = 8192
+GROUND_SLIDE = 64
 THINGS_FIELD = "planet_things"  # ... of what lies on the ground
 BURIED_FIELD = "planet_buried"  # ... of what is in it
 
@@ -6389,27 +6395,34 @@ def part_at(components, x, y):
                            "transform2d.Attach": {"offset_x": x, "offset_y": y}}}
 
 
-def strip_prefab(biome):
-    """A strip of the ground of a biome (prefab): the ground, dug where he is, and behind it its
-    back wall (never dug: what is dug shows it). Its seed is the planet's (the Scatter's)."""
-    numbers = dict(BIOMES[biome]["ground"], world=True, seed=0, hard_rows=8, climb=20)
-    width = STRIP + STRIP_OVERLAP
+def sliding_ground(biome):
+    """The ground of a biome (endless, D42): one grid for all of it, that goes with him
+    (terrain2d follow, slide: its cells move along as he walks, those that come made from the
+    planet's seed), and its back wall, the same, never dug (what is dug shows it). One grid, no
+    strips side by side: no seam (Martin, 2 December 2026: water stopped, invisible ground, cut
+    pictures where strips met)."""
+    numbers = dict(BIOMES[biome]["ground"], world=True, seed=0, hard_rows=8, climb=20,
+                   follow="hero", slide=GROUND_SLIDE)
     height = STRIP_BOTTOM - STRIP_TOP
-    ground = terrain_entity("strip", 0, STRIP_TOP, width, height, GROUND_Y, numbers)
+    left = LANDING_X - GROUND_WINDOW / 2
+    ground = terrain_entity("ground", left, STRIP_TOP, GROUND_WINDOW, height, GROUND_Y, numbers)
     ground["components"]["terrain2d.Terrain"]["surface"] = GROUND_Y / TERRAIN_CELL
+    ground["components"]["tag.Tag"] = {"tag": "ground"}
     back_numbers = {key: value for key, value in numbers.items()
                     if key not in ("caves", "tunnels", "climb")}
-    back = terrain_entity("strip_back", 0, STRIP_TOP, width, height, GROUND_Y,
+    back = terrain_entity("ground_back", left, STRIP_TOP, GROUND_WINDOW, height, GROUND_Y,
                           dict(back_numbers, layer=["back"]))
     back["components"]["terrain2d.Terrain"].update({
         "surface": GROUND_Y / TERRAIN_CELL, "smooth": 0, "stick": False, "crumble": 0})
     back["components"]["terrain2d.Look"].update({
         "layer": LAYERS["ground"] - 6, "pixels": 3, "red": 40, "green": 40, "blue": 45,
         "top_red": 50, "top_green": 50, "top_blue": 56, "lip": 4, "grain": 0.18, "smooth": 3})
-    components = without_position(ground["components"])
-    components["scatter2d.Placed"] = {"room": 0}
-    return {"schema_version": 1, "name": f"strip_{biome}", "components": components,
-            "parts": [part_at(back["components"], 0, 0)]}
+    back["components"]["tag.Tag"] = {"tag": "ground_back"}
+    # The planet's seed makes its ground (a new seed: another world, made again).
+    seeds = [bind(f"{tag}_seeded", "planet_seed", "rules.Number.value", "terrain2d.Terrain.seed",
+                  0, PLANET_SEED_MAX, 0, PLANET_SEED_MAX, 1, onto=tag)
+             for tag in ("ground", "ground_back")]
+    return [ground, back] + seeds
 
 
 POOL_SIZES = (70, 110)  # the radius of a reservoir's hollow
@@ -6527,7 +6540,7 @@ def buried_prefabs():
             buried_settled(lying_prefab("blue_ore", blue, None))]
 
 
-PLANET_PREFABS = ([strip_prefab(biome) for biome in BIOMES] + [crossroad_prefab()] +
+PLANET_PREFABS = ([crossroad_prefab()] +
                   POOL_PREFABS +
                   [lying_prefab("rock_lying", rock_entity("rock", 0, 0), 11),
                    lying_prefab("fossil_lying", fossil_entity("fossil", 0, 0), 11)] +
@@ -6578,10 +6591,7 @@ def seeded(field, offset):
 def planet_ground(biome):
     """The ground of a planet in a biome (endless, D42) and what is on it and in it, laid as he
     goes from the planet's seed. The blue ore only in the rare biome."""
-    made = [field_of(GROUND_FIELD, STRIP, GROUND_REACH, GROUND_FORGET, 1.0, PLANET_SEED, 1,
-                     STRIP_TOP, exact=True),
-            choice("ground_strips", GROUND_FIELD, f"strip_{biome}", 1, room=0,
-                   share="terrain2d.Terrain.seed"),
+    made = sliding_ground(biome) + [
             # Now and then a stone or a fossil out on its ground (most are in it).
             field_of(THINGS_FIELD, 260, GROUND_REACH - 600, GROUND_FORGET, 0.3, PLANET_SEED + 1,
                      1, GROUND_Y - 260),
@@ -6602,7 +6612,7 @@ def planet_ground(biome):
     made += [choice(name, BURIED_FIELD, prefab, weight, room=20,
                     field="terrain2d.Settle.offset_y", low=low, high=high)
              for name, prefab, weight, low, high in buried_kinds]
-    return made + [seeded(GROUND_FIELD, 0), seeded(THINGS_FIELD, 1), seeded(BURIED_FIELD, 2)]
+    return made + [seeded(THINGS_FIELD, 1), seeded(BURIED_FIELD, 2)]
 
 
 def crossroads():
