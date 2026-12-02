@@ -115,6 +115,10 @@ void attach(ecs::World& world) {
                 position->x = at->x + attached.offset_x;
                 position->y = at->y + attached.offset_y;
             }
+            if (auto* velocity = world.get<Velocity>(entity); velocity != nullptr) {
+                const auto* carried = world.get<Velocity>(target);
+                *velocity = carried != nullptr ? *carried : Velocity{};
+            }
         });
 }
 

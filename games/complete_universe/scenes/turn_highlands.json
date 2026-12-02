@@ -1198,7 +1198,21 @@
         "scatter2d.Choice": {
           "scatter": "planet_flora",
           "prefab": "flora_pines",
-          "weight": 3,
+          "weight": 1.5,
+          "room": 69.0,
+          "field": "sprite2d.Sprite.frame",
+          "low": 2,
+          "high": 3
+        }
+      }
+    },
+    {
+      "name": "tree_pines_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "tree_pines",
+          "weight": 1.5,
           "room": 69.0,
           "field": "sprite2d.Sprite.frame",
           "low": 2,
@@ -5153,6 +5167,137 @@
       }
     },
     {
+      "name": "green_bubble",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "green_bubble"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "inventory",
+          "frame": 1,
+          "width": 0,
+          "height": 0,
+          "alpha": 0,
+          "layer": 16,
+          "unlit": true,
+          "red": 150,
+          "green": 152,
+          "blue": 150
+        },
+        "transform2d.Scale": {
+          "factor": 0
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": 0,
+          "offset_y": -10,
+          "stiffness": 0.6,
+          "wave_y": 3,
+          "wave_period": 2.4
+        }
+      }
+    },
+    {
+      "name": "green_bubble_offset_x",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "follow2d.Follow.offset_x",
+          "onto": "green_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": -78,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "green_bubble_offset_y",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "follow2d.Follow.offset_y",
+          "onto": "green_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": -10,
+          "out_high": -140,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "green_bubble_width",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.width",
+          "onto": "green_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 8,
+          "out_high": 56,
+          "power": 0.7
+        }
+      }
+    },
+    {
+      "name": "green_bubble_height",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.height",
+          "onto": "green_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 8,
+          "out_high": 56,
+          "power": 0.7
+        }
+      }
+    },
+    {
+      "name": "green_bubble_alpha",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "inventory",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "green_bubble",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "power": 0.5
+        }
+      }
+    },
+    {
+      "name": "green_fills",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "green",
+          "target": "transform2d.Scale.factor",
+          "onto": "green_bubble",
+          "low": 0,
+          "high": 60,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 0.5
+        }
+      }
+    },
+    {
       "name": "jump_hole",
       "components": {
         "transform2d.Position": {
@@ -5491,6 +5636,26 @@
         "spawner2d.Shooter": {
           "prefab": "fade_black",
           "action": "out_of_carbon"
+        },
+        "scene_switch.Persistent": {}
+      }
+    },
+    {
+      "name": "green",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "green"
+        },
+        "checkpoint.Saved": {},
+        "reserve.Reserve": {
+          "kind": "green",
+          "amount": 0,
+          "max": 100,
+          "drain": 0
         },
         "scene_switch.Persistent": {}
       }
@@ -10042,6 +10207,17 @@
         "rules.OnAction": {
           "action": "to_title",
           "source": "blue",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "green_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "green",
           "field": "scene_switch.Persistent.keep",
           "value": 0
         }

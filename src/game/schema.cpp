@@ -205,6 +205,7 @@ Value prefab_schema(const Catalog& catalog) {
     // More entities made with it, each owned by it.
     Value part = type_only("object");
     Value part_properties = Value::object();
+    part_properties.set("name", name_schema());
     part_properties.set("components", components_schema(catalog));
     part.set("properties", std::move(part_properties));
     part.set("additionalProperties", Value::boolean(false));

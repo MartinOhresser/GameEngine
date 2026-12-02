@@ -103,6 +103,20 @@ TEST_CASE("transform2d: an attached entity disappears with its owner, unless tol
     CHECK(app.world().is_alive(stays));
 }
 
+TEST_CASE("transform2d: an attached entity goes at its owner's speed, still if it has none") {
+    ge::app::App app = game();
+    const ge::ecs::Entity owner = app.world().spawn();
+    CHECK(app.world().insert(owner, transform2d::Position{}));
+    const ge::ecs::Entity held = owned(app, owner, 0.0F, -10.0F);
+    app.world().get<transform2d::Attach>(held)->despawn_with_owner = false;
+    CHECK(app.world().insert(held, transform2d::Velocity{0.0F, 500.0F}));
+    app.run_frames(1);
+    CHECK(app.world().get<transform2d::Velocity>(held)->y == 0.0F); // held: no speed of its own
+    CHECK(app.world().insert(owner, transform2d::Velocity{30.0F, 0.0F}));
+    app.run_frames(1);
+    CHECK(app.world().get<transform2d::Velocity>(held)->x == 30.0F);
+}
+
 TEST_CASE("transform2d: an Attach with no Owner stays where it is") {
     ge::app::App app = game();
     const ge::ecs::Entity entity = app.world().spawn();

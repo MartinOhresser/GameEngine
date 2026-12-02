@@ -452,6 +452,8 @@
       "demo_dig_hums",
       "jump_hole_hums",
       "space_music",
+      "green",
+      "green_bubble",
       "blue",
       "blue_bubble",
       "observatory",
@@ -542,7 +544,8 @@
     "resource": [
       "matter",
       "carbon",
-      "blue"
+      "blue",
+      "green"
     ],
     "point": [
       "hand_white",
@@ -750,7 +753,9 @@
     "art/prop_ruin.json",
     "art/waterfall.json",
     "art/geyser.json",
-    "art/beam.json"
+    "art/beam.json",
+    "art/tree_low.json",
+    "art/tree_high.json"
   ],
   "prefabs": [
     "prefabs/fade_white.json",
@@ -806,6 +811,10 @@
     "prefabs/flora_pines.json",
     "prefabs/flora_rock.json",
     "prefabs/flora_ruin.json",
+    "prefabs/tree_canopy.json",
+    "prefabs/tree_pines.json",
+    "prefabs/tree_fronds.json",
+    "prefabs/tree_dead.json",
     "prefabs/vent.json",
     "prefabs/mine.json"
   ],
@@ -832,7 +841,8 @@
     "scenes/turn_mines.json",
     "scenes/turn_veins.json",
     "scenes/sandbox.json",
-    "scenes/sandbox_low.json"
+    "scenes/sandbox_low.json",
+    "scenes/sandbox_trees.json"
   ],
   "scenarios": [
     "scenarios/walks.json",
@@ -873,6 +883,7 @@
     "scenarios/planet_long_walk.json",
     "scenarios/to_space_away.json",
     "scenarios/back_to_title.json",
+    "scenarios/tree_taken.json",
     "scenarios/planet_turn.json"
   ],
   "start_scene": "title"

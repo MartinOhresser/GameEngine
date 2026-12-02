@@ -580,7 +580,7 @@ constexpr std::array<::ge::app::ComponentInfo, 12> components{{{"Position", true
 constexpr std::array<std::string_view, 3> system_0_reads{"transform2d.Velocity", "transform2d.SpeedScale", "transform2d.WorldSpeed"};
 constexpr std::array<std::string_view, 1> system_0_writes{"transform2d.Position"};
 constexpr std::array<std::string_view, 2> system_1_reads{"transform2d.Owner", "transform2d.Attach"};
-constexpr std::array<std::string_view, 1> system_1_writes{"transform2d.Position"};
+constexpr std::array<std::string_view, 2> system_1_writes{"transform2d.Position", "transform2d.Velocity"};
 constexpr std::array<std::string_view, 1> system_2_reads{"transform2d.SpeedScale"};
 constexpr std::array<std::string_view, 0> system_2_writes{};
 constexpr std::array<std::string_view, 1> system_3_reads{"transform2d.Anchor"};
