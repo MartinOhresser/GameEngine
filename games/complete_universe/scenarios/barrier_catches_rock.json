@@ -29,9 +29,9 @@
     "falling_rock.transform2d.Position.y > 465",
     "falling_rock.transform2d.Position.y < 471",
     "falling_rock.collision2d.Blocked.below == true",
-    // 20.3 × 0.025 of carbon, and the life drain of a second and a half.
+    // 20.3 × 0.075 of carbon, and the life drain of a second and a half.
     "carbon.reserve.Reserve.amount < 99.4",
-    "carbon.reserve.Reserve.amount > 99.1",
+    "carbon.reserve.Reserve.amount > 97.3",
     // The sound of a barrier raised, once.,
     "barrier_1_rises.sound.OnChange.plays == 1",
     // The rock lands on the bubble: heard (a step, for now).,

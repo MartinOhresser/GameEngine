@@ -2562,25 +2562,29 @@ DIG_MATTER = 0.25  # for each cell of ground dug
 DIG_CARBON = 0.15  # ... and the carbon of the ground, for the harvest
 
 
-def hands(fixed=True):
+def hands(fixed=True, harvest_by_hands=True):
     """The two hands (module loadout): the left one answers to the left button, the right one to
     the right button. In the tutorial they are fixed: white on the left, black on the right, as
     on the hero; later the colours come to either. A hand that uses its power glows by the hero's
     hand, in its colour. The harvest is the harvest key only: the two buttons together use each
     hand on its own."""
+    # Both buttons held together harvest, as the harvest key (Martin, 2 December 2026): the
+    # other one joins the first whenever it comes (late), so no hand ever waits.
     kit = {"tag.Tag": {"tag": "kit"}, "loadout.Kit": {"unlocked": ["black", "white"],
-                                                       "together": 0.12}}
+                                                       "together": 0, "late": True}}
     if fixed:
         # No combination is made by the two hands (the harvest is its key, D10): no waiting to see
         # whether the other hand comes too, a power starts at once (and a wall starts where the
         # button was pressed, however fast it is drawn).
-        kit["loadout.Kit"].update({"unlocked": [], "change": "locked", "together": 0})
+        kit["loadout.Kit"].update({"unlocked": [], "change": "locked"})
     # The wheel of the colours: Shift held alone (D8, P1); shut while the hands are fixed.
     kit["ui.Wheel"] = {"action": kit["loadout.Kit"].get("change", "change"),
                        "pointer_x": "pointer_x", "pointer_y": "pointer_y"}
     made = [entity("kit", 0, 0, kit),
-            {"name": "harvest_combo", "components": {"loadout.Combo": {
-                "a": "black", "b": "white", "result": "harvest", "by_hands": False}}}]
+            {"name": "harvest_combo", "components": {
+                "tag.Tag": {"tag": "harvest_combo"},
+                "loadout.Combo": {"a": "black", "b": "white", "result": "harvest",
+                                  "by_hands": harvest_by_hands}}}]
     for name, slot, side, item in (("hand_left", 0, -1, "white"), ("hand_right", 1, 1, "black")):
         hand = {"order": slot, "trigger": name}
         if fixed:
@@ -2640,7 +2644,8 @@ def powers(harvest_locked=False):
         "aim2d.Aim": {"from": "hero", "range": 260, "lock": True},
         "sketch2d.Sketch": {"pool": 0, "start_radius": 18, "grow": 70, "max_radius": 140,
                             "drag": 50, "thickness": 14, "kind": "carbon",
-                            "per_unit": 0.025, "atlas": "barrier", "preview": 2,
+                            # Three times what it was (Martin, 2 December 2026).
+                            "per_unit": 0.075, "atlas": "barrier", "preview": 2,
                             "layer": LAYERS["hero"] + 4},
     })
     # The harvest (GDD §7), the harvest key: a bubble grows where the pointer is; everything inside
@@ -3934,8 +3939,9 @@ TEXTS = {
                      "Noir et Blanc réunis, les ressources peuvent être absorbées sans être "
                      "détruites. Elles sont triées et rangées dans l'inventaire."),
     "harvest": ("Récolter plus",
-                "La touche F permet de récolter un fossile. Les ressources rejoignent "
-                "l'inventaire une fois la récolte terminée."),
+                "La touche F, ou les deux boutons de la souris maintenus ensemble, permet de "
+                "récolter un fossile. Les ressources rejoignent l'inventaire une fois la récolte "
+                "terminée."),
     "inventory": ("Les réserves",
                   "La touche Tab ouvre l'inventaire. La matière alimente le Noir, le carbone "
                   "alimente le Blanc."),
@@ -3959,14 +3965,14 @@ TEXTS = {
                    "Sans carbone, le Blanc s'éteint. La vision noircit. Les fossiles et certains "
                    "gisements contiennent du carbone."),
     "lack_white_test": ("Récupérer du carbone",
-                        "La touche F permet de récolter les fossiles et le sol pour récupérer du "
-                        "carbone."),
+                        "La touche F, ou les deux boutons de la souris ensemble, permet de "
+                        "récolter les fossiles et le sol pour récupérer du carbone."),
     "lack_black": ("La matière s'épuise",
                    "Sans matière, le Noir s'éteint. La vision blanchit. Les pierres et le sol "
                    "contiennent de la matière."),
     "lack_black_test": ("Récupérer de la matière",
-                        "La touche F permet de récolter les pierres et le sol pour récupérer de "
-                        "la matière."),
+                        "La touche F, ou les deux boutons de la souris ensemble, permet de "
+                        "récolter les pierres et le sol pour récupérer de la matière."),
     "death": ("Sans matière, le corps se défait",
               "Le monde devient blanc. Les mouvements s'arrêtent. Puis tout disparaît..."),
     "after_death": ("Sans carbone, ce serait le noir",
@@ -4024,8 +4030,8 @@ TEXTS_EN = {
                      "With Black and White together, resources can be absorbed without being "
                      "destroyed. They are sorted and stored in the inventory."),
     "harvest": ("Harvesting more",
-                "The F key harvests a fossil. The resources join the inventory once the "
-                "harvest is over."),
+                "The F key, or both mouse buttons held together, harvests a fossil. The "
+                "resources join the inventory once the harvest is over."),
     "inventory": ("The reserves",
                   "The Tab key opens the inventory. Matter feeds Black, carbon feeds White."),
     "walk_show": ("Walking",
@@ -4047,12 +4053,14 @@ TEXTS_EN = {
                    "Without carbon, White goes out. Vision darkens. Fossils and some deposits "
                    "hold carbon."),
     "lack_white_test": ("Recovering carbon",
-                        "The F key harvests fossils and the ground to recover carbon."),
+                        "The F key, or both mouse buttons together, harvests fossils and the "
+                        "ground to recover carbon."),
     "lack_black": ("Matter runs out",
                    "Without matter, Black goes out. Vision turns white. Stones and the ground "
                    "hold matter."),
     "lack_black_test": ("Recovering matter",
-                        "The F key harvests stones and the ground to recover matter."),
+                        "The F key, or both mouse buttons together, harvests stones and the "
+                        "ground to recover matter."),
     "death": ("Without matter, the body comes apart",
               "The world turns white. Movement stops. Then everything fades away..."),
     "after_death": ("Without carbon, it would be darkness",
@@ -4325,8 +4333,8 @@ def demonstrations():
     made += [demo_barrier("demo_small", LANDING_X + 120, GROUND_Y - 90, radius=28),
              demo_barrier("demo_big", LANDING_X + 260, GROUND_Y - 120, radius=95),
              at("white_cost", 0.3, "small_up"), at("white_cost", 2.0, "big_up"),
-             on("small_costs", "small_up", "carbon", "reserve.Reserve.amount", -3, add=True),
-             on("big_costs", "big_up", "carbon", "reserve.Reserve.amount", -10, add=True)]
+             on("small_costs", "small_up", "carbon", "reserve.Reserve.amount", -9, add=True),
+             on("big_costs", "big_up", "carbon", "reserve.Reserve.amount", -30, add=True)]
     made += raised("demo_small", "small_up", ENDS["white_cost"])
     made += raised("demo_big", "big_up", ENDS["white_cost"])
     made += inventory_shown("white_cost")
@@ -4576,6 +4584,8 @@ def story(fall=0):
               "white_protect_ok", 3),
         on("gives_harvest", "harvest_show_done", "harvest_key", "loadout.Shortcut.action",
            ACTIONS.index("harvest")),
+        on("gives_harvest_hands", "harvest_show_done", "harvest_combo",
+           "loadout.Combo.by_hands", 1),
         # A fossil harvested whole (its carbon comes in as the harvest ends); none for a while: a
         # new one comes.
         watch("harvest_watch", "harvest", "carbon", "reserve.Reserve.gained", "harvest_ok",
@@ -4605,6 +4615,10 @@ def story(fall=0):
         on("carbon_unguarded", "obstacles_test_done", "carbon", "reserve.Reserve.floor", 0),
         # The carbon runs low, the edges darken, the white goes out; then he gathers it back
         # above half.
+        # The barriers cost three times more (Martin, 2 December 2026): the shown ones and his
+        # own tests have used most of his carbon; it is given back before the shelter's test.
+        on("carbon_for_shelter", BEGINS["white_protect_show"], "carbon",
+           "reserve.Reserve.amount", 75),
         on("white_falls", BEGINS["lack_white"], "carbon", "reserve.Reserve.amount", 45),
         on("white_drains", BEGINS["lack_white"], "carbon", "reserve.Reserve.drain", 4),
         on("white_out", BEGINS["lack_white"], "kit", "loadout.Kit.unlocked", 1),
@@ -4742,7 +4756,8 @@ def tutorial(arrival=False):
                                      falling=ARRIVAL_VY if arrival else 0), arrival),
              camera(TUTORIAL_W, bottom, ARRIVAL_Y - ARRIVAL_CAMERA_DY if arrival else None,
                     stiffness=0.25 if arrival else 0.06)] +
-            hero_clips() + hero_trail() + hands() + powers(harvest_locked=True) +
+            hero_clips() + hero_trail() + hands(harvest_by_hands=False) +
+            powers(harvest_locked=True) +
             inventory() + jump_hole() +
             death(watch_story=True) + reserves(matter=80, carbon=80, floor=25) +
             story(ARRIVAL_FALL if arrival else 0) + landing(arrival) + awakenings() +
@@ -6159,7 +6174,8 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "demo_small", "demo_big", "falling_1", "falling_2", "falling_3", "demo_bridge",
         "demo_dig", "platform", "barrier", "carbon_glimpse", "orbit_watch", "continue_hint",
         "settle", *[f"praise_{step}" for step in TESTS], *[f"{step}_continues" for step, kind, *_ in TUTORIAL if kind == "demo"], *[f"{step}_over" for step in FINISH], "demo_black", "demo_harvest", "demo_bubble", "demo_wall", "hero", "hero_dust", "white_sparks", "black_hole_chips", "harvest_bubble_chips", "camera", "matter", "carbon", "black_hole", "white_caster", "harvest_bubble",
-        "harvest_key", "ground_carbon", "inventory", "matter_bubble", "carbon_bubble",
+        "harvest_key", "harvest_combo", "ground_carbon", "inventory", "matter_bubble",
+        "carbon_bubble",
         "jump_hole", "dead", "kit", "hand_left", "hand_right", "story", "clock", "stars_1",
         "stars_2", "stars_3", "stars_4", "sky", "hold", "space_hole", "world_speed", "gas", "gas_colour", "births", "ash",
         "nebula", "nebula_colour", "flash", "planet", "planet_dot", "sleeper",
@@ -6189,7 +6205,7 @@ ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
 ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "beam"]
 SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_hands", "wheel",
-             "hands_apart", "black_hole", "barrier_catches_rock", "harvest_sorts",
+             "hands_harvest", "black_hole", "barrier_catches_rock", "harvest_sorts",
              "inventory_opens", "charged_jump", "dies_and_restarts",
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
@@ -6218,6 +6234,7 @@ STRIP = 1024  # the width of a strip (a square of its Scatter)
 STRIP_OVERLAP = 64  # ... and how far each one goes over the next (more than its smoothing)
 STRIP_TOP = -STRIP  # its top, in the sky (above the highest mountain)
 PLANET_DEPTH = 2400  # how deep its ground goes under GROUND_Y
+DEEP_LOW, DEEP_HIGH = 600, 1700  # the white crystals and the blue ore: this deep under its top
 STRIP_BOTTOM = GROUND_Y + PLANET_DEPTH
 GROUND_REACH = 3200  # strips laid this far from him, across ...
 GROUND_FORGET = 4800  # ... and forgotten (with what was dug in them) beyond this
@@ -6355,12 +6372,16 @@ def crossroad_prefab():
         "sprite2d.Sprite": {"atlas": "crossroad", "width": CROSS_SIZE,
                             "height": CROSS_SIZE * 0.85, "layer": LAYERS["hero"] - 2,
                             "pivot_y": 1.0, "red": 140, "green": 140, "blue": 146},
-        "collision2d.Collider": {"width": 24, "height": 900, "layer": ["turn"], "mask": []},
-        "camera2d.CameraStop": {"reach": 1400, "margin": CAVE_MARGIN},
+        # Only beside it: far under it (in a tunnel, a cave of the ground), the screen goes on.
+        "camera2d.CameraStop": {"reach": 1400, "margin": CAVE_MARGIN, "reach_y": 700},
         "terrain2d.Settle": {"layers": ["ground"], "reach": 8000, "offset_y": 16,
                              "keep": True, "fall": THING_FALL},
         "scatter2d.Placed": {"room": CROSS_ROOM}},
-        "parts": cave_base()}
+        # Its passage, a part standing on its floor (900 high: he cannot jump over it); it does
+        # not reach under its floor (under a cave, far, nothing took him away: Martin).
+        "parts": cave_base() + [part_at({
+            "collision2d.Collider": {"width": 24, "height": 900, "layer": ["turn"],
+                                     "mask": []}}, 0, -450)]}
 
 
 def without_position(components):
@@ -6580,12 +6601,14 @@ def planet_ground(biome):
             # rock or on the floor, the walls and the ceilings of its caves.
             field_of(BURIED_FIELD, 50, GROUND_REACH - 600, GROUND_FORGET, 0.8, PLANET_SEED + 2,
                      1, GROUND_Y - 400, flat=True)]
+    # The white crystals (carbon) and the blue ore deep down: he has to dig well down for them
+    # (Martin, 2 December 2026); the matter's stones from a little under the top.
     buried_kinds = [("buried_ore", "ore_buried", 1.2, 140, 1300),
-                    ("buried_crystal", "crystal_buried", 1, 140, 1300),
+                    ("buried_crystal", "crystal_buried", 1, DEEP_LOW, DEEP_HIGH),
                     ("buried_fossil", "fossil_buried", 0.6, 20, 90)]
     if BIOMES[biome].get("rare"):
         # The blue ore (D41, D42): plenty, here only.
-        buried_kinds.append(("buried_blue", "blue_ore", 1.4, 100, 1300))
+        buried_kinds.append(("buried_blue", "blue_ore", 1.4, DEEP_LOW, DEEP_HIGH))
     made += [choice(name, BURIED_FIELD, prefab, weight, room=20,
                     field="terrain2d.Settle.offset_y", low=low, high=high)
              for name, prefab, weight, low, high in buried_kinds]
@@ -6894,7 +6917,26 @@ def planet_scene(biome, landing):
             burns(biome) +
             [hero, camera_made] + hero_clips() + hero_trail() + kit + inventory() + jump_hole() +
             death() + reserves(matter=80, carbon=80) + pause_menu() + walks_again(landing) +
-            leaves_planet())
+            leaves_planet() + blue_points_up())
+
+
+def blue_points_up():
+    """On a planet, once the blue has called (D37): its glow by him points to the sky, up, the
+    way to go on (Martin, 2 December 2026: leave the planet to go on with the story). What it
+    points to is a point far above him (the Observatory is in space)."""
+    above = entity("observatory", 0, -BLUE_ABOVE, {
+        "tag.Tag": {"tag": "observatory"},
+        "follow2d.Follow": {"target": "hero", "offset_y": -BLUE_ABOVE, "stiffness": 1}})
+    guide = next(item for item in blue_call() if item["name"] == "blue_guide")
+    return [above, guide,
+            bind("blue_guide_lit", "blue", "reserve.Reserve.gained", "sprite2d.Sprite.alpha",
+                 BLUE_CALL - 1, BLUE_CALL, 0, 230, 1, onto="blue_guide"),
+            bind("blue_guide_sparks_now", "blue", "reserve.Reserve.gained",
+                 "particles2d.Emitter.rate", BLUE_CALL - 1, BLUE_CALL, 0, 14, 1,
+                 onto="blue_guide")]
+
+
+BLUE_ABOVE = 100000  # far above him: straight up
 
 
 def burns(biome):

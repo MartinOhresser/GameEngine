@@ -298,6 +298,8 @@ void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.reach = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "margin") {
             component.margin = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "reach_y") {
+            component.reach_y = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -314,6 +316,9 @@ std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world,
     }
     if (field == "margin") {
         return ::ge::app::Scalar{static_cast<double>(component->margin)};
+    }
+    if (field == "reach_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->reach_y)};
     }
     return std::nullopt;
 }
@@ -333,10 +338,14 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->margin = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "reach_y") {
+        component->reach_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 2> component_3_fields{{{"reach", "f32", "", false}, {"margin", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 3> component_3_fields{{{"reach", "f32", "", false}, {"margin", "f32", "", false}, {"reach_y", "f32", "", false}}};
 
 void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

@@ -423,7 +423,7 @@ TEST_CASE("camera2d: a camera stops short of a CameraStop near its target, on it
     CHECK(app.world().insert(door, camera2d::CameraStop{1000.0F, 50.0F}));
     app.world().get<transform2d::Position>(target)->x = 450.0F; // walking to the door
     app.run_frames(1);
-    CHECK(position_of(app, camera).x == 350.0F); // the door 50 inside the right edge
+    CHECK(position_of(app, camera).x == 350.0F);                // the door 50 inside the right edge
     app.world().get<transform2d::Position>(target)->x = 100.0F; // walking away: followed
     app.run_frames(1);
     CHECK(position_of(app, camera).x == 100.0F);
@@ -433,4 +433,24 @@ TEST_CASE("camera2d: a camera stops short of a CameraStop near its target, on it
     app.world().get<transform2d::Position>(target)->x = 5000.0F; // far: no longer stopped
     app.run_frames(1);
     CHECK(position_of(app, camera).x == 5000.0F);
+}
+
+TEST_CASE("camera2d: a CameraStop with reach_y stops a camera only near it in height") {
+    auto renderer = std::make_shared<ge::app::RecordingRenderer>();
+    ge::app::App app = game(renderer);
+    app.world().insert_resource(ge::app::Viewport{400, 200});
+    const auto target = spawn_target(app, 450.0F, 2000.0F); // far under it (a tunnel)
+    camera2d::CameraFollow follow;
+    follow.stiffness = 1.0F;
+    const auto camera = spawn_follower(app, 0.0F, 0.0F, follow);
+    const auto door = app.world().spawn();
+    CHECK(app.world().insert(door, transform2d::Position{500.0F, 0.0F}));
+    camera2d::CameraStop stop{1000.0F, 50.0F};
+    stop.reach_y = 600.0F;
+    CHECK(app.world().insert(door, stop));
+    app.run_frames(1);
+    CHECK(position_of(app, camera).x == 450.0F);                // not stopped down there
+    app.world().get<transform2d::Position>(target)->y = 300.0F; // beside it
+    app.run_frames(1);
+    CHECK(position_of(app, camera).x == 350.0F);
 }

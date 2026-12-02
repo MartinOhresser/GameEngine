@@ -441,6 +441,9 @@
             },
             "margin": {
               "type": "number"
+            },
+            "reach_y": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -2133,6 +2136,9 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "late": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -6125,6 +6131,9 @@
                   },
                   "margin": {
                     "type": "number"
+                  },
+                  "reach_y": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -7817,6 +7826,9 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "late": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
