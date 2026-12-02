@@ -7751,6 +7751,22 @@
       }
     },
     {
+      "name": "camera_follows_x",
+      "components": {
+        "tween2d.Track": {
+          "field": "camera2d.CameraFollow.follow_x",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 1,
+          "t1": 1,
+          "v1": 1,
+          "let_go": true
+        }
+      }
+    },
+    {
       "name": "camera_soft",
       "components": {
         "tween2d.Track": {

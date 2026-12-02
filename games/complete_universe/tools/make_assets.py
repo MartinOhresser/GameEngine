@@ -5419,6 +5419,7 @@ def flies_again(first):
     made += [at_start(f"{kind}_kept_in_space", kind, "reserve.Reserve.drain", 0)
              for kind in ("matter", "carbon")]
     made += [at_start("camera_free", "camera", "camera2d.CameraFollow.bounded", 0),
+             at_start("camera_follows_x", "camera", "camera2d.CameraFollow.follow_x", 1),
              at_start("camera_soft", "camera", "camera2d.CameraFollow.stiffness", 0.06)]
     if not first:
         made.append(track("camera_backs", "camera", "camera2d.Camera.zoom",
@@ -6289,7 +6290,7 @@ PLANET_SEED_MAX = 999999  # seeds drawn between 1 and this (exact as the f32 of 
 # walking), kept CROSS_ROOM from the next (so 2.5 to 7.5 minutes apart), none within CROSS_CLEAR
 # plus its room of where he comes in. Walking through one turns (automatically).
 CROSS_FIELD = "planet_crossroads"
-CROSS_CELL, CROSS_ROOM, CROSS_CLEAR = 36000, 9000, 2000  # half as long (Martin, 2 December)
+CROSS_CELL, CROSS_ROOM, CROSS_CLEAR = 18000, 4500, 1000  # a quarter (Martin, 2 December)
 CROSS_SIZE = 300  # its picture's width, in world units (its height 0.85 of it)
 CROSS_NEAR = 520  # this near a cave, the screen stops going with him
 CROSS_PX = 600
@@ -6317,25 +6318,43 @@ def crossroad():
     return to_image(rgb, alpha)
 
 
+CAVE_MARGIN = CROSS_SIZE / 2 + 30  # a cave stops the screen with all of it seen, at its edge
+
+
+def cave_base(x=None, y=None, name=None):
+    """The ground under and around a cave made flat (lasting shapes, settled under the top of
+    the ground where the cave is): filled under it, carved over it, so that it never stands
+    half over a slope nor half in one."""
+    width = CROSS_SIZE + 80
+    made = []
+    for kind, offset, height, fill in (("floor", 130, 240, True), ("room", -150, 280, False)):
+        components = {"terrain2d.Shape": {"width": width, "height": height, "fill": fill,
+                                          "layers": ["ground"], "lasting": True},
+                      "terrain2d.Settle": {"layers": ["ground"], "reach": 8000,
+                                           "offset_y": offset}}
+        if name is None:
+            made.append({"components": {"transform2d.Position": {"x": 0, "y": 0},
+                                        **components}})
+        else:
+            made.append(entity(f"{name}_{kind}", x, y, components))
+    return made
+
+
 def crossroad_prefab():
-    """A cave (prefab), laid by its field and settled on the ground, in front of him (he goes
-    into it and is gone). Its middle (the layer turn) takes him to another place; near it (the
-    layer turn_near), the screen stops going with him: he walks to the side of the screen and
-    in."""
+    """A cave (prefab), laid by its field on a flat base of ground, behind him (he goes into it
+    and is gone). Its middle, tall (the layer turn: he cannot jump over it), takes him to another
+    place. It stops the screen (camera2d.CameraStop): walking to it, he goes to the edge of a
+    still screen and in."""
     return {"schema_version": 1, "name": "crossroad", "components": {
-        # Behind him: he walks into its black mouth, and fades into it.
         "sprite2d.Sprite": {"atlas": "crossroad", "width": CROSS_SIZE,
                             "height": CROSS_SIZE * 0.85, "layer": LAYERS["hero"] - 2,
                             "pivot_y": 1.0, "red": 140, "green": 140, "blue": 146},
-        "collision2d.Collider": {"width": 24, "height": 90, "layer": ["turn"], "mask": []},
+        "collision2d.Collider": {"width": 24, "height": 900, "layer": ["turn"], "mask": []},
+        "camera2d.CameraStop": {"reach": 1400, "margin": CAVE_MARGIN},
         "terrain2d.Settle": {"layers": ["ground"], "reach": 8000, "offset_y": 16,
                              "keep": True, "fall": THING_FALL},
         "scatter2d.Placed": {"room": CROSS_ROOM}},
-        "parts": [{"components": {
-            "transform2d.Position": {"x": 0, "y": -200},
-            "transform2d.Attach": {"offset_x": 0, "offset_y": -200},
-            "collision2d.Collider": {"width": 2 * CROSS_NEAR, "height": 700,
-                                     "layer": ["turn_near"], "mask": []}}}]}
+        "parts": cave_base()}
 
 
 def without_position(components):
@@ -6592,18 +6611,12 @@ def raw_watch(name, source, field, action, low=-1e9, high=1e9, once=False, tag=N
 
 
 def turn_out():
-    """A cave (D42, Martin, 1 December 2026): near it, the screen no longer goes with him; he
-    walks to its side and into the cave, where he is gone (its inside is black); then the dark,
+    """A cave (D42, Martin, 1 December 2026): the screen stops with it at its edge (its
+    CameraStop); he walks to it and into it, where he is gone (its inside is black); then the dark,
     and another place of the same planet, from a new seed: a common biome, or its rare one if it
     has the rare resource (planet_rich), about one turn in four. Which way he walks is kept
     (planet_way): he comes out of a cave on the other side of the screen."""
     made = [
-        raw_watch("cave_near_watch", "hero", "collision2d.Contacts.layers", "cave_near",
-                  low=TURN_LAYERS),
-        raw_watch("cave_far_watch", "hero", "collision2d.Contacts.layers", "cave_far",
-                  high=TURN_LAYERS - 1),
-        on("screen_stops", "cave_near", "camera", "camera2d.CameraFollow.follow_x", 0),
-        on("screen_goes", "cave_far", "camera", "camera2d.CameraFollow.follow_x", 1),
         raw_watch("turn_watch", "hero", "collision2d.Contacts.layers", "turning",
                   low=2 * TURN_LAYERS, once=True),
         raw_watch("goes_right_watch", "hero", "transform2d.Velocity.x", "goes_right", low=1),
@@ -6638,51 +6651,40 @@ def turn_out():
 
 
 def turn_in():
-    """Arriving by a cave: in the dark he comes down in front of a cave of the new place; the
-    dark clears with the cave on one side of the screen, the screen still; he walks out of it,
-    the way he was going, and the screen goes with him again."""
+    """Arriving by a cave: in the dark he comes down in a cave of the new place, flat on its base;
+    it stops the screen at the edge he comes from (its CameraStop: on his left when he goes
+    right, on his right when he goes left); the dark clears, he walks out of it the way he was
+    going, and the screen goes with him."""
     made = [
         # The dark clears once he is down (however far he fell).
         track("dark_clears", "cave_dark", "sprite2d.Sprite.alpha", [(0, 255), (20, 0)],
               start="planet_landed"),
-        entity("cave_exit", LANDING_X, TURN_IN_Y, {
+        # Just behind him (on his left, going right): the screen stops with it on its left.
+        entity("cave_exit", LANDING_X - 1, TURN_IN_Y, {
             "tag.Tag": {"tag": "cave_exit"},
             "sprite2d.Sprite": {"atlas": "crossroad", "width": CROSS_SIZE,
                                 "height": CROSS_SIZE * 0.85, "layer": LAYERS["hero"] - 2,
                                 "pivot_y": 1.0, "red": 140, "green": 140, "blue": 146},
+            "camera2d.CameraStop": {"reach": 1400, "margin": CAVE_MARGIN},
             "terrain2d.Settle": {"layers": ["ground"], "reach": 8000, "offset_y": 16,
                                  "keep": True}}),
-        at_start("screen_still", "camera", "camera2d.CameraFollow.follow_x", 0),
-        raw_watch("exit_right_watch", "planet_way", "rules.Number.value", "exit_right", low=0,
-                  once=True),
+        *cave_base(LANDING_X, TURN_IN_Y, "cave_exit"),
         raw_watch("exit_left_watch", "planet_way", "rules.Number.value", "exit_left",
                   high=-0.5, once=True),
+        on("cave_exit_right", "exit_left", "cave_exit", "transform2d.Position.x", LANDING_X + 1),
         at_start("hidden_in_cave", "hero", "sprite2d.Sprite.alpha", 0),
         at_start("glow_in_cave", "hero", "light2d.Light.radius", 0),
         track("out_of_the_dark", "hero", "sprite2d.Sprite.alpha", [(0, 0), (12, 0), (40, 255)],
               start="planet_landed", let_go=True),
         track("glow_out_of_the_dark", "hero", "light2d.Light.radius",
-              [(0, 0), (12, 0), (40, HERO_GLOW)], start="planet_landed", let_go=True)]
-    for way, sign in (("right", 1), ("left", -1)):
-        # Put, then put again once the screen is still (the first tick it still follows him).
-        made += [on(f"screen_{way}", f"exit_{way}", "camera", "transform2d.Position.x",
-                    LANDING_X + sign * CAVE_VIEW),
-                 {"name": f"screen_{way}_again", "components": {"rules.Press": {
-                     "start": f"exit_{way}", "action": f"screen_{way}_put", "value": 1,
-                     "delay": 4, "ticks": 2}}},
-                 on(f"screen_{way}_put", f"screen_{way}_put", "camera", "transform2d.Position.x",
-                    LANDING_X + sign * CAVE_VIEW)]
-    return made + [
+              [(0, 0), (12, 0), (40, HERO_GLOW)], start="planet_landed", let_go=True),
         # Down, he walks out of the cave the way he was going (left: the press turned round).
         {"name": "walks_out", "components": {
             "tag.Tag": {"tag": "walks_out"},
             "rules.Press": {"start": "planet_landed", "action": "move_x", "value": 1,
                             "delay": 12, "ticks": 60}}},
-        on("walks_out_left", "exit_left", "walks_out", "rules.Press.value", -1),
-        {"name": "screen_follows", "components": {"rules.Press": {
-            "start": "planet_landed", "action": "cave_left", "value": 1, "delay": 90,
-            "ticks": 2}}},
-        on("screen_goes_again", "cave_left", "camera", "camera2d.CameraFollow.follow_x", 1)]
+        on("walks_out_left", "exit_left", "walks_out", "rules.Press.value", -1)]
+    return made
 
 
 def planet_landing(atlas):
@@ -6762,6 +6764,7 @@ def walks_again(landing=True):
         made.append(at_start("camera_put_x", "camera", "transform2d.Position.x", LANDING_X))
         made += [at_start("seen", "hero", "sprite2d.Sprite.alpha", 255),
                  at_start("glows", "hero", "light2d.Light.radius", HERO_GLOW)]
+    made.append(at_start("camera_follows_x", "camera", "camera2d.CameraFollow.follow_x", 1))
     pull = PLANET_PULL if landing else 0
     made += [
         # Still in front of the planet as it slides, then pulled down: he falls.

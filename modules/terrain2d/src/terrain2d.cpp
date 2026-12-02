@@ -483,6 +483,28 @@ bool step_down(const std::vector<const Grid*>& grids, Box& box, float climb) {
 }
 
 /// Lifts a box that is inside the ground up to the first free place, a cell at a time.
+/// Which grid stands for each column where grids of a ground that goes on overlap: the one laid
+/// further right, from where it starts.
+void share_columns(Cells& cells) {
+    for (auto& [link, grid] : cells.grids) {
+        grid.owned = -1;
+        if (!grid.edges_continue) {
+            continue;
+        }
+        for (const auto& [other_link, other] : cells.grids) {
+            if (other_link == link || !other.edges_continue || other.layer != grid.layer ||
+                other.x <= grid.x || other.cell != grid.cell ||
+                other.x >= grid.x + static_cast<float>(grid.columns) * grid.cell ||
+                other.y + static_cast<float>(other.rows) * other.cell <= grid.y ||
+                other.y >= grid.y + static_cast<float>(grid.rows) * grid.cell) {
+                continue;
+            }
+            const auto from = static_cast<std::int64_t>(std::lround((other.x - grid.x) / grid.cell));
+            grid.owned = grid.owned < 0 ? from : std::min(grid.owned, from);
+        }
+    }
+}
+
 /// Out of the ground by the shortest way, when there is one near (pushed into a wall by
 /// something else, a barrier, a slope): up first, then to the sides, then down. Returns
 /// whether it went up (out onto the ground).
@@ -726,6 +748,7 @@ void build(ecs::World& world) {
     std::erase_if(cells.grids, [&alive](const auto& entry) {
         return std::ranges::find(alive, entry.first) == alive.end();
     });
+    share_columns(cells);
 
     const std::vector<std::uint64_t> built = touched;
     world.each<Shape, const transform2d::Position>(
@@ -823,10 +846,52 @@ void displace(Grid& grid) {
 /// One tick of a terrain's liquid: from the bottom up, each cell's liquid falls into the cell
 /// under it (up to flow), and what lies on something evens out with its sides (spread of the
 /// difference). Returns how much moved.
-float flow_once(Grid& grid, float flow, float spread) {
+/// The grid that stands for the cell at world (x, y) among those of the same layer, and the cell
+/// in it; null when no grid holds it.
+std::pair<Grid*, std::size_t> standing_for(Cells& cells, const Grid& near, float x, float y) {
+    for (auto& [link, grid] : cells.grids) {
+        if (grid.layer != near.layer || grid.cell != near.cell) {
+            continue;
+        }
+        const std::int64_t column = grid.column_of(x);
+        const std::int64_t row = grid.row_of(y);
+        if (column >= 0 && column < grid.owned_columns() && grid.inside(column, row)) {
+            return {&grid, grid.index(column, row)};
+        }
+    }
+    return {nullptr, 0U};
+}
+
+/// Liquid in the columns a grid does not stand for goes to the grid that does (it lies there).
+void hand_over(Cells& cells, Grid& grid) {
+    for (std::int64_t column = grid.owned_columns();
+         column < static_cast<std::int64_t>(grid.columns); column += 1) {
+        for (std::int64_t row = 0; row < static_cast<std::int64_t>(grid.rows); row += 1) {
+            float& here = grid.water[grid.index(column, row)];
+            if (here <= 0.0F) {
+                continue;
+            }
+            const auto [other, cell] =
+                standing_for(cells, grid, grid.x + (static_cast<float>(column) + 0.5F) * grid.cell,
+                             grid.y + (static_cast<float>(row) + 0.5F) * grid.cell);
+            if (other != nullptr && other != &grid) {
+                if (other->water.empty()) {
+                    other->water.assign(other->solid.size(), 0.0F);
+                    other->liquid = grid.liquid;
+                }
+                other->water[cell] = std::min(other->water[cell] + here, 1.0F);
+                other->still = false;
+                other->quiet = 0U;
+            }
+            here = 0.0F;
+        }
+    }
+}
+
+float flow_once(Cells& cells, Grid& grid, float flow, float spread) {
     std::vector<float> next = grid.water;
     float moved = 0.0F;
-    const auto columns = static_cast<std::int64_t>(grid.columns);
+    const auto columns = grid.owned_columns();
     for (std::int64_t row = static_cast<std::int64_t>(grid.rows) - 1; row >= 0; row -= 1) {
         for (std::int64_t column = 0; column < columns; column += 1) {
             const std::size_t here = grid.index(column, row);
@@ -847,15 +912,42 @@ float flow_once(Grid& grid, float flow, float spread) {
             const bool lies =
                 !open_below || grid.water[grid.index(column, row + 1)] >= 0.95F;
             for (const std::int64_t side : {column - 1, column + 1}) {
-                if (!lies || left_over <= 0.0F || !grid.inside(side, row) || grid.at(side, row)) {
+                if (!lies || left_over <= 0.0F || !grid.inside(0, row)) {
                     continue;
                 }
-                const std::size_t there = grid.index(side, row);
-                const float even = std::min({(left_over - grid.water[there]) * spread * 0.5F,
-                                             left_over * 0.5F, 1.0F - next[there]});
+                if (side >= 0 && side < columns) {
+                    if (grid.at(side, row)) {
+                        continue;
+                    }
+                    const std::size_t there = grid.index(side, row);
+                    const float even = std::min({(left_over - grid.water[there]) * spread * 0.5F,
+                                                 left_over * 0.5F, 1.0F - next[there]});
+                    if (even > 0.001F) {
+                        next[here] -= even;
+                        next[there] += even;
+                        left_over -= even;
+                        moved += even;
+                    }
+                    continue;
+                }
+                // Past its edge: the grid that stands for the cell beside, if any (a wall else).
+                const auto [other, cell] = standing_for(
+                    cells, grid, grid.x + (static_cast<float>(side) + 0.5F) * grid.cell,
+                    grid.y + (static_cast<float>(row) + 0.5F) * grid.cell);
+                if (other == nullptr || other == &grid || other->solid[cell] != 0U) {
+                    continue;
+                }
+                if (other->water.empty()) {
+                    other->water.assign(other->solid.size(), 0.0F);
+                    other->liquid = grid.liquid;
+                }
+                const float even = std::min({(left_over - other->water[cell]) * spread * 0.5F,
+                                             left_over * 0.5F, 1.0F - other->water[cell]});
                 if (even > 0.001F) {
                     next[here] -= even;
-                    next[there] += even;
+                    other->water[cell] += even;
+                    other->still = false;
+                    other->quiet = 0U;
                     left_over -= even;
                     moved += even;
                 }
@@ -891,7 +983,8 @@ void flood(ecs::World& world) {
             for (auto& [grid_link, grid] : cells.grids) {
                 const std::int64_t column = grid.column_of(at.x);
                 const std::int64_t row = grid.row_of(at.y);
-                if ((grid.layer & liquid.ground) == 0U || !grid.inside(column, row)) {
+                if ((grid.layer & liquid.ground) == 0U || !grid.inside(column, row) ||
+                    column >= grid.owned_columns()) {
                     continue;
                 }
                 if (grid.water.empty()) {
@@ -939,7 +1032,8 @@ void flood(ecs::World& world) {
         if (grid.still || liquid == nullptr) {
             continue;
         }
-        const float moved = flow_once(grid, liquid->flow, liquid->spread);
+        hand_over(cells, grid);
+        const float moved = flow_once(cells, grid, liquid->flow, liquid->spread);
         grid.wet_revision += 1U;
         grid.quiet = moved < 0.02F ? grid.quiet + 1U : 0U;
         grid.still = grid.quiet > 30U;
@@ -1045,6 +1139,7 @@ void soak(ecs::World& world) {
 
 void collide(ecs::World& world) {
     const Cells& cells = cells_of(world);
+    std::map<std::uint64_t, std::pair<float, float>> remembered;
     if (cells.grids.empty()) {
         return;
     }
@@ -1084,7 +1179,25 @@ void collide(ecs::World& world) {
             note(world.get<collision2d::Blocked>(entity), stops);
             return;
         }
-        stops.below = lift_out(grids, box);
+        if (!free_at(grids, box, box.x, box.y)) {
+            // Pushed into the ground (a barrier on a steep slope): out by the shortest way
+            // near, else back where it last was free, never up through the ground.
+            Box out = box;
+            const bool up = step_out(grids, out);
+            const auto last = cells.free_at.find(entity.to_link());
+            if (free_at(grids, out, out.x, out.y)) {
+                stops.below = up;
+                box = out;
+            } else if (last != cells.free_at.end() &&
+                       std::hypot(last->second.first - box.x, last->second.second - box.y) <
+                           400.0F &&
+                       free_at(grids, box, last->second.first, last->second.second)) {
+                box.x = last->second.first;
+                box.y = last->second.second;
+            } else {
+                stops.below = lift_out(grids, box);
+            }
+        }
         const bool standing = !free_at(grids, box, box.x, box.y + 1.0F);
         move_x(grids, box, dx, climb, stops);
         move_y(grids, box, dy, stops);
@@ -1102,8 +1215,12 @@ void collide(ecs::World& world) {
         }
         position.x = box.x;
         position.y = box.y;
+        if (free_at(grids, box, box.x, box.y)) {
+            remembered[entity.to_link()] = {box.x, box.y};
+        }
         note(world.get<collision2d::Blocked>(entity), stops);
     });
+    cells_of(world).free_at = std::move(remembered);
 }
 
 } // namespace ge::mod::terrain2d

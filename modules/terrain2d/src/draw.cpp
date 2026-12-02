@@ -171,7 +171,7 @@ bool beyond(const Grid& grid, float u, float pixels) {
     // (One pixel more each side: the edge of its picture is not left see-through.)
     const float margin = 1.5F / pixels;
     return grid.edges_continue &&
-           (u < -margin || u >= static_cast<float>(grid.columns) + margin);
+           (u < -margin || u >= static_cast<float>(grid.owned_columns()) + margin);
 }
 
 /// The colour of one pixel of the ground, from how deep under an open sky it is.
@@ -307,38 +307,95 @@ std::vector<std::uint8_t> wet_seen(const Grid& grid, std::int64_t c0, std::int64
     return seen;
 }
 
-/// How much a cell shows of the liquid, for drawing: the root of what it holds (a drop of a
-/// little liquid shows as a small round drop); a solid cell beside or under liquid takes the
-/// most of its neighbours, so that the liquid meets its banks with no gap (the ground is drawn
-/// over it there).
-float shown(const Grid& grid, std::int64_t column, std::int64_t row) {
-    if (!grid.inside(column, row)) {
-        return 0.0F;
+/// A cell of the ground as seen across grids side by side: the grid that stands for it (this
+/// one, or the one beside past its columns) and the cell in it; null when none holds it.
+std::pair<const Grid*, std::int64_t> seen_cell(const Cells& cells, const Grid& grid,
+                                               std::int64_t column, std::int64_t row) {
+    if (column >= 0 && column < grid.owned_columns()) {
+        return {grid.inside(column, row) ? &grid : nullptr, column};
     }
-    if (!grid.at(column, row)) {
-        return std::sqrt(std::clamp(grid.water_at(column, row), 0.0F, 1.0F));
-    }
-    float most = 0.0F;
-    for (const auto& [dc, dr] : {std::pair{0, -1}, std::pair{-1, 0}, std::pair{1, 0}}) {
-        if (grid.inside(column + dc, row + dr) && !grid.at(column + dc, row + dr)) {
-            most = std::max(most, std::sqrt(std::clamp(grid.water_at(column + dc, row + dr),
-                                                       0.0F, 1.0F)));
+    const float x = grid.x + (static_cast<float>(column) + 0.5F) * grid.cell;
+    for (const auto& [link, other] : cells.grids) {
+        if (&other == &grid || other.layer != grid.layer || other.cell != grid.cell) {
+            continue;
+        }
+        const std::int64_t there = other.column_of(x);
+        const std::int64_t other_row =
+            other.row_of(grid.y + (static_cast<float>(row) + 0.5F) * grid.cell);
+        if (there >= 0 && there < other.owned_columns() && other.inside(there, other_row)) {
+            return {&other, there};
         }
     }
-    return most;
+    return {nullptr, 0};
 }
 
+/// The liquid around a part as its drawing sees it (across the grids beside it): how much each
+/// cell shows, the root of what it holds (a little liquid shows as a small round drop); a
+/// solid cell beside or under liquid takes the most of its neighbours, so that the liquid meets
+/// its banks with no gap (the ground is drawn over it there).
+class LiquidView {
+public:
+    LiquidView(const Cells& cells, const Grid& grid, std::int64_t c0, std::int64_t r0,
+               std::int64_t count)
+        : first_column_(c0 - 3), first_row_(r0 - 3), side_(count + 6),
+          amounts_(static_cast<std::size_t>(side_ * side_), 0.0F),
+          solid_(static_cast<std::size_t>(side_ * side_), 1U) {
+        for (std::int64_t r = 0; r < side_; r += 1) {
+            for (std::int64_t c = 0; c < side_; c += 1) {
+                const std::int64_t column = first_column_ + c;
+                const std::int64_t row = first_row_ + r;
+                const auto [owner, there] = seen_cell(cells, grid, column, row);
+                if (owner == nullptr) {
+                    continue;
+                }
+                const std::int64_t owner_row =
+                    owner->row_of(grid.y + (static_cast<float>(row) + 0.5F) * grid.cell);
+                const auto at = static_cast<std::size_t>(r * side_ + c);
+                solid_[at] = owner->at(there, owner_row) ? 1U : 0U;
+                amounts_[at] = std::sqrt(std::clamp(owner->water_at(there, owner_row), 0.0F, 1.0F));
+            }
+        }
+    }
+
+    [[nodiscard]] float shown(std::int64_t column, std::int64_t row) const {
+        const std::int64_t c = column - first_column_;
+        const std::int64_t r = row - first_row_;
+        if (c < 1 || r < 1 || c >= side_ - 1 || r >= side_ - 1) {
+            return 0.0F;
+        }
+        const auto at = static_cast<std::size_t>(r * side_ + c);
+        if (solid_[at] == 0U) {
+            return amounts_[at];
+        }
+        float most = 0.0F;
+        for (const auto& [dc, dr] : {std::pair{0, -1}, std::pair{-1, 0}, std::pair{1, 0}}) {
+            const auto near = static_cast<std::size_t>((r + dr) * side_ + c + dc);
+            if (solid_[near] == 0U) {
+                most = std::max(most, amounts_[near]);
+            }
+        }
+        return most;
+    }
+
+private:
+    std::int64_t first_column_;
+    std::int64_t first_row_;
+    std::int64_t side_;
+    std::vector<float> amounts_;
+    std::vector<std::uint8_t> solid_;
+};
+
 /// The liquid at (u, w), in cells: what the cells show, bilinearly between their middles.
-float liquid_field(const Grid& grid, float u, float w) {
+float liquid_field(const LiquidView& view, float u, float w) {
     const float fu = u - 0.5F;
     const float fw = w - 0.5F;
     const auto c = static_cast<std::int64_t>(std::floor(fu));
     const auto r = static_cast<std::int64_t>(std::floor(fw));
     const float tu = fu - static_cast<float>(c);
     const float tw = fw - static_cast<float>(r);
-    const float top = shown(grid, c, r) + (shown(grid, c + 1, r) - shown(grid, c, r)) * tu;
+    const float top = view.shown(c, r) + (view.shown(c + 1, r) - view.shown(c, r)) * tu;
     const float bottom =
-        shown(grid, c, r + 1) + (shown(grid, c + 1, r + 1) - shown(grid, c, r + 1)) * tu;
+        view.shown(c, r + 1) + (view.shown(c + 1, r + 1) - view.shown(c, r + 1)) * tu;
     return top + (bottom - top) * tw;
 }
 
@@ -352,8 +409,10 @@ std::uint32_t rgba(std::uint32_t red, std::uint32_t green, std::uint32_t blue, f
 
 /// The picture of a liquid's part: its colour where it lies and the ground (as smoothed) is
 /// not, its surface lit.
-std::vector<std::uint32_t> paint_liquid(const Grid& grid, const Liquid& liquid, std::int64_t c0,
-                                        std::int64_t r0, int side) {
+std::vector<std::uint32_t> paint_liquid(const Cells& cells, const Grid& grid,
+                                        const Liquid& liquid, std::int64_t c0, std::int64_t r0,
+                                        int side) {
+    const LiquidView view(cells, grid, c0, r0, part_cells);
     const auto pixels = static_cast<float>(std::max(liquid.pixels, 1U));
     const auto smooth = static_cast<std::int64_t>(grid.blur);
     const Solid solid(grid, c0 - 1, r0 - 1, part_cells + 2, part_cells + 2, smooth);
@@ -367,14 +426,14 @@ std::vector<std::uint32_t> paint_liquid(const Grid& grid, const Liquid& liquid, 
             if (beyond(grid, u, pixels)) {
                 continue;
             }
-            const float here = liquid_field(grid, u, w);
+            const float here = liquid_field(view, u, w);
             if (here < liquid_edge || (smooth > 0 && field(solid, u, w) >= 0.5F)) {
                 continue;
             }
             // Its surface: open air a little over it, lit; its edge soft.
             float lit = 0.0F;
             for (float up = 0.25F; up <= 1.0F; up += 0.25F) {
-                if (liquid_field(grid, u, w - (surface * up)) < liquid_edge) {
+                if (liquid_field(view, u, w - (surface * up)) < liquid_edge) {
                     lit = 1.0F - up + 0.25F;
                     break;
                 }
@@ -397,7 +456,8 @@ std::vector<std::uint32_t> paint_liquid(const Grid& grid, const Liquid& liquid, 
 }
 
 /// Makes again, within the window, the pictures of a liquid's parts whose cells changed.
-void remake_liquid(app::Renderer& renderer, Pictures& pictures, const Grid& grid,
+void remake_liquid(app::Renderer& renderer, Pictures& pictures, const Cells& cells,
+                   const Grid& grid,
                    const Liquid& liquid, Drawn& drawn, std::uint32_t revision, Window& window) {
     const int side = static_cast<int>(part_cells) * static_cast<int>(std::max(liquid.pixels, 1U)) +
                      2;
@@ -425,7 +485,7 @@ void remake_liquid(app::Renderer& renderer, Pictures& pictures, const Grid& grid
                 part.image = pictures.next_image;
                 pictures.next_image += 1;
             }
-            renderer.set_image(part.image, side, side, paint_liquid(grid, liquid, c0, r0, side),
+            renderer.set_image(part.image, side, side, paint_liquid(cells, grid, liquid, c0, r0, side),
                                true);
         }
     }
@@ -533,7 +593,7 @@ void draw(ecs::World& world) {
         Drawn& drawn = pictures.wet[link];
         size_parts(drawn, grid);
         Window window = window_of(world, grid, drawn);
-        remake_liquid(renderer, pictures, grid, *liquid, drawn, grid.wet_revision, window);
+        remake_liquid(renderer, pictures, *cells, grid, *liquid, drawn, grid.wet_revision, window);
         put_parts(draws, grid, drawn, liquid->layer, liquid->pixels, liquid->unlit);
     }
 }

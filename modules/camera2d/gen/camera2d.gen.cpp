@@ -292,6 +292,54 @@ constexpr std::array<::ge::app::FieldInfo, 19> component_2_fields{{{"stiffness",
 
 void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    CameraStop component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "reach") {
+            component.reach = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "margin") {
+            component.margin = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const CameraStop* component = world.get<CameraStop>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "reach") {
+        return ::ge::app::Scalar{static_cast<double>(component->reach)};
+    }
+    if (field == "margin") {
+        return ::ge::app::Scalar{static_cast<double>(component->margin)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    CameraStop* component = world.get<CameraStop>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "reach") {
+        component->reach = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "margin") {
+        component->margin = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 2> component_3_fields{{{"reach", "f32", "", false}, {"margin", "f32", "", false}}};
+
+void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     CameraShake component;
     for (const ::ge::app::FieldValue& field : values) {
         if (field.name == "strength") {
@@ -305,7 +353,7 @@ void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const CameraShake* component = world.get<CameraShake>(entity);
     if (component == nullptr) {
@@ -323,7 +371,7 @@ std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     CameraShake* component = world.get<CameraShake>(entity);
@@ -345,9 +393,9 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 3> component_3_fields{{{"strength", "f32", "", false}, {"decay", "f32", "", false}, {"speed", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 3> component_4_fields{{{"strength", "f32", "", false}, {"decay", "f32", "", false}, {"speed", "f32", "", false}}};
 
-void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     CameraFit component;
     for (const ::ge::app::FieldValue& field : values) {
@@ -374,7 +422,7 @@ void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const CameraFit* component = world.get<CameraFit>(entity);
     if (component == nullptr) {
@@ -410,7 +458,7 @@ std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     CameraFit* component = world.get<CameraFit>(entity);
@@ -456,11 +504,11 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 9> component_4_fields{{{"width", "f32", "", false}, {"height", "f32", "", false}, {"center_x", "f32", "", false}, {"center_y", "f32", "", false}, {"margin_left", "f32", "", false}, {"margin_right", "f32", "", false}, {"margin_top", "f32", "", false}, {"margin_bottom", "f32", "", false}, {"max_zoom", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 9> component_5_fields{{{"width", "f32", "", false}, {"height", "f32", "", false}, {"center_x", "f32", "", false}, {"center_y", "f32", "", false}, {"margin_left", "f32", "", false}, {"margin_right", "f32", "", false}, {"margin_top", "f32", "", false}, {"margin_bottom", "f32", "", false}, {"max_zoom", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Camera", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"CameraTarget", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"CameraFollow", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"CameraShake", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"CameraFit", false, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
+constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Camera", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"CameraTarget", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"CameraFollow", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"CameraStop", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"CameraShake", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"CameraFit", false, component_5_fields, insert_component_5, read_component_5, write_component_5}}};
 
-constexpr std::array<std::string_view, 5> system_0_reads{"camera2d.CameraFollow", "camera2d.CameraTarget", "camera2d.Camera", "transform2d.Velocity", "transform2d.Rotation"};
+constexpr std::array<std::string_view, 6> system_0_reads{"camera2d.CameraFollow", "camera2d.CameraTarget", "camera2d.Camera", "transform2d.Velocity", "transform2d.Rotation", "camera2d.CameraStop"};
 constexpr std::array<std::string_view, 2> system_0_writes{"transform2d.Position", "camera2d.Camera"};
 constexpr std::array<std::string_view, 3> system_1_reads{"camera2d.Camera", "camera2d.CameraShake", "transform2d.Position"};
 constexpr std::array<std::string_view, 0> system_1_writes{};

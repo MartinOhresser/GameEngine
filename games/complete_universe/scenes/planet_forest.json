@@ -1601,16 +1601,16 @@
         },
         "scatter2d.Scatter": {
           "target": "hero",
-          "cell": 36000,
-          "reach": 21600.0,
-          "forget": 57600.0,
+          "cell": 18000,
+          "reach": 10800.0,
+          "forget": 28800.0,
           "chance": 1,
           "seed": 24,
           "stable": true,
           "rows": 1,
           "top": 600,
           "at_target": true,
-          "clear": 2000
+          "clear": 1000
         }
       }
     },
@@ -1621,7 +1621,7 @@
           "scatter": "planet_crossroads",
           "prefab": "crossroad",
           "weight": 1,
-          "room": 9000
+          "room": 4500
         }
       }
     },
@@ -1638,56 +1638,6 @@
           "out_low": 3,
           "out_high": 1000002,
           "power": 1
-        }
-      }
-    },
-    {
-      "name": "cave_near_watch",
-      "components": {
-        "rules.Watch": {
-          "source": "hero",
-          "own": false,
-          "field": "collision2d.Contacts.layers",
-          "min": 128,
-          "max": 1000000000.0,
-          "action": "cave_near",
-          "once": false
-        }
-      }
-    },
-    {
-      "name": "cave_far_watch",
-      "components": {
-        "rules.Watch": {
-          "source": "hero",
-          "own": false,
-          "field": "collision2d.Contacts.layers",
-          "min": -1000000000.0,
-          "max": 127,
-          "action": "cave_far",
-          "once": false
-        }
-      }
-    },
-    {
-      "name": "screen_stops",
-      "components": {
-        "rules.OnAction": {
-          "action": "cave_near",
-          "source": "camera",
-          "field": "camera2d.CameraFollow.follow_x",
-          "value": 0
-        }
-      }
-    },
-    {
-      "name": "screen_goes",
-      "components": {
-        "rules.OnAction": {
-          "action": "cave_far",
-          "source": "camera",
-          "field": "camera2d.CameraFollow.follow_x",
-          "value": 1
         }
       }
     },
@@ -9459,6 +9409,22 @@
           "v0": 340,
           "t1": 1,
           "v1": 340,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "camera_follows_x",
+      "components": {
+        "tween2d.Track": {
+          "field": "camera2d.CameraFollow.follow_x",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 1,
+          "t1": 1,
+          "v1": 1,
           "let_go": true
         }
       }
