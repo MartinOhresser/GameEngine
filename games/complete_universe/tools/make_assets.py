@@ -15,9 +15,14 @@ import json
 import textwrap
 import math
 import os
+import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
+                                "tools"))
+from artkit.silhouettes import conifer, palm, tree  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.normpath(os.path.join(HERE, ".."))
@@ -2020,22 +2025,73 @@ PROP_KINDS = {"tree": 8, "rock": 7, "volcano": 4, "crystal": 4, "ruin": 4}
 
 
 TRUNK_SHARE = 0.3  # a tree of his plane: its trunk is the bottom of its picture, its crown the rest
+TALL_CELL = (384, 768)  # a cell of the tall trees (his plane, the one behind him), in pixels
+TALL_TREE = (380, 760)  # ... in world units: about nine times as tall as he is (Martin: tall)
+TALL_DRAWN = 2400  # the height of the big drawing of one (reduced to fit its cell)
 
 
-def tree_parts():
-    """The trees of the props cut in two (D44): the trunk (the bottom TRUNK_SHARE of each
-    picture) and the crown over it, two sheets whose frames are the trees' (put together, the
-    tree)."""
-    w, h = PROP_CELL
+def tall_tree_cell(index):
+    """A tall tree (TREES gives the frames of each kind), drawn as Lueur draws its forest
+    (tools/artkit): its foot at the middle of the cell's bottom, as big as the cell allows. A
+    silhouette, its edges a little lighter (the light catches them): lit by what is around."""
+    kind = next(name for name, (first, last) in TREES.items() if first <= index <= last)
+    w, h = TALL_CELL
+    size, foot = TALL_DRAWN * 2, TALL_DRAWN * 2 - 40
+    middle = size / 2
+    # A few draws from the seed: the first that is tall rather than wide (it fills its cell).
+    for attempt in range(40):
+        rng = np.random.default_rng(800 + index * 13 + attempt * 1000)
+        mask = Image.new("L", (size, size), 0)
+        draw = ImageDraw.Draw(mask)
+        if kind == "pines":
+            conifer(draw, rng, middle, foot, TALL_DRAWN * 0.95, 60)
+        elif kind == "fronds":
+            palm(draw, rng, middle, foot, TALL_DRAWN * 0.9, 56)
+        else:
+            tree(draw, rng, middle, foot, TALL_DRAWN * 0.9, 84, kind == "canopy", foliage=2.6)
+        left, top, right, _ = mask.getbbox()
+        if (foot - top) / max(middle - left, right - middle) >= 2 * h / w * 0.85:
+            break
+    scale = min(w / 2 / max(middle - left, right - middle), h / (foot + 4 - top)) * 0.98
+    big_w, big_h = round(w / scale), round(h / scale)
+    box_left, box_top = round(middle - big_w / 2), round(foot + 4 - big_h)
+    mask = mask.crop((box_left, box_top, box_left + big_w, box_top + big_h)).resize(
+        (w, h), Image.LANCZOS)
+    alpha = np.asarray(mask, dtype=np.float64) / 255.0
+    rim = np.clip(alpha - blur(alpha, 2.0), 0, 1) * 2.0
+    value = np.clip(48 + 60 * rim, 0, 255)
+    return to_image(np.dstack([value, value, value]), alpha)
+
+
+def tall_trees():
+    return [tall_tree_cell(index) for index in range(PROP_KINDS["tree"])]
+
+
+def tree_parts(trees):
+    """The tall trees cut in two (D44): the trunk (the bottom TRUNK_SHARE of each picture) and
+    the crown over it, two sheets whose frames are the trees' (put together, the tree)."""
+    w, h = TALL_CELL
     cut = round(h * (1 - TRUNK_SHARE))
-    trees = [prop_cell("tree", index) for index in range(PROP_KINDS["tree"])]
     low = sheet_of([tree.crop((0, cut, w, h)) for tree in trees], len(trees), w, h - cut)
     high = sheet_of([tree.crop((0, 0, w, cut)) for tree in trees], len(trees), w, cut)
     return (low, (w, h - cut)), (high, (w, cut))
 
 
+PROP_FOOT = 0.15  # the bottom share of a prop's picture that fades out: no foot cut straight
+
+
+def foot_faded(picture):
+    """A prop whose foot fades into what is behind it (Martin: pillars cut straight at their
+    foot, where nothing hid it, looked wrong)."""
+    rgba = np.asarray(picture, dtype=np.float64).copy()
+    h = rgba.shape[0]
+    fade = np.clip((h - 1 - np.arange(h)) / (h * PROP_FOOT), 0, 1) ** 0.8
+    rgba[..., 3] *= fade[:, None]
+    return Image.fromarray(rgba.astype(np.uint8), "RGBA")
+
+
 def prop_sheet(kind):
-    return sheet_of([prop_cell(kind, index) for index in range(PROP_KINDS[kind])],
+    return sheet_of([foot_faded(prop_cell(kind, index)) for index in range(PROP_KINDS[kind])],
                     PROP_KINDS[kind], *PROP_CELL)
 
 
@@ -2112,6 +2168,22 @@ def geyser():
         value = 200 + 45 * np.clip(jet + burst, 0, 1)
         frames.append(to_image(np.dstack([value, value, value]), alpha))
     return sheet_of(frames, GEYSER_FRAMES, w, h)
+
+
+BEAM_PX = (140, 160)  # the picture of a gallery's frame, in pixels
+
+
+def beam():
+    """The timber frame of a gallery: two posts and a beam over them, their edges lit."""
+    w, h = BEAM_PX
+    picture, draw = canvas(w, h)
+    s = SUPER
+    for x0 in (10, w - 26):
+        draw.rectangle([x0 * s, 18 * s, (x0 + 16) * s, h * s], fill=(26, 25, 24, 255))
+        draw.rectangle([x0 * s, 18 * s, (x0 + 4) * s, h * s], fill=(70, 68, 64, 255))
+    draw.rectangle([0, 6 * s, w * s, 24 * s], fill=(30, 29, 27, 255))
+    draw.rectangle([0, 6 * s, w * s, 10 * s], fill=(84, 82, 78, 255))
+    return reduce(picture, w, h)
 
 
 # The bands of the biomes: (kind of the far land, style of the hills, how many plants).
@@ -3186,42 +3258,44 @@ def flora_prefab(kind):
     drawn behind it, its foot deep in it: dug in front of it, its trunk goes into the ground of
     the back wall as a tree's does; it is not his to take, and does not fall."""
     sheet = "tree" if kind in TREES else kind
-    w, h = FLORA_SIZE[sheet]
-    tint = 80
     if sheet == "tree":
+        w, h = (round(TALL_TREE[0] * BACK_TREE, 1), round(TALL_TREE[1] * BACK_TREE, 1))
         return {"schema_version": 1, "name": f"flora_{kind}", "components": {
-            "sprite2d.Sprite": {"atlas": "prop_tree", "width": w, "height": h,
-                                "layer": LAYERS["ground"] - 7, "pivot_y": 1.0, "red": 66,
-                                "green": 66, "blue": 70},
+            "sprite2d.Sprite": {"atlas": "tree_tall", "width": w, "height": h,
+                                "layer": LAYERS["ground"] - 7, "pivot_y": 1.0, "red": 150,
+                                "green": 150, "blue": 156},
             "terrain2d.Settle": {"layers": ["back"], "reach": 3000, "offset_y": TREE_ROOTS,
                                  "keep": True},
             "scatter2d.Placed": {"room": w * 0.3}}}
-    components = {
+    # A rock, a crystal, a ruin: behind him too (he never touches them), so on the back wall,
+    # its foot in it; dug in front, it stays where it stands (Martin: what he does not touch does
+    # not fall).
+    w, h = FLORA_SIZE[sheet]
+    tint = (120, 122, 128) if sheet == "crystal" else (80, 80, 84)
+    return {"schema_version": 1, "name": f"flora_{kind}", "components": {
         "sprite2d.Sprite": {"atlas": f"prop_{sheet}", "width": w, "height": h,
-                            "layer": LAYERS["ground"] - 2, "pivot_y": 1.0, "red": tint,
-                            "green": tint, "blue": tint + 4},
-        "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": 10,
-                             "keep": True, "fall": THING_FALL},
-        "scatter2d.Placed": {"room": w * 0.3}}
-    if sheet == "crystal":
-        # Grey, as the rest of what has no colour yet: not mistaken for the blue ore.
-        components["sprite2d.Sprite"].update({"red": 120, "green": 122, "blue": 128})
-    return {"schema_version": 1, "name": f"flora_{kind}", "components": components}
+                            "layer": LAYERS["ground"] - 7, "pivot_y": 1.0, "red": tint[0],
+                            "green": tint[1], "blue": tint[2]},
+        "terrain2d.Settle": {"layers": ["back"], "reach": 3000, "offset_y": FLORA_ROOTS,
+                             "keep": True},
+        "scatter2d.Placed": {"room": w * 0.3}}}
 
 
+FLORA_ROOTS = 24  # a rock, a crystal, a ruin of the ground: its foot this deep in the back wall
+BACK_TREE = 0.8  # a tree of the second plane: this share of the size of one of his plane
 TREE_ROOTS = 40  # a tree of the second plane: its foot this deep in the back wall (hidden by it)
 TREE_GREEN = (8, 14)  # the biomass of a trunk, of a crown (green: not known yet, grey, D44)
 
 
 def tree_front_prefab(kind):
-    """A tree of his plane (D44): his to take. Its trunk stands on the ground (it falls into what
-    is dug under it); its crown is held up by the trunk, solid (he can stand on it). The trunk
-    taken (harvest, black hole), the crown is let go: it falls, and can be taken or stood on.
+    """A tree of his plane (D44): his to take, tall. Its trunk stands on the ground (it falls into
+    what is dug under it); its crown is held up by the trunk. He goes through both. The trunk
+    taken (harvest, black hole), the crown is let go: it falls, and can be taken.
     Both are biomass (the green), grey and unknown for now."""
-    w, h = FLORA_SIZE["tree"]
-    trunk_h = h * TRUNK_SHARE
+    w, h = TALL_TREE
+    trunk_h = round(h * TRUNK_SHARE, 1)
     crown_h = h - trunk_h
-    tint = {"red": 92, "green": 92, "blue": 96}
+    tint = {"red": 200, "green": 200, "blue": 206}
     # The trunk's place is its middle (what swallows it reaches it there); the crown's middle
     # over it.
     middle = -(trunk_h / 2 + crown_h / 2)
@@ -3232,11 +3306,10 @@ def tree_front_prefab(kind):
                             "layer": LAYERS["hero"] - 3, **tint},
         "transform2d.Velocity": {},
         "gravity2d.Gravity": {"y": 1800, "terminal_speed": 1100},
-        # Its leaves: solid, he lands on them (a barrier's layer: what lands on barriers lands
-        # on it).
-        "collision2d.Collider": {"width": w * 0.55, "height": crown_h * 0.45,
-                                 "layer": ["barrier"], "mask": ["ground", "barrier"],
-                                 "solid": True},
+        # It lands on the ground and on barriers; he goes through it, as through its trunk
+        # (Martin: a box he stood on, in the air among thin branches, was absurd).
+        "collision2d.Collider": {"width": w * 0.4, "height": crown_h * 0.3,
+                                 "layer": ["rock"], "mask": ["ground", "barrier"]},
         "collision2d.Body": {}, "collision2d.Blocked": {},
         "attractor2d.Absorbable": {"mass": 50},
         "reserve.Yield": {"kind": "green", "amount": TREE_GREEN[1]}}
@@ -3371,7 +3444,7 @@ def ground_things(biome):
         for prefab, share in prefabs:
             made.append({"name": f"{prefab}_choice", "components": {"scatter2d.Choice": {
                 "scatter": "planet_flora", "prefab": prefab, "weight": share,
-                "room": FLORA_SIZE["tree" if kind in TREES else kind][0] * 0.3,
+                "room": (TALL_TREE[0] if kind in TREES else FLORA_SIZE[kind][0]) * 0.3,
                 "field": "sprite2d.Sprite.frame", "low": first, "high": last}}})
     for field, table, prefab, offset in (("planet_vents", VENTS, "vent", 5),
                                          ("planet_mines", MINES, "mine", 6)):
@@ -6309,7 +6382,7 @@ ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "sta
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
 ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "beam", "tree_low",
-                                                     "tree_high"]
+                                                     "tree_high", "tree_tall"]
 SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_hands", "wheel",
              "hands_harvest", "black_hole", "barrier_catches_rock", "harvest_sorts",
              "inventory_opens", "charged_jump", "dies_and_restarts",
@@ -6447,7 +6520,8 @@ def crossroad():
     return to_image(rgb, alpha)
 
 
-CAVE_MARGIN = CROSS_SIZE / 2 + 30  # a cave stops the screen with all of it seen, at its edge
+CAVE_MARGIN = 0  # a cave stops the screen at its middle: half of it seen, at the edge, a way
+# into the rock (Martin, 2 December 2026)
 
 
 def cave_base(x=None, y=None, name=None):
@@ -7475,7 +7549,9 @@ def write_biome_pictures():
              f"hills_near_{biome}")
     for kind in PROP_KINDS:
         save(prop_sheet(kind), f"prop_{kind}", cell=PROP_CELL)
-    for (sheet, cell), name in zip(tree_parts(), ("tree_low", "tree_high")):
+    trees = tall_trees()
+    save(sheet_of(trees, len(trees), *TALL_CELL), "tree_tall", cell=TALL_CELL)
+    for (sheet, cell), name in zip(tree_parts(trees), ("tree_low", "tree_high")):
         save(sheet, name, cell=cell)
     save(waterfall(), "waterfall", cell=FALL_CELL)
     save(beam(), "beam")

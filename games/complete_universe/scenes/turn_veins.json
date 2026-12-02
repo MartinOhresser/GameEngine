@@ -609,7 +609,7 @@
         },
         "camera2d.CameraStop": {
           "reach": 1400,
-          "margin": 180.0
+          "margin": 0
         },
         "terrain2d.Settle": {
           "layers": [

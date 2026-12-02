@@ -1543,7 +1543,7 @@
           "scatter": "planet_flora",
           "prefab": "flora_pines",
           "weight": 1.5,
-          "room": 69.0,
+          "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 2,
           "high": 3
@@ -1557,7 +1557,7 @@
           "scatter": "planet_flora",
           "prefab": "tree_pines",
           "weight": 1.5,
-          "room": 69.0,
+          "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 2,
           "high": 3

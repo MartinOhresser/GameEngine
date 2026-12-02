@@ -5,16 +5,16 @@
   "components": {
     "sprite2d.Sprite": {
       "atlas": "tree_low",
-      "width": 230,
-      "height": 86.39999999999999,
+      "width": 380,
+      "height": 228.0,
       "layer": 7,
-      "red": 92,
-      "green": 92,
-      "blue": 96
+      "red": 200,
+      "green": 200,
+      "blue": 206
     },
     "collision2d.Collider": {
       "width": 24,
-      "height": 86.39999999999999,
+      "height": 228.0,
       "layer": [
         "rock"
       ],
@@ -32,12 +32,12 @@
         "ground"
       ],
       "reach": 3000,
-      "offset_y": -37.2,
+      "offset_y": -108.0,
       "keep": true,
       "fall": 700
     },
     "scatter2d.Placed": {
-      "room": 69.0
+      "room": 114.0
     }
   },
   "parts": [
@@ -46,21 +46,21 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": -144.0
+          "y": -380.0
         },
         "transform2d.Attach": {
           "offset_x": 0,
-          "offset_y": -144.0,
+          "offset_y": -380.0,
           "despawn_with_owner": false
         },
         "sprite2d.Sprite": {
           "atlas": "tree_high",
-          "width": 230,
-          "height": 201.60000000000002,
+          "width": 380,
+          "height": 532.0,
           "layer": 7,
-          "red": 92,
-          "green": 92,
-          "blue": 96
+          "red": 200,
+          "green": 200,
+          "blue": 206
         },
         "transform2d.Velocity": {},
         "gravity2d.Gravity": {
@@ -68,16 +68,15 @@
           "terminal_speed": 1100
         },
         "collision2d.Collider": {
-          "width": 126.50000000000001,
-          "height": 90.72000000000001,
+          "width": 152.0,
+          "height": 159.6,
           "layer": [
-            "barrier"
+            "rock"
           ],
           "mask": [
             "ground",
             "barrier"
-          ],
-          "solid": true
+          ]
         },
         "collision2d.Body": {},
         "collision2d.Blocked": {},

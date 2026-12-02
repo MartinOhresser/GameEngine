@@ -2,7 +2,7 @@
   "schema_version": 1,
   "name": "tree_high",
   "image": "tree_high.png",
-  "cell_width": 256,
-  "cell_height": 224,
+  "cell_width": 384,
+  "cell_height": 538,
   "filter": "linear"
 }

@@ -609,7 +609,7 @@
         },
         "camera2d.CameraStop": {
           "reach": 1400,
-          "margin": 180.0
+          "margin": 0
         },
         "terrain2d.Settle": {
           "layers": [
@@ -1199,7 +1199,7 @@
           "scatter": "planet_flora",
           "prefab": "flora_canopy",
           "weight": 2.0,
-          "room": 69.0,
+          "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 0,
           "high": 1
@@ -1213,7 +1213,7 @@
           "scatter": "planet_flora",
           "prefab": "tree_canopy",
           "weight": 2.0,
-          "room": 69.0,
+          "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 0,
           "high": 1
@@ -1227,7 +1227,7 @@
           "scatter": "planet_flora",
           "prefab": "flora_pines",
           "weight": 0.5,
-          "room": 69.0,
+          "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 2,
           "high": 3
@@ -1241,7 +1241,7 @@
           "scatter": "planet_flora",
           "prefab": "tree_pines",
           "weight": 0.5,
-          "room": 69.0,
+          "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 2,
           "high": 3
@@ -1255,7 +1255,7 @@
           "scatter": "planet_flora",
           "prefab": "flora_fronds",
           "weight": 0.5,
-          "room": 69.0,
+          "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 4,
           "high": 5
@@ -1269,7 +1269,7 @@
           "scatter": "planet_flora",
           "prefab": "tree_fronds",
           "weight": 0.5,
-          "room": 69.0,
+          "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 4,
           "high": 5

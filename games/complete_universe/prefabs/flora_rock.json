@@ -7,7 +7,7 @@
       "atlas": "prop_rock",
       "width": 180,
       "height": 225,
-      "layer": -2,
+      "layer": -7,
       "pivot_y": 1.0,
       "red": 80,
       "green": 80,
@@ -15,12 +15,11 @@
     },
     "terrain2d.Settle": {
       "layers": [
-        "ground"
+        "back"
       ],
       "reach": 3000,
-      "offset_y": 10,
-      "keep": true,
-      "fall": 700
+      "offset_y": 24,
+      "keep": true
     },
     "scatter2d.Placed": {
       "room": 54.0

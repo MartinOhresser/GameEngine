@@ -1,5 +1,5 @@
 // A tree of his plane (D44): the black in his left hand on its trunk swallows the trunk (the
-// black destroys); the crown, let go, falls to the ground and stays there, solid. Then the
+// black destroys); the crown, let go, falls to the ground and lies there. Then the
 // harvest on it: taken whole, its biomass comes in (the green, grey, not known yet).
 {
   "schema_version": 1,
@@ -12,11 +12,11 @@
     { "tick": 2, "action": "hand_left", "value": 0 },
     { "tick": 3, "action": "change", "value": 0 },
     { "tick": 20, "action": "pointer_x", "value": 930 },
-    { "tick": 20, "action": "pointer_y", "value": 812 },
+    { "tick": 20, "action": "pointer_y", "value": 763 },
     { "tick": 30, "action": "hand_left", "value": 1 },
     { "tick": 88, "action": "hand_left", "value": 0 },
     // The harvest on the fallen crown.
-    { "tick": 300, "action": "pointer_y", "value": 824 },
+    { "tick": 300, "action": "pointer_y", "value": 787 },
     { "tick": 300, "action": "harvest", "value": 1 },
     { "tick": 420, "action": "harvest", "value": 0 },
   ],
