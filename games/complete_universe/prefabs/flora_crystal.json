@@ -9,10 +9,9 @@
       "height": 188,
       "layer": -2,
       "pivot_y": 1.0,
-      "red": 150,
-      "green": 176,
-      "blue": 230,
-      "unlit": true
+      "red": 120,
+      "green": 122,
+      "blue": 128
     },
     "terrain2d.Settle": {
       "layers": [
@@ -20,20 +19,11 @@
       ],
       "reach": 3000,
       "offset_y": 10,
-      "keep": true
+      "keep": true,
+      "fall": 700
     },
     "scatter2d.Placed": {
       "room": 45.0
-    },
-    "light2d.Light": {
-      "radius": 160,
-      "red": 90,
-      "green": 150,
-      "blue": 255,
-      "intensity": 0.35,
-      "offset_y": -60,
-      "flicker": 0.1,
-      "flicker_speed": 0.8
     }
   }
 }

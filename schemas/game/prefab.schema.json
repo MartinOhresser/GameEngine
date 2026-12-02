@@ -4500,7 +4500,16 @@
             "keep": {
               "type": "boolean"
             },
+            "cling": {
+              "type": "boolean"
+            },
+            "fall": {
+              "type": "number"
+            },
             "settled": {
+              "type": "boolean"
+            },
+            "landed": {
               "type": "boolean"
             }
           },
@@ -10150,7 +10159,16 @@
                   "keep": {
                     "type": "boolean"
                   },
+                  "cling": {
+                    "type": "boolean"
+                  },
+                  "fall": {
+                    "type": "number"
+                  },
                   "settled": {
+                    "type": "boolean"
+                  },
+                  "landed": {
                     "type": "boolean"
                   }
                 },

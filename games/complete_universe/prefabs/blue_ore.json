@@ -4,9 +4,9 @@
   "name": "blue_ore",
   "components": {
     "sprite2d.Sprite": {
-      "atlas": "ore",
-      "width": 34,
-      "height": 34,
+      "atlas": "crystal",
+      "width": 46,
+      "height": 46,
       "layer": 7,
       "unlit": true,
       "red": 90,
@@ -14,8 +14,8 @@
       "blue": 255
     },
     "collision2d.Collider": {
-      "width": 22,
-      "height": 22,
+      "width": 26,
+      "height": 26,
       "layer": [
         "rock"
       ],
@@ -29,13 +29,34 @@
       "amount": 6
     },
     "light2d.Light": {
-      "radius": 90,
+      "radius": 150,
       "red": 90,
       "green": 150,
       "blue": 255,
-      "intensity": 0.5,
-      "flicker": 0.15,
-      "flicker_speed": 1.2
+      "intensity": 0.8,
+      "flicker": 0.2,
+      "flicker_speed": 1.4
+    },
+    "particles2d.Emitter": {
+      "rate": 3,
+      "lifetime": 1.4,
+      "lifetime_spread": 0.4,
+      "speed": 14,
+      "speed_spread": 8,
+      "spread": 360,
+      "size": 4,
+      "end_size": 1,
+      "red": 150,
+      "green": 200,
+      "blue": 255,
+      "alpha": 230,
+      "fade": true,
+      "additive": true,
+      "unlit": true,
+      "layer": 8,
+      "area_width": 30,
+      "area_height": 30,
+      "max": 8
     },
     "scatter2d.Placed": {
       "room": 20
@@ -46,7 +67,9 @@
       ],
       "reach": 3000,
       "offset_y": 200,
-      "embed": true
-    }
+      "embed": false,
+      "cling": true
+    },
+    "transform2d.Rotation": {}
   }
 }

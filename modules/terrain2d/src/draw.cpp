@@ -167,8 +167,11 @@ std::vector<std::uint8_t> cells_seen(const Grid& grid, std::int64_t c0, std::int
 
 /// Whether u (in cells) is past the left or right edge of a ground that goes on: the grid beside
 /// draws it (drawn here, its rounded end would show over that one's).
-bool beyond(const Grid& grid, float u) {
-    return grid.edges_continue && (u < 0.0F || u >= static_cast<float>(grid.columns));
+bool beyond(const Grid& grid, float u, float pixels) {
+    // (One pixel more each side: the edge of its picture is not left see-through.)
+    const float margin = 1.5F / pixels;
+    return grid.edges_continue &&
+           (u < -margin || u >= static_cast<float>(grid.columns) + margin);
 }
 
 /// The colour of one pixel of the ground, from how deep under an open sky it is.
@@ -202,7 +205,7 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
         const float w = static_cast<float>(r0) + (static_cast<float>(py) - 0.5F) / pixels;
         for (int px = 0; px < side; px += 1) {
             const float u = static_cast<float>(c0) + (static_cast<float>(px) - 0.5F) / pixels;
-            if (beyond(grid, u)) {
+            if (beyond(grid, u, pixels)) {
                 continue;
             }
             const float value = field(solid, u, w);
@@ -220,8 +223,10 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
                     break;
                 }
             }
-            const float grain = speckle(static_cast<std::int64_t>(std::floor(u * pixels)),
-                                        static_cast<std::int64_t>(std::floor(w * pixels)));
+            // Its speckle where it is in the world: the same across grids side by side.
+            const float grain = speckle(
+                static_cast<std::int64_t>(std::floor((u + grid.x / grid.cell) * pixels)),
+                static_cast<std::int64_t>(std::floor((w + grid.y / grid.cell) * pixels)));
             out[static_cast<std::size_t>(py) * static_cast<std::size_t>(side) +
                 static_cast<std::size_t>(px)] = ground_colour(look, alpha, depth, grain);
         }
@@ -359,7 +364,7 @@ std::vector<std::uint32_t> paint_liquid(const Grid& grid, const Liquid& liquid, 
         const float w = static_cast<float>(r0) + (static_cast<float>(py) - 0.5F) / pixels;
         for (int px = 0; px < side; px += 1) {
             const float u = static_cast<float>(c0) + (static_cast<float>(px) - 0.5F) / pixels;
-            if (beyond(grid, u)) {
+            if (beyond(grid, u, pixels)) {
                 continue;
             }
             const float here = liquid_field(grid, u, w);

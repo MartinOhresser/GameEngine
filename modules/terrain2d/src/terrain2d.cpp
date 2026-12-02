@@ -276,6 +276,92 @@ std::vector<const Grid*> grids_for(const Cells& cells, std::uint32_t mask) {
     return found;
 }
 
+/// In the open (a cave): onto the nearest solid cell within reach cells, turned so that its
+/// foot is on it (floor, wall or ceiling). Returns false when there is none that near.
+bool cling_to(ecs::World& world, ecs::Entity entity, const std::vector<const Grid*>& grids,
+              transform2d::Position& at) {
+    float best = 1e9F;
+    float bx = 0.0F;
+    float by = 0.0F;
+    for (const Grid* grid : grids) {
+        const std::int64_t c0 = grid->column_of(at.x);
+        const std::int64_t r0 = grid->row_of(at.y);
+        for (std::int64_t dr = -12; dr <= 12; dr += 1) {
+            for (std::int64_t dc = -12; dc <= 12; dc += 1) {
+                if (!grid->at(c0 + dc, r0 + dr)) {
+                    continue;
+                }
+                const float cx = grid->x + (static_cast<float>(c0 + dc) + 0.5F) * grid->cell;
+                const float cy = grid->y + (static_cast<float>(r0 + dr) + 0.5F) * grid->cell;
+                const float far = std::hypot(cx - at.x, cy - at.y);
+                if (far < best) {
+                    best = far;
+                    bx = cx;
+                    by = cy;
+                }
+            }
+        }
+    }
+    if (best > 1e8F || best <= 0.0F) {
+        return false;
+    }
+    const float dx = (bx - at.x) / best;
+    const float dy = (by - at.y) / best;
+    const float half = grids.front()->cell * 0.5F;
+    at.x = bx - dx * half;
+    at.y = by - dy * half;
+    if (auto* rotation = world.get<transform2d::Rotation>(entity); rotation != nullptr) {
+        rotation->angle = std::atan2(-dx, dy) * 180.0F / std::numbers::pi_v<float>;
+    }
+    return true;
+}
+
+/// One Settle: watched (keep), settled, buried (embed) or clinging (cling).
+void settle_one(ecs::World& world, ecs::Entity entity, const Cells& cells, Settle& settle,
+                transform2d::Position& at, float tick) {
+    const std::vector<const Grid*> grids = grids_for(cells, settle.layers);
+    if (grids.empty()) {
+        return;
+    }
+    bool covered = false;
+    if (settle.settled && settle.keep) {
+        const float top = at.y - settle.offset_y;
+        if (!solid_at(grids, at.x, top + (grids.front()->cell * 0.5F), covered) && covered) {
+            settle.settled = false; // its ground is gone: down to the next
+        }
+    }
+    if (settle.settled) {
+        return;
+    }
+    float top = 0.0F;
+    if (!ground_top(grids, at.x, at.y, settle.reach, top)) {
+        return;
+    }
+    const float there = top + settle.offset_y;
+    if (settle.landed && settle.fall > 0.0F && there > at.y + settle.fall * tick) {
+        at.y += settle.fall * tick; // falling to its new ground
+        return;
+    }
+    at.y = there;
+    settle.settled = true;
+    settle.landed = true;
+    const float step = grids.front()->cell;
+    if (settle.cling && !solid_at(grids, at.x, at.y, covered) &&
+        cling_to(world, entity, grids, at)) {
+        return;
+    }
+    // Buried in a cave: further down, into the rock.
+    for (float down = 0.0F; settle.embed && down < settle.reach; down += step) {
+        if (solid_at(grids, at.x, at.y, covered) || !covered) {
+            break;
+        }
+        at.y += step;
+    }
+    if (settle.embed && solid_at(grids, at.x, at.y, covered)) {
+        at.y += step;
+    }
+}
+
 /// A body's box during the solving: its middle and half sizes.
 struct Box {
     float x = 0.0F;
@@ -397,9 +483,43 @@ bool step_down(const std::vector<const Grid*>& grids, Box& box, float climb) {
 }
 
 /// Lifts a box that is inside the ground up to the first free place, a cell at a time.
+/// Out of the ground by the shortest way, when there is one near (pushed into a wall by
+/// something else, a barrier, a slope): up first, then to the sides, then down. Returns
+/// whether it went up (out onto the ground).
+bool step_out(const std::vector<const Grid*>& grids, Box& box) {
+    const float side = finest(grids);
+    for (int step = 1; step <= 6; step += 1) {
+        const float far = side * static_cast<float>(step);
+        for (const auto& [dx, dy] : {std::pair{0.0F, -1.0F}, std::pair{-1.0F, 0.0F},
+                                     std::pair{1.0F, 0.0F}, std::pair{-0.7F, -0.7F},
+                                     std::pair{0.7F, -0.7F}, std::pair{0.0F, 1.0F}}) {
+            if (!free_at(grids, box, box.x + dx * far, box.y + dy * far)) {
+                continue;
+            }
+            // As close to where it was as it can be.
+            float low = far;
+            float high = far - side;
+            for (int round = 0; round < 12; round += 1) {
+                const float middle = (low + high) / 2.0F;
+                (free_at(grids, box, box.x + dx * middle, box.y + dy * middle) ? low : high) =
+                    middle;
+            }
+            box.x += dx * low;
+            box.y += dy * low;
+            return dy < 0.0F;
+        }
+    }
+    return false;
+}
+
 bool lift_out(const std::vector<const Grid*>& grids, Box& box) {
     if (free_at(grids, box, box.x, box.y)) {
         return false;
+    }
+    // Just inside: out by the shortest way (never through the ground above it).
+    const bool moved_up = step_out(grids, box);
+    if (free_at(grids, box, box.x, box.y)) {
+        return moved_up;
     }
     const float side = finest(grids);
     for (int step = 1; step < 4096; step += 1) {
@@ -635,38 +755,10 @@ void build(ecs::World& world) {
             found->second.refresh_all();
         }
     }
+    const float tick = world.resource<app::Time>()->fixed_delta;
     world.each<Settle, transform2d::Position>(
-        [&](ecs::Entity, Settle& settle, transform2d::Position& at) {
-            if (settle.settled && settle.keep) {
-                bool held = false;
-                const std::vector<const Grid*> under = grids_for(cells, settle.layers);
-                const float top = at.y - settle.offset_y;
-                if (!under.empty() &&
-                    !solid_at(under, at.x, top + (under.front()->cell * 0.5F), held) && held) {
-                    settle.settled = false; // its ground is gone: down to the next
-                }
-            }
-            if (settle.settled) {
-                return;
-            }
-            const std::vector<const Grid*> grids = grids_for(cells, settle.layers);
-            float top = 0.0F;
-            if (!grids.empty() && ground_top(grids, at.x, at.y, settle.reach, top)) {
-                at.y = top + settle.offset_y;
-                settle.settled = true;
-                bool covered = false;
-                const float step = grids.front()->cell;
-                // Buried in a cave: further down, into the rock.
-                for (float down = 0.0F; settle.embed && down < settle.reach; down += step) {
-                    if (solid_at(grids, at.x, at.y, covered) || !covered) {
-                        break;
-                    }
-                    at.y += step;
-                }
-                if (settle.embed && solid_at(grids, at.x, at.y, covered)) {
-                    at.y += step;
-                }
-            }
+        [&](ecs::Entity entity, Settle& settle, transform2d::Position& at) {
+            settle_one(world, entity, cells, settle, at, tick);
         });
 
     world.each<Terrain>([&](ecs::Entity entity, Terrain& terrain) {

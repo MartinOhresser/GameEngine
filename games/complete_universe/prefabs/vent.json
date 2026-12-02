@@ -28,7 +28,8 @@
       ],
       "reach": 3000,
       "offset_y": 30,
-      "keep": true
+      "keep": true,
+      "fall": 700
     },
     "scatter2d.Placed": {
       "room": 200
