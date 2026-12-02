@@ -4,14 +4,14 @@
   "name": "flora_pines",
   "components": {
     "sprite2d.Sprite": {
-      "atlas": "prop_tree",
-      "width": 230,
-      "height": 288,
+      "atlas": "tree_tall",
+      "width": 304.0,
+      "height": 608.0,
       "layer": -7,
       "pivot_y": 1.0,
-      "red": 66,
-      "green": 66,
-      "blue": 70
+      "red": 150,
+      "green": 150,
+      "blue": 156
     },
     "terrain2d.Settle": {
       "layers": [
@@ -22,7 +22,7 @@
       "keep": true
     },
     "scatter2d.Placed": {
-      "room": 69.0
+      "room": 91.2
     }
   }
 }

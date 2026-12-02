@@ -755,7 +755,8 @@
     "art/geyser.json",
     "art/beam.json",
     "art/tree_low.json",
-    "art/tree_high.json"
+    "art/tree_high.json",
+    "art/tree_tall.json"
   ],
   "prefabs": [
     "prefabs/fade_white.json",

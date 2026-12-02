@@ -15,9 +15,15 @@ the right edge comes back on the left.
 import json
 import math
 import os
+import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
+                                "tools"))
+from artkit.silhouettes import (branch, lerp, mix, periodic_noise, tapered_segment,  # noqa: E402
+                                 tree)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.normpath(os.path.join(HERE, ".."))
@@ -39,27 +45,6 @@ INK = (4, 6, 8)  # the silhouettes in front: almost black
 
 # ---------------------------------------------------------------------------------------------
 # Small tools
-
-
-def lerp(a, b, t):
-    return a + (b - a) * t
-
-
-def mix(color_a, color_b, t):
-    return tuple(int(round(lerp(x, y, t))) for x, y in zip(color_a, color_b))
-
-
-def periodic_noise(rng, width, octaves):
-    """A smooth line of `width` values in [-1, 1] whose end meets its start (sums of sines with
-    whole numbers of periods across the width). `octaves`: (number of periods, weight) pairs."""
-    x = np.arange(width) / width * 2.0 * math.pi
-    line = np.zeros(width)
-    total = 0.0
-    for periods, weight in octaves:
-        phase = rng.uniform(0, 2 * math.pi)
-        line += weight * np.sin(periods * x + phase)
-        total += weight
-    return line / total
 
 
 def tinted(mask, color, opacity=1.0):
@@ -114,75 +99,6 @@ def save_sheet(frames, name):
 
 # ---------------------------------------------------------------------------------------------
 # Trees: a trunk that leans and tapers, branches that split, clumps of leaves at their ends.
-
-
-def tapered_segment(draw, x0, y0, x1, y1, w0, w1):
-    angle = math.atan2(y1 - y0, x1 - x0)
-    nx, ny = -math.sin(angle), math.cos(angle)
-    points = [
-        (x0 + nx * w0 / 2, y0 + ny * w0 / 2),
-        (x1 + nx * w1 / 2, y1 + ny * w1 / 2),
-        (x1 - nx * w1 / 2, y1 - ny * w1 / 2),
-        (x0 - nx * w0 / 2, y0 - ny * w0 / 2),
-    ]
-    draw.polygon(points, fill=255)
-    draw.ellipse((x1 - w1 / 2, y1 - w1 / 2, x1 + w1 / 2, y1 + w1 / 2), fill=255)
-
-
-def branch(draw, rng, x, y, angle, length, width, depth, leafy):
-    """One limb, drawn as a few bent segments, then its children."""
-    steps = 4
-    for _ in range(steps):
-        angle += rng.normal(0, 0.12)
-        nx = x + math.cos(angle) * length / steps
-        ny = y + math.sin(angle) * length / steps
-        next_width = width * 0.86
-        tapered_segment(draw, x, y, nx, ny, width, next_width)
-        x, y, width = nx, ny, next_width
-    if depth == 0:
-        if leafy:
-            # A loose spray of small leaves rather than one round clump: light gets through.
-            spread = length * 0.45
-            for _ in range(rng.integers(14, 26)):
-                r = rng.uniform(0.04, 0.11) * length
-                cx = x + rng.normal(0, spread * 0.6)
-                cy = y + rng.normal(0, spread * 0.35) + abs(rng.normal(0, spread * 0.25))
-                tilt = rng.uniform(0, math.pi)
-                points = [(cx + math.cos(tilt + k * math.pi / 3) * r * (1.6 if k % 3 == 0 else 0.7),
-                           cy + math.sin(tilt + k * math.pi / 3) * r * (1.6 if k % 3 == 0 else 0.7))
-                          for k in range(6)]
-                draw.polygon(points, fill=255)
-        return
-    children = rng.integers(2, 4)
-    for _ in range(children):
-        spread = rng.uniform(0.35, 0.8) * (1 if rng.random() < 0.5 else -1)
-        branch(draw, rng, x, y, angle + spread, length * rng.uniform(0.55, 0.75), width * 0.7,
-               depth - 1, leafy)
-
-
-def tree(draw, rng, x, ground, height, width, leafy):
-    """A whole tree standing on `ground` at `x`: a tall trunk, then a crown of branches."""
-    lean = rng.normal(0, 0.05)
-    angle = -math.pi / 2 + lean
-    trunk_top = height * rng.uniform(0.45, 0.65)
-    # Roots: a flare at the foot.
-    draw.polygon([(x - width * 1.6, ground + 4), (x - width / 2, ground - width * 1.2),
-                  (x + width / 2, ground - width * 1.2), (x + width * 1.6, ground + 4)], fill=255)
-    tx = x + math.cos(angle) * trunk_top
-    ty = ground + math.sin(angle) * trunk_top
-    tapered_segment(draw, x, ground, tx, ty, width, width * 0.7)
-    for _ in range(rng.integers(2, 4)):
-        side = rng.uniform(-0.9, 0.9)
-        branch(draw, rng, tx, ty, angle + side, (height - trunk_top) * rng.uniform(0.5, 0.8),
-               width * 0.6, 2, leafy)
-    # A few dead twigs lower on the trunk: the Limbo look.
-    for _ in range(rng.integers(0, 3)):
-        t = rng.uniform(0.25, 0.9)
-        bx = lerp(x, tx, t)
-        by = lerp(ground, ty, t)
-        side = math.pi / 2 * (1 if rng.random() < 0.5 else -1)
-        branch(draw, rng, bx, by, angle + side * rng.uniform(0.5, 0.9), height * 0.12,
-               width * 0.25, 0, False)
 
 
 def forest_band(seed, width, height, ground_level, hill, trees, tree_height, trunk, leafy,

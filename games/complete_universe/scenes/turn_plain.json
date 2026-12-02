@@ -609,7 +609,7 @@
         },
         "camera2d.CameraStop": {
           "reach": 1400,
-          "margin": 180.0
+          "margin": 0
         },
         "terrain2d.Settle": {
           "layers": [
@@ -1199,7 +1199,7 @@
           "scatter": "planet_flora",
           "prefab": "flora_dead",
           "weight": 1.5,
-          "room": 69.0,
+          "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 6,
           "high": 7
@@ -1213,7 +1213,7 @@
           "scatter": "planet_flora",
           "prefab": "tree_dead",
           "weight": 1.5,
-          "room": 69.0,
+          "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 6,
           "high": 7
