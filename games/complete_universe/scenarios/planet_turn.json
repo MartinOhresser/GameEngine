@@ -21,7 +21,7 @@
     { "at": 686, "check": "cave_dark.sprite2d.Sprite.alpha == 255" },  // the dark
     // Another scene of the planet: a new seed, the hero kept, the screen still, a cave by him.
     { "at": 700, "check": "planet_seed.rules.Number.value != 21" },
-    { "at": 700, "check": "cave_exit.camera2d.CameraStop.reach > 100" },  // it stops the screen
+    { "at": 700, "check": "cave_exit alive" },  // behind him (it no longer holds the screen)
     { "at": 700, "check": "cave_exit alive" },
     { "at": 820, "check": "hero.action_control.Controlled.horizontal == true" },  // down
     { "at": 840, "check": "cave_dark.sprite2d.Sprite.alpha == 0" },

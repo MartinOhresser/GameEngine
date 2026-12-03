@@ -7335,7 +7335,7 @@ def turn_in():
             "sprite2d.Sprite": {"atlas": "crossroad", "width": CROSS_SIZE,
                                 "height": CROSS_SIZE * 0.85, "layer": LAYERS["hero"] - 2,
                                 "pivot_y": 1.0, "red": 140, "green": 140, "blue": 146},
-            "camera2d.CameraStop": {"reach": 1400, "margin": CAVE_MARGIN, "reach_y": CAVE_SEEN_Y},
+            # (No CameraStop: behind him, it held the screen with him at its left edge, Martin.)
             "terrain2d.Settle": {"layers": ["ground"], "reach": 8000, "offset_y": 16,
                                  "keep": True}}),
         *cave_base(LANDING_X, TURN_IN_Y, "cave_exit"),

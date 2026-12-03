@@ -818,11 +818,6 @@
           "green": 140,
           "blue": 146
         },
-        "camera2d.CameraStop": {
-          "reach": 1400,
-          "margin": 0,
-          "reach_y": 260
-        },
         "terrain2d.Settle": {
           "layers": [
             "ground"
