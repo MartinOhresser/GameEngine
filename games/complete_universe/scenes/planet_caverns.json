@@ -1639,7 +1639,7 @@
           "cell": 260,
           "reach": 2600,
           "forget": 4800,
-          "chance": 0.3,
+          "chance": 0.2625,
           "seed": 22,
           "stable": true,
           "exact": false,
@@ -1666,7 +1666,7 @@
         "scatter2d.Choice": {
           "scatter": "planet_things",
           "prefab": "fossil_lying",
-          "weight": 1,
+          "weight": 0.5,
           "room": 40
         }
       }
@@ -1686,7 +1686,7 @@
           "cell": 50,
           "reach": 2600,
           "forget": 4800,
-          "chance": 0.8,
+          "chance": 0.4,
           "seed": 23,
           "stable": true,
           "exact": false,
