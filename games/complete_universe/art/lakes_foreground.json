@@ -3,6 +3,6 @@
   "name": "lakes_foreground",
   "image": "lakes_foreground.png",
   "cell_width": 2048,
-  "cell_height": 1240,
+  "cell_height": 2120,
   "filter": "linear"
 }

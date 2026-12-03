@@ -264,12 +264,13 @@ def mist_picture(seed, width, height, density):
     return Image.fromarray(picture, "RGBA")
 
 
-def foreground_mask(seed, width, height, supersample=2, pad=0, leafy=True):
+def foreground_mask(seed, width, height, supersample=2, pad=0, leafy=True, grass=True):
     """What hangs and grows between the camera and the hero: branches from the top, tall grass
     and ferns at the bottom. Black, blurred a little (too close to be in focus). A band that
     repeats sideways, with an empty middle. A mask: the caller tints it. With pad, the picture
     goes that much past the view up and down: the branches hang from that much higher (a stem
-    down to where they start) and the grass grows from that much lower."""
+    down to where they start) and the grass grows from that much lower. Without grass, only the
+    branches."""
     rng = np.random.default_rng(seed)
     big_w, big_h = width * supersample, height * supersample
     mask = Image.new("L", (big_w, big_h), 0)
@@ -293,7 +294,7 @@ def foreground_mask(seed, width, height, supersample=2, pad=0, leafy=True):
             grown = sub.uniform(60, 170) * supersample
             lean = sub.normal(0, grown * 0.35)
             tall = grown + pad * supersample
-            for shift in (-big_w, 0, big_w):
+            for shift in (-big_w, 0, big_w) if grass else ():
                 draw.polygon([(bx + shift - 5, big_h + 4), (bx + shift + lean, big_h - tall),
                               (bx + shift + 5, big_h + 4)], fill=255)
     return reduce(mask, (width, height)).filter(ImageFilter.GaussianBlur(2.5))

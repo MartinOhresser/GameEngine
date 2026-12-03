@@ -573,43 +573,22 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 500
-        },
-        "tag.Tag": {
-          "tag": "look_foreground"
+          "y": 675.0
         },
         "sprite2d.Sprite": {
           "atlas": "highlands_foreground",
           "width": 2048,
-          "height": 1240,
+          "height": 2120,
           "layer": 60,
           "unlit": true
         },
         "sprite2d.Parallax": {
           "x": 1.35,
-          "y": 1,
+          "y": 1.35,
           "repeat_x": true
         },
-        "tween2d.Settle": {
-          "field": "transform2d.Position.y",
-          "toward": 500,
-          "rate": 0.05
-        }
-      }
-    },
-    {
-      "name": "look_foreground_follows",
-      "components": {
-        "bind.Bind": {
-          "source": "transform2d.Position.y",
-          "from": "camera",
-          "target": "tween2d.Settle.toward",
-          "onto": "look_foreground",
-          "low": -100000,
-          "high": 100000,
-          "out_low": -100000,
-          "out_high": 100000,
-          "power": 1
+        "tag.Tag": {
+          "tag": "look_foreground"
         }
       }
     },
@@ -858,7 +837,8 @@
         },
         "camera2d.CameraStop": {
           "reach": 1400,
-          "margin": 0
+          "margin": 0,
+          "reach_y": 260
         },
         "terrain2d.Settle": {
           "layers": [
@@ -1371,6 +1351,59 @@
       }
     },
     {
+      "name": "planet_buried_deep",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "planet_buried_deep"
+        },
+        "scatter2d.Scatter": {
+          "target": "hero",
+          "cell": 50,
+          "reach": 2600,
+          "forget": 4800,
+          "chance": 0.4,
+          "seed": 25,
+          "stable": true,
+          "exact": false,
+          "rows": 1,
+          "top": -984,
+          "flat": true
+        }
+      }
+    },
+    {
+      "name": "buried_ore_deep",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_buried_deep",
+          "prefab": "ore_buried",
+          "weight": 1.2,
+          "room": 20,
+          "field": "terrain2d.Settle.offset_y",
+          "low": 1700,
+          "high": 2300
+        }
+      }
+    },
+    {
+      "name": "buried_crystal_deep",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_buried_deep",
+          "prefab": "crystal_buried",
+          "weight": 1,
+          "room": 20,
+          "field": "terrain2d.Settle.offset_y",
+          "low": 1700,
+          "high": 2300
+        }
+      }
+    },
+    {
       "name": "planet_things_seeded",
       "components": {
         "bind.Bind": {
@@ -1398,6 +1431,22 @@
           "high": 999999,
           "out_low": 2,
           "out_high": 1000001,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "planet_buried_deep_seeded",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_seed",
+          "target": "scatter2d.Scatter.seed",
+          "onto": "planet_buried_deep",
+          "low": 0,
+          "high": 999999,
+          "out_low": 4,
+          "out_high": 1000003,
           "power": 1
         }
       }
@@ -10926,6 +10975,39 @@
         "rules.OnAction": {
           "action": "looks_settle",
           "source": "look_mist_near",
+          "field": "sprite2d.Parallax.started",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "look_foreground_here",
+      "components": {
+        "rules.OnAction": {
+          "action": "looks_settle",
+          "source": "look_foreground",
+          "field": "sprite2d.Parallax.from_here",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "look_foreground_at",
+      "components": {
+        "rules.OnAction": {
+          "action": "looks_settle",
+          "source": "look_foreground",
+          "field": "transform2d.Position.y",
+          "value": 0.0
+        }
+      }
+    },
+    {
+      "name": "look_foreground_again",
+      "components": {
+        "rules.OnAction": {
+          "action": "looks_settle",
+          "source": "look_foreground",
           "field": "sprite2d.Parallax.started",
           "value": 0
         }
