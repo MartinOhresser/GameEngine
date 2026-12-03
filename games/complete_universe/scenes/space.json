@@ -8152,6 +8152,22 @@
       }
     },
     {
+      "name": "camera_not_ahead",
+      "components": {
+        "tween2d.Track": {
+          "field": "camera2d.CameraFollow.look_ahead",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0.25,
+          "t1": 1,
+          "v1": 0.25,
+          "let_go": true
+        }
+      }
+    },
+    {
       "name": "wandering_hole",
       "components": {
         "transform2d.Position": {
