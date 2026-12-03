@@ -204,6 +204,11 @@
         },
         "tag.Tag": {
           "tag": "look_ridge"
+        },
+        "tween2d.Settle": {
+          "field": "transform2d.Position.y",
+          "toward": -440.0,
+          "rate": 0.04
         }
       }
     },
@@ -230,6 +235,11 @@
         },
         "tag.Tag": {
           "tag": "look_ridge_skirt"
+        },
+        "tween2d.Settle": {
+          "field": "transform2d.Position.y",
+          "toward": 3358.0,
+          "rate": 0.04
         }
       }
     },
@@ -255,6 +265,11 @@
         },
         "tag.Tag": {
           "tag": "look_far"
+        },
+        "tween2d.Settle": {
+          "field": "transform2d.Position.y",
+          "toward": -350.0,
+          "rate": 0.04
         }
       }
     },
@@ -281,6 +296,11 @@
         },
         "tag.Tag": {
           "tag": "look_far_skirt"
+        },
+        "tween2d.Settle": {
+          "field": "transform2d.Position.y",
+          "toward": 3448.0,
+          "rate": 0.04
         }
       }
     },
@@ -306,6 +326,11 @@
         },
         "tag.Tag": {
           "tag": "look_mid"
+        },
+        "tween2d.Settle": {
+          "field": "transform2d.Position.y",
+          "toward": -224.99999999999997,
+          "rate": 0.04
         }
       }
     },
@@ -332,6 +357,11 @@
         },
         "tag.Tag": {
           "tag": "look_mid_skirt"
+        },
+        "tween2d.Settle": {
+          "field": "transform2d.Position.y",
+          "toward": 3573.0,
+          "rate": 0.04
         }
       }
     },
@@ -356,6 +386,11 @@
         },
         "tag.Tag": {
           "tag": "look_near"
+        },
+        "tween2d.Settle": {
+          "field": "transform2d.Position.y",
+          "toward": -109.99999999999999,
+          "rate": 0.04
         }
       }
     },
@@ -382,6 +417,11 @@
         },
         "tag.Tag": {
           "tag": "look_near_skirt"
+        },
+        "tween2d.Settle": {
+          "field": "transform2d.Position.y",
+          "toward": 3688.0,
+          "rate": 0.04
         }
       }
     },
@@ -410,6 +450,11 @@
         },
         "tag.Tag": {
           "tag": "look_mist_far"
+        },
+        "tween2d.Settle": {
+          "field": "transform2d.Position.y",
+          "toward": 80.0,
+          "rate": 0.04
         }
       }
     },
@@ -438,6 +483,11 @@
         },
         "tag.Tag": {
           "tag": "look_mist_mid"
+        },
+        "tween2d.Settle": {
+          "field": "transform2d.Position.y",
+          "toward": 239.99999999999994,
+          "rate": 0.04
         }
       }
     },
@@ -466,6 +516,11 @@
         },
         "tag.Tag": {
           "tag": "look_mist_near"
+        },
+        "tween2d.Settle": {
+          "field": "transform2d.Position.y",
+          "toward": 550.0,
+          "rate": 0.04
         }
       }
     },
@@ -589,6 +644,11 @@
         },
         "tag.Tag": {
           "tag": "look_foreground"
+        },
+        "tween2d.Settle": {
+          "field": "transform2d.Position.y",
+          "toward": 675.0,
+          "rate": 0.04
         }
       }
     },
@@ -874,7 +934,8 @@
           "height": 240,
           "fill": true,
           "layers": [
-            "ground"
+            "ground",
+            "back"
           ],
           "lasting": true
         },
@@ -899,7 +960,8 @@
           "height": 280,
           "fill": false,
           "layers": [
-            "ground"
+            "ground",
+            "back"
           ],
           "lasting": true
         },
@@ -10632,410 +10694,260 @@
       }
     },
     {
-      "name": "looks_settle_soon",
+      "name": "ground_level",
       "components": {
-        "rules.Press": {
-          "start": "planet_landed",
-          "action": "looks_settle",
-          "value": 1,
-          "delay": 16,
-          "ticks": 2
+        "transform2d.Position": {
+          "x": 600,
+          "y": -984
+        },
+        "tag.Tag": {
+          "tag": "ground_level"
+        },
+        "terrain2d.Settle": {
+          "layers": [
+            "back"
+          ],
+          "reach": 6000
         }
       }
     },
     {
-      "name": "look_ridge_here",
+      "name": "ground_level_x",
       "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_ridge",
-          "field": "sprite2d.Parallax.from_here",
-          "value": 1
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "hero",
+          "target": "transform2d.Position.x",
+          "onto": "ground_level",
+          "low": -1000000,
+          "high": 1000000,
+          "out_low": -1000000,
+          "out_high": 1000000,
+          "power": 1
         }
       }
     },
     {
-      "name": "look_ridge_at",
+      "name": "ground_level_again",
       "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_ridge",
-          "field": "transform2d.Position.y",
-          "value": -500.0
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "hero",
+          "target": "terrain2d.Settle.settled",
+          "onto": "ground_level",
+          "low": -1000000,
+          "high": 1000000,
+          "out_low": 0,
+          "out_high": 0,
+          "power": 1
         }
       }
     },
     {
-      "name": "look_ridge_again",
+      "name": "look_foreground_fades",
       "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_ridge",
-          "field": "sprite2d.Parallax.started",
-          "value": 0
+        "bind.Bind": {
+          "source": "terrain2d.Clearance.distance",
+          "from": "hero",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "look_foreground",
+          "low": 150,
+          "high": 460,
+          "out_low": 255,
+          "out_high": 0,
+          "power": 1
         }
       }
     },
     {
-      "name": "look_ridge_skirt_here",
+      "name": "look_ridge_follows",
       "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_ridge_skirt",
-          "field": "sprite2d.Parallax.from_here",
-          "value": 1
+        "bind.Bind": {
+          "source": "transform2d.Position.y",
+          "from": "ground_level",
+          "target": "tween2d.Settle.toward",
+          "onto": "look_ridge",
+          "low": -99400,
+          "high": 100600,
+          "out_low": -12440.0,
+          "out_high": 11560.0,
+          "power": 1
         }
       }
     },
     {
-      "name": "look_ridge_skirt_at",
+      "name": "look_ridge_skirt_follows",
       "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_ridge_skirt",
-          "field": "transform2d.Position.y",
-          "value": 3298.0
+        "bind.Bind": {
+          "source": "transform2d.Position.y",
+          "from": "ground_level",
+          "target": "tween2d.Settle.toward",
+          "onto": "look_ridge_skirt",
+          "low": -99400,
+          "high": 100600,
+          "out_low": -8642.0,
+          "out_high": 15358.0,
+          "power": 1
         }
       }
     },
     {
-      "name": "look_ridge_skirt_again",
+      "name": "look_far_follows",
       "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_ridge_skirt",
-          "field": "sprite2d.Parallax.started",
-          "value": 0
+        "bind.Bind": {
+          "source": "transform2d.Position.y",
+          "from": "ground_level",
+          "target": "tween2d.Settle.toward",
+          "onto": "look_far",
+          "low": -99400,
+          "high": 100600,
+          "out_low": -30350.0,
+          "out_high": 29650.0,
+          "power": 1
         }
       }
     },
     {
-      "name": "look_far_here",
+      "name": "look_far_skirt_follows",
       "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_far",
-          "field": "sprite2d.Parallax.from_here",
-          "value": 1
+        "bind.Bind": {
+          "source": "transform2d.Position.y",
+          "from": "ground_level",
+          "target": "tween2d.Settle.toward",
+          "onto": "look_far_skirt",
+          "low": -99400,
+          "high": 100600,
+          "out_low": -26552.0,
+          "out_high": 33448.0,
+          "power": 1
         }
       }
     },
     {
-      "name": "look_far_at",
+      "name": "look_mid_follows",
       "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_far",
-          "field": "transform2d.Position.y",
-          "value": -500.0
+        "bind.Bind": {
+          "source": "transform2d.Position.y",
+          "from": "ground_level",
+          "target": "tween2d.Settle.toward",
+          "onto": "look_mid",
+          "low": -99400,
+          "high": 100600,
+          "out_low": -55225.0,
+          "out_high": 54775.0,
+          "power": 1
         }
       }
     },
     {
-      "name": "look_far_again",
+      "name": "look_mid_skirt_follows",
       "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_far",
-          "field": "sprite2d.Parallax.started",
-          "value": 0
+        "bind.Bind": {
+          "source": "transform2d.Position.y",
+          "from": "ground_level",
+          "target": "tween2d.Settle.toward",
+          "onto": "look_mid_skirt",
+          "low": -99400,
+          "high": 100600,
+          "out_low": -51427.0,
+          "out_high": 58573.0,
+          "power": 1
         }
       }
     },
     {
-      "name": "look_far_skirt_here",
+      "name": "look_near_follows",
       "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_far_skirt",
-          "field": "sprite2d.Parallax.from_here",
-          "value": 1
+        "bind.Bind": {
+          "source": "transform2d.Position.y",
+          "from": "ground_level",
+          "target": "tween2d.Settle.toward",
+          "onto": "look_near",
+          "low": -99400,
+          "high": 100600,
+          "out_low": -78110.0,
+          "out_high": 77890.0,
+          "power": 1
         }
       }
     },
     {
-      "name": "look_far_skirt_at",
+      "name": "look_near_skirt_follows",
       "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_far_skirt",
-          "field": "transform2d.Position.y",
-          "value": 3298.0
+        "bind.Bind": {
+          "source": "transform2d.Position.y",
+          "from": "ground_level",
+          "target": "tween2d.Settle.toward",
+          "onto": "look_near_skirt",
+          "low": -99400,
+          "high": 100600,
+          "out_low": -74312.0,
+          "out_high": 81688.0,
+          "power": 1
         }
       }
     },
     {
-      "name": "look_far_skirt_again",
+      "name": "look_mist_far_follows",
       "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_far_skirt",
-          "field": "sprite2d.Parallax.started",
-          "value": 0
+        "bind.Bind": {
+          "source": "transform2d.Position.y",
+          "from": "ground_level",
+          "target": "tween2d.Settle.toward",
+          "onto": "look_mist_far",
+          "low": -99400,
+          "high": 100600,
+          "out_low": -19920.0,
+          "out_high": 20080.0,
+          "power": 1
         }
       }
     },
     {
-      "name": "look_mid_here",
+      "name": "look_mist_mid_follows",
       "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_mid",
-          "field": "sprite2d.Parallax.from_here",
-          "value": 1
+        "bind.Bind": {
+          "source": "transform2d.Position.y",
+          "from": "ground_level",
+          "target": "tween2d.Settle.toward",
+          "onto": "look_mist_mid",
+          "low": -99400,
+          "high": 100600,
+          "out_low": -41760.0,
+          "out_high": 42240.0,
+          "power": 1
         }
       }
     },
     {
-      "name": "look_mid_at",
+      "name": "look_mist_near_follows",
       "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_mid",
-          "field": "transform2d.Position.y",
-          "value": -500.0
+        "bind.Bind": {
+          "source": "transform2d.Position.y",
+          "from": "ground_level",
+          "target": "tween2d.Settle.toward",
+          "onto": "look_mist_near",
+          "low": -99400,
+          "high": 100600,
+          "out_low": -89450.0,
+          "out_high": 90550.0,
+          "power": 1
         }
       }
     },
     {
-      "name": "look_mid_again",
+      "name": "look_foreground_follows",
       "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_mid",
-          "field": "sprite2d.Parallax.started",
-          "value": 0
-        }
-      }
-    },
-    {
-      "name": "look_mid_skirt_here",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_mid_skirt",
-          "field": "sprite2d.Parallax.from_here",
-          "value": 1
-        }
-      }
-    },
-    {
-      "name": "look_mid_skirt_at",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_mid_skirt",
-          "field": "transform2d.Position.y",
-          "value": 3298.0
-        }
-      }
-    },
-    {
-      "name": "look_mid_skirt_again",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_mid_skirt",
-          "field": "sprite2d.Parallax.started",
-          "value": 0
-        }
-      }
-    },
-    {
-      "name": "look_near_here",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_near",
-          "field": "sprite2d.Parallax.from_here",
-          "value": 1
-        }
-      }
-    },
-    {
-      "name": "look_near_at",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_near",
-          "field": "transform2d.Position.y",
-          "value": -500.0
-        }
-      }
-    },
-    {
-      "name": "look_near_again",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_near",
-          "field": "sprite2d.Parallax.started",
-          "value": 0
-        }
-      }
-    },
-    {
-      "name": "look_near_skirt_here",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_near_skirt",
-          "field": "sprite2d.Parallax.from_here",
-          "value": 1
-        }
-      }
-    },
-    {
-      "name": "look_near_skirt_at",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_near_skirt",
-          "field": "transform2d.Position.y",
-          "value": 3298.0
-        }
-      }
-    },
-    {
-      "name": "look_near_skirt_again",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_near_skirt",
-          "field": "sprite2d.Parallax.started",
-          "value": 0
-        }
-      }
-    },
-    {
-      "name": "look_mist_far_here",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_mist_far",
-          "field": "sprite2d.Parallax.from_here",
-          "value": 1
-        }
-      }
-    },
-    {
-      "name": "look_mist_far_at",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_mist_far",
-          "field": "transform2d.Position.y",
-          "value": -20.0
-        }
-      }
-    },
-    {
-      "name": "look_mist_far_again",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_mist_far",
-          "field": "sprite2d.Parallax.started",
-          "value": 0
-        }
-      }
-    },
-    {
-      "name": "look_mist_mid_here",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_mist_mid",
-          "field": "sprite2d.Parallax.from_here",
-          "value": 1
-        }
-      }
-    },
-    {
-      "name": "look_mist_mid_at",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_mist_mid",
-          "field": "transform2d.Position.y",
-          "value": 30.0
-        }
-      }
-    },
-    {
-      "name": "look_mist_mid_again",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_mist_mid",
-          "field": "sprite2d.Parallax.started",
-          "value": 0
-        }
-      }
-    },
-    {
-      "name": "look_mist_near_here",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_mist_near",
-          "field": "sprite2d.Parallax.from_here",
-          "value": 1
-        }
-      }
-    },
-    {
-      "name": "look_mist_near_at",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_mist_near",
-          "field": "transform2d.Position.y",
-          "value": 100.0
-        }
-      }
-    },
-    {
-      "name": "look_mist_near_again",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_mist_near",
-          "field": "sprite2d.Parallax.started",
-          "value": 0
-        }
-      }
-    },
-    {
-      "name": "look_foreground_here",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_foreground",
-          "field": "sprite2d.Parallax.from_here",
-          "value": 1
-        }
-      }
-    },
-    {
-      "name": "look_foreground_at",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_foreground",
-          "field": "transform2d.Position.y",
-          "value": 0.0
-        }
-      }
-    },
-    {
-      "name": "look_foreground_again",
-      "components": {
-        "rules.OnAction": {
-          "action": "looks_settle",
-          "source": "look_foreground",
-          "field": "sprite2d.Parallax.started",
-          "value": 0
+        "bind.Bind": {
+          "source": "transform2d.Position.y",
+          "from": "ground_level",
+          "target": "tween2d.Settle.toward",
+          "onto": "look_foreground",
+          "low": -99400,
+          "high": 100600,
+          "out_low": -134325.0,
+          "out_high": 135675.0,
+          "power": 1
         }
       }
     },

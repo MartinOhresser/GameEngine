@@ -3399,26 +3399,33 @@ def look_scenery(ground_y, biome):
     return made
 
 
-def look_settles(biome):
-    """Once he is down (planet_landed), the planes of a look are put back where they go around
-    the camera, wherever the ground is: they were placed for a ground at GROUND_Y, and down in a
-    valley the far ones stood high on the screen (Martin: dark wedges in the sky). Each counts
-    the camera's moves from there on (sprite2d.Parallax.from_here); after a cave, under the dark."""
-    # A little after he is down: the camera, which follows him from the fall, has caught up.
-    made = [{"name": "looks_settle_soon", "components": {"rules.Press": {
-        "start": "planet_landed", "action": "looks_settle", "value": 1, "delay": 16,
-        "ticks": 2}}}]
-    camera_y = GROUND_Y - 100
+def look_follows_ground(biome):
+    """The planes of a look follow the level of the ground where he is (Martin: down a valley,
+    the planes stood far above the real ground): a probe (ground_level) stands on the top of the
+    back wall under him (never dug, no caves: the land's own line), settled again every tick;
+    each plane is where it would be if the ground were at that level (placed for GROUND_Y, moved
+    by its parallax times the difference), catching up slowly (tween2d.Settle). The foreground
+    fades out as he rises above the ground (gone over the trees: its edge never seen)."""
+    made = [
+        entity("ground_level", LANDING_X, SURFACE_SEARCH, {
+            "tag.Tag": {"tag": "ground_level"},
+            "terrain2d.Settle": {"layers": ["back"], "reach": 6000}}),
+        bind("ground_level_x", "hero", "transform2d.Position.x", "transform2d.Position.x",
+             -1000000, 1000000, -1000000, 1000000, 1, onto="ground_level"),
+        bind("ground_level_again", "hero", "transform2d.Position.x",
+             "terrain2d.Settle.settled", -1000000, 1000000, 0, 0, 1, onto="ground_level"),
+        bind("look_foreground_fades", "hero", "terrain2d.Clearance.distance",
+             "sprite2d.Sprite.alpha", 150, 460, 255, 0, 1, onto="look_foreground")]
+    span = 100000
     for item in look_scenery(GROUND_Y, biome):
         parallax = item["components"].get("sprite2d.Parallax")
         if parallax is None or parallax.get("from_here"):
             continue
-        name = item["name"]
-        item_y = item["components"]["transform2d.Position"]["y"]
-        made += [on(f"{name}_here", "looks_settle", name, "sprite2d.Parallax.from_here", 1),
-                 on(f"{name}_at", "looks_settle", name, "transform2d.Position.y",
-                    round(item_y - camera_y * parallax["y"], 2)),
-                 on(f"{name}_again", "looks_settle", name, "sprite2d.Parallax.started", 0)]
+        y, depth = item["components"]["transform2d.Position"]["y"], parallax["y"]
+        made.append(bind(f"{item['name']}_follows", "ground_level", "transform2d.Position.y",
+                         "tween2d.Settle.toward", GROUND_Y - span, GROUND_Y + span,
+                         round(y - depth * span, 2), round(y + depth * span, 2), 1,
+                         onto=item["name"]))
     return made
 
 
@@ -3449,6 +3456,12 @@ def scenery(ground_y, biome=None, landing=False):
         for item in looked:
             if "sprite2d.Sprite" in item["components"]:
                 item["components"].setdefault("tag.Tag", {"tag": item["name"]})
+            parallax = item["components"].get("sprite2d.Parallax")
+            if parallax is not None and not parallax.get("from_here"):
+                # Its height follows the ground's level (look_follows_ground), slowly.
+                item["components"]["tween2d.Settle"] = {
+                    "field": "transform2d.Position.y",
+                    "toward": item["components"]["transform2d.Position"]["y"], "rate": 0.04}
         return looked + lively
     made = scenery_planes(ground_y)
     if biome is None:
@@ -6692,7 +6705,6 @@ for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
     if _action not in ACTIONS:
         ACTIONS.append(_action)
 ACTIONS += ["lands", "leaves", "first_blue", "blue_calls", "to_space", "planet_landed",
-            "looks_settle",
             "planet_left", "to_voyage", "flies_away", "planet_nears", "planet_blue_nears", "planet_entry",
             "turning", "turn_pick", "land_pick", "burns", "cools", "cave_near", "cave_far",
             "goes_right", "goes_left", "exit_right", "exit_left", "cave_left", "launched",
@@ -6718,7 +6730,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
 TAGS += ["green", "green_bubble"]
 TAGS += ["blue", "blue_bubble", "observatory", "blue_guide", SPACE_FIELD_TAG, "planet_t",
          "planet_near_t", "orbit_zone", "planet_left_watch", "first_planet", "air",
-         "planet_ground", "ground", "ground_back", "planet_things", "planet_buried", "planet_buried_deep",
+         "planet_ground", "ground", "ground_back", "planet_things", "planet_buried", "planet_buried_deep", "ground_level",
          "planet_crossroads",
          "things_far", "things_mid", "things_near", "planet_flora", "planet_vents",
          "planet_mines", "planet_pools", "planet_way", "cave_dark", "cave_exit",
@@ -6904,8 +6916,9 @@ def cave_base(x=None, y=None, name=None):
     width = CROSS_SIZE + 80
     made = []
     for kind, offset, height, fill in (("floor", 130, 240, True), ("room", -150, 280, False)):
+        # The back wall too (Martin: a cave seemed in the ground, the back wall round it).
         components = {"terrain2d.Shape": {"width": width, "height": height, "fill": fill,
-                                          "layers": ["ground"], "lasting": True},
+                                          "layers": ["ground", "back"], "lasting": True},
                       "terrain2d.Settle": {"layers": ["ground"], "reach": 8000,
                                            "offset_y": offset}}
         if name is None:
@@ -7508,7 +7521,7 @@ def planet_scene(biome, landing):
             [hero, camera_made] + hero_clips() + hero_trail() + kit + inventory() + jump_hole() +
             death() + reserves(matter=80, carbon=80) + pause_menu() + walks_again(landing) +
             leaves_planet() + blue_points_up() + look_light(biome) +
-            look_leaves(biome) + (look_settles(biome) if biome in BIOME_LOOKS else []))
+            look_leaves(biome) + (look_follows_ground(biome) if biome in BIOME_LOOKS else []))
 
 
 def blue_points_up():
