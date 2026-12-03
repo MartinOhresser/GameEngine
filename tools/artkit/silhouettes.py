@@ -264,7 +264,7 @@ def mist_picture(seed, width, height, density):
     return Image.fromarray(picture, "RGBA")
 
 
-def foreground_mask(seed, width, height, supersample=2, pad=0):
+def foreground_mask(seed, width, height, supersample=2, pad=0, leafy=True):
     """What hangs and grows between the camera and the hero: branches from the top, tall grass
     and ferns at the bottom. Black, blurred a little (too close to be in focus). A band that
     repeats sideways, with an empty middle. A mask: the caller tints it. With pad, the picture
@@ -284,7 +284,7 @@ def foreground_mask(seed, width, height, supersample=2, pad=0):
                 tapered_segment(draw, x + shift, -20, x + shift, start, 22 * supersample,
                                 18 * supersample)
             branch(draw, sub, x + shift, start, math.pi / 2 + sub.normal(0, 0.4), reach,
-                   18 * supersample, 2, True)
+                   18 * supersample, 2, leafy)
     for _ in range(9):  # clumps of tall grass at the bottom
         x = rng.uniform(0, big_w)
         for blade in range(40):
@@ -325,3 +325,131 @@ def leaf_frames(size, supersample, colour):
                          tip[1] - length * 0.18 * math.sin(angle))], fill=255, width=s)
         frames.append(tinted(reduce(mask, (size, size)), colour))
     return frames
+
+
+def spire(draw, rng, x, ground, height, width):
+    """A needle of rock (a stalagmite, a hoodoo): wide at its foot, its sides ragged."""
+    steps = 12
+    left, right = [], []
+    for step in range(steps + 1):
+        t = step / steps
+        half = width / 2 * (1 - t) ** 0.8 + width * 0.03
+        y = ground - height * t
+        left.append((x - half + rng.normal(0, width * 0.05), y))
+        right.append((x + half + rng.normal(0, width * 0.05), y))
+    draw.polygon([(x - width * 0.7, ground + 4)] + left + right[::-1] +
+                 [(x + width * 0.7, ground + 4)], fill=255)
+
+
+def boulder(draw, rng, x, ground, height, width):
+    """A heap of round stones on the ground."""
+    for _ in range(int(rng.integers(2, 5))):
+        r = rng.uniform(0.35, 0.6) * width / 2
+        cx = x + rng.uniform(-width / 3, width / 3)
+        cy = ground - r * rng.uniform(0.3, 0.9) * height / width * 2
+        draw.ellipse((cx - r, cy - r * height / width * 1.6, cx + r, ground + 4), fill=255)
+
+
+def cone(draw, rng, x, ground, height, width):
+    """A volcano: a steep cone, its top cut by a crater."""
+    top = ground - height
+    crater = width * 0.12
+    points = [(x - width / 2, ground + 4)]
+    for step in range(1, 10):
+        t = step / 10
+        points.append((x - width / 2 + (width / 2 - crater) * t ** 0.7 + rng.normal(0, 3),
+                       ground - height * t))
+    points += [(x - crater, top), (x - crater * 0.4, top + height * 0.04),
+               (x + crater * 0.4, top + height * 0.04), (x + crater, top)]
+    for step in range(9, 0, -1):
+        t = step / 10
+        points.append((x + width / 2 - (width / 2 - crater) * t ** 0.7 + rng.normal(0, 3),
+                       ground - height * t))
+    points.append((x + width / 2, ground + 4))
+    draw.polygon(points, fill=255)
+
+
+def reeds(draw, rng, x, ground, height, width):
+    """A clump of tall reeds and grasses, some with a seed head."""
+    for _ in range(int(rng.integers(10, 18))):
+        bx = x + rng.normal(0, width / 4)
+        tall = height * rng.uniform(0.5, 1.0)
+        lean = rng.normal(0, tall * 0.12)
+        draw.polygon([(bx - width * 0.025, ground + 4), (bx + lean, ground - tall),
+                      (bx + width * 0.025, ground + 4)], fill=255)
+        if rng.random() < 0.35:
+            draw.ellipse((bx + lean - width * 0.03, ground - tall - height * 0.05,
+                          bx + lean + width * 0.03, ground - tall + height * 0.08), fill=255)
+
+
+def shards(draw, rng, x, ground, height, width):
+    """A cluster of crystals: long shards leaning out from one foot."""
+    for _ in range(int(rng.integers(4, 7))):
+        angle = -math.pi / 2 + rng.normal(0, 0.45)
+        tall = height * rng.uniform(0.45, 1.0)
+        thick = width * rng.uniform(0.08, 0.16)
+        tx, ty = x + math.cos(angle) * tall, ground + math.sin(angle) * tall
+        nx, ny = -math.sin(angle) * thick, math.cos(angle) * thick
+        draw.polygon([(x + nx, ground + ny + 4), (tx + nx * 0.6, ty + ny * 0.6), (tx, ty - 2),
+                      (tx - nx * 0.6, ty - ny * 0.6), (x - nx, ground - ny + 4)], fill=255)
+
+
+def headframe(draw, rng, x, ground, height, width):
+    """The tower over a mine shaft: two legs, braces, a wheel on top."""
+    top = ground - height
+    for side in (-1, 1):
+        tapered_segment(draw, x + side * width / 2, ground + 4, x + side * width * 0.15,
+                        top + height * 0.1, width * 0.06, width * 0.04)
+    for t in (0.25, 0.5, 0.75):
+        y = lerp(ground, top + height * 0.1, t)
+        half = lerp(width / 2, width * 0.15, t)
+        tapered_segment(draw, x - half, y, x + half, y, width * 0.03, width * 0.03)
+        tapered_segment(draw, x - half, y, x + half * 0.8, y - height * 0.22, width * 0.02,
+                        width * 0.02)
+    r = width * 0.22
+    draw.ellipse((x - r, top - r * 0.6, x + r, top + r * 1.4), outline=255,
+                 width=max(2, int(width * 0.04)))
+
+
+GROWERS = {
+    "leafy": lambda d, r, x, g, h, w: tree(d, r, x, g, h, w, True),
+    "bare": lambda d, r, x, g, h, w: tree(d, r, x, g, h, w, False),
+    "conifer": conifer, "palm": palm, "spire": spire, "boulder": boulder, "cone": cone,
+    "reeds": reeds, "shards": shards, "headframe": headframe,
+}
+
+
+def band(seed, width, height, ground_level, hill, things, supersample=2, sharp=0.0, grass=0):
+    """The mask of a band of land that repeats sideways: a ground line that rises and falls by
+    hill (with sharp, peaks rather than round hills), and things standing on it: (kind of
+    GROWERS, how many, how tall, how wide). All one shape, drawn big and reduced."""
+    rng = np.random.default_rng(seed)
+    big_w, big_h = width * supersample, height * supersample
+    mask = Image.new("L", (big_w, big_h), 0)
+    draw = ImageDraw.Draw(mask)
+    line = periodic_noise(rng, big_w, [(1, 1.0), (3, 0.5), (7, 0.25), (17, 0.1)])
+    if sharp > 0:
+        peaks = 1 - np.abs(periodic_noise(rng, big_w, [(4, 1.0), (9, 0.4), (23, 0.15)]))
+        line = line * (1 - sharp) - peaks * sharp * 1.6
+    ground = ground_level * supersample + line * hill * supersample
+    draw.polygon([(0, big_h)] + [(x, ground[x]) for x in range(0, big_w, 4)] +
+                 [(big_w - 1, ground[-1]), (big_w, big_h)], fill=255)
+    for kind, count, tall, wide in things:
+        for _ in range(count):
+            x = rng.uniform(0, big_w)
+            h = tall * supersample * rng.uniform(0.7, 1.2)
+            w = wide * supersample * rng.uniform(0.7, 1.3)
+            for shift in (-big_w, 0, big_w):  # seamless: the parts that stick out come back
+                sub = np.random.default_rng(int(x * 1000) + seed)
+                g = ground[int(x) % big_w] + 6 * supersample
+                GROWERS[kind](draw, sub, x + shift, g, h, w)
+    if grass:
+        for x in range(0, big_w, 3):
+            if rng.random() < 0.55:
+                g = ground[x] + 2
+                blade = rng.uniform(4, grass) * supersample
+                lean = rng.normal(0, blade * 0.35)
+                for shift in (-big_w, 0, big_w):
+                    draw.polygon([(x + shift - 2, g), (x + shift + lean, g - blade),
+                                  (x + shift + 2, g)], fill=255)
+    return reduce(mask, (width, height))

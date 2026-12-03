@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "lakes_foreground",
+  "image": "lakes_foreground.png",
+  "cell_width": 2048,
+  "cell_height": 1240,
+  "filter": "linear"
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "plain_foreground",
+  "image": "plain_foreground.png",
+  "cell_width": 2048,
+  "cell_height": 1240,
+  "filter": "linear"
+}
