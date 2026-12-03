@@ -3421,11 +3421,30 @@ def look_settles(biome):
         bind("look_foreground_fades", "hero", "terrain2d.Clearance.distance",
              "sprite2d.Sprite.alpha", 150, 460, 255, 0, 1, onto="look_foreground")]
     camera_y = GROUND_Y - 100
+    # The near planes (trees, mists) keep their ground at the level of his: their curves follow
+    # the land's as he goes (Martin), fast enough to be seen as their shape, not as a movement.
+    # A probe stands on the top of the back wall under him (never dug: the land's line).
+    made += [
+        entity("ground_level", LANDING_X, SURFACE_SEARCH, {
+            "tag.Tag": {"tag": "ground_level"},
+            "terrain2d.Settle": {"layers": ["back"], "reach": 6000}}),
+        bind("ground_level_x", "hero", "transform2d.Position.x", "transform2d.Position.x",
+             -1000000, 1000000, -1000000, 1000000, 1, onto="ground_level"),
+        bind("ground_level_again", "hero", "transform2d.Position.x",
+             "terrain2d.Settle.settled", -1000000, 1000000, 0, 0, 1, onto="ground_level")]
+    span = 100000
     for item in look_scenery(GROUND_Y, biome):
         parallax = item["components"].get("sprite2d.Parallax")
         if parallax is None or parallax.get("from_here"):
             continue
         name = item["name"]
+        if name in LOOK_FOLLOWERS:
+            y, depth = item["components"]["transform2d.Position"]["y"], parallax["y"]
+            made.append(bind(f"{name}_follows", "ground_level", "transform2d.Position.y",
+                             "tween2d.Settle.toward", GROUND_Y - span, GROUND_Y + span,
+                             round(y - depth * span, 2), round(y + depth * span, 2), 1,
+                             onto=name))
+            continue
         item_y = item["components"]["transform2d.Position"]["y"]
         made += [on(f"{name}_here", "looks_settle", name, "sprite2d.Parallax.from_here", 1),
                  on(f"{name}_at", "looks_settle", name, "transform2d.Position.y",
@@ -3434,6 +3453,9 @@ def look_settles(biome):
     return made
 
 
+# The planes whose ground follows his (look_settles); the ridge, the far mountains, stay.
+LOOK_FOLLOWERS = {"look_far", "look_far_skirt", "look_mid", "look_mid_skirt", "look_mist_far",
+                  "look_mist_mid", "look_mist_near"}
 NEAR_CELL = (360, 720)  # a thing of a look's near plane: its picture, in pixels and world units
 NEAR_FRAMES = 8
 
@@ -3518,6 +3540,10 @@ def scenery(ground_y, biome=None, landing=False):
         for item in looked:
             if "sprite2d.Sprite" in item["components"]:
                 item["components"].setdefault("tag.Tag", {"tag": item["name"]})
+            if item["name"] in LOOK_FOLLOWERS:
+                item["components"]["tween2d.Settle"] = {
+                    "field": "transform2d.Position.y",
+                    "toward": item["components"]["transform2d.Position"]["y"], "rate": 0.3}
         return looked + lively
     made = scenery_planes(ground_y)
     if biome is None:
@@ -6787,7 +6813,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
 TAGS += ["green", "green_bubble"]
 TAGS += ["blue", "blue_bubble", "observatory", "blue_guide", SPACE_FIELD_TAG, "planet_t",
          "planet_near_t", "orbit_zone", "planet_left_watch", "first_planet", "air",
-         "planet_ground", "ground", "ground_back", "planet_things", "planet_buried", "planet_buried_deep", "out_right_watch", "out_left_watch",
+         "planet_ground", "ground", "ground_back", "planet_things", "planet_buried", "planet_buried_deep", "ground_level", "out_right_watch", "out_left_watch",
          "planet_crossroads",
          "things_far", "things_mid", "things_near", "planet_flora", "planet_vents",
          "planet_mines", "planet_pools", "planet_way", "cave_dark", "cave_exit",
@@ -6972,9 +6998,11 @@ def cave_base(x=None, y=None, name=None):
     half over a slope nor half in one."""
     width = CROSS_SIZE + 80
     made = []
-    for kind, offset, height, fill in (("floor", 130, 240, True), ("room", -150, 280, False)):
+    # (The floor deep and wide: on a slope, never half over the drop, Martin.)
+    for kind, offset, height, fill, wide in (("floor", 360, 700, True, width + 100),
+                                             ("room", -150, 280, False, width)):
         # The back wall too (Martin: a cave seemed in the ground, the back wall round it).
-        components = {"terrain2d.Shape": {"width": width, "height": height, "fill": fill,
+        components = {"terrain2d.Shape": {"width": wide, "height": height, "fill": fill,
                                           "layers": ["ground", "back"], "lasting": True},
                       "terrain2d.Settle": {"layers": ["ground"], "reach": 8000,
                                            "offset_y": offset}}

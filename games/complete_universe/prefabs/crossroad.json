@@ -39,8 +39,8 @@
           "y": 0
         },
         "terrain2d.Shape": {
-          "width": 380,
-          "height": 240,
+          "width": 480,
+          "height": 700,
           "fill": true,
           "layers": [
             "ground",
@@ -53,7 +53,7 @@
             "ground"
           ],
           "reach": 8000,
-          "offset_y": 130
+          "offset_y": 360
         }
       }
     },
