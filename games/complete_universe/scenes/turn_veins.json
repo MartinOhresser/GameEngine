@@ -9708,6 +9708,18 @@
       }
     },
     {
+      "name": "to_voyage_soon",
+      "components": {
+        "rules.Press": {
+          "start": "planet_left",
+          "action": "to_voyage",
+          "value": 1,
+          "delay": 75,
+          "ticks": 2
+        }
+      }
+    },
+    {
       "name": "to_voyage",
       "components": {
         "transform2d.Position": {
@@ -9717,7 +9729,7 @@
         "scene_switch.GoToScene": {
           "scene": "voyage",
           "use_action": true,
-          "action": "planet_left"
+          "action": "to_voyage"
         }
       }
     },

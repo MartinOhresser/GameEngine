@@ -598,7 +598,8 @@
           "t0": 335,
           "v0": 0,
           "t1": 462,
-          "v1": 255
+          "v1": 255,
+          "let_go": true
         }
       }
     },
@@ -613,7 +614,8 @@
           "t0": 335,
           "v0": 0,
           "t1": 462,
-          "v1": 70
+          "v1": 70,
+          "let_go": true
         }
       }
     },
@@ -628,7 +630,8 @@
           "t0": 335,
           "v0": 0,
           "t1": 462,
-          "v1": 60
+          "v1": 60,
+          "let_go": true
         }
       }
     },
@@ -643,7 +646,8 @@
           "t0": 335,
           "v0": 0,
           "t1": 462,
-          "v1": 255
+          "v1": 255,
+          "let_go": true
         }
       }
     },
@@ -658,7 +662,8 @@
           "t0": 335,
           "v0": 0,
           "t1": 462,
-          "v1": 255
+          "v1": 255,
+          "let_go": true
         }
       }
     },
@@ -673,7 +678,8 @@
           "t0": 335,
           "v0": 0,
           "t1": 462,
-          "v1": 255
+          "v1": 255,
+          "let_go": true
         }
       }
     },
@@ -688,7 +694,8 @@
           "t0": 335,
           "v0": 0,
           "t1": 462,
-          "v1": 255
+          "v1": 255,
+          "let_go": true
         }
       }
     },
@@ -703,7 +710,8 @@
           "t0": 335,
           "v0": 0,
           "t1": 462,
-          "v1": 255
+          "v1": 255,
+          "let_go": true
         }
       }
     },
@@ -1542,7 +1550,7 @@
         "scatter2d.Choice": {
           "scatter": "planet_flora",
           "prefab": "flora_dead",
-          "weight": 0.5,
+          "weight": 0.6666666666666666,
           "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 6,
@@ -1556,7 +1564,7 @@
         "scatter2d.Choice": {
           "scatter": "planet_flora",
           "prefab": "tree_dead",
-          "weight": 0.5,
+          "weight": 0.3333333333333333,
           "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 6,
@@ -10086,6 +10094,18 @@
       }
     },
     {
+      "name": "to_voyage_soon",
+      "components": {
+        "rules.Press": {
+          "start": "planet_left",
+          "action": "to_voyage",
+          "value": 1,
+          "delay": 75,
+          "ticks": 2
+        }
+      }
+    },
+    {
       "name": "to_voyage",
       "components": {
         "transform2d.Position": {
@@ -10095,7 +10115,7 @@
         "scene_switch.GoToScene": {
           "scene": "voyage",
           "use_action": true,
-          "action": "planet_left"
+          "action": "to_voyage"
         }
       }
     },
