@@ -471,6 +471,7 @@
       "ground_back",
       "planet_things",
       "planet_buried",
+      "planet_buried_deep",
       "planet_crossroads",
       "things_far",
       "things_mid",

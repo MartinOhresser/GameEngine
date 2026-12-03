@@ -3099,7 +3099,7 @@ def foot_colour(atlas):
 LOOK_PLANE_H = 1600  # the height of a plane's picture: tall, its tops never seen; its ground line,
 # then down past the view
 LOOK_PLANE_W = 2048
-LOOK_FRONT_PAD = 260  # the foreground's picture goes this far past the view, up and down
+LOOK_FRONT_PAD = 700  # the foreground's picture goes this far past the view, up and down
 LOOK_HERO_ON_SCREEN = 560  # in Lueur, where the hero's ground is on the screen (VIEW_H 720)
 BIOME_LOOKS = {
     # Lueur's forest at dusk, almost grey, a little green.
@@ -3293,7 +3293,7 @@ def look_pictures():
             save(tinted(mask, plane["colour"]), f"{biome}_{plane['name']}")
         if look["front"]:
             save(tinted(foreground_mask(31, LOOK_PLANE_W, VIEW_H + 2 * LOOK_FRONT_PAD, SUPER,
-                                        LOOK_FRONT_PAD, look["front"] == "leafy"),
+                                        LOOK_FRONT_PAD, look["front"] == "leafy", grass=False),
                         look["ink"]), f"{biome}_foreground")
 
 
@@ -3357,21 +3357,16 @@ def look_scenery(ground_y, biome):
             "green": g, "blue": b, "alpha": round(alpha * sun), "additive": True,
             "layer": LOOK_LAYERS["rays"], "unlit": True}, 0, 0.1,
             {"transform2d.Rotation": {"angle": angle}}))
-    # What hangs and grows between the camera and him (a look with a front): blurred. Up and down, it moves with the world (a jump goes by it), then slowly catches up with the
-    # camera (tween2d.Settle): never its edge seen (it is taller than the view), never glued to
-    # the screen (Martin). Sideways, faster than the world.
+    # What hangs between the camera and him (a look with a front), blurred: branches from the
+    # canopy over him, in the world (Martin: not following him into the sky or the ground), a
+    # little faster than it (nearer); put back over him once he is down (look_settles). Going
+    # down, they rise out of the view; its picture goes far up, its top never seen.
     made += [] if not look["front"] else [
-        entity("look_foreground", 0, camera_y, {
-            "tag.Tag": {"tag": "look_foreground"},
+        entity("look_foreground", 0, round(camera_y * 1.35, 2), {
             "sprite2d.Sprite": {"atlas": f"{biome}_foreground", "width": LOOK_PLANE_W,
                                 "height": VIEW_H + 2 * LOOK_FRONT_PAD,
                                 "layer": LOOK_LAYERS["foreground"], "unlit": True},
-            "sprite2d.Parallax": {"x": 1.35, "y": 1, "repeat_x": True},
-            "tween2d.Settle": {"field": "transform2d.Position.y", "toward": camera_y,
-                               "rate": 0.05}}),
-        bind("look_foreground_follows", "camera", "transform2d.Position.y",
-             "tween2d.Settle.toward", -100000, 100000, -100000, 100000, 1,
-             onto="look_foreground")]
+            "sprite2d.Parallax": {"x": 1.35, "y": 1.35, "repeat_x": True}})]
     if look["snow"]:
         made.append(entity("look_snow", 0, -460, {
             "follow2d.Follow": {"target": "camera", "offset_y": -460, "stiffness": 1},
@@ -3416,7 +3411,7 @@ def look_settles(biome):
     camera_y = GROUND_Y - 100
     for item in look_scenery(GROUND_Y, biome):
         parallax = item["components"].get("sprite2d.Parallax")
-        if parallax is None or parallax.get("from_here") or item["name"] == "look_foreground":
+        if parallax is None or parallax.get("from_here"):
             continue
         name = item["name"]
         item_y = item["components"]["transform2d.Position"]["y"]
@@ -6723,7 +6718,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
 TAGS += ["green", "green_bubble"]
 TAGS += ["blue", "blue_bubble", "observatory", "blue_guide", SPACE_FIELD_TAG, "planet_t",
          "planet_near_t", "orbit_zone", "planet_left_watch", "first_planet", "air",
-         "planet_ground", "ground", "ground_back", "planet_things", "planet_buried",
+         "planet_ground", "ground", "ground_back", "planet_things", "planet_buried", "planet_buried_deep",
          "planet_crossroads",
          "things_far", "things_mid", "things_near", "planet_flora", "planet_vents",
          "planet_mines", "planet_pools", "planet_way", "cave_dark", "cave_exit",
@@ -6788,6 +6783,7 @@ STRIP_TOP = -STRIP  # its top, in the sky (above the highest mountain)
 SURFACE_SEARCH = STRIP_TOP + 40
 PLANET_DEPTH = 2400  # how deep its ground goes under GROUND_Y
 DEEP_LOW, DEEP_HIGH = 600, 1700  # the white crystals and the blue ore: this deep under its top
+DEEPEST = 2300  # ... and, as many again, from DEEP_HIGH to this deep
 STRIP_BOTTOM = GROUND_Y + PLANET_DEPTH
 GROUND_REACH = 3200  # strips laid this far from him, across ...
 GROUND_FORGET = 4800  # ... and forgotten (with what was dug in them) beyond this
@@ -6799,6 +6795,7 @@ GROUND_WINDOW = 8192
 GROUND_SLIDE = 64
 THINGS_FIELD = "planet_things"  # ... of what lies on the ground
 BURIED_FIELD = "planet_buried"  # ... of what is in it
+DEEP_FIELD = "planet_buried_deep"  # ... and of what is deeper still
 
 # The biomes (D42): one per scene of a planet, between two turns. Each has its ground (the numbers
 # of its terrain2d.Terrain, in cells of 8 units) and how often a turn (or a landing) leads to it.
@@ -6894,6 +6891,8 @@ def crossroad():
     return to_image(rgb, alpha)
 
 
+CAVE_SEEN_Y = 260  # a cave stops the screen only when it is about as high as he is: in the view
+# (Martin: the screen stopped for a cave out of sight, far below or above him)
 CAVE_MARGIN = 0  # a cave stops the screen at its middle: half of it seen, at the edge, a way
 # into the rock (Martin, 2 December 2026)
 
@@ -6927,7 +6926,7 @@ def crossroad_prefab():
                             "height": CROSS_SIZE * 0.85, "layer": LAYERS["hero"] - 2,
                             "pivot_y": 1.0, "red": 140, "green": 140, "blue": 146},
         # Only beside it: far under it (in a tunnel, a cave of the ground), the screen goes on.
-        "camera2d.CameraStop": {"reach": 1400, "margin": CAVE_MARGIN, "reach_y": 700},
+        "camera2d.CameraStop": {"reach": 1400, "margin": CAVE_MARGIN, "reach_y": CAVE_SEEN_Y},
         "terrain2d.Settle": {"layers": ["ground"], "reach": 8000, "offset_y": 16,
                              "keep": True, "fall": THING_FALL},
         "scatter2d.Placed": {"room": CROSS_ROOM}},
@@ -7173,7 +7172,16 @@ def planet_ground(biome):
     made += [choice(name, BURIED_FIELD, prefab, weight, room=20,
                     field="terrain2d.Settle.offset_y", low=low, high=high)
              for name, prefab, weight, low, high in buried_kinds]
-    return made + [seeded(THINGS_FIELD, 1), seeded(BURIED_FIELD, 2)]
+    # And as many again further down, to the bottom of its ground (Martin: going down, fewer
+    # and fewer, then none at all).
+    deep_kinds = [(name, prefab, weight, max(low, DEEP_HIGH), DEEPEST)
+                  for name, prefab, weight, low, high in buried_kinds if high >= DEEP_LOW]
+    made += [field_of(DEEP_FIELD, 50, GROUND_REACH - 600, GROUND_FORGET, 0.4, PLANET_SEED + 4,
+                      1, SURFACE_SEARCH, flat=True)]
+    made += [choice(f"{name}_deep", DEEP_FIELD, prefab, weight, room=20,
+                    field="terrain2d.Settle.offset_y", low=low, high=high)
+             for name, prefab, weight, low, high in deep_kinds]
+    return made + [seeded(THINGS_FIELD, 1), seeded(BURIED_FIELD, 2), seeded(DEEP_FIELD, 4)]
 
 
 def crossroads():
@@ -7259,7 +7267,7 @@ def turn_in():
             "sprite2d.Sprite": {"atlas": "crossroad", "width": CROSS_SIZE,
                                 "height": CROSS_SIZE * 0.85, "layer": LAYERS["hero"] - 2,
                                 "pivot_y": 1.0, "red": 140, "green": 140, "blue": 146},
-            "camera2d.CameraStop": {"reach": 1400, "margin": CAVE_MARGIN},
+            "camera2d.CameraStop": {"reach": 1400, "margin": CAVE_MARGIN, "reach_y": CAVE_SEEN_Y},
             "terrain2d.Settle": {"layers": ["ground"], "reach": 8000, "offset_y": 16,
                                  "keep": True}}),
         *cave_base(LANDING_X, TURN_IN_Y, "cave_exit"),
