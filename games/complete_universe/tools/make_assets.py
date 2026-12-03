@@ -3200,14 +3200,15 @@ BIOME_LOOKS.update({
         sparks=(196, 240, 230)),
     # Fire: cones on the horizon, ash in a red-brown sky, embers rising.
     "volcanic": biome_look(
-        ((14, 10, 10), (46, 32, 28), (156, 100, 74)), (112, 80, 66), (16, 11, 10),
-        (255, 176, 120), 0.9, (104, 88, 82), (255, 238, 226),
+        # Its red softened (Martin, 3 December 2026): a warm grey more than a red.
+        ((13, 11, 11), (42, 35, 32), (142, 110, 94)), (104, 88, 80), (15, 12, 11),
+        (242, 198, 168), 0.9, (98, 90, 86), (252, 244, 238),
         {"ridge": (51, 70, 0.4, 0, [("cone", 4, 300, 520)]),
          "far": (52, 40, 0.3, 0, [("cone", 2, 190, 330), ("spire", 8, 160, 60)]),
          "mid": (53, 28, 0, 0, [("bare", 5, 360, 10), ("boulder", 6, 80, 140)]),
          "near": (54, 16, 0, 0, [("bare", 2, 520, 16), ("spire", 4, 240, 80)])},
-        ground_look((12, 10, 10), (92, 62, 48), 6), back_look((36, 28, 26)),
-        sparks=(255, 150, 80)),
+        ground_look((12, 10, 10), (82, 66, 58), 6), back_look((34, 30, 28)),
+        sparks=(240, 172, 124)),
     # Caverns open to the sky: needles of rock, no air to hide the stars.
     "caverns": biome_look(
         None, (84, 90, 104), (12, 13, 16), (200, 214, 236), 0.5, (88, 92, 104),
@@ -5595,8 +5596,8 @@ PLANET_CELL, PLANET_REACH, PLANET_FORGET, PLANET_CHANCE = 5000, 9000, 13000, 0.9
 PLANET_CLEAR = 3500
 # What it lays: (prefab, radius of its ground, blue crystals, weight); a round planet, rarely.
 ASTEROID_KINDS = [("asteroid_small", 180, 0, 3), ("asteroid_medium", 300, 0, 3),
-                  ("asteroid_medium_blue", 300, 4, 2), ("asteroid_big", 420, 0, 2),
-                  ("asteroid_big_blue", 420, 6, 1)]
+                  ("asteroid_medium_blue", 300, 2, 2), ("asteroid_big", 420, 0, 2),
+                  ("asteroid_big_blue", 420, 3, 1)]
 BLUE_CLOUD_WEIGHT = 4
 # The first asteroids and clouds, by hand, from where he comes in: (tag, middle, radius, seed).
 ASTEROIDS = [("asteroid", (2200, -1000), 360, 11), ("asteroid_2", (3800, 300), 180, 12),
@@ -7151,13 +7152,15 @@ def planet_ground(biome):
     goes from the planet's seed. The blue ore only in the rare biome."""
     made = sliding_ground(biome) + [
             # Now and then a stone or a fossil out on its ground (most are in it).
-            field_of(THINGS_FIELD, 260, GROUND_REACH - 600, GROUND_FORGET, 0.3, PLANET_SEED + 1,
-                     1, SURFACE_SEARCH),
+            # (Fossils half as many as at first: Martin, 3 December 2026; the stones as many.)
+            field_of(THINGS_FIELD, 260, GROUND_REACH - 600, GROUND_FORGET, 0.2625,
+                     PLANET_SEED + 1, 1, SURFACE_SEARCH),
             choice("things_rock", THINGS_FIELD, "rock_lying", 3),
-            choice("things_fossil", THINGS_FIELD, "fossil_lying", 1),
+            choice("things_fossil", THINGS_FIELD, "fossil_lying", 0.5),
             # In it (D43): fossils just under its top; matter, carbon and blue ore deeper, in the
-            # rock or on the floor, the walls and the ceilings of its caves.
-            field_of(BURIED_FIELD, 50, GROUND_REACH - 600, GROUND_FORGET, 0.8, PLANET_SEED + 2,
+            # rock or on the floor, the walls and the ceilings of its caves. Half as many as at
+            # first (Martin, 3 December 2026).
+            field_of(BURIED_FIELD, 50, GROUND_REACH - 600, GROUND_FORGET, 0.4, PLANET_SEED + 2,
                      1, SURFACE_SEARCH, flat=True)]
     # The white crystals (carbon) and the blue ore deep down: he has to dig well down for them
     # (Martin, 2 December 2026); the matter's stones from a little under the top.

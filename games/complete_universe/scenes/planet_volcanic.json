@@ -108,9 +108,9 @@
           "atlas": "look_glow",
           "width": 900,
           "height": 700,
-          "red": 255,
-          "green": 176,
-          "blue": 120,
+          "red": 242,
+          "green": 198,
+          "blue": 168,
           "alpha": 0,
           "additive": true,
           "layer": -92,
@@ -137,9 +137,9 @@
           "atlas": "look_glow",
           "width": 1400,
           "height": 900,
-          "red": 255,
-          "green": 176,
-          "blue": 120,
+          "red": 242,
+          "green": 198,
+          "blue": 168,
           "alpha": 0,
           "additive": true,
           "layer": -74,
@@ -166,9 +166,9 @@
           "atlas": "look_glow",
           "width": 1500,
           "height": 1100,
-          "red": 255,
-          "green": 176,
-          "blue": 120,
+          "red": 242,
+          "green": 198,
+          "blue": 168,
           "alpha": 0,
           "light": true,
           "layer": -74
@@ -221,9 +221,9 @@
           "height": 6000,
           "layer": -84,
           "unlit": true,
-          "red": 100,
-          "green": 72,
-          "blue": 59,
+          "red": 93,
+          "green": 79,
+          "blue": 72,
           "alpha": 0
         },
         "sprite2d.Parallax": {
@@ -273,9 +273,9 @@
           "height": 6000,
           "layer": -76,
           "unlit": true,
-          "red": 78,
-          "green": 56,
-          "blue": 46,
+          "red": 73,
+          "green": 61,
+          "blue": 56,
           "alpha": 0
         },
         "sprite2d.Parallax": {
@@ -325,9 +325,9 @@
           "height": 6000,
           "layer": -68,
           "unlit": true,
-          "red": 45,
-          "green": 32,
-          "blue": 27,
+          "red": 42,
+          "green": 35,
+          "blue": 32,
           "alpha": 0
         },
         "sprite2d.Parallax": {
@@ -376,9 +376,9 @@
           "height": 6000,
           "layer": -30,
           "unlit": false,
-          "red": 24,
-          "green": 17,
-          "blue": 14,
+          "red": 22,
+          "green": 18,
+          "blue": 17,
           "alpha": 0
         },
         "sprite2d.Parallax": {
@@ -404,9 +404,9 @@
           "layer": -80,
           "alpha": 0,
           "unlit": true,
-          "red": 162,
-          "green": 141,
-          "blue": 132
+          "red": 157,
+          "green": 146,
+          "blue": 141
         },
         "sprite2d.Parallax": {
           "x": 0.2,
@@ -432,9 +432,9 @@
           "layer": -72,
           "alpha": 0,
           "unlit": true,
-          "red": 141,
-          "green": 115,
-          "blue": 104
+          "red": 134,
+          "green": 121,
+          "blue": 115
         },
         "sprite2d.Parallax": {
           "x": 0.42,
@@ -460,9 +460,9 @@
           "layer": -26,
           "alpha": 0,
           "unlit": true,
-          "red": 112,
-          "green": 80,
-          "blue": 66
+          "red": 104,
+          "green": 88,
+          "blue": 80
         },
         "sprite2d.Parallax": {
           "x": 0.9,
@@ -486,9 +486,9 @@
           "width": 180,
           "height": 900,
           "pivot_y": 0.0,
-          "red": 255,
-          "green": 176,
-          "blue": 120,
+          "red": 242,
+          "green": 198,
+          "blue": 168,
           "alpha": 0,
           "additive": true,
           "layer": -64,
@@ -519,9 +519,9 @@
           "width": 180,
           "height": 900,
           "pivot_y": 0.0,
-          "red": 255,
-          "green": 176,
-          "blue": 120,
+          "red": 242,
+          "green": 198,
+          "blue": 168,
           "alpha": 0,
           "additive": true,
           "layer": -64,
@@ -552,9 +552,9 @@
           "width": 180,
           "height": 900,
           "pivot_y": 0.0,
-          "red": 255,
-          "green": 176,
-          "blue": 120,
+          "red": 242,
+          "green": 198,
+          "blue": 168,
           "alpha": 0,
           "additive": true,
           "layer": -64,
@@ -642,9 +642,9 @@
           "area_height": 300,
           "size": 12,
           "end_size": 9,
-          "red": 255,
-          "green": 150,
-          "blue": 80,
+          "red": 240,
+          "green": 172,
+          "blue": 124,
           "alpha": 220,
           "additive": true,
           "unlit": true,
@@ -1680,9 +1680,9 @@
           "red": 12,
           "green": 10,
           "blue": 10,
-          "top_red": 92,
-          "top_green": 62,
-          "top_blue": 48,
+          "top_red": 82,
+          "top_green": 66,
+          "top_blue": 58,
           "lip": 6,
           "grain": 0.08,
           "smooth": 2,
@@ -1728,12 +1728,12 @@
         "terrain2d.Look": {
           "layer": -6,
           "pixels": 3,
-          "red": 36,
-          "green": 28,
-          "blue": 26,
-          "top_red": 44,
-          "top_green": 36,
-          "top_blue": 34,
+          "red": 34,
+          "green": 30,
+          "blue": 28,
+          "top_red": 42,
+          "top_green": 38,
+          "top_blue": 36,
           "lip": 4,
           "grain": 0.18,
           "smooth": 3
@@ -1790,7 +1790,7 @@
           "cell": 260,
           "reach": 2600,
           "forget": 4800,
-          "chance": 0.3,
+          "chance": 0.2625,
           "seed": 22,
           "stable": true,
           "exact": false,
@@ -1817,7 +1817,7 @@
         "scatter2d.Choice": {
           "scatter": "planet_things",
           "prefab": "fossil_lying",
-          "weight": 1,
+          "weight": 0.5,
           "room": 40
         }
       }
@@ -1837,7 +1837,7 @@
           "cell": 50,
           "reach": 2600,
           "forget": 4800,
-          "chance": 0.8,
+          "chance": 0.4,
           "seed": 23,
           "stable": true,
           "exact": false,
@@ -10781,9 +10781,9 @@
           "smooth": false,
           "keys": 2,
           "t0": 0,
-          "v0": 104,
+          "v0": 98,
           "t1": 1,
-          "v1": 104,
+          "v1": 98,
           "let_go": true
         }
       }
@@ -10797,9 +10797,9 @@
           "smooth": false,
           "keys": 2,
           "t0": 0,
-          "v0": 88,
+          "v0": 90,
           "t1": 1,
-          "v1": 88,
+          "v1": 90,
           "let_go": true
         }
       }
@@ -10813,9 +10813,9 @@
           "smooth": false,
           "keys": 2,
           "t0": 0,
-          "v0": 82,
+          "v0": 86,
           "t1": 1,
-          "v1": 82,
+          "v1": 86,
           "let_go": true
         }
       }
@@ -10829,9 +10829,9 @@
           "smooth": false,
           "keys": 2,
           "t0": 0,
-          "v0": 255,
+          "v0": 252,
           "t1": 1,
-          "v1": 255,
+          "v1": 252,
           "let_go": true
         }
       }
@@ -10845,9 +10845,9 @@
           "smooth": false,
           "keys": 2,
           "t0": 0,
-          "v0": 238,
+          "v0": 244,
           "t1": 1,
-          "v1": 238,
+          "v1": 244,
           "let_go": true
         }
       }
@@ -10861,9 +10861,9 @@
           "smooth": false,
           "keys": 2,
           "t0": 0,
-          "v0": 226,
+          "v0": 238,
           "t1": 1,
-          "v1": 226,
+          "v1": 238,
           "let_go": true
         }
       }
