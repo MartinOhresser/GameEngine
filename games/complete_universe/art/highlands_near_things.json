@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "highlands_near_things",
+  "image": "highlands_near_things.png",
+  "cell_width": 360,
+  "cell_height": 720,
+  "filter": "linear"
+}

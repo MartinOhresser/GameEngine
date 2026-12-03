@@ -22,8 +22,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
                                 "tools"))
-from artkit.silhouettes import (band, conifer, foreground_mask, forest_band, glow_picture,  # noqa: E402
-                                leaf_frames, mist_picture, palm, ray_picture, tinted, tree)
+from artkit.silhouettes import (GROWERS, band, conifer, foreground_mask, forest_band,  # noqa: E402
+                                glow_picture, leaf_frames, mist_picture, palm, ray_picture, tinted, tree)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.normpath(os.path.join(HERE, ".."))
@@ -3280,7 +3280,11 @@ def look_pictures():
     for biome, look in BIOME_LOOKS.items():
         if look["sky"]:
             save(look_sky(look["sky"]), f"{biome}_sky")
+        frames, _ = near_things(look)
+        save(sheet_of(frames, len(frames), *NEAR_CELL), f"{biome}_near_things", cell=NEAR_CELL)
         for plane in look["planes"]:
+            if plane["name"] == "near":
+                continue
             line = LOOK_PLANE_H - (VIEW_H + 40 - plane["ground"])
             if "forest" in plane:
                 mask = forest_band(plane["seed"], LOOK_PLANE_W, LOOK_PLANE_H, line,
@@ -3334,6 +3338,8 @@ def look_scenery(ground_y, biome):
     ]
     for plane in look["planes"]:
         name, parallax, colour = plane["name"], plane["parallax"], plane["colour"]
+        if name == "near":
+            continue  # things on the ground itself (look_near_things)
         foot = ground_y + 200  # Lueur's planes end 40 under the view: 200 under his ground
         made.append(layer_entity(f"look_{name}", f"{biome}_{name}", (LOOK_PLANE_W, LOOK_PLANE_H),
                                  foot, parallax, LOOK_LAYERS[name], camera_y,
@@ -3399,34 +3405,88 @@ def look_scenery(ground_y, biome):
     return made
 
 
-def look_follows_ground(biome):
-    """The planes of a look follow the level of the ground where he is (Martin: down a valley,
-    the planes stood far above the real ground): a probe (ground_level) stands on the top of the
-    back wall under him (never dug, no caves: the land's own line), settled again every tick;
-    each plane is where it would be if the ground were at that level (placed for GROUND_Y, moved
-    by its parallax times the difference), catching up slowly (tween2d.Settle). The foreground
+def look_settles(biome):
+    """Once he is down, the planes of a look are put back around the camera, wherever the ground
+    is (they were placed for a ground at GROUND_Y): each counts the camera's moves from there on
+    (sprite2d.Parallax.from_here) and never moves by itself (Martin: planes that slid after the
+    ground's level gave nausea); after a cave, under the dark. The near plane is not a picture
+    but things on the ground itself (look_near_things): it follows its curves. The foreground
     fades out as he rises above the ground (gone over the trees: its edge never seen)."""
-    made = [
-        entity("ground_level", LANDING_X, SURFACE_SEARCH, {
-            "tag.Tag": {"tag": "ground_level"},
-            "terrain2d.Settle": {"layers": ["back"], "reach": 6000}}),
-        bind("ground_level_x", "hero", "transform2d.Position.x", "transform2d.Position.x",
-             -1000000, 1000000, -1000000, 1000000, 1, onto="ground_level"),
-        bind("ground_level_again", "hero", "transform2d.Position.x",
-             "terrain2d.Settle.settled", -1000000, 1000000, 0, 0, 1, onto="ground_level"),
+    # A little after he is down: the camera, which follows him from the fall, has caught up.
+    made = [{"name": "looks_settle_soon", "components": {"rules.Press": {
+        "start": "planet_landed", "action": "looks_settle", "value": 1, "delay": 16,
+        "ticks": 2}}},
         bind("look_foreground_fades", "hero", "terrain2d.Clearance.distance",
              "sprite2d.Sprite.alpha", 150, 460, 255, 0, 1, onto="look_foreground")]
-    span = 100000
+    camera_y = GROUND_Y - 100
     for item in look_scenery(GROUND_Y, biome):
         parallax = item["components"].get("sprite2d.Parallax")
         if parallax is None or parallax.get("from_here"):
             continue
-        y, depth = item["components"]["transform2d.Position"]["y"], parallax["y"]
-        made.append(bind(f"{item['name']}_follows", "ground_level", "transform2d.Position.y",
-                         "tween2d.Settle.toward", GROUND_Y - span, GROUND_Y + span,
-                         round(y - depth * span, 2), round(y + depth * span, 2), 1,
-                         onto=item["name"]))
+        name = item["name"]
+        item_y = item["components"]["transform2d.Position"]["y"]
+        made += [on(f"{name}_here", "looks_settle", name, "sprite2d.Parallax.from_here", 1),
+                 on(f"{name}_at", "looks_settle", name, "transform2d.Position.y",
+                    round(item_y - camera_y * parallax["y"], 2)),
+                 on(f"{name}_again", "looks_settle", name, "sprite2d.Parallax.started", 0)]
     return made
+
+
+NEAR_CELL = (360, 720)  # a thing of a look's near plane: its picture, in pixels and world units
+NEAR_FRAMES = 8
+
+
+def near_things(look):
+    """The things of a look's near plane, one a frame, as many frames of a kind as it has of
+    them (its share), drawn in the plane's colour."""
+    plane = next(plane for plane in look["planes"] if plane["name"] == "near")
+    if "forest" in plane:
+        trees, tall, trunk, leafy = plane["forest"]
+        things = [("leafy" if leafy else "bare", trees, tall, trunk)]
+    else:
+        things = plane["things"]
+    total = sum(count for _, count, _, _ in things)
+    kinds = []
+    for kind, count, tall, wide in things:
+        kinds += [(kind, tall, wide)] * max(1, round(NEAR_FRAMES * count / total))
+    frames = []
+    w, h = NEAR_CELL
+    for index, (kind, tall, wide) in enumerate(kinds[:NEAR_FRAMES]):
+        rng = np.random.default_rng(900 + index * 17 + plane["seed"])
+        big = Image.new("L", (w * SUPER * 2, h * SUPER), 0)
+        draw = ImageDraw.Draw(big)
+        GROWERS[kind](draw, rng, w * SUPER, h * SUPER - 10, min(tall, h * 0.9) * SUPER,
+                      wide * SUPER)
+        mask = big.resize((w * 2, h), Image.LANCZOS).crop((w // 2, 0, w // 2 + w, h))
+        if plane["blur"] > 0:
+            mask = mask.filter(ImageFilter.GaussianBlur(plane["blur"]))
+        frames.append(tinted(mask, plane["colour"]))
+    return frames, plane
+
+
+def near_prefab(biome):
+    """A thing of a biome's near plane, in the world behind him, on the top of the back wall:
+    the near plane follows the curves of the land (Martin)."""
+    w, h = NEAR_CELL
+    return {"schema_version": 1, "name": f"near_{biome}", "components": {
+        "sprite2d.Sprite": {"atlas": f"{biome}_near_things", "width": w, "height": h,
+                            "layer": LAYERS["ground"] - 8, "pivot_y": 1.0, "unlit": True},
+        "terrain2d.Settle": {"layers": ["back"], "reach": 3000, "offset_y": 24, "keep": True},
+        "scatter2d.Placed": {"room": 30}}}
+
+
+def look_near_things(biome):
+    """The field of a look's near plane: as many things, across, as its picture had."""
+    frames, plane = near_things(BIOME_LOOKS[biome])
+    things = ([(None, plane["forest"][0])] if "forest" in plane else
+              [(kind, count) for kind, count, _, _ in plane["things"]])
+    count = max(1, sum(n for _, n in things))
+    return [field_of("look_near", round(LOOK_PLANE_W / count), GROUND_REACH - 400,
+                     GROUND_FORGET, 0.85, PLANET_SEED + 7, 1, SURFACE_SEARCH, flat=True),
+            seeded("look_near", 7),
+            {"name": "look_near_choice", "components": {"scatter2d.Choice": {
+                "scatter": "look_near", "prefab": f"near_{biome}", "weight": 1, "room": 30,
+                "field": "sprite2d.Sprite.frame", "low": 0, "high": len(frames) - 1}}}]
 
 
 def look_light(biome):
@@ -3456,12 +3516,6 @@ def scenery(ground_y, biome=None, landing=False):
         for item in looked:
             if "sprite2d.Sprite" in item["components"]:
                 item["components"].setdefault("tag.Tag", {"tag": item["name"]})
-            parallax = item["components"].get("sprite2d.Parallax")
-            if parallax is not None and not parallax.get("from_here"):
-                # Its height follows the ground's level (look_follows_ground), slowly.
-                item["components"]["tween2d.Settle"] = {
-                    "field": "transform2d.Position.y",
-                    "toward": item["components"]["transform2d.Position"]["y"], "rate": 0.04}
         return looked + lively
     made = scenery_planes(ground_y)
     if biome is None:
@@ -6705,7 +6759,7 @@ for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
     if _action not in ACTIONS:
         ACTIONS.append(_action)
 ACTIONS += ["lands", "leaves", "first_blue", "blue_calls", "to_space", "planet_landed",
-            "planet_left", "to_voyage", "flies_away", "planet_nears", "planet_blue_nears", "planet_entry",
+            "planet_left", "to_voyage", "looks_settle", "flies_away", "planet_nears", "planet_blue_nears", "planet_entry",
             "turning", "turn_pick", "land_pick", "burns", "cools", "cave_near", "cave_far",
             "goes_right", "goes_left", "exit_right", "exit_left", "cave_left", "launched",
             "screen_right_put", "screen_left_put",
@@ -6730,7 +6784,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
 TAGS += ["green", "green_bubble"]
 TAGS += ["blue", "blue_bubble", "observatory", "blue_guide", SPACE_FIELD_TAG, "planet_t",
          "planet_near_t", "orbit_zone", "planet_left_watch", "first_planet", "air",
-         "planet_ground", "ground", "ground_back", "planet_things", "planet_buried", "planet_buried_deep", "ground_level",
+         "planet_ground", "ground", "ground_back", "planet_things", "planet_buried", "planet_buried_deep",
          "planet_crossroads",
          "things_far", "things_mid", "things_near", "planet_flora", "planet_vents",
          "planet_mines", "planet_pools", "planet_way", "cave_dark", "cave_exit",
@@ -6757,8 +6811,8 @@ ATLASES += ["look_glow", "look_ray", "look_mist_far", "look_mist_mid", "look_mis
             "look_leaves"]
 ATLASES += [f"{biome}_{name}" for biome, look in sorted(BIOME_LOOKS.items())
             for name in (["sky"] if look["sky"] else []) +
-            (["foreground"] if look["front"] else []) +
-            [plane["name"] for plane in look["planes"]]]
+            (["foreground"] if look["front"] else []) + ["near_things"] +
+            [plane["name"] for plane in look["planes"] if plane["name"] != "near"]]
 SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_hands", "wheel",
              "hands_harvest", "black_hole", "barrier_catches_rock", "harvest_sorts",
              "inventory_opens", "charged_jump", "dies_and_restarts",
@@ -7116,6 +7170,7 @@ PLANET_PREFABS = ([crossroad_prefab()] +
                    lying_prefab("fossil_lying", fossil_entity("fossil", 0, 0), 11)] +
                   buried_prefabs())
 PREFAB_LIST += PLANET_PREFABS
+PREFAB_LIST += [near_prefab(biome) for biome in sorted(BIOME_LOOKS)]
 PREFAB_LIST += [thing_prefab(plane, kind) for plane, kind in THING_PREFABS]
 PREFAB_LIST += ([flora_prefab(kind) for kind in FLORA_KINDS] +
                 [tree_front_prefab(kind) for kind in TREES] + [vent_prefab(), mine_prefab()])
@@ -7521,7 +7576,8 @@ def planet_scene(biome, landing):
             [hero, camera_made] + hero_clips() + hero_trail() + kit + inventory() + jump_hole() +
             death() + reserves(matter=80, carbon=80) + pause_menu() + walks_again(landing) +
             leaves_planet() + blue_points_up() + look_light(biome) +
-            look_leaves(biome) + (look_follows_ground(biome) if biome in BIOME_LOOKS else []))
+            look_leaves(biome) +
+            (look_settles(biome) + look_near_things(biome) if biome in BIOME_LOOKS else []))
 
 
 def blue_points_up():
