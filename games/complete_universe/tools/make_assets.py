@@ -3403,6 +3403,29 @@ def look_scenery(ground_y, biome):
     return made
 
 
+def look_settles(biome):
+    """Once he is down (planet_landed), the planes of a look are put back where they go around
+    the camera, wherever the ground is: they were placed for a ground at GROUND_Y, and down in a
+    valley the far ones stood high on the screen (Martin: dark wedges in the sky). Each counts
+    the camera's moves from there on (sprite2d.Parallax.from_here); after a cave, under the dark."""
+    # A little after he is down: the camera, which follows him from the fall, has caught up.
+    made = [{"name": "looks_settle_soon", "components": {"rules.Press": {
+        "start": "planet_landed", "action": "looks_settle", "value": 1, "delay": 16,
+        "ticks": 2}}}]
+    camera_y = GROUND_Y - 100
+    for item in look_scenery(GROUND_Y, biome):
+        parallax = item["components"].get("sprite2d.Parallax")
+        if parallax is None or parallax.get("from_here") or item["name"] == "look_foreground":
+            continue
+        name = item["name"]
+        item_y = item["components"]["transform2d.Position"]["y"]
+        made += [on(f"{name}_here", "looks_settle", name, "sprite2d.Parallax.from_here", 1),
+                 on(f"{name}_at", "looks_settle", name, "transform2d.Position.y",
+                    round(item_y - camera_y * parallax["y"], 2)),
+                 on(f"{name}_again", "looks_settle", name, "sprite2d.Parallax.started", 0)]
+    return made
+
+
 def look_light(biome):
     """The light of the place, set as the scene starts (the camera is kept from the last one):
     its ambient and the tint of the picture; a biome without a look, the usual ones."""
@@ -3426,7 +3449,11 @@ def scenery(ground_y, biome=None, landing=False):
         lively = [item for item in biome_things(ground_y, biome, landing)
                   if "scatter2d.Choice" not in item["components"] or
                   item["components"]["scatter2d.Choice"]["prefab"].endswith("_geyser")]
-        return look_scenery(ground_y, biome) + lively
+        looked = look_scenery(ground_y, biome)
+        for item in looked:
+            if "sprite2d.Sprite" in item["components"]:
+                item["components"].setdefault("tag.Tag", {"tag": item["name"]})
+        return looked + lively
     made = scenery_planes(ground_y)
     if biome is None:
         return made
@@ -6669,6 +6696,7 @@ for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
     if _action not in ACTIONS:
         ACTIONS.append(_action)
 ACTIONS += ["lands", "leaves", "first_blue", "blue_calls", "to_space", "planet_landed",
+            "looks_settle",
             "planet_left", "to_voyage", "flies_away", "planet_nears", "planet_blue_nears", "planet_entry",
             "turning", "turn_pick", "land_pick", "burns", "cools", "cave_near", "cave_far",
             "goes_right", "goes_left", "exit_right", "exit_left", "cave_left", "launched",
@@ -7469,7 +7497,7 @@ def planet_scene(biome, landing):
             [hero, camera_made] + hero_clips() + hero_trail() + kit + inventory() + jump_hole() +
             death() + reserves(matter=80, carbon=80) + pause_menu() + walks_again(landing) +
             leaves_planet() + blue_points_up() + look_light(biome) +
-            look_leaves(biome))
+            look_leaves(biome) + (look_settles(biome) if biome in BIOME_LOOKS else []))
 
 
 def blue_points_up():
