@@ -22,7 +22,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
                                 "tools"))
-from artkit.silhouettes import (conifer, foreground_mask, forest_band, glow_picture,  # noqa: E402
+from artkit.silhouettes import (band, conifer, foreground_mask, forest_band, glow_picture,  # noqa: E402
                                 leaf_frames, mist_picture, palm, ray_picture, tinted, tree)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -3126,7 +3126,126 @@ BIOME_LOOKS = {
         "ambient": (84, 96, 98), "tint": (246, 252, 242),
     },
 }
-LOOK_LAYERS = {"sky": LAYERS["sky"] + 3, "sun": LAYERS["sky"] + 6, "ridge": LAYERS["far"] - 24,
+
+
+def mix_colour(a, b, t):
+    return tuple(int(round(x + (y - x) * t)) for x, y in zip(a, b))
+
+
+# The four planes of a look, far to near: (name, parallax, ground on Lueur's screen, how far into
+# the ink from the fog, blur).
+LOOK_DEPTHS = [("ridge", 0.12, 430, 0.12, 3.0), ("far", 0.3, 470, 0.35, 2.2),
+               ("mid", 0.55, 510, 0.7, 1.2), ("near", 0.78, 548, 0.92, 0.5)]
+
+
+def biome_look(sky, fog, ink, light, strength, ambient, tint, planes, ground, back,
+               sparks=None, leaves=False, snow=False, front="bare"):
+    """A look made from a few numbers: its sky (None: space shows), the fog its far planes fade
+    into and the ink of the near ones, its low light, its four planes ({name: (seed, hill,
+    sharp, grass, [(kind of artkit's GROWERS, how many, how tall, how wide)])}), its ground and
+    back wall (terrain2d.Look), and what floats in its air."""
+    made_planes = []
+    for name, parallax, on_screen, into, soft in LOOK_DEPTHS:
+        seed, hill, sharp, grass, things = planes[name]
+        made_planes.append({"name": name, "seed": seed, "parallax": parallax,
+                            "ground": on_screen, "hill": hill, "sharp": sharp, "grass": grass,
+                            "things": things, "colour": mix_colour(fog, ink, into),
+                            "blur": soft})
+    mists = [("mist_far", 0.2, 440, mix_colour(fog, (255, 255, 255), 0.35) + (110,)),
+             ("mist_mid", 0.42, 490, mix_colour(fog, (255, 255, 255), 0.2) + (100,)),
+             ("mist_near", 0.9, 560, fog + (70,))]
+    return {"sky": sky, "sun": light, "sun_strength": strength, "planes": made_planes,
+            "mists": mists, "ink": ink, "fireflies": sparks, "leaves": leaves, "snow": snow,
+            "ground": ground, "back": back, "ambient": ambient, "tint": tint, "front": front}
+
+
+def ground_look(body, top, lip=6, tufts=0, density=0.6, grain=0.08):
+    return {"red": body[0], "green": body[1], "blue": body[2], "top_red": top[0],
+            "top_green": top[1], "top_blue": top[2], "lip": lip, "tufts": tufts,
+            "tuft_density": density, "grain": grain}
+
+
+def back_look(colour):
+    return {"red": colour[0], "green": colour[1], "blue": colour[2],
+            "top_red": colour[0] + 8, "top_green": colour[1] + 8, "top_blue": colour[2] + 8}
+
+
+BIOME_LOOKS.update({
+    # Grassland at dusk: open hills, a few dead trees, tall grass; a little warm.
+    "plain": biome_look(
+        ((12, 13, 16), (48, 48, 46), (182, 174, 150)), (150, 146, 128), (16, 16, 13),
+        (236, 226, 196), 1.0, (94, 92, 88), (252, 248, 236),
+        {"ridge": (21, 60, 0, 0, []), "far": (22, 34, 0, 6, [("bare", 6, 260, 6)]),
+         "mid": (23, 24, 0, 10, [("bare", 5, 380, 10), ("reeds", 6, 90, 70)]),
+         "near": (24, 16, 0, 16, [("bare", 3, 560, 18), ("reeds", 10, 130, 90)])},
+        ground_look((10, 10, 8), (58, 56, 46), 5, 16, 0.7), back_look((34, 33, 28)),
+        sparks=(236, 228, 190)),
+    # Mountains: peaks behind peaks, firs, cold air; flakes in the wind.
+    "highlands": biome_look(
+        ((8, 12, 18), (36, 46, 58), (164, 176, 190)), (130, 142, 158), (12, 15, 19),
+        (226, 236, 250), 0.9, (86, 92, 104), (240, 246, 255),
+        {"ridge": (31, 170, 0.85, 0, []), "far": (32, 90, 0.6, 0, [("conifer", 34, 260, 7)]),
+         "mid": (33, 50, 0.3, 0, [("conifer", 18, 400, 12)]),
+         "near": (34, 20, 0, 8, [("conifer", 8, 600, 20), ("boulder", 4, 70, 120)])},
+        ground_look((12, 13, 16), (76, 82, 94), 8, 7, 0.3), back_look((32, 35, 42)),
+        snow=True),
+    # Lakes: fronds and reeds over still water, damp air.
+    "lakes": biome_look(
+        ((9, 15, 17), (36, 56, 58), (170, 192, 188)), (128, 150, 148), (10, 15, 15),
+        (220, 240, 236), 1.0, (84, 98, 100), (240, 252, 250),
+        {"ridge": (41, 40, 0, 0, []), "far": (42, 22, 0, 0, [("palm", 14, 300, 8)]),
+         "mid": (43, 16, 0, 10, [("palm", 9, 430, 12), ("reeds", 8, 110, 80)]),
+         "near": (44, 10, 0, 14, [("palm", 3, 600, 18), ("reeds", 12, 150, 100)])},
+        ground_look((9, 11, 11), (52, 62, 60), 5, 16, 0.5), back_look((30, 36, 36)),
+        sparks=(196, 240, 230)),
+    # Fire: cones on the horizon, ash in a red-brown sky, embers rising.
+    "volcanic": biome_look(
+        ((14, 10, 10), (46, 32, 28), (156, 100, 74)), (112, 80, 66), (16, 11, 10),
+        (255, 176, 120), 0.9, (104, 88, 82), (255, 238, 226),
+        {"ridge": (51, 70, 0.4, 0, [("cone", 4, 300, 520)]),
+         "far": (52, 40, 0.3, 0, [("cone", 2, 190, 330), ("spire", 8, 160, 60)]),
+         "mid": (53, 28, 0, 0, [("bare", 5, 360, 10), ("boulder", 6, 80, 140)]),
+         "near": (54, 16, 0, 0, [("bare", 2, 520, 16), ("spire", 4, 240, 80)])},
+        ground_look((12, 10, 10), (92, 62, 48), 6), back_look((36, 28, 26)),
+        sparks=(255, 150, 80)),
+    # Caverns open to the sky: needles of rock, no air to hide the stars.
+    "caverns": biome_look(
+        None, (84, 90, 104), (12, 13, 16), (200, 214, 236), 0.5, (88, 92, 104),
+        (244, 248, 255),
+        {"ridge": (61, 80, 0.5, 0, [("spire", 10, 300, 120)]),
+         "far": (62, 40, 0.2, 0, [("spire", 18, 260, 80)]),
+         "mid": (63, 26, 0, 0, [("spire", 10, 380, 90), ("boulder", 6, 90, 150)]),
+         "near": (64, 14, 0, 0, [("spire", 5, 520, 110), ("boulder", 5, 110, 170)])},
+        ground_look((12, 12, 14), (72, 74, 82), 7), back_look((32, 33, 38))),
+    # Old mines: headframes on bare hills, lamps long out.
+    "mines": biome_look(
+        None, (94, 90, 84), (14, 13, 12), (236, 206, 160), 0.6, (94, 90, 86),
+        (252, 246, 236),
+        {"ridge": (71, 70, 0.2, 0, []), "far": (72, 36, 0, 0, [("headframe", 3, 240, 90)]),
+         "mid": (73, 24, 0, 0, [("headframe", 2, 340, 120), ("bare", 3, 320, 9),
+                                 ("boulder", 5, 80, 130)]),
+         "near": (74, 14, 0, 6, [("bare", 2, 500, 15), ("boulder", 5, 100, 160)])},
+        ground_look((14, 13, 12), (82, 76, 68), 6, 0, 0.6, 0.14), back_look((36, 34, 31))),
+    # The rare one: crystals everywhere, a cold blue glint in the dark (no air).
+    "veins": biome_look(
+        None, (80, 90, 110), (11, 13, 17), (190, 214, 255), 0.6, (86, 92, 108),
+        (236, 244, 255),
+        {"ridge": (81, 90, 0.7, 0, []), "far": (82, 40, 0.3, 0, [("shards", 16, 200, 140)]),
+         "mid": (83, 26, 0, 0, [("shards", 10, 300, 200), ("spire", 4, 300, 80)]),
+         "near": (84, 14, 0, 0, [("shards", 6, 420, 260)])},
+        ground_look((11, 12, 15), (70, 80, 100), 7), back_look((30, 33, 42)),
+        sparks=(190, 220, 255)),
+})
+BIOME_LOOKS["forest"]["planes"] = [
+    {"name": name, "seed": seed, "parallax": parallax, "ground": ground, "hill": hill,
+     "forest": (trees, tall, trunk, leafy), "grass": grass, "colour": colour, "blur": soft}
+    for name, seed, parallax, ground, hill, trees, tall, trunk, leafy, grass, colour, soft
+    in BIOME_LOOKS["forest"]["planes"]]
+BIOME_LOOKS["forest"].update({"snow": False, "front": "leafy"})
+BIOME_LOOKS["lakes"]["front"] = "leafy"
+for rocky in ("caverns", "mines", "veins"):
+    BIOME_LOOKS[rocky]["front"] = None
+LOOK_LAYERS = {"sky": LAYERS["sky"] + 7, "sun": LAYERS["sky"] + 8, "ridge": LAYERS["far"] - 24,
                "mist_far": LAYERS["far"] - 20, "far": LAYERS["far"] - 16,
                "haze": LAYERS["far"] - 14, "mist_mid": LAYERS["far"] - 12,
                "mid": LAYERS["far"] - 8, "rays": LAYERS["far"] - 4, "near": LAYERS["near"],
@@ -3158,17 +3277,23 @@ def look_pictures():
              f"look_{name}")
     save(sheet_of(leaf_frames(32, 8, (255, 255, 255)), 4, 32, 32), "look_leaves", cell=(32, 32))
     for biome, look in BIOME_LOOKS.items():
-        save(look_sky(look["sky"]), f"{biome}_sky")
-        for name, seed, _, ground, hill, trees, tall, trunk, leafy, grass, colour, soft in \
-                look["planes"]:
-            line = LOOK_PLANE_H - (VIEW_H + 40 - ground)
-            mask = forest_band(seed, LOOK_PLANE_W, LOOK_PLANE_H, line, hill, trees, tall, trunk,
-                               leafy, grass, SUPER)
-            if soft > 0:
-                mask = mask.filter(ImageFilter.GaussianBlur(soft))
-            save(tinted(mask, colour), f"{biome}_{name}")
-        save(tinted(foreground_mask(31, LOOK_PLANE_W, VIEW_H + 2 * LOOK_FRONT_PAD, SUPER,
-                                    LOOK_FRONT_PAD), look["ink"]), f"{biome}_foreground")
+        if look["sky"]:
+            save(look_sky(look["sky"]), f"{biome}_sky")
+        for plane in look["planes"]:
+            line = LOOK_PLANE_H - (VIEW_H + 40 - plane["ground"])
+            if "forest" in plane:
+                mask = forest_band(plane["seed"], LOOK_PLANE_W, LOOK_PLANE_H, line,
+                                   plane["hill"], *plane["forest"], plane["grass"], SUPER)
+            else:
+                mask = band(plane["seed"], LOOK_PLANE_W, LOOK_PLANE_H, line, plane["hill"],
+                            plane["things"], SUPER, plane["sharp"], plane["grass"])
+            if plane["blur"] > 0:
+                mask = mask.filter(ImageFilter.GaussianBlur(plane["blur"]))
+            save(tinted(mask, plane["colour"]), f"{biome}_{plane['name']}")
+        if look["front"]:
+            save(tinted(foreground_mask(31, LOOK_PLANE_W, VIEW_H + 2 * LOOK_FRONT_PAD, SUPER,
+                                        LOOK_FRONT_PAD, look["front"] == "leafy"),
+                        look["ink"]), f"{biome}_foreground")
 
 
 def on_screen(name, x, y, sprite, parallax_x, parallax_y, extra=None):
@@ -3189,7 +3314,8 @@ def look_scenery(ground_y, biome):
     made = [
         on_screen("look_sky", 0, 0, {"atlas": f"{biome}_sky", "width": VIEW_W * 1.2,
                                      "height": VIEW_H * 1.2, "layer": LOOK_LAYERS["sky"],
-                                     "unlit": True}, 0, 0),
+                                     "unlit": True}, 0, 0)] if look["sky"] else []
+    made += [
         on_screen("look_sun", -220, 10, {
             "atlas": "look_glow", "width": 900, "height": 700, "red": r, "green": g,
             "blue": b, "alpha": round(200 * sun), "additive": True,
@@ -3205,7 +3331,8 @@ def look_scenery(ground_y, biome):
             "blue": b, "alpha": round(210 * sun), "light": True,
             "layer": LOOK_LAYERS["haze"]}, 0, 0.3),
     ]
-    for name, _, parallax, ground, *_rest, colour, _soft in look["planes"]:
+    for plane in look["planes"]:
+        name, parallax, colour = plane["name"], plane["parallax"], plane["colour"]
         foot = ground_y + 200  # Lueur's planes end 40 under the view: 200 under his ground
         made.append(layer_entity(f"look_{name}", f"{biome}_{name}", (LOOK_PLANE_W, LOOK_PLANE_H),
                                  foot, parallax, LOOK_LAYERS[name], camera_y,
@@ -3229,12 +3356,10 @@ def look_scenery(ground_y, biome):
             "green": g, "blue": b, "alpha": round(alpha * sun), "additive": True,
             "layer": LOOK_LAYERS["rays"], "unlit": True}, 0, 0.1,
             {"transform2d.Rotation": {"angle": angle}}))
-    # What hangs and grows between the camera and him: blurred; it fades as the camera goes
-    # down into the ground (its foot would show).
-    # Up and down, it moves with the world (a jump goes by it), then slowly catches up with the
+    # What hangs and grows between the camera and him (a look with a front): blurred. Up and down, it moves with the world (a jump goes by it), then slowly catches up with the
     # camera (tween2d.Settle): never its edge seen (it is taller than the view), never glued to
     # the screen (Martin). Sideways, faster than the world.
-    made += [
+    made += [] if not look["front"] else [
         entity("look_foreground", 0, camera_y, {
             "tag.Tag": {"tag": "look_foreground"},
             "sprite2d.Sprite": {"atlas": f"{biome}_foreground", "width": LOOK_PLANE_W,
@@ -3246,6 +3371,17 @@ def look_scenery(ground_y, biome):
         bind("look_foreground_follows", "camera", "transform2d.Position.y",
              "tween2d.Settle.toward", -100000, 100000, -100000, 100000, 1,
              onto="look_foreground")]
+    if look["snow"]:
+        made.append(entity("look_snow", 0, -460, {
+            "follow2d.Follow": {"target": "camera", "offset_y": -460, "stiffness": 1},
+            "particles2d.Emitter": {
+                "rate": 22, "lifetime": 9, "lifetime_spread": 2, "speed": 40,
+                "speed_spread": 15, "angle": 110, "spread": 30, "gravity_y": 6, "wander": 30,
+                "area_width": 1700, "size": 4, "end_size": 3, "red": 230, "green": 236,
+                "blue": 246, "alpha": 190, "fade": True, "unlit": True,
+                "layer": LAYERS["hero"] + 2, "max": 220}}))
+    if not look["fireflies"]:
+        return made
     fr, fg, fb = look["fireflies"]
     made.append(entity("look_fireflies", 0, 0, {
         "follow2d.Follow": {"target": "camera", "offset_y": 60, "stiffness": 1},
@@ -3286,7 +3422,11 @@ def scenery(ground_y, biome=None, landing=False):
     between them; dust and ash floating in the light. A biome (D42) has its own far land and
     hills, and things standing on the planes between them."""
     if biome in BIOME_LOOKS:
-        return look_scenery(ground_y, biome)
+        # Its geysers stay, far away, among its planes.
+        lively = [item for item in biome_things(ground_y, biome, landing)
+                  if "scatter2d.Choice" not in item["components"] or
+                  item["components"]["scatter2d.Choice"]["prefab"].endswith("_geyser")]
+        return look_scenery(ground_y, biome) + lively
     made = scenery_planes(ground_y)
     if biome is None:
         return made
@@ -6575,12 +6715,14 @@ ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "be
                                                      "tree_high", "tree_tall"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
-TAGS += sorted({f"look_{plane[0]}{end}" for look in BIOME_LOOKS.values() for plane in look["planes"]
-                for end in ("", "_skirt")})
+TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
+                for plane in look["planes"] for end in ("", "_skirt")})
 ATLASES += ["look_glow", "look_ray", "look_mist_far", "look_mist_mid", "look_mist_near",
             "look_leaves"]
 ATLASES += [f"{biome}_{name}" for biome, look in sorted(BIOME_LOOKS.items())
-            for name in ["sky", "foreground"] + [plane[0] for plane in look["planes"]]]
+            for name in (["sky"] if look["sky"] else []) +
+            (["foreground"] if look["front"] else []) +
+            [plane["name"] for plane in look["planes"]]]
 SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_hands", "wheel",
              "hands_harvest", "black_hole", "barrier_catches_rock", "harvest_sorts",
              "inventory_opens", "charged_jump", "dies_and_restarts",

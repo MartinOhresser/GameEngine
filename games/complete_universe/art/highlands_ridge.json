@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "highlands_ridge",
+  "image": "highlands_ridge.png",
+  "cell_width": 2048,
+  "cell_height": 1600,
+  "filter": "linear"
+}
