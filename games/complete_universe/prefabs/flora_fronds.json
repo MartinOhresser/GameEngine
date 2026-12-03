@@ -9,9 +9,10 @@
       "height": 608.0,
       "layer": -7,
       "pivot_y": 1.0,
-      "red": 150,
-      "green": 150,
-      "blue": 156
+      "red": 104,
+      "green": 116,
+      "blue": 112,
+      "unlit": true
     },
     "terrain2d.Settle": {
       "layers": [

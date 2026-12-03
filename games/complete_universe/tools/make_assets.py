@@ -2045,11 +2045,11 @@ def tall_tree_cell(index):
         mask = Image.new("L", (size, size), 0)
         draw = ImageDraw.Draw(mask)
         if kind == "pines":
-            conifer(draw, rng, middle, foot, TALL_DRAWN * 0.95, 60)
+            conifer(draw, rng, middle, foot, TALL_DRAWN * 0.95, 90)
         elif kind == "fronds":
-            palm(draw, rng, middle, foot, TALL_DRAWN * 0.9, 56)
+            palm(draw, rng, middle, foot, TALL_DRAWN * 0.9, 80)
         else:
-            tree(draw, rng, middle, foot, TALL_DRAWN * 0.9, 84, kind == "canopy", foliage=2.6)
+            tree(draw, rng, middle, foot, TALL_DRAWN * 0.9, 130, kind == "canopy", foliage=2.6)
         left, top, right, _ = mask.getbbox()
         if (foot - top) / max(middle - left, right - middle) >= 2 * h / w * 0.85:
             break
@@ -3099,6 +3099,7 @@ def foot_colour(atlas):
 LOOK_PLANE_H = 1600  # the height of a plane's picture: tall, its tops never seen; its ground line,
 # then down past the view
 LOOK_PLANE_W = 2048
+LOOK_FRONT_PAD = 260  # the foreground's picture goes this far past the view, up and down
 LOOK_HERO_ON_SCREEN = 560  # in Lueur, where the hero's ground is on the screen (VIEW_H 720)
 BIOME_LOOKS = {
     # Lueur's forest at dusk, almost grey, a little green.
@@ -3166,8 +3167,8 @@ def look_pictures():
             if soft > 0:
                 mask = mask.filter(ImageFilter.GaussianBlur(soft))
             save(tinted(mask, colour), f"{biome}_{name}")
-        save(tinted(foreground_mask(31, LOOK_PLANE_W, VIEW_H, SUPER), look["ink"]),
-             f"{biome}_foreground")
+        save(tinted(foreground_mask(31, LOOK_PLANE_W, VIEW_H + 2 * LOOK_FRONT_PAD, SUPER,
+                                    LOOK_FRONT_PAD), look["ink"]), f"{biome}_foreground")
 
 
 def on_screen(name, x, y, sprite, parallax_x, parallax_y, extra=None):
@@ -3230,17 +3231,21 @@ def look_scenery(ground_y, biome):
             {"transform2d.Rotation": {"angle": angle}}))
     # What hangs and grows between the camera and him: blurred; it fades as the camera goes
     # down into the ground (its foot would show).
-    # Held on the screen up and down (its branches always hang from its top, its grass at its
-    # bottom), it goes by faster than the world sideways.
-    made.append(entity("look_foreground", 0, 0, {
-        "tag.Tag": {"tag": "look_foreground"},
-        "sprite2d.Sprite": {"atlas": f"{biome}_foreground", "width": LOOK_PLANE_W,
-                            "height": VIEW_H * 1.05, "layer": LOOK_LAYERS["foreground"],
-                            "unlit": True},
-        "sprite2d.Parallax": {"x": 1.35, "y": 0, "repeat_x": True, "from_here": True}}))
-    made.append(bind("look_foreground_fades", "camera", "transform2d.Position.y",
-                     "sprite2d.Sprite.alpha", camera_y + 40, camera_y + 220, 255, 0, 1,
-                     onto="look_foreground"))
+    # Up and down, it moves with the world (a jump goes by it), then slowly catches up with the
+    # camera (tween2d.Settle): never its edge seen (it is taller than the view), never glued to
+    # the screen (Martin). Sideways, faster than the world.
+    made += [
+        entity("look_foreground", 0, camera_y, {
+            "tag.Tag": {"tag": "look_foreground"},
+            "sprite2d.Sprite": {"atlas": f"{biome}_foreground", "width": LOOK_PLANE_W,
+                                "height": VIEW_H + 2 * LOOK_FRONT_PAD,
+                                "layer": LOOK_LAYERS["foreground"], "unlit": True},
+            "sprite2d.Parallax": {"x": 1.35, "y": 1, "repeat_x": True},
+            "tween2d.Settle": {"field": "transform2d.Position.y", "toward": camera_y,
+                               "rate": 0.05}}),
+        bind("look_foreground_follows", "camera", "transform2d.Position.y",
+             "tween2d.Settle.toward", -100000, 100000, -100000, 100000, 1,
+             onto="look_foreground")]
     fr, fg, fb = look["fireflies"]
     made.append(entity("look_fireflies", 0, 0, {
         "follow2d.Follow": {"target": "camera", "offset_y": 60, "stiffness": 1},
@@ -3418,7 +3423,7 @@ FLORA = {
     "lakes": (0.5, [("fronds", 3), ("canopy", 1)]),
     "shore": (0.3, [("fronds", 2), ("rock", 1)]),
     "volcanic": (0.35, [("dead", 2), ("rock", 2)]),
-    "forest": (0.85, [("canopy", 4), ("pines", 1), ("fronds", 1)]),
+    "forest": (0.85, [("canopy", 3), ("dead", 1)]),
     "mines": (0.3, [("ruin", 1), ("dead", 1), ("rock", 1)]),
     "veins": (0.5, [("crystal", 3), ("rock", 1)]),
 }
@@ -3442,8 +3447,8 @@ def flora_prefab(kind):
         w, h = (round(TALL_TREE[0] * BACK_TREE, 1), round(TALL_TREE[1] * BACK_TREE, 1))
         return {"schema_version": 1, "name": f"flora_{kind}", "components": {
             "sprite2d.Sprite": {"atlas": "tree_tall", "width": w, "height": h,
-                                "layer": LAYERS["ground"] - 7, "pivot_y": 1.0, "red": 150,
-                                "green": 150, "blue": 156},
+                                "layer": LAYERS["ground"] - 7, "pivot_y": 1.0, "red": 104,
+                                "green": 116, "blue": 112, "unlit": True},
             "terrain2d.Settle": {"layers": ["back"], "reach": 3000, "offset_y": TREE_ROOTS,
                                  "keep": True},
             "scatter2d.Placed": {"room": w * 0.3}}}
@@ -3475,7 +3480,8 @@ def tree_front_prefab(kind):
     w, h = TALL_TREE
     trunk_h = round(h * TRUNK_SHARE, 1)
     crown_h = h - trunk_h
-    tint = {"red": 200, "green": 200, "blue": 206}
+    # Ink, as the nearest plane of Lueur's forest (D45): the darkest thing but him.
+    tint = {"red": 72, "green": 80, "blue": 78, "unlit": True}
     # The trunk's place is its middle (what swallows it reaches it there); the crown's middle
     # over it.
     middle = -(trunk_h / 2 + crown_h / 2)
@@ -3496,7 +3502,10 @@ def tree_front_prefab(kind):
     return {"schema_version": 1, "name": f"tree_{kind}", "components": {
         "sprite2d.Sprite": {"atlas": "tree_low", "width": w, "height": trunk_h,
                             "layer": LAYERS["hero"] - 3, **tint},
-        "collision2d.Collider": {"width": 24, "height": trunk_h, "layer": ["rock"], "mask": []},
+        # Its trunk bars the way (Martin): cut it (the black, the harvest) or go round it. (A
+        # barrier's layer: what stops at barriers stops at it.)
+        "collision2d.Collider": {"width": 34, "height": trunk_h, "layer": ["barrier"],
+                                 "mask": [], "solid": True},
         "attractor2d.Absorbable": {"mass": 30},
         "reserve.Yield": {"kind": "green", "amount": TREE_GREEN[0]},
         "terrain2d.Settle": {"layers": ["ground"], "reach": 3000,
@@ -3618,8 +3627,9 @@ def ground_things(biome):
             seeded("planet_flora", 4)]
     for kind, weight in kinds:
         first, last = TREES.get(kind, (0, 5 if kind == "rock" else PROP_KINDS.get(kind, 1) - 1))
-        # A tree: half of them on his plane (his to take), half on the one behind (D44).
-        prefabs = ([(f"flora_{kind}", weight / 2), (f"tree_{kind}", weight / 2)]
+        # A tree: a third of them on his plane (his to take, in his way), the rest on the one
+        # behind (D44).
+        prefabs = ([(f"flora_{kind}", weight * 2 / 3), (f"tree_{kind}", weight / 3)]
                    if kind in TREES else [(f"flora_{kind}", weight)])
         for prefab, share in prefabs:
             made.append({"name": f"{prefab}_choice", "components": {"scatter2d.Choice": {
@@ -6519,7 +6529,7 @@ for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
     if _action not in ACTIONS:
         ACTIONS.append(_action)
 ACTIONS += ["lands", "leaves", "first_blue", "blue_calls", "to_space", "planet_landed",
-            "planet_left", "flies_away", "planet_nears", "planet_blue_nears", "planet_entry",
+            "planet_left", "to_voyage", "flies_away", "planet_nears", "planet_blue_nears", "planet_entry",
             "turning", "turn_pick", "land_pick", "burns", "cools", "cave_near", "cave_far",
             "goes_right", "goes_left", "exit_right", "exit_left", "cave_left", "launched",
             "screen_right_put", "screen_left_put",
@@ -7251,9 +7261,28 @@ def leaves_planet():
            1e9),
         on("planet_weightless", "planet_left", "hero", "gravity2d.Gravity.y", 0),
         on("planet_drifts", "planet_left", "hero", "transform2d.Velocity.y", -ORBIT_SPEED),
+        # Out of the air (Martin: not at once): what the biome's look draws fades out (its sky
+        # opens on the stars), then space.
+        {"name": "to_voyage_soon", "components": {"rules.Press": {
+            "start": "planet_left", "action": "to_voyage", "value": 1,
+            "delay": LEAVE_FADE, "ticks": 2}}},
         entity("to_voyage", 0, 0, {"scene_switch.GoToScene": {
-            "scene": "voyage", "use_action": True, "action": "planet_left"}}),
+            "scene": "voyage", "use_action": True, "action": "to_voyage"}}),
     ]
+
+
+LEAVE_FADE = 75  # the ticks the look of a biome takes to fade out as he leaves the planet
+
+
+def look_leaves(biome):
+    """What a biome's look draws fades out once he has left the ground for space."""
+    if biome not in BIOME_LOOKS:
+        return []
+    return [track(f"{item['name']}_goes", item["name"], "sprite2d.Sprite.alpha",
+                  [(0, item["components"]["sprite2d.Sprite"].get("alpha", 255)),
+                   (LEAVE_FADE - 5, 0)], start="planet_left", let_go=True)
+            for item in look_scenery(GROUND_Y, biome)
+            if "sprite2d.Sprite" in item["components"]]
 
 
 def planet_scene(biome, landing):
@@ -7269,7 +7298,8 @@ def planet_scene(biome, landing):
                 sprite["alpha"] = 0
                 tag = item["components"].setdefault("tag.Tag", {"tag": item["name"]})["tag"]
                 planes = planes + [track(f"{item['name']}_comes", tag, "sprite2d.Sprite.alpha",
-                                         [(PLANET_PULL + 30, 0), (PLANET_SKY_END + 10, alpha)])]
+                                         [(PLANET_PULL + 30, 0), (PLANET_SKY_END + 10, alpha)],
+                                         let_go=True)]
     sky = arrival_sky_end(sky_entity(), False)
     start_y = PLANET_FALL_Y if landing else TURN_IN_Y
     hero = hero_entity(LANDING_X, start_y)
@@ -7296,7 +7326,8 @@ def planet_scene(biome, landing):
             burns(biome) +
             [hero, camera_made] + hero_clips() + hero_trail() + kit + inventory() + jump_hole() +
             death() + reserves(matter=80, carbon=80) + pause_menu() + walks_again(landing) +
-            leaves_planet() + blue_points_up() + look_light(biome))
+            leaves_planet() + blue_points_up() + look_light(biome) +
+            look_leaves(biome))
 
 
 def blue_points_up():

@@ -8,17 +8,19 @@
       "width": 380,
       "height": 228.0,
       "layer": 7,
-      "red": 200,
-      "green": 200,
-      "blue": 206
+      "red": 72,
+      "green": 80,
+      "blue": 78,
+      "unlit": true
     },
     "collision2d.Collider": {
-      "width": 24,
+      "width": 34,
       "height": 228.0,
       "layer": [
-        "rock"
+        "barrier"
       ],
-      "mask": []
+      "mask": [],
+      "solid": true
     },
     "attractor2d.Absorbable": {
       "mass": 30
@@ -58,9 +60,10 @@
           "width": 380,
           "height": 532.0,
           "layer": 7,
-          "red": 200,
-          "green": 200,
-          "blue": 206
+          "red": 72,
+          "green": 80,
+          "blue": 78,
+          "unlit": true
         },
         "transform2d.Velocity": {},
         "gravity2d.Gravity": {

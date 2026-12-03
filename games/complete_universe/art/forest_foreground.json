@@ -3,6 +3,6 @@
   "name": "forest_foreground",
   "image": "forest_foreground.png",
   "cell_width": 2048,
-  "cell_height": 720,
+  "cell_height": 1240,
   "filter": "linear"
 }

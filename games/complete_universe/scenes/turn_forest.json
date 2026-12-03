@@ -519,7 +519,7 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 0
+          "y": 500
         },
         "tag.Tag": {
           "tag": "look_foreground"
@@ -527,30 +527,34 @@
         "sprite2d.Sprite": {
           "atlas": "forest_foreground",
           "width": 2048,
-          "height": 756.0,
+          "height": 1240,
           "layer": 60,
           "unlit": true
         },
         "sprite2d.Parallax": {
           "x": 1.35,
-          "y": 0,
-          "repeat_x": true,
-          "from_here": true
+          "y": 1,
+          "repeat_x": true
+        },
+        "tween2d.Settle": {
+          "field": "transform2d.Position.y",
+          "toward": 500,
+          "rate": 0.05
         }
       }
     },
     {
-      "name": "look_foreground_fades",
+      "name": "look_foreground_follows",
       "components": {
         "bind.Bind": {
           "source": "transform2d.Position.y",
           "from": "camera",
-          "target": "sprite2d.Sprite.alpha",
+          "target": "tween2d.Settle.toward",
           "onto": "look_foreground",
-          "low": 540,
-          "high": 720,
-          "out_low": 255,
-          "out_high": 0,
+          "low": -100000,
+          "high": 100000,
+          "out_low": -100000,
+          "out_high": 100000,
           "power": 1
         }
       }
@@ -1315,7 +1319,7 @@
         "scatter2d.Choice": {
           "scatter": "planet_flora",
           "prefab": "tree_canopy",
-          "weight": 2.0,
+          "weight": 1.0,
           "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 0,
@@ -1324,58 +1328,30 @@
       }
     },
     {
-      "name": "flora_pines_choice",
+      "name": "flora_dead_choice",
       "components": {
         "scatter2d.Choice": {
           "scatter": "planet_flora",
-          "prefab": "flora_pines",
-          "weight": 0.5,
+          "prefab": "flora_dead",
+          "weight": 0.6666666666666666,
           "room": 114.0,
           "field": "sprite2d.Sprite.frame",
-          "low": 2,
-          "high": 3
+          "low": 6,
+          "high": 7
         }
       }
     },
     {
-      "name": "tree_pines_choice",
+      "name": "tree_dead_choice",
       "components": {
         "scatter2d.Choice": {
           "scatter": "planet_flora",
-          "prefab": "tree_pines",
-          "weight": 0.5,
+          "prefab": "tree_dead",
+          "weight": 0.3333333333333333,
           "room": 114.0,
           "field": "sprite2d.Sprite.frame",
-          "low": 2,
-          "high": 3
-        }
-      }
-    },
-    {
-      "name": "flora_fronds_choice",
-      "components": {
-        "scatter2d.Choice": {
-          "scatter": "planet_flora",
-          "prefab": "flora_fronds",
-          "weight": 0.5,
-          "room": 114.0,
-          "field": "sprite2d.Sprite.frame",
-          "low": 4,
-          "high": 5
-        }
-      }
-    },
-    {
-      "name": "tree_fronds_choice",
-      "components": {
-        "scatter2d.Choice": {
-          "scatter": "planet_flora",
-          "prefab": "tree_fronds",
-          "weight": 0.5,
-          "room": 114.0,
-          "field": "sprite2d.Sprite.frame",
-          "low": 4,
-          "high": 5
+          "low": 6,
+          "high": 7
         }
       }
     },
@@ -9853,6 +9829,18 @@
       }
     },
     {
+      "name": "to_voyage_soon",
+      "components": {
+        "rules.Press": {
+          "start": "planet_left",
+          "action": "to_voyage",
+          "value": 1,
+          "delay": 75,
+          "ticks": 2
+        }
+      }
+    },
+    {
       "name": "to_voyage",
       "components": {
         "transform2d.Position": {
@@ -9862,7 +9850,7 @@
         "scene_switch.GoToScene": {
           "scene": "voyage",
           "use_action": true,
-          "action": "planet_left"
+          "action": "to_voyage"
         }
       }
     },
@@ -10059,6 +10047,329 @@
           "v0": 242,
           "t1": 1,
           "v1": 242,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_sky_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_sky",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_sun_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_sun",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 200,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_haze_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_haze",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 90,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_sunlight_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_sunlight",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 210,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_ridge_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_ridge",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_ridge_skirt_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_ridge_skirt",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_far_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_far",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_far_skirt_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_far_skirt",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_mid_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_mid",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_mid_skirt_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_mid_skirt",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_near_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_near",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_near_skirt_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_near_skirt",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_mist_far_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_mist_far",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 120,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_mist_mid_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_mist_mid",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 110,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_mist_near_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_mist_near",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 80,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_ray_0_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_ray_0",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 70,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_ray_1_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_ray_1",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 50,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_ray_2_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_ray_2",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 40,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "look_foreground_goes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "look_foreground",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 70,
+          "v1": 0,
+          "start": "planet_left",
           "let_go": true
         }
       }

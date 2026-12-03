@@ -175,6 +175,7 @@
       "to_space",
       "planet_landed",
       "planet_left",
+      "to_voyage",
       "flies_away",
       "planet_nears",
       "planet_blue_nears",
