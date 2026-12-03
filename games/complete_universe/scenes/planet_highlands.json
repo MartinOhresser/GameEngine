@@ -344,7 +344,7 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 140.0
+          "y": 80.0
         },
         "sprite2d.Sprite": {
           "atlas": "look_mist_far",
@@ -372,7 +372,7 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 279.99999999999994
+          "y": 239.99999999999994
         },
         "sprite2d.Sprite": {
           "atlas": "look_mist_mid",
@@ -10155,22 +10155,6 @@
       }
     },
     {
-      "name": "camera_ahead",
-      "components": {
-        "tween2d.Track": {
-          "field": "camera2d.CameraFollow.look_ahead",
-          "onto": "camera",
-          "smooth": false,
-          "keys": 2,
-          "t0": 0,
-          "v0": 110,
-          "t1": 1,
-          "v1": 110,
-          "let_go": true
-        }
-      }
-    },
-    {
       "name": "camera_bounded",
       "components": {
         "tween2d.Track": {
@@ -11065,7 +11049,7 @@
           "start": "planet_landed",
           "action": "looks_settle",
           "value": 1,
-          "delay": 36,
+          "delay": 16,
           "ticks": 2
         }
       }
@@ -11302,7 +11286,7 @@
           "action": "looks_settle",
           "source": "look_mist_far",
           "field": "transform2d.Position.y",
-          "value": 40.0
+          "value": -20.0
         }
       }
     },
@@ -11335,7 +11319,7 @@
           "action": "looks_settle",
           "source": "look_mist_mid",
           "field": "transform2d.Position.y",
-          "value": 70.0
+          "value": 30.0
         }
       }
     },

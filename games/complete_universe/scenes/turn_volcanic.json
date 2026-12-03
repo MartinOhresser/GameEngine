@@ -340,7 +340,7 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 140.0
+          "y": 80.0
         },
         "sprite2d.Sprite": {
           "atlas": "look_mist_far",
@@ -368,7 +368,7 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 279.99999999999994
+          "y": 239.99999999999994
         },
         "sprite2d.Sprite": {
           "atlas": "look_mist_mid",
@@ -768,13 +768,11 @@
           "field": "sprite2d.Sprite.alpha",
           "onto": "cave_dark",
           "smooth": true,
-          "keys": 3,
+          "keys": 2,
           "t0": 0,
           "v0": 255,
-          "t1": 38,
-          "v1": 255,
-          "t2": 58,
-          "v2": 0,
+          "t1": 20,
+          "v1": 0,
           "start": "planet_landed"
         }
       }
@@ -798,6 +796,11 @@
           "red": 140,
           "green": 140,
           "blue": 146
+        },
+        "camera2d.CameraStop": {
+          "reach": 1400,
+          "margin": 0,
+          "reach_y": 260
         },
         "terrain2d.Settle": {
           "layers": [
@@ -979,149 +982,6 @@
           "source": "walks_out",
           "field": "rules.Press.value",
           "value": -1
-        }
-      }
-    },
-    {
-      "name": "camera_at_cave",
-      "components": {
-        "tween2d.Track": {
-          "field": "transform2d.Position.x",
-          "onto": "camera",
-          "smooth": false,
-          "keys": 2,
-          "t0": 0,
-          "v0": 1240.0,
-          "t1": 1,
-          "v1": 1240.0,
-          "let_go": true
-        }
-      }
-    },
-    {
-      "name": "camera_waits",
-      "components": {
-        "tween2d.Track": {
-          "field": "camera2d.CameraFollow.only_right",
-          "onto": "camera",
-          "smooth": false,
-          "keys": 2,
-          "t0": 0,
-          "v0": 1,
-          "t1": 1,
-          "v1": 1,
-          "let_go": true
-        }
-      }
-    },
-    {
-      "name": "camera_at_cave_left",
-      "components": {
-        "rules.OnAction": {
-          "action": "exit_left",
-          "source": "camera",
-          "field": "transform2d.Position.x",
-          "value": -40.0
-        }
-      }
-    },
-    {
-      "name": "camera_waits_left",
-      "components": {
-        "rules.OnAction": {
-          "action": "exit_left",
-          "source": "camera",
-          "field": "camera2d.CameraFollow.only_left",
-          "value": 1
-        }
-      }
-    },
-    {
-      "name": "camera_waits_left_not",
-      "components": {
-        "rules.OnAction": {
-          "action": "exit_left",
-          "source": "camera",
-          "field": "camera2d.CameraFollow.only_right",
-          "value": 0
-        }
-      }
-    },
-    {
-      "name": "out_right_watch",
-      "components": {
-        "rules.Watch": {
-          "source": "hero",
-          "own": false,
-          "field": "transform2d.Position.x",
-          "min": 1130.0,
-          "max": 1000000000.0,
-          "action": "out_of_cave",
-          "once": true
-        },
-        "tag.Tag": {
-          "tag": "out_right_watch"
-        }
-      }
-    },
-    {
-      "name": "out_left_watch",
-      "components": {
-        "rules.Watch": {
-          "source": "hero",
-          "own": false,
-          "field": "transform2d.Position.x",
-          "min": -1000000000.0,
-          "max": 540,
-          "action": "out_of_cave",
-          "once": true
-        },
-        "tag.Tag": {
-          "tag": "out_left_watch"
-        }
-      }
-    },
-    {
-      "name": "out_right_back",
-      "components": {
-        "rules.OnAction": {
-          "action": "exit_left",
-          "source": "out_right_watch",
-          "field": "rules.Watch.min",
-          "value": 660
-        }
-      }
-    },
-    {
-      "name": "out_left_ahead",
-      "components": {
-        "rules.OnAction": {
-          "action": "exit_left",
-          "source": "out_left_watch",
-          "field": "rules.Watch.max",
-          "value": 70.0
-        }
-      }
-    },
-    {
-      "name": "camera_free_right",
-      "components": {
-        "rules.OnAction": {
-          "action": "out_of_cave",
-          "source": "camera",
-          "field": "camera2d.CameraFollow.only_right",
-          "value": 0
-        }
-      }
-    },
-    {
-      "name": "camera_free_left",
-      "components": {
-        "rules.OnAction": {
-          "action": "out_of_cave",
-          "source": "camera",
-          "field": "camera2d.CameraFollow.only_left",
-          "value": 0
         }
       }
     },
@@ -9856,22 +9716,6 @@
       }
     },
     {
-      "name": "camera_ahead",
-      "components": {
-        "tween2d.Track": {
-          "field": "camera2d.CameraFollow.look_ahead",
-          "onto": "camera",
-          "smooth": false,
-          "keys": 2,
-          "t0": 0,
-          "v0": 110,
-          "t1": 1,
-          "v1": 110,
-          "let_go": true
-        }
-      }
-    },
-    {
       "name": "camera_bounded",
       "components": {
         "tween2d.Track": {
@@ -10766,7 +10610,7 @@
           "start": "planet_landed",
           "action": "looks_settle",
           "value": 1,
-          "delay": 36,
+          "delay": 16,
           "ticks": 2
         }
       }
@@ -11003,7 +10847,7 @@
           "action": "looks_settle",
           "source": "look_mist_far",
           "field": "transform2d.Position.y",
-          "value": 40.0
+          "value": -20.0
         }
       }
     },
@@ -11036,7 +10880,7 @@
           "action": "looks_settle",
           "source": "look_mist_mid",
           "field": "transform2d.Position.y",
-          "value": 70.0
+          "value": 30.0
         }
       }
     },

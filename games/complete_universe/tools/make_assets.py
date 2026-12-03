@@ -3108,12 +3108,12 @@ BIOME_LOOKS = {
         "sun": (232, 238, 214), "sun_strength": 1.0,
         # name, seed, parallax, ground on Lueur's screen, hill, trees, tree height, trunk,
         # leafy, grass, colour, blur
-        "planes": [("ridge", 11, 0.12, 495, 50, 0, 0, 0, False, 0, (150, 158, 146), 3.0),
-                   ("far", 12, 0.3, 520, 26, 40, 330, 7, True, 0, (110, 122, 112), 2.2),
-                   ("mid", 13, 0.55, 540, 20, 22, 470, 12, True, 8, (56, 68, 62), 1.2),
-                   ("near", 14, 0.78, 556, 14, 12, 640, 20, False, 14, (20, 27, 24), 0.5)],
-        "mists": [("mist_far", 0.2, 500, (214, 222, 206, 120)),
-                  ("mist_mid", 0.42, 530, (190, 204, 192, 110)),
+        "planes": [("ridge", 11, 0.12, 430, 50, 0, 0, 0, False, 0, (150, 158, 146), 3.0),
+                   ("far", 12, 0.3, 470, 26, 40, 330, 7, True, 0, (110, 122, 112), 2.2),
+                   ("mid", 13, 0.55, 510, 20, 22, 470, 12, True, 8, (56, 68, 62), 1.2),
+                   ("near", 14, 0.78, 548, 14, 12, 640, 20, False, 14, (20, 27, 24), 0.5)],
+        "mists": [("mist_far", 0.2, 440, (214, 222, 206, 120)),
+                  ("mist_mid", 0.42, 490, (190, 204, 192, 110)),
                   ("mist_near", 0.9, 560, (150, 164, 156, 80))],
         "ink": (5, 7, 6),
         # Its ground: dark earth under grass (Lueur's), the lit edge just a hint; dug, its back
@@ -3134,9 +3134,8 @@ def mix_colour(a, b, t):
 
 # The four planes of a look, far to near: (name, parallax, ground on Lueur's screen, how far into
 # the ink from the fog, blur).
-# (Their grounds nearer his own than in Lueur: Martin, planes far above the ground.)
-LOOK_DEPTHS = [("ridge", 0.12, 495, 0.12, 3.0), ("far", 0.3, 520, 0.35, 2.2),
-               ("mid", 0.55, 540, 0.7, 1.2), ("near", 0.78, 556, 0.92, 0.5)]
+LOOK_DEPTHS = [("ridge", 0.12, 430, 0.12, 3.0), ("far", 0.3, 470, 0.35, 2.2),
+               ("mid", 0.55, 510, 0.7, 1.2), ("near", 0.78, 548, 0.92, 0.5)]
 
 
 def biome_look(sky, fog, ink, light, strength, ambient, tint, planes, ground, back,
@@ -3152,8 +3151,8 @@ def biome_look(sky, fog, ink, light, strength, ambient, tint, planes, ground, ba
                             "ground": on_screen, "hill": hill, "sharp": sharp, "grass": grass,
                             "things": things, "colour": mix_colour(fog, ink, into),
                             "blur": soft})
-    mists = [("mist_far", 0.2, 500, mix_colour(fog, (255, 255, 255), 0.35) + (110,)),
-             ("mist_mid", 0.42, 530, mix_colour(fog, (255, 255, 255), 0.2) + (100,)),
+    mists = [("mist_far", 0.2, 440, mix_colour(fog, (255, 255, 255), 0.35) + (110,)),
+             ("mist_mid", 0.42, 490, mix_colour(fog, (255, 255, 255), 0.2) + (100,)),
              ("mist_near", 0.9, 560, fog + (70,))]
     return {"sky": sky, "sun": light, "sun_strength": strength, "planes": made_planes,
             "mists": mists, "ink": ink, "fireflies": sparks, "leaves": leaves, "snow": snow,
@@ -3413,10 +3412,9 @@ def look_settles(biome):
     ground's level gave nausea); after a cave, under the dark. The near plane is not a picture
     but things on the ground itself (look_near_things): it follows its curves. The foreground
     fades out as he rises above the ground (gone over the trees: its edge never seen)."""
-    # A while after he is down: the camera, which follows him from the fall, has caught up
-    # (after a cave, the dark clears just after).
+    # A little after he is down: the camera, which follows him from the fall, has caught up.
     made = [{"name": "looks_settle_soon", "components": {"rules.Press": {
-        "start": "planet_landed", "action": "looks_settle", "value": 1, "delay": 36,
+        "start": "planet_landed", "action": "looks_settle", "value": 1, "delay": 16,
         "ticks": 2}}},
         bind("look_foreground_fades", "hero", "terrain2d.Clearance.distance",
              "sprite2d.Sprite.alpha", 150, 460, 255, 0, 1, onto="look_foreground")]
@@ -6034,8 +6032,7 @@ def flies_again(first):
              for kind in ("matter", "carbon")]
     made += [at_start("camera_free", "camera", "camera2d.CameraFollow.bounded", 0),
              at_start("camera_follows_x", "camera", "camera2d.CameraFollow.follow_x", 1),
-             at_start("camera_soft", "camera", "camera2d.CameraFollow.stiffness", 0.06),
-             at_start("camera_not_ahead", "camera", "camera2d.CameraFollow.look_ahead", 0.25)]
+             at_start("camera_soft", "camera", "camera2d.CameraFollow.stiffness", 0.06)]
     if not first:
         made.append(track("camera_backs", "camera", "camera2d.Camera.zoom",
                           [(0, ZOOM), (120, SPACE_ZOOM)], let_go=True))
@@ -6762,7 +6759,7 @@ for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
     if _action not in ACTIONS:
         ACTIONS.append(_action)
 ACTIONS += ["lands", "leaves", "first_blue", "blue_calls", "to_space", "planet_landed",
-            "planet_left", "to_voyage", "looks_settle", "out_of_cave", "flies_away", "planet_nears", "planet_blue_nears", "planet_entry",
+            "planet_left", "to_voyage", "looks_settle", "flies_away", "planet_nears", "planet_blue_nears", "planet_entry",
             "turning", "turn_pick", "land_pick", "burns", "cools", "cave_near", "cave_far",
             "goes_right", "goes_left", "exit_right", "exit_left", "cave_left", "launched",
             "screen_right_put", "screen_left_put",
@@ -6787,7 +6784,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
 TAGS += ["green", "green_bubble"]
 TAGS += ["blue", "blue_bubble", "observatory", "blue_guide", SPACE_FIELD_TAG, "planet_t",
          "planet_near_t", "orbit_zone", "planet_left_watch", "first_planet", "air",
-         "planet_ground", "ground", "ground_back", "planet_things", "planet_buried", "planet_buried_deep", "out_right_watch", "out_left_watch",
+         "planet_ground", "ground", "ground_back", "planet_things", "planet_buried", "planet_buried_deep",
          "planet_crossroads",
          "things_far", "things_mid", "things_near", "planet_flora", "planet_vents",
          "planet_mines", "planet_pools", "planet_way", "cave_dark", "cave_exit",
@@ -7330,15 +7327,15 @@ def turn_in():
     going, and the screen goes with him."""
     made = [
         # The dark clears once he is down (however far he fell).
-        track("dark_clears", "cave_dark", "sprite2d.Sprite.alpha",
-              [(0, 255), (38, 255), (58, 0)], start="planet_landed"),
+        track("dark_clears", "cave_dark", "sprite2d.Sprite.alpha", [(0, 255), (20, 0)],
+              start="planet_landed"),
         # Just behind him (on his left, going right): the screen stops with it on its left.
         entity("cave_exit", LANDING_X - 1, TURN_IN_Y, {
             "tag.Tag": {"tag": "cave_exit"},
             "sprite2d.Sprite": {"atlas": "crossroad", "width": CROSS_SIZE,
                                 "height": CROSS_SIZE * 0.85, "layer": LAYERS["hero"] - 2,
                                 "pivot_y": 1.0, "red": 140, "green": 140, "blue": 146},
-            # (No CameraStop: behind him, it held the screen with him at its left edge, Martin.)
+            "camera2d.CameraStop": {"reach": 1400, "margin": CAVE_MARGIN, "reach_y": CAVE_SEEN_Y},
             "terrain2d.Settle": {"layers": ["ground"], "reach": 8000, "offset_y": 16,
                                  "keep": True}}),
         *cave_base(LANDING_X, TURN_IN_Y, "cave_exit"),
@@ -7356,28 +7353,7 @@ def turn_in():
             "tag.Tag": {"tag": "walks_out"},
             "rules.Press": {"start": "planet_landed", "action": "move_x", "value": 1,
                             "delay": 12, "ticks": 60}}},
-        on("walks_out_left", "exit_left", "walks_out", "rules.Press.value", -1),
-        # The cave at the edge of the screen, half seen (a way out of the mountain): the screen
-        # does not go back over it, and waits for him to come to its middle; then it follows
-        # him both ways (Martin: not held with him at the edge).
-        at_start("camera_at_cave", "camera", "transform2d.Position.x",
-                 LANDING_X + VIEW_W / 2 - CAVE_MARGIN),
-        at_start("camera_waits", "camera", "camera2d.CameraFollow.only_right", 1),
-        on("camera_at_cave_left", "exit_left", "camera", "transform2d.Position.x",
-           LANDING_X - VIEW_W / 2 + CAVE_MARGIN),
-        on("camera_waits_left", "exit_left", "camera", "camera2d.CameraFollow.only_left", 1),
-        on("camera_waits_left_not", "exit_left", "camera", "camera2d.CameraFollow.only_right", 0),
-        # Out: at the middle of the screen the way he goes, or a few steps back the other way
-        # (the screen then follows him there too).
-        raw_watch("out_right_watch", "hero", "transform2d.Position.x", "out_of_cave",
-                  low=LANDING_X + VIEW_W / 2 - PLANET_AHEAD, once=True, tag="out_right_watch"),
-        raw_watch("out_left_watch", "hero", "transform2d.Position.x", "out_of_cave",
-                  high=LANDING_X - 60, once=True, tag="out_left_watch"),
-        on("out_right_back", "exit_left", "out_right_watch", "rules.Watch.min", LANDING_X + 60),
-        on("out_left_ahead", "exit_left", "out_left_watch", "rules.Watch.max",
-           LANDING_X - VIEW_W / 2 + PLANET_AHEAD),
-        on("camera_free_right", "out_of_cave", "camera", "camera2d.CameraFollow.only_right", 0),
-        on("camera_free_left", "out_of_cave", "camera", "camera2d.CameraFollow.only_left", 0)]
+        on("walks_out_left", "exit_left", "walks_out", "rules.Press.value", -1)]
     return made
 
 
@@ -7471,8 +7447,6 @@ def walks_again(landing=True):
         at_start("camera_zoom", "camera", "camera2d.Camera.zoom", ZOOM),
         at_start("camera_upright", "camera", "camera2d.Camera.angle", 0),
         at_start("camera_close", "camera", "camera2d.CameraFollow.stiffness", 0.25),
-        # A little ahead of him, the way he goes: a little to the left of the middle going right.
-        at_start("camera_ahead", "camera", "camera2d.CameraFollow.look_ahead", PLANET_AHEAD),
         at_start("camera_bounded", "camera", "camera2d.CameraFollow.bounded", 1),
         at_start("camera_left", "camera", "camera2d.CameraFollow.bound_left", -1e9),
         at_start("camera_right", "camera", "camera2d.CameraFollow.bound_right", 1e9),
@@ -7546,7 +7520,6 @@ def leaves_planet():
     ]
 
 
-PLANET_AHEAD = 110  # on a planet, the camera looks this far ahead of him, the way he walks
 LEAVE_FADE = 75  # the ticks the look of a biome takes to fade out as he leaves the planet
 
 
