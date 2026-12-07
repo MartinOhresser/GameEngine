@@ -4655,6 +4655,24 @@
             },
             "unlit": {
               "type": "boolean"
+            },
+            "strata": {
+              "type": "number"
+            },
+            "strata_size": {
+              "type": "number"
+            },
+            "pebbles": {
+              "type": "number"
+            },
+            "pebble_size": {
+              "type": "number"
+            },
+            "cracks": {
+              "type": "number"
+            },
+            "crack_size": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -10361,6 +10379,24 @@
                   },
                   "unlit": {
                     "type": "boolean"
+                  },
+                  "strata": {
+                    "type": "number"
+                  },
+                  "strata_size": {
+                    "type": "number"
+                  },
+                  "pebbles": {
+                    "type": "number"
+                  },
+                  "pebble_size": {
+                    "type": "number"
+                  },
+                  "cracks": {
+                    "type": "number"
+                  },
+                  "crack_size": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

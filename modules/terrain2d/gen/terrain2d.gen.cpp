@@ -931,6 +931,18 @@ void insert_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.tuft_density = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "unlit") {
             component.unlit = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "strata") {
+            component.strata = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "strata_size") {
+            component.strata_size = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "pebbles") {
+            component.pebbles = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "pebble_size") {
+            component.pebble_size = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "cracks") {
+            component.cracks = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "crack_size") {
+            component.crack_size = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -983,6 +995,24 @@ std::optional<::ge::app::Scalar> read_component_7(const ::ge::ecs::World& world,
     }
     if (field == "unlit") {
         return ::ge::app::Scalar{static_cast<bool>(component->unlit)};
+    }
+    if (field == "strata") {
+        return ::ge::app::Scalar{static_cast<double>(component->strata)};
+    }
+    if (field == "strata_size") {
+        return ::ge::app::Scalar{static_cast<double>(component->strata_size)};
+    }
+    if (field == "pebbles") {
+        return ::ge::app::Scalar{static_cast<double>(component->pebbles)};
+    }
+    if (field == "pebble_size") {
+        return ::ge::app::Scalar{static_cast<double>(component->pebble_size)};
+    }
+    if (field == "cracks") {
+        return ::ge::app::Scalar{static_cast<double>(component->cracks)};
+    }
+    if (field == "crack_size") {
+        return ::ge::app::Scalar{static_cast<double>(component->crack_size)};
     }
     return std::nullopt;
 }
@@ -1050,10 +1080,34 @@ bool write_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->unlit = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "strata") {
+        component->strata = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "strata_size") {
+        component->strata_size = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "pebbles") {
+        component->pebbles = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "pebble_size") {
+        component->pebble_size = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "cracks") {
+        component->cracks = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "crack_size") {
+        component->crack_size = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 14> component_7_fields{{{"layer", "i32", "", false}, {"pixels", "u32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"top_red", "u32", "", false}, {"top_green", "u32", "", false}, {"top_blue", "u32", "", false}, {"lip", "f32", "", false}, {"grain", "f32", "", false}, {"smooth", "u32", "", false}, {"tufts", "f32", "", false}, {"tuft_density", "f32", "", false}, {"unlit", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 20> component_7_fields{{{"layer", "i32", "", false}, {"pixels", "u32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"top_red", "u32", "", false}, {"top_green", "u32", "", false}, {"top_blue", "u32", "", false}, {"lip", "f32", "", false}, {"grain", "f32", "", false}, {"smooth", "u32", "", false}, {"tufts", "f32", "", false}, {"tuft_density", "f32", "", false}, {"unlit", "bool", "", false}, {"strata", "f32", "", false}, {"strata_size", "f32", "", false}, {"pebbles", "f32", "", false}, {"pebble_size", "f32", "", false}, {"cracks", "f32", "", false}, {"crack_size", "f32", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 8> components{{{"Terrain", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Shape", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Liquid", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Immersed", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Settle", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Clearance", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Digger", true, component_6_fields, insert_component_6, read_component_6, write_component_6}, {"Look", false, component_7_fields, insert_component_7, read_component_7, write_component_7}}};
 

@@ -1583,7 +1583,10 @@
           "grain": 0.08,
           "smooth": 2,
           "tufts": 16,
-          "tuft_density": 0.5
+          "tuft_density": 0.5,
+          "cracks": 0.5,
+          "crack_size": 70,
+          "pebbles": 0.15
         },
         "tag.Tag": {
           "tag": "ground"

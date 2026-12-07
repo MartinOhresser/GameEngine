@@ -1583,7 +1583,11 @@
           "grain": 0.08,
           "smooth": 2,
           "tufts": 0,
-          "tuft_density": 0.6
+          "tuft_density": 0.6,
+          "strata": 0.35,
+          "strata_size": 28,
+          "cracks": 1.0,
+          "crack_size": 52
         },
         "tag.Tag": {
           "tag": "ground"
