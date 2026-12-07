@@ -1,0 +1,39 @@
+// The caves of a biome (D42; Martin, 7 December 2026). Landed from space, he is in the middle of
+// a biome twice as long as the others: a cave on each side, as far as a whole biome. Into one
+// (raised by hand here: it is minutes of walking away) he goes on to another biome, where he
+// comes out of a cave at the edge of the screen behind him. Walking back into that cave (for
+// real: in front of its face, behind its near rock, into its passage), he is taken back to the
+// biome he came from, made again, coming out walking left.
+{
+  "schema_version": 1,
+  "name": "cave_leads_back",
+  "scene": "planet_plain",
+  "ticks": 1700,
+  "inputs": [
+    { "tick": 600, "action": "move_x", "value": 1 },
+    { "tick": 660, "action": "turning", "value": 1 },
+    { "tick": 661, "action": "turning", "value": 0 },
+    { "tick": 700, "action": "move_x", "value": 0 },
+    { "tick": 1000, "action": "move_x", "value": -1 },
+    { "tick": 1400, "action": "move_x", "value": 0 },
+  ],
+  "expect": [
+    // Landed in the middle: a cave a whole biome away on each side.
+    { "at": 590, "check": "cave_far.transform2d.Position.x == 18600" },
+    { "at": 590, "check": "cave_far_left.transform2d.Position.x == -17400" },
+    { "at": 590, "check": "planet_before.rules.Number.value == 0" },
+    // Another biome: the cave he comes out of behind him, at the edge of a still screen.
+    { "at": 760, "check": "planet_before.rules.Number.value == 1" },  // left from the plain
+    { "at": 760, "check": "cave_exit.transform2d.Position.x == 564" },
+    { "at": 760, "check": "cave_far.transform2d.Position.x == 18600" },
+    { "at": 990, "check": "hero.transform2d.Position.x > 800" },  // walked out of it
+    { "at": 990, "check": "camera.transform2d.Position.x > 1050" },  // the cave at its edge
+    // Back into it: the plain again, from a new seed, coming out walking left.
+    { "at": 1100, "check": "camera.transform2d.Position.x > 1050" },  // still: he goes to it
+    "scene is turn_plain_left",
+    "planet_way.rules.Number.value == -1",
+    "cave_exit.transform2d.Position.x == 636",
+    "hero.transform2d.Position.x < 500",  // out of it, on (left)
+    "hero.collision2d.Blocked.below == true",
+  ],
+}

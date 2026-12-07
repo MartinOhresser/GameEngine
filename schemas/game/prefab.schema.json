@@ -4405,6 +4405,9 @@
             "lasting": {
               "type": "boolean"
             },
+            "slope": {
+              "type": "number"
+            },
             "applied": {
               "type": "boolean"
             }
@@ -10128,6 +10131,9 @@
                   },
                   "lasting": {
                     "type": "boolean"
+                  },
+                  "slope": {
+                    "type": "number"
                   },
                   "applied": {
                     "type": "boolean"

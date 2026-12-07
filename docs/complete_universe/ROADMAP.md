@@ -76,7 +76,7 @@ La phase 1 construit les modules de base (le tableau ci-dessus, phase 1), la pha
 
 **Livrable** : après le tutoriel, on dérive d'astre en astre, on récolte et on survit indéfiniment.
 
-D42 (fait le 1er décembre 2026) : une planète est infinie et générée par sa graine ; des carrefours, environ toutes les 5 minutes de marche, la font tourner à 90° vers une autre scène (un autre biome) de la même planète. Neuf biomes (plaine, cavernes, hautes terres, lacs, rivage, volcans, forêt, mines, et le biome rare du minerai bleu), chacun avec son relief, ses grottes, ses liquides, son décor de fond et ce qui se dresse sur le chemin (plantes, geysers, mines). Détail technique : T36.
+D42 (fait le 1er décembre 2026) : une planète est infinie et générée par sa graine ; des carrefours, environ toutes les 5 minutes de marche, la font tourner à 90° vers une autre scène (un autre biome) de la même planète. Neuf biomes (plaine, cavernes, hautes terres, lacs, rivage, volcans, forêt, mines, et le biome rare du minerai bleu), chacun avec son relief, ses grottes, ses liquides, son décor de fond et ce qui se dresse sur le chemin (plantes, geysers, mines). Détail technique : T36. Depuis le 7 décembre 2026 (T58), un biome est borné par deux grottes en falaise : le biome d'atterrissage fait deux longueurs, et la grotte dont il sort ramène au biome précédent, refait.
 
 D37 : les planètes sont générées dès le début ; la matière bleue (Écho), visible en bleu, se récolte dès cette phase, et son seuil fait apparaître la lumière du ciel qui mène à l'Observatoire (phase 4).
 

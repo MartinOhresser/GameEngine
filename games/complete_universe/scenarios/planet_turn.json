@@ -15,16 +15,16 @@
   ],
   "expect": [
     { "at": 590, "check": "hero.collision2d.Blocked.below == true" },
-    { "at": 590, "check": "planet_crossroads.scatter2d.Scatter.laid > 0" },
+    { "at": 590, "check": "cave_far alive" },
     { "at": 590, "check": "planet_seed.rules.Number.value == 21" },
     { "at": 650, "check": "planet_way.rules.Number.value == 1" },  // walking right
-    { "at": 686, "check": "cave_dark.sprite2d.Sprite.alpha == 255" },  // the dark
+    { "at": 702, "check": "cave_dark.sprite2d.Sprite.alpha == 255" },  // the dark
     // Another scene of the planet: a new seed, the hero kept, the screen still, a cave by him.
-    { "at": 700, "check": "planet_seed.rules.Number.value != 21" },
-    { "at": 700, "check": "cave_exit alive" },  // behind him (it no longer holds the screen)
-    { "at": 700, "check": "camera.transform2d.Position.x < 700" },  // put on him, not sweeping
+    { "at": 720, "check": "planet_seed.rules.Number.value != 21" },
+    { "at": 720, "check": "cave_exit alive" },  // behind him (it no longer holds the screen)
+    { "at": 720, "check": "camera.transform2d.Position.x < 1200" },  // put by the cave, not sweeping
     { "at": 820, "check": "hero.action_control.Controlled.horizontal == true" },  // down
-    { "at": 840, "check": "cave_dark.sprite2d.Sprite.alpha == 0" },
+    { "at": 900, "check": "cave_dark.sprite2d.Sprite.alpha == 0" },
     "hero.transform2d.Position.x > 700",  // he walked out of it, on (right)
     "camera.camera2d.CameraFollow.follow_x == true",  // never frozen
   ],

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "cave_back",
+  "image": "cave_back.png",
+  "cell_width": 570,
+  "cell_height": 930,
+  "filter": "linear"
+}

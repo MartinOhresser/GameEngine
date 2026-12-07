@@ -5660,7 +5660,7 @@ SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
 # own (the scenarios), the scene has its own.
 KEPT = ["hero", "camera", "sky", "veil", "matter", "carbon", "blue", "green", "space_music",
         "space_field", "planet_field", "first_blue_watch", "blue_calls_watch", "dust",
-        "planet_seed", "planet_rich", "planet_way"]
+        "planet_seed", "planet_rich", "planet_way", "planet_before"]
 SPACE_FIELD_TAG = "space_field"
 SPACE_ZOOM = 0.9 * ZOOM  # the camera in space, a little back
 SPACE_ZOOM_AT = 420  # ... reached this long after the orbit, before he can be sent to space
@@ -6783,7 +6783,7 @@ for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
         ACTIONS.append(_action)
 ACTIONS += ["lands", "leaves", "first_blue", "blue_calls", "to_space", "planet_landed",
             "planet_left", "to_voyage", "looks_settle", "flies_away", "planet_nears", "planet_blue_nears", "planet_entry",
-            "turning", "turn_pick", "land_pick", "burns", "cools", "cave_near", "cave_far",
+            "turning", "turn_pick_r", "turn_pick_l", "land_pick", "burns", "cools", "cave_near", "cave_far",
             "goes_right", "goes_left", "exit_right", "exit_left", "cave_left", "launched",
             "screen_right_put", "screen_left_put",
             "touches_ground"] + [f"{tag}_absorbed" for tag, *_ in WANDERING_HOLES]
@@ -6808,7 +6808,7 @@ TAGS += ["green", "green_bubble"]
 TAGS += ["blue", "blue_bubble", "observatory", "blue_guide", SPACE_FIELD_TAG, "planet_t",
          "planet_near_t", "orbit_zone", "planet_left_watch", "first_planet", "air",
          "planet_ground", "ground", "ground_back", "planet_things", "planet_buried", "planet_buried_deep",
-         "planet_crossroads",
+         "cave_far", "cave_far_left", "turn_goes_r", "turn_goes_l",
          "things_far", "things_mid", "things_near", "planet_flora", "planet_vents",
          "planet_mines", "planet_pools", "planet_way", "cave_dark", "cave_exit",
          "planet_landed_watch", "planet_swims_watch", "walks_out"]
@@ -6821,7 +6821,7 @@ TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
 ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
            "hero_curled", "orb", "black_hole", "rock", "fossil", "barrier", "harvest",
            "inventory", "plain", "font", "glow", "planet", "button", "crystal", "cave_glints",
-           "cave_far", "ore", "planet_near", "planet_blue", "planet_near_blue", "bang_rays", "bang_core", "flares", "clouds", "row", "crossroad"]
+           "cave_far", "ore", "planet_near", "planet_blue", "planet_near_blue", "bang_rays", "bang_core", "flares", "clouds", "row", "cave_back", "cave_front"]
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
 ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "beam", "tree_low",
@@ -6843,7 +6843,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
              "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken",
-             "planet_turn"]
+             "planet_turn", "cave_leads_back"]
 
 
 # A planet's scene (D41): a flat ground, wide, to dig; matter and carbon in it, blue ore when it
@@ -6929,8 +6929,11 @@ RARE_BIOMES = [name for name, biome in BIOMES.items() if biome.get("rare")]
 # The weight of the rare biome on a planet that has it: one turn in four leads to it.
 RARE_WEIGHT = sum(BIOMES[name]["weight"] for name in COMMON_BIOMES) / 3
 ACTIONS += ([f"to_planet_{biome}" for biome in COMMON_BIOMES] +
-            [f"to_turn_{biome}" for biome in BIOMES])
-TAGS += [f"turn_to_{biome}" for biome in BIOMES]
+            [f"to_turn_{biome}{suffix}" for suffix in ("", "_left") for biome in BIOMES] +
+            [f"back_is_{biome}" for biome in BIOMES])
+TAGS += ([f"turn_to_{biome}{suffix}" for suffix in ("", "_left") for biome in BIOMES] +
+         [f"back_to_{biome}" for biome in BIOMES] +
+         [f"back_is_{biome}_watch" for biome in BIOMES] + ["back_none_watch", "turn_watch"])
 # The liquids (terrain2d.Liquid), black and white until their colour comes back: water, dark
 # and clear, its surface lit; lava, pale and glowing (unlit), that burns (his reserves drain
 # fast while he is in it). He floats in water (its lift beats his gravity), not in lava. No sea:
@@ -6948,83 +6951,121 @@ LAVA_DRAIN = LIFE_DRAIN * 40  # in lava, his body wears away forty times as fast
 PLANET_SEED = 21  # the seed of a planet played on its own (a scenario): a new one is drawn on entry
 PLANET_SEED_MAX = 999999  # seeds drawn between 1 and this (exact as the f32 of a Bind)
 
-# The crossroads (D42): one in each square of CROSS_CELL along the ground (about five minutes of
-# walking), kept CROSS_ROOM from the next (so 2.5 to 7.5 minutes apart), none within CROSS_CLEAR
-# plus its room of where he comes in. Walking through one turns (automatically).
-CROSS_FIELD = "planet_crossroads"
-CROSS_CELL, CROSS_ROOM, CROSS_CLEAR = 18000, 4500, 1000  # a quarter (Martin, 2 December)
-CROSS_SIZE = 300  # its picture's width, in world units (its height 0.85 of it)
-CROSS_NEAR = 520  # this near a cave, the screen stops going with him
-CROSS_PX = 600
+# The caves (D42; Martin, 7 December 2026): a biome is a stretch of ground with a cave at each
+# end, BIOME_LONG apart; the one he lands in from space is twice as long, he lands in its middle,
+# so that either way it lasts as long as the others. Each cave is the mouth of a cliff at the
+# edge of the screen: he walks in front of its face, then behind its near rock, and is gone. The
+# one he comes out of leads back: to the biome he came from, made again (a new seed).
+BIOME_LONG = 18000  # a biome's length, world units (about 75 seconds of walking)
+CAVE_EDGE = 120  # the screen stops with a cave's passage this far inside its edge
+CAVE_FLAT = 860  # the flat, whole floor under a cave, world units wide
+CAVE_EXIT_GAP = 36  # he comes out of a cave this far beside its passage (behind its near rock)
+CLIFF_W = 760  # a cave's pictures: world units wide ...
+CLIFF_UP = 1200  # ... and high above its floor (the whole height of the screen, and more) ...
+CLIFF_DOWN = 40  # ... and a little under it, fading into the ground
+CLIFF_IN = 330  # its passage, this far in from its open side: he is gone there
+CLIFF_FRONT = 250  # the rock in front of him starts this far in (he walks behind it)
+CLIFF_PX = 0.75  # pixels of its pictures to a world unit
 
 
-def crossroad():
-    """The mouth of a cave in a rock that rises from the ground: the way to another place of the
-    planet (D42, Martin: he walks into it and is gone; its inside is not seen, all black)."""
-    w, h = CROSS_PX, int(CROSS_PX * 0.85)
+def cave_cliff():
+    """A cave in a cliff that takes the whole height of the screen, for a way out on the right
+    (flipped for one on the left): its back, the cliff's face with the mouth of the cave, a dark
+    arch he walks in front of; and its front, the near side of the rock, that he walks behind
+    and is hidden by (then the dark, and the next place)."""
+    w, h = int(CLIFF_W * CLIFF_PX), int((CLIFF_UP + CLIFF_DOWN) * CLIFF_PX)
     y, x = np.mgrid[0:h, 0:w].astype(np.float64)
-    nx, ny = x / w, y / h
-    rng = np.random.default_rng(71)
-    wobble = blur(rng.normal(0, 1, (h, w)), 8) * 0.06
-    # The rock: a mound, rough at its edge.
-    rock = (((nx - 0.5) / 0.48) ** 2 + ((ny - 1.0) / 0.92) ** 2 + wobble) < 1.0
-    # The mouth: an arch of darkness at its foot.
-    mouth = (((nx - 0.5) / 0.17) ** 2 + ((ny - 1.0) / 0.5) ** 2 + wobble * 0.4) < 1.0
-    rock_f = blur(rock.astype(np.float64), 1.2)
-    mouth_f = blur(mouth.astype(np.float64), 1.0)
-    lit = np.clip(rock_f - blur(rock_f, 4) * 0.92, 0, 1) * (1 - ny) * 3.0
-    rgb = np.zeros((h, w, 3)) + 18
-    rgb += (lit[..., None] * np.array([150, 154, 164])).clip(0, 160)
-    rgb = rgb * (1 - mouth_f[..., None])  # the mouth: black
-    alpha = np.clip(np.maximum(rock_f, mouth_f), 0, 1)
-    return to_image(rgb, alpha)
+    u, v = x / CLIFF_PX, y / CLIFF_PX - CLIFF_UP  # world units; v 0 at the floor, up negative
+    rng = np.random.default_rng(73)
+
+    def ragged(seed, size, scale):
+        """A rough line along the height: units out, about -scale to scale."""
+        line = np.random.default_rng(seed).normal(0, 1, h + 64)
+        line = blur(line[None, :], size)[0][32:32 + h]
+        return (line / (np.abs(line).max() + 1e-6) * scale)[:, None]
+
+    grain = noise(w, h, 74, ((64, 1.0), (24, 0.5), (8, 0.25))) - 0.5
+    under = np.clip(-v / 900.0, 0, 1)  # 0 at the floor, 1 high up
+    # The face of the cliff: leaning back as it goes up, an overhang over the mouth, rough.
+    face = 36 + 70 * under ** 1.5 - 26 * np.exp(-((v + 470) / 90) ** 2) + ragged(75, 6, 18)
+    rock = u > face
+    # The mouth: a tall arch from the floor, a little off its middle, its edge rough.
+    wobble = blur(rng.normal(0, 1, (h, w)), 10) * 0.25
+    mouth = (((u - 205) / 150) ** 2 + (np.minimum(v, 0) / 390) ** 2 + wobble) < 1.0
+    mouth &= v < 8
+    rock_f = blur(rock.astype(np.float64), 1.5)
+    mouth_f = blur(mouth.astype(np.float64), 2.0)
+    # The rock: dark, lit along its face (the sky's light), a few cracks and ledges.
+    lit = np.clip(rock_f - blur(rock_f, 7), 0, 1) * 4.0 * np.clip((face + 60 - u) / 30, 0, 1)
+    ledges = blur(np.clip(grain * 3 - 0.6, 0, 1), 2)  # a few lighter knots
+    shade = 22 + 14 * grain + 10 * ledges + 120 * lit
+    # Inside the mouth: black, a little grey at its rim only.
+    deep = np.clip((u - face - 20) / 160, 0, 1)
+    inside = 14 * (1 - deep) * np.clip(1 + v / 390, 0, 1)
+    back_value = shade * (1 - mouth_f) + inside * mouth_f
+    back_alpha = np.clip(np.maximum(rock_f, mouth_f), 0, 1)
+    # Under the floor it fades into the ground.
+    fade = np.clip(1 - v / CLIFF_DOWN, 0, 1)
+    back_alpha *= fade
+    back = to_image(np.dstack([back_value] * 3), back_alpha)
+    # The front: the near side of the rock, darker (nearer, against the light), its edge rough,
+    # a foot of fallen stones at the floor.
+    edge = CLIFF_FRONT + ragged(76, 5, 14) + 34 * np.exp(-((v + 10) / 50) ** 2) * (
+        1 - 2 * np.exp(-((v + 60) / 25) ** 2)) + 10 * under
+    front_f = blur((u > edge).astype(np.float64), 1.2)
+    rim = np.clip(front_f - blur(front_f, 5), 0, 1) * 3.0 * np.clip((edge + 40 - u) / 20, 0, 1)
+    front_value = 10 + 8 * grain + 60 * rim
+    front = to_image(np.dstack([front_value] * 3), front_f * fade)
+    return back, front
 
 
 CAVE_SEEN_Y = 260  # a cave stops the screen only when it is about as high as he is: in the view
 # (Martin: the screen stopped for a cave out of sight, far below or above him)
-CAVE_MARGIN = 0  # a cave stops the screen at its middle: half of it seen, at the edge, a way
-# into the rock (Martin, 2 December 2026)
 
 
-def cave_base(x=None, y=None, name=None):
-    """The ground under and around a cave made flat (lasting shapes, settled under the top of
-    the ground where the cave is): filled under it, carved over it, so that it never stands
-    half over a slope nor half in one."""
-    width = CROSS_SIZE + 80
+def cave_base():
+    """The ground under a cave made flat and whole, and the air over its floor cleared (lasting
+    shapes, settled where the cave is): a mound filled under it, a cut over it, both with sloping
+    sides (terrain2d.Shape slope), so that no straight wall shows where they meet a slope
+    (Martin, 7 December 2026). Its floor is CAVE_FLAT wide."""
     made = []
-    for kind, offset, height, fill in (("floor", 130, 240, True), ("room", -150, 280, False)):
-        # The back wall too (Martin: a cave seemed in the ground, the back wall round it).
-        components = {"terrain2d.Shape": {"width": width, "height": height, "fill": fill,
-                                          "layers": ["ground", "back"], "lasting": True},
-                      "terrain2d.Settle": {"layers": ["ground"], "reach": 8000,
-                                           "offset_y": offset}}
-        if name is None:
-            made.append({"components": {"transform2d.Position": {"x": 0, "y": 0},
-                                        **components}})
-        else:
-            made.append(entity(f"{name}_{kind}", x, y, components))
+    for offset, height, fill, slope in ((310, 600, True, 1.0), (-340, 700, False, -1.0)):
+        made.append({"components": {
+            "transform2d.Position": {"x": 0, "y": 0},
+            # Its width halfway down: CAVE_FLAT at the floor, wider away from it.
+            "terrain2d.Shape": {"width": CAVE_FLAT + height, "height": height, "fill": fill,
+                                "slope": slope, "layers": ["ground", "back"], "lasting": True},
+            "terrain2d.Settle": {"layers": ["ground"], "reach": 8000, "offset_y": offset}}})
     return made
 
 
-def crossroad_prefab():
-    """A cave (prefab), laid by its field on a flat base of ground, behind him (he goes into it
-    and is gone). Its middle, tall (the layer turn: he cannot jump over it), takes him to another
-    place. It stops the screen (camera2d.CameraStop): walking to it, he goes to the edge of a
-    still screen and in."""
-    return {"schema_version": 1, "name": "crossroad", "components": {
-        "sprite2d.Sprite": {"atlas": "crossroad", "width": CROSS_SIZE,
-                            "height": CROSS_SIZE * 0.85, "layer": LAYERS["hero"] - 2,
-                            "pivot_y": 1.0, "red": 140, "green": 140, "blue": 146},
+def cave_prefab(side):
+    """A cave (prefab), its Position its passage on its floor: a way out on the right (side 1: he
+    goes into it walking right) or on the left (-1: its pictures flipped). Its back (the cliff's
+    face and the dark of its mouth) is behind him, its near rock in front of him; its passage,
+    tall (he cannot jump over it), behind that rock, takes him to another place. It stops the
+    screen (camera2d.CameraStop) with its passage CAVE_EDGE inside the edge: walking to it, he
+    goes to the edge of a still screen and in."""
+    flip = side < 0
+    pivot = CLIFF_IN / CLIFF_W
+
+    def picture(atlas, layer):
+        return {"atlas": atlas, "width": CLIFF_W, "height": CLIFF_UP + CLIFF_DOWN,
+                "layer": layer, "pivot_x": round(1 - pivot if flip else pivot, 4),
+                "pivot_y": round(CLIFF_UP / (CLIFF_UP + CLIFF_DOWN), 4), "flip_x": flip,
+                "red": 140, "green": 140, "blue": 146}
+    return {"schema_version": 1, "name": "cave_left" if flip else "cave_right", "components": {
+        "sprite2d.Sprite": picture("cave_back", LAYERS["hero"] - 2),
         # Only beside it: far under it (in a tunnel, a cave of the ground), the screen goes on.
-        "camera2d.CameraStop": {"reach": 1400, "margin": CAVE_MARGIN, "reach_y": CAVE_SEEN_Y},
+        "camera2d.CameraStop": {"reach": 1400, "margin": CAVE_EDGE, "reach_y": CAVE_SEEN_Y},
         "terrain2d.Settle": {"layers": ["ground"], "reach": 8000, "offset_y": 16,
-                             "keep": True, "fall": THING_FALL},
-        "scatter2d.Placed": {"room": CROSS_ROOM}},
-        # Its passage, a part standing on its floor (900 high: he cannot jump over it); it does
-        # not reach under its floor (under a cave, far, nothing took him away: Martin).
-        "parts": cave_base() + [part_at({
-            "collision2d.Collider": {"width": 24, "height": 900, "layer": ["turn"],
-                                     "mask": []}}, 0, -450)]}
+                             "keep": True, "fall": THING_FALL}},
+        # Its passage does not reach under its floor (under a cave, far, nothing took him away:
+        # Martin).
+        "parts": cave_base() + [
+            part_at({"sprite2d.Sprite": picture("cave_front", LAYERS["hero"] + 4)}, 0, 0),
+            part_at({"collision2d.Collider": {"width": 24, "height": 900, "layer": ["turn"],
+                                              "mask": []}}, 0, -450)]}
 
 
 def without_position(components):
@@ -7187,7 +7228,7 @@ def buried_prefabs():
             buried_settled(lying_prefab("blue_ore", blue, None))]
 
 
-PLANET_PREFABS = ([crossroad_prefab()] +
+PLANET_PREFABS = ([cave_prefab(1), cave_prefab(-1)] +
                   POOL_PREFABS +
                   [lying_prefab("rock_lying", rock_entity("rock", 0, 0), 11),
                    lying_prefab("fossil_lying", fossil_entity("fossil", 0, 0), 11)] +
@@ -7228,7 +7269,11 @@ def planet_holders():
                                          "rules.Number": {"value": 0}}),
             # The way he walks (1 right, -1 left): he comes out of a cave the same way.
             entity("planet_way", 0, 0, {"tag.Tag": {"tag": "planet_way"},
-                                        "rules.Number": {"value": 1}})]
+                                        "rules.Number": {"value": 1}}),
+            # The biome he leaves by a cave (its place in BIOMES from 1; 0 none yet): the cave he
+            # comes out of leads back to it.
+            entity("planet_before", 0, 0, {"tag.Tag": {"tag": "planet_before"},
+                                           "rules.Number": {"value": 0}})]
 
 
 def seeded(field, offset):
@@ -7275,22 +7320,8 @@ def planet_ground(biome):
     return made + [seeded(THINGS_FIELD, 1), seeded(BURIED_FIELD, 2), seeded(DEEP_FIELD, 4)]
 
 
-def crossroads():
-    """The crossroads of the planet (D42), laid far apart along its ground from its seed."""
-    field = entity(CROSS_FIELD, 0, 0, {
-        "tag.Tag": {"tag": CROSS_FIELD},
-        "scatter2d.Scatter": {"target": "hero", "cell": CROSS_CELL, "reach": CROSS_CELL * 0.6,
-                              "forget": CROSS_CELL * 1.6, "chance": 1, "seed": PLANET_SEED + 3,
-                              "stable": True, "rows": 1, "top": SURFACE_SEARCH, "at_target": True,
-                              "clear": CROSS_CLEAR}})
-    return [field, choice("crossroad", CROSS_FIELD, "crossroad", 1, room=CROSS_ROOM),
-            seeded(CROSS_FIELD, 3)]
-
-
-TURN_TICKS = 24  # in the cave's mouth, hidden, this long: then the dark, then the next place
+TURN_TICKS = 40  # hidden behind its rock, this long: the screen going dark, then the next place
 TURN_IN_Y = STRIP_TOP + 260  # after a turn, he falls from here, in the dark, to the new ground
-TURN_IN_HOLD = 80  # ... the dark staying this long, then clearing
-CAVE_VIEW = CROSS_NEAR  # coming out of a cave: as far to the side as going in (the edge)
 TURN_LAYERS = 128  # the bit of turn_near in the layers of his contacts; turn is the next
 
 
@@ -7303,15 +7334,36 @@ def raw_watch(name, source, field, action, low=-1e9, high=1e9, once=False, tag=N
     return made
 
 
-def turn_out():
-    """A cave (D42, Martin, 1 December 2026): the screen stops with it at its edge (its
-    CameraStop); he walks to it and into it, where he is gone (its inside is black); then the dark,
-    and another place of the same planet, from a new seed: a common biome, or its rare one if it
-    has the rare resource (planet_rich), about one turn in four. Which way he walks is kept
-    (planet_way): he comes out of a cave on the other side of the screen."""
+def caves(landing, side):
+    """The two caves of a biome (D42): from space (landing), BIOME_LONG on each side of where he
+    lands; after a turn (side: the way he walks, 1 right), the one he comes out of just behind
+    him, at the edge of the screen, and the next one BIOME_LONG ahead."""
+    def cave(name, x, way):
+        return {"name": name, "prefab": "cave_right" if way > 0 else "cave_left",
+                "components": {"transform2d.Position": {"x": x, "y": TURN_IN_Y},
+                               "tag.Tag": {"tag": name}}}
+    if landing:
+        return [cave("cave_far", LANDING_X + BIOME_LONG, 1),
+                cave("cave_far_left", LANDING_X - BIOME_LONG, -1)]
+    return [cave("cave_exit", LANDING_X - side * CAVE_EXIT_GAP, -side),
+            cave("cave_far", LANDING_X + side * BIOME_LONG, side)]
+
+
+def turn_out(biome, landing, side):
+    """Into a cave (D42; Martin, 7 December 2026): hidden by its near rock, he touches its
+    passage; the screen goes dark; then another place of the same planet, from a new seed. The
+    way he walks (planet_way) says which cave it is: ahead, a biome at random (a common one, or
+    its rare one if it has the rare resource, planet_rich, about one turn in four); behind him
+    (the one he came out of), the biome he came from (planet_before), made again. From space,
+    both lead on at random. He comes out of the next one walking the same way."""
+    here = list(BIOMES).index(biome) + 1
     made = [
         raw_watch("turn_watch", "hero", "collision2d.Contacts.layers", "turning",
-                  low=2 * TURN_LAYERS, once=True),
+                  low=1e9, once=True, tag="turn_watch"),
+        # Armed only once he has left the last cave's passage (kept from the last scene, his
+        # contacts still hold it for a tick: he would be taken on at once).
+        track("turn_watch_armed", "turn_watch", "rules.Watch.min",
+              [(0, 1e9), (10, 1e9), (11, 2 * TURN_LAYERS)], smooth=False),
         raw_watch("goes_right_watch", "hero", "transform2d.Velocity.x", "goes_right", low=1),
         raw_watch("goes_left_watch", "hero", "transform2d.Velocity.x", "goes_left", high=-1),
         on("way_right", "goes_right", "planet_way", "rules.Number.value", 1),
@@ -7321,63 +7373,84 @@ def turn_out():
         track("glow_into_the_dark", "hero", "light2d.Light.radius",
               [(0, HERO_GLOW), (TURN_TICKS - 6, 0)], start="turning", let_go=True),
         track("cave_darkens", "cave_dark", "sprite2d.Sprite.alpha",
-              [(0, 0), (TURN_TICKS - 8, 0), (TURN_TICKS, 255)], start="turning", let_go=True),
-        {"name": "turn_goes", "components": {"rules.Press": {
-            "start": "turning", "action": "turn_pick", "value": 1, "delay": TURN_TICKS + 4,
-            "ticks": 2}}},
-        {"name": "turn_reseeds", "components": {"rules.OnAction": {
-            "action": "turn_pick", "source": "planet_seed", "field": "rules.Number.value",
-            "value": 1, "high": PLANET_SEED_MAX, "random": True}}}]
-    for biome in BIOMES:
-        made += [{"name": f"turn_to_{biome}", "components": {
-                     "tag.Tag": {"tag": f"turn_to_{biome}"},
-                     "rules.Chance": {"start": "turn_pick", "action": f"to_turn_{biome}",
-                                      "weight": BIOMES[biome]["weight"]}}},
-                 entity(f"to_turn_{biome}", 0, 0, {"scene_switch.GoToScene": {
-                     "scene": f"turn_{biome}", "use_action": True,
-                     "action": f"to_turn_{biome}"}})]
-        if BIOMES[biome].get("rare"):
-            made.append(bind(f"turn_to_{biome}_rich", "planet_rich", "rules.Number.value",
-                             "rules.Chance.weight", 0, 1, 0, RARE_WEIGHT, 1,
-                             onto=f"turn_to_{biome}"))
+              [(0, 0), (6, 0), (TURN_TICKS, 255)], start="turning", let_go=True),
+        # In, he stops behind the rock: he does not walk on past its passage (the screen would
+        # turn to the cave's other side, the one its CameraStop holds it from).
+        on("turn_stops", "turning", "hero", "action_control.Controlled.horizontal", 0),
+        on("turn_stands", "turning", "hero", "transform2d.Velocity.x", 0)]
+    # Into the cave on his right or on his left: only the press of the way he walks counts.
+    for way, word, other in (("r", "goes_right", "goes_left"), ("l", "goes_left", "goes_right")):
+        made += [
+            {"name": f"turn_goes_{way}", "components": {
+                "tag.Tag": {"tag": f"turn_goes_{way}"},
+                "rules.Press": {"start": "turning", "action": f"turn_pick_{way}",
+                                "value": 1 if (way == "r") == (side > 0) else 0,
+                                "delay": TURN_TICKS + 4, "ticks": 2}}},
+            on(f"turn_goes_{way}_on", word, f"turn_goes_{way}", "rules.Press.value", 1),
+            on(f"turn_goes_{way}_off", other, f"turn_goes_{way}", "rules.Press.value", 0),
+            {"name": f"turn_reseeds_{way}", "components": {"rules.OnAction": {
+                "action": f"turn_pick_{way}", "source": "planet_seed",
+                "field": "rules.Number.value", "value": 1, "high": PLANET_SEED_MAX,
+                "random": True}}},
+            # Where he leaves from, for the cave he comes out of.
+            on(f"before_{way}", f"turn_pick_{way}", "planet_before", "rules.Number.value", here)]
+    ahead = ["r", "l"] if landing else ["r" if side > 0 else "l"]
+    back = None if landing else ("l" if side > 0 else "r")
+    for index, to in enumerate(BIOMES, start=1):
+        for way in ahead:
+            suffix = "" if way == "r" else "_left"
+            name = f"turn_to_{to}{suffix}"
+            made.append({"name": name, "components": {
+                "tag.Tag": {"tag": name},
+                "rules.Chance": {"start": f"turn_pick_{way}", "action": f"to_turn_{to}{suffix}",
+                                 "weight": BIOMES[to]["weight"]}}})
+            if BIOMES[to].get("rare"):
+                made.append(bind(f"{name}_rich", "planet_rich", "rules.Number.value",
+                                 "rules.Chance.weight", 0, 1, 0, RARE_WEIGHT, 1, onto=name))
+        if back:
+            # Back the way he came: only the biome he came from (his own when none is known).
+            # Read as the scene starts, then no more: leaving, planet_before becomes this biome.
+            watches = [(f"back_is_{to}_watch", index)]
+            if index == here:
+                watches.append(("back_none_watch", 0))
+            for watch, value in watches:
+                made += [raw_watch(watch, "planet_before", "rules.Number.value", f"back_is_{to}",
+                                   low=value - 0.5, high=value + 0.5, once=True, tag=watch),
+                         track(f"{watch}_read", watch, "rules.Watch.min",
+                               [(0, value - 0.5), (10, value - 0.5), (11, 1e9)], smooth=False)]
+            made += [
+                {"name": f"back_to_{to}", "components": {
+                    "tag.Tag": {"tag": f"back_to_{to}"},
+                    "rules.Chance": {"start": f"turn_pick_{back}",
+                                     "action": f"to_turn_{to}" + ("" if back == "r" else "_left"),
+                                     "weight": 0}}},
+                on(f"back_is_{to}", f"back_is_{to}", f"back_to_{to}", "rules.Chance.weight", 1)]
+        for suffix in ("", "_left"):
+            made.append(entity(f"to_turn_{to}{suffix}", 0, 0, {"scene_switch.GoToScene": {
+                "scene": f"turn_{to}{suffix}", "use_action": True,
+                "action": f"to_turn_{to}{suffix}"}}))
     return made
 
 
-def turn_in():
-    """Arriving by a cave: in the dark he comes down in a cave of the new place, flat on its base;
-    it stops the screen at the edge he comes from (its CameraStop: on his left when he goes
-    right, on his right when he goes left); the dark clears, he walks out of it the way he was
-    going, and the screen goes with him."""
-    made = [
+def turn_in(side):
+    """Arriving by a cave: in the dark he comes down behind the near rock of the cave he comes out
+    of (cave_exit), at the edge of the screen behind him (its CameraStop holds it there); the
+    dark clears, he walks out of it the way he was going, and the screen goes with him."""
+    return [
         # The dark clears once he is down (however far he fell).
-        track("dark_clears", "cave_dark", "sprite2d.Sprite.alpha", [(0, 255), (20, 0)],
+        track("dark_clears", "cave_dark", "sprite2d.Sprite.alpha", [(0, 255), (30, 0)],
               start="planet_landed"),
-        # Just behind him (on his left, going right): the screen stops with it on its left.
-        entity("cave_exit", LANDING_X - 1, TURN_IN_Y, {
-            "tag.Tag": {"tag": "cave_exit"},
-            "sprite2d.Sprite": {"atlas": "crossroad", "width": CROSS_SIZE,
-                                "height": CROSS_SIZE * 0.85, "layer": LAYERS["hero"] - 2,
-                                "pivot_y": 1.0, "red": 140, "green": 140, "blue": 146},
-            # (No CameraStop: behind him, it held the screen with him at its left edge, Martin.)
-            "terrain2d.Settle": {"layers": ["ground"], "reach": 8000, "offset_y": 16,
-                                 "keep": True}}),
-        *cave_base(LANDING_X, TURN_IN_Y, "cave_exit"),
-        raw_watch("exit_left_watch", "planet_way", "rules.Number.value", "exit_left",
-                  high=-0.5, once=True),
-        on("cave_exit_right", "exit_left", "cave_exit", "transform2d.Position.x", LANDING_X + 1),
         at_start("hidden_in_cave", "hero", "sprite2d.Sprite.alpha", 0),
         at_start("glow_in_cave", "hero", "light2d.Light.radius", 0),
-        track("out_of_the_dark", "hero", "sprite2d.Sprite.alpha", [(0, 0), (12, 0), (40, 255)],
+        track("out_of_the_dark", "hero", "sprite2d.Sprite.alpha", [(0, 0), (20, 0), (40, 255)],
               start="planet_landed", let_go=True),
         track("glow_out_of_the_dark", "hero", "light2d.Light.radius",
-              [(0, 0), (12, 0), (40, HERO_GLOW)], start="planet_landed", let_go=True),
-        # Down, he walks out of the cave the way he was going (left: the press turned round).
+              [(0, 0), (20, 0), (50, HERO_GLOW)], start="planet_landed", let_go=True),
+        # Down, he walks out of the cave the way he was going.
         {"name": "walks_out", "components": {
             "tag.Tag": {"tag": "walks_out"},
-            "rules.Press": {"start": "planet_landed", "action": "move_x", "value": 1,
-                            "delay": 12, "ticks": 60}}},
-        on("walks_out_left", "exit_left", "walks_out", "rules.Press.value", -1)]
-    return made
+            "rules.Press": {"start": "planet_landed", "action": "move_x", "value": side,
+                            "delay": 20, "ticks": 80}}}]
 
 
 def planet_landing(atlas):
@@ -7431,7 +7504,7 @@ def planet_landing(atlas):
     return made
 
 
-def walks_again(landing=True):
+def walks_again(landing=True, camera_x=None):
     """He as the planet takes him (kept from space or from the last scene, or its own): landing,
     hanging in front of it, then falling; after a turn, falling under the air from high above
     the new ground; landed, he walks and jumps (the planet's rules, the tutorial's numbers)."""
@@ -7453,9 +7526,10 @@ def walks_again(landing=True):
             ("collision2d.Body.local", 0)]
     made = [at_start(f"hangs_{index}", "hero", field, value)
             for index, (field, value) in enumerate(hold)]
-    # The camera is kept from the last scene, far away after a turn: put on him, it does not
-    # sweep across the new place (the exit cave holds it no longer, T55).
-    made.append(at_start("camera_put_x", "camera", "transform2d.Position.x", LANDING_X))
+    # The camera is kept from the last scene, far away after a turn: put where it is to be, it
+    # does not sweep across the new place (after a turn, the cave he comes out of at its edge).
+    made.append(at_start("camera_put_x", "camera", "transform2d.Position.x",
+                         LANDING_X if camera_x is None else camera_x))
     if landing:
         made += [at_start("seen", "hero", "sprite2d.Sprite.alpha", 255),
                  at_start("glows", "hero", "light2d.Light.radius", HERO_GLOW)]
@@ -7559,9 +7633,10 @@ def look_leaves(biome):
             if "sprite2d.Sprite" in item["components"]]
 
 
-def planet_scene(biome, landing):
-    """A scene of a planet (D41, D42): one biome of it, endless, entered from space (landing) or
-    by a turn; left by a turn at a crossroads, or by a jump back to space."""
+def planet_scene(biome, landing, side=1):
+    """A scene of a planet (D41, D42): one biome of it, entered from space (landing, in its
+    middle) or by a cave (walking right, side 1, or left), between its two caves; left by a
+    cave, or by a jump back to space."""
     planes = scenery(GROUND_Y, biome, landing)
     if landing:
         for item in planes:
@@ -7589,17 +7664,19 @@ def planet_scene(biome, landing):
         arrival = planet_landing("planet")
     else:
         air = [cover("air", 0, PLANET_AIR_COLOUR)]
-        arrival = turn_in()
+        arrival = turn_in(side)
     # The dark of the caves (D42): over everything when he goes into one, or comes out of one.
     air.append(cover("cave_dark", 0 if landing else 255, (0, 0, 0)))
     # The fields kept from space lay nothing on a planet (no asteroid over its ground).
     stopped = [at_start(f"{tag}_stops", tag, "scatter2d.Scatter.chance", 0)
                for tag in (SPACE_FIELD_TAG, PLANET_FIELD_TAG)]
     return (sky + planes + air + arrival + stopped + planet_holders() + planet_ground(biome) +
-            ground_things(biome) + planet_pools(biome) + crossroads() + turn_out() +
+            ground_things(biome) + planet_pools(biome) + caves(landing, side) + turn_out(biome, landing, side) +
             burns(biome) +
             [hero, camera_made] + hero_clips() + hero_trail() + kit + inventory() + jump_hole() +
-            death() + reserves(matter=80, carbon=80) + pause_menu() + walks_again(landing) +
+            death() + reserves(matter=80, carbon=80) + pause_menu() + walks_again(landing, LANDING_X if landing else
+                                         LANDING_X - side * CAVE_EXIT_GAP +
+                                         side * (VIEW_W / 2 - CAVE_EDGE)) +
             leaves_planet() + blue_points_up() + look_light(biome) +
             look_leaves(biome) +
             (look_settles(biome) + look_near_things(biome) if biome in BIOME_LOOKS else []))
@@ -7642,7 +7719,7 @@ def burns(biome):
 
 
 PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
-                 [f"turn_{biome}" for biome in BIOMES])
+                 [f"turn_{biome}{suffix}" for biome in BIOMES for suffix in ("", "_left")])
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage"] + PLANET_SCENES +
                ["sandbox", "sandbox_low", "sandbox_trees"])
 
@@ -7997,6 +8074,7 @@ def write_scenes():
         write_scene(f"planet_{biome}", planet_scene(biome, landing=True))
     for biome in BIOMES:
         write_scene(f"turn_{biome}", planet_scene(biome, landing=False))
+        write_scene(f"turn_{biome}_left", planet_scene(biome, landing=False, side=-1))
     write_scene("arrival", tutorial(arrival=True) + dev_jumps())
     write_scene("opening", opening())
     write_scene("title", title())
@@ -8041,7 +8119,9 @@ def write_pictures():
     save(planet_near(), "planet_near")
     save(planet(blue=True), "planet_blue")
     save(planet_near(blue=True), "planet_near_blue")
-    save(crossroad(), "crossroad")
+    cliff_back, cliff_front = cave_cliff()
+    save(cliff_back, "cave_back")
+    save(cliff_front, "cave_front")
     write_biome_pictures()
     save(bang_rays(), "bang_rays")
     save(bang_core(), "bang_core")
