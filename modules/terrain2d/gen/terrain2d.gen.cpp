@@ -323,6 +323,8 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.layers = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "lasting") {
             component.lasting = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "slope") {
+            component.slope = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "applied") {
             component.applied = ::ge::app::scalar_as<bool>(field.value);
         }
@@ -356,6 +358,9 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "lasting") {
         return ::ge::app::Scalar{static_cast<bool>(component->lasting)};
+    }
+    if (field == "slope") {
+        return ::ge::app::Scalar{static_cast<double>(component->slope)};
     }
     if (field == "applied") {
         return ::ge::app::Scalar{static_cast<bool>(component->applied)};
@@ -398,6 +403,10 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->lasting = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "slope") {
+        component->slope = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "applied") {
         component->applied = ::ge::app::scalar_as<bool>(value);
         return true;
@@ -405,7 +414,7 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 8> component_1_fields{{{"width", "f32", "", false}, {"height", "f32", "", false}, {"radius", "f32", "", false}, {"fill", "bool", "", false}, {"hard", "bool", "", false}, {"layers", "u32", "layer", true}, {"lasting", "bool", "", false}, {"applied", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 9> component_1_fields{{{"width", "f32", "", false}, {"height", "f32", "", false}, {"radius", "f32", "", false}, {"fill", "bool", "", false}, {"hard", "bool", "", false}, {"layers", "u32", "layer", true}, {"lasting", "bool", "", false}, {"slope", "f32", "", false}, {"applied", "bool", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

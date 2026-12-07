@@ -1407,6 +1407,22 @@
       }
     },
     {
+      "name": "planet_before",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "planet_before"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "scene_switch.Persistent": {}
+      }
+    },
+    {
       "name": "ground",
       "components": {
         "transform2d.Position": {
@@ -2000,54 +2016,28 @@
       }
     },
     {
-      "name": "planet_crossroads",
+      "name": "cave_far",
+      "prefab": "cave_right",
       "components": {
         "transform2d.Position": {
-          "x": 0,
-          "y": 0
+          "x": 18600,
+          "y": -764
         },
         "tag.Tag": {
-          "tag": "planet_crossroads"
+          "tag": "cave_far"
+        }
+      }
+    },
+    {
+      "name": "cave_far_left",
+      "prefab": "cave_left",
+      "components": {
+        "transform2d.Position": {
+          "x": -17400,
+          "y": -764
         },
-        "scatter2d.Scatter": {
-          "target": "hero",
-          "cell": 18000,
-          "reach": 10800.0,
-          "forget": 28800.0,
-          "chance": 1,
-          "seed": 24,
-          "stable": true,
-          "rows": 1,
-          "top": -984,
-          "at_target": true,
-          "clear": 1000
-        }
-      }
-    },
-    {
-      "name": "crossroad",
-      "components": {
-        "scatter2d.Choice": {
-          "scatter": "planet_crossroads",
-          "prefab": "crossroad",
-          "weight": 1,
-          "room": 4500
-        }
-      }
-    },
-    {
-      "name": "planet_crossroads_seeded",
-      "components": {
-        "bind.Bind": {
-          "source": "rules.Number.value",
-          "from": "planet_seed",
-          "target": "scatter2d.Scatter.seed",
-          "onto": "planet_crossroads",
-          "low": 0,
-          "high": 999999,
-          "out_low": 3,
-          "out_high": 1000002,
-          "power": 1
+        "tag.Tag": {
+          "tag": "cave_far_left"
         }
       }
     },
@@ -2058,10 +2048,30 @@
           "source": "hero",
           "own": false,
           "field": "collision2d.Contacts.layers",
-          "min": 256,
+          "min": 1000000000.0,
           "max": 1000000000.0,
           "action": "turning",
           "once": true
+        },
+        "tag.Tag": {
+          "tag": "turn_watch"
+        }
+      }
+    },
+    {
+      "name": "turn_watch_armed",
+      "components": {
+        "tween2d.Track": {
+          "field": "rules.Watch.min",
+          "onto": "turn_watch",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 1000000000.0,
+          "t1": 10,
+          "v1": 1000000000.0,
+          "t2": 11,
+          "v2": 256
         }
       }
     },
@@ -2125,7 +2135,7 @@
           "keys": 2,
           "t0": 0,
           "v0": 255,
-          "t1": 18,
+          "t1": 34,
           "v1": 0,
           "start": "turning",
           "let_go": true
@@ -2142,7 +2152,7 @@
           "keys": 2,
           "t0": 0,
           "v0": 340,
-          "t1": 18,
+          "t1": 34,
           "v1": 0,
           "start": "turning",
           "let_go": true
@@ -2159,9 +2169,9 @@
           "keys": 3,
           "t0": 0,
           "v0": 0,
-          "t1": 16,
+          "t1": 6,
           "v1": 0,
-          "t2": 24,
+          "t2": 40,
           "v2": 255,
           "start": "turning",
           "let_go": true
@@ -2169,27 +2179,146 @@
       }
     },
     {
-      "name": "turn_goes",
+      "name": "turn_stops",
       "components": {
+        "rules.OnAction": {
+          "action": "turning",
+          "source": "hero",
+          "field": "action_control.Controlled.horizontal",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "turn_stands",
+      "components": {
+        "rules.OnAction": {
+          "action": "turning",
+          "source": "hero",
+          "field": "transform2d.Velocity.x",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "turn_goes_r",
+      "components": {
+        "tag.Tag": {
+          "tag": "turn_goes_r"
+        },
         "rules.Press": {
           "start": "turning",
-          "action": "turn_pick",
+          "action": "turn_pick_r",
           "value": 1,
-          "delay": 28,
+          "delay": 44,
           "ticks": 2
         }
       }
     },
     {
-      "name": "turn_reseeds",
+      "name": "turn_goes_r_on",
       "components": {
         "rules.OnAction": {
-          "action": "turn_pick",
+          "action": "goes_right",
+          "source": "turn_goes_r",
+          "field": "rules.Press.value",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "turn_goes_r_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "goes_left",
+          "source": "turn_goes_r",
+          "field": "rules.Press.value",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "turn_reseeds_r",
+      "components": {
+        "rules.OnAction": {
+          "action": "turn_pick_r",
           "source": "planet_seed",
           "field": "rules.Number.value",
           "value": 1,
           "high": 999999,
           "random": true
+        }
+      }
+    },
+    {
+      "name": "before_r",
+      "components": {
+        "rules.OnAction": {
+          "action": "turn_pick_r",
+          "source": "planet_before",
+          "field": "rules.Number.value",
+          "value": 7
+        }
+      }
+    },
+    {
+      "name": "turn_goes_l",
+      "components": {
+        "tag.Tag": {
+          "tag": "turn_goes_l"
+        },
+        "rules.Press": {
+          "start": "turning",
+          "action": "turn_pick_l",
+          "value": 0,
+          "delay": 44,
+          "ticks": 2
+        }
+      }
+    },
+    {
+      "name": "turn_goes_l_on",
+      "components": {
+        "rules.OnAction": {
+          "action": "goes_left",
+          "source": "turn_goes_l",
+          "field": "rules.Press.value",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "turn_goes_l_off",
+      "components": {
+        "rules.OnAction": {
+          "action": "goes_right",
+          "source": "turn_goes_l",
+          "field": "rules.Press.value",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "turn_reseeds_l",
+      "components": {
+        "rules.OnAction": {
+          "action": "turn_pick_l",
+          "source": "planet_seed",
+          "field": "rules.Number.value",
+          "value": 1,
+          "high": 999999,
+          "random": true
+        }
+      }
+    },
+    {
+      "name": "before_l",
+      "components": {
+        "rules.OnAction": {
+          "action": "turn_pick_l",
+          "source": "planet_before",
+          "field": "rules.Number.value",
+          "value": 7
         }
       }
     },
@@ -2200,8 +2329,21 @@
           "tag": "turn_to_plain"
         },
         "rules.Chance": {
-          "start": "turn_pick",
+          "start": "turn_pick_r",
           "action": "to_turn_plain",
+          "weight": 1
+        }
+      }
+    },
+    {
+      "name": "turn_to_plain_left",
+      "components": {
+        "tag.Tag": {
+          "tag": "turn_to_plain_left"
+        },
+        "rules.Chance": {
+          "start": "turn_pick_l",
+          "action": "to_turn_plain_left",
           "weight": 1
         }
       }
@@ -2221,14 +2363,41 @@
       }
     },
     {
+      "name": "to_turn_plain_left",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_plain_left",
+          "use_action": true,
+          "action": "to_turn_plain_left"
+        }
+      }
+    },
+    {
       "name": "turn_to_caverns",
       "components": {
         "tag.Tag": {
           "tag": "turn_to_caverns"
         },
         "rules.Chance": {
-          "start": "turn_pick",
+          "start": "turn_pick_r",
           "action": "to_turn_caverns",
+          "weight": 1
+        }
+      }
+    },
+    {
+      "name": "turn_to_caverns_left",
+      "components": {
+        "tag.Tag": {
+          "tag": "turn_to_caverns_left"
+        },
+        "rules.Chance": {
+          "start": "turn_pick_l",
+          "action": "to_turn_caverns_left",
           "weight": 1
         }
       }
@@ -2248,14 +2417,41 @@
       }
     },
     {
+      "name": "to_turn_caverns_left",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_caverns_left",
+          "use_action": true,
+          "action": "to_turn_caverns_left"
+        }
+      }
+    },
+    {
       "name": "turn_to_highlands",
       "components": {
         "tag.Tag": {
           "tag": "turn_to_highlands"
         },
         "rules.Chance": {
-          "start": "turn_pick",
+          "start": "turn_pick_r",
           "action": "to_turn_highlands",
+          "weight": 1
+        }
+      }
+    },
+    {
+      "name": "turn_to_highlands_left",
+      "components": {
+        "tag.Tag": {
+          "tag": "turn_to_highlands_left"
+        },
+        "rules.Chance": {
+          "start": "turn_pick_l",
+          "action": "to_turn_highlands_left",
           "weight": 1
         }
       }
@@ -2275,14 +2471,41 @@
       }
     },
     {
+      "name": "to_turn_highlands_left",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_highlands_left",
+          "use_action": true,
+          "action": "to_turn_highlands_left"
+        }
+      }
+    },
+    {
       "name": "turn_to_lakes",
       "components": {
         "tag.Tag": {
           "tag": "turn_to_lakes"
         },
         "rules.Chance": {
-          "start": "turn_pick",
+          "start": "turn_pick_r",
           "action": "to_turn_lakes",
+          "weight": 1
+        }
+      }
+    },
+    {
+      "name": "turn_to_lakes_left",
+      "components": {
+        "tag.Tag": {
+          "tag": "turn_to_lakes_left"
+        },
+        "rules.Chance": {
+          "start": "turn_pick_l",
+          "action": "to_turn_lakes_left",
           "weight": 1
         }
       }
@@ -2302,14 +2525,41 @@
       }
     },
     {
+      "name": "to_turn_lakes_left",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_lakes_left",
+          "use_action": true,
+          "action": "to_turn_lakes_left"
+        }
+      }
+    },
+    {
       "name": "turn_to_volcanic",
       "components": {
         "tag.Tag": {
           "tag": "turn_to_volcanic"
         },
         "rules.Chance": {
-          "start": "turn_pick",
+          "start": "turn_pick_r",
           "action": "to_turn_volcanic",
+          "weight": 1
+        }
+      }
+    },
+    {
+      "name": "turn_to_volcanic_left",
+      "components": {
+        "tag.Tag": {
+          "tag": "turn_to_volcanic_left"
+        },
+        "rules.Chance": {
+          "start": "turn_pick_l",
+          "action": "to_turn_volcanic_left",
           "weight": 1
         }
       }
@@ -2329,14 +2579,41 @@
       }
     },
     {
+      "name": "to_turn_volcanic_left",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_volcanic_left",
+          "use_action": true,
+          "action": "to_turn_volcanic_left"
+        }
+      }
+    },
+    {
       "name": "turn_to_forest",
       "components": {
         "tag.Tag": {
           "tag": "turn_to_forest"
         },
         "rules.Chance": {
-          "start": "turn_pick",
+          "start": "turn_pick_r",
           "action": "to_turn_forest",
+          "weight": 1
+        }
+      }
+    },
+    {
+      "name": "turn_to_forest_left",
+      "components": {
+        "tag.Tag": {
+          "tag": "turn_to_forest_left"
+        },
+        "rules.Chance": {
+          "start": "turn_pick_l",
+          "action": "to_turn_forest_left",
           "weight": 1
         }
       }
@@ -2356,14 +2633,41 @@
       }
     },
     {
+      "name": "to_turn_forest_left",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_forest_left",
+          "use_action": true,
+          "action": "to_turn_forest_left"
+        }
+      }
+    },
+    {
       "name": "turn_to_mines",
       "components": {
         "tag.Tag": {
           "tag": "turn_to_mines"
         },
         "rules.Chance": {
-          "start": "turn_pick",
+          "start": "turn_pick_r",
           "action": "to_turn_mines",
+          "weight": 1
+        }
+      }
+    },
+    {
+      "name": "turn_to_mines_left",
+      "components": {
+        "tag.Tag": {
+          "tag": "turn_to_mines_left"
+        },
+        "rules.Chance": {
+          "start": "turn_pick_l",
+          "action": "to_turn_mines_left",
           "weight": 1
         }
       }
@@ -2383,15 +2687,74 @@
       }
     },
     {
+      "name": "to_turn_mines_left",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_mines_left",
+          "use_action": true,
+          "action": "to_turn_mines_left"
+        }
+      }
+    },
+    {
       "name": "turn_to_veins",
       "components": {
         "tag.Tag": {
           "tag": "turn_to_veins"
         },
         "rules.Chance": {
-          "start": "turn_pick",
+          "start": "turn_pick_r",
           "action": "to_turn_veins",
           "weight": 0
+        }
+      }
+    },
+    {
+      "name": "turn_to_veins_rich",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_rich",
+          "target": "rules.Chance.weight",
+          "onto": "turn_to_veins",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 2.3333333333333335,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "turn_to_veins_left",
+      "components": {
+        "tag.Tag": {
+          "tag": "turn_to_veins_left"
+        },
+        "rules.Chance": {
+          "start": "turn_pick_l",
+          "action": "to_turn_veins_left",
+          "weight": 0
+        }
+      }
+    },
+    {
+      "name": "turn_to_veins_left_rich",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_rich",
+          "target": "rules.Chance.weight",
+          "onto": "turn_to_veins_left",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 2.3333333333333335,
+          "power": 1
         }
       }
     },
@@ -2410,18 +2773,16 @@
       }
     },
     {
-      "name": "turn_to_veins_rich",
+      "name": "to_turn_veins_left",
       "components": {
-        "bind.Bind": {
-          "source": "rules.Number.value",
-          "from": "planet_rich",
-          "target": "rules.Chance.weight",
-          "onto": "turn_to_veins",
-          "low": 0,
-          "high": 1,
-          "out_low": 0,
-          "out_high": 2.3333333333333335,
-          "power": 1
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "turn_veins_left",
+          "use_action": true,
+          "action": "to_turn_veins_left"
         }
       }
     },
@@ -11635,6 +11996,17 @@
         "rules.OnAction": {
           "action": "to_title",
           "source": "planet_way",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_before_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "planet_before",
           "field": "scene_switch.Persistent.keep",
           "value": 0
         }

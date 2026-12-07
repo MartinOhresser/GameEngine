@@ -8554,6 +8554,22 @@
       }
     },
     {
+      "name": "planet_before",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "planet_before"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "scene_switch.Persistent": {}
+      }
+    },
+    {
       "name": "land_reseeds",
       "components": {
         "rules.OnAction": {
@@ -8939,6 +8955,17 @@
         "rules.OnAction": {
           "action": "to_title",
           "source": "planet_way",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_before_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "planet_before",
           "field": "scene_switch.Persistent.keep",
           "value": 0
         }

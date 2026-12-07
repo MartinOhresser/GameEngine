@@ -78,7 +78,7 @@ struct Terrain {
     [[nodiscard]] friend bool operator==(const Terrain&, const Terrain&) = default;
 };
 
-/// A hand-made change to every Terrain it overlaps whose layer meets layers, made once, right after the terrain is built: a rectangle width by height centred on the entity's Position, or a disc of that radius when radius is more than 0. fill makes its cells solid (a ledge, a pillar, a bridge), otherwise it carves them (a gap, a cave, a tunnel). With hard, its solid cells cannot be dug (bedrock under a place that must stay). With lasting, it is also made in every terrain built later that it overlaps (a ground laid piece by piece as one goes: a lake's bed, a gallery). A shape whose entity has a Settle waits until it is settled. applied is set once it is done.
+/// A hand-made change to every Terrain it overlaps whose layer meets layers, made once, right after the terrain is built: a rectangle width by height centred on the entity's Position, or a disc of that radius when radius is more than 0. With a slope, the rectangle's sides lean: width is its width halfway down, and each side moves out by slope units for every unit further down (in by as much further up; a negative slope the other way round): a mound with sloping flanks, a cut whose banks open upward, no straight wall where it meets a slope. fill makes its cells solid (a ledge, a pillar, a bridge), otherwise it carves them (a gap, a cave, a tunnel). With hard, its solid cells cannot be dug (bedrock under a place that must stay). With lasting, it is also made in every terrain built later that it overlaps (a ground laid piece by piece as one goes: a lake's bed, a gallery). A shape whose entity has a Settle waits until it is settled. applied is set once it is done.
 struct Shape {
     float width = 0.0F;
     float height = 0.0F;
@@ -87,6 +87,7 @@ struct Shape {
     bool hard = false;
     std::uint32_t layers = 4294967295U;
     bool lasting = false;
+    float slope = 0.0F;
     bool applied = false;
 
     void hash(::ge::Hasher& hasher) const {
@@ -97,6 +98,7 @@ struct Shape {
         hasher.add(hard);
         hasher.add(layers);
         hasher.add(lasting);
+        hasher.add(slope);
         hasher.add(applied);
     }
 

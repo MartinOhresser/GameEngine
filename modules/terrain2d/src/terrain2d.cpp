@@ -196,8 +196,11 @@ std::uint32_t count_solid(const Grid& grid) {
 void apply_shape(const Shape& shape, const transform2d::Position& at, Grid& grid,
                  std::int64_t from = 0, std::int64_t to = -1) {
     const bool disc = shape.radius > 0.0F;
-    const float half_w = disc ? shape.radius : shape.width / 2.0F;
     const float half_h = disc ? shape.radius : shape.height / 2.0F;
+    const float lean = disc ? 0.0F : shape.slope;
+    // Its widest row (a slope leans its sides out downwards, or upwards when negative).
+    const float half_w =
+        disc ? shape.radius : std::max(0.0F, (shape.width / 2.0F) + (std::abs(lean) * half_h));
     const std::int64_t last = to < 0 ? static_cast<std::int64_t>(grid.columns) - 1 : to;
     const std::int64_t first_column =
         std::max<std::int64_t>(grid.column_of(at.x - half_w), std::max<std::int64_t>(from, 0));
@@ -212,7 +215,8 @@ void apply_shape(const Shape& shape, const transform2d::Position& at, Grid& grid
             const float mx = grid.x + (static_cast<float>(column) + 0.5F) * grid.cell - at.x;
             const float my = grid.y + (static_cast<float>(row) + 0.5F) * grid.cell - at.y;
             const bool in = disc ? mx * mx + my * my <= shape.radius * shape.radius
-                                 : std::abs(mx) <= half_w && std::abs(my) <= half_h;
+                                 : std::abs(mx) <= (shape.width / 2.0F) + (lean * my) &&
+                                       std::abs(my) <= half_h;
             if (in) {
                 std::uint8_t cell = 0U;
                 if (shape.fill) {

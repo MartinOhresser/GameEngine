@@ -326,6 +326,30 @@ TEST_CASE("terrain2d: a carved shape opens a gap; a removed terrain is forgotten
     CHECK(app.world().resource<terrain2d::Cells>()->grids.empty());
 }
 
+TEST_CASE("terrain2d: a sloped shape leans its sides: a cut opening upward, a mound widening") {
+    ge::app::App app = game();
+    const ge::ecs::Entity land = ground(app);
+    terrain2d::Shape cut{96.0F, 96.0F, 0.0F, false};
+    cut.slope = -1.0F; // 192 wide at its top (y 152), 0 at its bottom (y 248)
+    shape(app, 256.0F, 200.0F, cut);
+    terrain2d::Shape mound{32.0F, 64.0F, 0.0F, true};
+    mound.slope = 1.0F; // 0 wide at its top (y 32), 64 at its bottom (y 96), in the air
+    shape(app, 64.0F, 64.0F, mound);
+    app.run_frames(2);
+    const auto& grid = app.world().resource<terrain2d::Cells>()->grids.at(land.to_link());
+    const auto solid = [&grid](float x, float y) {
+        return grid.at(grid.column_of(x), grid.row_of(y));
+    };
+    CHECK(!solid(172.0F, 156.0F)); // wide at the top
+    CHECK(solid(172.0F, 236.0F));  // left alone lower down: a leaning bank
+    CHECK(!solid(252.0F, 236.0F)); // its middle carved down to the bottom
+    CHECK(solid(196.0F, 196.0F));  // halfway down, 48 from its middle: outside
+    CHECK(!solid(212.0F, 196.0F));
+    CHECK(solid(36.0F, 92.0F));  // the mound wide at its foot
+    CHECK(!solid(36.0F, 44.0F)); // narrow at its top
+    CHECK(solid(64.0F, 60.0F));
+}
+
 TEST_CASE("terrain2d: a Look terrain is drawn as pictures, remade only where it is dug") {
     auto renderer = std::make_shared<ge::app::RecordingRenderer>();
     ge::app::App app = game();
