@@ -3192,7 +3192,7 @@ BIOME_LOOKS.update({
          "mid": (33, 50, 0.3, 0, [("conifer", 18, 400, 12)]),
          "near": (34, 20, 0, 8, [("conifer", 8, 600, 20), ("boulder", 4, 70, 120)])},
         ground_look((12, 13, 16), (76, 82, 94), 8, 7, 0.3,
-                    made_of={"strata": 0.6, "strata_size": 36}), back_look((32, 35, 42)),
+                    made_of={"strata": 0.3, "strata_size": 56}), back_look((32, 35, 42)),
         snow=True),
     # Lakes: fronds and reeds over still water, damp air.
     "lakes": biome_look(
@@ -3225,7 +3225,7 @@ BIOME_LOOKS.update({
          "mid": (63, 26, 0, 0, [("spire", 10, 380, 90), ("boulder", 6, 90, 150)]),
          "near": (64, 14, 0, 0, [("spire", 5, 520, 110), ("boulder", 5, 110, 170)])},
         ground_look((12, 12, 14), (72, 74, 82), 7,
-                    made_of={"strata": 0.8, "strata_size": 30, "pebbles": 0.2}), back_look((32, 33, 38))),
+                    made_of={"strata": 0.4, "strata_size": 48, "pebbles": 0.2}), back_look((32, 33, 38))),
     # Old mines: headframes on bare hills, lamps long out.
     "mines": biome_look(
         None, (94, 90, 84), (14, 13, 12), (236, 206, 160), 0.6, (94, 90, 86),
@@ -3244,7 +3244,7 @@ BIOME_LOOKS.update({
          "mid": (83, 26, 0, 0, [("shards", 10, 300, 200), ("spire", 4, 300, 80)]),
          "near": (84, 14, 0, 0, [("shards", 6, 420, 260)])},
         ground_look((11, 12, 15), (70, 80, 100), 7,
-                    made_of={"strata": 0.5, "strata_size": 44, "cracks": 0.6, "crack_size": 40}), back_look((30, 33, 42)),
+                    made_of={"strata": 0.3, "strata_size": 52, "cracks": 0.6, "crack_size": 40}), back_look((30, 33, 42)),
         sparks=(190, 220, 255)),
 })
 BIOME_LOOKS["forest"]["planes"] = [
@@ -4081,10 +4081,12 @@ def reserves(matter=100, carbon=100, floor=0):
     ]
 
 
-def death(watch_story=False):
+def death(watch_story=False, save=None):
     """Dying (GDD §8, D7): an action of a reserve that runs out sets the dead toggle (the hero
     stops) and starts a fade; at its end, revive puts back what the checkpoint kept and the
-    picture comes back."""
+    picture comes back. It keeps them as the scene starts, or, with save, when that action is
+    raised instead (on a planet: he is kept from space or from the last place as the scene
+    starts, up in the sky or in a cave, unseen)."""
     def rule(name, action, value):
         return {"name": name, "components": {"rules.OnAction": {
             "action": action, "source": "dead", "field": "toggle.Toggle.on", "value": value}}}
@@ -4094,7 +4096,7 @@ def death(watch_story=False):
         rule("dies_black", "out_of_carbon", 1),
         rule("revives", "revive", 0),
         entity("checkpoint", 0, 0, {"checkpoint.Checkpoint": dict(
-            {"load": "revive"},
+            {"load": "revive"}, **({"save": save, "at_start": False} if save else {}),
             # In the tutorial, each new step is a point to start again from.
             **({"watch": "phase.Phase.current", "source": "story"} if watch_story else {}))}),
     ]
@@ -6783,7 +6785,7 @@ for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
         ACTIONS.append(_action)
 ACTIONS += ["lands", "leaves", "first_blue", "blue_calls", "to_space", "planet_landed",
             "planet_left", "to_voyage", "looks_settle", "flies_away", "planet_nears", "planet_blue_nears", "planet_entry",
-            "turning", "turn_pick_r", "turn_pick_l", "land_pick", "burns", "cools", "cave_near", "cave_far",
+            "turning", "turn_pick_r", "turn_pick_l", "land_pick", "planet_saved", "burns", "cools", "cave_near", "cave_far",
             "goes_right", "goes_left", "exit_right", "exit_left", "cave_left", "launched",
             "screen_right_put", "screen_left_put",
             "touches_ground"] + [f"{tag}_absorbed" for tag, *_ in WANDERING_HOLES]
@@ -6843,7 +6845,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
              "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken",
-             "planet_turn", "cave_leads_back"]
+             "planet_turn", "cave_leads_back", "dies_on_planet"]
 
 
 # A planet's scene (D41): a flat ground, wide, to dig; matter and carbon in it, blue ore when it
@@ -6960,7 +6962,7 @@ BIOME_LONG = 18000  # a biome's length, world units (about 75 seconds of walking
 CAVE_EDGE = 120  # the screen stops with a cave's passage this far inside its edge
 CAVE_FLAT = 860  # the flat, whole floor under a cave, world units wide
 CAVE_EXIT_GAP = 36  # he comes out of a cave this far beside its passage (behind its near rock)
-CLIFF_W = 760  # a cave's pictures: world units wide ...
+CLIFF_W = 1300  # a cave's pictures: world units wide ...
 CLIFF_UP = 1200  # ... and high above its floor (the whole height of the screen, and more) ...
 CLIFF_DOWN = 40  # ... and a little under it, fading into the ground
 CLIFF_IN = 330  # its passage, this far in from its open side: he is gone there
@@ -6997,6 +6999,7 @@ def cave_cliff():
     mouth_f = blur(mouth.astype(np.float64), 2.0)
     # The rock: dark, lit along its face (the sky's light), a few cracks and ledges.
     lit = np.clip(rock_f - blur(rock_f, 7), 0, 1) * 4.0 * np.clip((face + 60 - u) / 30, 0, 1)
+    lit *= np.clip(-v / 50, 0, 1)  # no light under the floor: the face goes into the ground
     ledges = blur(np.clip(grain * 3 - 0.6, 0, 1), 2)  # a few lighter knots
     shade = 22 + 14 * grain + 10 * ledges + 120 * lit
     # Inside the mouth: black, a little grey at its rim only.
@@ -7014,6 +7017,7 @@ def cave_cliff():
         1 - 2 * np.exp(-((v + 60) / 25) ** 2)) + 10 * under
     front_f = blur((u > edge).astype(np.float64), 1.2)
     rim = np.clip(front_f - blur(front_f, 5), 0, 1) * 3.0 * np.clip((edge + 40 - u) / 20, 0, 1)
+    rim *= np.clip(-v / 50, 0, 1)
     front_value = 10 + 8 * grain + 60 * rim
     front = to_image(np.dstack([front_value] * 3), front_f * fade)
     return back, front
@@ -7029,8 +7033,9 @@ def cave_base():
     sides (terrain2d.Shape slope), so that no straight wall shows where they meet a slope
     (Martin, 7 December 2026). Its floor is CAVE_FLAT wide."""
     made = []
-    for offset, height, fill, slope in ((310, 600, True, 1.0), (-340, 700, False, -1.0)):
-        made.append({"components": {
+    for kind, offset, height, fill, slope in (("cave_floor", 300, 600, True, 1.0),
+                                              ("cave_room", -350, 700, False, -1.0)):
+        made.append({"name": kind.split("_")[1], "components": {
             "transform2d.Position": {"x": 0, "y": 0},
             # Its width halfway down: CAVE_FLAT at the floor, wider away from it.
             "terrain2d.Shape": {"width": CAVE_FLAT + height, "height": height, "fill": fill,
@@ -7504,6 +7509,9 @@ def planet_landing(atlas):
     return made
 
 
+PLANET_SAVED_AFTER = 110  # landed this long, he is out of his cave (walks_out): kept there
+
+
 def walks_again(landing=True, camera_x=None):
     """He as the planet takes him (kept from space or from the last scene, or its own): landing,
     hanging in front of it, then falling; after a turn, falling under the air from high above
@@ -7574,6 +7582,11 @@ def walks_again(landing=True, camera_x=None):
         on("planet_jumps", "planet_landed", "hero", "jump.Jumper.action", ACTIONS.index("jump")),
         on("planet_camera_soft", "planet_landed", "camera", "camera2d.CameraFollow.stiffness",
            0.06),
+        # The point dying takes him back to (Martin, 7 December 2026: dead on a planet, he came
+        # back in space): once he is down, seen, and out of the cave he came by.
+        {"name": "planet_saves", "components": {"rules.Press": {
+            "start": "planet_landed", "action": "planet_saved", "delay": PLANET_SAVED_AFTER,
+            "ticks": 2}}},
     ]
 
 
@@ -7674,7 +7687,8 @@ def planet_scene(biome, landing, side=1):
             ground_things(biome) + planet_pools(biome) + caves(landing, side) + turn_out(biome, landing, side) +
             burns(biome) +
             [hero, camera_made] + hero_clips() + hero_trail() + kit + inventory() + jump_hole() +
-            death() + reserves(matter=80, carbon=80) + pause_menu() + walks_again(landing, LANDING_X if landing else
+            death(save="planet_saved") + reserves(matter=80, carbon=80) + pause_menu() +
+            walks_again(landing, LANDING_X if landing else
                                          LANDING_X - side * CAVE_EXIT_GAP +
                                          side * (VIEW_W / 2 - CAVE_EDGE)) +
             leaves_planet() + blue_points_up() + look_light(biome) +

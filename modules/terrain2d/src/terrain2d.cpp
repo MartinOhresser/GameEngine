@@ -353,7 +353,8 @@ void settle_one(ecs::World& world, ecs::Entity entity, const Cells& cells, Settl
         return;
     }
     float top = 0.0F;
-    if (!ground_top(grids, at.x, at.y, settle.reach, top)) {
+    // Looked for from where its top would be: the parts of one thing settle on the same ground.
+    if (!ground_top(grids, at.x, at.y - settle.offset_y, settle.reach, top)) {
         return;
     }
     const float there = top + settle.offset_y;

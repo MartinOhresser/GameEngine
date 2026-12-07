@@ -6411,7 +6411,9 @@
           "y": 0
         },
         "checkpoint.Checkpoint": {
-          "load": "revive"
+          "load": "revive",
+          "save": "planet_saved",
+          "at_start": false
         }
       }
     },
@@ -10476,6 +10478,17 @@
           "source": "camera",
           "field": "camera2d.CameraFollow.stiffness",
           "value": 0.06
+        }
+      }
+    },
+    {
+      "name": "planet_saves",
+      "components": {
+        "rules.Press": {
+          "start": "planet_landed",
+          "action": "planet_saved",
+          "delay": 110,
+          "ticks": 2
         }
       }
     },

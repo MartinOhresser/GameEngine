@@ -2,7 +2,7 @@
   "schema_version": 1,
   "name": "cave_front",
   "image": "cave_front.png",
-  "cell_width": 570,
+  "cell_width": 975,
   "cell_height": 930,
   "filter": "linear"
 }
