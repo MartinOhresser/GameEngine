@@ -5,10 +5,10 @@
   "components": {
     "sprite2d.Sprite": {
       "atlas": "cave_back",
-      "width": 760,
+      "width": 1300,
       "height": 1240,
       "layer": 8,
-      "pivot_x": 0.4342,
+      "pivot_x": 0.2538,
       "pivot_y": 0.9677,
       "flip_x": false,
       "red": 140,
@@ -32,6 +32,7 @@
   },
   "parts": [
     {
+      "name": "floor",
       "components": {
         "transform2d.Position": {
           "x": 0,
@@ -53,11 +54,12 @@
             "ground"
           ],
           "reach": 8000,
-          "offset_y": 310
+          "offset_y": 300
         }
       }
     },
     {
+      "name": "room",
       "components": {
         "transform2d.Position": {
           "x": 0,
@@ -79,7 +81,7 @@
             "ground"
           ],
           "reach": 8000,
-          "offset_y": -340
+          "offset_y": -350
         }
       }
     },
@@ -87,10 +89,10 @@
       "components": {
         "sprite2d.Sprite": {
           "atlas": "cave_front",
-          "width": 760,
+          "width": 1300,
           "height": 1240,
           "layer": 14,
-          "pivot_x": 0.4342,
+          "pivot_x": 0.2538,
           "pivot_y": 0.9677,
           "flip_x": false,
           "red": 140,

@@ -185,6 +185,7 @@
       "turn_pick_r",
       "turn_pick_l",
       "land_pick",
+      "planet_saved",
       "burns",
       "cools",
       "cave_near",
@@ -1020,7 +1021,8 @@
     "scenarios/back_to_title.json",
     "scenarios/tree_taken.json",
     "scenarios/planet_turn.json",
-    "scenarios/cave_leads_back.json"
+    "scenarios/cave_leads_back.json",
+    "scenarios/dies_on_planet.json"
   ],
   "start_scene": "title"
 }

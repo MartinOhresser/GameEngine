@@ -781,6 +781,25 @@ TEST_CASE("terrain2d: a Clearance is how far the nearest ground is, in any direc
     CHECK(near(app.world().get<terrain2d::Clearance>(flier)->distance, 600.0F));
 }
 
+TEST_CASE("terrain2d: a Settle looks for its ground where its top would be, not where it is") {
+    ge::app::App app = game();
+    static_cast<void>(ground(app)); // solid from y 128
+    terrain2d::Shape cave;
+    cave.width = 64.0F;
+    cave.height = 48.0F;
+    cave.fill = false;
+    static_cast<void>(shape(app, 100.0F, 184.0F, cave)); // open from y 160 to 208
+    // A part held 100 under the top, put in the cave: the top over it is the surface, not the
+    // cave's floor (the parts of one thing settle on the same ground).
+    const ge::ecs::Entity part = app.world().spawn();
+    CHECK(app.world().insert(part, transform2d::Position{100.0F, 184.0F}));
+    terrain2d::Settle settle;
+    settle.offset_y = 100.0F;
+    CHECK(app.world().insert(part, settle));
+    app.run_frames(2);
+    CHECK(near(app.world().get<transform2d::Position>(part)->y, 228.0F));
+}
+
 TEST_CASE("terrain2d: an embedded Settle under a cave goes into the rock") {
     ge::app::App app = game();
     static_cast<void>(ground(app)); // solid from y 128

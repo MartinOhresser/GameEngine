@@ -1,0 +1,32 @@
+// Dying on a planet (D7; Martin, 7 December 2026: he came back in space, the hero gone, a
+// plane of the planet left over the stars). The checkpoint of a planet keeps him once he is
+// down (and out of the cave he came by): dying, he comes back there, standing on its ground,
+// seen, able to walk and jump, the screen on him, not in front of the planet as he arrived.
+{
+  "schema_version": 1,
+  "name": "dies_on_planet",
+  "scene": "planet_plain",
+  "ticks": 1200,
+  "inputs": [
+    { "tick": 800, "action": "move_x", "value": 1 },
+    { "tick": 860, "action": "move_x", "value": 0 },
+    { "tick": 900, "action": "out_of_carbon", "value": 1 },  // his white runs out
+    { "tick": 901, "action": "out_of_carbon", "value": 0 },
+  ],
+  "expect": [
+    { "at": 890, "check": "hero.transform2d.Position.x > 750" },
+    { "at": 910, "check": "dead.toggle.Toggle.on == true" },
+    { "at": 975, "check": "hero.transform2d.Position.y > 300" },  // back on the ground at once
+    { "at": 975, "check": "camera.transform2d.Position.y > 200" },
+    { "at": 1000, "check": "dead.toggle.Toggle.on == false" },  // the fade over: back
+    "checkpoint.checkpoint.Checkpoint.loads == 1",
+    "hero.transform2d.Position.x < 700",  // where he landed
+    "hero.transform2d.Position.y > 300",  // on the ground, not up in the sky
+    "hero.collision2d.Blocked.below == true",
+    "hero.sprite2d.Sprite.alpha == 255",
+    "hero.gravity2d.Gravity.wells == false",
+    "hero.action_control.Controlled.horizontal == true",
+    "camera.transform2d.Position.y > 200",
+    "scene is planet_plain",
+  ],
+}

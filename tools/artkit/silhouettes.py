@@ -329,17 +329,28 @@ def leaf_frames(size, supersample, colour):
 
 
 def spire(draw, rng, x, ground, height, width):
-    """A needle of rock (a stalagmite, a hoodoo): wide at its foot, its sides ragged."""
-    steps = 12
+    """A needle of rock (a stalagmite, a hoodoo): wide at its foot, its sides bending slowly and
+    a few notches (not the ragged steps of a fir); its foot sunk into the ground, so that no flat
+    edge shows where the ground slopes."""
+    steps = 40
+    phases = rng.uniform(0, 2 * math.pi, 4)
+    lean = rng.normal(0, width * 0.12)  # its tip a little to one side
+    notches = [(rng.uniform(0.15, 0.85), rng.choice((-1, 1))) for _ in range(2)]
     left, right = [], []
     for step in range(steps + 1):
         t = step / steps
-        half = width / 2 * (1 - t) ** 0.8 + width * 0.03
+        half = width / 2 * (1 - t) ** 0.9 + width * 0.02
+        middle = x + lean * t * t
+        bend = width * 0.06 * (math.sin(t * 5.0 + phases[0]) + 0.5 * math.sin(t * 11.0 + phases[1]))
+        cut = sum(width * 0.12 * max(0.0, 1 - abs(t - at) * 18) for at, side in notches
+                  if side < 0)
+        cut_r = sum(width * 0.12 * max(0.0, 1 - abs(t - at) * 18) for at, side in notches
+                    if side > 0)
         y = ground - height * t
-        left.append((x - half + rng.normal(0, width * 0.05), y))
-        right.append((x + half + rng.normal(0, width * 0.05), y))
-    draw.polygon([(x - width * 0.7, ground + 4)] + left + right[::-1] +
-                 [(x + width * 0.7, ground + 4)], fill=255)
+        left.append((middle - half + bend + cut, y))
+        right.append((middle + half + bend * 0.6 - cut_r, y))
+    foot = ground + max(12.0, width * 0.6)
+    draw.polygon([(left[0][0], foot)] + left + right[::-1] + [(right[0][0], foot)], fill=255)
 
 
 def boulder(draw, rng, x, ground, height, width):
@@ -352,10 +363,13 @@ def boulder(draw, rng, x, ground, height, width):
 
 
 def cone(draw, rng, x, ground, height, width):
-    """A volcano: a steep cone, its top cut by a crater."""
+    """A volcano: a steep cone, its top cut by a crater; its foot goes on down its slope, sunk
+    into the ground, so that no flat edge shows where the ground under it is lower."""
     top = ground - height
     crater = width * 0.12
-    points = [(x - width / 2, ground + 4)]
+    sink = max(12.0, height * 0.4)
+    spread = sink * (width / 2 - crater) / height  # its sides go on at their slope
+    points = [(x - width / 2 - spread, ground + sink), (x - width / 2, ground)]
     for step in range(1, 10):
         t = step / 10
         points.append((x - width / 2 + (width / 2 - crater) * t ** 0.7 + rng.normal(0, 3),
@@ -366,7 +380,7 @@ def cone(draw, rng, x, ground, height, width):
         t = step / 10
         points.append((x + width / 2 - (width / 2 - crater) * t ** 0.7 + rng.normal(0, 3),
                        ground - height * t))
-    points.append((x + width / 2, ground + 4))
+    points += [(x + width / 2, ground), (x + width / 2 + spread, ground + sink)]
     draw.polygon(points, fill=255)
 
 

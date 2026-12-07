@@ -910,8 +910,8 @@
           "smooth": 2,
           "tufts": 0,
           "tuft_density": 0.6,
-          "strata": 0.8,
-          "strata_size": 30,
+          "strata": 0.4,
+          "strata_size": 48,
           "pebbles": 0.2
         },
         "tag.Tag": {
@@ -6278,7 +6278,9 @@
           "y": 0
         },
         "checkpoint.Checkpoint": {
-          "load": "revive"
+          "load": "revive",
+          "save": "planet_saved",
+          "at_start": false
         }
       }
     },
@@ -10343,6 +10345,17 @@
           "source": "camera",
           "field": "camera2d.CameraFollow.stiffness",
           "value": 0.06
+        }
+      }
+    },
+    {
+      "name": "planet_saves",
+      "components": {
+        "rules.Press": {
+          "start": "planet_landed",
+          "action": "planet_saved",
+          "delay": 110,
+          "ticks": 2
         }
       }
     },
