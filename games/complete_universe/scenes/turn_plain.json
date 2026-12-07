@@ -659,6 +659,47 @@
       }
     },
     {
+      "name": "things_fore",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "things_fore"
+        },
+        "scatter2d.Scatter": {
+          "target": "hero",
+          "cell": 560,
+          "reach": 1500,
+          "forget": 2300,
+          "chance": 0.4,
+          "seed": 31,
+          "stable": true,
+          "rows": 1,
+          "top": 360.0,
+          "flat": true,
+          "parallax": 0.64
+        }
+      }
+    },
+    {
+      "name": "things_fore_seeded",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_seed",
+          "target": "scatter2d.Scatter.seed",
+          "onto": "things_fore",
+          "low": 0,
+          "high": 999999,
+          "out_low": 12,
+          "out_high": 1000011,
+          "power": 1
+        }
+      }
+    },
+    {
       "name": "things_near",
       "components": {
         "transform2d.Position": {
@@ -693,8 +734,8 @@
           "onto": "things_near",
           "low": 0,
           "high": 999999,
-          "out_low": 12,
-          "out_high": 1000011,
+          "out_low": 13,
+          "out_high": 1000012,
           "power": 1
         }
       }
