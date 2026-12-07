@@ -4048,7 +4048,8 @@
             "planet",
             "planet_blue",
             "turn_near",
-            "turn"
+            "turn",
+            "planet_bare"
           ]
         },
         "collision2d.Contacts": {},

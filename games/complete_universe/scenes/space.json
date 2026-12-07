@@ -159,7 +159,8 @@
             "planet",
             "planet_blue",
             "turn_near",
-            "turn"
+            "turn",
+            "planet_bare"
           ]
         },
         "collision2d.Contacts": {},
@@ -7481,7 +7482,18 @@
         "scatter2d.Choice": {
           "scatter": "planet_field",
           "prefab": "planet_far",
-          "weight": 0.5,
+          "weight": 0.3,
+          "room": 930.0
+        }
+      }
+    },
+    {
+      "name": "field_planet_far_bare",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_field",
+          "prefab": "planet_far_bare",
+          "weight": 0.22,
           "room": 930.0
         }
       }
@@ -9170,6 +9182,28 @@
       }
     },
     {
+      "name": "planet_marks_air",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_nears",
+          "source": "planet_air",
+          "field": "rules.Number.value",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "planet_marks_look",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_nears",
+          "source": "planet_look",
+          "field": "rules.Number.value",
+          "value": 0
+        }
+      }
+    },
+    {
       "name": "planet_blue_air_watch",
       "components": {
         "rules.Watch": {
@@ -9213,6 +9247,97 @@
           "source": "planet_rich",
           "field": "rules.Number.value",
           "value": 1
+        }
+      }
+    },
+    {
+      "name": "planet_blue_marks_air",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_blue_nears",
+          "source": "planet_air",
+          "field": "rules.Number.value",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_blue_marks_look",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_blue_nears",
+          "source": "planet_look",
+          "field": "rules.Number.value",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "planet_bare_air_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "hero",
+          "own": false,
+          "field": "collision2d.Contacts.layers",
+          "min": 512,
+          "max": 1023,
+          "action": "planet_bare_nears"
+        }
+      }
+    },
+    {
+      "name": "planet_bare_entry",
+      "components": {
+        "rules.Press": {
+          "start": "planet_bare_nears",
+          "action": "planet_entry",
+          "value": 1,
+          "ticks": 1
+        }
+      }
+    },
+    {
+      "name": "planet_bare_goes",
+      "components": {
+        "rules.Press": {
+          "start": "planet_bare_nears",
+          "action": "land_pick",
+          "value": 1,
+          "delay": 80,
+          "ticks": 2
+        }
+      }
+    },
+    {
+      "name": "planet_bare_marks_rich",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_bare_nears",
+          "source": "planet_rich",
+          "field": "rules.Number.value",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_bare_marks_air",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_bare_nears",
+          "source": "planet_air",
+          "field": "rules.Number.value",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_bare_marks_look",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_bare_nears",
+          "source": "planet_look",
+          "field": "rules.Number.value",
+          "value": 2
         }
       }
     },
@@ -9271,6 +9396,38 @@
       }
     },
     {
+      "name": "planet_air",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "planet_air"
+        },
+        "rules.Number": {
+          "value": 1
+        },
+        "scene_switch.Persistent": {}
+      }
+    },
+    {
+      "name": "planet_look",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "planet_look"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "scene_switch.Persistent": {}
+      }
+    },
+    {
       "name": "planet_way",
       "components": {
         "transform2d.Position": {
@@ -9318,10 +9475,29 @@
     {
       "name": "land_plain",
       "components": {
+        "tag.Tag": {
+          "tag": "land_plain"
+        },
         "rules.Chance": {
           "start": "land_pick",
           "action": "to_planet_plain",
           "weight": 1
+        }
+      }
+    },
+    {
+      "name": "land_plain_air",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_air",
+          "target": "rules.Chance.weight",
+          "onto": "land_plain",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
         }
       }
     },
@@ -9342,10 +9518,29 @@
     {
       "name": "land_caverns",
       "components": {
+        "tag.Tag": {
+          "tag": "land_caverns"
+        },
         "rules.Chance": {
           "start": "land_pick",
           "action": "to_planet_caverns",
           "weight": 1
+        }
+      }
+    },
+    {
+      "name": "land_caverns_air",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_air",
+          "target": "rules.Chance.weight",
+          "onto": "land_caverns",
+          "low": 0,
+          "high": 1,
+          "out_low": 1,
+          "out_high": 0,
+          "power": 1
         }
       }
     },
@@ -9366,10 +9561,29 @@
     {
       "name": "land_highlands",
       "components": {
+        "tag.Tag": {
+          "tag": "land_highlands"
+        },
         "rules.Chance": {
           "start": "land_pick",
           "action": "to_planet_highlands",
           "weight": 1
+        }
+      }
+    },
+    {
+      "name": "land_highlands_air",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_air",
+          "target": "rules.Chance.weight",
+          "onto": "land_highlands",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
         }
       }
     },
@@ -9390,10 +9604,29 @@
     {
       "name": "land_lakes",
       "components": {
+        "tag.Tag": {
+          "tag": "land_lakes"
+        },
         "rules.Chance": {
           "start": "land_pick",
           "action": "to_planet_lakes",
           "weight": 1
+        }
+      }
+    },
+    {
+      "name": "land_lakes_air",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_air",
+          "target": "rules.Chance.weight",
+          "onto": "land_lakes",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
         }
       }
     },
@@ -9414,10 +9647,29 @@
     {
       "name": "land_volcanic",
       "components": {
+        "tag.Tag": {
+          "tag": "land_volcanic"
+        },
         "rules.Chance": {
           "start": "land_pick",
           "action": "to_planet_volcanic",
           "weight": 1
+        }
+      }
+    },
+    {
+      "name": "land_volcanic_air",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_air",
+          "target": "rules.Chance.weight",
+          "onto": "land_volcanic",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
         }
       }
     },
@@ -9438,10 +9690,29 @@
     {
       "name": "land_forest",
       "components": {
+        "tag.Tag": {
+          "tag": "land_forest"
+        },
         "rules.Chance": {
           "start": "land_pick",
           "action": "to_planet_forest",
           "weight": 1
+        }
+      }
+    },
+    {
+      "name": "land_forest_air",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_air",
+          "target": "rules.Chance.weight",
+          "onto": "land_forest",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
         }
       }
     },
@@ -9462,10 +9733,29 @@
     {
       "name": "land_mines",
       "components": {
+        "tag.Tag": {
+          "tag": "land_mines"
+        },
         "rules.Chance": {
           "start": "land_pick",
           "action": "to_planet_mines",
           "weight": 1
+        }
+      }
+    },
+    {
+      "name": "land_mines_air",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_air",
+          "target": "rules.Chance.weight",
+          "onto": "land_mines",
+          "low": 0,
+          "high": 1,
+          "out_low": 1,
+          "out_high": 0,
+          "power": 1
         }
       }
     },
@@ -9699,6 +9989,28 @@
         "rules.OnAction": {
           "action": "to_title",
           "source": "planet_rich",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_air_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "planet_air",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_look_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "planet_look",
           "field": "scene_switch.Persistent.keep",
           "value": 0
         }
