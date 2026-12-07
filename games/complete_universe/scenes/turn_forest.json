@@ -754,7 +754,7 @@
           "blue": 214,
           "alpha": 0,
           "unlit": true,
-          "layer": 1000
+          "layer": 890
         }
       }
     },
@@ -778,7 +778,7 @@
           "blue": 0,
           "alpha": 255,
           "unlit": true,
-          "layer": 1000
+          "layer": 890
         }
       }
     },
@@ -6056,7 +6056,8 @@
         "scene_switch.GoToScene": {
           "scene": "title",
           "use_action": true,
-          "action": "to_title"
+          "action": "to_title",
+          "fresh": true
         }
       }
     },
@@ -9505,6 +9506,22 @@
           "v0": 0,
           "t1": 1,
           "v1": 0,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "camera_put_x",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Position.x",
+          "onto": "camera",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 600,
+          "t1": 1,
+          "v1": 600,
           "let_go": true
         }
       }

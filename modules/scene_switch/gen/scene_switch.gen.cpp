@@ -30,6 +30,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.after_ticks = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "elapsed") {
             component.elapsed = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "fresh") {
+            component.fresh = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -58,6 +60,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "elapsed") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->elapsed)};
+    }
+    if (field == "fresh") {
+        return ::ge::app::Scalar{static_cast<bool>(component->fresh)};
     }
     return std::nullopt;
 }
@@ -93,10 +98,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->elapsed = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "fresh") {
+        component->fresh = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 6> component_0_fields{{{"scene", "u32", "scene", false}, {"use_action", "bool", "", false}, {"action", "u32", "action", false}, {"touch_layers", "u32", "layer", true}, {"after_ticks", "u32", "", false}, {"elapsed", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 7> component_0_fields{{{"scene", "u32", "scene", false}, {"use_action", "bool", "", false}, {"action", "u32", "action", false}, {"touch_layers", "u32", "layer", true}, {"after_ticks", "u32", "", false}, {"elapsed", "u32", "", false}, {"fresh", "bool", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

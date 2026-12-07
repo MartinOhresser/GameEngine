@@ -42,6 +42,7 @@ void trigger(ecs::World& world) {
             timer || action_pressed(actions, names, go) || touching(world, entity, go);
         if (fires && !request->scene) {
             request->scene = go.scene; // the first one in entity order wins the tick
+            request->fresh = go.fresh;
         }
     });
 }

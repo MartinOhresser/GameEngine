@@ -1,11 +1,14 @@
 // Back to the title from space (pause, "back to title"): what was kept from scene to scene (he,
-// the camera, the sky, his reserves, the field) is let go; the title is the title's alone.
+// the camera, the sky, his reserves, the field) is let go; the title is the title's alone. The
+// game is paused when it is pressed (the menu of the pause): its rules do not run then.
 {
   "schema_version": 1,
   "name": "back_to_title",
   "scene": "space",
   "ticks": 200,
   "inputs": [
+    { "tick": 50, "action": "pause", "value": 1 },
+    { "tick": 51, "action": "pause", "value": 0 },
     { "tick": 60, "action": "to_title", "value": 1 },
     { "tick": 61, "action": "to_title", "value": 0 },
   ],
@@ -15,5 +18,10 @@
     "matter gone",
     "hero gone",
     "dust gone",
+    "camera alive",
+    "scene is title",
+    "camera.camera2d.Camera.zoom == 1.5",  // the title's own camera (space's is 1.35)
+    "camera.transform2d.Position.x == 640",
+    "sleeper alive",
   ],
 }

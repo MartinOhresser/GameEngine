@@ -11,7 +11,7 @@
 
 namespace ge::mod::scene_switch {
 
-/// When one of its triggers fires, the game changes to the scene named by scene (a scene of the game's manifest). The triggers: use_action, when the action named by action is pressed (a menu button, a key bound in input.json); touch_layers, when the entity's Contacts touch a collider of one of these layers (a door, an exit: the entity needs a Collider and a Contacts); after_ticks, that many ticks after the entity appeared (a splash screen). A trigger left at its default is off. The entities of the old scene are removed, except those with a Persistent; elapsed is the entity's own tick count.
+/// When one of its triggers fires, the game changes to the scene named by scene (a scene of the game's manifest). The triggers: use_action, when the action named by action is pressed (a menu button, a key bound in input.json); touch_layers, when the entity's Contacts touch a collider of one of these layers (a door, an exit: the entity needs a Collider and a Contacts); after_ticks, that many ticks after the entity appeared (a splash screen). A trigger left at its default is off. The entities of the old scene are removed, except those with a Persistent; fresh removes those too (a way back to the main menu, which keeps nothing of the game, even from a paused game whose rules no longer run); elapsed is the entity's own tick count.
 struct GoToScene {
     std::uint32_t scene = 0U;
     bool use_action = false;
@@ -19,6 +19,7 @@ struct GoToScene {
     std::uint32_t touch_layers = 0U;
     std::uint32_t after_ticks = 0U;
     std::uint32_t elapsed = 0U;
+    bool fresh = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(scene);
@@ -27,6 +28,7 @@ struct GoToScene {
         hasher.add(touch_layers);
         hasher.add(after_ticks);
         hasher.add(elapsed);
+        hasher.add(fresh);
     }
 
     [[nodiscard]] friend bool operator==(const GoToScene&, const GoToScene&) = default;
