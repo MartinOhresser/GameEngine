@@ -2125,6 +2125,30 @@ def waterfall():
 
 GEYSER_CELL = (160, 384)
 GEYSER_FRAMES = 32
+CRATER_SIZE = (720, 520)  # a geyser's crater, world units: a hill with its mouth at the top ...
+CRATER_MOUTH = 40  # ... the geyser's foot this far under its top (hidden behind its rims)
+CRATER_COLOUR = (34, 30, 30)  # dark as the near planes of the looks (its plane's tint is a haze)
+
+
+def geyser_crater():
+    """The crater a near geyser rises from: a hill, its top opened by a mouth between two rims
+    where the jet comes out, its slopes falling away far down, so that its foot never shows
+    however high the view goes over its plane (a crater alone, its bottom floated over the
+    ground). White: tinted."""
+    cw, ch = CRATER_SIZE
+    w, h = 512, int(512 * ch / cw)
+    scale = w / cw  # pixels to a world unit
+    xs = np.arange(w)[None, :].astype(np.float64)
+    ys = np.arange(h)[:, None].astype(np.float64)
+    rng = np.random.default_rng(97)
+    u = (xs - w / 2) / scale  # world units from its middle
+    rough = blur(rng.normal(0, 1, (1, w)), 6)[0] * 3.0 / scale
+    # Its slopes: gentle near the mouth, steeper further down (a hill, not a heap).
+    top = 16 + (ch - 16) * (np.abs(u) / (cw / 2)) ** 1.6 + rough
+    top = top + 10 * np.exp(-((u / 18) ** 2)) - 6 * np.exp(-(((np.abs(u) - 28) / 12) ** 2))
+    alpha = np.clip((ys / scale - top) * scale / 3.0, 0, 1)
+    alpha *= np.clip((cw / 2 - np.abs(u)) / 20, 0, 1)  # soft at its sides
+    return to_image(np.dstack([np.full((h, w), 255.0)] * 3), alpha)
 
 
 def geyser():
@@ -3623,9 +3647,14 @@ def scenery_planes(ground_y):
 
 # The planes the things of a biome stand on (D42), between the bands that hide their feet:
 # (parallax, layer, foot under GROUND_Y, tint, size of a cell of their sheet, square, chance).
+# Each is drawn behind the plane of the look that moves faster than it (a nearer one): that
+# plane hides its feet, and it never slides over a plane behind it (Martin, 7 December 2026:
+# geysers and volcanoes drawn in front of a faster plane slid over it, their foot cut).
+# fore is nearer than the look's mid plane: what stands on it has a foot of its own (a crater).
 THING_PLANES = {
-    "far": (0.16, LAYERS["far"] - 15, 40, 135, (600, 750), 700, 0.5),
-    "mid": (0.4, LAYERS["far"] + 15, 40, 96, (200, 250), 260, 0.65),
+    "far": (0.16, LOOK_LAYERS["far"] - 1, 40, 135, (600, 750), 700, 0.5),
+    "mid": (0.4, LOOK_LAYERS["mid"] - 1, 40, 96, (200, 250), 260, 0.65),
+    "fore": (0.64, LOOK_LAYERS["rays"] + 6, -60, 78, (200, 250), 560, 0.4),
     "near": (0.72, LAYERS["near"] + 10, 110, 56, (300, 375), 380, 0.5),
 }
 # What stands on them, by biome: (plane, kind, first frame, last frame, weight).
@@ -3638,11 +3667,14 @@ BIOME_THINGS = {
     "highlands": [("far", "rock", 0, 0, 1), ("mid", "pines", 0, 0, 4), ("mid", "fall", 0, 0, 1),
                   ("mid", "rock", 0, 3, 1), ("near", "pines", 0, 0, 3)],
     "lakes": [("far", "rock", 2, 2, 1), ("mid", "fronds", 0, 0, 3), ("mid", "fall", 0, 0, 1),
-              ("mid", "geyser", 0, 0, 1), ("near", "fronds", 0, 0, 2), ("near", "canopy", 0, 0, 1)],
+              ("mid", "geyser", 0, 0, 1), ("fore", "geyser", 0, 0, 1), ("near", "fronds", 0, 0, 2),
+              ("near", "canopy", 0, 0, 1)],
     "shore": [("far", "rock", 0, 0, 1), ("mid", "fronds", 0, 0, 2), ("mid", "rock", 0, 5, 1),
               ("near", "fronds", 0, 0, 1)],
-    "volcanic": [("far", "volcano", 0, 3, 3), ("mid", "geyser", 0, 0, 2), ("mid", "dead", 0, 0, 1),
-                 ("mid", "rock", 0, 5, 1), ("near", "rock", 0, 5, 1), ("near", "dead", 0, 0, 1)],
+    # Its geysers alternate: far ones behind a plane, nearer ones in their crater (Martin).
+    "volcanic": [("far", "volcano", 0, 3, 3), ("mid", "geyser", 0, 0, 1), ("mid", "dead", 0, 0, 1),
+                 ("mid", "rock", 0, 5, 1), ("fore", "geyser", 0, 0, 1), ("near", "rock", 0, 5, 1),
+                 ("near", "dead", 0, 0, 1)],
     "forest": [("far", "rock", 2, 2, 1), ("mid", "canopy", 0, 0, 4), ("mid", "pines", 0, 0, 2),
                ("near", "canopy", 0, 0, 3), ("near", "fronds", 0, 0, 1)],
     "mines": [("far", "ruin", 0, 3, 1), ("far", "rock", 0, 5, 1), ("mid", "ruin", 0, 3, 2),
@@ -3923,6 +3955,20 @@ def thing_prefab(plane, kind):
         colour = (200, 204, 212)
         components["sprite2d.SpriteAnimation"] = {"frame_count": GEYSER_FRAMES,
                                                   "ticks_per_frame": 5, "looping": True}
+        if plane == "fore":
+            # Nearer than the plane that would hide its foot: it rises from its crater.
+            cw, ch = CRATER_SIZE
+            parts.append({"name": "crater", "components": {
+                "transform2d.Position": {"x": 0, "y": 0},
+                "transform2d.Attach": {"offset_x": 0, "offset_y": 0},
+                "sprite2d.Sprite": {"atlas": "geyser_crater", "width": cw, "height": ch,
+                                    "layer": layer + 1, "pivot_y": round(CRATER_MOUTH / ch, 4),
+                                    "unlit": True,
+                                    "red": CRATER_COLOUR[0], "green": CRATER_COLOUR[1],
+                                    "blue": CRATER_COLOUR[2], "alpha": 0},
+                "tween2d.Track": {"field": "sprite2d.Sprite.alpha", "keys": 2, "t0": 0,
+                                  "v0": 0, "t1": THING_FADE, "v1": 255},
+                "sprite2d.Parallax": {"x": parallax, "y": parallax}}})
     components.update({
         # Laid, it fades in (laid in view as he lands, it does not pop up).
         "tween2d.Track": {"field": "sprite2d.Sprite.alpha", "keys": 2, "t0": 0, "v0": 0,
@@ -6811,7 +6857,7 @@ TAGS += ["blue", "blue_bubble", "observatory", "blue_guide", SPACE_FIELD_TAG, "p
          "planet_near_t", "orbit_zone", "planet_left_watch", "first_planet", "air",
          "planet_ground", "ground", "ground_back", "planet_things", "planet_buried", "planet_buried_deep",
          "cave_far", "cave_far_left", "turn_goes_r", "turn_goes_l",
-         "things_far", "things_mid", "things_near", "planet_flora", "planet_vents",
+         "things_far", "things_mid", "things_fore", "things_near", "planet_flora", "planet_vents",
          "planet_mines", "planet_pools", "planet_way", "cave_dark", "cave_exit",
          "planet_landed_watch", "planet_swims_watch", "walks_out"]
 TAGS += [name for name in KEPT if name not in TAGS]
@@ -6826,8 +6872,8 @@ ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "sta
            "cave_far", "ore", "planet_near", "planet_blue", "planet_near_blue", "bang_rays", "bang_core", "flares", "clouds", "row", "cave_back", "cave_front"]
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
-ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "beam", "tree_low",
-                                                     "tree_high", "tree_tall"]
+ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "geyser_crater", "beam",
+                                                     "tree_low", "tree_high", "tree_tall"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -8163,6 +8209,7 @@ def write_biome_pictures():
     look_pictures()
     save(beam(), "beam")
     save(geyser(), "geyser", cell=GEYSER_CELL)
+    save(geyser_crater(), "geyser_crater")
 
 
 def write_demo_ready():
