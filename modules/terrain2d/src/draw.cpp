@@ -176,14 +176,105 @@ bool beyond(const Grid& grid, float u, float pixels) {
            (u < -margin || u >= static_cast<float>(grid.owned_columns()) + margin);
 }
 
+/// A fixed number in [0, 1] for a point of a lattice (and a seed telling uses apart).
+float roll(std::int64_t x, std::int64_t y, std::int64_t seed) {
+    return (speckle(x + (seed * 7919), y - (seed * 104729)) + 1.0F) * 0.5F;
+}
+
+/// Smooth noise along one axis, in [-1, 1]: one bump a unit.
+float wave(float x, std::int64_t seed) {
+    const float floor_x = std::floor(x);
+    const auto i = static_cast<std::int64_t>(floor_x);
+    const float t = x - floor_x;
+    const float eased = t * t * (3.0F - (2.0F * t));
+    const float a = speckle(i, seed);
+    return a + ((speckle(i + 1, seed) - a) * eased);
+}
+
+/// Bands of rock: lighter and darker, wavy, `size` apart (in [-1, 1]).
+float strata_at(float x, float y, float size) {
+    const float wobble = wave(x / (size * 5.0F), 41) * size * 0.45F;
+    const float band = std::sin((y + wobble) / size * 2.0F * std::numbers::pi_v<float>);
+    // Some bands stronger than others.
+    return band * (0.55F + (0.45F * wave((y + wobble) / size, 43)));
+}
+
+/// A stone, if the point is on one, about `size` wide on a share `density` of the places (in
+/// [-1, 1]: lit on top, dark at its rim, 0 off a stone).
+float pebble_at(float x, float y, float size, float density) {
+    const float cell = size * 1.4F;
+    const auto cx = static_cast<std::int64_t>(std::floor(x / cell));
+    const auto cy = static_cast<std::int64_t>(std::floor(y / cell));
+    for (std::int64_t j = cy - 1; j <= cy + 1; j += 1) {
+        for (std::int64_t i = cx - 1; i <= cx + 1; i += 1) {
+            if (roll(i, j, 5) >= density) {
+                continue;
+            }
+            const float mx = (static_cast<float>(i) + 0.2F + (0.6F * roll(i, j, 6))) * cell;
+            const float my = (static_cast<float>(j) + 0.2F + (0.6F * roll(i, j, 7))) * cell;
+            const float radius = size * (0.3F + (0.3F * roll(i, j, 8)));
+            const float dx = (x - mx) / radius;
+            const float dy = (y - my) / (radius * 0.75F); // a little flat, as lying
+            const float d = std::sqrt((dx * dx) + (dy * dy));
+            if (d < 1.0F) {
+                return 0.35F + (0.65F * std::clamp(-dy, 0.0F, 1.0F)) - (d > 0.8F ? 1.0F : 0.0F);
+            }
+        }
+    }
+    return 0.0F;
+}
+
+/// Cracks between plates about `size` wide, `width` units thick (in [0, 1]: 1 in a crack).
+float crack_at(float x, float y, float size, float width) {
+    const auto cx = static_cast<std::int64_t>(std::floor(x / size));
+    const auto cy = static_cast<std::int64_t>(std::floor(y / size));
+    float nearest = 1e9F;
+    float second = 1e9F;
+    for (std::int64_t j = cy - 1; j <= cy + 1; j += 1) {
+        for (std::int64_t i = cx - 1; i <= cx + 1; i += 1) {
+            const float mx = (static_cast<float>(i) + roll(i, j, 11)) * size;
+            const float my = (static_cast<float>(j) + roll(i, j, 12)) * size;
+            const float d = std::hypot(x - mx, y - my);
+            if (d < nearest) {
+                second = nearest;
+                nearest = d;
+            } else if (d < second) {
+                second = d;
+            }
+        }
+    }
+    const float edge = (second - nearest) * 0.5F;
+    return edge < width ? 1.0F - (edge / width) : 0.0F;
+}
+
+/// What the body of the ground is made of at (x, y) of the world: how much lighter (or darker,
+/// below 0) its patterns make it, in colour steps.
+float material(const Look& look, float x, float y, float unit) {
+    float change = 0.0F;
+    if (look.strata > 0.0F) {
+        change += look.strata * 22.0F * strata_at(x, y, std::max(look.strata_size, unit * 4.0F));
+    }
+    if (look.pebbles > 0.0F) {
+        change += 30.0F *
+                  pebble_at(x, y, std::max(look.pebble_size, unit * 3.0F),
+                            std::clamp(look.pebbles, 0.0F, 1.0F));
+    }
+    if (look.cracks > 0.0F) {
+        change -= look.cracks * 40.0F *
+                  crack_at(x, y, std::max(look.crack_size, unit * 6.0F), unit * 1.2F);
+    }
+    return change;
+}
+
 /// The colour of one pixel of the ground, from how deep under an open sky it is.
-std::uint32_t ground_colour(const Look& look, float alpha, float depth, float grain) {
+std::uint32_t ground_colour(const Look& look, float alpha, float depth, float grain,
+                            float made_of = 0.0F) {
     const float top = depth < 1.0F ? std::pow(1.0F - depth, 1.6F) : 0.0F;
     const auto mixed = [&](std::uint32_t body, std::uint32_t lit) {
         const float value =
             static_cast<float>(channel(body)) +
             (static_cast<float>(channel(lit)) - static_cast<float>(channel(body))) * top +
-            grain * 40.0F * look.grain;
+            grain * 40.0F * look.grain + made_of * (1.0F - top);
         return static_cast<std::uint32_t>(std::clamp(value, 0.0F, 255.0F));
     };
     const std::uint32_t red = mixed(look.red, look.top_red);
@@ -230,6 +321,7 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
     const Solid solid(grid, c0 - 1, r0 - above - 1, part_cells + 2,
                       part_cells + above + below + 2, static_cast<std::int64_t>(look.smooth));
     const float tall = std::max(look.tufts, 0.0F) / grid.cell * pixels;
+    const bool patterned = look.strata > 0.0F || look.pebbles > 0.0F || look.cracks > 0.0F;
     std::vector<std::uint32_t> out(static_cast<std::size_t>(side) * static_cast<std::size_t>(side),
                                    0U);
     for (int py = 0; py < side; py += 1) {
@@ -261,8 +353,13 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
             // Its speckle where it is in the world: the same across grids side by side.
             const float grain =
                 speckle(column, static_cast<std::int64_t>(std::floor((w + grid.y / grid.cell) * pixels)));
+            const float made_of =
+                patterned && value >= 0.5F
+                    ? material(look, (u * grid.cell) + grid.x, (w * grid.cell) + grid.y,
+                                     grid.cell / pixels)
+                          : 0.0F;
             out[static_cast<std::size_t>(py) * static_cast<std::size_t>(side) +
-                static_cast<std::size_t>(px)] = ground_colour(look, alpha, depth, grain);
+                static_cast<std::size_t>(px)] = ground_colour(look, alpha, depth, grain, made_of);
         }
     }
     return out;

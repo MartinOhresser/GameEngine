@@ -1095,7 +1095,9 @@
           "grain": 0.08,
           "smooth": 2,
           "tufts": 7,
-          "tuft_density": 0.3
+          "tuft_density": 0.3,
+          "strata": 0.6,
+          "strata_size": 36
         },
         "tag.Tag": {
           "tag": "ground"

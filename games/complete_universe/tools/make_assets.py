@@ -3119,7 +3119,8 @@ BIOME_LOOKS = {
         # Its ground: dark earth under grass (Lueur's), the lit edge just a hint; dug, its back
         # wall a little green.
         "ground": {"red": 7, "green": 9, "blue": 8, "top_red": 46, "top_green": 54,
-                   "top_blue": 48, "lip": 5, "tufts": 20, "tuft_density": 0.75},
+                   "top_blue": 48, "lip": 5, "tufts": 20, "tuft_density": 0.75,
+                   "pebbles": 0.25, "pebble_size": 12},
         "back": {"red": 30, "green": 35, "blue": 32, "top_red": 38, "top_green": 44,
                  "top_blue": 40},
         "fireflies": (210, 240, 180), "leaves": True,
@@ -3159,10 +3160,12 @@ def biome_look(sky, fog, ink, light, strength, ambient, tint, planes, ground, ba
             "ground": ground, "back": back, "ambient": ambient, "tint": tint, "front": front}
 
 
-def ground_look(body, top, lip=6, tufts=0, density=0.6, grain=0.08):
+def ground_look(body, top, lip=6, tufts=0, density=0.6, grain=0.08, made_of=None):
+    """`made_of`: what its body shows when the camera is near (terrain2d.Look's strata, pebbles,
+    cracks and their sizes), say {"strata": 0.6, "strata_size": 36}."""
     return {"red": body[0], "green": body[1], "blue": body[2], "top_red": top[0],
             "top_green": top[1], "top_blue": top[2], "lip": lip, "tufts": tufts,
-            "tuft_density": density, "grain": grain}
+            "tuft_density": density, "grain": grain, **(made_of or {})}
 
 
 def back_look(colour):
@@ -3178,7 +3181,8 @@ BIOME_LOOKS.update({
         {"ridge": (21, 60, 0, 0, []), "far": (22, 34, 0, 6, [("bare", 6, 260, 6)]),
          "mid": (23, 24, 0, 10, [("bare", 5, 380, 10), ("reeds", 6, 90, 70)]),
          "near": (24, 16, 0, 16, [("bare", 3, 560, 18), ("reeds", 10, 130, 90)])},
-        ground_look((10, 10, 8), (58, 56, 46), 5, 16, 0.7), back_look((34, 33, 28)),
+        ground_look((10, 10, 8), (58, 56, 46), 5, 16, 0.7,
+                    made_of={"pebbles": 0.3, "pebble_size": 12}), back_look((34, 33, 28)),
         sparks=(236, 228, 190)),
     # Mountains: peaks behind peaks, firs, cold air; flakes in the wind.
     "highlands": biome_look(
@@ -3187,7 +3191,8 @@ BIOME_LOOKS.update({
         {"ridge": (31, 170, 0.85, 0, []), "far": (32, 90, 0.6, 0, [("conifer", 34, 260, 7)]),
          "mid": (33, 50, 0.3, 0, [("conifer", 18, 400, 12)]),
          "near": (34, 20, 0, 8, [("conifer", 8, 600, 20), ("boulder", 4, 70, 120)])},
-        ground_look((12, 13, 16), (76, 82, 94), 8, 7, 0.3), back_look((32, 35, 42)),
+        ground_look((12, 13, 16), (76, 82, 94), 8, 7, 0.3,
+                    made_of={"strata": 0.6, "strata_size": 36}), back_look((32, 35, 42)),
         snow=True),
     # Lakes: fronds and reeds over still water, damp air.
     "lakes": biome_look(
@@ -3196,7 +3201,8 @@ BIOME_LOOKS.update({
         {"ridge": (41, 40, 0, 0, []), "far": (42, 22, 0, 0, [("palm", 14, 300, 8)]),
          "mid": (43, 16, 0, 10, [("palm", 9, 430, 12), ("reeds", 8, 110, 80)]),
          "near": (44, 10, 0, 14, [("palm", 3, 600, 18), ("reeds", 12, 150, 100)])},
-        ground_look((9, 11, 11), (52, 62, 60), 5, 16, 0.5), back_look((30, 36, 36)),
+        ground_look((9, 11, 11), (52, 62, 60), 5, 16, 0.5,
+                    made_of={"cracks": 0.5, "crack_size": 70, "pebbles": 0.15}), back_look((30, 36, 36)),
         sparks=(196, 240, 230)),
     # Fire: cones on the horizon, ash in a red-brown sky, embers rising.
     "volcanic": biome_look(
@@ -3207,7 +3213,8 @@ BIOME_LOOKS.update({
          "far": (52, 40, 0.3, 0, [("cone", 2, 190, 330), ("spire", 8, 160, 60)]),
          "mid": (53, 28, 0, 0, [("bare", 5, 360, 10), ("boulder", 6, 80, 140)]),
          "near": (54, 16, 0, 0, [("bare", 2, 520, 16), ("spire", 4, 240, 80)])},
-        ground_look((12, 10, 10), (82, 66, 58), 6), back_look((34, 30, 28)),
+        ground_look((12, 10, 10), (82, 66, 58), 6,
+                    made_of={"strata": 0.35, "strata_size": 28, "cracks": 1.0, "crack_size": 52}), back_look((34, 30, 28)),
         sparks=(240, 172, 124)),
     # Caverns open to the sky: needles of rock, no air to hide the stars.
     "caverns": biome_look(
@@ -3217,7 +3224,8 @@ BIOME_LOOKS.update({
          "far": (62, 40, 0.2, 0, [("spire", 18, 260, 80)]),
          "mid": (63, 26, 0, 0, [("spire", 10, 380, 90), ("boulder", 6, 90, 150)]),
          "near": (64, 14, 0, 0, [("spire", 5, 520, 110), ("boulder", 5, 110, 170)])},
-        ground_look((12, 12, 14), (72, 74, 82), 7), back_look((32, 33, 38))),
+        ground_look((12, 12, 14), (72, 74, 82), 7,
+                    made_of={"strata": 0.8, "strata_size": 30, "pebbles": 0.2}), back_look((32, 33, 38))),
     # Old mines: headframes on bare hills, lamps long out.
     "mines": biome_look(
         None, (94, 90, 84), (14, 13, 12), (236, 206, 160), 0.6, (94, 90, 86),
@@ -3226,7 +3234,8 @@ BIOME_LOOKS.update({
          "mid": (73, 24, 0, 0, [("headframe", 2, 340, 120), ("bare", 3, 320, 9),
                                  ("boulder", 5, 80, 130)]),
          "near": (74, 14, 0, 6, [("bare", 2, 500, 15), ("boulder", 5, 100, 160)])},
-        ground_look((14, 13, 12), (82, 76, 68), 6, 0, 0.6, 0.14), back_look((36, 34, 31))),
+        ground_look((14, 13, 12), (82, 76, 68), 6, 0, 0.6, 0.14,
+                    made_of={"pebbles": 0.65, "pebble_size": 10, "strata": 0.3}), back_look((36, 34, 31))),
     # The rare one: crystals everywhere, a cold blue glint in the dark (no air).
     "veins": biome_look(
         None, (80, 90, 110), (11, 13, 17), (190, 214, 255), 0.6, (86, 92, 108),
@@ -3234,7 +3243,8 @@ BIOME_LOOKS.update({
         {"ridge": (81, 90, 0.7, 0, []), "far": (82, 40, 0.3, 0, [("shards", 16, 200, 140)]),
          "mid": (83, 26, 0, 0, [("shards", 10, 300, 200), ("spire", 4, 300, 80)]),
          "near": (84, 14, 0, 0, [("shards", 6, 420, 260)])},
-        ground_look((11, 12, 15), (70, 80, 100), 7), back_look((30, 33, 42)),
+        ground_look((11, 12, 15), (70, 80, 100), 7,
+                    made_of={"strata": 0.5, "strata_size": 44, "cracks": 0.6, "crack_size": 40}), back_look((30, 33, 42)),
         sparks=(190, 220, 255)),
 })
 BIOME_LOOKS["forest"]["planes"] = [

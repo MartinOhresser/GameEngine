@@ -1128,7 +1128,9 @@
           "grain": 0.08,
           "smooth": 2,
           "tufts": 20,
-          "tuft_density": 0.75
+          "tuft_density": 0.75,
+          "pebbles": 0.25,
+          "pebble_size": 12
         },
         "tag.Tag": {
           "tag": "ground"
