@@ -931,7 +931,7 @@
           "blue": 214,
           "alpha": 255,
           "unlit": true,
-          "layer": 1000
+          "layer": 890
         }
       }
     },
@@ -972,7 +972,7 @@
           "blue": 0,
           "alpha": 0,
           "unlit": true,
-          "layer": 1000
+          "layer": 890
         }
       }
     },
@@ -6367,7 +6367,8 @@
         "scene_switch.GoToScene": {
           "scene": "title",
           "use_action": true,
-          "action": "to_title"
+          "action": "to_title",
+          "fresh": true
         }
       }
     },

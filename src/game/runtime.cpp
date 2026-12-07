@@ -256,8 +256,10 @@ void change_scene(app::App& app, const Game& game, std::uint32_t scene) {
     if (scene >= game.scenes.size()) {
         return; // validated games never ask for a scene that does not exist
     }
+    const auto* request = app.world().resource<app::SceneRequest>();
+    const bool fresh = request != nullptr && request->fresh;
     for (const ecs::Entity entity : app.world().entities()) {
-        if (!stays_between_scenes(app, entity)) {
+        if (fresh || !stays_between_scenes(app, entity)) {
             static_cast<void>(app.world().despawn(entity));
         }
     }

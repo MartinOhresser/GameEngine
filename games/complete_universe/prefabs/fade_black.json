@@ -17,7 +17,7 @@
       "blue": 0,
       "alpha": 0,
       "unlit": true,
-      "layer": 1000
+      "layer": 890
     },
     "tween2d.Tween": {
       "field": "sprite2d.Sprite.alpha",

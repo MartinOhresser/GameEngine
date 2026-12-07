@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <numbers>
 #include <optional>
 
@@ -96,15 +97,20 @@ void turn_cameras(ecs::World& world, float angle) {
         });
 }
 
-/// A camera kept short of every CameraStop within reach of the target: the stop margin inside
-/// the edge of its view, on the side it is from the target.
-void stop_short(ecs::World& world, ecs::Entity camera_entity, float target_x, float target_y,
-                transform2d::Position& position) {
+/// Where the camera's x may be, short of every CameraStop within reach of the target: the stop
+/// margin inside the edge of its view, on the side it is from the target.
+struct Span {
+    float low = -std::numeric_limits<float>::infinity();
+    float high = std::numeric_limits<float>::infinity();
+};
+
+Span stop_span(ecs::World& world, ecs::Entity camera_entity, float target_x, float target_y) {
     const auto* viewport = world.resource<app::Viewport>();
     const auto* camera = world.get<Camera>(camera_entity);
     const float zoom = camera != nullptr && camera->zoom > 0.0F ? camera->zoom : 1.0F;
     const float half_width =
         viewport != nullptr ? static_cast<float>(viewport->width) / 2.0F / zoom : 0.0F;
+    Span span;
     world.each<const CameraStop, const transform2d::Position>(
         [&](ecs::Entity, const CameraStop& stop, const transform2d::Position& at) {
             const float apart = at.x - target_x;
@@ -113,11 +119,18 @@ void stop_short(ecs::World& world, ecs::Entity camera_entity, float target_x, fl
                 return;
             }
             if (apart >= 0.0F) {
-                position.x = std::min(position.x, at.x + stop.margin - half_width);
+                span.high = std::min(span.high, at.x + stop.margin - half_width);
             } else {
-                position.x = std::max(position.x, at.x - stop.margin + half_width);
+                span.low = std::max(span.low, at.x - stop.margin + half_width);
             }
         });
+    return span;
+}
+
+bool within(float x, const Span& span) { return x >= span.low && x <= span.high; }
+
+float clamped(float x, const Span& span) {
+    return std::min(std::max(x, span.low), std::max(span.high, span.low));
 }
 
 /// Speeds below this (units per second) are standing still for the look-ahead.
@@ -134,14 +147,20 @@ void follow(ecs::World& world) {
     world.each<const CameraFollow, transform2d::Position>(
         [&](ecs::Entity entity, const CameraFollow& follow, transform2d::Position& position) {
             const float stiffness = std::clamp(follow.stiffness, 0.0F, 1.0F);
+            const Span stops =
+                stop_span(world, entity, target->position.x, target->position.y);
             if (follow.follow_x) {
                 float ahead = 0.0F;
                 if (std::abs(target->speed_x) > still_speed) {
                     ahead = target->speed_x > 0.0F ? follow.look_ahead : -follow.look_ahead;
                 }
-                const float goal = target->position.x + follow.offset_x + ahead;
-                const float next = towards(position.x, goal, follow.dead_x, stiffness);
-                position.x = limited(position.x, next, follow.only_left, follow.only_right);
+                // A stop holds the goal; a camera past it (the stop just came within reach)
+                // eases back to it instead of jumping.
+                const bool held = within(position.x, stops);
+                const float goal = clamped(target->position.x + follow.offset_x + ahead, stops);
+                float next = towards(position.x, goal, held ? follow.dead_x : 0.0F, stiffness);
+                next = limited(position.x, next, follow.only_left, follow.only_right);
+                position.x = held ? clamped(next, stops) : next;
             }
             if (follow.follow_y) {
                 const float goal = target->position.y + follow.offset_y;
@@ -159,7 +178,9 @@ void follow(ecs::World& world) {
                 position.y =
                     bounded(position.y, half_height, follow.bound_top, follow.bound_bottom);
             }
-            stop_short(world, entity, target->position.x, target->position.y, position);
+            if (!follow.follow_x) {
+                position.x = clamped(position.x, stops);
+            }
         });
     turn_cameras(world, target->angle);
 }

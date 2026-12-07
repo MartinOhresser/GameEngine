@@ -3,6 +3,8 @@
 
 #include "../support/mini_test.hpp"
 
+#include <vector>
+
 using ge::app::Actions;
 using ge::app::App;
 using ge::app::ScriptedInput;
@@ -122,6 +124,28 @@ TEST_CASE("app: live input sets actions at the start of each tick, like a script
     live->set("jump", 0.0F);
     app.run_frames(1);
     CHECK(!app.world().resource<Actions>()->down("jump"));
+}
+
+TEST_CASE("app: what the script holds wins over the player until the script lets it go") {
+    App app;
+    auto* live = app.world().resource<ge::app::LiveInput>();
+    REQUIRE(live != nullptr);
+    live->set("move_x", 0.0F); // a window maps every key, held or not, every frame
+    app.world().resource<ScriptedInput>()->add(1, "move_x", 1.0F); // a cutscene walks him
+    app.world().resource<ScriptedInput>()->add(4, "move_x", 0.0F);
+    std::vector<float> seen;
+    app.add_system(
+        Stage::FixedUpdate,
+        [&seen](ge::ecs::World& world) {
+            seen.push_back(world.resource<Actions>()->value("move_x"));
+        },
+        "test.read");
+    app.run_frames(6);
+    const std::vector<float> expected = {0.0F, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F};
+    CHECK(seen == expected);
+    live->set("move_x", -1.0F); // let go: the player's own again
+    app.run_frames(1);
+    CHECK(seen.back() == -1.0F);
 }
 
 TEST_CASE("actions: a raised action is pressed for the whole next tick, whatever the order") {

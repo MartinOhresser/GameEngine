@@ -4090,6 +4090,11 @@ def death(watch_story=False):
     ]
 
 
+# The fades and covers of the screen: over the game and its interface, under the menus (the
+# pause opened in the dark of a cave or of a death still shows its buttons).
+COVER_LAYER = 890
+
+
 def fade(name, colour, ticks, start, end, action=None):
     """A prefab that covers the screen with a colour, from start to end of its opacity."""
     tween = {"field": "sprite2d.Sprite.alpha", "from": start, "to": end, "ticks": ticks,
@@ -4100,7 +4105,8 @@ def fade(name, colour, ticks, start, end, action=None):
         "transform2d.Position": {"x": SCREEN_W / 2, "y": SCREEN_H / 2},
         "sprite2d.Sprite": {"atlas": "plain", "width": SCREEN_W + 64, "height": SCREEN_H + 64,
                             "screen": True, "red": colour[0], "green": colour[1],
-                            "blue": colour[2], "alpha": start, "unlit": True, "layer": 1000},
+                            "blue": colour[2], "alpha": start, "unlit": True,
+                            "layer": COVER_LAYER},
         "tween2d.Tween": tween,
     }}
 
@@ -4119,7 +4125,7 @@ def cover(name, alpha=0, colour=(255, 255, 255)):
                                                      "sprite2d.Sprite": {
         "atlas": "plain", "width": SCREEN_W + 64, "height": SCREEN_H + 64, "screen": True,
         "red": colour[0], "green": colour[1], "blue": colour[2], "alpha": alpha,
-        "unlit": True, "layer": 1000}})
+        "unlit": True, "layer": COVER_LAYER}})
 
 
 MENU_LAYER = 900  # the menus, over the interface of the game
@@ -4342,12 +4348,18 @@ def pause_menu():
             "atlas": "barrier", "frame": 0, "width": 200, "height": 200,
             "layer": LAYERS["hero"] + 2, "unlit": True, "over_effects": True},
             "follow2d.Follow": {"target": "hero", "stiffness": 1}, **shown}),
+        # Fresh: nothing kept goes to the title (he, the camera, the sky...). The rules that let
+        # them go (kept) do not run while the game is paused, which it is when this is pressed.
         entity("to_title", 0, 0, {"scene_switch.GoToScene": {
-            "scene": "title", "use_action": True, "action": "to_title"}}),
+            "scene": "title", "use_action": True, "action": "to_title", "fresh": True}}),
     ] + menu_buttons("pause", [("menu.resume", "resume"), ("menu.options", "open_options"),
                                ("menu.leave", "to_title")],
                      SCREEN_H - 340, shown=shown_by("pause", also="options", also_inverse=True)
                      ) + options_menu(pauses=True)
+
+
+# Between the name of the game and the first button (it sat on the button, his bubble over it).
+TITLE_SLEEPER_Y = 262
 
 
 def title():
@@ -4359,19 +4371,20 @@ def title():
             "postfx.Effects": {"bloom": 0.6, "vignette": 0.55, "vignette_size": 0.35,
                                "grain": 0.05, "rays": 0.18, "rays_x": 0.5, "rays_y": 0.45,
                                "rays_length": 0.25}}),
-        entity("sleeper", VIEW_W / 2, 318, {"tag.Tag": {"tag": "sleeper"},
+        entity("sleeper", VIEW_W / 2, TITLE_SLEEPER_Y, {"tag.Tag": {"tag": "sleeper"},
                                             "sprite2d.Sprite": {
             "atlas": "hero_curled", "width": 104, "height": 104, "layer": 30, "unlit": True},
             "transform2d.Rotation": {}}),
-        entity("sleeper_bubble", VIEW_W / 2, 318, {"sprite2d.Sprite": {
+        entity("sleeper_bubble", VIEW_W / 2, TITLE_SLEEPER_Y, {"sprite2d.Sprite": {
             "atlas": "barrier", "frame": 0, "width": 118, "height": 118, "layer": 31,
             "unlit": True}, "follow2d.Follow": {"target": "sleeper", "stiffness": 1}}),
-        entity("sleeper_glow", VIEW_W / 2, 318, {"sprite2d.Sprite": {
+        entity("sleeper_glow", VIEW_W / 2, TITLE_SLEEPER_Y, {"sprite2d.Sprite": {
             "atlas": "glow", "width": 260, "height": 260, "layer": 29, "alpha": 90,
             "additive": True, "unlit": True},
             "follow2d.Follow": {"target": "sleeper", "stiffness": 1}}),
         track("sleeper_floats", "sleeper", "transform2d.Position.y",
-              [(0, 318), (150, 308), (300, 318)], loop=True),
+              [(0, TITLE_SLEEPER_Y), (150, TITLE_SLEEPER_Y - 10), (300, TITLE_SLEEPER_Y)],
+              loop=True),
         track("sleeper_turns", "sleeper", "transform2d.Rotation.angle",
               [(0, -6), (240, 6), (480, -6)], loop=True),
         # Dust of light drifting across the colours.
@@ -7430,8 +7443,10 @@ def walks_again(landing=True):
             ("collision2d.Body.local", 0)]
     made = [at_start(f"hangs_{index}", "hero", field, value)
             for index, (field, value) in enumerate(hold)]
+    # The camera is kept from the last scene, far away after a turn: put on him, it does not
+    # sweep across the new place (the exit cave holds it no longer, T55).
+    made.append(at_start("camera_put_x", "camera", "transform2d.Position.x", LANDING_X))
     if landing:
-        made.append(at_start("camera_put_x", "camera", "transform2d.Position.x", LANDING_X))
         made += [at_start("seen", "hero", "sprite2d.Sprite.alpha", 255),
                  at_start("glows", "hero", "light2d.Light.radius", HERO_GLOW)]
     made.append(at_start("camera_follows_x", "camera", "camera2d.CameraFollow.follow_x", 1))

@@ -42,8 +42,9 @@ struct SetupResult {
 
 /// Replaces the entities of the running game with those of scene number
 /// `scene` (its index in the manifest's order), except the ones with a
-/// `scene_switch.Persistent`. The app does this by itself, between two ticks,
-/// when a system leaves a `SceneRequest`.
+/// `scene_switch.Persistent` (all of them go too when the `SceneRequest` is
+/// `fresh`). The app does this by itself, between two ticks, when a system
+/// leaves a `SceneRequest`.
 void change_scene(app::App& app, const Game& game, std::uint32_t scene);
 
 /// Creates the entity a `SpawnRequest` asks for: the components of the prefab,

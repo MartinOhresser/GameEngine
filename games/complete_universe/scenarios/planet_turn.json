@@ -22,7 +22,7 @@
     // Another scene of the planet: a new seed, the hero kept, the screen still, a cave by him.
     { "at": 700, "check": "planet_seed.rules.Number.value != 21" },
     { "at": 700, "check": "cave_exit alive" },  // behind him (it no longer holds the screen)
-    { "at": 700, "check": "cave_exit alive" },
+    { "at": 700, "check": "camera.transform2d.Position.x < 700" },  // put on him, not sweeping
     { "at": 820, "check": "hero.action_control.Controlled.horizontal == true" },  // down
     { "at": 840, "check": "cave_dark.sprite2d.Sprite.alpha == 0" },
     "hero.transform2d.Position.x > 700",  // he walked out of it, on (right)

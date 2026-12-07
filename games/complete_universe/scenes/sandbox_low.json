@@ -4652,7 +4652,8 @@
         "scene_switch.GoToScene": {
           "scene": "title",
           "use_action": true,
-          "action": "to_title"
+          "action": "to_title",
+          "fresh": true
         }
       }
     },

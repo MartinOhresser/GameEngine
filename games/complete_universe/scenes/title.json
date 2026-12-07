@@ -100,7 +100,7 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 318
+          "y": 262
         },
         "tag.Tag": {
           "tag": "sleeper"
@@ -120,7 +120,7 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 318
+          "y": 262
         },
         "sprite2d.Sprite": {
           "atlas": "barrier",
@@ -141,7 +141,7 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 318
+          "y": 262
         },
         "sprite2d.Sprite": {
           "atlas": "glow",
@@ -167,11 +167,11 @@
           "smooth": true,
           "keys": 3,
           "t0": 0,
-          "v0": 318,
+          "v0": 262,
           "t1": 150,
-          "v1": 308,
+          "v1": 252,
           "t2": 300,
-          "v2": 318,
+          "v2": 262,
           "loop": true
         }
       }

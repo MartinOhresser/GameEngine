@@ -1,6 +1,7 @@
 #include "ge/platform/sdl/play.hpp"
 
 #include "ge/app/host.hpp"
+#include "ge/app/input.hpp"
 #include "ge/app/save.hpp"
 #include "ge/app/settings.hpp"
 #include "ge/app/viewport.hpp"
@@ -116,12 +117,37 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
                        const PlayOptions& options, std::ostream& err) {
     PlayResult result;
     app::App app;
-    const game::SetupResult setup = game::setup_game(app, loaded.game, modules);
+    // A scenario starts the game in its own scene.
+    const game::ScenarioData* scenario = nullptr;
+    game::Game started;
+    const game::Game* game = &loaded.game;
+    if (!options.scenario.empty()) {
+        const auto& all = loaded.game.scenarios;
+        const auto found = std::ranges::find_if(
+            all, [&options](const auto& one) { return one.name == options.scenario; });
+        if (found == all.end()) {
+            err << manifest_path << ": no scenario is named \"" << options.scenario << "\"\n";
+            return result;
+        }
+        scenario = &*found;
+        started = loaded.game;
+        if (!scenario->scene.empty()) {
+            started.manifest.start_scene = scenario->scene;
+        }
+        game = &started;
+    }
+    const game::SetupResult setup = game::setup_game(app, *game, modules);
     for (const std::string& problem : setup.problems) {
         err << manifest_path << ": " << problem << '\n';
     }
     if (!setup.ok()) {
         return result;
+    }
+    if (auto* script = app.world().resource<app::ScriptedInput>();
+        script != nullptr && scenario != nullptr) {
+        for (const auto& input : scenario->inputs) {
+            script->add(input.tick, input.action, input.value);
+        }
     }
     if (auto* host = app.world().resource<app::HostInfo>(); host != nullptr) {
         host->mobile = options.mobile;
@@ -160,6 +186,15 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
     loop.apply_display = options.width <= 0 && options.height <= 0 && options.window_width <= 0 &&
                          options.window_height <= 0;
     keep_save_data(app, options.save_path, options.settings_path, loop, err);
+    if (options.after_frame) {
+        loop.after_frame = [kept = std::move(loop.after_frame),
+                            extra = options.after_frame](app::App& running) {
+            if (kept) {
+                kept(running);
+            }
+            extra(running);
+        };
+    }
     result.started = true;
     result.loop = run_loop(app, backend, loaded.game.input, loop);
     result.ticks = app.tick_count();

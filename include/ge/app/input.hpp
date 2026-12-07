@@ -82,7 +82,10 @@ public:
     /// Adds an event. Events may be added in any order; ties keep insertion order.
     void add(std::uint64_t tick, std::string action, float value);
 
-    /// Sets, in `actions`, every event of `tick` that was not applied yet.
+    /// Sets, in `actions`, every event of `tick` that was not applied yet. A value other than 0
+    /// is held, tick after tick, until an event of the script puts the action back to 0: it
+    /// wins over what the player holds (`LiveInput`, set before it), so that "hold this for N
+    /// ticks" (a cutscene that walks the hero) lasts N ticks in a window too.
     void apply(std::uint64_t tick, Actions& actions);
 
     [[nodiscard]] std::size_t size() const noexcept { return events_.size(); }
@@ -92,6 +95,7 @@ public:
 private:
     std::vector<InputEvent> events_;
     std::size_t next_ = 0;
+    std::map<std::string, float, std::less<>> held_; ///< what the script holds other than 0
 };
 
 /// The input of a live backend (a window, a pad): what the player holds right
