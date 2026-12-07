@@ -989,6 +989,38 @@
       }
     },
     {
+      "name": "planet_air",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "planet_air"
+        },
+        "rules.Number": {
+          "value": 1
+        },
+        "scene_switch.Persistent": {}
+      }
+    },
+    {
+      "name": "planet_look",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "planet_look"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "scene_switch.Persistent": {}
+      }
+    },
+    {
       "name": "planet_way",
       "components": {
         "transform2d.Position": {
@@ -1881,6 +1913,22 @@
       }
     },
     {
+      "name": "turn_to_plain_air",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_air",
+          "target": "rules.Chance.weight",
+          "onto": "turn_to_plain",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
+        }
+      }
+    },
+    {
       "name": "back_is_plain_watch",
       "components": {
         "rules.Watch": {
@@ -1976,6 +2024,22 @@
           "start": "turn_pick_r",
           "action": "to_turn_caverns",
           "weight": 1
+        }
+      }
+    },
+    {
+      "name": "turn_to_caverns_air",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_air",
+          "target": "rules.Chance.weight",
+          "onto": "turn_to_caverns",
+          "low": 0,
+          "high": 1,
+          "out_low": 1,
+          "out_high": 0,
+          "power": 1
         }
       }
     },
@@ -2079,6 +2143,22 @@
       }
     },
     {
+      "name": "turn_to_highlands_air",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_air",
+          "target": "rules.Chance.weight",
+          "onto": "turn_to_highlands",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
+        }
+      }
+    },
+    {
       "name": "back_is_highlands_watch",
       "components": {
         "rules.Watch": {
@@ -2174,6 +2254,22 @@
           "start": "turn_pick_r",
           "action": "to_turn_lakes",
           "weight": 1
+        }
+      }
+    },
+    {
+      "name": "turn_to_lakes_air",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_air",
+          "target": "rules.Chance.weight",
+          "onto": "turn_to_lakes",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
         }
       }
     },
@@ -2277,6 +2373,22 @@
       }
     },
     {
+      "name": "turn_to_volcanic_air",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_air",
+          "target": "rules.Chance.weight",
+          "onto": "turn_to_volcanic",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
+        }
+      }
+    },
+    {
       "name": "back_is_volcanic_watch",
       "components": {
         "rules.Watch": {
@@ -2372,6 +2484,22 @@
           "start": "turn_pick_r",
           "action": "to_turn_forest",
           "weight": 1
+        }
+      }
+    },
+    {
+      "name": "turn_to_forest_air",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_air",
+          "target": "rules.Chance.weight",
+          "onto": "turn_to_forest",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
         }
       }
     },
@@ -2505,6 +2633,22 @@
           "start": "turn_pick_r",
           "action": "to_turn_mines",
           "weight": 1
+        }
+      }
+    },
+    {
+      "name": "turn_to_mines_air",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_air",
+          "target": "rules.Chance.weight",
+          "onto": "turn_to_mines",
+          "low": 0,
+          "high": 1,
+          "out_low": 1,
+          "out_high": 0,
+          "power": 1
         }
       }
     },
@@ -2756,7 +2900,8 @@
             "planet",
             "planet_blue",
             "turn_near",
-            "turn"
+            "turn",
+            "planet_bare"
           ]
         },
         "collision2d.Contacts": {},
@@ -11956,6 +12101,28 @@
         "rules.OnAction": {
           "action": "to_title",
           "source": "planet_rich",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_air_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "planet_air",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "planet_look_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "planet_look",
           "field": "scene_switch.Persistent.keep",
           "value": 0
         }

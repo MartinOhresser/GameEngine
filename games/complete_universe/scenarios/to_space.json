@@ -65,5 +65,8 @@
     "hero.action_control.Controlled.horizontal == true",  // landed (or in a lake): he walks
     "hero.transform2d.Position.x == 600",  // where the landing puts him
     "ground alive",
+    // The first planet has blue ore, so no air (T61): a biome without air, its picture blue.
+    "planet_air.rules.Number.value == 0",
+    "planet_look.rules.Number.value == 1",
   ],
 }

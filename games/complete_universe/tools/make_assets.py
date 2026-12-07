@@ -1226,11 +1226,46 @@ PLANET_TURN, PLANET_TILT = 0.0, -0.3  # how the planet is turned: a land at its 
 PLANET_LIGHT = np.array([-0.55, -0.6, 0.58]) / np.linalg.norm([-0.55, -0.6, 0.58])
 
 
-def planet_at(nx, ny, detail=7, blue=False):
+def hashed(cx, cy, cz, seed, salt):
+    """A number in [0, 1) for a whole point of space, a seed and a salt (each its own)."""
+    h = ((cx.astype(np.int64) + (1 << 20)).astype(np.uint64) * np.uint64(73856093)) ^         ((cy.astype(np.int64) + (1 << 20)).astype(np.uint64) * np.uint64(19349663)) ^         ((cz.astype(np.int64) + (1 << 20)).astype(np.uint64) * np.uint64(83492791)) ^         np.uint64(seed * 2654435761 + salt * 40503)
+    h = (h ^ (h >> np.uint64(33))) * np.uint64(0xFF51AFD7ED558CCD)
+    h = (h ^ (h >> np.uint64(33))) * np.uint64(0xC4CEB9FE1A85EC53)
+    h = h ^ (h >> np.uint64(33))
+    return (h & np.uint64(0xFFFFFF)).astype(np.float64) / float(0x1000000)
+
+
+def craters(x, y, z, frequency, seed, share):
+    """Craters on a sphere (its points x, y, z): a height, a bowl inside each and a raised rim
+    around it. share of the cells of a grid of that frequency hold one, at a place and of a size
+    of their own (small enough to stay within the cells around)."""
+    px, py, pz = x * frequency, y * frequency, z * frequency
+    ix, iy, iz = np.floor(px), np.floor(py), np.floor(pz)
+    height = np.zeros_like(x)
+    for ox in (-1, 0, 1):
+        for oy in (-1, 0, 1):
+            for oz in (-1, 0, 1):
+                cx, cy, cz = ix + ox, iy + oy, iz + oz
+                present = hashed(cx, cy, cz, seed, 1) < share
+                qx = cx + 0.2 + 0.6 * hashed(cx, cy, cz, seed, 2)
+                qy = cy + 0.2 + 0.6 * hashed(cx, cy, cz, seed, 3)
+                qz = cz + 0.2 + 0.6 * hashed(cx, cy, cz, seed, 4)
+                size = 0.15 + 0.3 * hashed(cx, cy, cz, seed, 5) ** 2
+                t = np.sqrt((px - qx) ** 2 + (py - qy) ** 2 + (pz - qz) ** 2) / size
+                bowl = np.where(t < 1, -(1 - t * t), 0.0)
+                rim = 0.4 * np.exp(-(((t - 1) / 0.25) ** 2))
+                height += present * (bowl + rim) * size
+    return height / frequency
+
+
+def planet_at(nx, ny, detail=7, blue=False, bare=False):
     """The planet of the tutorial seen from space, at the points (nx, ny) of its disc (-1 to 1,
     any resolution): in black and white, seas dark and smooth, lands grey with mountain ridges,
     ice at its poles, swirls of cloud; lit from the upper left, a thin bright edge of air.
-    Colours (0 to 255) and opacity (0 to 1)."""
+    bare, a planet without air (Martin, 7 December 2026): no sea, no cloud, no halo, a sharp
+    edge; grey, its plains dark, its craters lit on one side. With blue ore, a planet is bare
+    (the rare biome has no air). Colours (0 to 255) and opacity (0 to 1)."""
+    bare = bare or blue
     r = np.hypot(nx, ny)
     nz = np.sqrt(np.clip(1 - r * r, 0, 1))
     # A point of the sphere, the planet a little turned: the noise is laid on it, not on the disc.
@@ -1241,6 +1276,8 @@ def planet_at(nx, ny, detail=7, blue=False):
     lands = value_noise(x + wx * 0.35, y + wy * 0.35, z, 302, 1.4, detail)
     land = np.clip((lands - 0.49) / 0.012, 0, 1)
     coast = np.exp(-((lands - 0.49) / 0.006) ** 2)
+    if bare:
+        return bare_planet_at(nx, ny, r, nz, x, y, z, lands, detail, blue)
     ridges = 1 - np.abs(value_noise(x, y, z, 303, 4.0, detail) * 2 - 1)
     mountains = np.clip(ridges ** 5 * 2.0 * np.clip((lands - 0.505) * 12, 0, 1), 0, 1)
     plains = value_noise(x, y, z, 304, 7.0, detail)
@@ -1285,6 +1322,37 @@ def planet_at(nx, ny, detail=7, blue=False):
     return rgb, alpha
 
 
+def bare_planet_at(nx, ny, r, nz, x, y, z, lands, detail, blue):
+    """A planet without air (planet_at, bare): its plains of dark rock where the seas would be,
+    lighter highlands, ridges, craters of three sizes lit on the side of the sun, a harsh
+    night (no air to carry the light) and a sharp edge."""
+    plains = np.clip((0.5 - lands) / 0.05, 0, 1)  # dark, smooth plains of old lava
+    ridges = 1 - np.abs(value_noise(x, y, z, 303, 4.0, detail) * 2 - 1)
+    mountains = np.clip(ridges ** 5 * 1.6 * np.clip((lands - 0.5) * 10, 0, 1), 0, 1)
+    dust = value_noise(x, y, z, 304, 7.0, detail)
+    pits = (craters(x, y, z, 3.0, 401, 0.4) + craters(x, y, z, 7.0, 402, 0.5) +
+            craters(x, y, z, 16.0, 403, 0.55))
+    value = 122 + 40 * dust + 60 * mountains - 70 * plains
+    # Fresh craters: their rims and the dust they threw out, lighter.
+    value += 900 * np.clip(pits, 0, None)
+    height = lands * 0.3 + mountains * 0.04 + pits * 0.9
+    slope_y, slope_x = np.gradient(height, ny[:, 0], nx[0, :])
+    relief = np.clip(-(slope_x * PLANET_LIGHT[0] + slope_y * PLANET_LIGHT[1]) * 2.6, -0.75, 0.75)
+    value = value * (1 + relief)
+    sun = nx * PLANET_LIGHT[0] + ny * PLANET_LIGHT[1] + nz * PLANET_LIGHT[2]
+    light = np.clip((sun + 0.03) / 1.03, 0, 1)  # a sharp edge to the night: no air
+    value = value * (0.1 + 0.95 * light ** 0.8)
+    alpha = np.clip((1 - r) * 300, 0, 1)
+    rgb = np.dstack([value * 1.0, value * 0.98, value * 0.95])
+    if blue:
+        # Blue ore (D41): veins of blue in its rock, glowing a little on the night side too.
+        veins = value_noise(x, y, z, 320, 3.0, detail)
+        ore = (np.clip((veins - 0.6) / 0.05, 0, 1) * (r < 1))[..., None]
+        tint = np.array(BLUE, dtype=np.float64) * (0.5 + 0.9 * light[..., None] ** 0.7)
+        rgb = rgb * (1 - ore * 0.85) + np.clip(tint, 0, 255) * ore * 0.85
+    return rgb, alpha
+
+
 PLANET_PX = 2048
 # The part of the planet seen when it covers the screen, drawn on its own and much finer (its
 # disc's coordinates): its top, where he comes down.
@@ -1293,22 +1361,22 @@ PLANET_MARGIN = 1.2  # the picture of the whole planet: its disc and as much aga
 PLANET_NEAR_PX = 2048
 
 
-def planet(blue=False):
+def planet(blue=False, bare=False):
     """The whole planet, PLANET_PX wide."""
     t = ((np.arange(PLANET_PX) + 0.5) / PLANET_PX * 2 - 1) * PLANET_MARGIN
     nx, ny = np.meshgrid(t, t)
-    rgb, alpha = planet_at(nx, ny, blue=blue)
+    rgb, alpha = planet_at(nx, ny, blue=blue, bare=bare)
     return to_image(rgb, alpha)
 
 
-def planet_near(blue=False):
+def planet_near(blue=False, bare=False):
     """The top of the planet, PLANET_NEAR of its disc, finer: seen when it fills the screen."""
     x0, y0, x1, y1 = PLANET_NEAR
     height = round(PLANET_NEAR_PX * (y1 - y0) / (x1 - x0))
     xs = x0 + (np.arange(PLANET_NEAR_PX) + 0.5) / PLANET_NEAR_PX * (x1 - x0)
     ys = y0 + (np.arange(height) + 0.5) / height * (y1 - y0)
     nx, ny = np.meshgrid(xs, ys)
-    rgb, alpha = planet_at(nx, ny, detail=9, blue=blue)
+    rgb, alpha = planet_at(nx, ny, detail=9, blue=blue, bare=bare)
     # Its edges fade out: the whole planet, under it, shows the same there (no line).
     u = np.linspace(0, 1, PLANET_NEAR_PX)[None, :]
     v = np.linspace(0, 1, height)[:, None]
@@ -2458,7 +2526,7 @@ def hero_entity(x, y, locked=False, falling=0):
         # (He feels a planet's air, near its middle, without being stopped: not solid.)
         "collision2d.Collider": {"width": HERO_W, "height": HERO_H, "layer": ["hero"],
                                  "mask": ["ground", "barrier", "planet", "planet_blue",
-                                          "turn_near", "turn"]},
+                                          "turn_near", "turn", "planet_bare"]},
         "collision2d.Contacts": {},
         "collision2d.Body": {},
         "collision2d.Blocked": {},
@@ -5708,7 +5776,8 @@ SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
 # own (the scenarios), the scene has its own.
 KEPT = ["hero", "camera", "sky", "veil", "matter", "carbon", "blue", "green", "space_music",
         "space_field", "planet_field", "first_blue_watch", "blue_calls_watch", "dust",
-        "planet_seed", "planet_rich", "planet_way", "planet_before"]
+        "planet_seed", "planet_rich", "planet_air", "planet_look", "planet_way",
+        "planet_before"]
 SPACE_FIELD_TAG = "space_field"
 SPACE_ZOOM = 0.9 * ZOOM  # the camera in space, a little back
 SPACE_ZOOM_AT = 420  # ... reached this long after the orbit, before he can be sent to space
@@ -5858,8 +5927,15 @@ def blue_cloud_prefab():
 # The planets (D41): seen in the background, as big as the screen and more, not landed on; nearing
 # the middle of one starts the landing (its scene). (prefab, picture, scene, weight in the field)
 # Some have blue ore (blue in their picture), not all.
-PLANET_KINDS = [("planet_far", "planet", "planet", 0.5),
+# (prefab, atlas, layer of its air, weight). With an atmosphere (seas, clouds, a halo of air)
+# or without (grey, cratered, a sharp edge): its biomes are of its kind (Martin, 7 December
+# 2026). The blue ore is in the rare biome, which has no air: its planets have none.
+PLANET_KINDS = [("planet_far", "planet", "planet", 0.3),
+                ("planet_far_bare", "planet_bare", "planet_bare", 0.22),
                 ("planet_far_blue", "planet_blue", "planet_blue", 0.35)]
+# What each is, kept while he is on it: (layer, its bit, rich, air, look: its pictures' place).
+PLANET_ENTRIES = [("planet", 32, 0, 1, 0), ("planet_blue", 64, 1, 0, 1),
+                  ("planet_bare", 512, 0, 0, 2)]
 # Its disc in space: at the camera's zoom, about as big as its picture (no pixels on its edge,
 # Martin, 1 December 2026).
 PLANET_DISC = 1260
@@ -5890,9 +5966,10 @@ def planet_entry():
     steers; it draws him in), the camera comes a little closer, and the air rises over the
     screen; under it, the planet's scene (which starts in the same air, clearing)."""
     made = [cover("air", 0, PLANET_AIR_COLOUR)]
-    for scene, low in (("planet", 32), ("planet_blue", 64)):
+    for scene, low, rich, air, look in PLANET_ENTRIES:
         made += [
-            # In its air: the planet layer among what he touches (layers are bits: 32, 64).
+            # In its air: the planet layer among what he touches (layers are bits: the highest
+            # he can touch in space).
             {"name": f"{scene}_air_watch", "components": {"rules.Watch": {
                 "source": "hero", "own": False, "field": "collision2d.Contacts.layers",
                 "min": low, "max": 2 * low - 1, "action": f"{scene}_nears"}}},
@@ -5903,7 +5980,11 @@ def planet_entry():
                 "delay": PLANET_ENTRY, "ticks": 2}}},
             # Whether it has blue ore (D41): its rare biome can be found on it (D42).
             on(f"{scene}_marks_rich", f"{scene}_nears", "planet_rich", "rules.Number.value",
-               1 if scene == "planet_blue" else 0),
+               rich),
+            # Whether it has air: its biomes are all with, or all without.
+            on(f"{scene}_marks_air", f"{scene}_nears", "planet_air", "rules.Number.value", air),
+            on(f"{scene}_marks_look", f"{scene}_nears", "planet_look", "rules.Number.value",
+               look),
         ]
     # Entering it, the fields of space stop laying (they are kept, and would lay asteroids over
     # its ground); the voyage starts them again.
@@ -5914,9 +5995,11 @@ def planet_entry():
         "action": "land_pick", "source": "planet_seed", "field": "rules.Number.value",
         "value": 1, "high": PLANET_SEED_MAX, "random": True}}}]
     for biome in COMMON_BIOMES:
-        made += [{"name": f"land_{biome}", "components": {"rules.Chance": {
-                     "start": "land_pick", "action": f"to_planet_{biome}",
-                     "weight": BIOMES[biome]["weight"]}}},
+        made += [{"name": f"land_{biome}", "components": {
+                     "tag.Tag": {"tag": f"land_{biome}"},
+                     "rules.Chance": {"start": "land_pick", "action": f"to_planet_{biome}",
+                                      "weight": BIOMES[biome]["weight"]}}},
+                 of_its_air(f"land_{biome}", biome),
                  entity(f"to_planet_{biome}", 0, 0, {"scene_switch.GoToScene": {
                      "scene": f"planet_{biome}", "use_action": True,
                      "action": f"to_planet_{biome}"}})]
@@ -6830,7 +6913,7 @@ for _action in list(ENDS.values()) + DEMO_ACTIONS + PACE_ACTIONS:
     if _action not in ACTIONS:
         ACTIONS.append(_action)
 ACTIONS += ["lands", "leaves", "first_blue", "blue_calls", "to_space", "planet_landed",
-            "planet_left", "to_voyage", "looks_settle", "flies_away", "planet_nears", "planet_blue_nears", "planet_entry",
+            "planet_left", "to_voyage", "looks_settle", "flies_away", "planet_nears", "planet_blue_nears", "planet_bare_nears", "planet_entry",
             "turning", "turn_pick_r", "turn_pick_l", "land_pick", "planet_saved", "burns", "cools", "cave_near", "cave_far",
             "goes_right", "goes_left", "exit_right", "exit_left", "cave_left", "launched",
             "screen_right_put", "screen_left_put",
@@ -6868,8 +6951,8 @@ TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
          [f"burst_{name}" for name, _ in FRAGMENT_COLOURS + [("grey", None)]])
 ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
            "hero_curled", "orb", "black_hole", "rock", "fossil", "barrier", "harvest",
-           "inventory", "plain", "font", "glow", "planet", "button", "crystal", "cave_glints",
-           "cave_far", "ore", "planet_near", "planet_blue", "planet_near_blue", "bang_rays", "bang_core", "flares", "clouds", "row", "cave_back", "cave_front"]
+           "inventory", "plain", "font", "glow", "planet", "planet_blue", "planet_bare", "button", "crystal", "cave_glints",
+           "cave_far", "ore", "planet_near", "planet_near_blue", "planet_near_bare", "bang_rays", "bang_core", "flares", "clouds", "row", "cave_back", "cave_front"]
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
 ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "geyser_crater", "beam",
@@ -6891,7 +6974,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
              "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken",
-             "planet_turn", "cave_leads_back", "dies_on_planet"]
+             "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
 # A planet's scene (D41): a flat ground, wide, to dig; matter and carbon in it, blue ore when it
@@ -6979,7 +7062,8 @@ RARE_WEIGHT = sum(BIOMES[name]["weight"] for name in COMMON_BIOMES) / 3
 ACTIONS += ([f"to_planet_{biome}" for biome in COMMON_BIOMES] +
             [f"to_turn_{biome}{suffix}" for suffix in ("", "_left") for biome in BIOMES] +
             [f"back_is_{biome}" for biome in BIOMES])
-TAGS += ([f"turn_to_{biome}{suffix}" for suffix in ("", "_left") for biome in BIOMES] +
+TAGS += ([f"land_{biome}" for biome in COMMON_BIOMES] +
+         [f"turn_to_{biome}{suffix}" for suffix in ("", "_left") for biome in BIOMES] +
          [f"back_to_{biome}" for biome in BIOMES] +
          [f"back_is_{biome}_watch" for biome in BIOMES] + ["back_none_watch", "turn_watch"])
 # The liquids (terrain2d.Liquid), black and white until their colour comes back: water, dark
@@ -7310,14 +7394,34 @@ def choice(name, scatter, prefab, weight, room=40, share=None, **numbers):
     return {"name": name, "components": {"scatter2d.Choice": made}}
 
 
-def planet_holders():
+def has_air(biome):
+    """Whether a biome has an atmosphere: a sky of its own (without, space shows)."""
+    return BIOME_LOOKS[biome]["sky"] is not None
+
+
+def of_its_air(chance, biome):
+    """A Chance for a biome that can only be chosen on a planet of its kind: with an atmosphere
+    (planet_air 1) or without (0). The rare biome is chosen by planet_rich instead."""
+    weight = BIOMES[biome]["weight"]
+    low, high = (0, weight) if has_air(biome) else (weight, 0)
+    return bind(f"{chance}_air", "planet_air", "rules.Number.value", "rules.Chance.weight",
+                0, 1, low, high, 1, onto=chance)
+
+
+def planet_holders(biome=None):
     """What a planet is, kept from scene to scene while he is on it (scene_switch.Persistent): its
-    seed (drawn as he enters it, again at each turn: another place of it) and whether it has the
-    rare resource (its rare biome can then be found)."""
+    seed (drawn as he enters it, again at each turn: another place of it), whether it has the
+    rare resource (its rare biome can then be found), whether it has an atmosphere and which of
+    its pictures shows it. Played on its own, a biome's scene is on a planet of its kind."""
+    air = 1 if biome is None or has_air(biome) else 0
     return [entity("planet_seed", 0, 0, {"tag.Tag": {"tag": "planet_seed"},
                                          "rules.Number": {"value": PLANET_SEED}}),
             entity("planet_rich", 0, 0, {"tag.Tag": {"tag": "planet_rich"},
                                          "rules.Number": {"value": 0}}),
+            entity("planet_air", 0, 0, {"tag.Tag": {"tag": "planet_air"},
+                                        "rules.Number": {"value": air}}),
+            entity("planet_look", 0, 0, {"tag.Tag": {"tag": "planet_look"},
+                                         "rules.Number": {"value": 0 if air else 2}}),
             # The way he walks (1 right, -1 left): he comes out of a cave the same way.
             entity("planet_way", 0, 0, {"tag.Tag": {"tag": "planet_way"},
                                         "rules.Number": {"value": 1}}),
@@ -7458,6 +7562,8 @@ def turn_out(biome, landing, side):
             if BIOMES[to].get("rare"):
                 made.append(bind(f"{name}_rich", "planet_rich", "rules.Number.value",
                                  "rules.Chance.weight", 0, 1, 0, RARE_WEIGHT, 1, onto=name))
+            else:
+                made.append(of_its_air(name, to))
         if back:
             # Back the way he came: only the biome he came from (his own when none is known).
             # Read as the scene starts, then no more: leaving, planet_before becomes this biome.
@@ -7547,11 +7653,13 @@ def planet_landing(atlas):
                  curve(f"{tag}_lands", tag, "transform2d.Position.y", sky_keys)]
     made += [at_start(f"sky_still_{axis}", "sky", f"sprite2d.Parallax.{axis}", 0)
              for axis in ("x", "y")]
-    # The planet he entered: blue veins when it has blue ore (planet_rich).
+    # The planet he entered, as seen from space (planet_look: with air, blue ore, without air;
+    # its pictures follow each other in ATLASES).
     for name, grey in (("planet_t", "planet"), ("planet_near_t", "planet_near")):
-        made.append(bind(f"{name}_rich", "planet_rich", "rules.Number.value",
-                         "sprite2d.Sprite.atlas", 0, 1, ATLASES.index(grey),
-                         ATLASES.index(grey + "_blue"), 1, onto=name))
+        assert ATLASES.index(grey + "_bare") - ATLASES.index(grey) == 2
+        made.append(bind(f"{name}_look", "planet_look", "rules.Number.value",
+                         "sprite2d.Sprite.atlas", 0, 2, ATLASES.index(grey),
+                         ATLASES.index(grey + "_bare"), 1, onto=name))
     return made
 
 
@@ -7729,7 +7837,8 @@ def planet_scene(biome, landing, side=1):
     # The fields kept from space lay nothing on a planet (no asteroid over its ground).
     stopped = [at_start(f"{tag}_stops", tag, "scatter2d.Scatter.chance", 0)
                for tag in (SPACE_FIELD_TAG, PLANET_FIELD_TAG)]
-    return (sky + planes + air + arrival + stopped + planet_holders() + planet_ground(biome) +
+    return (sky + planes + air + arrival + stopped + planet_holders(biome) +
+            planet_ground(biome) +
             ground_things(biome) + planet_pools(biome) + caves(landing, side) + turn_out(biome, landing, side) +
             burns(biome) +
             [hero, camera_made] + hero_clips() + hero_trail() + kit + inventory() + jump_hole() +
@@ -7802,7 +7911,7 @@ def write_manifest():
         "lists": {
             "action": ACTIONS,
             "layer": ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue",
-                      "turn_near", "turn"],
+                      "turn_near", "turn", "planet_bare"],
             "tag": TAGS,
             "resource": ["matter", "carbon", "blue", "green"],
             "point": ["hand_white", "hand_black"],
@@ -8179,6 +8288,8 @@ def write_pictures():
     save(planet_near(), "planet_near")
     save(planet(blue=True), "planet_blue")
     save(planet_near(blue=True), "planet_near_blue")
+    save(planet(bare=True), "planet_bare")
+    save(planet_near(bare=True), "planet_near_bare")
     cliff_back, cliff_front = cave_cliff()
     save(cliff_back, "cave_back")
     save(cliff_front, "cave_front")
