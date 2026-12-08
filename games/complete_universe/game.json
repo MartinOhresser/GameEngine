@@ -41,7 +41,8 @@
     "settings",
     "sound",
     "pickup",
-    "scatter2d"
+    "scatter2d",
+    "plant2d"
   ],
   "lists": {
     "action": [

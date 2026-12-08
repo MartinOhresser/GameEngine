@@ -32,9 +32,9 @@ ge::app::App game() {
     ge::app::App app;
     transform2d::install(app);
     collision2d::install(app);
+    tag::install(app);
     gravity2d::install(app);
     sprite2d::install(app);
-    tag::install(app);
     terrain2d::install(app);
     CHECK(app.module_problems().empty());
     CHECK(app.schedule().problems().empty());

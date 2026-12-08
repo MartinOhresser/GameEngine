@@ -14,12 +14,37 @@
       "blue": 112,
       "unlit": true
     },
+    "plant2d.Plant": {
+      "stem": 0.68,
+      "taper": 0.75,
+      "lean": 10,
+      "curve": 25,
+      "crown": 12,
+      "crown_spread": 155,
+      "crown_length": 0.36,
+      "limb_width": 0.8,
+      "droop": 50,
+      "forks": 0,
+      "wiggle": 3,
+      "leaves": 0,
+      "leaflets": 0.25,
+      "twigs": 0,
+      "roots": 4,
+      "big_chance": 0.07,
+      "big_size": 1.45,
+      "big_girth": 2.4,
+      "height": 542.9,
+      "girth": 11.9,
+      "pixels": 1.0,
+      "shade": 48,
+      "rim": 60
+    },
     "terrain2d.Settle": {
       "layers": [
         "back"
       ],
       "reach": 3000,
-      "offset_y": 50.5,
+      "offset_y": 14,
       "keep": true
     },
     "scatter2d.Placed": {

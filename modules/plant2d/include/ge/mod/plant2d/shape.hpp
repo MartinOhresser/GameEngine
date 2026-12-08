@@ -1,0 +1,54 @@
+#pragma once
+
+#include "ge/mod/plant2d/plant2d.gen.hpp"
+
+#include <cstdint>
+#include <vector>
+
+namespace ge::mod::plant2d {
+
+/// A piece of a plant: a straight stroke from (x0, y0), w0 wide, to (x1, y1), w1 wide, its ends
+/// round. Units of the world, from the plant's foot (y grows downwards: the plant is above 0).
+struct Stroke {
+    float x0 = 0.0F;
+    float y0 = 0.0F;
+    float w0 = 0.0F;
+    float x1 = 0.0F;
+    float y1 = 0.0F;
+    float w1 = 0.0F;
+    bool leaf = false; ///< A leaf, a leaflet (else wood: the stem, a limb, a root).
+};
+
+/// The shape of a plant: its strokes, and the box around them (from its foot).
+struct Shape {
+    std::vector<Stroke> strokes;
+    float left = 0.0F;
+    float top = 0.0F;
+    float right = 0.0F;
+    float bottom = 0.0F;
+    float height = 0.0F; ///< How tall it grew (over its foot), and how wide its stem is there.
+    float girth = 0.0F;
+    bool big = false;
+    float depth = 0.0F; ///< How deep its roots go under its foot (it fades down to there).
+};
+
+/// The shape `plant` grows into from `seed`: the same every time for the same numbers.
+[[nodiscard]] Shape grow_shape(const Plant& plant, std::uint32_t seed);
+
+/// The picture of a shape at `pixels` pixels a unit: columns by rows pixels (a pixel clear all
+/// round), its top-left corner at (left, top) from the plant's foot, `unit` units a pixel.
+struct Box {
+    int columns = 1;
+    int rows = 1;
+    float left = 0.0F;
+    float top = 0.0F;
+    float unit = 1.0F;
+};
+
+[[nodiscard]] Box box_of(const Shape& shape, float pixels) noexcept;
+
+/// How much of a point (x, y) from the plant's foot a stroke covers, `blur` units soft at its
+/// edge: 1 inside, 0 away from it.
+[[nodiscard]] float coverage(const Stroke& stroke, float x, float y, float blur) noexcept;
+
+} // namespace ge::mod::plant2d

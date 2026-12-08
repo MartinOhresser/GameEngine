@@ -1447,9 +1447,9 @@
           "prefab": "flora_fronds",
           "weight": 2.0,
           "room": 114.0,
-          "field": "sprite2d.Sprite.frame",
-          "low": 4,
-          "high": 5
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
         }
       }
     },
@@ -1475,9 +1475,9 @@
           "prefab": "flora_canopy",
           "weight": 0.6666666666666666,
           "room": 114.0,
-          "field": "sprite2d.Sprite.frame",
-          "low": 0,
-          "high": 1
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
         }
       }
     },

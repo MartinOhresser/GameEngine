@@ -5,6 +5,7 @@
 #include "ge/app/render.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/mod/sprite2d/layered.hpp"
+#include "ge/mod/sprite2d/made.hpp"
 #include "ge/mod/terrain2d/cells.hpp"
 #include "ge/mod/terrain2d/terrain2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -54,7 +55,6 @@ struct Drawn {
 struct Pictures {
     std::map<std::uint64_t, Drawn> drawn;
     std::map<std::uint64_t, Drawn> wet; ///< The pictures of the liquids.
-    int next_image = app::Renderer::first_made_image;
     void hash(Hasher& /*hasher*/) const noexcept {}
 };
 
@@ -367,7 +367,7 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
 
 /// Makes again, within the window, the pictures of the parts whose cells changed since they
 /// were made, and of those never made, as far as the window's budget goes.
-void remake(app::Renderer& renderer, Pictures& pictures, const Grid& grid, const Look& look,
+void remake(app::Renderer& renderer, sprite2d::MadePictures& made, const Grid& grid, const Look& look,
             Drawn& drawn, std::uint32_t revision, Window& window) {
     const auto pixels = static_cast<int>(std::max(look.pixels, 1U));
     const int side = static_cast<int>(part_cells) * pixels + 2;
@@ -395,8 +395,7 @@ void remake(app::Renderer& renderer, Pictures& pictures, const Grid& grid, const
                                       grid.y + static_cast<float>(r0 + part_cells + below) *
                                                    grid.cell);
             if (part.image == 0) {
-                part.image = pictures.next_image;
-                pictures.next_image += 1;
+                part.image = made.take();
             }
             part.seen = std::move(seen);
             if (!part.empty) {
@@ -587,7 +586,7 @@ std::vector<std::uint32_t> paint_liquid(const Cells& cells, const Grid& grid, co
 }
 
 /// Makes again, within the window, the pictures of a liquid's parts whose cells changed.
-void remake_liquid(app::Renderer& renderer, Pictures& pictures, const Cells& cells,
+void remake_liquid(app::Renderer& renderer, sprite2d::MadePictures& made, const Cells& cells,
                    const Grid& grid, const Liquid& liquid, Drawn& drawn, std::uint32_t revision,
                    Window& window) {
     const int side =
@@ -613,8 +612,7 @@ void remake_liquid(app::Renderer& renderer, Pictures& pictures, const Cells& cel
             }
             window.budget -= window.budget > 0 ? 1 : 0;
             if (part.image == 0) {
-                part.image = pictures.next_image;
-                pictures.next_image += 1;
+                part.image = made.take();
             }
             renderer.set_image(part.image, side, side,
                                paint_liquid(cells, grid, liquid, c0, r0, side), true);
@@ -729,6 +727,7 @@ void draw(ecs::World& world) {
     }
     app::Renderer& renderer = backend->renderer();
     Pictures& pictures = pictures_of(world);
+    sprite2d::MadePictures& made = sprite2d::made_pictures(world);
     forget_gone(renderer, pictures.drawn, *cells);
     forget_gone(renderer, pictures.wet, *cells);
     auto& draws = sprite2d::layered_draws(world);
@@ -742,7 +741,7 @@ void draw(ecs::World& world) {
             size_parts(drawn, grid->second);
             follow_slide(drawn, grid->second);
             Window window = window_of(world, grid->second, drawn);
-            remake(renderer, pictures, grid->second, look, drawn, terrain.revision, window);
+            remake(renderer, made, grid->second, look, drawn, terrain.revision, window);
             if (!world.has<transform2d::Hidden>(entity)) {
                 put_parts(draws, grid->second, drawn, look.layer, look.pixels, look.unlit);
             }
@@ -759,7 +758,7 @@ void draw(ecs::World& world) {
         size_parts(drawn, grid);
         follow_slide(drawn, grid);
         Window window = window_of(world, grid, drawn);
-        remake_liquid(renderer, pictures, *cells, grid, *liquid, drawn, grid.wet_revision, window);
+        remake_liquid(renderer, made, *cells, grid, *liquid, drawn, grid.wet_revision, window);
         put_parts(draws, grid, drawn, liquid->layer, liquid->pixels, liquid->unlit);
     }
 }

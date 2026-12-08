@@ -1,0 +1,70 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "plant2d",
+  "version": "0.1.0",
+  "description": "Plants grown from a seed while the game runs: a stem, limbs that fork, leaves, leaflets hanging along the limbs, bare twigs and roots, each plant its own shape (a broad tree, a fir, a palm, a dead tree, a bush, a weed, a coral: a few numbers make each), drawn as a silhouette lit at its edges and shown by the entity's sprite2d.Sprite. The shape is also given to other modules as strokes (ge/mod/plant2d/shape.hpp).",
+  "depends": ["transform2d", "sprite2d"],
+  "components": [
+    {
+      "name": "Plant",
+      "description": "A plant standing with its foot on the entity's Position (y grows downwards: it grows up, its roots go down), grown from seed (0: one drawn from the world's Random, written back to seed) on the first tick it is seen, and again whenever seed changes (a scatter gives each thing its own). Size: height units tall, its stem girth units wide at the foot, both varied by up to spread (a share) either way; now and then (big_chance) a big one, big_size times as tall and big_girth times as wide. Stem: it leaves its foot leaning by up to lean degrees, turns back by curve degrees on its way up, goes up stem (a share of its height) and narrows to taper (a share of its girth). Limbs: limbs come out of its sides, alternately left and right, from limb_from (a share of the stem) up, limb_angle degrees from it, the lowest limb_length (a share of the height) long, the highest limb_shrink shorter (1: nothing left at the top: a cone); crown more limbs come out of its top, spread evenly up to crown_spread degrees either side, crown_length (a share of the height) long; each limb limb_width (a share of the stem's width where it starts) wide. A limb bends down by droop degrees from its base to its tip and turns by up to wiggle degrees at each bend; it forks forks times at its end into two or three limbs fork_angle degrees apart, each fork_length as long as the one it comes from. Leaves: leaves at the end of each last limb, about leaf_size (a share of the height) each; leaflets (a share of a limb's length) hang from both sides of every limb (fronds, needles; 0: none). Up to twigs bare twigs low on the stem, up to roots roots that crawl out along the ground and into it, root_length girths long; under its foot it fades. Picture: pixels pixels a unit, grey shade, its edges rim lighter, its wood streaked by grain; the Sprite's colour tints it. The module writes back how wide (width) and how tall (tall) it grew, whether it is a big one (big), and the seed it was grown from (grown).",
+      "replicable": true,
+      "fields": [
+        { "name": "seed", "type": "u32", "default": 0 },
+        { "name": "height", "type": "f32", "default": 200 },
+        { "name": "spread", "type": "f32", "default": 0.15 },
+        { "name": "girth", "type": "f32", "default": 16 },
+        { "name": "big_chance", "type": "f32", "default": 0 },
+        { "name": "big_size", "type": "f32", "default": 1.5 },
+        { "name": "big_girth", "type": "f32", "default": 2 },
+        { "name": "lean", "type": "f32", "default": 4 },
+        { "name": "curve", "type": "f32", "default": 0 },
+        { "name": "stem", "type": "f32", "default": 0.55 },
+        { "name": "taper", "type": "f32", "default": 0.7 },
+        { "name": "limbs", "type": "u32", "default": 0 },
+        { "name": "limb_from", "type": "f32", "default": 0.25 },
+        { "name": "limb_angle", "type": "f32", "default": 70 },
+        { "name": "limb_length", "type": "f32", "default": 0.25 },
+        { "name": "limb_shrink", "type": "f32", "default": 0.7 },
+        { "name": "crown", "type": "u32", "default": 3 },
+        { "name": "crown_spread", "type": "f32", "default": 45 },
+        { "name": "crown_length", "type": "f32", "default": 0.3 },
+        { "name": "limb_width", "type": "f32", "default": 0.6 },
+        { "name": "droop", "type": "f32", "default": 0 },
+        { "name": "wiggle", "type": "f32", "default": 7 },
+        { "name": "forks", "type": "u32", "default": 2 },
+        { "name": "fork_angle", "type": "f32", "default": 32 },
+        { "name": "fork_length", "type": "f32", "default": 0.65 },
+        { "name": "leaves", "type": "u32", "default": 18 },
+        { "name": "leaf_size", "type": "f32", "default": 0.018 },
+        { "name": "leaflets", "type": "f32", "default": 0 },
+        { "name": "twigs", "type": "u32", "default": 2 },
+        { "name": "roots", "type": "u32", "default": 5 },
+        { "name": "root_length", "type": "f32", "default": 3 },
+        { "name": "pixels", "type": "f32", "default": 1 },
+        { "name": "shade", "type": "u32", "default": 48 },
+        { "name": "rim", "type": "u32", "default": 60 },
+        { "name": "grain", "type": "f32", "default": 7 },
+        { "name": "width", "type": "f32", "default": 0 },
+        { "name": "tall", "type": "f32", "default": 0 },
+        { "name": "big", "type": "bool", "default": false },
+        { "name": "grown", "type": "u32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "grow",
+      "description": "Grows every Plant not yet grown from its seed (or grown from another one): its shape, its size written back, and the size and pivot of its sprite2d.Sprite (its foot on the Position).",
+      "stage": "FixedUpdate",
+      "writes": ["Plant", "sprite2d.Sprite"]
+    },
+    {
+      "name": "draw",
+      "description": "Paints the picture of every grown Plant that has none yet (the nearest to the camera first, a few a frame, when the renderer shows pictures made while the game runs) and has its Sprite show it (ge/mod/sprite2d/made.hpp); forgets the pictures of plants that are gone. Presentation only.",
+      "stage": "Update",
+      "reads": ["Plant", "sprite2d.Sprite"]
+    }
+  ]
+}

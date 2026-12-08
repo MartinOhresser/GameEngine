@@ -3868,6 +3868,37 @@ MINES = {"mines": (2200, 0.8), "plain": (6000, 0.15), "highlands": (6000, 0.2)}
 MINE_DEPTH, MINE_LENGTH, MINE_STEP = 230, 980, 48
 
 
+# The trees of the planes behind him, grown while the game runs from a seed (plant2d, T63): each
+# its own shape. How each kind grows (shares of its height; Martin: variety, and now and then a
+# big one, its trunk very wide, rarer).
+PLANTS = {
+    "canopy": {"stem": 0.5, "taper": 0.65, "lean": 3, "crown": 3, "crown_spread": 45,
+               "crown_length": 0.33, "limb_width": 0.6, "forks": 2, "fork_angle": 32,
+               "fork_length": 0.65, "wiggle": 7, "leaves": 50, "leaf_size": 0.022,
+               "twigs": 2, "roots": 6},
+    "dead": {"stem": 0.5, "taper": 0.6, "lean": 4, "crown": 3, "crown_spread": 45,
+             "crown_length": 0.3, "limb_width": 0.6, "forks": 3, "fork_angle": 30,
+             "fork_length": 0.62, "wiggle": 10, "leaves": 0, "twigs": 3, "roots": 6},
+    "pines": {"stem": 1.0, "taper": 0.15, "lean": 2, "crown": 0, "limbs": 30, "limb_from": 0.2,
+              "limb_angle": 100, "limb_length": 0.32, "limb_shrink": 0.92, "limb_width": 2.0,
+              "droop": 22, "forks": 0, "wiggle": 4, "leaves": 0, "leaflets": 0.26, "twigs": 0,
+              "roots": 5},
+    "fronds": {"stem": 0.68, "taper": 0.75, "lean": 10, "curve": 25, "crown": 12,
+               "crown_spread": 155, "crown_length": 0.36, "limb_width": 0.8, "droop": 50,
+               "forks": 0, "wiggle": 3, "leaves": 0, "leaflets": 0.25, "twigs": 0, "roots": 4},
+}
+TREE_GIRTH = {"canopy": 0.04, "pines": 0.03, "fronds": 0.022, "dead": 0.045}  # of its height
+BIG_TREES = {"big_chance": 0.07, "big_size": 1.45, "big_girth": 2.4}
+SEEDS = {"field": "plant2d.Plant.seed", "low": 1, "high": 2147483647}  # one each, as laid
+
+
+def plant_of(kind, height, pixels=1.0, shade=48, rim=60):
+    """A tree of a kind (PLANTS), about height units tall (plant2d)."""
+    return {**PLANTS[kind], **BIG_TREES, "height": round(height, 1),
+            "girth": round(height * TREE_GIRTH[kind], 1), "pixels": pixels, "shade": shade,
+            "rim": rim}
+
+
 def flora_prefab(kind):
     """A thing on the ground he walks (prefab), settled on it, behind him and the ground's
     edge (its foot in the ground); crystals glow a little (pale blue where the blue ore is). A
@@ -3881,8 +3912,10 @@ def flora_prefab(kind):
             "sprite2d.Sprite": {"atlas": "tree_tall", "width": w, "height": h,
                                 "layer": LAYERS["ground"] - 7, "pivot_y": 1.0, "red": 104,
                                 "green": 116, "blue": 112, "unlit": True},
-            "terrain2d.Settle": {"layers": ["back"], "reach": 3000,
-                                 "offset_y": round(TREE_ROOTS + h * ROOT_SHARE, 1), "keep": True},
+            # Grown from its own seed (the scatter gives it one): its foot on its Position.
+            "plant2d.Plant": plant_of(kind, h * (1 - ROOT_SHARE) * 0.95),
+            "terrain2d.Settle": {"layers": ["back"], "reach": 3000, "offset_y": TREE_ROOTS,
+                                 "keep": True},
             "scatter2d.Placed": {"room": w * 0.3}}}
     # A rock, a crystal, a ruin: behind him too (he never touches them), so on the back wall,
     # its foot in it; dug in front, it stays where it stands (Martin: what he does not touch does
@@ -4123,10 +4156,13 @@ def ground_things(biome):
         prefabs = ([(f"flora_{kind}", weight * 2 / 3), (f"tree_{kind}", weight / 3)]
                    if kind in TREES else [(f"flora_{kind}", weight)])
         for prefab, share in prefabs:
+            # (A tree of the plane behind grows from its own seed; one of his, a frame.)
+            numbers = (SEEDS if prefab.startswith("flora_") and kind in TREES else
+                       {"field": "sprite2d.Sprite.frame", "low": first, "high": last})
             made.append({"name": f"{prefab}_choice", "components": {"scatter2d.Choice": {
                 "scatter": "planet_flora", "prefab": prefab, "weight": share,
                 "room": (TALL_TREE[0] if kind in TREES else FLORA_SIZE[kind][0]) * 0.3,
-                "field": "sprite2d.Sprite.frame", "low": first, "high": last}}})
+                **numbers}}})
     for field, table, prefab, offset in (("planet_vents", VENTS, "vent", 5),
                                          ("planet_mines", MINES, "mine", 6)):
         if biome not in table:
@@ -4197,6 +4233,9 @@ def thing_prefab(plane, kind):
                             "green": colour[1], "blue": colour[2], "alpha": 0},
         "sprite2d.Parallax": {"x": parallax, "y": parallax},
         "scatter2d.Placed": {"room": width * 0.45}})
+    if kind in TREES:  # grown from its own seed (T63); far off, a coarser picture
+        components["plant2d.Plant"] = plant_of(kind, h * 0.7, 0.6 if h > 500 else 1.0, PROP_BODY,
+                                               40)
     made = {"schema_version": 1, "name": f"thing_{plane}_{kind}", "components": components}
     if parts:
         made["parts"] = parts
@@ -4235,7 +4274,8 @@ def biome_things(ground_y, biome, landing=False):
             if kind in TREES:
                 first, last = TREES[kind]
             parallax_room = THING_PLANES[plane][4][0] * 0.45
-            numbers = {"field": "sprite2d.Sprite.frame", "low": first, "high": last}
+            numbers = (SEEDS if kind in TREES else
+                       {"field": "sprite2d.Sprite.frame", "low": first, "high": last})
             if kind in ("geyser", "fall"):
                 # Each at its own moment of its loop (never all together).
                 numbers = {"field": "sprite2d.SpriteAnimation.elapsed", "low": 0,
@@ -8059,7 +8099,7 @@ def write_manifest():
             "jump", "tag", "terrain2d", "reserve", "bind", "postfx", "aim2d", "loadout",
             "follow2d", "attractor2d", "sketch2d", "area2d", "toggle", "rules", "checkpoint",
             "spawner2d", "bounds2d", "tween2d", "phase", "text2d", "particles2d",
-            "scene_switch", "ui", "host", "settings", "sound", "pickup", "scatter2d"],
+            "scene_switch", "ui", "host", "settings", "sound", "pickup", "scatter2d", "plant2d"],
         "lists": {
             "action": ACTIONS,
             "layer": ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue",

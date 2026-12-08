@@ -1,0 +1,167 @@
+#include "ge/app/app.hpp"
+#include "ge/app/render.hpp"
+#include "ge/mod/plant2d/plant2d.gen.hpp"
+#include "ge/mod/plant2d/shape.hpp"
+#include "ge/mod/sprite2d/sprite2d.gen.hpp"
+#include "ge/mod/transform2d/transform2d.gen.hpp"
+
+#include "mini_test.hpp"
+
+#include <cmath>
+#include <cstdint>
+#include <memory>
+
+namespace {
+
+namespace plant2d = ge::mod::plant2d;
+namespace sprite2d = ge::mod::sprite2d;
+namespace transform2d = ge::mod::transform2d;
+
+ge::app::App game() {
+    ge::app::App app;
+    transform2d::install(app);
+    sprite2d::install(app);
+    plant2d::install(app);
+    CHECK(app.module_problems().empty());
+    CHECK(app.schedule().problems().empty());
+    return app;
+}
+
+ge::ecs::Entity plant_at(ge::app::App& app, const plant2d::Plant& plant, float x, float y) {
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform2d::Position{x, y}));
+    CHECK(app.world().insert(entity, sprite2d::Sprite{}));
+    CHECK(app.world().insert(entity, plant));
+    return entity;
+}
+
+/// How much wider its upper half is than its lower half (strokes of wood and leaf alike).
+float top_over_bottom(const plant2d::Shape& shape) {
+    float top = 0.0F;
+    float bottom = 0.0F;
+    for (const plant2d::Stroke& stroke : shape.strokes) {
+        const float spread = std::abs(stroke.x1);
+        if (stroke.y1 < -shape.height * 0.5F) {
+            top = std::max(top, spread);
+        } else if (stroke.y1 < 0.0F) {
+            bottom = std::max(bottom, spread);
+        }
+    }
+    return top / bottom;
+}
+
+} // namespace
+
+TEST_CASE("plant2d: a plant grows from its seed, the same each time, another from another") {
+    plant2d::Plant plant;
+    plant.height = 300.0F;
+    plant.girth = 20.0F;
+    const plant2d::Shape one = plant2d::grow_shape(plant, 7U);
+    const plant2d::Shape again = plant2d::grow_shape(plant, 7U);
+    const plant2d::Shape other = plant2d::grow_shape(plant, 8U);
+    CHECK(one.strokes.size() == again.strokes.size());
+    CHECK(one.left == again.left);
+    CHECK(one.top == again.top);
+    CHECK(one.strokes.size() != other.strokes.size() || one.left != other.left);
+    // About as tall as asked (its leaves go a little over), its roots under its foot.
+    CHECK(one.height > 300.0F * 0.75F);
+    CHECK(one.height < 300.0F * 1.4F);
+    CHECK(one.bottom > 0.0F);
+    CHECK(!one.big);
+}
+
+TEST_CASE("plant2d: now and then a big one, taller and much wider at the foot") {
+    plant2d::Plant plant;
+    plant.height = 200.0F;
+    plant.girth = 10.0F;
+    plant.spread = 0.0F;
+    plant.big_chance = 1.0F;
+    plant.big_size = 1.5F;
+    plant.big_girth = 3.0F;
+    const plant2d::Shape shape = plant2d::grow_shape(plant, 3U);
+    CHECK(shape.big);
+    CHECK(std::abs(shape.girth - 30.0F) < 0.01F);
+    CHECK(shape.height > 200.0F * 1.5F * 0.75F);
+}
+
+TEST_CASE("plant2d: a few numbers give a cone (limbs shorter up the stem) or a crown on a stem") {
+    plant2d::Plant fir;
+    fir.stem = 1.0F;
+    fir.crown = 0U;
+    fir.limbs = 24U;
+    fir.limb_from = 0.15F;
+    fir.limb_length = 0.3F;
+    fir.limb_shrink = 1.0F;
+    fir.limb_angle = 95.0F;
+    fir.forks = 0U;
+    fir.leaves = 0U;
+    fir.leaflets = 0.15F;
+    CHECK(top_over_bottom(plant2d::grow_shape(fir, 11U)) < 0.7F);
+    plant2d::Plant broad;
+    broad.stem = 0.5F;
+    broad.crown = 3U;
+    broad.crown_spread = 50.0F;
+    broad.crown_length = 0.35F;
+    broad.twigs = 0U;
+    CHECK(top_over_bottom(plant2d::grow_shape(broad, 11U)) > 1.5F);
+}
+
+TEST_CASE("plant2d: its sprite is sized to it, its foot on the Position; seed 0 draws one") {
+    ge::app::App app = game();
+    plant2d::Plant plant;
+    plant.height = 120.0F;
+    const ge::ecs::Entity entity = plant_at(app, plant, 50.0F, 80.0F);
+    app.run_frames(1);
+    const auto* grown = app.world().get<plant2d::Plant>(entity);
+    CHECK(grown->seed != 0U);
+    CHECK(grown->grown == grown->seed);
+    CHECK(grown->tall > 80.0F);
+    const auto* sprite = app.world().get<sprite2d::Sprite>(entity);
+    CHECK(std::abs(sprite->width - grown->width) < 3.0F);
+    CHECK(sprite->height > grown->tall);
+    // The foot (the pivot) is inside its picture, near its bottom.
+    CHECK(sprite->pivot_x > 0.0F);
+    CHECK(sprite->pivot_x < 1.0F);
+    CHECK(sprite->pivot_y > 0.6F);
+    CHECK(sprite->pivot_y < 1.0F);
+    // Another seed: grown again.
+    app.world().get<plant2d::Plant>(entity)->seed = 99U;
+    app.run_frames(1);
+    CHECK(app.world().get<plant2d::Plant>(entity)->grown == 99U);
+}
+
+TEST_CASE("plant2d: its picture is painted while the game runs and shown by its sprite") {
+    auto renderer = std::make_shared<ge::app::RecordingRenderer>();
+    ge::app::App app = game();
+    app.world().insert_resource(ge::app::RenderBackend{renderer});
+    plant2d::Plant plant;
+    plant.seed = 5U;
+    plant.height = 100.0F;
+    plant.girth = 12.0F;
+    plant.pixels = 2.0F;
+    plant.lean = 0.0F;
+    const ge::ecs::Entity entity = plant_at(app, plant, 0.0F, 0.0F);
+    app.run_frames(2);
+    CHECK(renderer->images().size() == 1U);
+    const auto& picture = renderer->images().begin()->second;
+    const auto* sprite = app.world().get<sprite2d::Sprite>(entity);
+    CHECK(std::abs((static_cast<float>(picture.width) / 2.0F) - sprite->width) < 0.01F);
+    // Its stem, just over its foot, is solid; a corner of its picture is clear.
+    const int foot_column = static_cast<int>(std::floor(sprite->pivot_x * static_cast<float>(picture.width)));
+    const int foot_row = static_cast<int>(std::floor(sprite->pivot_y * static_cast<float>(picture.height)));
+    const auto at = [&picture](int column, int row) {
+        return picture.pixels[static_cast<std::size_t>((row * picture.width) + column)];
+    };
+    CHECK((at(foot_column, foot_row - 20) & 0xFFU) == 0xFFU);
+    CHECK((at(0, 0) & 0xFFU) == 0U);
+    // Drawn as its sprite, in place of its atlas.
+    bool shown = false;
+    for (const auto& command : renderer->commands()) {
+        shown = shown || command.atlas >= ge::app::Renderer::first_made_image;
+    }
+    CHECK(shown);
+    // Gone, its picture is forgotten.
+    app.world().despawn(entity);
+    app.run_frames(1);
+    CHECK(renderer->images().empty());
+}
