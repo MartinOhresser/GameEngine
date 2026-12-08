@@ -69,17 +69,25 @@ void pull_around(ecs::World& world, const Well& well, float tick) {
         });
 }
 
-void swallow(ecs::World& world, const Well& well, std::set<std::uint64_t>& gone, Kept& kept) {
+void swallow(ecs::World& world, const Well& well, std::set<std::uint64_t>& gone, Kept& kept,
+             float tick) {
     auto* commands = world.resource<ecs::Commands>();
     Attractor& attractor = *well.attractor;
-    world.each<const Absorbable, const transform2d::Position>(
-        [&](ecs::Entity entity, const Absorbable& absorbable, const transform2d::Position& at) {
+    world.each<Absorbable, const transform2d::Position>(
+        [&](ecs::Entity entity, Absorbable& absorbable, const transform2d::Position& at) {
             const float dx = well.x - at.x;
             const float dy = well.y - at.y;
             if (entity == well.entity || gone.contains(entity.to_link()) ||
                 absorbable.mass > attractor.radius ||
                 dx * dx + dy * dy > attractor.heart * attractor.heart) {
                 return;
+            }
+            if (absorbable.toughness > 0.0F && absorbable.eaten < 1.0F) {
+                // Eaten bit by bit: swallowed once it is all eaten.
+                absorbable.eaten = std::min(absorbable.eaten + (tick / absorbable.toughness), 1.0F);
+                if (absorbable.eaten < 1.0F) {
+                    return;
+                }
             }
             gone.insert(entity.to_link());
             commands->despawn(entity);
@@ -138,7 +146,7 @@ void pull(ecs::World& world) {
                                           std::max(attractor.max_radius, attractor.start_radius));
         attractor.heart = attractor.radius * attractor.inner;
         pull_around(world, well, tick);
-        swallow(world, well, gone, kept);
+        swallow(world, well, gone, kept, tick);
     }
     std::erase_if(kept.wells, [&world](const auto& entry) {
         return !world.is_alive(ecs::Entity::from_link(entry.first));

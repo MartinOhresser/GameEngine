@@ -842,6 +842,8 @@
     "art/tree_low.json",
     "art/tree_high.json",
     "art/tree_tall.json",
+    "art/tree_bits.json",
+    "art/tree_cut.json",
     "art/look_glow.json",
     "art/look_ray.json",
     "art/look_mist_far.json",

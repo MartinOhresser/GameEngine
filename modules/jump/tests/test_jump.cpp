@@ -4,6 +4,7 @@
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/gravity2d/gravity2d.gen.hpp"
 #include "ge/mod/jump/jump.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -50,6 +51,7 @@ struct Level {
     explicit Level(const jump::Jumper& jumper = {}, float fall = 1000.0F) {
         transform2d::install(app);
         collision2d::install(app);
+        ge::mod::tag::install(app);
         gravity2d::install(app);
         jump::install(app);
         CHECK(app.module_problems().empty());
@@ -256,6 +258,7 @@ TEST_CASE("jump: a local jumper on a wall it falls toward stands on it and jumps
     ge::app::App app;
     transform2d::install(app);
     collision2d::install(app);
+    ge::mod::tag::install(app);
     gravity2d::install(app);
     jump::install(app);
     // A wall (x -10..10) and a jumper pulled to the left, turned so that its down points left.

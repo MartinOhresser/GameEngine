@@ -48,12 +48,16 @@ struct Attractor {
     [[nodiscard]] friend bool operator==(const Attractor&, const Attractor&) = default;
 };
 
-/// A well can swallow the entity once its radius is at least mass (a pebble goes at once, a boulder needs a bigger well).
+/// A well can swallow the entity once its radius is at least mass (a pebble goes at once, a boulder needs a bigger well). With toughness (seconds), it is eaten bit by bit: eaten grows from 0 to 1 over toughness seconds while it is in the heart of a well that can swallow it, stays where it is when it leaves it, and the entity is swallowed only at 1 (a trunk bitten through, a wall worn down; a picture can follow eaten). 0: at once.
 struct Absorbable {
     float mass = 0.0F;
+    float toughness = 0.0F;
+    float eaten = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(mass);
+        hasher.add(toughness);
+        hasher.add(eaten);
     }
 
     [[nodiscard]] friend bool operator==(const Absorbable&, const Absorbable&) = default;

@@ -1,6 +1,7 @@
-// A tree of his plane (D44): the black in his left hand on its trunk swallows the trunk (the
-// black destroys); the crown, let go, falls to the ground and lies there. Then the
-// harvest on it: taken whole, its biomass comes in (the green, grey, not known yet).
+// A tree of his plane (D44): the black in his left hand on its trunk eats into it, bit by bit,
+// then swallows it (the black destroys); the crown, let go, topples away from him and lies on
+// the ground, pieces of it broken off around it. Then the harvest on it: taken whole, its
+// biomass comes in (the green, grey, not known yet), and that of the pieces it reaches.
 {
   "schema_version": 1,
   "name": "tree_taken",
@@ -14,7 +15,7 @@
     { "tick": 20, "action": "pointer_x", "value": 930 },
     { "tick": 20, "action": "pointer_y", "value": 763 },
     { "tick": 30, "action": "hand_left", "value": 1 },
-    { "tick": 88, "action": "hand_left", "value": 0 },
+    { "tick": 105, "action": "hand_left", "value": 0 },
     // The harvest on the fallen crown.
     { "tick": 300, "action": "pointer_y", "value": 787 },
     { "tick": 300, "action": "harvest", "value": 1 },
@@ -23,10 +24,15 @@
   "expect": [
     { "at": 25, "check": "test_tree alive" },
     { "at": 25, "check": "test_tree_crown.collision2d.Blocked.below == false" },  // held up
-    { "at": 90, "check": "test_tree gone" },
-    { "at": 90, "check": "green.reserve.Reserve.amount == 0" },  // the black gives nothing
+    { "at": 80, "check": "test_tree alive" },  // bitten, not through yet
+    { "at": 80, "check": "test_tree.attractor2d.Absorbable.eaten > 0.3" },
+    { "at": 108, "check": "test_tree gone" },
+    { "at": 108, "check": "green.reserve.Reserve.amount == 0" },  // the black gives nothing
     { "at": 250, "check": "test_tree_crown.collision2d.Blocked.below == true" },  // fallen
+    { "at": 250, "check": "test_tree_crown.gravity2d.Topple.lying == true" },
+    { "at": 250, "check": "test_tree_crown.gravity2d.Topple.side == 1" },  // away from him
+    { "at": 250, "check": "test_tree_bit_0.collision2d.Blocked.below == true" },  // a piece
     "test_tree_crown gone",
-    "green.reserve.Reserve.amount == 14",
+    "green.reserve.Reserve.amount >= 14",  // the crown, and the pieces it reached
   ],
 }

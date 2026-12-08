@@ -1,6 +1,7 @@
 #include "ge/app/app.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/gravity2d/gravity2d.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -69,6 +70,20 @@ TEST_CASE("collision2d: a body stops against a wall and loses the speed that wen
     REQUIRE(velocity != nullptr);
     CHECK(velocity->x == 0.0F);
     CHECK(velocity->y == 3.0F);
+}
+
+TEST_CASE("collision2d: a bouncing body is thrown back, until its bounce is too slow") {
+    ge::app::App app = game();
+    app.set_tick_rate(10); // a tick lasts 0.1 s
+    wall(app, 100.0F, 0.0F, 20.0F, 100.0F);
+    const ge::ecs::Entity ball = mover(app, 70.0F, 0.0F, 200.0F, 0.0F); // to x 90: in the wall
+    app.world().get<collision2d::Body>(ball)->bounce = 0.5F;
+    app.run_frames(1);
+    CHECK(app.world().get<transform2d::Velocity>(ball)->x == -100.0F); // half of it, back
+    const ge::ecs::Entity slow = mover(app, 80.0F, 30.0F, 60.0F, 0.0F);
+    app.world().get<collision2d::Body>(slow)->bounce = 0.5F;
+    app.run_frames(1);
+    CHECK(app.world().get<transform2d::Velocity>(slow)->x == 0.0F); // 30 back: it rests
 }
 
 TEST_CASE("collision2d: bodies are pushed out of floors, ceilings and right-hand walls too") {
@@ -267,6 +282,7 @@ namespace {
 
 ge::app::App with_gravity() {
     ge::app::App app;
+    ge::mod::tag::install(app);
     transform2d::install(app);
     collision2d::install(app);
     ge::mod::gravity2d::install(app);

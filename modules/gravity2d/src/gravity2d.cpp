@@ -1,5 +1,7 @@
 #include "ge/app/time.hpp"
+#include "ge/core/random.hpp"
 #include "ge/mod/gravity2d/gravity2d.gen.hpp"
+#include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/frame.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/transform2d/world_speed.hpp"
@@ -107,7 +109,71 @@ std::vector<WellAt> wells_of(ecs::World& world) {
     return wells;
 }
 
+/// Whether something holds it up: an Attach that follows an Owner still there.
+bool held(const ecs::World& world, ecs::Entity entity) {
+    const auto* attach = world.get<transform2d::Attach>(entity);
+    const auto* owner = world.get<transform2d::Owner>(entity);
+    return attach != nullptr && owner != nullptr &&
+           world.is_alive(ecs::Entity::from_link(owner->entity));
+}
+
+/// The side a Topple falls to: its own, else away from what it names (to the right of it: to the
+/// right), else by chance.
+int side_of(ecs::World& world, const tag::Tagged& tags, ecs::Entity entity, const Topple& topple) {
+    if (topple.side != 0) {
+        return topple.side < 0 ? -1 : 1;
+    }
+    const ecs::Entity from = tags.find(topple.away_from);
+    const auto* there = from.is_null() ? nullptr : world.get<transform2d::Position>(from);
+    const auto* here = world.get<transform2d::Position>(entity);
+    if (there != nullptr && here != nullptr && there->x != here->x) {
+        return here->x > there->x ? 1 : -1;
+    }
+    auto* random = world.resource<Random>();
+    return random != nullptr && random->below(2U) == 0U ? -1 : 1;
+}
+
+constexpr float degrees = 3.14159265F / 180.0F;
+constexpr float rests_below = 20.0F; // a bounce slower than this (degrees a second): it lies
+
+/// One step of a falling Topple: its lean (degrees toward its side) and turning, landed at rest.
+void fall_over(Topple& topple, float& lean, float step) {
+    const float leaning = std::clamp(lean, 0.0F, 90.0F) * degrees;
+    topple.turning += topple.accel * (0.2F + std::sin(leaning)) * step;
+    lean += topple.turning * step;
+    if (lean < topple.rest) {
+        return;
+    }
+    lean = topple.rest;
+    if (topple.turning * topple.bounce > rests_below) {
+        topple.turning = -topple.turning * topple.bounce;
+    } else {
+        topple.turning = 0.0F;
+        topple.lying = true;
+    }
+}
+
 } // namespace
+
+void topple(ecs::World& world) {
+    const float step = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
+    const tag::Tagged tags(world);
+    world.each<Topple, transform2d::Rotation>([&](ecs::Entity entity, Topple& topple,
+                                                  transform2d::Rotation& rotation) {
+        if (topple.lying || (!topple.falling && held(world, entity))) {
+            return;
+        }
+        if (!topple.falling) {
+            topple.falling = true;
+            topple.side = side_of(world, tags, entity, topple);
+        }
+        const float way = topple.side < 0 ? -1.0F : 1.0F;
+        const auto* own = world.get<transform2d::SpeedScale>(entity);
+        float lean = rotation.angle * way;
+        fall_over(topple, lean, own == nullptr ? step : step * own->factor);
+        rotation.angle = lean * way;
+    });
+}
 
 void pull(ecs::World& world) {
     const float step = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);

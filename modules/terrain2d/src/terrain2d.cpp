@@ -1,4 +1,5 @@
 #include "ge/app/time.hpp"
+#include "ge/mod/collision2d/bounce.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/terrain2d/cells.hpp"
@@ -1336,14 +1337,11 @@ void collide(ecs::World& world) {
         if (stick && standing && !stops.below && velocity.y >= 0.0F && dx != 0.0F) {
             stops.below = step_down(grids, box, climb);
         }
-        if (stops.below && velocity.y > 0.0F) {
-            velocity.y = 0.0F;
-        }
-        if (stops.above && velocity.y < 0.0F) {
-            velocity.y = 0.0F;
+        if ((stops.below && velocity.y > 0.0F) || (stops.above && velocity.y < 0.0F)) {
+            velocity.y = collision2d::bounced(velocity.y, body.bounce);
         }
         if ((stops.left && velocity.x < 0.0F) || (stops.right && velocity.x > 0.0F)) {
-            velocity.x = 0.0F;
+            velocity.x = collision2d::bounced(velocity.x, body.bounce);
         }
         position.x = box.x;
         position.y = box.y;

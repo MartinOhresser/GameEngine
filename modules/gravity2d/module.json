@@ -4,7 +4,7 @@
   "name": "gravity2d",
   "version": "0.1.0",
   "description": "Gravity: entities that have a Gravity are pulled in a direction, or toward the nearest Well (a round world, a planet, an asteroid), so that their Velocity grows each tick. Jumps, falls, thrown objects and arrows all come from it. The y axis points down, as on screen, so a gravity of 900 pulls downwards.",
-  "depends": ["transform2d"],
+  "depends": ["tag", "transform2d"],
   "components": [
     {
       "name": "Gravity",
@@ -29,6 +29,21 @@
         { "name": "reach", "type": "f32", "default": 0 },
         { "name": "body", "type": "f32", "default": 0 }
       ]
+    },
+    {
+      "name": "Topple",
+      "description": "Falls over once nothing holds it: as soon as it is free (no transform2d.Attach, or the Owner its Attach follows is gone), its transform2d.Rotation turns toward side (1: clockwise, its top to the right; -1: to the left; 0: away from the entity that answers to away_from, a tag.Tag, when it is set and found: a tree falls away from whoever cut it; else either, by chance), slowly at first and faster and faster as it leans, accel degrees a second each second at the start and more as it leans further (a felled tree, a statue knocked over, a domino); it turns around its Position (give its picture a pivot at its foot). At rest degrees it lands: it is thrown back up a little, bounce of its speed, falls again, and lies there once a bounce is too slow (lying). It needs a Rotation. The module keeps turning (degrees a second), falling and lying, and writes the side it chose.",
+      "replicable": true,
+      "fields": [
+        { "name": "side", "type": "i32", "default": 0 },
+        { "name": "away_from", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "accel", "type": "f32", "default": 240 },
+        { "name": "rest", "type": "f32", "default": 85 },
+        { "name": "bounce", "type": "f32", "default": 0.25 },
+        { "name": "turning", "type": "f32", "default": 0 },
+        { "name": "falling", "type": "bool", "default": false },
+        { "name": "lying", "type": "bool", "default": false }
+      ]
     }
   ],
   "systems": [
@@ -39,6 +54,14 @@
       "reads": ["Gravity", "Well", "transform2d.Position", "transform2d.Disabled", "transform2d.SpeedScale", "transform2d.WorldSpeed"],
       "writes": ["transform2d.Velocity", "transform2d.Rotation", "Gravity"],
       "before": ["transform2d.integrate"]
+    },
+    {
+      "name": "topple",
+      "description": "Turns every free Topple toward its side, faster as it leans, bounces it where it lands and lays it there.",
+      "stage": "FixedUpdate",
+      "reads": ["Topple", "tag.Tag", "transform2d.Position", "transform2d.Attach", "transform2d.Owner", "transform2d.SpeedScale", "transform2d.WorldSpeed"],
+      "writes": ["Topple", "transform2d.Rotation"],
+      "after": ["transform2d.attach"]
     }
   ]
 }

@@ -42,12 +42,14 @@ struct Collider {
     [[nodiscard]] friend bool operator==(const Collider&, const Collider&) = default;
 };
 
-/// The entity is pushed out of solid colliders (and loses the speed that went into them) instead of crossing them. Needs a Collider. Moves faster than its own size in one tick can jump over a thin wall: keep walls at least as thick as the fastest body travels per tick. With local, the sides of its Blocked are those of its own frame (its transform2d.Rotation): below is the ground under its feet wherever they point, on a round world (see gravity2d.Gravity.orient).
+/// The entity is pushed out of solid colliders (and loses the speed that went into them) instead of crossing them. Needs a Collider. Moves faster than its own size in one tick can jump over a thin wall: keep walls at least as thick as the fastest body travels per tick. With local, the sides of its Blocked are those of its own frame (its transform2d.Rotation): below is the ground under its feet wherever they point, on a round world (see gravity2d.Gravity.orient). With bounce (0 to 1), the speed that went into what stopped it is thrown back, that share of it (a ball, a branch that hits the ground, a stone thrown at a wall), until a bounce is slower than 40 units a second: then it rests (ge/mod/collision2d/bounce.hpp, for the other modules that stop bodies).
 struct Body {
     bool local = false;
+    float bounce = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(local);
+        hasher.add(bounce);
     }
 
     [[nodiscard]] friend bool operator==(const Body&, const Body&) = default;

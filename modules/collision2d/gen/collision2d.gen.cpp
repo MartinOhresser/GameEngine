@@ -95,6 +95,8 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     for (const ::ge::app::FieldValue& field : values) {
         if (field.name == "local") {
             component.local = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "bounce") {
+            component.bounce = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -108,6 +110,9 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "local") {
         return ::ge::app::Scalar{static_cast<bool>(component->local)};
+    }
+    if (field == "bounce") {
+        return ::ge::app::Scalar{static_cast<double>(component->bounce)};
     }
     return std::nullopt;
 }
@@ -123,10 +128,14 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->local = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "bounce") {
+        component->bounce = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 1> component_1_fields{{{"local", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 2> component_1_fields{{{"local", "bool", "", false}, {"bounce", "f32", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

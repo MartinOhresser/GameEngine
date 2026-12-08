@@ -1,5 +1,6 @@
 #include "ge/app/app.hpp"
 #include "ge/mod/gravity2d/gravity2d.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -10,9 +11,11 @@ namespace {
 
 namespace gravity2d = ge::mod::gravity2d;
 namespace transform2d = ge::mod::transform2d;
+namespace tag = ge::mod::tag;
 
 ge::app::App game() {
     ge::app::App app;
+    tag::install(app);
     transform2d::install(app);
     gravity2d::install(app);
     CHECK(app.module_problems().empty());
@@ -154,6 +157,45 @@ TEST_CASE(
     CHECK(near(app.world().get<transform2d::Rotation>(slow)->angle, 17.0F));
 }
 
+TEST_CASE("gravity2d: a Topple held stands; let go, it falls over faster and faster, lies") {
+    ge::app::App app = game();
+    const auto stump = app.world().spawn();
+    CHECK(app.world().insert(stump, transform2d::Position{}));
+    const auto tree = app.world().spawn();
+    CHECK(app.world().insert(tree, transform2d::Position{}));
+    CHECK(app.world().insert(tree, transform2d::Rotation{}));
+    CHECK(app.world().insert(tree, transform2d::Owner{stump.to_link()}));
+    CHECK(app.world().insert(tree, transform2d::Attach{}));
+    gravity2d::Topple falls;
+    falls.side = -1;
+    CHECK(app.world().insert(tree, falls));
+    app.run_frames(5);
+    CHECK(app.world().get<transform2d::Rotation>(tree)->angle == 0.0F); // held up
+    CHECK(app.world().despawn(stump));
+    app.run_frames(2);
+    const float early = app.world().get<transform2d::Rotation>(tree)->angle;
+    app.run_frames(2);
+    const float later = app.world().get<transform2d::Rotation>(tree)->angle;
+    CHECK(early < 0.0F); // to the left
+    CHECK(later - early < early); // turning faster
+    const auto* fell = app.world().get<gravity2d::Topple>(tree);
+    CHECK(fell->falling);
+    app.run_frames(60);
+    CHECK(fell->lying);
+    CHECK(std::abs(app.world().get<transform2d::Rotation>(tree)->angle + 85.0F) < 0.01F);
+}
+
+TEST_CASE("gravity2d: a Topple of either side picks one, and falls that way") {
+    ge::app::App app = game();
+    const auto thing = app.world().spawn();
+    CHECK(app.world().insert(thing, transform2d::Rotation{}));
+    CHECK(app.world().insert(thing, gravity2d::Topple{}));
+    app.run_frames(1);
+    const int side = app.world().get<gravity2d::Topple>(thing)->side;
+    CHECK(side == 1 || side == -1);
+    CHECK(app.world().get<transform2d::Rotation>(thing)->angle * static_cast<float>(side) > 0.0F);
+}
+
 TEST_CASE("gravity2d: a Disabled Well pulls nothing, and one out of reach neither") {
     auto app = game();
     const auto off = well_at(app, 0.0F, 0.0F, gravity2d::Well{100.0F, 0.0F});
@@ -197,4 +239,25 @@ TEST_CASE("gravity2d: inside the body of a Well the pull and the turning lessen 
     CHECK(near(app.world().get<transform2d::Velocity>(inside)->x, -2.5F)); // 100 / 4 × 0.1 s
     CHECK(near(app.world().get<transform2d::Velocity>(outside)->x, -10.0F));
     CHECK(near(app.world().get<transform2d::Rotation>(inside)->angle, 2.5F)); // 10 / 4
+}
+
+TEST_CASE("gravity2d: a Topple falls away from the entity it names, wherever that one stands") {
+    ge::app::App app = game();
+    const auto cutter = app.world().spawn();
+    CHECK(app.world().insert(cutter, transform2d::Position{50.0F, 0.0F}));
+    CHECK(app.world().insert(cutter, tag::Tag{7U}));
+    gravity2d::Topple away;
+    away.away_from = 7U;
+    const auto left = app.world().spawn(); // to the left of it: falls to the left
+    CHECK(app.world().insert(left, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(left, transform2d::Rotation{}));
+    CHECK(app.world().insert(left, away));
+    const auto right = app.world().spawn();
+    CHECK(app.world().insert(right, transform2d::Position{90.0F, 0.0F}));
+    CHECK(app.world().insert(right, transform2d::Rotation{}));
+    CHECK(app.world().insert(right, away));
+    app.run_frames(1);
+    CHECK(app.world().get<gravity2d::Topple>(left)->side == -1);
+    CHECK(app.world().get<gravity2d::Topple>(right)->side == 1);
+    CHECK(app.world().get<transform2d::Rotation>(right)->angle > 0.0F);
 }

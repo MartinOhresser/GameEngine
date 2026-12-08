@@ -176,6 +176,10 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     for (const ::ge::app::FieldValue& field : values) {
         if (field.name == "mass") {
             component.mass = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "toughness") {
+            component.toughness = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "eaten") {
+            component.eaten = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -189,6 +193,12 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "mass") {
         return ::ge::app::Scalar{static_cast<double>(component->mass)};
+    }
+    if (field == "toughness") {
+        return ::ge::app::Scalar{static_cast<double>(component->toughness)};
+    }
+    if (field == "eaten") {
+        return ::ge::app::Scalar{static_cast<double>(component->eaten)};
     }
     return std::nullopt;
 }
@@ -204,10 +214,18 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->mass = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "toughness") {
+        component->toughness = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "eaten") {
+        component->eaten = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 1> component_1_fields{{{"mass", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 3> component_1_fields{{{"mass", "f32", "", false}, {"toughness", "f32", "", false}, {"eaten", "f32", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Attractor", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Absorbable", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
 

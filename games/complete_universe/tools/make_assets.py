@@ -22,8 +22,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
                                 "tools"))
-from artkit.silhouettes import (GROWERS, band, conifer, foreground_mask, forest_band,  # noqa: E402
-                                glow_picture, leaf_frames, mist_picture, palm, ray_picture, tinted, tree)
+from artkit.silhouettes import (GROWERS, band, branch, conifer, foreground_mask, forest_band,  # noqa: E402
+                                frond, glow_picture, leaf_frames, mist_picture, palm, ray_picture,
+                                roots, tinted, tree)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.normpath(os.path.join(HERE, ".."))
@@ -2097,6 +2098,8 @@ TRUNK_SHARE = 0.3  # a tree of his plane: its trunk is the bottom of its picture
 TALL_CELL = (384, 768)  # a cell of the tall trees (his plane, the one behind him), in pixels
 TALL_TREE = (380, 760)  # ... in world units: about nine times as tall as he is (Martin: tall)
 TALL_DRAWN = 2400  # the height of the big drawing of one (reduced to fit its cell)
+ROOT_SHARE = 0.06  # ... the bottom of its picture under the ground: its roots, fading
+TREE_TRUNKS = {"canopy": 130, "pines": 90, "fronds": 80, "dead": 130}  # trunks, as drawn
 
 
 def tall_tree_cell(index):
@@ -2105,30 +2108,43 @@ def tall_tree_cell(index):
     silhouette, its edges a little lighter (the light catches them): lit by what is around."""
     kind = next(name for name, (first, last) in TREES.items() if first <= index <= last)
     w, h = TALL_CELL
-    size, foot = TALL_DRAWN * 2, TALL_DRAWN * 2 - 40
+    size, foot = TALL_DRAWN * 2, TALL_DRAWN * 2 - 600
     middle = size / 2
+    trunk = TREE_TRUNKS[kind]
+    above = h * (1 - ROOT_SHARE)  # the rows of the cell over the ground
     # A few draws from the seed: the first that is tall rather than wide (it fills its cell).
     for attempt in range(40):
         rng = np.random.default_rng(800 + index * 13 + attempt * 1000)
         mask = Image.new("L", (size, size), 0)
         draw = ImageDraw.Draw(mask)
         if kind == "pines":
-            conifer(draw, rng, middle, foot, TALL_DRAWN * 0.95, 90)
+            conifer(draw, rng, middle, foot, TALL_DRAWN * 0.95, trunk, flare=False)
         elif kind == "fronds":
-            palm(draw, rng, middle, foot, TALL_DRAWN * 0.9, 80)
+            palm(draw, rng, middle, foot, TALL_DRAWN * 0.9, trunk, flare=False)
         else:
-            tree(draw, rng, middle, foot, TALL_DRAWN * 0.9, 130, kind == "canopy", foliage=2.6)
-        left, top, right, _ = mask.getbbox()
-        if (foot - top) / max(middle - left, right - middle) >= 2 * h / w * 0.85:
+            tree(draw, rng, middle, foot, TALL_DRAWN * 0.9, trunk, kind == "canopy", foliage=2.6,
+                 flare=False)
+        left, top, right, _ = mask.crop((0, 0, size, foot)).getbbox()
+        if (foot - top) / max(middle - left, right - middle) >= 2 * above / w * 0.85:
             break
-    scale = min(w / 2 / max(middle - left, right - middle), h / (foot + 4 - top)) * 0.98
+    # Its roots (Martin: no triangle at its foot): they crawl out along the ground and into it.
+    roots(draw, np.random.default_rng(900 + index), middle, foot, trunk, 500)
+    scale = min(w / 2 / max(middle - left, right - middle), above / (foot - top)) * 0.98
     big_w, big_h = round(w / scale), round(h / scale)
-    box_left, box_top = round(middle - big_w / 2), round(foot + 4 - big_h)
+    box_left, box_top = round(middle - big_w / 2), round(foot - above / scale)
     mask = mask.crop((box_left, box_top, box_left + big_w, box_top + big_h)).resize(
         (w, h), Image.LANCZOS)
     alpha = np.asarray(mask, dtype=np.float64) / 255.0
+    # Under the ground, it fades: the roots go into it.
+    rows = np.arange(h)[:, None]
+    alpha = alpha * np.clip(1 - (rows - above) / (h - above), 0, 1) ** 1.5
     rim = np.clip(alpha - blur(alpha, 2.0), 0, 1) * 2.0
-    value = np.clip(48 + 60 * rim, 0, 255)
+    # Bark: long streaks up the trunk, a little lighter and darker (not on the leaves).
+    near = np.clip(1.5 - np.abs(np.arange(w) - w / 2) / (trunk * scale), 0, 1)[None, :]
+    grain = np.random.default_rng(700 + index).normal(0, 1, (h // 32, w // 5))
+    grain = np.asarray(Image.fromarray(((grain + 3) * 40).clip(0, 255).astype(np.uint8)).resize(
+        (w, h), Image.BICUBIC), dtype=np.float64) / 40 - 3
+    value = np.clip(48 + 60 * rim + 7 * grain * near * (1 - rim), 0, 255)
     return to_image(np.dstack([value, value, value]), alpha)
 
 
@@ -2144,6 +2160,82 @@ def tree_parts(trees):
     low = sheet_of([tree.crop((0, cut, w, h)) for tree in trees], len(trees), w, h - cut)
     high = sheet_of([tree.crop((0, 0, w, cut)) for tree in trees], len(trees), w, cut)
     return (low, (w, h - cut)), (high, (w, cut))
+
+
+BIT_CELL = (192, 96)  # a piece of a tree that breaks off when it falls, in pixels...
+BIT_SIZE = (130, 65)  # ... and in world units
+BITS_OF = 2  # pieces drawn of each kind of tree (TREES): frames 2k and 2k + 1 are kind k's
+
+
+def tree_bit_cell(index):
+    """A piece of a tree of his plane that breaks off when it falls (Martin): a leafy branch, a
+    bough of needles, a frond, a dead limb, as its kind (TREES, in order) has; drawn lying, as the
+    trees are (a silhouette, lighter at its edges)."""
+    kind = list(TREES)[index // BITS_OF]
+    rng = np.random.default_rng(950 + index * 7)
+    size = (1400, 700)
+    mask = Image.new("L", size, 0)
+    draw = ImageDraw.Draw(mask)
+    x, y = 60, size[1] / 2
+    if kind == "pines":  # one bough, drooping, ragged with needles under it
+        spread, droop, thick = 900, 120, 60
+        points = [(x, y - thick)]
+        for step in range(1, 15):
+            u = step / 14
+            points.append((x + spread * u, y - thick * (1 - u) + droop * u ** 1.6))
+        for step in range(14, -1, -1):
+            u = step / 14
+            tooth = rng.uniform(0.3, 1.0) * thick * 1.6 if step % 2 else 0
+            points.append((x + spread * u, y + droop * u ** 1.6 + thick * 0.4 + tooth))
+        draw.polygon(points, fill=255)
+    elif kind == "fronds":
+        frond(draw, rng, x, y - 60, -0.12, 900, 44)
+    else:
+        branch(draw, rng, x, y, rng.normal(0, 0.1), 520, 70, 1 if kind == "canopy" else 2,
+               kind == "canopy")
+    left, top, right, bottom = mask.getbbox()
+    w, h = BIT_CELL
+    scale = min((w - 8) / (right - left), (h - 8) / (bottom - top))
+    piece = mask.crop((left, top, right, bottom)).resize(
+        (max(1, round((right - left) * scale)), max(1, round((bottom - top) * scale))),
+        Image.LANCZOS)
+    cell = Image.new("L", (w, h), 0)
+    cell.paste(piece, ((w - piece.width) // 2, (h - piece.height) // 2))
+    alpha = np.asarray(cell, dtype=np.float64) / 255.0
+    rim = np.clip(alpha - blur(alpha, 1.5), 0, 1) * 2.0
+    value = np.clip(48 + 150 * rim, 0, 255)
+    return to_image(np.dstack([value, value, value]), alpha)
+
+
+def tree_bits():
+    count = len(TREES) * BITS_OF
+    return sheet_of([tree_bit_cell(index) for index in range(count)], count, *BIT_CELL)
+
+
+CUT_CELL = (96, 48)  # the bite in a trunk being taken, in pixels
+
+
+def tree_cut_cell(index):
+    """The bite in a trunk that is being taken (Martin: it gives way bit by bit): a notch of pale
+    wood across the trunk, thick in the middle and thin at its ends, its grain along it, its
+    edges a little ragged, its rim darker. One for each frame of the trees (a tree's parts are
+    given its frame)."""
+    w, h = CUT_CELL
+    rng = np.random.default_rng(31 + index)
+    xs = (np.arange(w)[None, :] + 0.5) / w * 2 - 1
+    ys = (np.arange(h)[:, None] + 0.5) / h * 2 - 1
+    ragged = np.convolve(rng.normal(0, 1, w + 30), np.ones(15) / 15, mode="same")[15:-15]
+    half = np.clip(1 - xs ** 2, 0, 1) ** 0.6 * (0.9 + 0.12 * ragged[None, :])
+    depth = np.clip((half - np.abs(ys)) * 5, 0, 1)  # 0 at its edge, 1 inside
+    grain = np.repeat(blur(rng.normal(0, 1, (h, 1)), 0.7), w, axis=1) * 0.7 + blur(
+        rng.normal(0, 1, (h, w)), 1.0) * 0.3
+    value = np.clip(112 + 70 * depth + 22 * grain * depth, 0, 255)
+    return to_image(np.dstack([value, value * 0.9, value * 0.76]), np.clip(depth * 3, 0, 1))
+
+
+def tree_cut():
+    count = PROP_KINDS["tree"]
+    return sheet_of([tree_cut_cell(index) for index in range(count)], count, *CUT_CELL)
 
 
 PROP_FOOT = 0.15  # the bottom share of a prop's picture that fades out: no foot cut straight
@@ -3789,8 +3881,8 @@ def flora_prefab(kind):
             "sprite2d.Sprite": {"atlas": "tree_tall", "width": w, "height": h,
                                 "layer": LAYERS["ground"] - 7, "pivot_y": 1.0, "red": 104,
                                 "green": 116, "blue": 112, "unlit": True},
-            "terrain2d.Settle": {"layers": ["back"], "reach": 3000, "offset_y": TREE_ROOTS,
-                                 "keep": True},
+            "terrain2d.Settle": {"layers": ["back"], "reach": 3000,
+                                 "offset_y": round(TREE_ROOTS + h * ROOT_SHARE, 1), "keep": True},
             "scatter2d.Placed": {"room": w * 0.3}}}
     # A rock, a crystal, a ruin: behind him too (he never touches them), so on the back wall,
     # its foot in it; dug in front, it stays where it stands (Martin: what he does not touch does
@@ -3808,51 +3900,110 @@ def flora_prefab(kind):
 
 FLORA_ROOTS = 24  # a rock, a crystal, a ruin of the ground: its foot this deep in the back wall
 BACK_TREE = 0.8  # a tree of the second plane: this share of the size of one of his plane
-TREE_ROOTS = 40  # a tree of the second plane: its foot this deep in the back wall (hidden by it)
+TREE_ROOTS = 14  # a tree of the second plane: the foot of its trunk this deep in the back wall
 TREE_GREEN = (8, 14)  # the biomass of a trunk, of a crown (green: not known yet, grey, D44)
+TREE_LAYER = LAYERS["ground"] - 1  # his plane's trees: behind the ground, their roots in it
+TREE_WIDTH = {"canopy": 28, "pines": 24, "fronds": 18, "dead": 30}  # trunks, as drawn (units)
+TREE_TOUGH = 0.6  # seconds for what swallows a trunk to eat through it (its bite grows)
+TREE_REST = 76  # degrees: a fallen crown lies on its branches, not flat (a slope would hide it)
+# The pieces that break off when it falls: how many, and where in its crown (shares of its
+# width, of its height), each lying at its own angle.
+TREE_BITS = {"canopy": 4, "pines": 3, "fronds": 2, "dead": 3}
+BIT_PLACES = [(-0.18, 0.3, 8), (0.2, 0.45, 14), (-0.1, 0.62, 5), (0.14, 0.2, 11)]
+
+
+def tree_bit(kind, index, base_y, crown_h):
+    """A piece of a tree of his plane, in its crown, unseen until its trunk gives way: then it
+    falls on its own, turns, bounces and lies on the ground, to be taken (a little green)."""
+    across, up, rest = BIT_PLACES[index]
+    x, y = round(TALL_TREE[0] * across, 1), round(base_y - crown_h * up, 1)
+    eaten = {"source": "attractor2d.Absorbable.eaten", "from_owner": True}
+    return {"name": f"bit_{index}", "components": {
+        "transform2d.Position": {"x": x, "y": y},
+        "transform2d.Attach": {"offset_x": x, "offset_y": y, "despawn_with_owner": False},
+        "transform2d.Rotation": {},
+        # (Laid by a scatter, it gets its tree's frame: kind k's pieces are its frames.)
+        "sprite2d.Sprite": {"atlas": "tree_bits",
+                            "frame": list(TREES).index(kind) * BITS_OF + index % BITS_OF,
+                            "width": BIT_SIZE[0], "height": BIT_SIZE[1],
+                            "layer": TREE_LAYER, "alpha": 0, "red": 72, "green": 80,
+                            "blue": 78, "unlit": True},
+        # Seen as the trunk gives way (until then it would hang in the air among the branches).
+        "bind.Bind": {**eaten, "target": "sprite2d.Sprite.alpha", "low": 0.93, "high": 0.99,
+                      "out_low": 0, "out_high": 255, "power": 1},
+        "transform2d.Velocity": {},
+        "gravity2d.Gravity": {"y": 1800, "terminal_speed": 900},
+        "gravity2d.Topple": {"accel": 500, "rest": rest, "bounce": 0.3},
+        "collision2d.Collider": {"width": BIT_SIZE[0] * 0.5, "height": 12, "layer": ["rock"],
+                                 "mask": ["ground"]},
+        "collision2d.Body": {"bounce": 0.3}, "collision2d.Blocked": {},
+        "attractor2d.Absorbable": {"mass": 6},
+        "reserve.Yield": {"kind": "green", "amount": 1}}}
 
 
 def tree_front_prefab(kind):
     """A tree of his plane (D44): his to take, tall. Its trunk stands on the ground (it falls into
-    what is dug under it); its crown is held up by the trunk. He goes through both. The trunk
-    taken (harvest, black hole), the crown is let go: it falls, and can be taken.
-    Both are biomass (the green), grey and unknown for now."""
+    what is dug under it), its roots in it; its crown is held up by the trunk. He goes through
+    both. What takes the trunk (harvest, black hole) eats into it, a bite that grows (TREE_TOUGH),
+    then the crown is let go: it topples away from him around its foot, faster and faster, lies on
+    the ground, and can be taken; pieces of it break off, bounce and lie there, to be taken too.
+    All are biomass (the green), grey and unknown for now."""
     w, h = TALL_TREE
     trunk_h = round(h * TRUNK_SHARE, 1)
     crown_h = h - trunk_h
+    roots_h = round(h * ROOT_SHARE, 1)  # its picture under the ground
+    seen = trunk_h - roots_h  # its trunk over the ground
     # Ink, as the nearest plane of Lueur's forest (D45): the darkest thing but him.
     tint = {"red": 72, "green": 80, "blue": 78, "unlit": True}
-    # The trunk's place is its middle (what swallows it reaches it there); the crown's middle
-    # over it.
-    middle = -(trunk_h / 2 + crown_h / 2)
+    # The trunk's place is the middle of what shows of it (what swallows it reaches it there; its
+    # picture goes on under the ground); the crown's is its foot, on top of the trunk: it turns
+    # around it.
+    base_y = round(-seen / 2, 1)
     crown = {
-        "transform2d.Position": {"x": 0, "y": middle},
-        "transform2d.Attach": {"offset_x": 0, "offset_y": middle, "despawn_with_owner": False},
+        "transform2d.Position": {"x": 0, "y": base_y},
+        "transform2d.Attach": {"offset_x": 0, "offset_y": base_y, "despawn_with_owner": False},
+        "transform2d.Rotation": {},
         "sprite2d.Sprite": {"atlas": "tree_high", "width": w, "height": crown_h,
-                            "layer": LAYERS["hero"] - 3, **tint},
+                            "layer": TREE_LAYER, "pivot_y": 1.0, **tint},
         "transform2d.Velocity": {},
         "gravity2d.Gravity": {"y": 1800, "terminal_speed": 1100},
-        # It lands on the ground and on barriers; he goes through it, as through its trunk
+        "gravity2d.Topple": {"away_from": "hero", "accel": 200, "rest": TREE_REST, "bounce": 0.2},
+        # Its foot lands on the ground and on barriers; he goes through it, as through its trunk
         # (Martin: a box he stood on, in the air among thin branches, was absurd).
-        "collision2d.Collider": {"width": w * 0.4, "height": crown_h * 0.3,
-                                 "layer": ["rock"], "mask": ["ground", "barrier"]},
+        "collision2d.Collider": {"width": w * 0.4, "height": 16, "layer": ["rock"],
+                                 "mask": ["ground", "barrier"]},
         "collision2d.Body": {}, "collision2d.Blocked": {},
         "attractor2d.Absorbable": {"mass": 50},
         "reserve.Yield": {"kind": "green", "amount": TREE_GREEN[1]}}
+    # The bite, a third of the way up what shows of the trunk: it grows as the trunk is eaten.
+    cut_y = round(seen * 0.38, 1)
+    cut = {
+        "transform2d.Position": {"x": 0, "y": cut_y},
+        "transform2d.Attach": {"offset_x": 0, "offset_y": cut_y},
+        "sprite2d.Sprite": {"atlas": "tree_cut", "width": round(TREE_WIDTH[kind] * 1.25, 1),
+                            "height": 20, "layer": LAYERS["ground"], "red": 170, "green": 165,
+                            "blue": 160, "unlit": True},
+        "transform2d.Scale": {"factor": 0},
+        "bind.Bind": {"source": "attractor2d.Absorbable.eaten", "from_owner": True,
+                      "target": "transform2d.Scale.factor", "low": 0, "high": 1, "out_low": 0,
+                      "out_high": 1, "power": 0.7}}
     return {"schema_version": 1, "name": f"tree_{kind}", "components": {
         "sprite2d.Sprite": {"atlas": "tree_low", "width": w, "height": trunk_h,
-                            "layer": LAYERS["hero"] - 3, **tint},
+                            "layer": TREE_LAYER, "pivot_y": round(seen / 2 / trunk_h, 3),
+                            **tint},
         # Its trunk bars the way (Martin): cut it (the black, the harvest) or go round it. (A
-        # barrier's layer: what stops at barriers stops at it.)
-        "collision2d.Collider": {"width": 34, "height": trunk_h, "layer": ["barrier"],
-                                 "mask": [], "solid": True},
-        "attractor2d.Absorbable": {"mass": 30},
+        # barrier's layer: what stops at barriers stops at it.) As wide as the trunk drawn; not
+        # quite up to the crown's foot, which rests on it.
+        "collision2d.Collider": {"width": TREE_WIDTH[kind], "height": seen - 20,
+                                 "layer": ["barrier"], "mask": [], "solid": True},
+        "attractor2d.Absorbable": {"mass": 30, "toughness": TREE_TOUGH},
         "reserve.Yield": {"kind": "green", "amount": TREE_GREEN[0]},
         "terrain2d.Settle": {"layers": ["ground"], "reach": 3000,
-                             "offset_y": round(6 - trunk_h / 2, 1), "keep": True,
+                             "offset_y": round(-seen / 2, 1), "keep": True,
                              "fall": THING_FALL},
         "scatter2d.Placed": {"room": w * 0.3}},
-        "parts": [{"name": "crown", "components": crown}]}
+        "parts": [{"name": "crown", "components": crown}, {"name": "cut", "components": cut}]
+        + [tree_bit(kind, index, base_y, crown_h) for index in range(TREE_BITS[kind])]}
 
 
 VENT_LOOP = 224  # the ticks of a geyser's cycle: a jet, then rest
@@ -6956,7 +7107,8 @@ ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "sta
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
 ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "geyser_crater", "beam",
-                                                     "tree_low", "tree_high", "tree_tall"]
+                                                     "tree_low", "tree_high", "tree_tall",
+                                                     "tree_bits", "tree_cut"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -8316,6 +8468,8 @@ def write_biome_pictures():
     save(sheet_of(trees, len(trees), *TALL_CELL), "tree_tall", cell=TALL_CELL)
     for (sheet, cell), name in zip(tree_parts(trees), ("tree_low", "tree_high")):
         save(sheet, name, cell=cell)
+    save(tree_bits(), "tree_bits", cell=BIT_CELL)
+    save(tree_cut(), "tree_cut", cell=CUT_CELL)
     save(waterfall(), "waterfall", cell=FALL_CELL)
     look_pictures()
     save(beam(), "beam")
