@@ -3929,7 +3929,7 @@ def tree_bit(kind, index, base_y, crown_h):
                             "layer": TREE_LAYER, "alpha": 0, "red": 72, "green": 80,
                             "blue": 78, "unlit": True},
         # Seen as the trunk gives way (until then it would hang in the air among the branches).
-        "bind.Bind": {**eaten, "target": "sprite2d.Sprite.alpha", "low": 0.85, "high": 0.95,
+        "bind.Bind": {**eaten, "target": "sprite2d.Sprite.alpha", "low": 0.93, "high": 0.99,
                       "out_low": 0, "out_high": 255, "power": 1},
         "transform2d.Velocity": {},
         "gravity2d.Gravity": {"y": 1800, "terminal_speed": 900},
