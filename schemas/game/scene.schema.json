@@ -211,6 +211,12 @@
                 "properties": {
                   "mass": {
                     "type": "number"
+                  },
+                  "toughness": {
+                    "type": "number"
+                  },
+                  "eaten": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -299,6 +305,12 @@
                     "type": "boolean"
                   },
                   "copy": {
+                    "type": "boolean"
+                  },
+                  "from_owner": {
+                    "type": "boolean"
+                  },
+                  "onto_owner": {
                     "type": "boolean"
                   }
                 },
@@ -585,6 +597,9 @@
                 "properties": {
                   "local": {
                     "type": "boolean"
+                  },
+                  "bounce": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -1179,6 +1194,40 @@
                   },
                   "body": {
                     "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "gravity2d.Topple": {
+                "type": "object",
+                "properties": {
+                  "side": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "away_from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "accel": {
+                    "type": "number"
+                  },
+                  "rest": {
+                    "type": "number"
+                  },
+                  "bounce": {
+                    "type": "number"
+                  },
+                  "turning": {
+                    "type": "number"
+                  },
+                  "falling": {
+                    "type": "boolean"
+                  },
+                  "lying": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false

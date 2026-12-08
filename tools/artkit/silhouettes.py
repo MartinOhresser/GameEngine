@@ -76,14 +76,15 @@ def branch(draw, rng, x, y, angle, length, width, depth, leafy, foliage=1.0):
                depth - 1, leafy, foliage)
 
 
-def tree(draw, rng, x, ground, height, width, leafy, foliage=1.0):
-    """A whole tree standing on `ground` at `x`: a tall trunk, then a crown of branches."""
+def tree(draw, rng, x, ground, height, width, leafy, foliage=1.0, flare=True):
+    """A whole tree standing on `ground` at `x`: a tall trunk, then a crown of branches. Without
+    flare, no straight flare at its foot (draw `roots` there instead)."""
     lean = rng.normal(0, 0.05)
     angle = -math.pi / 2 + lean
     trunk_top = height * rng.uniform(0.45, 0.65)
-    # Roots: a flare at the foot.
-    draw.polygon([(x - width * 1.6, ground + 4), (x - width / 2, ground - width * 1.2),
-                  (x + width / 2, ground - width * 1.2), (x + width * 1.6, ground + 4)], fill=255)
+    if flare:  # roots: a flare at the foot
+        draw.polygon([(x - width * 1.6, ground + 4), (x - width / 2, ground - width * 1.2),
+                      (x + width / 2, ground - width * 1.2), (x + width * 1.6, ground + 4)], fill=255)
     tx = x + math.cos(angle) * trunk_top
     ty = ground + math.sin(angle) * trunk_top
     tapered_segment(draw, x, ground, tx, ty, width, width * 0.7)
@@ -101,7 +102,7 @@ def tree(draw, rng, x, ground, height, width, leafy, foliage=1.0):
                width * 0.25, 0, False)
 
 
-def conifer(draw, rng, x, ground, height, width):
+def conifer(draw, rng, x, ground, height, width, flare=True):
     """A fir standing on `ground` at `x`: a straight trunk under tiers of drooping boughs, wide
     at the bottom, narrow at the top, uneven, their lower edges ragged with needles."""
     top = ground - height
@@ -126,8 +127,9 @@ def conifer(draw, rng, x, ground, height, width):
                                y + droop * u ** 1.6 + thick * 0.4 + tooth))
             draw.polygon(points, fill=255)
         y -= height * rng.uniform(0.06, 0.09) * (1 - t * 0.4)
-    draw.polygon([(x - width * 1.4, ground + 4), (x, ground - width * 2), (x + width * 1.4,
-                                                                         ground + 4)], fill=255)
+    if flare:
+        draw.polygon([(x - width * 1.4, ground + 4), (x, ground - width * 2),
+                      (x + width * 1.4, ground + 4)], fill=255)
 
 
 def frond(draw, rng, x, y, angle, length, width):
@@ -150,7 +152,7 @@ def frond(draw, rng, x, y, angle, length, width):
         x, y, width = nx, ny, width * 0.85
 
 
-def palm(draw, rng, x, ground, height, width):
+def palm(draw, rng, x, ground, height, width, flare=True):
     """A tree of fronds standing on `ground` at `x`: a slender trunk that curves, a crown of long
     leaves that fall all around."""
     lean = rng.normal(0, 0.12)
@@ -164,12 +166,43 @@ def palm(draw, rng, x, ground, height, width):
         ny = cy + math.sin(angle) * trunk / steps
         tapered_segment(draw, cx, cy, nx, ny, w, w * 0.92)
         cx, cy, w = nx, ny, w * 0.92
-    draw.polygon([(x - width * 1.4, ground + 4), (x, ground - width * 1.5), (x + width * 1.4,
-                                                                          ground + 4)], fill=255)
+    if flare:
+        draw.polygon([(x - width * 1.4, ground + 4), (x, ground - width * 1.5),
+                      (x + width * 1.4, ground + 4)], fill=255)
     count = int(rng.integers(10, 14))
     for index in range(count):
         out = -math.pi / 2 + (index / (count - 1) - 0.5) * math.pi * 1.75 + rng.normal(0, 0.12)
         frond(draw, rng, cx, cy, out, height * rng.uniform(0.3, 0.42), width * 0.8)
+
+
+def roots(draw, rng, x, ground, width, depth):
+    """The foot of a trunk `width` wide standing on `ground` at `x`, in place of a straight flare:
+    its sides curve out as they come down, then roots crawl out of it along the ground and dive
+    into it, thinner as they go, down to `depth` under the ground."""
+    steps = 18
+    reach, rise = width * 1.1, width * 1.5
+    left, right = [], []
+    for step in range(steps + 1):
+        u = step / steps  # 0 where the trunk starts to widen, 1 on the ground
+        out = width / 2 + reach * u ** 2.6
+        left.append((x - out, ground - rise * (1 - u)))
+        right.append((x + out, ground - rise * (1 - u)))
+    draw.polygon(left + [(x - width / 2 - reach, ground + depth),
+                         (x + width / 2 + reach, ground + depth)] + right[::-1], fill=255)
+    for index in range(int(rng.integers(4, 7))):
+        side = -1 if index % 2 == 0 else 1
+        px = x + side * width * rng.uniform(0.15, 0.6)
+        py = ground - width * rng.uniform(0.25, 0.75)
+        slope = rng.uniform(-0.05, 0.2)  # along the ground first, then down into it
+        angle = slope if side > 0 else math.pi - slope
+        length, thick = width * rng.uniform(2.2, 4.2), width * rng.uniform(0.35, 0.55)
+        for _ in range(6):
+            angle += side * abs(rng.normal(0.11, 0.05))
+            nx, ny = px + math.cos(angle) * length / 6, py + math.sin(angle) * length / 6
+            tapered_segment(draw, px, py, nx, ny, thick, thick * 0.78)
+            px, py, thick = nx, ny, thick * 0.78
+            if py > ground + depth:
+                break
 
 
 def tinted(mask, color, opacity=1.0):

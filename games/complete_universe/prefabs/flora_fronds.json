@@ -19,7 +19,7 @@
         "back"
       ],
       "reach": 3000,
-      "offset_y": 40,
+      "offset_y": 50.5,
       "keep": true
     },
     "scatter2d.Placed": {

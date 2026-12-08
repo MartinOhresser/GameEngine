@@ -29,10 +29,12 @@
     },
     {
       "name": "Absorbable",
-      "description": "A well can swallow the entity once its radius is at least mass (a pebble goes at once, a boulder needs a bigger well).",
+      "description": "A well can swallow the entity once its radius is at least mass (a pebble goes at once, a boulder needs a bigger well). With toughness (seconds), it is eaten bit by bit: eaten grows from 0 to 1 over toughness seconds while it is in the heart of a well that can swallow it, stays where it is when it leaves it, and the entity is swallowed only at 1 (a trunk bitten through, a wall worn down; a picture can follow eaten). 0: at once.",
       "replicable": true,
       "fields": [
-        { "name": "mass", "type": "f32", "default": 0 }
+        { "name": "mass", "type": "f32", "default": 0 },
+        { "name": "toughness", "type": "f32", "default": 0 },
+        { "name": "eaten", "type": "f32", "default": 0 }
       ]
     }
   ],

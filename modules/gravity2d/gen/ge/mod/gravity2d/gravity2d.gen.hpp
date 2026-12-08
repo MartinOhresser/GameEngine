@@ -49,9 +49,38 @@ struct Well {
     [[nodiscard]] friend bool operator==(const Well&, const Well&) = default;
 };
 
+/// Falls over once nothing holds it: as soon as it is free (no transform2d.Attach, or the Owner its Attach follows is gone), its transform2d.Rotation turns toward side (1: clockwise, its top to the right; -1: to the left; 0: away from the entity that answers to away_from, a tag.Tag, when it is set and found: a tree falls away from whoever cut it; else either, by chance), slowly at first and faster and faster as it leans, accel degrees a second each second at the start and more as it leans further (a felled tree, a statue knocked over, a domino); it turns around its Position (give its picture a pivot at its foot). At rest degrees it lands: it is thrown back up a little, bounce of its speed, falls again, and lies there once a bounce is too slow (lying). It needs a Rotation. The module keeps turning (degrees a second), falling and lying, and writes the side it chose.
+struct Topple {
+    std::int32_t side = 0;
+    std::uint32_t away_from = 4294967295U;
+    float accel = 240.0F;
+    float rest = 85.0F;
+    float bounce = 0.25F;
+    float turning = 0.0F;
+    bool falling = false;
+    bool lying = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(side);
+        hasher.add(away_from);
+        hasher.add(accel);
+        hasher.add(rest);
+        hasher.add(bounce);
+        hasher.add(turning);
+        hasher.add(falling);
+        hasher.add(lying);
+    }
+
+    [[nodiscard]] friend bool operator==(const Topple&, const Topple&) = default;
+};
+
 /// Speeds up the Velocity of every Gravity entity by its gravity (or the pull of its Well) times the tick duration (and the transform2d speed_scale and WorldSpeed, and the entity's own transform2d.SpeedScale), then applies the terminal speed, and turns the Rotation of those that orient. Runs before transform2d.integrate, so a body that was thrown moves the very tick it is thrown.
 /// Runs in FixedUpdate.
 void pull(::ge::ecs::World& world);
+
+/// Turns every free Topple toward its side, faster as it leans, bounces it where it lands and lays it there.
+/// Runs in FixedUpdate.
+void topple(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

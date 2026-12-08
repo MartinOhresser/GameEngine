@@ -93,6 +93,22 @@ TEST_CASE("terrain2d: a flat ground is solid below its surface, and a body lands
     CHECK(app.world().get<transform2d::Velocity>(hero)->y == 0.0F);
 }
 
+TEST_CASE("terrain2d: a bouncing body bounces on the ground, lower each time, then rests") {
+    ge::app::App app = game();
+    static_cast<void>(ground(app)); // its top at y 128
+    const ge::ecs::Entity ball = body(app, 100.0F, 40.0F);
+    app.world().get<collision2d::Body>(ball)->bounce = 0.5F;
+    bool thrown_back = false;
+    for (int frame = 0; frame < 60; frame += 1) {
+        app.run_frames(1);
+        thrown_back = thrown_back || app.world().get<transform2d::Velocity>(ball)->y < -100.0F;
+    }
+    CHECK(thrown_back);
+    app.run_frames(120);
+    CHECK(near(app.world().get<transform2d::Position>(ball)->y, 118.0F)); // at rest on it
+    CHECK(app.world().get<transform2d::Velocity>(ball)->y == 0.0F);
+}
+
 TEST_CASE("terrain2d: a wall stops a walking body, a low step is climbed") {
     ge::app::App app = game();
     ground(app);

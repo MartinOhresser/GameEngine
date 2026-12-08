@@ -1,6 +1,7 @@
 #include "ge/app/fields.hpp"
 #include "ge/mod/bind/bind.gen.hpp"
 #include "ge/mod/tag/find.hpp"
+#include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -21,8 +22,13 @@ const app::FieldEntry* field_of(const app::FieldTable* table, std::uint32_t inde
     return entry.component == nullptr ? nullptr : &entry;
 }
 
-/// This entity, or the one that answers to the tag.
-ecs::Entity holder(const tag::Tagged& tags, ecs::Entity self, std::uint32_t name) {
+/// This entity, the one that answers to the tag, or (owner) the one it belongs to.
+ecs::Entity holder(const ecs::World& world, const tag::Tagged& tags, ecs::Entity self,
+                   std::uint32_t name, bool owner) {
+    if (owner) {
+        const auto* owned = world.get<transform2d::Owner>(self);
+        return owned == nullptr ? ecs::Entity{} : ecs::Entity::from_link(owned->entity);
+    }
     return name == none ? self : tags.find(name);
 }
 
@@ -44,8 +50,8 @@ void follow(ecs::World& world) {
     world.each<const Bind>([&](ecs::Entity entity, const Bind& bind) {
         const app::FieldEntry* source = field_of(table, bind.source);
         const app::FieldEntry* target = field_of(table, bind.target);
-        const ecs::Entity from = holder(tags, entity, bind.from);
-        const ecs::Entity onto = holder(tags, entity, bind.onto);
+        const ecs::Entity from = holder(world, tags, entity, bind.from, bind.from_owner);
+        const ecs::Entity onto = holder(world, tags, entity, bind.onto, bind.onto_owner);
         if (source == nullptr || target == nullptr || source->component->read == nullptr ||
             target->component->write == nullptr || !world.is_alive(from) || !world.is_alive(onto)) {
             return;

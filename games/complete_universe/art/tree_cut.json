@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "tree_cut",
+  "image": "tree_cut.png",
+  "cell_width": 96,
+  "cell_height": 48,
+  "filter": "linear"
+}

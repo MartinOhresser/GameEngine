@@ -84,6 +84,39 @@ TEST_CASE("bind: without tags it works on its own entity; a missing one writes n
     CHECK(app.world().get<transform2d::Velocity>(self)->x == 3.0F);
 }
 
+TEST_CASE("bind: from_owner and onto_owner reach the entity it belongs to") {
+    ge::app::App app = game();
+    const ge::ecs::Entity owner = app.world().spawn();
+    CHECK(app.world().insert(owner, transform2d::Position{0.25F, 0.0F}));
+    CHECK(app.world().insert(owner, transform2d::Velocity{}));
+    const ge::ecs::Entity part = app.world().spawn();
+    CHECK(app.world().insert(part, transform2d::Position{}));
+    CHECK(app.world().insert(part, transform2d::Owner{owner.to_link()}));
+    bind::Bind shown;
+    shown.source = field_index(app, "transform2d.Position.x");
+    shown.target = field_index(app, "transform2d.Position.y");
+    shown.out_high = 100.0F;
+    shown.from_owner = true;
+    CHECK(app.world().insert(part, shown));
+    bind::Bind back; // the part's x written into its owner's speed
+    back.source = field_index(app, "transform2d.Position.y");
+    back.target = field_index(app, "transform2d.Velocity.x");
+    back.high = 100.0F;
+    back.out_high = 2.0F;
+    back.onto_owner = true;
+    const ge::ecs::Entity other = app.world().spawn();
+    CHECK(app.world().insert(other, transform2d::Position{0.0F, 50.0F}));
+    CHECK(app.world().insert(other, transform2d::Owner{owner.to_link()}));
+    CHECK(app.world().insert(other, back));
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Position>(part)->y, 25.0F));
+    CHECK(near(app.world().get<transform2d::Velocity>(owner)->x, 1.0F));
+    app.world().despawn(owner); // gone: nothing written
+    app.world().get<transform2d::Position>(part)->y = 3.0F;
+    app.run_frames(1);
+    CHECK(app.world().get<transform2d::Position>(part)->y == 3.0F);
+}
+
 TEST_CASE("bind: with absolute the source counts without its sign") {
     ge::app::App app = game();
     const ge::ecs::Entity walker = app.world().spawn();

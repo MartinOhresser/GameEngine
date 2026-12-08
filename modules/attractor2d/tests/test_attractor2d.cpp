@@ -110,6 +110,31 @@ TEST_CASE("attractor2d: what reaches the heart is swallowed and turned into the 
     CHECK(amount(app, coals) == 0.0F);
 }
 
+TEST_CASE("attractor2d: a tough thing is eaten bit by bit, and swallowed once all eaten") {
+    ge::app::App app = game();
+    app.set_tick_rate(10); // a tick lasts 0.1 s
+    attractor2d::Attractor made;
+    made.start_radius = 30.0F;
+    made.grow = 0.0F;
+    made.max_radius = 30.0F;
+    const ge::ecs::Entity hole = well(app, made);
+    const ge::ecs::Entity trunk = thing(app, 5.0F, 1U, 5.0F, stone, 1.0F);
+    app.world().get<attractor2d::Absorbable>(trunk)->toughness = 0.5F; // five ticks
+    app.world().get<transform2d::Velocity>(trunk)->x = 0.0F;
+    CHECK(app.world().insert(trunk, transform2d::Disabled{})); // not pulled: it stays put
+    app.run_frames(2);
+    CHECK(app.world().is_alive(trunk));
+    CHECK(std::abs(app.world().get<attractor2d::Absorbable>(trunk)->eaten - 0.4F) < 0.01F);
+    // The well stops: what was eaten stays eaten.
+    CHECK(app.world().insert(hole, transform2d::Disabled{}));
+    app.run_frames(2);
+    CHECK(std::abs(app.world().get<attractor2d::Absorbable>(trunk)->eaten - 0.4F) < 0.01F);
+    CHECK(app.world().remove<transform2d::Disabled>(hole));
+    app.world().get<attractor2d::Attractor>(hole)->radius = 30.0F;
+    app.run_frames(4); // three ticks to eat the rest, give or take a rounding
+    CHECK(!app.world().is_alive(trunk));
+}
+
 TEST_CASE("attractor2d: a deferred well gives each kind its own, once it stops") {
     ge::app::App app = game();
     const ge::ecs::Entity stones = stock(app, stone);
