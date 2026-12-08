@@ -2664,6 +2664,149 @@
                 },
                 "additionalProperties": false
               },
+              "plant2d.Plant": {
+                "type": "object",
+                "properties": {
+                  "seed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "spread": {
+                    "type": "number"
+                  },
+                  "girth": {
+                    "type": "number"
+                  },
+                  "big_chance": {
+                    "type": "number"
+                  },
+                  "big_size": {
+                    "type": "number"
+                  },
+                  "big_girth": {
+                    "type": "number"
+                  },
+                  "lean": {
+                    "type": "number"
+                  },
+                  "curve": {
+                    "type": "number"
+                  },
+                  "stem": {
+                    "type": "number"
+                  },
+                  "taper": {
+                    "type": "number"
+                  },
+                  "limbs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "limb_from": {
+                    "type": "number"
+                  },
+                  "limb_angle": {
+                    "type": "number"
+                  },
+                  "limb_length": {
+                    "type": "number"
+                  },
+                  "limb_shrink": {
+                    "type": "number"
+                  },
+                  "crown": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "crown_spread": {
+                    "type": "number"
+                  },
+                  "crown_length": {
+                    "type": "number"
+                  },
+                  "limb_width": {
+                    "type": "number"
+                  },
+                  "droop": {
+                    "type": "number"
+                  },
+                  "wiggle": {
+                    "type": "number"
+                  },
+                  "forks": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "fork_angle": {
+                    "type": "number"
+                  },
+                  "fork_length": {
+                    "type": "number"
+                  },
+                  "leaves": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "leaf_size": {
+                    "type": "number"
+                  },
+                  "leaflets": {
+                    "type": "number"
+                  },
+                  "twigs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "roots": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "root_length": {
+                    "type": "number"
+                  },
+                  "pixels": {
+                    "type": "number"
+                  },
+                  "shade": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "rim": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "grain": {
+                    "type": "number"
+                  },
+                  "width": {
+                    "type": "number"
+                  },
+                  "tall": {
+                    "type": "number"
+                  },
+                  "big": {
+                    "type": "boolean"
+                  },
+                  "grown": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
               "postfx.Effects": {
                 "type": "object",
                 "properties": {

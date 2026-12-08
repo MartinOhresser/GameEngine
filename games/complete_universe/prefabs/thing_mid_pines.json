@@ -29,6 +29,33 @@
     },
     "scatter2d.Placed": {
       "room": 90.0
+    },
+    "plant2d.Plant": {
+      "stem": 1.0,
+      "taper": 0.15,
+      "lean": 2,
+      "crown": 0,
+      "limbs": 30,
+      "limb_from": 0.2,
+      "limb_angle": 100,
+      "limb_length": 0.32,
+      "limb_shrink": 0.92,
+      "limb_width": 2.0,
+      "droop": 22,
+      "forks": 0,
+      "wiggle": 4,
+      "leaves": 0,
+      "leaflets": 0.26,
+      "twigs": 0,
+      "roots": 5,
+      "big_chance": 0.07,
+      "big_size": 1.45,
+      "big_girth": 2.4,
+      "height": 175.0,
+      "girth": 5.2,
+      "pixels": 1.0,
+      "shade": 64,
+      "rim": 40
     }
   }
 }

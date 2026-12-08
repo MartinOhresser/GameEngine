@@ -1,6 +1,7 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/render.hpp"
 #include "ge/mod/sprite2d/layered.hpp"
+#include "ge/mod/sprite2d/made.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/transform2d/drawn.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -336,13 +337,26 @@ void draw(ecs::World& world) {
         return;
     }
     std::vector<Queued> queue;
+    const auto* made = world.resource<MadePictures>();
     world.each<const Sprite, const transform2d::Position>(
         [&](ecs::Entity entity, const Sprite& sprite, const transform2d::Position& position) {
-            if (!world.has<transform2d::Hidden>(entity)) {
-                queue.push_back({sprite.layer, sprite_command(world, entity, sprite,
-                                                              transform2d::drawn_position(
-                                                                  world, entity, position))});
+            if (world.has<transform2d::Hidden>(entity)) {
+                return;
             }
+            app::DrawCommand command = sprite_command(
+                world, entity, sprite, transform2d::drawn_position(world, entity, position));
+            // A picture made for it while the game runs, in place of its atlas (0: not yet).
+            if (made != nullptr) {
+                if (const auto picture = made->of_entity.find(entity.to_link());
+                    picture != made->of_entity.end()) {
+                    if (picture->second == 0) {
+                        return;
+                    }
+                    command.atlas = picture->second;
+                    command.frame = 0U;
+                }
+            }
+            queue.push_back({sprite.layer, std::move(command)});
         });
     // What other modules asked to draw among the sprites, after the sprites of its layer.
     if (auto* layered = world.resource<LayeredDraws>(); layered != nullptr) {

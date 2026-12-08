@@ -62,6 +62,7 @@
           "patrol2d",
           "phase",
           "pickup",
+          "plant2d",
           "postfx",
           "progress",
           "records",
@@ -302,6 +303,11 @@
           "additionalProperties": false
         },
         "pickup": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "plant2d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

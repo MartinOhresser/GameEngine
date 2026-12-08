@@ -165,7 +165,9 @@ TEST_CASE("gravity2d: a Topple held stands; let go, it falls over faster and fas
     CHECK(app.world().insert(tree, transform2d::Position{}));
     CHECK(app.world().insert(tree, transform2d::Rotation{}));
     CHECK(app.world().insert(tree, transform2d::Owner{stump.to_link()}));
-    CHECK(app.world().insert(tree, transform2d::Attach{}));
+    transform2d::Attach stays; // (it outlives what holds it up)
+    stays.despawn_with_owner = false;
+    CHECK(app.world().insert(tree, stays));
     gravity2d::Topple falls;
     falls.side = -1;
     CHECK(app.world().insert(tree, falls));
