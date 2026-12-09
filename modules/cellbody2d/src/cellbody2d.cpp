@@ -8,6 +8,7 @@
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
+#include "ge/mod/transform2d/drawn.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
@@ -62,9 +63,65 @@ Frame frame_of(const ecs::World& world, ecs::Entity entity, const transform2d::P
     return {at.x, at.y, std::cos(angle), std::sin(angle)};
 }
 
-/// A part of a grid: its cells (indices), the box around them, whether it holds.
+/// The nodes of a grid: each cell once for each group it belongs to (without groups, once, in
+/// group 0, which holds to every other).
+struct Nodes {
+    std::vector<std::uint32_t> own_first; ///< (Without groups: made here.)
+    std::vector<std::uint16_t> own_group;
+    const std::vector<std::uint32_t>* first_of = nullptr; ///< By cell: its first node (one more
+                                                          ///< than the cells).
+    const std::vector<std::uint16_t>* group_of = nullptr; ///< By node.
+    std::vector<int> cell;                                ///< By node.
+
+    [[nodiscard]] const std::vector<std::uint32_t>& first() const { return *first_of; }
+    [[nodiscard]] const std::vector<std::uint16_t>& group() const { return *group_of; }
+};
+
+/// The nodes of a grid (they read its groups: valid while it is not changed).
+void nodes_of(const Grid& grid, Nodes& nodes) {
+    if (grid.grouped()) {
+        nodes.first_of = &grid.first;
+        nodes.group_of = &grid.members;
+    } else {
+        nodes.own_first.resize(grid.cells.size() + 1U);
+        for (std::size_t i = 0; i < nodes.own_first.size(); i += 1U) {
+            nodes.own_first[i] = static_cast<std::uint32_t>(i);
+        }
+        nodes.own_group.assign(grid.cells.size(), 0U);
+        nodes.first_of = &nodes.own_first;
+        nodes.group_of = &nodes.own_group;
+    }
+    const auto& first = nodes.first();
+    nodes.cell.resize(nodes.group().size());
+    for (std::size_t c = 0; c + 1U < first.size(); c += 1U) {
+        for (std::uint32_t n = first[c]; n < first[c + 1U]; n += 1U) {
+            nodes.cell[n] = static_cast<int>(c);
+        }
+    }
+}
+
+/// Whether the cell at `at` is where group `child` joins its parent.
+bool in_joint(const Grid& grid, std::uint16_t child, int at) {
+    const Group& group = grid.groups[child];
+    const int dc = (at % grid.columns) - group.column;
+    const int dr = (at / grid.columns) - group.row;
+    return (dc * dc) + (dr * dr) <= group.reach * group.reach;
+}
+
+/// Whether a node of group a in cell ca and one of group b in cell cb (the same cell or side by
+/// side) hold each other.
+bool hold(const Grid& grid, std::uint16_t a, int ca, std::uint16_t b, int cb) {
+    if (a == b || a == 0U || b == 0U) {
+        return true;
+    }
+    const auto count = grid.groups.size();
+    return (a < count && grid.groups[a].parent == b && in_joint(grid, a, ca)) ||
+           (b < count && grid.groups[b].parent == a && in_joint(grid, b, cb));
+}
+
+/// A part of a grid: its nodes, the box around their cells, whether it holds.
 struct Part {
-    std::vector<int> cells;
+    std::vector<int> nodes;
     int first_column = 0;
     int last_column = 0;
     int first_row = 0;
@@ -72,15 +129,26 @@ struct Part {
     bool holds = false;
 };
 
-/// The parts of a grid whose cells touch side by side (anchored: those with a cell under its
-/// anchor hold).
-std::vector<Part> parts_of(const Grid& grid, bool anchored) {
+/// The parts of a grid whose nodes hold each other (anchored: those with a cell under its anchor
+/// hold).
+std::vector<Part> parts_of(const Grid& grid, const Nodes& nodes, bool anchored) {
     std::vector<Part> parts;
-    std::vector<int> label(grid.cells.size(), -1);
+    std::vector<int> label(nodes.group().size(), -1);
     std::vector<int> stack;
     const int first_held = static_cast<int>(std::ceil(((grid.anchor - grid.top) / grid.cell) - 0.5F));
-    for (int start = 0; start < static_cast<int>(grid.cells.size()); start += 1) {
-        if (grid.cells[static_cast<std::size_t>(start)] == Cell::empty ||
+    const auto reach = [&](int from, int to_cell, int id) {
+        for (std::uint32_t m = nodes.first()[static_cast<std::size_t>(to_cell)];
+             m < nodes.first()[static_cast<std::size_t>(to_cell) + 1U]; m += 1U) {
+            if (label[m] < 0 && static_cast<int>(m) != from &&
+                hold(grid, nodes.group()[static_cast<std::size_t>(from)], nodes.cell[static_cast<std::size_t>(from)],
+                     nodes.group()[m], to_cell)) {
+                label[m] = id;
+                stack.push_back(static_cast<int>(m));
+            }
+        }
+    };
+    for (int start = 0; start < static_cast<int>(nodes.group().size()); start += 1) {
+        if (grid.cells[static_cast<std::size_t>(nodes.cell[static_cast<std::size_t>(start)])] == Cell::empty ||
             label[static_cast<std::size_t>(start)] >= 0) {
             continue;
         }
@@ -93,14 +161,16 @@ std::vector<Part> parts_of(const Grid& grid, bool anchored) {
         while (!stack.empty()) {
             const int at = stack.back();
             stack.pop_back();
-            part.cells.push_back(at);
-            const int column = at % grid.columns;
-            const int row = at / grid.columns;
+            part.nodes.push_back(at);
+            const int cell = nodes.cell[static_cast<std::size_t>(at)];
+            const int column = cell % grid.columns;
+            const int row = cell / grid.columns;
             part.first_column = std::min(part.first_column, column);
             part.last_column = std::max(part.last_column, column);
             part.first_row = std::min(part.first_row, row);
             part.last_row = std::max(part.last_row, row);
             part.holds = part.holds || (anchored && row >= first_held);
+            reach(at, cell, id); // (the other groups of its cell)
             for (const auto& [dc, dr] : {std::pair{1, 0}, std::pair{-1, 0}, std::pair{0, 1},
                                          std::pair{0, -1}}) {
                 const int c = column + dc;
@@ -109,10 +179,8 @@ std::vector<Part> parts_of(const Grid& grid, bool anchored) {
                     continue;
                 }
                 const int next = (r * grid.columns) + c;
-                if (grid.cells[static_cast<std::size_t>(next)] != Cell::empty &&
-                    label[static_cast<std::size_t>(next)] < 0) {
-                    label[static_cast<std::size_t>(next)] = id;
-                    stack.push_back(next);
+                if (grid.cells[static_cast<std::size_t>(next)] != Cell::empty) {
+                    reach(at, next, id);
                 }
             }
         }
@@ -121,36 +189,83 @@ std::vector<Part> parts_of(const Grid& grid, bool anchored) {
     return parts;
 }
 
-/// A part cut out of its grid into one of its own, centred on its middle (its picture too).
-Grid cut(const Grid& from, const Part& part) {
+/// The cells of a grid with only the nodes given (by node: kept or not), in a box of it: from
+/// (first_column, first_row), columns by rows. Groups and picture go with them.
+Grid keep(const Grid& from, const Nodes& nodes, const std::vector<char>& kept, int first_column,
+          int first_row, int columns, int rows) {
     Grid grid;
-    grid.columns = part.last_column - part.first_column + 1;
-    grid.rows = part.last_row - part.first_row + 1;
+    grid.columns = columns;
+    grid.rows = rows;
     grid.cell = from.cell;
-    grid.left = -static_cast<float>(grid.columns) * grid.cell * 0.5F;
-    grid.top = -static_cast<float>(grid.rows) * grid.cell * 0.5F;
-    grid.anchor = 1e30F;
-    grid.cells.assign(static_cast<std::size_t>(grid.columns) * static_cast<std::size_t>(grid.rows),
-                      Cell::empty);
-    for (const int at : part.cells) {
-        const int column = (at % from.columns) - part.first_column;
-        const int row = (at / from.columns) - part.first_row;
-        grid.cells[static_cast<std::size_t>((row * grid.columns) + column)] =
-            from.cells[static_cast<std::size_t>(at)];
+    grid.left = from.left + (static_cast<float>(first_column) * from.cell);
+    grid.top = from.top + (static_cast<float>(first_row) * from.cell);
+    grid.anchor = from.anchor - (static_cast<float>(first_row) * from.cell);
+    grid.changed = from.changed;
+    const auto size = static_cast<std::size_t>(columns) * static_cast<std::size_t>(rows);
+    grid.cells.assign(size, Cell::empty);
+    const bool grouped = from.grouped();
+    std::vector<std::uint32_t> count(grouped ? size + 1U : 0U, 0U);
+    const auto local = [&](int cell) {
+        return (((cell / from.columns) - first_row) * columns) + ((cell % from.columns) - first_column);
+    };
+    for (std::size_t n = 0; n < kept.size(); n += 1U) {
+        if (kept[n] == 0) {
+            continue;
+        }
+        const int cell = nodes.cell[n];
+        const auto at = static_cast<std::size_t>(local(cell));
+        grid.cells[at] = from.cells[static_cast<std::size_t>(cell)];
+        if (grouped) {
+            count[at + 1U] += 1U;
+        }
+    }
+    if (grouped) {
+        for (std::size_t i = 1; i < count.size(); i += 1U) {
+            count[i] += count[i - 1U];
+        }
+        grid.first = count;
+        grid.members.resize(count.back());
+        for (std::size_t n = 0; n < kept.size(); n += 1U) {
+            if (kept[n] != 0) {
+                const auto at = static_cast<std::size_t>(local(nodes.cell[n]));
+                grid.members[count[at]] = nodes.group()[n];
+                count[at] += 1U;
+            }
+        }
+        grid.groups = from.groups;
+        for (Group& group : grid.groups) {
+            group.column -= first_column;
+            group.row -= first_row;
+        }
     }
     if (!from.pixels.empty()) {
         grid.detail = from.detail;
-        const int width = grid.columns * grid.detail;
-        const int height = grid.rows * grid.detail;
+        const int width = columns * grid.detail;
+        const int height = rows * grid.detail;
         const int from_width = from.columns * from.detail;
         grid.pixels.resize(static_cast<std::size_t>(width) * static_cast<std::size_t>(height));
         for (int y = 0; y < height; y += 1) {
             const auto source = static_cast<std::size_t>(
-                (((part.first_row * from.detail) + y) * from_width) + (part.first_column * from.detail));
+                (((first_row * from.detail) + y) * from_width) + (first_column * from.detail));
             std::copy_n(from.pixels.begin() + static_cast<std::ptrdiff_t>(source), width,
                         grid.pixels.begin() + static_cast<std::ptrdiff_t>(y * width));
         }
     }
+    return grid;
+}
+
+/// A part cut out of its grid into one of its own, centred on its middle (its picture too).
+Grid cut(const Grid& from, const Nodes& nodes, const Part& part) {
+    std::vector<char> kept(nodes.group().size(), 0);
+    for (const int n : part.nodes) {
+        kept[static_cast<std::size_t>(n)] = 1;
+    }
+    Grid grid = keep(from, nodes, kept, part.first_column, part.first_row,
+                     part.last_column - part.first_column + 1, part.last_row - part.first_row + 1);
+    grid.left = -static_cast<float>(grid.columns) * grid.cell * 0.5F;
+    grid.top = -static_cast<float>(grid.rows) * grid.cell * 0.5F;
+    grid.anchor = 1e30F;
+    grid.changed = 1U;
     return grid;
 }
 
@@ -217,7 +332,16 @@ float crumble(Grid& grid, const Body& body, int first_column, int last_column, i
 
 /// Digs the cells of a grid within radius of (x, y) (its frame), and what it leaves hanging by a
 /// thread (Body::crumble): the weight dug.
-float dig(Grid& grid, const Body& body, float x, float y, float radius) {
+/// The box of cells a body was dug in this tick (and what it took around them).
+struct DugBox {
+    float carver_x = 0.0F; ///< (The x of the last carver that dug it.)
+    int first_column = 1 << 30;
+    int last_column = -1;
+    int first_row = 1 << 30;
+    int last_row = -1;
+};
+
+float dig(Grid& grid, const Body& body, float x, float y, float radius, DugBox& box) {
     const auto column_of = [&grid](float at) {
         return static_cast<int>(std::floor((at - grid.left) / grid.cell));
     };
@@ -245,6 +369,13 @@ float dig(Grid& grid, const Body& body, float x, float y, float radius) {
     if (weight > 0.0F && body.crumble > 0U) {
         weight += crumble(grid, body, first_column, last_column, first_row, last_row,
                           static_cast<int>(body.crumble));
+    }
+    if (weight > 0.0F) {
+        const int around = static_cast<int>(body.crumble);
+        box.first_column = std::min(box.first_column, first_column - around);
+        box.last_column = std::max(box.last_column, last_column + around);
+        box.first_row = std::min(box.first_row, first_row - around);
+        box.last_row = std::max(box.last_row, last_row + around);
     }
     return weight;
 }
@@ -308,18 +439,122 @@ struct PieceFields {
     std::uint32_t vx = none;
     std::uint32_t vy = none;
     std::uint32_t angle = none;
+    std::uint32_t width = none;
+    std::uint32_t height = none;
+    std::uint32_t pivot_x = none;
+    std::uint32_t pivot_y = none;
 };
+
+/// Moved by (dx, dy) at once (kept in the middle of its cells): drawn so between two ticks too,
+/// not slid there.
+void moved(ecs::World& world, ecs::Entity entity, float dx, float dy) {
+    auto* trail = world.resource<transform2d::Trail>();
+    if (trail == nullptr) {
+        return;
+    }
+    for (transform2d::PositionsAt* at : {&trail->latest, &trail->older}) {
+        if (entity.index() < at->entries.size()) {
+            auto& entry = at->entries[entity.index()];
+            if (entry.present && entry.generation == entity.generation()) {
+                entry.position.x += dx;
+                entry.position.y += dy;
+            }
+        }
+    }
+}
+
+/// Whether a dig left an anchored body whole: what was around the cells it took (in `box`) still
+/// holds together nearby, and it did not reach under the anchor. Then nothing came away, and the
+/// whole body need not be looked through.
+bool still_whole(const Grid& grid, const Nodes& nodes, const DugBox& box) {
+    constexpr int margin = 16; // cells: how far round the dig it may hold together
+    const int first_held =
+        static_cast<int>(std::ceil(((grid.anchor - grid.top) / grid.cell) - 0.5F));
+    if (box.last_row + 1 >= first_held) {
+        return false;
+    }
+    const int c0 = std::max(box.first_column - margin, 0);
+    const int c1 = std::min(box.last_column + margin, grid.columns - 1);
+    const int r0 = std::max(box.first_row - margin, 0);
+    const int r1 = std::min(box.last_row + margin, grid.rows - 1);
+    const int width = c1 - c0 + 1;
+    const int height = r1 - r0 + 1;
+    if (width <= 0 || height <= 0) {
+        return true;
+    }
+    // The nodes of the window, by their place in it.
+    const auto& first = nodes.first();
+    const auto& group = nodes.group();
+    std::map<std::uint32_t, char> seen; // node: reached
+    std::vector<std::uint32_t> edge;    // (the nodes next to what was taken)
+    for (int row = std::max(box.first_row - 1, r0); row <= std::min(box.last_row + 1, r1); row += 1) {
+        for (int column = std::max(box.first_column - 1, c0);
+             column <= std::min(box.last_column + 1, c1); column += 1) {
+            const int at = (row * grid.columns) + column;
+            if (grid.cells[static_cast<std::size_t>(at)] == Cell::empty) {
+                continue;
+            }
+            for (std::uint32_t n = first[static_cast<std::size_t>(at)];
+                 n < first[static_cast<std::size_t>(at) + 1U]; n += 1U) {
+                edge.push_back(n);
+            }
+        }
+    }
+    if (edge.size() <= 1U) {
+        return true;
+    }
+    std::vector<std::uint32_t> stack{edge.front()};
+    seen[edge.front()] = 1;
+    while (!stack.empty()) {
+        const std::uint32_t n = stack.back();
+        stack.pop_back();
+        const int cell = nodes.cell[n];
+        const int column = cell % grid.columns;
+        const int row = cell / grid.columns;
+        const auto visit = [&](int to) {
+            for (std::uint32_t m = first[static_cast<std::size_t>(to)];
+                 m < first[static_cast<std::size_t>(to) + 1U]; m += 1U) {
+                if (m != n && !seen.contains(m) && hold(grid, group[n], cell, group[m], to)) {
+                    seen[m] = 1;
+                    stack.push_back(m);
+                }
+            }
+        };
+        visit(cell);
+        for (const auto& [dc, dr] : {std::pair{1, 0}, std::pair{-1, 0}, std::pair{0, 1},
+                                     std::pair{0, -1}}) {
+            const int c = column + dc;
+            const int r = row + dr;
+            if (c < c0 || r < r0 || c > c1 || r > r1) {
+                continue;
+            }
+            const int next = (r * grid.columns) + c;
+            if (grid.cells[static_cast<std::size_t>(next)] != Cell::empty) {
+                visit(next);
+            }
+        }
+    }
+    return std::ranges::all_of(edge, [&seen](std::uint32_t n) { return seen.contains(n); });
+}
 
 /// Splits a dug body: what still holds (or its biggest part) stays, the rest comes away.
 void split(ecs::World& world, ecs::Entity entity, Body& body, Grid& grid, const PieceFields& fields,
-           float carver_x, std::vector<ecs::Entity>& gone) {
-    std::vector<Part> parts = parts_of(grid, body.anchored);
+           const DugBox& box, std::vector<ecs::Entity>& gone) {
+    const float carver_x = box.carver_x;
+    Nodes nodes;
+    nodes_of(grid, nodes);
+    if (body.anchored && still_whole(grid, nodes, box)) {
+        grid.changed += 1U;
+        fit(world, entity, body, grid);
+        return;
+    }
+    std::vector<Part> parts = parts_of(grid, nodes, body.anchored);
     if (!body.anchored && !parts.empty()) {
         const auto biggest = std::max_element(parts.begin(), parts.end(), [](const Part& a, const Part& b) {
-            return a.cells.size() < b.cells.size();
+            return a.nodes.size() < b.nodes.size();
         });
         // (A piece left with only crumbs is gone.)
-        biggest->holds = biggest->cells.size() >= body.crumbs;
+        biggest->holds = biggest->nodes.size() >= body.crumbs;
     }
     auto* position = world.get<transform2d::Position>(entity);
     const Frame frame = frame_of(world, entity, *position);
@@ -334,41 +569,52 @@ void split(ecs::World& world, ecs::Entity entity, Body& body, Grid& grid, const 
         const auto* there = from.is_null() ? nullptr : world.get<transform2d::Position>(from);
         from_x = there != nullptr ? there->x : carver_x;
     }
+    std::vector<char> kept(nodes.group().size(), 0);
     for (const Part& part : parts) {
         if (part.holds) {
+            for (const int n : part.nodes) {
+                kept[static_cast<std::size_t>(n)] = 1;
+            }
             continue;
         }
-        if (part.cells.size() >= body.crumbs && body.piece != none && requests != nullptr) {
-            const auto [x, y] = middle_of(grid, part);
-            const auto [wx, wy] = frame.to_world(x, y);
-            const std::uint32_t ticket = all.next_ticket;
-            all.next_ticket += 1U;
-            all.waiting.emplace(ticket, cut(grid, part));
-            std::vector<std::pair<std::uint32_t, double>> set{{fields.ticket, ticket}};
-            // (Pushed away from what dug it off: a felled tree falls away from the axe.)
-            const float kick = wx >= from_x ? body.kick : -body.kick;
-            set.emplace_back(fields.vx, (velocity != nullptr ? velocity->x : 0.0F) + kick);
-            set.emplace_back(fields.vy, velocity != nullptr ? velocity->y : 0.0F);
-            if (turn != nullptr) {
-                set.emplace_back(fields.angle, turn->angle);
-            }
-            requests->spawn_with(body.piece, wx, wy, std::move(set));
+        if (part.nodes.size() < body.crumbs || body.piece == none || requests == nullptr) {
+            continue;
         }
-        for (const int at : part.cells) {
-            grid.cells[static_cast<std::size_t>(at)] = Cell::empty;
+        const auto [x, y] = middle_of(grid, part);
+        const auto [wx, wy] = frame.to_world(x, y);
+        const std::uint32_t ticket = all.next_ticket;
+        all.next_ticket += 1U;
+        Grid piece = cut(grid, nodes, part);
+        const float width = static_cast<float>(piece.columns) * piece.cell;
+        const float height = static_cast<float>(piece.rows) * piece.cell;
+        all.waiting.emplace(ticket, std::move(piece));
+        std::vector<std::pair<std::uint32_t, double>> set{{fields.ticket, ticket}};
+        // (Pushed away from what dug it off: a felled tree falls away from the axe.)
+        const float kick = wx >= from_x ? body.kick : -body.kick;
+        set.emplace_back(fields.vx, (velocity != nullptr ? velocity->x : 0.0F) + kick);
+        set.emplace_back(fields.vy, velocity != nullptr ? velocity->y : 0.0F);
+        if (turn != nullptr) {
+            set.emplace_back(fields.angle, turn->angle);
         }
+        // (Its sprite the size of its cells at once: never drawn as its prefab's picture.)
+        set.emplace_back(fields.width, width);
+        set.emplace_back(fields.height, height);
+        set.emplace_back(fields.pivot_x, 0.5);
+        set.emplace_back(fields.pivot_y, 0.5);
+        requests->spawn_with(body.piece, wx, wy, std::move(set));
     }
-    grid.changed += 1U;
-    const auto kept = std::find_if(parts.begin(), parts.end(), [](const Part& p) { return p.holds; });
-    if (kept == parts.end()) {
+    const auto held = std::find_if(parts.begin(), parts.end(), [](const Part& p) { return p.holds; });
+    if (held == parts.end()) {
         gone.push_back(entity);
         return;
     }
+    const std::uint32_t changed = grid.changed + 1U;
     if (!body.anchored) {
         // A piece is kept in the middle of its cells.
-        const auto [x, y] = middle_of(grid, *kept);
+        const auto [x, y] = middle_of(grid, *held);
         const auto [wx, wy] = frame.to_world(x, y);
-        grid = cut(grid, *kept);
+        grid = cut(grid, nodes, *held);
+        moved(world, entity, wx - position->x, wy - position->y);
         position->x = wx;
         position->y = wy;
         if (auto* sprite = world.get<sprite2d::Sprite>(entity); sprite != nullptr) {
@@ -377,7 +623,10 @@ void split(ecs::World& world, ecs::Entity entity, Body& body, Grid& grid, const 
             sprite->pivot_x = 0.5F;
             sprite->pivot_y = 0.5F;
         }
+    } else if (std::ranges::any_of(parts, [](const Part& p) { return !p.holds; })) {
+        grid = keep(grid, nodes, kept, 0, 0, grid.columns, grid.rows);
     }
+    grid.changed = changed;
     fit(world, entity, body, grid);
 }
 
@@ -461,7 +710,7 @@ void carve(ecs::World& world) {
                 targets.push_back({entity, frame_of(world, entity, at), body.layers});
             }
         });
-    std::map<std::uint64_t, float> dug; // (and the x of the last carver that dug it)
+    std::map<std::uint64_t, DugBox> dug;
     world.each<Carver, const transform2d::Position>(
         [&](ecs::Entity entity, Carver& carver, const transform2d::Position& at) {
             carver.last = 0.0F;
@@ -474,11 +723,12 @@ void carve(ecs::World& world) {
                 }
                 Grid& grid = all.of[target.entity.to_link()];
                 const auto [x, y] = target.frame.to_local(at.x, at.y);
+                DugBox& box = dug[target.entity.to_link()];
                 const float weight =
-                    dig(grid, *world.get<Body>(target.entity), x, y, carver.radius);
+                    dig(grid, *world.get<Body>(target.entity), x, y, carver.radius, box);
                 if (weight > 0.0F) {
                     carver.last += weight;
-                    dug[target.entity.to_link()] = at.x;
+                    box.carver_x = at.x;
                 }
             }
             carver.dug += carver.last;
@@ -486,11 +736,18 @@ void carve(ecs::World& world) {
     const PieceFields fields{field_index(world, "cellbody2d.Body.ticket"),
                              field_index(world, "transform2d.Velocity.x"),
                              field_index(world, "transform2d.Velocity.y"),
-                             field_index(world, "transform2d.Rotation.angle")};
+                             field_index(world, "transform2d.Rotation.angle"),
+                             field_index(world, "sprite2d.Sprite.width"),
+                             field_index(world, "sprite2d.Sprite.height"),
+                             field_index(world, "sprite2d.Sprite.pivot_x"),
+                             field_index(world, "sprite2d.Sprite.pivot_y")};
     std::vector<ecs::Entity> gone;
-    for (const auto& [link, carver_x] : dug) {
+    for (const auto& [link, box] : dug) {
+        if (box.last_column < 0) {
+            continue; // (in reach, nothing dug)
+        }
         const ecs::Entity entity = ecs::Entity::from_link(link);
-        split(world, entity, *world.get<Body>(entity), all.of[link], fields, carver_x, gone);
+        split(world, entity, *world.get<Body>(entity), all.of[link], fields, box, gone);
     }
     for (const ecs::Entity entity : gone) {
         all.of.erase(entity.to_link());

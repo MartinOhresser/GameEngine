@@ -21,7 +21,7 @@ float radians(float degrees) {
 }
 
 /// A limb to grow: where it starts, which way it goes (radians, y downwards), how long and wide.
-struct Limb {
+struct Sprout {
     float x = 0.0F;
     float y = 0.0F;
     float angle = 0.0F;
@@ -78,13 +78,18 @@ private:
     }
 
     void stroke(float x0, float y0, float w0, float x1, float y1, float w1, Matter matter) {
-        shape_.strokes.push_back(Stroke{x0, y0, w0, x1, y1, w1, matter});
+        shape_.strokes.push_back(Stroke{x0, y0, w0, x1, y1, w1, matter, limb_});
         const float r0 = w0 * 0.5F;
         const float r1 = w1 * 0.5F;
         shape_.left = std::min({shape_.left, x0 - r0, x1 - r1});
         shape_.right = std::max({shape_.right, x0 + r0, x1 + r1});
         shape_.top = std::min({shape_.top, y0 - r0, y1 - r1});
         shape_.bottom = std::max({shape_.bottom, y0 + r0, y1 + r1});
+    }
+
+    /// A tie from (x0, y0) to (x1, y1): not drawn, it holds leaves to their limb.
+    void tie(float x0, float y0, float x1, float y1) {
+        shape_.ties.push_back(Stroke{x0, y0, 0.0F, x1, y1, 0.0F, Matter::leaf, limb_});
     }
 
     /// Its height and girth: about the plant's, now and then a big one.
@@ -133,8 +138,19 @@ private:
                 a.width + ((b.width - a.width) * u), b.angle};
     }
 
-    /// A limb: a few bent strokes (its leaflets hanging from them), then its forks or its leaves.
-    void limb(const Limb& start, std::uint32_t depth, bool leafy) {
+    /// A limb: a few bent strokes (its leaflets hanging from them), then its forks or its leaves;
+    /// a limb of its own, joined to the one it grows out of where it starts.
+    void limb(const Sprout& start, std::uint32_t depth, bool leafy) {
+        const std::uint16_t parent = limb_;
+        if (shape_.limbs.size() < 0xFFFFU) {
+            limb_ = static_cast<std::uint16_t>(shape_.limbs.size());
+            shape_.limbs.push_back(Limb{parent, start.x, start.y, start.width});
+        }
+        grow_limb(start, depth, leafy);
+        limb_ = parent;
+    }
+
+    void grow_limb(const Sprout& start, std::uint32_t depth, bool leafy) {
         const int steps = plant_.droop != 0.0F || plant_.leaflets > 0.0F ? 8 : 4;
         const float toward = std::cos(start.angle) >= 0.0F ? 1.0F : -1.0F;
         const float bend = toward * radians(plant_.droop) / static_cast<float>(steps);
@@ -209,7 +225,9 @@ private:
             const float ly = cy + (std::sin(a) * d * 0.8F);
             const float lr = r * uniform(0.28F, 0.5F);
             stroke(lx, ly, 2.0F * lr, lx, ly, 2.0F * lr, Matter::foliage);
+            tie(cx, cy, lx, ly);
         }
+        tie(x, y, cx, cy);
         const std::uint32_t edge = about(plant_.edge_leaves, 0.7F);
         for (std::uint32_t leaf = 0; leaf < edge; leaf += 1U) {
             const float a = uniform(0.0F, 2.0F * pi);
@@ -222,6 +240,7 @@ private:
             const float dy = std::sin(tilt) * length;
             stroke(ex - (dx * 0.3F), ey - (dy * 0.3F), length * 0.55F, ex + dx, ey + dy,
                    length * 0.12F, Matter::leaf);
+            tie(cx, cy, ex, ey);
         }
     }
 
@@ -251,6 +270,7 @@ private:
             const float dx = std::cos(tilt) * r;
             const float dy = std::sin(tilt) * r;
             stroke(cx - dx, cy - dy, r * 1.2F, cx + dx, cy + dy, r * 0.5F, Matter::leaf);
+            tie(x, y, cx, cy);
         }
     }
 
@@ -356,6 +376,7 @@ private:
     float height_ = 0.0F;
     float girth_ = 0.0F;
     std::vector<StemPoint> stem_;
+    std::uint16_t limb_ = 1; ///< The limb its strokes go to now.
 };
 
 } // namespace

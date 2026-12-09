@@ -249,3 +249,98 @@ TEST_CASE("cellbody2d: with crumble, a dig takes what it leaves hanging by a thr
         CHECK((app.world().get<cellbody2d::Carver>(carver)->last > 4.0F) == (crumble != 0U));
     }
 }
+
+namespace {
+
+/// A stem (group 1) 2 cells wide, 20 tall, its foot under row 19; a limb (group 2, out of the
+/// stem) going right along row 8 from where it joins the stem, then up its right side and back
+/// along the top row, into the stem's top cell (which it shares with the stem).
+cellbody2d::Grid limbed() {
+    cellbody2d::Grid grid;
+    grid.columns = 20;
+    grid.rows = 20;
+    grid.cell = 2.0F;
+    grid.left = -20.0F;
+    grid.top = -38.0F;
+    grid.anchor = 0.0F;
+    grid.cells.assign(400U, Cell::empty);
+    std::vector<std::vector<std::uint16_t>> of(400U);
+    const auto put = [&](int column, int row, std::uint16_t group) {
+        const auto at = static_cast<std::size_t>((row * 20) + column);
+        grid.cells[at] = Cell::dense;
+        of[at].push_back(group);
+    };
+    for (int row = 0; row < 20; row += 1) {
+        put(9, row, 1U);
+        put(10, row, 1U);
+    }
+    for (int column = 11; column < 20; column += 1) {
+        put(column, 8, 2U);
+        put(column, 0, 2U);
+    }
+    for (int row = 1; row < 8; row += 1) {
+        put(19, row, 2U);
+    }
+    put(10, 0, 2U);
+    grid.first.push_back(0U);
+    for (const auto& groups : of) {
+        for (const std::uint16_t group : groups) {
+            grid.members.push_back(group);
+        }
+        grid.first.push_back(static_cast<std::uint32_t>(grid.members.size()));
+    }
+    grid.groups = {cellbody2d::Group{}, cellbody2d::Group{},
+                   cellbody2d::Group{1U, 11, 8, 1}};
+    return grid;
+}
+
+} // namespace
+
+TEST_CASE("cellbody2d: a limb cut where it joins its parent comes away, though it touches it") {
+    const Requests asked = std::make_shared<std::vector<ge::app::SpawnRequest>>();
+    auto app = game(asked);
+    cellbody2d::Body body;
+    body.piece = 3U;
+    body.crumbs = 4U;
+    const auto thing = body_at(app, body, 0.0F, 0.0F);
+    cellbody2d::give(app.world(), thing, limbed());
+    const auto before = app.world().get<cellbody2d::Body>(thing)->cells;
+    // Where the limb joins the stem (cells 11 to 13 of row 8).
+    carver_at(app, 5.0F, -21.0F, 2.5F);
+    app.run_frames(1);
+    // The rest of the limb comes away, though it still lies against the stem's top.
+    CHECK(asked->size() == 1U);
+    const auto& waiting = cellbody2d::grids(app.world()).waiting;
+    CHECK(waiting.size() == 1U);
+    CHECK(waiting.begin()->second.columns == 10); // (with the top cell of the stem it shares)
+    const auto* stem = app.world().get<cellbody2d::Body>(thing);
+    CHECK(stem->cells == 40U); // the stem whole, its top cell too
+    CHECK(before == 40U + 9U + 9U + 7U);
+}
+
+TEST_CASE("cellbody2d: a limb cut further out keeps its stub; without groups it would hold") {
+    const Requests asked = std::make_shared<std::vector<ge::app::SpawnRequest>>();
+    auto app = game(asked);
+    cellbody2d::Body body;
+    body.piece = 3U;
+    body.crumbs = 4U;
+    const auto thing = body_at(app, body, 0.0F, 0.0F);
+    cellbody2d::give(app.world(), thing, limbed());
+    // Halfway along row 8: the stub (11 to 13) stays on the stem, the rest falls.
+    carver_at(app, 11.0F, -21.0F, 2.5F);
+    app.run_frames(1);
+    CHECK(asked->size() == 1U);
+    CHECK(app.world().get<cellbody2d::Body>(thing)->cells >= 40U + 3U);
+    // Without groups, the same cut takes nothing away: the limb lies against the stem.
+    const Requests plain_asked = std::make_shared<std::vector<ge::app::SpawnRequest>>();
+    auto plain = game(plain_asked);
+    const auto other = body_at(plain, body, 0.0F, 0.0F);
+    cellbody2d::Grid grid = limbed();
+    grid.first.clear();
+    grid.members.clear();
+    grid.groups.clear();
+    cellbody2d::give(plain.world(), other, std::move(grid));
+    carver_at(plain, 11.0F, -21.0F, 2.5F);
+    plain.run_frames(1);
+    CHECK(plain_asked->empty());
+}

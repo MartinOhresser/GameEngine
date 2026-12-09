@@ -25,7 +25,8 @@ namespace {
 
 constexpr float degrees = 180.0F / std::numbers::pi_v<float>;
 constexpr int iterations = 10;
-constexpr std::size_t most_points = 72;
+constexpr std::size_t most_points = 512;
+constexpr int rim_block = 2; ///< One point of its edge in each square this many cells a side.
 constexpr float slop = 1.0F;           ///< Units of overlap let be (no jitter at rest).
 constexpr float push_back = 0.3F;      ///< Share of an overlap undone each tick (moved, not sped).
 constexpr float bounce_from = 220.0F;  ///< Slower hits than this do not bounce.
@@ -129,6 +130,19 @@ Mass mass_of(const cellbody2d::Grid& grid, const cellbody2d::Body& body) {
     std::vector<std::pair<float, float>> edge;
     std::vector<std::pair<float, float>> wood;
     std::vector<std::pair<float, float>> wood_edge;
+    // (One point of its edge, and of its wood's, in each block of cells: points close enough that
+    // a thin limb does not pass between them.)
+    const int blocks_across = (grid.columns / rim_block) + 1;
+    std::vector<char> taken(static_cast<std::size_t>(blocks_across) *
+                                static_cast<std::size_t>((grid.rows / rim_block) + 1) * 2U,
+                            0);
+    const auto first_in_block = [&](int column, int row, std::size_t which) {
+        const auto block = (static_cast<std::size_t>(((row / rim_block) * blocks_across) +
+                                                     (column / rim_block)) * 2U) + which;
+        const bool first = taken[block] == 0;
+        taken[block] = 1;
+        return first;
+    };
     float second = 0.0F;
     for (int row = 0; row < grid.rows; row += 1) {
         const float y = grid.top + ((static_cast<float>(row) + 0.5F) * grid.cell);
@@ -145,12 +159,12 @@ Mass mass_of(const cellbody2d::Grid& grid, const cellbody2d::Body& body) {
             mass.cx += m * x;
             mass.cy += m * y;
             second += m * ((x * x) + (y * y) + (area / 6.0F));
-            if (edge_cell(grid, column, row, false)) {
+            if (edge_cell(grid, column, row, false) && first_in_block(column, row, 0U)) {
                 edge.emplace_back(x, y);
             }
             if (cell == cellbody2d::Cell::dense) {
                 wood.emplace_back(x, y);
-                if (edge_cell(grid, column, row, true)) {
+                if (edge_cell(grid, column, row, true) && first_in_block(column, row, 1U)) {
                     wood_edge.emplace_back(x, y);
                 }
             }
@@ -363,6 +377,25 @@ void touch(ecs::World& world, std::vector<Mover>& movers, int index,
     Mover& mover = movers[static_cast<std::size_t>(index)];
     const auto* cells = world.resource<terrain2d::Cells>();
     const std::uint32_t mask = mover.rigid->mask;
+    // Only the solids its box meets.
+    float left = 1e30F;
+    float top = 1e30F;
+    float right = -1e30F;
+    float bottom = -1e30F;
+    for (const auto& [lx, ly] : mover.mass->rim) {
+        const auto [x, y] = mover.pose.to_world(lx, ly);
+        left = std::min(left, x);
+        right = std::max(right, x);
+        top = std::min(top, y);
+        bottom = std::max(bottom, y);
+    }
+    std::vector<const Solid*> near;
+    for (const Solid& solid : solids) {
+        if (solid.mover != index && (solid.layers & mask) != 0U && solid.left <= right &&
+            solid.right >= left && solid.top <= bottom && solid.bottom >= top) {
+            near.push_back(&solid);
+        }
+    }
     for (const auto& [lx, ly] : mover.mass->rim) {
         const auto [x, y] = mover.pose.to_world(lx, ly);
         Contact contact;
@@ -386,11 +419,8 @@ void touch(ecs::World& world, std::vector<Mover>& movers, int index,
                 }
             }
         }
-        for (std::size_t s = 0; !found && s < solids.size(); s += 1U) {
-            const Solid& solid = solids[s];
-            if (solid.mover == index || (solid.layers & mask) == 0U) {
-                continue;
-            }
+        for (std::size_t s = 0; !found && s < near.size(); s += 1U) {
+            const Solid& solid = *near[s];
             const auto inside = [&solid](float px, float py) { return in_cells(solid, px, py); };
             const float step = solid.box ? 1.0F : solid.grid->cell * 0.5F;
             if (way_out(inside, x, y, step, contact.nx, contact.ny, contact.depth)) {

@@ -74,8 +74,18 @@ void draw(ecs::World& world) {
     Shown& shown = shown_of(world);
     sprite2d::MadePictures& made = sprite2d::made_pictures(world);
     const Grids& all = grids(world);
+    // Pieces spawned whose cells wait for the next tick: shown from them at once.
+    std::map<std::uint64_t, const Grid*> waiting;
+    world.each<const Body>([&](ecs::Entity entity, const Body& body) {
+        if (body.ticket == 0U) {
+            return;
+        }
+        if (const auto found = all.waiting.find(body.ticket); found != all.waiting.end()) {
+            waiting.emplace(entity.to_link(), &found->second);
+        }
+    });
     for (auto entry = shown.of.begin(); entry != shown.of.end();) {
-        if (all.of.contains(entry->first)) {
+        if (all.of.contains(entry->first) || waiting.contains(entry->first)) {
             ++entry;
             continue;
         }
@@ -83,16 +93,16 @@ void draw(ecs::World& world) {
         made.of_entity.erase(entry->first);
         entry = shown.of.erase(entry);
     }
-    for (const auto& [link, grid] : all.of) {
+    const auto show = [&](std::uint64_t link, const Grid& grid) {
         const auto size = static_cast<std::size_t>(grid.columns * grid.detail) *
                           static_cast<std::size_t>(grid.rows * grid.detail);
         if (grid.pixels.empty() || grid.pixels.size() != size) {
             made.of_entity[link] = 0; // (hidden until it has a picture)
-            continue;
+            return;
         }
         Shown::Entry& entry = shown.of[link];
         if (entry.image != 0 && entry.changed == grid.changed) {
-            continue;
+            return;
         }
         if (entry.image == 0) {
             entry.image = made.take();
@@ -101,6 +111,12 @@ void draw(ecs::World& world) {
                            picture_of(grid, buried(world, link)), true);
         entry.changed = grid.changed;
         made.of_entity[link] = entry.image;
+    };
+    for (const auto& [link, grid] : all.of) {
+        show(link, grid);
+    }
+    for (const auto& [link, grid] : waiting) {
+        show(link, *grid);
     }
 }
 
