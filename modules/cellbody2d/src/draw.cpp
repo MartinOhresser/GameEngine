@@ -5,6 +5,8 @@
 #include "ge/mod/cellbody2d/cells.hpp"
 #include "ge/mod/sprite2d/made.hpp"
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <vector>
@@ -30,10 +32,16 @@ Shown& shown_of(ecs::World& world) {
     return world.insert_resource(Shown{});
 }
 
-/// Its picture without its dug cells.
-std::vector<std::uint32_t> picture_of(const Grid& grid) {
+/// Its picture without its dug cells (and, buried, without what is under its anchor).
+std::vector<std::uint32_t> picture_of(const Grid& grid, bool buried) {
     std::vector<std::uint32_t> out = grid.pixels;
     const int width = grid.columns * grid.detail;
+    if (buried && grid.anchor < grid.top + (static_cast<float>(grid.rows) * grid.cell)) {
+        const int first = std::max(
+            static_cast<int>((grid.anchor - grid.top) / grid.cell * static_cast<float>(grid.detail)),
+            0);
+        std::fill(out.begin() + static_cast<std::ptrdiff_t>(first * width), out.end(), 0U);
+    }
     for (int row = 0; row < grid.rows; row += 1) {
         for (int column = 0; column < grid.columns; column += 1) {
             if (grid.at(column, row) != Cell::empty) {
@@ -48,6 +56,11 @@ std::vector<std::uint32_t> picture_of(const Grid& grid) {
         }
     }
     return out;
+}
+
+bool buried(const ecs::World& world, std::uint64_t link) {
+    const auto* body = world.get<Body>(ecs::Entity::from_link(link));
+    return body != nullptr && body->buried && body->anchored;
 }
 
 } // namespace
@@ -85,7 +98,7 @@ void draw(ecs::World& world) {
             entry.image = made.take();
         }
         renderer.set_image(entry.image, grid.columns * grid.detail, grid.rows * grid.detail,
-                           picture_of(grid), true);
+                           picture_of(grid, buried(world, link)), true);
         entry.changed = grid.changed;
         made.of_entity[link] = entry.image;
     }

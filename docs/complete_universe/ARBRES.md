@@ -10,10 +10,10 @@ Plan des nouveaux arbres de Complete Universe (demande de Martin du 8 décembre 
 | Feuillage | **Des masses de feuillage en volume, bordées de feuilles une à une.** |
 | Vie | **Vent** (branches et feuilles se balancent, la cime plus que le pied), **feuilles qui tombent** (quelques-unes en temps normal, beaucoup quand on coupe), **réaction au héros** (le feuillage s'écarte quand il passe). |
 | Espèces | Les quatre actuelles mieux dessinées, d'autres espèces terrestres, des espèces **extraterrestres**, et **un choix d'espèces par biome**. |
-| Destruction | **Seuls les arbres de son plan** se détruisent ; ceux des plans du fond restent du décor (mais aussi beaux et vivants). |
+| Destruction | **Les arbres de son plan et du 2nd plan** se détruisent (Martin, 9 décembre 2026 ; avant : son plan seulement) ; le trou noir et la récolte coupent les deux plans à la fois. Les plans plus lointains restent du décor (mais aussi beaux et vivants). |
 | Découpe | **Au pixel près** : la zone du trou noir ou de la récolte enlève exactement ce qu'elle recouvre, comme dans le sol. |
 | Morceaux | Ce qui n'est plus relié au sol tombe aussitôt : un tronc coupé à la base chavire, une branche coupée à sa jonction tombe. Les morceaux **tombent, glissent, roulent ou se plantent dans le sol**, **restent au sol**, restent **récoltables, destructibles et solides**. |
-| Héros | Le tronc debout **le bloque**, on peut **marcher sur le bois** (tronc couché, grosse branche, pont sur un trou), un arbre qui tombe **le pousse sans jamais le blesser**. |
+| Héros | **Un arbre ne bloque pas** (sauf, plus tard, les arbres-mondes) : il passe **derrière** ceux de son plan et **devant** ceux du 2nd plan (Martin, 9 décembre 2026). Les morceaux **restent dans leur plan** : ils tombent et se posent sur le sol et entre eux, sans jamais le toucher. (Avant : le tronc debout le bloquait, il marchait sur le bois, un arbre le poussait.) |
 | Taille | Des **grands arbres** assez fréquents (jusqu'à 2 ou 3 fois la taille normale, plus haut que l'écran) et, très rarement, un **colosse** (un arbre-monde dont on ne voit pas le sommet, aux racines à escalader). |
 | Récolte | Du vert **au poids** du bois et des feuilles pris. Le trou noir ne donne rien. |
 | Souche | **Seul ce qui est creusé part** : une souche non creusée reste, ancrée. |
@@ -73,10 +73,7 @@ Un arbre de son plan est fait de **corps de cases** : une grille de cases d'envi
   - **rebondir** un peu ;
   - **se planter** : une pointe qui arrive vite s'enfonce dans le sol et s'y fige ;
   - **s'arrêter**.
-- **Le héros** :
-  - un morceau qui le touche le **pousse**, sans jamais le blesser ;
-  - le dessus d'un morceau posé est **un sol** où il marche ;
-  - le tronc debout **l'arrête**.
+- **Le héros** ne touche ni les arbres ni leurs morceaux (9 décembre 2026, T68) : chaque plan a son bois, ses morceaux tombent sur le sol de leur plan.
 - Déterministe, comme tout le moteur : les scénarios peuvent le tester.
 
 ### 3.4 `wind2d` (nouveau) : le vent et la vie

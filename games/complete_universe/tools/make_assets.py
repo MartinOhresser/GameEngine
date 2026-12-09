@@ -2532,7 +2532,7 @@ def hero_entity(x, y, locked=False, falling=0):
         # (He feels a planet's air, near its middle, without being stopped: not solid.)
         "collision2d.Collider": {"width": HERO_W, "height": HERO_H, "layer": ["hero"],
                                  "mask": ["ground", "barrier", "planet", "planet_blue",
-                                          "turn_near", "turn", "planet_bare", "wood"]},
+                                          "turn_near", "turn", "planet_bare"]},
         "collision2d.Contacts": {},
         "collision2d.Body": {},
         "collision2d.Blocked": {},
@@ -2809,7 +2809,7 @@ def powers(harvest_locked=False):
         "reserve.Drain": {"kind": "matter", "field": "attractor2d.Attractor.radius",
                           "per_unit": 0.012},
         "terrain2d.Digger": {"radius": 0, "layers": ["ground"]},
-        "cellbody2d.Carver": {"layers": ["wood"]},
+        "cellbody2d.Carver": {"layers": ["wood", "wood_back"]},
         "sprite2d.Sprite": {"atlas": "black_hole", "width": 2, "height": 2,
                             "layer": LAYERS["hero"] + 5, "unlit": True},
         "transform2d.Scale": {"factor": 0},
@@ -2863,7 +2863,7 @@ def powers(harvest_locked=False):
     wood = entity("harvest_wood", 0, 0, {
         "tag.Tag": {"tag": "harvest_wood"},
         "aim2d.Aim": {"from": "hero", "range": 240},
-        "cellbody2d.Carver": {"layers": ["wood"]},
+        "cellbody2d.Carver": {"layers": ["wood", "wood_back"]},
         "reserve.Gain": {"kind": "green", "field": "cellbody2d.Carver.last",
                          "per_unit": TREE_GREEN_PER},
         # Chips fly where it takes wood (ARBRES.md A4), as many as it takes.
@@ -3842,29 +3842,10 @@ def plant_of(kind, height, pixels=1.0, shade=48, rim=60):
 def flora_prefab(kind):
     """A thing on the ground he walks (prefab), settled on it, behind him and the ground's
     edge (its foot in the ground); crystals glow a little (pale blue where the blue ore is). A
-    tree here is one of the second plane (D44): just behind him, on the back wall (never dug),
-    drawn behind it, its foot deep in it: dug in front of it, its trunk goes into the ground of
-    the back wall as a tree's does; it is not his to take, and does not fall."""
+    tree here is one of the second plane (tree_prefab)."""
     sheet = "tree" if kind in TREES else kind
     if sheet == "tree":
-        w, h = (round(TALL_TREE[0] * BACK_TREE, 1), round(TALL_TREE[1] * BACK_TREE, 1))
-        return {"schema_version": 1, "name": f"flora_{kind}", "components": {
-            "sprite2d.Sprite": {"atlas": "tree_tall", "width": w, "height": h,
-                                "layer": LAYERS["ground"] - 7, "pivot_y": 1.0, "red": 104,
-                                "green": 116, "blue": 112, "unlit": True},
-            # Grown from its own seed (the scatter gives it one): its foot on its Position.
-            "plant2d.Plant": plant_of(kind, h * (1 - ROOT_SHARE) * 0.95),
-            "terrain2d.Settle": {"layers": ["back"], "reach": 3000, "offset_y": TREE_ROOTS,
-                                 "keep": True},
-            "scatter2d.Placed": {"room": w * 0.3},
-            # (It sways with the wind, ARBRES.md A4; its leaves drift with it.)
-            "wind2d.Sway": dict(TREE_SWAY, reach=20, part=6),
-            **({"particles2d.Emitter": falling_leaves(w, h * (1 - ROOT_SHARE), 0.12,
-                                                      (96, 106, 102), LAYERS["ground"] - 6),
-                "bind.Bind": {"source": "wind2d.Wind.now", "from": "wind",
-                              "target": "particles2d.Emitter.gravity_x", "low": -1, "high": 1,
-                              "out_low": -40, "out_high": 40}}
-               if kind == "canopy" else {})}}
+        return tree_prefab(kind, "back", f"flora_{kind}")
     # A rock, a crystal, a ruin: behind him too (he never touches them), so on the back wall,
     # its foot in it; dug in front, it stays where it stands (Martin: what he does not touch does
     # not fall).
@@ -3882,11 +3863,11 @@ def flora_prefab(kind):
 FLORA_ROOTS = 24  # a rock, a crystal, a ruin of the ground: its foot this deep in the back wall
 BACK_TREE = 0.8  # a tree of the second plane: this share of the size of one of his plane
 TREE_ROOTS = 14  # a tree of the second plane: the foot of its trunk this deep in the back wall
-TREE_LAYER = LAYERS["ground"] - 1  # his plane's trees: behind the ground, their roots in it
 TREE_CELL = 2  # his plane's trees are made of cells this many units a side (cellbody2d)
-TREE_POST = 0.8  # ... what bars his way: this share of the trunk's girth, as long as it stands
-TREE_WALK = 60  # a fallen piece: what he walks on is its wood, this thick at most
-TREE_KICK = 200  # what is dug off a tree starts falling this fast away from him
+TREE_POST = 0.8  # its trunk, as far as it stands (cellbody2d.Body.stands): this share of its girth
+TREE_CRUMBS = 60  # a part of a tree cut off smaller than this many cells is gone
+TREE_CRUMBLE = 2  # ... and what a cut leaves hanging by a thread crumbles (cellbody2d.crumble)
+TREE_KICK = 450  # what is dug off a tree starts falling this fast away from him
 # The green for each unit of weight taken from a tree (its wood weighs its area, its leaves a
 # quarter of theirs): about what a whole tree gave before (22).
 TREE_GREEN_PER = 0.0004
@@ -3928,74 +3909,89 @@ def piece_part(components):
                            **components}}
 
 
-def tree_front_prefab(kind):
-    """A tree of his plane (D44): his to take, tall, grown from its own seed (plant2d), made of
-    cells (cellbody2d, ARBRES.md A2). What digs it (the black hole, the harvest) takes exactly the
-    cells it reaches; what is dug off its foot (its roots in the ground) comes away as a piece and
-    falls (tree_piece); its stump stays. Its trunk bars his way as long as it stands. The harvest
-    gives green for the weight it takes (the black hole nothing)."""
-    w, h = TALL_TREE
+# The two planes of trees (D44, Martin 9 December 2026): his own, drawn in front of him, and the
+# second, behind him, its foot in the back wall. Both are made of cells and can be dug, neither
+# bars his way; their pieces fall and lie in their own plane, among themselves (he never touches
+# them). (sprite layer, tint, terrain they stand and lie on, layer of their wood, size)
+TREE_PLANES = {
+    "front": {"layer": LAYERS["hero"] + 1, "ink": (72, 80, 78), "ground": "ground",
+              "wood": "wood", "scale": 1.0, "leaves": LEAF_INK},
+    "back": {"layer": LAYERS["ground"] - 7, "ink": (104, 116, 112), "ground": "back",
+             "wood": "wood_back", "scale": BACK_TREE, "leaves": (96, 106, 102)}}
+
+
+def tree_prefab(kind, plane, name=None):
+    """A tree of a plane (TREE_PLANES): tall, grown from its own seed (plant2d), made of cells
+    (cellbody2d, ARBRES.md A2). What digs it (the black hole, the harvest) takes exactly the cells
+    it reaches, in both planes; what is dug off its foot (its roots in the ground) comes away as a
+    piece and falls (tree_piece); its stump stays. It sways with the wind and as he goes by
+    (ARBRES.md A4), in its picture only; leaves fall from its crown as long as its trunk stands.
+    The harvest gives green for the weight it takes (the black hole nothing)."""
+    look = TREE_PLANES[plane]
+    w, h = TALL_TREE[0] * look["scale"], TALL_TREE[1] * look["scale"]
     seen = h * (1 - ROOT_SHARE)
     plant = plant_of(kind, seen * 0.95)
-    # Ink, as the nearest plane of Lueur's forest (D45): the darkest thing but him.
-    tint = {"red": 72, "green": 80, "blue": 78, "unlit": True}
-    return {"schema_version": 1, "name": f"tree_{kind}", "components": {
-        "sprite2d.Sprite": {"atlas": "tree_tall", "layer": TREE_LAYER, **tint},
+    ink = look["ink"]
+    return {"schema_version": 1, "name": name or f"tree_{kind}", "components": {
+        "sprite2d.Sprite": {"atlas": "tree_tall", "layer": look["layer"], "red": ink[0],
+                            "green": ink[1], "blue": ink[2], "unlit": True},
         "plant2d.Plant": plant,
-        "cellbody2d.Body": {"cell": TREE_CELL, "detail": 2, "layers": ["wood"],
-                            "piece": "tree_piece", "post": round(plant["girth"] * TREE_POST, 1),
-                            "kick": TREE_KICK, "away_from": "hero"},
-        # (Sized by cellbody2d to what of the trunk stands.)
-        "collision2d.Collider": {"width": 0, "height": 0, "layer": ["barrier"], "mask": [],
-                                 "solid": True},
-        "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": TREE_ROOTS,
-                             "keep": True, "fall": THING_FALL},
-        "scatter2d.Placed": {"room": w * 0.3},
-        # It sways with the wind and as he goes by (ARBRES.md A4), in its picture only; leaves
-        # fall from its crown as long as its trunk stands.
-        "wind2d.Sway": TREE_SWAY,
-        **({"particles2d.Emitter": falling_leaves(w, seen, 0.2, LEAF_INK, LAYERS["hero"] - 1),
-            "bind.Bind": {"source": "cellbody2d.Body.stands", "target": "particles2d.Emitter.rate",
-                          "low": seen * 0.3, "high": seen * 0.6, "out_low": 0,
-                          "out_high": 0.2}}
+        "cellbody2d.Body": {"cell": TREE_CELL, "detail": 2, "layers": [look["wood"]],
+                            "piece": f"tree_piece_{plane}", "kick": TREE_KICK,
+                            "post": round(plant["girth"] * TREE_POST, 1),
+                            "away_from": "hero", "crumbs": TREE_CRUMBS,
+                            "crumble": TREE_CRUMBLE, "buried": plane == "front"},
+        # (One of his plane is drawn in front of the ground: its roots hidden, its foot near the
+        # top of the ground.)
+        "terrain2d.Settle": {"layers": [look["ground"]], "reach": 3000,
+                             "offset_y": TREE_ROOTS if plane == "back" else 4,
+                             "keep": True, **({"fall": THING_FALL} if plane == "front" else {})},
+        "scatter2d.Placed": {"room": round(w * 0.3, 1)},
+        "wind2d.Sway": TREE_SWAY if plane == "front" else dict(TREE_SWAY, reach=20, part=6),
+        **({"particles2d.Emitter": falling_leaves(w, seen, 0.2 if plane == "front" else 0.12,
+                                                  look["leaves"], look["layer"] + 1),
+            "bind.Bind": {"source": "cellbody2d.Body.stands",
+                          "target": "particles2d.Emitter.rate", "low": seen * 0.3,
+                          "high": seen * 0.6, "out_low": 0,
+                          "out_high": 0.2 if plane == "front" else 0.12}}
            if kind == "canopy" else {})}}
 
 
-def tree_piece_prefab():
-    """A piece of a tree of his plane, dug off it (cellbody2d): it falls as a solid (rigid2d,
-    ARBRES.md A3): it turns about its weight, pivots on its stump, topples, rolls, slides, plants
-    itself in the ground when it hits it hard end first, and comes to rest on the ground, on the
-    stump or on other pieces, to be dug and taken in its turn. He walks on its wood, and it
-    pushes him (never hurts him)."""
-    return {"schema_version": 1, "name": "tree_piece", "components": {
-        "sprite2d.Sprite": {"atlas": "tree_tall", "layer": TREE_LAYER, "red": 72, "green": 80,
-                            "blue": 78, "unlit": True},
-        "cellbody2d.Body": {"cell": TREE_CELL, "detail": 2, "layers": ["wood"],
-                            "anchored": False, "piece": "tree_piece", "kick": 40},
+def tree_piece_prefab(plane):
+    """A piece of a tree of a plane (TREE_PLANES), dug off it (cellbody2d): it falls as a solid
+    (rigid2d, ARBRES.md A3): it turns about its weight, pivots on its stump, topples, rolls, slides
+    a little, and comes to rest on the ground of its plane, on the stumps or on the other pieces
+    of its plane, to be dug and taken in its turn. A rain of leaves as it comes away, chips where
+    it strikes. He never touches it."""
+    look = TREE_PLANES[plane]
+    ink = look["ink"]
+    over = look["layer"] + 1
+    return {"schema_version": 1, "name": f"tree_piece_{plane}", "components": {
+        "sprite2d.Sprite": {"atlas": "tree_tall", "layer": look["layer"], "red": ink[0],
+                            "green": ink[1], "blue": ink[2], "unlit": True},
+        "cellbody2d.Body": {"cell": TREE_CELL, "detail": 2, "layers": [look["wood"]],
+                            "anchored": False, "piece": f"tree_piece_{plane}", "kick": 40,
+                            "crumbs": TREE_CRUMBS, "crumble": TREE_CRUMBLE},
         "transform2d.Velocity": {},
         "transform2d.Rotation": {},
-        "rigid2d.Rigid": {"gravity": 1800, "bounce": 0.12, "friction": 0.7,
-                          "mask": ["ground", "wood"], "plant_speed": 950,
-                          "plant_depth": 16, "thickest": TREE_WALK, "tip": True},
-        # (Laid along its wood: he stands on it and is pushed by it.)
-        "collision2d.Shape": {"round": False, "layer": ["wood"]}},
+        "rigid2d.Rigid": {"gravity": 1800, "bounce": 0.05, "friction": 0.9,
+                          "mask": [look["ground"], look["wood"]], "plant_speed": 950,
+                          "plant_depth": 16, "tip": True}},
         "parts": [
-            # Leaves shaken loose as it comes away (ARBRES.md A4).
             piece_part({"particles2d.Emitter": {
                 "rate": 0, "burst": 24, "lifetime": 5, "lifetime_spread": 1.5, "speed": 70,
                 "speed_spread": 40, "angle": -90, "spread": 360, "gravity_y": 24, "drag": 0.5,
                 "wander": 50, "area_width": 180, "area_height": 180, "size": 14,
-                "end_size": 12, "red": LEAF_INK[0], "green": LEAF_INK[1],
-                "blue": LEAF_INK[2], "atlas": "look_leaves", "fade": True, "additive": False,
-                "unlit": True, "layer": LAYERS["hero"] - 1, "max": 30}}),
-            # Chips of wood where it strikes, as many as it strikes hard.
+                "end_size": 12, "red": look["leaves"][0], "green": look["leaves"][1],
+                "blue": look["leaves"][2], "atlas": "look_leaves", "fade": True,
+                "additive": False, "unlit": True, "layer": over, "max": 30}}),
             piece_part({
                 "particles2d.Emitter": {
                     "rate": 0, "lifetime": 0.8, "lifetime_spread": 0.3, "speed": 170,
                     "speed_spread": 90, "angle": -90, "spread": 150, "gravity_y": 900,
-                    "size": 5, "end_size": 3, "red": 46, "green": 50, "blue": 48,
-                    "fade": True, "additive": False, "unlit": True, "area_width": 80,
-                    "area_height": 30, "layer": LAYERS["hero"] - 1, "max": 60},
+                    "size": 5, "end_size": 3, "red": ink[0] - 26, "green": ink[1] - 30,
+                    "blue": ink[2] - 30, "fade": True, "additive": False, "unlit": True,
+                    "area_width": 80, "area_height": 30, "layer": over, "max": 60},
                 "bind.Bind": {"source": "rigid2d.Rigid.impact", "from_owner": True,
                               "target": "particles2d.Emitter.rate", "low": 120, "high": 900,
                               "out_low": 0, "out_high": 3000}})]}
@@ -4723,7 +4719,10 @@ def sandbox_trees():
     through, what is above the cut comes away and falls; its stump stays."""
     return sandbox_scene() + [wind_entity(), {"name": "test_tree", "prefab": "tree_canopy",
                                               "components": {
-        "transform2d.Position": {"x": 620, "y": GROUND_Y - 50}}}]
+        "transform2d.Position": {"x": 620, "y": GROUND_Y - 50}}},
+        # One of the second plane just behind it: what digs takes both.
+        {"name": "test_back_tree", "prefab": "flora_canopy", "components": {
+            "transform2d.Position": {"x": 650, "y": GROUND_Y - 50}}}]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -7526,7 +7525,8 @@ PREFAB_LIST += PLANET_PREFABS
 PREFAB_LIST += [near_prefab(biome) for biome in sorted(BIOME_LOOKS)]
 PREFAB_LIST += [thing_prefab(plane, kind) for plane, kind in THING_PREFABS]
 PREFAB_LIST += ([flora_prefab(kind) for kind in FLORA_KINDS] +
-                [tree_front_prefab(kind) for kind in TREES] + [tree_piece_prefab(), vent_prefab(),
+                [tree_prefab(kind, "front") for kind in TREES] +
+                [tree_piece_prefab("front"), tree_piece_prefab("back"), vent_prefab(),
                                                      mine_prefab()])
 
 
@@ -8067,7 +8067,7 @@ def write_manifest():
         "lists": {
             "action": ACTIONS,
             "layer": ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue",
-                      "turn_near", "turn", "planet_bare", "wood"],
+                      "turn_near", "turn", "planet_bare", "wood", "wood_back"],
             "tag": TAGS,
             "resource": ["matter", "carbon", "blue", "green"],
             "point": ["hand_white", "hand_black"],

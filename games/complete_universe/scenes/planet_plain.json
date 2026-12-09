@@ -3265,8 +3265,7 @@
             "planet_blue",
             "turn_near",
             "turn",
-            "planet_bare",
-            "wood"
+            "planet_bare"
           ]
         },
         "collision2d.Contacts": {},
@@ -5622,7 +5621,8 @@
         },
         "cellbody2d.Carver": {
           "layers": [
-            "wood"
+            "wood",
+            "wood_back"
           ]
         },
         "reserve.Gain": {
@@ -5755,7 +5755,8 @@
         },
         "cellbody2d.Carver": {
           "layers": [
-            "wood"
+            "wood",
+            "wood_back"
           ]
         },
         "sprite2d.Sprite": {

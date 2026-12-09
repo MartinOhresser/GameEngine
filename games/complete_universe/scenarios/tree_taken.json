@@ -1,7 +1,7 @@
-// A tree of his plane (D44), made of cells (ARBRES.md A2): its trunk bars his way while it
-// stands. The black in his left hand digs exactly the cells it reaches, through the trunk: what
+// A tree of his plane (D44), made of cells (ARBRES.md A2), drawn in front of him (he does not
+// bump into it). The black in his left hand digs exactly the cells it reaches, through the trunk: what
 // is above the cut comes away and topples, away from him (ARBRES.md A3); the stump, held by its
-// roots, stays, and no longer bars his way (the black destroys: it gives nothing). Then the
+// roots, stays (the black destroys: it gives nothing). Then the
 // harvest on the stump: the weight it takes comes in as green (grey, not known yet).
 {
   "schema_version": 1,
@@ -24,11 +24,12 @@
   ],
   "expect": [
     { "at": 25, "check": "test_tree.cellbody2d.Body.stands > 150" },  // its trunk stands
-    { "at": 25, "check": "test_tree.collision2d.Collider.width > 20" },  // ... and bars his way
     { "at": 185, "check": "test_tree alive" },  // its stump
     { "at": 185, "check": "test_tree.cellbody2d.Body.cells < 20000" },  // what was above is gone
     { "at": 185, "check": "test_tree.cellbody2d.Body.stands < 110" },  // dug through
     { "at": 185, "check": "green.reserve.Reserve.amount == 0" },  // the black gives nothing
+    { "at": 185, "check": "test_back_tree.cellbody2d.Body.stands < 90" },  // the one behind too
+    { "at": 25, "check": "test_back_tree.cellbody2d.Body.stands > 150" },  // ... and the one behind
     "green.reserve.Reserve.amount > 0.5",  // the harvest on the stump, for the weight it takes
   ],
 }

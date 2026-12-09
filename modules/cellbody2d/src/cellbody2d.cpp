@@ -160,7 +160,63 @@ std::pair<float, float> middle_of(const Grid& grid, const Part& part) {
             grid.top + (static_cast<float>(part.first_row + part.last_row + 1) * 0.5F * grid.cell)};
 }
 
-/// Digs the cells of a grid within radius of (x, y) (its frame): the weight dug.
+/// Takes away the cells between the columns and rows given (and `reach` around them) that are left
+/// mostly in the open: fewer than half of the cells within `reach` of them are not empty (what a
+/// cut leaves hanging by a thread). The weight taken.
+float crumble(Grid& grid, const Body& body, int first_column, int last_column, int first_row,
+              int last_row, int reach) {
+    // Counted on a table of sums, over the box and reach around it (outside the grid is empty).
+    const int left = std::max(first_column - (2 * reach), 0);
+    const int right = std::min(last_column + (2 * reach), grid.columns - 1);
+    const int top = std::max(first_row - (2 * reach), 0);
+    const int bottom = std::min(last_row + (2 * reach), grid.rows - 1);
+    if (right < left || bottom < top) {
+        return 0.0F;
+    }
+    const int width = right - left + 2;
+    const int height = bottom - top + 2;
+    std::vector<int> sums(static_cast<std::size_t>(width) * static_cast<std::size_t>(height), 0);
+    const auto sum_at = [&sums, width](int column, int row) -> int& {
+        return sums[static_cast<std::size_t>((row * width) + column)];
+    };
+    for (int row = top; row <= bottom; row += 1) {
+        for (int column = left; column <= right; column += 1) {
+            const int c = column - left + 1;
+            const int r = row - top + 1;
+            sum_at(c, r) = (grid.at(column, row) == Cell::empty ? 0 : 1) + sum_at(c - 1, r) +
+                           sum_at(c, r - 1) - sum_at(c - 1, r - 1);
+        }
+    }
+    const auto solid_around = [&](int column, int row) {
+        const int c0 = std::max(column - reach, left) - left;
+        const int c1 = std::min(column + reach, right) - left + 1;
+        const int r0 = std::max(row - reach, top) - top;
+        const int r1 = std::min(row + reach, bottom) - top + 1;
+        return sum_at(c1, r1) - sum_at(c0, r1) - sum_at(c1, r0) + sum_at(c0, r0) - 1;
+    };
+    const int around = ((2 * reach) + 1) * ((2 * reach) + 1) - 1;
+    std::vector<int> loose;
+    for (int row = std::max(first_row - reach, 0); row <= std::min(last_row + reach, grid.rows - 1);
+         row += 1) {
+        for (int column = std::max(first_column - reach, 0);
+             column <= std::min(last_column + reach, grid.columns - 1); column += 1) {
+            if (grid.at(column, row) != Cell::empty && solid_around(column, row) * 2 < around) {
+                loose.push_back((row * grid.columns) + column);
+            }
+        }
+    }
+    const float area = grid.cell * grid.cell;
+    float weight = 0.0F;
+    for (const int at : loose) {
+        Cell& cell = grid.cells[static_cast<std::size_t>(at)];
+        weight += area * (cell == Cell::dense ? body.weight : body.light_weight);
+        cell = Cell::empty;
+    }
+    return weight;
+}
+
+/// Digs the cells of a grid within radius of (x, y) (its frame), and what it leaves hanging by a
+/// thread (Body::crumble): the weight dug.
 float dig(Grid& grid, const Body& body, float x, float y, float radius) {
     const auto column_of = [&grid](float at) {
         return static_cast<int>(std::floor((at - grid.left) / grid.cell));
@@ -185,6 +241,10 @@ float dig(Grid& grid, const Body& body, float x, float y, float radius) {
             weight += area * (cell == Cell::dense ? body.weight : body.light_weight);
             cell = Cell::empty;
         }
+    }
+    if (weight > 0.0F && body.crumble > 0U) {
+        weight += crumble(grid, body, first_column, last_column, first_row, last_row,
+                          static_cast<int>(body.crumble));
     }
     return weight;
 }
@@ -258,7 +318,8 @@ void split(ecs::World& world, ecs::Entity entity, Body& body, Grid& grid, const 
         const auto biggest = std::max_element(parts.begin(), parts.end(), [](const Part& a, const Part& b) {
             return a.cells.size() < b.cells.size();
         });
-        biggest->holds = true;
+        // (A piece left with only crumbs is gone.)
+        biggest->holds = biggest->cells.size() >= body.crumbs;
     }
     auto* position = world.get<transform2d::Position>(entity);
     const Frame frame = frame_of(world, entity, *position);

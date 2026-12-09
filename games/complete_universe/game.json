@@ -249,7 +249,8 @@
       "turn_near",
       "turn",
       "planet_bare",
-      "wood"
+      "wood",
+      "wood_back"
     ],
     "tag": [
       "front",
@@ -965,7 +966,8 @@
     "prefabs/tree_pines.json",
     "prefabs/tree_fronds.json",
     "prefabs/tree_dead.json",
-    "prefabs/tree_piece.json",
+    "prefabs/tree_piece_front.json",
+    "prefabs/tree_piece_back.json",
     "prefabs/vent.json",
     "prefabs/mine.json"
   ],
