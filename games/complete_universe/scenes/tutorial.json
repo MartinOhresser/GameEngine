@@ -3830,7 +3830,8 @@
             "planet_blue",
             "turn_near",
             "turn",
-            "planet_bare"
+            "planet_bare",
+            "wood"
           ]
         },
         "collision2d.Contacts": {},

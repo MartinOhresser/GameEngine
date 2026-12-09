@@ -2531,7 +2531,7 @@ def hero_entity(x, y, locked=False, falling=0):
         # (He feels a planet's air, near its middle, without being stopped: not solid.)
         "collision2d.Collider": {"width": HERO_W, "height": HERO_H, "layer": ["hero"],
                                  "mask": ["ground", "barrier", "planet", "planet_blue",
-                                          "turn_near", "turn", "planet_bare"]},
+                                          "turn_near", "turn", "planet_bare", "wood"]},
         "collision2d.Contacts": {},
         "collision2d.Body": {},
         "collision2d.Blocked": {},
@@ -3867,6 +3867,8 @@ TREE_ROOTS = 14  # a tree of the second plane: the foot of its trunk this deep i
 TREE_LAYER = LAYERS["ground"] - 1  # his plane's trees: behind the ground, their roots in it
 TREE_CELL = 2  # his plane's trees are made of cells this many units a side (cellbody2d)
 TREE_POST = 0.8  # ... what bars his way: this share of the trunk's girth, as long as it stands
+TREE_WALK = 60  # a fallen piece: what he walks on is its wood, this thick at most
+TREE_KICK = 200  # what is dug off a tree starts falling this fast away from him
 # The green for each unit of weight taken from a tree (its wood weighs its area, its leaves a
 # quarter of theirs): about what a whole tree gave before (22).
 TREE_GREEN_PER = 0.0004
@@ -3887,7 +3889,8 @@ def tree_front_prefab(kind):
         "sprite2d.Sprite": {"atlas": "tree_tall", "layer": TREE_LAYER, **tint},
         "plant2d.Plant": plant,
         "cellbody2d.Body": {"cell": TREE_CELL, "detail": 2, "layers": ["wood"],
-                            "piece": "tree_piece", "post": round(plant["girth"] * TREE_POST, 1)},
+                            "piece": "tree_piece", "post": round(plant["girth"] * TREE_POST, 1),
+                            "kick": TREE_KICK, "away_from": "hero"},
         # (Sized by cellbody2d to what of the trunk stands.)
         "collision2d.Collider": {"width": 0, "height": 0, "layer": ["barrier"], "mask": [],
                                  "solid": True},
@@ -3897,20 +3900,23 @@ def tree_front_prefab(kind):
 
 
 def tree_piece_prefab():
-    """A piece of a tree of his plane, dug off it (cellbody2d): it falls straight down, lands on
-    the ground and on barriers, and stays there, to be dug and taken in its turn (ARBRES.md A2;
-    it tumbles in A3)."""
+    """A piece of a tree of his plane, dug off it (cellbody2d): it falls as a solid (rigid2d,
+    ARBRES.md A3): it turns about its weight, pivots on its stump, topples, rolls, slides, plants
+    itself in the ground when it hits it hard end first, and comes to rest on the ground, on the
+    stump or on other pieces, to be dug and taken in its turn. He walks on its wood, and it
+    pushes him (never hurts him)."""
     return {"schema_version": 1, "name": "tree_piece", "components": {
         "sprite2d.Sprite": {"atlas": "tree_tall", "layer": TREE_LAYER, "red": 72, "green": 80,
                             "blue": 78, "unlit": True},
         "cellbody2d.Body": {"cell": TREE_CELL, "detail": 2, "layers": ["wood"],
-                            "anchored": False, "piece": "tree_piece"},
+                            "anchored": False, "piece": "tree_piece", "kick": 40},
         "transform2d.Velocity": {},
         "transform2d.Rotation": {},
-        "gravity2d.Gravity": {"y": 1800, "terminal_speed": 1100},
-        "collision2d.Collider": {"width": 1, "height": 1, "layer": ["wood"],
-                                 "mask": ["ground", "barrier"]},
-        "collision2d.Body": {}, "collision2d.Blocked": {}}}
+        "rigid2d.Rigid": {"gravity": 1800, "bounce": 0.12, "friction": 0.7,
+                          "mask": ["ground", "wood"], "plant_speed": 950,
+                          "plant_depth": 16, "thickest": TREE_WALK, "tip": True},
+        # (Laid along its wood: he stands on it and is pushed by it.)
+        "collision2d.Shape": {"round": False, "layer": ["wood"]}}}
 
 
 VENT_LOOP = 224  # the ticks of a geyser's cycle: a jet, then rest
@@ -7974,7 +7980,7 @@ def write_manifest():
             "follow2d", "attractor2d", "sketch2d", "area2d", "toggle", "rules", "checkpoint",
             "spawner2d", "bounds2d", "tween2d", "phase", "text2d", "particles2d",
             "scene_switch", "ui", "host", "settings", "sound", "pickup", "scatter2d", "cellbody2d",
-            "plant2d"],
+            "plant2d", "rigid2d"],
         "lists": {
             "action": ACTIONS,
             "layer": ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue",

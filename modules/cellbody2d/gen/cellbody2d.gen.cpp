@@ -34,6 +34,10 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.piece = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "crumbs") {
             component.crumbs = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "kick") {
+            component.kick = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "away_from") {
+            component.away_from = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "post") {
             component.post = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "cells") {
@@ -76,6 +80,12 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "crumbs") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->crumbs)};
+    }
+    if (field == "kick") {
+        return ::ge::app::Scalar{static_cast<double>(component->kick)};
+    }
+    if (field == "away_from") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->away_from)};
     }
     if (field == "post") {
         return ::ge::app::Scalar{static_cast<double>(component->post)};
@@ -131,6 +141,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->crumbs = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "kick") {
+        component->kick = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "away_from") {
+        component->away_from = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     if (field == "post") {
         component->post = ::ge::app::scalar_as<float>(value);
         return true;
@@ -150,7 +168,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 12> component_0_fields{{{"cell", "f32", "", false}, {"detail", "u32", "", false}, {"weight", "f32", "", false}, {"light_weight", "f32", "", false}, {"layers", "u32", "layer", true}, {"anchored", "bool", "", false}, {"piece", "u32", "prefab", false}, {"crumbs", "u32", "", false}, {"post", "f32", "", false}, {"cells", "u32", "", false}, {"stands", "f32", "", false}, {"ticket", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 14> component_0_fields{{{"cell", "f32", "", false}, {"detail", "u32", "", false}, {"weight", "f32", "", false}, {"light_weight", "f32", "", false}, {"layers", "u32", "layer", true}, {"anchored", "bool", "", false}, {"piece", "u32", "prefab", false}, {"crumbs", "u32", "", false}, {"kick", "f32", "", false}, {"away_from", "u32", "tag", false}, {"post", "f32", "", false}, {"cells", "u32", "", false}, {"stands", "f32", "", false}, {"ticket", "u32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -226,7 +244,7 @@ constexpr std::array<std::string_view, 2> system_1_reads{"cellbody2d.Body", "spr
 constexpr std::array<std::string_view, 0> system_1_writes{};
 constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"cellbody2d.carve", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"cellbody2d.draw", ::ge::app::Stage::Update, system_1_reads, system_1_writes}}};
 
-constexpr std::array<std::string_view, 3> depends{"transform2d", "sprite2d", "collision2d"};
+constexpr std::array<std::string_view, 4> depends{"transform2d", "sprite2d", "collision2d", "tag"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
 
 } // namespace

@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "rigid2d",
+  "version": "0.1.0",
+  "description": "Solid things that fall as real ones do: they turn about their weight, pivot on what holds them, topple, roll, slide, bounce a little, plant themselves in the ground when they hit it hard end first, and come to rest; they lie on the ground, on each other and on solid boxes. Their shape is their cells (cellbody2d): a trunk cut at its foot topples, a branch rolls, a log lies across a stone.",
+  "depends": ["transform2d", "collision2d", "cellbody2d", "terrain2d"],
+  "components": [
+    {
+      "name": "Rigid",
+      "description": "The entity's cellbody2d.Body falls as a solid: pulled down by gravity (units a second, each second), turning about the middle of its weight (its transform2d.Rotation, spin degrees a second clockwise), its speed its transform2d.Velocity. It lands on the ground of every terrain2d.Terrain, on the cells of every other cellbody2d.Body and on every solid collision2d.Collider whose layer meets mask; bounce (0 to 1) is the share of the speed it hits with that it throws back, friction (0 to 1) how much what it lies on holds it (0: ice, it slides; more: it rolls). Hitting the ground faster than plant_speed (0: never) with a narrow end (where it touches no wider than it is thick, a thing at least three times as long as thick), it plants itself plant_depth units in and stays there. Still for a while on something, it rests (asleep) until something hits it or its cells change. With a collision2d.Shape, the module lays it along its dense cells (a segment, as thick as they are, at most thickest when it is not 0): what that shape stops stands on it and is pushed by it (a log he walks on). With tip, the sideways speed it comes with turns it about its lowest point instead (a felled trunk tips over rather than slides off its stump). The module writes its mass (the weight of its cells) and whether it is planted.",
+      "replicable": true,
+      "fields": [
+        { "name": "gravity", "type": "f32", "default": 1800 },
+        { "name": "bounce", "type": "f32", "default": 0.15 },
+        { "name": "friction", "type": "f32", "default": 0.6 },
+        { "name": "mask", "type": "u32", "default": 4294967295, "ref_set": "layer" },
+        { "name": "plant_speed", "type": "f32", "default": 0 },
+        { "name": "plant_depth", "type": "f32", "default": 10 },
+        { "name": "thickest", "type": "f32", "default": 0 },
+        { "name": "tip", "type": "bool", "default": false },
+        { "name": "spin", "type": "f32", "default": 0 },
+        { "name": "mass", "type": "f32", "default": 0 },
+        { "name": "asleep", "type": "bool", "default": false },
+        { "name": "planted", "type": "bool", "default": false },
+        { "name": "still", "type": "u32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "step",
+      "description": "Moves every Rigid one tick: gravity, its contacts with the ground, the other bodies and solid boxes (sequential impulses at the cells of its edge, with friction and a little bounce), its turn; plants it, puts it to rest or wakes it; lays its collision2d.Shape along it.",
+      "stage": "FixedUpdate",
+      "writes": ["Rigid", "transform2d.Position", "transform2d.Velocity", "transform2d.Rotation", "collision2d.Shape"]
+    }
+  ]
+}

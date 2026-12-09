@@ -96,13 +96,15 @@ struct Pushable {
     [[nodiscard]] friend bool operator==(const Pushable&, const Pushable&) = default;
 };
 
-/// A solid that is not a box: while on, a disc of radius around the entity's Position (round), or a segment from the Position to (end_x, end_y), thickness thick. It stops every Body whose Collider mask meets layer, from outside only: pushed out, the body loses the speed that went into it and its Blocked notes the side (a body stands on top of it); a body whose middle was already inside a disc stays inside (a bubble closed on something keeps it). A force field, a shield, an ice wall, a bridge of light, a round platform. Anything may set its fields while the game runs (sketch2d places shapes drawn by a player).
+/// A solid that is not a box: while on, a disc of radius around the entity's Position (round), or a segment from the Position (moved by start_x, start_y) to (end_x, end_y), thickness thick. It stops every Body whose Collider mask meets layer, from outside only: pushed out, the body loses the speed that went into it and its Blocked notes the side (a body stands on top of it); a body whose middle was already inside a disc stays inside (a bubble closed on something keeps it). A force field, a shield, an ice wall, a bridge of light, a round platform. Anything may set its fields while the game runs (sketch2d places shapes drawn by a player).
 struct Shape {
     bool on = false;
     bool round = true;
     float radius = 32.0F;
     float end_x = 0.0F;
     float end_y = 0.0F;
+    float start_x = 0.0F;
+    float start_y = 0.0F;
     float thickness = 12.0F;
     std::uint32_t layer = 1U;
 
@@ -112,6 +114,8 @@ struct Shape {
         hasher.add(radius);
         hasher.add(end_x);
         hasher.add(end_y);
+        hasher.add(start_x);
+        hasher.add(start_y);
         hasher.add(thickness);
         hasher.add(layer);
     }

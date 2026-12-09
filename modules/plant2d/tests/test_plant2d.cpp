@@ -5,6 +5,7 @@
 #include "ge/mod/plant2d/plant2d.gen.hpp"
 #include "ge/mod/plant2d/shape.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -25,6 +26,7 @@ ge::app::App game() {
     transform2d::install(app);
     sprite2d::install(app);
     ge::mod::collision2d::install(app);
+    ge::mod::tag::install(app);
     ge::mod::cellbody2d::install(app);
     plant2d::install(app);
     CHECK(app.module_problems().empty());

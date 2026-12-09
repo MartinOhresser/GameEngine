@@ -304,6 +304,10 @@ void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.end_x = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "end_y") {
             component.end_y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "start_x") {
+            component.start_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "start_y") {
+            component.start_y = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "thickness") {
             component.thickness = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "layer") {
@@ -333,6 +337,12 @@ std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world,
     }
     if (field == "end_y") {
         return ::ge::app::Scalar{static_cast<double>(component->end_y)};
+    }
+    if (field == "start_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->start_x)};
+    }
+    if (field == "start_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->start_y)};
     }
     if (field == "thickness") {
         return ::ge::app::Scalar{static_cast<double>(component->thickness)};
@@ -370,6 +380,14 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->end_y = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "start_x") {
+        component->start_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "start_y") {
+        component->start_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "thickness") {
         component->thickness = ::ge::app::scalar_as<float>(value);
         return true;
@@ -381,7 +399,7 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 7> component_5_fields{{{"on", "bool", "", false}, {"round", "bool", "", false}, {"radius", "f32", "", false}, {"end_x", "f32", "", false}, {"end_y", "f32", "", false}, {"thickness", "f32", "", false}, {"layer", "u32", "layer", true}}};
+constexpr std::array<::ge::app::FieldInfo, 9> component_5_fields{{{"on", "bool", "", false}, {"round", "bool", "", false}, {"radius", "f32", "", false}, {"end_x", "f32", "", false}, {"end_y", "f32", "", false}, {"start_x", "f32", "", false}, {"start_y", "f32", "", false}, {"thickness", "f32", "", false}, {"layer", "u32", "layer", true}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Collider", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Body", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Contacts", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Blocked", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Pushable", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Shape", true, component_5_fields, insert_component_5, read_component_5, write_component_5}}};
 

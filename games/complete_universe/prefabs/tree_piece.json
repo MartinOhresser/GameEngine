@@ -18,26 +18,29 @@
         "wood"
       ],
       "anchored": false,
-      "piece": "tree_piece"
+      "piece": "tree_piece",
+      "kick": 40
     },
     "transform2d.Velocity": {},
     "transform2d.Rotation": {},
-    "gravity2d.Gravity": {
-      "y": 1800,
-      "terminal_speed": 1100
-    },
-    "collision2d.Collider": {
-      "width": 1,
-      "height": 1,
-      "layer": [
-        "wood"
-      ],
+    "rigid2d.Rigid": {
+      "gravity": 1800,
+      "bounce": 0.12,
+      "friction": 0.7,
       "mask": [
         "ground",
-        "barrier"
-      ]
+        "wood"
+      ],
+      "plant_speed": 950,
+      "plant_depth": 16,
+      "thickest": 60,
+      "tip": true
     },
-    "collision2d.Body": {},
-    "collision2d.Blocked": {}
+    "collision2d.Shape": {
+      "round": false,
+      "layer": [
+        "wood"
+      ]
+    }
   }
 }

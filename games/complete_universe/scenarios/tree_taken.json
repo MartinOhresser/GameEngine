@@ -1,8 +1,8 @@
 // A tree of his plane (D44), made of cells (ARBRES.md A2): its trunk bars his way while it
 // stands. The black in his left hand digs exactly the cells it reaches, through the trunk: what
-// is above the cut comes away as a piece and falls; the stump, held by its roots, stays, and no
-// longer bars his way (the black destroys: it gives nothing). Then the harvest on the piece: the
-// weight it takes comes in as green (grey, not known yet).
+// is above the cut comes away and topples, away from him (ARBRES.md A3); the stump, held by its
+// roots, stays, and no longer bars his way (the black destroys: it gives nothing). Then the
+// harvest on the stump: the weight it takes comes in as green (grey, not known yet).
 {
   "schema_version": 1,
   "name": "tree_taken",
@@ -17,8 +17,8 @@
     { "tick": 20, "action": "pointer_y", "value": 763 },
     { "tick": 30, "action": "hand_left", "value": 1 },
     { "tick": 180, "action": "hand_left", "value": 0 },
-    // The harvest on the fallen piece.
-    { "tick": 300, "action": "pointer_y", "value": 700 },
+    // The harvest on the stump.
+    { "tick": 300, "action": "pointer_y", "value": 790 },
     { "tick": 300, "action": "harvest", "value": 1 },
     { "tick": 420, "action": "harvest", "value": 0 },
   ],
@@ -29,6 +29,6 @@
     { "at": 185, "check": "test_tree.cellbody2d.Body.cells < 20000" },  // what was above is gone
     { "at": 185, "check": "test_tree.cellbody2d.Body.stands < 110" },  // dug through
     { "at": 185, "check": "green.reserve.Reserve.amount == 0" },  // the black gives nothing
-    "green.reserve.Reserve.amount > 1",  // the harvest on the piece, for the weight it takes
+    "green.reserve.Reserve.amount > 0.5",  // the harvest on the stump, for the weight it takes
   ],
 }
