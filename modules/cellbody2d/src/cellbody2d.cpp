@@ -7,13 +7,14 @@
 #include "ge/mod/cellbody2d/cells.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
+#include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <numbers>
-#include <set>
+#include <map>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -251,7 +252,7 @@ struct PieceFields {
 
 /// Splits a dug body: what still holds (or its biggest part) stays, the rest comes away.
 void split(ecs::World& world, ecs::Entity entity, Body& body, Grid& grid, const PieceFields& fields,
-           std::vector<ecs::Entity>& gone) {
+           float carver_x, std::vector<ecs::Entity>& gone) {
     std::vector<Part> parts = parts_of(grid, body.anchored);
     if (!body.anchored && !parts.empty()) {
         const auto biggest = std::max_element(parts.begin(), parts.end(), [](const Part& a, const Part& b) {
@@ -265,6 +266,13 @@ void split(ecs::World& world, ecs::Entity entity, Body& body, Grid& grid, const 
     const auto* turn = world.get<transform2d::Rotation>(entity);
     auto* requests = world.resource<app::SpawnRequests>();
     Grids& all = grids(world);
+    // Pushed away from what dug it off, or from the one it falls away from.
+    float from_x = carver_x;
+    if (body.away_from != none) {
+        const ecs::Entity from = tag::find(world, body.away_from);
+        const auto* there = from.is_null() ? nullptr : world.get<transform2d::Position>(from);
+        from_x = there != nullptr ? there->x : carver_x;
+    }
     for (const Part& part : parts) {
         if (part.holds) {
             continue;
@@ -276,10 +284,10 @@ void split(ecs::World& world, ecs::Entity entity, Body& body, Grid& grid, const 
             all.next_ticket += 1U;
             all.waiting.emplace(ticket, cut(grid, part));
             std::vector<std::pair<std::uint32_t, double>> set{{fields.ticket, ticket}};
-            if (velocity != nullptr) {
-                set.emplace_back(fields.vx, velocity->x);
-                set.emplace_back(fields.vy, velocity->y);
-            }
+            // (Pushed away from what dug it off: a felled tree falls away from the axe.)
+            const float kick = wx >= from_x ? body.kick : -body.kick;
+            set.emplace_back(fields.vx, (velocity != nullptr ? velocity->x : 0.0F) + kick);
+            set.emplace_back(fields.vy, velocity != nullptr ? velocity->y : 0.0F);
             if (turn != nullptr) {
                 set.emplace_back(fields.angle, turn->angle);
             }
@@ -392,7 +400,7 @@ void carve(ecs::World& world) {
                 targets.push_back({entity, frame_of(world, entity, at), body.layers});
             }
         });
-    std::set<std::uint64_t> dug;
+    std::map<std::uint64_t, float> dug; // (and the x of the last carver that dug it)
     world.each<Carver, const transform2d::Position>(
         [&](ecs::Entity entity, Carver& carver, const transform2d::Position& at) {
             carver.last = 0.0F;
@@ -409,7 +417,7 @@ void carve(ecs::World& world) {
                     dig(grid, *world.get<Body>(target.entity), x, y, carver.radius);
                 if (weight > 0.0F) {
                     carver.last += weight;
-                    dug.insert(target.entity.to_link());
+                    dug[target.entity.to_link()] = at.x;
                 }
             }
             carver.dug += carver.last;
@@ -419,9 +427,9 @@ void carve(ecs::World& world) {
                              field_index(world, "transform2d.Velocity.y"),
                              field_index(world, "transform2d.Rotation.angle")};
     std::vector<ecs::Entity> gone;
-    for (const std::uint64_t link : dug) {
+    for (const auto& [link, carver_x] : dug) {
         const ecs::Entity entity = ecs::Entity::from_link(link);
-        split(world, entity, *world.get<Body>(entity), all.of[link], fields, gone);
+        split(world, entity, *world.get<Body>(entity), all.of[link], fields, carver_x, gone);
     }
     for (const ecs::Entity entity : gone) {
         all.of.erase(entity.to_link());

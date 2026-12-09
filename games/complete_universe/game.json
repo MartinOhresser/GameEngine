@@ -43,7 +43,8 @@
     "pickup",
     "scatter2d",
     "cellbody2d",
-    "plant2d"
+    "plant2d",
+    "rigid2d"
   ],
   "lists": {
     "action": [

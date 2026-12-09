@@ -79,7 +79,8 @@ bool push_of(const Placed& at, const Box& box, float& push_x, float& push_y) {
             return pushed;
         }
     } else {
-        closest_on_segment(at.x, at.y, shape.end_x, shape.end_y, box.x, box.y, qx, qy);
+        closest_on_segment(at.x + shape.start_x, at.y + shape.start_y, shape.end_x, shape.end_y, box.x,
+                           box.y, qx, qy);
         reach = shape.thickness / 2.0F;
     }
     // The point of the box nearest to that point.

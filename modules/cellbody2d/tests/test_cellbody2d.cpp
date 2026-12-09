@@ -4,6 +4,7 @@
 #include "ge/mod/cellbody2d/cells.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -28,6 +29,7 @@ ge::app::App game(const Requests& asked = std::make_shared<std::vector<ge::app::
     transform2d::install(app);
     sprite2d::install(app);
     collision2d::install(app);
+    ge::mod::tag::install(app);
     cellbody2d::install(app);
     CHECK(app.module_problems().empty());
     CHECK(app.schedule().problems().empty());

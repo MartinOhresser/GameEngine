@@ -546,6 +546,14 @@
               "minimum": 0,
               "maximum": 4294967295
             },
+            "kick": {
+              "type": "number"
+            },
+            "away_from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
             "post": {
               "type": "number"
             },
@@ -728,6 +736,12 @@
               "type": "number"
             },
             "end_y": {
+              "type": "number"
+            },
+            "start_x": {
+              "type": "number"
+            },
+            "start_y": {
               "type": "number"
             },
             "thickness": {
@@ -3162,6 +3176,55 @@
             },
             "amount": {
               "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "rigid2d.Rigid": {
+          "type": "object",
+          "properties": {
+            "gravity": {
+              "type": "number"
+            },
+            "bounce": {
+              "type": "number"
+            },
+            "friction": {
+              "type": "number"
+            },
+            "mask": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "plant_speed": {
+              "type": "number"
+            },
+            "plant_depth": {
+              "type": "number"
+            },
+            "thickest": {
+              "type": "number"
+            },
+            "tip": {
+              "type": "boolean"
+            },
+            "spin": {
+              "type": "number"
+            },
+            "mass": {
+              "type": "number"
+            },
+            "asleep": {
+              "type": "boolean"
+            },
+            "planted": {
+              "type": "boolean"
+            },
+            "still": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -6576,6 +6639,14 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
+                  "kick": {
+                    "type": "number"
+                  },
+                  "away_from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
                   "post": {
                     "type": "number"
                   },
@@ -6758,6 +6829,12 @@
                     "type": "number"
                   },
                   "end_y": {
+                    "type": "number"
+                  },
+                  "start_x": {
+                    "type": "number"
+                  },
+                  "start_y": {
                     "type": "number"
                   },
                   "thickness": {
@@ -9192,6 +9269,55 @@
                   },
                   "amount": {
                     "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "rigid2d.Rigid": {
+                "type": "object",
+                "properties": {
+                  "gravity": {
+                    "type": "number"
+                  },
+                  "bounce": {
+                    "type": "number"
+                  },
+                  "friction": {
+                    "type": "number"
+                  },
+                  "mask": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "plant_speed": {
+                    "type": "number"
+                  },
+                  "plant_depth": {
+                    "type": "number"
+                  },
+                  "thickest": {
+                    "type": "number"
+                  },
+                  "tip": {
+                    "type": "boolean"
+                  },
+                  "spin": {
+                    "type": "number"
+                  },
+                  "mass": {
+                    "type": "number"
+                  },
+                  "asleep": {
+                    "type": "boolean"
+                  },
+                  "planted": {
+                    "type": "boolean"
+                  },
+                  "still": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false

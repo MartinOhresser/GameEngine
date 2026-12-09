@@ -46,7 +46,9 @@
         "wood"
       ],
       "piece": "tree_piece",
-      "post": 16.3
+      "post": 16.3,
+      "kick": 200,
+      "away_from": "hero"
     },
     "collision2d.Collider": {
       "width": 0,
