@@ -42,6 +42,7 @@
     "sound",
     "pickup",
     "scatter2d",
+    "cellbody2d",
     "plant2d"
   ],
   "lists": {
@@ -245,7 +246,8 @@
       "planet_blue",
       "turn_near",
       "turn",
-      "planet_bare"
+      "planet_bare",
+      "wood"
     ],
     "tag": [
       "front",
@@ -388,6 +390,7 @@
       "white_caster",
       "harvest_bubble",
       "harvest_key",
+      "harvest_wood",
       "harvest_combo",
       "inventory",
       "matter_bubble",
@@ -840,11 +843,7 @@
     "art/geyser.json",
     "art/geyser_crater.json",
     "art/beam.json",
-    "art/tree_low.json",
-    "art/tree_high.json",
     "art/tree_tall.json",
-    "art/tree_bits.json",
-    "art/tree_cut.json",
     "art/look_glow.json",
     "art/look_ray.json",
     "art/look_mist_far.json",
@@ -963,6 +962,7 @@
     "prefabs/tree_pines.json",
     "prefabs/tree_fronds.json",
     "prefabs/tree_dead.json",
+    "prefabs/tree_piece.json",
     "prefabs/vent.json",
     "prefabs/mine.json"
   ],
