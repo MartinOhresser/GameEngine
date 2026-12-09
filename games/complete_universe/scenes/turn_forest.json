@@ -1487,6 +1487,90 @@
       }
     },
     {
+      "name": "flora_oak_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "flora_oak",
+          "weight": 1.3333333333333333,
+          "room": 114.0,
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
+        }
+      }
+    },
+    {
+      "name": "tree_oak_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "tree_oak",
+          "weight": 0.6666666666666666,
+          "room": 114.0,
+          "field": "sprite2d.Sprite.frame",
+          "low": 0,
+          "high": 1
+        }
+      }
+    },
+    {
+      "name": "flora_birch_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "flora_birch",
+          "weight": 1.3333333333333333,
+          "room": 114.0,
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
+        }
+      }
+    },
+    {
+      "name": "tree_birch_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "tree_birch",
+          "weight": 0.6666666666666666,
+          "room": 114.0,
+          "field": "sprite2d.Sprite.frame",
+          "low": 0,
+          "high": 1
+        }
+      }
+    },
+    {
+      "name": "flora_bush_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "flora_bush",
+          "weight": 1.3333333333333333,
+          "room": 114.0,
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
+        }
+      }
+    },
+    {
+      "name": "tree_bush_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "tree_bush",
+          "weight": 0.6666666666666666,
+          "room": 114.0,
+          "field": "sprite2d.Sprite.frame",
+          "low": 0,
+          "high": 1
+        }
+      }
+    },
+    {
       "name": "flora_dead_choice",
       "components": {
         "scatter2d.Choice": {
