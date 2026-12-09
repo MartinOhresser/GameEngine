@@ -31,6 +31,12 @@
       "room": 90.0
     },
     "plant2d.Plant": {
+      "big_chance": 0.1,
+      "big_size": 1.5,
+      "big_girth": 2.0,
+      "small_chance": 0.3,
+      "small_size": 0.6,
+      "small_girth": 0.65,
       "stem": 0.62,
       "taper": 0.45,
       "lean": 6,
@@ -46,9 +52,6 @@
       "twigs": 1,
       "roots": 5,
       "shade": 32,
-      "big_chance": 0.07,
-      "big_size": 1.45,
-      "big_girth": 2.4,
       "height": 148.8,
       "girth": 7.4,
       "pixels": 1.0,

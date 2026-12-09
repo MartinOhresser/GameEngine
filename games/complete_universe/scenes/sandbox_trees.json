@@ -8009,6 +8009,10 @@
         "transform2d.Position": {
           "x": 620,
           "y": 550
+        },
+        "plant2d.Plant": {
+          "big_chance": 0,
+          "small_chance": 0
         }
       }
     },
@@ -8019,6 +8023,10 @@
         "transform2d.Position": {
           "x": 650,
           "y": 550
+        },
+        "plant2d.Plant": {
+          "big_chance": 0,
+          "small_chance": 0
         }
       }
     },

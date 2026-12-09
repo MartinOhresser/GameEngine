@@ -102,6 +102,9 @@ private:
         if (shape_.big) {
             height_ *= std::max(plant_.big_size, 0.1F);
             girth_ *= std::max(plant_.big_girth, 0.1F);
+        } else if (plant_.small_chance > 0.0F && random_.chance(plant_.small_chance)) {
+            height_ *= std::max(plant_.small_size, 0.05F);
+            girth_ *= std::max(plant_.small_girth, 0.05F);
         }
         shape_.girth = girth_;
     }
