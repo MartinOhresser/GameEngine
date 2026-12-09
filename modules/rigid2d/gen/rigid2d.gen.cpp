@@ -188,7 +188,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
-    app.add_system(::ge::app::Stage::FixedUpdate, &step, "rigid2d.step");
+    app.add_system(::ge::app::Stage::FixedUpdate, &step, "rigid2d.step", ::ge::app::Order::between({"transform2d.integrate"}, {}));
 }
 
 } // namespace ge::mod::rigid2d

@@ -48,7 +48,7 @@ struct Rigid {
     [[nodiscard]] friend bool operator==(const Rigid&, const Rigid&) = default;
 };
 
-/// Moves every Rigid one tick: gravity, its contacts with the ground, the other bodies and solid boxes (sequential impulses at the cells of its edge, with friction and a little bounce), its turn; plants it, puts it to rest or wakes it; lays its collision2d.Shape along it.
+/// Moves every Rigid one tick (in its place: what transform2d.integrate moved it by is undone first): gravity, its contacts with the ground, the other bodies and solid boxes (sequential impulses at the cells of its edge, and at the edge of the wood of what holds or rests in it, with friction and a little bounce), its turn, in steps short enough that it does not pass through a limb; plants it, puts it to rest or wakes it; lays its collision2d.Shape along it.
 /// Runs in FixedUpdate.
 void step(::ge::ecs::World& world);
 
