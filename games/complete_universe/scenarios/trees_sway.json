@@ -1,6 +1,6 @@
 // The wind (ARBRES.md A4): the tree of his plane sways with it, its top the way the wind blows,
-// and leans away from him as he walks up to its trunk. In its picture only: its trunk still bars
-// his way.
+// and he walks by it, behind it (Martin, 9 December 2026): it never
+// bars his way.
 {
   "schema_version": 1,
   "name": "trees_sway",
@@ -14,7 +14,6 @@
     { "at": 120, "check": "wind.wind2d.Wind.now >= 0.2" },  // steady, gusts only add to it
     { "at": 120, "check": "test_tree.wind2d.Sway.bend > 2" },  // its top the wind's way
     { "at": 120, "check": "test_tree.wind2d.Sway.bend < 20" },
-    { "at": 320, "check": "test_tree.wind2d.Sway.bend > 6" },  // ... and away from him
-    "hero.transform2d.Position.x < 620",  // its trunk bars his way
+    "hero.transform2d.Position.x > 900",  // he went by it
   ],
 }

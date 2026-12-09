@@ -27,8 +27,10 @@ constexpr float degrees = 180.0F / std::numbers::pi_v<float>;
 constexpr int iterations = 10;
 constexpr std::size_t most_points = 72;
 constexpr float slop = 1.0F;           ///< Units of overlap let be (no jitter at rest).
-constexpr float push_back = 0.25F;     ///< Share of an overlap undone each tick.
-constexpr float bounce_from = 80.0F;   ///< Slower hits than this do not bounce.
+constexpr float push_back = 0.3F;      ///< Share of an overlap undone each tick (moved, not sped).
+constexpr float bounce_from = 220.0F;  ///< Slower hits than this do not bounce.
+constexpr float rub = 3.0F;            ///< Share of its speed a second it loses where it lies.
+constexpr float roll_rub = 4.0F;       ///< ... and of its spin (it does not roll on for ever).
 constexpr std::uint32_t rest_after = 30U;
 constexpr float still_speed = 30.0F;   ///< Units a second.
 constexpr float still_spin = 0.12F;    ///< Radians a second.
@@ -62,10 +64,14 @@ struct Masses {
     void hash(Hasher& /*hasher*/) const noexcept {}
 };
 
-bool edge_cell(const cellbody2d::Grid& grid, int column, int row) {
-    const auto empty = [&grid](int c, int r) {
-        return c < 0 || r < 0 || c >= grid.columns || r >= grid.rows ||
-               grid.at(c, r) == cellbody2d::Cell::empty;
+/// A cell of its edge: one of its sides on nothing (or, with wood_only, on no dense cell).
+bool edge_cell(const cellbody2d::Grid& grid, int column, int row, bool wood_only) {
+    const auto empty = [&grid, wood_only](int c, int r) {
+        if (c < 0 || r < 0 || c >= grid.columns || r >= grid.rows) {
+            return true;
+        }
+        const cellbody2d::Cell cell = grid.at(c, r);
+        return cell == cellbody2d::Cell::empty || (wood_only && cell != cellbody2d::Cell::dense);
     };
     return empty(column - 1, row) || empty(column + 1, row) || empty(column, row - 1) ||
            empty(column, row + 1);
@@ -122,6 +128,7 @@ Mass mass_of(const cellbody2d::Grid& grid, const cellbody2d::Body& body) {
     const float area = grid.cell * grid.cell;
     std::vector<std::pair<float, float>> edge;
     std::vector<std::pair<float, float>> wood;
+    std::vector<std::pair<float, float>> wood_edge;
     float second = 0.0F;
     for (int row = 0; row < grid.rows; row += 1) {
         const float y = grid.top + ((static_cast<float>(row) + 0.5F) * grid.cell);
@@ -138,11 +145,14 @@ Mass mass_of(const cellbody2d::Grid& grid, const cellbody2d::Body& body) {
             mass.cx += m * x;
             mass.cy += m * y;
             second += m * ((x * x) + (y * y) + (area / 6.0F));
-            if (edge_cell(grid, column, row)) {
+            if (edge_cell(grid, column, row, false)) {
                 edge.emplace_back(x, y);
             }
             if (cell == cellbody2d::Cell::dense) {
                 wood.emplace_back(x, y);
+                if (edge_cell(grid, column, row, true)) {
+                    wood_edge.emplace_back(x, y);
+                }
             }
         }
     }
@@ -153,7 +163,11 @@ Mass mass_of(const cellbody2d::Grid& grid, const cellbody2d::Body& body) {
     mass.cy /= mass.mass;
     mass.inertia = std::max(second - (mass.mass * ((mass.cx * mass.cx) + (mass.cy * mass.cy))),
                             mass.mass);
-    // At most most_points of its edge, evenly.
+    // At most most_points of its edge, evenly: the edge of its wood when it has some (its leaves
+    // give: they go into what they meet).
+    if (wood_edge.size() >= 2U) {
+        edge = std::move(wood_edge);
+    }
     const std::size_t stride = (edge.size() + most_points - 1U) / most_points;
     for (std::size_t index = 0; index < edge.size(); index += std::max<std::size_t>(stride, 1U)) {
         mass.rim.push_back(edge[index]);
@@ -192,6 +206,9 @@ struct Mover {
     float mx = 0.0F; ///< The middle of its weight, in the world.
     float my = 0.0F;
     float w = 0.0F;  ///< Its spin, radians a second.
+    float px = 0.0F; ///< How it is moved out of what it is in this tick (units a second).
+    float py = 0.0F;
+    float pw = 0.0F;
     bool hit = false;
     int ground_points = 0;
     float ux = 1.0F; ///< Its long way, in the world.
@@ -225,6 +242,7 @@ struct Contact {
     float depth = 0.0F;
     float normal = 0.0F; ///< The impulses given so far, along and across it.
     float tangent = 0.0F;
+    float out = 0.0F;    ///< ... and to move it out.
     float bounce_to = 0.0F;
     bool ground = false;
 };
@@ -271,8 +289,9 @@ bool in_cells(const Solid& solid, float x, float y) {
     const cellbody2d::Grid& grid = *solid.grid;
     const auto column = static_cast<int>(std::floor((lx - grid.left) / grid.cell));
     const auto row = static_cast<int>(std::floor((ly - grid.top) / grid.cell));
+    // (Only wood is hard: what falls goes through leaves.)
     return column >= 0 && row >= 0 && column < grid.columns && row < grid.rows &&
-           grid.at(column, row) != cellbody2d::Cell::empty;
+           grid.at(column, row) == cellbody2d::Cell::dense;
 }
 
 /// Its box in the world.
@@ -408,8 +427,47 @@ float give(const Mover& mover, float x, float y, float nx, float ny) {
     return (1.0F / mover.mass->mass) + ((r * r) / mover.mass->inertia);
 }
 
+/// One pass over a contact to move it out of what it is in: a speed of its own, that moves it this
+/// tick and is then forgotten (it gives no bounce).
+void pull_out(std::vector<Mover>& movers, Contact& contact, float bias_per_tick) {
+    Mover& a = movers[static_cast<std::size_t>(contact.a)];
+    Mover* b = contact.b >= 0 ? &movers[static_cast<std::size_t>(contact.b)] : nullptr;
+    const auto pseudo_at = [](const Mover& m, float x, float y) {
+        return std::pair<float, float>{m.px - (m.pw * (y - m.my)), m.py + (m.pw * (x - m.mx))};
+    };
+    auto [vx, vy] = pseudo_at(a, contact.x, contact.y);
+    if (b != nullptr) {
+        const auto [bx, by] = pseudo_at(*b, contact.x, contact.y);
+        vx -= bx;
+        vy -= by;
+    }
+    const float k = give(a, contact.x, contact.y, contact.nx, contact.ny) +
+                    (b != nullptr ? give(*b, contact.x, contact.y, contact.nx, contact.ny) : 0.0F);
+    if (k <= 0.0F) {
+        return;
+    }
+    const float wanted = push_back * bias_per_tick * std::max(contact.depth - slop, 0.0F);
+    const float into = (vx * contact.nx) + (vy * contact.ny);
+    const float before = contact.out;
+    contact.out = std::max(before + ((wanted - into) / k), 0.0F);
+    const float j = contact.out - before;
+    const auto shove = [&contact](Mover& m, float sign, float jj) {
+        if (m.rigid->asleep || m.rigid->planted) {
+            return;
+        }
+        m.px += sign * contact.nx * jj / m.mass->mass;
+        m.py += sign * contact.ny * jj / m.mass->mass;
+        m.pw += sign * cross(contact.x - m.mx, contact.y - m.my, contact.nx * jj, contact.ny * jj) /
+                m.mass->inertia;
+    };
+    shove(a, 1.0F, j);
+    if (b != nullptr) {
+        shove(*b, -1.0F, j);
+    }
+}
+
 /// One pass of impulses over a contact: it no longer goes in, and rubs.
-void solve(std::vector<Mover>& movers, Contact& contact, float bias_per_tick) {
+void solve(std::vector<Mover>& movers, Contact& contact) {
     Mover& a = movers[static_cast<std::size_t>(contact.a)];
     Mover* b = contact.b >= 0 ? &movers[static_cast<std::size_t>(contact.b)] : nullptr;
     auto [vx, vy] = speed_at(a, contact.x, contact.y);
@@ -424,8 +482,7 @@ void solve(std::vector<Mover>& movers, Contact& contact, float bias_per_tick) {
         return;
     }
     const float into = (vx * contact.nx) + (vy * contact.ny);
-    const float bias = std::min(push_back * bias_per_tick * std::max(contact.depth - slop, 0.0F), 300.0F);
-    const float wanted = std::max(contact.bounce_to, bias);
+    const float wanted = contact.bounce_to;
     const float before = contact.normal;
     contact.normal = std::max(before + ((wanted - into) / k), 0.0F);
     const float jn = contact.normal - before;
@@ -494,11 +551,18 @@ void rest(Mover& mover) {
     }
 }
 
-/// Moves it by its speed and spin about the middle of its weight; its Position follows.
+/// Moves it by its speed and spin about the middle of its weight (and out of what it is in); its
+/// Position follows. Where it lies on the ground, it rubs: it slows, and stops rolling.
 void move(Mover& mover, float dt) {
-    const float angle = std::atan2(mover.pose.sin, mover.pose.cos) + (mover.w * dt);
-    mover.mx += mover.velocity->x * dt;
-    mover.my += mover.velocity->y * dt;
+    if (mover.ground_points >= 2) {
+        const float slow = std::max(1.0F - (rub * dt), 0.0F);
+        mover.velocity->x *= slow;
+        mover.velocity->y *= slow;
+        mover.w *= std::max(1.0F - (roll_rub * dt), 0.0F);
+    }
+    const float angle = std::atan2(mover.pose.sin, mover.pose.cos) + ((mover.w + mover.pw) * dt);
+    mover.mx += (mover.velocity->x + mover.px) * dt;
+    mover.my += (mover.velocity->y + mover.py) * dt;
     const float c = std::cos(angle);
     const float s = std::sin(angle);
     mover.position->x = mover.mx - ((mover.mass->cx * c) - (mover.mass->cy * s));
@@ -539,9 +603,13 @@ void tip(Mover& mover) {
     for (const auto& [lx, ly] : mover.mass->rim) {
         low = std::max(low, mover.pose.to_world(lx, ly).second);
     }
+    // (Its foot held, its sideways speed turns about it as much as its weight lets it: much for a
+    // tall thing, little for one lying.)
     const float height = low - mover.my;
     if (height > 1.0F) {
-        mover.w = mover.velocity->x / height;
+        const float gyration = mover.mass->inertia / mover.mass->mass;
+        mover.w = mover.velocity->x * height / ((height * height) + gyration);
+        mover.velocity->x = mover.w * height;
         mover.rigid->spin = mover.w * degrees;
     }
 }
@@ -666,7 +734,12 @@ void step(ecs::World& world) {
     }
     for (int pass = 0; pass < iterations; pass += 1) {
         for (Contact& contact : contacts) {
-            solve(movers, contact, 1.0F / dt);
+            solve(movers, contact);
+        }
+    }
+    for (int pass = 0; pass < iterations; pass += 1) {
+        for (Contact& contact : contacts) {
+            pull_out(movers, contact, 1.0F / dt);
         }
     }
     for (Mover& mover : movers) {

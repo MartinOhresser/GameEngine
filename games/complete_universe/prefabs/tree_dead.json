@@ -5,7 +5,7 @@
   "components": {
     "sprite2d.Sprite": {
       "atlas": "tree_tall",
-      "layer": -1,
+      "layer": 11,
       "red": 72,
       "green": 80,
       "blue": 78,
@@ -42,26 +42,20 @@
       "layers": [
         "wood"
       ],
-      "piece": "tree_piece",
+      "piece": "tree_piece_front",
+      "kick": 450,
       "post": 24.4,
-      "kick": 200,
-      "away_from": "hero"
-    },
-    "collision2d.Collider": {
-      "width": 0,
-      "height": 0,
-      "layer": [
-        "barrier"
-      ],
-      "mask": [],
-      "solid": true
+      "away_from": "hero",
+      "crumbs": 60,
+      "crumble": 2,
+      "buried": true
     },
     "terrain2d.Settle": {
       "layers": [
         "ground"
       ],
       "reach": 3000,
-      "offset_y": 14,
+      "offset_y": 4,
       "keep": true,
       "fall": 700
     },

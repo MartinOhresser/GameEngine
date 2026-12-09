@@ -202,3 +202,50 @@ TEST_CASE("cellbody2d: a turned body is dug where the carver is in its own frame
     app.run_frames(1);
     CHECK(app.world().get<cellbody2d::Body>(thing)->cells == 38U);
 }
+
+namespace {
+
+/// Two blocks of 10 by 10 cells joined by a thread one cell thick: 2 units a cell, anchored by
+/// its whole height (nothing comes away).
+cellbody2d::Grid two_blocks() {
+    cellbody2d::Grid grid;
+    grid.columns = 30;
+    grid.rows = 10;
+    grid.cell = 2.0F;
+    grid.left = 0.0F;
+    grid.top = 0.0F;
+    grid.anchor = 0.0F;
+    grid.cells.assign(300U, Cell::empty);
+    for (int row = 0; row < 10; row += 1) {
+        for (int column = 0; column < 30; column += 1) {
+            const bool block = column < 10 || column >= 20;
+            if (block || row == 5) {
+                grid.cells[static_cast<std::size_t>((row * 30) + column)] = Cell::dense;
+            }
+        }
+    }
+    return grid;
+}
+
+} // namespace
+
+TEST_CASE("cellbody2d: with crumble, a dig takes what it leaves hanging by a thread") {
+    for (const std::uint32_t crumble : {0U, 2U}) {
+        auto app = game();
+        cellbody2d::Body body;
+        body.crumble = crumble;
+        const auto thing = body_at(app, body, 0.0F, 0.0F);
+        cellbody2d::give(app.world(), thing, two_blocks());
+        // One cell of the thread, at column 12.
+        const auto carver = carver_at(app, 25.0F, 11.0F, 1.0F);
+        app.run_frames(1);
+        const auto& grid = cellbody2d::grids(app.world()).of.at(thing.to_link());
+        const bool thread_left = grid.at(13, 5) != Cell::empty || grid.at(14, 5) != Cell::empty;
+        CHECK(thread_left == (crumble == 0U));
+        CHECK(grid.at(5, 5) == Cell::dense); // the blocks stay
+        CHECK(grid.at(25, 5) == Cell::dense);
+        CHECK(grid.at(12, 5) == Cell::empty);
+        // What crumbles is taken with what is dug, and weighed with it.
+        CHECK((app.world().get<cellbody2d::Carver>(carver)->last > 4.0F) == (crumble != 0U));
+    }
+}

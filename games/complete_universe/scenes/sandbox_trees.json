@@ -853,8 +853,7 @@
             "planet_blue",
             "turn_near",
             "turn",
-            "planet_bare",
-            "wood"
+            "planet_bare"
           ]
         },
         "collision2d.Contacts": {},
@@ -3205,7 +3204,8 @@
         },
         "cellbody2d.Carver": {
           "layers": [
-            "wood"
+            "wood",
+            "wood_back"
           ]
         },
         "reserve.Gain": {
@@ -3338,7 +3338,8 @@
         },
         "cellbody2d.Carver": {
           "layers": [
-            "wood"
+            "wood",
+            "wood_back"
           ]
         },
         "sprite2d.Sprite": {
@@ -8007,6 +8008,16 @@
       "components": {
         "transform2d.Position": {
           "x": 620,
+          "y": 550
+        }
+      }
+    },
+    {
+      "name": "test_back_tree",
+      "prefab": "flora_canopy",
+      "components": {
+        "transform2d.Position": {
+          "x": 650,
           "y": 550
         }
       }

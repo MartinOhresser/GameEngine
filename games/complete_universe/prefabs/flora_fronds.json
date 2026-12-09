@@ -5,10 +5,7 @@
   "components": {
     "sprite2d.Sprite": {
       "atlas": "tree_tall",
-      "width": 304.0,
-      "height": 608.0,
       "layer": -7,
-      "pivot_y": 1.0,
       "red": 104,
       "green": 116,
       "blue": 112,
@@ -39,6 +36,20 @@
       "shade": 48,
       "foliage": 46,
       "rim": 60
+    },
+    "cellbody2d.Body": {
+      "cell": 2,
+      "detail": 2,
+      "layers": [
+        "wood_back"
+      ],
+      "piece": "tree_piece_back",
+      "kick": 450,
+      "post": 9.5,
+      "away_from": "hero",
+      "crumbs": 60,
+      "crumble": 2,
+      "buried": false
     },
     "terrain2d.Settle": {
       "layers": [

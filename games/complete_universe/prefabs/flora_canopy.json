@@ -5,10 +5,7 @@
   "components": {
     "sprite2d.Sprite": {
       "atlas": "tree_tall",
-      "width": 304.0,
-      "height": 608.0,
       "layer": -7,
-      "pivot_y": 1.0,
       "red": 104,
       "green": 116,
       "blue": 112,
@@ -47,6 +44,20 @@
       "pixels": 1.0,
       "shade": 48,
       "rim": 60
+    },
+    "cellbody2d.Body": {
+      "cell": 2,
+      "detail": 2,
+      "layers": [
+        "wood_back"
+      ],
+      "piece": "tree_piece_back",
+      "kick": 450,
+      "post": 32.6,
+      "away_from": "hero",
+      "crumbs": 60,
+      "crumble": 2,
+      "buried": false
     },
     "terrain2d.Settle": {
       "layers": [
@@ -94,13 +105,12 @@
       "max": 12
     },
     "bind.Bind": {
-      "source": "wind2d.Wind.now",
-      "from": "wind",
-      "target": "particles2d.Emitter.gravity_x",
-      "low": -1,
-      "high": 1,
-      "out_low": -40,
-      "out_high": 40
+      "source": "cellbody2d.Body.stands",
+      "target": "particles2d.Emitter.rate",
+      "low": 171.456,
+      "high": 342.912,
+      "out_low": 0,
+      "out_high": 0.12
     }
   }
 }
