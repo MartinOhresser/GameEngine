@@ -7,8 +7,13 @@
 
 namespace ge::mod::plant2d {
 
+/// What a piece of a plant is made of: wood (the stem, a limb, a root), a mass of foliage, a
+/// single leaf (or leaflet), a knot in the wood.
+enum class Matter : std::uint8_t { wood = 0, foliage = 1, leaf = 2, knot = 3 };
+
 /// A piece of a plant: a straight stroke from (x0, y0), w0 wide, to (x1, y1), w1 wide, its ends
-/// round. Units of the world, from the plant's foot (y grows downwards: the plant is above 0).
+/// round (a disc when both ends are one point). Units of the world, from the plant's foot (y grows
+/// downwards: the plant is above 0).
 struct Stroke {
     float x0 = 0.0F;
     float y0 = 0.0F;
@@ -16,7 +21,7 @@ struct Stroke {
     float x1 = 0.0F;
     float y1 = 0.0F;
     float w1 = 0.0F;
-    bool leaf = false; ///< A leaf, a leaflet (else wood: the stem, a limb, a root).
+    Matter matter = Matter::wood;
 };
 
 /// The shape of a plant: its strokes, and the box around them (from its foot).
