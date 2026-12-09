@@ -612,6 +612,11 @@ private:
         SDL_SetTextureBlendMode(atlas.texture, blend_mode(command.blend));
         const SDL_FlipMode flip = command.flip_x ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
         const auto angle = static_cast<double>(command.angle + view_turn(command));
+        if (command.bend != 0.0F && !command.repeat_x) {
+            draw_bent(atlas, source, target, static_cast<float>(angle), command.flip_x,
+                      command.bend * zoom(command) * command.scale, c);
+            return;
+        }
         if (!command.repeat_x || width < 1.0F) {
             draw_cut(atlas.texture, source, target, angle, flip);
             return;
@@ -625,6 +630,58 @@ private:
         for (target.x = left; target.x < view_width; target.x += width) {
             draw_cut(atlas.texture, source, target, angle, flip);
         }
+    }
+
+    /// A sprite bent sideways (DrawCommand::bend, already in pixels): its bottom edge stays, its
+    /// top edge moves `bend` to the side, the shift growing with the square of the height; drawn
+    /// as strips, then turned around its centre.
+    void draw_bent(const Atlas& atlas, const SDL_FRect& source, const SDL_FRect& target,
+                   float angle, bool flip, float bend, std::uint32_t colour) {
+        constexpr int strips = 12;
+        const auto texture_width = static_cast<float>(std::max(1, atlas.width));
+        const auto texture_height = static_cast<float>(std::max(1, atlas.height));
+        const float middle_x = target.x + (target.w / 2.0F);
+        const float middle_y = target.y + (target.h / 2.0F);
+        const float radians = angle * 3.14159265F / 180.0F;
+        const float cos = std::cos(radians);
+        const float sin = std::sin(radians);
+        const SDL_FColor tint{static_cast<float>((colour >> 24U) & 0xFFU) / 255.0F,
+                              static_cast<float>((colour >> 16U) & 0xFFU) / 255.0F,
+                              static_cast<float>((colour >> 8U) & 0xFFU) / 255.0F,
+                              static_cast<float>(colour & 0xFFU) / 255.0F};
+        float left_u = source.x / texture_width;
+        float right_u = (source.x + source.w) / texture_width;
+        if (flip) {
+            std::swap(left_u, right_u);
+        }
+        std::vector<SDL_Vertex> vertices;
+        std::vector<int> order;
+        vertices.reserve(static_cast<std::size_t>(strips + 1) * 2U);
+        order.reserve(static_cast<std::size_t>(strips) * 6U);
+        for (int k = 0; k <= strips; k += 1) {
+            const float down = static_cast<float>(k) / static_cast<float>(strips);
+            const float up = 1.0F - down;
+            const float shift = bend * up * up;
+            const float y = target.y + (target.h * down) - middle_y;
+            const float v = (source.y + (source.h * down)) / texture_height;
+            for (int side = 0; side < 2; side += 1) {
+                const float x = target.x + shift + (side == 0 ? 0.0F : target.w) - middle_x;
+                vertices.push_back(
+                    SDL_Vertex{{middle_x + (x * cos) - (y * sin), middle_y + (x * sin) + (y * cos)},
+                               tint,
+                               {side == 0 ? left_u : right_u, v}});
+            }
+            if (k > 0) {
+                const int a = (k - 1) * 2;
+                order.insert(order.end(), {a, a + 1, a + 2, a + 1, a + 3, a + 2});
+            }
+        }
+        // (The tint is in the corners: the texture's own is left white.)
+        SDL_SetTextureColorMod(atlas.texture, 255, 255, 255);
+        SDL_SetTextureAlphaMod(atlas.texture, 255);
+        SDL_RenderGeometry(renderer_, atlas.texture, vertices.data(),
+                           static_cast<int>(vertices.size()), order.data(),
+                           static_cast<int>(order.size()));
     }
 
     /// Draws part of a texture, first cut to the view when it is not turned: renderers without

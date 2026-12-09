@@ -2525,6 +2525,7 @@ def hero_entity(x, y, locked=False, falling=0):
                           "intensity": 0.95, "offset_y": -24, "flicker": 0.05,
                           "flicker_speed": 2},
         "tag.Tag": {"tag": "hero"},
+        "wind2d.Parter": {"reach": 20},
         "transform2d.Velocity": {"y": falling},
         # Turned by the wells of space (his feet toward them), upright on the planet.
         "transform2d.Rotation": {},
@@ -2864,7 +2865,16 @@ def powers(harvest_locked=False):
         "aim2d.Aim": {"from": "hero", "range": 240},
         "cellbody2d.Carver": {"layers": ["wood"]},
         "reserve.Gain": {"kind": "green", "field": "cellbody2d.Carver.last",
-                         "per_unit": TREE_GREEN_PER}})
+                         "per_unit": TREE_GREEN_PER},
+        # Chips fly where it takes wood (ARBRES.md A4), as many as it takes.
+        "particles2d.Emitter": {
+            "rate": 0, "lifetime": 0.7, "lifetime_spread": 0.3, "speed": 150,
+            "speed_spread": 80, "angle": -90, "spread": 200, "gravity_y": 800, "size": 5,
+            "end_size": 3, "red": 46, "green": 50, "blue": 48, "fade": True, "additive": False,
+            "unlit": True, "area_width": 30, "area_height": 30, "layer": LAYERS["hero"] - 1,
+            "max": 60},
+        "bind.Bind": {"source": "cellbody2d.Carver.last", "target": "particles2d.Emitter.rate",
+                      "low": 0, "high": 80, "out_low": 0, "out_high": 240}})
     shortcut = {"name": "harvest_key", "components": {
         "tag.Tag": {"tag": "harvest_key"},
         # Locked, the key does nothing until the tutorial gives it.
@@ -3636,7 +3646,7 @@ def scenery(ground_y, biome=None, landing=False):
         for item in looked:
             if "sprite2d.Sprite" in item["components"]:
                 item["components"].setdefault("tag.Tag", {"tag": item["name"]})
-        return looked + lively
+        return looked + lively + [wind_entity(biome)]
     made = scenery_planes(ground_y)
     if biome is None:
         return made
@@ -3657,7 +3667,7 @@ def scenery(ground_y, biome=None, landing=False):
             # The far bands of the biomes are taller: their foot where the mountains' is.
             item["components"]["sprite2d.Sprite"]["height"] = FAR_BAND_H
             item["components"]["transform2d.Position"]["y"] -= (FAR_BAND_H - MOUNTAINS_H) / 2
-    return made + biome_things(ground_y, biome, landing)
+    return made + biome_things(ground_y, biome, landing) + [wind_entity(biome)]
 
 
 def scenery_planes(ground_y):
@@ -3846,7 +3856,15 @@ def flora_prefab(kind):
             "plant2d.Plant": plant_of(kind, h * (1 - ROOT_SHARE) * 0.95),
             "terrain2d.Settle": {"layers": ["back"], "reach": 3000, "offset_y": TREE_ROOTS,
                                  "keep": True},
-            "scatter2d.Placed": {"room": w * 0.3}}}
+            "scatter2d.Placed": {"room": w * 0.3},
+            # (It sways with the wind, ARBRES.md A4; its leaves drift with it.)
+            "wind2d.Sway": dict(TREE_SWAY, reach=20, part=6),
+            **({"particles2d.Emitter": falling_leaves(w, h * (1 - ROOT_SHARE), 0.12,
+                                                      (96, 106, 102), LAYERS["ground"] - 6),
+                "bind.Bind": {"source": "wind2d.Wind.now", "from": "wind",
+                              "target": "particles2d.Emitter.gravity_x", "low": -1, "high": 1,
+                              "out_low": -40, "out_high": 40}}
+               if kind == "canopy" else {})}}
     # A rock, a crystal, a ruin: behind him too (he never touches them), so on the back wall,
     # its foot in it; dug in front, it stays where it stands (Martin: what he does not touch does
     # not fall).
@@ -3872,6 +3890,42 @@ TREE_KICK = 200  # what is dug off a tree starts falling this fast away from him
 # The green for each unit of weight taken from a tree (its wood weighs its area, its leaves a
 # quarter of theirs): about what a whole tree gave before (22).
 TREE_GREEN_PER = 0.0004
+# The wind (wind2d, ARBRES.md A4): its steady push in each biome (1: a strong wind), its gusts
+# half again as strong, one every few seconds.
+WIND = {"plain": 0.35, "highlands": 0.5, "forest": 0.2, "lakes": 0.25, "caverns": 0.15,
+        "volcanic": 0.1, "mines": 0.15, "veins": 0.1}
+# How a tree sways: its top this far for a wind of 1, a little to and fro, slowly; pushed aside
+# by him as he goes by its trunk.
+TREE_SWAY = {"reach": 26, "flutter": 4, "speed": 0.3, "part": 10, "part_width": 0.3,
+             "give": 1.4}
+LEAF_INK = (60, 68, 66)  # the leaves that fall from the trees of his plane
+
+
+def wind_entity(biome=None):
+    """The wind of a scene (wind2d): steady, with gusts; the trees sway with it."""
+    strength = WIND.get(biome, 0.2)
+    return {"name": "wind", "components": {
+        "tag.Tag": {"tag": "wind"},
+        "wind2d.Wind": {"strength": strength, "gust": round(strength * 1.5, 2),
+                        "gust_period": 6}}}
+
+
+def falling_leaves(width, seen, rate, ink, layer):
+    """A few leaves that come loose from a crown seen units tall (its foot on the Position)
+    and drift down, swaying."""
+    return {"rate": rate, "lifetime": 7, "lifetime_spread": 2, "speed": 25, "speed_spread": 10,
+            "angle": 90, "spread": 60, "gravity_y": 12, "drag": 0.3, "wander": 40,
+            "offset_y": round(-seen * 0.72), "area_width": round(width * 0.55),
+            "area_height": round(seen * 0.3), "size": 14, "end_size": 12, "red": ink[0],
+            "green": ink[1], "blue": ink[2], "atlas": "look_leaves", "fade": True,
+            "additive": False, "unlit": True, "layer": layer, "max": 12}
+
+
+def piece_part(components):
+    """A part that goes with a falling piece of a tree, at its middle."""
+    return {"components": {"transform2d.Position": {"x": 0, "y": 0},
+                           "transform2d.Attach": {"offset_x": 0, "offset_y": 0},
+                           **components}}
 
 
 def tree_front_prefab(kind):
@@ -3896,7 +3950,15 @@ def tree_front_prefab(kind):
                                  "solid": True},
         "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": TREE_ROOTS,
                              "keep": True, "fall": THING_FALL},
-        "scatter2d.Placed": {"room": w * 0.3}}}
+        "scatter2d.Placed": {"room": w * 0.3},
+        # It sways with the wind and as he goes by (ARBRES.md A4), in its picture only; leaves
+        # fall from its crown as long as its trunk stands.
+        "wind2d.Sway": TREE_SWAY,
+        **({"particles2d.Emitter": falling_leaves(w, seen, 0.2, LEAF_INK, LAYERS["hero"] - 1),
+            "bind.Bind": {"source": "cellbody2d.Body.stands", "target": "particles2d.Emitter.rate",
+                          "low": seen * 0.3, "high": seen * 0.6, "out_low": 0,
+                          "out_high": 0.2}}
+           if kind == "canopy" else {})}}
 
 
 def tree_piece_prefab():
@@ -3916,7 +3978,27 @@ def tree_piece_prefab():
                           "mask": ["ground", "wood"], "plant_speed": 950,
                           "plant_depth": 16, "thickest": TREE_WALK, "tip": True},
         # (Laid along its wood: he stands on it and is pushed by it.)
-        "collision2d.Shape": {"round": False, "layer": ["wood"]}}}
+        "collision2d.Shape": {"round": False, "layer": ["wood"]}},
+        "parts": [
+            # Leaves shaken loose as it comes away (ARBRES.md A4).
+            piece_part({"particles2d.Emitter": {
+                "rate": 0, "burst": 24, "lifetime": 5, "lifetime_spread": 1.5, "speed": 70,
+                "speed_spread": 40, "angle": -90, "spread": 360, "gravity_y": 24, "drag": 0.5,
+                "wander": 50, "area_width": 180, "area_height": 180, "size": 14,
+                "end_size": 12, "red": LEAF_INK[0], "green": LEAF_INK[1],
+                "blue": LEAF_INK[2], "atlas": "look_leaves", "fade": True, "additive": False,
+                "unlit": True, "layer": LAYERS["hero"] - 1, "max": 30}}),
+            # Chips of wood where it strikes, as many as it strikes hard.
+            piece_part({
+                "particles2d.Emitter": {
+                    "rate": 0, "lifetime": 0.8, "lifetime_spread": 0.3, "speed": 170,
+                    "speed_spread": 90, "angle": -90, "spread": 150, "gravity_y": 900,
+                    "size": 5, "end_size": 3, "red": 46, "green": 50, "blue": 48,
+                    "fade": True, "additive": False, "unlit": True, "area_width": 80,
+                    "area_height": 30, "layer": LAYERS["hero"] - 1, "max": 60},
+                "bind.Bind": {"source": "rigid2d.Rigid.impact", "from_owner": True,
+                              "target": "particles2d.Emitter.rate", "low": 120, "high": 900,
+                              "out_low": 0, "out_high": 3000}})]}
 
 
 VENT_LOOP = 224  # the ticks of a geyser's cycle: a jet, then rest
@@ -4639,7 +4721,8 @@ def sandbox_scene(matter=100, carbon=100):
 def sandbox_trees():
     """The test ground with a tree of his plane in front of him (D44, ARBRES.md A2): dug
     through, what is above the cut comes away and falls; its stump stays."""
-    return sandbox_scene() + [{"name": "test_tree", "prefab": "tree_canopy", "components": {
+    return sandbox_scene() + [wind_entity(), {"name": "test_tree", "prefab": "tree_canopy",
+                                              "components": {
         "transform2d.Position": {"x": 620, "y": GROUND_Y - 50}}}]
 
 
@@ -6996,7 +7079,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "demo_small", "demo_big", "falling_1", "falling_2", "falling_3", "demo_bridge",
         "demo_dig", "platform", "barrier", "carbon_glimpse", "orbit_watch", "continue_hint",
         "settle", *[f"praise_{step}" for step in TESTS], *[f"{step}_continues" for step, kind, *_ in TUTORIAL if kind == "demo"], *[f"{step}_over" for step in FINISH], "demo_black", "demo_harvest", "demo_bubble", "demo_wall", "hero", "hero_dust", "white_sparks", "black_hole_chips", "harvest_bubble_chips", "camera", "matter", "carbon", "black_hole", "white_caster", "harvest_bubble",
-        "harvest_key", "harvest_wood", "harvest_combo", "inventory", "matter_bubble",
+        "harvest_key", "harvest_wood", "wind", "harvest_combo", "inventory", "matter_bubble",
         "carbon_bubble",
         "jump_hole", "dead", "kit", "hand_left", "hand_right", "story", "clock", "stars_1",
         "stars_2", "stars_3", "stars_4", "sky", "hold", "space_hole", "world_speed", "gas", "gas_colour", "births", "ash",
@@ -7044,7 +7127,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -7980,7 +8063,7 @@ def write_manifest():
             "follow2d", "attractor2d", "sketch2d", "area2d", "toggle", "rules", "checkpoint",
             "spawner2d", "bounds2d", "tween2d", "phase", "text2d", "particles2d",
             "scene_switch", "ui", "host", "settings", "sound", "pickup", "scatter2d", "cellbody2d",
-            "plant2d", "rigid2d"],
+            "plant2d", "rigid2d", "wind2d"],
         "lists": {
             "action": ACTIONS,
             "layer": ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue",

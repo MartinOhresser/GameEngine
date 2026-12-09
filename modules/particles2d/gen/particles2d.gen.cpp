@@ -52,6 +52,10 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.area_width = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "area_height") {
             component.area_height = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "offset_x") {
+            component.offset_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "offset_y") {
+            component.offset_y = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "size") {
             component.size = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "end_size") {
@@ -141,6 +145,12 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "area_height") {
         return ::ge::app::Scalar{static_cast<double>(component->area_height)};
+    }
+    if (field == "offset_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->offset_x)};
+    }
+    if (field == "offset_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->offset_y)};
     }
     if (field == "size") {
         return ::ge::app::Scalar{static_cast<double>(component->size)};
@@ -262,6 +272,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->area_height = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "offset_x") {
+        component->offset_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "offset_y") {
+        component->offset_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "size") {
         component->size = ::ge::app::scalar_as<float>(value);
         return true;
@@ -321,7 +339,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 31> component_0_fields{{{"rate", "f32", "", false}, {"active", "bool", "", false}, {"burst", "u32", "", false}, {"lifetime", "f32", "", false}, {"lifetime_spread", "f32", "", false}, {"speed", "f32", "", false}, {"speed_spread", "f32", "", false}, {"angle", "f32", "", false}, {"spread", "f32", "", false}, {"gravity_x", "f32", "", false}, {"gravity_y", "f32", "", false}, {"drag", "f32", "", false}, {"wander", "f32", "", false}, {"pull", "f32", "", false}, {"swirl", "f32", "", false}, {"area_width", "f32", "", false}, {"area_height", "f32", "", false}, {"size", "f32", "", false}, {"end_size", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"alpha", "u32", "", false}, {"fade", "bool", "", false}, {"additive", "bool", "", false}, {"unlit", "bool", "", false}, {"light", "bool", "", false}, {"layer", "i32", "", false}, {"atlas", "u32", "atlas", false}, {"frame", "u32", "", false}, {"max", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 33> component_0_fields{{{"rate", "f32", "", false}, {"active", "bool", "", false}, {"burst", "u32", "", false}, {"lifetime", "f32", "", false}, {"lifetime_spread", "f32", "", false}, {"speed", "f32", "", false}, {"speed_spread", "f32", "", false}, {"angle", "f32", "", false}, {"spread", "f32", "", false}, {"gravity_x", "f32", "", false}, {"gravity_y", "f32", "", false}, {"drag", "f32", "", false}, {"wander", "f32", "", false}, {"pull", "f32", "", false}, {"swirl", "f32", "", false}, {"area_width", "f32", "", false}, {"area_height", "f32", "", false}, {"offset_x", "f32", "", false}, {"offset_y", "f32", "", false}, {"size", "f32", "", false}, {"end_size", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"alpha", "u32", "", false}, {"fade", "bool", "", false}, {"additive", "bool", "", false}, {"unlit", "bool", "", false}, {"light", "bool", "", false}, {"layer", "i32", "", false}, {"atlas", "u32", "atlas", false}, {"frame", "u32", "", false}, {"max", "u32", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Emitter", false, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
 

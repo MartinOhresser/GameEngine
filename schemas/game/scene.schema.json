@@ -2480,6 +2480,12 @@
                   "area_height": {
                     "type": "number"
                   },
+                  "offset_x": {
+                    "type": "number"
+                  },
+                  "offset_y": {
+                    "type": "number"
+                  },
                   "size": {
                     "type": "number"
                   },
@@ -3229,6 +3235,9 @@
                   },
                   "planted": {
                     "type": "boolean"
+                  },
+                  "impact": {
+                    "type": "number"
                   },
                   "still": {
                     "type": "integer",
@@ -4360,6 +4369,9 @@
                   },
                   "light": {
                     "type": "boolean"
+                  },
+                  "bend": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -6099,6 +6111,60 @@
                   },
                   "finished": {
                     "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "wind2d.Wind": {
+                "type": "object",
+                "properties": {
+                  "strength": {
+                    "type": "number"
+                  },
+                  "gust": {
+                    "type": "number"
+                  },
+                  "gust_period": {
+                    "type": "number"
+                  },
+                  "now": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "wind2d.Sway": {
+                "type": "object",
+                "properties": {
+                  "reach": {
+                    "type": "number"
+                  },
+                  "flutter": {
+                    "type": "number"
+                  },
+                  "speed": {
+                    "type": "number"
+                  },
+                  "part": {
+                    "type": "number"
+                  },
+                  "part_width": {
+                    "type": "number"
+                  },
+                  "give": {
+                    "type": "number"
+                  },
+                  "bend": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "wind2d.Parter": {
+                "type": "object",
+                "properties": {
+                  "reach": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

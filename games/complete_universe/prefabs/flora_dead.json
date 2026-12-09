@@ -49,6 +49,14 @@
     },
     "scatter2d.Placed": {
       "room": 91.2
+    },
+    "wind2d.Sway": {
+      "reach": 20,
+      "flutter": 4,
+      "speed": 0.3,
+      "part": 6,
+      "part_width": 0.3,
+      "give": 1.4
     }
   }
 }

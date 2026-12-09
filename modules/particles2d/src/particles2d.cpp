@@ -83,8 +83,8 @@ void let_out(Cloud& cloud, const transform2d::Position& at) {
     const Emitter& e = cloud.emitter;
     Chances& chances = cloud.chances;
     Particle particle;
-    particle.x = at.x + (chances.signed_unit() * e.area_width / 2.0F);
-    particle.y = at.y + (chances.signed_unit() * e.area_height / 2.0F);
+    particle.x = at.x + e.offset_x + (chances.signed_unit() * e.area_width / 2.0F);
+    particle.y = at.y + e.offset_y + (chances.signed_unit() * e.area_height / 2.0F);
     particle.before_x = particle.x;
     particle.before_y = particle.y;
     const float direction = (e.angle + (chances.signed_unit() * e.spread / 2.0F)) * degrees;

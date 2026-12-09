@@ -61,6 +61,10 @@ struct DrawCommand {
     float thickness = 0.0F;
     /// Sprites: turned by this many degrees around their centre, clockwise on the screen.
     float angle = 0.0F;
+    /// Sprites: bent sideways, their bottom edge in place and their top edge moved this many world
+    /// units to the right (left when negative), the shift growing with the square of the height
+    /// above the bottom (a plant in the wind). 0: straight.
+    float bend = 0.0F;
     /// Sprites: how they mix with what is under them.
     Blend blend = Blend::Alpha;
     /// How much of the camera's movement applies, per axis: 1 moves with the world, 0.5 moves
