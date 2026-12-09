@@ -2929,6 +2929,9 @@
                   "hollow": {
                     "type": "number"
                   },
+                  "hard": {
+                    "type": "number"
+                  },
                   "width": {
                     "type": "number"
                   },

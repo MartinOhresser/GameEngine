@@ -15,8 +15,9 @@ namespace ge::mod::plant2d {
 
 namespace {
 
-/// The cells of a plant: wood (and knots) dense, foliage and leaves light; its foot holds it.
-cellbody2d::Grid cells_of(const Shape& shape, float cell) {
+/// The cells of a plant: wood (and knots) dense, foliage and leaves light; its foot holds it. Each
+/// limb is a group of cells, held by the one it grows out of only where it joins it.
+cellbody2d::Grid cells_of(const Shape& shape, float cell, float hard) {
     const Box box = box_of(shape, 1.0F / std::max(cell, 0.05F));
     cellbody2d::Grid grid;
     grid.columns = box.columns;
@@ -27,8 +28,8 @@ cellbody2d::Grid cells_of(const Shape& shape, float cell) {
     grid.anchor = 0.0F;
     grid.cells.assign(static_cast<std::size_t>(box.columns) * static_cast<std::size_t>(box.rows),
                       cellbody2d::Cell::empty);
-    for (const Stroke& stroke : shape.strokes) {
-        const bool dense = stroke.matter == Matter::wood || stroke.matter == Matter::knot;
+    std::vector<std::pair<std::uint32_t, std::uint16_t>> members; // (cell, limb)
+    const auto lay = [&](const Stroke& stroke, bool dense) {
         const float reach = (std::max(stroke.w0, stroke.w1) * 0.5F) + box.unit;
         const int first_column = std::max(
             static_cast<int>(std::floor((std::min(stroke.x0, stroke.x1) - reach - box.left) / box.unit)), 0);
@@ -50,12 +51,47 @@ cellbody2d::Grid cells_of(const Shape& shape, float cell) {
                 if (coverage(stroke, x, y, box.unit) < 0.5F) {
                     continue;
                 }
-                auto& at = grid.cells[static_cast<std::size_t>((row * box.columns) + column)];
+                const int index = (row * box.columns) + column;
+                auto& at = grid.cells[static_cast<std::size_t>(index)];
                 if (dense || at == cellbody2d::Cell::empty) {
                     at = dense ? cellbody2d::Cell::dense : cellbody2d::Cell::light;
                 }
+                members.emplace_back(static_cast<std::uint32_t>(index), stroke.limb);
             }
         }
+    };
+    for (const Stroke& stroke : shape.strokes) {
+        // (Wood thinner than hard gives, as leaves do.)
+        lay(stroke, (stroke.matter == Matter::wood || stroke.matter == Matter::knot) &&
+                        std::max(stroke.w0, stroke.w1) >= hard);
+    }
+    // (Its ties: a cell wide, light.)
+    for (Stroke tie : shape.ties) {
+        tie.w0 = std::max(tie.w0, box.unit * 1.5F);
+        tie.w1 = std::max(tie.w1, box.unit * 1.5F);
+        lay(tie, false);
+    }
+    std::ranges::sort(members);
+    const auto [last, end] = std::ranges::unique(members);
+    members.erase(last, end);
+    grid.first.assign(grid.cells.size() + 1U, 0U);
+    for (const auto& [index, limb] : members) {
+        grid.first[index + 1U] += 1U;
+    }
+    for (std::size_t i = 1; i < grid.first.size(); i += 1U) {
+        grid.first[i] += grid.first[i - 1U];
+    }
+    grid.members.reserve(members.size());
+    for (const auto& [index, limb] : members) {
+        grid.members.push_back(limb);
+    }
+    grid.groups.reserve(shape.limbs.size());
+    for (const Limb& limb : shape.limbs) {
+        // (Where it joins: its foot, half its width around, and a cell more.)
+        grid.groups.push_back(cellbody2d::Group{
+            limb.parent, static_cast<int>(std::floor((limb.x - box.left) / box.unit)),
+            static_cast<int>(std::floor((limb.y - box.top) / box.unit)),
+            static_cast<int>(std::ceil(limb.width * 0.5F / box.unit)) + 1});
     }
     return grid;
 }
@@ -79,7 +115,7 @@ void grow(ecs::World& world) {
         plant.big = shape.big;
         // Made of cells: they are its shape (and its sprite is sized to them).
         if (const auto* body = world.get<cellbody2d::Body>(entity); body != nullptr) {
-            bodies.emplace_back(entity, cells_of(shape, body->cell));
+            bodies.emplace_back(entity, cells_of(shape, body->cell, plant.hard));
             return;
         }
         // Its sprite shows its picture: as big as it, its foot on the Position.

@@ -3870,6 +3870,7 @@ TREE_POST = 0.8  # its trunk, as far as it stands (cellbody2d.Body.stands): this
 TREE_CRUMBS = 60  # a part of a tree cut off smaller than this many cells is gone
 TREE_CRUMBLE = 2  # ... and what a cut leaves hanging by a thread crumbles (cellbody2d.crumble)
 TREE_KICK = 450  # what is dug off a tree starts falling this fast away from him
+TREE_HARD = 6  # wood narrower than this (units) gives as leaves do: only big limbs hit things
 # The green for each unit of weight taken from a tree (its wood weighs its area, its leaves a
 # quarter of theirs): about what a whole tree gave before (22).
 TREE_GREEN_PER = 0.0004
@@ -3932,7 +3933,8 @@ def tree_prefab(kind, plane, name=None):
     look = TREE_PLANES[plane]
     w, h = TALL_TREE[0] * look["scale"], TALL_TREE[1] * look["scale"]
     seen = h * (1 - ROOT_SHARE)
-    plant = plant_of(kind, seen * 0.95)
+    # (Only its big limbs are hard: its twigs and leaves give, ARBRES.md.)
+    plant = {**plant_of(kind, seen * 0.95), "hard": TREE_HARD}
     ink = look["ink"]
     return {"schema_version": 1, "name": name or f"tree_{kind}", "components": {
         "sprite2d.Sprite": {"atlas": "tree_tall", "layer": look["layer"], "red": ink[0],

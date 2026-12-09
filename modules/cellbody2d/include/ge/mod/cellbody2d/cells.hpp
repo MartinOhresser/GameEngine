@@ -12,10 +12,27 @@ namespace ge::mod::cellbody2d {
 /// What a cell is: nothing, dense (wood, stone) or light (leaves, moss).
 enum class Cell : std::uint8_t { empty = 0, dense = 1, light = 2 };
 
+/// A group of cells (a limb of a plant, a beam of a frame) and how it holds to its parent group:
+/// only where it joins it, the cells within `reach` cells of (`column`, `row`) (its foot on its
+/// parent). Elsewhere the two may touch, or overlap, without holding each other: a limb cut off
+/// where it joins the stem falls, even if its leaves lie against another limb.
+struct Group {
+    std::uint16_t parent = 0; ///< 0: none (held only by its own cells).
+    int column = 0;
+    int row = 0;
+    int reach = 0;
+};
+
 /// The cells of a Body, row after row, from the top left: the corner `left`, `top` units from its
 /// Position (in its own frame: turned with it), each `cell` units a side. Cells under `anchor`
 /// (units down from the Position) hold an anchored body. Its picture, when it has one, is
 /// `detail` pixels a cell side (colours 0xRRGGBBAA, row after row); its dug cells are not shown.
+///
+/// Without groups, cells that touch side by side hold each other. With groups (`first` has a
+/// number more than `cells`), each cell belongs to the groups `members[first[i]]` up to
+/// `members[first[i + 1]]` (one or more where groups overlap; group numbers index `groups`, from
+/// 1), and two cells hold each other through a group they share, or where a group joins its
+/// parent (Group).
 struct Grid {
     int columns = 0;
     int rows = 0;
@@ -27,10 +44,14 @@ struct Grid {
     int detail = 1;
     std::vector<std::uint32_t> pixels;
     std::uint32_t changed = 1; ///< Grows each time its cells or its picture change.
+    std::vector<std::uint32_t> first;
+    std::vector<std::uint16_t> members;
+    std::vector<Group> groups; ///< By number (0 is not one).
 
     [[nodiscard]] Cell at(int column, int row) const {
         return cells[static_cast<std::size_t>((row * columns) + column)];
     }
+    [[nodiscard]] bool grouped() const noexcept { return first.size() == cells.size() + 1U; }
 };
 
 /// The cells of every Body, by the link of its entity; those of pieces asked for and not spawned

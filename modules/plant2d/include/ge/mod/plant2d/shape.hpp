@@ -22,6 +22,16 @@ struct Stroke {
     float y1 = 0.0F;
     float w1 = 0.0F;
     Matter matter = Matter::wood;
+    std::uint16_t limb = 1; ///< The limb it belongs to (Shape::limbs; 1: the stem, its roots).
+};
+
+/// A limb of a plant (a branch, a twig, a frond): the one it grows out of (0: none, the stem), and
+/// where it joins it, `width` units wide (from the plant's foot).
+struct Limb {
+    std::uint16_t parent = 0;
+    float x = 0.0F;
+    float y = 0.0F;
+    float width = 0.0F;
 };
 
 /// The shape of a plant: its strokes, and the box around them (from its foot).
@@ -35,6 +45,10 @@ struct Shape {
     float girth = 0.0F;
     bool big = false;
     float depth = 0.0F; ///< How deep its roots go under its foot (it fades down to there).
+    std::vector<Limb> limbs{Limb{}, Limb{}}; ///< By number: 0 is none, 1 the stem.
+    /// What ties its leaves to their limb where they do not touch it (a mass of foliage over the
+    /// end of its limb, leaves around it): lines not drawn, that only hold its cells together.
+    std::vector<Stroke> ties;
 };
 
 /// The shape `plant` grows into from `seed`: the same every time for the same numbers.

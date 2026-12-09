@@ -35,7 +35,8 @@
       "pixels": 1.0,
       "shade": 48,
       "foliage": 46,
-      "rim": 60
+      "rim": 60,
+      "hard": 6
     },
     "cellbody2d.Body": {
       "cell": 2,
