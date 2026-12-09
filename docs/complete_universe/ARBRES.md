@@ -14,11 +14,11 @@ Plan des nouveaux arbres de Complete Universe (demande de Martin du 8 décembre 
 | Découpe | **Au pixel près** : la zone du trou noir ou de la récolte enlève exactement ce qu'elle recouvre, comme dans le sol. |
 | Morceaux | Ce qui n'est plus relié au sol tombe aussitôt : un tronc coupé à la base chavire, une branche coupée à sa jonction tombe. Les morceaux **tombent, glissent, roulent ou se plantent dans le sol**, **restent au sol**, restent **récoltables, destructibles et solides**. |
 | Héros | **Un arbre ne bloque pas** (sauf, plus tard, les arbres-mondes) : il passe **derrière** ceux de son plan et **devant** ceux du 2nd plan (Martin, 9 décembre 2026). Les morceaux **restent dans leur plan** : ils tombent et se posent sur le sol et entre eux, sans jamais le toucher. (Avant : le tronc debout le bloquait, il marchait sur le bois, un arbre le poussait.) |
-| Taille | Des **grands arbres** assez fréquents (jusqu'à 2 ou 3 fois la taille normale, plus haut que l'écran) et, très rarement, un **colosse** (un arbre-monde dont on ne voit pas le sommet, aux racines à escalader). |
+| Taille | **Trois tailles** : des petits, des moyens et des gros arbres (Martin, 9 décembre 2026), les gros assez fréquents (jusqu'à 2 ou 3 fois la taille normale, plus hauts que l'écran). À part : les **arbres-mondes** (§7, plus tard). |
 | Récolte | Du vert **au poids** du bois et des feuilles pris. Le trou noir ne donne rien. |
 | Souche | **Seul ce qui est creusé part** : une souche non creusée reste, ancrée. |
 | Repousse | Pas d'elle-même : **un pouvoir fera grandir la biomasse** (un arbre pousse ou repousse à vue). |
-| Colosse | Le héros **escalade ses racines et monte de branche en branche** jusqu'en haut. |
+| Arbre-monde | Voir §7 : presque un biome à part entière, **pour plus tard**. |
 | Ordre | **Un arbre complet d'abord** (beau et destructible) sur une espèce, puis on étend aux autres. |
 
 ## 2. Ce qui ne va pas aujourd'hui
@@ -90,7 +90,7 @@ Un arbre de son plan est fait de **corps de cases** : une grille de cases d'envi
 
 Validées par Martin, par biome :
 
-| Biome | Arbres courants | Grand | Colosse (très rare) |
+| Biome | Arbres courants | Grand | Arbre-monde (plus tard, §7) |
 | --- | --- | --- | --- |
 | Forêt | feuillu, chêne noueux, bouleau, buissons | vieux chêne | arbre-monde |
 | Plaine | arbre mort, acacia parasol, baobab | baobab géant | — |
@@ -113,7 +113,8 @@ Espèces extraterrestres possibles en plus : tronc spiralé, arbre-lanterne (fru
 | **A4 : le vent et la vie** | `wind2d` : balancement, feuillage écarté par le héros, feuilles qui tombent, pluie de feuilles et éclats à la coupe et à l'impact. | La forêt vit. |
 | **B1 : les espèces terrestres** | Sapin, palmier, arbre mort, bouleau, chêne, saule, baobab, acacia, buissons ; tables par biome. | Chaque biome a ses arbres. |
 | **B2 : les espèces extraterrestres** | Champignons, arbres à bulbes, cristaux, coraux, spirales, lanternes. | Les biomes étranges ont leur flore. |
-| **B3 : grands arbres et colosses** | Tuiles pour les images immenses, performances (cases rangées par blocs, flood fill borné), racines escaladables, la caméra devant un colosse. | Des arbres plus hauts que l'écran ; rarement, un colosse. |
+| **B3 : trois tailles** | Petits, moyens et gros arbres ; tuiles pour les grandes images, performances (cases rangées par blocs, flood fill borné). | Des petits arbres, des moyens, des gros plus hauts que l'écran. |
+| **M : les arbres-mondes** (plus tard) | Voir §7. | Un arbre grand comme un biome, qu'on escalade et qu'on entaille. |
 | **C1 : la couleur** | Matières colorées par groupe ; fondu à chaque couleur débloquée ; branché à `color_gate` dès qu'il existe (sinon par un réglage de test). | Les arbres passent de Limbo à Ori couleur par couleur. |
 
 Chaque étape est vérifiée avant sa PR : planches d'aperçu, captures en jeu, scénarios (coupe à la base, coupe d'une branche, morceau qui roule, héros sur un tronc couché), et mesure du temps de peinture et de physique par image.
@@ -123,3 +124,13 @@ Chaque étape est vérifiée avant sa PR : planches d'aperçu, captures en jeu, 
 1. Un son de bois qui craque et d'arbre qui tombe : Martin a-t-il des sons, ou faut-il en trouver ?
 2. La lumière du feuillage (Ori) : des lueurs propres (fruits lumineux, champignons) qui éclairent le héros, avec `light2d` ?
 3. Le pouvoir de croissance : à quel moment du jeu, et que fait-il exactement (une zone qui fait pousser, une graine qu'on plante) ? `plant2d` le prévoit : une plante peut grandir de la pousse à sa taille finale, et repartir d'une souche.
+
+## 7. Les arbres-mondes (plus tard)
+
+Décrits par Martin le 9 décembre 2026. Presque un biome à part entière : à faire après les étapes A à C.
+
+- **Énormes** : presque la taille du biome entier, voire plus (le biome s'agrandit pour eux). On voit leurs racines dans le sol. Le tronc fait plusieurs largeurs d'écran.
+- **On les escalade** : le héros monte par les racines puis de branche en branche. Ce sont les seuls arbres qui portent le héros (les autres ne bloquent pas).
+- **Pas soumis à la gravité** comme le reste.
+- **La coupe ne prend que la partie de son plan.** Derrière, on voit le fond de l'arbre, coupé lui aussi. La partie au-dessus de l'entaille ne tombe pas : elle reste « attachée » par le fond.
+- **Ce qui tombe et ce qui tient** : une partie coupée tombe si sa branche est fine. Elle tient (retenue par le fond) si sa branche est plus de **1,5 fois plus grande que le rayon maximal de la récolte**.
