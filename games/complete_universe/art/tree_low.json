@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "name": "tree_low",
-  "image": "tree_low.png",
-  "cell_width": 384,
-  "cell_height": 230,
-  "filter": "linear"
-}

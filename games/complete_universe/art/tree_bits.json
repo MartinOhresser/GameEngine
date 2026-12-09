@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "name": "tree_bits",
-  "image": "tree_bits.png",
-  "cell_width": 192,
-  "cell_height": 96,
-  "filter": "linear"
-}

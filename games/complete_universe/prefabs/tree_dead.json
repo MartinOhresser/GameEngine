@@ -4,343 +4,67 @@
   "name": "tree_dead",
   "components": {
     "sprite2d.Sprite": {
-      "atlas": "tree_low",
-      "width": 380,
-      "height": 228.0,
+      "atlas": "tree_tall",
       "layer": -1,
-      "pivot_y": 0.4,
       "red": 72,
       "green": 80,
       "blue": 78,
       "unlit": true
     },
+    "plant2d.Plant": {
+      "stem": 0.5,
+      "taper": 0.6,
+      "lean": 4,
+      "crown": 3,
+      "crown_spread": 45,
+      "crown_length": 0.3,
+      "limb_width": 0.6,
+      "forks": 3,
+      "fork_angle": 30,
+      "fork_length": 0.62,
+      "wiggle": 10,
+      "leaves": 0,
+      "twigs": 3,
+      "roots": 6,
+      "big_chance": 0.07,
+      "big_size": 1.45,
+      "big_girth": 2.4,
+      "height": 678.7,
+      "girth": 30.5,
+      "pixels": 1.0,
+      "shade": 48,
+      "foliage": 46,
+      "rim": 60
+    },
+    "cellbody2d.Body": {
+      "cell": 2,
+      "detail": 2,
+      "layers": [
+        "wood"
+      ],
+      "piece": "tree_piece",
+      "post": 24.4
+    },
     "collision2d.Collider": {
-      "width": 30,
-      "height": 162.4,
+      "width": 0,
+      "height": 0,
       "layer": [
         "barrier"
       ],
       "mask": [],
       "solid": true
     },
-    "attractor2d.Absorbable": {
-      "mass": 30,
-      "toughness": 0.6
-    },
-    "reserve.Yield": {
-      "kind": "green",
-      "amount": 8
-    },
     "terrain2d.Settle": {
       "layers": [
         "ground"
       ],
       "reach": 3000,
-      "offset_y": -91.2,
+      "offset_y": 14,
       "keep": true,
       "fall": 700
     },
     "scatter2d.Placed": {
       "room": 114.0
     }
-  },
-  "parts": [
-    {
-      "name": "crown",
-      "components": {
-        "transform2d.Position": {
-          "x": 0,
-          "y": -91.2
-        },
-        "transform2d.Attach": {
-          "offset_x": 0,
-          "offset_y": -91.2,
-          "despawn_with_owner": false
-        },
-        "transform2d.Rotation": {},
-        "sprite2d.Sprite": {
-          "atlas": "tree_high",
-          "width": 380,
-          "height": 532.0,
-          "layer": -1,
-          "pivot_y": 1.0,
-          "red": 72,
-          "green": 80,
-          "blue": 78,
-          "unlit": true
-        },
-        "transform2d.Velocity": {},
-        "gravity2d.Gravity": {
-          "y": 1800,
-          "terminal_speed": 1100
-        },
-        "gravity2d.Topple": {
-          "away_from": "hero",
-          "accel": 200,
-          "rest": 76,
-          "bounce": 0.2
-        },
-        "collision2d.Collider": {
-          "width": 152.0,
-          "height": 16,
-          "layer": [
-            "rock"
-          ],
-          "mask": [
-            "ground",
-            "barrier"
-          ]
-        },
-        "collision2d.Body": {},
-        "collision2d.Blocked": {},
-        "attractor2d.Absorbable": {
-          "mass": 50
-        },
-        "reserve.Yield": {
-          "kind": "green",
-          "amount": 14
-        }
-      }
-    },
-    {
-      "name": "cut",
-      "components": {
-        "transform2d.Position": {
-          "x": 0,
-          "y": 69.3
-        },
-        "transform2d.Attach": {
-          "offset_x": 0,
-          "offset_y": 69.3
-        },
-        "sprite2d.Sprite": {
-          "atlas": "tree_cut",
-          "width": 37.5,
-          "height": 20,
-          "layer": 0,
-          "red": 170,
-          "green": 165,
-          "blue": 160,
-          "unlit": true
-        },
-        "transform2d.Scale": {
-          "factor": 0
-        },
-        "bind.Bind": {
-          "source": "attractor2d.Absorbable.eaten",
-          "from_owner": true,
-          "target": "transform2d.Scale.factor",
-          "low": 0,
-          "high": 1,
-          "out_low": 0,
-          "out_high": 1,
-          "power": 0.7
-        }
-      }
-    },
-    {
-      "name": "bit_0",
-      "components": {
-        "transform2d.Position": {
-          "x": -68.4,
-          "y": -250.8
-        },
-        "transform2d.Attach": {
-          "offset_x": -68.4,
-          "offset_y": -250.8,
-          "despawn_with_owner": false
-        },
-        "transform2d.Rotation": {},
-        "sprite2d.Sprite": {
-          "atlas": "tree_bits",
-          "frame": 6,
-          "width": 130,
-          "height": 65,
-          "layer": -1,
-          "alpha": 0,
-          "red": 72,
-          "green": 80,
-          "blue": 78,
-          "unlit": true
-        },
-        "bind.Bind": {
-          "source": "attractor2d.Absorbable.eaten",
-          "from_owner": true,
-          "target": "sprite2d.Sprite.alpha",
-          "low": 0.93,
-          "high": 0.99,
-          "out_low": 0,
-          "out_high": 255,
-          "power": 1
-        },
-        "transform2d.Velocity": {},
-        "gravity2d.Gravity": {
-          "y": 1800,
-          "terminal_speed": 900
-        },
-        "gravity2d.Topple": {
-          "accel": 500,
-          "rest": 8,
-          "bounce": 0.3
-        },
-        "collision2d.Collider": {
-          "width": 65.0,
-          "height": 12,
-          "layer": [
-            "rock"
-          ],
-          "mask": [
-            "ground"
-          ]
-        },
-        "collision2d.Body": {
-          "bounce": 0.3
-        },
-        "collision2d.Blocked": {},
-        "attractor2d.Absorbable": {
-          "mass": 6
-        },
-        "reserve.Yield": {
-          "kind": "green",
-          "amount": 1
-        }
-      }
-    },
-    {
-      "name": "bit_1",
-      "components": {
-        "transform2d.Position": {
-          "x": 76.0,
-          "y": -330.6
-        },
-        "transform2d.Attach": {
-          "offset_x": 76.0,
-          "offset_y": -330.6,
-          "despawn_with_owner": false
-        },
-        "transform2d.Rotation": {},
-        "sprite2d.Sprite": {
-          "atlas": "tree_bits",
-          "frame": 7,
-          "width": 130,
-          "height": 65,
-          "layer": -1,
-          "alpha": 0,
-          "red": 72,
-          "green": 80,
-          "blue": 78,
-          "unlit": true
-        },
-        "bind.Bind": {
-          "source": "attractor2d.Absorbable.eaten",
-          "from_owner": true,
-          "target": "sprite2d.Sprite.alpha",
-          "low": 0.93,
-          "high": 0.99,
-          "out_low": 0,
-          "out_high": 255,
-          "power": 1
-        },
-        "transform2d.Velocity": {},
-        "gravity2d.Gravity": {
-          "y": 1800,
-          "terminal_speed": 900
-        },
-        "gravity2d.Topple": {
-          "accel": 500,
-          "rest": 14,
-          "bounce": 0.3
-        },
-        "collision2d.Collider": {
-          "width": 65.0,
-          "height": 12,
-          "layer": [
-            "rock"
-          ],
-          "mask": [
-            "ground"
-          ]
-        },
-        "collision2d.Body": {
-          "bounce": 0.3
-        },
-        "collision2d.Blocked": {},
-        "attractor2d.Absorbable": {
-          "mass": 6
-        },
-        "reserve.Yield": {
-          "kind": "green",
-          "amount": 1
-        }
-      }
-    },
-    {
-      "name": "bit_2",
-      "components": {
-        "transform2d.Position": {
-          "x": -38.0,
-          "y": -421.0
-        },
-        "transform2d.Attach": {
-          "offset_x": -38.0,
-          "offset_y": -421.0,
-          "despawn_with_owner": false
-        },
-        "transform2d.Rotation": {},
-        "sprite2d.Sprite": {
-          "atlas": "tree_bits",
-          "frame": 6,
-          "width": 130,
-          "height": 65,
-          "layer": -1,
-          "alpha": 0,
-          "red": 72,
-          "green": 80,
-          "blue": 78,
-          "unlit": true
-        },
-        "bind.Bind": {
-          "source": "attractor2d.Absorbable.eaten",
-          "from_owner": true,
-          "target": "sprite2d.Sprite.alpha",
-          "low": 0.93,
-          "high": 0.99,
-          "out_low": 0,
-          "out_high": 255,
-          "power": 1
-        },
-        "transform2d.Velocity": {},
-        "gravity2d.Gravity": {
-          "y": 1800,
-          "terminal_speed": 900
-        },
-        "gravity2d.Topple": {
-          "accel": 500,
-          "rest": 5,
-          "bounce": 0.3
-        },
-        "collision2d.Collider": {
-          "width": 65.0,
-          "height": 12,
-          "layer": [
-            "rock"
-          ],
-          "mask": [
-            "ground"
-          ]
-        },
-        "collision2d.Body": {
-          "bounce": 0.3
-        },
-        "collision2d.Blocked": {},
-        "attractor2d.Absorbable": {
-          "mass": 6
-        },
-        "reserve.Yield": {
-          "kind": "green",
-          "amount": 1
-        }
-      }
-    }
-  ]
+  }
 }

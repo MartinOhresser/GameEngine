@@ -484,7 +484,7 @@ constexpr std::array<std::string_view, 2> system_1_reads{"plant2d.Plant", "sprit
 constexpr std::array<std::string_view, 0> system_1_writes{};
 constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"plant2d.grow", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"plant2d.draw", ::ge::app::Stage::Update, system_1_reads, system_1_writes}}};
 
-constexpr std::array<std::string_view, 2> depends{"transform2d", "sprite2d"};
+constexpr std::array<std::string_view, 3> depends{"transform2d", "sprite2d", "cellbody2d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
 
 } // namespace

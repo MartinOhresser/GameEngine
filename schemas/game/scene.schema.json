@@ -520,6 +520,80 @@
                 },
                 "additionalProperties": false
               },
+              "cellbody2d.Body": {
+                "type": "object",
+                "properties": {
+                  "cell": {
+                    "type": "number"
+                  },
+                  "detail": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "weight": {
+                    "type": "number"
+                  },
+                  "light_weight": {
+                    "type": "number"
+                  },
+                  "layers": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "anchored": {
+                    "type": "boolean"
+                  },
+                  "piece": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "crumbs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "post": {
+                    "type": "number"
+                  },
+                  "cells": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "stands": {
+                    "type": "number"
+                  },
+                  "ticket": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "cellbody2d.Carver": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number"
+                  },
+                  "layers": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "last": {
+                    "type": "number"
+                  },
+                  "dug": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "checkpoint.Checkpoint": {
                 "type": "object",
                 "properties": {

@@ -1,0 +1,54 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "cellbody2d",
+  "version": "0.1.0",
+  "description": "Things made of small cells, cut exactly where they are dug: a tree, a block of ice, a rock, a wreck. A part dug off what holds the thing (its foot in the ground) comes away as a piece of its own; dug cells weigh, so that what digs them can give something back for them. The cells of a thing are given by the module that makes its shape (ge/mod/cellbody2d/cells.hpp), with its picture.",
+  "depends": ["transform2d", "sprite2d", "collision2d"],
+  "components": [
+    {
+      "name": "Body",
+      "description": "The entity is made of square cells cell units a side, its picture detail pixels a cell side (ge/mod/cellbody2d/cells.hpp: another module gives them, a plant its shape; until then it has none). Cells are dense or light (wood and leaves, stone and moss): each weighs its area times weight, or light_weight. It is in layers (what a Carver digs). anchored: its cells under its anchor (its foot, in the ground) hold it where it stands, and every part dug off them comes away; otherwise it is a piece: its biggest part stays, and every other part comes away. A part that comes away becomes a piece of its own, the prefab piece (none: it is gone), spawned where it was, with a Body of the same cells, the same picture and the same velocity; a part of fewer than crumbs cells is gone. A thing left with no cells is gone. With a collision2d.Collider: a piece's is the box around its cells (its Position is kept in their middle); an anchored thing with a post (units wide) is barred by what of its post still stands over its foot: a collider post wide, up to the first row where less than half of the post's width is left (none when nothing stands). The module writes how many cells it has (cells) and how high its post stands (stands). ticket is the module's own (a piece waiting for its cells).",
+      "replicable": true,
+      "fields": [
+        { "name": "cell", "type": "f32", "default": 2 },
+        { "name": "detail", "type": "u32", "default": 2 },
+        { "name": "weight", "type": "f32", "default": 1 },
+        { "name": "light_weight", "type": "f32", "default": 0.25 },
+        { "name": "layers", "type": "u32", "default": 1, "ref_set": "layer" },
+        { "name": "anchored", "type": "bool", "default": true },
+        { "name": "piece", "type": "u32", "default": 4294967295, "ref": "prefab" },
+        { "name": "crumbs", "type": "u32", "default": 12 },
+        { "name": "post", "type": "f32", "default": 0 },
+        { "name": "cells", "type": "u32", "default": 0 },
+        { "name": "stands", "type": "f32", "default": 0 },
+        { "name": "ticket", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Carver",
+      "description": "Digs every tick the cells whose middle is within radius of the entity's Position, in every Body whose layers meet its layers, wherever the body is turned (transform2d.Rotation): a black hole, a harvest, a saw, an explosion. A transform2d.Disabled carver does not dig. The module writes the weight it dug this tick (last) and since it began (dug): another module turns it into something (a resource gathered, a score).",
+      "replicable": true,
+      "fields": [
+        { "name": "radius", "type": "f32", "default": 0 },
+        { "name": "layers", "type": "u32", "default": 4294967295, "ref_set": "layer" },
+        { "name": "last", "type": "f32", "default": 0 },
+        { "name": "dug", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "carve",
+      "description": "Gives the pieces spawned last tick their cells; digs the cells within reach of every Carver; parts dug off come away as pieces; colliders follow the cells; forgets the cells of the things that are gone.",
+      "stage": "FixedUpdate",
+      "writes": ["Body", "Carver", "transform2d.Position", "sprite2d.Sprite", "collision2d.Collider"]
+    },
+    {
+      "name": "draw",
+      "description": "Shows the picture of every Body as its cells are now (its Sprite shows it, ge/mod/sprite2d/made.hpp), made again only when they change; forgets the pictures of the things that are gone. Presentation only.",
+      "stage": "Update",
+      "reads": ["Body", "sprite2d.Sprite"]
+    }
+  ]
+}

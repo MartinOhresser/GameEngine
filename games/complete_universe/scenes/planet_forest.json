@@ -5587,6 +5587,32 @@
       }
     },
     {
+      "name": "harvest_wood",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "harvest_wood"
+        },
+        "aim2d.Aim": {
+          "from": "hero",
+          "range": 240
+        },
+        "cellbody2d.Carver": {
+          "layers": [
+            "wood"
+          ]
+        },
+        "reserve.Gain": {
+          "kind": "green",
+          "field": "cellbody2d.Carver.last",
+          "per_unit": 0.0004
+        }
+      }
+    },
+    {
       "name": "harvest_digs",
       "components": {
         "bind.Bind": {
@@ -5594,6 +5620,22 @@
           "from": "harvest_bubble",
           "target": "terrain2d.Digger.radius",
           "onto": "harvest_bubble",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 700,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "harvest_cuts",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.heart",
+          "from": "harvest_bubble",
+          "target": "cellbody2d.Carver.radius",
+          "onto": "harvest_wood",
           "low": 0,
           "high": 1000,
           "out_low": 0,
@@ -5661,6 +5703,11 @@
             "ground"
           ]
         },
+        "cellbody2d.Carver": {
+          "layers": [
+            "wood"
+          ]
+        },
         "sprite2d.Sprite": {
           "atlas": "black_hole",
           "width": 2,
@@ -5715,6 +5762,22 @@
           "source": "attractor2d.Attractor.heart",
           "from": "black_hole",
           "target": "terrain2d.Digger.radius",
+          "onto": "black_hole",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 1000,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "black_hole_cuts",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.heart",
+          "from": "black_hole",
+          "target": "cellbody2d.Carver.radius",
           "onto": "black_hole",
           "low": 0,
           "high": 1000,

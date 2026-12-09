@@ -3,6 +3,8 @@
 // of the world's state.
 
 #include "ge/app/render.hpp"
+#include "ge/mod/cellbody2d/cellbody2d.gen.hpp"
+#include "ge/mod/cellbody2d/cells.hpp"
 #include "ge/mod/plant2d/plant2d.gen.hpp"
 #include "ge/mod/plant2d/shape.hpp"
 #include "paint.hpp"
@@ -80,7 +82,9 @@ void draw(ecs::World& world) {
             if (plant.grown == 0U || painted.of[entity.to_link()].grown == plant.grown) {
                 return;
             }
-            made.of_entity[entity.to_link()] = 0;
+            if (!world.has<cellbody2d::Body>(entity)) {
+                made.of_entity[entity.to_link()] = 0;
+            }
             const float dx = view == nullptr ? 0.0F : position.x - view->x;
             const float dy = view == nullptr ? 0.0F : position.y - view->y;
             waiting.emplace_back((dx * dx) + (dy * dy), entity);
@@ -96,8 +100,19 @@ void draw(ecs::World& world) {
         const ecs::Entity entity = waiting[index].second;
         const Plant& plant = *world.get<Plant>(entity);
         const Shape shape = grow_shape(plant, plant.grown);
-        const Box box = box_of(shape, plant.pixels);
         Painted::Entry& entry = painted.of[entity.to_link()];
+        // Made of cells: its picture goes with them, as many pixels a cell side as they want.
+        if (const auto* body = world.get<cellbody2d::Body>(entity); body != nullptr) {
+            const auto detail = static_cast<int>(std::max(body->detail, 1U));
+            Box box = box_of(shape, 1.0F / std::max(body->cell, 0.05F));
+            box.unit /= static_cast<float>(detail);
+            box.columns *= detail;
+            box.rows *= detail;
+            cellbody2d::show(world, entity, detail, paint(plant, shape, box));
+            entry.grown = plant.grown;
+            continue;
+        }
+        const Box box = box_of(shape, plant.pixels);
         if (entry.image == 0) {
             entry.image = made.take();
         }
