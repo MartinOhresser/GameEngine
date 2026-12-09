@@ -181,3 +181,38 @@ TEST_CASE("rigid2d: its collision2d.Shape lies along its dense cells") {
     CHECK(std::abs(std::abs(shape->end_x - x0) - (80.0F - shape->thickness)) < 3.0F);
     CHECK(std::abs(shape->end_y - at->y) < 1.0F);
 }
+
+TEST_CASE("rigid2d: what falls fast does not go through a thin limb that holds (anchored)") {
+    auto app = game();
+    ground(app);
+    // A thin limb across, 4 units thick, held where it is (no Rigid: it never moves).
+    const ge::ecs::Entity limb = app.world().spawn();
+    CHECK(app.world().insert(limb, transform2d::Position{300.0F, 120.0F}));
+    cellbody2d::Body held;
+    held.anchored = true;
+    CHECK(app.world().insert(limb, held));
+    cellbody2d::give(app.world(), limb, bar(60, 2));
+    // A heavy log dropped fast onto it from above.
+    const auto log = rigid_at(app, bar(30, 8), 300.0F, 20.0F);
+    app.world().get<transform2d::Velocity>(log)->y = 1500.0F;
+    app.run_frames(90);
+    const float y = app.world().get<transform2d::Position>(log)->y;
+    CHECK(y < 120.0F); // (on the limb, not through it to the ground)
+}
+
+TEST_CASE("rigid2d: a big piece falling on a small one at rest lies on it, not through it") {
+    auto app = game();
+    ground(app);
+    // A thin stick at rest on the ground.
+    const auto stick = rigid_at(app, bar(60, 3), 300.0F, 253.0F);
+    app.run_frames(60);
+    CHECK(app.world().get<rigid2d::Rigid>(stick)->asleep);
+    // A wide slab whose few edge points fall either side of the stick.
+    rigid2d::Rigid rigid;
+    const auto slab = rigid_at(app, bar(120, 30), 300.0F, 100.0F, rigid);
+    app.world().get<transform2d::Velocity>(slab)->y = 1200.0F;
+    app.run_frames(120);
+    const float y = app.world().get<transform2d::Position>(slab)->y;
+    // (Resting on the stick, 6 units thick: on the ground alone it would lie at about 227.)
+    CHECK(y < 225.0F);
+}
