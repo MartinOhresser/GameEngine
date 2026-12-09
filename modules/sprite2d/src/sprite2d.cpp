@@ -68,6 +68,7 @@ app::DrawCommand sprite_command(const ecs::World& world, ecs::Entity entity, con
     app::DrawCommand command{"sprite", position.x + offset_x, position.y + offset_y, 0.0F,
                              pack(sprite)};
     command.angle = angle;
+    command.bend = sprite.bend;
     if (sprite.additive) {
         command.blend = app::Blend::Add;
     } else if (sprite.multiply) {

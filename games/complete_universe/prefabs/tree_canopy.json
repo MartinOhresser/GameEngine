@@ -76,6 +76,48 @@
     },
     "scatter2d.Placed": {
       "room": 114.0
+    },
+    "wind2d.Sway": {
+      "reach": 26,
+      "flutter": 4,
+      "speed": 0.3,
+      "part": 10,
+      "part_width": 0.3,
+      "give": 1.4
+    },
+    "particles2d.Emitter": {
+      "rate": 0.2,
+      "lifetime": 7,
+      "lifetime_spread": 2,
+      "speed": 25,
+      "speed_spread": 10,
+      "angle": 90,
+      "spread": 60,
+      "gravity_y": 12,
+      "drag": 0.3,
+      "wander": 40,
+      "offset_y": -514,
+      "area_width": 209,
+      "area_height": 214,
+      "size": 14,
+      "end_size": 12,
+      "red": 60,
+      "green": 68,
+      "blue": 66,
+      "atlas": "look_leaves",
+      "fade": true,
+      "additive": false,
+      "unlit": true,
+      "layer": 9,
+      "max": 12
+    },
+    "bind.Bind": {
+      "source": "cellbody2d.Body.stands",
+      "target": "particles2d.Emitter.rate",
+      "low": 214.32,
+      "high": 428.64,
+      "out_low": 0,
+      "out_high": 0.2
     }
   }
 }

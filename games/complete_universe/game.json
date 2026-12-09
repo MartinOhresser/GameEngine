@@ -44,7 +44,8 @@
     "scatter2d",
     "cellbody2d",
     "plant2d",
-    "rigid2d"
+    "rigid2d",
+    "wind2d"
   ],
   "lists": {
     "action": [
@@ -392,6 +393,7 @@
       "harvest_bubble",
       "harvest_key",
       "harvest_wood",
+      "wind",
       "harvest_combo",
       "inventory",
       "matter_bubble",
@@ -1041,6 +1043,7 @@
     "scenarios/to_space_away.json",
     "scenarios/back_to_title.json",
     "scenarios/tree_taken.json",
+    "scenarios/trees_sway.json",
     "scenarios/planet_turn.json",
     "scenarios/cave_leads_back.json",
     "scenarios/dies_on_planet.json",

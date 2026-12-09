@@ -58,6 +58,49 @@
     },
     "scatter2d.Placed": {
       "room": 91.2
+    },
+    "wind2d.Sway": {
+      "reach": 20,
+      "flutter": 4,
+      "speed": 0.3,
+      "part": 6,
+      "part_width": 0.3,
+      "give": 1.4
+    },
+    "particles2d.Emitter": {
+      "rate": 0.12,
+      "lifetime": 7,
+      "lifetime_spread": 2,
+      "speed": 25,
+      "speed_spread": 10,
+      "angle": 90,
+      "spread": 60,
+      "gravity_y": 12,
+      "drag": 0.3,
+      "wander": 40,
+      "offset_y": -411,
+      "area_width": 167,
+      "area_height": 171,
+      "size": 14,
+      "end_size": 12,
+      "red": 96,
+      "green": 106,
+      "blue": 102,
+      "atlas": "look_leaves",
+      "fade": true,
+      "additive": false,
+      "unlit": true,
+      "layer": -6,
+      "max": 12
+    },
+    "bind.Bind": {
+      "source": "wind2d.Wind.now",
+      "from": "wind",
+      "target": "particles2d.Emitter.gravity_x",
+      "low": -1,
+      "high": 1,
+      "out_low": -40,
+      "out_high": 40
     }
   }
 }

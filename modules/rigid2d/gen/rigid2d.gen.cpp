@@ -42,6 +42,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.asleep = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "planted") {
             component.planted = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "impact") {
+            component.impact = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "still") {
             component.still = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
@@ -90,6 +92,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "planted") {
         return ::ge::app::Scalar{static_cast<bool>(component->planted)};
+    }
+    if (field == "impact") {
+        return ::ge::app::Scalar{static_cast<double>(component->impact)};
     }
     if (field == "still") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->still)};
@@ -152,6 +157,10 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->planted = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "impact") {
+        component->impact = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "still") {
         component->still = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
@@ -159,7 +168,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 13> component_0_fields{{{"gravity", "f32", "", false}, {"bounce", "f32", "", false}, {"friction", "f32", "", false}, {"mask", "u32", "layer", true}, {"plant_speed", "f32", "", false}, {"plant_depth", "f32", "", false}, {"thickest", "f32", "", false}, {"tip", "bool", "", false}, {"spin", "f32", "", false}, {"mass", "f32", "", false}, {"asleep", "bool", "", false}, {"planted", "bool", "", false}, {"still", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 14> component_0_fields{{{"gravity", "f32", "", false}, {"bounce", "f32", "", false}, {"friction", "f32", "", false}, {"mask", "u32", "layer", true}, {"plant_speed", "f32", "", false}, {"plant_depth", "f32", "", false}, {"thickest", "f32", "", false}, {"tip", "bool", "", false}, {"spin", "f32", "", false}, {"mass", "f32", "", false}, {"asleep", "bool", "", false}, {"planted", "bool", "", false}, {"impact", "f32", "", false}, {"still", "u32", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Rigid", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
 

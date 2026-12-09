@@ -11,7 +11,7 @@
 
 namespace ge::mod::rigid2d {
 
-/// The entity's cellbody2d.Body falls as a solid: pulled down by gravity (units a second, each second), turning about the middle of its weight (its transform2d.Rotation, spin degrees a second clockwise), its speed its transform2d.Velocity. It lands on the ground of every terrain2d.Terrain, on the cells of every other cellbody2d.Body and on every solid collision2d.Collider whose layer meets mask; bounce (0 to 1) is the share of the speed it hits with that it throws back, friction (0 to 1) how much what it lies on holds it (0: ice, it slides; more: it rolls). Hitting the ground faster than plant_speed (0: never) with a narrow end (where it touches no wider than it is thick, a thing at least three times as long as thick), it plants itself plant_depth units in and stays there. Still for a while on something, it rests (asleep) until something hits it or its cells change. With a collision2d.Shape, the module lays it along its dense cells (a segment, as thick as they are, at most thickest when it is not 0): what that shape stops stands on it and is pushed by it (a log he walks on). With tip, the sideways speed it comes with turns it about its lowest point instead (a felled trunk tips over rather than slides off its stump). The module writes its mass (the weight of its cells) and whether it is planted.
+/// The entity's cellbody2d.Body falls as a solid: pulled down by gravity (units a second, each second), turning about the middle of its weight (its transform2d.Rotation, spin degrees a second clockwise), its speed its transform2d.Velocity. It lands on the ground of every terrain2d.Terrain, on the cells of every other cellbody2d.Body and on every solid collision2d.Collider whose layer meets mask; bounce (0 to 1) is the share of the speed it hits with that it throws back, friction (0 to 1) how much what it lies on holds it (0: ice, it slides; more: it rolls). Hitting the ground faster than plant_speed (0: never) with a narrow end (where it touches no wider than it is thick, a thing at least three times as long as thick), it plants itself plant_depth units in and stays there. Still for a while on something, it rests (asleep) until something hits it or its cells change. With a collision2d.Shape, the module lays it along its dense cells (a segment, as thick as they are, at most thickest when it is not 0): what that shape stops stands on it and is pushed by it (a log he walks on). With tip, the sideways speed it comes with turns it about its lowest point instead (a felled trunk tips over rather than slides off its stump). The module writes its mass (the weight of its cells), whether it is planted, and how hard it struck something this tick (impact: the speed it went into it, units a second; 0 when it struck nothing), for chips or dust to follow (module bind).
 struct Rigid {
     float gravity = 1800.0F;
     float bounce = 0.15F;
@@ -25,6 +25,7 @@ struct Rigid {
     float mass = 0.0F;
     bool asleep = false;
     bool planted = false;
+    float impact = 0.0F;
     std::uint32_t still = 0U;
 
     void hash(::ge::Hasher& hasher) const {
@@ -40,6 +41,7 @@ struct Rigid {
         hasher.add(mass);
         hasher.add(asleep);
         hasher.add(planted);
+        hasher.add(impact);
         hasher.add(still);
     }
 

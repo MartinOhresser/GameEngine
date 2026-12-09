@@ -89,7 +89,8 @@
           "turns",
           "tween2d",
           "ui",
-          "waves"
+          "waves",
+          "wind2d"
         ]
       }
     },
@@ -456,6 +457,11 @@
           "additionalProperties": false
         },
         "waves": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "wind2d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

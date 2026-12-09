@@ -584,6 +584,7 @@ std::vector<Mover> movers_of(ecs::World& world, Masses& masses) {
         mover.pose = {at.x, at.y, std::cos(angle), std::sin(angle)};
         std::tie(mover.mx, mover.my) = mover.pose.to_world(mass.cx, mass.cy);
         mover.w = rigid.spin / degrees;
+        rigid.impact = 0.0F;
         if (fresh && rigid.tip) {
             tip(mover);
         }
@@ -651,6 +652,7 @@ void step(ecs::World& world) {
         const float into = (vx * contact.nx) + (vy * contact.ny);
         contact.bounce_to = into < -bounce_from ? -into * a.rigid->bounce : 0.0F;
         a.hit = true;
+        a.rigid->impact = std::max(a.rigid->impact, -into);
         if (contact.ground) {
             a.ground_points += 1;
             const float across = ((contact.x - a.mx) * -a.uy) + ((contact.y - a.my) * a.ux);
