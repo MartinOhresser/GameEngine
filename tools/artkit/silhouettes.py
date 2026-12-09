@@ -5,7 +5,9 @@ end in sprays of small leaves, with a few dead twigs low on the trunk (the Limbo
 are drawn white on an L-mode mask, at any size: the caller draws them big and reduces them
 (smooth edges), then tints them.
 """
+import glob
 import math
+import os
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -238,7 +240,7 @@ def forest_band(seed, width, height, ground_level, hill, trees, tree_height, tru
         for shift in (-big_w, 0, big_w):  # seamless: the parts that stick out come back
             sub = np.random.default_rng(int(x * 1000) + seed)
             g = ground[int(x) % big_w] + 6 * supersample
-            tree(draw, sub, x + shift, g, h, w, leafy)
+            GROWERS["leafy" if leafy else "bare"](draw, sub, x + shift, g, h, w)
     if grass:
         for x in range(0, big_w, 3):
             if rng.random() < 0.55:
@@ -465,6 +467,45 @@ GROWERS = {
     "conifer": conifer, "palm": palm, "spire": spire, "boulder": boulder, "cone": cone,
     "reeds": reeds, "shards": shards, "headframe": headframe,
 }
+
+
+# Trees grown elsewhere and kept as silhouettes (white on black, trimmed, the foot at the bottom
+# middle), by kind of GROWERS: <directory>/<name>_<n>.png. A game that has some uses them
+# (use_baked) instead of drawing its trees here.
+BAKED_NAMES = {"leafy": "canopy", "bare": "dead", "conifer": "pines", "palm": "fronds"}
+
+
+def baked_grower(masks, fallback):
+    """A grower that stands one of the silhouettes given (picked from the seed, turned half the
+    time) height tall on the ground at x, lighter of it and what is drawn there."""
+    def grow(draw, rng, x, ground, height, width):
+        if not masks:
+            fallback(draw, rng, x, ground, height, width)
+            return
+        mask = masks[int(rng.integers(0, len(masks)))]
+        if rng.random() < 0.5:
+            mask = mask.transpose(Image.FLIP_LEFT_RIGHT)
+        h = max(1, round(height))
+        w = max(1, round(mask.width * h / mask.height))
+        piece = mask.resize((w, h), Image.LANCZOS)
+        target = draw._image  # (the picture this draw paints)
+        left, top = round(x - w / 2), round(ground - h)
+        box = (max(left, 0), max(top, 0), min(left + w, target.width), min(top + h, target.height))
+        if box[2] <= box[0] or box[3] <= box[1]:
+            return
+        part = piece.crop((box[0] - left, box[1] - top, box[2] - left, box[3] - top))
+        from PIL import ImageChops
+        target.paste(ImageChops.lighter(target.crop(box), part), box[:2])
+    return grow
+
+
+def use_baked(directory):
+    """Its trees from now on are the silhouettes of `directory` (those it has)."""
+    for kind, name in BAKED_NAMES.items():
+        paths = sorted(glob.glob(os.path.join(directory, f"{name}_*.png")))
+        masks = [Image.open(path).convert("L") for path in paths]
+        if masks:
+            GROWERS[kind] = baked_grower(masks, GROWERS[kind])
 
 
 def band(seed, width, height, ground_level, hill, things, supersample=2, sharp=0.0, grass=0):

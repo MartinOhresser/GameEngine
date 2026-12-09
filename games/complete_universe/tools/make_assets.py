@@ -18,16 +18,18 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
                                 "tools"))
 from artkit.silhouettes import (GROWERS, band, branch, conifer, foreground_mask, forest_band,  # noqa: E402
                                 frond, glow_picture, leaf_frames, mist_picture, palm, ray_picture,
-                                roots, tinted, tree)
+                                roots, tinted, tree, use_baked)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.normpath(os.path.join(HERE, ".."))
+# The trees of the looks' planes: silhouettes of trees grown by plant2d (see BAKE_DIR).
+use_baked(os.path.normpath(os.path.join(HERE, "..", "..", "..", "tools", "artkit", "baked")))
 ART = os.path.join(GAME, "art")
 SCENES = os.path.join(GAME, "scenes")
 TEXT = os.path.join(GAME, "text")
@@ -8486,8 +8488,102 @@ def write_demo_ready():
         out.write("\n")
 
 
+# Baked trees (ARBRES.md): the trees of the far planes of the looks are drawn from silhouettes of
+# trees grown by plant2d, as those of his plane, rather than drawn here. To make them again:
+#   python3 tools/make_assets.py --bake            (writes build/bake_trees/, a game of trees)
+#   geplay build/bake_trees/game.json --headless --size 7600x3600 --frames 40
+#          --screenshot build/bake_trees/shot.bmp
+#   python3 tools/make_assets.py --bake-slice      (cuts it into tools/artkit/baked/*.png)
+BAKE_DIR = os.path.normpath(os.path.join(GAME, "..", "..", "build", "bake_trees"))
+BAKE_CELL = (760, 900)  # each tree's place in the shot, its foot 60 over the bottom
+BAKE_COUNT = 10  # trees of each kind
+BAKE_KINDS = ["canopy", "dead", "pines", "fronds"]
+
+
+def write_bake():
+    """A game of nothing but trees grown by plant2d, black on white, BAKE_COUNT of each kind in
+    rows, to be shot (see BAKE_DIR)."""
+    os.makedirs(os.path.join(BAKE_DIR, "scenes"), exist_ok=True)
+    cw, ch = BAKE_CELL
+    width, height = cw * BAKE_COUNT, ch * len(BAKE_KINDS)
+    # (Its pictures copied: a game reads only inside its own directory.)
+    import shutil
+    os.makedirs(os.path.join(BAKE_DIR, "art"), exist_ok=True)
+    for name in ("tree_tall", "plain"):
+        for extension in ("json", "png"):
+            shutil.copy(os.path.join(GAME, "art", f"{name}.{extension}"),
+                        os.path.join(BAKE_DIR, "art", f"{name}.{extension}"))
+    art = "art"
+    game = {"schema_version": 1, "name": "bake_trees", "title": "Baked trees",
+            "description": "Trees grown by plant2d, shot for the far planes of the looks.",
+            "modules": ["transform2d", "sprite2d", "camera2d", "collision2d", "tag",
+                        "cellbody2d", "plant2d"],
+            "lists": {"layer": ["wood"]},
+            "simulation": {"tick_rate": 60, "seed": 1},
+            "window": {"width": width, "height": height},
+            "atlases": [f"{art}/tree_tall.json", f"{art}/plain.json"],
+            "scenes": ["scenes/bake.json"], "start_scene": "bake"}
+    entities = [
+        {"name": "camera", "components": {"transform2d.Position": {"x": width / 2,
+                                                                   "y": height / 2},
+                                          "camera2d.Camera": {"zoom": 1}}},
+        {"name": "paper", "components": {
+            "transform2d.Position": {"x": width / 2, "y": height / 2},
+            "sprite2d.Sprite": {"atlas": "plain", "width": width + 40, "height": height + 40,
+                                "layer": -10, "unlit": True}}}]
+    for row, kind in enumerate(BAKE_KINDS):
+        for column in range(BAKE_COUNT):
+            plant = {**plant_of(kind, ch * 0.58), "big_chance": 0, "seed": 101 + column * 7919}
+            entities.append({"name": f"tree_{kind}_{column}", "components": {
+                "transform2d.Position": {"x": column * cw + cw / 2, "y": (row + 1) * ch - 60},
+                "sprite2d.Sprite": {"atlas": "tree_tall", "layer": 0, "red": 0, "green": 0,
+                                    "blue": 0, "unlit": True},
+                "plant2d.Plant": plant}})
+    with open(os.path.join(BAKE_DIR, "game.json"), "w", encoding="utf-8") as out:
+        json.dump(game, out, indent=2)
+    with open(os.path.join(BAKE_DIR, "scenes", "bake.json"), "w", encoding="utf-8") as out:
+        json.dump({"schema_version": 1, "name": "bake", "entities": entities}, out, indent=2)
+
+
+def slice_bake():
+    """Cuts the shot of the baked trees into one silhouette each (white on black, trimmed, its
+    foot at its bottom middle): tools/artkit/baked/<kind>_<n>.png."""
+    shot = Image.open(os.path.join(BAKE_DIR, "shot.bmp")).convert("L")
+    out_dir = os.path.normpath(os.path.join(GAME, "..", "..", "tools", "artkit", "baked"))
+    os.makedirs(out_dir, exist_ok=True)
+    cw, ch = BAKE_CELL
+    for row, kind in enumerate(BAKE_KINDS):
+        for column in range(BAKE_COUNT):
+            cell = shot.crop((column * cw, row * ch, (column + 1) * cw, (row + 1) * ch - 60))
+            mask = cell.point(lambda v: 255 - v)
+            mask = mask.point(lambda v: 0 if v < 8 else v)
+            # Only what holds to its foot (not a branch of the next one reaching in).
+            solid = mask.point(lambda v: 255 if v >= 40 else 0)
+            foot = (cw // 2, ch - 61)
+            for dx in range(0, cw // 4):
+                if solid.getpixel((cw // 2 + dx, ch - 61)) or solid.getpixel((cw // 2 - dx, ch - 61)):
+                    foot = (cw // 2 + dx, ch - 61) if solid.getpixel((cw // 2 + dx, ch - 61)) else (cw // 2 - dx, ch - 61)
+                    break
+            ImageDraw.floodfill(solid, foot, 128)
+            held = solid.point(lambda v: 255 if v == 128 else 0).filter(ImageFilter.MaxFilter(5))
+            mask = ImageChops.multiply(mask, held)
+            box = mask.getbbox()
+            if box is None:
+                continue
+            # Trimmed on its sides evenly about its foot (the middle), and above.
+            half = max(cw // 2 - box[0], box[2] - cw // 2)
+            mask = mask.crop((cw // 2 - half, box[1], cw // 2 + half, ch - 60))
+            mask.save(os.path.join(out_dir, f"{kind}_{column}.png"), optimize=True)
+
+
 def main():
     import sys
+    if "--bake" in sys.argv:
+        write_bake()
+        return
+    if "--bake-slice" in sys.argv:
+        slice_bake()
+        return
     only_scenes = "--scenes" in sys.argv
     if not only_scenes:
         write_pictures()
