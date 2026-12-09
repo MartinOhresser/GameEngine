@@ -2932,6 +2932,45 @@
                   "hard": {
                     "type": "number"
                   },
+                  "wave": {
+                    "type": "number"
+                  },
+                  "waves": {
+                    "type": "number"
+                  },
+                  "sharp": {
+                    "type": "boolean"
+                  },
+                  "cap": {
+                    "type": "number"
+                  },
+                  "cap_depth": {
+                    "type": "number"
+                  },
+                  "spots": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "fruits": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "fruit_size": {
+                    "type": "number"
+                  },
+                  "fruit_hang": {
+                    "type": "number"
+                  },
+                  "glow": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "twist": {
+                    "type": "number"
+                  },
                   "width": {
                     "type": "number"
                   },

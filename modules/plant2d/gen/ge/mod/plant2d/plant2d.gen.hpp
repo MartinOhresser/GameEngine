@@ -11,7 +11,7 @@
 
 namespace ge::mod::plant2d {
 
-/// A plant standing with its foot on the entity's Position (y grows downwards: it grows up, its roots go down), grown from seed (0: one drawn from the world's Random, written back to seed) on the first tick it is seen, and again whenever seed changes (a scatter gives each thing its own). Size: height units tall, its stem girth units wide at the foot, both varied by up to spread (a share) either way; now and then (big_chance) a big one, big_size times as tall and big_girth times as wide. Stem: it leaves its foot leaning by up to lean degrees, turns back by curve degrees on its way up, goes up stem (a share of its height) and narrows to taper (a share of its girth). Limbs: limbs come out of its sides, alternately left and right, from limb_from (a share of the stem) up, limb_angle degrees from it, the lowest limb_length (a share of the height) long, the highest limb_shrink shorter (1: nothing left at the top: a cone); crown more limbs come out of its top, spread evenly up to crown_spread degrees either side, crown_length (a share of the height) long; each limb limb_width (a share of the stem's width where it starts) wide. A limb bends down by droop degrees from its base to its tip and turns by up to wiggle degrees at each bend; it forks forks times at its end into two or three limbs fork_angle degrees apart, each fork_length as long as the one it comes from. Leaves: masses masses of foliage at the end of each last limb (and one where the last limbs fork) (about mass_size, a share of the height, across; lobes lobes heaped wider than tall, edge_leaves leaves one by one around their edge), and leaves loose leaves around it, about leaf_size (a share of the height) each; leaflets (a share of a limb's length) hang from both sides of every limb (fronds, needles; 0: none). knots dark knots on its stem, up to twigs bare twigs low on the stem, up to roots roots that crawl out along the ground and into it, root_length girths long; under its foot it fades. Picture: pixels pixels a unit, its wood grey shade and streaked along each limb by grain, its foliage grey foliage; lit from light degrees (0: from above, negative: from the left), the side facing it volume lighter, the depths of its masses hollow darker, its edges rim lighter (against the light); the Sprite's colour tints it. The module writes back how wide (width) and how tall (tall) it grew, whether it is a big one (big), and the seed it was grown from (grown). With a cellbody2d.Body, it is made of cells (wood and knots dense, foliage and leaves light, held by its foot; wood less than hard units wide, its twigs, light too: only its big limbs are hard), dug where they are reached; its picture goes with them. Each limb is a group of its cells, held only where it grows out of the one it comes from: a limb cut there falls, even where its leaves lie against another.
+/// A plant standing with its foot on the entity's Position (y grows downwards: it grows up, its roots go down), grown from seed (0: one drawn from the world's Random, written back to seed) on the first tick it is seen, and again whenever seed changes (a scatter gives each thing its own). Size: height units tall, its stem girth units wide at the foot, both varied by up to spread (a share) either way; now and then (big_chance) a big one, big_size times as tall and big_girth times as wide. Stem: it leaves its foot leaning by up to lean degrees, turns back by curve degrees on its way up, goes up stem (a share of its height) and narrows to taper (a share of its girth). Limbs: limbs come out of its sides, alternately left and right, from limb_from (a share of the stem) up, limb_angle degrees from it, the lowest limb_length (a share of the height) long, the highest limb_shrink shorter (1: nothing left at the top: a cone); crown more limbs come out of its top, spread evenly up to crown_spread degrees either side, crown_length (a share of the height) long; each limb limb_width (a share of the stem's width where it starts) wide. A limb bends down by droop degrees from its base to its tip and turns by up to wiggle degrees at each bend; it forks forks times at its end into two or three limbs fork_angle degrees apart, each fork_length as long as the one it comes from. Its stem may sway from side to side as it goes up, wave degrees either way, waves times along it (a stalk, a vine; 0: straight). Limbs sharp narrow to a point (shards, thorns). A cap (a share of the height across; 0: none) may crown its stem, a dome cap_depth (a share of its width) high, with spots round spots on it. Leaves: masses masses of foliage at the end of each last limb (and one where the last limbs fork) (about mass_size, a share of the height, across; lobes lobes heaped wider than tall, edge_leaves leaves one by one around their edge), and leaves loose leaves around it, about leaf_size (a share of the height) each; leaflets (a share of a limb's length) hang from both sides of every limb (fronds, needles; 0: none). fruits fruits at the end of each last limb, about fruit_size (a share of the height) across, at its tip (bulbs) or hanging fruit_hang (a share of the height) under it on a thread (lanterns). knots dark knots on its stem, up to twigs bare twigs low on the stem, up to roots roots that crawl out along the ground and into it, root_length girths long; under its foot it fades. Picture: pixels pixels a unit, its wood grey shade and streaked along each limb by grain, its foliage grey foliage; lit from light degrees (0: from above, negative: from the left), the side facing it volume lighter, the depths of its masses hollow darker, its edges rim lighter (against the light); its fruits and spots glow (glow: their grey, with a soft halo round them; 0: foliage like the rest); twist: dark bands wind round its wood, twist units apart (0: none); the Sprite's colour tints it. The module writes back how wide (width) and how tall (tall) it grew, whether it is a big one (big), and the seed it was grown from (grown). With a cellbody2d.Body, it is made of cells (wood and knots dense, foliage and leaves light, held by its foot; wood less than hard units wide, its twigs, light too: only its big limbs are hard), dug where they are reached; its picture goes with them. Each limb is a group of its cells, held only where it grows out of the one it comes from: a limb cut there falls, even where its leaves lie against another.
 struct Plant {
     std::uint32_t seed = 0U;
     float height = 200.0F;
@@ -58,6 +58,17 @@ struct Plant {
     float volume = 22.0F;
     float hollow = 16.0F;
     float hard = 0.0F;
+    float wave = 0.0F;
+    float waves = 1.5F;
+    bool sharp = false;
+    float cap = 0.0F;
+    float cap_depth = 0.4F;
+    std::uint32_t spots = 0U;
+    std::uint32_t fruits = 0U;
+    float fruit_size = 0.03F;
+    float fruit_hang = 0.0F;
+    std::uint32_t glow = 0U;
+    float twist = 0.0F;
     float width = 0.0F;
     float tall = 0.0F;
     bool big = false;
@@ -109,6 +120,17 @@ struct Plant {
         hasher.add(volume);
         hasher.add(hollow);
         hasher.add(hard);
+        hasher.add(wave);
+        hasher.add(waves);
+        hasher.add(sharp);
+        hasher.add(cap);
+        hasher.add(cap_depth);
+        hasher.add(spots);
+        hasher.add(fruits);
+        hasher.add(fruit_size);
+        hasher.add(fruit_hang);
+        hasher.add(glow);
+        hasher.add(twist);
         hasher.add(width);
         hasher.add(tall);
         hasher.add(big);

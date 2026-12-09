@@ -7,9 +7,9 @@
 
 namespace ge::mod::plant2d {
 
-/// What a piece of a plant is made of: wood (the stem, a limb, a root), a mass of foliage, a
-/// single leaf (or leaflet), a knot in the wood.
-enum class Matter : std::uint8_t { wood = 0, foliage = 1, leaf = 2, knot = 3 };
+/// What a piece of a plant is made of: wood (the stem, a limb, a root), a mass of foliage (or a
+/// cap), a single leaf (or leaflet), a knot in the wood, something that glows (a fruit, a spot).
+enum class Matter : std::uint8_t { wood = 0, foliage = 1, leaf = 2, knot = 3, glow = 4 };
 
 /// A piece of a plant: a straight stroke from (x0, y0), w0 wide, to (x1, y1), w1 wide, its ends
 /// round (a disc when both ends are one point). Units of the world, from the plant's foot (y grows

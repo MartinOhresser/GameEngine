@@ -50,6 +50,7 @@ public:
         side_limbs();
         twigs();
         crown();
+        cap();
         shape_.height = -shape_.top;
     }
 
@@ -113,13 +114,17 @@ private:
         const float length =
             height_ * std::clamp(plant_.stem * (1.0F + uniform(-0.12F, 0.12F)), 0.02F, 1.0F);
         const float top = girth_ * std::clamp(plant_.taper, 0.0F, 4.0F);
+        // (Swaying from side to side: a wave on its way, from a phase of its own.)
+        const float phase = plant_.wave != 0.0F ? uniform(0.0F, 2.0F * pi) : 0.0F;
         StemPoint at{0.0F, 0.0F, girth_, (-pi / 2.0F) + lean};
         stem_.push_back(at);
         for (int step = 0; step < steps; step += 1) {
             const float u = static_cast<float>(step + 1) / steps;
             at.angle += back + normal(radians(plant_.wiggle) * 0.15F);
-            const StemPoint next{at.x + (std::cos(at.angle) * length / steps),
-                                 at.y + (std::sin(at.angle) * length / steps),
+            const float sway =
+                radians(plant_.wave) * std::sin((2.0F * pi * plant_.waves * u) + phase);
+            const StemPoint next{at.x + (std::cos(at.angle + sway) * length / steps),
+                                 at.y + (std::sin(at.angle + sway) * length / steps),
                                  girth_ + ((top - girth_) * u), at.angle};
             stroke(at.x, at.y, at.width, next.x, next.y, next.width, Matter::wood);
             at = next;
@@ -162,7 +167,10 @@ private:
             angle += bend + normal(radians(plant_.wiggle));
             const float nx = x + (std::cos(angle) * start.length / static_cast<float>(steps));
             const float ny = y + (std::sin(angle) * start.length / static_cast<float>(steps));
-            const float next = width * 0.88F;
+            // (Sharp: down to a point at its tip.)
+            const float next = plant_.sharp ? start.width * static_cast<float>(steps - step - 1) /
+                                                  static_cast<float>(steps)
+                                            : width * 0.88F;
             stroke(x, y, width, nx, ny, next, Matter::wood);
             if (leafy && plant_.leaflets > 0.0F) {
                 leaflets(x, y, nx, ny, width, angle,
@@ -178,6 +186,7 @@ private:
                     mass_at(x, y, angle);
                 }
                 leaves_at(x, y, start.length * 0.45F);
+                fruits_at(x, y, width);
             }
             return;
         }
@@ -241,6 +250,71 @@ private:
             stroke(ex - (dx * 0.3F), ey - (dy * 0.3F), length * 0.55F, ex + dx, ey + dy,
                    length * 0.12F, Matter::leaf);
             tie(cx, cy, ex, ey);
+        }
+    }
+
+    /// What glows (fruits, spots): of its own matter when the plant glows, else foliage.
+    [[nodiscard]] Matter fruit_matter() const {
+        return plant_.glow > 0U ? Matter::glow : Matter::foliage;
+    }
+
+    /// The fruits at the end of a limb (`width` wide there): at its tip, or each hanging under it
+    /// on a thread of its own.
+    void fruits_at(float x, float y, float width) {
+        const std::uint32_t count = about(plant_.fruits, 0.7F);
+        for (std::uint32_t fruit = 0; fruit < count; fruit += 1U) {
+            const float r = plant_.fruit_size * height_ * 0.5F * uniform(0.7F, 1.3F);
+            float fx = x + (count > 1U ? normal(r * 1.2F) : 0.0F);
+            float fy = y + (count > 1U ? normal(r * 0.6F) : 0.0F);
+            if (plant_.fruit_hang > 0.0F) {
+                const float hang = plant_.fruit_hang * height_ * uniform(0.6F, 1.3F);
+                const float ex = fx + normal(hang * 0.08F);
+                const float ey = fy + hang;
+                stroke(fx, fy, std::max(width * 0.35F, r * 0.12F), ex, ey, r * 0.12F,
+                       Matter::wood);
+                fx = ex;
+                fy = ey + (r * 0.8F);
+            }
+            stroke(fx, fy - (r * 0.15F), 2.0F * r, fx, fy + (r * 0.15F), 1.8F * r,
+                   fruit_matter());
+            tie(x, y, fx, fy);
+        }
+    }
+
+    /// A cap on its stem: a dome cap across (of the height), cap_depth of that high, its lip
+    /// curling down; spots on it.
+    void cap() {
+        if (plant_.cap <= 0.0F) {
+            return;
+        }
+        const StemPoint top = stem_.back();
+        const float wide = plant_.cap * height_ * uniform(0.85F, 1.15F);
+        const float deep = wide * std::max(plant_.cap_depth, 0.05F) * uniform(0.85F, 1.15F);
+        const float tilt = std::cos(top.angle) * 0.5F; // (leaning with its stem)
+        const float base = top.y + (deep * 0.15F);
+        constexpr int layers = 16;
+        const float thick = deep / static_cast<float>(layers) * 3.0F;
+        for (int layer = 0; layer < layers; layer += 1) {
+            const float u = static_cast<float>(layer) / static_cast<float>(layers);
+            const float half = wide * 0.5F * std::sqrt(std::max(1.0F - (u * u), 0.0F));
+            const float ly = base - (deep * u);
+            const float lx = top.x + (tilt * deep * u);
+            stroke(lx - half + (thick * 0.4F), ly, thick, lx + half - (thick * 0.4F), ly, thick,
+                   Matter::foliage);
+        }
+        for (const float hand : {-1.0F, 1.0F}) {
+            const float edge = top.x + (hand * (wide * 0.5F - (thick * 0.4F)));
+            stroke(edge, base, thick, edge + (hand * wide * 0.03F), base + (deep * 0.22F),
+                   thick * 0.5F, Matter::foliage);
+        }
+        const std::uint32_t spots = about(plant_.spots, 0.7F);
+        for (std::uint32_t spot = 0; spot < spots; spot += 1U) {
+            const float u = uniform(0.1F, 0.85F);
+            const float half = wide * 0.45F * std::sqrt(std::max(1.0F - (u * u), 0.0F));
+            const float sx = top.x + (tilt * deep * u) + uniform(-half, half);
+            const float sy = base - (deep * u);
+            const float r = wide * uniform(0.025F, 0.055F);
+            stroke(sx, sy, 2.0F * r, sx, sy, 2.0F * r, fruit_matter());
         }
     }
 

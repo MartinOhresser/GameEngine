@@ -207,3 +207,56 @@ TEST_CASE("plant2d: masses of foliage at its limbs' ends, edged with leaves; kno
         CHECK(stroke.matter != plant2d::Matter::foliage);
     }
 }
+
+TEST_CASE("plant2d: a cap crowns its stem, spots glow on it; fruits hang under the limbs' ends") {
+    plant2d::Plant plant;
+    plant.height = 300.0F;
+    plant.crown = 0U;
+    plant.twigs = 0U;
+    plant.cap = 0.6F;
+    plant.spots = 6U;
+    plant.glow = 200U;
+    const plant2d::Shape capped = plant2d::grow_shape(plant, 9U);
+    int glowing = 0;
+    for (const plant2d::Stroke& stroke : capped.strokes) {
+        glowing += stroke.matter == plant2d::Matter::glow ? 1 : 0;
+    }
+    CHECK(glowing >= 4);
+    CHECK(capped.right - capped.left > plant.height * 0.45F); // (as wide as its cap)
+    plant.glow = 0U; // (not glowing: its spots are foliage, the shape the same)
+    const plant2d::Shape plain = plant2d::grow_shape(plant, 9U);
+    CHECK(plain.strokes.size() == capped.strokes.size());
+    for (const plant2d::Stroke& stroke : plain.strokes) {
+        CHECK(stroke.matter != plant2d::Matter::glow);
+    }
+
+    plant2d::Plant lantern;
+    lantern.height = 300.0F;
+    lantern.crown = 3U;
+    lantern.forks = 0U;
+    lantern.leaves = 0U;
+    lantern.fruits = 2U;
+    lantern.fruit_hang = 0.1F;
+    lantern.glow = 200U;
+    const plant2d::Shape hung = plant2d::grow_shape(lantern, 3U);
+    float lowest_limb_end = -1e9F;
+    int fruits = 0;
+    for (const plant2d::Stroke& stroke : hung.strokes) {
+        if (stroke.matter == plant2d::Matter::glow) {
+            fruits += 1;
+            lowest_limb_end = std::max(lowest_limb_end, stroke.y0);
+        }
+    }
+    CHECK(fruits >= 3 * 1);
+    CHECK(lowest_limb_end < 0.0F); // (above its foot, in its crown)
+
+    // Nothing of this asked for: the same plant as ever, stroke for stroke.
+    plant2d::Plant tree;
+    tree.height = 300.0F;
+    plant2d::Plant same = tree;
+    same.fruit_size = 0.2F;
+    same.cap_depth = 0.9F;
+    same.waves = 4.0F;
+    CHECK(plant2d::grow_shape(tree, 4U).strokes.size() == plant2d::grow_shape(same, 4U).strokes.size());
+    CHECK(plant2d::grow_shape(tree, 4U).right == plant2d::grow_shape(same, 4U).right);
+}
