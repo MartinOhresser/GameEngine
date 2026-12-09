@@ -12,6 +12,12 @@
       "unlit": true
     },
     "plant2d.Plant": {
+      "big_chance": 0.2,
+      "big_size": 2.4,
+      "big_girth": 2.6,
+      "small_chance": 0.3,
+      "small_size": 0.55,
+      "small_girth": 0.6,
       "stem": 1.0,
       "taper": 0.15,
       "lean": 2,
@@ -29,9 +35,6 @@
       "leaflets": 0.26,
       "twigs": 0,
       "roots": 5,
-      "big_chance": 0.07,
-      "big_size": 1.45,
-      "big_girth": 2.4,
       "height": 542.9,
       "girth": 16.3,
       "pixels": 1.0,

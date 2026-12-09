@@ -3862,7 +3862,7 @@ PLANTS = {
              "crown_length": 0.42, "limb_width": 0.55, "forks": 1, "fork_angle": 30,
              "fork_length": 0.6, "wiggle": 10, "leaves": 10, "leaf_size": 0.04, "masses": 1,
              "mass_size": 0.2, "lobes": 12, "edge_leaves": 50, "twigs": 0, "roots": 3,
-             "volume": 44, "hollow": 22},
+             "volume": 44, "hollow": 22, "big_size": 1.5},
     # A parasol: a bare stem that forks wide, its foliage a flat roof.
     "acacia": {"stem": 0.5, "taper": 0.7, "lean": 6, "curve": 8, "crown": 4, "crown_spread": 55,
                "crown_length": 0.4, "limb_width": 0.7, "forks": 1, "fork_angle": 40,
@@ -3944,16 +3944,23 @@ TREE_GIRTH = {"canopy": 0.075, "pines": 0.03, "fronds": 0.022, "dead": 0.045, "o
 TREE_SIZE = {"mushroom": 0.6, "bulbs": 0.7, "lantern": 0.8, "crystal_tree": 0.7, "coral": 0.5,
              "bush": 0.16, "birch": 1.05, "baobab": 0.8, "acacia": 0.85, "willow": 0.9,
              "mangrove": 0.8, "charred": 0.85}
-BIG_TREES = {"big_chance": 0.07, "big_size": 1.45, "big_girth": 2.4}
+# Three sizes (ARBRES.md B3, Martin, 9 December 2026): small ones, middle ones, and big ones fairly
+# often, over twice as tall, taller than the screen. The planes of the look vary less (their
+# bands hide their feet).
+BIG_TREES = {"big_chance": 0.2, "big_size": 2.4, "big_girth": 2.6, "small_chance": 0.3,
+             "small_size": 0.55, "small_girth": 0.6}
+DECOR_SIZES = {"big_chance": 0.1, "big_size": 1.5, "big_girth": 2.0, "small_chance": 0.3,
+               "small_size": 0.6, "small_girth": 0.65}
 SEEDS = {"field": "plant2d.Plant.seed", "low": 1, "high": 2147483647}  # one each, as laid
 
 
-def plant_of(kind, height, pixels=1.0, shade=48, rim=60):
-    """A tree of a kind (PLANTS), about height units tall (plant2d)."""
+def plant_of(kind, height, pixels=1.0, shade=48, rim=60, sizes=None):
+    """A tree of a kind (PLANTS), about height units tall (plant2d), of three sizes (sizes)."""
     height *= TREE_SIZE.get(kind, 1.0)
     # (A kind may have its own shade: a birch pale, a burnt tree black.)
     shade = round(shade * PLANTS[kind]["shade"] / 48) if "shade" in PLANTS[kind] else shade
-    return {**PLANTS[kind], **BIG_TREES, "height": round(height, 1),
+    # (A kind may have sizes of its own: a big bush is not a big tree.)
+    return {**(sizes or BIG_TREES), **PLANTS[kind], "height": round(height, 1),
             "girth": round(height * TREE_GIRTH[kind], 1), "pixels": pixels, "shade": shade,
             "foliage": max(shade - 2, 0), "rim": rim}
 
@@ -4314,7 +4321,7 @@ def thing_prefab(plane, kind):
         "scatter2d.Placed": {"room": width * 0.45}})
     if kind in TREES:  # grown from its own seed (T63); far off, a coarser picture
         components["plant2d.Plant"] = plant_of(kind, h * 0.7, 0.6 if h > 500 else 1.0, PROP_BODY,
-                                               40)
+                                               40, DECOR_SIZES)
     made = {"schema_version": 1, "name": f"thing_{plane}_{kind}", "components": components}
     if parts:
         made["parts"] = parts
@@ -4838,12 +4845,14 @@ def sandbox_scene(matter=100, carbon=100):
 def sandbox_trees():
     """The test ground with a tree of his plane in front of him (D44, ARBRES.md A2): dug
     through, what is above the cut comes away and falls; its stump stays."""
+    # (Of the middle size: the scenarios measure it.)
+    middle = {"plant2d.Plant": {"big_chance": 0, "small_chance": 0}}
     return sandbox_scene() + [wind_entity(), {"name": "test_tree", "prefab": "tree_canopy",
                                               "components": {
-        "transform2d.Position": {"x": 620, "y": GROUND_Y - 50}}},
+        "transform2d.Position": {"x": 620, "y": GROUND_Y - 50}, **middle}},
         # One of the second plane just behind it: what digs takes both.
         {"name": "test_back_tree", "prefab": "flora_canopy", "components": {
-            "transform2d.Position": {"x": 650, "y": GROUND_Y - 50}}}]
+            "transform2d.Position": {"x": 650, "y": GROUND_Y - 50}, **middle}}]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -8654,7 +8663,8 @@ def write_bake(kinds=None, count=BAKE_COUNT, directory=BAKE_DIR, black=True):
     ink = 0 if black else 255
     for row, kind in enumerate(kinds):
         for column in range(count):
-            plant = {**plant_of(kind, ch * 0.58), "big_chance": 0, "seed": 101 + column * 7919}
+            plant = {**plant_of(kind, ch * 0.58), "big_chance": 0, "small_chance": 0,
+                     "seed": 101 + column * 7919}
             entities.append({"name": f"tree_{kind}_{column}", "components": {
                 "transform2d.Position": {"x": column * cw + cw / 2, "y": (row + 1) * ch - 60},
                 "sprite2d.Sprite": {"atlas": "tree_tall", "layer": 0, "red": ink, "green": ink,

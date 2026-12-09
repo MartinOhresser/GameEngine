@@ -208,6 +208,30 @@ TEST_CASE("plant2d: masses of foliage at its limbs' ends, edged with leaves; kno
     }
 }
 
+TEST_CASE("plant2d: three sizes: now and then a small one, now and then a big one") {
+    plant2d::Plant plant;
+    plant.height = 300.0F;
+    plant.spread = 0.0F;
+    plant.big_chance = 0.3F;
+    plant.big_size = 2.5F;
+    plant.small_chance = 0.5F;
+    plant.small_size = 0.5F;
+    int small = 0;
+    int big = 0;
+    int middle = 0;
+    for (std::uint32_t seed = 1U; seed <= 200U; seed += 1U) {
+        const plant2d::Shape shape = plant2d::grow_shape(plant, seed);
+        const float girth = shape.girth;
+        CHECK(shape.big == (girth > plant.girth * 1.5F));
+        small += girth < plant.girth * 0.8F ? 1 : 0;
+        big += shape.big ? 1 : 0;
+        middle += !shape.big && girth > plant.girth * 0.8F ? 1 : 0;
+    }
+    CHECK(big > 30 && big < 90);
+    CHECK(small > 50 && small < 100); // (half of those not big)
+    CHECK(middle > 50);
+}
+
 TEST_CASE("plant2d: a cap crowns its stem, spots glow on it; fruits hang under the limbs' ends") {
     plant2d::Plant plant;
     plant.height = 300.0F;

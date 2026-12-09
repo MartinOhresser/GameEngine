@@ -2783,6 +2783,15 @@
             "big_girth": {
               "type": "number"
             },
+            "small_chance": {
+              "type": "number"
+            },
+            "small_size": {
+              "type": "number"
+            },
+            "small_girth": {
+              "type": "number"
+            },
             "lean": {
               "type": "number"
             },
@@ -8990,6 +8999,15 @@
                     "type": "number"
                   },
                   "big_girth": {
+                    "type": "number"
+                  },
+                  "small_chance": {
+                    "type": "number"
+                  },
+                  "small_size": {
+                    "type": "number"
+                  },
+                  "small_girth": {
                     "type": "number"
                   },
                   "lean": {
