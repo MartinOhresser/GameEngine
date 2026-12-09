@@ -103,7 +103,7 @@ Validées par Martin, par biome :
 
 Espèces extraterrestres possibles en plus : tronc spiralé, arbre-lanterne (fruits qui luisent), arbre à anneaux, éponge géante.
 
-Les arbres courants des biomes terrestres sont faits (B1, T71) ; la colonne « Grand » vient avec B3.
+Les arbres courants des biomes terrestres (B1, T71) et des biomes étranges (B2, T72 : champignon, bulbes, lanterne, cristal, corail, tronc spiralé) sont faits ; la colonne « Grand » vient avec B3.
 
 ## 5. Les étapes (une PR chacune)
 

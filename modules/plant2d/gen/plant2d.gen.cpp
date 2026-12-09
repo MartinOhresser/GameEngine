@@ -108,6 +108,28 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.hollow = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "hard") {
             component.hard = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "wave") {
+            component.wave = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "waves") {
+            component.waves = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "sharp") {
+            component.sharp = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "cap") {
+            component.cap = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "cap_depth") {
+            component.cap_depth = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "spots") {
+            component.spots = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "fruits") {
+            component.fruits = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "fruit_size") {
+            component.fruit_size = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "fruit_hang") {
+            component.fruit_hang = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "glow") {
+            component.glow = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "twist") {
+            component.twist = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "width") {
             component.width = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "tall") {
@@ -261,6 +283,39 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "hard") {
         return ::ge::app::Scalar{static_cast<double>(component->hard)};
+    }
+    if (field == "wave") {
+        return ::ge::app::Scalar{static_cast<double>(component->wave)};
+    }
+    if (field == "waves") {
+        return ::ge::app::Scalar{static_cast<double>(component->waves)};
+    }
+    if (field == "sharp") {
+        return ::ge::app::Scalar{static_cast<bool>(component->sharp)};
+    }
+    if (field == "cap") {
+        return ::ge::app::Scalar{static_cast<double>(component->cap)};
+    }
+    if (field == "cap_depth") {
+        return ::ge::app::Scalar{static_cast<double>(component->cap_depth)};
+    }
+    if (field == "spots") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->spots)};
+    }
+    if (field == "fruits") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->fruits)};
+    }
+    if (field == "fruit_size") {
+        return ::ge::app::Scalar{static_cast<double>(component->fruit_size)};
+    }
+    if (field == "fruit_hang") {
+        return ::ge::app::Scalar{static_cast<double>(component->fruit_hang)};
+    }
+    if (field == "glow") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->glow)};
+    }
+    if (field == "twist") {
+        return ::ge::app::Scalar{static_cast<double>(component->twist)};
     }
     if (field == "width") {
         return ::ge::app::Scalar{static_cast<double>(component->width)};
@@ -464,6 +519,50 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->hard = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "wave") {
+        component->wave = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "waves") {
+        component->waves = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "sharp") {
+        component->sharp = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "cap") {
+        component->cap = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "cap_depth") {
+        component->cap_depth = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "spots") {
+        component->spots = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "fruits") {
+        component->fruits = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "fruit_size") {
+        component->fruit_size = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "fruit_hang") {
+        component->fruit_hang = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "glow") {
+        component->glow = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "twist") {
+        component->twist = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "width") {
         component->width = ::ge::app::scalar_as<float>(value);
         return true;
@@ -483,7 +582,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 49> component_0_fields{{{"seed", "u32", "", false}, {"height", "f32", "", false}, {"spread", "f32", "", false}, {"girth", "f32", "", false}, {"big_chance", "f32", "", false}, {"big_size", "f32", "", false}, {"big_girth", "f32", "", false}, {"lean", "f32", "", false}, {"curve", "f32", "", false}, {"stem", "f32", "", false}, {"taper", "f32", "", false}, {"limbs", "u32", "", false}, {"limb_from", "f32", "", false}, {"limb_angle", "f32", "", false}, {"limb_length", "f32", "", false}, {"limb_shrink", "f32", "", false}, {"crown", "u32", "", false}, {"crown_spread", "f32", "", false}, {"crown_length", "f32", "", false}, {"limb_width", "f32", "", false}, {"droop", "f32", "", false}, {"wiggle", "f32", "", false}, {"forks", "u32", "", false}, {"fork_angle", "f32", "", false}, {"fork_length", "f32", "", false}, {"leaves", "u32", "", false}, {"leaf_size", "f32", "", false}, {"leaflets", "f32", "", false}, {"masses", "u32", "", false}, {"mass_size", "f32", "", false}, {"lobes", "u32", "", false}, {"edge_leaves", "u32", "", false}, {"knots", "u32", "", false}, {"twigs", "u32", "", false}, {"roots", "u32", "", false}, {"root_length", "f32", "", false}, {"pixels", "f32", "", false}, {"shade", "u32", "", false}, {"rim", "u32", "", false}, {"grain", "f32", "", false}, {"foliage", "u32", "", false}, {"light", "f32", "", false}, {"volume", "f32", "", false}, {"hollow", "f32", "", false}, {"hard", "f32", "", false}, {"width", "f32", "", false}, {"tall", "f32", "", false}, {"big", "bool", "", false}, {"grown", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 60> component_0_fields{{{"seed", "u32", "", false}, {"height", "f32", "", false}, {"spread", "f32", "", false}, {"girth", "f32", "", false}, {"big_chance", "f32", "", false}, {"big_size", "f32", "", false}, {"big_girth", "f32", "", false}, {"lean", "f32", "", false}, {"curve", "f32", "", false}, {"stem", "f32", "", false}, {"taper", "f32", "", false}, {"limbs", "u32", "", false}, {"limb_from", "f32", "", false}, {"limb_angle", "f32", "", false}, {"limb_length", "f32", "", false}, {"limb_shrink", "f32", "", false}, {"crown", "u32", "", false}, {"crown_spread", "f32", "", false}, {"crown_length", "f32", "", false}, {"limb_width", "f32", "", false}, {"droop", "f32", "", false}, {"wiggle", "f32", "", false}, {"forks", "u32", "", false}, {"fork_angle", "f32", "", false}, {"fork_length", "f32", "", false}, {"leaves", "u32", "", false}, {"leaf_size", "f32", "", false}, {"leaflets", "f32", "", false}, {"masses", "u32", "", false}, {"mass_size", "f32", "", false}, {"lobes", "u32", "", false}, {"edge_leaves", "u32", "", false}, {"knots", "u32", "", false}, {"twigs", "u32", "", false}, {"roots", "u32", "", false}, {"root_length", "f32", "", false}, {"pixels", "f32", "", false}, {"shade", "u32", "", false}, {"rim", "u32", "", false}, {"grain", "f32", "", false}, {"foliage", "u32", "", false}, {"light", "f32", "", false}, {"volume", "f32", "", false}, {"hollow", "f32", "", false}, {"hard", "f32", "", false}, {"wave", "f32", "", false}, {"waves", "f32", "", false}, {"sharp", "bool", "", false}, {"cap", "f32", "", false}, {"cap_depth", "f32", "", false}, {"spots", "u32", "", false}, {"fruits", "u32", "", false}, {"fruit_size", "f32", "", false}, {"fruit_hang", "f32", "", false}, {"glow", "u32", "", false}, {"twist", "f32", "", false}, {"width", "f32", "", false}, {"tall", "f32", "", false}, {"big", "bool", "", false}, {"grown", "u32", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Plant", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
 

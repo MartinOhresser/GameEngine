@@ -1316,7 +1316,7 @@
           "cell": 170,
           "reach": 2800,
           "forget": 4800,
-          "chance": 0.35,
+          "chance": 0.45,
           "seed": 25,
           "stable": true,
           "exact": false,
@@ -1343,6 +1343,90 @@
       }
     },
     {
+      "name": "flora_mushroom_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "flora_mushroom",
+          "weight": 2.0,
+          "room": 114.0,
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
+        }
+      }
+    },
+    {
+      "name": "tree_mushroom_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "tree_mushroom",
+          "weight": 1.0,
+          "room": 114.0,
+          "field": "sprite2d.Sprite.frame",
+          "low": 6,
+          "high": 7
+        }
+      }
+    },
+    {
+      "name": "flora_bulbs_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "flora_bulbs",
+          "weight": 1.3333333333333333,
+          "room": 114.0,
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
+        }
+      }
+    },
+    {
+      "name": "tree_bulbs_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "tree_bulbs",
+          "weight": 0.6666666666666666,
+          "room": 114.0,
+          "field": "sprite2d.Sprite.frame",
+          "low": 6,
+          "high": 7
+        }
+      }
+    },
+    {
+      "name": "flora_lantern_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "flora_lantern",
+          "weight": 0.6666666666666666,
+          "room": 114.0,
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
+        }
+      }
+    },
+    {
+      "name": "tree_lantern_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "tree_lantern",
+          "weight": 0.3333333333333333,
+          "room": 114.0,
+          "field": "sprite2d.Sprite.frame",
+          "low": 6,
+          "high": 7
+        }
+      }
+    },
+    {
       "name": "flora_rock_choice",
       "components": {
         "scatter2d.Choice": {
@@ -1353,34 +1437,6 @@
           "field": "sprite2d.Sprite.frame",
           "low": 0,
           "high": 5
-        }
-      }
-    },
-    {
-      "name": "flora_dead_choice",
-      "components": {
-        "scatter2d.Choice": {
-          "scatter": "planet_flora",
-          "prefab": "flora_dead",
-          "weight": 0.6666666666666666,
-          "room": 114.0,
-          "field": "plant2d.Plant.seed",
-          "low": 1,
-          "high": 2147483647
-        }
-      }
-    },
-    {
-      "name": "tree_dead_choice",
-      "components": {
-        "scatter2d.Choice": {
-          "scatter": "planet_flora",
-          "prefab": "tree_dead",
-          "weight": 0.3333333333333333,
-          "room": 114.0,
-          "field": "sprite2d.Sprite.frame",
-          "low": 6,
-          "high": 7
         }
       }
     },

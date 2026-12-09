@@ -3760,13 +3760,15 @@ TREES = {"canopy": (0, 1), "pines": (2, 3), "fronds": (4, 5), "dead": (6, 7),
          # (B1, ARBRES.md: their frames are only those shown until they are grown.)
          "oak": (0, 1), "birch": (0, 1), "bush": (0, 1), "acacia": (0, 1), "baobab": (6, 7),
          "crooked_pine": (2, 3), "willow": (0, 1), "mangrove": (0, 1), "charred": (6, 7),
-         "ash": (6, 7)}
+         "ash": (6, 7), "mushroom": (6, 7), "bulbs": (6, 7), "lantern": (6, 7),
+         "crystal_tree": (6, 7), "coral": (6, 7), "spiral": (6, 7)}
 BIOME_THINGS = {
     "plain": [("far", "rock", 0, 5, 1), ("mid", "dead", 0, 0, 2), ("mid", "acacia", 0, 0, 2),
               ("mid", "baobab", 0, 0, 1), ("mid", "rock", 0, 5, 1), ("near", "dead", 0, 0, 1),
               ("near", "acacia", 0, 0, 1), ("near", "rock", 2, 2, 1)],
-    "caverns": [("far", "rock", 0, 5, 1), ("mid", "rock", 0, 5, 3), ("mid", "dead", 0, 0, 1),
-                ("near", "rock", 0, 5, 2)],
+    "caverns": [("far", "rock", 0, 5, 1), ("mid", "rock", 0, 5, 2), ("mid", "mushroom", 0, 0, 2),
+                ("mid", "bulbs", 0, 0, 1), ("near", "rock", 0, 5, 1), ("near", "mushroom", 0, 0, 1),
+                ("near", "lantern", 0, 0, 1)],
     "highlands": [("far", "rock", 0, 0, 1), ("mid", "pines", 0, 0, 3),
                   ("mid", "crooked_pine", 0, 0, 1), ("mid", "fall", 0, 0, 1),
                   ("mid", "rock", 0, 3, 1), ("near", "pines", 0, 0, 2),
@@ -3785,9 +3787,11 @@ BIOME_THINGS = {
                ("mid", "birch", 0, 0, 1), ("mid", "pines", 0, 0, 1), ("near", "canopy", 0, 0, 2),
                ("near", "oak", 0, 0, 1), ("near", "birch", 0, 0, 1), ("near", "bush", 0, 0, 1)],
     "mines": [("far", "ruin", 0, 3, 1), ("far", "rock", 0, 5, 1), ("mid", "ruin", 0, 3, 2),
-              ("mid", "rock", 0, 5, 2), ("near", "rock", 0, 5, 1), ("near", "dead", 0, 0, 1)],
+              ("mid", "rock", 0, 5, 2), ("mid", "lantern", 0, 0, 1), ("near", "rock", 0, 5, 1),
+              ("near", "dead", 0, 0, 1)],
     "veins": [("far", "crystal", 0, 3, 2), ("far", "rock", 0, 0, 1), ("mid", "crystal", 0, 3, 3),
-              ("mid", "rock", 0, 5, 1), ("near", "crystal", 0, 3, 2)],
+              ("mid", "crystal_tree", 0, 0, 2), ("mid", "coral", 0, 0, 1), ("mid", "rock", 0, 5, 1),
+              ("near", "crystal", 0, 3, 2), ("near", "coral", 0, 0, 1), ("near", "spiral", 0, 0, 1)],
 }
 
 
@@ -3798,14 +3802,15 @@ THING_FALL = 700  # units a second: what stands on the ground falls when it is d
 FLORA = {
     # The kinds of each biome (ARBRES.md §4, validated by Martin).
     "plain": (0.3, [("dead", 2), ("acacia", 2), ("baobab", 1), ("rock", 1)]),
-    "caverns": (0.35, [("rock", 2), ("dead", 1)]),
+    "caverns": (0.45, [("mushroom", 3), ("bulbs", 2), ("lantern", 1), ("rock", 2)]),
     "highlands": (0.45, [("pines", 3), ("crooked_pine", 2), ("rock", 1)]),
     "lakes": (0.5, [("fronds", 2), ("willow", 2), ("mangrove", 1), ("canopy", 1)]),
     "shore": (0.3, [("fronds", 2), ("mangrove", 1), ("rock", 1)]),
     "volcanic": (0.35, [("charred", 2), ("ash", 1), ("rock", 2)]),
     "forest": (0.85, [("canopy", 3), ("oak", 2), ("birch", 2), ("bush", 2), ("dead", 1)]),
-    "mines": (0.3, [("ruin", 1), ("dead", 1), ("rock", 1)]),
-    "veins": (0.5, [("crystal", 3), ("rock", 1)]),
+    "mines": (0.3, [("ruin", 1), ("dead", 1), ("lantern", 1), ("rock", 1)]),
+    "veins": (0.5, [("crystal", 2), ("crystal_tree", 2), ("coral", 2), ("spiral", 1),
+                    ("rock", 1)]),
 }
 FLORA_SIZE = {"tree": (230, 288), "rock": (180, 225), "crystal": (150, 188), "ruin": (200, 250)}
 # Geysers (lakes, volcanic): a jet that throws him up, every GEYSER_FRAMES frames of its loop;
@@ -3896,12 +3901,48 @@ PLANTS = {
             "crown_length": 0.3, "limb_width": 0.5, "forks": 3, "fork_angle": 28,
             "fork_length": 0.62, "wiggle": 8, "leaves": 0, "twigs": 3, "roots": 5,
             "shade": 96},
+    # Not of the earth (B2, ARBRES.md): what glows is pale in the dark (glow).
+    # A giant mushroom: a stout stalk, a dome on it, glowing spots.
+    "mushroom": {"stem": 0.62, "taper": 0.75, "lean": 6, "curve": 10, "crown": 0, "wiggle": 4,
+                 "forks": 0, "leaves": 0, "twigs": 0, "roots": 3, "root_length": 1.0,
+                 "cap": 0.8, "cap_depth": 0.38, "spots": 8, "glow": 190, "mass_size": 0.2,
+                 "volume": 30},
+    # Limbs curling up, a glowing bulb at each end.
+    "bulbs": {"stem": 0.45, "taper": 0.5, "lean": 5, "crown": 4, "crown_spread": 60,
+              "crown_length": 0.3, "limb_width": 0.55, "droop": -25, "forks": 1,
+              "fork_angle": 30, "fork_length": 0.6, "wiggle": 10, "leaves": 0, "twigs": 0,
+              "roots": 5, "fruits": 1, "fruit_size": 0.07, "glow": 200},
+    # Drooping limbs, glowing fruits hanging from them on threads.
+    "lantern": {"stem": 0.55, "taper": 0.6, "lean": 5, "crown": 4, "crown_spread": 70,
+                "crown_length": 0.35, "limb_width": 0.5, "droop": 60, "forks": 1,
+                "fork_angle": 25, "fork_length": 0.6, "wiggle": 8, "leaves": 0, "twigs": 1,
+                "roots": 5, "fruits": 2, "fruit_size": 0.035, "fruit_hang": 0.08, "glow": 220},
+    # Straight shards to a point, pale.
+    "crystal_tree": {"stem": 0.6, "taper": 0.35, "lean": 8, "crown": 3, "crown_spread": 25,
+                     "crown_length": 0.3, "limbs": 4, "limb_from": 0.15, "limb_angle": 35,
+                     "limb_length": 0.35, "limb_shrink": 0.4, "limb_width": 0.85, "forks": 0,
+                     "wiggle": 0, "sharp": True, "leaves": 0, "twigs": 0, "roots": 0,
+                     "root_length": 0.6, "grain": 1, "volume": 45, "rim": 90, "shade": 80},
+    # Thick limbs forking up, round tips.
+    "coral": {"stem": 0.08, "taper": 0.85, "lean": 4, "crown": 7, "crown_spread": 80,
+              "crown_length": 0.35, "limb_width": 0.8, "droop": -45, "forks": 2,
+              "fork_angle": 28, "fork_length": 0.7, "wiggle": 14, "leaves": 0, "twigs": 0,
+              "roots": 2, "root_length": 1.0, "fruits": 1, "fruit_size": 0.03, "grain": 3,
+              "shade": 70},
+    # A stem swaying, banded round; its limbs curl, a glow at their tips.
+    "spiral": {"stem": 0.7, "taper": 0.45, "lean": 3, "wave": 22, "waves": 1.5, "twist": 40,
+               "crown": 5, "crown_spread": 80, "crown_length": 0.34, "limb_width": 0.6,
+               "droop": 260, "forks": 0, "wiggle": 3, "leaves": 0, "twigs": 0, "roots": 5,
+               "fruits": 1, "fruit_size": 0.03, "glow": 170},
 }
 TREE_GIRTH = {"canopy": 0.075, "pines": 0.03, "fronds": 0.022, "dead": 0.045, "oak": 0.1,
               "birch": 0.035, "bush": 0.05, "acacia": 0.045, "baobab": 0.12, "crooked_pine": 0.035,
-              "willow": 0.06, "mangrove": 0.05, "charred": 0.05, "ash": 0.04}  # of its height
+              "willow": 0.06, "mangrove": 0.05, "charred": 0.05, "ash": 0.04,
+              "mushroom": 0.2, "bulbs": 0.05, "lantern": 0.045, "crystal_tree": 0.11,
+              "coral": 0.08, "spiral": 0.05}  # of its height
 # How tall each kind is, against the others (1: a tree's height).
-TREE_SIZE = {"bush": 0.16, "birch": 1.05, "baobab": 0.8, "acacia": 0.85, "willow": 0.9,
+TREE_SIZE = {"mushroom": 0.6, "bulbs": 0.7, "lantern": 0.8, "crystal_tree": 0.7, "coral": 0.5,
+             "bush": 0.16, "birch": 1.05, "baobab": 0.8, "acacia": 0.85, "willow": 0.9,
              "mangrove": 0.8, "charred": 0.85}
 BIG_TREES = {"big_chance": 0.07, "big_size": 1.45, "big_girth": 2.4}
 SEEDS = {"field": "plant2d.Plant.seed", "low": 1, "high": 2147483647}  # one each, as laid
@@ -8665,7 +8706,10 @@ def main():
         write_bake()
         return
     if "--board" in sys.argv:  # every kind of tree, five each, as in the game: build/tree_board
-        write_bake(sorted(PLANTS), 5, os.path.join(BAKE_DIR, "..", "tree_board"), black=False)
+        # (--board kind,kind: only those)
+        at = sys.argv.index("--board")
+        kinds = sys.argv[at + 1].split(",") if len(sys.argv) > at + 1 else sorted(PLANTS)
+        write_bake(kinds, 5, os.path.join(BAKE_DIR, "..", "tree_board"), black=False)
         return
     if "--bake-slice" in sys.argv:
         slice_bake()

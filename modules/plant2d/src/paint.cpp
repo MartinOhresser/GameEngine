@@ -100,6 +100,7 @@ struct Canvas {
     std::vector<float> wood;
     std::vector<float> leaf;
     std::vector<float> knot;
+    std::vector<float> glow;
     std::vector<float> along;
     std::vector<float> across;
     std::vector<float> out_x;
@@ -108,7 +109,7 @@ struct Canvas {
 
     Canvas(int c, int r)
         : columns(c), rows(r), alpha(size(), 0.0F), wood(size(), 0.0F), leaf(size(), 0.0F),
-          knot(size(), 0.0F), along(size(), 0.0F), across(size(), 0.0F), out_x(size(), 0.0F),
+          knot(size(), 0.0F), glow(size(), 0.0F), along(size(), 0.0F), across(size(), 0.0F), out_x(size(), 0.0F),
           out_y(size(), 0.0F), limb(size(), 0.0F) {}
 
     [[nodiscard]] std::size_t size() const {
@@ -171,6 +172,8 @@ void cover(const Shape& shape, const Box& box, Canvas& canvas) {
                     canvas.leaf[index] = std::max(canvas.leaf[index], covered);
                 } else if (stroke.matter == Matter::knot) {
                     canvas.knot[index] = std::max(canvas.knot[index], covered);
+                } else if (stroke.matter == Matter::glow) {
+                    canvas.glow[index] = std::max(canvas.glow[index], covered);
                 } else if (stroke.matter == Matter::wood && covered >= canvas.wood[index]) {
                     canvas.wood[index] = covered;
                     const OnWood on = on_wood(stroke, x, y);
@@ -211,6 +214,15 @@ Light light_of(const Plant& plant) {
     return {std::sin(radians), -std::cos(radians)};
 }
 
+/// Dark bands winding round its wood (twist units apart; at height y, across it from -1 to 1).
+float twisted(const Plant& plant, float y, float across) {
+    if (plant.twist <= 0.0F) {
+        return 0.0F;
+    }
+    const float turn = std::sin(2.0F * std::numbers::pi_v<float> * ((y / plant.twist) + (across * 0.35F)));
+    return 24.0F * std::clamp((turn - 0.2F) / 0.6F, 0.0F, 1.0F);
+}
+
 /// The grey of the bark at a pixel: lit on the side facing the light (round), streaked along its
 /// limb, cracked, darker in its knots.
 float bark(const Plant& plant, const Canvas& canvas, std::size_t index, const Light& light) {
@@ -239,13 +251,28 @@ std::vector<std::uint32_t> paint(const Plant& plant, const Shape& shape, const B
     const int coarse = std::max(2, static_cast<int>(std::lround(mass / box.unit)));
     const std::vector<float> deep = blurred(canvas.alpha, box.columns, box.rows, coarse);
     const Light light = light_of(plant);
+    // What glows: brighter at its heart, a soft halo round it (beyond its edge).
+    const float fruit = std::max(plant.fruit_size * std::max(shape.height, 1.0F) * 0.5F, 1.0F);
+    const bool glows = plant.glow > 0U;
+    const std::vector<float> heart =
+        glows ? blurred(canvas.glow, box.columns, box.rows,
+                        std::max(1, static_cast<int>(std::lround(fruit * 0.5F / box.unit))))
+              : std::vector<float>{};
+    const std::vector<float> halo =
+        glows ? blurred(canvas.glow, box.columns, box.rows,
+                        std::max(2, static_cast<int>(std::lround(fruit * 1.6F / box.unit))))
+              : std::vector<float>{};
     const float leaf_scale = std::max(plant.leaf_size * std::max(shape.height, 1.0F), 1.5F);
     std::vector<std::uint32_t> out(canvas.size(), 0U);
     for (int row = 0; row < box.rows; row += 1) {
         for (int column = 0; column < box.columns; column += 1) {
             const auto index = static_cast<std::size_t>((row * box.columns) + column);
             const float alpha = canvas.alpha[index];
+            const float aura = glows ? std::clamp(halo[index] * 0.6F, 0.0F, 1.0F) : 0.0F;
             if (alpha <= 0.0F) {
+                if (aura > 0.004F) {
+                    out[index] = grey(static_cast<float>(plant.glow), aura);
+                }
                 continue;
             }
             const auto at = [&](const std::vector<float>& values, int c, int r) {
@@ -270,9 +297,22 @@ std::vector<std::uint32_t> paint(const Plant& plant, const Shape& shape, const B
                                 (leafy * 5.0F) + (canvas.leaf[index] * 4.0F);
             const float woody = std::clamp(canvas.wood[index] / std::max(alpha, 1e-3F), 0.0F, 1.0F) *
                                 (1.0F - canvas.leaf[index]);
-            const float body = (woody * bark(plant, canvas, index, light)) + ((1.0F - woody) * green);
+            const float wood = bark(plant, canvas, index, light) -
+                               twisted(plant, y, canvas.across[index]);
             const float rim = std::clamp((alpha - near[index]) * 2.0F, 0.0F, 1.0F);
-            out[index] = grey(body + (static_cast<float>(plant.rim) * rim), alpha);
+            float body = (woody * wood) + ((1.0F - woody) * green) +
+                         (static_cast<float>(plant.rim) * rim);
+            if (glows) {
+                const float lit = std::clamp(canvas.glow[index] / std::max(alpha, 1e-3F), 0.0F, 1.0F);
+                body += lit * (static_cast<float>(plant.glow) + (30.0F * heart[index]) - body);
+                // (Its halo over what is behind it, where it shows through.)
+                const float over = aura * (1.0F - alpha);
+                const float shown = alpha + over;
+                out[index] = grey(((body * alpha) + (static_cast<float>(plant.glow) * over)) / shown,
+                                  shown);
+                continue;
+            }
+            out[index] = grey(body, alpha);
         }
     }
     return out;

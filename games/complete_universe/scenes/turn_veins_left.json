@@ -1411,11 +1411,95 @@
         "scatter2d.Choice": {
           "scatter": "planet_flora",
           "prefab": "flora_crystal",
-          "weight": 3,
+          "weight": 2,
           "room": 45.0,
           "field": "sprite2d.Sprite.frame",
           "low": 0,
           "high": 3
+        }
+      }
+    },
+    {
+      "name": "flora_crystal_tree_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "flora_crystal_tree",
+          "weight": 1.3333333333333333,
+          "room": 114.0,
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
+        }
+      }
+    },
+    {
+      "name": "tree_crystal_tree_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "tree_crystal_tree",
+          "weight": 0.6666666666666666,
+          "room": 114.0,
+          "field": "sprite2d.Sprite.frame",
+          "low": 6,
+          "high": 7
+        }
+      }
+    },
+    {
+      "name": "flora_coral_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "flora_coral",
+          "weight": 1.3333333333333333,
+          "room": 114.0,
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
+        }
+      }
+    },
+    {
+      "name": "tree_coral_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "tree_coral",
+          "weight": 0.6666666666666666,
+          "room": 114.0,
+          "field": "sprite2d.Sprite.frame",
+          "low": 6,
+          "high": 7
+        }
+      }
+    },
+    {
+      "name": "flora_spiral_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "flora_spiral",
+          "weight": 0.6666666666666666,
+          "room": 114.0,
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
+        }
+      }
+    },
+    {
+      "name": "tree_spiral_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "tree_spiral",
+          "weight": 0.3333333333333333,
+          "room": 114.0,
+          "field": "sprite2d.Sprite.frame",
+          "low": 6,
+          "high": 7
         }
       }
     },
