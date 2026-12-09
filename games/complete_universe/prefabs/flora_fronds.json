@@ -37,6 +37,7 @@
       "girth": 11.9,
       "pixels": 1.0,
       "shade": 48,
+      "foliage": 46,
       "rim": 60
     },
     "terrain2d.Settle": {

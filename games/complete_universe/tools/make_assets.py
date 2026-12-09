@@ -3872,10 +3872,14 @@ MINE_DEPTH, MINE_LENGTH, MINE_STEP = 230, 980, 48
 # its own shape. How each kind grows (shares of its height; Martin: variety, and now and then a
 # big one, its trunk very wide, rarer).
 PLANTS = {
-    "canopy": {"stem": 0.5, "taper": 0.65, "lean": 3, "crown": 3, "crown_spread": 45,
-               "crown_length": 0.33, "limb_width": 0.6, "forks": 2, "fork_angle": 32,
-               "fork_length": 0.65, "wiggle": 7, "leaves": 50, "leaf_size": 0.022,
-               "twigs": 2, "roots": 6},
+    # Masses of foliage edged with single leaves, its bark streaked and knotted, lit from the
+    # left (ARBRES.md, A1).
+    "canopy": {"stem": 0.42, "taper": 0.6, "lean": 3, "crown": 3, "crown_spread": 40,
+               "crown_length": 0.24, "limb_width": 0.75, "forks": 3, "fork_angle": 30,
+               "fork_length": 0.64, "wiggle": 8, "leaves": 10, "leaf_size": 0.018,
+               "masses": 1, "mass_size": 0.085, "lobes": 18, "edge_leaves": 90, "knots": 4,
+               "twigs": 2, "roots": 6, "foliage": 46, "light": -35, "volume": 48,
+               "hollow": 24},
     "dead": {"stem": 0.5, "taper": 0.6, "lean": 4, "crown": 3, "crown_spread": 45,
              "crown_length": 0.3, "limb_width": 0.6, "forks": 3, "fork_angle": 30,
              "fork_length": 0.62, "wiggle": 10, "leaves": 0, "twigs": 3, "roots": 6},
@@ -3887,7 +3891,7 @@ PLANTS = {
                "crown_spread": 155, "crown_length": 0.36, "limb_width": 0.8, "droop": 50,
                "forks": 0, "wiggle": 3, "leaves": 0, "leaflets": 0.25, "twigs": 0, "roots": 4},
 }
-TREE_GIRTH = {"canopy": 0.04, "pines": 0.03, "fronds": 0.022, "dead": 0.045}  # of its height
+TREE_GIRTH = {"canopy": 0.075, "pines": 0.03, "fronds": 0.022, "dead": 0.045}  # of its height
 BIG_TREES = {"big_chance": 0.07, "big_size": 1.45, "big_girth": 2.4}
 SEEDS = {"field": "plant2d.Plant.seed", "low": 1, "high": 2147483647}  # one each, as laid
 
@@ -3896,7 +3900,7 @@ def plant_of(kind, height, pixels=1.0, shade=48, rim=60):
     """A tree of a kind (PLANTS), about height units tall (plant2d)."""
     return {**PLANTS[kind], **BIG_TREES, "height": round(height, 1),
             "girth": round(height * TREE_GIRTH[kind], 1), "pixels": pixels, "shade": shade,
-            "rim": rim}
+            "foliage": max(shade - 2, 0), "rim": rim}
 
 
 def flora_prefab(kind):

@@ -11,7 +11,7 @@
 
 namespace ge::mod::plant2d {
 
-/// A plant standing with its foot on the entity's Position (y grows downwards: it grows up, its roots go down), grown from seed (0: one drawn from the world's Random, written back to seed) on the first tick it is seen, and again whenever seed changes (a scatter gives each thing its own). Size: height units tall, its stem girth units wide at the foot, both varied by up to spread (a share) either way; now and then (big_chance) a big one, big_size times as tall and big_girth times as wide. Stem: it leaves its foot leaning by up to lean degrees, turns back by curve degrees on its way up, goes up stem (a share of its height) and narrows to taper (a share of its girth). Limbs: limbs come out of its sides, alternately left and right, from limb_from (a share of the stem) up, limb_angle degrees from it, the lowest limb_length (a share of the height) long, the highest limb_shrink shorter (1: nothing left at the top: a cone); crown more limbs come out of its top, spread evenly up to crown_spread degrees either side, crown_length (a share of the height) long; each limb limb_width (a share of the stem's width where it starts) wide. A limb bends down by droop degrees from its base to its tip and turns by up to wiggle degrees at each bend; it forks forks times at its end into two or three limbs fork_angle degrees apart, each fork_length as long as the one it comes from. Leaves: leaves at the end of each last limb, about leaf_size (a share of the height) each; leaflets (a share of a limb's length) hang from both sides of every limb (fronds, needles; 0: none). Up to twigs bare twigs low on the stem, up to roots roots that crawl out along the ground and into it, root_length girths long; under its foot it fades. Picture: pixels pixels a unit, grey shade, its edges rim lighter, its wood streaked by grain; the Sprite's colour tints it. The module writes back how wide (width) and how tall (tall) it grew, whether it is a big one (big), and the seed it was grown from (grown).
+/// A plant standing with its foot on the entity's Position (y grows downwards: it grows up, its roots go down), grown from seed (0: one drawn from the world's Random, written back to seed) on the first tick it is seen, and again whenever seed changes (a scatter gives each thing its own). Size: height units tall, its stem girth units wide at the foot, both varied by up to spread (a share) either way; now and then (big_chance) a big one, big_size times as tall and big_girth times as wide. Stem: it leaves its foot leaning by up to lean degrees, turns back by curve degrees on its way up, goes up stem (a share of its height) and narrows to taper (a share of its girth). Limbs: limbs come out of its sides, alternately left and right, from limb_from (a share of the stem) up, limb_angle degrees from it, the lowest limb_length (a share of the height) long, the highest limb_shrink shorter (1: nothing left at the top: a cone); crown more limbs come out of its top, spread evenly up to crown_spread degrees either side, crown_length (a share of the height) long; each limb limb_width (a share of the stem's width where it starts) wide. A limb bends down by droop degrees from its base to its tip and turns by up to wiggle degrees at each bend; it forks forks times at its end into two or three limbs fork_angle degrees apart, each fork_length as long as the one it comes from. Leaves: masses masses of foliage at the end of each last limb (and one where the last limbs fork) (about mass_size, a share of the height, across; lobes lobes heaped wider than tall, edge_leaves leaves one by one around their edge), and leaves loose leaves around it, about leaf_size (a share of the height) each; leaflets (a share of a limb's length) hang from both sides of every limb (fronds, needles; 0: none). knots dark knots on its stem, up to twigs bare twigs low on the stem, up to roots roots that crawl out along the ground and into it, root_length girths long; under its foot it fades. Picture: pixels pixels a unit, its wood grey shade and streaked along each limb by grain, its foliage grey foliage; lit from light degrees (0: from above, negative: from the left), the side facing it volume lighter, the depths of its masses hollow darker, its edges rim lighter (against the light); the Sprite's colour tints it. The module writes back how wide (width) and how tall (tall) it grew, whether it is a big one (big), and the seed it was grown from (grown).
 struct Plant {
     std::uint32_t seed = 0U;
     float height = 200.0F;
@@ -41,6 +41,11 @@ struct Plant {
     std::uint32_t leaves = 18U;
     float leaf_size = 0.018F;
     float leaflets = 0.0F;
+    std::uint32_t masses = 0U;
+    float mass_size = 0.06F;
+    std::uint32_t lobes = 9U;
+    std::uint32_t edge_leaves = 30U;
+    std::uint32_t knots = 0U;
     std::uint32_t twigs = 2U;
     std::uint32_t roots = 5U;
     float root_length = 3.0F;
@@ -48,6 +53,10 @@ struct Plant {
     std::uint32_t shade = 48U;
     std::uint32_t rim = 60U;
     float grain = 7.0F;
+    std::uint32_t foliage = 44U;
+    float light = -35.0F;
+    float volume = 22.0F;
+    float hollow = 16.0F;
     float width = 0.0F;
     float tall = 0.0F;
     bool big = false;
@@ -82,6 +91,11 @@ struct Plant {
         hasher.add(leaves);
         hasher.add(leaf_size);
         hasher.add(leaflets);
+        hasher.add(masses);
+        hasher.add(mass_size);
+        hasher.add(lobes);
+        hasher.add(edge_leaves);
+        hasher.add(knots);
         hasher.add(twigs);
         hasher.add(roots);
         hasher.add(root_length);
@@ -89,6 +103,10 @@ struct Plant {
         hasher.add(shade);
         hasher.add(rim);
         hasher.add(grain);
+        hasher.add(foliage);
+        hasher.add(light);
+        hasher.add(volume);
+        hasher.add(hollow);
         hasher.add(width);
         hasher.add(tall);
         hasher.add(big);

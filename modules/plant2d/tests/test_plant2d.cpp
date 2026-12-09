@@ -7,6 +7,7 @@
 
 #include "mini_test.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <memory>
@@ -164,4 +165,39 @@ TEST_CASE("plant2d: its picture is painted while the game runs and shown by its 
     app.world().despawn(entity);
     app.run_frames(1);
     CHECK(renderer->images().empty());
+}
+
+TEST_CASE("plant2d: masses of foliage at its limbs' ends, edged with leaves; knots on its stem") {
+    plant2d::Plant plant;
+    plant.height = 300.0F;
+    plant.crown = 3U;
+    plant.forks = 1U;
+    plant.leaves = 0U;
+    plant.masses = 1U;
+    plant.lobes = 8U;
+    plant.edge_leaves = 20U;
+    plant.knots = 3U;
+    const plant2d::Shape shape = plant2d::grow_shape(plant, 5U);
+    int foliage = 0;
+    int leaves = 0;
+    int knots = 0;
+    float lowest_foliage = -1e9F;
+    for (const plant2d::Stroke& stroke : shape.strokes) {
+        if (stroke.matter == plant2d::Matter::foliage) {
+            foliage += 1;
+            CHECK(stroke.x0 == stroke.x1 && stroke.y0 == stroke.y1); // (a disc)
+            lowest_foliage = std::max(lowest_foliage, stroke.y0);
+        }
+        leaves += stroke.matter == plant2d::Matter::leaf ? 1 : 0;
+        knots += stroke.matter == plant2d::Matter::knot ? 1 : 0;
+    }
+    CHECK(foliage >= 3 * 6); // (at least one mass a limb end, and one where they fork)
+    CHECK(leaves >= 3 * 15);
+    CHECK(knots == 3);
+    CHECK(lowest_foliage < -plant.height * 0.3F); // (up in its crown)
+
+    plant.masses = 0U;
+    for (const plant2d::Stroke& stroke : plant2d::grow_shape(plant, 5U).strokes) {
+        CHECK(stroke.matter != plant2d::Matter::foliage);
+    }
 }

@@ -2752,6 +2752,29 @@
             "leaflets": {
               "type": "number"
             },
+            "masses": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "mass_size": {
+              "type": "number"
+            },
+            "lobes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "edge_leaves": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "knots": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
             "twigs": {
               "type": "integer",
               "minimum": 0,
@@ -2779,6 +2802,20 @@
               "maximum": 4294967295
             },
             "grain": {
+              "type": "number"
+            },
+            "foliage": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "light": {
+              "type": "number"
+            },
+            "volume": {
+              "type": "number"
+            },
+            "hollow": {
               "type": "number"
             },
             "width": {
@@ -8671,6 +8708,29 @@
                   "leaflets": {
                     "type": "number"
                   },
+                  "masses": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "mass_size": {
+                    "type": "number"
+                  },
+                  "lobes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "edge_leaves": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "knots": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
                   "twigs": {
                     "type": "integer",
                     "minimum": 0,
@@ -8698,6 +8758,20 @@
                     "maximum": 4294967295
                   },
                   "grain": {
+                    "type": "number"
+                  },
+                  "foliage": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "light": {
+                    "type": "number"
+                  },
+                  "volume": {
+                    "type": "number"
+                  },
+                  "hollow": {
                     "type": "number"
                   },
                   "width": {
