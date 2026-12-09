@@ -659,7 +659,7 @@
       }
     },
     {
-      "name": "things_mid_3",
+      "name": "things_mid_4",
       "components": {
         "scatter2d.Choice": {
           "scatter": "things_mid",
@@ -714,7 +714,7 @@
       }
     },
     {
-      "name": "things_fore_4",
+      "name": "things_fore_5",
       "components": {
         "scatter2d.Choice": {
           "scatter": "things_fore",
@@ -1458,7 +1458,7 @@
         "scatter2d.Choice": {
           "scatter": "planet_flora",
           "prefab": "flora_fronds",
-          "weight": 2.0,
+          "weight": 1.3333333333333333,
           "room": 114.0,
           "field": "plant2d.Plant.seed",
           "low": 1,
@@ -1472,11 +1472,67 @@
         "scatter2d.Choice": {
           "scatter": "planet_flora",
           "prefab": "tree_fronds",
-          "weight": 1.0,
+          "weight": 0.6666666666666666,
           "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 4,
           "high": 5
+        }
+      }
+    },
+    {
+      "name": "flora_willow_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "flora_willow",
+          "weight": 1.3333333333333333,
+          "room": 114.0,
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
+        }
+      }
+    },
+    {
+      "name": "tree_willow_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "tree_willow",
+          "weight": 0.6666666666666666,
+          "room": 114.0,
+          "field": "sprite2d.Sprite.frame",
+          "low": 0,
+          "high": 1
+        }
+      }
+    },
+    {
+      "name": "flora_mangrove_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "flora_mangrove",
+          "weight": 0.6666666666666666,
+          "room": 114.0,
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
+        }
+      }
+    },
+    {
+      "name": "tree_mangrove_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "tree_mangrove",
+          "weight": 0.3333333333333333,
+          "room": 114.0,
+          "field": "sprite2d.Sprite.frame",
+          "low": 0,
+          "high": 1
         }
       }
     },

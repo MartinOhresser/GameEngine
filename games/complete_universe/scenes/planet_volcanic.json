@@ -2065,11 +2065,11 @@
       }
     },
     {
-      "name": "flora_dead_choice",
+      "name": "flora_charred_choice",
       "components": {
         "scatter2d.Choice": {
           "scatter": "planet_flora",
-          "prefab": "flora_dead",
+          "prefab": "flora_charred",
           "weight": 1.3333333333333333,
           "room": 114.0,
           "field": "plant2d.Plant.seed",
@@ -2079,12 +2079,40 @@
       }
     },
     {
-      "name": "tree_dead_choice",
+      "name": "tree_charred_choice",
       "components": {
         "scatter2d.Choice": {
           "scatter": "planet_flora",
-          "prefab": "tree_dead",
+          "prefab": "tree_charred",
           "weight": 0.6666666666666666,
+          "room": 114.0,
+          "field": "sprite2d.Sprite.frame",
+          "low": 6,
+          "high": 7
+        }
+      }
+    },
+    {
+      "name": "flora_ash_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "flora_ash",
+          "weight": 0.6666666666666666,
+          "room": 114.0,
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
+        }
+      }
+    },
+    {
+      "name": "tree_ash_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "tree_ash",
+          "weight": 0.3333333333333333,
           "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 6,

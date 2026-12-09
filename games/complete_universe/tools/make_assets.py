@@ -3756,25 +3756,34 @@ THING_PLANES = {
     "near": (0.72, LAYERS["near"] + 10, 110, 56, (300, 375), 380, 0.5),
 }
 # What stands on them, by biome: (plane, kind, first frame, last frame, weight).
-TREES = {"canopy": (0, 1), "pines": (2, 3), "fronds": (4, 5), "dead": (6, 7)}
+TREES = {"canopy": (0, 1), "pines": (2, 3), "fronds": (4, 5), "dead": (6, 7),
+         # (B1, ARBRES.md: their frames are only those shown until they are grown.)
+         "oak": (0, 1), "birch": (0, 1), "bush": (0, 1), "acacia": (0, 1), "baobab": (6, 7),
+         "crooked_pine": (2, 3), "willow": (0, 1), "mangrove": (0, 1), "charred": (6, 7),
+         "ash": (6, 7)}
 BIOME_THINGS = {
-    "plain": [("far", "rock", 0, 5, 1), ("mid", "dead", 0, 0, 3), ("mid", "rock", 0, 5, 1),
-              ("near", "dead", 0, 0, 2), ("near", "rock", 2, 2, 1)],
+    "plain": [("far", "rock", 0, 5, 1), ("mid", "dead", 0, 0, 2), ("mid", "acacia", 0, 0, 2),
+              ("mid", "baobab", 0, 0, 1), ("mid", "rock", 0, 5, 1), ("near", "dead", 0, 0, 1),
+              ("near", "acacia", 0, 0, 1), ("near", "rock", 2, 2, 1)],
     "caverns": [("far", "rock", 0, 5, 1), ("mid", "rock", 0, 5, 3), ("mid", "dead", 0, 0, 1),
                 ("near", "rock", 0, 5, 2)],
-    "highlands": [("far", "rock", 0, 0, 1), ("mid", "pines", 0, 0, 4), ("mid", "fall", 0, 0, 1),
-                  ("mid", "rock", 0, 3, 1), ("near", "pines", 0, 0, 3)],
-    "lakes": [("far", "rock", 2, 2, 1), ("mid", "fronds", 0, 0, 3), ("mid", "fall", 0, 0, 1),
-              ("mid", "geyser", 0, 0, 1), ("fore", "geyser", 0, 0, 1), ("near", "fronds", 0, 0, 2),
-              ("near", "canopy", 0, 0, 1)],
-    "shore": [("far", "rock", 0, 0, 1), ("mid", "fronds", 0, 0, 2), ("mid", "rock", 0, 5, 1),
-              ("near", "fronds", 0, 0, 1)],
+    "highlands": [("far", "rock", 0, 0, 1), ("mid", "pines", 0, 0, 3),
+                  ("mid", "crooked_pine", 0, 0, 1), ("mid", "fall", 0, 0, 1),
+                  ("mid", "rock", 0, 3, 1), ("near", "pines", 0, 0, 2),
+                  ("near", "crooked_pine", 0, 0, 1)],
+    "lakes": [("far", "rock", 2, 2, 1), ("mid", "fronds", 0, 0, 2), ("mid", "willow", 0, 0, 2),
+              ("mid", "fall", 0, 0, 1), ("mid", "geyser", 0, 0, 1), ("fore", "geyser", 0, 0, 1),
+              ("near", "fronds", 0, 0, 1), ("near", "willow", 0, 0, 1),
+              ("near", "mangrove", 0, 0, 1)],
+    "shore": [("far", "rock", 0, 0, 1), ("mid", "fronds", 0, 0, 2), ("mid", "mangrove", 0, 0, 1),
+              ("mid", "rock", 0, 5, 1), ("near", "fronds", 0, 0, 1)],
     # Its geysers alternate: far ones behind a plane, nearer ones in their crater (Martin).
-    "volcanic": [("far", "volcano", 0, 3, 3), ("mid", "geyser", 0, 0, 1), ("mid", "dead", 0, 0, 1),
-                 ("mid", "rock", 0, 5, 1), ("fore", "geyser", 0, 0, 1), ("near", "rock", 0, 5, 1),
-                 ("near", "dead", 0, 0, 1)],
-    "forest": [("far", "rock", 2, 2, 1), ("mid", "canopy", 0, 0, 4), ("mid", "pines", 0, 0, 2),
-               ("near", "canopy", 0, 0, 3), ("near", "fronds", 0, 0, 1)],
+    "volcanic": [("far", "volcano", 0, 3, 3), ("mid", "geyser", 0, 0, 1),
+                 ("mid", "charred", 0, 0, 1), ("mid", "rock", 0, 5, 1), ("fore", "geyser", 0, 0, 1),
+                 ("near", "rock", 0, 5, 1), ("near", "charred", 0, 0, 1), ("near", "ash", 0, 0, 1)],
+    "forest": [("far", "rock", 2, 2, 1), ("mid", "canopy", 0, 0, 3), ("mid", "oak", 0, 0, 2),
+               ("mid", "birch", 0, 0, 1), ("mid", "pines", 0, 0, 1), ("near", "canopy", 0, 0, 2),
+               ("near", "oak", 0, 0, 1), ("near", "birch", 0, 0, 1), ("near", "bush", 0, 0, 1)],
     "mines": [("far", "ruin", 0, 3, 1), ("far", "rock", 0, 5, 1), ("mid", "ruin", 0, 3, 2),
               ("mid", "rock", 0, 5, 2), ("near", "rock", 0, 5, 1), ("near", "dead", 0, 0, 1)],
     "veins": [("far", "crystal", 0, 3, 2), ("far", "rock", 0, 0, 1), ("mid", "crystal", 0, 3, 3),
@@ -3787,13 +3796,14 @@ BIOME_THINGS = {
 FLORA_CELL = 170
 THING_FALL = 700  # units a second: what stands on the ground falls when it is dug from under it
 FLORA = {
-    "plain": (0.3, [("dead", 3), ("rock", 1)]),
+    # The kinds of each biome (ARBRES.md §4, validated by Martin).
+    "plain": (0.3, [("dead", 2), ("acacia", 2), ("baobab", 1), ("rock", 1)]),
     "caverns": (0.35, [("rock", 2), ("dead", 1)]),
-    "highlands": (0.45, [("pines", 3), ("rock", 1)]),
-    "lakes": (0.5, [("fronds", 3), ("canopy", 1)]),
-    "shore": (0.3, [("fronds", 2), ("rock", 1)]),
-    "volcanic": (0.35, [("dead", 2), ("rock", 2)]),
-    "forest": (0.85, [("canopy", 3), ("dead", 1)]),
+    "highlands": (0.45, [("pines", 3), ("crooked_pine", 2), ("rock", 1)]),
+    "lakes": (0.5, [("fronds", 2), ("willow", 2), ("mangrove", 1), ("canopy", 1)]),
+    "shore": (0.3, [("fronds", 2), ("mangrove", 1), ("rock", 1)]),
+    "volcanic": (0.35, [("charred", 2), ("ash", 1), ("rock", 2)]),
+    "forest": (0.85, [("canopy", 3), ("oak", 2), ("birch", 2), ("bush", 2), ("dead", 1)]),
     "mines": (0.3, [("ruin", 1), ("dead", 1), ("rock", 1)]),
     "veins": (0.5, [("crystal", 3), ("rock", 1)]),
 }
@@ -3828,14 +3838,80 @@ PLANTS = {
     "fronds": {"stem": 0.68, "taper": 0.75, "lean": 10, "curve": 25, "crown": 12,
                "crown_spread": 155, "crown_length": 0.36, "limb_width": 0.8, "droop": 50,
                "forks": 0, "wiggle": 3, "leaves": 0, "leaflets": 0.25, "twigs": 0, "roots": 4},
+    # The species of B1 (ARBRES.md §4). Knotted, twisted, wide: an old oak.
+    "oak": {"stem": 0.34, "taper": 0.55, "lean": 7, "curve": 10, "crown": 4, "crown_spread": 62,
+            "crown_length": 0.3, "limb_width": 0.8, "forks": 3, "fork_angle": 42,
+            "fork_length": 0.62, "wiggle": 20, "leaves": 8, "leaf_size": 0.016, "masses": 1,
+            "mass_size": 0.075, "lobes": 16, "edge_leaves": 80, "knots": 9, "twigs": 4,
+            "roots": 8, "foliage": 42, "light": -35, "volume": 48, "hollow": 26},
+    # Slender and pale, a narrow crown high up, dark marks on its bark.
+    "birch": {"stem": 0.78, "taper": 0.5, "lean": 3, "crown": 2, "crown_spread": 18,
+              "crown_length": 0.2, "limbs": 7, "limb_from": 0.45, "limb_angle": 48,
+              "limb_length": 0.16, "limb_shrink": 0.6, "limb_width": 0.45, "forks": 2,
+              "fork_angle": 26, "fork_length": 0.6, "wiggle": 6, "leaves": 14,
+              "leaf_size": 0.014, "masses": 1, "mass_size": 0.045, "lobes": 10,
+              "edge_leaves": 50, "knots": 14, "twigs": 3, "roots": 4, "shade": 92,
+              "volume": 40, "hollow": 18},
+    # Low and round: foliage from the ground up.
+    "bush": {"stem": 0.08, "taper": 0.8, "lean": 6, "crown": 7, "crown_spread": 75,
+             "crown_length": 0.42, "limb_width": 0.55, "forks": 1, "fork_angle": 30,
+             "fork_length": 0.6, "wiggle": 10, "leaves": 10, "leaf_size": 0.04, "masses": 1,
+             "mass_size": 0.2, "lobes": 12, "edge_leaves": 50, "twigs": 0, "roots": 3,
+             "volume": 44, "hollow": 22},
+    # A parasol: a bare stem that forks wide, its foliage a flat roof.
+    "acacia": {"stem": 0.5, "taper": 0.7, "lean": 6, "curve": 8, "crown": 4, "crown_spread": 55,
+               "crown_length": 0.4, "limb_width": 0.7, "forks": 1, "fork_angle": 40,
+               "fork_length": 0.6, "wiggle": 9, "leaves": 6, "leaf_size": 0.012, "masses": 1,
+               "mass_size": 0.1, "lobes": 26, "edge_leaves": 70, "twigs": 2, "roots": 5,
+               "volume": 40, "hollow": 20},
+    # A bottle: a huge trunk, a few stubby limbs at its top.
+    "baobab": {"stem": 0.62, "taper": 0.75, "lean": 2, "crown": 7, "crown_spread": 70,
+               "crown_length": 0.2, "limb_width": 0.3, "forks": 2, "fork_angle": 30,
+               "fork_length": 0.55, "wiggle": 14, "leaves": 4, "leaf_size": 0.012,
+               "masses": 1, "mass_size": 0.035, "lobes": 8, "edge_leaves": 24, "knots": 5,
+               "twigs": 0, "roots": 6, "root_length": 0.9},
+    # A pine the wind has bent: leaning, curving back, its limbs few and uneven.
+    "crooked_pine": {"stem": 1.0, "taper": 0.15, "lean": 14, "curve": 30, "crown": 0,
+                     "limbs": 22, "limb_from": 0.3, "limb_angle": 100, "limb_length": 0.3,
+                     "limb_shrink": 0.9, "limb_width": 1.8, "droop": 18, "forks": 0,
+                     "wiggle": 6, "leaves": 0, "leaflets": 0.24, "twigs": 1, "roots": 6},
+    # Weeping: long limbs that arch and hang, leaves all along them.
+    "willow": {"stem": 0.45, "taper": 0.6, "lean": 5, "crown": 6, "crown_spread": 55,
+               "crown_length": 0.3, "limb_width": 0.55, "droop": 75, "forks": 2,
+               "fork_angle": 16, "fork_length": 0.85, "wiggle": 3, "leaves": 0,
+               "leaflets": 0.07, "twigs": 0, "roots": 6},
+    # Its roots stand out of the water, its crown low and spread.
+    "mangrove": {"stem": 0.38, "taper": 0.6, "lean": 5, "crown": 5, "crown_spread": 65,
+                 "crown_length": 0.28, "limb_width": 0.6, "forks": 2, "fork_angle": 34,
+                 "fork_length": 0.6, "wiggle": 12, "leaves": 10, "leaf_size": 0.014,
+                 "masses": 1, "mass_size": 0.06, "lobes": 14, "edge_leaves": 50, "twigs": 2,
+                 "roots": 14, "root_length": 5},
+    # Burnt: black, its limbs broken short.
+    "charred": {"stem": 0.62, "taper": 0.45, "lean": 6, "crown": 3, "crown_spread": 40,
+                "crown_length": 0.22, "limb_width": 0.6, "forks": 1, "fork_angle": 30,
+                "fork_length": 0.5, "wiggle": 14, "leaves": 0, "twigs": 1, "roots": 5,
+                "shade": 24},
+    # Grey with ash: bare, its limbs thin and many.
+    "ash": {"stem": 0.5, "taper": 0.55, "lean": 4, "crown": 4, "crown_spread": 50,
+            "crown_length": 0.3, "limb_width": 0.5, "forks": 3, "fork_angle": 28,
+            "fork_length": 0.62, "wiggle": 8, "leaves": 0, "twigs": 3, "roots": 5,
+            "shade": 96},
 }
-TREE_GIRTH = {"canopy": 0.075, "pines": 0.03, "fronds": 0.022, "dead": 0.045}  # of its height
+TREE_GIRTH = {"canopy": 0.075, "pines": 0.03, "fronds": 0.022, "dead": 0.045, "oak": 0.1,
+              "birch": 0.035, "bush": 0.05, "acacia": 0.045, "baobab": 0.12, "crooked_pine": 0.035,
+              "willow": 0.06, "mangrove": 0.05, "charred": 0.05, "ash": 0.04}  # of its height
+# How tall each kind is, against the others (1: a tree's height).
+TREE_SIZE = {"bush": 0.16, "birch": 1.05, "baobab": 0.8, "acacia": 0.85, "willow": 0.9,
+             "mangrove": 0.8, "charred": 0.85}
 BIG_TREES = {"big_chance": 0.07, "big_size": 1.45, "big_girth": 2.4}
 SEEDS = {"field": "plant2d.Plant.seed", "low": 1, "high": 2147483647}  # one each, as laid
 
 
 def plant_of(kind, height, pixels=1.0, shade=48, rim=60):
     """A tree of a kind (PLANTS), about height units tall (plant2d)."""
+    height *= TREE_SIZE.get(kind, 1.0)
+    # (A kind may have its own shade: a birch pale, a burnt tree black.)
+    shade = round(shade * PLANTS[kind]["shade"] / 48) if "shade" in PLANTS[kind] else shade
     return {**PLANTS[kind], **BIG_TREES, "height": round(height, 1),
             "girth": round(height * TREE_GIRTH[kind], 1), "pixels": pixels, "shade": shade,
             "foliage": max(shade - 2, 0), "rim": rim}
@@ -8502,19 +8578,20 @@ BAKE_COUNT = 10  # trees of each kind
 BAKE_KINDS = ["canopy", "dead", "pines", "fronds"]
 
 
-def write_bake():
-    """A game of nothing but trees grown by plant2d, black on white, BAKE_COUNT of each kind in
-    rows, to be shot (see BAKE_DIR)."""
-    os.makedirs(os.path.join(BAKE_DIR, "scenes"), exist_ok=True)
+def write_bake(kinds=None, count=BAKE_COUNT, directory=BAKE_DIR, black=True):
+    """A game of nothing but trees grown by plant2d, black on white, count of each kind in
+    rows, to be shot (see BAKE_DIR). Not black: as they are in the game (a board of them)."""
+    kinds = kinds or BAKE_KINDS
+    os.makedirs(os.path.join(directory, "scenes"), exist_ok=True)
     cw, ch = BAKE_CELL
-    width, height = cw * BAKE_COUNT, ch * len(BAKE_KINDS)
+    width, height = cw * count, ch * len(kinds)
     # (Its pictures copied: a game reads only inside its own directory.)
     import shutil
-    os.makedirs(os.path.join(BAKE_DIR, "art"), exist_ok=True)
+    os.makedirs(os.path.join(directory, "art"), exist_ok=True)
     for name in ("tree_tall", "plain"):
         for extension in ("json", "png"):
             shutil.copy(os.path.join(GAME, "art", f"{name}.{extension}"),
-                        os.path.join(BAKE_DIR, "art", f"{name}.{extension}"))
+                        os.path.join(directory, "art", f"{name}.{extension}"))
     art = "art"
     game = {"schema_version": 1, "name": "bake_trees", "title": "Baked trees",
             "description": "Trees grown by plant2d, shot for the far planes of the looks.",
@@ -8533,17 +8610,21 @@ def write_bake():
             "transform2d.Position": {"x": width / 2, "y": height / 2},
             "sprite2d.Sprite": {"atlas": "plain", "width": width + 40, "height": height + 40,
                                 "layer": -10, "unlit": True}}}]
-    for row, kind in enumerate(BAKE_KINDS):
-        for column in range(BAKE_COUNT):
+    ink = 0 if black else 255
+    for row, kind in enumerate(kinds):
+        for column in range(count):
             plant = {**plant_of(kind, ch * 0.58), "big_chance": 0, "seed": 101 + column * 7919}
             entities.append({"name": f"tree_{kind}_{column}", "components": {
                 "transform2d.Position": {"x": column * cw + cw / 2, "y": (row + 1) * ch - 60},
-                "sprite2d.Sprite": {"atlas": "tree_tall", "layer": 0, "red": 0, "green": 0,
-                                    "blue": 0, "unlit": True},
+                "sprite2d.Sprite": {"atlas": "tree_tall", "layer": 0, "red": ink, "green": ink,
+                                    "blue": ink, "unlit": True},
                 "plant2d.Plant": plant}})
-    with open(os.path.join(BAKE_DIR, "game.json"), "w", encoding="utf-8") as out:
+    if not black:
+        entities[1]["components"]["sprite2d.Sprite"].update({"red": 150, "green": 160,
+                                                              "blue": 172})
+    with open(os.path.join(directory, "game.json"), "w", encoding="utf-8") as out:
         json.dump(game, out, indent=2)
-    with open(os.path.join(BAKE_DIR, "scenes", "bake.json"), "w", encoding="utf-8") as out:
+    with open(os.path.join(directory, "scenes", "bake.json"), "w", encoding="utf-8") as out:
         json.dump({"schema_version": 1, "name": "bake", "entities": entities}, out, indent=2)
 
 
@@ -8582,6 +8663,9 @@ def main():
     import sys
     if "--bake" in sys.argv:
         write_bake()
+        return
+    if "--board" in sys.argv:  # every kind of tree, five each, as in the game: build/tree_board
+        write_bake(sorted(PLANTS), 5, os.path.join(BAKE_DIR, "..", "tree_board"), black=False)
         return
     if "--bake-slice" in sys.argv:
         slice_bake()

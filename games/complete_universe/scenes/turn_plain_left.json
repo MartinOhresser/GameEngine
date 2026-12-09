@@ -1429,7 +1429,7 @@
         "scatter2d.Choice": {
           "scatter": "planet_flora",
           "prefab": "flora_dead",
-          "weight": 2.0,
+          "weight": 1.3333333333333333,
           "room": 114.0,
           "field": "plant2d.Plant.seed",
           "low": 1,
@@ -1443,7 +1443,63 @@
         "scatter2d.Choice": {
           "scatter": "planet_flora",
           "prefab": "tree_dead",
-          "weight": 1.0,
+          "weight": 0.6666666666666666,
+          "room": 114.0,
+          "field": "sprite2d.Sprite.frame",
+          "low": 6,
+          "high": 7
+        }
+      }
+    },
+    {
+      "name": "flora_acacia_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "flora_acacia",
+          "weight": 1.3333333333333333,
+          "room": 114.0,
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
+        }
+      }
+    },
+    {
+      "name": "tree_acacia_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "tree_acacia",
+          "weight": 0.6666666666666666,
+          "room": 114.0,
+          "field": "sprite2d.Sprite.frame",
+          "low": 0,
+          "high": 1
+        }
+      }
+    },
+    {
+      "name": "flora_baobab_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "flora_baobab",
+          "weight": 0.6666666666666666,
+          "room": 114.0,
+          "field": "plant2d.Plant.seed",
+          "low": 1,
+          "high": 2147483647
+        }
+      }
+    },
+    {
+      "name": "tree_baobab_choice",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_flora",
+          "prefab": "tree_baobab",
+          "weight": 0.3333333333333333,
           "room": 114.0,
           "field": "sprite2d.Sprite.frame",
           "low": 6,
