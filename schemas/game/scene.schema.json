@@ -3283,6 +3283,9 @@
                   "tip": {
                     "type": "boolean"
                   },
+                  "through_kin": {
+                    "type": "boolean"
+                  },
                   "spin": {
                     "type": "number"
                   },

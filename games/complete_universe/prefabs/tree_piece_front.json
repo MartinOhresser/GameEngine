@@ -35,7 +35,8 @@
       ],
       "plant_speed": 950,
       "plant_depth": 16,
-      "tip": true
+      "tip": true,
+      "through_kin": true
     }
   },
   "parts": [

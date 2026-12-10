@@ -216,3 +216,23 @@ TEST_CASE("rigid2d: a big piece falling on a small one at rest lies on it, not t
     // (Resting on the stick, 6 units thick: on the ground alone it would lie at about 227.)
     CHECK(y < 225.0F);
 }
+
+TEST_CASE("rigid2d: through_kin, a piece falls through what was cut from the same body, not the rest") {
+    auto app = game();
+    ground(app);
+    const auto cut_from = [](std::uint64_t kin) {
+        cellbody2d::Grid grid = bar(40, 6);
+        grid.kin = kin;
+        return grid;
+    };
+    rigid2d::Rigid through;
+    through.through_kin = true;
+    // Under each, a piece lying on the ground: of the same body, of another.
+    static_cast<void>(rigid_at(app, cut_from(7U), 300.0F, 240.0F));
+    static_cast<void>(rigid_at(app, cut_from(8U), 600.0F, 240.0F));
+    const auto kin = rigid_at(app, cut_from(7U), 300.0F, 150.0F, through);
+    const auto other = rigid_at(app, cut_from(9U), 600.0F, 150.0F, through);
+    app.run_frames(200);
+    CHECK(std::abs(app.world().get<transform2d::Position>(kin)->y - 250.0F) < 3.0F);
+    CHECK(std::abs(app.world().get<transform2d::Position>(other)->y - (250.0F - 12.0F)) < 4.0F);
+}

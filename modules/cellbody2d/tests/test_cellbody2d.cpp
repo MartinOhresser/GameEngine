@@ -137,6 +137,7 @@ TEST_CASE("cellbody2d: dug through, what is above comes away as a piece; the stu
     const cellbody2d::Grid& piece = waiting.begin()->second;
     CHECK(piece.columns == 12);
     CHECK(piece.left == -12.0F);
+    CHECK(piece.kin == thing.to_link()); // (it knows the body it was cut from)
     // A piece spawned with its ticket takes those cells, its Position in their middle.
     cellbody2d::Body loose;
     loose.anchored = false;
@@ -150,6 +151,7 @@ TEST_CASE("cellbody2d: dug through, what is above comes away as a piece; the stu
     CHECK(taken->ticket == 0U);
     CHECK(app.world().get<collision2d::Collider>(fallen)->width == 24.0F);
     CHECK(app.world().get<sprite2d::Sprite>(fallen)->pivot_x == 0.5F);
+    CHECK(cellbody2d::grids(app.world()).of.at(fallen.to_link()).kin == thing.to_link());
 }
 
 TEST_CASE("cellbody2d: a piece cut in two keeps its biggest part, centred; crumbs are gone") {

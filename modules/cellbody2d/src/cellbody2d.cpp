@@ -201,6 +201,7 @@ Grid keep(const Grid& from, const Nodes& nodes, const std::vector<char>& kept, i
     grid.top = from.top + (static_cast<float>(first_row) * from.cell);
     grid.anchor = from.anchor - (static_cast<float>(first_row) * from.cell);
     grid.changed = from.changed;
+    grid.kin = from.kin;
     const auto size = static_cast<std::size_t>(columns) * static_cast<std::size_t>(rows);
     grid.cells.assign(size, Cell::empty);
     const bool grouped = from.grouped();
@@ -585,6 +586,7 @@ void split(ecs::World& world, ecs::Entity entity, Body& body, Grid& grid, const 
         const std::uint32_t ticket = all.next_ticket;
         all.next_ticket += 1U;
         Grid piece = cut(grid, nodes, part);
+        piece.kin = grid.kin != 0U ? grid.kin : entity.to_link();
         const float width = static_cast<float>(piece.columns) * piece.cell;
         const float height = static_cast<float>(piece.rows) * piece.cell;
         all.waiting.emplace(ticket, std::move(piece));
