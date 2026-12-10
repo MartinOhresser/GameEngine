@@ -236,3 +236,51 @@ TEST_CASE("rigid2d: through_kin, a piece falls through what was cut from the sam
     CHECK(std::abs(app.world().get<transform2d::Position>(kin)->y - 250.0F) < 3.0F);
     CHECK(std::abs(app.world().get<transform2d::Position>(other)->y - (250.0F - 12.0F)) < 4.0F);
 }
+
+TEST_CASE("rigid2d: light_ground, a crown turned over lies on its leaves, not in the ground") {
+    // A trunk (dense) over a crown (light), 40 units wide, the crown down.
+    const auto turned = [] {
+        cellbody2d::Grid grid = bar(20, 30);
+        for (int row = 0; row < 30; row += 1) {
+            for (int column = 0; column < 20; column += 1) {
+                const bool trunk = row < 10 && column >= 8 && column < 12;
+                grid.cells[static_cast<std::size_t>((row * 20) + column)] =
+                    row < 10 ? (trunk ? Cell::dense : Cell::empty) : Cell::light;
+            }
+        }
+        return grid;
+    };
+    auto app = game();
+    ground(app);
+    rigid2d::Rigid on_leaves;
+    on_leaves.light_ground = true;
+    const auto held = rigid_at(app, turned(), 200.0F, 200.0F, on_leaves);
+    const auto sunk = rigid_at(app, turned(), 500.0F, 200.0F);
+    app.run_frames(180);
+    // (Its crown's foot, 30 under its middle, on the ground at 256; without, only its trunk holds.)
+    CHECK(app.world().get<transform2d::Position>(held)->y < 230.0F);
+    CHECK(app.world().get<transform2d::Position>(sunk)->y > 250.0F);
+}
+
+TEST_CASE("rigid2d: a round thing tilted on the ground settles, it does not rock on") {
+    // A half disc, flat side up, round side down, 40 units across.
+    cellbody2d::Grid bowl = bar(20, 10);
+    for (int row = 0; row < 10; row += 1) {
+        for (int column = 0; column < 20; column += 1) {
+            const float dx = static_cast<float>(column) - 9.5F;
+            const float dy = static_cast<float>(row) + 0.5F;
+            bowl.cells[static_cast<std::size_t>((row * 20) + column)] =
+                (dx * dx) + (dy * dy) <= 100.0F ? Cell::dense : Cell::empty;
+        }
+    }
+    auto app = game();
+    ground(app);
+    const auto thing = rigid_at(app, bowl, 300.0F, 246.0F);
+    app.world().get<transform2d::Rotation>(thing)->angle = 30.0F;
+    // Back upright within half a second (one swing, no more), then at rest.
+    app.run_frames(30);
+    CHECK(std::abs(app.world().get<transform2d::Rotation>(thing)->angle) < 4.0F);
+    app.run_frames(90);
+    CHECK(std::abs(app.world().get<transform2d::Rotation>(thing)->angle) < 4.0F);
+    CHECK(app.world().get<rigid2d::Rigid>(thing)->asleep);
+}

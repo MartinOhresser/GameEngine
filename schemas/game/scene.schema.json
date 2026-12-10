@@ -3286,6 +3286,9 @@
                   "through_kin": {
                     "type": "boolean"
                   },
+                  "light_ground": {
+                    "type": "boolean"
+                  },
                   "spin": {
                     "type": "number"
                   },

@@ -11,7 +11,7 @@
 
 namespace ge::mod::rigid2d {
 
-/// The entity's cellbody2d.Body falls as a solid: pulled down by gravity (units a second, each second), turning about the middle of its weight (its transform2d.Rotation, spin degrees a second clockwise), its speed its transform2d.Velocity. It lands on the ground of every terrain2d.Terrain, on the dense cells of every other cellbody2d.Body and on every solid collision2d.Collider whose layer meets mask; only its own dense cells touch them when it has some (wood is hard, leaves give and go into what they meet). What it is in, it is moved out of, without being sped (no bounce from it); lying on the ground, it slows and stops rolling; bounce (0 to 1) is the share of the speed it hits with that it throws back, friction (0 to 1) how much what it lies on holds it (0: ice, it slides; more: it rolls). Hitting the ground faster than plant_speed (0: never) with a narrow end (where it touches no wider than it is thick, a thing at least three times as long as thick), it plants itself plant_depth units in and stays there. Still for a while on something, it rests (asleep) until something hits it or its cells change. With a collision2d.Shape, the module lays it along its dense cells (a segment, as thick as they are, at most thickest when it is not 0): what that shape stops stands on it and is pushed by it (a log he walks on). With through_kin, it passes through the other pieces cut from the same body as it and through what is left of that body, and hits all the others (the parts of one felled tree fall through one another, not in a heap held up in the air). With tip, the sideways speed it comes with turns it about its lowest point instead, as much as its weight lets it (a felled trunk tips over rather than slides off its stump; a branch lying flat hardly turns). The module writes its mass (the weight of its cells), whether it is planted, and how hard it struck something this tick (impact: the speed it went into it, units a second; 0 when it struck nothing), for chips or dust to follow (module bind).
+/// The entity's cellbody2d.Body falls as a solid: pulled down by gravity (units a second, each second), turning about the middle of its weight (its transform2d.Rotation, spin degrees a second clockwise), its speed its transform2d.Velocity. It lands on the ground of every terrain2d.Terrain, on the dense cells of every other cellbody2d.Body and on every solid collision2d.Collider whose layer meets mask; only its own dense cells touch them when it has some (wood is hard, leaves give and go into what they meet). What it is in, it is moved out of, without being sped (no bounce from it); lying on the ground, it slows and stops rolling; bounce (0 to 1) is the share of the speed it hits with that it throws back, friction (0 to 1) how much what it lies on holds it (0: ice, it slides; more: it rolls). Hitting the ground faster than plant_speed (0: never) with a narrow end (where it touches no wider than it is thick, a thing at least three times as long as thick), it plants itself plant_depth units in and stays there. Still for a while on something, it rests (asleep) until something hits it or its cells change. With a collision2d.Shape, the module lays it along its dense cells (a segment, as thick as they are, at most thickest when it is not 0): what that shape stops stands on it and is pushed by it (a log he walks on). With light_ground, its light cells touch the ground too (only the ground): leaves and twigs give, but a crown turned over lies on them rather than going into the ground. With through_kin, it passes through the other pieces cut from the same body as it and through what is left of that body, and hits all the others (the parts of one felled tree fall through one another, not in a heap held up in the air). With tip, the sideways speed it comes with turns it about its lowest point instead, as much as its weight lets it (a felled trunk tips over rather than slides off its stump; a branch lying flat hardly turns). The module writes its mass (the weight of its cells), whether it is planted, and how hard it struck something this tick (impact: the speed it went into it, units a second; 0 when it struck nothing), for chips or dust to follow (module bind).
 struct Rigid {
     float gravity = 1800.0F;
     float bounce = 0.15F;
@@ -22,6 +22,7 @@ struct Rigid {
     float thickest = 0.0F;
     bool tip = false;
     bool through_kin = false;
+    bool light_ground = false;
     float spin = 0.0F;
     float mass = 0.0F;
     bool asleep = false;
@@ -39,6 +40,7 @@ struct Rigid {
         hasher.add(thickest);
         hasher.add(tip);
         hasher.add(through_kin);
+        hasher.add(light_ground);
         hasher.add(spin);
         hasher.add(mass);
         hasher.add(asleep);
