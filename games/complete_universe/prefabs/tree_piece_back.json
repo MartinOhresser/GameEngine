@@ -30,13 +30,12 @@
       "bounce": 0.05,
       "friction": 0.9,
       "mask": [
-        "back",
-        "wood_back"
+        "back"
       ],
       "plant_speed": 950,
       "plant_depth": 16,
       "tip": true,
-      "through_kin": true
+      "light_ground": true
     }
   },
   "parts": [

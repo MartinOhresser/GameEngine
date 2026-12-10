@@ -4103,8 +4103,8 @@ def tree_piece_prefab(plane):
         "transform2d.Velocity": {},
         "transform2d.Rotation": {},
         "rigid2d.Rigid": {"gravity": 1800, "bounce": 0.05, "friction": 0.9,
-                          "mask": [look["ground"], look["wood"]], "plant_speed": 950,
-                          "plant_depth": 16, "tip": True, "through_kin": True}},
+                          "mask": [look["ground"]], "plant_speed": 950,
+                          "plant_depth": 16, "tip": True, "light_ground": True}},
         "parts": [
             piece_part({"particles2d.Emitter": {
                 "rate": 0, "burst": 24, "lifetime": 5, "lifetime_spread": 1.5, "speed": 70,

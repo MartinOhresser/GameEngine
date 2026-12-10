@@ -34,7 +34,8 @@ constexpr float rub = 3.0F;            ///< Share of its speed a second it loses
 constexpr float roll_rub = 4.0F;       ///< ... and of its spin (it does not roll on for ever).
 constexpr std::uint32_t rest_after = 30U;
 constexpr float still_speed = 30.0F;   ///< Units a second.
-constexpr float still_spin = 0.12F;    ///< Radians a second.
+constexpr float still_spin = 0.3F;     ///< Radians a second.
+constexpr float rock_stop = 0.35F;     ///< Turning back slower than this on the ground, it stops.
 constexpr float wake_impulse = 40.0F;  ///< Speed (units a second) a hit gives that wakes it.
 constexpr float most_move = 4.0F;      ///< Units a point may go in one step (not through a limb).
 constexpr int most_steps = 8;          ///< Steps a tick at most.
@@ -52,6 +53,8 @@ struct Mass {
     float cx = 0.0F;
     float cy = 0.0F;
     std::vector<std::pair<float, float>> rim;
+    /// The edge of its light cells, when its rim is that of its wood: they touch the ground only.
+    std::vector<std::pair<float, float>> soft;
     bool has_wood = false;
     float x0 = 0.0F; ///< Its dense cells as a segment, in its frame.
     float y0 = 0.0F;
@@ -140,6 +143,7 @@ Mass mass_of(const cellbody2d::Grid& grid, const cellbody2d::Body& body) {
     std::vector<std::pair<float, float>> edge;
     std::vector<std::pair<float, float>> wood;
     std::vector<std::pair<float, float>> wood_edge;
+    std::vector<std::pair<float, float>> light_edge;
     // (One point of its edge, and of its wood's, in each block of cells: points close enough that
     // a thin limb does not pass between them.)
     const int blocks_across = (grid.columns / rim_block) + 1;
@@ -171,6 +175,9 @@ Mass mass_of(const cellbody2d::Grid& grid, const cellbody2d::Body& body) {
             second += m * ((x * x) + (y * y) + (area / 6.0F));
             if (edge_cell(grid, column, row, false) && first_in_block(column, row, 0U)) {
                 edge.emplace_back(x, y);
+                if (cell != cellbody2d::Cell::dense) {
+                    light_edge.emplace_back(x, y);
+                }
             }
             if (cell == cellbody2d::Cell::dense) {
                 wood.emplace_back(x, y);
@@ -189,12 +196,19 @@ Mass mass_of(const cellbody2d::Grid& grid, const cellbody2d::Body& body) {
                             mass.mass);
     // At most most_points of its edge, evenly: the edge of its wood when it has some (its leaves
     // give: they go into what they meet).
+    const auto evenly = [](const std::vector<std::pair<float, float>>& points,
+                           std::vector<std::pair<float, float>>& into) {
+        const std::size_t stride =
+            std::max<std::size_t>((points.size() + most_points - 1U) / most_points, 1U);
+        for (std::size_t index = 0; index < points.size(); index += stride) {
+            into.push_back(points[index]);
+        }
+    };
     if (wood_edge.size() >= 2U) {
-        edge = std::move(wood_edge);
-    }
-    const std::size_t stride = (edge.size() + most_points - 1U) / most_points;
-    for (std::size_t index = 0; index < edge.size(); index += std::max<std::size_t>(stride, 1U)) {
-        mass.rim.push_back(edge[index]);
+        evenly(wood_edge, mass.rim);
+        evenly(light_edge, mass.soft);
+    } else {
+        evenly(edge, mass.rim);
     }
     wood_of(mass, wood);
     return mass;
@@ -267,6 +281,7 @@ struct Mover {
     float mx = 0.0F; ///< The middle of its weight, in the world.
     float my = 0.0F;
     float w = 0.0F;  ///< Its spin, radians a second.
+    float w0 = 0.0F; ///< ... as this step began.
     float px = 0.0F; ///< How it is moved out of what it is in this tick (units a second).
     float py = 0.0F;
     float pw = 0.0F;
@@ -544,6 +559,29 @@ void touch(ecs::World& world, Masses& masses, std::vector<Mover>& movers, int in
             contacts.push_back(contact);
         }
     }
+    // Its leaves and twigs give, but do not go into the ground (with light_ground).
+    for (std::size_t k = 0; mover.rigid->light_ground && cells != nullptr &&
+                            k < mover.mass->soft.size();
+         k += 1U) {
+        const auto [x, y] = mover.pose.to_world(mover.mass->soft[k].first,
+                                                mover.mass->soft[k].second);
+        for (const auto& [link, grid] : cells->grids) {
+            Contact contact;
+            contact.a = index;
+            contact.x = x;
+            contact.y = y;
+            const auto inside = [&grid](float px, float py) {
+                return grid.blocks(px - 0.25F, py - 0.25F, px + 0.25F, py + 0.25F);
+            };
+            if ((grid.layer & mask) != 0U &&
+                way_out(inside, x, y, std::max(grid.cell * 0.25F, 1.0F), contact.nx, contact.ny,
+                        contact.depth)) {
+                contact.ground = true;
+                contacts.push_back(contact);
+                break;
+            }
+        }
+    }
     if (self != nullptr) {
         touch_back(masses, movers, index, *self, near, box, contacts);
     }
@@ -704,7 +742,13 @@ void move(Mover& mover, float dt) {
         const float slow = std::max(1.0F - (rub * dt), 0.0F);
         mover.velocity->x *= slow;
         mover.velocity->y *= slow;
+    }
+    // (On one point too: a round thing does not rock on it like a pendulum, nor shiver.)
+    if (mover.ground_points >= 1) {
         mover.w *= std::max(1.0F - (roll_rub * dt), 0.0F);
+        if (mover.w * mover.w0 < 0.0F && std::abs(mover.w) < rock_stop) {
+            mover.w = 0.0F;
+        }
     }
     const float angle = std::atan2(mover.pose.sin, mover.pose.cos) + ((mover.w + mover.pw) * dt);
     mover.mx += (mover.velocity->x + mover.px) * dt;
@@ -798,6 +842,7 @@ std::vector<Mover> movers_of(ecs::World& world, Masses& masses, bool first) {
         mover.pose = {at.x, at.y, std::cos(angle), std::sin(angle)};
         std::tie(mover.mx, mover.my) = mover.pose.to_world(mass.cx, mass.cy);
         mover.w = rigid.spin / degrees;
+        mover.w0 = mover.w;
         if (first) {
             rigid.impact = 0.0F;
         }
