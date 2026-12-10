@@ -47,6 +47,9 @@ struct Grid {
     std::vector<std::uint32_t> first;
     std::vector<std::uint16_t> members;
     std::vector<Group> groups; ///< By number (0 is not one).
+    /// The link of the body it was first part of, for a piece (cut from a piece: the same); 0
+    /// for a body that is not a piece.
+    std::uint64_t kin = 0;
 
     [[nodiscard]] Cell at(int column, int row) const {
         return cells[static_cast<std::size_t>((row * columns) + column)];

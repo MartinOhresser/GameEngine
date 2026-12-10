@@ -292,6 +292,7 @@ struct Solid {
     bool box = false;
     std::uint32_t layers = 0xFFFFFFFFU;
     std::uint64_t link = 0; ///< Its entity's, for a body.
+    std::uint64_t kin = 0;  ///< The body it was cut from (or its own), for a body.
 };
 
 /// A point of a body in something: where, which way is out, how deep.
@@ -395,6 +396,7 @@ std::vector<Solid> solids_of(ecs::World& world, const std::vector<Mover>& movers
         Solid solid;
         solid.grid = &grid;
         solid.link = link;
+        solid.kin = grid.kin != 0U ? grid.kin : link;
         solid.pose = pose_of(world, entity, *at);
         const auto found = moving.find(link);
         solid.mover = found == moving.end() ? -1 : found->second;
@@ -489,12 +491,18 @@ void touch(ecs::World& world, Masses& masses, std::vector<Mover>& movers, int in
         box.top = std::min(box.top, y);
         box.bottom = std::max(box.bottom, y);
     }
+    // (Through what was cut from the same body as it, if it goes through its kin.)
+    const std::uint64_t kin = mover.rigid->through_kin
+                                  ? (mover.grid->kin != 0U ? mover.grid->kin
+                                                           : mover.entity.to_link())
+                                  : 0U;
     std::vector<const Solid*> near;
     const Solid* self = nullptr;
     for (const Solid& solid : solids) {
         if (solid.mover == index) {
             self = &solid;
-        } else if ((solid.layers & mask) != 0U && solid.left <= box.right &&
+        } else if ((solid.layers & mask) != 0U && (kin == 0U || solid.kin != kin) &&
+                   solid.left <= box.right &&
                    solid.right >= box.left && solid.top <= box.bottom &&
                    solid.bottom >= box.top) {
             near.push_back(&solid);
