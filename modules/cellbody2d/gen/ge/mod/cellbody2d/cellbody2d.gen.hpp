@@ -11,7 +11,7 @@
 
 namespace ge::mod::cellbody2d {
 
-/// The entity is made of square cells cell units a side, its picture detail pixels a cell side (ge/mod/cellbody2d/cells.hpp: another module gives them, a plant its shape; until then it has none). Cells are dense or light (wood and leaves, stone and moss): each weighs its area times weight, or light_weight. It is in layers (what a Carver digs). anchored: its cells under its anchor (its foot, in the ground) hold it where it stands, and every part dug off them comes away; otherwise it is a piece: its biggest part stays, and every other part comes away. A part that comes away becomes a piece of its own, the prefab piece (none: it is gone), spawned where it was, with a Body of the same cells, the same picture and the same velocity, kick units a second faster sideways away from what dug it off, or from the entity that answers to away_from (a felled tree falls away from the axe, or from the one who felled it); a part of fewer than crumbs cells is gone (a piece left with fewer is gone whole). With crumble, a dig also takes the cells near it left mostly in the open (fewer than half of the cells within crumble of them not empty): what a cut leaves hanging by a thread. buried: what of an anchored thing is under its anchor is not drawn (its roots stay hidden in the ground when it is drawn in front of it). A thing left with no cells is gone. With a collision2d.Collider: a piece's is the box around its cells (its Position is kept in their middle); an anchored thing with a post (units wide) is barred by what of its post still stands over its foot: a collider post wide, up to the first row where less than half of the post's width is left (none when nothing stands). The module writes how many cells it has (cells) and how high its post stands (stands). ticket is the module's own (a piece waiting for its cells).
+/// The entity is made of square cells cell units a side, its picture detail pixels a cell side (ge/mod/cellbody2d/cells.hpp: another module gives them, a plant its shape; until then it has none). Cells are dense or light (wood and leaves, stone and moss): each weighs its area times weight, or light_weight. It is in layers (what a Carver digs). anchored: its cells under its anchor (its foot, in the ground) hold it where it stands, and every part dug off them comes away; otherwise it is a piece: its biggest part stays, and every other part comes away. A part that comes away becomes a piece of its own, the prefab piece (none: it is gone), spawned where it was, with a Body of the same cells, the same picture and the same velocity, kick units a second faster sideways away from what dug it off, or from the entity that answers to away_from (a felled tree falls away from the axe, or from the one who felled it); a part of fewer than crumbs cells is gone (a piece left with fewer is gone whole). With crumble, a dig also takes the cells near it left mostly in the open (fewer than half of the cells within crumble of them not empty): what a cut leaves hanging by a thread. buried: what of an anchored thing is under its anchor is not drawn (its roots stay hidden in the ground when it is drawn in front of it); with bury_in, what of it is in the ground of a terrain2d.Terrain whose layer meets bury_in instead (on a slope, the ground's own line, not a level one). A thing left with no cells is gone. With a collision2d.Collider: a piece's is the box around its cells (its Position is kept in their middle); an anchored thing with a post (units wide) is barred by what of its post still stands over its foot: a collider post wide, up to the first row where less than half of the post's width is left (none when nothing stands). The module writes how many cells it has (cells) and how high its post stands (stands). ticket is the module's own (a piece waiting for its cells).
 struct Body {
     float cell = 2.0F;
     std::uint32_t detail = 2U;
@@ -23,6 +23,7 @@ struct Body {
     std::uint32_t crumbs = 12U;
     std::uint32_t crumble = 0U;
     bool buried = false;
+    std::uint32_t bury_in = 0U;
     float kick = 0.0F;
     std::uint32_t away_from = 4294967295U;
     float post = 0.0F;
@@ -41,6 +42,7 @@ struct Body {
         hasher.add(crumbs);
         hasher.add(crumble);
         hasher.add(buried);
+        hasher.add(bury_in);
         hasher.add(kick);
         hasher.add(away_from);
         hasher.add(post);

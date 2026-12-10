@@ -190,9 +190,9 @@ void cover(const Shape& shape, const Box& box, Canvas& canvas) {
 
 /// Under its foot it fades: its roots go into the ground.
 void fade_under(const Shape& shape, const Box& box, Canvas& canvas) {
-    const float depth = std::max(shape.depth, box.unit);
+    const float depth = std::max(shape.depth - shape.sink, box.unit);
     for (int row = 0; row < box.rows; row += 1) {
-        const float y = box.top + ((static_cast<float>(row) + 0.5F) * box.unit);
+        const float y = box.top + ((static_cast<float>(row) + 0.5F) * box.unit) - shape.sink;
         if (y <= 0.0F) {
             continue;
         }
