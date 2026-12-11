@@ -22475,6 +22475,20 @@
       }
     },
     {
+      "name": "dev_to_world_seed",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "world_seed",
+          "use_action": true,
+          "action": "dev_world_seed"
+        }
+      }
+    },
+    {
       "name": "dev_to_observatory",
       "components": {
         "transform2d.Position": {
