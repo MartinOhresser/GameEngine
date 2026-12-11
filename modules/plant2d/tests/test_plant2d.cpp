@@ -175,6 +175,54 @@ TEST_CASE("plant2d: its picture is painted while the game runs and shown by its 
     CHECK(renderer->images().empty());
 }
 
+TEST_CASE("plant2d: grey until its colours show, then painted again in them, step by step") {
+    auto renderer = std::make_shared<ge::app::RecordingRenderer>();
+    ge::app::App app = game();
+    app.world().insert_resource(ge::app::RenderBackend{renderer});
+    plant2d::Plant plant;
+    plant.seed = 5U;
+    plant.height = 100.0F;
+    plant.girth = 12.0F;
+    plant.pixels = 2.0F;
+    plant.lean = 0.0F;
+    plant.colour_steps = 2U;
+    const ge::ecs::Entity entity = plant_at(app, plant, 0.0F, 0.0F);
+    app.run_frames(2);
+    // How far from grey its most coloured pixel is.
+    const auto colour = [&renderer]() {
+        int most = 0;
+        for (const std::uint32_t pixel : renderer->images().begin()->second.pixels) {
+            const auto r = static_cast<int>(pixel >> 24U);
+            const auto g = static_cast<int>((pixel >> 16U) & 0xFFU);
+            const auto b = static_cast<int>((pixel >> 8U) & 0xFFU);
+            most = std::max({most, std::abs(r - g), std::abs(g - b), std::abs(r - b)});
+        }
+        return most;
+    };
+    CHECK(colour() == 0);
+    // A little more colour, within a step: the same picture.
+    app.world().get<plant2d::Plant>(entity)->wood_colour = 0.2F;
+    app.run_frames(1);
+    CHECK(colour() == 0);
+    // Half of it: painted again, coloured; all of it: more so.
+    app.world().get<plant2d::Plant>(entity)->wood_colour = 0.5F;
+    app.run_frames(1);
+    const int half = colour();
+    CHECK(half > 0);
+    app.world().get<plant2d::Plant>(entity)->wood_colour = 1.0F;
+    app.run_frames(1);
+    CHECK(colour() > half);
+    CHECK(renderer->images().size() == 1U);
+    // Grey again; a Palette gives every plant its colours.
+    app.world().get<plant2d::Plant>(entity)->wood_colour = 0.0F;
+    app.run_frames(1);
+    CHECK(colour() == 0);
+    const ge::ecs::Entity season = app.world().spawn();
+    CHECK(app.world().insert(season, plant2d::Palette{1.0F, 1.0F, 1.0F}));
+    app.run_frames(1);
+    CHECK(colour() > half);
+}
+
 TEST_CASE("plant2d: masses of foliage at its limbs' ends, edged with leaves; knots on its stem") {
     plant2d::Plant plant;
     plant.height = 300.0F;

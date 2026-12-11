@@ -117,7 +117,7 @@ Les arbres courants des biomes terrestres (B1, T71) et des biomes étranges (B2,
 | **B2 : les espèces extraterrestres** | Champignons, arbres à bulbes, cristaux, coraux, spirales, lanternes. | Les biomes étranges ont leur flore. |
 | **B3 : trois tailles** | Petits, moyens et gros arbres ; tuiles pour les grandes images, performances (cases rangées par blocs, flood fill borné). | Des petits arbres, des moyens, des gros plus hauts que l'écran. |
 | **M : les arbres-mondes** (plus tard) | Voir §7. | Un arbre grand comme un biome, qu'on escalade et qu'on entaille. |
-| **C1 : la couleur** | Matières colorées par groupe ; fondu à chaque couleur débloquée ; branché à `color_gate` dès qu'il existe (sinon par un réglage de test). | Les arbres passent de Limbo à Ori couleur par couleur. |
+| **C1 : la couleur** (fait, T91) | Matières colorées par groupe ; fondu à chaque couleur débloquée ; branché à `color_gate` dès qu'il existe (sinon par un réglage de test). | Les arbres passent de Limbo à Ori couleur par couleur. |
 
 Chaque étape est vérifiée avant sa PR : planches d'aperçu, captures en jeu, scénarios (coupe à la base, coupe d'une branche, morceau qui roule, héros sur un tronc couché), et mesure du temps de peinture et de physique par image.
 

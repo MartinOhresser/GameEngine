@@ -96,4 +96,11 @@ void give(ecs::World& world, ecs::Entity entity, Grid grid);
 /// Gives the picture of a Body's cells: `detail` pixels a cell side. Presentation only.
 void show(ecs::World& world, ecs::Entity entity, int detail, std::vector<std::uint32_t> pixels);
 
+/// Gives again the picture of a Body's cells, painted for them as they were given (`give`): `width`
+/// pixels a row, `detail` a cell side, its top left corner at `left`, `top` (in its frame). Only
+/// the part over its cells now is kept (a body cut since keeps what is left of it). Presentation
+/// only.
+void show_again(ecs::World& world, ecs::Entity entity, int detail,
+                const std::vector<std::uint32_t>& pixels, int width, float left, float top);
+
 } // namespace ge::mod::cellbody2d
