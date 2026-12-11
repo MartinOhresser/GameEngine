@@ -6,6 +6,7 @@
 #include "ge/mod/plant2d/shape.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/tag/tag.gen.hpp"
+#include "ge/mod/terrain2d/terrain2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -27,6 +28,7 @@ ge::app::App game() {
     sprite2d::install(app);
     ge::mod::collision2d::install(app);
     ge::mod::tag::install(app);
+    ge::mod::terrain2d::install(app);
     ge::mod::cellbody2d::install(app);
     plant2d::install(app);
     CHECK(app.module_problems().empty());
@@ -283,4 +285,23 @@ TEST_CASE("plant2d: a cap crowns its stem, spots glow on it; fruits hang under t
     same.waves = 4.0F;
     CHECK(plant2d::grow_shape(tree, 4U).strokes.size() == plant2d::grow_shape(same, 4U).strokes.size());
     CHECK(plant2d::grow_shape(tree, 4U).right == plant2d::grow_shape(same, 4U).right);
+}
+
+TEST_CASE("plant2d: sunk, its foot goes on under its Position as wide, and fades only below") {
+    plant2d::Plant plant;
+    plant.height = 200.0F;
+    plant.girth = 10.0F;
+    plant.spread = 0.0F;
+    const plant2d::Shape level = plant2d::grow_shape(plant, 5U);
+    plant.sink = 2.0F;
+    const plant2d::Shape sunk = plant2d::grow_shape(plant, 5U);
+    CHECK(level.sink == 0.0F);
+    CHECK(std::abs(sunk.sink - 20.0F) < 0.01F);
+    CHECK(sunk.depth >= 30.0F);
+    // Wood across its whole foot, down to that depth.
+    bool deep_and_wide = false;
+    for (const plant2d::Stroke& stroke : sunk.strokes) {
+        deep_and_wide = deep_and_wide || (stroke.y0 > 12.0F && stroke.x0 < -12.0F && stroke.x1 > 12.0F);
+    }
+    CHECK(deep_and_wide);
 }

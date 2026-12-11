@@ -45,6 +45,7 @@ struct Shape {
     float girth = 0.0F;
     bool big = false;
     float depth = 0.0F; ///< How deep its roots go under its foot (it fades down to there).
+    float sink = 0.0F;  ///< How deep its foot goes on under it, whole (it fades below that).
     std::vector<Limb> limbs{Limb{}, Limb{}}; ///< By number: 0 is none, 1 the stem.
     /// What ties its leaves to their limb where they do not touch it (a mass of foliage over the
     /// end of its limb, leaves around it): lines not drawn, that only hold its cells together.

@@ -421,10 +421,22 @@ private:
         const float wide = (girth_ * 0.5F) + reach;
         stroke(-wide * 0.8F, shape_.depth * 0.15F, shape_.depth * 0.3F, wide * 0.8F,
                shape_.depth * 0.15F, shape_.depth * 0.3F, Matter::wood);
+        // (Sunk: its foot goes on down, as wide, for the ground of a slope to hide.)
+        shape_.sink = std::max(plant_.sink, 0.0F) * girth_;
+        if (shape_.sink > 0.0F) {
+            constexpr int layers = 4;
+            const float thick = (shape_.sink / layers) * 1.6F;
+            for (int layer = 0; layer < layers; layer += 1) {
+                const float y = shape_.sink * (static_cast<float>(layer) + 0.5F) / layers;
+                stroke(-wide, y, thick, wide, y, thick, Matter::wood);
+            }
+        }
         const std::uint32_t count = about(plant_.roots, 0.7F);
         for (std::uint32_t index = 0; index < count; index += 1U) {
             root(index % 2U == 0U ? -1.0F : 1.0F);
         }
+        // (Deeper only now: its roots, and all it grows after them, are those it had unsunk.)
+        shape_.depth = std::max(shape_.depth, shape_.sink * 1.5F);
     }
 
     /// One root on a side: out along the ground, then down into it, thinner as it goes.

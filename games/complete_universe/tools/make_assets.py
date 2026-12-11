@@ -3994,6 +3994,7 @@ TREE_POST = 0.8  # its trunk, as far as it stands (cellbody2d.Body.stands): this
 TREE_CRUMBS = 60  # a part of a tree cut off smaller than this many cells is gone
 TREE_CRUMBLE = 2  # ... and what a cut leaves hanging by a thread crumbles (cellbody2d.crumble)
 TREE_KICK = 450  # what is dug off a tree starts falling this fast away from him
+TREE_SINK = 1.4  # girths: how far the foot of a tree of his plane goes on into the ground
 TREE_HARD = 6  # wood narrower than this (units) gives as leaves do: only big limbs hit things
 # The green for each unit of weight taken from a tree (its wood weighs its area, its leaves a
 # quarter of theirs): about what a whole tree gave before (22).
@@ -4059,6 +4060,10 @@ def tree_prefab(kind, plane, name=None):
     seen = h * (1 - ROOT_SHARE)
     # (Only its big limbs are hard: its twigs and leaves give, ARBRES.md.)
     plant = {**plant_of(kind, seen * 0.95), "hard": TREE_HARD}
+    if plane == "front":
+        # (Its foot goes on into the ground, which hides it along its own line: on a slope, no
+        # level cut under the foot, Martin.)
+        plant["sink"] = TREE_SINK
     ink = look["ink"]
     return {"schema_version": 1, "name": name or f"tree_{kind}", "components": {
         "sprite2d.Sprite": {"atlas": "tree_tall", "layer": look["layer"], "red": ink[0],
@@ -4068,7 +4073,8 @@ def tree_prefab(kind, plane, name=None):
                             "piece": f"tree_piece_{plane}", "kick": TREE_KICK,
                             "post": round(plant["girth"] * TREE_POST, 1),
                             "away_from": "hero", "crumbs": TREE_CRUMBS,
-                            "crumble": TREE_CRUMBLE, "buried": plane == "front"},
+                            "crumble": TREE_CRUMBLE, "buried": plane == "front",
+                            **({"bury_in": [look["ground"]]} if plane == "front" else {})},
         # (One of his plane is drawn in front of the ground: its roots hidden, its foot near the
         # top of the ground.)
         "terrain2d.Settle": {"layers": [look["ground"]], "reach": 3000,

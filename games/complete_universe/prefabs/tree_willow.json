@@ -40,7 +40,8 @@
       "shade": 48,
       "foliage": 46,
       "rim": 60,
-      "hard": 6
+      "hard": 6,
+      "sink": 1.4
     },
     "cellbody2d.Body": {
       "cell": 2,
@@ -54,7 +55,10 @@
       "away_from": "hero",
       "crumbs": 60,
       "crumble": 2,
-      "buried": true
+      "buried": true,
+      "bury_in": [
+        "ground"
+      ]
     },
     "terrain2d.Settle": {
       "layers": [
