@@ -141,6 +141,11 @@ TEST_CASE("cellbody2d: dug through, what is above comes away as a piece; the stu
     CHECK(piece.columns == 12);
     CHECK(piece.left == -12.0F);
     CHECK(piece.kin == thing.to_link()); // (it knows the body it was cut from)
+    // (What came away was taken out of the stump's grid where it is: not made again.)
+    const cellbody2d::Grid& stays = cellbody2d::grids(app.world()).of.at(thing.to_link());
+    CHECK(!stays.node_cell.empty());
+    CHECK(stays.at(5, 0) == Cell::empty);
+    CHECK(stays.at(5, 21) == Cell::dense);
     // A piece spawned with its ticket takes those cells, its Position in their middle.
     cellbody2d::Body loose;
     loose.anchored = false;

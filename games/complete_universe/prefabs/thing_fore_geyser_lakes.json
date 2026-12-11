@@ -19,7 +19,7 @@
     "sprite2d.Sprite": {
       "atlas": "geyser",
       "width": 90.0,
-      "height": 250.0,
+      "height": 200.0,
       "layer": -58,
       "pivot_y": 1.0,
       "unlit": true,
@@ -50,10 +50,10 @@
         },
         "sprite2d.Sprite": {
           "atlas": "geyser_crater",
-          "width": 400,
-          "height": 380,
+          "width": 150,
+          "height": 150,
           "layer": -57,
-          "pivot_y": 0.0789,
+          "pivot_y": 0.04,
           "unlit": true,
           "red": 24,
           "green": 32,

@@ -2200,18 +2200,20 @@ def waterfall():
 
 GEYSER_CELL = (160, 384)
 GEYSER_FRAMES = 32
-# A geyser's crater, world units: a hill with its mouth at the top (Martin, 11 December 2026: it
-# was 720 by 520, too big) ...
-CRATER_SIZE = (400, 380)
-CRATER_MOUTH = 30  # ... the geyser's foot this far under its top (hidden behind its rims)
+# A geyser's crater, world units: a low mound with its mouth at the top, fading out under it
+# (Martin, 11 December 2026: a hill of 720 by 520, then 400 by 380, was far too big) ...
+CRATER_SIZE = (150, 150)
+CRATER_MOUND = 38  # ... the mound so high, from its mouth to its sides ...
+CRATER_FADE = 100  # ... and under it, its colour fading out over this (its foot never shows)
+CRATER_MOUTH = 6  # ... the geyser's foot this far under its top (hidden behind its rims)
 CRATER_DEPTH = 0.8  # its colour: so far from the look's mid plane to its near one (its plane is between)
 
 
 def geyser_crater():
-    """The crater a near geyser rises from: a hill, its top opened by a mouth between two rims
-    where the jet comes out, its slopes falling away far down, so that its foot never shows
-    however high the view goes over its plane (a crater alone, its bottom floated over the
-    ground). White: tinted."""
+    """The crater a near geyser rises from: a low mound, its top opened by a mouth between two
+    rims where the jet comes out; under it, its colour fades out, so that no foot shows however
+    high the view goes over its plane (a crater alone, its bottom floated over the ground).
+    White: tinted."""
     cw, ch = CRATER_SIZE
     w, h = 512, int(512 * ch / cw)
     scale = w / cw  # pixels to a world unit
@@ -2220,11 +2222,12 @@ def geyser_crater():
     rng = np.random.default_rng(97)
     u = (xs - w / 2) / scale  # world units from its middle
     rough = blur(rng.normal(0, 1, (1, w)), 6)[0] * 3.0 / scale
-    # Its slopes: gentle near the mouth, steeper further down (a hill, not a heap).
-    top = 16 + (ch - 16) * (np.abs(u) / (cw / 2)) ** 1.6 + rough
-    top = top + 10 * np.exp(-((u / 18) ** 2)) - 6 * np.exp(-(((np.abs(u) - 28) / 12) ** 2))
+    # Its slopes: gentle near the mouth, steeper further out (a mound, not a heap).
+    top = 5 + (CRATER_MOUND - 5) * (np.abs(u) / (cw / 2)) ** 1.6 + rough
+    top = top + 4 * np.exp(-((u / 9) ** 2)) - 3 * np.exp(-(((np.abs(u) - 13) / 6) ** 2))
     alpha = np.clip((ys / scale - top) * scale / 3.0, 0, 1)
-    alpha *= np.clip((cw / 2 - np.abs(u)) / 20, 0, 1)  # soft at its sides
+    alpha *= np.clip((cw / 2 - np.abs(u)) / 30, 0, 1)  # soft at its sides
+    alpha *= np.clip(1 - (ys / scale - CRATER_MOUND) / CRATER_FADE, 0, 1)  # fading out under it
     return to_image(np.dstack([np.full((h, w), 255.0)] * 3), alpha)
 
 
@@ -3182,19 +3185,16 @@ def sky_entity(coloured=False):
     ]
 
 
-def layer_entity(name, atlas, size, foot_y, parallax, layer, camera_y, alpha=255, lit=False,
-                 parallax_y=None):
+def layer_entity(name, atlas, size, foot_y, parallax, layer, camera_y, alpha=255, lit=False):
     """A band of scenery repeated along x, its bottom at foot_y as seen from a camera at
-    camera_y: farther planes (parallax below 1) move less, nearer ones (above 1) more
-    (parallax_y, up and down: parallax when not given)."""
-    parallax_y = parallax if parallax_y is None else parallax_y
+    camera_y: farther planes (parallax below 1) move less, nearer ones (above 1) more."""
     width, height = size
-    y = foot_y - height / 2 - camera_y * (1 - parallax_y)
+    y = foot_y - height / 2 - camera_y * (1 - parallax)
     sprite = {"atlas": atlas, "width": width, "height": height, "layer": layer, "alpha": alpha}
     if not lit:
         sprite["unlit"] = True
     return entity(name, 0, y, {"sprite2d.Sprite": sprite,
-                               "sprite2d.Parallax": {"x": parallax, "y": parallax_y,
+                               "sprite2d.Parallax": {"x": parallax, "y": parallax,
                                                      "repeat_x": True}})
 
 
@@ -3262,11 +3262,6 @@ def mix_colour(a, b, t):
 
 # The four planes of a look, far to near: (name, parallax, ground on Lueur's screen, how far into
 # the ink from the fog, blur).
-# Up and down, a look's planes follow only this share of their parallax: the ground of a planet
-# goes up and down by hundreds (his landing over a lake 600 higher), and planes that rose with
-# all of it went under the ground; like a horizon, they stay about at their level (Martin, 11
-# December 2026).
-LOOK_Y_SHARE = 0.25
 LOOK_DEPTHS = [("ridge", 0.12, 430, 0.12, 3.0), ("far", 0.3, 470, 0.35, 2.2),
                ("mid", 0.55, 510, 0.7, 1.2), ("near", 0.78, 548, 0.92, 0.5)]
 
@@ -3483,22 +3478,20 @@ def look_scenery(ground_y, biome):
         if name == "near":
             continue  # things on the ground itself (look_near_things)
         foot = ground_y + 200  # Lueur's planes end 40 under the view: 200 under his ground
-        parallax_y = parallax * LOOK_Y_SHARE
         made.append(layer_entity(f"look_{name}", f"{biome}_{name}", (LOOK_PLANE_W, LOOK_PLANE_H),
                                  foot, parallax, LOOK_LAYERS[name], camera_y,
-                                 lit=name == "near", parallax_y=parallax_y))
+                                 lit=name == "near"))
         # Under it, its colour all the way down: the camera down in the ground (a dig), no edge.
-        y = foot - camera_y * (1 - parallax_y) - 2
+        y = foot - camera_y * (1 - parallax) - 2
         made.append(entity(f"look_{name}_skirt", 0, y + 3000, {
             "sprite2d.Sprite": {"atlas": "plain", "width": 200000, "height": 6000,
                                 "layer": LOOK_LAYERS[name], "unlit": name != "near",
                                 "red": colour[0], "green": colour[1], "blue": colour[2]},
-            "sprite2d.Parallax": {"x": parallax, "y": parallax_y}}))
+            "sprite2d.Parallax": {"x": parallax, "y": parallax}}))
     for name, parallax, ground, (mr, mg, mb, ma) in look["mists"]:
         made.append(layer_entity(f"look_{name}", f"look_{name}", (LOOK_PLANE_W, 240),
                                  ground_y + (ground - LOOK_HERO_ON_SCREEN) + 120, parallax,
-                                 LOOK_LAYERS[name], camera_y, alpha=ma,
-                                 parallax_y=parallax * LOOK_Y_SHARE))
+                                 LOOK_LAYERS[name], camera_y, alpha=ma))
         made[-1]["components"]["sprite2d.Sprite"].update({"red": mr, "green": mg, "blue": mb})
     # Shafts of light through the trees, from the low light.
     for index, (x, angle, alpha) in enumerate([(-340, -28, 70), (-120, -24, 50), (120, -31, 40)]):
@@ -3764,7 +3757,7 @@ def scenery_planes(ground_y):
 THING_PLANES = {
     "far": (0.16, LOOK_LAYERS["far"] - 1, 40, 135, (600, 750), 700, 0.5),
     "mid": (0.4, LOOK_LAYERS["mid"] - 1, 40, 96, (200, 250), 260, 0.65),
-    "fore": (0.64, LOOK_LAYERS["rays"] + 6, -60, 78, (200, 250), 560, 0.4),
+    "fore": (0.64, LOOK_LAYERS["rays"] + 6, 10, 78, (200, 250), 560, 0.4),
     "near": (0.72, LAYERS["near"] + 10, 110, 56, (300, 375), 380, 0.5),
 }
 # What stands on them, by biome: (plane, kind, first frame, last frame, weight).
@@ -4318,7 +4311,7 @@ def thing_prefab(plane, kind, biome=None):
                               "t1": THING_FADE, "v1": 255},
             "sprite2d.Parallax": {"x": parallax, "y": parallax}}})
     elif kind == "geyser":
-        atlas, width, height = "geyser", w * 0.45, h * (1.0 if plane == "fore" else 1.35)
+        atlas, width, height = "geyser", w * 0.45, h * (0.8 if plane == "fore" else 1.35)
         colour = (200, 204, 212)
         components["sprite2d.SpriteAnimation"] = {"frame_count": GEYSER_FRAMES,
                                                   "ticks_per_frame": 5, "looping": True}
