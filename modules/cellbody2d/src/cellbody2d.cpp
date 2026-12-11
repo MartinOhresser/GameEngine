@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <numbers>
 #include <map>
+#include <queue>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -464,30 +465,79 @@ void moved(ecs::World& world, ecs::Entity entity, float dx, float dy) {
     }
 }
 
-/// Whether a dig left an anchored body whole: what was around the cells it took (in `box`) still
-/// holds together nearby, and it did not reach under the anchor. Then nothing came away, and the
-/// whole body need not be looked through.
-bool still_whole(const Grid& grid, const Nodes& nodes, const DugBox& box) {
+/// Whether the bit of an anchored body that node `from` is in holds to its foot: looked for down
+/// first (towards its foot), at most `budget` nodes in all. `mark` by node: 1 holds (found before),
+/// 2 looked at this time.
+bool reaches_foot(const Grid& grid, const Nodes& nodes, std::uint32_t from, int first_held,
+                  std::vector<char>& mark, int& budget) {
+    const auto& first = nodes.first();
+    const auto& group = nodes.group();
+    std::vector<std::uint32_t> looked{from};
+    std::priority_queue<std::pair<int, std::uint32_t>> next; // (row, node): the lowest first
+    next.emplace(nodes.cell[from] / grid.columns, from);
+    mark[from] = 2;
+    bool found = false;
+    while (!next.empty() && !found && budget > 0) {
+        const std::uint32_t n = next.top().second;
+        next.pop();
+        budget -= 1;
+        const int cell = nodes.cell[n];
+        const int column = cell % grid.columns;
+        const int row = cell / grid.columns;
+        if (row >= first_held) {
+            found = true;
+            break;
+        }
+        const auto visit = [&](int to) {
+            for (std::uint32_t m = first[static_cast<std::size_t>(to)];
+                 m < first[static_cast<std::size_t>(to) + 1U]; m += 1U) {
+                if (m == n || mark[m] == 2 || !hold(grid, group[n], cell, group[m], to)) {
+                    continue;
+                }
+                found = found || mark[m] == 1;
+                mark[m] = 2;
+                looked.push_back(m);
+                next.emplace(to / grid.columns, m);
+            }
+        };
+        visit(cell);
+        for (const auto& [dc, dr] : {std::pair{0, 1}, std::pair{1, 0}, std::pair{-1, 0},
+                                     std::pair{0, -1}}) {
+            const int c = column + dc;
+            const int r = row + dr;
+            if (c < 0 || r < 0 || c >= grid.columns || r >= grid.rows) {
+                continue;
+            }
+            const int to = (r * grid.columns) + c;
+            if (grid.cells[static_cast<std::size_t>(to)] != Cell::empty) {
+                visit(to);
+            }
+        }
+    }
+    for (const std::uint32_t n : looked) {
+        mark[n] = found ? 1 : 0;
+    }
+    return found;
+}
+
+/// Whether a dig left a body whole: what was around the cells it took (in `box`) still holds
+/// together nearby, or (anchored) each bit of it holds to its foot. Then nothing came away, and
+/// the whole body need not be looked through.
+bool still_whole(const Grid& grid, const Nodes& nodes, const DugBox& box, bool anchored) {
     constexpr int margin = 16; // cells: how far round the dig it may hold together
     const int first_held =
-        static_cast<int>(std::ceil(((grid.anchor - grid.top) / grid.cell) - 0.5F));
-    if (box.last_row + 1 >= first_held) {
-        return false;
-    }
+        anchored ? static_cast<int>(std::ceil(((grid.anchor - grid.top) / grid.cell) - 0.5F))
+                 : grid.rows;
     const int c0 = std::max(box.first_column - margin, 0);
     const int c1 = std::min(box.last_column + margin, grid.columns - 1);
     const int r0 = std::max(box.first_row - margin, 0);
     const int r1 = std::min(box.last_row + margin, grid.rows - 1);
-    const int width = c1 - c0 + 1;
-    const int height = r1 - r0 + 1;
-    if (width <= 0 || height <= 0) {
+    if (c1 < c0 || r1 < r0) {
         return true;
     }
-    // The nodes of the window, by their place in it.
     const auto& first = nodes.first();
     const auto& group = nodes.group();
-    std::map<std::uint32_t, char> seen; // node: reached
-    std::vector<std::uint32_t> edge;    // (the nodes next to what was taken)
+    std::vector<std::uint32_t> edge; // (the nodes next to what was taken)
     for (int row = std::max(box.first_row - 1, r0); row <= std::min(box.last_row + 1, r1); row += 1) {
         for (int column = std::max(box.first_column - 1, c0);
              column <= std::min(box.last_column + 1, c1); column += 1) {
@@ -504,38 +554,67 @@ bool still_whole(const Grid& grid, const Nodes& nodes, const DugBox& box) {
     if (edge.size() <= 1U) {
         return true;
     }
-    std::vector<std::uint32_t> stack{edge.front()};
-    seen[edge.front()] = 1;
-    while (!stack.empty()) {
-        const std::uint32_t n = stack.back();
-        stack.pop_back();
-        const int cell = nodes.cell[n];
-        const int column = cell % grid.columns;
-        const int row = cell / grid.columns;
-        const auto visit = [&](int to) {
-            for (std::uint32_t m = first[static_cast<std::size_t>(to)];
-                 m < first[static_cast<std::size_t>(to) + 1U]; m += 1U) {
-                if (m != n && !seen.contains(m) && hold(grid, group[n], cell, group[m], to)) {
-                    seen[m] = 1;
-                    stack.push_back(m);
+    // What of the edge holds together within the window: one bit of it, or (anchored) bits that
+    // each reach its foot (cells under its anchor hold) are whole.
+    std::vector<char> seen(group.size(), 0);
+    std::vector<std::uint32_t> stack;
+    std::vector<std::uint32_t> loose; // (a node of each bit that does not reach its foot nearby)
+    int bits = 0;
+    for (const std::uint32_t from : edge) {
+        if (seen[from] != 0) {
+            continue;
+        }
+        bits += 1;
+        bool held = false;
+        seen[from] = 1;
+        stack.push_back(from);
+        while (!stack.empty()) {
+            const std::uint32_t n = stack.back();
+            stack.pop_back();
+            const int cell = nodes.cell[n];
+            const int column = cell % grid.columns;
+            const int row = cell / grid.columns;
+            held = held || row >= first_held;
+            const auto visit = [&](int to) {
+                for (std::uint32_t m = first[static_cast<std::size_t>(to)];
+                     m < first[static_cast<std::size_t>(to) + 1U]; m += 1U) {
+                    if (m != n && seen[m] == 0 && hold(grid, group[n], cell, group[m], to)) {
+                        seen[m] = 1;
+                        stack.push_back(m);
+                    }
+                }
+            };
+            visit(cell);
+            for (const auto& [dc, dr] : {std::pair{1, 0}, std::pair{-1, 0}, std::pair{0, 1},
+                                         std::pair{0, -1}}) {
+                const int c = column + dc;
+                const int r = row + dr;
+                if (c < c0 || r < r0 || c > c1 || r > r1) {
+                    continue;
+                }
+                const int next = (r * grid.columns) + c;
+                if (grid.cells[static_cast<std::size_t>(next)] != Cell::empty) {
+                    visit(next);
                 }
             }
-        };
-        visit(cell);
-        for (const auto& [dc, dr] : {std::pair{1, 0}, std::pair{-1, 0}, std::pair{0, 1},
-                                     std::pair{0, -1}}) {
-            const int c = column + dc;
-            const int r = row + dr;
-            if (c < c0 || r < r0 || c > c1 || r > r1) {
-                continue;
-            }
-            const int next = (r * grid.columns) + c;
-            if (grid.cells[static_cast<std::size_t>(next)] != Cell::empty) {
-                visit(next);
-            }
+        }
+        if (!held) {
+            loose.push_back(from);
         }
     }
-    return std::ranges::all_of(edge, [&seen](std::uint32_t n) { return seen.contains(n); });
+    if (bits == 1 || (anchored && loose.empty())) {
+        return true;
+    }
+    if (!anchored) {
+        return false;
+    }
+    // Each bit that does not reach its foot nearby may further on, round the dig: looked for,
+    // as far as a little of the whole body (past that, the whole body is looked through).
+    std::vector<char> mark(group.size(), 0);
+    int budget = std::max(static_cast<int>(group.size() / 8U), 4096);
+    return std::ranges::all_of(loose, [&](std::uint32_t from) {
+        return reaches_foot(grid, nodes, from, first_held, mark, budget);
+    });
 }
 
 /// Splits a dug body: what still holds (or its biggest part) stays, the rest comes away.
@@ -544,7 +623,10 @@ void split(ecs::World& world, ecs::Entity entity, Body& body, Grid& grid, const 
     const float carver_x = box.carver_x;
     Nodes nodes;
     nodes_of(grid, nodes);
-    if (body.anchored && still_whole(grid, nodes, box)) {
+    // (Dug all away, or a piece left with only crumbs, it is gone: it is looked through.)
+    const std::uint32_t left = count_of(grid);
+    if (left > 0U && (body.anchored || left >= body.crumbs) &&
+        still_whole(grid, nodes, box, body.anchored)) {
         grid.changed += 1U;
         fit(world, entity, body, grid);
         return;

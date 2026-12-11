@@ -98,22 +98,39 @@ bool hide_in_ground(const ecs::World& world, std::uint64_t link, const Grid& gri
     };
     const int width = grid.columns * grid.detail;
     const int height = grid.rows * grid.detail;
-    // (Down each column of cells from where the ground may first be, as high over its anchor as
-    // it is half wide (a steep slope): from the first cell in the ground, nothing is drawn.)
+    // (Along its columns, the line of the ground followed from one to the next, from its anchor:
+    // up while in the ground, down while out of it, no higher than it is half wide over its
+    // anchor (a steep slope). From the first cell in the ground, nothing is drawn.)
     const float from = grid.anchor - (static_cast<float>(grid.columns) * grid.cell * 0.5F);
     const int first = std::max(static_cast<int>((from - grid.top) / grid.cell), 0);
+    const int anchor_row =
+        std::clamp(static_cast<int>((grid.anchor - grid.top) / grid.cell),
+                   std::min(first, grid.rows - 1), grid.rows - 1);
+    const auto ground_at = [&](float lx, int row) {
+        return in_ground(lx, grid.top + ((static_cast<float>(row) + 0.5F) * grid.cell));
+    };
+    if (grid.rows <= 0) {
+        return true;
+    }
+    int row = anchor_row;
     for (int column = 0; column < grid.columns; column += 1) {
         const float lx = grid.left + ((static_cast<float>(column) + 0.5F) * grid.cell);
-        for (int row = first; row < grid.rows; row += 1) {
-            if (!in_ground(lx, grid.top + ((static_cast<float>(row) + 0.5F) * grid.cell))) {
-                continue;
+        if (ground_at(lx, row)) {
+            while (row > first && ground_at(lx, row - 1)) {
+                row -= 1;
             }
-            for (int y = row * grid.detail; y < height; y += 1) {
-                for (int x = column * grid.detail; x < (column + 1) * grid.detail; x += 1) {
-                    out[static_cast<std::size_t>((y * width) + x)] = 0U;
-                }
+        } else {
+            while (row < grid.rows && !ground_at(lx, row)) {
+                row += 1;
             }
-            break;
+        }
+        for (int y = row * grid.detail; y < height; y += 1) {
+            for (int x = column * grid.detail; x < (column + 1) * grid.detail; x += 1) {
+                out[static_cast<std::size_t>((y * width) + x)] = 0U;
+            }
+        }
+        if (row >= grid.rows) {
+            row = anchor_row; // (no ground under this one: the next is looked for from its anchor)
         }
     }
     return true;

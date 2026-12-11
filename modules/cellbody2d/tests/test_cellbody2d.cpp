@@ -348,3 +348,43 @@ TEST_CASE("cellbody2d: a limb cut further out keeps its stub; without groups it 
     plain.run_frames(1);
     CHECK(plain_asked->empty());
 }
+
+TEST_CASE("cellbody2d: cut through near its foot, it still holds by a way far round; then not") {
+    const Requests asked = std::make_shared<std::vector<ge::app::SpawnRequest>>();
+    auto app = game(asked);
+    // An arch: two legs 40 cells tall, far apart, a beam across their tops; its foot on y 0.
+    cellbody2d::Grid arch;
+    arch.columns = 80;
+    arch.rows = 44;
+    arch.cell = 2.0F;
+    arch.left = -80.0F;
+    arch.top = -80.0F;
+    arch.anchor = 0.0F;
+    arch.cells.assign(80U * 44U, Cell::empty);
+    for (int row = 0; row < 44; row += 1) {
+        for (int column = 0; column < 80; column += 1) {
+            const bool leg = (column >= 4 && column < 8) || (column >= 72 && column < 76);
+            const bool beam = row < 4 && column >= 4 && column < 76;
+            if (leg || beam) {
+                arch.cells[static_cast<std::size_t>((row * 80) + column)] = Cell::dense;
+            }
+        }
+    }
+    cellbody2d::Body body;
+    body.piece = 3U;
+    const auto thing = body_at(app, body, 0.0F, 0.0F);
+    cellbody2d::give(app.world(), thing, arch);
+    const auto whole = app.world().get<cellbody2d::Body>(thing)->cells;
+    // Its left leg cut through 10 over its foot: it holds by the right one, nothing comes away.
+    const auto carver = carver_at(app, -68.0F, -10.0F, 4.5F);
+    app.run_frames(1);
+    CHECK(asked->empty());
+    const auto cut = app.world().get<cellbody2d::Body>(thing)->cells;
+    CHECK(cut < whole);
+    CHECK(cut > whole - 40U);
+    // Its right leg too: all over the cuts comes away.
+    app.world().get<transform2d::Position>(carver)->x = 68.0F;
+    app.run_frames(1);
+    CHECK(asked->size() == 1U);
+    CHECK(app.world().get<cellbody2d::Body>(thing)->cells < cut / 4U);
+}
