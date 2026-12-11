@@ -163,7 +163,7 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": -440.0
+          "y": -485.0
         },
         "sprite2d.Sprite": {
           "atlas": "caverns_ridge",
@@ -175,7 +175,7 @@
         },
         "sprite2d.Parallax": {
           "x": 0.12,
-          "y": 0.12,
+          "y": 0.03,
           "repeat_x": true
         },
         "tag.Tag": {
@@ -188,7 +188,7 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 3358.0
+          "y": 3313.0
         },
         "sprite2d.Sprite": {
           "atlas": "plain",
@@ -203,7 +203,7 @@
         },
         "sprite2d.Parallax": {
           "x": 0.12,
-          "y": 0.12
+          "y": 0.03
         },
         "tag.Tag": {
           "tag": "look_ridge_skirt"
@@ -215,7 +215,7 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": -350.0
+          "y": -462.5
         },
         "sprite2d.Sprite": {
           "atlas": "caverns_far",
@@ -227,7 +227,7 @@
         },
         "sprite2d.Parallax": {
           "x": 0.3,
-          "y": 0.3,
+          "y": 0.075,
           "repeat_x": true
         },
         "tag.Tag": {
@@ -240,7 +240,7 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 3448.0
+          "y": 3335.5
         },
         "sprite2d.Sprite": {
           "atlas": "plain",
@@ -255,7 +255,7 @@
         },
         "sprite2d.Parallax": {
           "x": 0.3,
-          "y": 0.3
+          "y": 0.075
         },
         "tag.Tag": {
           "tag": "look_far_skirt"
@@ -267,7 +267,7 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": -224.99999999999997
+          "y": -431.25
         },
         "sprite2d.Sprite": {
           "atlas": "caverns_mid",
@@ -279,7 +279,7 @@
         },
         "sprite2d.Parallax": {
           "x": 0.55,
-          "y": 0.55,
+          "y": 0.1375,
           "repeat_x": true
         },
         "tag.Tag": {
@@ -292,7 +292,7 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 3573.0
+          "y": 3366.75
         },
         "sprite2d.Sprite": {
           "atlas": "plain",
@@ -307,7 +307,7 @@
         },
         "sprite2d.Parallax": {
           "x": 0.55,
-          "y": 0.55
+          "y": 0.1375
         },
         "tag.Tag": {
           "tag": "look_mid_skirt"
@@ -319,7 +319,7 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 80.0
+          "y": 5.0
         },
         "sprite2d.Sprite": {
           "atlas": "look_mist_far",
@@ -334,7 +334,7 @@
         },
         "sprite2d.Parallax": {
           "x": 0.2,
-          "y": 0.2,
+          "y": 0.05,
           "repeat_x": true
         },
         "tag.Tag": {
@@ -347,7 +347,7 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 239.99999999999994
+          "y": 82.5
         },
         "sprite2d.Sprite": {
           "atlas": "look_mist_mid",
@@ -362,7 +362,7 @@
         },
         "sprite2d.Parallax": {
           "x": 0.42,
-          "y": 0.42,
+          "y": 0.105,
           "repeat_x": true
         },
         "tag.Tag": {
@@ -375,7 +375,7 @@
       "components": {
         "transform2d.Position": {
           "x": 0,
-          "y": 550.0
+          "y": 212.5
         },
         "sprite2d.Sprite": {
           "atlas": "look_mist_near",
@@ -390,7 +390,7 @@
         },
         "sprite2d.Parallax": {
           "x": 0.9,
-          "y": 0.9,
+          "y": 0.225,
           "repeat_x": true
         },
         "tag.Tag": {
@@ -10976,6 +10976,28 @@
           "v1": 2,
           "t2": 11,
           "v2": 1
+        }
+      }
+    },
+    {
+      "name": "planet_landed_watch_done",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_landed",
+          "source": "planet_landed_watch",
+          "field": "rules.Watch.fired",
+          "value": 1
+        }
+      }
+    },
+    {
+      "name": "planet_swims_watch_done",
+      "components": {
+        "rules.OnAction": {
+          "action": "planet_landed",
+          "source": "planet_swims_watch",
+          "field": "rules.Watch.fired",
+          "value": 1
         }
       }
     },
