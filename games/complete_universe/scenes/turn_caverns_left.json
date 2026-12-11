@@ -1400,6 +1400,80 @@
       }
     },
     {
+      "name": "planet_outposts",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "planet_outposts"
+        },
+        "scatter2d.Scatter": {
+          "target": "hero",
+          "cell": 7000,
+          "reach": 3200,
+          "forget": 4800,
+          "chance": 0.3,
+          "seed": 30,
+          "stable": true,
+          "exact": false,
+          "rows": 1,
+          "top": -984,
+          "flat": true
+        }
+      }
+    },
+    {
+      "name": "planet_outposts_seeded",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "planet_seed",
+          "target": "scatter2d.Scatter.seed",
+          "onto": "planet_outposts",
+          "low": 0,
+          "high": 999999,
+          "out_low": 9,
+          "out_high": 1000008,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "planet_outposts_0",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_outposts",
+          "prefab": "outpost_0",
+          "weight": 1,
+          "room": 1500
+        }
+      }
+    },
+    {
+      "name": "planet_outposts_1",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_outposts",
+          "prefab": "outpost_1",
+          "weight": 1,
+          "room": 1500
+        }
+      }
+    },
+    {
+      "name": "planet_outposts_2",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_outposts",
+          "prefab": "outpost_2",
+          "weight": 1,
+          "room": 1500
+        }
+      }
+    },
+    {
       "name": "planet_pools",
       "components": {
         "transform2d.Position": {
@@ -5108,7 +5182,8 @@
           "pull": 300,
           "pulls": [
             "rock",
-            "debris"
+            "debris",
+            "watcher"
           ],
           "inner": 1,
           "deferred": true
@@ -5318,7 +5393,8 @@
           "pull": 1500,
           "pulls": [
             "rock",
-            "debris"
+            "debris",
+            "watcher"
           ],
           "inner": 0.4,
           "wastes": true
@@ -11146,6 +11222,22 @@
       }
     },
     {
+      "name": "fragments_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "fragments",
+          "source": "fragments",
+          "field": "rules.Number.value",
+          "restore": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
       "name": "kit_follows_fragments",
       "components": {
         "bind.Bind": {
@@ -11487,6 +11579,127 @@
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
           "value": 323
+        }
+      }
+    },
+    {
+      "name": "panorama_combo",
+      "components": {
+        "loadout.Combo": {
+          "a": "black",
+          "b": "blue",
+          "result": "panorama",
+          "by_hands": true
+        }
+      }
+    },
+    {
+      "name": "panorama",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "panorama"
+        },
+        "transform2d.Disabled": {},
+        "loadout.Ability": {
+          "item": "panorama",
+          "kind": "blue",
+          "per_second": 0.4
+        }
+      }
+    },
+    {
+      "name": "panorama_used",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "panorama_used"
+        },
+        "rules.Number": {},
+        "bind.Bind": {
+          "source": "loadout.Ability.active",
+          "from": "panorama",
+          "target": "rules.Number.value",
+          "copy": true
+        }
+      }
+    },
+    {
+      "name": "panorama_on_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "panorama_used",
+          "own": false,
+          "field": "rules.Number.value",
+          "min": 1,
+          "max": 1000000000.0,
+          "action": "panorama_on",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "panorama_off_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "panorama_used",
+          "own": false,
+          "field": "rules.Number.value",
+          "max": 0,
+          "action": "panorama_off",
+          "inside": true
+        }
+      }
+    },
+    {
+      "name": "panorama_opens",
+      "components": {
+        "tween2d.Track": {
+          "field": "camera2d.Camera.zoom",
+          "onto": "camera",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 1.5,
+          "t1": 45,
+          "v1": 0.825,
+          "start": "panorama_on",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "panorama_closes",
+      "components": {
+        "tween2d.Track": {
+          "field": "camera2d.Camera.zoom",
+          "onto": "camera",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0.825,
+          "t1": 45,
+          "v1": 1.5,
+          "start": "panorama_off",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "dev_echo_given",
+      "components": {
+        "rules.OnAction": {
+          "action": "dev_colours",
+          "source": "blue",
+          "field": "reserve.Reserve.amount",
+          "value": 300,
+          "add": true
         }
       }
     },

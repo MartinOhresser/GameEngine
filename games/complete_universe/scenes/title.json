@@ -266,6 +266,22 @@
       }
     },
     {
+      "name": "fragments_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "fragments",
+          "source": "fragments",
+          "field": "rules.Number.value",
+          "restore": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
       "name": "load_enabled",
       "components": {
         "bind.Bind": {

@@ -66,6 +66,12 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.angle = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "distance") {
             component.distance = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "away") {
+            component.away = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "away_reach") {
+            component.away_reach = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "away_level") {
+            component.away_level = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -148,6 +154,15 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "distance") {
         return ::ge::app::Scalar{static_cast<double>(component->distance)};
+    }
+    if (field == "away") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->away)};
+    }
+    if (field == "away_reach") {
+        return ::ge::app::Scalar{static_cast<double>(component->away_reach)};
+    }
+    if (field == "away_level") {
+        return ::ge::app::Scalar{static_cast<bool>(component->away_level)};
     }
     return std::nullopt;
 }
@@ -255,10 +270,22 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->distance = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "away") {
+        component->away = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "away_reach") {
+        component->away_reach = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "away_level") {
+        component->away_level = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 24> component_0_fields{{{"target", "u32", "tag", false}, {"owner", "bool", "", false}, {"offset_x", "f32", "", false}, {"offset_y", "f32", "", false}, {"stiffness", "f32", "", false}, {"turn", "bool", "", false}, {"wave_x", "f32", "", false}, {"wave_y", "f32", "", false}, {"wave_period", "f32", "", false}, {"ahead", "f32", "", false}, {"side", "i32", "", false}, {"time", "f32", "", false}, {"speed", "f32", "", false}, {"dir_x", "f32", "", false}, {"dir_y", "f32", "", false}, {"way_x", "u32", "action", false}, {"way_y", "u32", "action", false}, {"way_turn", "f32", "", false}, {"turned", "bool", "", false}, {"point", "u32", "point", false}, {"toward", "u32", "tag", false}, {"nearest", "bool", "", false}, {"angle", "f32", "", false}, {"distance", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 27> component_0_fields{{{"target", "u32", "tag", false}, {"owner", "bool", "", false}, {"offset_x", "f32", "", false}, {"offset_y", "f32", "", false}, {"stiffness", "f32", "", false}, {"turn", "bool", "", false}, {"wave_x", "f32", "", false}, {"wave_y", "f32", "", false}, {"wave_period", "f32", "", false}, {"ahead", "f32", "", false}, {"side", "i32", "", false}, {"time", "f32", "", false}, {"speed", "f32", "", false}, {"dir_x", "f32", "", false}, {"dir_y", "f32", "", false}, {"way_x", "u32", "action", false}, {"way_y", "u32", "action", false}, {"way_turn", "f32", "", false}, {"turned", "bool", "", false}, {"point", "u32", "point", false}, {"toward", "u32", "tag", false}, {"nearest", "bool", "", false}, {"angle", "f32", "", false}, {"distance", "f32", "", false}, {"away", "u32", "tag", false}, {"away_reach", "f32", "", false}, {"away_level", "bool", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Follow", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
 

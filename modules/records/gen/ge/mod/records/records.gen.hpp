@@ -11,7 +11,7 @@
 
 namespace ge::mod::records {
 
-/// Follows the number field (written "module.Component.field", as for a Bind) of the entity tagged source, as long as that entity exists. last is the latest value seen: it stays when the source is gone, so a game over screen can show the score of the game that just ended. best is the highest value ever seen; it starts from what was saved under key (a name of the game's "record" list) on the first tick, and is saved again each time it grows. Give the entity a scene_switch.Persistent to keep it from scene to scene, and a tag.Tag so that a Bind can show best and last. Saved values are whole numbers; the save is kept by the program that plays the game (geplay writes it to the player's application-data folder; a scenario starts empty).
+/// Follows the number field (written "module.Component.field", as for a Bind) of the entity tagged source, as long as that entity exists. last is the latest value seen: it stays when the source is gone, so a game over screen can show the score of the game that just ended. best is the highest value ever seen; it starts from what was saved under key (a name of the game's "record" list) on the first tick, and is saved again each time it grows. Give the entity a scene_switch.Persistent to keep it from scene to scene, and a tag.Tag so that a Bind can show best and last. With restore, a best loaded from the save is written back into the source's field on the first tick, when it is above what the field holds (a stock kept between two runs: what was won is given back). The forget action (none when left out) forgets it: best and the saved value go back to 0 (a New game button, a reset of the scores). Saved values are whole numbers; the save is kept by the program that plays the game (geplay writes it to the player's application-data folder; a scenario starts empty).
 struct Record {
     std::uint32_t key = 0U;
     std::uint32_t source = 0U;
@@ -19,6 +19,8 @@ struct Record {
     std::int32_t best = 0;
     std::int32_t last = 0;
     bool loaded = false;
+    bool restore = false;
+    std::uint32_t forget = 4294967295U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(key);
@@ -27,6 +29,8 @@ struct Record {
         hasher.add(best);
         hasher.add(last);
         hasher.add(loaded);
+        hasher.add(restore);
+        hasher.add(forget);
     }
 
     [[nodiscard]] friend bool operator==(const Record&, const Record&) = default;

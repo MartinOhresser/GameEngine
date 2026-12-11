@@ -829,7 +829,7 @@ def hero_curled():
 # The powers (GDD §6), in the order of the game's power list; the last ones are what two hands make
 # together. A hand that uses its power glows in its colour (GDD §3).
 POWERS = ["black", "white", "blue", "green", "red", "yellow", "orange", "violet", "pink",
-          "harvest"]
+          "harvest", "panorama"]
 POWER_COLOURS = {"black": (14, 14, 16), "white": (240, 240, 236), "blue": (70, 130, 230),
                  "green": (80, 190, 110), "red": (220, 60, 50), "yellow": (240, 210, 80),
                  "orange": (240, 140, 50), "violet": (150, 90, 210), "pink": (240, 130, 190)}
@@ -2795,7 +2795,7 @@ def powers(harvest_locked=False):
         "loadout.Ability": {"item": "black", "kind": "matter", "per_use": 0.5},
         "aim2d.Aim": {"from": "hero", "range": 240},
         "attractor2d.Attractor": {"start_radius": 12, "grow": 45, "max_radius": 90,
-                                  "shrink": 260, "pull": 1500, "pulls": ["rock", "debris"],
+                                  "shrink": 260, "pull": 1500, "pulls": ["rock", "debris", "watcher"],
                                   "inner": HEART, "wastes": True},
         # Matter a second for each unit of radius: about a unit a second at full size.
         "reserve.Drain": {"kind": "matter", "field": "attractor2d.Attractor.radius",
@@ -2836,7 +2836,7 @@ def powers(harvest_locked=False):
         "loadout.Ability": {"item": "harvest"},
         "aim2d.Aim": {"from": "hero", "range": 240},
         "attractor2d.Attractor": {"start_radius": 14, "grow": 40, "max_radius": 80,
-                                  "shrink": 300, "pull": 300, "pulls": ["rock", "debris"], "inner": 1,
+                                  "shrink": 300, "pull": 300, "pulls": ["rock", "debris", "watcher"], "inner": 1,
                                   "deferred": True},
         "reserve.Drain": {"kind": "matter", "per_second": 0.1,
                           "field": "attractor2d.Attractor.radius", "per_unit": 0.004},
@@ -4262,6 +4262,7 @@ def ground_things(biome):
                  seeded(field, offset),
                  choice(f"{field}_choice", field, prefab, 1,
                         room=MINE_LENGTH if prefab == "mine" else 200)]
+    made += outposts(biome)
     # (The blue ore of the rare biome is in its ground and on the sides of its caves.)
     return made
 
@@ -4792,6 +4793,7 @@ def title():
         # The progress: Continue is there only when a game was started; New game forgets it.
         entity("keeper", 0, 0, {"tag.Tag": {"tag": "keeper"}, "phase.Keep": {
             "key": "progress", "forget": "new_game"}}),
+        *fragments_saved(),
         bind("load_enabled", "keeper", "phase.Keep.saved", "ui.Button.enabled", 0, 1, 0, 1, 1,
              onto="title_load_game"),
         bind("load_dimmed", "keeper", "phase.Keep.saved", "text2d.Text.alpha", 0, 1, 90, 240,
@@ -6646,7 +6648,8 @@ def space(first=True):
     (the voyage, back from a planet, D41): another place, nothing set by hand; he flies again."""
     made = (space_kit() + space_drifts() + space_pull() + space_field(first) + flies_again(first) +
             (wandering_holes() + blue_call() + first_planet() if first else blue_called()) +
-            observatory_door() + fragments_holder() + colours_unlocked() + blue_power() +
+            observatory_door() + fragments_holder() + colours_unlocked() + blue_power(zoom=SPACE_ZOOM) +
+            blue_universe() +
             debris(first) +
             asteroid_rules() + planet_entry())
     # On a round world, a point to start again from: each time he lands.
@@ -7194,7 +7197,16 @@ def fragments_holder():
     """The fragments he has (a bit for each power his hands may hold): kept from scene to scene;
     played on its own, a scene starts with the Black and the White."""
     return [entity(FRAGMENTS_TAG, 0, 0, {"tag.Tag": {"tag": FRAGMENTS_TAG},
-                                         "rules.Number": {"value": START_POWERS}})]
+                                         "rules.Number": {"value": START_POWERS}})] + \
+        fragments_saved()
+
+
+def fragments_saved():
+    """The fragments are saved as he gets them, and given back when the game is played again
+    (records restore); New game forgets them (on the title, where they are not)."""
+    return [entity("fragments_saved", 0, 0, {"records.Record": {
+        "key": "fragments", "source": FRAGMENTS_TAG, "field": "rules.Number.value",
+        "restore": True, "forget": "new_game"}})]
 
 
 def colours_unlocked():
@@ -7249,6 +7261,41 @@ def palettes():
     return made
 
 
+BLUE_SKY = 170  # the alpha of the blue veil of space, once the Blue is his
+COLD_STARS = (196, 220, 255)  # the sky's tint then: cold stars
+
+
+def blue_universe():
+    """The Blue comes back to space (fiche Bleu: "étoiles froides et nébuleuses bleutées"): once
+    its fragment is his, a blue veil over the sky and colder stars fade in (at once in a scene
+    that begins with it his)."""
+    ease = 0.01
+    made = [entity("goal_blue", 0, 0, {
+                "tag.Tag": {"tag": "goal_blue"},
+                "bind.Bind": {"source": "rules.Number.value", "from": FRAGMENTS_TAG,
+                              "target": "transform2d.Position.x", "mask": power_bits("blue"),
+                              "low": 0, "high": 1, "out_low": 0, "out_high": COLOUR_SCALE}}),
+            entity("blue_shown", 0, 0, {
+                "tag.Tag": {"tag": "blue_shown"},
+                "follow2d.Follow": {"target": "goal_blue", "stiffness": ease}}),
+            track("blue_shown_at_once", "blue_shown", "follow2d.Follow.stiffness",
+                  [(0, 1), (3, 1), (4, ease)], smooth=False, let_go=True),
+            entity("blue_veil", 0, 0, {
+                "tag.Tag": {"tag": "blue_veil"},
+                "sprite2d.Sprite": {"atlas": "veil_colour", "width": 1600 * 1.7,
+                                    "height": 900 * 1.7, "layer": LAYERS["sky"] + 6,
+                                    "unlit": True, "alpha": 0, "red": 120, "green": 170,
+                                    "blue": 255, "additive": True},
+                "sprite2d.Parallax": {"x": 0.05, "y": 0.05},
+                "bind.Bind": {"source": "transform2d.Position.x", "from": "blue_shown",
+                              "target": "sprite2d.Sprite.alpha", "low": 0,
+                              "high": COLOUR_SCALE, "out_low": 0, "out_high": BLUE_SKY}})]
+    for channel, cold in zip(("red", "green"), COLD_STARS):
+        made.append(bind(f"stars_cold_{channel}", "blue_shown", "transform2d.Position.x",
+                         f"sprite2d.Sprite.{channel}", 0, COLOUR_SCALE, 255, cold, 1, onto="sky"))
+    return made
+
+
 # The colours of each kind of tree (ARBRES.md: Ori): wood, leaves, what glows.
 TREE_WOOD = (112, 84, 62)
 TREE_LEAF = (78, 150, 70)
@@ -7284,7 +7331,238 @@ def tree_colours(kind, ink):
     return made
 
 
-def blue_power(lent=False):
+# ---------------------------------------------------------------------------------------------
+# The Watchers (fiche Bleu: "les Veilleurs, qui vivent dans des observatoires et fuient le
+# personnage"; ROADMAP, phase 4.6): the first civilisation, and what all of them share. Their
+# outposts lie under the ground of some planets, made of rooms laid by hand and chosen at random
+# (GDD: "pièces faites main, placées et agencées au hasard"): steps down, a hall, the heart. Pale
+# beings float in them and keep clear of him; at the heart, a fresco, which only the Yellow's
+# light will show (GDD §11). He may leave them in peace, or take them: the harvest gives their
+# Echo, a black hole swallows them for nothing (GDD: "les détruire ou les laisser en paix").
+
+WATCHER = 96  # the picture of a watcher
+FRESCO = (640, 300)  # the picture of a fresco
+OUTPOSTS = {"plain": (7000, 0.3), "highlands": (7000, 0.35), "forest": (7000, 0.3),
+            "veins": (4200, 0.6), "shore": (7000, 0.25), "caverns": (7000, 0.3)}
+OUTPOST_KINDS = 3  # outposts laid out differently
+WATCHER_FEAR = 320  # they keep this far from him
+WATCHER_ECHO = 12  # what one gives to the harvest
+WATCHER_SIZE = (44, 60)
+WATCHER_LIGHT = (176, 200, 255)
+
+
+def watcher_picture():
+    """A watcher: a pale drop of light, one great eye ringed (grey: a colour not his yet)."""
+    size = WATCHER
+    y, x = np.mgrid[0:size, 0:size].astype(np.float64)
+    u = (x - size / 2 + 0.5) / (size * 0.3)
+    v = (y - size * 0.55) / (size * 0.4)
+    # (A drop: narrower toward its top.)
+    body = np.hypot(u * (1 + np.clip(-v, 0, 1) * 0.6), v)
+    alpha = np.clip((1 - body) / 0.12, 0, 1)
+    glow = np.clip(1 - np.hypot(u, v) / 1.6, 0, 1) ** 2 * 0.6
+    eye = np.hypot(x - size / 2 + 0.5, y - size * 0.47) / (size * 0.13)
+    ring = np.exp(-((eye - 1) / 0.18) ** 2)
+    pupil = np.clip((0.55 - eye) / 0.12, 0, 1)
+    shade = 0.78 + 0.22 * np.clip(-v, 0, 1)
+    tone = np.clip(255 * shade * (1 - pupil * 0.9) - ring * 70, 0, 255)
+    rgb = np.dstack([tone * 0.95, tone * 0.97, tone])
+    return to_image(rgb, np.clip(np.maximum(alpha, glow), 0, 1))
+
+
+def fresco_picture():
+    """A fresco: worn lines carved in a slab of dark stone (a world, beings in a row under it,
+    rays). Unreadable (GDD: the Yellow shows it, it does not explain it)."""
+    width, height = FRESCO
+    big = Image.new("L", (width * 2, height * 2), 0)
+    draw = ImageDraw.Draw(big)
+    scale = 2
+    # The world, its rays.
+    cx, cy, r = width * 0.5 * scale, height * 0.36 * scale, 60 * scale
+    draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=255, width=5 * scale)
+    draw.ellipse([cx - r * 0.55, cy - r * 0.55, cx + r * 0.55, cy + r * 0.55], outline=200,
+                 width=3 * scale)
+    for index in range(14):
+        angle = index * math.pi / 7
+        inner, outer = r * 1.25, r * (1.7 if index % 2 else 2.1)
+        draw.line([cx + math.cos(angle) * inner, cy + math.sin(angle) * inner,
+                   cx + math.cos(angle) * outer, cy + math.sin(angle) * outer],
+                  fill=220, width=3 * scale)
+    # The beings, in a row, their eyes turned to it.
+    for index in range(7):
+        bx = (70 + index * 83) * scale
+        by = height * 0.82 * scale
+        draw.ellipse([bx - 16 * scale, by - 34 * scale, bx + 16 * scale, by + 20 * scale],
+                     outline=230, width=3 * scale)
+        draw.ellipse([bx - 6 * scale, by - 16 * scale, bx + 6 * scale, by - 4 * scale],
+                     fill=230)
+    # A frame of marks.
+    for index in range(40):
+        mx = (12 + index * 15.5) * scale
+        draw.line([mx, 10 * scale, mx + 6 * scale, 22 * scale], fill=180, width=2 * scale)
+        draw.line([mx, (height - 22) * scale, mx + 6 * scale, (height - 10) * scale], fill=180,
+                  width=2 * scale)
+    lines = np.asarray(big.resize((width, height), Image.LANCZOS), dtype=np.float64) / 255
+    rng = np.random.default_rng(77)
+    wear = np.asarray(Image.fromarray((rng.random((height // 8, width // 8)) * 255)
+                                      .astype(np.uint8)).resize((width, height), Image.BICUBIC),
+                      dtype=np.float64) / 255
+    lines *= np.clip(wear * 1.6, 0.25, 1)
+    y, x = np.mgrid[0:height, 0:width].astype(np.float64)
+    edge = np.minimum.reduce([x, y, width - 1 - x, height - 1 - y]) / 18
+    alpha = np.clip(edge, 0, 1) * 0.92
+    stone = 52 + wear * 22
+    tone = stone + lines * 150
+    rgb = np.dstack([tone * 1.0, tone * 0.96, tone * 0.88])
+    return to_image(rgb, alpha)
+
+
+def outpost_prefab(index):
+    """An outpost of the Watchers (prefab): its mark at the surface, steps down into the ground,
+    a hall where they float, and its heart, a step lower, with a fresco. Each piece is carved in
+    the ground under the land where it is (terrain2d.Settle, as the mines); the rooms of each
+    kind of outpost are drawn from its own seed."""
+    rng = np.random.default_rng(90 + index)
+
+    def carved(x, floor, height, width):
+        return {"components": {
+            "transform2d.Position": {"x": x, "y": 0},
+            "terrain2d.Shape": {"width": width, "height": height, "fill": False,
+                                "layers": ["ground"], "lasting": True},
+            "terrain2d.Settle": {"layers": ["ground"], "reach": 3000,
+                                 "offset_y": round(floor - height / 2, 1)}}}
+
+    def settled(x, depth, components):
+        return {"components": {"transform2d.Position": {"x": x, "y": 0},
+                               "terrain2d.Settle": {"layers": ["ground"], "reach": 3000,
+                                                    "offset_y": depth},
+                               **components}}
+
+    def light(radius, intensity):
+        return {"light2d.Light": {"radius": radius, "red": WATCHER_LIGHT[0],
+                                  "green": WATCHER_LIGHT[1], "blue": WATCHER_LIGHT[2],
+                                  "intensity": intensity, "flicker": 0.08,
+                                  "flicker_speed": 0.6}}
+
+    parts = []
+    # Steps down, each a little lower (he can climb back: less than a jump each).
+    steps = int(rng.integers(5, 8))
+    for step in range(steps):
+        parts.append(carved(130 + step * 60, 70 + step * 42, 160, 84))
+    floor = 70 + (steps - 1) * 42 + 20
+    start = 130 + steps * 60
+    hall = int(rng.integers(5, 8)) * 100
+    for x in range(start, start + hall, 90):
+        parts.append(carved(x, floor, round(float(rng.uniform(220, 280))), 100))
+    heart_x = start + hall + 110
+    parts.append(carved(heart_x, floor + 50, 280, 280))
+    # Their lights, and the fresco at the heart (the Yellow shows it: GDD §11).
+    for x in range(start + 100, start + hall, 300):
+        parts.append(settled(x, floor - 170, light(300, 0.55)))
+    fresco = settled(heart_x, floor + 50 - 140, {
+        "sprite2d.Sprite": {"atlas": "fresco", "width": 220, "height": 103,
+                            "layer": LAYERS["ground"] - 1, "alpha": 40},
+        **light(220, 0.3),
+        "bind.Bind": {"source": "rules.Number.value", "from": FRAGMENTS_TAG,
+                      "target": "sprite2d.Sprite.alpha", "mask": power_bits("yellow"),
+                      "low": 0, "high": 1, "out_low": 40, "out_high": 255}})
+    fresco["name"] = "fresco"
+    parts.append(fresco)
+    # The Watchers, floating in the hall: each keeps to its place, and clear of him.
+    for number in range(int(rng.integers(3, 5))):
+        x = start + 80 + number * (hall - 160) / 3
+        parts.append({"name": f"watcher_{number}", "components": {
+            "transform2d.Position": {"x": round(x, 1), "y": floor - 120},
+            "transform2d.Velocity": {},
+            "sprite2d.Sprite": {"atlas": "watcher", "width": WATCHER_SIZE[0],
+                                "height": WATCHER_SIZE[1], "layer": LAYERS["hero"] - 1,
+                                "unlit": True},
+            "light2d.Light": {"radius": 140, "red": WATCHER_LIGHT[0],
+                              "green": WATCHER_LIGHT[1], "blue": WATCHER_LIGHT[2],
+                              "intensity": 0.5},
+            "follow2d.Follow": {"owner": True, "offset_x": round(x, 1),
+                                "offset_y": floor - 120, "stiffness": 0.08,
+                                "wave_x": round(float(rng.uniform(20, 50)), 1),
+                                "wave_y": round(float(rng.uniform(8, 20)), 1),
+                                "wave_period": round(float(rng.uniform(4, 7)), 2),
+                                "away": "hero", "away_reach": WATCHER_FEAR, "away_level": True},
+            "collision2d.Collider": {"width": 30, "height": 44, "layer": ["watcher"],
+                                     "mask": []},
+            "attractor2d.Absorbable": {"mass": 4},
+            "reserve.Yield": {"kind": "blue", "amount": WATCHER_ECHO}}})
+    return {"schema_version": 1, "name": f"outpost_{index}", "components": {
+        "sprite2d.Sprite": {"atlas": "prop_ruin", "width": 150, "height": 190,
+                            "layer": LAYERS["ground"] - 2, "pivot_y": 1.0, "red": 150,
+                            "green": 156, "blue": 170},
+        **light(220, 0.45),
+        "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": 10,
+                             "keep": True},
+        "scatter2d.Placed": {"room": heart_x + 300}},
+        "parts": parts}
+
+
+PREFAB_LIST += [outpost_prefab(index) for index in range(OUTPOST_KINDS)]
+
+
+def outposts(biome):
+    """The outposts of a biome (OUTPOSTS): a field of their own on its ground."""
+    if biome not in OUTPOSTS:
+        return []
+    cell, chance = OUTPOSTS[biome]
+    return [field_of("planet_outposts", cell, GROUND_REACH, GROUND_FORGET, chance,
+                     PLANET_SEED + 9, 1, SURFACE_SEARCH, flat=True),
+            seeded("planet_outposts", 9)] + [
+        choice(f"planet_outposts_{index}", "planet_outposts", f"outpost_{index}", 1, room=1500)
+        for index in range(OUTPOST_KINDS)]
+
+
+def sandbox_watchers():
+    """The test ground with an outpost of the Watchers past him."""
+    made = sandbox_scene()
+    for one in made:  # (deeper: the outpost goes 450 under it)
+        if one.get("name") == "ground":
+            one["components"]["terrain2d.Terrain"]["rows"] = int((GROUND_Y + 700) // TERRAIN_CELL)
+    return made + fragments_holder() + [
+        {"name": "test_outpost", "prefab": "outpost_0", "components": {
+            "transform2d.Position": {"x": 700, "y": GROUND_Y}}}]
+
+
+PANORAMA = 0.55  # the share of the zoom the panorama goes back to
+PANORAMA_TICKS = 45  # ... in this long
+PANORAMA_COST = 0.4  # its Echo a second
+
+
+def panorama(zoom):
+    """A fusion of the Blue (fiche Bleu: Noir + Bleu, "vue panoramique"): both hands, the Black
+    and the Blue, used together, and the camera goes far back (the view of a lens) while they
+    are held. It costs Echo."""
+    wide = round(zoom * PANORAMA, 3)
+    return [
+        {"name": "panorama_combo", "components": {"loadout.Combo": {
+            "a": "black", "b": "blue", "result": "panorama", "by_hands": True}}},
+        entity("panorama", 0, 0, {
+            "tag.Tag": {"tag": "panorama"},
+            "transform2d.Disabled": {},
+            "loadout.Ability": {"item": "panorama", "kind": "blue",
+                                "per_second": PANORAMA_COST}}),
+        # (Whether it is used, on an entity never Disabled: the ability's own is, at rest.)
+        entity("panorama_used", 0, 0, {
+            "tag.Tag": {"tag": "panorama_used"}, "rules.Number": {},
+            "bind.Bind": {"source": "loadout.Ability.active", "from": "panorama",
+                          "target": "rules.Number.value", "copy": True}}),
+        raw_watch("panorama_on_watch", "panorama_used", "rules.Number.value", "panorama_on",
+                  low=1),
+        # (At rest from the start: it closes only once it has opened.)
+        {"name": "panorama_off_watch", "components": {"rules.Watch": {
+            "source": "panorama_used", "own": False, "field": "rules.Number.value",
+            "max": 0, "action": "panorama_off", "inside": True}}},
+        track("panorama_opens", "camera", "camera2d.Camera.zoom",
+              [(0, zoom), (PANORAMA_TICKS, wide)], start="panorama_on", let_go=True),
+        track("panorama_closes", "camera", "camera2d.Camera.zoom",
+              [(0, wide), (PANORAMA_TICKS, zoom)], start="panorama_off", let_go=True)]
+
+
+def blue_power(lent=False, zoom=ZOOM):
     """The Blue (fiche Bleu, Perception): while a hand uses it, blue particles fly from his hand
     toward the nearest thing of the colour the other hand holds (its deposits: matter for the
     Black, carbon for the White, Echo for the Blue). It costs Echo, a little a second. They give
@@ -7333,6 +7611,10 @@ def blue_power(lent=False):
                         TAGS.index(tag)),
                      on(f"seeks_{tag}_lit", f"seek_{item}", "blue_needle_light",
                         "follow2d.Follow.toward", TAGS.index(tag))]
+        made += panorama(zoom)
+        # (A test: F11 gives Echo too, to try the Blue and its fusions.)
+        made.append(on("dev_echo_given", "dev_colours", "blue", "reserve.Reserve.amount", 300,
+                       add=True))
     # The fragment on his chest (GDD §3: each one is added to his torso).
     made += [entity("chest_blue", 0, 0, {
                  "tag.Tag": {"tag": "chest_blue"},
@@ -7697,7 +7979,7 @@ def observatory_door():
 
 
 LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
-               "turn", "planet_bare", "wood", "wood_back", "structure", "debris"]
+               "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -7848,18 +8130,18 @@ ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "sta
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
 ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "beam",
-                                                     "tree_tall"]
+                                                     "tree_tall", "watcher", "fresco"]
 # The Blue, its Observatory and its fragment.
 ACTIONS += ["colours_open", "seek_black", "seek_white", "seek_blue", "seek_green", "perceives",
             "shards_found", "fragment_taken", "blue_owned", "observatory_nears",
-            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours"]
+            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours", "panorama_on", "panorama_off"]
 TAGS += ["blue_sense", "blue_needle", "blue_needle_light", "chest_blue", *SEEK_TAGS,
          "sight", *[f"phantom_{index}" for index in range(len(OBS_PLATFORMS))], "shards",
          *[f"shard_mark_{index}" for index in range(len(OBS_SHARDS))], "heart",
          "fragment_blue", "blue_name", "blue_line", "fall_dark",
          *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
          "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field",
-         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow"]
+         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -7876,7 +8158,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -8802,7 +9084,7 @@ PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
                 "observatory_heart"] +
                PLANET_SCENES +
-               ["sandbox", "sandbox_low", "sandbox_trees"])
+               ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers"])
 
 
 def write_manifest():
@@ -8820,7 +9102,7 @@ def write_manifest():
             "follow2d", "attractor2d", "sketch2d", "area2d", "toggle", "rules", "checkpoint",
             "spawner2d", "bounds2d", "tween2d", "phase", "text2d", "particles2d",
             "scene_switch", "ui", "host", "settings", "sound", "pickup", "scatter2d", "cellbody2d",
-            "plant2d", "rigid2d", "wind2d"],
+            "plant2d", "rigid2d", "wind2d", "records"],
         "lists": {
             "action": ACTIONS,
             "layer": LAYER_NAMES,
@@ -8833,7 +9115,7 @@ def write_manifest():
             "menu": ["title", "pause", "options", "controls"],
             "setting": [key for key, *_ in OPTIONS],
             "runtime_list": ["display_sizes", "keys"],
-            "record": ["progress"],
+            "record": ["progress", "fragments"],
             "sound": SOUNDS,
         },
         "simulation": {"tick_rate": 60, "seed": 11},
@@ -9163,6 +9445,7 @@ def write_scenes():
     write_scene("sandbox", sandbox_scene())
     write_scene("sandbox_low", sandbox_scene(matter=20, carbon=8))
     write_scene("sandbox_trees", sandbox_trees())
+    write_scene("sandbox_watchers", sandbox_watchers())
     write_scene("tutorial", tutorial() + fragments_holder() + dev_jumps())
     write_scene("space", space() + dev_jumps())
     write_scene("voyage", space(first=False) + dev_jumps())
@@ -9180,6 +9463,8 @@ def write_scenes():
 
 
 def write_pictures():
+    save(watcher_picture(), "watcher")
+    save(fresco_picture(), "fresco")
     save(hero_sheet(), "hero", cell=(CELL_PX, CELL_PX), extra={"points": hero_points()})
     save(hero_curled(), "hero_curled")
     save(sky(), "sky")
@@ -9368,6 +9653,9 @@ def main():
         slice_bake()
         return
     only_scenes = "--scenes" in sys.argv
+    if "--watchers-art" in sys.argv:  # only the pictures of the Watchers (then the rest)
+        save(watcher_picture(), "watcher")
+        save(fresco_picture(), "fresco")
     if not only_scenes:
         write_pictures()
     write_manifest()

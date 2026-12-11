@@ -1204,6 +1204,17 @@
                   },
                   "distance": {
                     "type": "number"
+                  },
+                  "away": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "away_reach": {
+                    "type": "number"
+                  },
+                  "away_level": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -3286,6 +3297,14 @@
                   },
                   "loaded": {
                     "type": "boolean"
+                  },
+                  "restore": {
+                    "type": "boolean"
+                  },
+                  "forget": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false

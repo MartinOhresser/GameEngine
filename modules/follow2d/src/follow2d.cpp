@@ -196,6 +196,44 @@ void offset_of(const ecs::World& world, ecs::Entity target, Follow& follow, floa
     }
 }
 
+/// Moves the place it goes to out of the reach of the nearest entity it keeps clear of (away),
+/// on its own side.
+void keep_clear(ecs::World& world, const Follow& follow, const transform2d::Position& position,
+                float& aim_x, float& aim_y) {
+    if (follow.away == no_action || follow.away_reach <= 0.0F) {
+        return;
+    }
+    const ecs::Entity threat = nearest_to(world, follow.away, position.x, position.y);
+    const auto* at = threat.is_null() ? nullptr : world.get<transform2d::Position>(threat);
+    if (at == nullptr) {
+        return;
+    }
+    const float reach = follow.away_reach;
+    const bool near_aim = std::hypot(aim_x - at->x, aim_y - at->y) < reach;
+    float x = position.x - at->x;
+    float y = position.y - at->y;
+    const float apart = std::hypot(x, y);
+    if (!near_aim && apart >= reach) {
+        return;
+    }
+    if (follow.away_level) {
+        // (Sideways only, at the height it goes to: as far as keeps it out of the reach.)
+        const float side = x < 0.0F ? -1.0F : 1.0F;
+        const float down = aim_y - at->y;
+        aim_x = at->x + (side * std::sqrt(std::max((reach * reach) - (down * down), 0.0F)));
+        return;
+    }
+    if (apart < 1e-3F) {
+        x = 0.0F;
+        y = -1.0F;
+    } else {
+        x /= apart;
+        y /= apart;
+    }
+    aim_x = at->x + (x * reach);
+    aim_y = at->y + (y * reach);
+}
+
 } // namespace
 
 void follow(ecs::World& world) {
@@ -225,6 +263,7 @@ void follow(ecs::World& world) {
                 aim_x += follow.wave_x * std::sin(turn_angle);
                 aim_y += follow.wave_y * std::sin(2.0F * turn_angle);
             }
+            keep_clear(world, follow, position, aim_x, aim_y);
             const float share = std::clamp(follow.stiffness, 0.0F, 1.0F);
             position.x += (aim_x - position.x) * share;
             position.y += (aim_y - position.y) * share;

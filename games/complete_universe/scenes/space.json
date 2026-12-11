@@ -2474,7 +2474,8 @@
           "pull": 300,
           "pulls": [
             "rock",
-            "debris"
+            "debris",
+            "watcher"
           ],
           "inner": 1,
           "deferred": true
@@ -2684,7 +2685,8 @@
           "pull": 1500,
           "pulls": [
             "rock",
-            "debris"
+            "debris",
+            "watcher"
           ],
           "inner": 0.4,
           "wastes": true
@@ -9191,6 +9193,22 @@
       }
     },
     {
+      "name": "fragments_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "fragments",
+          "source": "fragments",
+          "field": "rules.Number.value",
+          "restore": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
       "name": "kit_follows_fragments",
       "components": {
         "bind.Bind": {
@@ -9536,6 +9554,127 @@
       }
     },
     {
+      "name": "panorama_combo",
+      "components": {
+        "loadout.Combo": {
+          "a": "black",
+          "b": "blue",
+          "result": "panorama",
+          "by_hands": true
+        }
+      }
+    },
+    {
+      "name": "panorama",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "panorama"
+        },
+        "transform2d.Disabled": {},
+        "loadout.Ability": {
+          "item": "panorama",
+          "kind": "blue",
+          "per_second": 0.4
+        }
+      }
+    },
+    {
+      "name": "panorama_used",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "panorama_used"
+        },
+        "rules.Number": {},
+        "bind.Bind": {
+          "source": "loadout.Ability.active",
+          "from": "panorama",
+          "target": "rules.Number.value",
+          "copy": true
+        }
+      }
+    },
+    {
+      "name": "panorama_on_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "panorama_used",
+          "own": false,
+          "field": "rules.Number.value",
+          "min": 1,
+          "max": 1000000000.0,
+          "action": "panorama_on",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "panorama_off_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "panorama_used",
+          "own": false,
+          "field": "rules.Number.value",
+          "max": 0,
+          "action": "panorama_off",
+          "inside": true
+        }
+      }
+    },
+    {
+      "name": "panorama_opens",
+      "components": {
+        "tween2d.Track": {
+          "field": "camera2d.Camera.zoom",
+          "onto": "camera",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 1.35,
+          "t1": 45,
+          "v1": 0.743,
+          "start": "panorama_on",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "panorama_closes",
+      "components": {
+        "tween2d.Track": {
+          "field": "camera2d.Camera.zoom",
+          "onto": "camera",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0.743,
+          "t1": 45,
+          "v1": 1.35,
+          "start": "panorama_off",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "dev_echo_given",
+      "components": {
+        "rules.OnAction": {
+          "action": "dev_colours",
+          "source": "blue",
+          "field": "reserve.Reserve.amount",
+          "value": 300,
+          "add": true
+        }
+      }
+    },
+    {
       "name": "chest_blue",
       "components": {
         "transform2d.Position": {
@@ -9582,6 +9721,131 @@
           "high": 7,
           "out_low": 0,
           "out_high": 230,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "goal_blue",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "goal_blue"
+        },
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "transform2d.Position.x",
+          "mask": 4,
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1000
+        }
+      }
+    },
+    {
+      "name": "blue_shown",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "blue_shown"
+        },
+        "follow2d.Follow": {
+          "target": "goal_blue",
+          "stiffness": 0.01
+        }
+      }
+    },
+    {
+      "name": "blue_shown_at_once",
+      "components": {
+        "tween2d.Track": {
+          "field": "follow2d.Follow.stiffness",
+          "onto": "blue_shown",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 1,
+          "t1": 3,
+          "v1": 1,
+          "t2": 4,
+          "v2": 0.01,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "blue_veil",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "blue_veil"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "veil_colour",
+          "width": 2720.0,
+          "height": 1530.0,
+          "layer": -94,
+          "unlit": true,
+          "alpha": 0,
+          "red": 120,
+          "green": 170,
+          "blue": 255,
+          "additive": true
+        },
+        "sprite2d.Parallax": {
+          "x": 0.05,
+          "y": 0.05
+        },
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "blue_shown",
+          "target": "sprite2d.Sprite.alpha",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 170
+        }
+      }
+    },
+    {
+      "name": "stars_cold_red",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "blue_shown",
+          "target": "sprite2d.Sprite.red",
+          "onto": "sky",
+          "low": 0,
+          "high": 1000,
+          "out_low": 255,
+          "out_high": 196,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "stars_cold_green",
+      "components": {
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "from": "blue_shown",
+          "target": "sprite2d.Sprite.green",
+          "onto": "sky",
+          "low": 0,
+          "high": 1000,
+          "out_low": 255,
+          "out_high": 220,
           "power": 1
         }
       }

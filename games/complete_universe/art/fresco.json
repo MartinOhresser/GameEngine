@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "fresco",
+  "image": "fresco.png",
+  "cell_width": 640,
+  "cell_height": 300,
+  "filter": "linear"
+}

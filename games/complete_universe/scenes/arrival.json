@@ -6363,7 +6363,8 @@
           "pull": 300,
           "pulls": [
             "rock",
-            "debris"
+            "debris",
+            "watcher"
           ],
           "inner": 1,
           "deferred": true
@@ -6573,7 +6574,8 @@
           "pull": 1500,
           "pulls": [
             "rock",
-            "debris"
+            "debris",
+            "watcher"
           ],
           "inner": 0.4,
           "wastes": true
@@ -22608,6 +22610,22 @@
           "value": 3
         },
         "scene_switch.Persistent": {}
+      }
+    },
+    {
+      "name": "fragments_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "fragments",
+          "source": "fragments",
+          "field": "rules.Number.value",
+          "restore": true,
+          "forget": "new_game"
+        }
       }
     },
     {

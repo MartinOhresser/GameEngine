@@ -1,0 +1,25 @@
+// The Watchers (fiche Bleu, ROADMAP phase 4.6): an outpost under the ground, steps down to a
+// hall where they float. As he comes, each keeps clear of him, sideways (follow2d away,
+// away_level), and comes back to its place once he has gone. The fresco at its heart stays
+// faint without the Yellow.
+{
+  "schema_version": 1,
+  "name": "watchers_flee",
+  "scene": "sandbox_watchers",
+  "ticks": 900,
+  "inputs": [
+    { "tick": 30, "action": "move_x", "value": 1 },
+    { "tick": 420, "action": "move_x", "value": 0 },
+  ],
+  "expect": [
+    { "at": 20, "check": "test_outpost_watcher_0.transform2d.Position.x < 1350" },
+    // He comes down the steps into the hall: the first one flees ahead of him.
+    { "at": 260, "check": "hero.transform2d.Position.y > 800" },
+    { "at": 260, "check": "test_outpost_watcher_0.transform2d.Position.x > 1500" },
+    // He stops at the end of the hall: it stays ahead of him, out of his reach, at its height.
+    "hero.transform2d.Position.x > 1800",
+    "test_outpost_watcher_0.transform2d.Position.x > 2100",
+    "test_outpost_watcher_0.transform2d.Position.y > 700",
+    "test_outpost_fresco.sprite2d.Sprite.alpha == 40",
+  ],
+}
