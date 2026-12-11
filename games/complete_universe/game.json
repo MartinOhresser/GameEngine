@@ -47,7 +47,8 @@
     "rigid2d",
     "wind2d",
     "records",
-    "lifetime"
+    "lifetime",
+    "area_effect"
   ],
   "lists": {
     "action": [
@@ -649,6 +650,10 @@
       "analysis",
       "crash_near",
       "crash_field",
+      "green_growth",
+      "green_growth_tall",
+      "green_growth_worth",
+      "green_glow",
       "look_sky",
       "look_sun",
       "look_haze",
@@ -1159,7 +1164,8 @@
     "scenes/sandbox_low.json",
     "scenes/sandbox_trees.json",
     "scenes/sandbox_watchers.json",
-    "scenes/sandbox_sentinel.json"
+    "scenes/sandbox_sentinel.json",
+    "scenes/sandbox_green.json"
   ],
   "scenarios": [
     "scenarios/walks.json",
@@ -1212,6 +1218,7 @@
     "scenarios/sentinel_pushes.json",
     "scenarios/analysis_scans.json",
     "scenarios/rocks_crash.json",
+    "scenarios/green_grows.json",
     "scenarios/planet_turn.json",
     "scenarios/cave_leads_back.json",
     "scenarios/dies_on_planet.json",
