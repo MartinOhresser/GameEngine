@@ -1,5 +1,6 @@
 // Shift held alone opens the wheel after a third of a second; the pointer below where it opened
-// chooses the white (two powers: the black at the top, the white below), a click gives it.
+// chooses the white (two powers: the black at the top, the white below), a click of the left hand gives it
+// (the White goes in the left hand only).
 {
   "schema_version": 1,
   "name": "wheel",
@@ -10,8 +11,8 @@
     { "tick": 0, "action": "pointer_y", "value": 540 },
     { "tick": 0, "action": "change", "value": 1 },
     { "tick": 30, "action": "pointer_y", "value": 690 },
-    { "tick": 35, "action": "hand_right", "value": 1 },
-    { "tick": 36, "action": "hand_right", "value": 0 },
+    { "tick": 35, "action": "hand_left", "value": 1 },
+    { "tick": 36, "action": "hand_left", "value": 0 },
     { "tick": 45, "action": "change", "value": 0 },
   ],
   "expect": [
@@ -19,7 +20,7 @@
     { "at": 25, "check": "kit.ui.Wheel.open == true" },
     { "at": 25, "check": "kit.ui.Wheel.choice == 4294967295" },
     { "at": 33, "check": "kit.ui.Wheel.choice == 1" },
-    { "at": 40, "check": "hand_right.loadout.Slot.item == 1" },
+    { "at": 40, "check": "hand_left.loadout.Slot.item == 1" },
     "kit.ui.Wheel.open == false",
   ],
 }

@@ -225,6 +225,7 @@
       "dev_colours",
       "panorama_on",
       "panorama_off",
+      "analysis_ping",
       "to_planet_plain",
       "to_planet_caverns",
       "to_planet_highlands",
@@ -641,6 +642,10 @@
       "to_opening",
       "to_continue",
       "to_observatory",
+      "watcher",
+      "watcher_ear",
+      "watcher_voices",
+      "analysis",
       "look_sky",
       "look_sun",
       "look_haze",
@@ -758,7 +763,8 @@
       "violet",
       "pink",
       "harvest",
-      "panorama"
+      "panorama",
+      "analysis"
     ],
     "animation_set": [
       "hero",
@@ -809,7 +815,8 @@
       "music_green",
       "music_pink",
       "music_violet",
-      "swoosh"
+      "swoosh",
+      "watcher_voices"
     ]
   },
   "simulation": {
@@ -1197,6 +1204,7 @@
     "scenarios/fragments_kept.json",
     "scenarios/panorama.json",
     "scenarios/sentinel_pushes.json",
+    "scenarios/analysis_scans.json",
     "scenarios/planet_turn.json",
     "scenarios/cave_leads_back.json",
     "scenarios/dies_on_planet.json",

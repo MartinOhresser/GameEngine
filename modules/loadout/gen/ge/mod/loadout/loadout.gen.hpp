@@ -32,7 +32,7 @@ struct Kit {
     [[nodiscard]] friend bool operator==(const Kit&, const Kit&) = default;
 };
 
-/// A slot (a hand, a place on a weapon bar): item is the ability it holds (none: empty), used while the action trigger is held. order orders the slots (the first two are the ones a Combo joins). The module keeps acting (the slot is being used, alone or with the other one), joined (it is used together with the other one), since (seconds since its trigger was pressed) and waiting (it has been used for something else, a change of ability or a joined use that ended: it does nothing until its trigger is let go).
+/// A slot (a hand, a place on a weapon bar): item is the ability it holds (none: empty), used while the action trigger is held. order orders the slots (the first two are the ones a Combo joins). The module keeps acting (the slot is being used, alone or with the other one), joined (it is used together with the other one), since (seconds since its trigger was pressed) and waiting (it has been used for something else, a change of ability or a joined use that ended: it does nothing until its trigger is let go). barred lists the abilities the slot never holds (a left hand that never takes the shield): a change skips them, the wheel cannot give them to it, and a swap that would give one to it gives it the next one it may hold instead.
 struct Slot {
     std::uint32_t order = 0U;
     std::uint32_t item = 4294967295U;
@@ -41,6 +41,7 @@ struct Slot {
     bool joined = false;
     float since = 0.0F;
     bool waiting = false;
+    std::uint32_t barred = 0U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(order);
@@ -50,6 +51,7 @@ struct Slot {
         hasher.add(joined);
         hasher.add(since);
         hasher.add(waiting);
+        hasher.add(barred);
     }
 
     [[nodiscard]] friend bool operator==(const Slot&, const Slot&) = default;

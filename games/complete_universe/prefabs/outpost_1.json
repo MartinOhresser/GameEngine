@@ -464,6 +464,9 @@
     {
       "name": "watcher_0",
       "components": {
+        "tag.Tag": {
+          "tag": "watcher"
+        },
         "transform2d.Position": {
           "x": 630.0,
           "y": 222
@@ -515,6 +518,9 @@
     {
       "name": "watcher_1",
       "components": {
+        "tag.Tag": {
+          "tag": "watcher"
+        },
         "transform2d.Position": {
           "x": 743.3,
           "y": 222
@@ -566,6 +572,9 @@
     {
       "name": "watcher_2",
       "components": {
+        "tag.Tag": {
+          "tag": "watcher"
+        },
         "transform2d.Position": {
           "x": 856.7,
           "y": 222
@@ -617,6 +626,9 @@
     {
       "name": "watcher_3",
       "components": {
+        "tag.Tag": {
+          "tag": "watcher"
+        },
         "transform2d.Position": {
           "x": 970.0,
           "y": 222

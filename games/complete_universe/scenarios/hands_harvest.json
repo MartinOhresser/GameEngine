@@ -1,4 +1,4 @@
-// Black in the left hand, white in the right: both buttons held together harvest, as the harvest
+// Black in the right hand, white in the left (always: Martin, 11 December 2026): both buttons held together harvest, as the harvest
 // key does (Martin, 2 December 2026); one button alone, then the other too, as well.
 {
   "schema_version": 1,
@@ -9,19 +9,17 @@
     { "tick": 0, "action": "change", "value": 1 },
     { "tick": 1, "action": "hand_right", "value": 1 },
     { "tick": 2, "action": "hand_right", "value": 0 },
-    { "tick": 3, "action": "hand_right", "value": 1 },
-    { "tick": 4, "action": "hand_right", "value": 0 },
     { "tick": 5, "action": "hand_left", "value": 1 },
     { "tick": 6, "action": "hand_left", "value": 0 },
     { "tick": 7, "action": "change", "value": 0 },
-    { "tick": 20, "action": "hand_left", "value": 1 },
-    { "tick": 30, "action": "hand_right", "value": 1 },
+    { "tick": 20, "action": "hand_right", "value": 1 },
+    { "tick": 30, "action": "hand_left", "value": 1 },
     { "tick": 40, "action": "hand_left", "value": 0 },
     { "tick": 40, "action": "hand_right", "value": 0 },
   ],
   "expect": [
-    { "at": 10, "check": "hand_left.loadout.Slot.item == 0" },
-    { "at": 10, "check": "hand_right.loadout.Slot.item == 1" },
+    { "at": 10, "check": "hand_left.loadout.Slot.item == 1" },
+    { "at": 10, "check": "hand_right.loadout.Slot.item == 0" },
     { "at": 22, "check": "black_hole.loadout.Ability.active == true" },  // one hand: its power
     { "at": 22, "check": "harvest_bubble.loadout.Ability.active == false" },
     { "at": 33, "check": "hand_left.loadout.Slot.joined == true" },  // the other comes: both

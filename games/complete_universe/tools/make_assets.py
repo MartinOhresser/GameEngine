@@ -829,7 +829,7 @@ def hero_curled():
 # The powers (GDD §6), in the order of the game's power list; the last ones are what two hands make
 # together. A hand that uses its power glows in its colour (GDD §3).
 POWERS = ["black", "white", "blue", "green", "red", "yellow", "orange", "violet", "pink",
-          "harvest", "panorama"]
+          "harvest", "panorama", "analysis"]
 POWER_COLOURS = {"black": (14, 14, 16), "white": (240, 240, 236), "blue": (70, 130, 230),
                  "green": (80, 190, 110), "red": (220, 60, 50), "yellow": (240, 210, 80),
                  "orange": (240, 140, 50), "violet": (150, 90, 210), "pink": (240, 130, 190)}
@@ -2746,8 +2746,11 @@ def hands(fixed=True, harvest_by_hands=True):
                 "tag.Tag": {"tag": "harvest_combo"},
                 "loadout.Combo": {"a": "black", "b": "white", "result": "harvest",
                                   "by_hands": harvest_by_hands}}}]
+    # The White is always in his left hand, the Black in his right (Martin, 11 December 2026);
+    # the other colours go in either.
     for name, slot, side, item in (("hand_left", 0, -1, "white"), ("hand_right", 1, 1, "black")):
-        hand = {"order": slot, "trigger": name}
+        hand = {"order": slot, "trigger": name,
+                "barred": ["black" if item == "white" else "white"]}
         if fixed:
             hand["item"] = item
         made.append(entity(name, 0, 0, {
@@ -7490,6 +7493,7 @@ def outpost_prefab(index):
     for number in range(int(rng.integers(3, 5))):
         x = start + 80 + number * (hall - 160) / 3
         parts.append({"name": f"watcher_{number}", "components": {
+            "tag.Tag": {"tag": "watcher"},
             "transform2d.Position": {"x": round(x, 1), "y": floor - 120},
             "transform2d.Velocity": {},
             "sprite2d.Sprite": {"atlas": "watcher", "width": WATCHER_SIZE[0],
@@ -7522,12 +7526,32 @@ def outpost_prefab(index):
 PREFAB_LIST += [outpost_prefab(index) for index in range(OUTPOST_KINDS)]
 
 
+VOICES_NEAR = 160  # the voices of the Watchers are loudest this near one
+VOICES_FAR = 1100  # ... and heard from this far
+
+
+def watcher_voices():
+    """Their voices (ROADMAP 4.6: incomprehensible): heard as he comes near a Watcher, louder as
+    he comes nearer (the distance from him to the nearest one, follow2d toward)."""
+    return [
+        entity("watcher_ear", 0, 0, {"tag.Tag": {"tag": "watcher_ear"}, "follow2d.Follow": {
+            "target": "hero", "toward": "watcher", "nearest": True, "stiffness": 0}}),
+        entity("watcher_voices", 0, 0, {"tag.Tag": {"tag": "watcher_voices"}, "sound.Loop": {
+            "sound": "watcher_voices", "music": False, "volume": 0, "fade": 1.0, "on": False}}),
+        bind("voices_near", "watcher_ear", "follow2d.Follow.distance", "sound.Loop.volume",
+             VOICES_FAR, VOICES_NEAR, 0, 0.9, 1.5, onto="watcher_voices"),
+        # (None near: the distance is -1.)
+        bind("voices_any", "watcher_ear", "follow2d.Follow.distance", "sound.Loop.on",
+             -0.5, 0.5, 0, 1, 1, onto="watcher_voices")]
+
+
 def outposts(biome):
     """The outposts of a biome (OUTPOSTS): a field of their own on its ground."""
     if biome not in OUTPOSTS:
         return []
     cell, chance = OUTPOSTS[biome]
-    return [field_of("planet_outposts", cell, GROUND_REACH, GROUND_FORGET, chance,
+    return [*watcher_voices(),
+            field_of("planet_outposts", cell, GROUND_REACH, GROUND_FORGET, chance,
                      PLANET_SEED + 9, 1, SURFACE_SEARCH, flat=True),
             seeded("planet_outposts", 9)] + [
         choice(f"planet_outposts_{index}", "planet_outposts", f"outpost_{index}", 1, room=1500)
@@ -7545,6 +7569,76 @@ SENTINEL_ECHO = 20  # what one gives to the harvest
 SENTINELS = {"plain": (3600, 0.2), "highlands": (3600, 0.3), "caverns": (3600, 0.3),
              "volcanic": (3600, 0.3), "mines": (3600, 0.4), "veins": (3000, 0.5),
              "forest": (3600, 0.15), "lakes": (3600, 0.2), "shore": (3600, 0.2)}
+
+
+VOICE_RATE = 22050  # the voices of the Watchers: samples a second
+VOICE_SECONDS = 9.0  # ... one loop
+# Vowels as two formants (Hz): a speech of no language (ROADMAP 4.6: "des voix incompréhensibles").
+VOWELS = [(800, 1200), (400, 2000), (300, 2300), (500, 900), (350, 700), (650, 1700)]
+
+
+def resonate(signal, frequency, width):
+    """A two-pole resonator (a formant): the signal rings at frequency, width Hz wide."""
+    r = math.exp(-math.pi * width / VOICE_RATE)
+    a1 = 2 * r * math.cos(2 * math.pi * frequency / VOICE_RATE)
+    a2 = -r * r
+    out = [0.0] * len(signal)
+    y1 = y2 = 0.0
+    for index, x in enumerate(signal):
+        y = x * (1 - r) + a1 * y1 + a2 * y2
+        out[index] = y
+        y2, y1 = y1, y
+    return np.array(out)
+
+
+def voice_sound():
+    """The voices of the Watchers: three soft voices that murmur syllables of no language, high and
+    breathy, with long pauses and an echo of stone. A loop (its ends cross-faded)."""
+    rng = np.random.default_rng(4242)
+    count = int(VOICE_RATE * VOICE_SECONDS)
+    mixed = np.zeros(count)
+    for voice in range(3):
+        base = 190 + voice * 55
+        at = rng.uniform(0.0, 1.5)
+        while at < VOICE_SECONDS - 0.6:
+            syllables = int(rng.integers(2, 6))
+            for _ in range(syllables):
+                length = rng.uniform(0.14, 0.32)
+                start, end = int(at * VOICE_RATE), int(min(at + length, VOICE_SECONDS) * VOICE_RATE)
+                n = end - start
+                if n <= 0:
+                    break
+                t = np.arange(n) / VOICE_RATE
+                # A pitch that glides (a question, a sigh), a little vibrato.
+                glide = rng.uniform(-0.25, 0.2)
+                f0 = base * (1 + glide * t / length) * (1 + 0.02 * np.sin(2 * np.pi * 5.5 * t))
+                phase = np.cumsum(f0) / VOICE_RATE
+                pulse = (phase % 1.0) ** 6 - 1 / 7  # a buzz, rich in harmonics
+                breath = rng.normal(0, 0.35, n)
+                source = pulse * 0.7 + breath * 0.5
+                first, second = VOWELS[int(rng.integers(len(VOWELS)))]
+                sound = resonate(source, first, 90) + 0.6 * resonate(source, second, 120)
+                envelope = np.sin(np.pi * np.clip(t / length, 0, 1)) ** 1.5
+                mixed[start:end] += sound * envelope * rng.uniform(0.5, 1.0)
+                at += length + rng.uniform(0.02, 0.09)
+            at += rng.uniform(1.4, 3.2)  # a pause
+    # The echo of a carved hall.
+    echoed = mixed.copy()
+    for delay, gain in ((0.11, 0.45), (0.23, 0.3), (0.37, 0.2), (0.53, 0.12)):
+        shift = int(delay * VOICE_RATE)
+        echoed[shift:] += mixed[:-shift] * gain
+        echoed[:shift] += mixed[-shift:] * gain  # (wrapped: it loops)
+    echoed /= np.max(np.abs(echoed)) + 1e-9
+    return (echoed * 0.8 * 32767).astype(np.int16)
+
+
+def write_voice_sound():
+    import wave
+    with wave.open(os.path.join(GAME, "sounds", "watcher_voices.wav"), "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(VOICE_RATE)
+        out.writeframes(voice_sound().tobytes())
 
 
 def sentinel_picture():
@@ -7624,7 +7718,7 @@ def sandbox_watchers():
     for one in made:  # (deeper: the outpost goes 450 under it)
         if one.get("name") == "ground":
             one["components"]["terrain2d.Terrain"]["rows"] = int((GROUND_Y + 700) // TERRAIN_CELL)
-    return made + fragments_holder() + [
+    return made + fragments_holder() + watcher_voices() + [
         {"name": "test_outpost", "prefab": "outpost_0", "components": {
             "transform2d.Position": {"x": 700, "y": GROUND_Y}}}]
 
@@ -7662,6 +7756,50 @@ def panorama(zoom):
               [(0, zoom), (PANORAMA_TICKS, wide)], start="panorama_on", let_go=True),
         track("panorama_closes", "camera", "camera2d.Camera.zoom",
               [(0, wide), (PANORAMA_TICKS, zoom)], start="panorama_off", let_go=True)]
+
+
+ANALYSIS = 300  # the side of the zone of analysis
+ANALYSIS_COST = 0.3  # its Echo a second
+
+
+def analysis():
+    """The other fusion of the Blue (fiche Blanc: Blanc + Bleu, "zone d'analyse"): both hands, the
+    White and the Blue, used together, raise a zone where the pointer is (it follows the pointer
+    while they are held): whatever comes into it (debris, a sentinel, a Watcher, a stone) is scanned,
+    with a crystal ping and a flash (an alarm that tells what comes). It costs Echo."""
+    things = ["debris", "sentinel", "watcher", "rock"]
+    return [
+        {"name": "analysis_combo", "components": {"loadout.Combo": {
+            "a": "white", "b": "blue", "result": "analysis", "by_hands": True}}},
+        entity("analysis", 0, 0, {
+            "tag.Tag": {"tag": "analysis"},
+            "transform2d.Disabled": {},
+            "loadout.Ability": {"item": "analysis", "kind": "blue",
+                                "per_second": ANALYSIS_COST},
+            "aim2d.Aim": {"from": "hero", "range": 320},
+            "collision2d.Collider": {"width": ANALYSIS, "height": ANALYSIS, "layer": [],
+                                     "mask": things},
+            "collision2d.Contacts": {},
+            "sprite2d.Sprite": {"atlas": "glow", "width": ANALYSIS * 1.4,
+                                "height": ANALYSIS * 1.4, "layer": LAYERS["hero"] + 3,
+                                "alpha": 70, "additive": True, "unlit": True, "red": BLUE[0],
+                                "green": BLUE[1], "blue": BLUE[2]},
+            "light2d.Light": {"radius": ANALYSIS * 0.7, "red": BLUE[0], "green": BLUE[1],
+                              "blue": BLUE[2], "intensity": 0.35},
+            # Its edge: sparks that run around it.
+            "particles2d.Emitter": {
+                "rate": 40, "lifetime": 0.8, "speed": 20, "spread": 360, "size": 6,
+                "end_size": 2, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2],
+                "alpha": 200, "fade": True, "additive": True, "unlit": True,
+                "layer": LAYERS["hero"] + 3, "area_width": ANALYSIS, "area_height": ANALYSIS,
+                "max": 120},
+            # Something comes in: scanned.
+            "rules.Watch": {"own": True, "field": "collision2d.Contacts.count", "min": 1,
+                            "action": "analysis_ping"},
+            "sound.Sound": {"sound": "barrier_spawn", "action": "analysis_ping", "volume": 0.7,
+                            "pitch": 1.8, "pitch_spread": 0.1}}),
+        track("analysis_flash", "analysis", "sprite2d.Sprite.alpha",
+              [(0, 255), (24, 70)], start="analysis_ping", let_go=True)]
 
 
 def blue_power(lent=False, zoom=ZOOM):
@@ -7713,7 +7851,7 @@ def blue_power(lent=False, zoom=ZOOM):
                         TAGS.index(tag)),
                      on(f"seeks_{tag}_lit", f"seek_{item}", "blue_needle_light",
                         "follow2d.Follow.toward", TAGS.index(tag))]
-        made += panorama(zoom)
+        made += panorama(zoom) + analysis()
         # (A test: F11 gives Echo too, to try the Blue and its fusions.)
         made.append(on("dev_echo_given", "dev_colours", "blue", "reserve.Reserve.amount", 300,
                        add=True))
@@ -8238,14 +8376,14 @@ ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "be
 # The Blue, its Observatory and its fragment.
 ACTIONS += ["colours_open", "seek_black", "seek_white", "seek_blue", "seek_green", "perceives",
             "shards_found", "fragment_taken", "blue_owned", "observatory_nears",
-            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours", "panorama_on", "panorama_off"]
+            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours", "panorama_on", "panorama_off", "analysis_ping"]
 TAGS += ["blue_sense", "blue_needle", "blue_needle_light", "chest_blue", *SEEK_TAGS,
          "sight", *[f"phantom_{index}" for index in range(len(OBS_PLATFORMS))], "shards",
          *[f"shard_mark_{index}" for index in range(len(OBS_SHARDS))], "heart",
          "fragment_blue", "blue_name", "blue_line", "fall_dark",
          *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
          "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field",
-         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory"]
+         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -8262,7 +8400,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -9759,6 +9897,9 @@ def main():
         slice_bake()
         return
     only_scenes = "--scenes" in sys.argv
+    if "--voices" in sys.argv:  # the voices of the Watchers (sounds/watcher_voices.wav)
+        write_voice_sound()
+        return
     if "--watchers-art" in sys.argv:  # only the pictures of the Watchers (then the rest)
         save(watcher_picture(), "watcher")
         save(sentinel_picture(), "sentinel")

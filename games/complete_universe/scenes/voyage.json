@@ -2199,6 +2199,9 @@
         "loadout.Slot": {
           "order": 0,
           "trigger": "hand_left",
+          "barred": [
+            "black"
+          ],
           "item": "white"
         },
         "sprite2d.Sprite": {
@@ -2256,6 +2259,9 @@
         "loadout.Slot": {
           "order": 1,
           "trigger": "hand_right",
+          "barred": [
+            "white"
+          ],
           "item": "black"
         },
         "sprite2d.Sprite": {
@@ -8961,6 +8967,119 @@
           "t1": 45,
           "v1": 1.35,
           "start": "panorama_off",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "analysis_combo",
+      "components": {
+        "loadout.Combo": {
+          "a": "white",
+          "b": "blue",
+          "result": "analysis",
+          "by_hands": true
+        }
+      }
+    },
+    {
+      "name": "analysis",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "analysis"
+        },
+        "transform2d.Disabled": {},
+        "loadout.Ability": {
+          "item": "analysis",
+          "kind": "blue",
+          "per_second": 0.3
+        },
+        "aim2d.Aim": {
+          "from": "hero",
+          "range": 320
+        },
+        "collision2d.Collider": {
+          "width": 300,
+          "height": 300,
+          "layer": [],
+          "mask": [
+            "debris",
+            "sentinel",
+            "watcher",
+            "rock"
+          ]
+        },
+        "collision2d.Contacts": {},
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 420.0,
+          "height": 420.0,
+          "layer": 13,
+          "alpha": 70,
+          "additive": true,
+          "unlit": true,
+          "red": 90,
+          "green": 150,
+          "blue": 255
+        },
+        "light2d.Light": {
+          "radius": 210.0,
+          "red": 90,
+          "green": 150,
+          "blue": 255,
+          "intensity": 0.35
+        },
+        "particles2d.Emitter": {
+          "rate": 40,
+          "lifetime": 0.8,
+          "speed": 20,
+          "spread": 360,
+          "size": 6,
+          "end_size": 2,
+          "red": 90,
+          "green": 150,
+          "blue": 255,
+          "alpha": 200,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 13,
+          "area_width": 300,
+          "area_height": 300,
+          "max": 120
+        },
+        "rules.Watch": {
+          "own": true,
+          "field": "collision2d.Contacts.count",
+          "min": 1,
+          "action": "analysis_ping"
+        },
+        "sound.Sound": {
+          "sound": "barrier_spawn",
+          "action": "analysis_ping",
+          "volume": 0.7,
+          "pitch": 1.8,
+          "pitch_spread": 0.1
+        }
+      }
+    },
+    {
+      "name": "analysis_flash",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "analysis",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 255,
+          "t1": 24,
+          "v1": 70,
+          "start": "analysis_ping",
           "let_go": true
         }
       }

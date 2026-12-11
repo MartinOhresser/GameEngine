@@ -1,0 +1,31 @@
+// The other fusion of the Blue (fiche Blanc: Blanc + Bleu, zone d'analyse). The Blue his (saved)
+// and Echo (F11), his right hand takes the Blue (the White stays in his left); both used, a
+// zone is raised where he points, ahead of him; he flies to the debris: they come into it,
+// each one scanned (a ping, a flash).
+{
+  "schema_version": 1,
+  "name": "analysis_scans",
+  "scene": "space",
+  "ticks": 600,
+  "save": { "fragments": 7 },
+  "inputs": [
+    { "tick": 5, "action": "dev_colours", "value": 1 },
+    { "tick": 6, "action": "dev_colours", "value": 0 },
+    { "tick": 20, "action": "change", "value": 1 },
+    { "tick": 26, "action": "hand_right", "value": 1 },
+    { "tick": 28, "action": "hand_right", "value": 0 },
+    { "tick": 30, "action": "change", "value": 0 },
+    { "tick": 40, "action": "pointer_x", "value": 1000 },
+    { "tick": 40, "action": "pointer_y", "value": 360 },
+    { "tick": 60, "action": "hand_left", "value": 1 },
+    { "tick": 60, "action": "hand_right", "value": 1 },
+    { "tick": 60, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 50, "check": "hand_left.loadout.Slot.item == 1" },
+    { "at": 50, "check": "hand_right.loadout.Slot.item == 2" },
+    { "at": 100, "check": "analysis.loadout.Ability.active == true" },
+    "analysis.sound.Sound.plays > 0",
+    "blue.reserve.Reserve.amount < 300",
+  ],
+}

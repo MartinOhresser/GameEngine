@@ -21,7 +21,7 @@
     },
     {
       "name": "Slot",
-      "description": "A slot (a hand, a place on a weapon bar): item is the ability it holds (none: empty), used while the action trigger is held. order orders the slots (the first two are the ones a Combo joins). The module keeps acting (the slot is being used, alone or with the other one), joined (it is used together with the other one), since (seconds since its trigger was pressed) and waiting (it has been used for something else, a change of ability or a joined use that ended: it does nothing until its trigger is let go).",
+      "description": "A slot (a hand, a place on a weapon bar): item is the ability it holds (none: empty), used while the action trigger is held. order orders the slots (the first two are the ones a Combo joins). The module keeps acting (the slot is being used, alone or with the other one), joined (it is used together with the other one), since (seconds since its trigger was pressed) and waiting (it has been used for something else, a change of ability or a joined use that ended: it does nothing until its trigger is let go). barred lists the abilities the slot never holds (a left hand that never takes the shield): a change skips them, the wheel cannot give them to it, and a swap that would give one to it gives it the next one it may hold instead.",
       "replicable": true,
       "fields": [
         { "name": "order", "type": "u32", "default": 0 },
@@ -30,7 +30,8 @@
         { "name": "acting", "type": "bool", "default": false },
         { "name": "joined", "type": "bool", "default": false },
         { "name": "since", "type": "f32", "default": 0 },
-        { "name": "waiting", "type": "bool", "default": false }
+        { "name": "waiting", "type": "bool", "default": false },
+        { "name": "barred", "type": "u32", "default": 0, "ref_set": "ability" }
       ]
     },
     {
