@@ -46,7 +46,8 @@
     "plant2d",
     "rigid2d",
     "wind2d",
-    "records"
+    "records",
+    "lifetime"
   ],
   "lists": {
     "action": [
@@ -646,6 +647,8 @@
       "watcher_ear",
       "watcher_voices",
       "analysis",
+      "crash_near",
+      "crash_field",
       "look_sky",
       "look_sun",
       "look_haze",
@@ -1000,6 +1003,9 @@
     "prefabs/outpost_2.json",
     "prefabs/sentinel.json",
     "prefabs/debris_swarm.json",
+    "prefabs/crash_pair_0.json",
+    "prefabs/crash_pair_1.json",
+    "prefabs/crash_flash.json",
     "prefabs/cave_right.json",
     "prefabs/cave_left.json",
     "prefabs/pool_water_surface_70.json",
@@ -1205,6 +1211,7 @@
     "scenarios/panorama.json",
     "scenarios/sentinel_pushes.json",
     "scenarios/analysis_scans.json",
+    "scenarios/rocks_crash.json",
     "scenarios/planet_turn.json",
     "scenarios/cave_leads_back.json",
     "scenarios/dies_on_planet.json",

@@ -407,13 +407,72 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 9> component_1_fields{{{"prefab", "u32", "prefab", false}, {"action", "u32", "action", false}, {"cooldown", "u32", "", false}, {"speed", "f32", "", false}, {"dir_x", "f32", "", false}, {"dir_y", "f32", "", false}, {"dx", "f32", "", false}, {"dy", "f32", "", false}, {"wait", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Generator", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Shooter", false, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Remains component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "prefab") {
+            component.prefab = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "after") {
+            component.after = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "age") {
+            component.age = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Remains* component = world.get<Remains>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "prefab") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->prefab)};
+    }
+    if (field == "after") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->after)};
+    }
+    if (field == "age") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->age)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Remains* component = world.get<Remains>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "prefab") {
+        component->prefab = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "after") {
+        component->after = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "age") {
+        component->age = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 3> component_2_fields{{{"prefab", "u32", "prefab", false}, {"after", "u32", "", false}, {"age", "u32", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Generator", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Shooter", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Remains", false, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"spawner2d.Generator", "camera2d.Camera", "transform2d.Position"};
 constexpr std::array<std::string_view, 1> system_0_writes{"spawner2d.Generator"};
 constexpr std::array<std::string_view, 2> system_1_reads{"spawner2d.Shooter", "transform2d.Position"};
 constexpr std::array<std::string_view, 1> system_1_writes{"spawner2d.Shooter"};
-constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"spawner2d.generate", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"spawner2d.shoot", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}}};
+constexpr std::array<std::string_view, 2> system_2_reads{"transform2d.Position", "transform2d.Velocity"};
+constexpr std::array<std::string_view, 1> system_2_writes{"spawner2d.Remains"};
+constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"spawner2d.generate", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"spawner2d.shoot", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"spawner2d.remain", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}}};
 
 constexpr std::array<std::string_view, 3> depends{"transform2d", "camera2d", "bounds2d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -429,6 +488,7 @@ void install(::ge::app::App& app) {
     app.add_module(info());
     app.add_system(::ge::app::Stage::FixedUpdate, &generate, "spawner2d.generate", ::ge::app::Order::between({"camera2d.follow"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &shoot, "spawner2d.shoot");
+    app.add_system(::ge::app::Stage::FixedUpdate, &remain, "spawner2d.remain");
 }
 
 } // namespace ge::mod::spawner2d

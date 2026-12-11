@@ -214,6 +214,16 @@
           "default": 0
         }
       ]
+    },
+    {
+      "name": "Remains",
+      "description": "After after ticks (0: never), the entity goes and prefab (none: nothing) comes in its place, at its Position, with its Velocity when it has one: an egg that hatches, a fuse that blows, two stones that meet and break into pieces. age counts the ticks. Needs a Position.",
+      "replicable": false,
+      "fields": [
+        { "name": "prefab", "type": "u32", "default": 4294967295, "ref": "prefab" },
+        { "name": "after", "type": "u32", "default": 0 },
+        { "name": "age", "type": "u32", "default": 0 }
+      ]
     }
   ],
   "systems": [
@@ -243,6 +253,18 @@
       ],
       "writes": [
         "Shooter"
+      ]
+    },
+    {
+      "name": "remain",
+      "description": "Counts the age of every Remains; when it is due, the entity is removed and its prefab asked for in its place.",
+      "stage": "FixedUpdate",
+      "reads": [
+        "transform2d.Position",
+        "transform2d.Velocity"
+      ],
+      "writes": [
+        "Remains"
       ]
     }
   ]

@@ -6671,7 +6671,7 @@ def space(first=True):
             (wandering_holes() + blue_call() + first_planet() if first else blue_called()) +
             observatory_door() + fragments_holder() + colours_unlocked() + blue_power(zoom=SPACE_ZOOM) +
             blue_universe() +
-            debris(first) +
+            debris(first) + crashes(first) +
             asteroid_rules() + planet_entry())
     # On a round world, a point to start again from: each time he lands.
     for item in made:
@@ -8272,6 +8272,81 @@ def debris_prefab():
 PREFAB_LIST += [debris_prefab()]
 
 
+# Asteroids that collide (fiche Bleu, "astéroïdes en collision"): two rocks that drift toward each
+# other, meet and break into a swarm of debris, with a flash.
+CRASH_HALF = 700  # each starts this far from where they meet
+CRASH_SPEEDS = (90, 120)  # ... at these speeds (one prefab each: they meet sooner or later)
+CRASH_FIELD = ("crash_field", 3400, 0.3)  # their own field: cell, chance
+CRASH_NEAR = (-200, -200)  # the first pair, by hand, from where he comes into space
+
+
+def crash_rock(side, speed, size, remains):
+    """One of the two rocks: it hits him as debris do, and, when they meet, it leaves remains."""
+    rng = np.random.default_rng(size)
+    return {"name": f"rock_{'a' if side < 0 else 'b'}", "components": {
+        "transform2d.Position": {"x": side * CRASH_HALF, "y": 0},
+        "transform2d.Velocity": {"x": -side * speed, "y": 0},
+        "transform2d.Rotation": {"angle": round(float(rng.uniform(0, 360)), 1)},
+        "sprite2d.Sprite": {"atlas": "rock", "width": size, "height": size,
+                            "layer": LAYERS["hero"] - 1},
+        "collision2d.Collider": {"width": round(size * 0.7), "height": round(size * 0.7),
+                                 "layer": ["rock"], "mask": ["hero", "barrier"]},
+        "collision2d.Body": {"bounce": 0.6},
+        "collision2d.Contacts": {},
+        "attractor2d.Absorbable": {"mass": 8},
+        "reserve.Yield": {"kind": "matter", "amount": DEBRIS_MATTER * 3},
+        "rules.Watch": {"own": True, "field": "collision2d.Contacts.count", "min": 1,
+                        "action": "debris_hits"},
+        # They meet when each has come CRASH_HALF (60 ticks a second).
+        "spawner2d.Remains": {"prefab": remains, "after": round(CRASH_HALF / speed * 60)}}}
+
+
+def crash_prefabs():
+    made = []
+    for index, speed in enumerate(CRASH_SPEEDS):
+        made.append({"schema_version": 1, "name": f"crash_pair_{index}", "components": {
+            "scatter2d.Placed": {"room": CRASH_HALF + 300}},
+            "parts": [crash_rock(-1, speed, 104 + index * 12, "debris_swarm"),
+                      crash_rock(1, speed, 92 + index * 10, "crash_flash")]})
+    # The flash where they meet (a burst, a light, a while).
+    made.append({"schema_version": 1, "name": "crash_flash", "components": {
+        "transform2d.Position": {},
+        "lifetime.Lifetime": {"ticks": 100},
+        "light2d.Light": {"radius": 420, "red": 255, "green": 236, "blue": 210,
+                          "intensity": 1.2},
+        "tween2d.Tween": {"field": "light2d.Light.intensity", "from": 1.4, "to": 0,
+                          "ticks": 90, "easing": 2},
+        "particles2d.Emitter": {
+            "rate": 0, "burst": 90, "lifetime": 1.3, "lifetime_spread": 0.4, "speed": 340,
+            "speed_spread": 200, "spread": 360, "drag": 0.6, "size": 9, "end_size": 2,
+            "red": 250, "green": 236, "blue": 214, "alpha": 255, "fade": True,
+            "additive": True, "unlit": True, "layer": LAYERS["hero"] + 1,
+            "area_width": 30, "area_height": 30, "max": 120},
+        # (Heard as it comes: its life starts to count down.)
+        "sound.OnChange": {"sound": "earth_3", "field": "lifetime.Lifetime.ticks", "at": 98.5,
+                           "falls": True, "volume": 0.7, "pitch": 0.7}}})
+    return made
+
+
+PREFAB_LIST += crash_prefabs()
+
+
+def crashes(first=True):
+    """The pairs of rocks that collide: their own field in space, and a first pair near him."""
+    near = [{"name": "crash_near", "prefab": "crash_pair_0", "components": {
+                 "tag.Tag": {"tag": "crash_near"}, **set_near_him(CRASH_NEAR),
+                 "scatter2d.Placed": {"scatter": CRASH_FIELD[0], "room": CRASH_HALF + 300}}},
+            stays_there("crash_near")] if first else []
+    return near + [
+        entity(CRASH_FIELD[0], 0, 0, {
+            "tag.Tag": {"tag": CRASH_FIELD[0]},
+            "scatter2d.Scatter": {"target": "hero", "cell": CRASH_FIELD[1], "reach": FIELD_REACH,
+                                  "forget": FIELD_FORGET, "chance": CRASH_FIELD[2],
+                                  "at_target": True, "seed": SPACE_SEED + 13}})] + [
+        choice(f"crash_field_{index}", CRASH_FIELD[0], f"crash_pair_{index}", 1,
+               room=CRASH_HALF + 300) for index in range(len(CRASH_SPEEDS))]
+
+
 def debris(first=True):
     """His gravity on the debris, what a hit costs, how it shows; and the swarms in the field of
     space."""
@@ -8383,7 +8458,7 @@ TAGS += ["blue_sense", "blue_needle", "blue_needle_light", "chest_blue", *SEEK_T
          "fragment_blue", "blue_name", "blue_line", "fall_dark",
          *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
          "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field",
-         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis"]
+         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -8400,7 +8475,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -9344,7 +9419,7 @@ def write_manifest():
             "follow2d", "attractor2d", "sketch2d", "area2d", "toggle", "rules", "checkpoint",
             "spawner2d", "bounds2d", "tween2d", "phase", "text2d", "particles2d",
             "scene_switch", "ui", "host", "settings", "sound", "pickup", "scatter2d", "cellbody2d",
-            "plant2d", "rigid2d", "wind2d", "records"],
+            "plant2d", "rigid2d", "wind2d", "records", "lifetime"],
         "lists": {
             "action": ACTIONS,
             "layer": LAYER_NAMES,

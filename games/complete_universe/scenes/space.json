@@ -10142,6 +10142,90 @@
       }
     },
     {
+      "name": "crash_near",
+      "prefab": "crash_pair_0",
+      "components": {
+        "tag.Tag": {
+          "tag": "crash_near"
+        },
+        "transform2d.Position": {
+          "x": -200,
+          "y": -200
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": -200,
+          "offset_y": -200,
+          "stiffness": 1
+        },
+        "scatter2d.Placed": {
+          "scatter": "crash_field",
+          "room": 1000
+        }
+      }
+    },
+    {
+      "name": "crash_near_set",
+      "components": {
+        "tween2d.Track": {
+          "field": "follow2d.Follow.stiffness",
+          "onto": "crash_near",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 1,
+          "t1": 2,
+          "v1": 1,
+          "t2": 3,
+          "v2": 0,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "crash_field",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "crash_field"
+        },
+        "scatter2d.Scatter": {
+          "target": "hero",
+          "cell": 3400,
+          "reach": 6000,
+          "forget": 9000,
+          "chance": 0.3,
+          "at_target": true,
+          "seed": 2039
+        }
+      }
+    },
+    {
+      "name": "crash_field_0",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "crash_field",
+          "prefab": "crash_pair_0",
+          "weight": 1,
+          "room": 1000
+        }
+      }
+    },
+    {
+      "name": "crash_field_1",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "crash_field",
+          "prefab": "crash_pair_1",
+          "weight": 1,
+          "room": 1000
+        }
+      }
+    },
+    {
       "name": "lands_walks",
       "components": {
         "rules.OnAction": {
