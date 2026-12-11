@@ -12,4 +12,7 @@ namespace ge::mod::plant2d {
 [[nodiscard]] std::vector<std::uint32_t> paint(const Plant& plant, const Shape& shape,
                                                const Box& box);
 
+/// What colours its picture shows (as many of each as its steps let show): a new key, a new picture.
+[[nodiscard]] std::uint32_t colour_key(const Plant& plant);
+
 } // namespace ge::mod::plant2d

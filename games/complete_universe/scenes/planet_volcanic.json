@@ -12091,6 +12091,190 @@
       }
     },
     {
+      "name": "goal_green",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "goal_green"
+        },
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "transform2d.Position.x",
+          "mask": 8,
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1000
+        }
+      }
+    },
+    {
+      "name": "goal_yellow",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "goal_yellow"
+        },
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "transform2d.Position.x",
+          "mask": 32,
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1000
+        }
+      }
+    },
+    {
+      "name": "palette_leaf",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "palette_leaf"
+        },
+        "follow2d.Follow": {
+          "target": "goal_green",
+          "stiffness": 0.012
+        },
+        "plant2d.Palette": {},
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "target": "plant2d.Palette.leaf_colour",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 1
+        }
+      }
+    },
+    {
+      "name": "palette_leaf_at_once",
+      "components": {
+        "tween2d.Track": {
+          "field": "follow2d.Follow.stiffness",
+          "onto": "palette_leaf",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 1,
+          "t1": 3,
+          "v1": 1,
+          "t2": 4,
+          "v2": 0.012,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "palette_wood",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "palette_wood"
+        },
+        "follow2d.Follow": {
+          "target": "goal_green",
+          "stiffness": 0.005
+        },
+        "plant2d.Palette": {},
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "target": "plant2d.Palette.wood_colour",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 1
+        }
+      }
+    },
+    {
+      "name": "palette_wood_at_once",
+      "components": {
+        "tween2d.Track": {
+          "field": "follow2d.Follow.stiffness",
+          "onto": "palette_wood",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 1,
+          "t1": 3,
+          "v1": 1,
+          "t2": 4,
+          "v2": 0.005,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "palette_glow",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "palette_glow"
+        },
+        "follow2d.Follow": {
+          "target": "goal_yellow",
+          "stiffness": 0.012
+        },
+        "plant2d.Palette": {},
+        "bind.Bind": {
+          "source": "transform2d.Position.x",
+          "target": "plant2d.Palette.glow_colour",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 1
+        }
+      }
+    },
+    {
+      "name": "palette_glow_at_once",
+      "components": {
+        "tween2d.Track": {
+          "field": "follow2d.Follow.stiffness",
+          "onto": "palette_glow",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 1,
+          "t1": 3,
+          "v1": 1,
+          "t2": 4,
+          "v2": 0.012,
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "dev_colours_given",
+      "components": {
+        "rules.OnAction": {
+          "action": "dev_colours",
+          "source": "fragments",
+          "field": "rules.Number.value",
+          "value": 47
+        }
+      }
+    },
+    {
       "name": "look_sky_goes",
       "components": {
         "tween2d.Track": {

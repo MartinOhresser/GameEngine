@@ -162,3 +162,21 @@ TEST_CASE("bind: with copy, the number is written as it is, on any field") {
     CHECK(app.world().get<transform2d::Position>(shown)->y == 123456.0F);
     CHECK(app.world().get<transform2d::Position>(source)->x == 7.0F);
 }
+
+TEST_CASE("bind: with a mask, the source counts as 1 when it has one of its bits") {
+    ge::app::App app = game();
+    const ge::ecs::Entity self = app.world().spawn();
+    CHECK(app.world().insert(self, transform2d::Position{3.0F, 0.0F})); // bits 1 and 2
+    CHECK(app.world().insert(self, transform2d::Velocity{}));
+    bind::Bind flag;
+    flag.source = field_index(app, "transform2d.Position.x");
+    flag.target = field_index(app, "transform2d.Velocity.x");
+    flag.out_high = 100.0F;
+    flag.mask = 4U;
+    CHECK(app.world().insert(self, flag));
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Velocity>(self)->x, 0.0F));
+    app.world().get<transform2d::Position>(self)->x = 7.0F; // bit 4 too
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Velocity>(self)->x, 100.0F));
+}

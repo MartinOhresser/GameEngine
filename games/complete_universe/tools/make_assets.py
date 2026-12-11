@@ -4049,11 +4049,15 @@ def tree_prefab(kind, plane, name=None):
     seen = h * (1 - ROOT_SHARE)
     # (Only its big limbs are hard: its twigs and leaves give, ARBRES.md.)
     plant = {**plant_of(kind, seen * 0.95), "hard": TREE_HARD}
+    # (Its dark: in its picture, which its colours take back as they show; its sprite keeps the
+    # hue of its plane.)
+    dark = max(look["ink"]) / 255
+    plant.update(tree_colours(kind, dark))
     if plane == "front":
         # (Its foot goes on into the ground, which hides it along its own line: on a slope, no
         # level cut under the foot, Martin.)
         plant["sink"] = TREE_SINK
-    ink = look["ink"]
+    ink = [round(channel / dark) for channel in look["ink"]]
     return {"schema_version": 1, "name": name or f"tree_{kind}", "components": {
         "sprite2d.Sprite": {"atlas": "tree_tall", "layer": look["layer"], "red": ink[0],
                             "green": ink[1], "blue": ink[2], "unlit": True},
@@ -4087,11 +4091,13 @@ def tree_piece_prefab(plane):
     of its plane, to be dug and taken in its turn. A rain of leaves as it comes away, chips where
     it strikes. He never touches it."""
     look = TREE_PLANES[plane]
+    # (Its picture is the tree's, darkened in it: its sprite only keeps the plane's hue.)
+    hue = [round(channel * 255 / max(look["ink"])) for channel in look["ink"]]
     ink = look["ink"]
     over = look["layer"] + 1
     return {"schema_version": 1, "name": f"tree_piece_{plane}", "components": {
-        "sprite2d.Sprite": {"atlas": "tree_tall", "layer": look["layer"], "red": ink[0],
-                            "green": ink[1], "blue": ink[2], "unlit": True},
+        "sprite2d.Sprite": {"atlas": "tree_tall", "layer": look["layer"], "red": hue[0],
+                            "green": hue[1], "blue": hue[2], "unlit": True},
         "cellbody2d.Body": {"cell": TREE_CELL, "detail": 2, "layers": [look["wood"]],
                             "anchored": False, "piece": f"tree_piece_{plane}", "kick": 40,
                             "crumbs": TREE_CRUMBS, "crumble": TREE_CRUMBLE},
@@ -4830,7 +4836,9 @@ def sandbox_trees():
     through, what is above the cut comes away and falls; its stump stays."""
     # (Of the middle size: the scenarios measure it.)
     middle = {"plant2d.Plant": {"big_chance": 0, "small_chance": 0}}
-    return sandbox_scene() + [wind_entity(), {"name": "test_tree", "prefab": "tree_canopy",
+    # (The colours of the trees: F11 gives them, ARBRES.md C1.)
+    return sandbox_scene() + fragments_holder() + palettes() + [
+        wind_entity(), {"name": "test_tree", "prefab": "tree_canopy",
                                               "components": {
         "transform2d.Position": {"x": 620, "y": GROUND_Y - 50}, **middle}},
         # One of the second plane just behind it: what digs takes both.
@@ -7204,6 +7212,78 @@ def colours_unlocked():
                ACTIONS.index("change"))]
 
 
+# The colours come back to the trees (ARBRES.md C1): Limbo, then Ori colour by colour. Their
+# leaves and their wood are of the Green (fiche Vert: "la vie verte paraît grise, comme
+# pétrifiée"), the leaves first, the wood after (ARBRES.md); what glows in them, of the Yellow
+# (lumière chaude). Each fades in over a few seconds once its fragment is his; on a new planet
+# they are there at once.
+PALETTES = [("leaf", "green", 0.012), ("wood", "green", 0.005), ("glow", "yellow", 0.012)]
+COLOUR_SCALE = 1000  # the eased number of a palette, 0 to this
+
+
+def palettes():
+    """For each colour of the trees: a goal (whether its fragment is his: a bit of the
+    fragments) and a palette (plant2d.Palette) that eases toward it (follow2d)."""
+    made = []
+    for power in sorted({power for _, power, _ in PALETTES}):
+        made.append(entity(f"goal_{power}", 0, 0, {
+            "tag.Tag": {"tag": f"goal_{power}"},
+            "bind.Bind": {"source": "rules.Number.value", "from": FRAGMENTS_TAG,
+                          "target": "transform2d.Position.x", "mask": power_bits(power),
+                          "low": 0, "high": 1, "out_low": 0, "out_high": COLOUR_SCALE}}))
+    for matter, power, ease in PALETTES:
+        name = f"palette_{matter}"
+        made += [entity(name, 0, 0, {
+                     "tag.Tag": {"tag": name},
+                     "follow2d.Follow": {"target": f"goal_{power}", "stiffness": ease},
+                     "plant2d.Palette": {},
+                     "bind.Bind": {"source": "transform2d.Position.x",
+                                   "target": f"plant2d.Palette.{matter}_colour",
+                                   "low": 0, "high": COLOUR_SCALE, "out_low": 0, "out_high": 1}}),
+                 # (At once as the scene begins: only a fragment taken here fades in.)
+                 track(f"{name}_at_once", name, "follow2d.Follow.stiffness",
+                       [(0, 1), (3, 1), (4, ease)], smooth=False, let_go=True)]
+    # (A test: F11 gives the colours of the trees, ARBRES.md.)
+    made.append(on("dev_colours_given", "dev_colours", FRAGMENTS_TAG, "rules.Number.value",
+                   power_bits("black", "white", "blue", "green", "yellow")))
+    return made
+
+
+# The colours of each kind of tree (ARBRES.md: Ori): wood, leaves, what glows.
+TREE_WOOD = (112, 84, 62)
+TREE_LEAF = (78, 150, 70)
+TREE_GLOW = (255, 214, 130)
+TREE_COLOUR_DEPTH = 0.5  # the colours of wood and leaves, as dark as the greys they replace
+TREE_COLOURS = {
+    "birch": {"wood": (222, 216, 200), "leaf": (150, 196, 80)},
+    "pines": {"leaf": (44, 112, 76)}, "crooked_pine": {"leaf": (52, 116, 84)},
+    "willow": {"leaf": (124, 176, 90)}, "acacia": {"leaf": (150, 164, 62)},
+    "baobab": {"wood": (156, 122, 96)}, "mangrove": {"leaf": (60, 128, 84)},
+    "dead": {"wood": (96, 80, 70)}, "charred": {"wood": (60, 48, 44)},
+    "fronds": {"leaf": (96, 168, 66)},
+    "mushroom": {"wood": (226, 210, 196), "leaf": (168, 92, 196), "glow": (120, 220, 255)},
+    "bulbs": {"glow": (255, 170, 90)}, "lantern": {"glow": (255, 200, 110)},
+    "crystal_tree": {"wood": (150, 172, 214), "leaf": (124, 204, 255),
+                     "glow": (170, 230, 255)},
+    "coral": {"wood": (232, 150, 140), "leaf": (240, 110, 124)},
+    "spiral": {"leaf": (110, 200, 170)},
+}
+
+
+def tree_colours(kind, ink):
+    """The colours of a tree of a kind, and its ink (plant2d: the silhouette's dark, which its
+    colours take back as they show)."""
+    own = TREE_COLOURS.get(kind, {})
+    made = {"ink": round(ink, 3)}
+    for matter, default in (("wood", TREE_WOOD), ("leaf", TREE_LEAF), ("glow", TREE_GLOW)):
+        red, green, blue = own.get(matter, default)
+        # (Its grey becomes its colour: the lights of its masses and its edges, lighter still.)
+        if matter != "glow":
+            red, green, blue = (round(channel * TREE_COLOUR_DEPTH) for channel in (red, green, blue))
+        made.update({f"{matter}_red": red, f"{matter}_green": green, f"{matter}_blue": blue})
+    return made
+
+
 def blue_power(lent=False):
     """The Blue (fiche Bleu, Perception): while a hand uses it, blue particles fly from his hand
     toward the nearest thing of the colour the other hand holds (its deposits: matter for the
@@ -7772,13 +7852,14 @@ ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "be
 # The Blue, its Observatory and its fragment.
 ACTIONS += ["colours_open", "seek_black", "seek_white", "seek_blue", "seek_green", "perceives",
             "shards_found", "fragment_taken", "blue_owned", "observatory_nears",
-            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits"]
+            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours"]
 TAGS += ["blue_sense", "blue_needle", "blue_needle_light", "chest_blue", *SEEK_TAGS,
          "sight", *[f"phantom_{index}" for index in range(len(OBS_PLATFORMS))], "shards",
          *[f"shard_mark_{index}" for index in range(len(OBS_SHARDS))], "heart",
          "fragment_blue", "blue_name", "blue_line", "fall_dark",
          *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
-         "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field"]
+         "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field",
+         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -7795,7 +7876,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -8675,7 +8756,7 @@ def planet_scene(biome, landing, side=1):
                                          LANDING_X - side * CAVE_EXIT_GAP +
                                          side * (VIEW_W / 2 - CAVE_EDGE)) +
             leaves_planet() + blue_points_up() + look_light(biome) +
-            fragments_holder() + colours_unlocked() + blue_power() +
+            fragments_holder() + colours_unlocked() + blue_power() + palettes() +
             look_leaves(biome) +
             (look_settles(biome) + look_near_things(biome) if biome in BIOME_LOOKS else []))
 

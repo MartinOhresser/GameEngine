@@ -6,9 +6,9 @@
     "sprite2d.Sprite": {
       "atlas": "tree_tall",
       "layer": 11,
-      "red": 72,
-      "green": 80,
-      "blue": 78,
+      "red": 230,
+      "green": 255,
+      "blue": 249,
       "unlit": true
     },
     "plant2d.Plant": {
@@ -46,6 +46,16 @@
       "foliage": 46,
       "rim": 60,
       "hard": 6,
+      "ink": 0.314,
+      "wood_red": 78,
+      "wood_green": 61,
+      "wood_blue": 48,
+      "leaf_red": 39,
+      "leaf_green": 75,
+      "leaf_blue": 35,
+      "glow_red": 255,
+      "glow_green": 214,
+      "glow_blue": 130,
       "sink": 1.4
     },
     "cellbody2d.Body": {

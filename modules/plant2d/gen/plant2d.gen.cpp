@@ -138,6 +138,34 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.glow = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "twist") {
             component.twist = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "wood_red") {
+            component.wood_red = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "wood_green") {
+            component.wood_green = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "wood_blue") {
+            component.wood_blue = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "leaf_red") {
+            component.leaf_red = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "leaf_green") {
+            component.leaf_green = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "leaf_blue") {
+            component.leaf_blue = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "glow_red") {
+            component.glow_red = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "glow_green") {
+            component.glow_green = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "glow_blue") {
+            component.glow_blue = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "wood_colour") {
+            component.wood_colour = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "leaf_colour") {
+            component.leaf_colour = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "glow_colour") {
+            component.glow_colour = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "colour_steps") {
+            component.colour_steps = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "ink") {
+            component.ink = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "width") {
             component.width = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "tall") {
@@ -336,6 +364,48 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "twist") {
         return ::ge::app::Scalar{static_cast<double>(component->twist)};
+    }
+    if (field == "wood_red") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->wood_red)};
+    }
+    if (field == "wood_green") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->wood_green)};
+    }
+    if (field == "wood_blue") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->wood_blue)};
+    }
+    if (field == "leaf_red") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->leaf_red)};
+    }
+    if (field == "leaf_green") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->leaf_green)};
+    }
+    if (field == "leaf_blue") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->leaf_blue)};
+    }
+    if (field == "glow_red") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->glow_red)};
+    }
+    if (field == "glow_green") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->glow_green)};
+    }
+    if (field == "glow_blue") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->glow_blue)};
+    }
+    if (field == "wood_colour") {
+        return ::ge::app::Scalar{static_cast<double>(component->wood_colour)};
+    }
+    if (field == "leaf_colour") {
+        return ::ge::app::Scalar{static_cast<double>(component->leaf_colour)};
+    }
+    if (field == "glow_colour") {
+        return ::ge::app::Scalar{static_cast<double>(component->glow_colour)};
+    }
+    if (field == "colour_steps") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->colour_steps)};
+    }
+    if (field == "ink") {
+        return ::ge::app::Scalar{static_cast<double>(component->ink)};
     }
     if (field == "width") {
         return ::ge::app::Scalar{static_cast<double>(component->width)};
@@ -599,6 +669,62 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->twist = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "wood_red") {
+        component->wood_red = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "wood_green") {
+        component->wood_green = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "wood_blue") {
+        component->wood_blue = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "leaf_red") {
+        component->leaf_red = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "leaf_green") {
+        component->leaf_green = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "leaf_blue") {
+        component->leaf_blue = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "glow_red") {
+        component->glow_red = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "glow_green") {
+        component->glow_green = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "glow_blue") {
+        component->glow_blue = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "wood_colour") {
+        component->wood_colour = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "leaf_colour") {
+        component->leaf_colour = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "glow_colour") {
+        component->glow_colour = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "colour_steps") {
+        component->colour_steps = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "ink") {
+        component->ink = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "width") {
         component->width = ::ge::app::scalar_as<float>(value);
         return true;
@@ -618,13 +744,70 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 64> component_0_fields{{{"seed", "u32", "", false}, {"height", "f32", "", false}, {"spread", "f32", "", false}, {"girth", "f32", "", false}, {"big_chance", "f32", "", false}, {"big_size", "f32", "", false}, {"big_girth", "f32", "", false}, {"small_chance", "f32", "", false}, {"small_size", "f32", "", false}, {"small_girth", "f32", "", false}, {"lean", "f32", "", false}, {"curve", "f32", "", false}, {"stem", "f32", "", false}, {"taper", "f32", "", false}, {"limbs", "u32", "", false}, {"limb_from", "f32", "", false}, {"limb_angle", "f32", "", false}, {"limb_length", "f32", "", false}, {"limb_shrink", "f32", "", false}, {"crown", "u32", "", false}, {"crown_spread", "f32", "", false}, {"crown_length", "f32", "", false}, {"limb_width", "f32", "", false}, {"droop", "f32", "", false}, {"wiggle", "f32", "", false}, {"forks", "u32", "", false}, {"fork_angle", "f32", "", false}, {"fork_length", "f32", "", false}, {"leaves", "u32", "", false}, {"leaf_size", "f32", "", false}, {"leaflets", "f32", "", false}, {"masses", "u32", "", false}, {"mass_size", "f32", "", false}, {"lobes", "u32", "", false}, {"edge_leaves", "u32", "", false}, {"knots", "u32", "", false}, {"twigs", "u32", "", false}, {"roots", "u32", "", false}, {"root_length", "f32", "", false}, {"sink", "f32", "", false}, {"pixels", "f32", "", false}, {"shade", "u32", "", false}, {"rim", "u32", "", false}, {"grain", "f32", "", false}, {"foliage", "u32", "", false}, {"light", "f32", "", false}, {"volume", "f32", "", false}, {"hollow", "f32", "", false}, {"hard", "f32", "", false}, {"wave", "f32", "", false}, {"waves", "f32", "", false}, {"sharp", "bool", "", false}, {"cap", "f32", "", false}, {"cap_depth", "f32", "", false}, {"spots", "u32", "", false}, {"fruits", "u32", "", false}, {"fruit_size", "f32", "", false}, {"fruit_hang", "f32", "", false}, {"glow", "u32", "", false}, {"twist", "f32", "", false}, {"width", "f32", "", false}, {"tall", "f32", "", false}, {"big", "bool", "", false}, {"grown", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 78> component_0_fields{{{"seed", "u32", "", false}, {"height", "f32", "", false}, {"spread", "f32", "", false}, {"girth", "f32", "", false}, {"big_chance", "f32", "", false}, {"big_size", "f32", "", false}, {"big_girth", "f32", "", false}, {"small_chance", "f32", "", false}, {"small_size", "f32", "", false}, {"small_girth", "f32", "", false}, {"lean", "f32", "", false}, {"curve", "f32", "", false}, {"stem", "f32", "", false}, {"taper", "f32", "", false}, {"limbs", "u32", "", false}, {"limb_from", "f32", "", false}, {"limb_angle", "f32", "", false}, {"limb_length", "f32", "", false}, {"limb_shrink", "f32", "", false}, {"crown", "u32", "", false}, {"crown_spread", "f32", "", false}, {"crown_length", "f32", "", false}, {"limb_width", "f32", "", false}, {"droop", "f32", "", false}, {"wiggle", "f32", "", false}, {"forks", "u32", "", false}, {"fork_angle", "f32", "", false}, {"fork_length", "f32", "", false}, {"leaves", "u32", "", false}, {"leaf_size", "f32", "", false}, {"leaflets", "f32", "", false}, {"masses", "u32", "", false}, {"mass_size", "f32", "", false}, {"lobes", "u32", "", false}, {"edge_leaves", "u32", "", false}, {"knots", "u32", "", false}, {"twigs", "u32", "", false}, {"roots", "u32", "", false}, {"root_length", "f32", "", false}, {"sink", "f32", "", false}, {"pixels", "f32", "", false}, {"shade", "u32", "", false}, {"rim", "u32", "", false}, {"grain", "f32", "", false}, {"foliage", "u32", "", false}, {"light", "f32", "", false}, {"volume", "f32", "", false}, {"hollow", "f32", "", false}, {"hard", "f32", "", false}, {"wave", "f32", "", false}, {"waves", "f32", "", false}, {"sharp", "bool", "", false}, {"cap", "f32", "", false}, {"cap_depth", "f32", "", false}, {"spots", "u32", "", false}, {"fruits", "u32", "", false}, {"fruit_size", "f32", "", false}, {"fruit_hang", "f32", "", false}, {"glow", "u32", "", false}, {"twist", "f32", "", false}, {"wood_red", "u32", "", false}, {"wood_green", "u32", "", false}, {"wood_blue", "u32", "", false}, {"leaf_red", "u32", "", false}, {"leaf_green", "u32", "", false}, {"leaf_blue", "u32", "", false}, {"glow_red", "u32", "", false}, {"glow_green", "u32", "", false}, {"glow_blue", "u32", "", false}, {"wood_colour", "f32", "", false}, {"leaf_colour", "f32", "", false}, {"glow_colour", "f32", "", false}, {"colour_steps", "u32", "", false}, {"ink", "f32", "", false}, {"width", "f32", "", false}, {"tall", "f32", "", false}, {"big", "bool", "", false}, {"grown", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Plant", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Palette component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "wood_colour") {
+            component.wood_colour = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "leaf_colour") {
+            component.leaf_colour = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "glow_colour") {
+            component.glow_colour = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Palette* component = world.get<Palette>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "wood_colour") {
+        return ::ge::app::Scalar{static_cast<double>(component->wood_colour)};
+    }
+    if (field == "leaf_colour") {
+        return ::ge::app::Scalar{static_cast<double>(component->leaf_colour)};
+    }
+    if (field == "glow_colour") {
+        return ::ge::app::Scalar{static_cast<double>(component->glow_colour)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Palette* component = world.get<Palette>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "wood_colour") {
+        component->wood_colour = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "leaf_colour") {
+        component->leaf_colour = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "glow_colour") {
+        component->glow_colour = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 3> component_1_fields{{{"wood_colour", "f32", "", false}, {"leaf_colour", "f32", "", false}, {"glow_colour", "f32", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Plant", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Palette", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
 
 constexpr std::array<std::string_view, 0> system_0_reads{};
 constexpr std::array<std::string_view, 2> system_0_writes{"plant2d.Plant", "sprite2d.Sprite"};
-constexpr std::array<std::string_view, 2> system_1_reads{"plant2d.Plant", "sprite2d.Sprite"};
+constexpr std::array<std::string_view, 3> system_1_reads{"plant2d.Plant", "plant2d.Palette", "sprite2d.Sprite"};
 constexpr std::array<std::string_view, 0> system_1_writes{};
 constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"plant2d.grow", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"plant2d.draw", ::ge::app::Stage::Update, system_1_reads, system_1_writes}}};
 

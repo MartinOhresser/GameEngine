@@ -33,6 +33,7 @@ struct Painted {
     struct Entry {
         int image = 0;
         std::uint32_t grown = 0;
+        std::uint32_t colours = 0; ///< The colours it shows (colour_key).
     };
     std::map<std::uint64_t, Entry> of;
     void hash(Hasher& /*hasher*/) const noexcept {}
@@ -73,16 +74,33 @@ void draw(ecs::World& world) {
     Painted& painted = painted_of(world);
     sprite2d::MadePictures& made = sprite2d::made_pictures(world);
     forget_gone(world, renderer, painted, made);
+    // The colours every plant shows at least (its Palettes).
+    Palette palette;
+    world.each<const Palette>([&palette](ecs::Entity /*entity*/, const Palette& one) {
+        palette.wood_colour = std::max(palette.wood_colour, one.wood_colour);
+        palette.leaf_colour = std::max(palette.leaf_colour, one.leaf_colour);
+        palette.glow_colour = std::max(palette.glow_colour, one.glow_colour);
+    });
+    const auto shown = [&palette](const Plant& plant) {
+        Plant seen = plant;
+        seen.wood_colour = std::max(seen.wood_colour, palette.wood_colour);
+        seen.leaf_colour = std::max(seen.leaf_colour, palette.leaf_colour);
+        seen.glow_colour = std::max(seen.glow_colour, palette.glow_colour);
+        return seen;
+    };
     // The plants whose picture is not (or no longer) the one they grew: hidden until painted,
     // the nearest to the view first.
     const auto* view = world.resource<app::CameraView>();
     std::vector<std::pair<float, ecs::Entity>> waiting;
     world.each<const Plant, const transform2d::Position>(
         [&](ecs::Entity entity, const Plant& plant, const transform2d::Position& position) {
-            if (plant.grown == 0U || painted.of[entity.to_link()].grown == plant.grown) {
+            const Painted::Entry& entry = painted.of[entity.to_link()];
+            const bool new_shape = entry.grown != plant.grown;
+            if (plant.grown == 0U || (!new_shape && entry.colours == colour_key(shown(plant)))) {
                 return;
             }
-            if (!world.has<cellbody2d::Body>(entity)) {
+            // (A new shape hides the old picture; new colours only show over it when painted.)
+            if (new_shape && !world.has<cellbody2d::Body>(entity)) {
                 made.of_entity[entity.to_link()] = 0;
             }
             const float dx = view == nullptr ? 0.0F : position.x - view->x;
@@ -98,7 +116,7 @@ void draw(ecs::World& world) {
             break;
         }
         const ecs::Entity entity = waiting[index].second;
-        const Plant& plant = *world.get<Plant>(entity);
+        const Plant plant = shown(*world.get<Plant>(entity));
         const Shape shape = grow_shape(plant, plant.grown);
         Painted::Entry& entry = painted.of[entity.to_link()];
         // Made of cells: its picture goes with them, as many pixels a cell side as they want.
@@ -108,8 +126,15 @@ void draw(ecs::World& world) {
             box.unit /= static_cast<float>(detail);
             box.columns *= detail;
             box.rows *= detail;
-            cellbody2d::show(world, entity, detail, paint(plant, shape, box));
+            // (New colours on the same shape: over what is left of it, if it was cut.)
+            if (entry.grown == plant.grown) {
+                cellbody2d::show_again(world, entity, detail, paint(plant, shape, box), box.columns,
+                                       box.left, box.top);
+            } else {
+                cellbody2d::show(world, entity, detail, paint(plant, shape, box));
+            }
             entry.grown = plant.grown;
+            entry.colours = colour_key(plant);
             continue;
         }
         const Box box = box_of(shape, plant.pixels);
@@ -118,6 +143,7 @@ void draw(ecs::World& world) {
         }
         renderer.set_image(entry.image, box.columns, box.rows, paint(plant, shape, box), true);
         entry.grown = plant.grown;
+        entry.colours = colour_key(plant);
         made.of_entity[entity.to_link()] = entry.image;
     }
 }

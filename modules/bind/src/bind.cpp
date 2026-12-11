@@ -60,13 +60,19 @@ void follow(ecs::World& world) {
         if (!value) {
             return;
         }
+        // (With a mask: whether the number, as a set of bits, has one of them.)
+        double number = app::scalar_as<double>(*value);
+        if (bind.mask != 0U) {
+            const auto bits = static_cast<std::uint64_t>(std::max(number, 0.0));
+            number = (bits & bind.mask) != 0U ? 1.0 : 0.0;
+        }
         if (bind.copy) {
-            const auto as_is = app::scalar_as<double>(*value);
+            const double as_is = number;
             static_cast<void>(target->component->write(
                 world, onto, target->field, app::Scalar{bind.absolute ? std::abs(as_is) : as_is}));
             return;
         }
-        const auto raw = app::scalar_as<float>(*value);
+        const auto raw = static_cast<float>(number);
         const float t = share(bind, bind.absolute ? std::abs(raw) : raw);
         const float out = bind.out_low + (bind.out_high - bind.out_low) * t;
         static_cast<void>(target->component->write(world, onto, target->field,

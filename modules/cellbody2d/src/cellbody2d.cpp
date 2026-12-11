@@ -913,6 +913,37 @@ void show(ecs::World& world, ecs::Entity entity, int detail, std::vector<std::ui
     found->second.changed += 1U;
 }
 
+void show_again(ecs::World& world, ecs::Entity entity, int detail,
+                const std::vector<std::uint32_t>& pixels, int width, float left, float top) {
+    auto& all = grids(world).of;
+    const auto found = all.find(entity.to_link());
+    if (found == all.end() || width <= 0 || detail <= 0) {
+        return;
+    }
+    Grid& grid = found->second;
+    const int height = static_cast<int>(pixels.size()) / width;
+    const float unit = grid.cell / static_cast<float>(detail);
+    const auto from_x = static_cast<int>(std::lround((grid.left - left) / unit));
+    const auto from_y = static_cast<int>(std::lround((grid.top - top) / unit));
+    const int columns = grid.columns * detail;
+    const int rows = grid.rows * detail;
+    std::vector<std::uint32_t> kept(static_cast<std::size_t>(columns) * static_cast<std::size_t>(rows), 0U);
+    for (int y = 0; y < rows; y += 1) {
+        const int source_y = y + from_y;
+        if (source_y < 0 || source_y >= height) {
+            continue;
+        }
+        for (int x = 0; x < columns; x += 1) {
+            const int source_x = x + from_x;
+            if (source_x >= 0 && source_x < width) {
+                kept[static_cast<std::size_t>((y * columns) + x)] =
+                    pixels[static_cast<std::size_t>((source_y * width) + source_x)];
+            }
+        }
+    }
+    show(world, entity, detail, std::move(kept));
+}
+
 void carve(ecs::World& world) {
     Grids& all = grids(world);
     adopt(world, all);

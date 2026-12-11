@@ -304,6 +304,11 @@
                   "absolute": {
                     "type": "boolean"
                   },
+                  "mask": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
                   "copy": {
                     "type": "boolean"
                   },
@@ -3023,6 +3028,68 @@
                   "twist": {
                     "type": "number"
                   },
+                  "wood_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "wood_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "wood_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "leaf_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "leaf_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "leaf_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "glow_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "glow_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "glow_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "wood_colour": {
+                    "type": "number"
+                  },
+                  "leaf_colour": {
+                    "type": "number"
+                  },
+                  "glow_colour": {
+                    "type": "number"
+                  },
+                  "colour_steps": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "ink": {
+                    "type": "number"
+                  },
                   "width": {
                     "type": "number"
                   },
@@ -3036,6 +3103,21 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "plant2d.Palette": {
+                "type": "object",
+                "properties": {
+                  "wood_colour": {
+                    "type": "number"
+                  },
+                  "leaf_colour": {
+                    "type": "number"
+                  },
+                  "glow_colour": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

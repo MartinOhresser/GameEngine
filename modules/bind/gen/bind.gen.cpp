@@ -38,6 +38,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.power = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "absolute") {
             component.absolute = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "mask") {
+            component.mask = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "copy") {
             component.copy = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "from_owner") {
@@ -84,6 +86,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "absolute") {
         return ::ge::app::Scalar{static_cast<bool>(component->absolute)};
+    }
+    if (field == "mask") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->mask)};
     }
     if (field == "copy") {
         return ::ge::app::Scalar{static_cast<bool>(component->copy)};
@@ -144,6 +149,10 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->absolute = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "mask") {
+        component->mask = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     if (field == "copy") {
         component->copy = ::ge::app::scalar_as<bool>(value);
         return true;
@@ -159,7 +168,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 13> component_0_fields{{{"source", "u32", "field", false}, {"from", "u32", "tag", false}, {"target", "u32", "field", false}, {"onto", "u32", "tag", false}, {"low", "f32", "", false}, {"high", "f32", "", false}, {"out_low", "f32", "", false}, {"out_high", "f32", "", false}, {"power", "f32", "", false}, {"absolute", "bool", "", false}, {"copy", "bool", "", false}, {"from_owner", "bool", "", false}, {"onto_owner", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 14> component_0_fields{{{"source", "u32", "field", false}, {"from", "u32", "tag", false}, {"target", "u32", "field", false}, {"onto", "u32", "tag", false}, {"low", "f32", "", false}, {"high", "f32", "", false}, {"out_low", "f32", "", false}, {"out_high", "f32", "", false}, {"power", "f32", "", false}, {"absolute", "bool", "", false}, {"mask", "u32", "", false}, {"copy", "bool", "", false}, {"from_owner", "bool", "", false}, {"onto_owner", "bool", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Bind", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
 
