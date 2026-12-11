@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "GoToScene",
-      "description": "When one of its triggers fires, the game changes to the scene named by scene (a scene of the game's manifest). The triggers: use_action, when the action named by action is pressed (a menu button, a key bound in input.json); touch_layers, when the entity's Contacts touch a collider of one of these layers (a door, an exit: the entity needs a Collider and a Contacts); after_ticks, that many ticks after the entity appeared (a splash screen). A trigger left at its default is off. The entities of the old scene are removed, except those with a Persistent; fresh removes those too (a way back to the main menu, which keeps nothing of the game, even from a paused game whose rules no longer run); elapsed is the entity's own tick count.",
+      "description": "When one of its triggers fires, the game changes to the scene named by scene (a scene of the game's manifest). The triggers: use_action, when the action named by action is pressed (a menu button, a key bound in input.json); touch_layers, when the entity's Contacts touch a collider of one of these layers (a door, an exit: the entity needs a Collider and a Contacts); after_ticks, that many ticks after the entity appeared (a splash screen). A trigger left at its default is off. The entities of the old scene are removed, except those with a Persistent; fresh removes those too (a way back to the main menu, which keeps nothing of the game, even from a paused game whose rules no longer run); elapsed is the entity's own tick count. With delay, the change comes that many ticks after a trigger fires: leaving is then on, and waited counts the ticks waited (0 to delay), so that a Bind can fade the screen out before the scene goes (a transition).",
       "replicable": false,
       "fields": [
         { "name": "scene", "type": "u32", "default": 0, "ref": "scene" },
@@ -17,7 +17,10 @@
         { "name": "touch_layers", "type": "u32", "default": 0, "ref_set": "layer" },
         { "name": "after_ticks", "type": "u32", "default": 0 },
         { "name": "elapsed", "type": "u32", "default": 0 },
-        { "name": "fresh", "type": "bool", "default": false }
+        { "name": "fresh", "type": "bool", "default": false },
+        { "name": "delay", "type": "u32", "default": 0 },
+        { "name": "waited", "type": "u32", "default": 0 },
+        { "name": "leaving", "type": "bool", "default": false }
       ]
     },
     {

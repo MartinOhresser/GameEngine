@@ -3775,6 +3775,19 @@
                   },
                   "fresh": {
                     "type": "boolean"
+                  },
+                  "delay": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "waited": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "leaving": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false

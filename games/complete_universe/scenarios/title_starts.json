@@ -1,14 +1,15 @@
-// The title: "Jouer" (chosen at once, Enter) starts the opening.
+// The title: "Jouer" (chosen at once, Enter) starts the opening, once the screen has faded out.
 {
   "schema_version": 1,
   "name": "title_starts",
   "scene": "title",
-  "ticks": 40,
+  "ticks": 75,
   "inputs": [
     { "tick": 20, "action": "accept", "value": 1 },
     { "tick": 21, "action": "accept", "value": 0 },
   ],
   "expect": [
+    { "at": 40, "check": "to_opening_cover.sprite2d.Sprite.alpha > 100" },
     "planet alive",
     "wanderer alive",
     // The far hum of the title comes in.,

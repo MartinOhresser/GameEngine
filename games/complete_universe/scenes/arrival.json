@@ -6364,7 +6364,8 @@
           "pulls": [
             "rock",
             "debris",
-            "watcher"
+            "watcher",
+            "sentinel"
           ],
           "inner": 1,
           "deferred": true
@@ -6575,7 +6576,8 @@
           "pulls": [
             "rock",
             "debris",
-            "watcher"
+            "watcher",
+            "sentinel"
           ],
           "inner": 0.4,
           "wastes": true

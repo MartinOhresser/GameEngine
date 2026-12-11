@@ -272,7 +272,8 @@
       "wood_back",
       "structure",
       "debris",
-      "watcher"
+      "watcher",
+      "sentinel"
     ],
     "tag": [
       "front",
@@ -636,6 +637,10 @@
       "blue_veil",
       "panorama",
       "panorama_used",
+      "planet_sentinels",
+      "to_opening",
+      "to_continue",
+      "to_observatory",
       "look_sky",
       "look_sun",
       "look_haze",
@@ -919,6 +924,7 @@
     "art/tree_tall.json",
     "art/watcher.json",
     "art/fresco.json",
+    "art/sentinel.json",
     "art/look_glow.json",
     "art/look_ray.json",
     "art/look_mist_far.json",
@@ -985,6 +991,7 @@
     "prefabs/outpost_0.json",
     "prefabs/outpost_1.json",
     "prefabs/outpost_2.json",
+    "prefabs/sentinel.json",
     "prefabs/debris_swarm.json",
     "prefabs/cave_right.json",
     "prefabs/cave_left.json",
@@ -1138,7 +1145,8 @@
     "scenes/sandbox.json",
     "scenes/sandbox_low.json",
     "scenes/sandbox_trees.json",
-    "scenes/sandbox_watchers.json"
+    "scenes/sandbox_watchers.json",
+    "scenes/sandbox_sentinel.json"
   ],
   "scenarios": [
     "scenarios/walks.json",
@@ -1188,6 +1196,7 @@
     "scenarios/watchers_flee.json",
     "scenarios/fragments_kept.json",
     "scenarios/panorama.json",
+    "scenarios/sentinel_pushes.json",
     "scenarios/planet_turn.json",
     "scenarios/cave_leads_back.json",
     "scenarios/dies_on_planet.json",
