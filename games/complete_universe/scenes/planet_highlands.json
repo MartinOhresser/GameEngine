@@ -12464,6 +12464,160 @@
       }
     },
     {
+      "name": "green_growth",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "green_growth"
+        },
+        "area_effect.AreaEffect": {
+          "width": 260,
+          "height": 260,
+          "layers": [
+            "rock"
+          ],
+          "field": "sprite2d.Sprite.width",
+          "rate": 48.0,
+          "min": 0,
+          "max": 120
+        },
+        "transform2d.Disabled": {},
+        "loadout.Ability": {
+          "item": "green",
+          "kind": "green",
+          "per_second": 1.0
+        },
+        "aim2d.Aim": {
+          "from": "hero",
+          "range": 300
+        }
+      }
+    },
+    {
+      "name": "green_growth_tall",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "green_growth_tall"
+        },
+        "area_effect.AreaEffect": {
+          "width": 260,
+          "height": 260,
+          "layers": [
+            "rock"
+          ],
+          "field": "sprite2d.Sprite.height",
+          "rate": 0,
+          "min": 0,
+          "max": 120
+        },
+        "follow2d.Follow": {
+          "target": "green_growth",
+          "stiffness": 1
+        },
+        "bind.Bind": {
+          "source": "loadout.Ability.active",
+          "from": "green_growth",
+          "target": "area_effect.AreaEffect.rate",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 48.0
+        }
+      }
+    },
+    {
+      "name": "green_growth_worth",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "green_growth_worth"
+        },
+        "area_effect.AreaEffect": {
+          "width": 260,
+          "height": 260,
+          "layers": [
+            "rock"
+          ],
+          "field": "reserve.Yield.amount",
+          "rate": 0,
+          "min": 0,
+          "max": 40
+        },
+        "follow2d.Follow": {
+          "target": "green_growth",
+          "stiffness": 1
+        },
+        "bind.Bind": {
+          "source": "loadout.Ability.active",
+          "from": "green_growth",
+          "target": "area_effect.AreaEffect.rate",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6
+        }
+      }
+    },
+    {
+      "name": "green_glow",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "green_glow"
+        },
+        "follow2d.Follow": {
+          "target": "green_growth",
+          "stiffness": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 390.0,
+          "height": 390.0,
+          "layer": 13,
+          "alpha": 0,
+          "additive": true,
+          "unlit": true,
+          "red": 80,
+          "green": 190,
+          "blue": 110
+        },
+        "bind.Bind": {
+          "source": "loadout.Ability.active",
+          "from": "green_growth",
+          "target": "sprite2d.Sprite.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 120
+        }
+      }
+    },
+    {
+      "name": "dev_green_given",
+      "components": {
+        "rules.OnAction": {
+          "action": "dev_colours",
+          "source": "green",
+          "field": "reserve.Reserve.amount",
+          "value": 100,
+          "add": true
+        }
+      }
+    },
+    {
       "name": "goal_green",
       "components": {
         "transform2d.Position": {

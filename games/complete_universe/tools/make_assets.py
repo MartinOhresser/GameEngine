@@ -4854,6 +4854,11 @@ def sandbox_scene(matter=100, carbon=100):
     return sandbox() + reserves(matter, carbon)
 
 
+def sandbox_green():
+    """The test ground where the Green may be used (its fragment saved): rock_1 grows."""
+    return sandbox_scene() + fragments_holder() + colours_unlocked() + green_power()
+
+
 def sandbox_trees():
     """The test ground with a tree of his plane in front of him (D44, ARBRES.md A2): dug
     through, what is above the cut comes away and falls; its stump stays."""
@@ -7802,6 +7807,57 @@ def analysis():
               [(0, 255), (24, 70)], start="analysis_ping", let_go=True)]
 
 
+GREEN_ZONE = 260  # the side of the zone the Green makes grow
+GREEN_COST = 1.0  # its biomass a second
+GREEN_SIZE = 120  # what it grows (a crystal, a stone) grows up to this big
+GREEN_YIELD = 40  # ... and gives up to this much
+
+
+def green_power():
+    """The Green, a first sketch (fiche Vert: "accélère le développement géologique d'une zone",
+    ROADMAP phase 5): while a hand uses it, what lies in a zone at the pointer (crystals, stones)
+    grows, bigger and worth more (module area_effect). It costs biomass (the green the harvest
+    takes from the trees). Its hands hold it once its fragment is his (F11 gives it, to try)."""
+    def grows(name, field, rate, high, follows=True):
+        made = {"tag.Tag": {"tag": name},
+                "area_effect.AreaEffect": {"width": GREEN_ZONE, "height": GREEN_ZONE,
+                                           "layers": ["rock"], "field": field,
+                                           "rate": 0 if follows else rate, "min": 0,
+                                           "max": high}}
+        if follows:
+            made["follow2d.Follow"] = {"target": "green_growth", "stiffness": 1}
+            made["bind.Bind"] = {"source": "loadout.Ability.active", "from": "green_growth",
+                                 "target": "area_effect.AreaEffect.rate", "low": 0, "high": 1,
+                                 "out_low": 0, "out_high": rate}
+        return made
+    growth = grows("green_growth", "sprite2d.Sprite.width", GREEN_SIZE * 0.4, GREEN_SIZE,
+                   follows=False)
+    growth.update({
+        "transform2d.Disabled": {},
+        "loadout.Ability": {"item": "green", "kind": "green", "per_second": GREEN_COST},
+        "aim2d.Aim": {"from": "hero", "range": 300}})
+    glow = {"tag.Tag": {"tag": "green_glow"},
+            "follow2d.Follow": {"target": "green_growth", "stiffness": 1},
+            "sprite2d.Sprite": {"atlas": "glow", "width": GREEN_ZONE * 1.5,
+                                "height": GREEN_ZONE * 1.5, "layer": LAYERS["hero"] + 3,
+                                "alpha": 0, "additive": True, "unlit": True,
+                                "red": POWER_COLOURS["green"][0],
+                                "green": POWER_COLOURS["green"][1],
+                                "blue": POWER_COLOURS["green"][2]},
+            "bind.Bind": {"source": "loadout.Ability.active", "from": "green_growth",
+                          "target": "sprite2d.Sprite.alpha", "low": 0, "high": 1,
+                          "out_low": 0, "out_high": 120}}
+    return [entity("green_growth", 0, 0, growth),
+            entity("green_growth_tall", 0, 0, grows("green_growth_tall", "sprite2d.Sprite.height",
+                                                    GREEN_SIZE * 0.4, GREEN_SIZE)),
+            entity("green_growth_worth", 0, 0, grows("green_growth_worth",
+                                                     "reserve.Yield.amount", 6, GREEN_YIELD)),
+            entity("green_glow", 0, 0, glow),
+            # (A test: F11 gives biomass too.)
+            on("dev_green_given", "dev_colours", "green", "reserve.Reserve.amount", 100,
+               add=True)]
+
+
 def blue_power(lent=False, zoom=ZOOM):
     """The Blue (fiche Bleu, Perception): while a hand uses it, blue particles fly from his hand
     toward the nearest thing of the colour the other hand holds (its deposits: matter for the
@@ -8458,7 +8514,7 @@ TAGS += ["blue_sense", "blue_needle", "blue_needle_light", "chest_blue", *SEEK_T
          "fragment_blue", "blue_name", "blue_line", "fall_dark",
          *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
          "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field",
-         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field"]
+         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -8475,7 +8531,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -9355,7 +9411,7 @@ def planet_scene(biome, landing, side=1):
                                          LANDING_X - side * CAVE_EXIT_GAP +
                                          side * (VIEW_W / 2 - CAVE_EDGE)) +
             leaves_planet() + blue_points_up() + look_light(biome) +
-            fragments_holder() + colours_unlocked() + blue_power() + palettes() +
+            fragments_holder() + colours_unlocked() + blue_power() + green_power() + palettes() +
             look_leaves(biome) +
             (look_settles(biome) + look_near_things(biome) if biome in BIOME_LOOKS else []))
 
@@ -9401,7 +9457,7 @@ PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
                 "observatory_heart"] +
                PLANET_SCENES +
-               ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel"])
+               ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green"])
 
 
 def write_manifest():
@@ -9419,7 +9475,7 @@ def write_manifest():
             "follow2d", "attractor2d", "sketch2d", "area2d", "toggle", "rules", "checkpoint",
             "spawner2d", "bounds2d", "tween2d", "phase", "text2d", "particles2d",
             "scene_switch", "ui", "host", "settings", "sound", "pickup", "scatter2d", "cellbody2d",
-            "plant2d", "rigid2d", "wind2d", "records", "lifetime"],
+            "plant2d", "rigid2d", "wind2d", "records", "lifetime", "area_effect"],
         "lists": {
             "action": ACTIONS,
             "layer": LAYER_NAMES,
@@ -9764,6 +9820,7 @@ def write_scenes():
     write_scene("sandbox_trees", sandbox_trees())
     write_scene("sandbox_watchers", sandbox_watchers())
     write_scene("sandbox_sentinel", sandbox_sentinel())
+    write_scene("sandbox_green", sandbox_green())
     write_scene("tutorial", tutorial() + fragments_holder() + dev_jumps())
     write_scene("space", space() + dev_jumps())
     write_scene("voyage", space(first=False) + dev_jumps())

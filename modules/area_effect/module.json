@@ -1,0 +1,34 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "area_effect",
+  "version": "0.1.0",
+  "description": "Zones that change a number of the things inside them while they act: a power that makes plants grow, a field that ages, a light that feeds, an aura that calms.",
+  "depends": ["transform2d", "collision2d"],
+  "components": [
+    {
+      "name": "AreaEffect",
+      "description": "While the entity is not transform2d.Disabled (and its rate is not 0: a Bind may set it while a power is used), every entity whose middle is in the width by height box centred on its Position, and whose collision2d.Collider has a layer of layers, has its number field (written \"module.Component.field\", as for a Bind) changed by rate a second (a negative rate lowers it), kept between min and max (a number already past them is left alone on that side). touched is how many it changed on the last tick (a sound, a glow that shows it works).",
+      "replicable": true,
+      "fields": [
+        { "name": "width", "type": "f32", "default": 100 },
+        { "name": "height", "type": "f32", "default": 100 },
+        { "name": "layers", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "field", "type": "u32", "default": 0, "ref": "field" },
+        { "name": "rate", "type": "f32", "default": 1 },
+        { "name": "min", "type": "f32", "default": 0 },
+        { "name": "max", "type": "f32", "default": 1 },
+        { "name": "touched", "type": "u32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "apply",
+      "description": "Changes the field of what is inside each working AreaEffect by its rate, one tick's worth.",
+      "stage": "FixedUpdate",
+      "reads": ["transform2d.Position", "collision2d.Collider"],
+      "writes": ["AreaEffect"]
+    }
+  ]
+}
