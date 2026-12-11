@@ -2795,7 +2795,7 @@ def powers(harvest_locked=False):
         "loadout.Ability": {"item": "black", "kind": "matter", "per_use": 0.5},
         "aim2d.Aim": {"from": "hero", "range": 240},
         "attractor2d.Attractor": {"start_radius": 12, "grow": 45, "max_radius": 90,
-                                  "shrink": 260, "pull": 1500, "pulls": ["rock", "debris", "watcher"],
+                                  "shrink": 260, "pull": 1500, "pulls": ["rock", "debris", "watcher", "sentinel"],
                                   "inner": HEART, "wastes": True},
         # Matter a second for each unit of radius: about a unit a second at full size.
         "reserve.Drain": {"kind": "matter", "field": "attractor2d.Attractor.radius",
@@ -2836,7 +2836,7 @@ def powers(harvest_locked=False):
         "loadout.Ability": {"item": "harvest"},
         "aim2d.Aim": {"from": "hero", "range": 240},
         "attractor2d.Attractor": {"start_radius": 14, "grow": 40, "max_radius": 80,
-                                  "shrink": 300, "pull": 300, "pulls": ["rock", "debris", "watcher"], "inner": 1,
+                                  "shrink": 300, "pull": 300, "pulls": ["rock", "debris", "watcher", "sentinel"], "inner": 1,
                                   "deferred": True},
         "reserve.Drain": {"kind": "matter", "per_second": 0.1,
                           "field": "attractor2d.Attractor.radius", "per_unit": 0.004},
@@ -4263,6 +4263,7 @@ def ground_things(biome):
                  choice(f"{field}_choice", field, prefab, 1,
                         room=MINE_LENGTH if prefab == "mine" else 200)]
     made += outposts(biome)
+    made += sentinels(biome)
     # (The blue ore of the rare biome is in its ground and on the sides of its caves.)
     return made
 
@@ -4486,6 +4487,22 @@ def death(watch_story=False, save=None):
 # The fades and covers of the screen: over the game and its interface, under the menus (the
 # pause opened in the dark of a cave or of a death still shows its buttons).
 COVER_LAYER = 890
+
+
+LEAVE_TICKS = 30  # a scene left this long after it is asked (scene_switch delay): it fades out
+
+
+def leaving_cover(switch, colour=(0, 0, 0)):
+    """The screen fades to a colour while the scene switch tagged switch waits to go (its
+    waited counts up to its delay): a transition."""
+    return [entity(f"{switch}_cover", SCREEN_W / 2, SCREEN_H / 2, {
+        "sprite2d.Sprite": {"atlas": "plain", "width": SCREEN_W + 64, "height": SCREEN_H + 64,
+                            "screen": True, "red": colour[0], "green": colour[1],
+                            "blue": colour[2], "alpha": 0, "unlit": True,
+                            "layer": COVER_LAYER},
+        "bind.Bind": {"source": "scene_switch.GoToScene.waited", "from": switch,
+                      "target": "sprite2d.Sprite.alpha", "low": 0, "high": LEAVE_TICKS,
+                      "out_low": 0, "out_high": 255}})]
 
 
 def fade(name, colour, ticks, start, end, action=None):
@@ -4798,10 +4815,11 @@ def title():
              onto="title_load_game"),
         bind("load_dimmed", "keeper", "phase.Keep.saved", "text2d.Text.alpha", 0, 1, 90, 240,
              1, onto="title_load_game_label"),
-        entity("to_opening", 0, 0, {"scene_switch.GoToScene": {
-            "scene": "opening", "use_action": True, "action": "new_game"}}),
-        entity("to_continue", 0, 0, {"scene_switch.GoToScene": {
-            "scene": "tutorial", "use_action": True, "action": "load_game"}}),
+        entity("to_opening", 0, 0, {"tag.Tag": {"tag": "to_opening"}, "scene_switch.GoToScene": {
+            "scene": "opening", "use_action": True, "action": "new_game", "delay": LEAVE_TICKS}}),
+        entity("to_continue", 0, 0, {"tag.Tag": {"tag": "to_continue"}, "scene_switch.GoToScene": {
+            "scene": "tutorial", "use_action": True, "action": "load_game", "delay": LEAVE_TICKS}}),
+        *leaving_cover("to_opening"), *leaving_cover("to_continue"),
         entity("quits", 0, 0, {"host.Quit": {"action": "quit"}}),
     ] + tagged_buttons(menu_buttons(
         "title", [("menu.continue", "load_game"), ("menu.new_game", "new_game"),
@@ -7516,6 +7534,90 @@ def outposts(biome):
         for index in range(OUTPOST_KINDS)]
 
 
+# The sentinels of a vanished civilisation (fiche Bleu, "sentinelles d'une civilisation disparue";
+# GDD §8: enemies do no harm, they push him away from what he wants).
+SENTINEL = (112, 152)  # the picture, in pixels
+SENTINEL_SIZE = (66, 90)  # ... drawn this big
+SENTINEL_REACH = 380  # they push him back within this far
+SENTINEL_PUSH = 9000  # ... this hard at their heart (more than he can walk against)
+SENTINEL_HEIGHT = 80  # they float this high over the ground (his height: they push him back, not down)
+SENTINEL_ECHO = 20  # what one gives to the harvest
+SENTINELS = {"plain": (3600, 0.2), "highlands": (3600, 0.3), "caverns": (3600, 0.3),
+             "volcanic": (3600, 0.3), "mines": (3600, 0.4), "veins": (3000, 0.5),
+             "forest": (3600, 0.15), "lakes": (3600, 0.2), "shore": (3600, 0.2)}
+
+
+def sentinel_picture():
+    """A sentinel: a shard of carved dark stone, a slit of pale light for an eye, worn lines."""
+    width, height = SENTINEL
+    y, x = np.mgrid[0:height, 0:width].astype(np.float64)
+    u = (x - width / 2 + 0.5) / (width * 0.46)
+    v = (y - height * 0.5) / (height * 0.47)
+    # (A long diamond, its top a little wider: a stone set point down.)
+    body = np.abs(u) * (1.0 + 0.35 * np.clip(v, 0, 1)) + np.abs(v) ** 1.4
+    alpha = np.clip((1 - body) / 0.05, 0, 1)
+    edge = np.clip(1 - np.abs(1 - body) / 0.08, 0, 1) * alpha
+    lines = (np.abs(np.sin(v * 9 + u * 2)) < 0.08) * 0.35 * alpha
+    eye = np.clip(1 - np.hypot(u / 0.55, (v + 0.18) / 0.07), 0, 1)
+    glow = np.clip(1 - np.hypot(u / 0.9, (v + 0.18) / 0.35), 0, 1) ** 2
+    tone = 46 + 40 * np.clip(-u, 0, 1) + edge * 60 - lines * 30
+    tone = tone * (1 - eye) + 250 * eye
+    tone = np.maximum(tone, glow * 150 * alpha + tone * (1 - glow))
+    rgb = np.dstack([tone * 0.96, tone * 0.98, tone])
+    return to_image(rgb, np.clip(np.maximum(alpha, glow * 0.6), 0, 1))
+
+
+def sentinel_prefab():
+    """A sentinel: a stone that floats over the ground and keeps him away (an attractor that
+    pushes: he cannot walk into its reach). Faint rings show how far. The black hole swallows it
+    for nothing, the harvest takes it (its Echo): he spends to pass, as the GDD wants."""
+    body = {
+        "transform2d.Position": {"x": 0, "y": -SENTINEL_HEIGHT},
+        "transform2d.Velocity": {},
+        "sprite2d.Sprite": {"atlas": "sentinel", "width": SENTINEL_SIZE[0],
+                            "height": SENTINEL_SIZE[1], "layer": LAYERS["hero"] - 1},
+        "light2d.Light": {"radius": 220, "red": WATCHER_LIGHT[0], "green": WATCHER_LIGHT[1],
+                          "blue": WATCHER_LIGHT[2], "intensity": 0.45, "flicker": 0.2,
+                          "flicker_speed": 2.5},
+        "follow2d.Follow": {"owner": True, "offset_y": -SENTINEL_HEIGHT, "stiffness": 0.05,
+                            "wave_x": 26, "wave_y": 14, "wave_period": 5},
+        "attractor2d.Attractor": {"start_radius": SENTINEL_REACH, "max_radius": SENTINEL_REACH,
+                                  "pull": -SENTINEL_PUSH, "pulls": ["hero"], "inner": 0},
+        "particles2d.Emitter": {
+            "rate": 9, "lifetime": 1.9, "speed": SENTINEL_REACH / 2.1, "spread": 360,
+            "size": 16, "end_size": 4, "red": WATCHER_LIGHT[0], "green": WATCHER_LIGHT[1],
+            "blue": WATCHER_LIGHT[2], "alpha": 115, "fade": True, "additive": True,
+            "unlit": True, "layer": LAYERS["hero"] - 2, "max": 40},
+        "collision2d.Collider": {"width": 50, "height": 80, "layer": ["sentinel"], "mask": []},
+        "attractor2d.Absorbable": {"mass": 6},
+        "reserve.Yield": {"kind": "blue", "amount": SENTINEL_ECHO}}
+    return {"schema_version": 1, "name": "sentinel", "components": {
+        "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "keep": True},
+        "scatter2d.Placed": {"room": 400}},
+        "parts": [{"name": "body", "components": body}]}
+
+
+PREFAB_LIST += [sentinel_prefab()]
+
+
+def sentinels(biome):
+    """The sentinels of a biome (SENTINELS): a field of their own on its ground."""
+    if biome not in SENTINELS:
+        return []
+    cell, chance = SENTINELS[biome]
+    return [field_of("planet_sentinels", cell, GROUND_REACH, GROUND_FORGET, chance,
+                     PLANET_SEED + 11, 1, SURFACE_SEARCH, flat=True),
+            seeded("planet_sentinels", 11),
+            choice("planet_sentinels_one", "planet_sentinels", "sentinel", 1, room=400)]
+
+
+def sandbox_sentinel():
+    """The test ground with a sentinel ahead of him."""
+    return sandbox_scene() + [
+        {"name": "test_sentinel", "prefab": "sentinel", "components": {
+            "transform2d.Position": {"x": 1000, "y": GROUND_Y}}}]
+
+
 def sandbox_watchers():
     """The test ground with an outpost of the Watchers past him."""
     made = sandbox_scene()
@@ -7973,13 +8075,15 @@ def observatory_door():
         {"name": "to_observatory_soon", "components": {"rules.Press": {
             "start": "observatory_nears", "action": "to_observatory", "delay": 75,
             "ticks": 2}}},
-        entity("to_observatory", 0, 0, {"scene_switch.GoToScene": {
-            "scene": "observatory", "use_action": True, "action": "to_observatory"}}),
+        entity("to_observatory", 0, 0, {"tag.Tag": {"tag": "to_observatory"}, "scene_switch.GoToScene": {
+            "scene": "observatory", "use_action": True, "action": "to_observatory",
+            "delay": LEAVE_TICKS}}),
+        *leaving_cover("to_observatory", (236, 244, 255)),
     ]
 
 
 LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
-               "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher"]
+               "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher", "sentinel"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -8130,7 +8234,7 @@ ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "sta
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
 ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "beam",
-                                                     "tree_tall", "watcher", "fresco"]
+                                                     "tree_tall", "watcher", "fresco", "sentinel"]
 # The Blue, its Observatory and its fragment.
 ACTIONS += ["colours_open", "seek_black", "seek_white", "seek_blue", "seek_green", "perceives",
             "shards_found", "fragment_taken", "blue_owned", "observatory_nears",
@@ -8141,7 +8245,7 @@ TAGS += ["blue_sense", "blue_needle", "blue_needle_light", "chest_blue", *SEEK_T
          "fragment_blue", "blue_name", "blue_line", "fall_dark",
          *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
          "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field",
-         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used"]
+         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -8158,7 +8262,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -9084,7 +9188,7 @@ PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
                 "observatory_heart"] +
                PLANET_SCENES +
-               ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers"])
+               ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel"])
 
 
 def write_manifest():
@@ -9446,6 +9550,7 @@ def write_scenes():
     write_scene("sandbox_low", sandbox_scene(matter=20, carbon=8))
     write_scene("sandbox_trees", sandbox_trees())
     write_scene("sandbox_watchers", sandbox_watchers())
+    write_scene("sandbox_sentinel", sandbox_sentinel())
     write_scene("tutorial", tutorial() + fragments_holder() + dev_jumps())
     write_scene("space", space() + dev_jumps())
     write_scene("voyage", space(first=False) + dev_jumps())
@@ -9464,6 +9569,7 @@ def write_scenes():
 
 def write_pictures():
     save(watcher_picture(), "watcher")
+    save(sentinel_picture(), "sentinel")
     save(fresco_picture(), "fresco")
     save(hero_sheet(), "hero", cell=(CELL_PX, CELL_PX), extra={"points": hero_points()})
     save(hero_curled(), "hero_curled")
@@ -9655,6 +9761,7 @@ def main():
     only_scenes = "--scenes" in sys.argv
     if "--watchers-art" in sys.argv:  # only the pictures of the Watchers (then the rest)
         save(watcher_picture(), "watcher")
+        save(sentinel_picture(), "sentinel")
         save(fresco_picture(), "fresco")
     if not only_scenes:
         write_pictures()

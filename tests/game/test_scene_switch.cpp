@@ -255,3 +255,24 @@ TEST_CASE("scenes: without a loader a request is ignored, and a bad index change
     CHECK(scene_of(running) == 0U);
     CHECK(alive(running, "menu_prop"));
 }
+
+TEST_CASE("scenes: with a delay, the change waits that long after the trigger, counting") {
+    const auto loaded =
+        load_changed("g/scenes/menu.json", "\"action\": \"start\"", "\"action\": \"start\", \"delay\": 3");
+    REQUIRE(loaded.ok());
+    ge::app::App app;
+    REQUIRE(ge::game::setup_game(app, loaded.game, linked).ok());
+    app.world().resource<ge::app::LiveInput>()->set("start", 1.0F);
+    app.run_frames(1);
+    CHECK(scene_of(app) == 0U); // leaving...
+    const auto* names = app.world().resource<ge::app::EntityNames>();
+    const auto* go = app.world().get<scene_switch::GoToScene>(names->find("start_button"));
+    REQUIRE(go != nullptr);
+    CHECK(go->leaving);
+    CHECK(go->waited == 0U);
+    app.run_frames(2);
+    CHECK(scene_of(app) == 0U);
+    CHECK(go->waited == 2U);
+    app.run_frames(1);
+    CHECK(scene_of(app) == 1U); // three ticks after
+}

@@ -40,9 +40,19 @@ void trigger(ecs::World& world) {
         const bool timer = go.after_ticks != 0U && go.elapsed >= go.after_ticks;
         const bool fires =
             timer || action_pressed(actions, names, go) || touching(world, entity, go);
-        if (fires && !request->scene) {
+        if (fires && !go.leaving && go.delay > 0U) {
+            go.leaving = true; // (the change comes delay ticks later)
+            go.waited = 0;
+            return;
+        }
+        if (go.leaving) {
+            go.waited += 1U;
+        }
+        const bool due = go.leaving ? go.waited >= go.delay : fires;
+        if (due && !request->scene) {
             request->scene = go.scene; // the first one in entity order wins the tick
             request->fresh = go.fresh;
+            go.leaving = false;
         }
     });
 }
