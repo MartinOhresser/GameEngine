@@ -93,7 +93,7 @@ struct Shortcut {
     [[nodiscard]] friend bool operator==(const Shortcut&, const Shortcut&) = default;
 };
 
-/// The entity is the effect of item (an ability): it works (it has no transform2d.Disabled) while an unlocked slot uses that ability alone, or while two slots make it together, and as long as its costs are paid: per_use of the reserve kind (none: free) when it starts, per_second of it while it works. A use that cannot be paid does not start (refused counts them); one that runs out stops; either way it does not try again until its slot is let go (stopped says so). The module keeps active, uses (the uses started) and time (seconds since the current use started: an effect that grows while it is held).
+/// The entity is the effect of item (an ability): it works (it has no transform2d.Disabled) while an unlocked slot uses that ability alone, or while two slots make it together, and as long as its costs are paid: per_use of the reserve kind (none: free) when it starts, per_second of it while it works. A use that cannot be paid does not start (refused counts them); one that runs out stops; either way it does not try again until its slot is let go (stopped says so). The module keeps active, uses (the uses started) and time (seconds since the current use started: an effect that grows while it is held), and with: the item the other of the two first slots holds while one of them holds item (none when neither does): an ability that acts on what the other hand holds, a sense that seeks the matter of the other hand's colour.
 struct Ability {
     std::uint32_t item = 0U;
     std::uint32_t kind = 4294967295U;
@@ -104,6 +104,7 @@ struct Ability {
     std::uint32_t refused = 0U;
     bool stopped = false;
     float time = 0.0F;
+    std::uint32_t with = 4294967295U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(item);
@@ -115,6 +116,7 @@ struct Ability {
         hasher.add(refused);
         hasher.add(stopped);
         hasher.add(time);
+        hasher.add(with);
     }
 
     [[nodiscard]] friend bool operator==(const Ability&, const Ability&) = default;

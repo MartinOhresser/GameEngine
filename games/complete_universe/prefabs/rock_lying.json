@@ -46,6 +46,9 @@
       "keep": true,
       "fall": 700
     },
+    "tag.Tag": {
+      "tag": "seek_matter"
+    },
     "sound.OnChange": {
       "sound": "footstep_1",
       "variants": 5,

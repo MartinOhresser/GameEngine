@@ -33,6 +33,8 @@
     { "action": "to_turn_veins", "sources": { "key:f8": 1 } },
     // F9 skips the tutorial, to test what comes after it (D38).
     { "action": "skip_tutorial", "sources": { "key:f9": 1 } },
+    // F10: straight into the Observatory, the structure of the Blue (developers).
+    { "action": "dev_observatory", "sources": { "key:f10": 1 } },
     { "action": "continue", "sources": { "key:return": 1, "key:space": 1, "mouse:left": 1, "mouse:right": 1, "key:f": 1, "key:tab": 1, "key:left_shift": 1, "key:right_shift": 1, "key:left": 1, "key:right": 1, "key:up": 1, "key:down": 1, "key:q": 1, "key:d": 1, "key:a": 1, "key:z": 1, "key:s": 1, "key:w": 1, "key:e": 1 } },
   ],
 }

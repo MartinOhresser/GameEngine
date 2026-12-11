@@ -1,0 +1,23 @@
+// The heart of the Observatory (fiche Bleu, 4), the three shards found: he walks into it, the
+// fragment comes into his hand, the Blue is his for good; then he is back in space, where his
+// hands may hold the Blue and change colour (Shift).
+{
+  "schema_version": 1,
+  "name": "observatory_fragment",
+  "scene": "observatory_heart",
+  "ticks": 1150,
+  "inputs": [
+    { "tick": 30, "action": "move_x", "value": 1 },
+    { "tick": 320, "action": "move_x", "value": 0 },
+  ],
+  "expect": [
+    { "at": 20, "check": "heart.collision2d.Collider.width > 200" },
+    { "at": 320, "check": "hero.action_control.Controlled.horizontal == false" },
+    { "at": 600, "check": "fragments.rules.Number.value == 7" },
+    { "at": 600, "check": "chest_blue.sprite2d.Sprite.alpha > 200" },
+    "scene is voyage",
+    "fragments.rules.Number.value == 7",
+    "kit.loadout.Kit.unlocked == 7",
+    "kit.loadout.Kit.change == 7",
+  ],
+}

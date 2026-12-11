@@ -3833,7 +3833,8 @@
             "planet_blue",
             "turn_near",
             "turn",
-            "planet_bare"
+            "planet_bare",
+            "structure"
           ]
         },
         "collision2d.Contacts": {},
@@ -6136,7 +6137,8 @@
           "shrink": 300,
           "pull": 300,
           "pulls": [
-            "rock"
+            "rock",
+            "debris"
           ],
           "inner": 1,
           "deferred": true
@@ -6345,7 +6347,8 @@
           "shrink": 260,
           "pull": 1500,
           "pulls": [
-            "rock"
+            "rock",
+            "debris"
           ],
           "inner": 0.4,
           "wastes": true
@@ -22430,6 +22433,36 @@
       }
     },
     {
+      "name": "fragments",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "fragments"
+        },
+        "rules.Number": {
+          "value": 3
+        },
+        "scene_switch.Persistent": {}
+      }
+    },
+    {
+      "name": "dev_to_observatory",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "observatory",
+          "use_action": true,
+          "action": "dev_observatory"
+        }
+      }
+    },
+    {
       "name": "to_turn_plain",
       "components": {
         "transform2d.Position": {
@@ -23158,6 +23191,17 @@
         "rules.OnAction": {
           "action": "to_title",
           "source": "space_music",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "fragments_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "fragments",
           "field": "scene_switch.Persistent.keep",
           "value": 0
         }

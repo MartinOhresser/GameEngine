@@ -44,6 +44,9 @@
     },
     "scatter2d.Placed": {
       "room": 260
+    },
+    "tag.Tag": {
+      "tag": "seek_blue"
     }
   }
 }

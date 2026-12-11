@@ -3288,7 +3288,8 @@
             "planet_blue",
             "turn_near",
             "turn",
-            "planet_bare"
+            "planet_bare",
+            "structure"
           ]
         },
         "collision2d.Contacts": {},
@@ -5592,7 +5593,8 @@
           "shrink": 300,
           "pull": 300,
           "pulls": [
-            "rock"
+            "rock",
+            "debris"
           ],
           "inner": 1,
           "deferred": true
@@ -5801,7 +5803,8 @@
           "shrink": 260,
           "pull": 1500,
           "pulls": [
-            "rock"
+            "rock",
+            "debris"
           ],
           "inner": 0.4,
           "wastes": true
@@ -11645,6 +11648,418 @@
       }
     },
     {
+      "name": "fragments",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "fragments"
+        },
+        "rules.Number": {
+          "value": 3
+        },
+        "scene_switch.Persistent": {}
+      }
+    },
+    {
+      "name": "kit_follows_fragments",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "loadout.Kit.unlocked",
+          "onto": "kit",
+          "copy": true
+        }
+      }
+    },
+    {
+      "name": "colours_open_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "fragments",
+          "own": false,
+          "field": "rules.Number.value",
+          "min": 4,
+          "max": 1000000000.0,
+          "action": "colours_open",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "colours_change",
+      "components": {
+        "rules.OnAction": {
+          "action": "colours_open",
+          "source": "kit",
+          "field": "loadout.Kit.change",
+          "value": 7
+        }
+      }
+    },
+    {
+      "name": "colours_wheel",
+      "components": {
+        "rules.OnAction": {
+          "action": "colours_open",
+          "source": "kit",
+          "field": "ui.Wheel.action",
+          "value": 7
+        }
+      }
+    },
+    {
+      "name": "blue_sense",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "blue_sense"
+        },
+        "transform2d.Disabled": {},
+        "loadout.Ability": {
+          "item": "blue",
+          "kind": "blue",
+          "per_second": 0.6
+        }
+      }
+    },
+    {
+      "name": "blue_needle",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "blue_needle"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "toward": "seek_matter",
+          "nearest": true,
+          "stiffness": 1,
+          "offset_y": -12
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 1.3,
+          "lifetime_spread": 0.3,
+          "speed": 460,
+          "speed_spread": 140,
+          "spread": 10,
+          "drag": 0.25,
+          "wander": 40,
+          "size": 7,
+          "end_size": 2,
+          "red": 90,
+          "green": 150,
+          "blue": 255,
+          "alpha": 235,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 13,
+          "area_width": 14,
+          "area_height": 14,
+          "max": 220
+        }
+      }
+    },
+    {
+      "name": "blue_needle_light",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "blue_needle_light"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "toward": "seek_matter",
+          "nearest": true,
+          "stiffness": 1,
+          "offset_y": -12
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 1.3,
+          "lifetime_spread": 0.3,
+          "speed": 460,
+          "speed_spread": 140,
+          "spread": 12,
+          "drag": 0.25,
+          "size": 170,
+          "end_size": 90,
+          "red": 90,
+          "green": 150,
+          "blue": 255,
+          "alpha": 200,
+          "fade": true,
+          "light": true,
+          "max": 40
+        }
+      }
+    },
+    {
+      "name": "blue_needle_flows",
+      "components": {
+        "bind.Bind": {
+          "source": "loadout.Ability.active",
+          "from": "blue_sense",
+          "target": "particles2d.Emitter.rate",
+          "onto": "blue_needle",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 140,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "blue_needle_aims",
+      "components": {
+        "bind.Bind": {
+          "source": "follow2d.Follow.angle",
+          "from": "blue_needle",
+          "target": "particles2d.Emitter.angle",
+          "onto": "blue_needle",
+          "copy": true
+        }
+      }
+    },
+    {
+      "name": "blue_needle_light_flows",
+      "components": {
+        "bind.Bind": {
+          "source": "loadout.Ability.active",
+          "from": "blue_sense",
+          "target": "particles2d.Emitter.rate",
+          "onto": "blue_needle_light",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 16,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "blue_needle_light_aims",
+      "components": {
+        "bind.Bind": {
+          "source": "follow2d.Follow.angle",
+          "from": "blue_needle_light",
+          "target": "particles2d.Emitter.angle",
+          "onto": "blue_needle_light",
+          "copy": true
+        }
+      }
+    },
+    {
+      "name": "seeks_seek_matter_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "blue_sense",
+          "own": false,
+          "field": "loadout.Ability.with",
+          "min": 0,
+          "max": 0,
+          "action": "seek_black",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "seeks_seek_matter",
+      "components": {
+        "rules.OnAction": {
+          "action": "seek_black",
+          "source": "blue_needle",
+          "field": "follow2d.Follow.toward",
+          "value": 320
+        }
+      }
+    },
+    {
+      "name": "seeks_seek_matter_lit",
+      "components": {
+        "rules.OnAction": {
+          "action": "seek_black",
+          "source": "blue_needle_light",
+          "field": "follow2d.Follow.toward",
+          "value": 320
+        }
+      }
+    },
+    {
+      "name": "seeks_seek_carbon_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "blue_sense",
+          "own": false,
+          "field": "loadout.Ability.with",
+          "min": 1,
+          "max": 1,
+          "action": "seek_white",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "seeks_seek_carbon",
+      "components": {
+        "rules.OnAction": {
+          "action": "seek_white",
+          "source": "blue_needle",
+          "field": "follow2d.Follow.toward",
+          "value": 321
+        }
+      }
+    },
+    {
+      "name": "seeks_seek_carbon_lit",
+      "components": {
+        "rules.OnAction": {
+          "action": "seek_white",
+          "source": "blue_needle_light",
+          "field": "follow2d.Follow.toward",
+          "value": 321
+        }
+      }
+    },
+    {
+      "name": "seeks_seek_blue_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "blue_sense",
+          "own": false,
+          "field": "loadout.Ability.with",
+          "min": 2,
+          "max": 2,
+          "action": "seek_blue",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "seeks_seek_blue",
+      "components": {
+        "rules.OnAction": {
+          "action": "seek_blue",
+          "source": "blue_needle",
+          "field": "follow2d.Follow.toward",
+          "value": 322
+        }
+      }
+    },
+    {
+      "name": "seeks_seek_blue_lit",
+      "components": {
+        "rules.OnAction": {
+          "action": "seek_blue",
+          "source": "blue_needle_light",
+          "field": "follow2d.Follow.toward",
+          "value": 322
+        }
+      }
+    },
+    {
+      "name": "seeks_seek_green_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "blue_sense",
+          "own": false,
+          "field": "loadout.Ability.with",
+          "min": 3,
+          "max": 3,
+          "action": "seek_green",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "seeks_seek_green",
+      "components": {
+        "rules.OnAction": {
+          "action": "seek_green",
+          "source": "blue_needle",
+          "field": "follow2d.Follow.toward",
+          "value": 323
+        }
+      }
+    },
+    {
+      "name": "seeks_seek_green_lit",
+      "components": {
+        "rules.OnAction": {
+          "action": "seek_green",
+          "source": "blue_needle_light",
+          "field": "follow2d.Follow.toward",
+          "value": 323
+        }
+      }
+    },
+    {
+      "name": "chest_blue",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "chest_blue"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_y": -18,
+          "stiffness": 1,
+          "turned": true
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 34,
+          "height": 34,
+          "layer": 11,
+          "unlit": true,
+          "additive": true,
+          "alpha": 0,
+          "red": 90,
+          "green": 150,
+          "blue": 255
+        },
+        "transform2d.Smooth": {
+          "share": 0.3,
+          "most": 20,
+          "snap": 300
+        }
+      }
+    },
+    {
+      "name": "chest_blue_shows",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "chest_blue",
+          "low": 3,
+          "high": 7,
+          "out_low": 0,
+          "out_high": 230,
+          "power": 1
+        }
+      }
+    },
+    {
       "name": "look_sky_goes",
       "components": {
         "tween2d.Track": {
@@ -12362,6 +12777,30 @@
       }
     },
     {
+      "name": "blue_music",
+      "components": {
+        "tag.Tag": {
+          "tag": "blue_music"
+        },
+        "sound.Loop": {
+          "sound": "music_blue",
+          "music": true,
+          "volume": 0,
+          "fade": 3
+        },
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "sound.Loop.volume",
+          "low": 3,
+          "high": 7,
+          "out_low": 0,
+          "out_high": 0.8,
+          "power": 1.0
+        }
+      }
+    },
+    {
       "name": "steps",
       "components": {
         "sound.Repeat": {
@@ -12726,6 +13165,17 @@
         "rules.OnAction": {
           "action": "to_title",
           "source": "planet_before",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "fragments_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "fragments",
           "field": "scene_switch.Persistent.keep",
           "value": 0
         }

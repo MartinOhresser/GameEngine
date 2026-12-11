@@ -1190,6 +1190,15 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "nearest": {
+                    "type": "boolean"
+                  },
+                  "angle": {
+                    "type": "number"
+                  },
+                  "distance": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -2433,6 +2442,11 @@
                   },
                   "time": {
                     "type": "number"
+                  },
+                  "with": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false

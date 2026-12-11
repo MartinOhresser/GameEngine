@@ -59,7 +59,7 @@
     },
     {
       "name": "Ability",
-      "description": "The entity is the effect of item (an ability): it works (it has no transform2d.Disabled) while an unlocked slot uses that ability alone, or while two slots make it together, and as long as its costs are paid: per_use of the reserve kind (none: free) when it starts, per_second of it while it works. A use that cannot be paid does not start (refused counts them); one that runs out stops; either way it does not try again until its slot is let go (stopped says so). The module keeps active, uses (the uses started) and time (seconds since the current use started: an effect that grows while it is held).",
+      "description": "The entity is the effect of item (an ability): it works (it has no transform2d.Disabled) while an unlocked slot uses that ability alone, or while two slots make it together, and as long as its costs are paid: per_use of the reserve kind (none: free) when it starts, per_second of it while it works. A use that cannot be paid does not start (refused counts them); one that runs out stops; either way it does not try again until its slot is let go (stopped says so). The module keeps active, uses (the uses started) and time (seconds since the current use started: an effect that grows while it is held), and with: the item the other of the two first slots holds while one of them holds item (none when neither does): an ability that acts on what the other hand holds, a sense that seeks the matter of the other hand's colour.",
       "replicable": true,
       "fields": [
         { "name": "item", "type": "u32", "default": 0, "ref": "ability" },
@@ -70,7 +70,8 @@
         { "name": "uses", "type": "u32", "default": 0 },
         { "name": "refused", "type": "u32", "default": 0 },
         { "name": "stopped", "type": "bool", "default": false },
-        { "name": "time", "type": "f32", "default": 0 }
+        { "name": "time", "type": "f32", "default": 0 },
+        { "name": "with", "type": "u32", "default": 4294967295, "ref": "ability" }
       ]
     }
   ],

@@ -137,6 +137,10 @@
     "input.mouse.left": "Clic gauche",
     "input.mouse.right": "Clic droit",
     "input.mouse.middle": "Clic milieu",
-    "input.waiting": "Appuie sur une touche… (Échap : annuler)"
+    "input.waiting": "Appuie sur une touche… (Échap : annuler)",
+    "observatory.name": "L'Observatoire",
+    "observatory.hint": "Clic gauche : percevoir. Trois éclats se cachent dans le noir.",
+    "blue.name": "LE BLEU",
+    "blue.line": "Perception : la main bleue montre ce que cherche l'autre main."
   }
 }

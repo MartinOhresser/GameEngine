@@ -48,6 +48,9 @@
       "embed": true,
       "cling": false
     },
-    "transform2d.Rotation": {}
+    "transform2d.Rotation": {},
+    "tag.Tag": {
+      "tag": "seek_carbon"
+    }
   }
 }

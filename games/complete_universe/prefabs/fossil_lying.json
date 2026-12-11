@@ -55,6 +55,9 @@
       "keep": true,
       "fall": 700
     },
+    "tag.Tag": {
+      "tag": "seek_carbon"
+    },
     "sound.OnChange": {
       "sound": "footstep_1",
       "variants": 5,
