@@ -67,18 +67,9 @@ std::vector<std::pair<ecs::Entity, Slot*>> hands_of(ecs::World& world) {
     return hands;
 }
 
-/// Gives a hand an item, swapping with whichever other hand held it.
-void give(std::vector<std::pair<ecs::Entity, Slot*>>& hands, Slot& hand, std::uint32_t item) {
-    for (auto& [entity, other] : hands) {
-        if (other != &hand && other->item == item) {
-            other->item = hand.item;
-        }
-    }
-    hand.item = item;
-}
-
-std::uint32_t next_item(const Kit& kit, std::uint32_t current) {
-    const std::vector<std::uint32_t> items = choices(kit);
+std::uint32_t next_item(const Kit& kit, std::uint32_t current, std::uint32_t barred = 0U) {
+    std::vector<std::uint32_t> items = choices(kit);
+    std::erase_if(items, [barred](std::uint32_t item) { return in(barred, item); });
     if (items.empty()) {
         return current;
     }
@@ -87,6 +78,21 @@ std::uint32_t next_item(const Kit& kit, std::uint32_t current) {
         return items.front();
     }
     return after == items.end() ? items.front() : *after;
+}
+
+/// Gives a hand an item, swapping with whichever other hand held it.
+void give(std::vector<std::pair<ecs::Entity, Slot*>>& hands, Slot& hand, std::uint32_t item,
+          const Kit& kit) {
+    for (auto& [entity, other] : hands) {
+        if (other != &hand && other->item == item) {
+            other->item = hand.item;
+            if (in(other->barred, other->item)) {
+                // (It may not hold that one: the next one it may, but not the one just given.)
+                other->item = next_item(kit, other->item, other->barred | (1U << (item & 31U)));
+            }
+        }
+    }
+    hand.item = item;
 }
 
 /// Changes of power: with change held, a trigger gives its hand the next power, or the one
@@ -103,12 +109,12 @@ bool change_powers(const Kit& kit, const ui::Wheel* wheel,
         if (!input.pressed(hand->trigger)) {
             continue;
         }
-        std::uint32_t item = next_item(kit, hand->item);
+        std::uint32_t item = next_item(kit, hand->item, hand->barred);
         if (open) {
             item = wheel->choice < items.size() ? items[wheel->choice] : none;
         }
-        if (item != none) {
-            give(hands, *hand, item);
+        if (item != none && !in(hand->barred, item)) {
+            give(hands, *hand, item, kit);
         }
         hand->waiting = true;
         changed = true;

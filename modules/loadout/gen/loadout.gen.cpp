@@ -116,6 +116,8 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.since = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "waiting") {
             component.waiting = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "barred") {
+            component.barred = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -147,6 +149,9 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "waiting") {
         return ::ge::app::Scalar{static_cast<bool>(component->waiting)};
+    }
+    if (field == "barred") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->barred)};
     }
     return std::nullopt;
 }
@@ -186,10 +191,14 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->waiting = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "barred") {
+        component->barred = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 7> component_1_fields{{{"order", "u32", "", false}, {"item", "u32", "ability", false}, {"trigger", "u32", "action", false}, {"acting", "bool", "", false}, {"joined", "bool", "", false}, {"since", "f32", "", false}, {"waiting", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 8> component_1_fields{{{"order", "u32", "", false}, {"item", "u32", "ability", false}, {"trigger", "u32", "action", false}, {"acting", "bool", "", false}, {"joined", "bool", "", false}, {"since", "f32", "", false}, {"waiting", "bool", "", false}, {"barred", "u32", "ability", true}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

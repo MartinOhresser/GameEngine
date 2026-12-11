@@ -1,5 +1,6 @@
-// Shift and a click put a power in a hand: the empty left hand takes the black, then the white;
-// the right one takes the black. Given the white the left hand holds, it swaps with it.
+// Shift and a click put a power in a hand. The White always goes in the left hand, the Black in
+// the right one (Martin, 11 December 2026): the empty left hand takes the White, and keeps it
+// (the Black is not for it); the right one takes the Black, and keeps it.
 {
   "schema_version": 1,
   "name": "assigns_hands",
@@ -19,11 +20,11 @@
   ],
   "expect": [
     { "at": 1, "check": "hand_left.loadout.Slot.item == 4294967295" },
-    { "at": 4, "check": "hand_left.loadout.Slot.item == 0" },
+    { "at": 4, "check": "hand_left.loadout.Slot.item == 1" },
     { "at": 7, "check": "hand_left.loadout.Slot.item == 1" },
     { "at": 10, "check": "hand_right.loadout.Slot.item == 0" },
-    "hand_right.loadout.Slot.item == 1",
-    "hand_left.loadout.Slot.item == 0",
+    "hand_right.loadout.Slot.item == 0",
+    "hand_left.loadout.Slot.item == 1",
     "kit.ui.Wheel.open == false",
   ],
 }

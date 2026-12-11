@@ -352,3 +352,22 @@ TEST_CASE("loadout: an ability knows what the other slot holds while one of them
     CHECK(table.app.world().get<loadout::Ability>(sense)->with == ice);
     CHECK(table.app.world().get<loadout::Ability>(frost)->with == wind);
 }
+
+TEST_CASE("loadout: a slot never holds what it bars, even by a swap") {
+    Table table;
+    table.hand_of(table.left).item = fire;
+    table.hand_of(table.left).barred = 1U << ice; // the left one never takes ice
+    table.hand_of(table.right).item = ice;
+    table.hand_of(table.right).barred = 1U << fire; // the right one never takes fire
+    table.set("change", 1.0F);
+    table.run(1);
+    table.tap("left"); // fire, then wind (ice is barred)
+    CHECK(table.hand_of(table.left).item == wind);
+    table.tap("left"); // round to fire
+    CHECK(table.hand_of(table.left).item == fire);
+    table.tap("right"); // ice, then wind
+    CHECK(table.hand_of(table.right).item == wind);
+    table.tap("left"); // fire, then wind: the right one held it, but may not take fire
+    CHECK(table.hand_of(table.left).item == wind);
+    CHECK(table.hand_of(table.right).item == ice); // the next it may hold, not wind
+}
