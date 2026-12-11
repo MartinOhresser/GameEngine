@@ -3180,16 +3180,19 @@ def sky_entity(coloured=False):
     ]
 
 
-def layer_entity(name, atlas, size, foot_y, parallax, layer, camera_y, alpha=255, lit=False):
+def layer_entity(name, atlas, size, foot_y, parallax, layer, camera_y, alpha=255, lit=False,
+                 parallax_y=None):
     """A band of scenery repeated along x, its bottom at foot_y as seen from a camera at
-    camera_y: farther planes (parallax below 1) move less, nearer ones (above 1) more."""
+    camera_y: farther planes (parallax below 1) move less, nearer ones (above 1) more
+    (parallax_y, up and down: parallax when not given)."""
+    parallax_y = parallax if parallax_y is None else parallax_y
     width, height = size
-    y = foot_y - height / 2 - camera_y * (1 - parallax)
+    y = foot_y - height / 2 - camera_y * (1 - parallax_y)
     sprite = {"atlas": atlas, "width": width, "height": height, "layer": layer, "alpha": alpha}
     if not lit:
         sprite["unlit"] = True
     return entity(name, 0, y, {"sprite2d.Sprite": sprite,
-                               "sprite2d.Parallax": {"x": parallax, "y": parallax,
+                               "sprite2d.Parallax": {"x": parallax, "y": parallax_y,
                                                      "repeat_x": True}})
 
 
@@ -3257,6 +3260,11 @@ def mix_colour(a, b, t):
 
 # The four planes of a look, far to near: (name, parallax, ground on Lueur's screen, how far into
 # the ink from the fog, blur).
+# Up and down, a look's planes follow only this share of their parallax: the ground of a planet
+# goes up and down by hundreds (his landing over a lake 600 higher), and planes that rose with
+# all of it went under the ground; like a horizon, they stay about at their level (Martin, 11
+# December 2026).
+LOOK_Y_SHARE = 0.25
 LOOK_DEPTHS = [("ridge", 0.12, 430, 0.12, 3.0), ("far", 0.3, 470, 0.35, 2.2),
                ("mid", 0.55, 510, 0.7, 1.2), ("near", 0.78, 548, 0.92, 0.5)]
 
@@ -3473,20 +3481,22 @@ def look_scenery(ground_y, biome):
         if name == "near":
             continue  # things on the ground itself (look_near_things)
         foot = ground_y + 200  # Lueur's planes end 40 under the view: 200 under his ground
+        parallax_y = parallax * LOOK_Y_SHARE
         made.append(layer_entity(f"look_{name}", f"{biome}_{name}", (LOOK_PLANE_W, LOOK_PLANE_H),
                                  foot, parallax, LOOK_LAYERS[name], camera_y,
-                                 lit=name == "near"))
+                                 lit=name == "near", parallax_y=parallax_y))
         # Under it, its colour all the way down: the camera down in the ground (a dig), no edge.
-        y = foot - camera_y * (1 - parallax) - 2
+        y = foot - camera_y * (1 - parallax_y) - 2
         made.append(entity(f"look_{name}_skirt", 0, y + 3000, {
             "sprite2d.Sprite": {"atlas": "plain", "width": 200000, "height": 6000,
                                 "layer": LOOK_LAYERS[name], "unlit": name != "near",
                                 "red": colour[0], "green": colour[1], "blue": colour[2]},
-            "sprite2d.Parallax": {"x": parallax, "y": parallax}}))
+            "sprite2d.Parallax": {"x": parallax, "y": parallax_y}}))
     for name, parallax, ground, (mr, mg, mb, ma) in look["mists"]:
         made.append(layer_entity(f"look_{name}", f"look_{name}", (LOOK_PLANE_W, 240),
                                  ground_y + (ground - LOOK_HERO_ON_SCREEN) + 120, parallax,
-                                 LOOK_LAYERS[name], camera_y, alpha=ma))
+                                 LOOK_LAYERS[name], camera_y, alpha=ma,
+                                 parallax_y=parallax * LOOK_Y_SHARE))
         made[-1]["components"]["sprite2d.Sprite"].update({"red": mr, "green": mg, "blue": mb})
     # Shafts of light through the trees, from the low light.
     for index, (x, angle, alpha) in enumerate([(-340, -28, 70), (-120, -24, 50), (120, -31, 40)]):
@@ -8021,7 +8031,11 @@ def walks_again(landing=True, camera_x=None):
                         "min": 2, "action": "planet_landed", "once": True}}}
     armed = [track(f"{name}_armed", name, "rules.Watch.min", [(0, 2), (10, 2), (11, 1)],
                    smooth=False) for name in ("planet_landed_watch", "planet_swims_watch")]
-    return made + armed + [
+    # Down on the ground or in water, whichever first: he lands once (fallen into a lake after,
+    # the planes were put back around the camera again: they jumped, Martin).
+    once = [on(f"{name}_done", "planet_landed", name, "rules.Watch.fired", 1)
+            for name in ("planet_landed_watch", "planet_swims_watch")]
+    return made + armed + once + [
         landed, swims,
         on("planet_walks", "planet_landed", "hero", "action_control.Controlled.horizontal", 1),
         on("planet_jumps", "planet_landed", "hero", "jump.Jumper.action", ACTIONS.index("jump")),
