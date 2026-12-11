@@ -16,6 +16,8 @@
     { "at": 600, "check": "fragments.rules.Number.value == 7" },
     { "at": 600, "check": "chest_blue.sprite2d.Sprite.alpha > 200" },
     "scene is voyage",
+    "blue_veil.sprite2d.Sprite.alpha > 150",  // the Blue back in space: a blue veil, colder stars
+    "sky.sprite2d.Sprite.red < 220",
     "fragments.rules.Number.value == 7",
     "kit.loadout.Kit.unlocked == 7",
     "kit.loadout.Kit.change == 7",

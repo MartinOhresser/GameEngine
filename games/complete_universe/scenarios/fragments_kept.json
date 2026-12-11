@@ -1,0 +1,16 @@
+// The fragments are saved as he gets them (records): played again, the game gives them back.
+// Here the Blue was his: his hands may hold it and change colours, and space is blue again.
+{
+  "schema_version": 1,
+  "name": "fragments_kept",
+  "scene": "space",
+  "ticks": 60,
+  "save": { "fragments": 7 },
+  "expect": [
+    "fragments.rules.Number.value == 7",
+    "kit.loadout.Kit.unlocked == 7",
+    "kit.loadout.Kit.change == 7",
+    "blue_veil.sprite2d.Sprite.alpha > 150",
+    "chest_blue.sprite2d.Sprite.alpha > 200",
+  ],
+}

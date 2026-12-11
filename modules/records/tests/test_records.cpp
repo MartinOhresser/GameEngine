@@ -1,5 +1,7 @@
 #include "ge/app/app.hpp"
 #include "ge/app/fields.hpp"
+#include "ge/app/input.hpp"
+#include "ge/app/scene.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/save.hpp"
 #include "ge/mod/records/records.gen.hpp"
@@ -146,5 +148,23 @@ TEST_CASE("records: without a save or a name the record still follows the game")
     const Entity record = spawn_record(app, 3); // no ListNames: the key means nothing
     app.run_frames(1);
     CHECK(record_of(app, record).best == 9);
+    CHECK(!app.world().resource<ge::app::SaveData>()->has("best_height"));
+}
+
+TEST_CASE("records: with restore, a saved best is given back to the source; forget forgets it") {
+    auto app = game();
+    app.world().insert_resource(ge::app::ActionNames{{"new_game"}});
+    app.world().resource<ge::app::SaveData>()->set("best_height", 7);
+    const Entity player = spawn_player(app, 3.0F);
+    const Entity record = spawn_record(app, 0);
+    app.world().get<records::Record>(record)->restore = true;
+    app.world().get<records::Record>(record)->forget = 0U;
+    app.run_frames(1);
+    CHECK(app.world().get<ui::Bar>(player)->value == 7.0F); // given back
+    CHECK(record_of(app, record).best == 7);
+    app.world().despawn(player); // (a title screen: nothing to follow)
+    app.world().resource<ge::app::Actions>()->raise("new_game");
+    app.run_frames(1);
+    CHECK(record_of(app, record).best == 0);
     CHECK(!app.world().resource<ge::app::SaveData>()->has("best_height"));
 }

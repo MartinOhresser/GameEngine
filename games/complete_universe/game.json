@@ -45,7 +45,8 @@
     "cellbody2d",
     "plant2d",
     "rigid2d",
-    "wind2d"
+    "wind2d",
+    "records"
   ],
   "lists": {
     "action": [
@@ -222,6 +223,8 @@
       "falls_back_1",
       "debris_hits",
       "dev_colours",
+      "panorama_on",
+      "panorama_off",
       "to_planet_plain",
       "to_planet_caverns",
       "to_planet_highlands",
@@ -268,7 +271,8 @@
       "wood",
       "wood_back",
       "structure",
-      "debris"
+      "debris",
+      "watcher"
     ],
     "tag": [
       "front",
@@ -626,6 +630,12 @@
       "palette_leaf",
       "palette_wood",
       "palette_glow",
+      "planet_outposts",
+      "goal_blue",
+      "blue_shown",
+      "blue_veil",
+      "panorama",
+      "panorama_used",
       "look_sky",
       "look_sun",
       "look_haze",
@@ -742,7 +752,8 @@
       "orange",
       "violet",
       "pink",
-      "harvest"
+      "harvest",
+      "panorama"
     ],
     "animation_set": [
       "hero",
@@ -769,7 +780,8 @@
       "keys"
     ],
     "record": [
-      "progress"
+      "progress",
+      "fragments"
     ],
     "sound": [
       "ambient_far",
@@ -905,6 +917,8 @@
     "art/geyser.json",
     "art/beam.json",
     "art/tree_tall.json",
+    "art/watcher.json",
+    "art/fresco.json",
     "art/look_glow.json",
     "art/look_ray.json",
     "art/look_mist_far.json",
@@ -968,6 +982,9 @@
     "prefabs/planet_far.json",
     "prefabs/planet_far_bare.json",
     "prefabs/planet_far_blue.json",
+    "prefabs/outpost_0.json",
+    "prefabs/outpost_1.json",
+    "prefabs/outpost_2.json",
     "prefabs/debris_swarm.json",
     "prefabs/cave_right.json",
     "prefabs/cave_left.json",
@@ -1120,7 +1137,8 @@
     "scenes/turn_veins_left.json",
     "scenes/sandbox.json",
     "scenes/sandbox_low.json",
-    "scenes/sandbox_trees.json"
+    "scenes/sandbox_trees.json",
+    "scenes/sandbox_watchers.json"
   ],
   "scenarios": [
     "scenarios/walks.json",
@@ -1167,6 +1185,9 @@
     "scenarios/observatory_fragment.json",
     "scenarios/debris_hits.json",
     "scenarios/trees_colour.json",
+    "scenarios/watchers_flee.json",
+    "scenarios/fragments_kept.json",
+    "scenarios/panorama.json",
     "scenarios/planet_turn.json",
     "scenarios/cave_leads_back.json",
     "scenarios/dies_on_planet.json",

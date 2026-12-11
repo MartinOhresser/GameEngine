@@ -290,3 +290,44 @@ TEST_CASE("follow2d: with nearest, toward is the nearest of its tag; angle and d
     REQUIRE(kept != nullptr);
     CHECK(kept->distance < 0.0F);
 }
+
+TEST_CASE("follow2d: with away, it keeps clear of the nearest of a tag, and comes back after") {
+    ge::app::App app = game();
+    static_cast<void>(leader(app, 0.0F, 0.0F, 0.0F));
+    const ge::ecs::Entity threat = app.world().spawn();
+    CHECK(app.world().insert(threat, transform2d::Position{-1000.0F, 0.0F}));
+    CHECK(app.world().insert(threat, tag::Tag{9U}));
+    follow2d::Follow follow;
+    follow.target = leader_tag;
+    follow.away = 9U;
+    follow.away_reach = 200.0F;
+    follow.stiffness = 1.0F;
+    const ge::ecs::Entity shy = follower(app, follow);
+    app.run_frames(1);
+    CHECK(std::abs(at(app, shy).x) < 0.5F); // far off: at its place
+    app.world().get<transform2d::Position>(threat)->x = -50.0F; // near, on its left
+    app.run_frames(1);
+    CHECK(std::abs(at(app, shy).x - 150.0F) < 0.5F); // at the edge of its reach, on the right
+    app.world().get<transform2d::Position>(threat)->x = -1000.0F;
+    app.run_frames(1);
+    CHECK(std::abs(at(app, shy).x) < 0.5F); // gone: back at its place
+}
+
+TEST_CASE("follow2d: with away_level, it keeps clear sideways only, at its own height") {
+    ge::app::App app = game();
+    static_cast<void>(leader(app, 0.0F, 0.0F, 0.0F));
+    const ge::ecs::Entity threat = app.world().spawn();
+    CHECK(app.world().insert(threat, transform2d::Position{-30.0F, -120.0F}));
+    CHECK(app.world().insert(threat, tag::Tag{9U}));
+    follow2d::Follow follow;
+    follow.target = leader_tag;
+    follow.away = 9U;
+    follow.away_reach = 200.0F;
+    follow.away_level = true;
+    follow.stiffness = 1.0F;
+    const ge::ecs::Entity shy = follower(app, follow);
+    app.run_frames(1);
+    // 120 above it: 160 to its side (200 away), its height kept.
+    CHECK(std::abs(at(app, shy).x - 130.0F) < 0.5F);
+    CHECK(std::abs(at(app, shy).y) < 0.5F);
+}

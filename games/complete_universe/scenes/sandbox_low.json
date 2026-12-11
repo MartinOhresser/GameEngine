@@ -3154,7 +3154,8 @@
           "pull": 300,
           "pulls": [
             "rock",
-            "debris"
+            "debris",
+            "watcher"
           ],
           "inner": 1,
           "deferred": true
@@ -3364,7 +3365,8 @@
           "pull": 1500,
           "pulls": [
             "rock",
-            "debris"
+            "debris",
+            "watcher"
           ],
           "inner": 0.4,
           "wastes": true
