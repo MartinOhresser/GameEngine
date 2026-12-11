@@ -9368,6 +9368,49 @@
       }
     },
     {
+      "name": "crash_field",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "crash_field"
+        },
+        "scatter2d.Scatter": {
+          "target": "hero",
+          "cell": 3400,
+          "reach": 6000,
+          "forget": 9000,
+          "chance": 0.3,
+          "at_target": true,
+          "seed": 2039
+        }
+      }
+    },
+    {
+      "name": "crash_field_0",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "crash_field",
+          "prefab": "crash_pair_0",
+          "weight": 1,
+          "room": 1000
+        }
+      }
+    },
+    {
+      "name": "crash_field_1",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "crash_field",
+          "prefab": "crash_pair_1",
+          "weight": 1,
+          "room": 1000
+        }
+      }
+    },
+    {
       "name": "lands_walks",
       "components": {
         "rules.OnAction": {

@@ -381,3 +381,25 @@ TEST_CASE("spawner2d: a shooter fires when its action is pressed, with a cooldow
     setup.app.run_frames(1);
     CHECK(setup.seen->size() == 2);
 }
+
+TEST_CASE("spawner2d: remains: after its ticks the entity goes and its prefab comes, moving on") {
+    Setup setup;
+    const Entity egg = setup.app.world().spawn();
+    CHECK(setup.app.world().insert(egg, transform2d::Position{50.0F, 80.0F}));
+    CHECK(setup.app.world().insert(egg, transform2d::Velocity{30.0F, 0.0F}));
+    spawner2d::Remains remains;
+    remains.prefab = 5;
+    remains.after = 4;
+    CHECK(setup.app.world().insert(egg, remains));
+    setup.app.run_frames(3);
+    CHECK(setup.seen->empty());
+    CHECK(setup.app.world().is_alive(egg));
+    setup.app.run_frames(1);
+    REQUIRE(setup.seen->size() == 1);
+    CHECK(setup.seen->front().prefab == 5U);
+    CHECK(setup.seen->front().has_velocity);
+    CHECK(setup.seen->front().vx == 30.0F);
+    CHECK(!setup.app.world().is_alive(egg));
+    setup.app.run_frames(5);
+    CHECK(setup.seen->size() == 1); // once
+}
