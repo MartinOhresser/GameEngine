@@ -11,7 +11,7 @@
 
 namespace ge::mod::particles2d {
 
-/// Lets out rate particles a second while active (and burst of them at once the first tick it is active: an explosion is an entity with a burst, a rate of 0 and a short life, module lifetime; one created inactive bursts when it is made active, an explosion that waits for its moment), from a random point of the area_width by area_height box centred on the entity (moved by offset_x, offset_y: the top of a tree whose Position is its foot). Each lives lifetime seconds (give or take lifetime_spread) and leaves at speed units a second (give or take speed_spread) in the direction angle (degrees, 0 to the right, 90 down, -90 up) give or take half of spread (360: every way). gravity_x and gravity_y pull it (units a second, per second), drag slows it (the share of its speed it loses each second, 0 to 1), and wander makes it sway from side to side like a firefly or a leaf (how hard, units a second per second). It grows from size to end_size (width in world units). red, green, blue and alpha (0 to 255) are its colour; with fade it fades in quickly and fades out as it ends. atlas names a picture for it (frame is the cell) or, when it is none, it is a soft round glow. additive adds its light to what is under it (sparks, embers, fireflies); unlit keeps it out of the dark of light2d, and light makes each particle a light instead of a drawing. layer is the drawing layer, as for a Sprite. max is the most particles alive at once; the oldest are not replaced, new ones wait. Particles let out stay where they are when the emitter goes away, and live out their lives. pull draws every particle towards where the emitter is now, that many units a second each second, and a particle that reaches it ends (water into a drain, dust into a black hole); swirl turns them around it, that many units a second each second across (a whirlwind, a vortex): spread them with an area around the emitter.
+/// Lets out rate particles a second while active (and burst of them at once the first tick it is active: an explosion is an entity with a burst, a rate of 0 and a short life, module lifetime; one created inactive bursts when it is made active, an explosion that waits for its moment), from a random point of the area_width by area_height box centred on the entity (moved by offset_x, offset_y: the top of a tree whose Position is its foot). Each lives lifetime seconds (give or take lifetime_spread) and leaves at speed units a second (give or take speed_spread) in the direction angle (degrees, 0 to the right, 90 down, -90 up) give or take half of spread (360: every way). gravity_x and gravity_y pull it (units a second, per second), drag slows it (the share of its speed it loses each second, 0 to 1), and wander makes it sway from side to side like a firefly or a leaf (how hard, units a second per second). It grows from size to end_size (width in world units). red, green, blue and alpha (0 to 255) are its colour; with fade it fades in quickly and fades out as it ends. atlas names a picture for it (frame is the cell) or, when it is none, it is a soft round glow. additive adds its light to what is under it (sparks, embers, fireflies); unlit keeps it out of the dark of light2d, and light makes each particle a light instead of a drawing. layer is the drawing layer, as for a Sprite. max is the most particles alive at once; the oldest are not replaced, new ones wait. Particles let out stay where they are when the emitter goes away, and live out their lives. pull draws every particle towards where the emitter is now, that many units a second each second, and a particle that reaches it ends (water into a drain, dust into a black hole); swirl turns them around it, that many units a second each second across (a whirlwind, a vortex): spread them with an area around the emitter. pool puts it in a pool of emitters that a Budget caps together (0: in none but the whole).
 struct Emitter {
     float rate = 20.0F;
     bool active = true;
@@ -46,6 +46,7 @@ struct Emitter {
     std::uint32_t atlas = 4294967295U;
     std::uint32_t frame = 0U;
     std::uint32_t max = 256U;
+    std::uint32_t pool = 0U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(rate);
@@ -81,9 +82,23 @@ struct Emitter {
         hasher.add(atlas);
         hasher.add(frame);
         hasher.add(max);
+        hasher.add(pool);
     }
 
     [[nodiscard]] friend bool operator==(const Emitter&, const Emitter&) = default;
+};
+
+/// The most particles alive at once among the emitters of its pool (pool 0: of every emitter, whatever its pool): past it, new ones wait, as under an emitter's max. Many things letting out particles at once (an object breaking into many pieces, each with its burst) stay within it. Several budgets may cap the same particles (a pool's and the whole's).
+struct Budget {
+    std::uint32_t pool = 0U;
+    std::uint32_t max = 1000U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(pool);
+        hasher.add(max);
+    }
+
+    [[nodiscard]] friend bool operator==(const Budget&, const Budget&) = default;
 };
 
 /// Lets out the particles of every Emitter and moves every particle by one tick (slowed with the world, transform2d.WorldSpeed); particles at the end of their lives are removed. The particles of a scene that was left (app::CurrentScene) go with it: they live on after their emitter, not over the next scene.

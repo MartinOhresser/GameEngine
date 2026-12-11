@@ -58,6 +58,7 @@ struct Cloud {
     float owed = 0.0F; ///< Particles due but not let out yet (a fraction of one, usually).
     bool started = false;
     bool seen = false; ///< Its emitter was found this tick.
+    transform2d::Position at; ///< Where its emitter is this tick.
 };
 
 /// Every cloud, by emitter. Presentation only: left out of the world fingerprint.
@@ -96,8 +97,9 @@ void let_out(Cloud& cloud, const transform2d::Position& at) {
     cloud.particles.push_back(particle);
 }
 
-/// Lets out what the emitter owes this tick: its burst the first tick it is active, then its rate.
-void emit(Cloud& cloud, const transform2d::Position& at, float step) {
+/// Lets out what the emitter owes this tick: its burst the first tick it is active, then its rate;
+/// at most `room` of them (what its budgets leave). The number let out.
+std::uint32_t emit(Cloud& cloud, const transform2d::Position& at, float step, std::size_t room) {
     const Emitter& e = cloud.emitter;
     std::uint32_t count = 0;
     if (!cloud.started && e.active) {
@@ -110,9 +112,61 @@ void emit(Cloud& cloud, const transform2d::Position& at, float step) {
         cloud.owed -= static_cast<float>(whole);
         count += whole;
     }
-    for (std::uint32_t i = 0; i < count && cloud.particles.size() < e.max; ++i) {
+    std::uint32_t made = 0;
+    for (std::uint32_t i = 0; i < count && cloud.particles.size() < e.max && made < room; ++i) {
         let_out(cloud, at);
+        made += 1U;
     }
+    return made;
+}
+
+/// What the budgets leave of their pools: by pool (0: the whole), the particles that may still be
+/// let out this tick.
+struct Room {
+    std::map<std::uint32_t, std::size_t> left;
+
+    [[nodiscard]] std::size_t of(std::uint32_t pool) const {
+        std::size_t room = static_cast<std::size_t>(-1);
+        for (const std::uint32_t key : {0U, pool}) {
+            if (const auto found = left.find(key); found != left.end()) {
+                room = std::min(room, found->second);
+            }
+            if (pool == 0U) {
+                break;
+            }
+        }
+        return room;
+    }
+    void take(std::uint32_t pool, std::size_t count) {
+        for (const std::uint32_t key : {0U, pool}) {
+            if (const auto found = left.find(key); found != left.end()) {
+                found->second -= std::min(found->second, count);
+            }
+            if (pool == 0U) {
+                break;
+            }
+        }
+    }
+};
+
+Room room_of(ecs::World& world, const Clouds& all) {
+    std::map<std::uint32_t, std::size_t> most;
+    world.each<const Budget>([&most](ecs::Entity, const Budget& budget) {
+        const auto [found, made] = most.try_emplace(budget.pool, budget.max);
+        found->second = std::min<std::size_t>(found->second, budget.max);
+    });
+    std::map<std::uint32_t, std::size_t> alive;
+    for (const auto& [key, cloud] : all.clouds) {
+        alive[0U] += cloud.particles.size();
+        if (cloud.emitter.pool != 0U) {
+            alive[cloud.emitter.pool] += cloud.particles.size();
+        }
+    }
+    Room room;
+    for (const auto& [pool, max] : most) {
+        room.left[pool] = max - std::min(max, alive[pool]);
+    }
+    return room;
 }
 
 /// Pulls a particle towards (x, y) and turns it around it; true once it has reached it.
@@ -222,17 +276,25 @@ void advance(ecs::World& world) {
             }
             cloud.emitter = emitter;
             cloud.seen = true;
+            cloud.at = position;
             move(cloud, &position, step);
-            emit(cloud, position, step);
         });
     // Clouds whose emitter is gone live out their particles, then go.
-    std::erase_if(all.clouds, [step](auto& entry) {
-        Cloud& cloud = entry.second;
+    for (auto& [key, cloud] : all.clouds) {
         if (!cloud.seen) {
             move(cloud, nullptr, step);
         }
-        return !cloud.seen && cloud.particles.empty();
-    });
+    }
+    std::erase_if(all.clouds,
+                  [](const auto& entry) { return !entry.second.seen && entry.second.particles.empty(); });
+    // Then the emitters let out what they owe, within what their budgets leave.
+    Room room = room_of(world, all);
+    for (auto& [key, cloud] : all.clouds) {
+        if (cloud.seen) {
+            const std::uint32_t pool = cloud.emitter.pool;
+            room.take(pool, emit(cloud, cloud.at, step, room.of(pool)));
+        }
+    }
 }
 
 void draw(ecs::World& world) {

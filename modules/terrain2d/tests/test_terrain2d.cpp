@@ -17,6 +17,7 @@
 #include <cstdint>
 #include <memory>
 #include <numbers>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -286,7 +287,8 @@ void remade_where_dug(ge::app::App& app, const ge::app::RecordingRenderer& rende
     CHECK(app.world().insert(drill, transform2d::Position{40.0F, 170.0F}));
     CHECK(app.world().insert(drill, terrain2d::Digger{12.0F}));
     app.run_frames(1);
-    CHECK(renderer.image_updates() == made + 1U); // only the part that was dug
+    // Only the part that was dug, and only round its hole.
+    CHECK(renderer.image_updates() + renderer.image_parts() == made + 1U);
 }
 
 } // namespace
@@ -386,6 +388,52 @@ TEST_CASE("terrain2d: a Look terrain is drawn as pictures, remade only where it 
     app.world().despawn(land);
     app.run_frames(2);
     CHECK(renderer->images().empty());
+}
+
+TEST_CASE("terrain2d: dug, a picture made again round its hole is the one made whole") {
+    // The same ground dug in two games: one drawn before (its picture made again only round the
+    // hole), one drawn only after (made whole). Lit tops, smoothing, tufts and patterns alike.
+    terrain2d::Look look;
+    look.pixels = 3U;
+    look.smooth = 2U;
+    look.lip = 20.0F;
+    look.tufts = 14.0F;
+    look.strata = 0.5F;
+    look.pebbles = 0.4F;
+    look.cracks = 0.6F;
+    const auto pictures = [&look](bool drawn_before) {
+        auto renderer = std::make_shared<ge::app::RecordingRenderer>();
+        ge::app::App app = game();
+        app.world().insert_resource(ge::app::RenderBackend{renderer});
+        terrain2d::Terrain terrain;
+        terrain.columns = 128U;
+        terrain.rows = 40U;
+        terrain.surface = 20.0F;
+        const ge::ecs::Entity land = app.world().spawn();
+        CHECK(app.world().insert(land, transform2d::Position{0.0F, 0.0F}));
+        CHECK(app.world().insert(land, terrain));
+        CHECK(app.world().insert(land, look));
+        if (drawn_before) {
+            app.run_frames(1);
+        }
+        const ge::ecs::Entity drill = app.world().spawn();
+        CHECK(app.world().insert(drill, transform2d::Position{300.0F, 165.0F}));
+        CHECK(app.world().insert(drill, terrain2d::Digger{30.0F}));
+        app.run_frames(1);
+        CHECK(app.world().despawn(drill));
+        app.run_frames(1);
+        return std::make_pair(renderer->images(), renderer->image_parts());
+    };
+    const auto [remade, parts] = pictures(true);
+    const auto [whole, none] = pictures(false);
+    CHECK(parts >= 1U);
+    CHECK(none == 0U);
+    CHECK(remade.size() == whole.size());
+    for (const auto& [index, picture] : whole) {
+        const auto found = remade.find(index);
+        CHECK(found != remade.end());
+        CHECK(found->second.pixels == picture.pixels);
+    }
 }
 
 TEST_CASE("terrain2d: a smoothed Look draws a step of one cell as a slope") {

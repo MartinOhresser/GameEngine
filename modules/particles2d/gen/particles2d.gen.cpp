@@ -84,6 +84,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.frame = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "max") {
             component.max = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "pool") {
+            component.pool = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -193,6 +195,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "max") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->max)};
+    }
+    if (field == "pool") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->pool)};
     }
     return std::nullopt;
 }
@@ -336,14 +341,66 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->max = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "pool") {
+        component->pool = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 33> component_0_fields{{{"rate", "f32", "", false}, {"active", "bool", "", false}, {"burst", "u32", "", false}, {"lifetime", "f32", "", false}, {"lifetime_spread", "f32", "", false}, {"speed", "f32", "", false}, {"speed_spread", "f32", "", false}, {"angle", "f32", "", false}, {"spread", "f32", "", false}, {"gravity_x", "f32", "", false}, {"gravity_y", "f32", "", false}, {"drag", "f32", "", false}, {"wander", "f32", "", false}, {"pull", "f32", "", false}, {"swirl", "f32", "", false}, {"area_width", "f32", "", false}, {"area_height", "f32", "", false}, {"offset_x", "f32", "", false}, {"offset_y", "f32", "", false}, {"size", "f32", "", false}, {"end_size", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"alpha", "u32", "", false}, {"fade", "bool", "", false}, {"additive", "bool", "", false}, {"unlit", "bool", "", false}, {"light", "bool", "", false}, {"layer", "i32", "", false}, {"atlas", "u32", "atlas", false}, {"frame", "u32", "", false}, {"max", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 34> component_0_fields{{{"rate", "f32", "", false}, {"active", "bool", "", false}, {"burst", "u32", "", false}, {"lifetime", "f32", "", false}, {"lifetime_spread", "f32", "", false}, {"speed", "f32", "", false}, {"speed_spread", "f32", "", false}, {"angle", "f32", "", false}, {"spread", "f32", "", false}, {"gravity_x", "f32", "", false}, {"gravity_y", "f32", "", false}, {"drag", "f32", "", false}, {"wander", "f32", "", false}, {"pull", "f32", "", false}, {"swirl", "f32", "", false}, {"area_width", "f32", "", false}, {"area_height", "f32", "", false}, {"offset_x", "f32", "", false}, {"offset_y", "f32", "", false}, {"size", "f32", "", false}, {"end_size", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"alpha", "u32", "", false}, {"fade", "bool", "", false}, {"additive", "bool", "", false}, {"unlit", "bool", "", false}, {"light", "bool", "", false}, {"layer", "i32", "", false}, {"atlas", "u32", "atlas", false}, {"frame", "u32", "", false}, {"max", "u32", "", false}, {"pool", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Emitter", false, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Budget component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "pool") {
+            component.pool = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "max") {
+            component.max = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
 
-constexpr std::array<std::string_view, 3> system_0_reads{"particles2d.Emitter", "transform2d.Position", "transform2d.WorldSpeed"};
+std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Budget* component = world.get<Budget>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "pool") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->pool)};
+    }
+    if (field == "max") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->max)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Budget* component = world.get<Budget>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "pool") {
+        component->pool = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "max") {
+        component->max = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 2> component_1_fields{{{"pool", "u32", "", false}, {"max", "u32", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Emitter", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Budget", false, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+
+constexpr std::array<std::string_view, 4> system_0_reads{"particles2d.Emitter", "particles2d.Budget", "transform2d.Position", "transform2d.WorldSpeed"};
 constexpr std::array<std::string_view, 0> system_0_writes{};
 constexpr std::array<std::string_view, 1> system_1_reads{"particles2d.Emitter"};
 constexpr std::array<std::string_view, 0> system_1_writes{};

@@ -1352,6 +1352,9 @@ public:
             return false;
         }
         clips_[name] = std::move(clip);
+        // (The device is opened as the game loads its sounds: opened at its first sound, it took
+        // most of a second, the game standing still.)
+        open_device();
         return true;
     }
 

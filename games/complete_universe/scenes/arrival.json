@@ -6189,6 +6189,45 @@
       }
     },
     {
+      "name": "particles_budget_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "particles2d.Budget": {
+          "pool": 1,
+          "max": 200
+        }
+      }
+    },
+    {
+      "name": "particles_budget_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "particles2d.Budget": {
+          "pool": 2,
+          "max": 140
+        }
+      }
+    },
+    {
+      "name": "particles_budget_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "particles2d.Budget": {
+          "pool": 0,
+          "max": 1200
+        }
+      }
+    },
+    {
       "name": "white_caster",
       "components": {
         "transform2d.Position": {
@@ -6379,6 +6418,7 @@
           "unlit": true,
           "layer": 14,
           "max": 260,
+          "pool": 2,
           "pull": 700,
           "swirl": 260
         }
@@ -6442,7 +6482,8 @@
           "area_width": 30,
           "area_height": 30,
           "layer": 9,
-          "max": 60
+          "max": 60,
+          "pool": 1
         },
         "bind.Bind": {
           "source": "cellbody2d.Carver.last",
@@ -6593,6 +6634,7 @@
           "unlit": true,
           "layer": 14,
           "max": 260,
+          "pool": 2,
           "pull": 1800,
           "swirl": 520
         }
@@ -6858,7 +6900,8 @@
           "layer": 9,
           "area_width": 50,
           "area_height": 30,
-          "max": 220
+          "max": 220,
+          "pool": 1
         }
       }
     },
@@ -6914,7 +6957,8 @@
           "layer": 9,
           "area_width": 50,
           "area_height": 30,
-          "max": 220
+          "max": 220,
+          "pool": 1
         }
       }
     },
@@ -7621,6 +7665,7 @@
           "unlit": true,
           "layer": 14,
           "max": 120,
+          "pool": 2,
           "pull": 1200,
           "swirl": 400
         },
@@ -17040,6 +17085,7 @@
           "unlit": true,
           "layer": 14,
           "max": 260,
+          "pool": 2,
           "pull": 1800,
           "swirl": 520
         },
@@ -17144,6 +17190,7 @@
           "unlit": true,
           "layer": 14,
           "max": 260,
+          "pool": 2,
           "pull": 1800,
           "swirl": 520
         },
@@ -18249,6 +18296,7 @@
           "unlit": true,
           "layer": 14,
           "max": 260,
+          "pool": 2,
           "pull": 1800,
           "swirl": 520
         },

@@ -151,6 +151,32 @@ TEST_CASE("particles2d: particles outlive their emitter, and new ones wait under
     CHECK(drawn(app, renderer).empty());
 }
 
+TEST_CASE("particles2d: a budget caps the particles of its pool, and of the whole") {
+    auto renderer = std::make_shared<ge::app::RecordingRenderer>();
+    ge::app::App app = game(renderer);
+    particles2d::Emitter debris;
+    debris.rate = 0.0F;
+    debris.burst = 24;
+    debris.lifetime = 100.0F;
+    debris.pool = 1;
+    for (int i = 0; i < 5; i += 1) {
+        spawn_emitter(app, static_cast<float>(i), 0.0F, debris); // five pieces, 120 in all
+    }
+    particles2d::Emitter dust;
+    dust.rate = 100.0F; // 10 a tick
+    dust.lifetime = 100.0F;
+    spawn_emitter(app, 0.0F, 0.0F, dust);
+    const auto budget = [&app](std::uint32_t pool, std::uint32_t max) {
+        const ge::ecs::Entity entity = app.world().spawn();
+        CHECK(app.world().insert(entity, particles2d::Budget{pool, max}));
+    };
+    budget(1U, 50U);
+    budget(0U, 70U);
+    CHECK(drawn(app, renderer).size() == 60U); // the pieces' 50, the dust's 10
+    CHECK(drawn(app, renderer).size() == 70U); // the whole full: the dust waits too
+    CHECK(drawn(app, renderer).size() == 70U);
+}
+
 TEST_CASE("particles2d: the particles of a scene that was left go with it") {
     auto renderer = std::make_shared<ge::app::RecordingRenderer>();
     ge::app::App app = game(renderer);
