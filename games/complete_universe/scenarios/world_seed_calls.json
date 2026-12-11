@@ -1,0 +1,19 @@
+// In space, the World-Seed is unseen and closed until the biomass he gathered calls him (F11
+// does it, to test): then it shows and opens.
+{
+  "schema_version": 1,
+  "name": "world_seed_calls",
+  "scene": "voyage",
+  "ticks": 60,
+  "inputs": [
+    { "tick": 20, "action": "dev_colours", "value": 1 },
+    { "tick": 21, "action": "dev_colours", "value": 0 },
+  ],
+  "expect": [
+    { "at": 15, "check": "world_seed.sprite2d.Sprite.alpha == 0" },
+    { "at": 15, "check": "world_seed.collision2d.Collider.width == 0" },
+    "world_seed.sprite2d.Sprite.alpha > 200",
+    "world_seed.collision2d.Collider.width > 400",
+    "world_seed.collision2d.Collider.height > 400",
+  ],
+}

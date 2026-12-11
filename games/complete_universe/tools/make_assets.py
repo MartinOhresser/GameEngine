@@ -6674,7 +6674,7 @@ def space(first=True):
     (the voyage, back from a planet, D41): another place, nothing set by hand; he flies again."""
     made = (space_kit() + space_drifts() + space_pull() + space_field(first) + flies_again(first) +
             (wandering_holes() + blue_call() + first_planet() if first else blue_called()) +
-            observatory_door() + fragments_holder() + colours_unlocked() + blue_power(zoom=SPACE_ZOOM) +
+            observatory_door() + world_seed_door() + fragments_holder() + colours_unlocked() + blue_power(zoom=SPACE_ZOOM) + green_power() +
             blue_universe() +
             debris(first) + crashes(first) +
             asteroid_rules() + planet_entry())
@@ -7813,7 +7813,7 @@ GREEN_SIZE = 120  # what it grows (a crystal, a stone) grows up to this big
 GREEN_YIELD = 40  # ... and gives up to this much
 
 
-def green_power():
+def green_power(lent=False):
     """The Green, a first sketch (fiche Vert: "accélère le développement géologique d'une zone",
     ROADMAP phase 5): while a hand uses it, what lies in a zone at the pointer (crystals, stones)
     grows, bigger and worth more (module area_effect). It costs biomass (the green the harvest
@@ -7830,12 +7830,13 @@ def green_power():
                                  "target": "area_effect.AreaEffect.rate", "low": 0, "high": 1,
                                  "out_low": 0, "out_high": rate}
         return made
-    growth = grows("green_growth", "sprite2d.Sprite.width", GREEN_SIZE * 0.4, GREEN_SIZE,
-                   follows=False)
+    wide, wide_rate = (WS_BRIDGE_W, 320) if lent else (GREEN_SIZE, GREEN_SIZE * 0.4)
+    growth = grows("green_growth", "sprite2d.Sprite.width", wide_rate, wide, follows=False)
     growth.update({
         "transform2d.Disabled": {},
-        "loadout.Ability": {"item": "green", "kind": "green", "per_second": GREEN_COST},
-        "aim2d.Aim": {"from": "hero", "range": 300}})
+        "loadout.Ability": {"item": "green", "kind": "green",
+                            "per_second": 0 if lent else GREEN_COST},
+        "aim2d.Aim": {"from": "hero", "range": 420 if lent else 300}})
     glow = {"tag.Tag": {"tag": "green_glow"},
             "follow2d.Follow": {"target": "green_growth", "stiffness": 1},
             "sprite2d.Sprite": {"atlas": "glow", "width": GREEN_ZONE * 1.5,
@@ -7847,6 +7848,12 @@ def green_power():
             "bind.Bind": {"source": "loadout.Ability.active", "from": "green_growth",
                           "target": "sprite2d.Sprite.alpha", "low": 0, "high": 1,
                           "out_low": 0, "out_high": 120}}
+    if lent:  # (the bridges: their body grows with their picture)
+        return [entity("green_growth", 0, 0, growth),
+                entity("green_growth_body", 0, 0, grows("green_growth_body",
+                                                        "collision2d.Collider.width", wide_rate,
+                                                        wide)),
+                entity("green_glow", 0, 0, glow)]
     return [entity("green_growth", 0, 0, growth),
             entity("green_growth_tall", 0, 0, grows("green_growth_tall", "sprite2d.Sprite.height",
                                                     GREEN_SIZE * 0.4, GREEN_SIZE)),
@@ -8276,6 +8283,260 @@ def observatory_door():
     ]
 
 
+# ---------------------------------------------------------------------------------------------
+# The World-Seed (fiche Vert, ROADMAP phase 5: "Structure : la Graine-monde"), a first sketch made
+# on the Observatory's pattern: he falls into a seed of green crystal; two chasms bar the way, a
+# seed of a bridge in the middle of each: the Green lent makes it grow from side to side, and he
+# crosses; at its heart, the fragment.
+GREEN = POWER_COLOURS["green"]
+WS_W, WS_H = 4200, 2100
+WS_ENTRY = (420, 300)
+WS_FLOOR = 1200
+WS_ROOMS = [  # (x, y, width, height) from their top left corner
+    (300, 0, 240, 900),       # the shaft he falls down
+    (200, 850, 3600, 350),    # the long hall (floor WS_FLOOR)
+    (1300, 1150, 600, 950),   # the first chasm
+    (2300, 1150, 520, 950),   # the second chasm
+    (2900, 600, 900, 300),    # the heart, high
+]
+WS_BRIDGES = [1600, 2560]  # the middle of each chasm
+WS_BRIDGE_W = 640  # the width a bridge grows to
+WS_FALLS = [(1600, 2000, 600, 160, (1240, WS_FLOOR - HERO_H / 2 - 2)),
+            (2560, 2000, 520, 160, (2240, WS_FLOOR - HERO_H / 2 - 2))]
+WS_HEART = (3400, 1040)
+WORLD_SEED_AT = (-2600, 2000)  # in space, from where he comes in
+GREEN_CALL = 100  # the biomass gathered that opens it
+
+
+def world_seed_ground():
+    made = [terrain_entity("world_seed_ground", 0, 0, WS_W, WS_H, 0, {"crumble": 0})]
+    made[0]["components"]["terrain2d.Look"].update({
+        "red": 8, "green": 22, "blue": 12, "top_red": 90, "top_green": 200, "top_blue": 120,
+        "lip": 6, "grain": 0.14})
+    for index, (x, y, width, height) in enumerate(WS_ROOMS):
+        made.append(shape(f"ws_room_{index}", x + width / 2, y + height / 2, width, height,
+                          False))
+    return made
+
+
+def world_seed_bridges():
+    """A seed of a bridge in the middle of each chasm (ROADMAP: "pousser des ponts"): a short
+    stem, solid, that the Green makes grow wide (its picture and its body, area_effect)."""
+    made = []
+    for index, x in enumerate(WS_BRIDGES):
+        made.append(entity(f"bridge_{index}", x, WS_FLOOR + 11, {
+            "tag.Tag": {"tag": f"bridge_{index}"},
+            "sprite2d.Sprite": {"atlas": "plain", "width": 24, "height": 22,
+                                "layer": LAYERS["hero"] - 2, "unlit": True,
+                                "red": GREEN[0], "green": GREEN[1], "blue": GREEN[2]},
+            "light2d.Light": {"radius": 140, "red": GREEN[0], "green": GREEN[1],
+                              "blue": GREEN[2], "intensity": 0.6, "flicker": 0.15,
+                              "flicker_speed": 1.0},
+            "collision2d.Collider": {"width": 24, "height": 22, "layer": ["ground", "rock"],
+                                     "mask": [], "solid": True}}))
+    return made
+
+
+def world_seed_falls():
+    """A fall into a chasm brings him back to its edge (one cannot die in a structure)."""
+    made = [cover("ws_fall_dark", 0, (0, 0, 0))]
+    for index, (x, y, width, height, back) in enumerate(WS_FALLS):
+        zone, action = f"ws_fall_{index}", f"ws_falls_back_{index}"
+        made += [
+            entity(zone, x, y, {"tag.Tag": {"tag": zone},
+                                "collision2d.Collider": {"width": width, "height": height,
+                                                         "layer": ["structure"],
+                                                         "mask": ["hero"]},
+                                "collision2d.Contacts": {}}),
+            raw_watch(f"{zone}_watch", zone, "collision2d.Contacts.count", action, low=1),
+            on(f"{zone}_back_x", action, "hero", "transform2d.Position.x", back[0]),
+            on(f"{zone}_back_y", action, "hero", "transform2d.Position.y", back[1]),
+            on(f"{zone}_still", action, "hero", "transform2d.Velocity.y", 0),
+            on(f"{zone}_still_x", action, "hero", "transform2d.Velocity.x", 0),
+            track(f"{zone}_dark", "ws_fall_dark", "sprite2d.Sprite.alpha",
+                  [(0, 255), (10, 255), (45, 0)], start=action)]
+    return made
+
+
+def world_seed_heart():
+    """Its heart: a great seed of light. Come into it, the fragment glides into his hand: a flash,
+    the camera far back, the Green his for good (the leaves of the trees take their colour), and
+    he goes back to space."""
+    x, y = WS_HEART
+    taken = "green_taken"
+    return [
+        entity("ws_heart", x, y, {
+            "tag.Tag": {"tag": "ws_heart"},
+            "sprite2d.Sprite": {"atlas": "glow", "width": 340, "height": 340,
+                                "layer": LAYERS["hero"] - 4, "unlit": True, "additive": True,
+                                "alpha": 200, "red": GREEN[0], "green": GREEN[1],
+                                "blue": GREEN[2]},
+            "light2d.Light": {"radius": 420, "red": GREEN[0], "green": GREEN[1],
+                              "blue": GREEN[2], "intensity": 0.6, "flicker": 0.1,
+                              "flicker_speed": 0.6},
+            "collision2d.Collider": {"width": 200, "height": 200, "layer": ["structure"],
+                                     "mask": ["hero"]},
+            "collision2d.Contacts": {}}),
+        entity("fragment_green", x, y, {
+            "tag.Tag": {"tag": "fragment_green"},
+            "sprite2d.Sprite": {"atlas": "glow", "width": 120, "height": 120,
+                                "layer": LAYERS["hero"] + 6, "unlit": True, "additive": True,
+                                "red": GREEN[0], "green": GREEN[1], "blue": GREEN[2]},
+            "follow2d.Follow": {"target": "hero", "stiffness": 0, "offset_y": -18},
+            "particles2d.Emitter": {
+                "rate": 30, "lifetime": 1.2, "speed": 30, "speed_spread": 20, "spread": 360,
+                "size": 6, "end_size": 1, "red": GREEN[0], "green": GREEN[1],
+                "blue": GREEN[2], "alpha": 220, "fade": True, "additive": True,
+                "unlit": True, "layer": LAYERS["hero"] + 5, "area_width": 60,
+                "area_height": 60, "max": 80}}),
+        raw_watch("ws_heart_reached_watch", "ws_heart", "collision2d.Contacts.count", taken,
+                  low=1, once=True),
+        on("green_taken_stops", taken, "hero", "action_control.Controlled.horizontal", 0),
+        on("green_taken_no_jump", taken, "hero", "jump.Jumper.action", ACTIONS.index("locked")),
+        track("green_fragment_comes", "fragment_green", "follow2d.Follow.stiffness",
+              [(0, 0), (60, 0.02), (150, 0.2), (160, 1)], start=taken),
+        track("green_fragment_shrinks", "fragment_green", "sprite2d.Sprite.width",
+              [(0, 120), (150, 60), (170, 0)], start=taken),
+        track("green_fragment_shrinks_high", "fragment_green", "sprite2d.Sprite.height",
+              [(0, 120), (150, 60), (170, 0)], start=taken),
+        on("green_fragment_quiet", taken, "fragment_green", "particles2d.Emitter.rate", 0),
+        {"name": "green_taken_is_his", "components": {"rules.Press": {
+            "start": taken, "action": "green_owned", "delay": 160, "ticks": 1}}},
+        on("green_is_his", "green_owned", FRAGMENTS_TAG, "rules.Number.value",
+           power_bits("green"), add=True),
+        on("green_calls_no_more", "green_owned", "green", "reserve.Reserve.gained", -1e6),
+        track("green_taken_flash", "ws_flash", "sprite2d.Sprite.alpha",
+              [(160, 0), (175, 230), (260, 0)], start=taken),
+        track("green_taken_zoom", "camera", "camera2d.Camera.zoom",
+              [(160, ZOOM), (520, ZOOM * 0.4)], start=taken),
+        track("green_taken_title", "green_name", "text2d.Text.alpha",
+              [(200, 0), (260, 255), (560, 255), (640, 0)], start=taken),
+        track("green_taken_line", "green_line", "text2d.Text.alpha",
+              [(240, 0), (300, 230), (560, 230), (640, 0)], start=taken),
+        {"name": "green_taken_leaves", "components": {"rules.Press": {
+            "start": taken, "action": "to_voyage", "delay": OBS_TAKEN, "ticks": 2}}},
+        entity("to_voyage", 0, 0, {"scene_switch.GoToScene": {
+            "scene": "voyage", "use_action": True, "action": "to_voyage"}}),
+        cover("ws_flash", 0, (200, 255, 210)),
+        entity("green_name", SCREEN_W / 2, SCREEN_H / 2 - 60, {
+            "tag.Tag": {"tag": "green_name"},
+            "text2d.Text": {"string": "green.name", "font": "font", "size": 84,
+                            "spacing": 10, "pivot_x": 0.5, "pivot_y": 0.5, "screen": True,
+                            "alpha": 0, "red": 150, "green": 235, "blue": 170}}),
+        entity("green_line", SCREEN_W / 2, SCREEN_H / 2 + 30, {
+            "tag.Tag": {"tag": "green_line"},
+            "text2d.Text": {"string": "green.line", "font": "font", "size": 30,
+                            "pivot_x": 0.5, "pivot_y": 0.5, "screen": True, "alpha": 0}}),
+        entity("world_seed_name", SCREEN_W / 2, 200, {
+            "tag.Tag": {"tag": "world_seed_name"},
+            "text2d.Text": {"string": "world_seed.name", "font": "font", "size": 60,
+                            "spacing": 8, "pivot_x": 0.5, "pivot_y": 0.5, "screen": True,
+                            "alpha": 0, "red": 150, "green": 235, "blue": 170}}),
+        entity("world_seed_hint", SCREEN_W / 2, 270, {
+            "tag.Tag": {"tag": "world_seed_hint"},
+            "text2d.Text": {"string": "world_seed.hint", "font": "font", "size": 28,
+                            "pivot_x": 0.5, "pivot_y": 0.5, "screen": True, "alpha": 0}}),
+        track("world_seed_name_shows", "world_seed_name", "text2d.Text.alpha",
+              [(90, 0), (150, 255), (420, 255), (500, 0)]),
+        track("world_seed_hint_shows", "world_seed_hint", "text2d.Text.alpha",
+              [(150, 0), (210, 230), (700, 230), (780, 0)]),
+    ]
+
+
+def world_seed(entry=WS_ENTRY):
+    """The World-Seed: he falls into it from space; the Green lent in his right hand."""
+    hero = hero_entity(*entry)
+    camera_made = camera(WS_W, WS_H, entry[1], stiffness=0.12)
+    camera_made["components"]["light2d.Ambient"] = {"red": 8, "green": 16, "blue": 10}
+    camera_made["components"]["camera2d.CameraFollow"].update(bound_top=0)
+    kit = hands(fixed=False) + powers()
+    for item in kit:
+        components = item["components"]
+        if item["name"] == "kit":
+            components["loadout.Kit"].update({"unlocked": ["black", "white", "green"],
+                                              "change": "change"})
+            components["ui.Wheel"]["action"] = "change"
+        if item["name"] == "hand_left":
+            components["loadout.Slot"]["item"] = "white"
+        if item["name"] == "hand_right":
+            components["loadout.Slot"]["item"] = "green"  # the Green lent
+        components.pop("terrain2d.Digger", None)
+    # (As in the Observatory: what he was in space or on a planet is set back as it starts.)
+    stays = [at_start(f"ws_{index}", "hero", field, value) for index, (field, value) in
+             enumerate([("transform2d.Position.x", entry[0]),
+                        ("transform2d.Position.y", entry[1]),
+                        ("transform2d.Velocity.x", 0), ("transform2d.Velocity.y", 0),
+                        ("transform2d.Rotation.angle", 0), ("gravity2d.Gravity.x", 0),
+                        ("gravity2d.Gravity.y", 1800), ("gravity2d.Gravity.wells", 0),
+                        ("gravity2d.Gravity.orient", 0), ("collision2d.Collider.width", HERO_W),
+                        ("collision2d.Collider.height", HERO_H), ("sprite2d.Sprite.pivot_y", 0.5),
+                        ("sprite2d.Animator.set", 0),
+                        ("action_control.Controlled.horizontal", 1),
+                        ("action_control.Controlled.vertical", 0),
+                        ("action_control.Controlled.local", 0),
+                        ("action_control.Controlled.speed", 240),
+                        ("action_control.Controlled.acceleration", 1600),
+                        ("action_control.Controlled.braking", 2400),
+                        ("jump.Jumper.action", ACTIONS.index("jump")), ("jump.Jumper.local", 0),
+                        ("collision2d.Body.local", 0)])]
+    stays += [at_start("ws_camera_zoom", "camera", "camera2d.Camera.zoom", ZOOM),
+              at_start("ws_camera_upright", "camera", "camera2d.Camera.angle", 0),
+              at_start("ws_camera_bounded", "camera", "camera2d.CameraFollow.bounded", 1),
+              at_start("ws_camera_x", "camera", "transform2d.Position.x", entry[0]),
+              at_start("ws_camera_y", "camera", "transform2d.Position.y", entry[1]),
+              at_start("ws_camera_follows", "camera", "camera2d.CameraFollow.follow_x", 1)]
+    life = reserves(matter=80, carbon=80, floor=30)
+    for item in life:
+        if "reserve.Reserve" in item["components"]:
+            item["components"]["reserve.Reserve"]["drain"] = 0
+    life += [at_start(f"{kind}_kept_in_seed", kind, "reserve.Reserve.drain", 0)
+             for kind in ("matter", "carbon")]
+    return (sky_entity() + [hero, camera_made] + world_seed_ground() + hero_clips() +
+            hero_trail() + kit + green_power(lent=True) + inventory() + jump_hole() + life +
+            fragments_holder() + pause_menu() + stays + world_seed_bridges() +
+            world_seed_falls() + world_seed_heart() +
+            [entity("ws_glow", 760, 1000, {"light2d.Light": {
+                "radius": 700, "red": 60, "green": 150, "blue": 80, "intensity": 0.4}})])
+
+
+def world_seed_door():
+    """In space, the World-Seed: a great green seed far from where he comes in, unseen until the
+    biomass he gathered (on the planets, from the trees) calls him; coming into it, he is in."""
+    return [
+        entity("world_seed", *WORLD_SEED_AT, {
+            "tag.Tag": {"tag": "world_seed"},
+            "sprite2d.Sprite": {"atlas": "glow", "width": 900, "height": 900,
+                                "layer": LAYERS["hero"] - 7, "unlit": True, "additive": True,
+                                "alpha": 0, "red": GREEN[0], "green": GREEN[1],
+                                "blue": GREEN[2]},
+            "light2d.Light": {"radius": 0, "red": GREEN[0], "green": GREEN[1],
+                              "blue": GREEN[2], "intensity": 0.8},
+            "collision2d.Collider": {"width": 0, "height": 0, "layer": ["structure"],
+                                     "mask": ["hero"]},
+            "collision2d.Contacts": {}}),
+        bind("world_seed_shows", "green", "reserve.Reserve.gained", "sprite2d.Sprite.alpha",
+             GREEN_CALL - 1, GREEN_CALL, 0, 220, 1, onto="world_seed"),
+        bind("world_seed_shines", "green", "reserve.Reserve.gained", "light2d.Light.radius",
+             GREEN_CALL - 1, GREEN_CALL, 0, 1400, 1, onto="world_seed"),
+        bind("world_seed_opens", "green", "reserve.Reserve.gained",
+             "collision2d.Collider.width", GREEN_CALL - 1, GREEN_CALL, 0, 500, 1,
+             onto="world_seed"),
+        bind("world_seed_opens_tall", "green", "reserve.Reserve.gained",
+             "collision2d.Collider.height", GREEN_CALL - 1, GREEN_CALL, 0, 500, 1,
+             onto="world_seed"),
+        raw_watch("world_seed_near_watch", "world_seed", "collision2d.Contacts.count",
+                  "world_seed_nears", low=1, once=True),
+        entity("to_world_seed", 0, 0, {"tag.Tag": {"tag": "to_world_seed"},
+                                       "scene_switch.GoToScene": {
+            "scene": "world_seed", "use_action": True, "action": "world_seed_nears",
+            "delay": LEAVE_TICKS * 2}}),
+        *leaving_cover("to_world_seed", (210, 255, 220)),
+        # (A test: F11 makes it call him, as if he had gathered its biomass.)
+        on("dev_green_calls", "dev_colours", "green", "reserve.Reserve.gained", GREEN_CALL,
+           add=True),
+    ]
+
+
 LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
                "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher", "sentinel"]
 
@@ -8507,14 +8768,14 @@ ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "be
 # The Blue, its Observatory and its fragment.
 ACTIONS += ["colours_open", "seek_black", "seek_white", "seek_blue", "seek_green", "perceives",
             "shards_found", "fragment_taken", "blue_owned", "observatory_nears",
-            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours", "panorama_on", "panorama_off", "analysis_ping"]
+            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours", "panorama_on", "panorama_off", "analysis_ping", "dev_world_seed", "world_seed_nears", "green_taken", "green_owned", "ws_falls_back_0", "ws_falls_back_1"]
 TAGS += ["blue_sense", "blue_needle", "blue_needle_light", "chest_blue", *SEEK_TAGS,
          "sight", *[f"phantom_{index}" for index in range(len(OBS_PLATFORMS))], "shards",
          *[f"shard_mark_{index}" for index in range(len(OBS_SHARDS))], "heart",
          "fragment_blue", "blue_name", "blue_line", "fall_dark",
          *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
          "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field",
-         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow"]
+         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow", "green_growth_body", "bridge_0", "bridge_1", "ws_fall_dark", "ws_fall_0", "ws_fall_1", "ws_heart", "fragment_green", "ws_flash", "green_name", "green_line", "world_seed_name", "world_seed_hint", "world_seed", "to_world_seed"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -8531,7 +8792,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -9455,7 +9716,7 @@ def burns(biome):
 PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
                  [f"turn_{biome}{suffix}" for biome in BIOMES for suffix in ("", "_left")])
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
-                "observatory_heart"] +
+                "observatory_heart", "world_seed", "world_seed_far"] +
                PLANET_SCENES +
                ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green"])
 
@@ -9600,6 +9861,13 @@ MENU_WORDS = {
     "blue.name": ("LE BLEU", "THE BLUE"),
     "blue.line": ("Perception : la main bleue montre ce que cherche l'autre main.",
                   "Perception: the blue hand shows what the other hand seeks."),
+    # The Green and its World-Seed (fiche Vert, a first sketch).
+    "world_seed.name": ("La Graine-monde", "The World-Seed"),
+    "world_seed.hint": ("Clic droit : le Vert. Faites pousser les graines des ponts.",
+                        "Right click: the Green. Make the seeds of the bridges grow."),
+    "green.name": ("LE VERT", "THE GREEN"),
+    "green.line": ("Croissance : la main verte fait pousser ce qu'elle touche.",
+                   "Growth: the green hand makes what it touches grow."),
 }
 
 
@@ -9808,7 +10076,8 @@ def write_scene(name, entities):
 def dev_jumps():
     """For the developers (input.json: F1 to F8, in the order of BIOMES): straight to a scene of
     each biome, as after a cave. On a planet, its caves' own GoToScene do it (turn_out). F10: the Observatory."""
-    return [entity("dev_to_observatory", 0, 0, {"scene_switch.GoToScene": {
+    return [entity("dev_to_world_seed", 0, 0, {"scene_switch.GoToScene": {
+        "scene": "world_seed", "use_action": True, "action": "dev_world_seed"}}), entity("dev_to_observatory", 0, 0, {"scene_switch.GoToScene": {
         "scene": "observatory", "use_action": True, "action": "dev_observatory"}})] + [entity(f"to_turn_{biome}", 0, 0, {"scene_switch.GoToScene": {
         "scene": f"turn_{biome}", "use_action": True, "action": f"to_turn_{biome}"}})
             for biome in BIOMES]
@@ -9825,6 +10094,9 @@ def write_scenes():
     write_scene("space", space() + dev_jumps())
     write_scene("voyage", space(first=False) + dev_jumps())
     write_scene("observatory", observatory() + dev_jumps())
+    write_scene("world_seed", world_seed() + dev_jumps())
+    # (For the tests: before the second chasm.)
+    write_scene("world_seed_far", world_seed(entry=(2150, 1150)))
     # (For the tests: at the way to its heart, the three shards found.)
     write_scene("observatory_heart", observatory(entry=(5000, 1150), found=3))
     for biome in COMMON_BIOMES:

@@ -141,6 +141,10 @@
     "observatory.name": "L'Observatoire",
     "observatory.hint": "Clic gauche : percevoir. Trois éclats se cachent dans le noir.",
     "blue.name": "LE BLEU",
-    "blue.line": "Perception : la main bleue montre ce que cherche l'autre main."
+    "blue.line": "Perception : la main bleue montre ce que cherche l'autre main.",
+    "world_seed.name": "La Graine-monde",
+    "world_seed.hint": "Clic droit : le Vert. Faites pousser les graines des ponts.",
+    "green.name": "LE VERT",
+    "green.line": "Croissance : la main verte fait pousser ce qu'elle touche."
   }
 }

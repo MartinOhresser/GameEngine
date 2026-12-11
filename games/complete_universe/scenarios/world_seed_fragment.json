@@ -1,0 +1,26 @@
+// The end of the World-Seed: before the second chasm, he grows its bridge, crosses, walks into
+// the heart; the fragment comes into his hand, the Green is his for good (its seed calls no
+// more); then he is back in space.
+{
+  "schema_version": 1,
+  "name": "world_seed_fragment",
+  "scene": "world_seed_far",
+  "ticks": 1400,
+  "inputs": [
+    { "tick": 30, "action": "move_x", "value": 1 },
+    { "tick": 58, "action": "move_x", "value": 0 },
+    { "tick": 140, "action": "pointer_x", "value": 1410 },
+    { "tick": 140, "action": "pointer_y", "value": 590 },
+    { "tick": 150, "action": "hand_right", "value": 1 },
+    { "tick": 300, "action": "hand_right", "value": 0 },
+    { "tick": 310, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 140, "check": "hero.transform2d.Position.x < 2300" },
+    { "at": 300, "check": "bridge_1.collision2d.Collider.width > 500" },
+    { "at": 900, "check": "fragments.rules.Number.value == 11" },
+    { "at": 900, "check": "green.reserve.Reserve.gained < -1000" },
+    "scene is voyage",
+    "fragments.rules.Number.value == 11",
+  ],
+}

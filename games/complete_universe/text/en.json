@@ -141,6 +141,10 @@
     "observatory.name": "The Observatory",
     "observatory.hint": "Left click: perceive. Three shards hide in the dark.",
     "blue.name": "THE BLUE",
-    "blue.line": "Perception: the blue hand shows what the other hand seeks."
+    "blue.line": "Perception: the blue hand shows what the other hand seeks.",
+    "world_seed.name": "The World-Seed",
+    "world_seed.hint": "Right click: the Green. Make the seeds of the bridges grow.",
+    "green.name": "THE GREEN",
+    "green.line": "Growth: the green hand makes what it touches grow."
   }
 }
