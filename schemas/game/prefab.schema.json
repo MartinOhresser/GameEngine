@@ -2547,6 +2547,27 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "pool": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "particles2d.Budget": {
+          "type": "object",
+          "properties": {
+            "pool": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -8771,6 +8792,27 @@
                     "maximum": 4294967295
                   },
                   "frame": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "pool": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "particles2d.Budget": {
+                "type": "object",
+                "properties": {
+                  "pool": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295

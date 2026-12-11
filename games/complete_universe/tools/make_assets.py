@@ -2200,37 +2200,6 @@ def waterfall():
 
 GEYSER_CELL = (160, 384)
 GEYSER_FRAMES = 32
-# A geyser's crater, world units: a low mound with its mouth at the top, fading out under it
-# (Martin, 11 December 2026: a hill of 720 by 520, then 400 by 380, was far too big) ...
-CRATER_SIZE = (150, 150)
-CRATER_MOUND = 38  # ... the mound so high, from its mouth to its sides ...
-CRATER_FADE = 100  # ... and under it, its colour fading out over this (its foot never shows)
-CRATER_MOUTH = 6  # ... the geyser's foot this far under its top (hidden behind its rims)
-CRATER_DEPTH = 0.8  # its colour: so far from the look's mid plane to its near one (its plane is between)
-
-
-def geyser_crater():
-    """The crater a near geyser rises from: a low mound, its top opened by a mouth between two
-    rims where the jet comes out; under it, its colour fades out, so that no foot shows however
-    high the view goes over its plane (a crater alone, its bottom floated over the ground).
-    White: tinted."""
-    cw, ch = CRATER_SIZE
-    w, h = 512, int(512 * ch / cw)
-    scale = w / cw  # pixels to a world unit
-    xs = np.arange(w)[None, :].astype(np.float64)
-    ys = np.arange(h)[:, None].astype(np.float64)
-    rng = np.random.default_rng(97)
-    u = (xs - w / 2) / scale  # world units from its middle
-    rough = blur(rng.normal(0, 1, (1, w)), 6)[0] * 3.0 / scale
-    # Its slopes: gentle near the mouth, steeper further out (a mound, not a heap).
-    top = 5 + (CRATER_MOUND - 5) * (np.abs(u) / (cw / 2)) ** 1.6 + rough
-    top = top + 4 * np.exp(-((u / 9) ** 2)) - 3 * np.exp(-(((np.abs(u) - 13) / 6) ** 2))
-    alpha = np.clip((ys / scale - top) * scale / 3.0, 0, 1)
-    alpha *= np.clip((cw / 2 - np.abs(u)) / 30, 0, 1)  # soft at its sides
-    alpha *= np.clip(1 - (ys / scale - CRATER_MOUND) / CRATER_FADE, 0, 1)  # fading out under it
-    return to_image(np.dstack([np.full((h, w), 255.0)] * 3), alpha)
-
-
 def geyser():
     """A geyser seen from afar (GEYSER_FRAMES frames, looping): it breathes a little steam, then
     its jet rises, wavering, its top bursting into spray and drops that fall back around it,
@@ -2797,6 +2766,22 @@ def hands(fixed=True, harvest_by_hands=True):
     return made
 
 
+# Caps on the particles alive at once (Martin, 11 December 2026: a tree in many pieces, each with
+# its burst of leaves and its chips as it lands, and the chips of the ground a power digs, filled
+# the screen): those of the debris (things that break, ground and wood dug), of the dust spiralling
+# into a power's hole, and all of them.
+DEBRIS_POOL = 1
+VORTEX_POOL = 2  # the dust that spirals into the holes of the powers
+PARTICLE_BUDGETS = [(DEBRIS_POOL, 200), (VORTEX_POOL, 140), (0, 1200)]
+
+
+def particle_budgets():
+    """The caps on the particles of a scene (PARTICLE_BUDGETS)."""
+    return [entity(f"particles_budget_{pool}", 0, 0,
+                   {"particles2d.Budget": {"pool": pool, "max": most}})
+            for pool, most in PARTICLE_BUDGETS]
+
+
 def powers(harvest_locked=False):
     """The effects of the hands (loadout.Ability), each switched on while a hand uses it.
 
@@ -2879,7 +2864,7 @@ def powers(harvest_locked=False):
             "speed_spread": 80, "angle": -90, "spread": 200, "gravity_y": 800, "size": 5,
             "end_size": 3, "red": 46, "green": 50, "blue": 48, "fade": True, "additive": False,
             "unlit": True, "area_width": 30, "area_height": 30, "layer": LAYERS["hero"] - 1,
-            "max": 60},
+            "max": 60, "pool": DEBRIS_POOL},
         "bind.Bind": {"source": "cellbody2d.Carver.last", "target": "particles2d.Emitter.rate",
                       "low": 0, "high": 80, "out_low": 0, "out_high": 240}})
     shortcut = {"name": "harvest_key", "components": {
@@ -2892,7 +2877,7 @@ def powers(harvest_locked=False):
     walls = [entity("barrier_1", 0, 0, {"tag.Tag": {"tag": "barrier"},
                                         **barrier_parts({}, holds=["hero"]),
                                         "sketch2d.Placed": {"pool": 0}})]
-    return [
+    return particle_budgets() + [
         white,
         bind("white_reaches_x", "white_caster", "aim2d.Aim.reach_x", "sketch2d.Sketch.end_x",
              -100000, 100000, -100000, 100000, 1, onto="white_caster"),
@@ -2975,7 +2960,7 @@ def barrier_parts(shape, holds=None):
 VORTEX_EMITTER = {"rate": 0, "lifetime": 1.6, "lifetime_spread": 0.4, "speed": 0,
                   "speed_spread": 20, "drag": 1.6, "size": 5, "end_size": 1.5, "red": 205, "green": 220,
                   "blue": 255, "alpha": 230, "fade": True, "additive": True, "unlit": True,
-                  "layer": LAYERS["hero"] + 4, "max": 260}
+                  "layer": LAYERS["hero"] + 4, "max": 260, "pool": VORTEX_POOL}
 
 
 def digging_dust(holder):
@@ -2992,7 +2977,7 @@ def digging_dust(holder):
                 "drag": 0.6, "size": 5, "end_size": 2.5, "red": 150, "green": 152,
                 "blue": 160, "alpha": 255, "fade": True, "additive": False, "unlit": False,
                 "layer": LAYERS["hero"] - 1, "area_width": 50, "area_height": 30,
-                "max": 220}}),
+                "max": 220, "pool": DEBRIS_POOL}}),
         bind(f"{name}_fly", holder, "terrain2d.Digger.last", "particles2d.Emitter.rate", 0,
              40, 0, 600, 1, onto=name),
     ]
@@ -3753,11 +3738,9 @@ def scenery_planes(ground_y):
 # Each is drawn behind the plane of the look that moves faster than it (a nearer one): that
 # plane hides its feet, and it never slides over a plane behind it (Martin, 7 December 2026:
 # geysers and volcanoes drawn in front of a faster plane slid over it, their foot cut).
-# fore is nearer than the look's mid plane: what stands on it has a foot of its own (a crater).
 THING_PLANES = {
     "far": (0.16, LOOK_LAYERS["far"] - 1, 40, 135, (600, 750), 700, 0.5),
     "mid": (0.4, LOOK_LAYERS["mid"] - 1, 40, 96, (200, 250), 260, 0.65),
-    "fore": (0.64, LOOK_LAYERS["rays"] + 6, 10, 78, (200, 250), 560, 0.4),
     "near": (0.72, LAYERS["near"] + 10, 110, 56, (300, 375), 380, 0.5),
 }
 # What stands on them, by biome: (plane, kind, first frame, last frame, weight).
@@ -3779,14 +3762,15 @@ BIOME_THINGS = {
                   ("mid", "rock", 0, 3, 1), ("near", "pines", 0, 0, 2),
                   ("near", "crooked_pine", 0, 0, 1)],
     "lakes": [("far", "rock", 2, 2, 1), ("mid", "fronds", 0, 0, 2), ("mid", "willow", 0, 0, 2),
-              ("mid", "fall", 0, 0, 1), ("mid", "geyser", 0, 0, 1), ("fore", "geyser", 0, 0, 1),
+              ("mid", "fall", 0, 0, 1), ("mid", "geyser", 0, 0, 2),
               ("near", "fronds", 0, 0, 1), ("near", "willow", 0, 0, 1),
               ("near", "mangrove", 0, 0, 1)],
     "shore": [("far", "rock", 0, 0, 1), ("mid", "fronds", 0, 0, 2), ("mid", "mangrove", 0, 0, 1),
               ("mid", "rock", 0, 5, 1), ("near", "fronds", 0, 0, 1)],
-    # Its geysers alternate: far ones behind a plane, nearer ones in their crater (Martin).
-    "volcanic": [("far", "volcano", 0, 3, 3), ("mid", "geyser", 0, 0, 1),
-                 ("mid", "charred", 0, 0, 1), ("mid", "rock", 0, 5, 1), ("fore", "geyser", 0, 0, 1),
+    # Its geysers stand behind a plane, which hides their foot (Martin, 11 December 2026: nearer
+    # ones in a crater were on no plane, and did not look natural).
+    "volcanic": [("far", "volcano", 0, 3, 3), ("mid", "geyser", 0, 0, 2),
+                 ("mid", "charred", 0, 0, 1), ("mid", "rock", 0, 5, 1),
                  ("near", "rock", 0, 5, 1), ("near", "charred", 0, 0, 1), ("near", "ash", 0, 0, 1)],
     "forest": [("far", "rock", 2, 2, 1), ("mid", "canopy", 0, 0, 3), ("mid", "oak", 0, 0, 2),
                ("mid", "birch", 0, 0, 1), ("mid", "pines", 0, 0, 1), ("near", "canopy", 0, 0, 2),
@@ -4123,14 +4107,16 @@ def tree_piece_prefab(plane):
                 "wander": 50, "area_width": 180, "area_height": 180, "size": 14,
                 "end_size": 12, "red": look["leaves"][0], "green": look["leaves"][1],
                 "blue": look["leaves"][2], "atlas": "look_leaves", "fade": True,
-                "additive": False, "unlit": True, "layer": over, "max": 30}}),
+                "additive": False, "unlit": True, "layer": over, "max": 30,
+                "pool": DEBRIS_POOL}}),
             piece_part({
                 "particles2d.Emitter": {
                     "rate": 0, "lifetime": 0.8, "lifetime_spread": 0.3, "speed": 170,
                     "speed_spread": 90, "angle": -90, "spread": 150, "gravity_y": 900,
                     "size": 5, "end_size": 3, "red": ink[0] - 26, "green": ink[1] - 30,
                     "blue": ink[2] - 30, "fade": True, "additive": False, "unlit": True,
-                    "area_width": 80, "area_height": 30, "layer": over, "max": 60},
+                    "area_width": 80, "area_height": 30, "layer": over, "max": 60,
+                    "pool": DEBRIS_POOL},
                 "bind.Bind": {"source": "rigid2d.Rigid.impact", "from_owner": True,
                               "target": "particles2d.Emitter.rate", "low": 120, "high": 900,
                               "out_low": 0, "out_high": 3000}})]}
@@ -4277,17 +4263,9 @@ def ground_things(biome):
 FLORA_KINDS = sorted({kind for _, kinds in FLORA.values() for kind, _ in kinds})
 
 
-def crater_colour(biome):
-    """The colour of a geyser's crater in a biome: that of its look's planes at its depth (Martin:
-    one colour for all, a red-brown, stood out of the blue-green of the lakes)."""
-    planes = {plane["name"]: plane["colour"] for plane in BIOME_LOOKS[biome]["planes"]}
-    return mix_colour(planes["mid"], planes["near"], CRATER_DEPTH)
-
-
-def thing_prefab(plane, kind, biome=None):
+def thing_prefab(plane, kind):
     """A thing of a plane (prefab): its picture standing on its foot, tinted to the plane's
-    haze (lighter for water and steam), at the plane's distance. A geyser nearer than the planes
-    stands in a crater of its biome's colour (one prefab a biome)."""
+    haze (lighter for water and steam), at the plane's distance."""
     parallax, layer, _, tint, (w, h), _, _ = THING_PLANES[plane]
     atlas, width, height, colour = f"prop_{kind}", w, h, (tint, tint, tint + 6)
     if kind in TREES:
@@ -4311,25 +4289,10 @@ def thing_prefab(plane, kind, biome=None):
                               "t1": THING_FADE, "v1": 255},
             "sprite2d.Parallax": {"x": parallax, "y": parallax}}})
     elif kind == "geyser":
-        atlas, width, height = "geyser", w * 0.45, h * (0.8 if plane == "fore" else 1.35)
+        atlas, width, height = "geyser", w * 0.45, h * 1.35
         colour = (200, 204, 212)
         components["sprite2d.SpriteAnimation"] = {"frame_count": GEYSER_FRAMES,
                                                   "ticks_per_frame": 5, "looping": True}
-        if plane == "fore":
-            # Nearer than the plane that would hide its foot: it rises from its crater.
-            cw, ch = CRATER_SIZE
-            crater = crater_colour(biome)
-            parts.append({"name": "crater", "components": {
-                "transform2d.Position": {"x": 0, "y": 0},
-                "transform2d.Attach": {"offset_x": 0, "offset_y": 0},
-                "sprite2d.Sprite": {"atlas": "geyser_crater", "width": cw, "height": ch,
-                                    "layer": layer + 1, "pivot_y": round(CRATER_MOUTH / ch, 4),
-                                    "unlit": True,
-                                    "red": crater[0], "green": crater[1],
-                                    "blue": crater[2], "alpha": 0},
-                "tween2d.Track": {"field": "sprite2d.Sprite.alpha", "keys": 2, "t0": 0,
-                                  "v0": 0, "t1": THING_FADE, "v1": 255},
-                "sprite2d.Parallax": {"x": parallax, "y": parallax}}})
     components.update({
         # Laid, it fades in (laid in view as he lands, it does not pop up).
         "tween2d.Track": {"field": "sprite2d.Sprite.alpha", "keys": 2, "t0": 0, "v0": 0,
@@ -4342,8 +4305,7 @@ def thing_prefab(plane, kind, biome=None):
     if kind in TREES:  # grown from its own seed (T63); far off, a coarser picture
         components["plant2d.Plant"] = plant_of(kind, h * 0.7, 0.6 if h > 500 else 1.0, PROP_BODY,
                                                40, DECOR_SIZES)
-    made = {"schema_version": 1, "name": thing_name(plane, kind, biome),
-            "components": components}
+    made = {"schema_version": 1, "name": f"thing_{plane}_{kind}", "components": components}
     if parts:
         made["parts"] = parts
     return made
@@ -4352,14 +4314,8 @@ def thing_prefab(plane, kind, biome=None):
 THING_FADE = 60  # the ticks a thing of a plane takes to fade in
 
 
-THING_PREFABS = sorted({(plane, kind, biome if (plane, kind) == ("fore", "geyser") else None)
-                        for biome, things in BIOME_THINGS.items()
-                        for plane, kind, *_ in things}, key=lambda made: tuple(map(str, made)))
-
-
-def thing_name(plane, kind, biome=None):
-    """The prefab of a thing of a plane (a geyser in its crater: one a biome)."""
-    return f"thing_{plane}_{kind}" + (f"_{biome}" if (plane, kind) == ("fore", "geyser") else "")
+THING_PREFABS = sorted({(plane, kind) for things in BIOME_THINGS.values()
+                        for plane, kind, *_ in things})
 
 
 def biome_things(ground_y, biome, landing=False):
@@ -4395,7 +4351,7 @@ def biome_things(ground_y, biome, landing=False):
                            "high": (GEYSER_FRAMES * 5 if kind == "geyser" else
                                     FALL_FRAMES * 5)}
             made.append({"name": f"{field}_{number}", "components": {"scatter2d.Choice": {
-                "scatter": field, "prefab": thing_name(plane, kind, biome), "weight": weight,
+                "scatter": field, "prefab": f"thing_{plane}_{kind}", "weight": weight,
                 "room": parallax_room, **numbers}}})
     return made
 
@@ -7250,7 +7206,7 @@ TAGS += ["blue", "blue_bubble", "observatory", "blue_guide", SPACE_FIELD_TAG, "p
          "planet_near_t", "orbit_zone", "planet_left_watch", "first_planet", "air",
          "planet_ground", "ground", "ground_back", "planet_things", "planet_buried", "planet_buried_deep",
          "cave_far", "cave_far_left", "turn_goes_r", "turn_goes_l",
-         "things_far", "things_mid", "things_fore", "things_near", "planet_flora", "planet_vents",
+         "things_far", "things_mid", "things_near", "planet_flora", "planet_vents",
          "planet_mines", "planet_pools", "planet_way", "cave_dark", "cave_exit",
          "planet_landed_watch", "planet_swims_watch", "walks_out"]
 TAGS += [name for name in KEPT if name not in TAGS]
@@ -7265,7 +7221,7 @@ ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "sta
            "cave_far", "ore", "planet_near", "planet_near_blue", "planet_near_bare", "bang_rays", "bang_core", "flares", "clouds", "row", "cave_back", "cave_front"]
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
-ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "geyser_crater", "beam",
+ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "beam",
                                                      "tree_tall"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
@@ -7680,7 +7636,7 @@ PLANET_PREFABS = ([cave_prefab(1), cave_prefab(-1)] +
                   buried_prefabs())
 PREFAB_LIST += PLANET_PREFABS
 PREFAB_LIST += [near_prefab(biome) for biome in sorted(BIOME_LOOKS)]
-PREFAB_LIST += [thing_prefab(plane, kind, biome) for plane, kind, biome in THING_PREFABS]
+PREFAB_LIST += [thing_prefab(plane, kind) for plane, kind in THING_PREFABS]
 PREFAB_LIST += ([flora_prefab(kind) for kind in FLORA_KINDS] +
                 [tree_prefab(kind, "front") for kind in TREES] +
                 [tree_piece_prefab("front"), tree_piece_prefab("back"), vent_prefab(),
@@ -8635,7 +8591,6 @@ def write_biome_pictures():
     look_pictures()
     save(beam(), "beam")
     save(geyser(), "geyser", cell=GEYSER_CELL)
-    save(geyser_crater(), "geyser_crater")
 
 
 def write_demo_ready():

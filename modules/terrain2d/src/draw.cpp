@@ -11,8 +11,10 @@
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <numbers>
 #include <vector>
@@ -199,48 +201,92 @@ float strata_at(float x, float y, float size) {
     return band * (0.55F + (0.45F * wave((y + wobble) / size, 43)));
 }
 
+/// The points of the patterns round the last pixel painted: a pixel's are mostly those of the one
+/// before it (they are found again only when it is in another cell of their lattice).
+struct Patterns {
+    struct Stone {
+        bool here = false;
+        float x = 0.0F;
+        float y = 0.0F;
+        float radius = 0.0F;
+    };
+    std::int64_t stone_cx = std::numeric_limits<std::int64_t>::min();
+    std::int64_t stone_cy = 0;
+    float stone_size = -1.0F;
+    float stone_density = -1.0F;
+    std::array<Stone, 9> stones{};
+    std::int64_t crack_cx = std::numeric_limits<std::int64_t>::min();
+    std::int64_t crack_cy = 0;
+    float crack_size = -1.0F;
+    std::array<std::pair<float, float>, 9> plates{};
+};
+
 /// A stone, if the point is on one, about `size` wide on a share `density` of the places (in
 /// [-1, 1]: lit on top, dark at its rim, 0 off a stone).
-float pebble_at(float x, float y, float size, float density) {
+float pebble_at(Patterns& patterns, float x, float y, float size, float density) {
     const float cell = size * 1.4F;
     const auto cx = static_cast<std::int64_t>(std::floor(x / cell));
     const auto cy = static_cast<std::int64_t>(std::floor(y / cell));
-    for (std::int64_t j = cy - 1; j <= cy + 1; j += 1) {
-        for (std::int64_t i = cx - 1; i <= cx + 1; i += 1) {
-            if (roll(i, j, 5) >= density) {
-                continue;
+    if (cx != patterns.stone_cx || cy != patterns.stone_cy || size != patterns.stone_size ||
+        density != patterns.stone_density) {
+        patterns.stone_cx = cx;
+        patterns.stone_cy = cy;
+        patterns.stone_size = size;
+        patterns.stone_density = density;
+        std::size_t k = 0;
+        for (std::int64_t j = cy - 1; j <= cy + 1; j += 1) {
+            for (std::int64_t i = cx - 1; i <= cx + 1; i += 1) {
+                Patterns::Stone& stone = patterns.stones[k];
+                k += 1U;
+                stone.here = roll(i, j, 5) < density;
+                if (stone.here) {
+                    stone.x = (static_cast<float>(i) + 0.2F + (0.6F * roll(i, j, 6))) * cell;
+                    stone.y = (static_cast<float>(j) + 0.2F + (0.6F * roll(i, j, 7))) * cell;
+                    stone.radius = size * (0.3F + (0.3F * roll(i, j, 8)));
+                }
             }
-            const float mx = (static_cast<float>(i) + 0.2F + (0.6F * roll(i, j, 6))) * cell;
-            const float my = (static_cast<float>(j) + 0.2F + (0.6F * roll(i, j, 7))) * cell;
-            const float radius = size * (0.3F + (0.3F * roll(i, j, 8)));
-            const float dx = (x - mx) / radius;
-            const float dy = (y - my) / (radius * 0.75F); // a little flat, as lying
-            const float d = std::sqrt((dx * dx) + (dy * dy));
-            if (d < 1.0F) {
-                return 0.35F + (0.65F * std::clamp(-dy, 0.0F, 1.0F)) - (d > 0.8F ? 1.0F : 0.0F);
-            }
+        }
+    }
+    for (const Patterns::Stone& stone : patterns.stones) {
+        if (!stone.here) {
+            continue;
+        }
+        const float dx = (x - stone.x) / stone.radius;
+        const float dy = (y - stone.y) / (stone.radius * 0.75F); // a little flat, as lying
+        const float d = std::sqrt((dx * dx) + (dy * dy));
+        if (d < 1.0F) {
+            return 0.35F + (0.65F * std::clamp(-dy, 0.0F, 1.0F)) - (d > 0.8F ? 1.0F : 0.0F);
         }
     }
     return 0.0F;
 }
 
 /// Cracks between plates about `size` wide, `width` units thick (in [0, 1]: 1 in a crack).
-float crack_at(float x, float y, float size, float width) {
+float crack_at(Patterns& patterns, float x, float y, float size, float width) {
     const auto cx = static_cast<std::int64_t>(std::floor(x / size));
     const auto cy = static_cast<std::int64_t>(std::floor(y / size));
+    if (cx != patterns.crack_cx || cy != patterns.crack_cy || size != patterns.crack_size) {
+        patterns.crack_cx = cx;
+        patterns.crack_cy = cy;
+        patterns.crack_size = size;
+        std::size_t k = 0;
+        for (std::int64_t j = cy - 1; j <= cy + 1; j += 1) {
+            for (std::int64_t i = cx - 1; i <= cx + 1; i += 1) {
+                patterns.plates[k] = {(static_cast<float>(i) + roll(i, j, 11)) * size,
+                                      (static_cast<float>(j) + roll(i, j, 12)) * size};
+                k += 1U;
+            }
+        }
+    }
     float nearest = 1e9F;
     float second = 1e9F;
-    for (std::int64_t j = cy - 1; j <= cy + 1; j += 1) {
-        for (std::int64_t i = cx - 1; i <= cx + 1; i += 1) {
-            const float mx = (static_cast<float>(i) + roll(i, j, 11)) * size;
-            const float my = (static_cast<float>(j) + roll(i, j, 12)) * size;
-            const float d = std::hypot(x - mx, y - my);
-            if (d < nearest) {
-                second = nearest;
-                nearest = d;
-            } else if (d < second) {
-                second = d;
-            }
+    for (const auto& [mx, my] : patterns.plates) {
+        const float d = std::hypot(x - mx, y - my);
+        if (d < nearest) {
+            second = nearest;
+            nearest = d;
+        } else if (d < second) {
+            second = d;
         }
     }
     const float edge = (second - nearest) * 0.5F;
@@ -249,19 +295,19 @@ float crack_at(float x, float y, float size, float width) {
 
 /// What the body of the ground is made of at (x, y) of the world: how much lighter (or darker,
 /// below 0) its patterns make it, in colour steps.
-float material(const Look& look, float x, float y, float unit) {
+float material(const Look& look, float x, float y, float unit, Patterns& patterns) {
     float change = 0.0F;
     if (look.strata > 0.0F) {
         change += look.strata * 22.0F * strata_at(x, y, std::max(look.strata_size, unit * 4.0F));
     }
     if (look.pebbles > 0.0F) {
         change += 30.0F *
-                  pebble_at(x, y, std::max(look.pebble_size, unit * 3.0F),
+                  pebble_at(patterns, x, y, std::max(look.pebble_size, unit * 3.0F),
                             std::clamp(look.pebbles, 0.0F, 1.0F));
     }
     if (look.cracks > 0.0F) {
         change -= look.cracks * 40.0F *
-                  crack_at(x, y, std::max(look.crack_size, unit * 6.0F), unit * 1.2F);
+                  crack_at(patterns, x, y, std::max(look.crack_size, unit * 6.0F), unit * 1.2F);
     }
     return change;
 }
@@ -313,8 +359,16 @@ float tuft_at(const Solid& solid, const Look& look, float u, float w, float pixe
 
 /// The picture of the part whose top-left cell is (c0, r0), with one pixel more on each side
 /// so that parts side by side join without a seam.
+/// A box of pixels of a part's picture.
+struct PixelBox {
+    int left = 0;
+    int top = 0;
+    int width = 0;
+    int height = 0;
+};
+
 std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_t c0,
-                                 std::int64_t r0, std::int64_t above, int side) {
+                                 std::int64_t r0, std::int64_t above, const PixelBox& box) {
     const auto pixels = static_cast<float>(std::max(look.pixels, 1U));
     const float lip_pixels = std::max(look.lip, 0.0F) / grid.cell * pixels;
     const std::int64_t below = tuft_rows(grid, look);
@@ -322,16 +376,39 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
                       part_cells + above + below + 2, static_cast<std::int64_t>(look.smooth));
     const float tall = std::max(look.tufts, 0.0F) / grid.cell * pixels;
     const bool patterned = look.strata > 0.0F || look.pebbles > 0.0F || look.cracks > 0.0F;
-    std::vector<std::uint32_t> out(static_cast<std::size_t>(side) * static_cast<std::size_t>(side),
-                                   0U);
-    for (int py = 0; py < side; py += 1) {
-        const float w = static_cast<float>(r0) + (static_cast<float>(py) - 0.5F) / pixels;
-        for (int px = 0; px < side; px += 1) {
-            const float u = static_cast<float>(c0) + (static_cast<float>(px) - 0.5F) / pixels;
+    std::vector<std::uint32_t> out(
+        static_cast<std::size_t>(box.width) * static_cast<std::size_t>(box.height), 0U);
+    const auto u_of = [&](int px) {
+        return static_cast<float>(c0) + (static_cast<float>(px) - 0.5F) / pixels;
+    };
+    const auto w_of = [&](int py) {
+        return static_cast<float>(r0) + (static_cast<float>(py) - 0.5F) / pixels;
+    };
+    // By column, the last row of pixels found in the open, over the box first: how far under an
+    // open sky a pixel is (up to its lip) is how far below that it is.
+    const int lip_steps = static_cast<int>(std::floor(lip_pixels));
+    std::vector<int> sky(static_cast<std::size_t>(box.width), std::numeric_limits<int>::min() / 2);
+    for (int x = 0; x < box.width; x += 1) {
+        for (int step = lip_steps; step >= 1; step -= 1) {
+            if (field(solid, u_of(box.left + x), w_of(box.top - step)) < 0.5F) {
+                sky[static_cast<std::size_t>(x)] = box.top - step;
+            }
+        }
+    }
+    Patterns patterns;
+    for (int py = box.top; py < box.top + box.height; py += 1) {
+        const float w = w_of(py);
+        for (int px = box.left; px < box.left + box.width; px += 1) {
+            const float u = u_of(px);
             if (beyond(grid, u, pixels)) {
                 continue;
             }
             const float value = field(solid, u, w);
+            int& open = sky[static_cast<std::size_t>(px - box.left)];
+            const int under = py - open;
+            if (value < 0.5F) {
+                open = py;
+            }
             const auto column = static_cast<std::int64_t>(std::floor((u + grid.x / grid.cell) * pixels));
             float alpha = (value - 0.5F) * pixels + 0.5F;
             if (alpha <= 0.0F && tall > 0.0F) {
@@ -341,32 +418,73 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
                 continue;
             }
             // How far up, in pixels, the open sky is (up to the lip).
-            float depth = 1.0F;
-            const int lip_steps = static_cast<int>(std::floor(lip_pixels));
-            for (int step = 1; step <= lip_steps; step += 1) {
-                const auto up = static_cast<float>(step);
-                if (field(solid, u, w - up / pixels) < 0.5F) {
-                    depth = up / std::max(lip_pixels, 1.0F);
-                    break;
-                }
-            }
+            const float depth = under <= lip_steps
+                                    ? static_cast<float>(under) / std::max(lip_pixels, 1.0F)
+                                    : 1.0F;
             // Its speckle where it is in the world: the same across grids side by side.
             const float grain =
                 speckle(column, static_cast<std::int64_t>(std::floor((w + grid.y / grid.cell) * pixels)));
             const float made_of =
                 patterned && value >= 0.5F
                     ? material(look, (u * grid.cell) + grid.x, (w * grid.cell) + grid.y,
-                                     grid.cell / pixels)
+                                     grid.cell / pixels, patterns)
                           : 0.0F;
-            out[static_cast<std::size_t>(py) * static_cast<std::size_t>(side) +
-                static_cast<std::size_t>(px)] = ground_colour(look, alpha, depth, grain, made_of);
+            out[static_cast<std::size_t>(py - box.top) * static_cast<std::size_t>(box.width) +
+                static_cast<std::size_t>(px - box.left)] =
+                ground_colour(look, alpha, depth, grain, made_of);
         }
     }
     return out;
 }
 
+/// The box of a part's picture that cells changed since it was made reach: the cells it was made
+/// from (`before`) and those it shows now (`now`, laid as cells_seen lays them), their pixels and
+/// those they are smoothed with, lit from or grow tufts into. Empty when they reach none.
+PixelBox changed_box(const std::vector<std::uint8_t>& before, const std::vector<std::uint8_t>& now,
+                     std::int64_t above, std::int64_t below, std::int64_t smooth, int pixels,
+                     int side) {
+    const std::int64_t wide = part_cells + 2 + (2 * smooth);
+    std::int64_t first_column = wide;
+    std::int64_t last_column = -1;
+    std::int64_t first_row = std::numeric_limits<std::int64_t>::max();
+    std::int64_t last_row = -1;
+    for (std::size_t i = 0; i < now.size(); i += 1U) {
+        if (now[i] != before[i]) {
+            const auto row = static_cast<std::int64_t>(i) / wide;
+            const auto column = static_cast<std::int64_t>(i) % wide;
+            first_column = std::min(first_column, column);
+            last_column = std::max(last_column, column);
+            first_row = std::min(first_row, row);
+            last_row = std::max(last_row, row);
+        }
+    }
+    if (last_column < 0) {
+        return {};
+    }
+    // (In cells of the part, from its top-left: seen starts 1 + smooth left of it, and above + 1
+    // + smooth over it.)
+    const std::int64_t margin = smooth + 2;
+    const std::int64_t c_from = first_column - 1 - smooth - margin;
+    const std::int64_t c_to = last_column - 1 - smooth + margin + 1;
+    const std::int64_t r_from = first_row - above - 1 - smooth - margin - below;
+    const std::int64_t r_to = last_row - above - 1 - smooth + margin + above + 1;
+    const auto to_pixel = [pixels, side](std::int64_t cells, int extra) {
+        return static_cast<int>(std::clamp<std::int64_t>((cells * pixels) + extra, 0, side));
+    };
+    PixelBox box;
+    box.left = to_pixel(c_from, 0);
+    box.top = to_pixel(r_from, 0);
+    box.width = to_pixel(c_to, 2) - box.left;
+    box.height = to_pixel(r_to, 2) - box.top;
+    if (box.width <= 0 || box.height <= 0) {
+        return {};
+    }
+    return box;
+}
+
 /// Makes again, within the window, the pictures of the parts whose cells changed since they
-/// were made, and of those never made, as far as the window's budget goes.
+/// were made, and of those never made, as far as the window's budget goes. A picture already
+/// made is made again only in the box its changed cells reach (digging: a few cells).
 void remake(app::Renderer& renderer, sprite2d::MadePictures& made, const Grid& grid, const Look& look,
             Drawn& drawn, std::uint32_t revision, Window& window) {
     const auto pixels = static_cast<int>(std::max(look.pixels, 1U));
@@ -389,6 +507,11 @@ void remake(app::Renderer& renderer, sprite2d::MadePictures& made, const Grid& g
                 continue;
             }
             window.budget -= window.budget > 0 ? 1 : 0;
+            const bool painted = part.image != 0 && !part.empty && part.seen.size() == seen.size();
+            const PixelBox changed =
+                painted ? changed_box(part.seen, seen, above, below,
+                                      static_cast<std::int64_t>(look.smooth), pixels, side)
+                        : PixelBox{};
             part.empty = !grid.any_in(grid.x + static_cast<float>(c0) * grid.cell,
                                       grid.y + static_cast<float>(r0) * grid.cell,
                                       grid.x + static_cast<float>(c0 + part_cells) * grid.cell,
@@ -398,8 +521,17 @@ void remake(app::Renderer& renderer, sprite2d::MadePictures& made, const Grid& g
                 part.image = made.take();
             }
             part.seen = std::move(seen);
-            if (!part.empty) {
-                renderer.set_image(part.image, side, side, paint(grid, look, c0, r0, above, side),
+            if (part.empty) {
+                continue;
+            }
+            if (painted && changed.width == 0) {
+                continue; // (what changed reaches none of its pixels)
+            }
+            if (!painted || !renderer.update_image(part.image, changed.left, changed.top,
+                                                   changed.width, changed.height,
+                                                   paint(grid, look, c0, r0, above, changed))) {
+                renderer.set_image(part.image, side, side,
+                                   paint(grid, look, c0, r0, above, PixelBox{0, 0, side, side}),
                                    true);
             }
         }

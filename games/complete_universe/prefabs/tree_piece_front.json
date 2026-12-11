@@ -73,7 +73,8 @@
           "additive": false,
           "unlit": true,
           "layer": 12,
-          "max": 30
+          "max": 30,
+          "pool": 1
         }
       }
     },
@@ -107,7 +108,8 @@
           "area_width": 80,
           "area_height": 30,
           "layer": 12,
-          "max": 60
+          "max": 60,
+          "pool": 1
         },
         "bind.Bind": {
           "source": "rigid2d.Rigid.impact",
