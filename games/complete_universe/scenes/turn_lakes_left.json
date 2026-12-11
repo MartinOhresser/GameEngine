@@ -718,7 +718,7 @@
       "components": {
         "scatter2d.Choice": {
           "scatter": "things_fore",
-          "prefab": "thing_fore_geyser",
+          "prefab": "thing_fore_geyser_lakes",
           "weight": 1,
           "room": 90.0,
           "field": "sprite2d.SpriteAnimation.elapsed",

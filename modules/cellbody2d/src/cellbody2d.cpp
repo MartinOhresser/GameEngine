@@ -72,14 +72,14 @@ struct Nodes {
     const std::vector<std::uint32_t>* first_of = nullptr; ///< By cell: its first node (one more
                                                           ///< than the cells).
     const std::vector<std::uint16_t>* group_of = nullptr; ///< By node.
-    std::vector<int> cell;                                ///< By node.
+    const std::vector<int>* cell = nullptr;               ///< By node.
 
     [[nodiscard]] const std::vector<std::uint32_t>& first() const { return *first_of; }
     [[nodiscard]] const std::vector<std::uint16_t>& group() const { return *group_of; }
 };
 
 /// The nodes of a grid (they read its groups: valid while it is not changed).
-void nodes_of(const Grid& grid, Nodes& nodes) {
+void nodes_of(Grid& grid, Nodes& nodes) {
     if (grid.grouped()) {
         nodes.first_of = &grid.first;
         nodes.group_of = &grid.members;
@@ -92,11 +92,45 @@ void nodes_of(const Grid& grid, Nodes& nodes) {
         nodes.first_of = &nodes.own_first;
         nodes.group_of = &nodes.own_group;
     }
-    const auto& first = nodes.first();
-    nodes.cell.resize(nodes.group().size());
-    for (std::size_t c = 0; c + 1U < first.size(); c += 1U) {
-        for (std::uint32_t n = first[c]; n < first[c + 1U]; n += 1U) {
-            nodes.cell[n] = static_cast<int>(c);
+    // (The cell of each node: kept with the grid, which digging does not change.)
+    if (grid.node_cell.size() != nodes.group().size()) {
+        const auto& first = nodes.first();
+        grid.node_cell.resize(nodes.group().size());
+        for (std::size_t c = 0; c + 1U < first.size(); c += 1U) {
+            for (std::uint32_t n = first[c]; n < first[c + 1U]; n += 1U) {
+                grid.node_cell[n] = static_cast<int>(c);
+            }
+        }
+    }
+    nodes.cell = &grid.node_cell;
+}
+
+/// Its picture without the cell at `at` (dug).
+void clear_picture(Grid& grid, int at) {
+    const int width = grid.columns * grid.detail;
+    if (grid.pixels.size() !=
+        static_cast<std::size_t>(width) * static_cast<std::size_t>(grid.rows * grid.detail)) {
+        return;
+    }
+    const int column = at % grid.columns;
+    const int row = at / grid.columns;
+    const bool fresh = grid.dug_right < grid.dug_left;
+    grid.dug_left = fresh ? column : std::min(grid.dug_left, column);
+    grid.dug_right = fresh ? column : std::max(grid.dug_right, column);
+    grid.dug_top = fresh ? row : std::min(grid.dug_top, row);
+    grid.dug_bottom = fresh ? row : std::max(grid.dug_bottom, row);
+    for (int y = 0; y < grid.detail; y += 1) {
+        const auto first = static_cast<std::size_t>((((row * grid.detail) + y) * width) +
+                                                    (column * grid.detail));
+        std::fill_n(grid.pixels.begin() + static_cast<std::ptrdiff_t>(first), grid.detail, 0U);
+    }
+}
+
+/// Its picture without its empty cells (what is painted over them is not part of it).
+void clear_empty(Grid& grid) {
+    for (std::size_t at = 0; at < grid.cells.size(); at += 1U) {
+        if (grid.cells[at] == Cell::empty) {
+            clear_picture(grid, static_cast<int>(at));
         }
     }
 }
@@ -141,7 +175,7 @@ std::vector<Part> parts_of(const Grid& grid, const Nodes& nodes, bool anchored) 
         for (std::uint32_t m = nodes.first()[static_cast<std::size_t>(to_cell)];
              m < nodes.first()[static_cast<std::size_t>(to_cell) + 1U]; m += 1U) {
             if (label[m] < 0 && static_cast<int>(m) != from &&
-                hold(grid, nodes.group()[static_cast<std::size_t>(from)], nodes.cell[static_cast<std::size_t>(from)],
+                hold(grid, nodes.group()[static_cast<std::size_t>(from)], (*nodes.cell)[static_cast<std::size_t>(from)],
                      nodes.group()[m], to_cell)) {
                 label[m] = id;
                 stack.push_back(static_cast<int>(m));
@@ -149,7 +183,7 @@ std::vector<Part> parts_of(const Grid& grid, const Nodes& nodes, bool anchored) 
         }
     };
     for (int start = 0; start < static_cast<int>(nodes.group().size()); start += 1) {
-        if (grid.cells[static_cast<std::size_t>(nodes.cell[static_cast<std::size_t>(start)])] == Cell::empty ||
+        if (grid.cells[static_cast<std::size_t>((*nodes.cell)[static_cast<std::size_t>(start)])] == Cell::empty ||
             label[static_cast<std::size_t>(start)] >= 0) {
             continue;
         }
@@ -163,7 +197,7 @@ std::vector<Part> parts_of(const Grid& grid, const Nodes& nodes, bool anchored) 
             const int at = stack.back();
             stack.pop_back();
             part.nodes.push_back(at);
-            const int cell = nodes.cell[static_cast<std::size_t>(at)];
+            const int cell = (*nodes.cell)[static_cast<std::size_t>(at)];
             const int column = cell % grid.columns;
             const int row = cell / grid.columns;
             part.first_column = std::min(part.first_column, column);
@@ -214,7 +248,7 @@ Grid keep(const Grid& from, const Nodes& nodes, const std::vector<char>& kept, i
         if (kept[n] == 0) {
             continue;
         }
-        const int cell = nodes.cell[n];
+        const int cell = (*nodes.cell)[n];
         const auto at = static_cast<std::size_t>(local(cell));
         grid.cells[at] = from.cells[static_cast<std::size_t>(cell)];
         if (grouped) {
@@ -229,7 +263,7 @@ Grid keep(const Grid& from, const Nodes& nodes, const std::vector<char>& kept, i
         grid.members.resize(count.back());
         for (std::size_t n = 0; n < kept.size(); n += 1U) {
             if (kept[n] != 0) {
-                const auto at = static_cast<std::size_t>(local(nodes.cell[n]));
+                const auto at = static_cast<std::size_t>(local((*nodes.cell)[n]));
                 grid.members[count[at]] = nodes.group()[n];
                 count[at] += 1U;
             }
@@ -252,6 +286,7 @@ Grid keep(const Grid& from, const Nodes& nodes, const std::vector<char>& kept, i
             std::copy_n(from.pixels.begin() + static_cast<std::ptrdiff_t>(source), width,
                         grid.pixels.begin() + static_cast<std::ptrdiff_t>(y * width));
         }
+        clear_empty(grid);
     }
     return grid;
 }
@@ -328,6 +363,7 @@ float crumble(Grid& grid, const Body& body, int first_column, int last_column, i
         Cell& cell = grid.cells[static_cast<std::size_t>(at)];
         weight += area * (cell == Cell::dense ? body.weight : body.light_weight);
         cell = Cell::empty;
+        clear_picture(grid, at);
     }
     return weight;
 }
@@ -366,6 +402,7 @@ float dig(Grid& grid, const Body& body, float x, float y, float radius, DugBox& 
             }
             weight += area * (cell == Cell::dense ? body.weight : body.light_weight);
             cell = Cell::empty;
+            clear_picture(grid, (row * grid.columns) + column);
         }
     }
     if (weight > 0.0F && body.crumble > 0U) {
@@ -416,9 +453,10 @@ std::uint32_t count_of(const Grid& grid) {
     return count;
 }
 
-/// Its collider follows its cells (a piece: the box around them; an anchored post: what stands).
-void fit(ecs::World& world, ecs::Entity entity, Body& body, const Grid& grid) {
-    body.cells = count_of(grid);
+/// Its collider follows its cells (a piece: the box around them; an anchored post: what stands),
+/// `count` of them.
+void fit(ecs::World& world, ecs::Entity entity, Body& body, const Grid& grid, std::uint32_t count) {
+    body.cells = count;
     auto* collider = world.get<collision2d::Collider>(entity);
     if (body.anchored) {
         body.stands = body.post > 0.0F ? stands(grid, body.post) : 0.0F;
@@ -474,14 +512,14 @@ bool reaches_foot(const Grid& grid, const Nodes& nodes, std::uint32_t from, int 
     const auto& group = nodes.group();
     std::vector<std::uint32_t> looked{from};
     std::priority_queue<std::pair<int, std::uint32_t>> next; // (row, node): the lowest first
-    next.emplace(nodes.cell[from] / grid.columns, from);
+    next.emplace((*nodes.cell)[from] / grid.columns, from);
     mark[from] = 2;
     bool found = false;
     while (!next.empty() && !found && budget > 0) {
         const std::uint32_t n = next.top().second;
         next.pop();
         budget -= 1;
-        const int cell = nodes.cell[n];
+        const int cell = (*nodes.cell)[n];
         const int column = cell % grid.columns;
         const int row = cell / grid.columns;
         if (row >= first_held) {
@@ -571,7 +609,7 @@ bool still_whole(const Grid& grid, const Nodes& nodes, const DugBox& box, bool a
         while (!stack.empty()) {
             const std::uint32_t n = stack.back();
             stack.pop_back();
-            const int cell = nodes.cell[n];
+            const int cell = (*nodes.cell)[n];
             const int column = cell % grid.columns;
             const int row = cell / grid.columns;
             held = held || row >= first_held;
@@ -628,7 +666,7 @@ void split(ecs::World& world, ecs::Entity entity, Body& body, Grid& grid, const 
     if (left > 0U && (body.anchored || left >= body.crumbs) &&
         still_whole(grid, nodes, box, body.anchored)) {
         grid.changed += 1U;
-        fit(world, entity, body, grid);
+        fit(world, entity, body, grid, left);
         return;
     }
     std::vector<Part> parts = parts_of(grid, nodes, body.anchored);
@@ -711,7 +749,7 @@ void split(ecs::World& world, ecs::Entity entity, Body& body, Grid& grid, const 
         grid = keep(grid, nodes, kept, 0, 0, grid.columns, grid.rows);
     }
     grid.changed = changed;
-    fit(world, entity, body, grid);
+    fit(world, entity, body, grid, count_of(grid));
 }
 
 /// Pieces spawned since last tick take the cells waiting for them.
@@ -764,7 +802,7 @@ void give(ecs::World& world, ecs::Entity entity, Grid grid) {
     const std::uint32_t changed = kept.changed + 1U;
     kept = std::move(grid);
     kept.changed = changed;
-    fit(world, entity, *body, kept);
+    fit(world, entity, *body, kept, count_of(kept));
 }
 
 void show(ecs::World& world, ecs::Entity entity, int detail, std::vector<std::uint32_t> pixels) {
@@ -775,6 +813,8 @@ void show(ecs::World& world, ecs::Entity entity, int detail, std::vector<std::ui
     }
     found->second.detail = std::max(detail, 1);
     found->second.pixels = std::move(pixels);
+    clear_empty(found->second);
+    found->second.picture_new = true;
     found->second.changed += 1U;
 }
 

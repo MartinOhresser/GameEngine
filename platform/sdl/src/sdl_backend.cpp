@@ -164,6 +164,19 @@ public:
         return SDL_UpdateTexture(slot.texture, nullptr, pixels.data(), width * 4);
     }
 
+    bool update_image(int index, int x, int y, int width, int height,
+                      const std::vector<std::uint32_t>& pixels) override {
+        const auto made = images_.find(index);
+        if (made == images_.end() || made->second.texture == nullptr || x < 0 || y < 0 ||
+            width <= 0 || height <= 0 || x + width > made->second.width ||
+            y + height > made->second.height ||
+            pixels.size() < static_cast<std::size_t>(width) * static_cast<std::size_t>(height)) {
+            return false;
+        }
+        const SDL_Rect rect{x, y, width, height};
+        return SDL_UpdateTexture(made->second.texture, &rect, pixels.data(), width * 4);
+    }
+
     void drop_image(int index) override {
         if (const auto made = images_.find(index); made != images_.end()) {
             SDL_DestroyTexture(made->second.texture);

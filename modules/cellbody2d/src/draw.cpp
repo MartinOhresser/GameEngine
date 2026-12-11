@@ -19,13 +19,18 @@ namespace ge::mod::cellbody2d {
 
 namespace {
 
-/// The pictures shown, by the link of their body: its number, and the change it shows.
+/// The pictures shown, by the link of their body: its number, its size and the change it shows.
 struct Shown {
     struct Entry {
         int image = 0;
+        int width = 0;
+        int height = 0;
         std::uint32_t changed = 0;
         float x = 0.0F; ///< Where it was (buried in a ground: it shows what is out of it there).
         float y = 0.0F;
+        /// Buried: by column of its picture, the row from which it is not drawn (its anchor's,
+        /// or its ground's); empty when it is not buried.
+        std::vector<int> hidden;
     };
     std::map<std::uint64_t, Entry> of;
     void hash(Hasher& /*hasher*/) const noexcept {}
@@ -38,49 +43,40 @@ Shown& shown_of(ecs::World& world) {
     return world.insert_resource(Shown{});
 }
 
-/// Its picture without its dug cells (and, buried, without what is under its anchor; or in a
-/// ground, hidden_in_ground).
-std::vector<std::uint32_t> picture_of(const Grid& grid, bool buried, bool hidden_in_ground,
-                                      std::vector<std::uint32_t> out) {
-    const int width = grid.columns * grid.detail;
-    if (buried && !hidden_in_ground &&
-        grid.anchor < grid.top + (static_cast<float>(grid.rows) * grid.cell)) {
-        const int first = std::max(
-            static_cast<int>((grid.anchor - grid.top) / grid.cell * static_cast<float>(grid.detail)),
-            0);
-        std::fill(out.begin() + static_cast<std::ptrdiff_t>(first * width), out.end(), 0U);
+/// Pixels of a picture, width by height from (left, top) of it, without what is hidden (by
+/// column of the picture, from which row).
+void hide(std::vector<std::uint32_t>& pixels, int left, int top, int width, int height,
+          const std::vector<int>& hidden) {
+    if (hidden.empty()) {
+        return;
     }
-    for (int row = 0; row < grid.rows; row += 1) {
-        for (int column = 0; column < grid.columns; column += 1) {
-            if (grid.at(column, row) != Cell::empty) {
-                continue;
-            }
-            for (int y = 0; y < grid.detail; y += 1) {
-                const int first = (((row * grid.detail) + y) * width) + (column * grid.detail);
-                for (int x = 0; x < grid.detail; x += 1) {
-                    out[static_cast<std::size_t>(first + x)] = 0U;
-                }
-            }
+    for (int x = 0; x < width; x += 1) {
+        for (int y = std::max(hidden[static_cast<std::size_t>(left + x)] - top, 0); y < height;
+             y += 1) {
+            pixels[static_cast<std::size_t>((y * width) + x)] = 0U;
         }
     }
-    return out;
 }
 
-bool buried(const ecs::World& world, std::uint64_t link) {
-    const auto* body = world.get<Body>(ecs::Entity::from_link(link));
-    return body != nullptr && body->buried && body->anchored;
-}
-
-/// Buried in the ground of terrains (bury_in): what of it is in that ground is not drawn, from
-/// the top of each column of its cells down. False when it is not.
-bool hide_in_ground(const ecs::World& world, std::uint64_t link, const Grid& grid,
-                    std::vector<std::uint32_t>& out) {
+/// Buried: by column of its picture, the row from which it is not drawn. In the ground of
+/// terrains (bury_in): what of it is in that ground; otherwise what is under its anchor. Empty
+/// when it is not buried.
+std::vector<int> hidden_of(const ecs::World& world, std::uint64_t link, const Grid& grid) {
     const ecs::Entity entity = ecs::Entity::from_link(link);
     const auto* body = world.get<Body>(entity);
+    const int width = grid.columns * grid.detail;
+    const int height = grid.rows * grid.detail;
+    if (body == nullptr || !body->buried || !body->anchored || grid.rows <= 0) {
+        return {};
+    }
+    const int under = std::clamp(
+        static_cast<int>((grid.anchor - grid.top) / grid.cell * static_cast<float>(grid.detail)), 0,
+        height);
+    std::vector<int> hidden(static_cast<std::size_t>(width), under);
     const auto* at = world.get<transform2d::Position>(entity);
     const auto* cells = world.resource<terrain2d::Cells>();
-    if (body == nullptr || at == nullptr || cells == nullptr || body->bury_in == 0U) {
-        return false;
+    if (at == nullptr || cells == nullptr || body->bury_in == 0U) {
+        return hidden;
     }
     const auto* turn = world.get<transform2d::Rotation>(entity);
     const float angle = turn == nullptr ? 0.0F : turn->angle * (std::numbers::pi_v<float> / 180.0F);
@@ -90,14 +86,13 @@ bool hide_in_ground(const ecs::World& world, std::uint64_t link, const Grid& gri
         const float x = at->x + (lx * c) - (ly * s);
         const float y = at->y + (lx * s) + (ly * c);
         for (const auto& [ground_link, ground] : cells->grids) {
-            if ((ground.layer & body->bury_in) != 0U && ground.blocks(x - 0.25F, y - 0.25F, x + 0.25F, y + 0.25F)) {
+            if ((ground.layer & body->bury_in) != 0U &&
+                ground.blocks(x - 0.25F, y - 0.25F, x + 0.25F, y + 0.25F)) {
                 return true;
             }
         }
         return false;
     };
-    const int width = grid.columns * grid.detail;
-    const int height = grid.rows * grid.detail;
     // (Along its columns, the line of the ground followed from one to the next, from its anchor:
     // up while in the ground, down while out of it, no higher than it is half wide over its
     // anchor (a steep slope). From the first cell in the ground, nothing is drawn.)
@@ -109,9 +104,6 @@ bool hide_in_ground(const ecs::World& world, std::uint64_t link, const Grid& gri
     const auto ground_at = [&](float lx, int row) {
         return in_ground(lx, grid.top + ((static_cast<float>(row) + 0.5F) * grid.cell));
     };
-    if (grid.rows <= 0) {
-        return true;
-    }
     int row = anchor_row;
     for (int column = 0; column < grid.columns; column += 1) {
         const float lx = grid.left + ((static_cast<float>(column) + 0.5F) * grid.cell);
@@ -124,16 +116,32 @@ bool hide_in_ground(const ecs::World& world, std::uint64_t link, const Grid& gri
                 row += 1;
             }
         }
-        for (int y = row * grid.detail; y < height; y += 1) {
-            for (int x = column * grid.detail; x < (column + 1) * grid.detail; x += 1) {
-                out[static_cast<std::size_t>((y * width) + x)] = 0U;
-            }
-        }
+        std::fill_n(hidden.begin() + static_cast<std::ptrdiff_t>(column * grid.detail),
+                    grid.detail, row * grid.detail);
         if (row >= grid.rows) {
             row = anchor_row; // (no ground under this one: the next is looked for from its anchor)
         }
     }
-    return true;
+    return hidden;
+}
+
+/// Draws again only the box of its picture dug since it was drawn. False if it cannot.
+bool show_dug(app::Renderer& renderer, const Shown::Entry& entry, const Grid& grid) {
+    if (grid.dug_right < grid.dug_left) {
+        return true; // (nothing of its picture changed)
+    }
+    const int width = grid.columns * grid.detail;
+    const int left = grid.dug_left * grid.detail;
+    const int top = grid.dug_top * grid.detail;
+    const int wide = (grid.dug_right - grid.dug_left + 1) * grid.detail;
+    const int high = (grid.dug_bottom - grid.dug_top + 1) * grid.detail;
+    std::vector<std::uint32_t> part(static_cast<std::size_t>(wide) * static_cast<std::size_t>(high));
+    for (int y = 0; y < high; y += 1) {
+        std::copy_n(grid.pixels.begin() + static_cast<std::ptrdiff_t>(((top + y) * width) + left),
+                    wide, part.begin() + static_cast<std::ptrdiff_t>(y * wide));
+    }
+    hide(part, left, top, wide, high, entry.hidden);
+    return renderer.update_image(entry.image, left, top, wide, high, part);
 }
 
 } // namespace
@@ -146,9 +154,9 @@ void draw(ecs::World& world) {
     app::Renderer& renderer = backend->renderer();
     Shown& shown = shown_of(world);
     sprite2d::MadePictures& made = sprite2d::made_pictures(world);
-    const Grids& all = grids(world);
+    Grids& all = grids(world);
     // Pieces spawned whose cells wait for the next tick: shown from them at once.
-    std::map<std::uint64_t, const Grid*> waiting;
+    std::map<std::uint64_t, Grid*> waiting;
     world.each<const Body>([&](ecs::Entity entity, const Body& body) {
         if (body.ticket == 0U) {
             return;
@@ -166,10 +174,11 @@ void draw(ecs::World& world) {
         made.of_entity.erase(entry->first);
         entry = shown.of.erase(entry);
     }
-    const auto show = [&](std::uint64_t link, const Grid& grid) {
-        const auto size = static_cast<std::size_t>(grid.columns * grid.detail) *
-                          static_cast<std::size_t>(grid.rows * grid.detail);
-        if (grid.pixels.empty() || grid.pixels.size() != size) {
+    const auto show = [&](std::uint64_t link, Grid& grid) {
+        const int width = grid.columns * grid.detail;
+        const int height = grid.rows * grid.detail;
+        if (grid.pixels.empty() ||
+            grid.pixels.size() != static_cast<std::size_t>(width) * static_cast<std::size_t>(height)) {
             made.of_entity[link] = 0; // (hidden until it has a picture)
             return;
         }
@@ -178,24 +187,39 @@ void draw(ecs::World& world) {
         const float x = at == nullptr ? 0.0F : at->x;
         const float y = at == nullptr ? 0.0F : at->y;
         // (Buried in a ground, it is shown again when it moves: it settles after its picture.)
-        const bool in_ground = buried(world, link) && world.get<Body>(ecs::Entity::from_link(link))->bury_in != 0U;
+        const auto* body = world.get<Body>(ecs::Entity::from_link(link));
+        const bool in_ground = body != nullptr && body->buried && body->anchored && body->bury_in != 0U;
         const bool moved = in_ground && (std::abs(x - entry.x) > 0.5F || std::abs(y - entry.y) > 0.5F);
-        if (entry.image != 0 && entry.changed == grid.changed && !moved) {
-            return;
+        const bool same = entry.image != 0 && entry.width == width && entry.height == height && !moved;
+        // Only dug since it was drawn: only that box of it is drawn again (a big tree's picture
+        // is millions of pixels).
+        const bool done = same && !grid.picture_new && show_dug(renderer, entry, grid);
+        if (!done) {
+            if (entry.image == 0) {
+                entry.image = made.take();
+            }
+            entry.hidden = hidden_of(world, link, grid);
+            if (entry.hidden.empty()) {
+                renderer.set_image(entry.image, width, height, grid.pixels, true); // (as it is)
+            } else {
+                std::vector<std::uint32_t> pixels = grid.pixels;
+                hide(pixels, 0, 0, width, height, entry.hidden);
+                renderer.set_image(entry.image, width, height, pixels, true);
+            }
+            entry.width = width;
+            entry.height = height;
+            entry.x = x;
+            entry.y = y;
         }
-        if (entry.image == 0) {
-            entry.image = made.take();
-        }
-        std::vector<std::uint32_t> pixels = grid.pixels;
-        const bool hidden = in_ground && hide_in_ground(world, link, grid, pixels);
-        renderer.set_image(entry.image, grid.columns * grid.detail, grid.rows * grid.detail,
-                           picture_of(grid, buried(world, link), hidden, std::move(pixels)), true);
+        grid.picture_new = false;
+        grid.dug_left = 0;
+        grid.dug_top = 0;
+        grid.dug_right = -1;
+        grid.dug_bottom = -1;
         entry.changed = grid.changed;
-        entry.x = x;
-        entry.y = y;
         made.of_entity[link] = entry.image;
     };
-    for (const auto& [link, grid] : all.of) {
+    for (auto& [link, grid] : all.of) {
         show(link, grid);
     }
     for (const auto& [link, grid] : waiting) {

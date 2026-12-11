@@ -50,6 +50,16 @@ struct Grid {
     /// The link of the body it was first part of, for a piece (cut from a piece: the same); 0
     /// for a body that is not a piece.
     std::uint64_t kin = 0;
+    /// (Kept by cellbody2d: the cell of each of its nodes, made when it is first looked through;
+    /// digging does not change it, a new grid has its own.)
+    std::vector<int> node_cell;
+    /// (Kept by cellbody2d: whether its whole picture is new since it was drawn (a new grid's
+    /// is), else the box of cells dug since: only that is drawn again.)
+    bool picture_new = true;
+    int dug_left = 0;
+    int dug_top = 0;
+    int dug_right = -1;
+    int dug_bottom = -1;
 
     [[nodiscard]] Cell at(int column, int row) const {
         return cells[static_cast<std::size_t>((row * columns) + column)];

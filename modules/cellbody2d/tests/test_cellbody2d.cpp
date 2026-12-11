@@ -1,4 +1,5 @@
 #include "ge/app/app.hpp"
+#include "ge/app/render.hpp"
 #include "ge/app/spawn.hpp"
 #include "ge/mod/cellbody2d/cellbody2d.gen.hpp"
 #include "ge/mod/cellbody2d/cells.hpp"
@@ -387,4 +388,33 @@ TEST_CASE("cellbody2d: cut through near its foot, it still holds by a way far ro
     app.run_frames(1);
     CHECK(asked->size() == 1U);
     CHECK(app.world().get<cellbody2d::Body>(thing)->cells < cut / 4U);
+}
+
+TEST_CASE("cellbody2d: dug, only the box dug of its picture is drawn again; buried, its foot hidden") {
+    auto renderer = std::make_shared<ge::app::RecordingRenderer>();
+    auto app = game();
+    app.world().insert_resource(ge::app::RenderBackend{renderer});
+    cellbody2d::Body body;
+    body.buried = true;
+    const auto thing = body_at(app, body, 0.0F, 0.0F);
+    cellbody2d::give(app.world(), thing, post());
+    cellbody2d::show(app.world(), thing, 1, std::vector<std::uint32_t>(12U * 22U, 0xFFFFFFFFU));
+    app.run_frames(1);
+    CHECK(renderer->image_updates() == 1U);
+    CHECK(renderer->images().size() == 1U);
+    const auto& picture = renderer->images().begin()->second;
+    const auto at = [&picture](int column, int row) {
+        return picture.pixels[static_cast<std::size_t>((row * picture.width) + column)];
+    };
+    CHECK(at(5, 10) == 0xFFFFFFFFU); // its post
+    CHECK(at(0, 10) == 0U);          // (no cell there: not drawn)
+    CHECK(at(5, 21) == 0U);          // under its anchor (buried)
+    // Dug in its middle: only that box is drawn again.
+    carver_at(app, 0.0F, -20.0F, 1.5F);
+    app.run_frames(1);
+    CHECK(renderer->image_updates() == 1U);
+    CHECK(renderer->image_parts() >= 1U);
+    CHECK(at(5, 9) == 0U);
+    CHECK(at(4, 9) == 0xFFFFFFFFU);
+    CHECK(at(5, 21) == 0U);
 }
