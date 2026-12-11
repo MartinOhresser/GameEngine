@@ -105,6 +105,9 @@
     },
     {
       "components": {
+        "tag.Tag": {
+          "tag": "seek_blue"
+        },
         "transform2d.Position": {
           "x": -143.3,
           "y": 272.9
@@ -154,6 +157,9 @@
     },
     {
       "components": {
+        "tag.Tag": {
+          "tag": "seek_blue"
+        },
         "transform2d.Position": {
           "x": -128.8,
           "y": 279.5

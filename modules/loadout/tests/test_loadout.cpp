@@ -337,3 +337,18 @@ TEST_CASE("loadout: a combo unlocked itself is made by its shortcut, its parts l
     table.run(2);
     CHECK(!table.working(flame));
 }
+
+TEST_CASE("loadout: an ability knows what the other slot holds while one of them holds it") {
+    Table table;
+    table.hand_of(table.left).item = wind;
+    table.hand_of(table.right).item = fire;
+    const ge::ecs::Entity sense = table.ability(wind);
+    const ge::ecs::Entity frost = table.ability(ice);
+    table.run(1);
+    CHECK(table.app.world().get<loadout::Ability>(sense)->with == fire);
+    CHECK(table.app.world().get<loadout::Ability>(frost)->with == none); // nobody holds it
+    table.hand_of(table.right).item = ice; // the other hand changes: so does what it seeks
+    table.run(1);
+    CHECK(table.app.world().get<loadout::Ability>(sense)->with == ice);
+    CHECK(table.app.world().get<loadout::Ability>(frost)->with == wind);
+}

@@ -255,3 +255,38 @@ TEST_CASE("follow2d: with toward, ahead points to another entity, wherever the t
     const transform2d::Position& leader_at = at(app, guide);
     CHECK(std::abs(leader_at.y - -20.0F) < 0.5F); // up, toward it, not along the way it goes
 }
+
+TEST_CASE("follow2d: with nearest, toward is the nearest of its tag; angle and distance follow") {
+    ge::app::App app = game();
+    static_cast<void>(leader(app, 0.0F, 0.0F, 0.0F));
+    const ge::ecs::Entity older = app.world().spawn(); // the oldest, but far away
+    CHECK(app.world().insert(older, transform2d::Position{0.0F, -1000.0F}));
+    CHECK(app.world().insert(older, tag::Tag{9U}));
+    const ge::ecs::Entity close = app.world().spawn();
+    CHECK(app.world().insert(close, transform2d::Position{300.0F, 0.0F}));
+    CHECK(app.world().insert(close, tag::Tag{9U}));
+    follow2d::Follow follow;
+    follow.target = leader_tag;
+    follow.toward = 9U;
+    follow.nearest = true;
+    follow.ahead = 20.0F;
+    follow.stiffness = 1.0F;
+    const ge::ecs::Entity guide = follower(app, follow);
+    app.run_frames(1);
+    CHECK(std::abs(at(app, guide).x - 20.0F) < 0.5F); // right, toward the near one
+    const auto* kept = app.world().get<follow2d::Follow>(guide);
+    REQUIRE(kept != nullptr);
+    CHECK(std::abs(kept->angle) < 0.5F);
+    CHECK(std::abs(kept->distance - 300.0F) < 0.5F);
+    static_cast<void>(app.world().despawn(close)); // the far one is left: up
+    app.run_frames(1);
+    kept = app.world().get<follow2d::Follow>(guide);
+    REQUIRE(kept != nullptr);
+    CHECK(std::abs(kept->angle - -90.0F) < 0.5F);
+    CHECK(std::abs(kept->distance - 1000.0F) < 0.5F);
+    static_cast<void>(app.world().despawn(older)); // none left: no distance, the way kept
+    app.run_frames(1);
+    kept = app.world().get<follow2d::Follow>(guide);
+    REQUIRE(kept != nullptr);
+    CHECK(kept->distance < 0.0F);
+}

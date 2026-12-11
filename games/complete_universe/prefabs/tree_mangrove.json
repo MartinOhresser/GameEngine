@@ -83,6 +83,9 @@
       "part": 10,
       "part_width": 0.3,
       "give": 1.4
+    },
+    "tag.Tag": {
+      "tag": "seek_green"
     }
   }
 }

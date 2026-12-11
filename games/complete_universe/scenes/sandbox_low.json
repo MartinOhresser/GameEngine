@@ -853,7 +853,8 @@
             "planet_blue",
             "turn_near",
             "turn",
-            "planet_bare"
+            "planet_bare",
+            "structure"
           ]
         },
         "collision2d.Contacts": {},
@@ -3152,7 +3153,8 @@
           "shrink": 300,
           "pull": 300,
           "pulls": [
-            "rock"
+            "rock",
+            "debris"
           ],
           "inner": 1,
           "deferred": true
@@ -3361,7 +3363,8 @@
           "shrink": 260,
           "pull": 1500,
           "pulls": [
-            "rock"
+            "rock",
+            "debris"
           ],
           "inner": 0.4,
           "wastes": true

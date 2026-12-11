@@ -195,11 +195,24 @@ bool wanted(const Kit& kit, const std::vector<std::pair<ecs::Entity, Slot*>>& ha
            });
 }
 
+/// What the other of the two first slots holds while one of them holds the power (none else).
+std::uint32_t partner_of(const std::vector<std::pair<ecs::Entity, Slot*>>& hands,
+                         std::uint32_t power) {
+    if (hands.size() < 2U) {
+        return none;
+    }
+    if (hands[0].second->item == power) {
+        return hands[1].second->item;
+    }
+    return hands[1].second->item == power ? hands[0].second->item : none;
+}
+
 void run_abilities(ecs::World& world, const Kit& kit,
                    const std::vector<std::pair<ecs::Entity, Slot*>>& hands, std::uint32_t joined,
                    float tick) {
     auto* commands = world.resource<ecs::Commands>();
     world.each<Ability>([&](ecs::Entity entity, Ability& ability) {
+        ability.with = partner_of(hands, ability.item);
         const bool asked = wanted(kit, hands, joined, ability.item);
         if (!asked) {
             ability.stopped = false;

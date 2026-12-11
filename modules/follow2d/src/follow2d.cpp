@@ -9,6 +9,7 @@
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
+#include <cstdint>
 #include <cmath>
 #include <numbers>
 
@@ -67,23 +68,54 @@ void turn_towards(Follow& follow, float x, float y, float most) {
     follow.dir_y = std::sin(turned);
 }
 
+/// The entity that answers to the tag nearest to (x, y), or the null entity.
+ecs::Entity nearest_to(ecs::World& world, std::uint32_t name, float x, float y) {
+    ecs::Entity found;
+    float best = 0.0F;
+    world.each<const tag::Tag, const transform2d::Position>(
+        [&](ecs::Entity entity, const tag::Tag& item, const transform2d::Position& at) {
+            if (item.tag != name) {
+                return;
+            }
+            const float apart = ((at.x - x) * (at.x - x)) + ((at.y - y) * (at.y - y));
+            if (found.is_null() || apart < best) {
+                found = entity;
+                best = apart;
+            }
+        });
+    return found;
+}
+
+/// The entity the way points to: the one that answers to toward (the oldest, or the nearest).
+ecs::Entity goal_of(ecs::World& world, const tag::Tagged& tagged, const Follow& follow,
+                    const transform2d::Position* from) {
+    if (follow.toward == no_action) {
+        return ecs::Entity{};
+    }
+    if (follow.nearest && from != nullptr) {
+        return nearest_to(world, follow.toward, from->x, from->y);
+    }
+    return tagged.find(follow.toward);
+}
+
 /// How fast the target goes, and the way it last went (kept while it stands still), or the way
 /// the actions point; turned round at most way_turn degrees a second.
-void track_way(const ecs::World& world, const tag::Tagged& tagged, ecs::Entity target,
-               Follow& follow, float step) {
+void track_way(ecs::World& world, const tag::Tagged& tagged, ecs::Entity target, Follow& follow,
+               float step) {
     constexpr float still = 1.0F;
     constexpr float pointing = 0.2F;
     const auto* velocity = world.get<transform2d::Velocity>(target);
     follow.speed = velocity == nullptr ? 0.0F : std::hypot(velocity->x, velocity->y);
     float x = 0.0F;
     float y = 0.0F;
-    const ecs::Entity goal =
-        follow.toward == no_action ? ecs::Entity{} : tagged.find(follow.toward);
     const auto* from = world.get<transform2d::Position>(target);
+    const ecs::Entity goal = goal_of(world, tagged, follow, from);
     const auto* to = goal.is_null() ? nullptr : world.get<transform2d::Position>(goal);
+    follow.distance = -1.0F;
     if (from != nullptr && to != nullptr) {
         x = to->x - from->x;
         y = to->y - from->y;
+        follow.distance = std::hypot(x, y);
     } else if (follow.way_x != no_action || follow.way_y != no_action) {
         x = action_value(world, follow.way_x);
         y = action_value(world, follow.way_y);
@@ -182,6 +214,8 @@ void follow(ecs::World& world) {
             float offset_y = 0.0F;
             offset_of(world, target, follow, offset_x, offset_y);
             track_way(world, tagged, target, follow, step);
+            constexpr float degrees = 180.0F / std::numbers::pi_v<float>;
+            follow.angle = std::atan2(follow.dir_y, follow.dir_x) * degrees;
             float aim_x = place->x + offset_x + follow.ahead * follow.dir_x;
             float aim_y = place->y + offset_y + follow.ahead * follow.dir_y;
             if (follow.wave_period > 0.0F && (follow.wave_x != 0.0F || follow.wave_y != 0.0F)) {

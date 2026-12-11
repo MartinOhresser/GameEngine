@@ -137,6 +137,10 @@
     "input.mouse.left": "Left click",
     "input.mouse.right": "Right click",
     "input.mouse.middle": "Middle click",
-    "input.waiting": "Press a key… (Esc: cancel)"
+    "input.waiting": "Press a key… (Esc: cancel)",
+    "observatory.name": "The Observatory",
+    "observatory.hint": "Left click: perceive. Three shards hide in the dark.",
+    "blue.name": "THE BLUE",
+    "blue.line": "Perception: the blue hand shows what the other hand seeks."
   }
 }

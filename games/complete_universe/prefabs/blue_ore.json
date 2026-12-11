@@ -70,6 +70,9 @@
       "embed": false,
       "cling": true
     },
-    "transform2d.Rotation": {}
+    "transform2d.Rotation": {},
+    "tag.Tag": {
+      "tag": "seek_blue"
+    }
   }
 }

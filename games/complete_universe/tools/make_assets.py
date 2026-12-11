@@ -2508,7 +2508,7 @@ def hero_entity(x, y, locked=False, falling=0):
         # (He feels a planet's air, near its middle, without being stopped: not solid.)
         "collision2d.Collider": {"width": HERO_W, "height": HERO_H, "layer": ["hero"],
                                  "mask": ["ground", "barrier", "planet", "planet_blue",
-                                          "turn_near", "turn", "planet_bare"]},
+                                          "turn_near", "turn", "planet_bare", "structure"]},
         "collision2d.Contacts": {},
         "collision2d.Body": {},
         "collision2d.Blocked": {},
@@ -2795,7 +2795,7 @@ def powers(harvest_locked=False):
         "loadout.Ability": {"item": "black", "kind": "matter", "per_use": 0.5},
         "aim2d.Aim": {"from": "hero", "range": 240},
         "attractor2d.Attractor": {"start_radius": 12, "grow": 45, "max_radius": 90,
-                                  "shrink": 260, "pull": 1500, "pulls": ["rock"],
+                                  "shrink": 260, "pull": 1500, "pulls": ["rock", "debris"],
                                   "inner": HEART, "wastes": True},
         # Matter a second for each unit of radius: about a unit a second at full size.
         "reserve.Drain": {"kind": "matter", "field": "attractor2d.Attractor.radius",
@@ -2836,7 +2836,7 @@ def powers(harvest_locked=False):
         "loadout.Ability": {"item": "harvest"},
         "aim2d.Aim": {"from": "hero", "range": 240},
         "attractor2d.Attractor": {"start_radius": 14, "grow": 40, "max_radius": 80,
-                                  "shrink": 300, "pull": 300, "pulls": ["rock"], "inner": 1,
+                                  "shrink": 300, "pull": 300, "pulls": ["rock", "debris"], "inner": 1,
                                   "deferred": True},
         "reserve.Drain": {"kind": "matter", "per_second": 0.1,
                           "field": "attractor2d.Attractor.radius", "per_unit": 0.004},
@@ -6043,7 +6043,7 @@ SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
 KEPT = ["hero", "camera", "sky", "veil", "matter", "carbon", "blue", "green", "space_music",
         "space_field", "planet_field", "first_blue_watch", "blue_calls_watch", "dust",
         "planet_seed", "planet_rich", "planet_air", "planet_look", "planet_way",
-        "planet_before"]
+        "planet_before", "fragments"]
 SPACE_FIELD_TAG = "space_field"
 SPACE_ZOOM = 0.9 * ZOOM  # the camera in space, a little back
 SPACE_ZOOM_AT = 420  # ... reached this long after the orbit, before he can be sent to space
@@ -6121,6 +6121,7 @@ def crystal_parts(radius, count, seed):
         out = radius + size * 0.18  # half in the ground
         at = (round(out * math.cos(angle), 1), round(out * math.sin(angle), 1))
         made.append({"components": {
+            "tag.Tag": {"tag": "seek_blue"},
             "transform2d.Position": {"x": at[0], "y": at[1]},
             "transform2d.Attach": {"offset_x": at[0], "offset_y": at[1]},
             "sprite2d.Sprite": {"atlas": "crystal", "width": size, "height": size,
@@ -6371,6 +6372,8 @@ def blue_call():
                             "alpha": 0, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
         "light2d.Light": {"radius": 0, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2],
                           "intensity": 0.9},
+        # Its door, opened once the Echo has called him (observatory_door).
+        "collision2d.Collider": {"width": 0, "height": 0, "layer": ["structure"], "mask": []},
         **set_near_him(OBSERVATORY_AT)})
     guide = entity("blue_guide", 0, 0, {
         "tag.Tag": {"tag": "blue_guide"},
@@ -6635,6 +6638,8 @@ def space(first=True):
     (the voyage, back from a planet, D41): another place, nothing set by hand; he flies again."""
     made = (space_kit() + space_drifts() + space_pull() + space_field(first) + flies_again(first) +
             (wandering_holes() + blue_call() + first_planet() if first else blue_called()) +
+            observatory_door() + fragments_holder() + colours_unlocked() + blue_power() +
+            debris(first) +
             asteroid_rules() + planet_entry())
     # On a round world, a point to start again from: each time he lands.
     for item in made:
@@ -7154,6 +7159,547 @@ def opening():
 
 
 # ---------------------------------------------------------------------------------------------
+# The Blue (phase 4, fiche Bleu): its power, its structure (the Observatory), its fragment
+
+def power_bits(*names):
+    """The set of powers (loadout.Kit.unlocked): one bit for each, in the order of POWERS."""
+    return sum(1 << POWERS.index(name) for name in names)
+
+
+START_POWERS = power_bits("black", "white")
+# The fragments he has (scene_switch.Persistent, KEPT): the powers his hands may hold.
+FRAGMENTS_TAG = "fragments"
+# What the Blue costs (fiche Bleu: faible, continu): Echo a second while a hand perceives.
+BLUE_SENSE_COST = 0.6
+# What it finds, by the colour of the other hand (fiche Bleu: the deposits of that colour).
+SEEKS = [("black", "seek_matter"), ("white", "seek_carbon"), ("blue", "seek_blue"),
+         ("green", "seek_green")]
+SEEK_TAGS = [tag for _, tag in SEEKS] + ["sought"]
+# Which prefab is found by which sense (their tag, when they have none of their own).
+SEEK_PREFABS = {"rock_lying": "seek_matter", "ore_buried": "seek_matter",
+                "fossil": "seek_carbon", "fossil_buried": "seek_carbon",
+                "fossil_lying": "seek_carbon", "crystal_buried": "seek_carbon",
+                "blue_cloud": "seek_blue", "blue_ore": "seek_blue"}
+
+
+def fragments_holder():
+    """The fragments he has (a bit for each power his hands may hold): kept from scene to scene;
+    played on its own, a scene starts with the Black and the White."""
+    return [entity(FRAGMENTS_TAG, 0, 0, {"tag.Tag": {"tag": FRAGMENTS_TAG},
+                                         "rules.Number": {"value": START_POWERS}})]
+
+
+def colours_unlocked():
+    """His hands hold what his fragments give (the kit follows the fragments). Once he has more
+    than the Black and the White, the colours can be changed (Shift and a button, the wheel)."""
+    follow = {"name": "kit_follows_fragments", "components": {"bind.Bind": {
+        "source": "rules.Number.value", "from": FRAGMENTS_TAG, "target": "loadout.Kit.unlocked",
+        "onto": "kit", "copy": True}}}
+    return [follow,
+            raw_watch("colours_open_watch", FRAGMENTS_TAG, "rules.Number.value", "colours_open",
+                      low=START_POWERS + 1),
+            on("colours_change", "colours_open", "kit", "loadout.Kit.change",
+               ACTIONS.index("change")),
+            on("colours_wheel", "colours_open", "kit", "ui.Wheel.action",
+               ACTIONS.index("change"))]
+
+
+def blue_power(lent=False):
+    """The Blue (fiche Bleu, Perception): while a hand uses it, blue particles fly from his hand
+    toward the nearest thing of the colour the other hand holds (its deposits: matter for the
+    Black, carbon for the White, Echo for the Blue). It costs Echo, a little a second. They give
+    light as they go: in the dark they show the way. Lent (in the Observatory) it is free, and
+    seeks what the structure hides (the tag sought). On his chest, the fragment glows once it is
+    his."""
+    sense = entity("blue_sense", 0, 0, {
+        "tag.Tag": {"tag": "blue_sense"},
+        "transform2d.Disabled": {},
+        "loadout.Ability": {"item": "blue", "kind": "blue",
+                            "per_second": 0 if lent else BLUE_SENSE_COST}})
+    needle = {"target": "hero", "toward": "sought" if lent else "seek_matter", "nearest": True,
+              "stiffness": 1, "offset_y": -12}
+    sparks = entity("blue_needle", 0, 0, {
+        "tag.Tag": {"tag": "blue_needle"},
+        "follow2d.Follow": dict(needle),
+        "particles2d.Emitter": {
+            "rate": 0, "lifetime": 1.3, "lifetime_spread": 0.3, "speed": 460,
+            "speed_spread": 140, "spread": 10, "drag": 0.25, "wander": 40, "size": 7,
+            "end_size": 2, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2], "alpha": 235,
+            "fade": True, "additive": True, "unlit": True, "layer": LAYERS["hero"] + 3,
+            "area_width": 14, "area_height": 14, "max": 220}})
+    lights = entity("blue_needle_light", 0, 0, {
+        "tag.Tag": {"tag": "blue_needle_light"},
+        "follow2d.Follow": dict(needle),
+        # The same way, a few particles that are lights: they light the walls they pass.
+        "particles2d.Emitter": {
+            "rate": 0, "lifetime": 1.3, "lifetime_spread": 0.3, "speed": 460,
+            "speed_spread": 140, "spread": 12, "drag": 0.25, "size": 170, "end_size": 90,
+            "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2], "alpha": 200, "fade": True,
+            "light": True, "max": 40}})
+    made = [sense, sparks, lights]
+    for name, rate in (("blue_needle", 140), ("blue_needle_light", 16)):
+        made += [bind(f"{name}_flows", "blue_sense", "loadout.Ability.active",
+                      "particles2d.Emitter.rate", 0, 1, 0, rate, 1, onto=name),
+                 {"name": f"{name}_aims", "components": {"bind.Bind": {
+                     "source": "follow2d.Follow.angle", "from": name,
+                     "target": "particles2d.Emitter.angle", "onto": name, "copy": True}}}]
+    if not lent:
+        # What it seeks follows the other hand: its colour's deposits.
+        for item, tag in SEEKS:
+            index = POWERS.index(item)
+            made += [raw_watch(f"seeks_{tag}_watch", "blue_sense", "loadout.Ability.with",
+                               f"seek_{item}", low=index, high=index),
+                     on(f"seeks_{tag}", f"seek_{item}", "blue_needle", "follow2d.Follow.toward",
+                        TAGS.index(tag)),
+                     on(f"seeks_{tag}_lit", f"seek_{item}", "blue_needle_light",
+                        "follow2d.Follow.toward", TAGS.index(tag))]
+    # The fragment on his chest (GDD §3: each one is added to his torso).
+    made += [entity("chest_blue", 0, 0, {
+                 "tag.Tag": {"tag": "chest_blue"},
+                 "follow2d.Follow": {"target": "hero", "offset_y": -18, "stiffness": 1,
+                                     "turned": True},
+                 "sprite2d.Sprite": {"atlas": "glow", "width": 34, "height": 34,
+                                     "layer": LAYERS["hero"] + 1, "unlit": True,
+                                     "additive": True, "alpha": 0, "red": BLUE[0],
+                                     "green": BLUE[1], "blue": BLUE[2]}}),
+             bind("chest_blue_shows", FRAGMENTS_TAG, "rules.Number.value",
+                  "sprite2d.Sprite.alpha", START_POWERS | power_bits("blue") - 1,
+                  START_POWERS | power_bits("blue"), 0, 230, 1, onto="chest_blue")]
+    return made
+
+
+def tag_seekable(prefab):
+    """A prefab the Blue can find gets the tag of its sense (unless it answers to its own)."""
+    tag = SEEK_PREFABS.get(prefab["name"])
+    if prefab["name"].startswith("tree_") and not prefab["name"].startswith("tree_piece"):
+        tag = "seek_green"  # the trees of his plane: biomass
+    if tag and "tag.Tag" not in prefab["components"]:
+        prefab["components"]["tag.Tag"] = {"tag": tag}
+    return prefab
+
+
+# The Observatory (fiche Bleu): an immense blue crystal whose ways cannot be seen without
+# perception. Made by hand: (1) a blind entrance, dark corridors only the particles light, (2) the
+# phantom platforms, there only while perceived, (3) the three shards hidden along the way,
+# brought to its heart, (4) the fragment comes into his hand. One cannot die in it: the Black and
+# the White do not wear away, and a fall brings him back to the last ledge.
+OBS_W, OBS_H = 6400, 2600
+OBS_ENTRY = (420, 300)  # where he comes in: high in its shaft, falling
+# The hollows carved in its crystal: (x, y, width, height) from their top left corner.
+OBS_ROOMS = [
+    (300, 0, 260, 1150),      # the shaft he falls down
+    (200, 1100, 1100, 400),   # the hall (floor 1500)
+    (1300, 1280, 700, 220),   # the blind corridor (floor 1500)
+    (1880, 1500, 120, 180),   # ... a well down to a lower way
+    (1380, 1500, 620, 180),   # ... the lower way (floor 1680): a shard at its end
+    (2000, 1220, 600, 240),   # ... up a step (floor 1460)
+    (2600, 1180, 800, 240),   # ... up again (floor 1420), over a pit
+    (2620, 1420, 120, 1100),  # ... the pit: a fall brings him back
+    (3000, 1060, 160, 140),   # ... a niche over the corridor: a shard
+    (3400, 600, 1500, 1900),  # the hall of the phantom platforms, a chasm under them
+    (4900, 980, 520, 220),    # the way to the heart (floor 1200)
+    (5400, 600, 900, 600),    # the heart (floor 1200)
+]
+OBS_FLOOR_IN = 1420  # the ledge he comes into the hall of platforms on (x 3400 to 3560)
+# The ledges left standing in the hall of the platforms: (x, top, width).
+OBS_LEDGES = [(3400, OBS_FLOOR_IN, 160), (4740, 1200, 160)]
+# The phantom platforms: (middle x, top), 120 wide; and the third shard over the highest.
+OBS_PLATFORMS = [(3700, 1400), (3950, 1340), (4210, 1290), (4470, 1240), (4620, 1080)]
+OBS_PLATFORM_W = 120
+OBS_SHARDS = [(1440, 1640), (3080, 1150), (4620, 960)]
+OBS_HEART = (5850, 1040)
+OBS_FALLS = [  # (zone x, y, width, height, where he is put back)
+    (2680, 2300, 300, 300, (2560, 1380)),
+    (4150, 2420, 1500, 160, (3480, OBS_FLOOR_IN - HERO_H / 2 - 2))]
+PERCEIVED = 4.0  # seconds a perception shows the phantom platforms
+OBS_TAKEN = 760  # the ticks from the fragment taken to his leaving (back to space)
+
+
+def observatory_ground():
+    """The crystal of the Observatory: a ground that cannot be dug (its powers dig nothing here),
+    dark blue, its edges lit a little; the hollows carved in it by hand."""
+    made = [terrain_entity("observatory_ground", 0, 0, OBS_W, OBS_H, 0, {"crumble": 0})]
+    made[0]["components"]["terrain2d.Look"].update({
+        "red": 8, "green": 12, "blue": 26, "top_red": 70, "top_green": 120, "top_blue": 220,
+        "lip": 6, "grain": 0.12})
+    for index, (x, y, width, height) in enumerate(OBS_ROOMS):
+        made.append(shape(f"obs_room_{index}", x + width / 2, y + height / 2, width, height,
+                          False))
+    for index, (x, top, width) in enumerate(OBS_LEDGES):
+        made.append(shape(f"obs_ledge_{index}", x + width / 2, top + 40, width, 80, True,
+                          hard=True))
+    return made
+
+
+def phantom_platforms():
+    """The platforms that are there only while perceived (fiche Bleu, 2): a perception (a hand
+    that starts to perceive) shows them for PERCEIVED seconds, solid; they fade, then are gone:
+    reveal them, then jump before they go. One clock for all (sight: its x falls a unit a
+    second)."""
+    made = [entity("sight", 0, 0, {"tag.Tag": {"tag": "sight"},
+                                    "transform2d.Velocity": {"x": -1}}),
+            raw_watch("perceives_watch", "blue_sense", "loadout.Ability.active", "perceives",
+                      low=1),
+            on("sight_opens", "perceives", "sight", "transform2d.Position.x", PERCEIVED)]
+    for index, (x, top) in enumerate(OBS_PLATFORMS):
+        tag = f"phantom_{index}"
+        made += [
+            entity(tag, x, top + 12, {
+                "tag.Tag": {"tag": tag},
+                "sprite2d.Sprite": {"atlas": "plain", "width": OBS_PLATFORM_W, "height": 24,
+                                    "layer": LAYERS["hero"] - 2, "unlit": True, "alpha": 0,
+                                    "red": 120, "green": 175, "blue": 255},
+                "light2d.Light": {"radius": 0, "red": BLUE[0], "green": BLUE[1],
+                                  "blue": BLUE[2], "intensity": 0.7},
+                "collision2d.Collider": {"width": OBS_PLATFORM_W, "height": 24,
+                                         "layer": ["ground"], "mask": [], "solid": False}}),
+            bind(f"{tag}_shows", "sight", "transform2d.Position.x", "sprite2d.Sprite.alpha",
+                 0, 1.5, 0, 230, 0.7, onto=tag),
+            bind(f"{tag}_glows", "sight", "transform2d.Position.x", "light2d.Light.radius",
+                 0, 1.5, 0, 180, 1, onto=tag),
+            bind(f"{tag}_holds", "sight", "transform2d.Position.x", "collision2d.Collider.solid",
+                 0, 0.02, 0, 1, 1, onto=tag),
+        ]
+    return made
+
+
+def observatory_shards(found=0):
+    """The three shards (fiche Bleu, 3): hidden along the way, each a small crystal that glows;
+    the Blue lent finds the nearest (they answer to sought, as the heart does). Taken, they come
+    into the shards he holds; three lit marks at the top of the screen tell how many."""
+    made = [entity("shards", 0, 0, {"tag.Tag": {"tag": "shards"},
+                                     "reserve.Reserve": {"kind": "shard", "amount": found, "max": 3,
+                                                         "drain": 0}})]
+    for index, (x, y) in enumerate(OBS_SHARDS):
+        made.append(entity(f"shard_{index}", x, y, {
+            "tag.Tag": {"tag": "sought"},
+            "sprite2d.Sprite": {"atlas": "crystal", "width": 46, "height": 46,
+                                "layer": LAYERS["hero"] - 3, "unlit": True,
+                                "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
+            "transform2d.Rotation": {"angle": 8 * (index - 1)},
+            "light2d.Light": {"radius": 60, "red": BLUE[0], "green": BLUE[1],
+                              "blue": BLUE[2], "intensity": 0.5, "flicker": 0.2,
+                              "flicker_speed": 1.4},
+            "pickup.Pickup": {"kind": "shard", "value": 1, "radius": 34}}))
+        mark = f"shard_mark_{index}"
+        made += [entity(mark, SCREEN_W / 2 + (index - 1) * 56, 70, {
+                     "tag.Tag": {"tag": mark},
+                     "sprite2d.Sprite": {"atlas": "crystal", "width": 40, "height": 40,
+                                         "screen": True, "layer": 700, "unlit": True,
+                                         "alpha": 60, "red": BLUE[0], "green": BLUE[1],
+                                         "blue": BLUE[2]}}),
+                 bind(f"{mark}_lit", "shards", "reserve.Reserve.amount", "sprite2d.Sprite.alpha",
+                      index, index + 1, 60, 255, 1, onto=mark)]
+    return made + [raw_watch("shards_found_watch", "shards", "reserve.Reserve.amount",
+                             "shards_found", low=3, once=True)]
+
+
+def observatory_heart():
+    """Its heart (fiche Bleu, 4): a great crystal. Once the three shards are found it opens (its
+    zone is felt); come into it, the fragment leaves the crystal and glides into his hand: a
+    flash, the camera goes far back, his hands are given the Blue for good, and he goes back to
+    space."""
+    x, y = OBS_HEART
+    heart = entity("heart", x, y, {
+        "tag.Tag": {"tag": "heart"},
+        "sprite2d.Sprite": {"atlas": "crystal", "width": 300, "height": 300,
+                            "layer": LAYERS["hero"] - 4, "unlit": True, "alpha": 150,
+                            "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
+        "light2d.Light": {"radius": 420, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2],
+                          "intensity": 0.55, "flicker": 0.1, "flicker_speed": 0.6},
+        "collision2d.Collider": {"width": 0, "height": 0, "layer": ["structure"],
+                                 "mask": ["hero"]},
+        "collision2d.Contacts": {}})
+    fragment = entity("fragment_blue", x, y, {
+        "tag.Tag": {"tag": "fragment_blue"},
+        "sprite2d.Sprite": {"atlas": "glow", "width": 120, "height": 120,
+                            "layer": LAYERS["hero"] + 6, "unlit": True, "additive": True,
+                            "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
+        "light2d.Light": {"radius": 260, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2],
+                          "intensity": 0.9},
+        "follow2d.Follow": {"target": "hero", "stiffness": 0, "offset_y": -18},
+        "particles2d.Emitter": {
+            "rate": 30, "lifetime": 1.2, "speed": 30, "speed_spread": 20, "spread": 360,
+            "size": 6, "end_size": 1, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2],
+            "alpha": 220, "fade": True, "additive": True, "unlit": True,
+            "layer": LAYERS["hero"] + 5, "area_width": 60, "area_height": 60, "max": 80}})
+    taken = "fragment_taken"
+    return [heart, fragment,
+            # The three shards found: the heart opens.
+            on("heart_opens", "shards_found", "heart", "collision2d.Collider.width", 260),
+            on("heart_opens_high", "shards_found", "heart", "collision2d.Collider.height", 260),
+            track("heart_brightens", "heart", "sprite2d.Sprite.alpha", [(0, 150), (90, 255)],
+                  start="shards_found"),
+            raw_watch("heart_reached_watch", "heart", "collision2d.Contacts.count", taken,
+                      low=1, once=True),
+            # He stops; the fragment glides into his hand, then onto his chest.
+            on("taken_stops", taken, "hero", "action_control.Controlled.horizontal", 0),
+            on("taken_no_jump", taken, "hero", "jump.Jumper.action", ACTIONS.index("locked")),
+            track("fragment_comes", "fragment_blue", "follow2d.Follow.stiffness",
+                  [(0, 0), (60, 0.02), (150, 0.2), (160, 1)], start=taken),
+            track("fragment_shrinks", "fragment_blue", "sprite2d.Sprite.width",
+                  [(0, 120), (150, 60), (170, 0)], start=taken),
+            track("fragment_shrinks_high", "fragment_blue", "sprite2d.Sprite.height",
+                  [(0, 120), (150, 60), (170, 0)], start=taken),
+            on("fragment_quiet", taken, "fragment_blue", "particles2d.Emitter.rate", 0),
+            track("heart_dims", "heart", "sprite2d.Sprite.alpha", [(0, 255), (170, 90)],
+                  start=taken),
+            # His: the Blue for good, the Echo no longer calls him here.
+            {"name": "taken_is_his", "components": {"rules.Press": {
+                "start": taken, "action": "blue_owned", "delay": 160, "ticks": 1}}},
+            on("blue_is_his", "blue_owned", FRAGMENTS_TAG, "rules.Number.value",
+               START_POWERS | power_bits("blue")),
+            on("echo_calls_no_more", "blue_owned", "blue", "reserve.Reserve.gained", -1e6),
+            # The flash, the name of the power, the camera far back.
+            track("taken_flash", "flash", "sprite2d.Sprite.alpha",
+                  [(160, 0), (175, 230), (260, 0)], start=taken),
+            track("taken_zoom", "camera", "camera2d.Camera.zoom",
+                  [(160, ZOOM), (520, ZOOM * 0.4)], start=taken),
+            track("taken_title", "blue_name", "text2d.Text.alpha",
+                  [(200, 0), (260, 255), (560, 255), (640, 0)], start=taken),
+            track("taken_line", "blue_line", "text2d.Text.alpha",
+                  [(240, 0), (300, 230), (560, 230), (640, 0)], start=taken),
+            {"name": "taken_leaves", "components": {"rules.Press": {
+                "start": taken, "action": "to_voyage", "delay": OBS_TAKEN, "ticks": 2}}},
+            entity("to_voyage", 0, 0, {"scene_switch.GoToScene": {
+                "scene": "voyage", "use_action": True, "action": "to_voyage"}}),
+            cover("flash", 0, (200, 225, 255)),
+            entity("blue_name", SCREEN_W / 2, SCREEN_H / 2 - 60, {
+                "tag.Tag": {"tag": "blue_name"},
+                "text2d.Text": {"string": "blue.name", "font": "font", "size": 84,
+                                "spacing": 10, "pivot_x": 0.5, "pivot_y": 0.5, "screen": True,
+                                "alpha": 0, "red": 150, "green": 195, "blue": 255}}),
+            entity("blue_line", SCREEN_W / 2, SCREEN_H / 2 + 30, {
+                "tag.Tag": {"tag": "blue_line"},
+                "text2d.Text": {"string": "blue.line", "font": "font", "size": 30,
+                                "pivot_x": 0.5, "pivot_y": 0.5, "screen": True, "alpha": 0}}),
+            ]
+
+
+def observatory_falls():
+    """A fall into the pit or the chasm brings him back to the last ledge (one cannot die in a
+    structure): a short dark, and he stands there again."""
+    made = [cover("fall_dark", 0, (0, 0, 0))]
+    for index, (x, y, width, height, back) in enumerate(OBS_FALLS):
+        zone = f"fall_{index}"
+        action = f"falls_back_{index}"
+        made += [
+            entity(zone, x, y, {"tag.Tag": {"tag": zone},
+                                "collision2d.Collider": {"width": width, "height": height,
+                                                         "layer": ["structure"],
+                                                         "mask": ["hero"]},
+                                "collision2d.Contacts": {}}),
+            raw_watch(f"{zone}_watch", zone, "collision2d.Contacts.count", action, low=1),
+            on(f"{zone}_back_x", action, "hero", "transform2d.Position.x", back[0]),
+            on(f"{zone}_back_y", action, "hero", "transform2d.Position.y", back[1]),
+            on(f"{zone}_still", action, "hero", "transform2d.Velocity.y", 0),
+            on(f"{zone}_still_x", action, "hero", "transform2d.Velocity.x", 0),
+            track(f"{zone}_dark", "fall_dark", "sprite2d.Sprite.alpha",
+                  [(0, 255), (10, 255), (45, 0)], start=action)]
+    return made
+
+
+def observatory_texts():
+    """Its name as he comes in, and how the Blue lent is used."""
+    return [
+        entity("observatory_name", SCREEN_W / 2, 200, {
+            "tag.Tag": {"tag": "observatory_name"},
+            "text2d.Text": {"string": "observatory.name", "font": "font", "size": 60,
+                            "spacing": 8, "pivot_x": 0.5, "pivot_y": 0.5, "screen": True,
+                            "alpha": 0, "red": 150, "green": 195, "blue": 255}}),
+        entity("observatory_hint", SCREEN_W / 2, 270, {
+            "tag.Tag": {"tag": "observatory_hint"},
+            "text2d.Text": {"string": "observatory.hint", "font": "font", "size": 28,
+                            "pivot_x": 0.5, "pivot_y": 0.5, "screen": True, "alpha": 0}}),
+        track("observatory_name_shows", "observatory_name", "text2d.Text.alpha",
+              [(90, 0), (150, 255), (420, 255), (500, 0)]),
+        track("observatory_hint_shows", "observatory_hint", "text2d.Text.alpha",
+              [(150, 0), (210, 230), (700, 230), (780, 0)]),
+    ]
+
+
+def observatory(entry=OBS_ENTRY, found=0):
+    """The Observatory (fiche Bleu), the structure of the Blue: he falls into it from space.
+    (entry and found: where he starts and how many shards he has, for the tests.)"""
+    hero = hero_entity(*entry)
+    hero["components"]["light2d.Light"]["radius"] = 120  # blind: his own glow shows little
+    camera_made = camera(OBS_W, OBS_H, entry[1], stiffness=0.12)
+    camera_made["components"]["light2d.Ambient"] = {"red": 6, "green": 8, "blue": 16}
+    camera_made["components"]["camera2d.CameraFollow"].update(bound_top=0)
+    kit = hands(fixed=False) + powers()
+    for item in kit:
+        components = item["components"]
+        if item["name"] == "kit":
+            components["loadout.Kit"].update({"unlocked": ["black", "white", "blue"],
+                                              "change": "change"})
+            components["ui.Wheel"]["action"] = "change"
+        if item["name"] == "hand_left":
+            components["loadout.Slot"]["item"] = "blue"  # the Blue lent (GDD §10)
+        if item["name"] == "hand_right":
+            components["loadout.Slot"]["item"] = "black"
+        # The structure cannot be dug (fiche Noir: never the structures of the fragments).
+        components.pop("terrain2d.Digger", None)
+    stays = [at_start(f"obs_{index}", "hero", field, value) for index, (field, value) in
+             enumerate([("transform2d.Position.x", entry[0]),
+                        ("transform2d.Position.y", entry[1]),
+                        ("transform2d.Velocity.x", 0), ("transform2d.Velocity.y", 0),
+                        ("transform2d.Rotation.angle", 0), ("gravity2d.Gravity.x", 0),
+                        ("gravity2d.Gravity.y", 1800), ("gravity2d.Gravity.wells", 0),
+                        ("gravity2d.Gravity.orient", 0), ("collision2d.Collider.width", HERO_W),
+                        ("collision2d.Collider.height", HERO_H), ("sprite2d.Sprite.pivot_y", 0.5),
+                        ("sprite2d.Animator.set", 0),
+                        ("action_control.Controlled.horizontal", 1),
+                        ("action_control.Controlled.vertical", 0),
+                        ("action_control.Controlled.local", 0),
+                        ("action_control.Controlled.speed", 240),
+                        ("action_control.Controlled.acceleration", 1600),
+                        ("action_control.Controlled.braking", 2400),
+                        ("jump.Jumper.action", ACTIONS.index("jump")), ("jump.Jumper.local", 0),
+                        ("collision2d.Body.local", 0), ("light2d.Light.radius", 120)])]
+    stays += [at_start("obs_camera_zoom", "camera", "camera2d.Camera.zoom", ZOOM),
+              at_start("obs_camera_upright", "camera", "camera2d.Camera.angle", 0),
+              at_start("obs_camera_bounded", "camera", "camera2d.CameraFollow.bounded", 1),
+              at_start("obs_camera_x", "camera", "transform2d.Position.x", entry[0]),
+              at_start("obs_camera_y", "camera", "transform2d.Position.y", entry[1]),
+              at_start("obs_camera_follows", "camera", "camera2d.CameraFollow.follow_x", 1)]
+    for channel, value in zip(("red", "green", "blue"), (6, 8, 16)):
+        stays.append(at_start(f"obs_ambient_{channel}", "camera", f"light2d.Ambient.{channel}",
+                              value))
+    # In a structure one cannot die: the Black and the White do not wear away.
+    life = reserves(matter=80, carbon=80, floor=30)
+    for item in life:
+        if "reserve.Reserve" in item["components"]:
+            item["components"]["reserve.Reserve"]["drain"] = 0
+    life += [at_start(f"{kind}_kept_in_structure", kind, "reserve.Reserve.drain", 0)
+             for kind in ("matter", "carbon")]
+    return (sky_entity() + [hero, camera_made] + observatory_ground() + hero_clips() +
+            hero_trail() + kit + blue_power(lent=True) + inventory() + jump_hole() + life +
+            fragments_holder() + pause_menu() + stays + phantom_platforms() +
+            observatory_shards(found) + observatory_heart() + observatory_falls() +
+            observatory_texts() +
+            [entity("obs_glow", 760, 1300, {"light2d.Light": {
+                "radius": 600, "red": 60, "green": 90, "blue": 170, "intensity": 0.35}})])
+
+
+def observatory_door():
+    """In space, the Observatory's light (blue_call) is its door once the Echo has called him:
+    coming into it, a blue light takes the screen, and he is inside."""
+    return [
+        bind("observatory_door_opens", "blue", "reserve.Reserve.gained",
+             "collision2d.Collider.width", BLUE_CALL - 1, BLUE_CALL, 0, 700, 1,
+             onto="observatory"),
+        bind("observatory_door_opens_high", "blue", "reserve.Reserve.gained",
+             "collision2d.Collider.height", BLUE_CALL - 1, BLUE_CALL, 0, 700, 1,
+             onto="observatory"),
+        {"name": "observatory_near_watch", "components": {"rules.Watch": {
+            "source": "hero", "own": False, "field": "collision2d.Contacts.layers",
+            "min": STRUCTURE_BIT, "max": 2 * STRUCTURE_BIT - 1, "action": "observatory_nears",
+            "once": True}}},
+        # The crystal itself, seen from afar once it calls.
+        entity("observatory_crystal", 0, 0, {
+            "tag.Tag": {"tag": "observatory_crystal"},
+            "follow2d.Follow": {"target": "observatory", "stiffness": 1},
+            "sprite2d.Sprite": {"atlas": "crystal", "width": 560, "height": 560,
+                                "layer": LAYERS["hero"] - 7, "unlit": True, "alpha": 0,
+                                "red": 150, "green": 195, "blue": 255}}),
+        bind("observatory_crystal_shows", "blue", "reserve.Reserve.gained",
+             "sprite2d.Sprite.alpha", BLUE_CALL - 1, BLUE_CALL, 0, 255, 1,
+             onto="observatory_crystal"),
+        cover("observatory_light", 0, (170, 205, 255)),
+        track("observatory_takes", "observatory_light", "sprite2d.Sprite.alpha",
+              [(0, 0), (70, 255)], start="observatory_nears"),
+        {"name": "to_observatory_soon", "components": {"rules.Press": {
+            "start": "observatory_nears", "action": "to_observatory", "delay": 75,
+            "ticks": 2}}},
+        entity("to_observatory", 0, 0, {"scene_switch.GoToScene": {
+            "scene": "observatory", "use_action": True, "action": "to_observatory"}}),
+    ]
+
+
+LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
+               "turn", "planet_bare", "wood", "wood_back", "structure", "debris"]
+
+
+# ---------------------------------------------------------------------------------------------
+# The dangers of space (fiche Bleu: "essaims de débris attirés par la gravité du personnage")
+
+DEBRIS_COUNT = 9  # stones in a swarm
+DEBRIS_REACH = 560  # his own gravity draws them from this far...
+DEBRIS_PULL = 700  # ... this hard at his middle
+DEBRIS_HIT = 1.5  # the carbon a stone that hits him costs (his body holds together: the White)
+DEBRIS_MATTER = 2  # what one gives to the harvest
+DEBRIS_FIELD = ("debris_field", 2600, 0.35)  # their own field (the asteroids' stays as it was): cell, chance
+DEBRIS_BREAKS = 8  # nearer his middle than this, a stone that hit him breaks
+DEBRIS_NEAR = (900, 250)  # the first swarm, by hand, from where he comes into space
+
+
+def debris_prefab():
+    """A swarm of debris (prefab): stones drifting together. He is a black hole himself: within
+    DEBRIS_REACH his gravity draws them (his_pull), and they fall through him again and again,
+    each costing carbon as it hits and breaks in him. A barrier stops them, a black hole swallows them (the Black: for
+    nothing), the harvest takes their matter."""
+    rng = np.random.default_rng(41)
+    parts = []
+    for index in range(DEBRIS_COUNT):
+        angle = float(rng.uniform(0, 2 * math.pi))
+        out = float(rng.uniform(20, 150))
+        size = round(float(rng.uniform(14, 28)))
+        parts.append({"name": f"stone_{index}", "components": {
+            "transform2d.Position": {"x": round(out * math.cos(angle), 1),
+                                     "y": round(out * math.sin(angle), 1)},
+            "transform2d.Velocity": {"x": round(float(rng.uniform(-25, 25)), 1),
+                                     "y": round(float(rng.uniform(-25, 25)), 1)},
+            "transform2d.Rotation": {"angle": round(float(rng.uniform(0, 360)), 1)},
+            "sprite2d.Sprite": {"atlas": "rock", "width": size, "height": size,
+                                "layer": LAYERS["hero"] - 1},
+            "collision2d.Collider": {"width": round(size * 0.7), "height": round(size * 0.7),
+                                     "layer": ["debris"], "mask": ["hero", "barrier"]},
+            "collision2d.Body": {"bounce": 0.6},
+            "collision2d.Contacts": {},
+            "attractor2d.Absorbable": {"mass": 4},
+            "reserve.Yield": {"kind": "matter", "amount": DEBRIS_MATTER},
+            # Each time it comes into him, a hit.
+            "rules.Watch": {"own": True, "field": "collision2d.Contacts.count", "min": 1,
+                            "action": "debris_hits"}}})
+    return {"schema_version": 1, "name": "debris_swarm", "components": {
+        "scatter2d.Placed": {"room": 320}}, "parts": parts}
+
+
+PREFAB_LIST += [debris_prefab()]
+
+
+def debris(first=True):
+    """His gravity on the debris, what a hit costs, how it shows; and the swarms in the field of
+    space."""
+    near = [{"name": "debris_near", "prefab": "debris_swarm", "components": {
+                 "tag.Tag": {"tag": "debris_near"}, **set_near_him(DEBRIS_NEAR),
+                 "scatter2d.Placed": {"scatter": DEBRIS_FIELD[0], "room": 320}}},
+            stays_there("debris_near")] if first else []
+    return near + [
+        entity("his_pull", 0, 0, {
+            "tag.Tag": {"tag": "his_pull"},
+            "follow2d.Follow": {"target": "hero", "stiffness": 1},
+            "attractor2d.Attractor": {"start_radius": DEBRIS_REACH, "max_radius": DEBRIS_REACH,
+                                      "pull": DEBRIS_PULL, "pulls": ["debris"],
+                                      # (A stone that hit him breaks in him: it hits once.)
+                                      "inner": DEBRIS_BREAKS / DEBRIS_REACH, "wastes": True}}),
+        on("debris_costs", "debris_hits", "carbon", "reserve.Reserve.amount", -DEBRIS_HIT,
+           add=True),
+        on("debris_shakes", "debris_hits", "camera", "camera2d.CameraShake.strength", 7),
+        entity("debris_hit_sound", 0, 0, {"sound.Sound": {"sound": "earth_2",
+                                                           "action": "debris_hits",
+                                                           "volume": 0.5}}),
+        entity(DEBRIS_FIELD[0], 0, 0, {
+            "tag.Tag": {"tag": DEBRIS_FIELD[0]},
+            "scatter2d.Scatter": {"target": "hero", "cell": DEBRIS_FIELD[1], "reach": FIELD_REACH,
+                                  "forget": FIELD_FORGET, "chance": DEBRIS_FIELD[2],
+                                  "at_target": True, "seed": SPACE_SEED + 7}}),
+        choice("field_debris_swarm", DEBRIS_FIELD[0], "debris_swarm", 1, room=320),
+    ]
+STRUCTURE_BIT = 1 << LAYER_NAMES.index("structure")
+
+
+# ---------------------------------------------------------------------------------------------
 # The manifest
 
 # The sounds of sounds/, given by Martin (29 November 2026): see scene_sounds().
@@ -7223,6 +7769,16 @@ ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
 ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "beam",
                                                      "tree_tall"]
+# The Blue, its Observatory and its fragment.
+ACTIONS += ["colours_open", "seek_black", "seek_white", "seek_blue", "seek_green", "perceives",
+            "shards_found", "fragment_taken", "blue_owned", "observatory_nears",
+            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits"]
+TAGS += ["blue_sense", "blue_needle", "blue_needle_light", "chest_blue", *SEEK_TAGS,
+         "sight", *[f"phantom_{index}" for index in range(len(OBS_PLATFORMS))], "shards",
+         *[f"shard_mark_{index}" for index in range(len(OBS_SHARDS))], "heart",
+         "fragment_blue", "blue_name", "blue_line", "fall_dark",
+         *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
+         "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -7239,7 +7795,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -8119,6 +8675,7 @@ def planet_scene(biome, landing, side=1):
                                          LANDING_X - side * CAVE_EXIT_GAP +
                                          side * (VIEW_W / 2 - CAVE_EDGE)) +
             leaves_planet() + blue_points_up() + look_light(biome) +
+            fragments_holder() + colours_unlocked() + blue_power() +
             look_leaves(biome) +
             (look_settles(biome) + look_near_things(biome) if biome in BIOME_LOOKS else []))
 
@@ -8161,7 +8718,9 @@ def burns(biome):
 
 PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
                  [f"turn_{biome}{suffix}" for biome in BIOMES for suffix in ("", "_left")])
-SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage"] + PLANET_SCENES +
+SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
+                "observatory_heart"] +
+               PLANET_SCENES +
                ["sandbox", "sandbox_low", "sandbox_trees"])
 
 
@@ -8183,10 +8742,9 @@ def write_manifest():
             "plant2d", "rigid2d", "wind2d"],
         "lists": {
             "action": ACTIONS,
-            "layer": ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue",
-                      "turn_near", "turn", "planet_bare", "wood", "wood_back"],
+            "layer": LAYER_NAMES,
             "tag": TAGS,
-            "resource": ["matter", "carbon", "blue", "green"],
+            "resource": ["matter", "carbon", "blue", "green", "shard"],
             "point": ["hand_white", "hand_black"],
             "phase": STEPS,
             "ability": POWERS,
@@ -8225,6 +8783,7 @@ def write_manifest():
 def write_prefabs():
     os.makedirs(PREFABS, exist_ok=True)
     for prefab in PREFAB_LIST:
+        tag_seekable(prefab)
         lands_with_a_sound(prefab["components"])
         with open(os.path.join(PREFABS, prefab["name"] + ".json"), "w", encoding="utf-8") as out:
             out.write("// Generated by tools/make_assets.py: edit the script, not this file.\n")
@@ -8298,6 +8857,13 @@ MENU_WORDS = {
     "input.mouse.right": ("Clic droit", "Right click"),
     "input.mouse.middle": ("Clic milieu", "Middle click"),
     "input.waiting": ("Appuie sur une touche… (Échap : annuler)", "Press a key… (Esc: cancel)"),
+    # The Blue and its Observatory (fiche Bleu).
+    "observatory.name": ("L'Observatoire", "The Observatory"),
+    "observatory.hint": ("Clic gauche : percevoir. Trois éclats se cachent dans le noir.",
+                         "Left click: perceive. Three shards hide in the dark."),
+    "blue.name": ("LE BLEU", "THE BLUE"),
+    "blue.line": ("Perception : la main bleue montre ce que cherche l'autre main.",
+                  "Perception: the blue hand shows what the other hand seeks."),
 }
 
 
@@ -8373,9 +8939,15 @@ def scene_sounds(name, entities):
     if name == "title":
         # The title: the far hum of the dark before everything, not yet a music.
         made.append(music_loop("ambience", "ambient_far", volume=0.6, music=False))
-    if name in ("space", "voyage") or name in PLANET_SCENES:
+    if name in ("space", "voyage", "observatory") or name in PLANET_SCENES:
         # (Kept from the scene he comes from: the same music goes on.)
         made.append(music_loop("space_music", "music_fill", fade=2.5))
+        # The music grows with each fragment (GDD §14): the Blue's layer once it is his.
+        blue_music = music_loop("blue_music", "music_blue", volume=0, fade=3)
+        blue_music["components"].update(follows("blue_music", FRAGMENTS_TAG,
+                                                "rules.Number.value", START_POWERS,
+                                                START_POWERS | power_bits("blue"), 0.8))
+        made.append(blue_music)
     if name in ("arrival", "tutorial"):
         # The music of the tutorial, from the big bang; in space, after the departure, the
         # music of the rest of the game takes over.
@@ -8485,7 +9057,7 @@ def opening_sounds():
 def write_scene(name, entities):
     smoothed(entities)
     entities = entities + scene_sounds(name, entities)
-    if name in ("arrival", "tutorial", "space", "voyage") or name in PLANET_SCENES:
+    if name in ("arrival", "tutorial", "space", "voyage", "observatory", "observatory_heart") or name in PLANET_SCENES:
         kept(entities)
     if name == "opening":
         entities += opening_sounds()
@@ -8499,8 +9071,9 @@ def write_scene(name, entities):
 
 def dev_jumps():
     """For the developers (input.json: F1 to F8, in the order of BIOMES): straight to a scene of
-    each biome, as after a cave. On a planet, its caves' own GoToScene do it (turn_out)."""
-    return [entity(f"to_turn_{biome}", 0, 0, {"scene_switch.GoToScene": {
+    each biome, as after a cave. On a planet, its caves' own GoToScene do it (turn_out). F10: the Observatory."""
+    return [entity("dev_to_observatory", 0, 0, {"scene_switch.GoToScene": {
+        "scene": "observatory", "use_action": True, "action": "dev_observatory"}})] + [entity(f"to_turn_{biome}", 0, 0, {"scene_switch.GoToScene": {
         "scene": f"turn_{biome}", "use_action": True, "action": f"to_turn_{biome}"}})
             for biome in BIOMES]
 
@@ -8509,15 +9082,18 @@ def write_scenes():
     write_scene("sandbox", sandbox_scene())
     write_scene("sandbox_low", sandbox_scene(matter=20, carbon=8))
     write_scene("sandbox_trees", sandbox_trees())
-    write_scene("tutorial", tutorial() + dev_jumps())
+    write_scene("tutorial", tutorial() + fragments_holder() + dev_jumps())
     write_scene("space", space() + dev_jumps())
     write_scene("voyage", space(first=False) + dev_jumps())
+    write_scene("observatory", observatory() + dev_jumps())
+    # (For the tests: at the way to its heart, the three shards found.)
+    write_scene("observatory_heart", observatory(entry=(5000, 1150), found=3))
     for biome in COMMON_BIOMES:
         write_scene(f"planet_{biome}", planet_scene(biome, landing=True))
     for biome in BIOMES:
         write_scene(f"turn_{biome}", planet_scene(biome, landing=False))
         write_scene(f"turn_{biome}_left", planet_scene(biome, landing=False, side=-1))
-    write_scene("arrival", tutorial(arrival=True) + dev_jumps())
+    write_scene("arrival", tutorial(arrival=True) + fragments_holder() + dev_jumps())
     write_scene("opening", opening())
     write_scene("title", title())
 
