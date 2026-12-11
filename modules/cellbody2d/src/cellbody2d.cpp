@@ -224,9 +224,9 @@ std::vector<Part> parts_of(const Grid& grid, const Nodes& nodes, bool anchored) 
     return parts;
 }
 
-/// The cells of a grid with only the nodes given (by node: kept or not), in a box of it: from
-/// (first_column, first_row), columns by rows. Groups and picture go with them.
-Grid keep(const Grid& from, const Nodes& nodes, const std::vector<char>& kept, int first_column,
+/// The cells of a grid with only the nodes given, in a box of it: from (first_column, first_row),
+/// columns by rows. Groups and picture go with them.
+Grid keep(const Grid& from, const Nodes& nodes, const std::vector<int>& kept, int first_column,
           int first_row, int columns, int rows) {
     Grid grid;
     grid.columns = columns;
@@ -244,11 +244,8 @@ Grid keep(const Grid& from, const Nodes& nodes, const std::vector<char>& kept, i
     const auto local = [&](int cell) {
         return (((cell / from.columns) - first_row) * columns) + ((cell % from.columns) - first_column);
     };
-    for (std::size_t n = 0; n < kept.size(); n += 1U) {
-        if (kept[n] == 0) {
-            continue;
-        }
-        const int cell = (*nodes.cell)[n];
+    for (const int n : kept) {
+        const int cell = (*nodes.cell)[static_cast<std::size_t>(n)];
         const auto at = static_cast<std::size_t>(local(cell));
         grid.cells[at] = from.cells[static_cast<std::size_t>(cell)];
         if (grouped) {
@@ -261,12 +258,10 @@ Grid keep(const Grid& from, const Nodes& nodes, const std::vector<char>& kept, i
         }
         grid.first = count;
         grid.members.resize(count.back());
-        for (std::size_t n = 0; n < kept.size(); n += 1U) {
-            if (kept[n] != 0) {
-                const auto at = static_cast<std::size_t>(local((*nodes.cell)[n]));
-                grid.members[count[at]] = nodes.group()[n];
-                count[at] += 1U;
-            }
+        for (const int n : kept) {
+            const auto at = static_cast<std::size_t>(local((*nodes.cell)[static_cast<std::size_t>(n)]));
+            grid.members[count[at]] = nodes.group()[static_cast<std::size_t>(n)];
+            count[at] += 1U;
         }
         grid.groups = from.groups;
         for (Group& group : grid.groups) {
@@ -293,11 +288,7 @@ Grid keep(const Grid& from, const Nodes& nodes, const std::vector<char>& kept, i
 
 /// A part cut out of its grid into one of its own, centred on its middle (its picture too).
 Grid cut(const Grid& from, const Nodes& nodes, const Part& part) {
-    std::vector<char> kept(nodes.group().size(), 0);
-    for (const int n : part.nodes) {
-        kept[static_cast<std::size_t>(n)] = 1;
-    }
-    Grid grid = keep(from, nodes, kept, part.first_column, part.first_row,
+    Grid grid = keep(from, nodes, part.nodes, part.first_column, part.first_row,
                      part.last_column - part.first_column + 1, part.last_row - part.first_row + 1);
     grid.left = -static_cast<float>(grid.columns) * grid.cell * 0.5F;
     grid.top = -static_cast<float>(grid.rows) * grid.cell * 0.5F;
@@ -503,11 +494,15 @@ void moved(ecs::World& world, ecs::Entity entity, float dx, float dy) {
     }
 }
 
-/// Whether the bit of an anchored body that node `from` is in holds to its foot: looked for down
-/// first (towards its foot), at most `budget` nodes in all. `mark` by node: 1 holds (found before),
-/// 2 looked at this time.
-bool reaches_foot(const Grid& grid, const Nodes& nodes, std::uint32_t from, int first_held,
-                  std::vector<char>& mark, int& budget) {
+/// What became of a bit of an anchored body: it holds to its foot, it came away, or it was not
+/// looked through to the end.
+enum class Bit : std::uint8_t { holds, away, unknown };
+
+/// What became of the bit of an anchored body that node `from` is in: looked for down first
+/// (towards its foot), at most `budget` nodes in all. `mark` by node: 1 holds (found before), 2
+/// looked at this time, 3 came away. Came away, its nodes are given in `bit`.
+Bit reaches_foot(const Grid& grid, const Nodes& nodes, std::uint32_t from, int first_held,
+                 std::vector<char>& mark, int& budget, std::vector<std::uint32_t>& bit) {
     const auto& first = nodes.first();
     const auto& group = nodes.group();
     std::vector<std::uint32_t> looked{from};
@@ -529,7 +524,7 @@ bool reaches_foot(const Grid& grid, const Nodes& nodes, std::uint32_t from, int 
         const auto visit = [&](int to) {
             for (std::uint32_t m = first[static_cast<std::size_t>(to)];
                  m < first[static_cast<std::size_t>(to) + 1U]; m += 1U) {
-                if (m == n || mark[m] == 2 || !hold(grid, group[n], cell, group[m], to)) {
+                if (m == n || mark[m] >= 2 || !hold(grid, group[n], cell, group[m], to)) {
                     continue;
                 }
                 found = found || mark[m] == 1;
@@ -552,16 +547,27 @@ bool reaches_foot(const Grid& grid, const Nodes& nodes, std::uint32_t from, int 
             }
         }
     }
+    // (Not found and nothing left to look at: it came away; the budget spent first: unknown.)
+    const Bit made = found ? Bit::holds : (next.empty() ? Bit::away : Bit::unknown);
+    const char as = made == Bit::holds ? 1 : (made == Bit::away ? 3 : 0);
     for (const std::uint32_t n : looked) {
-        mark[n] = found ? 1 : 0;
+        mark[n] = as;
     }
-    return found;
+    if (made == Bit::away) {
+        bit = std::move(looked);
+    }
+    return made;
 }
+
+/// What a dig left of a body: whole, whole but for bits that came away (known), or not known.
+enum class Whole : std::uint8_t { yes, but_off, unknown };
 
 /// Whether a dig left a body whole: what was around the cells it took (in `box`) still holds
 /// together nearby, or (anchored) each bit of it holds to its foot. Then nothing came away, and
-/// the whole body need not be looked through.
-bool still_whole(const Grid& grid, const Nodes& nodes, const DugBox& box, bool anchored) {
+/// the whole body need not be looked through. Anchored, the bits that came away are found too
+/// (`off`: leaves harvested off a big tree), as far as a little of the whole body.
+Whole still_whole(const Grid& grid, const Nodes& nodes, const DugBox& box, bool anchored,
+                  std::vector<std::vector<std::uint32_t>>& off) {
     constexpr int margin = 16; // cells: how far round the dig it may hold together
     const int first_held =
         anchored ? static_cast<int>(std::ceil(((grid.anchor - grid.top) / grid.cell) - 0.5F))
@@ -571,7 +577,7 @@ bool still_whole(const Grid& grid, const Nodes& nodes, const DugBox& box, bool a
     const int r0 = std::max(box.first_row - margin, 0);
     const int r1 = std::min(box.last_row + margin, grid.rows - 1);
     if (c1 < c0 || r1 < r0) {
-        return true;
+        return Whole::yes;
     }
     const auto& first = nodes.first();
     const auto& group = nodes.group();
@@ -590,7 +596,7 @@ bool still_whole(const Grid& grid, const Nodes& nodes, const DugBox& box, bool a
         }
     }
     if (edge.size() <= 1U) {
-        return true;
+        return Whole::yes;
     }
     // What of the edge holds together within the window: one bit of it, or (anchored) bits that
     // each reach its foot (cells under its anchor hold) are whole.
@@ -641,18 +647,67 @@ bool still_whole(const Grid& grid, const Nodes& nodes, const DugBox& box, bool a
         }
     }
     if (bits == 1 || (anchored && loose.empty())) {
-        return true;
+        return Whole::yes;
     }
     if (!anchored) {
-        return false;
+        return Whole::unknown;
     }
     // Each bit that does not reach its foot nearby may further on, round the dig: looked for,
     // as far as a little of the whole body (past that, the whole body is looked through).
     std::vector<char> mark(group.size(), 0);
     int budget = std::max(static_cast<int>(group.size() / 8U), 4096);
-    return std::ranges::all_of(loose, [&](std::uint32_t from) {
-        return reaches_foot(grid, nodes, from, first_held, mark, budget);
-    });
+    for (const std::uint32_t from : loose) {
+        if (mark[from] == 3) {
+            continue; // (in a bit already found come away)
+        }
+        std::vector<std::uint32_t> bit;
+        const Bit made = reaches_foot(grid, nodes, from, first_held, mark, budget, bit);
+        if (made == Bit::unknown) {
+            return Whole::unknown;
+        }
+        if (made == Bit::away) {
+            off.push_back(std::move(bit));
+        }
+    }
+    return off.empty() ? Whole::yes : Whole::but_off;
+}
+
+/// The parts of the bits that came away from an anchored body. A cell of one that is also a cell
+/// of what holds (two groups overlapping there) stays with what holds: in `shared`, its node that
+/// came away and the group of one that holds there.
+std::vector<Part> parts_off(const Grid& grid, const Nodes& nodes,
+                            const std::vector<std::vector<std::uint32_t>>& off,
+                            std::vector<std::pair<int, std::uint16_t>>& shared) {
+    std::vector<char> away(nodes.group().size(), 0);
+    for (const auto& bit : off) {
+        for (const std::uint32_t n : bit) {
+            away[n] = 1;
+        }
+    }
+    const auto& first = nodes.first();
+    std::vector<Part> parts;
+    for (const auto& bit : off) {
+        Part part;
+        part.first_column = grid.columns;
+        part.first_row = grid.rows;
+        for (const std::uint32_t n : bit) {
+            const int cell = (*nodes.cell)[n];
+            for (std::uint32_t m = first[static_cast<std::size_t>(cell)];
+                 m < first[static_cast<std::size_t>(cell) + 1U]; m += 1U) {
+                if (away[m] == 0) {
+                    shared.emplace_back(static_cast<int>(n), nodes.group()[m]);
+                    break;
+                }
+            }
+            part.nodes.push_back(static_cast<int>(n));
+            part.first_column = std::min(part.first_column, cell % grid.columns);
+            part.last_column = std::max(part.last_column, cell % grid.columns);
+            part.first_row = std::min(part.first_row, cell / grid.columns);
+            part.last_row = std::max(part.last_row, cell / grid.columns);
+        }
+        parts.push_back(std::move(part));
+    }
+    return parts;
 }
 
 /// Splits a dug body: what still holds (or its biggest part) stays, the rest comes away.
@@ -663,13 +718,26 @@ void split(ecs::World& world, ecs::Entity entity, Body& body, Grid& grid, const 
     nodes_of(grid, nodes);
     // (Dug all away, or a piece left with only crumbs, it is gone: it is looked through.)
     const std::uint32_t left = count_of(grid);
-    if (left > 0U && (body.anchored || left >= body.crumbs) &&
-        still_whole(grid, nodes, box, body.anchored)) {
+    std::vector<std::vector<std::uint32_t>> off;
+    const Whole whole = left > 0U && (body.anchored || left >= body.crumbs)
+                            ? still_whole(grid, nodes, box, body.anchored, off)
+                            : Whole::unknown;
+    if (whole == Whole::yes) {
         grid.changed += 1U;
         fit(world, entity, body, grid, left);
         return;
     }
-    std::vector<Part> parts = parts_of(grid, nodes, body.anchored);
+    // Only bits of it came away (leaves harvested off a big tree): they alone are taken out of it,
+    // the rest of it (its picture too) as it was; otherwise it is looked through.
+    std::vector<Part> parts;
+    std::vector<std::pair<int, std::uint16_t>> shared;
+    if (whole == Whole::but_off) {
+        parts = parts_off(grid, nodes, off, shared);
+    }
+    const bool in_place = !parts.empty();
+    if (!in_place) {
+        parts = parts_of(grid, nodes, body.anchored);
+    }
     if (!body.anchored && !parts.empty()) {
         const auto biggest = std::max_element(parts.begin(), parts.end(), [](const Part& a, const Part& b) {
             return a.nodes.size() < b.nodes.size();
@@ -690,12 +758,10 @@ void split(ecs::World& world, ecs::Entity entity, Body& body, Grid& grid, const 
         const auto* there = from.is_null() ? nullptr : world.get<transform2d::Position>(from);
         from_x = there != nullptr ? there->x : carver_x;
     }
-    std::vector<char> kept(nodes.group().size(), 0);
+    std::vector<int> kept;
     for (const Part& part : parts) {
         if (part.holds) {
-            for (const int n : part.nodes) {
-                kept[static_cast<std::size_t>(n)] = 1;
-            }
+            kept.insert(kept.end(), part.nodes.begin(), part.nodes.end());
             continue;
         }
         if (part.nodes.size() < body.crumbs || body.piece == none || requests == nullptr) {
@@ -724,6 +790,35 @@ void split(ecs::World& world, ecs::Entity entity, Body& body, Grid& grid, const 
         set.emplace_back(fields.pivot_x, 0.5);
         set.emplace_back(fields.pivot_y, 0.5);
         requests->spawn_with(body.piece, wx, wy, std::move(set));
+    }
+    if (in_place) {
+        // (In a cell it shares with what holds, its node becomes one more of the group that holds
+        // there: the cell stays, as one of what holds.)
+        std::vector<int> stays;
+        for (const auto& [n, group] : shared) {
+            grid.members[static_cast<std::size_t>(n)] = group;
+            stays.push_back((*nodes.cell)[static_cast<std::size_t>(n)]);
+        }
+        std::ranges::sort(stays);
+        std::uint32_t taken = 0;
+        for (const Part& part : parts) {
+            for (const int n : part.nodes) {
+                const int at = (*nodes.cell)[static_cast<std::size_t>(n)];
+                Cell& cell = grid.cells[static_cast<std::size_t>(at)];
+                if (cell != Cell::empty && !std::ranges::binary_search(stays, at)) {
+                    cell = Cell::empty;
+                    clear_picture(grid, at);
+                    taken += 1U;
+                }
+            }
+        }
+        if (taken >= left) {
+            gone.push_back(entity);
+            return;
+        }
+        grid.changed += 1U;
+        fit(world, entity, body, grid, left - taken);
+        return;
     }
     const auto held = std::find_if(parts.begin(), parts.end(), [](const Part& p) { return p.holds; });
     if (held == parts.end()) {
