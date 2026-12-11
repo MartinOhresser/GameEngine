@@ -2,6 +2,7 @@
 
 #include "ge/core/hash.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -266,6 +267,14 @@ public:
         return true;
     }
 
+    /// Replaces a part of a picture made by `set_image`: width by height pixels from (x, y) of
+    /// it, `pixels` row after row (a big picture of which little changed). Returns false if it
+    /// cannot: then it is set whole.
+    virtual bool update_image(int /*index*/, int /*x*/, int /*y*/, int /*width*/, int /*height*/,
+                              const std::vector<std::uint32_t>& /*pixels*/) {
+        return false;
+    }
+
     /// Forgets a picture made by `set_image`.
     virtual void drop_image(int /*index*/) {}
 
@@ -310,6 +319,22 @@ public:
         image_updates_ += 1U;
         return true;
     }
+    bool update_image(int index, int x, int y, int width, int height,
+                      const std::vector<std::uint32_t>& pixels) override {
+        const auto found = images_.find(index);
+        if (found == images_.end() || x < 0 || y < 0 || width <= 0 || height <= 0 ||
+            x + width > found->second.width || y + height > found->second.height ||
+            pixels.size() < static_cast<std::size_t>(width) * static_cast<std::size_t>(height)) {
+            return false;
+        }
+        for (int row = 0; row < height; row += 1) {
+            std::copy_n(pixels.begin() + static_cast<std::ptrdiff_t>(row * width), width,
+                        found->second.pixels.begin() +
+                            static_cast<std::ptrdiff_t>(((y + row) * found->second.width) + x));
+        }
+        image_parts_ += 1U;
+        return true;
+    }
     void drop_image(int index) override { images_.erase(index); }
 
     /// A picture made by `set_image`.
@@ -321,6 +346,8 @@ public:
     /// The pictures made while the game runs, by index, and how many times one was set.
     [[nodiscard]] const std::map<int, MadeImage>& images() const noexcept { return images_; }
     [[nodiscard]] std::size_t image_updates() const noexcept { return image_updates_; }
+    /// How many times a part of a picture was replaced (`update_image`).
+    [[nodiscard]] std::size_t image_parts() const noexcept { return image_parts_; }
 
     [[nodiscard]] const std::vector<DrawCommand>& commands() const noexcept { return commands_; }
     [[nodiscard]] std::size_t frames() const noexcept { return frames_; }
@@ -339,6 +366,7 @@ private:
     std::vector<AtlasInfo> atlases_;
     std::map<int, MadeImage> images_;
     std::size_t image_updates_ = 0;
+    std::size_t image_parts_ = 0;
     std::optional<CameraView> camera_;
     std::optional<Lighting> lighting_;
     std::optional<ScreenEffects> effects_;

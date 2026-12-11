@@ -3,6 +3,6 @@
   "name": "geyser_crater",
   "image": "geyser_crater.png",
   "cell_width": 512,
-  "cell_height": 369,
+  "cell_height": 486,
   "filter": "linear"
 }

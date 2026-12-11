@@ -2200,9 +2200,11 @@ def waterfall():
 
 GEYSER_CELL = (160, 384)
 GEYSER_FRAMES = 32
-CRATER_SIZE = (720, 520)  # a geyser's crater, world units: a hill with its mouth at the top ...
-CRATER_MOUTH = 40  # ... the geyser's foot this far under its top (hidden behind its rims)
-CRATER_COLOUR = (34, 30, 30)  # dark as the near planes of the looks (its plane's tint is a haze)
+# A geyser's crater, world units: a hill with its mouth at the top (Martin, 11 December 2026: it
+# was 720 by 520, too big) ...
+CRATER_SIZE = (400, 380)
+CRATER_MOUTH = 30  # ... the geyser's foot this far under its top (hidden behind its rims)
+CRATER_DEPTH = 0.8  # its colour: so far from the look's mid plane to its near one (its plane is between)
 
 
 def geyser_crater():
@@ -3653,7 +3655,7 @@ def scenery(ground_y, biome=None, landing=False):
         # Its geysers stay, far away, among its planes.
         lively = [item for item in biome_things(ground_y, biome, landing)
                   if "scatter2d.Choice" not in item["components"] or
-                  item["components"]["scatter2d.Choice"]["prefab"].endswith("_geyser")]
+                  "_geyser" in item["components"]["scatter2d.Choice"]["prefab"]]
         looked = look_scenery(ground_y, biome)
         for item in looked:
             if "sprite2d.Sprite" in item["components"]:
@@ -4282,9 +4284,17 @@ def ground_things(biome):
 FLORA_KINDS = sorted({kind for _, kinds in FLORA.values() for kind, _ in kinds})
 
 
-def thing_prefab(plane, kind):
+def crater_colour(biome):
+    """The colour of a geyser's crater in a biome: that of its look's planes at its depth (Martin:
+    one colour for all, a red-brown, stood out of the blue-green of the lakes)."""
+    planes = {plane["name"]: plane["colour"] for plane in BIOME_LOOKS[biome]["planes"]}
+    return mix_colour(planes["mid"], planes["near"], CRATER_DEPTH)
+
+
+def thing_prefab(plane, kind, biome=None):
     """A thing of a plane (prefab): its picture standing on its foot, tinted to the plane's
-    haze (lighter for water and steam), at the plane's distance."""
+    haze (lighter for water and steam), at the plane's distance. A geyser nearer than the planes
+    stands in a crater of its biome's colour (one prefab a biome)."""
     parallax, layer, _, tint, (w, h), _, _ = THING_PLANES[plane]
     atlas, width, height, colour = f"prop_{kind}", w, h, (tint, tint, tint + 6)
     if kind in TREES:
@@ -4308,21 +4318,22 @@ def thing_prefab(plane, kind):
                               "t1": THING_FADE, "v1": 255},
             "sprite2d.Parallax": {"x": parallax, "y": parallax}}})
     elif kind == "geyser":
-        atlas, width, height = "geyser", w * 0.45, h * 1.35
+        atlas, width, height = "geyser", w * 0.45, h * (1.0 if plane == "fore" else 1.35)
         colour = (200, 204, 212)
         components["sprite2d.SpriteAnimation"] = {"frame_count": GEYSER_FRAMES,
                                                   "ticks_per_frame": 5, "looping": True}
         if plane == "fore":
             # Nearer than the plane that would hide its foot: it rises from its crater.
             cw, ch = CRATER_SIZE
+            crater = crater_colour(biome)
             parts.append({"name": "crater", "components": {
                 "transform2d.Position": {"x": 0, "y": 0},
                 "transform2d.Attach": {"offset_x": 0, "offset_y": 0},
                 "sprite2d.Sprite": {"atlas": "geyser_crater", "width": cw, "height": ch,
                                     "layer": layer + 1, "pivot_y": round(CRATER_MOUTH / ch, 4),
                                     "unlit": True,
-                                    "red": CRATER_COLOUR[0], "green": CRATER_COLOUR[1],
-                                    "blue": CRATER_COLOUR[2], "alpha": 0},
+                                    "red": crater[0], "green": crater[1],
+                                    "blue": crater[2], "alpha": 0},
                 "tween2d.Track": {"field": "sprite2d.Sprite.alpha", "keys": 2, "t0": 0,
                                   "v0": 0, "t1": THING_FADE, "v1": 255},
                 "sprite2d.Parallax": {"x": parallax, "y": parallax}}})
@@ -4338,7 +4349,8 @@ def thing_prefab(plane, kind):
     if kind in TREES:  # grown from its own seed (T63); far off, a coarser picture
         components["plant2d.Plant"] = plant_of(kind, h * 0.7, 0.6 if h > 500 else 1.0, PROP_BODY,
                                                40, DECOR_SIZES)
-    made = {"schema_version": 1, "name": f"thing_{plane}_{kind}", "components": components}
+    made = {"schema_version": 1, "name": thing_name(plane, kind, biome),
+            "components": components}
     if parts:
         made["parts"] = parts
     return made
@@ -4347,8 +4359,14 @@ def thing_prefab(plane, kind):
 THING_FADE = 60  # the ticks a thing of a plane takes to fade in
 
 
-THING_PREFABS = sorted({(plane, kind) for things in BIOME_THINGS.values()
-                        for plane, kind, *_ in things})
+THING_PREFABS = sorted({(plane, kind, biome if (plane, kind) == ("fore", "geyser") else None)
+                        for biome, things in BIOME_THINGS.items()
+                        for plane, kind, *_ in things}, key=lambda made: tuple(map(str, made)))
+
+
+def thing_name(plane, kind, biome=None):
+    """The prefab of a thing of a plane (a geyser in its crater: one a biome)."""
+    return f"thing_{plane}_{kind}" + (f"_{biome}" if (plane, kind) == ("fore", "geyser") else "")
 
 
 def biome_things(ground_y, biome, landing=False):
@@ -4384,7 +4402,7 @@ def biome_things(ground_y, biome, landing=False):
                            "high": (GEYSER_FRAMES * 5 if kind == "geyser" else
                                     FALL_FRAMES * 5)}
             made.append({"name": f"{field}_{number}", "components": {"scatter2d.Choice": {
-                "scatter": field, "prefab": f"thing_{plane}_{kind}", "weight": weight,
+                "scatter": field, "prefab": thing_name(plane, kind, biome), "weight": weight,
                 "room": parallax_room, **numbers}}})
     return made
 
@@ -7669,7 +7687,7 @@ PLANET_PREFABS = ([cave_prefab(1), cave_prefab(-1)] +
                   buried_prefabs())
 PREFAB_LIST += PLANET_PREFABS
 PREFAB_LIST += [near_prefab(biome) for biome in sorted(BIOME_LOOKS)]
-PREFAB_LIST += [thing_prefab(plane, kind) for plane, kind in THING_PREFABS]
+PREFAB_LIST += [thing_prefab(plane, kind, biome) for plane, kind, biome in THING_PREFABS]
 PREFAB_LIST += ([flora_prefab(kind) for kind in FLORA_KINDS] +
                 [tree_prefab(kind, "front") for kind in TREES] +
                 [tree_piece_prefab("front"), tree_piece_prefab("back"), vent_prefab(),
