@@ -1,7 +1,7 @@
 // Nothing resists the Black but the White and what it keeps (Martin, 12 December 2026). A bubble of
-// the White raised on rock_1 holds it; kept there three seconds, the stone becomes one with the White
-// (an alloy: its weight past what any well swallows, its veins shown). A black hole on it then digs
-// nothing in the bubble and leaves the stone; on rock_2, outside, it swallows it.
+// the White raised on rock_1 holds it: a black hole on it digs nothing in the bubble and leaves the
+// stone, as long as the bubble holds; on rock_2, outside, it swallows it. (No alloy is made: none
+// can be, there are only natural ones.)
 {
   "schema_version": 1,
   "name": "white_keeps",
@@ -30,10 +30,8 @@
     { "at": 9, "check": "hand_left.loadout.Slot.item == 1" },
     { "at": 9, "check": "hand_right.loadout.Slot.item == 0" },
     { "at": 60, "check": "barrier_1.collision2d.Shape.radius > 50" },
-    { "at": 100, "check": "rock_1.sprite2d.Sprite.frame == 0" },
-    { "at": 250, "check": "rock_1.attractor2d.Absorbable.mass >= 400" },
-    { "at": 250, "check": "rock_1.sprite2d.Sprite.frame == 1" },
     { "at": 250, "check": "rock_2.attractor2d.Absorbable.mass < 20" },
+    { "at": 250, "check": "rock_1.attractor2d.Absorbable.mass < 20" },
     { "at": 370, "check": "black_hole.attractor2d.Attractor.radius > 80" },
     { "at": 375, "check": "rock_1 alive" },
     { "at": 375, "check": "black_hole.terrain2d.Digger.removed == 0" },

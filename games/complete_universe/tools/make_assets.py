@@ -2815,29 +2815,8 @@ def particle_budgets():
 # and what it protects): the wells, diggers and carvers of the Black leave alone what is inside a
 # bubble of the White (a barrier, a source bubble).
 SHIELDS = ["barrier", "shield"]
-ALLOY_MASS = 400  # a stone this heavy no well can swallow: an alloy with the White
-ALLOY_RATE = 130  # ... what a bubble of the White adds to it a second (three seconds)
-
-
-def alloy_zone(holder, size_field=None, side=None):
-    """Stones kept in a bubble of the White become one with it (an alloy: Martin, 12 December
-    2026): their weight grows past what any well can swallow, and they show the White's veins."""
-    name = f"{holder}_alloy"
-    made = [entity(name, 0, 0, {
-        "tag.Tag": {"tag": name},
-        "follow2d.Follow": {"target": holder, "stiffness": 1},
-        "area_effect.AreaEffect": {"width": side or 0, "height": side or 0, "layers": ["rock"],
-                                   "field": "attractor2d.Absorbable.mass", "rate": ALLOY_RATE,
-                                   "min": 0, "max": ALLOY_MASS}})]
-    if size_field:
-        # As wide as the bubble (its square inside the disc), and only a bubble, not a wall.
-        made += [bind(f"{name}_wide", holder, size_field, "area_effect.AreaEffect.width",
-                      0, 1000, 0, 1400, 1, onto=name),
-                 bind(f"{name}_tall", holder, size_field, "area_effect.AreaEffect.height",
-                      0, 1000, 0, 1400, 1, onto=name),
-                 bind(f"{name}_round", holder, "collision2d.Shape.round",
-                      "area_effect.AreaEffect.rate", 0, 1, 0, ALLOY_RATE, 1, onto=name)]
-    return made
+ALLOY_MASS = 400  # a stone this heavy no well can swallow: an alloy with the White. None can be
+# made (Martin, 12 December 2026): there are only natural ones (structures, civilisations).
 
 
 def powers(harvest_locked=False):
@@ -2937,7 +2916,7 @@ def powers(harvest_locked=False):
     walls = [entity("barrier_1", 0, 0, {"tag.Tag": {"tag": "barrier"},
                                         **barrier_parts({}, holds=["hero"]),
                                         "sketch2d.Placed": {"pool": 0}})]
-    return particle_budgets() + alloy_zone("barrier", "collision2d.Shape.radius") + [
+    return particle_budgets() + [
         white,
         bind("white_reaches_x", "white_caster", "aim2d.Aim.reach_x", "sketch2d.Sketch.end_x",
              -100000, 100000, -100000, 100000, 1, onto="white_caster"),
@@ -3066,7 +3045,7 @@ def rock_entity(name, x, y, kind="matter", amount=25, atlas="rock"):
         "reserve.Yield": {"kind": kind, "amount": amount},
         # The ray of the Red vaporises it (nothing to gather).
         "beam2d.Heat": {"melts": ROCK_MELTS, "cool": 0.5, "prefab": "red_puff"},
-        # Made an alloy with the White, it shows its veins (the second cell of the rock).
+        # A natural alloy with the White shows its veins (the second cell of the rock).
         **({"bind.Bind": {"source": "attractor2d.Absorbable.mass",
                           "target": "sprite2d.Sprite.frame", "low": ALLOY_MASS - 1,
                           "high": ALLOY_MASS, "out_low": 0, "out_high": 1}}
@@ -9048,10 +9027,7 @@ def green_source():
                 "area_height": side * 0.6, "max": 40}}),
         grows("green_source_wide", "sprite2d.Sprite.width", GREEN_SIZE * 0.4, GREEN_SIZE),
         grows("green_source_tall", "sprite2d.Sprite.height", GREEN_SIZE * 0.4, GREEN_SIZE),
-        grows("green_source_worth", "reserve.Yield.amount", 6, GREEN_YIELD),
-        # What grows in it is bound to the White: no well can swallow it any more.
-        grows("green_source_alloy", "attractor2d.Absorbable.mass", ALLOY_RATE / GREEN_SOURCE_SHARE,
-              ALLOY_MASS)]
+        grows("green_source_worth", "reserve.Yield.amount", 6, GREEN_YIELD)]
 
 
 ANTI_GREEN_RADIUS = 70  # how wide the anti-biomass eats
@@ -10983,7 +10959,7 @@ TAGS += ["blue_sense", "blue_needle", "blue_needle_light", *[f"chest_{colour}" f
          "fragment_blue", "blue_name", "blue_line", "fall_dark",
          *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
          "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field",
-         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow", "green_growth_body", "bridge_0", "bridge_1", "ws_fall_dark", "ws_fall_0", "ws_fall_1", "ws_heart", "fragment_green", "ws_flash", "green_name", "green_line", "green_source", "green_source_bubble", "green_source_wide", "green_source_tall", "green_source_worth", "green_source_alloy", "barrier_alloy", "anti_green", "red", "red_aim", "red_beam", "red_tip", "yellow", "yellow_halo", "yellow_reach", "test_mechanism", "orange", "orange_time", "test_wall", "violet", "violet_shift", "plane", "violet_flash", "other_plane", "pink", "pink_linker", "pink_bond", "world_seed_name", "world_seed_hint", "world_seed", "to_world_seed", "ws_dark_out", "voyage_dark_in"]
+         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow", "green_growth_body", "bridge_0", "bridge_1", "ws_fall_dark", "ws_fall_0", "ws_fall_1", "ws_heart", "fragment_green", "ws_flash", "green_name", "green_line", "green_source", "green_source_bubble", "green_source_wide", "green_source_tall", "green_source_worth", "anti_green", "red", "red_aim", "red_beam", "red_tip", "yellow", "yellow_halo", "yellow_reach", "test_mechanism", "orange", "orange_time", "test_wall", "violet", "violet_shift", "plane", "violet_flash", "other_plane", "pink", "pink_linker", "pink_bond", "world_seed_name", "world_seed_hint", "world_seed", "to_world_seed", "ws_dark_out", "voyage_dark_in"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
