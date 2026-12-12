@@ -6,6 +6,7 @@
 #include "ge/mod/cellbody2d/cellbody2d.gen.hpp"
 #include "ge/mod/cellbody2d/cells.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
+#include "ge/mod/collision2d/shields.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/drawn.hpp"
@@ -967,8 +968,14 @@ void carve(ecs::World& world) {
             if (carver.radius <= 0.0F || world.has<transform2d::Disabled>(entity)) {
                 return;
             }
+            const std::vector<collision2d::Shield> shields =
+                collision2d::shields_of(world, carver.shields);
             for (const Target& target : targets) {
                 if ((target.layers & carver.layers) == 0U || target.entity == entity) {
+                    continue;
+                }
+                if (const auto* middle = world.get<transform2d::Position>(target.entity);
+                    middle != nullptr && collision2d::shielded(shields, middle->x, middle->y)) {
                     continue;
                 }
                 Grid& grid = all.of[target.entity.to_link()];

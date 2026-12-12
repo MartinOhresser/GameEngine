@@ -542,7 +542,7 @@ TEST_CASE("terrain2d: with smooth, a body walks up steps of cells as an even slo
     }
 }
 
-TEST_CASE("terrain2d: with a view, only what can be seen is painted, a few parts a frame") {
+TEST_CASE("terrain2d: with a view, only what can be seen is painted, one more part a frame") {
     auto renderer = std::make_shared<ge::app::RecordingRenderer>();
     ge::app::App app = game();
     app.world().insert_resource(ge::app::RenderBackend{renderer});
@@ -563,7 +563,8 @@ TEST_CASE("terrain2d: with a view, only what can be seen is painted, a few parts
     CHECK(renderer->images().size() == 2U);                   // not the far ones
     app.world().resource<ge::app::CameraView>()->x = 2000.0F; // looking further on
     app.run_frames(1);
-    CHECK(renderer->images().size() == 4U); // two more a frame
+    // The two parts it sees at once (never shown unpainted), and one more around them a frame.
+    CHECK(renderer->images().size() == 5U);
     app.run_frames(1);
     CHECK(renderer->images().size() == 6U); // ... until the view and around it are covered
 }
@@ -1153,4 +1154,31 @@ TEST_CASE("terrain2d: a terrain whose layer changes stops what its new layer sto
     app.run_frames(40);
     CHECK(app.world().resource<terrain2d::Cells>()->grids.begin()->second.layer == 4U);
     CHECK(app.world().get<transform2d::Position>(hero)->y > 200.0F); // fell through it
+}
+
+TEST_CASE("terrain2d: a digger does not carve what a shield covers") {
+    ge::app::App app = game();
+    const ge::ecs::Entity land = ground(app);
+    app.run_frames(1);
+    const std::uint32_t before = app.world().get<terrain2d::Terrain>(land)->solid_cells;
+    // A bubble on the layer 2 (a shield) over the ground where the digger is.
+    const ge::ecs::Entity bubble = app.world().spawn();
+    CHECK(app.world().insert(bubble, transform2d::Position{100.0F, 140.0F}));
+    collision2d::Shape disc;
+    disc.radius = 40.0F;
+    disc.on = true;
+    disc.layer = 2U;
+    CHECK(app.world().insert(bubble, disc));
+    const ge::ecs::Entity drill = app.world().spawn();
+    CHECK(app.world().insert(drill, transform2d::Position{100.0F, 140.0F}));
+    terrain2d::Digger digger{24.0F};
+    digger.shields = 2U;
+    CHECK(app.world().insert(drill, digger));
+    app.run_frames(3);
+    CHECK(app.world().get<terrain2d::Digger>(drill)->removed == 0U);
+    CHECK(app.world().get<terrain2d::Terrain>(land)->solid_cells == before);
+    // A digger that does not heed that layer carves; the shield gone, so does this one.
+    app.world().get<collision2d::Shape>(bubble)->on = false;
+    app.run_frames(1);
+    CHECK(app.world().get<terrain2d::Digger>(drill)->removed > 10U);
 }

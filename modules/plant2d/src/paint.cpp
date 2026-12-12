@@ -198,7 +198,14 @@ void cover(const Shape& shape, const Box& box, Canvas& canvas) {
         const int last_row = std::min(row_of(std::max(stroke.y0, stroke.y1) + reach), box.rows - 1);
         for (int row = first_row; row <= last_row; row += 1) {
             const float y = box.top + ((static_cast<float>(row) + 0.5F) * box.unit);
-            for (int column = first_column; column <= last_column; column += 1) {
+            // (Only where it comes within reach on this row.)
+            const auto [from, to] = row_span(stroke, y, reach);
+            if (from > to) {
+                continue;
+            }
+            const int row_first = std::max(first_column, column_of(from) - 1);
+            const int row_last = std::min(last_column, column_of(to) + 1);
+            for (int column = row_first; column <= row_last; column += 1) {
                 const float x = box.left + ((static_cast<float>(column) + 0.5F) * box.unit);
                 const float covered = coverage(stroke, x, y, box.unit);
                 if (covered <= 0.0F) {

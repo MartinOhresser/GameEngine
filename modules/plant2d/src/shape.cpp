@@ -5,7 +5,9 @@
 #include "ge/mod/plant2d/shape.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <limits>
 #include <cstdint>
 #include <numbers>
 #include <vector>
@@ -507,6 +509,47 @@ float coverage(const Stroke& stroke, float x, float y, float blur) noexcept {
         return 0.0F;
     }
     return std::clamp(((radius - std::sqrt(distance2)) / soft) + 0.5F, 0.0F, 1.0F);
+}
+
+std::pair<float, float> row_span(const Stroke& stroke, float y, float reach) noexcept {
+    // The points within reach of the segment: two discs at its ends and the band between them;
+    // the row meets each in a stretch (a convex whole: the smallest and largest x of the three).
+    float from = std::numeric_limits<float>::max();
+    float to = std::numeric_limits<float>::lowest();
+    const auto disc = [&](float cx, float cy) {
+        const float dy = y - cy;
+        if (std::abs(dy) <= reach) {
+            const float half = std::sqrt((reach * reach) - (dy * dy));
+            from = std::min(from, cx - half);
+            to = std::max(to, cx + half);
+        }
+    };
+    disc(stroke.x0, stroke.y0);
+    disc(stroke.x1, stroke.y1);
+    const float dx = stroke.x1 - stroke.x0;
+    const float dy = stroke.y1 - stroke.y0;
+    const float length = std::sqrt((dx * dx) + (dy * dy));
+    if (length > 0.0F) {
+        // The band's four corners, then where the row crosses its four sides.
+        const float nx = -dy / length * reach;
+        const float ny = dx / length * reach;
+        const std::array<std::pair<float, float>, 4> corners{
+            {{stroke.x0 + nx, stroke.y0 + ny},
+             {stroke.x1 + nx, stroke.y1 + ny},
+             {stroke.x1 - nx, stroke.y1 - ny},
+             {stroke.x0 - nx, stroke.y0 - ny}}};
+        for (std::size_t side = 0; side < corners.size(); side += 1U) {
+            const auto [ax, ay] = corners[side];
+            const auto [bx, by] = corners[(side + 1U) % corners.size()];
+            if ((y < std::min(ay, by)) || (y > std::max(ay, by))) {
+                continue;
+            }
+            const float x = ay == by ? ax : ax + ((bx - ax) * (y - ay) / (by - ay));
+            from = std::min({from, x, ay == by ? bx : x});
+            to = std::max({to, x, ay == by ? bx : x});
+        }
+    }
+    return {from, to};
 }
 
 } // namespace ge::mod::plant2d

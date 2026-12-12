@@ -1,8 +1,11 @@
 #pragma once
 
+#include "ge/ecs/world.hpp"
+
 #include "ge/mod/plant2d/plant2d.gen.hpp"
 
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 namespace ge::mod::plant2d {
@@ -70,5 +73,13 @@ struct Box {
 /// How much of a point (x, y) from the plant's foot a stroke covers, `blur` units soft at its
 /// edge: 1 inside, 0 away from it.
 [[nodiscard]] float coverage(const Stroke& stroke, float x, float y, float blur) noexcept;
+
+/// The stretch of the row at height y (from, to) that the stroke comes within reach of: the only
+/// places where its coverage may not be 0 (from > to: none).
+[[nodiscard]] std::pair<float, float> row_span(const Stroke& stroke, float y, float reach) noexcept;
+
+/// Whether pictures of plants are still being painted away from the frame (they are shown in a
+/// later frame once done).
+[[nodiscard]] bool painting(ecs::World& world);
 
 } // namespace ge::mod::plant2d

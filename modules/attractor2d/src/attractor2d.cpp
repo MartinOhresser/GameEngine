@@ -3,6 +3,7 @@
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/attractor2d/attractor2d.gen.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
+#include "ge/mod/collision2d/shields.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
 #include "ge/mod/reserve/stock.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -47,6 +48,7 @@ struct Well {
     float x = 0.0F;
     float y = 0.0F;
     Attractor* attractor = nullptr;
+    std::vector<collision2d::Shield> shields;
 };
 
 void pull_around(ecs::World& world, const Well& well, float tick) {
@@ -54,7 +56,8 @@ void pull_around(ecs::World& world, const Well& well, float tick) {
     world.each<transform2d::Velocity, const transform2d::Position, const collision2d::Collider>(
         [&](ecs::Entity entity, transform2d::Velocity& velocity, const transform2d::Position& at,
             const collision2d::Collider& collider) {
-            if (entity == well.entity || (collider.layer & well.attractor->pulls) == 0U) {
+            if (entity == well.entity || (collider.layer & well.attractor->pulls) == 0U ||
+                collision2d::shielded(well.shields, at.x, at.y)) {
                 return;
             }
             const float dx = well.x - at.x;
@@ -79,7 +82,8 @@ void swallow(ecs::World& world, const Well& well, std::set<std::uint64_t>& gone,
             const float dy = well.y - at.y;
             if (entity == well.entity || gone.contains(entity.to_link()) ||
                 absorbable.mass > attractor.radius ||
-                dx * dx + dy * dy > attractor.heart * attractor.heart) {
+                dx * dx + dy * dy > attractor.heart * attractor.heart ||
+                collision2d::shielded(well.shields, at.x, at.y)) {
                 return;
             }
             if (absorbable.toughness > 0.0F && absorbable.eaten < 1.0F) {
@@ -128,8 +132,11 @@ void pull(ecs::World& world) {
     std::vector<Well> wells;
     world.each<Attractor, const transform2d::Position>(
         [&](ecs::Entity entity, Attractor& attractor, const transform2d::Position& at) {
-            wells.push_back(Well{entity, at.x, at.y, &attractor});
+            wells.push_back(Well{entity, at.x, at.y, &attractor, {}});
         });
+    for (Well& well : wells) {
+        well.shields = collision2d::shields_of(world, well.attractor->shields);
+    }
     std::set<std::uint64_t> gone;
     for (const Well& well : wells) {
         Attractor& attractor = *well.attractor;

@@ -12,7 +12,9 @@
 #include "mini_test.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <thread>
 #include <cstdint>
 #include <memory>
 
@@ -139,6 +141,19 @@ TEST_CASE("plant2d: its sprite is sized to it, its foot on the Position; seed 0 
     CHECK(app.world().get<plant2d::Plant>(entity)->grown == 99U);
 }
 
+namespace {
+
+/// Runs frames, then more until the pictures being painted away from the frame are shown.
+void paint_frames(ge::app::App& app, std::uint32_t frames) {
+    app.run_frames(frames);
+    for (int wait = 0; wait < 5000 && plant2d::painting(app.world()); wait += 1) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        app.run_frames(1);
+    }
+}
+
+} // namespace
+
 TEST_CASE("plant2d: its picture is painted while the game runs and shown by its sprite") {
     auto renderer = std::make_shared<ge::app::RecordingRenderer>();
     ge::app::App app = game();
@@ -150,7 +165,7 @@ TEST_CASE("plant2d: its picture is painted while the game runs and shown by its 
     plant.pixels = 2.0F;
     plant.lean = 0.0F;
     const ge::ecs::Entity entity = plant_at(app, plant, 0.0F, 0.0F);
-    app.run_frames(2);
+    paint_frames(app, 2);
     CHECK(renderer->images().size() == 1U);
     const auto& picture = renderer->images().begin()->second;
     const auto* sprite = app.world().get<sprite2d::Sprite>(entity);
@@ -171,7 +186,7 @@ TEST_CASE("plant2d: its picture is painted while the game runs and shown by its 
     CHECK(shown);
     // Gone, its picture is forgotten.
     app.world().despawn(entity);
-    app.run_frames(1);
+    paint_frames(app, 1);
     CHECK(renderer->images().empty());
 }
 
@@ -187,7 +202,7 @@ TEST_CASE("plant2d: grey until its colours show, then painted again in them, ste
     plant.lean = 0.0F;
     plant.colour_steps = 2U;
     const ge::ecs::Entity entity = plant_at(app, plant, 0.0F, 0.0F);
-    app.run_frames(2);
+    paint_frames(app, 2);
     // How far from grey its most coloured pixel is.
     const auto colour = [&renderer]() {
         int most = 0;
@@ -202,24 +217,24 @@ TEST_CASE("plant2d: grey until its colours show, then painted again in them, ste
     CHECK(colour() == 0);
     // A little more colour, within a step: the same picture.
     app.world().get<plant2d::Plant>(entity)->wood_colour = 0.2F;
-    app.run_frames(1);
+    paint_frames(app, 1);
     CHECK(colour() == 0);
     // Half of it: painted again, coloured; all of it: more so.
     app.world().get<plant2d::Plant>(entity)->wood_colour = 0.5F;
-    app.run_frames(1);
+    paint_frames(app, 1);
     const int half = colour();
     CHECK(half > 0);
     app.world().get<plant2d::Plant>(entity)->wood_colour = 1.0F;
-    app.run_frames(1);
+    paint_frames(app, 1);
     CHECK(colour() > half);
     CHECK(renderer->images().size() == 1U);
     // Grey again; a Palette gives every plant its colours.
     app.world().get<plant2d::Plant>(entity)->wood_colour = 0.0F;
-    app.run_frames(1);
+    paint_frames(app, 1);
     CHECK(colour() == 0);
     const ge::ecs::Entity season = app.world().spawn();
     CHECK(app.world().insert(season, plant2d::Palette{1.0F, 1.0F, 1.0F}));
-    app.run_frames(1);
+    paint_frames(app, 1);
     CHECK(colour() > half);
 }
 

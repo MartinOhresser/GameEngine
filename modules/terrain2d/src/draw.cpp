@@ -41,10 +41,16 @@ struct Window {
     std::int64_t first_row = 0;
     std::int64_t last_row = 0;
     int budget = 0; ///< Pictures that may still be painted this frame; negative: no limit.
+    /// The parts actually in view (the window has one more all round): one never painted
+    /// there is painted whatever the budget, so that nothing seen is missing.
+    std::int64_t seen_first_column = 0;
+    std::int64_t seen_last_column = -1;
+    std::int64_t seen_first_row = 0;
+    std::int64_t seen_last_row = -1;
 };
 
 /// The most part pictures painted in one frame when the view is known.
-constexpr int paints_a_frame = 2;
+constexpr int paints_a_frame = 1;
 
 struct Drawn {
     std::int64_t columns = 0; ///< Parts across, and down.
@@ -525,7 +531,7 @@ void remake(app::Renderer& renderer, sprite2d::MadePictures& made, const Grid& g
     for (std::int64_t pr = window.first_row; pr <= window.last_row; pr += 1) {
         for (std::int64_t pc = window.first_column; pc <= window.last_column; pc += 1) {
             Part& part = drawn.parts[static_cast<std::size_t>(pr * drawn.columns + pc)];
-            if (part.revision == revision || window.budget == 0) {
+            if (part.revision == revision) {
                 continue;
             }
             const std::int64_t c0 = pc * part_cells;
@@ -533,12 +539,21 @@ void remake(app::Renderer& renderer, sprite2d::MadePictures& made, const Grid& g
             const std::int64_t below = tuft_rows(grid, look);
             std::vector<std::uint8_t> seen =
                 cells_seen(grid, c0, r0, above, below, static_cast<std::int64_t>(look.smooth));
-            part.revision = revision;
             if (part.image != 0 && seen == part.seen) {
+                part.revision = revision;
                 continue;
             }
-            window.budget -= window.budget > 0 ? 1 : 0;
+            // Only whole pictures count against the budget: a dug few cells are painted at once.
             const bool painted = part.image != 0 && !part.empty && part.seen.size() == seen.size();
+            const bool in_view = pc >= window.seen_first_column &&
+                                 pc <= window.seen_last_column && pr >= window.seen_first_row &&
+                                 pr <= window.seen_last_row;
+            const bool must = in_view && part.image == 0;
+            if (!painted && window.budget == 0 && !must) {
+                continue; // (the next frame)
+            }
+            part.revision = revision;
+            window.budget -= !painted && !must && window.budget > 0 ? 1 : 0;
             const PixelBox changed =
                 painted ? changed_box(part.seen, seen, above, below,
                                       static_cast<std::int64_t>(look.smooth), pixels, side)
@@ -878,6 +893,10 @@ Window window_of(const ecs::World& world, const Grid& grid, const Drawn& drawn) 
         std::min<std::int64_t>(part_at(view->x + half_w, grid.x) + 1, drawn.columns - 1);
     window.first_row = std::max<std::int64_t>(part_at(view->y - half_h, grid.y) - 1, 0);
     window.last_row = std::min<std::int64_t>(part_at(view->y + half_h, grid.y) + 1, drawn.rows - 1);
+    window.seen_first_column = part_at(view->x - half_w, grid.x);
+    window.seen_last_column = part_at(view->x + half_w, grid.x);
+    window.seen_first_row = part_at(view->y - half_h, grid.y);
+    window.seen_last_row = part_at(view->y + half_h, grid.y);
     window.budget = paints_a_frame;
     return window;
 }

@@ -32,13 +32,14 @@
     },
     {
       "name": "Carver",
-      "description": "Digs every tick the cells whose middle is within radius of the entity's Position, in every Body whose layers meet its layers, wherever the body is turned (transform2d.Rotation): a black hole, a harvest, a saw, an explosion. A transform2d.Disabled carver does not dig. The module writes the weight it dug this tick (last) and since it began (dug): another module turns it into something (a resource gathered, a score).",
+      "description": "Digs every tick the cells whose middle is within radius of the entity's Position, in every Body whose layers meet its layers, wherever the body is turned (transform2d.Rotation): a black hole, a harvest, a saw, an explosion. A transform2d.Disabled carver does not dig. The module writes the weight it dug this tick (last) and since it began (dug): another module turns it into something (a resource gathered, a score). A Body whose middle is inside a collision2d.Shape disc (on) whose layer meets shields is not dug: a shield keeps what it holds.",
       "replicable": true,
       "fields": [
         { "name": "radius", "type": "f32", "default": 0 },
         { "name": "layers", "type": "u32", "default": 4294967295, "ref_set": "layer" },
         { "name": "last", "type": "f32", "default": 0 },
-        { "name": "dug", "type": "f32", "default": 0 }
+        { "name": "dug", "type": "f32", "default": 0 },
+        { "name": "shields", "type": "u32", "default": 0, "ref_set": "layer" }
       ]
     }
   ],

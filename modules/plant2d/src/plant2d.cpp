@@ -29,6 +29,9 @@ cellbody2d::Grid cells_of(const Shape& shape, float cell, float hard) {
     grid.cells.assign(static_cast<std::size_t>(box.columns) * static_cast<std::size_t>(box.rows),
                       cellbody2d::Cell::empty);
     std::vector<std::pair<std::uint32_t, std::uint16_t>> members; // (cell, limb)
+    // The last limb noted in each cell (limb + 1; 0: none): the strokes of a limb overlap, and a
+    // cell is noted once for each limb that covers it in a row of strokes.
+    std::vector<std::uint32_t> noted(grid.cells.size(), 0U);
     const auto lay = [&](const Stroke& stroke, bool dense) {
         const float reach = (std::max(stroke.w0, stroke.w1) * 0.5F) + box.unit;
         const int first_column = std::max(
@@ -46,7 +49,16 @@ cellbody2d::Grid cells_of(const Shape& shape, float cell, float hard) {
             if (y > shape.depth) {
                 break; // (deeper than its roots go, nothing shows)
             }
-            for (int column = first_column; column <= last_column; column += 1) {
+            // (Only where it comes within reach on this row.)
+            const auto [from, to] = row_span(stroke, y, reach);
+            if (from > to) {
+                continue;
+            }
+            const int row_first = std::max(
+                first_column, static_cast<int>(std::floor((from - box.left) / box.unit)) - 1);
+            const int row_last = std::min(
+                last_column, static_cast<int>(std::floor((to - box.left) / box.unit)) + 1);
+            for (int column = row_first; column <= row_last; column += 1) {
                 const float x = box.left + ((static_cast<float>(column) + 0.5F) * box.unit);
                 if (coverage(stroke, x, y, box.unit) < 0.5F) {
                     continue;
@@ -56,7 +68,11 @@ cellbody2d::Grid cells_of(const Shape& shape, float cell, float hard) {
                 if (dense || at == cellbody2d::Cell::empty) {
                     at = dense ? cellbody2d::Cell::dense : cellbody2d::Cell::light;
                 }
-                members.emplace_back(static_cast<std::uint32_t>(index), stroke.limb);
+                std::uint32_t& last = noted[static_cast<std::size_t>(index)];
+                if (last != static_cast<std::uint32_t>(stroke.limb) + 1U) {
+                    last = static_cast<std::uint32_t>(stroke.limb) + 1U;
+                    members.emplace_back(static_cast<std::uint32_t>(index), stroke.limb);
+                }
             }
         }
     };
@@ -71,19 +87,30 @@ cellbody2d::Grid cells_of(const Shape& shape, float cell, float hard) {
         tie.w1 = std::max(tie.w1, box.unit * 1.5F);
         lay(tie, false);
     }
-    std::ranges::sort(members);
-    const auto [last, end] = std::ranges::unique(members);
-    members.erase(last, end);
+    // The limbs of each cell, in order and once each (a counting sort by cell, then each cell's
+    // few limbs sorted: as long as there are cells, not as long as a sort of every pair).
+    std::vector<std::uint32_t> start(grid.cells.size() + 1U, 0U);
+    for (const auto& [index, limb] : members) {
+        start[index + 1U] += 1U;
+    }
+    for (std::size_t i = 1; i < start.size(); i += 1U) {
+        start[i] += start[i - 1U];
+    }
+    std::vector<std::uint16_t> sorted(members.size(), 0U);
+    std::vector<std::uint32_t> filled(start.begin(), start.end() - 1);
+    for (const auto& [index, limb] : members) {
+        sorted[filled[index]] = limb;
+        filled[index] += 1U;
+    }
     grid.first.assign(grid.cells.size() + 1U, 0U);
-    for (const auto& [index, limb] : members) {
-        grid.first[index + 1U] += 1U;
-    }
-    for (std::size_t i = 1; i < grid.first.size(); i += 1U) {
-        grid.first[i] += grid.first[i - 1U];
-    }
     grid.members.reserve(members.size());
-    for (const auto& [index, limb] : members) {
-        grid.members.push_back(limb);
+    for (std::size_t at = 0; at < grid.cells.size(); at += 1U) {
+        const auto from = sorted.begin() + static_cast<std::ptrdiff_t>(start[at]);
+        const auto to = sorted.begin() + static_cast<std::ptrdiff_t>(start[at + 1U]);
+        std::sort(from, to);
+        const auto kept = std::unique(from, to);
+        grid.members.insert(grid.members.end(), from, kept);
+        grid.first[at + 1U] = static_cast<std::uint32_t>(grid.members.size());
     }
     grid.groups.reserve(shape.limbs.size());
     for (const Limb& limb : shape.limbs) {

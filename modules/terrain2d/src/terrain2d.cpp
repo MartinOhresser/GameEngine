@@ -1,6 +1,7 @@
 #include "ge/app/time.hpp"
 #include "ge/mod/collision2d/bounce.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
+#include "ge/mod/collision2d/shields.hpp"
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/terrain2d/cells.hpp"
 #include "ge/mod/terrain2d/terrain2d.gen.hpp"
@@ -937,17 +938,26 @@ void dig(ecs::World& world) {
             if (world.has<transform2d::Disabled>(entity)) {
                 return;
             }
+            const std::vector<collision2d::Shield> shields =
+                collision2d::shields_of(world, digger.shields);
             for (auto& [link, grid] : cells.grids) {
                 if ((grid.layer & digger.layers) == 0U) {
                     continue;
                 }
+                // What a shield covers is held hard while the digger carves around it.
+                for (const collision2d::Shield& shield : shields) {
+                    grid.shelter(shield.x, shield.y, shield.radius, true);
+                }
                 std::uint32_t carved = grid.carve(at.x, at.y, digger.radius);
+                auto* terrain = world.get<Terrain>(ecs::Entity::from_link(link));
+                if (carved > 0U && terrain != nullptr) {
+                    carved += grid.crumble(at.x, at.y, digger.radius, terrain->crumble);
+                }
+                for (const collision2d::Shield& shield : shields) {
+                    grid.shelter(shield.x, shield.y, shield.radius, false);
+                }
                 if (carved == 0U) {
                     continue;
-                }
-                auto* terrain = world.get<Terrain>(ecs::Entity::from_link(link));
-                if (terrain != nullptr) {
-                    carved += grid.crumble(at.x, at.y, digger.radius, terrain->crumble);
                 }
                 digger.last += carved;
                 if (terrain != nullptr) {

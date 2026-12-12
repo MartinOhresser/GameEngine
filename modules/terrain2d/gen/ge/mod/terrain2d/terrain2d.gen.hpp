@@ -209,18 +209,20 @@ struct Clearance {
     [[nodiscard]] friend bool operator==(const Clearance&, const Clearance&) = default;
 };
 
-/// Carves every tick the cells whose middle is within radius of the entity's Position, in every Terrain whose layer meets layers: a drill, an explosion, the mouth of something that eats the ground. A transform2d.Disabled digger does not dig. The module keeps removed, every cell it ever carved, and last, the cells it carved this tick: another module can turn them into something (a resource gathered, a score).
+/// Carves every tick the cells whose middle is within radius of the entity's Position, in every Terrain whose layer meets layers: a drill, an explosion, the mouth of something that eats the ground. A transform2d.Disabled digger does not dig. The module keeps removed, every cell it ever carved, and last, the cells it carved this tick: another module can turn them into something (a resource gathered, a score). Cells whose middle is inside a collision2d.Shape disc (on) whose layer meets shields are not carved: a shield keeps the ground it covers.
 struct Digger {
     float radius = 16.0F;
     std::uint32_t layers = 4294967295U;
     std::uint32_t removed = 0U;
     std::uint32_t last = 0U;
+    std::uint32_t shields = 0U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(radius);
         hasher.add(layers);
         hasher.add(removed);
         hasher.add(last);
+        hasher.add(shields);
     }
 
     [[nodiscard]] friend bool operator==(const Digger&, const Digger&) = default;

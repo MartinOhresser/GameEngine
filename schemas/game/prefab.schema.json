@@ -229,6 +229,11 @@
             },
             "pending": {
               "type": "number"
+            },
+            "shields": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -772,6 +777,11 @@
             },
             "dug": {
               "type": "number"
+            },
+            "shields": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -5383,6 +5393,11 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "shields": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -6897,6 +6912,11 @@
                   },
                   "pending": {
                     "type": "number"
+                  },
+                  "shields": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -7440,6 +7460,11 @@
                   },
                   "dug": {
                     "type": "number"
+                  },
+                  "shields": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -12048,6 +12073,11 @@
                     "maximum": 4294967295
                   },
                   "last": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "shields": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295

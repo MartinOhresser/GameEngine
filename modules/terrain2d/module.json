@@ -122,13 +122,14 @@
     },
     {
       "name": "Digger",
-      "description": "Carves every tick the cells whose middle is within radius of the entity's Position, in every Terrain whose layer meets layers: a drill, an explosion, the mouth of something that eats the ground. A transform2d.Disabled digger does not dig. The module keeps removed, every cell it ever carved, and last, the cells it carved this tick: another module can turn them into something (a resource gathered, a score).",
+      "description": "Carves every tick the cells whose middle is within radius of the entity's Position, in every Terrain whose layer meets layers: a drill, an explosion, the mouth of something that eats the ground. A transform2d.Disabled digger does not dig. The module keeps removed, every cell it ever carved, and last, the cells it carved this tick: another module can turn them into something (a resource gathered, a score). Cells whose middle is inside a collision2d.Shape disc (on) whose layer meets shields are not carved: a shield keeps the ground it covers.",
       "replicable": true,
       "fields": [
         { "name": "radius", "type": "f32", "default": 16 },
         { "name": "layers", "type": "u32", "default": 4294967295, "ref_set": "layer" },
         { "name": "removed", "type": "u32", "default": 0 },
-        { "name": "last", "type": "u32", "default": 0 }
+        { "name": "last", "type": "u32", "default": 0 },
+        { "name": "shields", "type": "u32", "default": 0, "ref_set": "layer" }
       ]
     },
     {
