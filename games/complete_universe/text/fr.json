@@ -145,6 +145,26 @@
     "world_seed.name": "La Graine-monde",
     "world_seed.hint": "Clic droit : le Vert. Faites pousser les graines des ponts.",
     "green.name": "LE VERT",
-    "green.line": "Croissance : la main verte fait pousser ce qu'elle touche."
+    "green.line": "Croissance : la main verte fait pousser ce qu'elle touche.",
+    "forge.name": "La Forge",
+    "forge.hint": "Clic droit : le Rouge. Vaporisez les sceaux ; la matière instable fait fondre la porte.",
+    "red.name": "LE ROUGE",
+    "red.line": "Laser : la main rouge détruit, et rebondit sur les barrières.",
+    "temple.name": "Le Temple éteint",
+    "temple.hint": "Votre main jaune éclaire. Réveillez les trois récepteurs.",
+    "yellow.name": "LE JAUNE",
+    "yellow.line": "Lumière : la main jaune éclaire et réveille les mécanismes anciens.",
+    "city.name": "La Cité figée",
+    "city.hint": "Clic droit : l'Orange. Le temps abat les vieux murs.",
+    "orange.name": "L'ORANGE",
+    "orange.line": "Temps : la main orange fait passer des heures en quelques secondes.",
+    "impossible.name": "L'Objet impossible",
+    "impossible.hint": "Clic droit : le Violet. Passez d'un plan à l'autre pour contourner les murs.",
+    "violet.name": "LE VIOLET",
+    "violet.line": "Plans : la main violette fait passer dans l'autre plan.",
+    "web.name": "La Toile",
+    "web.hint": "Clic droit : le Rose. Liez les deux nœuds d'un gouffre : un pont de lumière.",
+    "pink.name": "LE ROSE",
+    "pink.line": "Lien : la main rose relie deux choses."
   }
 }

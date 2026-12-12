@@ -1,0 +1,36 @@
+// The Frozen City (fiche Orange), from past its fallen tower (frozen_city_far). Two old walls
+// bar the street: the Orange makes hours pass on each, they crumble to dust. Then a street
+// fallen away, crossed on the pieces of buildings stopped in their fall; at the end of the
+// city, the Orange is his, and time takes the city again: the pieces fall, the camera shakes.
+{
+  "schema_version": 1,
+  "name": "city_falls",
+  "scene": "frozen_city_far",
+  "ticks": 1900,
+  "inputs": [
+    { "tick": 10, "action": "move_x", "value": 1 },
+    { "tick": 200, "action": "move_x", "value": 0 },
+    { "tick": 210, "action": "pointer_x", "value": 1100 },
+    { "tick": 210, "action": "pointer_y", "value": 500 },
+    { "tick": 220, "action": "hand_right", "value": 1 },
+    { "tick": 480, "action": "hand_right", "value": 0 },
+    { "tick": 500, "action": "move_x", "value": 1 },
+    { "tick": 700, "action": "move_x", "value": 0 },
+    { "tick": 710, "action": "hand_right", "value": 1 },
+    { "tick": 970, "action": "hand_right", "value": 0 },
+    { "tick": 980, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 199, "check": "hand_right.loadout.Slot.item == 6" },
+    { "at": 199, "check": "hero.transform2d.Position.x < 3150" },
+    { "at": 300, "check": "city_wall_0.spawner2d.Remains.age > 200000" },
+    { "at": 499, "check": "city_wall_0 gone" },
+    { "at": 699, "check": "hero.transform2d.Position.x < 3650" },
+    { "at": 969, "check": "city_wall_1 gone" },
+    { "at": 1250, "check": "hero.transform2d.Position.x > 4500" },
+    { "at": 1250, "check": "hero.transform2d.Position.y < 1600" },
+    { "at": 1599, "check": "city_frozen_4.transform2d.Position.y < 1700" },
+    { "at": 1800, "check": "city_frozen_4.transform2d.Position.y > 3000" },
+    "fragments.rules.Number.value == 67",
+  ],
+}

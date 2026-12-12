@@ -4220,6 +4220,25 @@
       }
     },
     {
+      "name": "pink",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "pink"
+        },
+        "checkpoint.Saved": {},
+        "reserve.Reserve": {
+          "kind": "pink",
+          "amount": 0,
+          "max": 100,
+          "drain": 0
+        }
+      }
+    },
+    {
       "name": "violet",
       "components": {
         "transform2d.Position": {
@@ -8445,15 +8464,14 @@
           "tag": "fragment_green"
         },
         "sprite2d.Sprite": {
-          "atlas": "glow",
+          "atlas": "gem",
           "width": 120,
           "height": 120,
           "layer": 16,
           "unlit": true,
-          "additive": true,
-          "red": 80,
-          "green": 190,
-          "blue": 110
+          "red": 120,
+          "green": 230,
+          "blue": 150
         },
         "follow2d.Follow": {
           "target": "hero",

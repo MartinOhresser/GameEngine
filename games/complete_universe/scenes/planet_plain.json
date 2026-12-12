@@ -7423,6 +7423,25 @@
       }
     },
     {
+      "name": "pink",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "pink"
+        },
+        "checkpoint.Saved": {},
+        "reserve.Reserve": {
+          "kind": "pink",
+          "amount": 0,
+          "max": 100,
+          "drain": 0
+        }
+      }
+    },
+    {
       "name": "violet",
       "components": {
         "transform2d.Position": {
@@ -12197,7 +12216,7 @@
           "action": "seek_black",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 320
+          "value": 326
         }
       }
     },
@@ -12208,7 +12227,7 @@
           "action": "seek_black",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 320
+          "value": 326
         }
       }
     },
@@ -12233,7 +12252,7 @@
           "action": "seek_white",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 321
+          "value": 327
         }
       }
     },
@@ -12244,7 +12263,7 @@
           "action": "seek_white",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 321
+          "value": 327
         }
       }
     },
@@ -12269,7 +12288,7 @@
           "action": "seek_blue",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 322
+          "value": 328
         }
       }
     },
@@ -12280,7 +12299,7 @@
           "action": "seek_blue",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 322
+          "value": 328
         }
       }
     },
@@ -12305,7 +12324,7 @@
           "action": "seek_green",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 323
+          "value": 329
         }
       }
     },
@@ -12316,7 +12335,7 @@
           "action": "seek_green",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 323
+          "value": 329
         }
       }
     },
@@ -12566,20 +12585,20 @@
         },
         "follow2d.Follow": {
           "target": "hero",
-          "offset_y": -18,
+          "offset_x": -13.5,
+          "offset_y": -16.5,
           "stiffness": 1,
           "turned": true
         },
         "sprite2d.Sprite": {
-          "atlas": "glow",
-          "width": 34,
-          "height": 34,
+          "atlas": "gem",
+          "width": 9,
+          "height": 9,
           "layer": 11,
           "unlit": true,
-          "additive": true,
           "alpha": 0,
-          "red": 90,
-          "green": 150,
+          "red": 110,
+          "green": 170,
           "blue": 255
         },
         "transform2d.Smooth": {
@@ -12597,11 +12616,317 @@
           "from": "fragments",
           "target": "sprite2d.Sprite.alpha",
           "onto": "chest_blue",
-          "low": 3,
-          "high": 7,
+          "mask": 4,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
-          "out_high": 230,
-          "power": 1
+          "out_high": 255
+        }
+      }
+    },
+    {
+      "name": "chest_green",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "chest_green"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": -9.0,
+          "offset_y": -15.0,
+          "stiffness": 1,
+          "turned": true
+        },
+        "sprite2d.Sprite": {
+          "atlas": "gem",
+          "width": 9,
+          "height": 9,
+          "layer": 11,
+          "unlit": true,
+          "alpha": 0,
+          "red": 120,
+          "green": 230,
+          "blue": 150
+        },
+        "transform2d.Smooth": {
+          "share": 0.3,
+          "most": 20,
+          "snap": 300
+        }
+      }
+    },
+    {
+      "name": "chest_green_shows",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "chest_green",
+          "mask": 8,
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255
+        }
+      }
+    },
+    {
+      "name": "chest_red",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "chest_red"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": -4.5,
+          "offset_y": -13.5,
+          "stiffness": 1,
+          "turned": true
+        },
+        "sprite2d.Sprite": {
+          "atlas": "gem",
+          "width": 9,
+          "height": 9,
+          "layer": 11,
+          "unlit": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 100,
+          "blue": 90
+        },
+        "transform2d.Smooth": {
+          "share": 0.3,
+          "most": 20,
+          "snap": 300
+        }
+      }
+    },
+    {
+      "name": "chest_red_shows",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "chest_red",
+          "mask": 16,
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255
+        }
+      }
+    },
+    {
+      "name": "chest_yellow",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "chest_yellow"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": 0.0,
+          "offset_y": -12.0,
+          "stiffness": 1,
+          "turned": true
+        },
+        "sprite2d.Sprite": {
+          "atlas": "gem",
+          "width": 9,
+          "height": 9,
+          "layer": 11,
+          "unlit": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 250,
+          "blue": 120
+        },
+        "transform2d.Smooth": {
+          "share": 0.3,
+          "most": 20,
+          "snap": 300
+        }
+      }
+    },
+    {
+      "name": "chest_yellow_shows",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "chest_yellow",
+          "mask": 32,
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255
+        }
+      }
+    },
+    {
+      "name": "chest_orange",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "chest_orange"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": 4.5,
+          "offset_y": -13.5,
+          "stiffness": 1,
+          "turned": true
+        },
+        "sprite2d.Sprite": {
+          "atlas": "gem",
+          "width": 9,
+          "height": 9,
+          "layer": 11,
+          "unlit": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 180,
+          "blue": 90
+        },
+        "transform2d.Smooth": {
+          "share": 0.3,
+          "most": 20,
+          "snap": 300
+        }
+      }
+    },
+    {
+      "name": "chest_orange_shows",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "chest_orange",
+          "mask": 64,
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255
+        }
+      }
+    },
+    {
+      "name": "chest_violet",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "chest_violet"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": 9.0,
+          "offset_y": -15.0,
+          "stiffness": 1,
+          "turned": true
+        },
+        "sprite2d.Sprite": {
+          "atlas": "gem",
+          "width": 9,
+          "height": 9,
+          "layer": 11,
+          "unlit": true,
+          "alpha": 0,
+          "red": 190,
+          "green": 130,
+          "blue": 250
+        },
+        "transform2d.Smooth": {
+          "share": 0.3,
+          "most": 20,
+          "snap": 300
+        }
+      }
+    },
+    {
+      "name": "chest_violet_shows",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "chest_violet",
+          "mask": 128,
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255
+        }
+      }
+    },
+    {
+      "name": "chest_pink",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "chest_pink"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": 13.5,
+          "offset_y": -16.5,
+          "stiffness": 1,
+          "turned": true
+        },
+        "sprite2d.Sprite": {
+          "atlas": "gem",
+          "width": 9,
+          "height": 9,
+          "layer": 11,
+          "unlit": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 170,
+          "blue": 230
+        },
+        "transform2d.Smooth": {
+          "share": 0.3,
+          "most": 20,
+          "snap": 300
+        }
+      }
+    },
+    {
+      "name": "chest_pink_shows",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "chest_pink",
+          "mask": 256,
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255
         }
       }
     },
@@ -13516,6 +13841,102 @@
         "rules.OnAction": {
           "action": "dev_colours",
           "source": "orange",
+          "field": "reserve.Reserve.amount",
+          "value": 100,
+          "add": true
+        }
+      }
+    },
+    {
+      "name": "pink_linker",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "pink_linker"
+        },
+        "transform2d.Disabled": {},
+        "loadout.Ability": {
+          "item": "pink",
+          "kind": "pink",
+          "per_use": 5
+        },
+        "aim2d.Aim": {
+          "from": "hero",
+          "range": 420
+        },
+        "tether2d.Linker": {
+          "tether": "pink_bond",
+          "layers": [
+            "rock",
+            "debris",
+            "sentinel",
+            "watcher"
+          ],
+          "reach": 70
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 90,
+          "height": 90,
+          "layer": 13,
+          "alpha": 150,
+          "additive": true,
+          "unlit": true,
+          "red": 240,
+          "green": 130,
+          "blue": 190
+        },
+        "sound.OnChange": {
+          "sound": "barrier_spawn",
+          "field": "tether2d.Linker.made",
+          "at": 0,
+          "volume": 0.8,
+          "pitch": 1.5
+        }
+      }
+    },
+    {
+      "name": "pink_bond",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "pink_bond"
+        },
+        "tether2d.Tether": {
+          "stiffness": 0.35,
+          "breaks": 400,
+          "atlas": "laser",
+          "thickness": 12,
+          "color": 4035100415,
+          "additive": true,
+          "layer": 14
+        },
+        "reserve.Drain": {
+          "kind": "pink",
+          "field": "tether2d.Tether.holds",
+          "per_unit": 0.5
+        },
+        "sound.OnChange": {
+          "sound": "blackhole_despawn",
+          "field": "tether2d.Tether.broken",
+          "at": 0,
+          "volume": 0.7,
+          "pitch": 1.4
+        }
+      }
+    },
+    {
+      "name": "dev_pink_given",
+      "components": {
+        "rules.OnAction": {
+          "action": "dev_colours",
+          "source": "pink",
           "field": "reserve.Reserve.amount",
           "value": 100,
           "add": true

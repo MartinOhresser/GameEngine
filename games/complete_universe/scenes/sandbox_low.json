@@ -619,7 +619,9 @@
           ]
         },
         "collision2d.Body": {},
-        "collision2d.Blocked": {},
+        "collision2d.Blocked": {
+          "below": true
+        },
         "gravity2d.Gravity": {
           "y": 1800,
           "terminal_speed": 1100
@@ -674,7 +676,9 @@
           ]
         },
         "collision2d.Body": {},
-        "collision2d.Blocked": {},
+        "collision2d.Blocked": {
+          "below": true
+        },
         "gravity2d.Gravity": {
           "y": 1800,
           "terminal_speed": 1100
@@ -8018,6 +8022,25 @@
         "checkpoint.Saved": {},
         "reserve.Reserve": {
           "kind": "green",
+          "amount": 0,
+          "max": 100,
+          "drain": 0
+        }
+      }
+    },
+    {
+      "name": "pink",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "pink"
+        },
+        "checkpoint.Saved": {},
+        "reserve.Reserve": {
+          "kind": "pink",
           "amount": 0,
           "max": 100,
           "drain": 0

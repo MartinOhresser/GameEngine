@@ -8112,6 +8112,25 @@
       }
     },
     {
+      "name": "pink",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "pink"
+        },
+        "checkpoint.Saved": {},
+        "reserve.Reserve": {
+          "kind": "pink",
+          "amount": 0,
+          "max": 100,
+          "drain": 0
+        }
+      }
+    },
+    {
       "name": "violet",
       "components": {
         "transform2d.Position": {

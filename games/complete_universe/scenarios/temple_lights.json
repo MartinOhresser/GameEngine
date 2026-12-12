@@ -1,0 +1,26 @@
+// The Extinguished Temple (fiche Jaune). Black: only the light of his yellow hand shows the
+// nave. Before each of its three doors, a dead mechanism: his light wakes it and the door rises
+// into the ceiling. All three awake, the temple lights up (lamps one after the other, the warm
+// light of the nave, the camera far back), and its sanctuary opens: the Yellow is his.
+{
+  "schema_version": 1,
+  "name": "temple_lights",
+  "scene": "temple",
+  "ticks": 2000,
+  "inputs": [
+    { "tick": 300, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 299, "check": "hand_right.loadout.Slot.item == 5" },
+    { "at": 400, "check": "yellow_halo.light2d.Light.radius > 500" },
+    { "at": 400, "check": "temple_awake.rules.Number.value == 0" },
+    { "at": 400, "check": "camera.light2d.Ambient.red < 10" },
+    { "at": 900, "check": "temple_awake.rules.Number.value == 2" },
+    { "at": 900, "check": "temple_door_0.transform2d.Position.y < 1000" },
+    { "at": 1300, "check": "temple_awake.rules.Number.value == 3" },
+    { "at": 1700, "check": "camera.light2d.Ambient.red > 60" },
+    { "at": 1700, "check": "temple_lamp_0.light2d.Light.radius > 600" },
+    { "at": 1700, "check": "fragments.rules.Number.value == 3" },
+    "fragments.rules.Number.value == 35",
+  ],
+}
