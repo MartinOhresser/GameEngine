@@ -51,7 +51,38 @@ struct Drawn {
     std::int64_t rows = 0;
     std::vector<Part> parts;
     std::int64_t slid = 0; ///< The Grid's slid its parts were laid out for.
+    std::uint64_t colours = 0; ///< The Look's colours its parts were painted in.
+    bool coloured = false;     ///< Whether colours is known yet.
 };
+
+/// The colours of a Look, as one number: when they change, the pictures are painted again.
+std::uint64_t colours_of(const Look& look) {
+    const auto pack = [](std::uint32_t r, std::uint32_t g, std::uint32_t b) {
+        const auto byte = [](std::uint32_t value) {
+            return static_cast<std::uint64_t>(std::min(value, 255U));
+        };
+        return (byte(r) << 16U) | (byte(g) << 8U) | byte(b);
+    };
+    return (pack(look.red, look.green, look.blue) << 24U) |
+           pack(look.top_red, look.top_green, look.top_blue);
+}
+
+/// A Look whose colours changed (a ground that freezes, burns, or takes its colours back): every
+/// picture of it is painted again, at once.
+void repaint_if_recoloured(Drawn& drawn, const Look& look, Window& window) {
+    const std::uint64_t colours = colours_of(look);
+    if (!drawn.coloured || colours == drawn.colours) {
+        drawn.colours = colours; // (the first time: painted as usual, a few a frame)
+        drawn.coloured = true;
+        return;
+    }
+    drawn.colours = colours;
+    for (Part& part : drawn.parts) {
+        part.revision = 0xFFFFFFFFU;
+        part.seen.clear();
+    }
+    window.budget = -1;
+}
 
 /// The pictures of every terrain, by the link of its entity. Presentation: not hashed.
 struct Pictures {
@@ -873,6 +904,7 @@ void draw(ecs::World& world) {
             size_parts(drawn, grid->second);
             follow_slide(drawn, grid->second);
             Window window = window_of(world, grid->second, drawn);
+            repaint_if_recoloured(drawn, look, window);
             remake(renderer, made, grid->second, look, drawn, terrain.revision, window);
             if (!world.has<transform2d::Hidden>(entity)) {
                 put_parts(draws, grid->second, drawn, look.layer, look.pixels, look.unlit);

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "name": "mechanism",
   "image": "mechanism.png",
-  "cell_width": 384,
+  "cell_width": 192,
   "cell_height": 192,
   "filter": "linear"
 }

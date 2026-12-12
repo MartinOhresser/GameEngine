@@ -236,6 +236,7 @@
       "ws_falls_back_0",
       "ws_falls_back_1",
       "test_mechanism_wakes",
+      "violet_crosses",
       "to_planet_plain",
       "to_planet_caverns",
       "to_planet_highlands",
@@ -286,7 +287,8 @@
       "watcher",
       "sentinel",
       "hole",
-      "old"
+      "old",
+      "ghost"
     ],
     "tag": [
       "front",
@@ -692,6 +694,11 @@
       "orange",
       "orange_time",
       "test_wall",
+      "violet",
+      "violet_shift",
+      "plane",
+      "violet_flash",
+      "other_plane",
       "world_seed_name",
       "world_seed_hint",
       "world_seed",
@@ -765,7 +772,8 @@
       "shard",
       "red",
       "yellow",
-      "orange"
+      "orange",
+      "violet"
     ],
     "point": [
       "hand_white",
@@ -1225,7 +1233,8 @@
     "scenes/sandbox_green.json",
     "scenes/sandbox_red.json",
     "scenes/sandbox_yellow.json",
-    "scenes/sandbox_orange.json"
+    "scenes/sandbox_orange.json",
+    "scenes/sandbox_violet.json"
   ],
   "scenarios": [
     "scenarios/walks.json",
@@ -1284,6 +1293,7 @@
     "scenarios/red_laser.json",
     "scenarios/yellow_light.json",
     "scenarios/orange_wears.json",
+    "scenarios/violet_crosses.json",
     "scenarios/world_seed_crosses.json",
     "scenarios/world_seed_fragment.json",
     "scenarios/world_seed_calls.json",

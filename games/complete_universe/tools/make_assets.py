@@ -4462,6 +4462,10 @@ def reserves(matter=100, carbon=100, floor=0):
     made.append(entity("green", 0, 0, {
         "tag.Tag": {"tag": "green"}, "checkpoint.Saved": {},
         "reserve.Reserve": {"kind": "green", "amount": 0, "max": 100, "drain": 0}}))
+    # Exotic matter (the Violet): it does not wear away.
+    made.append(entity("violet", 0, 0, {
+        "tag.Tag": {"tag": "violet"}, "checkpoint.Saved": {},
+        "reserve.Reserve": {"kind": "violet", "amount": 0, "max": 100, "drain": 0}}))
     # Chronocrystals (the Orange): they do not wear away.
     made.append(entity("orange", 0, 0, {
         "tag.Tag": {"tag": "orange"}, "checkpoint.Saved": {},
@@ -7921,30 +7925,42 @@ def laser_picture():
 
 
 def unstable_picture():
-    """Unstable matter (fiche Rouge): a cracked dark stone, a red heat glowing in its cracks."""
+    """Unstable matter (fiche Rouge): a dark, lumpy stone, lit from above, three or four short
+    cracks in it glowing red-hot, brighter where they meet; a red heat seeps at its rim."""
     n = 96
     y, x = np.mgrid[0:n, 0:n].astype(np.float64)
     rng = np.random.default_rng(41)
     nx, ny = (x - n / 2 + 0.5) / (n / 2), (y - n / 2 + 0.5) / (n / 2)
     angle = np.arctan2(ny, nx)
-    edge = 0.78 + 0.08 * np.sin(angle * 5 + 1.3) + 0.05 * np.sin(angle * 9 + 0.4)
-    r = np.hypot(nx, ny)
+    edge = 0.82 + 0.07 * np.sin(angle * 5 + 1.3) + 0.04 * np.sin(angle * 11 + 0.4)
+    r = np.hypot(nx, ny * 1.15)
     mask = np.clip((edge - r) * n * 0.25, 0, 1)
     cracks = np.zeros((n, n))
-    for _ in range(7):
+    start = np.array([rng.uniform(-0.15, 0.15), rng.uniform(-0.1, 0.2)])
+    for _ in range(4):
         a = rng.uniform(0, 2 * math.pi)
-        d = np.abs(np.sin(angle - a)) * r
-        cracks = np.maximum(cracks, np.exp(-(d / 0.035) ** 2) * (r < edge * 0.95))
-    cracks = np.maximum(cracks, np.exp(-(r / 0.25) ** 2) * 0.8)
-    shade = 0.6 + 0.4 * np.clip(-(nx + ny) * 0.6 + 0.5, 0, 1)
-    rgb = np.dstack([40 * shade + 215 * cracks, 30 * shade + 80 * cracks ** 2,
-                     30 * shade + 40 * cracks ** 3])
+        end = start + 0.7 * np.array([math.cos(a), math.sin(a)])
+        seg = end - start
+        t = np.clip(((nx - start[0]) * seg[0] + (ny - start[1]) * seg[1]) / (seg @ seg), 0, 1)
+        wobble = 0.03 * np.sin(t * 17 + a * 3)
+        d = np.hypot(nx - start[0] - t * seg[0], ny - start[1] - t * seg[1]) + wobble * 0
+        cracks = np.maximum(cracks, np.exp(-(d / (0.035 * (1.2 - t))) ** 2) * (1 - 0.6 * t))
+    heart = np.exp(-(np.hypot(nx - start[0], ny - start[1]) / 0.18) ** 2)
+    lit = np.clip(0.55 - 0.55 * ny - 0.25 * nx, 0, 1)
+    grain = rng.random((n, n)) * 0.08
+    shade = 0.35 + 0.5 * lit + grain
+    rim = np.clip((r - edge + 0.12) / 0.12, 0, 1) * mask * 0.45
+    hot = np.clip(cracks + heart * 0.7 + rim, 0, 1)
+    rgb = np.dstack([92 * shade + 255 * hot, 80 * shade + 120 * hot ** 1.5,
+                     74 * shade + 60 * hot ** 3])
     return to_image(np.clip(rgb, 0, 255), mask)
 
 
 NEW_ART = {"laser": laser_picture, "unstable": unstable_picture,
            "mechanism": lambda: mechanism_picture(), "clock": lambda: clock_picture(),
            "old_wall": lambda: old_wall_picture()}
+# The atlases of NEW_ART made of several cells (the others are one picture).
+NEW_ART_CELLS = {"mechanism": (192, 192), "old_wall": (96, 352)}
 
 
 def unstable_entity(name, x, y, amount=10):
@@ -8267,31 +8283,44 @@ def clock_picture():
 
 
 def old_wall_picture():
-    """A wall of old stone at four ages: whole, cracked, crumbling, about to fall."""
+    """A wall of old stone at four ages: whole, cracked, crumbling, about to fall. Its cracks are
+    short, broken and branching (random walks); its edges are bitten more and more."""
+    from PIL import ImageDraw
     w, h = 96, 352
     rng = np.random.default_rng(23)
     y, x = np.mgrid[0:h, 0:w].astype(np.float64)
     rows = (y // 32).astype(int)
     shift = (rows % 2) * 24
-    joints = ((np.abs(((x + shift) % 48) - 0) < 2) | (np.abs((y % 32) - 0) < 2)).astype(float)
-    grain = rng.random((h, w)) * 0.12
+    joints = ((((x + shift) % 48) < 2) | ((y % 32) < 2)).astype(float)
+    grain = rng.random((h, w)) * 0.1
+    stains = blur(rng.random((h, w)), 6) * 0.35
     frames = []
+    crack_layer = Image.new("L", (w, h), 0)
+    draw = ImageDraw.Draw(crack_layer)
+    bites = np.zeros((h, w))
     for age in range(4):
-        cracks = np.zeros((h, w))
-        for _ in range(age * 6):
-            cx, cy = rng.uniform(0, w), rng.uniform(0, h)
-            ang = rng.uniform(0, math.pi)
-            d = np.abs((x - cx) * math.sin(ang) - (y - cy) * math.cos(ang))
-            near = np.hypot(x - cx, y - cy) < rng.uniform(30, 90)
-            cracks = np.maximum(cracks, np.exp(-(d / 1.6) ** 2) * near)
-        bite = np.zeros((h, w))
-        for _ in range(age * 5):
-            cx, cy = rng.choice([rng.uniform(-8, 10), rng.uniform(w - 10, w + 8)]), rng.uniform(0, h)
-            bite = np.maximum(bite, (np.hypot(x - cx, y - cy) < rng.uniform(8, 20)).astype(float))
-        shade = (0.72 - 0.08 * age) - joints * 0.25 - cracks * 0.45 + grain
-        alpha = np.clip(1 - bite, 0, 1)
-        rgb = np.dstack([150 * shade, 138 * shade, 120 * shade])
-        frames.append(to_image(np.clip(rgb, 0, 255), alpha))
+        for _ in range(age * 5):  # the cracks of this age, kept for the older ones
+            px, py = rng.uniform(4, w - 4), rng.uniform(4, h - 4)
+            heading = rng.uniform(0, 2 * math.pi)
+            for _ in range(int(rng.integers(4, 9))):
+                heading += rng.uniform(-0.9, 0.9)
+                step = rng.uniform(5, 12)
+                nx_, ny_ = px + step * math.cos(heading), py + step * math.sin(heading)
+                draw.line([(px, py), (nx_, ny_)], fill=255, width=2)
+                if rng.random() < 0.25:  # a branch
+                    b = heading + rng.choice([-1, 1]) * rng.uniform(0.6, 1.2)
+                    draw.line([(nx_, ny_), (nx_ + 7 * math.cos(b), ny_ + 7 * math.sin(b))],
+                              fill=200, width=1)
+                px, py = nx_, ny_
+        for _ in range(age * 4):  # bites at its edges
+            cx = rng.choice([rng.uniform(-6, 8), rng.uniform(w - 8, w + 6)])
+            cy = rng.uniform(0, h)
+            bites = np.maximum(bites, (np.hypot((x - cx) * 1.3, y - cy) <
+                                       rng.uniform(6, 16)).astype(float))
+        cracks = np.asarray(crack_layer, dtype=np.float64) / 255.0
+        shade = (0.74 - 0.07 * age) - joints * 0.22 - cracks * 0.5 - stains * (age / 3) + grain
+        rgb = np.dstack([152 * shade, 140 * shade, 122 * shade])
+        frames.append(to_image(np.clip(rgb, 0, 255), np.clip(1 - bites, 0, 1)))
     return sheet_of(frames, 4, w, h)
 
 
@@ -8299,6 +8328,92 @@ def sandbox_orange():
     """The test ground of the Orange (its fragment saved): an old wall stands in his way."""
     return sandbox_scene() + fragments_holder() + colours_unlocked() + orange_power() + [
         old_wall("test_wall", 700, GROUND_Y - 110)]
+
+
+VIOLET = POWER_COLOURS["violet"]
+VIOLET_COST = 10  # exotic matter a crossing (fiche Violet: "à chaque passage")
+GHOST_LOOK = {"red": 22, "green": 14, "blue": 34, "top_red": 120, "top_green": 92,
+              "top_blue": 160}  # the other plane, seen through: violet, dim
+PLANE_LOOK = {"red": 12, "green": 12, "blue": 14, "top_red": 176, "top_green": 180,
+              "top_blue": 190}  # the plane he is in (the ground's own look)
+
+
+def layer_bit(name):
+    return 1 << LAYER_NAMES.index(name)
+
+
+def violet_power():
+    """The Violet (fiche Violet, Portails et dimensions): used, he passes at once into the other
+    plane of the planet (each has two), with a flash of violet. It makes no portal: without one
+    (Blanc + Violet), there is no way back. It costs exotic matter at each crossing. The planes
+    are two grounds in the same place: the one he is in is the ground ("ground"), the other a
+    ghost nothing touches ("ghost"), drawn dim and violet behind it, and they swap (terrain2d's
+    layer may change). Its hands hold it once its fragment is his (F11 gives it)."""
+    return [
+        entity("violet_shift", 0, 0, {
+            "tag.Tag": {"tag": "violet_shift"},
+            "transform2d.Disabled": {},
+            "loadout.Ability": {"item": "violet", "kind": "violet", "per_use": VIOLET_COST},
+            "rules.Watch": {"own": True, "field": "loadout.Ability.active", "min": 1,
+                            "action": "violet_crosses"}}),
+        # Which plane he is in (0: the first; 1: the other). Without a portal, he stays there.
+        entity("plane", 0, 0, {"tag.Tag": {"tag": "plane"}, "rules.Number": {},
+                               "checkpoint.Saved": {}}),
+        on("violet_into_other", "violet_crosses", "plane", "rules.Number.value", 1),
+        # The crossing: a flash of violet over everything, a reversed echo.
+        cover("violet_flash", 0, VIOLET),
+        track("violet_flashes", "violet_flash", "sprite2d.Sprite.alpha",
+              [(0, 200), (30, 0)], start="violet_crosses", let_go=True),
+        entity("violet_sound", 0, 0, {"sound.Sound": {"sound": "swoosh",
+                                                      "action": "violet_crosses",
+                                                      "volume": 0.9, "pitch": 0.6}}),
+        # (A test: F11 gives exotic matter too.)
+        on("dev_violet_given", "dev_colours", "violet", "reserve.Reserve.amount", 100,
+           add=True)]
+
+
+def two_planes(first, other):
+    """Two grounds in one place, the planes of a planet (fiche Violet): first is the plane he is
+    in, other the ghost of the other one; as the plane changes they swap their layers (what
+    stops him), their looks and their depth."""
+    made = []
+    for name, start, end in ((first, "ground", "ghost"), (other, "ghost", "ground")):
+        made.append({"name": f"{name}_is", "components": {"bind.Bind": {
+            "source": "rules.Number.value", "from": "plane", "target": "terrain2d.Terrain.layer",
+            "onto": name, "low": 0, "high": 1, "out_low": layer_bit(start),
+            "out_high": layer_bit(end)}}})
+        looks = (PLANE_LOOK, GHOST_LOOK) if start == "ground" else (GHOST_LOOK, PLANE_LOOK)
+        depths = ((LAYERS["ground"], LAYERS["near"] + 10) if start == "ground"
+                  else (LAYERS["near"] + 10, LAYERS["ground"]))
+        made.append({"name": f"{name}_depth", "components": {"bind.Bind": {
+            "source": "rules.Number.value", "from": "plane", "target": "terrain2d.Look.layer",
+            "onto": name, "low": 0, "high": 1, "out_low": depths[0], "out_high": depths[1]}}})
+        for field in ("red", "green", "blue", "top_red", "top_green", "top_blue"):
+            made.append({"name": f"{name}_{field}", "components": {"bind.Bind": {
+                "source": "rules.Number.value", "from": "plane",
+                "target": f"terrain2d.Look.{field}", "onto": name, "low": 0, "high": 1,
+                "out_low": looks[0][field], "out_high": looks[1][field]}}})
+    return made
+
+
+def sandbox_violet():
+    """The test ground of the Violet (its fragment saved): two planes; in the first, a high wall
+    of rock bars his way; in the other there is none."""
+    made = sandbox_scene() + fragments_holder() + colours_unlocked() + violet_power()
+    for one in made:
+        if one.get("name") == "ground":
+            one["components"]["tag.Tag"] = {"tag": "ground"}
+    other = terrain_entity("other_plane", 0, 0, SANDBOX_W, GROUND_Y + 200, GROUND_Y)
+    other["components"]["tag.Tag"] = {"tag": "other_plane"}
+    other["components"]["terrain2d.Terrain"]["layer"] = ["ghost"]
+    other["components"]["terrain2d.Look"].update(GHOST_LOOK)
+    other["components"]["terrain2d.Look"]["layer"] = LAYERS["near"] + 10
+    # (The sandbox's pit is in both: the same planet.)
+    pit = shape("other_pit", 232, GROUND_Y + 80, 64, 160, False)
+    pit["components"]["terrain2d.Shape"]["layers"] = ["ghost"]
+    wall = shape("plane_wall", 640, GROUND_Y - 200, 60, 400, True)
+    wall["components"]["terrain2d.Shape"]["layers"] = ["ground"]
+    return made + [other, pit, wall] + two_planes("ground", "other_plane")
 
 
 GREEN_SOURCE_SHARE = 0.4  # the source makes things grow this much slower than the hand
@@ -9067,7 +9182,7 @@ def world_seed_door():
 
 LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
                "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher", "sentinel",
-               "hole", "old"]
+               "hole", "old", "ghost"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -9298,14 +9413,14 @@ ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "be
 # The Blue, its Observatory and its fragment.
 ACTIONS += ["colours_open", "seek_black", "seek_white", "seek_blue", "seek_green", "perceives",
             "shards_found", "fragment_taken", "blue_owned", "observatory_nears",
-            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours", "panorama_on", "panorama_off", "analysis_ping", "dev_world_seed", "world_seed_nears", "green_taken", "green_owned", "ws_falls_back_0", "ws_falls_back_1", "test_mechanism_wakes"]
+            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours", "panorama_on", "panorama_off", "analysis_ping", "dev_world_seed", "world_seed_nears", "green_taken", "green_owned", "ws_falls_back_0", "ws_falls_back_1", "test_mechanism_wakes", "violet_crosses"]
 TAGS += ["blue_sense", "blue_needle", "blue_needle_light", "chest_blue", *SEEK_TAGS,
          "sight", *[f"phantom_{index}" for index in range(len(OBS_PLATFORMS))], "shards",
          *[f"shard_mark_{index}" for index in range(len(OBS_SHARDS))], "heart",
          "fragment_blue", "blue_name", "blue_line", "fall_dark",
          *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
          "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field",
-         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow", "green_growth_body", "bridge_0", "bridge_1", "ws_fall_dark", "ws_fall_0", "ws_fall_1", "ws_heart", "fragment_green", "ws_flash", "green_name", "green_line", "green_source", "green_source_bubble", "green_source_wide", "green_source_tall", "green_source_worth", "anti_green", "red", "red_aim", "red_beam", "red_tip", "yellow", "yellow_halo", "yellow_reach", "test_mechanism", "orange", "orange_time", "test_wall", "world_seed_name", "world_seed_hint", "world_seed", "to_world_seed"]
+         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow", "green_growth_body", "bridge_0", "bridge_1", "ws_fall_dark", "ws_fall_0", "ws_fall_1", "ws_heart", "fragment_green", "ws_flash", "green_name", "green_line", "green_source", "green_source_bubble", "green_source_wide", "green_source_tall", "green_source_worth", "anti_green", "red", "red_aim", "red_beam", "red_tip", "yellow", "yellow_halo", "yellow_reach", "test_mechanism", "orange", "orange_time", "test_wall", "violet", "violet_shift", "plane", "violet_flash", "other_plane", "world_seed_name", "world_seed_hint", "world_seed", "to_world_seed"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -9322,7 +9437,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -10248,7 +10363,7 @@ PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
                 "observatory_heart", "world_seed", "world_seed_far"] +
                PLANET_SCENES +
-               ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green", "sandbox_red", "sandbox_yellow", "sandbox_orange"])
+               ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green", "sandbox_red", "sandbox_yellow", "sandbox_orange", "sandbox_violet"])
 
 
 def write_manifest():
@@ -10271,7 +10386,7 @@ def write_manifest():
             "action": ACTIONS,
             "layer": LAYER_NAMES,
             "tag": TAGS,
-            "resource": ["matter", "carbon", "blue", "green", "shard", "red", "yellow", "orange"],
+            "resource": ["matter", "carbon", "blue", "green", "shard", "red", "yellow", "orange", "violet"],
             "point": ["hand_white", "hand_black"],
             "phase": STEPS,
             "ability": POWERS,
@@ -10623,6 +10738,7 @@ def write_scenes():
     write_scene("sandbox_red", sandbox_red())
     write_scene("sandbox_yellow", sandbox_yellow())
     write_scene("sandbox_orange", sandbox_orange())
+    write_scene("sandbox_violet", sandbox_violet())
     write_scene("tutorial", tutorial() + fragments_holder() + dev_jumps())
     write_scene("space", space() + dev_jumps())
     write_scene("voyage", space(first=False) + dev_jumps())
@@ -10644,7 +10760,7 @@ def write_scenes():
 
 def write_new_art():
     for name, make in sorted(NEW_ART.items()):
-        save(make(), name)
+        save(make(), name, cell=NEW_ART_CELLS.get(name))
 
 
 def write_pictures():

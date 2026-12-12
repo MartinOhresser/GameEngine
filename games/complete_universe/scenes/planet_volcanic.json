@@ -7336,6 +7336,25 @@
       }
     },
     {
+      "name": "violet",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "violet"
+        },
+        "checkpoint.Saved": {},
+        "reserve.Reserve": {
+          "kind": "violet",
+          "amount": 0,
+          "max": 100,
+          "drain": 0
+        }
+      }
+    },
+    {
       "name": "orange",
       "components": {
         "transform2d.Position": {
