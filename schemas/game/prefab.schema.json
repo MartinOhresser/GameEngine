@@ -290,6 +290,135 @@
           },
           "additionalProperties": false
         },
+        "beam2d.Beam": {
+          "type": "object",
+          "properties": {
+            "toward": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "angle": {
+              "type": "number"
+            },
+            "range": {
+              "type": "number"
+            },
+            "bounces": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "mirrors": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "voids": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "stops": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "ground": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "heat": {
+              "type": "number"
+            },
+            "atlas": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "frame": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "thickness": {
+              "type": "number"
+            },
+            "color": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "additive": {
+              "type": "boolean"
+            },
+            "flare": {
+              "type": "number"
+            },
+            "end_x": {
+              "type": "number"
+            },
+            "end_y": {
+              "type": "number"
+            },
+            "length": {
+              "type": "number"
+            },
+            "bounced": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "hit": {
+              "type": "boolean"
+            },
+            "vanished": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "beam2d.Heat": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "number"
+            },
+            "melts": {
+              "type": "number"
+            },
+            "cool": {
+              "type": "number"
+            },
+            "prefab": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "beam2d.Blast": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "type": "number"
+            },
+            "heat": {
+              "type": "number"
+            },
+            "done": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "bind.Bind": {
           "type": "object",
           "properties": {
@@ -5342,6 +5471,102 @@
           },
           "additionalProperties": false
         },
+        "tether2d.Tether": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "b": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "length": {
+              "type": "number"
+            },
+            "stiffness": {
+              "type": "number"
+            },
+            "breaks": {
+              "type": "number"
+            },
+            "holds": {
+              "type": "boolean"
+            },
+            "distance": {
+              "type": "number"
+            },
+            "broken": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "atlas": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "frame": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "thickness": {
+              "type": "number"
+            },
+            "color": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "additive": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "tether2d.Linker": {
+          "type": "object",
+          "properties": {
+            "tether": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "layers": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "reach": {
+              "type": "number"
+            },
+            "picked": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "first": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "made": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "was_on": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "text2d.Text": {
           "type": "object",
           "properties": {
@@ -6729,6 +6954,135 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "beam2d.Beam": {
+                "type": "object",
+                "properties": {
+                  "toward": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "angle": {
+                    "type": "number"
+                  },
+                  "range": {
+                    "type": "number"
+                  },
+                  "bounces": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "mirrors": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "voids": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "stops": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "ground": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "heat": {
+                    "type": "number"
+                  },
+                  "atlas": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "frame": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "thickness": {
+                    "type": "number"
+                  },
+                  "color": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "layer": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "additive": {
+                    "type": "boolean"
+                  },
+                  "flare": {
+                    "type": "number"
+                  },
+                  "end_x": {
+                    "type": "number"
+                  },
+                  "end_y": {
+                    "type": "number"
+                  },
+                  "length": {
+                    "type": "number"
+                  },
+                  "bounced": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "hit": {
+                    "type": "boolean"
+                  },
+                  "vanished": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "beam2d.Heat": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number"
+                  },
+                  "melts": {
+                    "type": "number"
+                  },
+                  "cool": {
+                    "type": "number"
+                  },
+                  "prefab": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "beam2d.Blast": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number"
+                  },
+                  "heat": {
+                    "type": "number"
+                  },
+                  "done": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -11781,6 +12135,102 @@
                   },
                   "crack_size": {
                     "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "tether2d.Tether": {
+                "type": "object",
+                "properties": {
+                  "a": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "b": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "length": {
+                    "type": "number"
+                  },
+                  "stiffness": {
+                    "type": "number"
+                  },
+                  "breaks": {
+                    "type": "number"
+                  },
+                  "holds": {
+                    "type": "boolean"
+                  },
+                  "distance": {
+                    "type": "number"
+                  },
+                  "broken": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "atlas": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "frame": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "thickness": {
+                    "type": "number"
+                  },
+                  "color": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "layer": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "additive": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "tether2d.Linker": {
+                "type": "object",
+                "properties": {
+                  "tether": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "layers": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "reach": {
+                    "type": "number"
+                  },
+                  "picked": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "first": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "made": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "was_on": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false

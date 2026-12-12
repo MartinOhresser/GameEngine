@@ -1,0 +1,69 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "tether2d",
+  "version": "0.1.0",
+  "description": "Links between two things: a rope, a chain, a bond of light. A link keeps them within its length, what moves drags what it is linked to, and it breaks if pulled too far. A tool picks the two things where it is pointed, one after the other.",
+  "depends": ["transform2d", "collision2d", "sprite2d", "tag"],
+  "components": [
+    {
+      "name": "Tether",
+      "description": "Links the entities a and b (their links, Entity::to_link; 0: none), while both exist. When they are further apart than length, each of them that has a transform2d.Velocity is pulled toward the other: stiffness (0 to 1) is the share of the extra distance it makes up each tick, as speed (the one that has no Velocity is a fixed point; when both have one, each makes up half), and the speed that took them apart is taken away. A link stretched past breaks units more than its length breaks (0: never), and a and b go back to 0; broken counts the times. holds says it links two things now, distance how far apart they are. Drawn while it holds, from a to b: the cell frame of atlas (none: not drawn) stretched along it, thickness wide, tinted color (0xRRGGBBAA), on layer, with additive adding its light.",
+      "replicable": true,
+      "fields": [
+        { "name": "a", "type": "u64", "default": 0 },
+        { "name": "b", "type": "u64", "default": 0 },
+        { "name": "length", "type": "f32", "default": 100 },
+        { "name": "stiffness", "type": "f32", "default": 0.5 },
+        { "name": "breaks", "type": "f32", "default": 0 },
+        { "name": "holds", "type": "bool", "default": false },
+        { "name": "distance", "type": "f32", "default": 0 },
+        { "name": "broken", "type": "u32", "default": 0 },
+        { "name": "atlas", "type": "u32", "default": 4294967295, "ref": "atlas" },
+        { "name": "frame", "type": "u32", "default": 0 },
+        { "name": "thickness", "type": "f32", "default": 6 },
+        { "name": "color", "type": "u32", "default": 4294967295 },
+        { "name": "layer", "type": "i32", "default": 0 },
+        { "name": "additive", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Linker",
+      "description": "Picks what a Tether links, where the entity is (a point under the pointer, aim2d): each time it starts working (it was transform2d.Disabled the tick before, and is not now), it takes the nearest entity whose collision2d.Collider layer meets layers, its middle within reach of the entity's Position. The first one taken undoes the link of the Tether that answers to tether (a tag.Tag: one link at a time) and waits; the second one makes it, its length the distance between the two then (each the same thing: nothing). picked is how many are taken (0 or 1), first the link of the one that waits, and made counts the links made.",
+      "replicable": true,
+      "fields": [
+        { "name": "tether", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "layers", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "reach", "type": "f32", "default": 60 },
+        { "name": "picked", "type": "u32", "default": 0 },
+        { "name": "first", "type": "u64", "default": 0 },
+        { "name": "made", "type": "u32", "default": 0 },
+        { "name": "was_on", "type": "bool", "default": false }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "link",
+      "description": "Takes what each Linker picks and makes or undoes the links of its Tether.",
+      "stage": "FixedUpdate",
+      "reads": ["transform2d.Position", "transform2d.Disabled", "collision2d.Collider"],
+      "writes": ["Linker", "Tether"]
+    },
+    {
+      "name": "hold",
+      "description": "Keeps the two ends of every Tether within its length, and breaks those pulled too far.",
+      "stage": "FixedUpdate",
+      "reads": ["transform2d.Position"],
+      "writes": ["Tether", "transform2d.Velocity"],
+      "after": ["link"],
+      "before": ["transform2d.integrate"]
+    },
+    {
+      "name": "draw",
+      "description": "Puts every Tether that holds among the sprites. Presentation only.",
+      "stage": "Update",
+      "reads": ["Tether", "transform2d.Position"]
+    }
+  ]
+}

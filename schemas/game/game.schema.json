@@ -37,6 +37,7 @@
           "area_effect",
           "attractor2d",
           "autofire",
+          "beam2d",
           "bind",
           "bounce2d",
           "bounds2d",
@@ -83,6 +84,7 @@
           "starfield2d",
           "tag",
           "terrain2d",
+          "tether2d",
           "text2d",
           "toggle",
           "touch_controls",
@@ -176,6 +178,11 @@
           "additionalProperties": false
         },
         "autofire": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "beam2d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -412,6 +419,11 @@
           "additionalProperties": false
         },
         "terrain2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "tether2d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
