@@ -671,6 +671,12 @@
       "ws_flash",
       "green_name",
       "green_line",
+      "green_source",
+      "green_source_bubble",
+      "green_source_wide",
+      "green_source_tall",
+      "green_source_worth",
+      "anti_green",
       "world_seed_name",
       "world_seed_hint",
       "world_seed",
@@ -793,7 +799,9 @@
       "pink",
       "harvest",
       "panorama",
-      "analysis"
+      "analysis",
+      "green_source",
+      "anti_green"
     ],
     "animation_set": [
       "hero",
@@ -1242,6 +1250,8 @@
     "scenarios/analysis_scans.json",
     "scenarios/rocks_crash.json",
     "scenarios/green_grows.json",
+    "scenarios/green_source.json",
+    "scenarios/green_anti.json",
     "scenarios/world_seed_crosses.json",
     "scenarios/world_seed_fragment.json",
     "scenarios/world_seed_calls.json",

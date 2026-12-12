@@ -23,11 +23,13 @@ struct Zone {
 /// The number after one tick of the effect: moved by `change`, kept between min and max (a
 /// number already past one of them is left alone on that side).
 double changed(double value, float change, const AreaEffect& effect) {
-    const double next = value + change;
+    const double next = value + static_cast<double>(change);
+    const auto high = static_cast<double>(effect.max);
+    const auto low = static_cast<double>(effect.min);
     if (change > 0.0F) {
-        return value >= effect.max ? value : std::min<double>(next, effect.max);
+        return value >= high ? value : std::min(next, high);
     }
-    return value <= effect.min ? value : std::max<double>(next, effect.min);
+    return value <= low ? value : std::max(next, low);
 }
 
 void act(ecs::World& world, const app::FieldEntry& field, Zone& zone, float tick) {

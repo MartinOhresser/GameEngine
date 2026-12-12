@@ -829,7 +829,7 @@ def hero_curled():
 # The powers (GDD §6), in the order of the game's power list; the last ones are what two hands make
 # together. A hand that uses its power glows in its colour (GDD §3).
 POWERS = ["black", "white", "blue", "green", "red", "yellow", "orange", "violet", "pink",
-          "harvest", "panorama", "analysis"]
+          "harvest", "panorama", "analysis", "green_source", "anti_green"]
 POWER_COLOURS = {"black": (14, 14, 16), "white": (240, 240, 236), "blue": (70, 130, 230),
                  "green": (80, 190, 110), "red": (220, 60, 50), "yellow": (240, 210, 80),
                  "orange": (240, 140, 50), "violet": (150, 90, 210), "pink": (240, 130, 190)}
@@ -4856,7 +4856,12 @@ def sandbox_scene(matter=100, carbon=100):
 
 def sandbox_green():
     """The test ground where the Green may be used (its fragment saved): rock_1 grows."""
-    return sandbox_scene() + fragments_holder() + colours_unlocked() + green_power()
+    # (A tree past the stones: the anti-biomass eats it.)
+    middle = {"plant2d.Plant": {"big_chance": 0, "small_chance": 0}}
+    return sandbox_scene() + fragments_holder() + colours_unlocked() + green_power() + [wind_entity(), {"name": "test_tree", "prefab": "tree_canopy",
+                                      "components": {
+                                          "transform2d.Position": {"x": 680, "y": GROUND_Y - 50},
+                                          **middle}}]
 
 
 def sandbox_trees():
@@ -7862,7 +7867,99 @@ def green_power(lent=False):
             entity("green_glow", 0, 0, glow),
             # (A test: F11 gives biomass too.)
             on("dev_green_given", "dev_colours", "green", "reserve.Reserve.amount", 100,
-               add=True)]
+               add=True)] + green_source() + anti_green()
+
+
+GREEN_SOURCE_SHARE = 0.4  # the source makes things grow this much slower than the hand
+GREEN_SOURCE_COST = 1.5  # its biomass a second while it is held (moved)
+GREEN_SOURCE_AWAY = -100000  # where it waits until it is first placed: nothing grows there
+
+
+def green_source():
+    """A fusion of the Green (fiche Vert: Blanc + Vert, "bulle-source de Vert, qui peut être
+    déplacée"): both hands, the White and the Green, held together, and a bubble of the White,
+    full of the Green, follows the pointer; let go, it stays where it is and goes on making what
+    lies in it grow, slower than the hand, for nothing. Held again, it moves. It costs biomass
+    while it is held (to grow is always paid more than the harvest gives back)."""
+    side = GREEN_ZONE
+    colour = POWER_COLOURS["green"]
+
+    def grows(name, field, rate, high):
+        return entity(name, 0, GREEN_SOURCE_AWAY, {
+            "tag.Tag": {"tag": name},
+            "follow2d.Follow": {"target": "green_source_bubble", "stiffness": 1},
+            "area_effect.AreaEffect": {"width": side, "height": side, "layers": ["rock"],
+                                       "field": field, "rate": rate * GREEN_SOURCE_SHARE,
+                                       "min": 0, "max": high}})
+    return [
+        {"name": "green_source_combo", "components": {"loadout.Combo": {
+            "a": "white", "b": "green", "result": "green_source", "by_hands": True}}},
+        entity("green_source", 0, 0, {
+            "tag.Tag": {"tag": "green_source"},
+            "transform2d.Disabled": {},
+            "loadout.Ability": {"item": "green_source", "kind": "green",
+                                "per_second": GREEN_SOURCE_COST},
+            "aim2d.Aim": {"from": "hero", "range": 300}}),
+        # The bubble: it follows the pointer only while both hands hold it (stiffness 0 stays).
+        entity("green_source_bubble", 0, GREEN_SOURCE_AWAY, {
+            "tag.Tag": {"tag": "green_source_bubble"},
+            "follow2d.Follow": {"target": "green_source", "stiffness": 0},
+            "bind.Bind": {"source": "loadout.Ability.active", "from": "green_source",
+                          "target": "follow2d.Follow.stiffness", "low": 0, "high": 1,
+                          "out_low": 0, "out_high": 1},
+            "sprite2d.Sprite": {"atlas": "barrier", "frame": 0, "width": side, "height": side,
+                                "layer": LAYERS["hero"] + 3, "alpha": 200, "unlit": True,
+                                "red": 170, "green": 240, "blue": 180},
+            "light2d.Light": {"radius": side * 0.8, "red": colour[0], "green": colour[1],
+                              "blue": colour[2], "intensity": 0.4},
+            # Spores that rise in it.
+            "particles2d.Emitter": {
+                "rate": 14, "lifetime": 1.6, "speed": 30, "angle": -90, "spread": 60,
+                "size": 5, "end_size": 2, "red": colour[0], "green": colour[1],
+                "blue": colour[2], "alpha": 200, "fade": True, "additive": True, "unlit": True,
+                "layer": LAYERS["hero"] + 3, "area_width": side * 0.6,
+                "area_height": side * 0.6, "max": 40}}),
+        grows("green_source_wide", "sprite2d.Sprite.width", GREEN_SIZE * 0.4, GREEN_SIZE),
+        grows("green_source_tall", "sprite2d.Sprite.height", GREEN_SIZE * 0.4, GREEN_SIZE),
+        grows("green_source_worth", "reserve.Yield.amount", 6, GREEN_YIELD)]
+
+
+ANTI_GREEN_RADIUS = 70  # how wide the anti-biomass eats
+ANTI_GREEN_COST = 0.6  # its biomass a second
+
+
+def anti_green():
+    """The other fusion of the Green (fiche Vert: Noir + Vert, "anti-biomasse"): both hands, the
+    Black and the Green, held together, and what lives withers where the pointer is (the wood and
+    the leaves of the trees, of both planes), and only that: unlike the black hole, it leaves the
+    ground, the stones and the ores they grow on as they are. It gives nothing back, and costs
+    biomass."""
+    ash = (70, 78, 60)
+    return [
+        {"name": "anti_green_combo", "components": {"loadout.Combo": {
+            "a": "black", "b": "green", "result": "anti_green", "by_hands": True}}},
+        entity("anti_green", 0, 0, {
+            "tag.Tag": {"tag": "anti_green"},
+            "transform2d.Disabled": {},
+            "loadout.Ability": {"item": "anti_green", "kind": "green",
+                                "per_second": ANTI_GREEN_COST},
+            "aim2d.Aim": {"from": "hero", "range": 300},
+            "cellbody2d.Carver": {"radius": ANTI_GREEN_RADIUS, "layers": ["wood", "wood_back"]},
+            "sprite2d.Sprite": {"atlas": "glow", "width": ANTI_GREEN_RADIUS * 3,
+                                "height": ANTI_GREEN_RADIUS * 3, "layer": LAYERS["hero"] + 3,
+                                "alpha": 90, "unlit": True, "red": 40, "green": 60,
+                                "blue": 30},
+            # Grey ash falls where it eats, as much as it eats.
+            "particles2d.Emitter": {
+                "rate": 0, "lifetime": 1.2, "lifetime_spread": 0.4, "speed": 40,
+                "speed_spread": 30, "angle": 90, "spread": 120, "gravity_y": 120, "size": 5,
+                "end_size": 2, "red": ash[0], "green": ash[1], "blue": ash[2], "alpha": 220,
+                "fade": True, "unlit": True, "area_width": ANTI_GREEN_RADIUS * 1.4,
+                "area_height": ANTI_GREEN_RADIUS * 1.4, "layer": LAYERS["hero"] - 1,
+                "max": 80},
+            "bind.Bind": {"source": "cellbody2d.Carver.last",
+                          "target": "particles2d.Emitter.rate", "low": 0, "high": 80,
+                          "out_low": 0, "out_high": 200}})]
 
 
 def blue_power(lent=False, zoom=ZOOM):
@@ -8775,7 +8872,7 @@ TAGS += ["blue_sense", "blue_needle", "blue_needle_light", "chest_blue", *SEEK_T
          "fragment_blue", "blue_name", "blue_line", "fall_dark",
          *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
          "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field",
-         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow", "green_growth_body", "bridge_0", "bridge_1", "ws_fall_dark", "ws_fall_0", "ws_fall_1", "ws_heart", "fragment_green", "ws_flash", "green_name", "green_line", "world_seed_name", "world_seed_hint", "world_seed", "to_world_seed"]
+         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow", "green_growth_body", "bridge_0", "bridge_1", "ws_fall_dark", "ws_fall_0", "ws_fall_1", "ws_heart", "fragment_green", "ws_flash", "green_name", "green_line", "green_source", "green_source_bubble", "green_source_wide", "green_source_tall", "green_source_worth", "anti_green", "world_seed_name", "world_seed_hint", "world_seed", "to_world_seed"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -8792,7 +8889,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
