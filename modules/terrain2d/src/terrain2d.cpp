@@ -854,9 +854,10 @@ void build(ecs::World& world) {
             alive.push_back(link);
             if (const auto found = cells.grids.find(link);
                 terrain.generated && found != cells.grids.end()) {
-                // Moved: its cells go with it.
+                // Moved: its cells go with it; its layer may change (a ground becomes a ghost).
                 found->second.x = at.x;
                 found->second.y = at.y;
+                found->second.layer = terrain.layer;
                 return;
             }
             Grid grid;

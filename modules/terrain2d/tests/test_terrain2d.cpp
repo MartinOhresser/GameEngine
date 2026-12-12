@@ -1139,3 +1139,18 @@ TEST_CASE("terrain2d: a sliding ground given another seed is made again, what la
     CHECK(after != before); // another ground
     CHECK(std::abs(app.world().get<transform2d::Position>(stone)->y - after) < 9.0F); // on it
 }
+
+TEST_CASE("terrain2d: a terrain whose layer changes stops what its new layer stops") {
+    ge::app::App app = game();
+    terrain2d::Terrain made;
+    made.layer = 2U;
+    const ge::ecs::Entity land = ground(app, made);
+    const ge::ecs::Entity hero = body(app, 100.0F, 100.0F);
+    app.world().get<collision2d::Collider>(hero)->mask = 2U;
+    app.run_frames(40);
+    CHECK(app.world().get<transform2d::Position>(hero)->y < 130.0F); // stands on it
+    app.world().get<terrain2d::Terrain>(land)->layer = 4U; // a ghost of another world
+    app.run_frames(40);
+    CHECK(app.world().resource<terrain2d::Cells>()->grids.begin()->second.layer == 4U);
+    CHECK(app.world().get<transform2d::Position>(hero)->y > 200.0F); // fell through it
+}

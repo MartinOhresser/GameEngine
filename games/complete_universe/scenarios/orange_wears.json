@@ -1,0 +1,33 @@
+// The Orange (fiche Orange, Temps). Its fragment his (saved) and chronocrystals (F11), his
+// right hand takes the Orange (the test ground's hands start empty: Shift and its button,
+// twice: the Black, then the Orange). Held on the old wall, its time runs an hour a second: it
+// darkens, crumbles and falls to dust. It costs chronocrystals.
+{
+  "schema_version": 1,
+  "name": "orange_wears",
+  "scene": "sandbox_orange",
+  "ticks": 360,
+  "save": { "fragments": 67 },
+  "inputs": [
+    { "tick": 5, "action": "dev_colours", "value": 1 },
+    { "tick": 6, "action": "dev_colours", "value": 0 },
+    { "tick": 10, "action": "change", "value": 1 },
+    { "tick": 12, "action": "hand_right", "value": 1 },
+    { "tick": 13, "action": "hand_right", "value": 0 },
+    { "tick": 15, "action": "hand_right", "value": 1 },
+    { "tick": 16, "action": "hand_right", "value": 0 },
+    { "tick": 18, "action": "change", "value": 0 },
+    { "tick": 20, "action": "pointer_x", "value": 980 },
+    { "tick": 20, "action": "pointer_y", "value": 770 },
+    { "tick": 30, "action": "hand_right", "value": 1 },
+    { "tick": 300, "action": "hand_right", "value": 0 },
+  ],
+  "expect": [
+    { "at": 25, "check": "hand_right.loadout.Slot.item == 6" },
+    { "at": 28, "check": "test_wall alive" },
+    { "at": 60, "check": "orange_time.loadout.Ability.active == true" },
+    { "at": 120, "check": "test_wall.sprite2d.Sprite.frame >= 1" },
+    { "at": 290, "check": "test_wall gone" },
+    "orange.reserve.Reserve.amount < 96",
+  ],
+}

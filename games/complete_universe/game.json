@@ -48,7 +48,8 @@
     "wind2d",
     "records",
     "lifetime",
-    "area_effect"
+    "area_effect",
+    "beam2d"
   ],
   "lists": {
     "action": [
@@ -234,6 +235,7 @@
       "green_owned",
       "ws_falls_back_0",
       "ws_falls_back_1",
+      "test_mechanism_wakes",
       "to_planet_plain",
       "to_planet_caverns",
       "to_planet_highlands",
@@ -282,7 +284,9 @@
       "structure",
       "debris",
       "watcher",
-      "sentinel"
+      "sentinel",
+      "hole",
+      "old"
     ],
     "tag": [
       "front",
@@ -677,6 +681,17 @@
       "green_source_tall",
       "green_source_worth",
       "anti_green",
+      "red",
+      "red_aim",
+      "red_beam",
+      "red_tip",
+      "yellow",
+      "yellow_halo",
+      "yellow_reach",
+      "test_mechanism",
+      "orange",
+      "orange_time",
+      "test_wall",
       "world_seed_name",
       "world_seed_hint",
       "world_seed",
@@ -747,7 +762,10 @@
       "carbon",
       "blue",
       "green",
-      "shard"
+      "shard",
+      "red",
+      "yellow",
+      "orange"
     ],
     "point": [
       "hand_white",
@@ -957,6 +975,11 @@
     "art/hills_near_veins.json",
     "art/hills_far_volcanic.json",
     "art/hills_near_volcanic.json",
+    "art/clock.json",
+    "art/laser.json",
+    "art/mechanism.json",
+    "art/old_wall.json",
+    "art/unstable.json",
     "art/prop_tree.json",
     "art/prop_rock.json",
     "art/prop_volcano.json",
@@ -1036,6 +1059,9 @@
     "prefabs/outpost_1.json",
     "prefabs/outpost_2.json",
     "prefabs/sentinel.json",
+    "prefabs/red_puff.json",
+    "prefabs/red_blast.json",
+    "prefabs/dust_fall.json",
     "prefabs/debris_swarm.json",
     "prefabs/crash_pair_0.json",
     "prefabs/crash_pair_1.json",
@@ -1196,7 +1222,10 @@
     "scenes/sandbox_trees.json",
     "scenes/sandbox_watchers.json",
     "scenes/sandbox_sentinel.json",
-    "scenes/sandbox_green.json"
+    "scenes/sandbox_green.json",
+    "scenes/sandbox_red.json",
+    "scenes/sandbox_yellow.json",
+    "scenes/sandbox_orange.json"
   ],
   "scenarios": [
     "scenarios/walks.json",
@@ -1252,6 +1281,9 @@
     "scenarios/green_grows.json",
     "scenarios/green_source.json",
     "scenarios/green_anti.json",
+    "scenarios/red_laser.json",
+    "scenarios/yellow_light.json",
+    "scenarios/orange_wears.json",
     "scenarios/world_seed_crosses.json",
     "scenarios/world_seed_fragment.json",
     "scenarios/world_seed_calls.json",

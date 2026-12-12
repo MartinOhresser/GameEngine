@@ -34,6 +34,11 @@
       "kind": "matter",
       "amount": 25
     },
+    "beam2d.Heat": {
+      "melts": 1.2,
+      "cool": 0.5,
+      "prefab": "red_puff"
+    },
     "scatter2d.Placed": {
       "room": 40
     },

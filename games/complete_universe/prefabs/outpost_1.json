@@ -448,13 +448,16 @@
           "flicker": 0.08,
           "flicker_speed": 0.6
         },
+        "follow2d.Follow": {
+          "owner": true,
+          "stiffness": 0,
+          "toward": "yellow_reach"
+        },
         "bind.Bind": {
-          "source": "rules.Number.value",
-          "from": "fragments",
+          "source": "follow2d.Follow.distance",
           "target": "sprite2d.Sprite.alpha",
-          "mask": 32,
-          "low": 0,
-          "high": 1,
+          "low": 900,
+          "high": 350,
           "out_low": 40,
           "out_high": 255
         }

@@ -2805,6 +2805,8 @@ def powers(harvest_locked=False):
                           "per_unit": 0.012},
         "terrain2d.Digger": {"radius": 0, "layers": ["ground"]},
         "cellbody2d.Carver": {"layers": ["wood", "wood_back"]},
+        # (What the ray of the Red vanishes into: as wide as its heart.)
+        "collision2d.Collider": {"width": 0, "height": 0, "layer": ["hole"], "mask": []},
         "sprite2d.Sprite": {"atlas": "black_hole", "width": 2, "height": 2,
                             "layer": LAYERS["hero"] + 5, "unlit": True},
         "transform2d.Scale": {"factor": 0},
@@ -2903,6 +2905,11 @@ def powers(harvest_locked=False):
         bind("black_hole_shows", "black_hole", "attractor2d.Attractor.radius",
              "transform2d.Scale.factor", 0, 1000, 0, 1000, 1, onto="black_hole"),
         spin("black_hole_turns", "black_hole", 180),
+        # (What the ray of the Red vanishes into: its heart.)
+        bind("black_hole_wide", "black_hole", "attractor2d.Attractor.heart",
+             "collision2d.Collider.width", 0, 1000, 0, 2000, 1, onto="black_hole"),
+        bind("black_hole_tall", "black_hole", "attractor2d.Attractor.heart",
+             "collision2d.Collider.height", 0, 1000, 0, 2000, 1, onto="black_hole"),
     ] + power_glow("black_hole", "black_hole", "attractor2d.Attractor.radius", 90, 260, 110,
                    320) + power_glow("harvest", "harvest_bubble", "attractor2d.Attractor.radius",
                                      80, 220, 70, 220) + digging_dust("black_hole") + digging_dust("harvest_bubble") + [
@@ -2986,6 +2993,9 @@ def digging_dust(holder):
     ]
 
 
+ROCK_MELTS = 1.2  # a rock is vaporised past this heat (the ray of the Red: about half a second)
+
+
 def rock_entity(name, x, y, kind="matter", amount=25, atlas="rock"):
     """A loose rock on the ground: it falls, a black hole pulls and swallows it."""
     return entity(name, x, y, {
@@ -2999,6 +3009,8 @@ def rock_entity(name, x, y, kind="matter", amount=25, atlas="rock"):
         "gravity2d.Gravity": {"y": 1800, "terminal_speed": 1100},
         "attractor2d.Absorbable": {"mass": 10},
         "reserve.Yield": {"kind": kind, "amount": amount},
+        # The ray of the Red vaporises it (nothing to gather).
+        "beam2d.Heat": {"melts": ROCK_MELTS, "cool": 0.5, "prefab": "red_puff"},
     })
 
 
@@ -4450,6 +4462,18 @@ def reserves(matter=100, carbon=100, floor=0):
     made.append(entity("green", 0, 0, {
         "tag.Tag": {"tag": "green"}, "checkpoint.Saved": {},
         "reserve.Reserve": {"kind": "green", "amount": 0, "max": 100, "drain": 0}}))
+    # Chronocrystals (the Orange): they do not wear away.
+    made.append(entity("orange", 0, 0, {
+        "tag.Tag": {"tag": "orange"}, "checkpoint.Saved": {},
+        "reserve.Reserve": {"kind": "orange", "amount": 0, "max": 100, "drain": 0}}))
+    # Photons (the Yellow): they do not wear away.
+    made.append(entity("yellow", 0, 0, {
+        "tag.Tag": {"tag": "yellow"}, "checkpoint.Saved": {},
+        "reserve.Reserve": {"kind": "yellow", "amount": 0, "max": 100, "drain": 0}}))
+    # Unstable matter (the Red): it does not wear away.
+    made.append(entity("red", 0, 0, {
+        "tag.Tag": {"tag": "red"}, "checkpoint.Saved": {},
+        "reserve.Reserve": {"kind": "red", "amount": 0, "max": 100, "drain": 0}}))
     # The blue matter (the Echo, D37): gathered in space, it does not wear away.
     made.append(entity("blue", 0, 0, {
         "tag.Tag": {"tag": "blue"}, "checkpoint.Saved": {},
@@ -6679,7 +6703,7 @@ def space(first=True):
     (the voyage, back from a planet, D41): another place, nothing set by hand; he flies again."""
     made = (space_kit() + space_drifts() + space_pull() + space_field(first) + flies_again(first) +
             (wandering_holes() + blue_call() + first_planet() if first else blue_called()) +
-            observatory_door() + world_seed_door() + fragments_holder() + colours_unlocked() + blue_power(zoom=SPACE_ZOOM) + green_power() +
+            observatory_door() + world_seed_door() + fragments_holder() + colours_unlocked() + blue_power(zoom=SPACE_ZOOM) + green_power() + red_power() + yellow_power() + orange_power() +
             blue_universe() +
             debris(first) + crashes(first) +
             asteroid_rules() + planet_entry())
@@ -7494,9 +7518,10 @@ def outpost_prefab(index):
         "sprite2d.Sprite": {"atlas": "fresco", "width": 220, "height": 103,
                             "layer": LAYERS["ground"] - 1, "alpha": 40},
         **light(220, 0.3),
-        "bind.Bind": {"source": "rules.Number.value", "from": FRAGMENTS_TAG,
-                      "target": "sprite2d.Sprite.alpha", "mask": power_bits("yellow"),
-                      "low": 0, "high": 1, "out_low": 40, "out_high": 255}})
+        # Only the light of the Yellow shows it (fiche Jaune): as near as it comes.
+        "follow2d.Follow": {"owner": True, "stiffness": 0, "toward": "yellow_reach"},
+        "bind.Bind": {"source": "follow2d.Follow.distance", "target": "sprite2d.Sprite.alpha",
+                      "low": 900, "high": 350, "out_low": 40, "out_high": 255}})
     fresco["name"] = "fresco"
     parts.append(fresco)
     # The Watchers, floating in the hall: each keeps to its place, and clear of him.
@@ -7728,7 +7753,7 @@ def sandbox_watchers():
     for one in made:  # (deeper: the outpost goes 450 under it)
         if one.get("name") == "ground":
             one["components"]["terrain2d.Terrain"]["rows"] = int((GROUND_Y + 700) // TERRAIN_CELL)
-    return made + fragments_holder() + watcher_voices() + [
+    return made + fragments_holder() + watcher_voices() + yellow_power() + [
         {"name": "test_outpost", "prefab": "outpost_0", "components": {
             "transform2d.Position": {"x": 700, "y": GROUND_Y}}}]
 
@@ -7868,6 +7893,412 @@ def green_power(lent=False):
             # (A test: F11 gives biomass too.)
             on("dev_green_given", "dev_colours", "green", "reserve.Reserve.amount", 100,
                add=True)] + green_source() + anti_green()
+
+
+RED = POWER_COLOURS["red"]
+RED_COST = 4.0  # its unstable matter a second: the dearest of the powers (fiche Rouge)
+RED_RANGE = 1500  # up to the edge of the screen
+RED_DIG = 16  # how wide its end digs the ground
+RED_HEAT = 2.0  # the heat it gives a second to what it stops on
+UNSTABLE_MELTS = 0.6  # unstable rock blows up past this one
+BLAST_RADIUS = 240  # what a blast reaches (and sets off: a chain)
+BLAST_HEAT = 2.0  # the heat it gives at its middle
+
+
+def laser_picture():
+    """The ray of the Red (fiche Rouge): a strip, white hot at its core, red at its edges, its
+    light fading to nothing at the sides and the ends (it is stretched along the ray)."""
+    w, h = 256, 64
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    across = np.abs(y - h / 2 + 0.5) / (h / 2)
+    core = np.exp(-(across / 0.12) ** 2)
+    glow = np.exp(-(across / 0.45) ** 2) * 0.75
+    ends = np.clip(np.minimum(x, w - 1 - x) / 10.0, 0, 1)
+    ripple = 0.85 + 0.15 * np.sin(x / w * math.pi * 6) ** 2
+    light = np.clip((core + glow * ripple) * ends, 0, 1)
+    rgb = np.dstack([255 * np.ones_like(light), 70 + 185 * core, 50 + 190 * core])
+    return to_image(rgb, light)
+
+
+def unstable_picture():
+    """Unstable matter (fiche Rouge): a cracked dark stone, a red heat glowing in its cracks."""
+    n = 96
+    y, x = np.mgrid[0:n, 0:n].astype(np.float64)
+    rng = np.random.default_rng(41)
+    nx, ny = (x - n / 2 + 0.5) / (n / 2), (y - n / 2 + 0.5) / (n / 2)
+    angle = np.arctan2(ny, nx)
+    edge = 0.78 + 0.08 * np.sin(angle * 5 + 1.3) + 0.05 * np.sin(angle * 9 + 0.4)
+    r = np.hypot(nx, ny)
+    mask = np.clip((edge - r) * n * 0.25, 0, 1)
+    cracks = np.zeros((n, n))
+    for _ in range(7):
+        a = rng.uniform(0, 2 * math.pi)
+        d = np.abs(np.sin(angle - a)) * r
+        cracks = np.maximum(cracks, np.exp(-(d / 0.035) ** 2) * (r < edge * 0.95))
+    cracks = np.maximum(cracks, np.exp(-(r / 0.25) ** 2) * 0.8)
+    shade = 0.6 + 0.4 * np.clip(-(nx + ny) * 0.6 + 0.5, 0, 1)
+    rgb = np.dstack([40 * shade + 215 * cracks, 30 * shade + 80 * cracks ** 2,
+                     30 * shade + 40 * cracks ** 3])
+    return to_image(np.clip(rgb, 0, 255), mask)
+
+
+NEW_ART = {"laser": laser_picture, "unstable": unstable_picture,
+           "mechanism": lambda: mechanism_picture(), "clock": lambda: clock_picture(),
+           "old_wall": lambda: old_wall_picture()}
+
+
+def unstable_entity(name, x, y, amount=10):
+    """A stone of unstable matter (fiche Rouge): its cracks glow red and it flickers. Heated (by
+    the ray, by a blast), it blows up: a chain reaction among its neighbours."""
+    made = rock_entity(name, x, y, kind="red", amount=amount, atlas="unstable")
+    made["components"].update({
+        "light2d.Light": {"radius": 90, "red": RED[0], "green": 80, "blue": 50,
+                          "intensity": 0.6, "flicker": 0.5, "flicker_speed": 6},
+        "beam2d.Heat": {"melts": UNSTABLE_MELTS, "cool": 0.3, "prefab": "red_blast"}})
+    return made
+
+
+def red_prefabs():
+    """What the Red leaves: a puff where a rock is vaporised, a blast where unstable matter
+    blows up (it digs the ground, pushes him away and sets off what is near it)."""
+    puff = {"schema_version": 1, "name": "red_puff", "components": {
+        "lifetime.Lifetime": {"ticks": 40},
+        "particles2d.Emitter": {
+            "rate": 0, "burst": 30, "lifetime": 0.6, "lifetime_spread": 0.3, "speed": 160,
+            "speed_spread": 90, "spread": 360, "size": 10, "end_size": 2, "red": 255,
+            "green": 150, "blue": 90, "alpha": 230, "fade": True, "additive": True,
+            "unlit": True, "layer": LAYERS["hero"] + 4, "max": 30}}}
+    blast = {"schema_version": 1, "name": "red_blast", "components": {
+        "beam2d.Blast": {"radius": BLAST_RADIUS, "heat": BLAST_HEAT},
+        "lifetime.Lifetime": {"ticks": 50},
+        "terrain2d.Digger": {"radius": 70, "layers": ["ground"]},
+        "attractor2d.Attractor": {"start_radius": 260, "max_radius": 260, "pull": -2600,
+                                  "pulls": ["hero", "rock", "debris"], "inner": 0},
+        "light2d.Light": {"radius": 420, "red": 255, "green": 140, "blue": 80,
+                          "intensity": 1.4},
+        "particles2d.Emitter": {
+            "rate": 0, "burst": 90, "lifetime": 0.9, "lifetime_spread": 0.4, "speed": 420,
+            "speed_spread": 220, "spread": 360, "drag": 1.5, "size": 22, "end_size": 4,
+            "red": 255, "green": 120, "blue": 60, "alpha": 240, "fade": True, "additive": True,
+            "unlit": True, "layer": LAYERS["hero"] + 4, "max": 90},
+        "sound.Repeat": {"sound": "earth_1", "variants": 3, "field": "beam2d.Blast.done",
+                         "low": 1, "high": 1, "every": 30, "first": 0, "volume": 1.0,
+                         "pitch": 0.7, "pitch_spread": 0.1}}}
+    return [puff, blast]
+
+
+PREFAB_LIST += red_prefabs()
+
+
+def red_power():
+    """The Red (fiche Rouge, Laser): while a hand uses it, a ray leaves him toward the pointer,
+    up to the edge of the screen (module beam2d). It bounces off his barriers, vanishes into black
+    holes, stops on the ground (it digs there), on stones (it vaporises them: nothing to gather)
+    and on what moves; unstable matter it heats blows up, and sets off what is near it. It costs
+    unstable matter, a lot a second. Its hands hold it once its fragment is his (F11 gives it)."""
+    return [
+        entity("red_aim", 0, 0, {
+            "tag.Tag": {"tag": "red_aim"},
+            "aim2d.Aim": {"from": "hero", "range": 0}}),
+        entity("red_beam", 0, 0, {
+            "tag.Tag": {"tag": "red_beam"},
+            "transform2d.Disabled": {},
+            "loadout.Ability": {"item": "red", "kind": "red", "per_second": RED_COST},
+            "follow2d.Follow": {"target": "hero", "offset_y": -8, "stiffness": 1},
+            "beam2d.Beam": {"toward": "red_aim", "range": RED_RANGE, "bounces": 6,
+                            "mirrors": ["barrier"], "voids": ["hole"],
+                            "stops": ["rock", "debris", "sentinel", "watcher"],
+                            "ground": ["ground"], "heat": RED_HEAT, "atlas": "laser",
+                            "thickness": 22, "color": 0xFFFFFFFF, "additive": True,
+                            "layer": LAYERS["hero"] + 4, "flare": 60},
+            "sound.Loop": {"sound": "blackhole_idle", "volume": 0.5, "fade": 0.1}}),
+        # Where it ends: it digs the ground there, lights it, throws sparks.
+        entity("red_tip", 0, 0, {
+            "tag.Tag": {"tag": "red_tip"},
+            "terrain2d.Digger": {"radius": 0, "layers": ["ground"]},
+            "light2d.Light": {"radius": 0, "red": RED[0], "green": 120, "blue": 80,
+                              "intensity": 1.0},
+            "particles2d.Emitter": {
+                "rate": 0, "lifetime": 0.5, "lifetime_spread": 0.3, "speed": 260,
+                "speed_spread": 140, "spread": 360, "gravity_y": 600, "size": 6,
+                "end_size": 1, "red": 255, "green": 190, "blue": 120, "alpha": 255,
+                "fade": True, "additive": True, "unlit": True, "layer": LAYERS["hero"] + 4,
+                "max": 80}}),
+        bind("red_tip_x", "red_beam", "beam2d.Beam.end_x", "transform2d.Position.x",
+             -1e6, 1e6, -1e6, 1e6, 1, onto="red_tip"),
+        bind("red_tip_y", "red_beam", "beam2d.Beam.end_y", "transform2d.Position.y",
+             -1e6, 1e6, -1e6, 1e6, 1, onto="red_tip"),
+        bind("red_tip_digs", "red_beam", "beam2d.Beam.hit", "terrain2d.Digger.radius",
+             0, 1, 0, RED_DIG, 1, onto="red_tip"),
+        bind("red_tip_sparks", "red_beam", "beam2d.Beam.hit", "particles2d.Emitter.rate",
+             0, 1, 0, 120, 1, onto="red_tip"),
+        bind("red_tip_lights", "red_beam", "beam2d.Beam.length", "light2d.Light.radius",
+             0, 1, 0, 160, 1, onto="red_tip"),
+        # (A test: F11 gives unstable matter too.)
+        on("dev_red_given", "dev_colours", "red", "reserve.Reserve.amount", 100, add=True)]
+
+
+def sandbox_red():
+    """The test ground of the Red (its fragment saved): stones, a wall of rock and a heap of
+    unstable matter ahead of him."""
+    return sandbox_scene() + fragments_holder() + colours_unlocked() + red_power() + [
+        unstable_entity("unstable_1", 900, GROUND_Y - 11),
+        unstable_entity("unstable_2", 960, GROUND_Y - 11),
+        unstable_entity("unstable_3", 1020, GROUND_Y - 11),
+        unstable_entity("unstable_far", 1500, GROUND_Y - 11)]
+
+
+YELLOW = POWER_COLOURS["yellow"]
+HALO = 520  # how far the light of the Yellow reaches
+YELLOW_COST = 1.0  # its photons a second while it is lit
+YELLOW_WAKES = 260  # an ancient mechanism this near the light wakes up
+YELLOW_AWAY = 1000000  # where the light is while no hand holds the Yellow: nowhere near
+
+
+def yellow_power():
+    """The Yellow (fiche Jaune, Lumière): passive, a warm light comes from his hand while one of
+    his hands holds the Yellow (without pressing anything): it lights the dark, shows the frescoes
+    of the civilisations and wakes the ancient mechanisms it touches. It costs photons a second
+    while it shines, and dies out when they run out. Its hands hold it once its fragment is his
+    (F11 gives it, and photons)."""
+    return [
+        entity("yellow_halo", 0, 0, {
+            "tag.Tag": {"tag": "yellow_halo"},
+            "follow2d.Follow": {"target": "hero", "offset_y": -12, "stiffness": 1},
+            "light2d.Light": {"radius": 0, "red": YELLOW[0], "green": YELLOW[1],
+                              "blue": 150, "intensity": 0, "flicker": 0.08,
+                              "flicker_speed": 3},
+            "sprite2d.Sprite": {"atlas": "glow", "width": 120, "height": 120,
+                                "layer": LAYERS["hero"] + 3, "alpha": 0, "additive": True,
+                                "unlit": True, "red": YELLOW[0], "green": YELLOW[1],
+                                "blue": 140},
+            # Motes of light that drift up around his hand.
+            "particles2d.Emitter": {
+                "rate": 0, "lifetime": 1.8, "lifetime_spread": 0.6, "speed": 18,
+                "angle": -90, "spread": 140, "wander": 20, "size": 4, "end_size": 1,
+                "red": 255, "green": 230, "blue": 160, "alpha": 220, "fade": True,
+                "additive": True, "unlit": True, "layer": LAYERS["hero"] + 3,
+                "area_width": 60, "area_height": 60, "max": 40},
+            # Photons a second for as much light as it gives.
+            "reserve.Drain": {"kind": "yellow", "field": "light2d.Light.radius",
+                              "per_unit": YELLOW_COST / HALO},
+            "sound.OnChange": {"sound": "barrier_spawn", "field": "light2d.Light.radius",
+                               "at": 1, "crosses": True, "volume": 0.5, "pitch": 0.6}}),
+        # Lit while a hand holds it (the kit's held), as bright as there are photons.
+        {"name": "yellow_halo_wide", "components": {"bind.Bind": {
+            "source": "loadout.Kit.held", "from": "kit", "target": "light2d.Light.radius",
+            "onto": "yellow_halo", "mask": power_bits("yellow"), "low": 0, "high": 1,
+            "out_low": 0, "out_high": HALO}}},
+        bind("yellow_halo_bright", "yellow", "reserve.Reserve.amount",
+             "light2d.Light.intensity", 0, 3, 0, 1.1, 1, onto="yellow_halo"),
+        bind("yellow_halo_glows", "yellow_halo", "light2d.Light.radius",
+             "sprite2d.Sprite.alpha", 0, HALO, 0, 200, 1, onto="yellow_halo"),
+        bind("yellow_halo_motes", "yellow_halo", "light2d.Light.radius",
+             "particles2d.Emitter.rate", 0, HALO, 0, 16, 1, onto="yellow_halo"),
+        # Where the light is, for what it shows and wakes: on him while it shines, far away else.
+        entity("yellow_reach", 0, 0, {
+            "tag.Tag": {"tag": "yellow_reach"},
+            "follow2d.Follow": {"target": "hero", "offset_y": YELLOW_AWAY, "stiffness": 1}}),
+        {"name": "yellow_reach_on", "components": {"bind.Bind": {
+            "source": "light2d.Light.radius", "from": "yellow_halo",
+            "target": "follow2d.Follow.offset_y", "onto": "yellow_reach", "low": 0,
+            "high": 1, "out_low": YELLOW_AWAY, "out_high": 0}}},
+        # (A test: F11 gives photons too.)
+        on("dev_yellow_given", "dev_colours", "yellow", "reserve.Reserve.amount", 100,
+           add=True)]
+
+
+def mechanism(name, x, y, action):
+    """An ancient mechanism (fiche Jaune): a disc of dark metal, its runes dead, until the light
+    of the Yellow comes near it: then they light up, it hums, and it raises action (a door that
+    opens, a platform that rises), once."""
+    return entity(name, x, y, {
+        "tag.Tag": {"tag": name},
+        "sprite2d.Sprite": {"atlas": "mechanism", "width": 110, "height": 110,
+                            "layer": LAYERS["ground"] - 1},
+        "follow2d.Follow": {"target": name, "stiffness": 0, "toward": "yellow_reach"},
+        "rules.Watch": {"own": True, "field": "follow2d.Follow.distance", "min": 0,
+                        "max": YELLOW_WAKES, "action": action, "once": True},
+        "light2d.Light": {"radius": 0, "red": YELLOW[0], "green": YELLOW[1], "blue": 120,
+                          "intensity": 0.9},
+        "sound.Sound": {"sound": "barrier_spawn", "action": action, "volume": 0.9,
+                        "pitch": 0.5}})
+
+
+def mechanism_wakes(name, action):
+    """Its runes and its light come on when it wakes."""
+    return [track(f"{name}_glows", name, "light2d.Light.radius", [(0, 0), (40, 260)],
+                  start=action, let_go=True),
+            track(f"{name}_lit", name, "sprite2d.Sprite.frame", [(0, 1), (1, 1)],
+                  start=action, smooth=False, let_go=True)]
+
+
+def mechanism_picture():
+    """An ancient mechanism: a disc of dark bronze with a ring of runes, dead (frame 0), then lit
+    gold from within (frame 1)."""
+    n = 192
+    y, x = np.mgrid[0:n, 0:n].astype(np.float64)
+    nx, ny = (x - n / 2 + 0.5) / (n / 2), (y - n / 2 + 0.5) / (n / 2)
+    r = np.hypot(nx, ny)
+    a = np.arctan2(ny, nx)
+    disc = np.clip((0.95 - r) * n * 0.3, 0, 1)
+    rim = np.exp(-((r - 0.88) / 0.03) ** 2) + np.exp(-((r - 0.5) / 0.025) ** 2)
+    runes = (np.exp(-((r - 0.69) / 0.06) ** 2) *
+             (np.abs(np.sin(a * 9)) > 0.55) * (np.abs(np.sin(a * 23 + 1)) > 0.3))
+    eye = np.exp(-(r / 0.18) ** 2)
+    shade = 0.55 + 0.45 * np.clip(-(nx + ny) * 0.5 + 0.5, 0, 1)
+    frames = []
+    for lit in (0.0, 1.0):
+        glow = (runes + eye * 0.9 + rim * 0.25) * lit
+        rgb = np.dstack([62 * shade + 60 * rim + 230 * glow, 50 * shade + 48 * rim + 190 * glow,
+                         38 * shade + 30 * rim + 90 * glow])
+        dead = (runes * 0.35 + rim * 0.3) * (1 - lit)
+        rgb = rgb + np.dstack([dead * 40, dead * 36, dead * 30])
+        frames.append(to_image(np.clip(rgb, 0, 255), disc))
+    return sheet_of(frames, 2, n, n)
+
+
+def sandbox_yellow():
+    """The test ground of the Yellow (its fragment saved), in the dark: an ancient mechanism
+    ahead of him wakes when his light comes near."""
+    made = sandbox_scene() + fragments_holder() + colours_unlocked() + yellow_power() + [
+        mechanism("test_mechanism", 760, GROUND_Y - 120, "test_mechanism_wakes")]
+    made += mechanism_wakes("test_mechanism", "test_mechanism_wakes")
+    for one in made:  # (the dark: what only the Yellow lights)
+        if "light2d.Ambient" in one.get("components", {}):
+            one["components"]["light2d.Ambient"] = {"red": 8, "green": 8, "blue": 12}
+    return made
+
+
+ORANGE = POWER_COLOURS["orange"]
+ORANGE_ZONE = 220  # the side of the zone whose time the Orange speeds up
+ORANGE_COST = 1.5  # its chronocrystals a second
+ORANGE_SPEED = 3600 * 60  # ticks of age it adds a second: an hour a second
+WALL_AGE = 3600 * 60 * 3  # a wall that the Orange wears down falls at this age (three hours)
+
+
+def orange_power():
+    """The Orange (fiche Orange, Temps): while a hand uses it, the time of what is in a zone at
+    the pointer runs an hour a second (module area_effect on the age of spawner2d.Remains):
+    a wall wears down and falls, whatever ages comes to its end. Not him, not the universe. It
+    costs chronocrystals. Its hands hold it once its fragment is his (F11 gives it)."""
+    return [
+        entity("orange_time", 0, 0, {
+            "tag.Tag": {"tag": "orange_time"},
+            "transform2d.Disabled": {},
+            "loadout.Ability": {"item": "orange", "kind": "orange",
+                                "per_second": ORANGE_COST},
+            "aim2d.Aim": {"from": "hero", "range": 360},
+            "area_effect.AreaEffect": {"width": ORANGE_ZONE, "height": ORANGE_ZONE,
+                                       "layers": ["old"], "field": "spawner2d.Remains.age",
+                                       "rate": ORANGE_SPEED, "min": 0, "max": 4e9},
+            "sprite2d.Sprite": {"atlas": "clock", "width": ORANGE_ZONE * 1.2,
+                                "height": ORANGE_ZONE * 1.2, "layer": LAYERS["hero"] + 3,
+                                "alpha": 170, "additive": True, "unlit": True},
+            "transform2d.Rotation": {},
+            "light2d.Light": {"radius": ORANGE_ZONE * 0.8, "red": ORANGE[0],
+                              "green": ORANGE[1], "blue": ORANGE[2], "intensity": 0.5},
+            # Dust of what ages, falling fast.
+            "particles2d.Emitter": {
+                "rate": 50, "lifetime": 0.7, "speed": 30, "angle": 90, "spread": 40,
+                "gravity_y": 500, "size": 4, "end_size": 2, "red": 220, "green": 170,
+                "blue": 120, "alpha": 200, "fade": True, "unlit": True,
+                "layer": LAYERS["hero"] + 3, "area_width": ORANGE_ZONE,
+                "area_height": ORANGE_ZONE, "max": 80},
+            # A ticking that runs fast.
+            "sound.Repeat": {"sound": "footstep_1", "variants": 5,
+                             "field": "loadout.Ability.active", "low": 1, "high": 1,
+                             "every": 0.12, "first": 0, "volume": 0.35, "pitch": 2.2,
+                             "pitch_spread": 0.05}}),
+        spin("orange_hands_turn", "orange_time", 40),
+        # (A test: F11 gives chronocrystals too.)
+        on("dev_orange_given", "dev_colours", "orange", "reserve.Reserve.amount", 100,
+           add=True)]
+
+
+def old_wall(name, x, y, width=60, height=220, age=0):
+    """A wall of old stone that time wears down (fiche Orange: "user une paroi pour l'ouvrir"):
+    left alone it would stand for hours; the Orange makes them pass in seconds. It darkens and
+    crumbles as it ages, and falls to dust at WALL_AGE."""
+    return entity(name, x, y, {
+        "tag.Tag": {"tag": name},
+        "sprite2d.Sprite": {"atlas": "old_wall", "width": width, "height": height,
+                            "layer": LAYERS["ground"] - 1},
+        "collision2d.Collider": {"width": width, "height": height,
+                                 "layer": ["structure", "old"], "mask": [], "solid": True},
+        "spawner2d.Remains": {"prefab": "dust_fall", "after": WALL_AGE, "age": age},
+        "bind.Bind": {"source": "spawner2d.Remains.age", "target": "sprite2d.Sprite.frame",
+                      "low": 0, "high": WALL_AGE, "out_low": 0, "out_high": 3.99}})
+
+
+def orange_prefabs():
+    """What time leaves of a wall: a cloud of dust that falls."""
+    return [{"schema_version": 1, "name": "dust_fall", "components": {
+        "lifetime.Lifetime": {"ticks": 90},
+        "particles2d.Emitter": {
+            "rate": 0, "burst": 120, "lifetime": 1.4, "lifetime_spread": 0.5, "speed": 60,
+            "speed_spread": 50, "spread": 360, "gravity_y": 420, "size": 9, "end_size": 4,
+            "red": 170, "green": 150, "blue": 126, "alpha": 230, "fade": True,
+            "layer": LAYERS["hero"] + 2, "area_width": 60, "area_height": 220, "max": 120},
+        "sound.Repeat": {"sound": "earth_1", "variants": 3, "field": "lifetime.Lifetime.ticks",
+                         "low": 80, "high": 90, "every": 30, "first": 0, "volume": 0.8,
+                         "pitch": 0.8}}}]
+
+
+PREFAB_LIST += orange_prefabs()
+
+
+def clock_picture():
+    """The zone of the Orange: rings of light, a dial's marks and two hands, orange."""
+    n = 256
+    y, x = np.mgrid[0:n, 0:n].astype(np.float64)
+    nx, ny = (x - n / 2 + 0.5) / (n / 2), (y - n / 2 + 0.5) / (n / 2)
+    r = np.hypot(nx, ny)
+    a = np.arctan2(ny, nx)
+    rings = sum(np.exp(-((r - radius) / 0.012) ** 2) * weight
+                for radius, weight in ((0.92, 1.0), (0.78, 0.5), (0.5, 0.35)))
+    marks = (np.exp(-((r - 0.85) / 0.04) ** 2) * (np.cos(a * 12) > 0.96)) * 1.2
+    hand_1 = np.exp(-(np.abs(nx) / 0.015) ** 2) * (ny < 0) * (r < 0.7)
+    hand_2 = np.exp(-(np.abs(ny) / 0.015) ** 2) * (nx > 0) * (r < 0.5)
+    glow = np.exp(-(r / 0.6) ** 2) * 0.12 * (r < 0.95)
+    light = np.clip(rings + marks + hand_1 + hand_2 + glow, 0, 1)
+    rgb = np.dstack([255 * np.ones_like(light), 150 + 90 * light, 60 + 120 * light])
+    return to_image(rgb, light)
+
+
+def old_wall_picture():
+    """A wall of old stone at four ages: whole, cracked, crumbling, about to fall."""
+    w, h = 96, 352
+    rng = np.random.default_rng(23)
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    rows = (y // 32).astype(int)
+    shift = (rows % 2) * 24
+    joints = ((np.abs(((x + shift) % 48) - 0) < 2) | (np.abs((y % 32) - 0) < 2)).astype(float)
+    grain = rng.random((h, w)) * 0.12
+    frames = []
+    for age in range(4):
+        cracks = np.zeros((h, w))
+        for _ in range(age * 6):
+            cx, cy = rng.uniform(0, w), rng.uniform(0, h)
+            ang = rng.uniform(0, math.pi)
+            d = np.abs((x - cx) * math.sin(ang) - (y - cy) * math.cos(ang))
+            near = np.hypot(x - cx, y - cy) < rng.uniform(30, 90)
+            cracks = np.maximum(cracks, np.exp(-(d / 1.6) ** 2) * near)
+        bite = np.zeros((h, w))
+        for _ in range(age * 5):
+            cx, cy = rng.choice([rng.uniform(-8, 10), rng.uniform(w - 10, w + 8)]), rng.uniform(0, h)
+            bite = np.maximum(bite, (np.hypot(x - cx, y - cy) < rng.uniform(8, 20)).astype(float))
+        shade = (0.72 - 0.08 * age) - joints * 0.25 - cracks * 0.45 + grain
+        alpha = np.clip(1 - bite, 0, 1)
+        rgb = np.dstack([150 * shade, 138 * shade, 120 * shade])
+        frames.append(to_image(np.clip(rgb, 0, 255), alpha))
+    return sheet_of(frames, 4, w, h)
+
+
+def sandbox_orange():
+    """The test ground of the Orange (its fragment saved): an old wall stands in his way."""
+    return sandbox_scene() + fragments_holder() + colours_unlocked() + orange_power() + [
+        old_wall("test_wall", 700, GROUND_Y - 110)]
 
 
 GREEN_SOURCE_SHARE = 0.4  # the source makes things grow this much slower than the hand
@@ -8635,7 +9066,8 @@ def world_seed_door():
 
 
 LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
-               "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher", "sentinel"]
+               "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher", "sentinel",
+               "hole", "old"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -8860,19 +9292,20 @@ ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "sta
            "cave_far", "ore", "planet_near", "planet_near_blue", "planet_near_bare", "bang_rays", "bang_core", "flares", "clouds", "row", "cave_back", "cave_front"]
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
+ATLASES += sorted(NEW_ART)
 ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "beam",
                                                      "tree_tall", "watcher", "fresco", "sentinel"]
 # The Blue, its Observatory and its fragment.
 ACTIONS += ["colours_open", "seek_black", "seek_white", "seek_blue", "seek_green", "perceives",
             "shards_found", "fragment_taken", "blue_owned", "observatory_nears",
-            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours", "panorama_on", "panorama_off", "analysis_ping", "dev_world_seed", "world_seed_nears", "green_taken", "green_owned", "ws_falls_back_0", "ws_falls_back_1"]
+            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours", "panorama_on", "panorama_off", "analysis_ping", "dev_world_seed", "world_seed_nears", "green_taken", "green_owned", "ws_falls_back_0", "ws_falls_back_1", "test_mechanism_wakes"]
 TAGS += ["blue_sense", "blue_needle", "blue_needle_light", "chest_blue", *SEEK_TAGS,
          "sight", *[f"phantom_{index}" for index in range(len(OBS_PLATFORMS))], "shards",
          *[f"shard_mark_{index}" for index in range(len(OBS_SHARDS))], "heart",
          "fragment_blue", "blue_name", "blue_line", "fall_dark",
          *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
          "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field",
-         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow", "green_growth_body", "bridge_0", "bridge_1", "ws_fall_dark", "ws_fall_0", "ws_fall_1", "ws_heart", "fragment_green", "ws_flash", "green_name", "green_line", "green_source", "green_source_bubble", "green_source_wide", "green_source_tall", "green_source_worth", "anti_green", "world_seed_name", "world_seed_hint", "world_seed", "to_world_seed"]
+         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow", "green_growth_body", "bridge_0", "bridge_1", "ws_fall_dark", "ws_fall_0", "ws_fall_1", "ws_heart", "fragment_green", "ws_flash", "green_name", "green_line", "green_source", "green_source_bubble", "green_source_wide", "green_source_tall", "green_source_worth", "anti_green", "red", "red_aim", "red_beam", "red_tip", "yellow", "yellow_halo", "yellow_reach", "test_mechanism", "orange", "orange_time", "test_wall", "world_seed_name", "world_seed_hint", "world_seed", "to_world_seed"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -8889,7 +9322,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -9769,7 +10202,7 @@ def planet_scene(biome, landing, side=1):
                                          LANDING_X - side * CAVE_EXIT_GAP +
                                          side * (VIEW_W / 2 - CAVE_EDGE)) +
             leaves_planet() + blue_points_up() + look_light(biome) +
-            fragments_holder() + colours_unlocked() + blue_power() + green_power() + palettes() +
+            fragments_holder() + colours_unlocked() + blue_power() + green_power() + red_power() + yellow_power() + orange_power() + palettes() +
             look_leaves(biome) +
             (look_settles(biome) + look_near_things(biome) if biome in BIOME_LOOKS else []))
 
@@ -9815,7 +10248,7 @@ PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
                 "observatory_heart", "world_seed", "world_seed_far"] +
                PLANET_SCENES +
-               ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green"])
+               ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green", "sandbox_red", "sandbox_yellow", "sandbox_orange"])
 
 
 def write_manifest():
@@ -9833,12 +10266,12 @@ def write_manifest():
             "follow2d", "attractor2d", "sketch2d", "area2d", "toggle", "rules", "checkpoint",
             "spawner2d", "bounds2d", "tween2d", "phase", "text2d", "particles2d",
             "scene_switch", "ui", "host", "settings", "sound", "pickup", "scatter2d", "cellbody2d",
-            "plant2d", "rigid2d", "wind2d", "records", "lifetime", "area_effect"],
+            "plant2d", "rigid2d", "wind2d", "records", "lifetime", "area_effect", "beam2d"],
         "lists": {
             "action": ACTIONS,
             "layer": LAYER_NAMES,
             "tag": TAGS,
-            "resource": ["matter", "carbon", "blue", "green", "shard"],
+            "resource": ["matter", "carbon", "blue", "green", "shard", "red", "yellow", "orange"],
             "point": ["hand_white", "hand_black"],
             "phase": STEPS,
             "ability": POWERS,
@@ -10187,6 +10620,9 @@ def write_scenes():
     write_scene("sandbox_watchers", sandbox_watchers())
     write_scene("sandbox_sentinel", sandbox_sentinel())
     write_scene("sandbox_green", sandbox_green())
+    write_scene("sandbox_red", sandbox_red())
+    write_scene("sandbox_yellow", sandbox_yellow())
+    write_scene("sandbox_orange", sandbox_orange())
     write_scene("tutorial", tutorial() + fragments_holder() + dev_jumps())
     write_scene("space", space() + dev_jumps())
     write_scene("voyage", space(first=False) + dev_jumps())
@@ -10206,7 +10642,13 @@ def write_scenes():
     write_scene("title", title())
 
 
+def write_new_art():
+    for name, make in sorted(NEW_ART.items()):
+        save(make(), name)
+
+
 def write_pictures():
+    write_new_art()
     save(watcher_picture(), "watcher")
     save(sentinel_picture(), "sentinel")
     save(fresco_picture(), "fresco")
@@ -10401,6 +10843,8 @@ def main():
     if "--voices" in sys.argv:  # the voices of the Watchers (sounds/watcher_voices.wav)
         write_voice_sound()
         return
+    if "--new-art" in sys.argv:  # only the pictures of NEW_ART (then the rest)
+        write_new_art()
     if "--watchers-art" in sys.argv:  # only the pictures of the Watchers (then the rest)
         save(watcher_picture(), "watcher")
         save(sentinel_picture(), "sentinel")

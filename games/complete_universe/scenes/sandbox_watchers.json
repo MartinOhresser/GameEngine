@@ -631,6 +631,11 @@
           "kind": "matter",
           "amount": 12
         },
+        "beam2d.Heat": {
+          "melts": 1.2,
+          "cool": 0.5,
+          "prefab": "red_puff"
+        },
         "sound.OnChange": {
           "sound": "footstep_1",
           "variants": 5,
@@ -680,6 +685,11 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 12
+        },
+        "beam2d.Heat": {
+          "melts": 1.2,
+          "cool": 0.5,
+          "prefab": "red_puff"
         },
         "sound.OnChange": {
           "sound": "footstep_1",
@@ -731,6 +741,11 @@
           "kind": "matter",
           "amount": 12
         },
+        "beam2d.Heat": {
+          "melts": 1.2,
+          "cool": 0.5,
+          "prefab": "red_puff"
+        },
         "sound.OnChange": {
           "sound": "footstep_1",
           "variants": 5,
@@ -780,6 +795,11 @@
         "reserve.Yield": {
           "kind": "carbon",
           "amount": 15
+        },
+        "beam2d.Heat": {
+          "melts": 1.2,
+          "cool": 0.5,
+          "prefab": "red_puff"
         },
         "light2d.Light": {
           "radius": 70,
@@ -3396,6 +3416,14 @@
             "wood_back"
           ]
         },
+        "collision2d.Collider": {
+          "width": 0,
+          "height": 0,
+          "layer": [
+            "hole"
+          ],
+          "mask": []
+        },
         "sprite2d.Sprite": {
           "atlas": "black_hole",
           "width": 2,
@@ -3505,6 +3533,38 @@
           "t1": 180,
           "v1": 360,
           "loop": true
+        }
+      }
+    },
+    {
+      "name": "black_hole_wide",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.heart",
+          "from": "black_hole",
+          "target": "collision2d.Collider.width",
+          "onto": "black_hole",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 2000,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "black_hole_tall",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.heart",
+          "from": "black_hole",
+          "target": "collision2d.Collider.height",
+          "onto": "black_hole",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 2000,
+          "power": 1
         }
       }
     },
@@ -7965,6 +8025,63 @@
       }
     },
     {
+      "name": "orange",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "orange"
+        },
+        "checkpoint.Saved": {},
+        "reserve.Reserve": {
+          "kind": "orange",
+          "amount": 0,
+          "max": 100,
+          "drain": 0
+        }
+      }
+    },
+    {
+      "name": "yellow",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "yellow"
+        },
+        "checkpoint.Saved": {},
+        "reserve.Reserve": {
+          "kind": "yellow",
+          "amount": 0,
+          "max": 100,
+          "drain": 0
+        }
+      }
+    },
+    {
+      "name": "red",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "red"
+        },
+        "checkpoint.Saved": {},
+        "reserve.Reserve": {
+          "kind": "red",
+          "amount": 0,
+          "max": 100,
+          "drain": 0
+        }
+      }
+    },
+    {
       "name": "blue",
       "components": {
         "transform2d.Position": {
@@ -8144,6 +8261,192 @@
           "out_low": 0,
           "out_high": 1,
           "power": 1
+        }
+      }
+    },
+    {
+      "name": "yellow_halo",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "yellow_halo"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_y": -12,
+          "stiffness": 1
+        },
+        "light2d.Light": {
+          "radius": 0,
+          "red": 240,
+          "green": 210,
+          "blue": 150,
+          "intensity": 0,
+          "flicker": 0.08,
+          "flicker_speed": 3
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 120,
+          "height": 120,
+          "layer": 13,
+          "alpha": 0,
+          "additive": true,
+          "unlit": true,
+          "red": 240,
+          "green": 210,
+          "blue": 140
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 1.8,
+          "lifetime_spread": 0.6,
+          "speed": 18,
+          "angle": -90,
+          "spread": 140,
+          "wander": 20,
+          "size": 4,
+          "end_size": 1,
+          "red": 255,
+          "green": 230,
+          "blue": 160,
+          "alpha": 220,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 13,
+          "area_width": 60,
+          "area_height": 60,
+          "max": 40
+        },
+        "reserve.Drain": {
+          "kind": "yellow",
+          "field": "light2d.Light.radius",
+          "per_unit": 0.0019230769230769232
+        },
+        "sound.OnChange": {
+          "sound": "barrier_spawn",
+          "field": "light2d.Light.radius",
+          "at": 1,
+          "crosses": true,
+          "volume": 0.5,
+          "pitch": 0.6
+        },
+        "transform2d.Smooth": {
+          "share": 0.3,
+          "most": 20,
+          "snap": 300
+        }
+      }
+    },
+    {
+      "name": "yellow_halo_wide",
+      "components": {
+        "bind.Bind": {
+          "source": "loadout.Kit.held",
+          "from": "kit",
+          "target": "light2d.Light.radius",
+          "onto": "yellow_halo",
+          "mask": 32,
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 520
+        }
+      }
+    },
+    {
+      "name": "yellow_halo_bright",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "yellow",
+          "target": "light2d.Light.intensity",
+          "onto": "yellow_halo",
+          "low": 0,
+          "high": 3,
+          "out_low": 0,
+          "out_high": 1.1,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "yellow_halo_glows",
+      "components": {
+        "bind.Bind": {
+          "source": "light2d.Light.radius",
+          "from": "yellow_halo",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "yellow_halo",
+          "low": 0,
+          "high": 520,
+          "out_low": 0,
+          "out_high": 200,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "yellow_halo_motes",
+      "components": {
+        "bind.Bind": {
+          "source": "light2d.Light.radius",
+          "from": "yellow_halo",
+          "target": "particles2d.Emitter.rate",
+          "onto": "yellow_halo",
+          "low": 0,
+          "high": 520,
+          "out_low": 0,
+          "out_high": 16,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "yellow_reach",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "yellow_reach"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_y": 1000000,
+          "stiffness": 1
+        }
+      }
+    },
+    {
+      "name": "yellow_reach_on",
+      "components": {
+        "bind.Bind": {
+          "source": "light2d.Light.radius",
+          "from": "yellow_halo",
+          "target": "follow2d.Follow.offset_y",
+          "onto": "yellow_reach",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000,
+          "out_high": 0
+        }
+      }
+    },
+    {
+      "name": "dev_yellow_given",
+      "components": {
+        "rules.OnAction": {
+          "action": "dev_colours",
+          "source": "yellow",
+          "field": "reserve.Reserve.amount",
+          "value": 100,
+          "add": true
         }
       }
     },
