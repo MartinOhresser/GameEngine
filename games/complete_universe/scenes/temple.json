@@ -8486,7 +8486,8 @@
         "follow2d.Follow": {
           "target": "temple_receiver_0",
           "stiffness": 0,
-          "toward": "yellow_reach"
+          "toward": "yellow_reach",
+          "nearest": true
         },
         "rules.Watch": {
           "own": true,
@@ -8642,7 +8643,8 @@
         "follow2d.Follow": {
           "target": "temple_receiver_1",
           "stiffness": 0,
-          "toward": "yellow_reach"
+          "toward": "yellow_reach",
+          "nearest": true
         },
         "rules.Watch": {
           "own": true,
@@ -8798,7 +8800,8 @@
         "follow2d.Follow": {
           "target": "temple_receiver_2",
           "stiffness": 0,
-          "toward": "yellow_reach"
+          "toward": "yellow_reach",
+          "nearest": true
         },
         "rules.Watch": {
           "own": true,

@@ -6718,7 +6718,7 @@ def space(first=True):
     (the voyage, back from a planet, D41): another place, nothing set by hand; he flies again."""
     made = (space_kit() + space_drifts() + space_pull() + space_field(first) + flies_again(first) +
             (wandering_holes() + blue_call() + first_planet() if first else blue_called()) +
-            observatory_door() + world_seed_door() + structure_doors() + fragments_holder() + colours_unlocked() + blue_power(zoom=SPACE_ZOOM) + green_power() + red_power() + yellow_power() + orange_power() + pink_power() +
+            observatory_door() + world_seed_door() + structure_doors() + fragments_holder() + colours_unlocked() + blue_power(zoom=SPACE_ZOOM) + green_power() + red_power() + yellow_power() + orange_power() + pink_power() + fusions() +
             blue_universe() +
             debris(first) + crashes(first) +
             asteroid_rules() + planet_entry())
@@ -8053,7 +8053,9 @@ def unstable_entity(name, x, y, amount=10):
     made["components"].update({
         "light2d.Light": {"radius": 90, "red": RED[0], "green": 80, "blue": 50,
                           "intensity": 0.6, "flicker": 0.5, "flicker_speed": 6},
-        "beam2d.Heat": {"melts": UNSTABLE_MELTS, "cool": 0.3, "prefab": "red_blast"}})
+        "beam2d.Heat": {"melts": UNSTABLE_MELTS, "cool": 0.3, "prefab": "red_blast"},
+        # The Blue with the Red finds it (fiche Rouge: "la direction de la matière instable").
+        "tag.Tag": {"tag": "seek_red"}})
     return made
 
 
@@ -8140,7 +8142,7 @@ def red_power():
 def sandbox_red():
     """The test ground of the Red (its fragment saved): stones, a wall of rock and a heap of
     unstable matter ahead of him."""
-    return sandbox_scene() + fragments_holder() + colours_unlocked() + red_power() + [
+    return sandbox_scene() + fragments_holder() + colours_unlocked() + red_power() + fusions() + [
         unstable_entity("unstable_1", 900, GROUND_Y - 11),
         unstable_entity("unstable_2", 960, GROUND_Y - 11),
         unstable_entity("unstable_3", 1020, GROUND_Y - 11),
@@ -8215,7 +8217,8 @@ def mechanism(name, x, y, action):
         "tag.Tag": {"tag": name},
         "sprite2d.Sprite": {"atlas": "mechanism", "width": 110, "height": 110,
                             "layer": LAYERS["ground"] - 1},
-        "follow2d.Follow": {"target": name, "stiffness": 0, "toward": "yellow_reach"},
+        "follow2d.Follow": {"target": name, "stiffness": 0, "toward": "yellow_reach",
+                            "nearest": True},
         "rules.Watch": {"own": True, "field": "follow2d.Follow.distance", "min": 0,
                         "max": YELLOW_WAKES, "action": action, "once": True},
         "light2d.Light": {"radius": 0, "red": YELLOW[0], "green": YELLOW[1], "blue": 120,
@@ -8260,7 +8263,7 @@ def mechanism_picture():
 def sandbox_yellow():
     """The test ground of the Yellow (its fragment saved), in the dark: an ancient mechanism
     ahead of him wakes when his light comes near."""
-    made = sandbox_scene() + fragments_holder() + colours_unlocked() + yellow_power() + [
+    made = sandbox_scene() + fragments_holder() + colours_unlocked() + yellow_power() + fusions() + [
         mechanism("test_mechanism", 760, GROUND_Y - 120, "test_mechanism_wakes")]
     made += mechanism_wakes("test_mechanism", "test_mechanism_wakes")
     for one in made:  # (the dark: what only the Yellow lights)
@@ -8409,7 +8412,7 @@ def old_wall_picture():
 
 def sandbox_orange():
     """The test ground of the Orange (its fragment saved): an old wall stands in his way."""
-    return sandbox_scene() + fragments_holder() + colours_unlocked() + orange_power() + [
+    return sandbox_scene() + fragments_holder() + colours_unlocked() + orange_power() + fusions() + [
         old_wall("test_wall", 700, GROUND_Y - 110)]
 
 
@@ -8482,7 +8485,8 @@ def two_planes(first, other):
 def sandbox_violet():
     """The test ground of the Violet (its fragment saved): two planes; in the first, a high wall
     of rock bars his way; in the other there is none."""
-    made = sandbox_scene() + fragments_holder() + colours_unlocked() + violet_power()
+    made = sandbox_scene() + fragments_holder() + colours_unlocked() + violet_power() + \
+        violet_fusions()
     for one in made:
         if one.get("name") == "ground":
             one["components"]["tag.Tag"] = {"tag": "ground"}
@@ -8548,8 +8552,370 @@ def sandbox_pink():
         "sprite2d.Sprite": {"atlas": "rock", "width": 40, "height": 40,
                             "layer": LAYERS["hero"] - 2},
         "collision2d.Collider": {"width": 30, "height": 30, "layer": ["rock"], "mask": []}})
-    return sandbox_scene() + fragments_holder() + colours_unlocked() + pink_power() + [
-        anchor_stone]
+    deposits = [deposit_entity(f"deposit_{colour}", 1400 + 160 * index, GROUND_Y - 14, colour)
+                for index, colour in enumerate(("red", "yellow", "orange", "violet", "pink"))]
+    return sandbox_scene() + fragments_holder() + colours_unlocked() + pink_power() + \
+        blue_power() + fusions() + [anchor_stone] + deposits
+
+
+# --- The fusions of the colours (fiches Rouge, Jaune, Orange, Violet, Rose: "Fusions") ---------
+# Two hands used together (loadout.Combo): the Black or the White with a colour, each its own
+# effect; the Blue with a colour shows the way to that colour's resource (SEEKS).
+FUSION_AWAY = -100000  # where a placed fusion waits until it is first placed
+BIG_HOLE_USE = 30  # the unstable black hole: unstable matter to open it ...
+BIG_HOLE_COST = 8.0  # ... and a second while it lasts
+PRECISE_COST = 2.0  # the precise laser: unstable matter a second
+PRECISE_DIG = 7  # how wide it cuts the ground
+BLACK_LIGHT = 420  # the side of the darkness the black light makes
+BLACK_LIGHT_COST = 0.8  # its photons a second
+LAMP_COST = 1.5  # the lamp in a barrier: photons a second while it is held (moved)
+LAMP_RADIUS = 380  # how far it lights
+REWIND_COST = 2.0  # rewinding time: chronocrystals a second
+CLOCK_SHARE = 0.4  # the clock in a barrier speeds time this much slower than the hand
+CLOCK_COST = 1.5  # its chronocrystals a second while it is held (moved)
+PORTAL = 120  # the side of a portal
+PORTAL_USE = 15  # exotic matter to open it
+PORTAL_BREAK = 2  # ... to close it
+GRAPPLE_COST = 1.2  # the grapple: resonance a second
+GRAPPLE_RANGE = 460
+GRAPPLE_PULL = 9000
+GUARD_COST = 0.8  # the protective link: resonance a second
+
+# Their places in the power list, and the hands that make them (the White on the left, the Black
+# on the right: T96).
+FUSIONS = [("red_hole", "black", "red"), ("red_precise", "white", "red"),
+           ("black_light", "black", "yellow"), ("yellow_lamp", "white", "yellow"),
+           ("rewind", "black", "orange"), ("time_clock", "white", "orange"),
+           ("portal_break", "black", "violet"), ("portal_make", "white", "violet"),
+           ("grapple", "black", "pink"), ("guard", "white", "pink")]
+POWERS += [name for name, _, _ in FUSIONS]
+
+
+def combo(result):
+    _, a, b = next(item for item in FUSIONS if item[0] == result)
+    return {"name": f"{result}_combo", "components": {"loadout.Combo": {
+        "a": a, "b": b, "result": result, "by_hands": True}}}
+
+
+def ability(name, kind, per_use=0, per_second=0, **more):
+    """The effect of a fusion: it works while both hands make it."""
+    return entity(name, 0, 0, {"tag.Tag": {"tag": name}, "transform2d.Disabled": {},
+                               "loadout.Ability": {"item": name, "kind": kind,
+                                                   "per_use": per_use,
+                                                   "per_second": per_second}, **more})
+
+
+def used(name):
+    """Whether a fusion is used, as a number on an entity never Disabled (a Watch can see it go
+    and come back, which it cannot on the ability itself)."""
+    return entity(f"{name}_used", 0, 0, {
+        "tag.Tag": {"tag": f"{name}_used"}, "rules.Number": {},
+        "bind.Bind": {"source": "loadout.Ability.active", "from": name,
+                      "target": "rules.Number.value", "copy": True}})
+
+
+def placed(name, holder, components):
+    """Something a fusion places (fiches Jaune, Orange: "qui peut être déplacée"): it follows the
+    pointer while both hands make the fusion, and stays where it was let go."""
+    return entity(name, 0, FUSION_AWAY, {
+        "tag.Tag": {"tag": name},
+        "follow2d.Follow": {"target": holder, "stiffness": 0},
+        "bind.Bind": {"source": "loadout.Ability.active", "from": holder,
+                      "target": "follow2d.Follow.stiffness", "low": 0, "high": 1,
+                      "out_low": 0, "out_high": 1},
+        **components})
+
+
+def bubble_sprite(colour, side):
+    return {"atlas": "barrier", "frame": 0, "width": side, "height": side,
+            "layer": LAYERS["hero"] + 3, "alpha": 200, "unlit": True,
+            "red": min(255, colour[0] + 60), "green": min(255, colour[1] + 60),
+            "blue": min(255, colour[2] + 60)}
+
+
+def red_fusions():
+    """Black + Red (fiche Rouge): an unstable black hole at the pointer, that grows fast and
+    wide, digs and swallows a great obstacle at once, shakes everything, and costs dear.
+    White + Red: the energy channelled into a precise laser, a thin ray that cuts the ground
+    without heating what it touches (unstable matter does not blow up)."""
+    big = ability("red_hole", "red", BIG_HOLE_USE, BIG_HOLE_COST, **{
+        "aim2d.Aim": {"from": "hero", "range": 320},
+        "attractor2d.Attractor": {"start_radius": 40, "grow": 260, "max_radius": 300,
+                                  "shrink": 600, "pull": 4200,
+                                  "pulls": ["rock", "debris", "watcher", "sentinel"],
+                                  "inner": 0.5, "wastes": True},
+        "terrain2d.Digger": {"radius": 0, "layers": ["ground"]},
+        "cellbody2d.Carver": {"layers": ["wood", "wood_back"]},
+        "collision2d.Collider": {"width": 0, "height": 0, "layer": ["hole"], "mask": []},
+        "sprite2d.Sprite": {"atlas": "black_hole", "width": 2, "height": 2,
+                            "layer": LAYERS["hero"] + 5, "unlit": True, "red": 255,
+                            "green": 150, "blue": 130},
+        "transform2d.Scale": {"factor": 0},
+        **HOLE_LOOP,
+        "transform2d.Rotation": {},
+        "light2d.Light": {"radius": 520, "red": RED[0], "green": 70, "blue": 50,
+                          "intensity": 1.3, "flicker": 0.6, "flicker_speed": 9},
+        "particles2d.Emitter": dict(VORTEX_EMITTER, pull=3200, swirl=900, red=255, green=110,
+                                    blue=70, rate=160),
+        "sound.Loop": {"sound": "blackhole_idle", "volume": 0.9, "fade": 0.1}})
+    precise = ability("red_precise", "red", 0, PRECISE_COST, **{
+        "follow2d.Follow": {"target": "hero", "offset_y": -8, "stiffness": 1},
+        "beam2d.Beam": {"toward": "fusion_aim", "range": RED_RANGE, "bounces": 6,
+                        "mirrors": ["barrier"], "voids": ["hole"],
+                        "stops": ["rock", "debris", "sentinel", "watcher"],
+                        "ground": ["ground"], "heat": 0, "atlas": "laser", "thickness": 9,
+                        "color": 0xFFE8E0FF, "additive": True, "layer": LAYERS["hero"] + 4,
+                        "flare": 26},
+        "sound.Loop": {"sound": "blackhole_idle", "volume": 0.35, "fade": 0.1}})
+    tip = entity("red_precise_tip", 0, 0, {
+        "tag.Tag": {"tag": "red_precise_tip"},
+        "terrain2d.Digger": {"radius": 0, "layers": ["ground"]},
+        "particles2d.Emitter": {
+            "rate": 0, "lifetime": 0.3, "speed": 160, "speed_spread": 80, "spread": 360,
+            "size": 3, "end_size": 1, "red": 255, "green": 230, "blue": 220, "alpha": 255,
+            "fade": True, "additive": True, "unlit": True, "layer": LAYERS["hero"] + 4,
+            "max": 40}})
+    return [combo("red_hole"), big,
+            bind("red_hole_digs", "red_hole", "attractor2d.Attractor.heart",
+                 "terrain2d.Digger.radius", 0, 1000, 0, 1000, 1, onto="red_hole"),
+            bind("red_hole_cuts", "red_hole", "attractor2d.Attractor.heart",
+                 "cellbody2d.Carver.radius", 0, 1000, 0, 1000, 1, onto="red_hole"),
+            bind("red_hole_shows", "red_hole", "attractor2d.Attractor.radius",
+                 "transform2d.Scale.factor", 0, 1000, 0, 1000, 1, onto="red_hole"),
+            bind("red_hole_wide", "red_hole", "attractor2d.Attractor.heart",
+                 "collision2d.Collider.width", 0, 1000, 0, 2000, 1, onto="red_hole"),
+            bind("red_hole_tall", "red_hole", "attractor2d.Attractor.heart",
+                 "collision2d.Collider.height", 0, 1000, 0, 2000, 1, onto="red_hole"),
+            used("red_hole"),
+            raw_watch("red_hole_watch", "red_hole_used", "rules.Number.value", "red_hole_opens",
+                      low=1),
+            track("red_hole_shakes", "camera", "camera2d.CameraShake.strength",
+                  [(0, 0), (20, 12), (90, 0)], start="red_hole_opens", let_go=True),
+            spin("red_hole_turns", "red_hole", 70),
+            combo("red_precise"), precise, tip,
+            bind("red_precise_x", "red_precise", "beam2d.Beam.end_x", "transform2d.Position.x",
+                 -1e6, 1e6, -1e6, 1e6, 1, onto="red_precise_tip"),
+            bind("red_precise_y", "red_precise", "beam2d.Beam.end_y", "transform2d.Position.y",
+                 -1e6, 1e6, -1e6, 1e6, 1, onto="red_precise_tip"),
+            bind("red_precise_digs", "red_precise", "beam2d.Beam.hit", "terrain2d.Digger.radius",
+                 0, 1, 0, PRECISE_DIG, 1, onto="red_precise_tip"),
+            bind("red_precise_sparks", "red_precise", "beam2d.Beam.hit",
+                 "particles2d.Emitter.rate", 0, 1, 0, 90, 1, onto="red_precise_tip")]
+
+
+def yellow_fusions():
+    """Black + Yellow (fiche Jaune): a black light at the pointer, a darkness that dims what is
+    too bright. White + Yellow: a source of light in a barrier, that can be moved: it keeps a
+    place lit and wakes the ancient mechanisms near it, while he goes elsewhere."""
+    dark = ability("black_light", "yellow", 0, BLACK_LIGHT_COST, **{
+        "aim2d.Aim": {"from": "hero", "range": 360},
+        "sprite2d.Sprite": {"atlas": "glow", "width": BLACK_LIGHT, "height": BLACK_LIGHT,
+                            "layer": LAYERS["hero"] + 2, "alpha": 235, "unlit": True,
+                            "red": 0, "green": 0, "blue": 4},
+        # Motes of shadow drawn into it.
+        "particles2d.Emitter": {
+            "rate": 40, "lifetime": 1.2, "speed": 0, "pull": 260, "swirl": 120, "size": 6,
+            "end_size": 1, "red": 20, "green": 12, "blue": 30, "alpha": 230, "fade": True,
+            "unlit": True, "layer": LAYERS["hero"] + 2, "area_width": BLACK_LIGHT,
+            "area_height": BLACK_LIGHT, "max": 80}})
+    lamp = placed("yellow_lamp_bubble", "yellow_lamp", {
+        "sprite2d.Sprite": bubble_sprite(YELLOW, 110),
+        "light2d.Light": {"radius": LAMP_RADIUS, "red": YELLOW[0], "green": YELLOW[1],
+                          "blue": 150, "intensity": 1.0, "flicker": 0.06, "flicker_speed": 3},
+        "particles2d.Emitter": {
+            "rate": 10, "lifetime": 1.8, "speed": 16, "angle": -90, "spread": 140,
+            "wander": 20, "size": 4, "end_size": 1, "red": 255, "green": 230, "blue": 160,
+            "alpha": 220, "fade": True, "additive": True, "unlit": True,
+            "layer": LAYERS["hero"] + 3, "area_width": 70, "area_height": 70, "max": 30}})
+    # What wakes the mechanisms: a second light of the Yellow (they wake at the nearest).
+    reach = entity("yellow_lamp_reach", 0, FUSION_AWAY, {
+        "tag.Tag": {"tag": "yellow_reach"},
+        "follow2d.Follow": {"target": "yellow_lamp_bubble", "stiffness": 1}})
+    glow = entity("yellow_lamp_glow", 0, FUSION_AWAY, {
+        "tag.Tag": {"tag": "yellow_lamp_glow"},
+        "follow2d.Follow": {"target": "yellow_lamp_bubble", "stiffness": 1},
+        "sprite2d.Sprite": {"atlas": "glow", "width": 150, "height": 150,
+                            "layer": LAYERS["hero"] + 3, "alpha": 210, "additive": True,
+                            "unlit": True, "red": YELLOW[0], "green": YELLOW[1],
+                            "blue": 140}})
+    return [combo("black_light"), dark, combo("yellow_lamp"),
+            ability("yellow_lamp", "yellow", 0, LAMP_COST,
+                    **{"aim2d.Aim": {"from": "hero", "range": 320}}),
+            lamp, glow, reach]
+
+
+def orange_fusions():
+    """Black + Orange (fiche Orange): time runs back in the zone at the pointer (what aged
+    grows young again: a cracked wall stands whole). White + Orange: a clock in a barrier, set
+    down near what must age, that works alone while he does something else."""
+    zone = ORANGE_ZONE
+    back = ability("rewind", "orange", 0, REWIND_COST, **{
+        "aim2d.Aim": {"from": "hero", "range": 360},
+        "area_effect.AreaEffect": {"width": zone, "height": zone, "layers": ["old"],
+                                   "field": "spawner2d.Remains.age", "rate": -ORANGE_SPEED,
+                                   "min": 0, "max": 4e9},
+        "sprite2d.Sprite": {"atlas": "clock", "width": zone * 1.2, "height": zone * 1.2,
+                            "layer": LAYERS["hero"] + 3, "alpha": 170, "additive": True,
+                            "unlit": True, "red": 150, "green": 190, "blue": 255},
+        "transform2d.Rotation": {},
+        "light2d.Light": {"radius": zone * 0.8, "red": 150, "green": 190, "blue": 255,
+                          "intensity": 0.5},
+        # Dust that rises back to where it fell from.
+        "particles2d.Emitter": {
+            "rate": 50, "lifetime": 0.7, "speed": 30, "angle": -90, "spread": 40,
+            "gravity_y": -500, "size": 4, "end_size": 2, "red": 220, "green": 170,
+            "blue": 120, "alpha": 200, "fade": True, "unlit": True,
+            "layer": LAYERS["hero"] + 3, "area_width": zone, "area_height": zone, "max": 80}})
+    clock = placed("time_clock_bubble", "time_clock", {
+        "sprite2d.Sprite": bubble_sprite(ORANGE, zone),
+        "area_effect.AreaEffect": {"width": zone, "height": zone, "layers": ["old"],
+                                   "field": "spawner2d.Remains.age",
+                                   "rate": ORANGE_SPEED * CLOCK_SHARE, "min": 0, "max": 4e9},
+        "light2d.Light": {"radius": zone * 0.8, "red": ORANGE[0], "green": ORANGE[1],
+                          "blue": ORANGE[2], "intensity": 0.4}})
+    hands = entity("time_clock_face", 0, FUSION_AWAY, {
+        "tag.Tag": {"tag": "time_clock_face"},
+        "follow2d.Follow": {"target": "time_clock_bubble", "stiffness": 1},
+        "sprite2d.Sprite": {"atlas": "clock", "width": zone * 0.8, "height": zone * 0.8,
+                            "layer": LAYERS["hero"] + 3, "alpha": 150, "additive": True,
+                            "unlit": True},
+        "transform2d.Rotation": {}})
+    return [combo("rewind"), back, track("rewind_turns", "rewind", "transform2d.Rotation.angle", [(0, 360), (40, 0)],
+                  smooth=False, loop=True), combo("time_clock"),
+            ability("time_clock", "orange", 0, CLOCK_COST,
+                    **{"aim2d.Aim": {"from": "hero", "range": 320}}),
+            clock, hands, spin("time_clock_turns", "time_clock_face", 90)]
+
+
+def violet_fusions():
+    """White + Violet (fiche Violet): a portal between the two planes, at the pointer, one at a
+    time (a new one takes its place): going into it takes him to the other plane, the only way
+    back. Black + Violet: the portal is destroyed."""
+    portal = placed("portal", "portal_make", {
+        "sprite2d.Sprite": {"atlas": "glow", "width": PORTAL * 1.8, "height": PORTAL * 2.4,
+                            "layer": LAYERS["hero"] - 1, "alpha": 230, "additive": True,
+                            "unlit": True, "red": VIOLET[0], "green": VIOLET[1],
+                            "blue": VIOLET[2]},
+        "light2d.Light": {"radius": 260, "red": VIOLET[0], "green": VIOLET[1],
+                          "blue": VIOLET[2], "intensity": 0.8},
+        "particles2d.Emitter": {
+            "rate": 50, "lifetime": 1.0, "speed": 0, "pull": 200, "swirl": 260, "size": 6,
+            "end_size": 1, "red": 210, "green": 170, "blue": 255, "alpha": 230, "fade": True,
+            "additive": True, "unlit": True, "layer": LAYERS["hero"] - 1,
+            "area_width": PORTAL * 1.4, "area_height": PORTAL * 2, "max": 90},
+        "collision2d.Collider": {"width": PORTAL * 0.6, "height": PORTAL, "layer": [],
+                                 "mask": ["hero"]},
+        "collision2d.Contacts": {},
+        # He comes into it: the other plane.
+        "rules.Watch": {"own": True, "field": "collision2d.Contacts.count", "min": 1,
+                        "action": "portal_crosses"}})
+    return [combo("portal_make"), ability("portal_make", "violet", PORTAL_USE, 0, **{
+                "aim2d.Aim": {"from": "hero", "range": 360}}), portal,
+            on("portal_turns_plane", "portal_crosses", "plane", "rules.Number.value", 1,
+               add=True),
+            {"name": "plane_turns_round", "components": {"bind.Bind": {
+                "source": "rules.Number.value", "from": "plane", "target": "rules.Number.value",
+                "onto": "plane", "low": 0, "high": 1, "out_low": 0, "out_high": 1,
+                "mask": 1}}},
+            entity("portal_sound", 0, 0, {"sound.Sound": {"sound": "swoosh",
+                                                          "action": "portal_crosses",
+                                                          "volume": 0.9, "pitch": 0.8}}),
+            track("portal_flashes", "violet_flash", "sprite2d.Sprite.alpha",
+                  [(0, 160), (24, 0)], start="portal_crosses", let_go=True),
+            combo("portal_break"), ability("portal_break", "violet", PORTAL_BREAK, 0),
+            used("portal_break"),
+            raw_watch("portal_break_watch", "portal_break_used", "rules.Number.value",
+                      "portal_breaks", low=1),
+            on("portal_gone", "portal_breaks", "portal", "transform2d.Position.y", FUSION_AWAY),
+            entity("portal_break_sound", 0, 0, {"sound.Sound": {
+                "sound": "blackhole_despawn", "action": "portal_breaks", "volume": 0.8,
+                "pitch": 0.7}})]
+
+
+def pink_fusions():
+    """Black + Pink (fiche Rose): a link that pulls, a gravitational grapple: a thread of pink
+    leaves him toward the pointer, holds where it meets the ground or a thing, and pulls him
+    there. White + Pink: a protective link: while it holds, what hits him is taken by the link
+    (his White pays nothing; the link costs resonance)."""
+    pull = ability("grapple", "pink", 0, GRAPPLE_COST, **{
+        "follow2d.Follow": {"target": "hero", "offset_y": -8, "stiffness": 1},
+        "beam2d.Beam": {"toward": "fusion_aim", "range": GRAPPLE_RANGE, "bounces": 0,
+                        "stops": ["rock", "debris", "sentinel", "watcher", "structure"],
+                        "ground": ["ground"], "heat": 0, "atlas": "laser", "thickness": 12,
+                        "color": (PINK[0] << 24) | (PINK[1] << 16) | (PINK[2] << 8) | 255,
+                        "additive": True, "layer": LAYERS["hero"] + 4, "flare": 30},
+        "sound.Loop": {"sound": "blackhole_idle", "volume": 0.4, "fade": 0.1}})
+    # Where the thread holds: a second effect of the same fusion (free: the thread pays), that
+    # pulls him only while the fusion is made and the thread holds something.
+    hook = entity("grapple_hook", 0, FUSION_AWAY, {
+        "tag.Tag": {"tag": "grapple_hook"},
+        "transform2d.Disabled": {},
+        "loadout.Ability": {"item": "grapple"},
+        "attractor2d.Attractor": {"start_radius": GRAPPLE_RANGE + 60, "grow": 0,
+                                  "max_radius": GRAPPLE_RANGE + 60, "shrink": 100000,
+                                  "pull": GRAPPLE_PULL, "pulls": ["hero"], "inner": 0},
+        "sprite2d.Sprite": {"atlas": "glow", "width": 60, "height": 60,
+                            "layer": LAYERS["hero"] + 4, "alpha": 230, "additive": True,
+                            "unlit": True, "red": PINK[0], "green": PINK[1], "blue": PINK[2]}})
+    guard = ability("guard", "pink", 0, GUARD_COST, **{
+        "follow2d.Follow": {"target": "hero", "offset_y": -12, "stiffness": 1},
+        "sprite2d.Sprite": bubble_sprite(PINK, 130),
+        "light2d.Light": {"radius": 200, "red": PINK[0], "green": PINK[1], "blue": PINK[2],
+                          "intensity": 0.5},
+        # What hits him: his White gets back what it would have cost.
+        "rules.OnAction": {"action": "debris_hits", "source": "carbon",
+                           "field": "reserve.Reserve.amount", "value": DEBRIS_HIT,
+                           "add": True}})
+    return [combo("grapple"), pull, hook,
+            # The hook is where the thread holds while it holds something, far away else.
+            bind("grapple_hook_x", "grapple", "beam2d.Beam.end_x", "transform2d.Position.x",
+                 -1e6, 1e6, -1e6, 1e6, 1, onto="grapple_hook"),
+            {"name": "grapple_hook_y", "components": {"bind.Bind": {
+                "source": "beam2d.Beam.end_y", "from": "grapple",
+                "target": "transform2d.Position.y", "onto": "grapple_hook", "copy": True}}},
+            {"name": "grapple_holds", "components": {"bind.Bind": {
+                "source": "beam2d.Beam.hit", "from": "grapple",
+                "target": "attractor2d.Attractor.pull", "onto": "grapple_hook", "low": 0,
+                "high": 1, "out_low": 0, "out_high": GRAPPLE_PULL}}},
+            combo("guard"), guard]
+
+
+def fusions():
+    """The fusions of the colours, but those of the Violet (they need the planes)."""
+    aim = entity("fusion_aim", 0, 0, {"tag.Tag": {"tag": "fusion_aim"},
+                                      "aim2d.Aim": {"from": "hero", "range": 0}})
+    return [aim] + red_fusions() + yellow_fusions() + orange_fusions() + pink_fusions()
+
+
+def deposit_entity(name, x, y, colour, amount=25):
+    """A deposit of a colour's resource (fiches: unstable matter, photons, chronocrystals, exotic
+    matter, resonance): a gem of that colour, lying loose; the harvest gathers it, the Blue with
+    that colour finds it."""
+    made = lying(rock_entity(name, x, y, kind=colour, amount=amount, atlas="gem"))
+    tint = POWER_COLOURS[colour]
+    made["components"]["sprite2d.Sprite"].update(
+        {"red": tint[0], "green": tint[1], "blue": tint[2]})
+    made["components"]["tag.Tag"] = {"tag": f"seek_{colour}"}
+    made["components"]["light2d.Light"] = {"radius": 120, "red": tint[0], "green": tint[1],
+                                           "blue": tint[2], "intensity": 0.6}
+    return made
+
+
+SEEKS += [(colour, f"seek_{colour}") for colour in ("red", "yellow", "orange", "violet", "pink")]
+SEEK_TAGS[-1:-1] = [f"seek_{colour}" for colour in ("red", "yellow", "orange", "violet", "pink")]
+
+
+FUSION_ACTIONS = ["portal_crosses", "portal_breaks", "red_hole_opens",
+                  *[f"seek_{colour}" for colour in ("red", "yellow", "orange", "violet", "pink")]]
+
+
+def fusion_tags():
+    made = []
+    for item in fusions() + violet_fusions():
+        tag = item["components"].get("tag.Tag", {}).get("tag")
+        if tag is not None and tag not in made:
+            made.append(tag)
+    return made
 
 
 GREEN_SOURCE_SHARE = 0.4  # the source makes things grow this much slower than the hand
@@ -10473,7 +10839,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -11353,7 +11719,7 @@ def planet_scene(biome, landing, side=1):
                                          LANDING_X - side * CAVE_EXIT_GAP +
                                          side * (VIEW_W / 2 - CAVE_EDGE)) +
             leaves_planet() + blue_points_up() + look_light(biome) +
-            fragments_holder() + colours_unlocked() + blue_power() + green_power() + red_power() + yellow_power() + orange_power() + pink_power() + palettes() +
+            fragments_holder() + colours_unlocked() + blue_power() + green_power() + red_power() + yellow_power() + orange_power() + pink_power() + fusions() + palettes() +
             look_leaves(biome) +
             (look_settles(biome) + look_near_things(biome) if biome in BIOME_LOOKS else []))
 
@@ -11396,6 +11762,8 @@ def burns(biome):
 
 ACTIONS += [name for name in structure_actions() if name not in ACTIONS]
 TAGS += [name for name in structure_tags() if name not in TAGS]
+ACTIONS += [name for name in FUSION_ACTIONS if name not in ACTIONS]
+TAGS += [name for name in fusion_tags() if name not in TAGS]
 
 PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
                  [f"turn_{biome}{suffix}" for biome in BIOMES for suffix in ("", "_left")])

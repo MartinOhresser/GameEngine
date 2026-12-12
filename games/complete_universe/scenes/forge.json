@@ -8734,6 +8734,9 @@
           "flicker": 0.5,
           "flicker_speed": 6
         },
+        "tag.Tag": {
+          "tag": "seek_red"
+        },
         "sound.OnChange": {
           "sound": "footstep_1",
           "variants": 5,
@@ -8791,6 +8794,9 @@
           "intensity": 0.6,
           "flicker": 0.5,
           "flicker_speed": 6
+        },
+        "tag.Tag": {
+          "tag": "seek_red"
         },
         "sound.OnChange": {
           "sound": "footstep_1",
@@ -8850,6 +8856,9 @@
           "flicker": 0.5,
           "flicker_speed": 6
         },
+        "tag.Tag": {
+          "tag": "seek_red"
+        },
         "sound.OnChange": {
           "sound": "footstep_1",
           "variants": 5,
@@ -8907,6 +8916,9 @@
           "intensity": 0.6,
           "flicker": 0.5,
           "flicker_speed": 6
+        },
+        "tag.Tag": {
+          "tag": "seek_red"
         },
         "sound.OnChange": {
           "sound": "footstep_1",
@@ -8966,6 +8978,9 @@
           "flicker": 0.5,
           "flicker_speed": 6
         },
+        "tag.Tag": {
+          "tag": "seek_red"
+        },
         "sound.OnChange": {
           "sound": "footstep_1",
           "variants": 5,
@@ -9024,6 +9039,9 @@
           "flicker": 0.5,
           "flicker_speed": 6
         },
+        "tag.Tag": {
+          "tag": "seek_red"
+        },
         "sound.OnChange": {
           "sound": "footstep_1",
           "variants": 5,
@@ -9081,6 +9099,9 @@
           "intensity": 0.6,
           "flicker": 0.5,
           "flicker_speed": 6
+        },
+        "tag.Tag": {
+          "tag": "seek_red"
         },
         "sound.OnChange": {
           "sound": "footstep_1",
