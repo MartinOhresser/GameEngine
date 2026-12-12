@@ -1,0 +1,38 @@
+// Blue + a colour (fiches: "indique la direction de la ressource de cette couleur"). The
+// fragments of the Blue and the Pink his (saved): his left hand the Pink, his right the Blue. Used,
+// the particles of the Blue fly toward the deposit of resonance, far to the right (not toward the
+// stones nearby).
+{
+  "schema_version": 1,
+  "name": "blue_seeks_colours",
+  "scene": "sandbox_pink",
+  "ticks": 120,
+  "save": { "fragments": 263 },
+  "inputs": [
+    { "tick": 5, "action": "dev_colours", "value": 1 },
+    { "tick": 6, "action": "dev_colours", "value": 0 },
+    { "tick": 10, "action": "change", "value": 1 },
+    { "tick": 12, "action": "hand_left", "value": 1 },
+    { "tick": 13, "action": "hand_left", "value": 0 },
+    { "tick": 15, "action": "hand_left", "value": 1 },
+    { "tick": 16, "action": "hand_left", "value": 0 },
+    { "tick": 18, "action": "hand_left", "value": 1 },
+    { "tick": 19, "action": "hand_left", "value": 0 },
+    { "tick": 21, "action": "hand_right", "value": 1 },
+    { "tick": 22, "action": "hand_right", "value": 0 },
+    { "tick": 24, "action": "hand_right", "value": 1 },
+    { "tick": 25, "action": "hand_right", "value": 0 },
+    { "tick": 27, "action": "change", "value": 0 },
+    { "tick": 40, "action": "hand_right", "value": 1 },
+    { "tick": 100, "action": "hand_right", "value": 0 },
+  ],
+  "expect": [
+    { "at": 35, "check": "hand_left.loadout.Slot.item == 8" },
+    { "at": 35, "check": "hand_right.loadout.Slot.item == 2" },
+    { "at": 80, "check": "blue_sense.loadout.Ability.active == true" },
+    { "at": 80, "check": "blue_sense.loadout.Ability.with == 8" },
+    { "at": 80, "check": "blue_needle.follow2d.Follow.distance > 1500" },
+    { "at": 80, "check": "blue_needle.follow2d.Follow.angle > -20" },
+    { "at": 80, "check": "blue_needle.follow2d.Follow.angle < 20" },
+  ],
+}

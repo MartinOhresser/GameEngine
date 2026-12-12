@@ -145,6 +145,26 @@
     "world_seed.name": "The World-Seed",
     "world_seed.hint": "Right click: the Green. Make the seeds of the bridges grow.",
     "green.name": "THE GREEN",
-    "green.line": "Growth: the green hand makes what it touches grow."
+    "green.line": "Growth: the green hand makes what it touches grow.",
+    "forge.name": "The Forge",
+    "forge.hint": "Right click: the Red. Vaporise the seals; unstable matter melts the gate.",
+    "red.name": "THE RED",
+    "red.line": "Laser: the red hand destroys, and bounces off barriers.",
+    "temple.name": "The Extinguished Temple",
+    "temple.hint": "Your yellow hand gives light. Wake the three receivers.",
+    "yellow.name": "THE YELLOW",
+    "yellow.line": "Light: the yellow hand lights the dark and wakes ancient mechanisms.",
+    "city.name": "The Frozen City",
+    "city.hint": "Right click: the Orange. Time brings down the old walls.",
+    "orange.name": "THE ORANGE",
+    "orange.line": "Time: the orange hand makes hours pass in seconds.",
+    "impossible.name": "The Impossible Object",
+    "impossible.hint": "Right click: the Violet. Cross from one plane to the other to go round the walls.",
+    "violet.name": "THE VIOLET",
+    "violet.line": "Planes: the violet hand takes you into the other plane.",
+    "web.name": "The Web",
+    "web.hint": "Right click: the Pink. Link the two knots of a chasm: a bridge of light.",
+    "pink.name": "THE PINK",
+    "pink.line": "Link: the pink hand links two things."
   }
 }

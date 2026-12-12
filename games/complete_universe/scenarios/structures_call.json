@@ -1,0 +1,22 @@
+// In space, the five structures are unseen until what he gathered of their colour calls him;
+// then each is a great gem of its colour, far off, a door into it (F11 makes them all call him).
+{
+  "schema_version": 1,
+  "name": "structures_call",
+  "scene": "voyage",
+  "ticks": 60,
+  "inputs": [
+    { "tick": 20, "action": "dev_colours", "value": 1 },
+    { "tick": 21, "action": "dev_colours", "value": 0 },
+  ],
+  "expect": [
+    { "at": 15, "check": "forge_door.sprite2d.Sprite.alpha == 0" },
+    { "at": 15, "check": "web_door_gem.sprite2d.Sprite.alpha == 0" },
+    { "at": 15, "check": "temple_door.collision2d.Collider.width == 0" },
+    "forge_door.sprite2d.Sprite.alpha > 200",
+    "temple_door_gem.sprite2d.Sprite.alpha > 200",
+    "city_door.collision2d.Collider.width > 400",
+    "impossible_door.light2d.Light.radius > 1000",
+    "web_door_gem.sprite2d.Sprite.alpha > 200",
+  ],
+}
