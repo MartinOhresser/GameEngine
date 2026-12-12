@@ -21,6 +21,10 @@
       "offset_y": 24,
       "keep": true
     },
+    "attractor2d.Absorbable": {
+      "mass": 60,
+      "toughness": 0.8
+    },
     "scatter2d.Placed": {
       "room": 60.0
     }

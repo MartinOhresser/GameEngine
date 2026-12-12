@@ -1124,6 +1124,14 @@
           "cool": 0.5,
           "prefab": "red_puff"
         },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
+        },
         "sound.OnChange": {
           "sound": "footstep_1",
           "variants": 5,
@@ -1178,6 +1186,14 @@
           "melts": 1.2,
           "cool": 0.5,
           "prefab": "red_puff"
+        },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
         },
         "sound.OnChange": {
           "sound": "footstep_1",
@@ -1234,6 +1250,14 @@
           "cool": 0.5,
           "prefab": "red_puff"
         },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
+        },
         "sound.OnChange": {
           "sound": "footstep_1",
           "variants": 5,
@@ -1288,6 +1312,14 @@
           "melts": 1.2,
           "cool": 0.5,
           "prefab": "red_puff"
+        },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
         },
         "sound.OnChange": {
           "sound": "footstep_1",
@@ -1472,6 +1504,14 @@
           "cool": 0.5,
           "prefab": "red_puff"
         },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
+        },
         "sound.OnChange": {
           "sound": "footstep_1",
           "variants": 5,
@@ -1527,6 +1567,14 @@
           "cool": 0.5,
           "prefab": "red_puff"
         },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
+        },
         "sound.OnChange": {
           "sound": "footstep_1",
           "variants": 5,
@@ -1581,6 +1629,14 @@
           "melts": 1.2,
           "cool": 0.5,
           "prefab": "red_puff"
+        },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
         },
         "sound.OnChange": {
           "sound": "footstep_1",
@@ -1957,6 +2013,14 @@
           "cool": 0.5,
           "prefab": "red_puff"
         },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
+        },
         "sound.OnChange": {
           "sound": "footstep_1",
           "variants": 5,
@@ -2011,6 +2075,14 @@
           "melts": 1.2,
           "cool": 0.5,
           "prefab": "red_puff"
+        },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
         },
         "sound.OnChange": {
           "sound": "footstep_1",
@@ -2067,6 +2139,14 @@
           "cool": 0.5,
           "prefab": "red_puff"
         },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
+        },
         "sound.OnChange": {
           "sound": "footstep_1",
           "variants": 5,
@@ -2121,6 +2201,14 @@
           "melts": 1.2,
           "cool": 0.5,
           "prefab": "red_puff"
+        },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
         },
         "sound.OnChange": {
           "sound": "footstep_1",
@@ -6325,6 +6413,81 @@
       }
     },
     {
+      "name": "barrier_alloy",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "barrier_alloy"
+        },
+        "follow2d.Follow": {
+          "target": "barrier",
+          "stiffness": 1
+        },
+        "area_effect.AreaEffect": {
+          "width": 0,
+          "height": 0,
+          "layers": [
+            "rock"
+          ],
+          "field": "attractor2d.Absorbable.mass",
+          "rate": 130,
+          "min": 0,
+          "max": 400
+        }
+      }
+    },
+    {
+      "name": "barrier_alloy_wide",
+      "components": {
+        "bind.Bind": {
+          "source": "collision2d.Shape.radius",
+          "from": "barrier",
+          "target": "area_effect.AreaEffect.width",
+          "onto": "barrier_alloy",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 1400,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "barrier_alloy_tall",
+      "components": {
+        "bind.Bind": {
+          "source": "collision2d.Shape.radius",
+          "from": "barrier",
+          "target": "area_effect.AreaEffect.height",
+          "onto": "barrier_alloy",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 1400,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "barrier_alloy_round",
+      "components": {
+        "bind.Bind": {
+          "source": "collision2d.Shape.round",
+          "from": "barrier",
+          "target": "area_effect.AreaEffect.rate",
+          "onto": "barrier_alloy",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 130,
+          "power": 1
+        }
+      }
+    },
+    {
       "name": "white_caster",
       "components": {
         "transform2d.Position": {
@@ -6464,7 +6627,11 @@
             "sentinel"
           ],
           "inner": 1,
-          "deferred": true
+          "deferred": true,
+          "shields": [
+            "barrier",
+            "shield"
+          ]
         },
         "reserve.Drain": {
           "kind": "matter",
@@ -6476,6 +6643,10 @@
           "radius": 0,
           "layers": [
             "ground"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
         },
         "reserve.Gain": {
@@ -6555,6 +6726,10 @@
           "layers": [
             "wood",
             "wood_back"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
         },
         "reserve.Gain": {
@@ -6676,7 +6851,11 @@
             "sentinel"
           ],
           "inner": 0.4,
-          "wastes": true
+          "wastes": true,
+          "shields": [
+            "barrier",
+            "shield"
+          ]
         },
         "reserve.Drain": {
           "kind": "matter",
@@ -6687,12 +6866,20 @@
           "radius": 0,
           "layers": [
             "ground"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
         },
         "cellbody2d.Carver": {
           "layers": [
             "wood",
             "wood_back"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
         },
         "collision2d.Collider": {
@@ -17952,6 +18139,14 @@
           "cool": 0.5,
           "prefab": "red_puff"
         },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
+        },
         "tag.Tag": {
           "tag": "falling_1"
         },
@@ -18033,6 +18228,14 @@
           "cool": 0.5,
           "prefab": "red_puff"
         },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
+        },
         "tag.Tag": {
           "tag": "falling_2"
         },
@@ -18113,6 +18316,14 @@
           "melts": 1.2,
           "cool": 0.5,
           "prefab": "red_puff"
+        },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
         },
         "tag.Tag": {
           "tag": "falling_3"

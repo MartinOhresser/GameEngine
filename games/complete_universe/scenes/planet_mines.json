@@ -5364,6 +5364,81 @@
       }
     },
     {
+      "name": "barrier_alloy",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "barrier_alloy"
+        },
+        "follow2d.Follow": {
+          "target": "barrier",
+          "stiffness": 1
+        },
+        "area_effect.AreaEffect": {
+          "width": 0,
+          "height": 0,
+          "layers": [
+            "rock"
+          ],
+          "field": "attractor2d.Absorbable.mass",
+          "rate": 130,
+          "min": 0,
+          "max": 400
+        }
+      }
+    },
+    {
+      "name": "barrier_alloy_wide",
+      "components": {
+        "bind.Bind": {
+          "source": "collision2d.Shape.radius",
+          "from": "barrier",
+          "target": "area_effect.AreaEffect.width",
+          "onto": "barrier_alloy",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 1400,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "barrier_alloy_tall",
+      "components": {
+        "bind.Bind": {
+          "source": "collision2d.Shape.radius",
+          "from": "barrier",
+          "target": "area_effect.AreaEffect.height",
+          "onto": "barrier_alloy",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 1400,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "barrier_alloy_round",
+      "components": {
+        "bind.Bind": {
+          "source": "collision2d.Shape.round",
+          "from": "barrier",
+          "target": "area_effect.AreaEffect.rate",
+          "onto": "barrier_alloy",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 130,
+          "power": 1
+        }
+      }
+    },
+    {
       "name": "white_caster",
       "components": {
         "transform2d.Position": {
@@ -5503,7 +5578,11 @@
             "sentinel"
           ],
           "inner": 1,
-          "deferred": true
+          "deferred": true,
+          "shields": [
+            "barrier",
+            "shield"
+          ]
         },
         "reserve.Drain": {
           "kind": "matter",
@@ -5515,6 +5594,10 @@
           "radius": 0,
           "layers": [
             "ground"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
         },
         "reserve.Gain": {
@@ -5594,6 +5677,10 @@
           "layers": [
             "wood",
             "wood_back"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
         },
         "reserve.Gain": {
@@ -5715,7 +5802,11 @@
             "sentinel"
           ],
           "inner": 0.4,
-          "wastes": true
+          "wastes": true,
+          "shields": [
+            "barrier",
+            "shield"
+          ]
         },
         "reserve.Drain": {
           "kind": "matter",
@@ -5726,12 +5817,20 @@
           "radius": 0,
           "layers": [
             "ground"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
         },
         "cellbody2d.Carver": {
           "layers": [
             "wood",
             "wood_back"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
         },
         "collision2d.Collider": {
@@ -13060,6 +13159,13 @@
           "green": 240,
           "blue": 180
         },
+        "collision2d.Shape": {
+          "on": true,
+          "radius": 130.0,
+          "layer": [
+            "shield"
+          ]
+        },
         "light2d.Light": {
           "radius": 208.0,
           "red": 80,
@@ -13167,6 +13273,33 @@
           "rate": 2.4000000000000004,
           "min": 0,
           "max": 40
+        }
+      }
+    },
+    {
+      "name": "green_source_alloy",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": -100000
+        },
+        "tag.Tag": {
+          "tag": "green_source_alloy"
+        },
+        "follow2d.Follow": {
+          "target": "green_source_bubble",
+          "stiffness": 1
+        },
+        "area_effect.AreaEffect": {
+          "width": 260,
+          "height": 260,
+          "layers": [
+            "rock"
+          ],
+          "field": "attractor2d.Absorbable.mass",
+          "rate": 130.0,
+          "min": 0,
+          "max": 400
         }
       }
     },
@@ -13912,18 +14045,30 @@
             "sentinel"
           ],
           "inner": 0.5,
-          "wastes": true
+          "wastes": true,
+          "shields": [
+            "barrier",
+            "shield"
+          ]
         },
         "terrain2d.Digger": {
           "radius": 0,
           "layers": [
             "ground"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
         },
         "cellbody2d.Carver": {
           "layers": [
             "wood",
             "wood_back"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
         },
         "collision2d.Collider": {
@@ -16013,6 +16158,20 @@
         "sound.OnChange": {
           "sound": "barrier_spawn",
           "source": "barrier",
+          "field": "collision2d.Shape.on",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.6,
+          "pitch_spread": 0.06
+        }
+      }
+    },
+    {
+      "name": "green_source_bubble_rises",
+      "components": {
+        "sound.OnChange": {
+          "sound": "barrier_spawn",
+          "source": "green_source_bubble",
           "field": "collision2d.Shape.on",
           "crosses": true,
           "at": 0.5,

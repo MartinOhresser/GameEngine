@@ -1078,6 +1078,32 @@ def rock(seed, colour=(46, 46, 50), light=(150, 152, 158), spiral=False):
     return shrink(rgb, mask, ROCK_PX, ROCK_PX)
 
 
+def alloy_rock(seed):
+    """A stone made one with the White (an alloy): the same lumpy stone, paler, its cracks filled
+    with veins of white light, a pearly sheen."""
+    rng = np.random.default_rng(seed)
+    stone = np.asarray(rock(seed, colour=(70, 72, 80), light=(206, 210, 222)),
+                       dtype=np.float64)
+    h, w = stone.shape[:2]
+    veins = Image.new("L", (w * 4, h * 4), 0)
+    draw = ImageDraw.Draw(veins)
+    for _ in range(9):  # veins that wander across it, branching
+        px, py = rng.uniform(0.2, 0.8) * w * 4, rng.uniform(0.25, 0.85) * h * 4
+        heading = rng.uniform(0, 2 * math.pi)
+        for _ in range(int(rng.integers(5, 10))):
+            heading += rng.uniform(-0.8, 0.8)
+            step = rng.uniform(0.04, 0.09) * w * 4
+            nx_, ny_ = px + step * math.cos(heading), py + step * math.sin(heading)
+            draw.line([(px, py), (nx_, ny_)], fill=255, width=max(2, w // 12))
+            px, py = nx_, ny_
+    lines = np.asarray(veins.resize((w, h), Image.LANCZOS), dtype=np.float64) / 255.0
+    glow = blur(lines, 2.0)
+    alpha = stone[..., 3] / 255.0
+    rgb = stone[..., :3] * (1 - lines[..., None] * 0.9) + np.array([250, 252, 255]) * (
+        lines[..., None] * 0.9) + np.array([200, 220, 255]) * glow[..., None] * 0.5
+    return to_image(np.clip(rgb, 0, 255), alpha)
+
+
 INVENTORY = 128
 
 
@@ -2785,6 +2811,35 @@ def particle_budgets():
             for pool, most in PARTICLE_BUDGETS]
 
 
+# The White keeps what it holds (Martin, 12 December 2026: nothing resists the Black but the White
+# and what it protects): the wells, diggers and carvers of the Black leave alone what is inside a
+# bubble of the White (a barrier, a source bubble).
+SHIELDS = ["barrier", "shield"]
+ALLOY_MASS = 400  # a stone this heavy no well can swallow: an alloy with the White
+ALLOY_RATE = 130  # ... what a bubble of the White adds to it a second (three seconds)
+
+
+def alloy_zone(holder, size_field=None, side=None):
+    """Stones kept in a bubble of the White become one with it (an alloy: Martin, 12 December
+    2026): their weight grows past what any well can swallow, and they show the White's veins."""
+    name = f"{holder}_alloy"
+    made = [entity(name, 0, 0, {
+        "tag.Tag": {"tag": name},
+        "follow2d.Follow": {"target": holder, "stiffness": 1},
+        "area_effect.AreaEffect": {"width": side or 0, "height": side or 0, "layers": ["rock"],
+                                   "field": "attractor2d.Absorbable.mass", "rate": ALLOY_RATE,
+                                   "min": 0, "max": ALLOY_MASS}})]
+    if size_field:
+        # As wide as the bubble (its square inside the disc), and only a bubble, not a wall.
+        made += [bind(f"{name}_wide", holder, size_field, "area_effect.AreaEffect.width",
+                      0, 1000, 0, 1400, 1, onto=name),
+                 bind(f"{name}_tall", holder, size_field, "area_effect.AreaEffect.height",
+                      0, 1000, 0, 1400, 1, onto=name),
+                 bind(f"{name}_round", holder, "collision2d.Shape.round",
+                      "area_effect.AreaEffect.rate", 0, 1, 0, ALLOY_RATE, 1, onto=name)]
+    return made
+
+
 def powers(harvest_locked=False):
     """The effects of the hands (loadout.Ability), each switched on while a hand uses it.
 
@@ -2799,12 +2854,12 @@ def powers(harvest_locked=False):
         "aim2d.Aim": {"from": "hero", "range": 240},
         "attractor2d.Attractor": {"start_radius": 12, "grow": 45, "max_radius": 90,
                                   "shrink": 260, "pull": 1500, "pulls": ["rock", "debris", "watcher", "sentinel"],
-                                  "inner": HEART, "wastes": True},
+                                  "inner": HEART, "wastes": True, "shields": SHIELDS},
         # Matter a second for each unit of radius: about a unit a second at full size.
         "reserve.Drain": {"kind": "matter", "field": "attractor2d.Attractor.radius",
                           "per_unit": 0.012},
-        "terrain2d.Digger": {"radius": 0, "layers": ["ground"]},
-        "cellbody2d.Carver": {"layers": ["wood", "wood_back"]},
+        "terrain2d.Digger": {"radius": 0, "layers": ["ground"], "shields": SHIELDS},
+        "cellbody2d.Carver": {"layers": ["wood", "wood_back"], "shields": SHIELDS},
         # (What the ray of the Red vanishes into: as wide as its heart.)
         "collision2d.Collider": {"width": 0, "height": 0, "layer": ["hole"], "mask": []},
         "sprite2d.Sprite": {"atlas": "black_hole", "width": 2, "height": 2,
@@ -2842,10 +2897,10 @@ def powers(harvest_locked=False):
         "aim2d.Aim": {"from": "hero", "range": 240},
         "attractor2d.Attractor": {"start_radius": 14, "grow": 40, "max_radius": 80,
                                   "shrink": 300, "pull": 300, "pulls": ["rock", "debris", "watcher", "sentinel"], "inner": 1,
-                                  "deferred": True},
+                                  "deferred": True, "shields": SHIELDS},
         "reserve.Drain": {"kind": "matter", "per_second": 0.1,
                           "field": "attractor2d.Attractor.radius", "per_unit": 0.004},
-        "terrain2d.Digger": {"radius": 0, "layers": ["ground"]},
+        "terrain2d.Digger": {"radius": 0, "layers": ["ground"], "shields": SHIELDS},
         "reserve.Gain": {"kind": "matter", "field": "terrain2d.Digger.last",
                          "per_unit": DIG_MATTER},
         "sprite2d.Sprite": {"atlas": "harvest", "width": 2, "height": 2,
@@ -2860,7 +2915,7 @@ def powers(harvest_locked=False):
     wood = entity("harvest_wood", 0, 0, {
         "tag.Tag": {"tag": "harvest_wood"},
         "aim2d.Aim": {"from": "hero", "range": 240},
-        "cellbody2d.Carver": {"layers": ["wood", "wood_back"]},
+        "cellbody2d.Carver": {"layers": ["wood", "wood_back"], "shields": SHIELDS},
         "reserve.Gain": {"kind": "green", "field": "cellbody2d.Carver.last",
                          "per_unit": TREE_GREEN_PER},
         # Chips fly where it takes wood (ARBRES.md A4), as many as it takes.
@@ -2882,7 +2937,7 @@ def powers(harvest_locked=False):
     walls = [entity("barrier_1", 0, 0, {"tag.Tag": {"tag": "barrier"},
                                         **barrier_parts({}, holds=["hero"]),
                                         "sketch2d.Placed": {"pool": 0}})]
-    return particle_budgets() + [
+    return particle_budgets() + alloy_zone("barrier", "collision2d.Shape.radius") + [
         white,
         bind("white_reaches_x", "white_caster", "aim2d.Aim.reach_x", "sketch2d.Sketch.end_x",
              -100000, 100000, -100000, 100000, 1, onto="white_caster"),
@@ -3011,6 +3066,11 @@ def rock_entity(name, x, y, kind="matter", amount=25, atlas="rock"):
         "reserve.Yield": {"kind": kind, "amount": amount},
         # The ray of the Red vaporises it (nothing to gather).
         "beam2d.Heat": {"melts": ROCK_MELTS, "cool": 0.5, "prefab": "red_puff"},
+        # Made an alloy with the White, it shows its veins (the second cell of the rock).
+        **({"bind.Bind": {"source": "attractor2d.Absorbable.mass",
+                          "target": "sprite2d.Sprite.frame", "low": ALLOY_MASS - 1,
+                          "high": ALLOY_MASS, "out_low": 0, "out_high": 1}}
+           if atlas == "rock" else {}),
     })
 
 
@@ -3994,6 +4054,9 @@ def flora_prefab(kind):
                             "green": tint[1], "blue": tint[2]},
         "terrain2d.Settle": {"layers": ["back"], "reach": 3000, "offset_y": FLORA_ROOTS,
                              "keep": True},
+        # Nothing resists the Black (Martin, 12 December 2026): a black hole at its foot eats it
+        # bit by bit.
+        "attractor2d.Absorbable": {"mass": round(min(w, h) * 0.3), "toughness": 0.8},
         "scatter2d.Placed": {"room": w * 0.3}}}
 
 
@@ -4545,6 +4608,14 @@ def leaving_cover(switch, colour=(0, 0, 0)):
         "bind.Bind": {"source": "scene_switch.GoToScene.waited", "from": switch,
                       "target": "sprite2d.Sprite.alpha", "low": 0, "high": LEAVE_TICKS,
                       "out_low": 0, "out_high": 255}})]
+
+
+def dark_out(name, start, at, ticks=50):
+    """The screen goes dark over ticks before `at` ticks after `start` (the end of a film, just
+    before its scene is left): no cut from light to the next scene."""
+    return [cover(name, 0, (0, 0, 0)),
+            track(f"{name}_falls", name, "sprite2d.Sprite.alpha",
+                  [(at - ticks, 0), (at, 255)], start=start)]
 
 
 def fade(name, colour, ticks, start, end, action=None):
@@ -6539,6 +6610,11 @@ def flies_again(first):
     if not first:
         made.append(track("camera_backs", "camera", "camera2d.Camera.zoom",
                           [(0, ZOOM), (120, SPACE_ZOOM)], let_go=True))
+        # Out of the dark a structure's film ends in (from a planet: hardly seen, its sky is
+        # already the stars).
+        made += [cover("voyage_dark_in", 255, (0, 0, 0)),
+                 track("voyage_dark_in_fades", "voyage_dark_in", "sprite2d.Sprite.alpha",
+                       [(0, 255), (6, 255), (40, 0)], let_go=True)]
         # Back from a planet: the fields kept from space lay again (a planet stops them).
         made += [at_start("space_field_again", SPACE_FIELD_TAG, "scatter2d.Scatter.chance",
                           FIELD_CHANCE),
@@ -7567,6 +7643,7 @@ def outpost_prefab(index):
                             "layer": LAYERS["ground"] - 2, "pivot_y": 1.0, "red": 150,
                             "green": 156, "blue": 170},
         **light(220, 0.45),
+        "attractor2d.Absorbable": {"mass": 45, "toughness": 1.2},
         "terrain2d.Settle": {"layers": ["ground"], "reach": 3000, "offset_y": 10,
                              "keep": True},
         "scatter2d.Placed": {"room": heart_x + 300}},
@@ -8643,9 +8720,9 @@ def red_fusions():
         "attractor2d.Attractor": {"start_radius": 40, "grow": 260, "max_radius": 300,
                                   "shrink": 600, "pull": 4200,
                                   "pulls": ["rock", "debris", "watcher", "sentinel"],
-                                  "inner": 0.5, "wastes": True},
-        "terrain2d.Digger": {"radius": 0, "layers": ["ground"]},
-        "cellbody2d.Carver": {"layers": ["wood", "wood_back"]},
+                                  "inner": 0.5, "wastes": True, "shields": SHIELDS},
+        "terrain2d.Digger": {"radius": 0, "layers": ["ground"], "shields": SHIELDS},
+        "cellbody2d.Carver": {"layers": ["wood", "wood_back"], "shields": SHIELDS},
         "collision2d.Collider": {"width": 0, "height": 0, "layer": ["hole"], "mask": []},
         "sprite2d.Sprite": {"atlas": "black_hole", "width": 2, "height": 2,
                             "layer": LAYERS["hero"] + 5, "unlit": True, "red": 255,
@@ -8958,6 +9035,8 @@ def green_source():
             "sprite2d.Sprite": {"atlas": "barrier", "frame": 0, "width": side, "height": side,
                                 "layer": LAYERS["hero"] + 3, "alpha": 200, "unlit": True,
                                 "red": 170, "green": 240, "blue": 180},
+            # A bubble of the White: what is in it is kept from the Black (it stops nothing).
+            "collision2d.Shape": {"on": True, "radius": side / 2, "layer": ["shield"]},
             "light2d.Light": {"radius": side * 0.8, "red": colour[0], "green": colour[1],
                               "blue": colour[2], "intensity": 0.4},
             # Spores that rise in it.
@@ -8969,7 +9048,10 @@ def green_source():
                 "area_height": side * 0.6, "max": 40}}),
         grows("green_source_wide", "sprite2d.Sprite.width", GREEN_SIZE * 0.4, GREEN_SIZE),
         grows("green_source_tall", "sprite2d.Sprite.height", GREEN_SIZE * 0.4, GREEN_SIZE),
-        grows("green_source_worth", "reserve.Yield.amount", 6, GREEN_YIELD)]
+        grows("green_source_worth", "reserve.Yield.amount", 6, GREEN_YIELD),
+        # What grows in it is bound to the White: no well can swallow it any more.
+        grows("green_source_alloy", "attractor2d.Absorbable.mass", ALLOY_RATE / GREEN_SOURCE_SHARE,
+              ALLOY_MASS)]
 
 
 ANTI_GREEN_RADIUS = 70  # how wide the anti-biomass eats
@@ -9100,7 +9182,7 @@ def tag_seekable(prefab):
 # phantom platforms, there only while perceived, (3) the three shards hidden along the way,
 # brought to its heart, (4) the fragment comes into his hand. One cannot die in it: the Black and
 # the White do not wear away, and a fall brings him back to the last ledge.
-OBS_W, OBS_H = 6400, 2600
+OBS_W, OBS_H = 9400, 2600
 OBS_ENTRY = (420, 300)  # where he comes in: high in its shaft, falling
 # The hollows carved in its crystal: (x, y, width, height) from their top left corner.
 OBS_ROOMS = [
@@ -9114,17 +9196,37 @@ OBS_ROOMS = [
     (2620, 1420, 120, 1100),  # ... the pit: a fall brings him back
     (3000, 1060, 160, 140),   # ... a niche over the corridor: a shard
     (3400, 600, 1500, 1900),  # the hall of the phantom platforms, a chasm under them
-    (4900, 980, 520, 220),    # the way to the heart (floor 1200)
-    (5400, 600, 900, 600),    # the heart (floor 1200)
+    (4900, 960, 2000, 240),   # the gallery of the veils (floor 1200)
+    (6900, 300, 700, 1100),   # the well of the reflections (floor 1400), climbed
+    (7600, 360, 400, 200),    # ... out at its top (floor 560)
+    (8000, 100, 1200, 600),   # the heart (floor 700)
 ]
 OBS_FLOOR_IN = 1420  # the ledge he comes into the hall of platforms on (x 3400 to 3560)
 # The ledges left standing in the hall of the platforms: (x, top, width).
 OBS_LEDGES = [(3400, OBS_FLOOR_IN, 160), (4740, 1200, 160)]
 # The phantom platforms: (middle x, top), 120 wide; and the third shard over the highest.
-OBS_PLATFORMS = [(3700, 1400), (3950, 1340), (4210, 1290), (4470, 1240), (4620, 1080)]
+OBS_PLATFORMS = [(3700, 1400), (3950, 1340), (4210, 1290), (4470, 1240), (4620, 1080),
+                 # ... and those of the well of the reflections, up to its way out
+                 (7060, 1270), (7300, 1140), (7480, 1000), (7250, 860), (7040, 720),
+                 (7300, 590)]
+# The veils of the gallery: walls of crystal that let him through only while perceived (x).
+OBS_VEILS = [5400, 5900, 6400]
+OBS_VEIL_TOP, OBS_VEIL_H = 960, 240
+# The crystals that grow from its walls, lit a little more by each shard found: (x, y, size,
+# angle).
+OBS_CRYSTALS = [(250, 1450, 110, -20), (1240, 1460, 90, 25), (980, 1130, 70, 160),
+                (1960, 1650, 60, -10), (2400, 1420, 80, 15), (3180, 1390, 70, -25),
+                (3420, 1380, 100, -15), (3700, 2460, 160, 5), (4300, 2470, 200, -8),
+                (4850, 1160, 90, 20), (5150, 1170, 60, -12), (6150, 1170, 70, 10),
+                (6650, 1165, 80, -18), (6930, 1360, 110, 18), (7570, 1350, 130, -22),
+                (7570, 420, 90, -150), (8050, 650, 120, 12), (9150, 640, 140, -14),
+                (8300, 160, 100, 175), (8900, 150, 90, 185)]
+# The blue dust that drifts in its great halls: (x, y, width, height).
+OBS_DUST = [(750, 1300, 1100, 400), (4150, 1500, 1500, 1800), (7250, 850, 700, 1100),
+            (8600, 400, 1200, 600)]
 OBS_PLATFORM_W = 120
 OBS_SHARDS = [(1440, 1640), (3080, 1150), (4620, 960)]
-OBS_HEART = (5850, 1040)
+OBS_HEART = (8650, 520)
 OBS_FALLS = [  # (zone x, y, width, height, where he is put back)
     (2680, 2300, 300, 300, (2560, 1380)),
     (4150, 2420, 1500, 160, (3480, OBS_FLOOR_IN - HERO_H / 2 - 2))]
@@ -9134,11 +9236,12 @@ OBS_TAKEN = 760  # the ticks from the fragment taken to his leaving (back to spa
 
 def observatory_ground():
     """The crystal of the Observatory: a ground that cannot be dug (its powers dig nothing here),
-    dark blue, its edges lit a little; the hollows carved in it by hand."""
-    made = [terrain_entity("observatory_ground", 0, 0, OBS_W, OBS_H, 0, {"crumble": 0})]
-    made[0]["components"]["terrain2d.Look"].update({
-        "red": 8, "green": 12, "blue": 26, "top_red": 70, "top_green": 120, "top_blue": 220,
-        "lip": 6, "grain": 0.12})
+    dark blue, its edges lit a little; the hollows carved in it by hand. Behind, its back wall
+    of a deeper blue (inside, not the stars but its crystal)."""
+    made = structure_ground("observatory", OBS_W, OBS_H,
+                            {"red": 8, "green": 12, "blue": 26, "top_red": 70, "top_green": 120,
+                             "top_blue": 220, "lip": 6, "grain": 0.12}, [], back=(10, 16, 34))
+    made[0]["name"] = "observatory_ground"
     for index, (x, y, width, height) in enumerate(OBS_ROOMS):
         made.append(shape(f"obs_room_{index}", x + width / 2, y + height / 2, width, height,
                           False))
@@ -9177,6 +9280,82 @@ def phantom_platforms():
             bind(f"{tag}_holds", "sight", "transform2d.Position.x", "collision2d.Collider.solid",
                  0, 0.02, 0, 1, 1, onto=tag),
         ]
+    return made
+
+
+def observatory_veils():
+    """The gallery of the veils: walls of blue crystal across its way, solid and bright; while
+    perceived they thin to a glimmer and let him through (the clock of the phantom platforms,
+    the other way round). One perception takes him past two at most: perceive again."""
+    made = []
+    for index, x in enumerate(OBS_VEILS):
+        tag = f"veil_{index}"
+        made += [
+            entity(tag, x, OBS_VEIL_TOP + OBS_VEIL_H / 2, {
+                "tag.Tag": {"tag": tag},
+                "sprite2d.Sprite": {"atlas": "glow", "width": 90, "height": OBS_VEIL_H + 40,
+                                    "layer": LAYERS["hero"] + 2, "unlit": True,
+                                    "additive": True, "alpha": 230, "red": 110, "green": 165,
+                                    "blue": 255},
+                "light2d.Light": {"radius": 160, "red": BLUE[0], "green": BLUE[1],
+                                  "blue": BLUE[2], "intensity": 0.5, "flicker": 0.15,
+                                  "flicker_speed": 0.9},
+                "collision2d.Collider": {"width": 30, "height": OBS_VEIL_H,
+                                         "layer": ["ground"], "mask": [], "solid": True}}),
+            bind(f"{tag}_thins", "sight", "transform2d.Position.x", "sprite2d.Sprite.alpha",
+                 0, 1.0, 230, 40, 0.7, onto=tag),
+            bind(f"{tag}_dims", "sight", "transform2d.Position.x", "light2d.Light.radius",
+                 0, 1.0, 160, 40, 1, onto=tag),
+            bind(f"{tag}_opens", "sight", "transform2d.Position.x", "collision2d.Collider.solid",
+                 0, 0.02, 1, 0, 1, onto=tag)]
+    return made
+
+
+def observatory_light():
+    """Its crystals, and the dust drifting in its halls. Dark as he comes in, it wakes with each
+    shard found: its crystals glow wider, its dark turns to a deep blue."""
+    made = []
+    for index, (x, y, size, angle) in enumerate(OBS_CRYSTALS):
+        tag = f"obs_crystal_{index}"
+        made += [
+            entity(tag, x, y, {
+                "tag.Tag": {"tag": tag},
+                "sprite2d.Sprite": {"atlas": "crystal", "width": size, "height": size * 1.3,
+                                    "layer": LAYERS["ground"] - 2, "unlit": True, "alpha": 150,
+                                    "red": 90, "green": 140, "blue": 235},
+                "transform2d.Rotation": {"angle": angle},
+                "light2d.Light": {"radius": size * 0.8, "red": BLUE[0], "green": BLUE[1],
+                                  "blue": BLUE[2], "intensity": 0.35, "flicker": 0.08,
+                                  "flicker_speed": 0.3 + 0.07 * (index % 5)}}),
+            bind(f"{tag}_wakes", "shards", "reserve.Reserve.amount", "light2d.Light.radius",
+                 0, 3, size * 0.8, size * 2.6, 1, onto=tag),
+            bind(f"{tag}_brightens", "shards", "reserve.Reserve.amount", "sprite2d.Sprite.alpha",
+                 0, 3, 150, 255, 1, onto=tag)]
+    for index, (x, y, width, height) in enumerate(OBS_DUST):
+        made.append(entity(f"obs_dust_{index}", x, y, {"particles2d.Emitter": {
+            "rate": width * height / 90000, "lifetime": 7, "speed": 10, "speed_spread": 8,
+            "spread": 360, "size": 3, "end_size": 1, "red": 120, "green": 170, "blue": 255,
+            "alpha": 120, "fade": True, "additive": True, "unlit": True,
+            "layer": LAYERS["hero"] + 3, "area_width": width, "area_height": height,
+            "max": 160}}))
+    for channel, (dark, awake) in zip(("red", "green", "blue"), ((6, 22), (8, 34), (16, 70))):
+        made.append(bind(f"observatory_wakes_{channel}", "shards", "reserve.Reserve.amount",
+                         f"light2d.Ambient.{channel}", 0, 3, dark, awake, 1))
+    # The three found: the heart wakes, and says so.
+    made += [
+        entity("observatory_wakes", SCREEN_W / 2, 200, {
+            "tag.Tag": {"tag": "observatory_wakes"},
+            "text2d.Text": {"string": "observatory.wakes", "font": "font", "size": 34,
+                            "pivot_x": 0.5, "pivot_y": 0.5, "screen": True, "alpha": 0,
+                            "red": 170, "green": 205, "blue": 255}}),
+        track("observatory_wakes_shows", "observatory_wakes", "text2d.Text.alpha",
+              [(30, 0), (90, 255), (330, 255), (420, 0)], start="shards_found"),
+        track("observatory_wakes_pulse", "observatory_light_pulse", "sprite2d.Sprite.alpha",
+              [(0, 0), (12, 120), (90, 0)], start="shards_found"),
+        cover("observatory_light_pulse", 0, (120, 170, 255)),
+        # (It holds the platforms while it plays: he may be standing on one.)
+        on("observatory_wakes_holds", "shards_found", "sight", "transform2d.Position.x",
+           PERCEIVED + 3)]
     return made
 
 
@@ -9281,6 +9460,7 @@ def observatory_heart():
                 "start": taken, "action": "to_voyage", "delay": OBS_TAKEN, "ticks": 2}}},
             entity("to_voyage", 0, 0, {"scene_switch.GoToScene": {
                 "scene": "voyage", "use_action": True, "action": "to_voyage"}}),
+            *dark_out("observatory_dark_out", taken, OBS_TAKEN),
             cover("flash", 0, (200, 225, 255)),
             entity("blue_name", SCREEN_W / 2, SCREEN_H / 2 - 60, {
                 "tag.Tag": {"tag": "blue_name"},
@@ -9317,26 +9497,7 @@ def observatory_falls():
     return made
 
 
-def observatory_texts():
-    """Its name as he comes in, and how the Blue lent is used."""
-    return [
-        entity("observatory_name", SCREEN_W / 2, 200, {
-            "tag.Tag": {"tag": "observatory_name"},
-            "text2d.Text": {"string": "observatory.name", "font": "font", "size": 60,
-                            "spacing": 8, "pivot_x": 0.5, "pivot_y": 0.5, "screen": True,
-                            "alpha": 0, "red": 150, "green": 195, "blue": 255}}),
-        entity("observatory_hint", SCREEN_W / 2, 270, {
-            "tag.Tag": {"tag": "observatory_hint"},
-            "text2d.Text": {"string": "observatory.hint", "font": "font", "size": 28,
-                            "pivot_x": 0.5, "pivot_y": 0.5, "screen": True, "alpha": 0}}),
-        track("observatory_name_shows", "observatory_name", "text2d.Text.alpha",
-              [(90, 0), (150, 255), (420, 255), (500, 0)]),
-        track("observatory_hint_shows", "observatory_hint", "text2d.Text.alpha",
-              [(150, 0), (210, 230), (700, 230), (780, 0)]),
-    ]
-
-
-def observatory(entry=OBS_ENTRY, found=0):
+def observatory(entry=OBS_ENTRY, found=0, intro=True):
     """The Observatory (fiche Bleu), the structure of the Blue: he falls into it from space.
     (entry and found: where he starts and how many shards he has, for the tests.)"""
     hero = hero_entity(*entry)
@@ -9374,12 +9535,8 @@ def observatory(entry=OBS_ENTRY, found=0):
                         ("action_control.Controlled.braking", 2400),
                         ("jump.Jumper.action", ACTIONS.index("jump")), ("jump.Jumper.local", 0),
                         ("collision2d.Body.local", 0), ("light2d.Light.radius", 120)])]
-    stays += [at_start("obs_camera_zoom", "camera", "camera2d.Camera.zoom", ZOOM),
-              at_start("obs_camera_upright", "camera", "camera2d.Camera.angle", 0),
-              at_start("obs_camera_bounded", "camera", "camera2d.CameraFollow.bounded", 1),
-              at_start("obs_camera_x", "camera", "transform2d.Position.x", entry[0]),
-              at_start("obs_camera_y", "camera", "transform2d.Position.y", entry[1]),
-              at_start("obs_camera_follows", "camera", "camera2d.CameraFollow.follow_x", 1)]
+    stays += [at_start("obs_camera_upright", "camera", "camera2d.Camera.angle", 0),
+              at_start("obs_camera_bounded", "camera", "camera2d.CameraFollow.bounded", 1)]
     for channel, value in zip(("red", "green", "blue"), (6, 8, 16)):
         stays.append(at_start(f"obs_ambient_{channel}", "camera", f"light2d.Ambient.{channel}",
                               value))
@@ -9390,11 +9547,12 @@ def observatory(entry=OBS_ENTRY, found=0):
             item["components"]["reserve.Reserve"]["drain"] = 0
     life += [at_start(f"{kind}_kept_in_structure", kind, "reserve.Reserve.drain", 0)
              for kind in ("matter", "carbon")]
+    film = structure_intro("observatory", "blue", (OBS_W, OBS_H), entry, 1500, intro)
     return (sky_entity() + [hero, camera_made] + observatory_ground() + hero_clips() +
             hero_trail() + kit + blue_power(lent=True) + inventory() + jump_hole() + life +
             fragments_holder() + pause_menu() + stays + phantom_platforms() +
-            observatory_shards(found) + observatory_heart() + observatory_falls() +
-            observatory_texts() +
+            observatory_veils() + observatory_light() +
+            observatory_shards(found) + observatory_heart() + observatory_falls() + film +
             [entity("obs_glow", 760, 1300, {"light2d.Light": {
                 "radius": 600, "red": 60, "green": 90, "blue": 170, "intensity": 0.35}})])
 
@@ -9571,6 +9729,7 @@ def world_seed_heart():
             "start": taken, "action": "to_voyage", "delay": OBS_TAKEN, "ticks": 2}}},
         entity("to_voyage", 0, 0, {"scene_switch.GoToScene": {
             "scene": "voyage", "use_action": True, "action": "to_voyage"}}),
+        *dark_out("ws_dark_out", taken, OBS_TAKEN),
         cover("ws_flash", 0, (200, 255, 210)),
         entity("green_name", SCREEN_W / 2, SCREEN_H / 2 - 60, {
             "tag.Tag": {"tag": "green_name"},
@@ -9957,6 +10116,7 @@ def structure_heart(code, colour, at, opens=None, ending=(), size=130):
             "start": taken, "action": "to_voyage", "delay": OBS_TAKEN + 80, "ticks": 2}}},
         entity("to_voyage", 0, 0, {"scene_switch.GoToScene": {
             "scene": "voyage", "use_action": True, "action": "to_voyage"}}),
+        *dark_out(f"{code}_dark_out", taken, OBS_TAKEN + 80),
         cover(f"{code}_flash", 0, tuple(min(255, c + 90) for c in tint)),
         entity(f"{colour}_name", SCREEN_W / 2, SCREEN_H / 2 - 60, {
             "tag.Tag": {"tag": f"{colour}_name"},
@@ -10574,7 +10734,8 @@ def web(intro=True, entry=WEB_ENTRY):
 def structure_tags():
     """The tags of the structures' entities (and of their doors in space)."""
     made = []
-    for scene in (forge(), temple(), frozen_city(), impossible(), web(), structure_doors()):
+    for scene in (forge(), temple(), frozen_city(), impossible(), web(), structure_doors(),
+                  observatory()):
         for item in scene:
             tag = item["components"].get("tag.Tag", {}).get("tag")
             if tag is not None and tag not in made:
@@ -10584,7 +10745,7 @@ def structure_tags():
 
 LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
                "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher", "sentinel",
-               "hole", "old", "ghost"]
+               "hole", "old", "ghost", "shield"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -10822,7 +10983,7 @@ TAGS += ["blue_sense", "blue_needle", "blue_needle_light", *[f"chest_{colour}" f
          "fragment_blue", "blue_name", "blue_line", "fall_dark",
          *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
          "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field",
-         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow", "green_growth_body", "bridge_0", "bridge_1", "ws_fall_dark", "ws_fall_0", "ws_fall_1", "ws_heart", "fragment_green", "ws_flash", "green_name", "green_line", "green_source", "green_source_bubble", "green_source_wide", "green_source_tall", "green_source_worth", "anti_green", "red", "red_aim", "red_beam", "red_tip", "yellow", "yellow_halo", "yellow_reach", "test_mechanism", "orange", "orange_time", "test_wall", "violet", "violet_shift", "plane", "violet_flash", "other_plane", "pink", "pink_linker", "pink_bond", "world_seed_name", "world_seed_hint", "world_seed", "to_world_seed"]
+         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow", "green_growth_body", "bridge_0", "bridge_1", "ws_fall_dark", "ws_fall_0", "ws_fall_1", "ws_heart", "fragment_green", "ws_flash", "green_name", "green_line", "green_source", "green_source_bubble", "green_source_wide", "green_source_tall", "green_source_worth", "green_source_alloy", "barrier_alloy", "anti_green", "red", "red_aim", "red_beam", "red_tip", "yellow", "yellow_halo", "yellow_reach", "test_mechanism", "orange", "orange_time", "test_wall", "violet", "violet_shift", "plane", "violet_flash", "other_plane", "pink", "pink_linker", "pink_bond", "world_seed_name", "world_seed_hint", "world_seed", "to_world_seed", "ws_dark_out", "voyage_dark_in"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -10839,7 +11000,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -11768,7 +11929,7 @@ TAGS += [name for name in fusion_tags() if name not in TAGS]
 PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
                  [f"turn_{biome}{suffix}" for biome in BIOMES for suffix in ("", "_left")])
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
-                "observatory_heart", "world_seed", "world_seed_far"] +
+                "observatory_heart", "observatory_far", "world_seed", "world_seed_far"] +
                PLANET_SCENES +
                ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green", "sandbox_red", "sandbox_yellow", "sandbox_orange", "sandbox_violet", "sandbox_pink"] +
                [name for _, _, scene, _ in STRUCTURES for name in (scene, f"{scene}_far")])
@@ -11909,8 +12070,12 @@ MENU_WORDS = {
     "input.waiting": ("Appuie sur une touche… (Échap : annuler)", "Press a key… (Esc: cancel)"),
     # The Blue and its Observatory (fiche Bleu).
     "observatory.name": ("L'Observatoire", "The Observatory"),
-    "observatory.hint": ("Clic gauche : percevoir. Trois éclats se cachent dans le noir.",
-                         "Left click: perceive. Three shards hide in the dark."),
+    "observatory.hint": ("Clic gauche : percevoir. Ce que tu perçois se montre, les voiles "
+                         "s'effacent. Trois éclats se cachent dans le noir.",
+                         "Left click: perceive. What you perceive appears, the veils fade. "
+                         "Three shards hide in the dark."),
+    "observatory.wakes": ("Les trois éclats brillent : le cœur de l'Observatoire s'éveille.",
+                          "The three shards shine: the heart of the Observatory wakes."),
     "blue.name": ("LE BLEU", "THE BLUE"),
     "blue.line": ("Perception : la main bleue montre ce que cherche l'autre main.",
                   "Perception: the blue hand shows what the other hand seeks."),
@@ -12147,7 +12312,8 @@ def opening_sounds():
 def write_scene(name, entities):
     smoothed(entities)
     entities = entities + scene_sounds(name, entities)
-    if name in ("arrival", "tutorial", "space", "voyage", "observatory", "observatory_heart") or name in PLANET_SCENES:
+    if name in ("arrival", "tutorial", "space", "voyage", "observatory", "observatory_heart",
+                "observatory_far") or name in PLANET_SCENES:
         kept(entities)
     if name == "opening":
         entities += opening_sounds()
@@ -12199,7 +12365,10 @@ def write_scenes():
     write_scene("web", web() + dev_jumps())
     write_scene("web_far", web(intro=False, entry=(5000, WEB_FLOOR - 60)))
     # (For the tests: at the way to its heart, the three shards found.)
-    write_scene("observatory_heart", observatory(entry=(5000, 1150), found=3))
+    write_scene("observatory_heart", observatory(entry=(OBS_HEART[0] - 550, 650), found=3,
+                                                 intro=False))
+    # (For the tests: in the gallery of the veils, its first shards found.)
+    write_scene("observatory_far", observatory(entry=(5100, 1150), found=2, intro=False))
     for biome in COMMON_BIOMES:
         write_scene(f"planet_{biome}", planet_scene(biome, landing=True))
     for biome in BIOMES:
@@ -12244,7 +12413,8 @@ def write_pictures():
     save(ground_far(), "ground_far")
     save(foreground(), "front")
     save(black_holes(), "black_hole", cell=(HOLE_CELL, HOLE_CELL))
-    save(rock(5), "rock")
+    # (Its second cell: the same stone made an alloy with the White.)
+    save(sheet_of([rock(5), alloy_rock(5)], 2, ROCK_PX, ROCK_PX), "rock", cell=(ROCK_PX, ROCK_PX))
     save(rock(9, colour=(120, 118, 110), light=(226, 224, 214), spiral=True), "fossil")
     save(barriers(), "barrier", cell=(BARRIER, BARRIER))
     save(sheet_of([button(False), button(True)], 2, *BUTTON), "button", cell=BUTTON)

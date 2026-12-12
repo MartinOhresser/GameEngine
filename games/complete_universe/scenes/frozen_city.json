@@ -2434,6 +2434,81 @@
       }
     },
     {
+      "name": "barrier_alloy",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "barrier_alloy"
+        },
+        "follow2d.Follow": {
+          "target": "barrier",
+          "stiffness": 1
+        },
+        "area_effect.AreaEffect": {
+          "width": 0,
+          "height": 0,
+          "layers": [
+            "rock"
+          ],
+          "field": "attractor2d.Absorbable.mass",
+          "rate": 130,
+          "min": 0,
+          "max": 400
+        }
+      }
+    },
+    {
+      "name": "barrier_alloy_wide",
+      "components": {
+        "bind.Bind": {
+          "source": "collision2d.Shape.radius",
+          "from": "barrier",
+          "target": "area_effect.AreaEffect.width",
+          "onto": "barrier_alloy",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 1400,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "barrier_alloy_tall",
+      "components": {
+        "bind.Bind": {
+          "source": "collision2d.Shape.radius",
+          "from": "barrier",
+          "target": "area_effect.AreaEffect.height",
+          "onto": "barrier_alloy",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 1400,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "barrier_alloy_round",
+      "components": {
+        "bind.Bind": {
+          "source": "collision2d.Shape.round",
+          "from": "barrier",
+          "target": "area_effect.AreaEffect.rate",
+          "onto": "barrier_alloy",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 130,
+          "power": 1
+        }
+      }
+    },
+    {
       "name": "white_caster",
       "components": {
         "transform2d.Position": {
@@ -2573,7 +2648,11 @@
             "sentinel"
           ],
           "inner": 1,
-          "deferred": true
+          "deferred": true,
+          "shields": [
+            "barrier",
+            "shield"
+          ]
         },
         "reserve.Drain": {
           "kind": "matter",
@@ -2658,6 +2737,10 @@
           "layers": [
             "wood",
             "wood_back"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
         },
         "reserve.Gain": {
@@ -2779,7 +2862,11 @@
             "sentinel"
           ],
           "inner": 0.4,
-          "wastes": true
+          "wastes": true,
+          "shields": [
+            "barrier",
+            "shield"
+          ]
         },
         "reserve.Drain": {
           "kind": "matter",
@@ -2790,6 +2877,10 @@
           "layers": [
             "wood",
             "wood_back"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
         },
         "collision2d.Collider": {
@@ -10071,6 +10162,46 @@
           "scene": "voyage",
           "use_action": true,
           "action": "to_voyage"
+        }
+      }
+    },
+    {
+      "name": "city_dark_out",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 540.0
+        },
+        "tag.Tag": {
+          "tag": "city_dark_out"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "plain",
+          "width": 1984,
+          "height": 1144,
+          "screen": true,
+          "red": 0,
+          "green": 0,
+          "blue": 0,
+          "alpha": 0,
+          "unlit": true,
+          "layer": 890
+        }
+      }
+    },
+    {
+      "name": "city_dark_out_falls",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "city_dark_out",
+          "smooth": true,
+          "keys": 2,
+          "t0": 790,
+          "v0": 0,
+          "t1": 840,
+          "v1": 255,
+          "start": "orange_taken"
         }
       }
     },
