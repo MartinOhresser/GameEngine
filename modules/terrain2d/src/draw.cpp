@@ -270,11 +270,11 @@ float pebble_at(Patterns& patterns, float x, float y, float size, float density)
         patterns.stone_cy = cy;
         patterns.stone_size = size;
         patterns.stone_density = density;
-        std::size_t k = 0;
+        auto next = patterns.stones.begin();
         for (std::int64_t j = cy - 1; j <= cy + 1; j += 1) {
             for (std::int64_t i = cx - 1; i <= cx + 1; i += 1) {
-                Patterns::Stone& stone = patterns.stones[k];
-                k += 1U;
+                Patterns::Stone& stone = *next;
+                next = std::next(next);
                 stone.here = roll(i, j, 5) < density;
                 if (stone.here) {
                     stone.x = (static_cast<float>(i) + 0.2F + (0.6F * roll(i, j, 6))) * cell;
@@ -306,12 +306,12 @@ float crack_at(Patterns& patterns, float x, float y, float size, float width) {
         patterns.crack_cx = cx;
         patterns.crack_cy = cy;
         patterns.crack_size = size;
-        std::size_t k = 0;
+        auto next = patterns.plates.begin();
         for (std::int64_t j = cy - 1; j <= cy + 1; j += 1) {
             for (std::int64_t i = cx - 1; i <= cx + 1; i += 1) {
-                patterns.plates[k] = {(static_cast<float>(i) + roll(i, j, 11)) * size,
-                                      (static_cast<float>(j) + roll(i, j, 12)) * size};
-                k += 1U;
+                *next = {(static_cast<float>(i) + roll(i, j, 11)) * size,
+                         (static_cast<float>(j) + roll(i, j, 12)) * size};
+                next = std::next(next);
             }
         }
     }
@@ -738,7 +738,8 @@ std::vector<std::uint32_t> paint_liquid(const Cells& cells, const Grid& grid, co
             }
             // Its surface: open air a little over it, lit; its edge soft.
             float lit = 0.0F;
-            for (float up = 0.25F; up <= 1.0F; up += 0.25F) {
+            for (int quarter = 1; quarter <= 4; quarter += 1) {
+                const float up = 0.25F * static_cast<float>(quarter);
                 if (liquid_field(view, u, w - (surface * up)) < liquid_edge) {
                     lit = 1.0F - up + 0.25F;
                     break;

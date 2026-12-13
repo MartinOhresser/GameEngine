@@ -275,7 +275,8 @@ bool ground_top(const std::vector<const Grid*>& grids, float x, float y, float r
     }
     const bool inside = solid_at(grids, x, y, covered);
     const float step = grids.front()->cell;
-    for (float moved = 0.0F; moved <= reach; moved += step) {
+    float moved = 0.0F;
+    while (moved <= reach) {
         const float at = inside ? y - moved : y + moved;
         const bool solid = solid_at(grids, x, at, covered);
         if (inside != solid) {
@@ -285,6 +286,7 @@ bool ground_top(const std::vector<const Grid*>& grids, float x, float y, float r
             top = inside ? edge + grid->cell : edge;
             return true;
         }
+        moved += step;
     }
     return false;
 }
@@ -376,11 +378,13 @@ void settle_one(ecs::World& world, ecs::Entity entity, const Cells& cells, Settl
         return;
     }
     // Buried in a cave: further down, into the rock.
-    for (float down = 0.0F; settle.embed && down < settle.reach; down += step) {
+    float down = 0.0F;
+    while (settle.embed && down < settle.reach) {
         if (solid_at(grids, at.x, at.y, covered) || !covered) {
             break;
         }
         at.y += step;
+        down += step;
     }
     if (settle.embed && solid_at(grids, at.x, at.y, covered)) {
         at.y += step;
@@ -1039,68 +1043,98 @@ void hand_over(Cells& cells, Grid& grid) {
     }
 }
 
+/// What a pass of flowing works with.
+struct Flow {
+    Cells* cells = nullptr;
+    Grid* grid = nullptr;
+    std::vector<float>* next = nullptr; ///< the water of the grid after this pass
+    float flow = 0.0F;
+    float spread = 0.0F;
+    std::int64_t columns = 0;
+};
+
+/// Water of cell `here` spreads to the cell beside it (`side`, on `row`), in its grid or, past its
+/// edge, in the grid that stands for it (a wall where there is none). Returns how much.
+float spread_to(Flow& f, std::size_t here, std::int64_t side, std::int64_t row, float& left_over) {
+    Grid& grid = *f.grid;
+    std::vector<float>& next = *f.next;
+    if (side >= 0 && side < f.columns) {
+        if (grid.at(side, row)) {
+            return 0.0F;
+        }
+        const std::size_t there = grid.index(side, row);
+        const float even = std::min({(left_over - grid.water[there]) * f.spread * 0.5F,
+                                     left_over * 0.5F, 1.0F - next[there]});
+        if (even <= 0.001F) {
+            return 0.0F;
+        }
+        next[here] -= even;
+        next[there] += even;
+        left_over -= even;
+        return even;
+    }
+    const auto [other, cell] =
+        standing_for(*f.cells, grid, grid.x + (static_cast<float>(side) + 0.5F) * grid.cell,
+                     grid.y + (static_cast<float>(row) + 0.5F) * grid.cell);
+    if (other == nullptr || other == &grid || other->solid[cell] != 0U) {
+        return 0.0F;
+    }
+    if (other->water.empty()) {
+        other->water.assign(other->solid.size(), 0.0F);
+        other->liquid = grid.liquid;
+    }
+    const float even = std::min({(left_over - other->water[cell]) * f.spread * 0.5F,
+                                 left_over * 0.5F, 1.0F - other->water[cell]});
+    if (even <= 0.001F) {
+        return 0.0F;
+    }
+    next[here] -= even;
+    other->water[cell] += even;
+    other->still = false;
+    other->quiet = 0U;
+    left_over -= even;
+    return even;
+}
+
+/// The water of one cell falls into the open cell under it, then, lying on something, spreads to
+/// the cells beside. Returns how much moved.
+float flow_cell(Flow& f, std::int64_t column, std::int64_t row) {
+    Grid& grid = *f.grid;
+    std::vector<float>& next = *f.next;
+    const std::size_t here = grid.index(column, row);
+    float left_over = grid.water[here];
+    if (left_over <= 0.0F) {
+        return 0.0F;
+    }
+    float moved = 0.0F;
+    const bool open_below = grid.inside(column, row + 1) && !grid.at(column, row + 1);
+    if (open_below) {
+        const std::size_t below = grid.index(column, row + 1);
+        const float fall = std::min({left_over, f.flow, std::max(1.0F - next[below], 0.0F)});
+        next[here] -= fall;
+        next[below] += fall;
+        left_over -= fall;
+        moved += fall;
+    }
+    const bool lies = !open_below || grid.water[grid.index(column, row + 1)] >= 0.95F;
+    if (!lies || !grid.inside(0, row)) {
+        return moved;
+    }
+    for (const std::int64_t side : {column - 1, column + 1}) {
+        if (left_over > 0.0F) {
+            moved += spread_to(f, here, side, row, left_over);
+        }
+    }
+    return moved;
+}
+
 float flow_once(Cells& cells, Grid& grid, float flow, float spread) {
     std::vector<float> next = grid.water;
+    Flow f{&cells, &grid, &next, flow, spread, grid.owned_columns()};
     float moved = 0.0F;
-    const auto columns = grid.owned_columns();
     for (std::int64_t row = static_cast<std::int64_t>(grid.rows) - 1; row >= 0; row -= 1) {
-        for (std::int64_t column = 0; column < columns; column += 1) {
-            const std::size_t here = grid.index(column, row);
-            float left_over = grid.water[here];
-            if (left_over <= 0.0F) {
-                continue;
-            }
-            const bool open_below = grid.inside(column, row + 1) && !grid.at(column, row + 1);
-            if (open_below) {
-                const std::size_t below = grid.index(column, row + 1);
-                const float fall = std::min({left_over, flow, std::max(1.0F - next[below], 0.0F)});
-                next[here] -= fall;
-                next[below] += fall;
-                left_over -= fall;
-                moved += fall;
-            }
-            const bool lies = !open_below || grid.water[grid.index(column, row + 1)] >= 0.95F;
-            for (const std::int64_t side : {column - 1, column + 1}) {
-                if (!lies || left_over <= 0.0F || !grid.inside(0, row)) {
-                    continue;
-                }
-                if (side >= 0 && side < columns) {
-                    if (grid.at(side, row)) {
-                        continue;
-                    }
-                    const std::size_t there = grid.index(side, row);
-                    const float even = std::min({(left_over - grid.water[there]) * spread * 0.5F,
-                                                 left_over * 0.5F, 1.0F - next[there]});
-                    if (even > 0.001F) {
-                        next[here] -= even;
-                        next[there] += even;
-                        left_over -= even;
-                        moved += even;
-                    }
-                    continue;
-                }
-                // Past its edge: the grid that stands for the cell beside, if any (a wall else).
-                const auto [other, cell] = standing_for(
-                    cells, grid, grid.x + (static_cast<float>(side) + 0.5F) * grid.cell,
-                    grid.y + (static_cast<float>(row) + 0.5F) * grid.cell);
-                if (other == nullptr || other == &grid || other->solid[cell] != 0U) {
-                    continue;
-                }
-                if (other->water.empty()) {
-                    other->water.assign(other->solid.size(), 0.0F);
-                    other->liquid = grid.liquid;
-                }
-                const float even = std::min({(left_over - other->water[cell]) * spread * 0.5F,
-                                             left_over * 0.5F, 1.0F - other->water[cell]});
-                if (even > 0.001F) {
-                    next[here] -= even;
-                    other->water[cell] += even;
-                    other->still = false;
-                    other->quiet = 0U;
-                    left_over -= even;
-                    moved += even;
-                }
-            }
+        for (std::int64_t column = 0; column < f.columns; column += 1) {
+            moved += flow_cell(f, column, row);
         }
     }
     for (float& cell : next) {
