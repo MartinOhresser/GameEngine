@@ -143,6 +143,54 @@ bool show_dug(app::Renderer& renderer, const Shown::Entry& entry, const Grid& gr
 
 } // namespace
 
+/// Shows the picture of a grid as its entity's picture: all of it, or only what was dug since.
+void show(ecs::World& world, app::Renderer& renderer, Shown& shown, sprite2d::MadePictures& made,
+          std::uint64_t link, Grid& grid) {
+    const int width = grid.columns * grid.detail;
+    const int height = grid.rows * grid.detail;
+    if (grid.pixels.empty() ||
+        grid.pixels.size() != static_cast<std::size_t>(width) * static_cast<std::size_t>(height)) {
+        made.of_entity[link] = 0; // (hidden until it has a picture)
+        return;
+    }
+    Shown::Entry& entry = shown.of[link];
+    const auto* at = world.get<transform2d::Position>(ecs::Entity::from_link(link));
+    const float x = at == nullptr ? 0.0F : at->x;
+    const float y = at == nullptr ? 0.0F : at->y;
+    // (Buried in a ground, it is shown again when it moves: it settles after its picture.)
+    const auto* body = world.get<Body>(ecs::Entity::from_link(link));
+    const bool in_ground = body != nullptr && body->buried && body->anchored && body->bury_in != 0U;
+    const bool moved = in_ground && (std::abs(x - entry.x) > 0.5F || std::abs(y - entry.y) > 0.5F);
+    const bool same = entry.image != 0 && entry.width == width && entry.height == height && !moved;
+    // Only dug since it was drawn: only that box of it is drawn again (a big tree's picture
+    // is millions of pixels).
+    const bool done = same && !grid.picture_new && show_dug(renderer, entry, grid);
+    if (!done) {
+        if (entry.image == 0) {
+            entry.image = made.take();
+        }
+        entry.hidden = hidden_of(world, link, grid);
+        if (entry.hidden.empty()) {
+            renderer.set_image(entry.image, width, height, grid.pixels, true); // (as it is)
+        } else {
+            std::vector<std::uint32_t> pixels = grid.pixels;
+            hide(pixels, 0, 0, width, height, entry.hidden);
+            renderer.set_image(entry.image, width, height, pixels, true);
+        }
+        entry.width = width;
+        entry.height = height;
+        entry.x = x;
+        entry.y = y;
+    }
+    grid.picture_new = false;
+    grid.dug_left = 0;
+    grid.dug_top = 0;
+    grid.dug_right = -1;
+    grid.dug_bottom = -1;
+    entry.changed = grid.changed;
+    made.of_entity[link] = entry.image;
+}
+
 void draw(ecs::World& world) {
     const auto* backend = world.resource<app::RenderBackend>();
     if (backend == nullptr || !backend->renderer().makes_images()) {
@@ -171,59 +219,11 @@ void draw(ecs::World& world) {
         made.of_entity.erase(entry->first);
         entry = shown.of.erase(entry);
     }
-    const auto show = [&](std::uint64_t link, Grid& grid) {
-        const int width = grid.columns * grid.detail;
-        const int height = grid.rows * grid.detail;
-        if (grid.pixels.empty() || grid.pixels.size() != static_cast<std::size_t>(width) *
-                                                             static_cast<std::size_t>(height)) {
-            made.of_entity[link] = 0; // (hidden until it has a picture)
-            return;
-        }
-        Shown::Entry& entry = shown.of[link];
-        const auto* at = world.get<transform2d::Position>(ecs::Entity::from_link(link));
-        const float x = at == nullptr ? 0.0F : at->x;
-        const float y = at == nullptr ? 0.0F : at->y;
-        // (Buried in a ground, it is shown again when it moves: it settles after its picture.)
-        const auto* body = world.get<Body>(ecs::Entity::from_link(link));
-        const bool in_ground =
-            body != nullptr && body->buried && body->anchored && body->bury_in != 0U;
-        const bool moved =
-            in_ground && (std::abs(x - entry.x) > 0.5F || std::abs(y - entry.y) > 0.5F);
-        const bool same =
-            entry.image != 0 && entry.width == width && entry.height == height && !moved;
-        // Only dug since it was drawn: only that box of it is drawn again (a big tree's picture
-        // is millions of pixels).
-        const bool done = same && !grid.picture_new && show_dug(renderer, entry, grid);
-        if (!done) {
-            if (entry.image == 0) {
-                entry.image = made.take();
-            }
-            entry.hidden = hidden_of(world, link, grid);
-            if (entry.hidden.empty()) {
-                renderer.set_image(entry.image, width, height, grid.pixels, true); // (as it is)
-            } else {
-                std::vector<std::uint32_t> pixels = grid.pixels;
-                hide(pixels, 0, 0, width, height, entry.hidden);
-                renderer.set_image(entry.image, width, height, pixels, true);
-            }
-            entry.width = width;
-            entry.height = height;
-            entry.x = x;
-            entry.y = y;
-        }
-        grid.picture_new = false;
-        grid.dug_left = 0;
-        grid.dug_top = 0;
-        grid.dug_right = -1;
-        grid.dug_bottom = -1;
-        entry.changed = grid.changed;
-        made.of_entity[link] = entry.image;
-    };
     for (auto& [link, grid] : all.of) {
-        show(link, grid);
+        show(world, renderer, shown, made, link, grid);
     }
     for (const auto& [link, grid] : waiting) {
-        show(link, *grid);
+        show(world, renderer, shown, made, link, *grid);
     }
 }
 
