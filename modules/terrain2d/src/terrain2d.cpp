@@ -1153,9 +1153,10 @@ bool ready(const ecs::World& world, ecs::Entity entity) {
 
 } // namespace
 
-void flood(ecs::World& world) {
-    Cells& cells = cells_of(world);
-    // New liquids (or their terrain laid again): poured in.
+namespace {
+
+/// New liquids (or their terrain laid again): poured in.
+void pour_new(ecs::World& world, Cells& cells) {
     world.each<const Liquid, const transform2d::Position>(
         [&](ecs::Entity entity, const Liquid& liquid, const transform2d::Position& at) {
             const std::uint64_t link = entity.to_link();
@@ -1184,26 +1185,33 @@ void flood(ecs::World& world) {
                 return;
             }
         });
-    std::erase_if(cells.pools, [&](const auto& entry) {
-        return !world.is_alive(ecs::Entity::from_link(entry.first));
-    });
-    // Then every terrain's liquid moves on its own.
+}
+
+/// The liquid that gives a terrain's water its look: its first one, or, that one gone, another
+/// poured into it.
+const Liquid* liquid_of(ecs::World& world, const Cells& cells, std::uint64_t grid_link,
+                        Grid& grid) {
+    const Liquid* liquid = world.get<Liquid>(ecs::Entity::from_link(grid.liquid));
+    if (liquid != nullptr) {
+        return liquid;
+    }
+    grid.liquid = 0U;
+    for (const auto& [link, pool] : cells.pools) {
+        if (pool.grid == grid_link) {
+            grid.liquid = link;
+            return world.get<Liquid>(ecs::Entity::from_link(link));
+        }
+    }
+    return nullptr;
+}
+
+/// Every terrain's liquid moves on its own.
+void move_liquids(ecs::World& world, Cells& cells) {
     for (auto& [grid_link, grid] : cells.grids) {
         if (grid.water.empty()) {
             continue;
         }
-        const Liquid* liquid = world.get<Liquid>(ecs::Entity::from_link(grid.liquid));
-        if (liquid == nullptr) {
-            // Its first liquid is gone: another poured into it gives the look.
-            grid.liquid = 0U;
-            for (const auto& [link, pool] : cells.pools) {
-                if (pool.grid == grid_link) {
-                    grid.liquid = link;
-                    liquid = world.get<Liquid>(ecs::Entity::from_link(link));
-                    break;
-                }
-            }
-        }
+        const Liquid* liquid = liquid_of(world, cells, grid_link, grid);
         const auto* terrain = world.get<Terrain>(ecs::Entity::from_link(grid_link));
         const std::uint32_t revision = terrain != nullptr ? terrain->revision : 0U;
         if (grid.flowed != revision) {
@@ -1221,6 +1229,10 @@ void flood(ecs::World& world) {
         grid.quiet = moved < 0.02F ? grid.quiet + 1U : 0U;
         grid.still = grid.quiet > 30U;
     }
+}
+
+/// How many cells of liquid each Liquid makes.
+void count_liquids(ecs::World& world, Cells& cells) {
     world.each<Liquid>([&](ecs::Entity entity, Liquid& liquid) {
         const auto pool = cells.pools.find(entity.to_link());
         const auto grid =
@@ -1233,6 +1245,18 @@ void flood(ecs::World& world) {
             liquid.cells = static_cast<std::uint32_t>(std::lround(total));
         }
     });
+}
+
+} // namespace
+
+void flood(ecs::World& world) {
+    Cells& cells = cells_of(world);
+    pour_new(world, cells);
+    std::erase_if(cells.pools, [&](const auto& entry) {
+        return !world.is_alive(ecs::Entity::from_link(entry.first));
+    });
+    move_liquids(world, cells);
+    count_liquids(world, cells);
 }
 
 void clear(ecs::World& world) {
@@ -1318,6 +1342,54 @@ void soak(ecs::World& world) {
         });
 }
 
+namespace {
+
+/// How high the terrains of the mask's layers let a body climb, and whether they keep it stuck
+/// to their slopes.
+std::pair<float, bool> climbing(ecs::World& world, std::uint32_t mask) {
+    float climb = 0.0F;
+    bool stick = false;
+    world.each<const Terrain>([&](ecs::Entity, const Terrain& terrain) {
+        if ((terrain.layer & mask) != 0U) {
+            climb = std::max(climb, terrain.climb);
+            stick = stick || terrain.stick;
+        }
+    });
+    return {climb, stick};
+}
+
+/// A body pushed into the ground (a barrier on a steep slope) gets out by the shortest way near,
+/// else back where it last was free, never up through the ground.
+void get_out(const Cells& cells, const std::vector<const Grid*>& grids, ecs::Entity entity,
+             Box& box, Stops& stops) {
+    Box out = box;
+    const bool up = step_out(grids, out);
+    const auto last = cells.free_at.find(entity.to_link());
+    if (free_at(grids, out, out.x, out.y)) {
+        stops.below = up;
+        box = out;
+    } else if (last != cells.free_at.end() &&
+               std::hypot(last->second.first - box.x, last->second.second - box.y) < 400.0F &&
+               free_at(grids, box, last->second.first, last->second.second)) {
+        box.x = last->second.first;
+        box.y = last->second.second;
+    } else {
+        stops.below = lift_out(grids, box);
+    }
+}
+
+/// A body stopped by the ground bounces off it, as much as its bounce says.
+void bounce_off(const Stops& stops, transform2d::Velocity& velocity, float bounce) {
+    if ((stops.below && velocity.y > 0.0F) || (stops.above && velocity.y < 0.0F)) {
+        velocity.y = collision2d::bounced(velocity.y, bounce);
+    }
+    if ((stops.left && velocity.x < 0.0F) || (stops.right && velocity.x > 0.0F)) {
+        velocity.x = collision2d::bounced(velocity.x, bounce);
+    }
+}
+
+} // namespace
+
 void collide(ecs::World& world) {
     const Cells& cells = cells_of(world);
     std::map<std::uint64_t, std::pair<float, float>> remembered;
@@ -1335,14 +1407,7 @@ void collide(ecs::World& world) {
         if (grids.empty()) {
             return;
         }
-        float climb = 0.0F;
-        bool stick = false;
-        world.each<const Terrain>([&](ecs::Entity, const Terrain& terrain) {
-            if ((terrain.layer & collider.mask) != 0U) {
-                climb = std::max(climb, terrain.climb);
-                stick = stick || terrain.stick;
-            }
-        });
+        const auto [climb, stick] = climbing(world, collider.mask);
         const float scale = world.has<transform2d::SpeedScale>(entity)
                                 ? world.get<transform2d::SpeedScale>(entity)->factor
                                 : 1.0F;
@@ -1361,23 +1426,7 @@ void collide(ecs::World& world) {
             return;
         }
         if (!free_at(grids, box, box.x, box.y)) {
-            // Pushed into the ground (a barrier on a steep slope): out by the shortest way
-            // near, else back where it last was free, never up through the ground.
-            Box out = box;
-            const bool up = step_out(grids, out);
-            const auto last = cells.free_at.find(entity.to_link());
-            if (free_at(grids, out, out.x, out.y)) {
-                stops.below = up;
-                box = out;
-            } else if (last != cells.free_at.end() &&
-                       std::hypot(last->second.first - box.x, last->second.second - box.y) <
-                           400.0F &&
-                       free_at(grids, box, last->second.first, last->second.second)) {
-                box.x = last->second.first;
-                box.y = last->second.second;
-            } else {
-                stops.below = lift_out(grids, box);
-            }
+            get_out(cells, grids, entity, box, stops);
         }
         const bool standing = !free_at(grids, box, box.x, box.y + 1.0F);
         move_x(grids, box, dx, climb, stops);
@@ -1385,12 +1434,7 @@ void collide(ecs::World& world) {
         if (stick && standing && !stops.below && velocity.y >= 0.0F && dx != 0.0F) {
             stops.below = step_down(grids, box, climb);
         }
-        if ((stops.below && velocity.y > 0.0F) || (stops.above && velocity.y < 0.0F)) {
-            velocity.y = collision2d::bounced(velocity.y, body.bounce);
-        }
-        if ((stops.left && velocity.x < 0.0F) || (stops.right && velocity.x > 0.0F)) {
-            velocity.x = collision2d::bounced(velocity.x, body.bounce);
-        }
+        bounce_off(stops, velocity, body.bounce);
         position.x = box.x;
         position.y = box.y;
         if (free_at(grids, box, box.x, box.y)) {
