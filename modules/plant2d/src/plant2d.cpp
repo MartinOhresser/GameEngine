@@ -27,7 +27,7 @@ cellbody2d::Grid cells_of(const Shape& shape, float cell, float hard) {
     grid.top = box.top;
     grid.anchor = 0.0F;
     grid.cells.assign(static_cast<std::size_t>(box.columns) * static_cast<std::size_t>(box.rows),
-                      cellbody2d::Cell::empty);
+                      cellbody2d::Cell::Empty);
     std::vector<std::pair<std::uint32_t, std::uint16_t>> members; // (cell, limb)
     // The last limb noted in each cell (limb + 1; 0: none): the strokes of a limb overlap, and a
     // cell is noted once for each limb that covers it in a row of strokes.
@@ -71,8 +71,8 @@ cellbody2d::Grid cells_of(const Shape& shape, float cell, float hard) {
                 }
                 const int index = (row * box.columns) + column;
                 auto& at = grid.cells[static_cast<std::size_t>(index)];
-                if (dense || at == cellbody2d::Cell::empty) {
-                    at = dense ? cellbody2d::Cell::dense : cellbody2d::Cell::light;
+                if (dense || at == cellbody2d::Cell::Empty) {
+                    at = dense ? cellbody2d::Cell::Dense : cellbody2d::Cell::Light;
                 }
                 std::uint32_t& last = noted[static_cast<std::size_t>(index)];
                 if (last != static_cast<std::uint32_t>(stroke.limb) + 1U) {

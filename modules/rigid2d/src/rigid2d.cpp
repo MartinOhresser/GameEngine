@@ -85,7 +85,7 @@ bool edge_cell(const cellbody2d::Grid& grid, int column, int row, bool wood_only
             return true;
         }
         const cellbody2d::Cell cell = grid.at(c, r);
-        return cell == cellbody2d::Cell::empty || (wood_only && cell != cellbody2d::Cell::dense);
+        return cell == cellbody2d::Cell::Empty || (wood_only && cell != cellbody2d::Cell::Dense);
     };
     return empty(column - 1, row) || empty(column + 1, row) || empty(column, row - 1) ||
            empty(column, row + 1);
@@ -164,24 +164,24 @@ Mass mass_of(const cellbody2d::Grid& grid, const cellbody2d::Body& body) {
         const float y = grid.top + ((static_cast<float>(row) + 0.5F) * grid.cell);
         for (int column = 0; column < grid.columns; column += 1) {
             const cellbody2d::Cell cell = grid.at(column, row);
-            if (cell == cellbody2d::Cell::empty) {
+            if (cell == cellbody2d::Cell::Empty) {
                 continue;
             }
             const float x = grid.left + ((static_cast<float>(column) + 0.5F) * grid.cell);
             const float m =
                 area *
-                std::max(cell == cellbody2d::Cell::dense ? body.weight : body.light_weight, 1e-4F);
+                std::max(cell == cellbody2d::Cell::Dense ? body.weight : body.light_weight, 1e-4F);
             mass.mass += m;
             mass.cx += m * x;
             mass.cy += m * y;
             second += m * ((x * x) + (y * y) + (area / 6.0F));
             if (edge_cell(grid, column, row, false) && first_in_block(column, row, 0U)) {
                 edge.emplace_back(x, y);
-                if (cell != cellbody2d::Cell::dense) {
+                if (cell != cellbody2d::Cell::Dense) {
                     light_edge.emplace_back(x, y);
                 }
             }
-            if (cell == cellbody2d::Cell::dense) {
+            if (cell == cellbody2d::Cell::Dense) {
                 wood.emplace_back(x, y);
                 if (edge_cell(grid, column, row, true) && first_in_block(column, row, 1U)) {
                     wood_edge.emplace_back(x, y);
@@ -225,7 +225,7 @@ std::vector<std::pair<float, float>> wood_rim(const cellbody2d::Grid& grid) {
                             0);
     for (int row = 0; row < grid.rows; row += 1) {
         for (int column = 0; column < grid.columns; column += 1) {
-            if (grid.at(column, row) != cellbody2d::Cell::dense ||
+            if (grid.at(column, row) != cellbody2d::Cell::Dense ||
                 !edge_cell(grid, column, row, true)) {
                 continue;
             }
@@ -372,7 +372,7 @@ bool in_cells(const Solid& solid, float x, float y) {
     const auto row = static_cast<int>(std::floor((ly - grid.top) / grid.cell));
     // (Only wood is hard: what falls goes through leaves.)
     return column >= 0 && row >= 0 && column < grid.columns && row < grid.rows &&
-           grid.at(column, row) == cellbody2d::Cell::dense;
+           grid.at(column, row) == cellbody2d::Cell::Dense;
 }
 
 /// Its box in the world.

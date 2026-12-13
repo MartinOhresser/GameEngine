@@ -51,9 +51,8 @@ void hide(std::vector<std::uint32_t>& pixels, int left, int top, int width, int 
         return;
     }
     for (int x = 0; x < width; x += 1) {
-        for (int y = std::max(hidden[static_cast<std::size_t>(left + x)] - top, 0); y < height;
-             y += 1) {
-            pixels[static_cast<std::size_t>((y * width) + x)] = 0U;
+        for (int y = std::max(hidden[place(left + x, 0, 0)] - top, 0); y < height; y += 1) {
+            pixels[place(x, y, width)] = 0U;
         }
     }
 }
@@ -85,13 +84,11 @@ std::vector<int> hidden_of(const ecs::World& world, std::uint64_t link, const Gr
     const auto in_ground = [&](float lx, float ly) {
         const float x = at->x + (lx * c) - (ly * s);
         const float y = at->y + (lx * s) + (ly * c);
-        for (const auto& [ground_link, ground] : cells->grids) {
-            if ((ground.layer & body->bury_in) != 0U &&
-                ground.blocks(x - 0.25F, y - 0.25F, x + 0.25F, y + 0.25F)) {
-                return true;
-            }
-        }
-        return false;
+        return std::ranges::any_of(cells->grids, [&](const auto& entry) {
+            const auto& ground = entry.second;
+            return (ground.layer & body->bury_in) != 0U &&
+                   ground.blocks(x - 0.25F, y - 0.25F, x + 0.25F, y + 0.25F);
+        });
     };
     // (Along its columns, the line of the ground followed from one to the next, from its anchor:
     // up while in the ground, down while out of it, no higher than it is half wide over its
@@ -115,8 +112,8 @@ std::vector<int> hidden_of(const ecs::World& world, std::uint64_t link, const Gr
                 row += 1;
             }
         }
-        std::fill_n(hidden.begin() + static_cast<std::ptrdiff_t>(column * grid.detail), grid.detail,
-                    row * grid.detail);
+        std::fill_n(hidden.begin() + static_cast<std::ptrdiff_t>(place(column * grid.detail, 0, 0)),
+                    grid.detail, row * grid.detail);
         if (row >= grid.rows) {
             row = anchor_row; // (no ground under this one: the next is looked for from its anchor)
         }
@@ -137,8 +134,8 @@ bool show_dug(app::Renderer& renderer, const Shown::Entry& entry, const Grid& gr
     std::vector<std::uint32_t> part(static_cast<std::size_t>(wide) *
                                     static_cast<std::size_t>(high));
     for (int y = 0; y < high; y += 1) {
-        std::copy_n(grid.pixels.begin() + static_cast<std::ptrdiff_t>(((top + y) * width) + left),
-                    wide, part.begin() + static_cast<std::ptrdiff_t>(y * wide));
+        std::copy_n(grid.pixels.begin() + static_cast<std::ptrdiff_t>(place(left, top + y, width)),
+                    wide, part.begin() + static_cast<std::ptrdiff_t>(place(0, y, wide)));
     }
     hide(part, left, top, wide, high, entry.hidden);
     return renderer.update_image(entry.image, left, top, wide, high, part);

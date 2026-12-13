@@ -3,14 +3,22 @@
 #include "ge/core/hash.hpp"
 #include "ge/ecs/world.hpp"
 
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <vector>
 
 namespace ge::mod::cellbody2d {
 
+/// The place of (column, row) in an array laid out row by row, `width` to a row (both never
+/// negative): counted in std::size_t, so that a big picture does not overflow an int.
+[[nodiscard]] inline std::size_t place(int column, int row, int width) noexcept {
+    return (static_cast<std::size_t>(row) * static_cast<std::size_t>(width)) +
+           static_cast<std::size_t>(column);
+}
+
 /// What a cell is: nothing, dense (wood, stone) or light (leaves, moss).
-enum class Cell : std::uint8_t { empty = 0, dense = 1, light = 2 };
+enum class Cell : std::uint8_t { Empty = 0, Dense = 1, Light = 2 };
 
 /// A group of cells (a limb of a plant, a beam of a frame) and how it holds to its parent group:
 /// only where it joins it, the cells within `reach` cells of (`column`, `row`) (its foot on its
@@ -61,9 +69,7 @@ struct Grid {
     int dug_right = -1;
     int dug_bottom = -1;
 
-    [[nodiscard]] Cell at(int column, int row) const {
-        return cells[static_cast<std::size_t>((row * columns) + column)];
-    }
+    [[nodiscard]] Cell at(int column, int row) const { return cells[place(column, row, columns)]; }
     [[nodiscard]] bool grouped() const noexcept { return first.size() == cells.size() + 1U; }
 };
 
@@ -79,7 +85,7 @@ struct Grids {
             hasher.add(link);
             std::uint64_t count = 0;
             for (const Cell cell : grid.cells) {
-                count += cell == Cell::empty ? 0U : 1U;
+                count += cell == Cell::Empty ? 0U : 1U;
             }
             hasher.add(count);
         }

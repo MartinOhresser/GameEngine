@@ -70,7 +70,7 @@ cellbody2d::Grid bar(int columns, int rows) {
     grid.left = -static_cast<float>(columns);
     grid.top = -static_cast<float>(rows);
     grid.anchor = 1e30F;
-    grid.cells.assign(static_cast<std::size_t>(columns * rows), Cell::dense);
+    grid.cells.assign(static_cast<std::size_t>(columns * rows), Cell::Dense);
     return grid;
 }
 
@@ -113,7 +113,7 @@ TEST_CASE("rigid2d: a post standing on a narrow foot, heavier on one side, toppl
             const bool post = column < 6;
             const bool arm = row < 10;
             l.cells[static_cast<std::size_t>((row * 30) + column)] =
-                post || arm ? Cell::dense : Cell::empty;
+                post || arm ? Cell::Dense : Cell::Empty;
         }
     }
     const auto post = rigid_at(app, l, 300.0F, 256.0F - 61.0F);
@@ -246,7 +246,7 @@ TEST_CASE("rigid2d: light_ground, a crown turned over lies on its leaves, not in
             for (int column = 0; column < 20; column += 1) {
                 const bool trunk = row < 10 && column >= 8 && column < 12;
                 grid.cells[static_cast<std::size_t>((row * 20) + column)] =
-                    row < 10 ? (trunk ? Cell::dense : Cell::empty) : Cell::light;
+                    row < 10 ? (trunk ? Cell::Dense : Cell::Empty) : Cell::Light;
             }
         }
         return grid;
@@ -271,7 +271,7 @@ TEST_CASE("rigid2d: a round thing tilted on the ground settles, it does not rock
             const float dx = static_cast<float>(column) - 9.5F;
             const float dy = static_cast<float>(row) + 0.5F;
             bowl.cells[static_cast<std::size_t>((row * 20) + column)] =
-                (dx * dx) + (dy * dy) <= 100.0F ? Cell::dense : Cell::empty;
+                (dx * dx) + (dy * dy) <= 100.0F ? Cell::Dense : Cell::Empty;
         }
     }
     auto app = game();
