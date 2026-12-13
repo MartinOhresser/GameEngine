@@ -216,9 +216,9 @@ void apply_shape(const Shape& shape, const transform2d::Position& at, Grid& grid
         for (std::int64_t column = first_column; column <= last_column; column += 1) {
             const float mx = grid.x + (static_cast<float>(column) + 0.5F) * grid.cell - at.x;
             const float my = grid.y + (static_cast<float>(row) + 0.5F) * grid.cell - at.y;
-            const bool in = disc ? mx * mx + my * my <= shape.radius * shape.radius
-                                 : std::abs(mx) <= (shape.width / 2.0F) + (lean * my) &&
-                                       std::abs(my) <= half_h;
+            const bool in =
+                disc ? mx * mx + my * my <= shape.radius * shape.radius
+                     : std::abs(mx) <= (shape.width / 2.0F) + (lean * my) && std::abs(my) <= half_h;
             if (in) {
                 std::uint8_t cell = 0U;
                 if (shape.fill) {

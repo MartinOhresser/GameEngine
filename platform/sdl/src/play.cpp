@@ -187,7 +187,8 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
                          options.window_height <= 0;
     keep_save_data(app, options.save_path, options.settings_path, loop, err);
     // A scenario starts from what it says was saved (as gerun --test plays it).
-    if (auto* save = app.world().resource<app::SaveData>(); save != nullptr && scenario != nullptr) {
+    if (auto* save = app.world().resource<app::SaveData>();
+        save != nullptr && scenario != nullptr) {
         for (const auto& [key, value] : scenario->save) {
             save->set(key, value);
         }

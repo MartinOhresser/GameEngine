@@ -67,8 +67,8 @@ float box_hit(Point from, Point way, const transform2d::Position& at,
     }
     float near_t = 0.0F;
     float far_t = far;
-    const std::array<std::array<float, 4>, 2> axes{
-        {{from.x, way.x, at.x - half_w, at.x + half_w}, {from.y, way.y, at.y - half_h, at.y + half_h}}};
+    const std::array<std::array<float, 4>, 2> axes{{{from.x, way.x, at.x - half_w, at.x + half_w},
+                                                    {from.y, way.y, at.y - half_h, at.y + half_h}}};
     for (const auto& [start, step, low, high] : axes) {
         if (std::abs(step) < 1e-6F) {
             if (start < low || start > high) {
@@ -153,8 +153,9 @@ void meet_mirrors(ecs::World& world, const Beam& beam, Point from, Point way, Co
                 keep_nearest(best, disc_hit(from, way, Point{at.x, at.y}, shape.radius));
                 return;
             }
-            keep_nearest(best, segment_hit(from, way, Point{at.x + shape.start_x, at.y + shape.start_y},
-                                           Point{shape.end_x, shape.end_y}));
+            keep_nearest(best,
+                         segment_hit(from, way, Point{at.x + shape.start_x, at.y + shape.start_y},
+                                     Point{shape.end_x, shape.end_y}));
         });
 }
 

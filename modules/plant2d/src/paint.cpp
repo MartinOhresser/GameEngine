@@ -116,7 +116,8 @@ std::uint32_t coloured(float value, float alpha, const Tint& tint) {
         return static_cast<std::uint32_t>(std::lround(std::clamp(value * factor, 0.0F, 255.0F)));
     };
     const auto a = static_cast<std::uint32_t>(std::lround(std::clamp(alpha, 0.0F, 1.0F) * 255.0F));
-    return (channel(tint.red) << 24U) | (channel(tint.green) << 16U) | (channel(tint.blue) << 8U) | a;
+    return (channel(tint.red) << 24U) | (channel(tint.green) << 16U) | (channel(tint.blue) << 8U) |
+           a;
 }
 
 /// How much of a colour shows, in the plant's steps.
@@ -147,8 +148,8 @@ struct Canvas {
 
     Canvas(int c, int r)
         : columns(c), rows(r), alpha(size(), 0.0F), wood(size(), 0.0F), leaf(size(), 0.0F),
-          knot(size(), 0.0F), glow(size(), 0.0F), along(size(), 0.0F), across(size(), 0.0F), out_x(size(), 0.0F),
-          out_y(size(), 0.0F), limb(size(), 0.0F) {}
+          knot(size(), 0.0F), glow(size(), 0.0F), along(size(), 0.0F), across(size(), 0.0F),
+          out_x(size(), 0.0F), out_y(size(), 0.0F), limb(size(), 0.0F) {}
 
     [[nodiscard]] std::size_t size() const {
         return static_cast<std::size_t>(columns) * static_cast<std::size_t>(rows);
@@ -264,7 +265,8 @@ float twisted(const Plant& plant, float y, float across) {
     if (plant.twist <= 0.0F) {
         return 0.0F;
     }
-    const float turn = std::sin(2.0F * std::numbers::pi_v<float> * ((y / plant.twist) + (across * 0.35F)));
+    const float turn =
+        std::sin(2.0F * std::numbers::pi_v<float> * ((y / plant.twist) + (across * 0.35F)));
     return 24.0F * std::clamp((turn - 0.2F) / 0.6F, 0.0F, 1.0F);
 }
 
@@ -274,7 +276,8 @@ float bark(const Plant& plant, const Canvas& canvas, std::size_t index, const Li
     const float facing = (canvas.out_x[index] * light.x) + (canvas.out_y[index] * light.y);
     const float round = facing * plant.volume * 0.8F;
     const auto seed = plant.grown + static_cast<std::uint32_t>(canvas.limb[index]) * 7U;
-    const float streak = smooth_noise(canvas.across[index] * 3.5F, canvas.along[index] / 10.0F, seed);
+    const float streak =
+        smooth_noise(canvas.across[index] * 3.5F, canvas.along[index] / 10.0F, seed);
     const float crack_line =
         std::abs(smooth_noise(canvas.across[index] * 5.0F, canvas.along[index] / 24.0F, seed + 1U));
     const float crack = std::clamp(1.0F - (crack_line * 9.0F), 0.0F, 1.0F);
@@ -286,9 +289,11 @@ float bark(const Plant& plant, const Canvas& canvas, std::size_t index, const Li
 
 std::uint32_t colour_key(const Plant& plant) {
     const auto step = [&plant](float amount) {
-        return static_cast<std::uint32_t>(std::lround(stepped(amount, plant.colour_steps) * 255.0F));
+        return static_cast<std::uint32_t>(
+            std::lround(stepped(amount, plant.colour_steps) * 255.0F));
     };
-    return step(plant.wood_colour) | (step(plant.leaf_colour) << 8U) | (step(plant.glow_colour) << 16U);
+    return step(plant.wood_colour) | (step(plant.leaf_colour) << 8U) |
+           (step(plant.glow_colour) << 16U);
 }
 
 std::vector<std::uint32_t> paint(const Plant& plant, const Shape& shape, const Box& box) {
@@ -316,12 +321,15 @@ std::vector<std::uint32_t> paint(const Plant& plant, const Shape& shape, const B
               : std::vector<float>{};
     const float leaf_scale = std::max(plant.leaf_size * std::max(shape.height, 1.0F), 1.5F);
     // Its colours, as much of each as shows.
-    const Tint wood_tint = tint_of(plant.wood_red, plant.wood_green, plant.wood_blue,
-                                   stepped(plant.wood_colour, plant.colour_steps), plant.shade, plant.ink);
-    const Tint leaf_tint = tint_of(plant.leaf_red, plant.leaf_green, plant.leaf_blue,
-                                   stepped(plant.leaf_colour, plant.colour_steps), plant.foliage, plant.ink);
-    const Tint glow_tint = tint_of(plant.glow_red, plant.glow_green, plant.glow_blue,
-                                   stepped(plant.glow_colour, plant.colour_steps), plant.glow, plant.ink);
+    const Tint wood_tint =
+        tint_of(plant.wood_red, plant.wood_green, plant.wood_blue,
+                stepped(plant.wood_colour, plant.colour_steps), plant.shade, plant.ink);
+    const Tint leaf_tint =
+        tint_of(plant.leaf_red, plant.leaf_green, plant.leaf_blue,
+                stepped(plant.leaf_colour, plant.colour_steps), plant.foliage, plant.ink);
+    const Tint glow_tint =
+        tint_of(plant.glow_red, plant.glow_green, plant.glow_blue,
+                stepped(plant.glow_colour, plant.colour_steps), plant.glow, plant.ink);
     std::vector<std::uint32_t> out(canvas.size(), 0U);
     for (int row = 0; row < box.rows; row += 1) {
         for (int column = 0; column < box.columns; column += 1) {
@@ -335,8 +343,9 @@ std::vector<std::uint32_t> paint(const Plant& plant, const Shape& shape, const B
                 continue;
             }
             const auto at = [&](const std::vector<float>& values, int c, int r) {
-                return values[static_cast<std::size_t>((std::clamp(r, 0, box.rows - 1) * box.columns) +
-                                                       std::clamp(c, 0, box.columns - 1))];
+                return values[static_cast<std::size_t>(
+                    (std::clamp(r, 0, box.rows - 1) * box.columns) +
+                    std::clamp(c, 0, box.columns - 1))];
             };
             // Out of a mass: down its slope of depth.
             const float gx = at(deep, column - 1, row) - at(deep, column + 1, row);
@@ -354,23 +363,27 @@ std::vector<std::uint32_t> paint(const Plant& plant, const Shape& shape, const B
             const float green = static_cast<float>(plant.foliage) +
                                 (facing * steep * plant.volume) - (inside * plant.hollow) +
                                 (leafy * 5.0F) + (canvas.leaf[index] * 4.0F);
-            const float woody = std::clamp(canvas.wood[index] / std::max(alpha, 1e-3F), 0.0F, 1.0F) *
-                                (1.0F - canvas.leaf[index]);
-            const float wood = bark(plant, canvas, index, light) -
-                               twisted(plant, y, canvas.across[index]);
+            const float woody =
+                std::clamp(canvas.wood[index] / std::max(alpha, 1e-3F), 0.0F, 1.0F) *
+                (1.0F - canvas.leaf[index]);
+            const float wood =
+                bark(plant, canvas, index, light) - twisted(plant, y, canvas.across[index]);
             const float rim = std::clamp((alpha - near[index]) * 2.0F, 0.0F, 1.0F);
-            float body = (woody * wood) + ((1.0F - woody) * green) +
-                         (static_cast<float>(plant.rim) * rim);
+            float body =
+                (woody * wood) + ((1.0F - woody) * green) + (static_cast<float>(plant.rim) * rim);
             const Tint matter = leaf_tint.mixed(wood_tint, woody);
             if (glows) {
-                const float lit = std::clamp(canvas.glow[index] / std::max(alpha, 1e-3F), 0.0F, 1.0F);
+                const float lit =
+                    std::clamp(canvas.glow[index] / std::max(alpha, 1e-3F), 0.0F, 1.0F);
                 body += lit * (static_cast<float>(plant.glow) + (30.0F * heart[index]) - body);
                 // (Its halo over what is behind it, where it shows through.)
                 const float over = aura * (1.0F - alpha);
                 const float shown = alpha + over;
-                const Tint tint = matter.mixed(glow_tint, std::max(lit, over / std::max(shown, 1e-3F)));
-                out[index] = coloured(
-                    ((body * alpha) + (static_cast<float>(plant.glow) * over)) / shown, shown, tint);
+                const Tint tint =
+                    matter.mixed(glow_tint, std::max(lit, over / std::max(shown, 1e-3F)));
+                out[index] =
+                    coloured(((body * alpha) + (static_cast<float>(plant.glow) * over)) / shown,
+                             shown, tint);
                 continue;
             }
             out[index] = coloured(body, alpha, matter);

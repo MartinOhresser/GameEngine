@@ -304,7 +304,7 @@ TEST_CASE("follow2d: with away, it keeps clear of the nearest of a tag, and come
     follow.stiffness = 1.0F;
     const ge::ecs::Entity shy = follower(app, follow);
     app.run_frames(1);
-    CHECK(std::abs(at(app, shy).x) < 0.5F); // far off: at its place
+    CHECK(std::abs(at(app, shy).x) < 0.5F);                     // far off: at its place
     app.world().get<transform2d::Position>(threat)->x = -50.0F; // near, on its left
     app.run_frames(1);
     CHECK(std::abs(at(app, shy).x - 150.0F) < 0.5F); // at the edge of its reach, on the right

@@ -158,21 +158,21 @@ void fall_over(Topple& topple, float& lean, float step) {
 void topple(ecs::World& world) {
     const float step = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
     const tag::Tagged tags(world);
-    world.each<Topple, transform2d::Rotation>([&](ecs::Entity entity, Topple& topple,
-                                                  transform2d::Rotation& rotation) {
-        if (topple.lying || (!topple.falling && held(world, entity))) {
-            return;
-        }
-        if (!topple.falling) {
-            topple.falling = true;
-            topple.side = side_of(world, tags, entity, topple);
-        }
-        const float way = topple.side < 0 ? -1.0F : 1.0F;
-        const auto* own = world.get<transform2d::SpeedScale>(entity);
-        float lean = rotation.angle * way;
-        fall_over(topple, lean, own == nullptr ? step : step * own->factor);
-        rotation.angle = lean * way;
-    });
+    world.each<Topple, transform2d::Rotation>(
+        [&](ecs::Entity entity, Topple& topple, transform2d::Rotation& rotation) {
+            if (topple.lying || (!topple.falling && held(world, entity))) {
+                return;
+            }
+            if (!topple.falling) {
+                topple.falling = true;
+                topple.side = side_of(world, tags, entity, topple);
+            }
+            const float way = topple.side < 0 ? -1.0F : 1.0F;
+            const auto* own = world.get<transform2d::SpeedScale>(entity);
+            float lean = rotation.angle * way;
+            fall_over(topple, lean, own == nullptr ? step : step * own->factor);
+            rotation.angle = lean * way;
+        });
 }
 
 void pull(ecs::World& world) {

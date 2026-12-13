@@ -122,8 +122,8 @@ void draw(ecs::World& world) {
             world.has<transform2d::Disabled>(entity)) {
             return;
         }
-        auto found = std::ranges::find(starts, chance.start,
-                                       &std::pair<std::uint32_t, float>::first);
+        auto found =
+            std::ranges::find(starts, chance.start, &std::pair<std::uint32_t, float>::first);
         if (found == starts.end()) {
             starts.emplace_back(chance.start, chance.weight);
         } else {

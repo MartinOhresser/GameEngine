@@ -36,8 +36,9 @@ ge::app::App game(const Requests& asked = std::make_shared<std::vector<ge::app::
     cellbody2d::install(app);
     CHECK(app.module_problems().empty());
     CHECK(app.schedule().problems().empty());
-    app.set_prefab_spawner(
-        [asked](ge::app::App& /*app*/, const ge::app::SpawnRequest& request) { asked->push_back(request); });
+    app.set_prefab_spawner([asked](ge::app::App& /*app*/, const ge::app::SpawnRequest& request) {
+        asked->push_back(request);
+    });
     return app;
 }
 
@@ -111,7 +112,9 @@ TEST_CASE("cellbody2d: a carver digs the cells within its reach, and weighs them
     const auto* dug = app.world().get<cellbody2d::Carver>(carver);
     CHECK(app.world().get<cellbody2d::Body>(thing)->cells < before);
     CHECK(dug->last > 0.0F);
-    CHECK(std::abs(dug->last - (static_cast<float>(before - app.world().get<cellbody2d::Body>(thing)->cells) * 4.0F * 0.25F)) < 1e-3F);
+    CHECK(std::abs(dug->last -
+                   (static_cast<float>(before - app.world().get<cellbody2d::Body>(thing)->cells) *
+                    4.0F * 0.25F)) < 1e-3F);
     app.run_frames(1);
     CHECK(app.world().get<cellbody2d::Carver>(carver)->last == 0.0F); // (nothing left there)
     CHECK(app.world().get<cellbody2d::Carver>(carver)->dug == dug->dug);
@@ -299,8 +302,7 @@ cellbody2d::Grid limbed() {
         }
         grid.first.push_back(static_cast<std::uint32_t>(grid.members.size()));
     }
-    grid.groups = {cellbody2d::Group{}, cellbody2d::Group{},
-                   cellbody2d::Group{1U, 11, 8, 1}};
+    grid.groups = {cellbody2d::Group{}, cellbody2d::Group{}, cellbody2d::Group{1U, 11, 8, 1}};
     return grid;
 }
 
@@ -395,7 +397,8 @@ TEST_CASE("cellbody2d: cut through near its foot, it still holds by a way far ro
     CHECK(app.world().get<cellbody2d::Body>(thing)->cells < cut / 4U);
 }
 
-TEST_CASE("cellbody2d: dug, only the box dug of its picture is drawn again; buried, its foot hidden") {
+TEST_CASE(
+    "cellbody2d: dug, only the box dug of its picture is drawn again; buried, its foot hidden") {
     auto renderer = std::make_shared<ge::app::RecordingRenderer>();
     auto app = game();
     app.world().insert_resource(ge::app::RenderBackend{renderer});

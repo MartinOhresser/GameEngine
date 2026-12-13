@@ -34,16 +34,22 @@ cellbody2d::Grid cells_of(const Shape& shape, float cell, float hard) {
     std::vector<std::uint32_t> noted(grid.cells.size(), 0U);
     const auto lay = [&](const Stroke& stroke, bool dense) {
         const float reach = (std::max(stroke.w0, stroke.w1) * 0.5F) + box.unit;
-        const int first_column = std::max(
-            static_cast<int>(std::floor((std::min(stroke.x0, stroke.x1) - reach - box.left) / box.unit)), 0);
-        const int last_column = std::min(
-            static_cast<int>(std::floor((std::max(stroke.x0, stroke.x1) + reach - box.left) / box.unit)),
-            box.columns - 1);
-        const int first_row = std::max(
-            static_cast<int>(std::floor((std::min(stroke.y0, stroke.y1) - reach - box.top) / box.unit)), 0);
-        const int last_row = std::min(
-            static_cast<int>(std::floor((std::max(stroke.y0, stroke.y1) + reach - box.top) / box.unit)),
-            box.rows - 1);
+        const int first_column =
+            std::max(static_cast<int>(std::floor(
+                         (std::min(stroke.x0, stroke.x1) - reach - box.left) / box.unit)),
+                     0);
+        const int last_column =
+            std::min(static_cast<int>(std::floor(
+                         (std::max(stroke.x0, stroke.x1) + reach - box.left) / box.unit)),
+                     box.columns - 1);
+        const int first_row =
+            std::max(static_cast<int>(
+                         std::floor((std::min(stroke.y0, stroke.y1) - reach - box.top) / box.unit)),
+                     0);
+        const int last_row =
+            std::min(static_cast<int>(
+                         std::floor((std::max(stroke.y0, stroke.y1) + reach - box.top) / box.unit)),
+                     box.rows - 1);
         for (int row = first_row; row <= last_row; row += 1) {
             const float y = box.top + ((static_cast<float>(row) + 0.5F) * box.unit);
             if (y > shape.depth) {
@@ -56,8 +62,8 @@ cellbody2d::Grid cells_of(const Shape& shape, float cell, float hard) {
             }
             const int row_first = std::max(
                 first_column, static_cast<int>(std::floor((from - box.left) / box.unit)) - 1);
-            const int row_last = std::min(
-                last_column, static_cast<int>(std::floor((to - box.left) / box.unit)) + 1);
+            const int row_last =
+                std::min(last_column, static_cast<int>(std::floor((to - box.left) / box.unit)) + 1);
             for (int column = row_first; column <= row_last; column += 1) {
                 const float x = box.left + ((static_cast<float>(column) + 0.5F) * box.unit);
                 if (coverage(stroke, x, y, box.unit) < 0.5F) {

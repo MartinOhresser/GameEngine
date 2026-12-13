@@ -244,8 +244,7 @@ std::size_t shades_deep(const terrain2d::Look& made) {
     for (const auto& [image, picture] : renderer->images()) {
         // Rows 20 to 60 of cells: deep under the top, away from the lit lip.
         const auto height = static_cast<std::size_t>(picture.height);
-        for (std::size_t y = 20U * 4U; y < std::min<std::size_t>(60U * 4U, height);
-             y += 1) {
+        for (std::size_t y = 20U * 4U; y < std::min<std::size_t>(60U * 4U, height); y += 1) {
             for (std::size_t x = 1; x + 1 < static_cast<std::size_t>(picture.width); x += 1) {
                 const std::uint32_t pixel =
                     picture.pixels[(y * static_cast<std::size_t>(picture.width)) + x];
@@ -1150,7 +1149,7 @@ TEST_CASE("terrain2d: a terrain whose layer changes stops what its new layer sto
     app.world().get<collision2d::Collider>(hero)->mask = 2U;
     app.run_frames(40);
     CHECK(app.world().get<transform2d::Position>(hero)->y < 130.0F); // stands on it
-    app.world().get<terrain2d::Terrain>(land)->layer = 4U; // a ghost of another world
+    app.world().get<terrain2d::Terrain>(land)->layer = 4U;           // a ghost of another world
     app.run_frames(40);
     CHECK(app.world().resource<terrain2d::Cells>()->grids.begin()->second.layer == 4U);
     CHECK(app.world().get<transform2d::Position>(hero)->y > 200.0F); // fell through it

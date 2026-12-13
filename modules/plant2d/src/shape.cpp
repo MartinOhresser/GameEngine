@@ -1,14 +1,15 @@
 // The shape of a plant, grown from its seed: strokes for its stem, its limbs and their forks,
 // its leaves and leaflets, its twigs and its roots.
 
-#include "ge/core/random.hpp"
 #include "ge/mod/plant2d/shape.hpp"
+
+#include "ge/core/random.hpp"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <limits>
 #include <cstdint>
+#include <limits>
 #include <numbers>
 #include <vector>
 
@@ -179,7 +180,9 @@ private:
             stroke(x, y, width, nx, ny, next, Matter::wood);
             if (leafy && plant_.leaflets > 0.0F) {
                 leaflets(x, y, nx, ny, width, angle,
-                         start.length * (0.2F + (0.8F * std::pow(1.0F - (static_cast<float>(step) / static_cast<float>(steps)), 0.7F))));
+                         start.length * (0.2F + (0.8F * std::pow(1.0F - (static_cast<float>(step) /
+                                                                         static_cast<float>(steps)),
+                                                                 0.7F))));
             }
             x = nx;
             y = ny;
@@ -275,13 +278,11 @@ private:
                 const float hang = plant_.fruit_hang * height_ * uniform(0.6F, 1.3F);
                 const float ex = fx + normal(hang * 0.08F);
                 const float ey = fy + hang;
-                stroke(fx, fy, std::max(width * 0.35F, r * 0.12F), ex, ey, r * 0.12F,
-                       Matter::wood);
+                stroke(fx, fy, std::max(width * 0.35F, r * 0.12F), ex, ey, r * 0.12F, Matter::wood);
                 fx = ex;
                 fy = ey + (r * 0.8F);
             }
-            stroke(fx, fy - (r * 0.15F), 2.0F * r, fx, fy + (r * 0.15F), 1.8F * r,
-                   fruit_matter());
+            stroke(fx, fy - (r * 0.15F), 2.0F * r, fx, fy + (r * 0.15F), 1.8F * r, fruit_matter());
             tie(x, y, fx, fy);
         }
     }
@@ -333,8 +334,7 @@ private:
             const float length = at.width * uniform(0.05F, 0.1F);
             const float dx = std::cos(at.angle) * length;
             const float dy = std::sin(at.angle) * length;
-            stroke(x - dx, y - dy, at.width * 0.2F, x + dx, y + dy, at.width * 0.14F,
-                   Matter::knot);
+            stroke(x - dx, y - dy, at.width * 0.2F, x + dx, y + dy, at.width * 0.14F, Matter::knot);
         }
     }
 
@@ -365,8 +365,9 @@ private:
             const float length = plant_.limb_length * height_ *
                                  std::max(1.0F - (plant_.limb_shrink * u), 0.02F) *
                                  uniform(0.8F, 1.15F);
-            limb({at.x, at.y, at.angle + (hand * radians(plant_.limb_angle) * uniform(0.85F, 1.15F)),
-                  length, at.width * plant_.limb_width},
+            limb({at.x, at.y,
+                  at.angle + (hand * radians(plant_.limb_angle) * uniform(0.85F, 1.15F)), length,
+                  at.width * plant_.limb_width},
                  plant_.forks, true);
             hand = -hand;
         }
@@ -386,19 +387,18 @@ private:
     /// The limbs out of the stem's top, spread evenly either side of it.
     void crown() {
         const std::uint32_t count =
-            plant_.crown == 0U ? 0U
-                               : static_cast<std::uint32_t>(std::max<long>(
-                                     1L, std::lround(static_cast<float>(plant_.crown) *
-                                                     uniform(0.8F, 1.2F))));
+            plant_.crown == 0U
+                ? 0U
+                : static_cast<std::uint32_t>(std::max<long>(
+                      1L, std::lround(static_cast<float>(plant_.crown) * uniform(0.8F, 1.2F))));
         const StemPoint top = stem_.back();
         const float jitter = std::min(12.0F, plant_.crown_spread * 0.3F);
         for (std::uint32_t index = 0; index < count; index += 1U) {
-            const float share = count > 1U ? (static_cast<float>(index) /
-                                              static_cast<float>(count - 1U) * 2.0F) -
-                                                 1.0F
-                                           : 0.0F;
-            const float angle =
-                top.angle + radians((share * plant_.crown_spread) + normal(jitter));
+            const float share =
+                count > 1U
+                    ? (static_cast<float>(index) / static_cast<float>(count - 1U) * 2.0F) - 1.0F
+                    : 0.0F;
+            const float angle = top.angle + radians((share * plant_.crown_spread) + normal(jitter));
             limb({top.x, top.y, angle, plant_.crown_length * height_ * uniform(0.8F, 1.2F),
                   top.width * plant_.limb_width},
                  plant_.forks, true);
@@ -533,11 +533,10 @@ std::pair<float, float> row_span(const Stroke& stroke, float y, float reach) noe
         // The band's four corners, then where the row crosses its four sides.
         const float nx = -dy / length * reach;
         const float ny = dx / length * reach;
-        const std::array<std::pair<float, float>, 4> corners{
-            {{stroke.x0 + nx, stroke.y0 + ny},
-             {stroke.x1 + nx, stroke.y1 + ny},
-             {stroke.x1 - nx, stroke.y1 - ny},
-             {stroke.x0 - nx, stroke.y0 - ny}}};
+        const std::array<std::pair<float, float>, 4> corners{{{stroke.x0 + nx, stroke.y0 + ny},
+                                                              {stroke.x1 + nx, stroke.y1 + ny},
+                                                              {stroke.x1 - nx, stroke.y1 - ny},
+                                                              {stroke.x0 - nx, stroke.y0 - ny}}};
         for (std::size_t side = 0; side < corners.size(); side += 1U) {
             const auto [ax, ay] = corners[side];
             const auto [bx, by] = corners[(side + 1U) % corners.size()];

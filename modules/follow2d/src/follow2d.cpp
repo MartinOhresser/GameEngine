@@ -9,8 +9,8 @@
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
-#include <cstdint>
 #include <cmath>
+#include <cstdint>
 #include <numbers>
 
 namespace ge::mod::follow2d {

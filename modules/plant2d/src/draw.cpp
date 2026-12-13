@@ -7,9 +7,10 @@
 #include "ge/mod/cellbody2d/cells.hpp"
 #include "ge/mod/plant2d/plant2d.gen.hpp"
 #include "ge/mod/plant2d/shape.hpp"
-#include "paint.hpp"
 #include "ge/mod/sprite2d/made.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
+
+#include "paint.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -45,8 +46,8 @@ struct Job {
     std::uint32_t grown = 0;
     std::uint32_t colours = 0;
     Box box;
-    bool cells = false;   ///< A plant made of cells: its picture goes to them.
-    bool same = false;    ///< The same shape in new colours (over what is left of it).
+    bool cells = false; ///< A plant made of cells: its picture goes to them.
+    bool same = false;  ///< The same shape in new colours (over what is left of it).
     int detail = 1;
     std::vector<std::uint32_t> pixels;
 #ifdef GE_PLANT2D_THREADS
@@ -137,8 +138,7 @@ void show_done(ecs::World& world, app::Renderer& renderer, Painted& painted,
         if (entry.image == 0) {
             entry.image = made.take();
         }
-        renderer.set_image(entry.image, job.box.columns, job.box.rows, std::move(job.pixels),
-                           true);
+        renderer.set_image(entry.image, job.box.columns, job.box.rows, std::move(job.pixels), true);
         made.of_entity[link] = entry.image;
     }
     entry.grown = job.grown;

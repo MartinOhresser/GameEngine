@@ -217,7 +217,8 @@ TEST_CASE("rigid2d: a big piece falling on a small one at rest lies on it, not t
     CHECK(y < 225.0F);
 }
 
-TEST_CASE("rigid2d: through_kin, a piece falls through what was cut from the same body, not the rest") {
+TEST_CASE(
+    "rigid2d: through_kin, a piece falls through what was cut from the same body, not the rest") {
     auto app = game();
     ground(app);
     const auto cut_from = [](std::uint64_t kin) {

@@ -14,9 +14,9 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
-#include <thread>
 #include <cstdint>
 #include <memory>
+#include <thread>
 
 namespace {
 
@@ -171,8 +171,10 @@ TEST_CASE("plant2d: its picture is painted while the game runs and shown by its 
     const auto* sprite = app.world().get<sprite2d::Sprite>(entity);
     CHECK(std::abs((static_cast<float>(picture.width) / 2.0F) - sprite->width) < 0.01F);
     // Its stem, just over its foot, is solid; a corner of its picture is clear.
-    const int foot_column = static_cast<int>(std::floor(sprite->pivot_x * static_cast<float>(picture.width)));
-    const int foot_row = static_cast<int>(std::floor(sprite->pivot_y * static_cast<float>(picture.height)));
+    const int foot_column =
+        static_cast<int>(std::floor(sprite->pivot_x * static_cast<float>(picture.width)));
+    const int foot_row =
+        static_cast<int>(std::floor(sprite->pivot_y * static_cast<float>(picture.height)));
     const auto at = [&picture](int column, int row) {
         return picture.pixels[static_cast<std::size_t>((row * picture.width) + column)];
     };
@@ -346,7 +348,8 @@ TEST_CASE("plant2d: a cap crowns its stem, spots glow on it; fruits hang under t
     same.fruit_size = 0.2F;
     same.cap_depth = 0.9F;
     same.waves = 4.0F;
-    CHECK(plant2d::grow_shape(tree, 4U).strokes.size() == plant2d::grow_shape(same, 4U).strokes.size());
+    CHECK(plant2d::grow_shape(tree, 4U).strokes.size() ==
+          plant2d::grow_shape(same, 4U).strokes.size());
     CHECK(plant2d::grow_shape(tree, 4U).right == plant2d::grow_shape(same, 4U).right);
 }
 
@@ -364,7 +367,8 @@ TEST_CASE("plant2d: sunk, its foot goes on under its Position as wide, and fades
     // Wood across its whole foot, down to that depth.
     bool deep_and_wide = false;
     for (const plant2d::Stroke& stroke : sunk.strokes) {
-        deep_and_wide = deep_and_wide || (stroke.y0 > 12.0F && stroke.x0 < -12.0F && stroke.x1 > 12.0F);
+        deep_and_wide =
+            deep_and_wide || (stroke.y0 > 12.0F && stroke.x0 < -12.0F && stroke.x1 > 12.0F);
     }
     CHECK(deep_and_wide);
 }

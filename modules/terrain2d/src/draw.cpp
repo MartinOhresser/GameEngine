@@ -56,7 +56,7 @@ struct Drawn {
     std::int64_t columns = 0; ///< Parts across, and down.
     std::int64_t rows = 0;
     std::vector<Part> parts;
-    std::int64_t slid = 0; ///< The Grid's slid its parts were laid out for.
+    std::int64_t slid = 0;     ///< The Grid's slid its parts were laid out for.
     std::uint64_t colours = 0; ///< The Look's colours its parts were painted in.
     bool coloured = false;     ///< Whether colours is known yet.
 };
@@ -338,9 +338,8 @@ float material(const Look& look, float x, float y, float unit, Patterns& pattern
         change += look.strata * 22.0F * strata_at(x, y, std::max(look.strata_size, unit * 4.0F));
     }
     if (look.pebbles > 0.0F) {
-        change += 30.0F *
-                  pebble_at(patterns, x, y, std::max(look.pebble_size, unit * 3.0F),
-                            std::clamp(look.pebbles, 0.0F, 1.0F));
+        change += 30.0F * pebble_at(patterns, x, y, std::max(look.pebble_size, unit * 3.0F),
+                                    std::clamp(look.pebbles, 0.0F, 1.0F));
     }
     if (look.cracks > 0.0F) {
         change -= look.cracks * 40.0F *
@@ -369,15 +368,14 @@ std::uint32_t ground_colour(const Look& look, float alpha, float depth, float gr
 
 /// The rows of cells under a part that the tufts of their tops reach into it from.
 std::int64_t tuft_rows(const Grid& grid, const Look& look) {
-    return look.tufts > 0.0F ? static_cast<std::int64_t>(std::ceil(look.tufts / grid.cell)) + 1
-                             : 0;
+    return look.tufts > 0.0F ? static_cast<std::int64_t>(std::ceil(look.tufts / grid.cell)) + 1 : 0;
 }
 
 /// How much of a tuft is at an open point (u, w) of the ground, in cells (0 to 1): the blade of
 /// its column of pixels (x, in the world: the same across grids side by side), if that column
 /// has one, rising from the surface under the point when it is near enough.
-float tuft_at(const Solid& solid, const Look& look, float u, float w, float pixels,
-              std::int64_t x, float tall) {
+float tuft_at(const Solid& solid, const Look& look, float u, float w, float pixels, std::int64_t x,
+              float tall) {
     const float roll = (speckle(x, 7919) + 1.0F) * 0.5F;
     if (roll >= look.tuft_density) {
         return 0.0F;
@@ -387,8 +385,8 @@ float tuft_at(const Solid& solid, const Look& look, float u, float w, float pixe
     for (int step = 1; step <= steps; step += 1) {
         if (field(solid, u, w + static_cast<float>(step) / pixels) >= 0.5F) {
             // Opaque at its foot, thinning out to its tip.
-            return std::clamp((height - static_cast<float>(step) + 1.0F) / (height * 0.6F),
-                              0.0F, 1.0F);
+            return std::clamp((height - static_cast<float>(step) + 1.0F) / (height * 0.6F), 0.0F,
+                              1.0F);
         }
     }
     return 0.0F;
@@ -409,8 +407,8 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
     const auto pixels = static_cast<float>(std::max(look.pixels, 1U));
     const float lip_pixels = std::max(look.lip, 0.0F) / grid.cell * pixels;
     const std::int64_t below = tuft_rows(grid, look);
-    const Solid solid(grid, c0 - 1, r0 - above - 1, part_cells + 2,
-                      part_cells + above + below + 2, static_cast<std::int64_t>(look.smooth));
+    const Solid solid(grid, c0 - 1, r0 - above - 1, part_cells + 2, part_cells + above + below + 2,
+                      static_cast<std::int64_t>(look.smooth));
     const float tall = std::max(look.tufts, 0.0F) / grid.cell * pixels;
     const bool patterned = look.strata > 0.0F || look.pebbles > 0.0F || look.cracks > 0.0F;
     std::vector<std::uint32_t> out(
@@ -446,7 +444,8 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
             if (value < 0.5F) {
                 open = py;
             }
-            const auto column = static_cast<std::int64_t>(std::floor((u + grid.x / grid.cell) * pixels));
+            const auto column =
+                static_cast<std::int64_t>(std::floor((u + grid.x / grid.cell) * pixels));
             float alpha = (value - 0.5F) * pixels + 0.5F;
             if (alpha <= 0.0F && tall > 0.0F) {
                 alpha = tuft_at(solid, look, u, w, pixels, column, tall);
@@ -455,17 +454,16 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
                 continue;
             }
             // How far up, in pixels, the open sky is (up to the lip).
-            const float depth = under <= lip_steps
-                                    ? static_cast<float>(under) / std::max(lip_pixels, 1.0F)
-                                    : 1.0F;
+            const float depth =
+                under <= lip_steps ? static_cast<float>(under) / std::max(lip_pixels, 1.0F) : 1.0F;
             // Its speckle where it is in the world: the same across grids side by side.
-            const float grain =
-                speckle(column, static_cast<std::int64_t>(std::floor((w + grid.y / grid.cell) * pixels)));
+            const float grain = speckle(
+                column, static_cast<std::int64_t>(std::floor((w + grid.y / grid.cell) * pixels)));
             const float made_of =
                 patterned && value >= 0.5F
                     ? material(look, (u * grid.cell) + grid.x, (w * grid.cell) + grid.y,
-                                     grid.cell / pixels, patterns)
-                          : 0.0F;
+                               grid.cell / pixels, patterns)
+                    : 0.0F;
             out[static_cast<std::size_t>(py - box.top) * static_cast<std::size_t>(box.width) +
                 static_cast<std::size_t>(px - box.left)] =
                 ground_colour(look, alpha, depth, grain, made_of);
@@ -522,8 +520,8 @@ PixelBox changed_box(const std::vector<std::uint8_t>& before, const std::vector<
 /// Makes again, within the window, the pictures of the parts whose cells changed since they
 /// were made, and of those never made, as far as the window's budget goes. A picture already
 /// made is made again only in the box its changed cells reach (digging: a few cells).
-void remake(app::Renderer& renderer, sprite2d::MadePictures& made, const Grid& grid, const Look& look,
-            Drawn& drawn, std::uint32_t revision, Window& window) {
+void remake(app::Renderer& renderer, sprite2d::MadePictures& made, const Grid& grid,
+            const Look& look, Drawn& drawn, std::uint32_t revision, Window& window) {
     const auto pixels = static_cast<int>(std::max(look.pixels, 1U));
     const int side = static_cast<int>(part_cells) * pixels + 2;
     const auto above =
@@ -545,9 +543,8 @@ void remake(app::Renderer& renderer, sprite2d::MadePictures& made, const Grid& g
             }
             // Only whole pictures count against the budget: a dug few cells are painted at once.
             const bool painted = part.image != 0 && !part.empty && part.seen.size() == seen.size();
-            const bool in_view = pc >= window.seen_first_column &&
-                                 pc <= window.seen_last_column && pr >= window.seen_first_row &&
-                                 pr <= window.seen_last_row;
+            const bool in_view = pc >= window.seen_first_column && pc <= window.seen_last_column &&
+                                 pr >= window.seen_first_row && pr <= window.seen_last_row;
             const bool must = in_view && part.image == 0;
             if (!painted && window.budget == 0 && !must) {
                 continue; // (the next frame)
@@ -558,11 +555,11 @@ void remake(app::Renderer& renderer, sprite2d::MadePictures& made, const Grid& g
                 painted ? changed_box(part.seen, seen, above, below,
                                       static_cast<std::int64_t>(look.smooth), pixels, side)
                         : PixelBox{};
-            part.empty = !grid.any_in(grid.x + static_cast<float>(c0) * grid.cell,
-                                      grid.y + static_cast<float>(r0) * grid.cell,
-                                      grid.x + static_cast<float>(c0 + part_cells) * grid.cell,
-                                      grid.y + static_cast<float>(r0 + part_cells + below) *
-                                                   grid.cell);
+            part.empty =
+                !grid.any_in(grid.x + static_cast<float>(c0) * grid.cell,
+                             grid.y + static_cast<float>(r0) * grid.cell,
+                             grid.x + static_cast<float>(c0 + part_cells) * grid.cell,
+                             grid.y + static_cast<float>(r0 + part_cells + below) * grid.cell);
             if (part.image == 0) {
                 part.image = made.take();
             }
@@ -573,9 +570,9 @@ void remake(app::Renderer& renderer, sprite2d::MadePictures& made, const Grid& g
             if (painted && changed.width == 0) {
                 continue; // (what changed reaches none of its pixels)
             }
-            if (!painted || !renderer.update_image(part.image, changed.left, changed.top,
-                                                   changed.width, changed.height,
-                                                   paint(grid, look, c0, r0, above, changed))) {
+            if (!painted ||
+                !renderer.update_image(part.image, changed.left, changed.top, changed.width,
+                                       changed.height, paint(grid, look, c0, r0, above, changed))) {
                 renderer.set_image(part.image, side, side,
                                    paint(grid, look, c0, r0, above, PixelBox{0, 0, side, side}),
                                    true);

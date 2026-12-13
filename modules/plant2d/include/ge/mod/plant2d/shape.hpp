@@ -1,7 +1,6 @@
 #pragma once
 
 #include "ge/ecs/world.hpp"
-
 #include "ge/mod/plant2d/plant2d.gen.hpp"
 
 #include <cstdint>

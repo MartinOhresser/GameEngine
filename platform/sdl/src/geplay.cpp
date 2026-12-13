@@ -9,8 +9,8 @@
 #include <fstream>
 #include <iterator>
 #include <optional>
-#include <string>
 #include <ostream>
+#include <string>
 
 namespace ge::platform::sdl {
 

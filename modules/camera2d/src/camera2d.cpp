@@ -127,7 +127,9 @@ Span stop_span(ecs::World& world, ecs::Entity camera_entity, float target_x, flo
     return span;
 }
 
-bool within(float x, const Span& span) { return x >= span.low && x <= span.high; }
+bool within(float x, const Span& span) {
+    return x >= span.low && x <= span.high;
+}
 
 float clamped(float x, const Span& span) {
     return std::min(std::max(x, span.low), std::max(span.high, span.low));
@@ -147,8 +149,7 @@ void follow(ecs::World& world) {
     world.each<const CameraFollow, transform2d::Position>(
         [&](ecs::Entity entity, const CameraFollow& follow, transform2d::Position& position) {
             const float stiffness = std::clamp(follow.stiffness, 0.0F, 1.0F);
-            const Span stops =
-                stop_span(world, entity, target->position.x, target->position.y);
+            const Span stops = stop_span(world, entity, target->position.x, target->position.y);
             if (follow.follow_x) {
                 float ahead = 0.0F;
                 if (std::abs(target->speed_x) > still_speed) {
