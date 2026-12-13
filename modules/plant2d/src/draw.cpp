@@ -152,6 +152,34 @@ bool painting(ecs::World& world) {
     return painted != nullptr && !painted->jobs.empty();
 }
 
+namespace {
+
+/// The colours every plant shows at least (its Palettes).
+Palette palette_of(ecs::World& world) {
+    Palette palette;
+    world.each<const Palette>([&palette](ecs::Entity /*entity*/, const Palette& one) {
+        palette.wood_colour = std::max(palette.wood_colour, one.wood_colour);
+        palette.leaf_colour = std::max(palette.leaf_colour, one.leaf_colour);
+        palette.glow_colour = std::max(palette.glow_colour, one.glow_colour);
+    });
+    return palette;
+}
+
+/// The pictures done: shown, if their plant still wants them.
+void show_finished(ecs::World& world, app::Renderer& renderer, Painted& painted,
+                   sprite2d::MadePictures& made) {
+    for (auto job = painted.jobs.begin(); job != painted.jobs.end();) {
+        if (!finished(*job->second)) {
+            job = std::next(job);
+            continue;
+        }
+        show_done(world, renderer, painted, made, job->first, *job->second);
+        job = painted.jobs.erase(job);
+    }
+}
+
+} // namespace
+
 void draw(ecs::World& world) {
     const auto* backend = world.resource<app::RenderBackend>();
     if (backend == nullptr || !backend->renderer().makes_images()) {
@@ -161,13 +189,7 @@ void draw(ecs::World& world) {
     Painted& painted = painted_of(world);
     sprite2d::MadePictures& made = sprite2d::made_pictures(world);
     forget_gone(world, renderer, painted, made);
-    // The colours every plant shows at least (its Palettes).
-    Palette palette;
-    world.each<const Palette>([&palette](ecs::Entity /*entity*/, const Palette& one) {
-        palette.wood_colour = std::max(palette.wood_colour, one.wood_colour);
-        palette.leaf_colour = std::max(palette.leaf_colour, one.leaf_colour);
-        palette.glow_colour = std::max(palette.glow_colour, one.glow_colour);
-    });
+    const Palette palette = palette_of(world);
     const auto shown = [&palette](const Plant& plant) {
         Plant seen = plant;
         seen.wood_colour = std::max(seen.wood_colour, palette.wood_colour);
@@ -196,15 +218,7 @@ void draw(ecs::World& world) {
         });
     std::stable_sort(waiting.begin(), waiting.end(),
                      [](const auto& a, const auto& b) { return a.first < b.first; });
-    // The pictures done: shown, if their plant still wants them.
-    for (auto job = painted.jobs.begin(); job != painted.jobs.end();) {
-        if (!finished(*job->second)) {
-            ++job;
-            continue;
-        }
-        show_done(world, renderer, painted, made, job->first, *job->second);
-        job = painted.jobs.erase(job);
-    }
+    show_finished(world, renderer, painted, made);
     const auto begin = std::chrono::steady_clock::now();
     std::size_t started = 0;
     for (const auto& [distance, entity] : waiting) {
