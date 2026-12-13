@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "tree_tall",
+  "image": "tree_tall.png",
+  "cell_width": 384,
+  "cell_height": 768,
+  "filter": "linear"
+}

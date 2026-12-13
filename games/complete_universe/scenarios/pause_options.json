@@ -1,0 +1,31 @@
+// The options from the pause (Escape, one down, Enter): Escape (both pause and back) closes the
+// options and leaves the game paused; Escape again gives the game back.
+{
+  "schema_version": 1,
+  "name": "pause_options",
+  "scene": "sandbox",
+  "ticks": 200,
+  "inputs": [
+    { "tick": 30, "action": "pause", "value": 1 },
+    { "tick": 31, "action": "pause", "value": 0 },
+    { "tick": 50, "action": "menu_down", "value": 1 },
+    { "tick": 51, "action": "menu_down", "value": 0 },
+    { "tick": 60, "action": "accept", "value": 1 },
+    { "tick": 61, "action": "accept", "value": 0 },
+    { "tick": 90, "action": "pause", "value": 1 },
+    { "tick": 90, "action": "back", "value": 1 },
+    { "tick": 91, "action": "pause", "value": 0 },
+    { "tick": 91, "action": "back", "value": 0 },
+    { "tick": 130, "action": "pause", "value": 1 },
+    { "tick": 130, "action": "back", "value": 1 },
+    { "tick": 131, "action": "pause", "value": 0 },
+    { "tick": 131, "action": "back", "value": 0 },
+  ],
+  "expect": [
+    { "at": 80, "check": "options.toggle.Toggle.on == true" },
+    { "at": 80, "check": "pause.toggle.Toggle.on == true" },
+    { "at": 120, "check": "options.toggle.Toggle.on == false" },
+    { "at": 120, "check": "pause.toggle.Toggle.on == true" },
+    "pause.toggle.Toggle.on == false",
+  ],
+}

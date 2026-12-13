@@ -1,0 +1,38 @@
+// The Impossible Object (fiche Violet): its rooms are in two planes, each with walls and a
+// chasm the other has not. After the film as he comes in, he walks on and crosses from one
+// plane to the other each time one bars his way (the structure lets him come back): a wall in
+// the first, a wall in the other, a chasm in the first, a wall in the other; at its end the
+// Violet is his.
+{
+  "schema_version": 1,
+  "name": "impossible_crosses",
+  "scene": "impossible",
+  "ticks": 2000,
+  "inputs": [
+    { "tick": 300, "action": "move_x", "value": 1 },
+    { "tick": 620, "action": "hand_right", "value": 1 },
+    { "tick": 622, "action": "hand_right", "value": 0 },
+    { "tick": 920, "action": "hand_right", "value": 1 },
+    { "tick": 922, "action": "hand_right", "value": 0 },
+    { "tick": 1090, "action": "hand_right", "value": 1 },
+    { "tick": 1092, "action": "hand_right", "value": 0 },
+    { "tick": 1420, "action": "hand_right", "value": 1 },
+    { "tick": 1422, "action": "hand_right", "value": 0 },
+  ],
+  "expect": [
+    { "at": 299, "check": "hand_right.loadout.Slot.item == 7" },
+    { "at": 600, "check": "hero.transform2d.Position.x < 1500" },
+    { "at": 600, "check": "plane.rules.Number.value == 0" },
+    { "at": 630, "check": "plane.rules.Number.value == 1" },
+    { "at": 900, "check": "hero.transform2d.Position.x < 2600" },
+    { "at": 930, "check": "plane.rules.Number.value == 0" },
+    { "at": 1100, "check": "plane.rules.Number.value == 1" },
+    { "at": 1400, "check": "hero.transform2d.Position.x > 3950" },
+    { "at": 1400, "check": "hero.transform2d.Position.x < 4500" },
+    { "at": 1400, "check": "hero.transform2d.Position.y < 1300" },
+    { "at": 1430, "check": "plane.rules.Number.value == 0" },
+    { "at": 1430, "check": "violet.reserve.Reserve.amount > 50" },
+    "hero.transform2d.Position.x > 5100",
+    "fragments.rules.Number.value == 131",
+  ],
+}

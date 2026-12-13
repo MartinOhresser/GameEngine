@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "hills_far_lakes",
+  "image": "hills_far_lakes.png",
+  "cell_width": 2048,
+  "cell_height": 400,
+  "filter": "linear"
+}

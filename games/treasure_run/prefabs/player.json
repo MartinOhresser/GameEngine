@@ -10,6 +10,11 @@
     "pickup.Collector": {
       "radius": 14
     },
+    "reserve.Reserve": {
+      "kind": "score",
+      "amount": 0,
+      "max": 1000000
+    },
     "collision2d.Collider": {
       "width": 20,
       "height": 20,

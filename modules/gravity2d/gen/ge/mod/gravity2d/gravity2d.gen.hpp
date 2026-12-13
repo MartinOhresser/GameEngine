@@ -11,24 +11,76 @@
 
 namespace ge::mod::gravity2d {
 
-/// Adds x and y (world units per second, per second) to the entity's Velocity every tick. terminal_speed, when it is not 0, is the fastest the entity may fall along each axis that gravity pulls on, in units per second: a falling body stops speeding up there (the speed in the other direction, a jump upwards, is not limited).
+/// Adds x and y (world units per second, per second) to the entity's Velocity every tick. terminal_speed, when it is not 0, is the fastest the entity may fall along each axis that gravity pulls on, in units per second: a falling body stops speeding up there (the speed in the other direction, a jump upwards, is not limited). With wells, the entity falls toward the nearest Well that reaches it instead (at that Well's strength, terminal_speed then limiting the speed toward it), and by x and y when none does. With orient, its transform2d.Rotation turns so that its own down points the way it falls (toward the Well, or along x and y), by at most turn degrees a second (0: at once), and back upright when nothing pulls it: a body that walks around a round world stands on it everywhere (see action_control.Controlled.local, jump.Jumper.local and collision2d.Body.local). pulled is on while a Well pulls it (for a rule: it lands on a round world, it leaves it).
 struct Gravity {
     float x = 0.0F;
     float y = 900.0F;
     float terminal_speed = 0.0F;
+    bool wells = false;
+    bool orient = false;
+    float turn = 0.0F;
+    bool pulled = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(x);
         hasher.add(y);
         hasher.add(terminal_speed);
+        hasher.add(wells);
+        hasher.add(orient);
+        hasher.add(turn);
+        hasher.add(pulled);
     }
 
     [[nodiscard]] friend bool operator==(const Gravity&, const Gravity&) = default;
 };
 
-/// Speeds up the Velocity of every Gravity entity by its gravity times the tick duration (and the transform2d speed_scale), then applies the terminal speed. Runs before transform2d.integrate, so a body that was thrown moves the very tick it is thrown.
+/// Pulls the entities whose Gravity has wells toward its Position, by strength (world units per second, per second), when they are no further than reach from it (0: at any distance). Of several Wells, an entity falls toward the nearest one that reaches it (the oldest one on a tie). A transform2d.Disabled Well, or one whose strength is 0 or less, pulls nothing (bind its strength to what is left of a world, so that a world dug away stops pulling). With body (the radius of the world it is the middle of), inside it the pull lessens to nothing at the middle (strength times distance over body), as inside a world dug into: and a body there turns as much slower (Gravity.turn), so that it does not spin round near the middle.
+struct Well {
+    float strength = 900.0F;
+    float reach = 0.0F;
+    float body = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(strength);
+        hasher.add(reach);
+        hasher.add(body);
+    }
+
+    [[nodiscard]] friend bool operator==(const Well&, const Well&) = default;
+};
+
+/// Falls over once nothing holds it: as soon as it is free (no transform2d.Attach, or the Owner its Attach follows is gone), its transform2d.Rotation turns toward side (1: clockwise, its top to the right; -1: to the left; 0: away from the entity that answers to away_from, a tag.Tag, when it is set and found: a tree falls away from whoever cut it; else either, by chance), slowly at first and faster and faster as it leans, accel degrees a second each second at the start and more as it leans further (a felled tree, a statue knocked over, a domino); it turns around its Position (give its picture a pivot at its foot). At rest degrees it lands: it is thrown back up a little, bounce of its speed, falls again, and lies there once a bounce is too slow (lying). It needs a Rotation. The module keeps turning (degrees a second), falling and lying, and writes the side it chose.
+struct Topple {
+    std::int32_t side = 0;
+    std::uint32_t away_from = 4294967295U;
+    float accel = 240.0F;
+    float rest = 85.0F;
+    float bounce = 0.25F;
+    float turning = 0.0F;
+    bool falling = false;
+    bool lying = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(side);
+        hasher.add(away_from);
+        hasher.add(accel);
+        hasher.add(rest);
+        hasher.add(bounce);
+        hasher.add(turning);
+        hasher.add(falling);
+        hasher.add(lying);
+    }
+
+    [[nodiscard]] friend bool operator==(const Topple&, const Topple&) = default;
+};
+
+/// Speeds up the Velocity of every Gravity entity by its gravity (or the pull of its Well) times the tick duration (and the transform2d speed_scale and WorldSpeed, and the entity's own transform2d.SpeedScale), then applies the terminal speed, and turns the Rotation of those that orient. Runs before transform2d.integrate, so a body that was thrown moves the very tick it is thrown.
 /// Runs in FixedUpdate.
 void pull(::ge::ecs::World& world);
+
+/// Turns every free Topple toward its side, faster as it leans, bounces it where it lands and lays it there.
+/// Runs in FixedUpdate.
+void topple(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

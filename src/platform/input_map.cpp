@@ -192,4 +192,79 @@ InputMapResult parse_input_map(std::string_view text, std::string_view file) {
     return result;
 }
 
+bool is_choosable_source(std::string_view source) {
+    return is_valid_source(source) && !is_pointer_position(source) &&
+           (source.starts_with("key:") || source.starts_with("mouse:"));
+}
+
+namespace {
+
+/// The sources of a choice ("key:j,mouse:left"), split at the commas, the valid ones only.
+std::vector<std::string> chosen_sources(std::string_view text) {
+    std::vector<std::string> sources;
+    while (!text.empty()) {
+        const std::size_t comma = text.find(',');
+        const std::string_view source = text.substr(0, comma);
+        if (is_choosable_source(source)) {
+            sources.emplace_back(source);
+        }
+        text = comma == std::string_view::npos ? std::string_view() : text.substr(comma + 1);
+    }
+    return sources;
+}
+
+/// The controls of a map (action and side), in the order they first appear.
+std::vector<std::pair<std::string, bool>> controls_of(const InputMap& map) {
+    std::vector<std::pair<std::string, bool>> controls;
+    for (const Binding& binding : map.bindings()) {
+        std::pair<std::string, bool> control{binding.action, binding.scale < 0.0F};
+        if (std::find(controls.begin(), controls.end(), control) == controls.end()) {
+            controls.push_back(std::move(control));
+        }
+    }
+    return controls;
+}
+
+} // namespace
+
+InputMap rebound(const InputMap& base, const app::Settings& settings) {
+    InputMap map;
+    const auto chosen_for = [&settings](const std::string& action, bool negative) {
+        return settings.chosen(app::control_key(app::control_name(action, negative)));
+    };
+    for (const Binding& binding : base.bindings()) {
+        const bool negative = binding.scale < 0.0F;
+        if (!(chosen_for(binding.action, negative) && is_choosable_source(binding.source))) {
+            map.bind(binding.action, binding.source, binding.scale);
+        }
+    }
+    for (const auto& [action, negative] : controls_of(base)) {
+        if (!chosen_for(action, negative)) {
+            continue;
+        }
+        const std::string_view text =
+            settings.get(app::control_key(app::control_name(action, negative)));
+        for (std::string& source : chosen_sources(text)) {
+            map.bind(action, std::move(source), negative ? -1.0F : 1.0F);
+        }
+    }
+    return map;
+}
+
+void publish_controls(const InputMap& map, app::Settings& settings) {
+    for (const auto& [action, negative] : controls_of(map)) {
+        std::string sources;
+        for (const Binding& binding : map.bindings()) {
+            if (binding.action == action && (binding.scale < 0.0F) == negative &&
+                is_choosable_source(binding.source)) {
+                if (!sources.empty()) {
+                    sources += ',';
+                }
+                sources += binding.source;
+            }
+        }
+        settings.set_bound(app::control_name(action, negative), sources);
+    }
+}
+
 } // namespace ge::platform

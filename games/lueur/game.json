@@ -9,8 +9,8 @@
   "title": "Lueur",
   "description": "A dusk forest of silhouettes and mist. A child and a small spirit of light cross it: thorny pits to jump, a crate to push, pods swinging on their threads.",
   "modules": [
-    "transform2d", "sprite2d", "camera2d", "collision2d", "gravity2d", "action_control", "jump",
-    "light2d", "particles2d", "postfx", "tag", "follow2d", "health", "combat2d", "patrol2d",
+    "transform2d", "sprite2d", "camera2d", "collision2d", "tag", "gravity2d", "action_control", "jump",
+    "light2d", "particles2d", "postfx", "follow2d", "health", "combat2d", "patrol2d",
     "scene_switch", "phase", "tween2d", "spawner2d", "bounds2d",
   ],
   "lists": {

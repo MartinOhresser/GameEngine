@@ -11,7 +11,7 @@
   "title": "Sideways Jump",
   "description": "Up and Down (arrows or W and S) steer the jumper, which bounces by itself on every block it lands on. Run as far to the right as you can; leaving the screen on the left ends the game, and R starts again.",
   "modules": [
-    "transform2d", "gravity2d", "action_control", "screen_wrap", "collision2d", "bounce2d",
+    "tag", "transform2d", "gravity2d", "action_control", "screen_wrap", "collision2d", "bounce2d",
     "camera2d", "spawner2d", "bounds2d", "progress", "scene_switch", "debug_draw",
   ],
   "simulation": { "tick_rate": 60, "seed": 7 },

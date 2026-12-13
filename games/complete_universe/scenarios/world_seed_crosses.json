@@ -1,0 +1,28 @@
+// The World-Seed (fiche Vert, a first sketch): he falls into it, walks to the first chasm; the
+// Green lent in his right hand, held on the seed of the bridge, makes it grow from side to side
+// (area_effect: its picture and its body); he crosses.
+{
+  "schema_version": 1,
+  "name": "world_seed_crosses",
+  "scene": "world_seed",
+  "ticks": 760,
+  "inputs": [
+    { "tick": 60, "action": "move_x", "value": 1 },
+    { "tick": 262, "action": "move_x", "value": 0 },
+    { "tick": 300, "action": "pointer_x", "value": 1500 },
+    { "tick": 300, "action": "pointer_y", "value": 590 },
+    { "tick": 310, "action": "hand_right", "value": 1 },
+    { "tick": 470, "action": "hand_right", "value": 0 },
+    { "tick": 480, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 25, "check": "hand_right.loadout.Slot.item == 3" },
+    { "at": 290, "check": "hero.transform2d.Position.x > 1100" },
+    { "at": 290, "check": "hero.transform2d.Position.x < 1300" },
+    { "at": 290, "check": "bridge_0.collision2d.Collider.width < 30" },
+    { "at": 470, "check": "bridge_0.collision2d.Collider.width > 600" },
+    { "at": 470, "check": "bridge_0.sprite2d.Sprite.width > 600" },
+    { "at": 470, "check": "bridge_1.collision2d.Collider.width < 30" },
+    "hero.transform2d.Position.x > 2000",
+  ],
+}

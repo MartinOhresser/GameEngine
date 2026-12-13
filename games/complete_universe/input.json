@@ -1,0 +1,43 @@
+// The controls of docs/complete_universe/TUTORIEL.md: Q/D (or A/D) and the arrows walk, Space
+// jumps, the two mouse buttons are the two hands, Shift changes a hand's colour (held: the wheel),
+// F harvests, Tab opens the inventory, any of them (or Enter) passes a step of the tutorial, Escape pauses. In the menus the arrows (or Z/S, W/S)
+// choose, Enter or Space accepts, and the mouse points and clicks.
+{
+  "schema_version": 1,
+  "bindings": [
+    { "action": "move_x", "sources": { "key:right": 1, "key:d": 1, "key:left": -1, "key:q": -1, "key:a": -1 } },
+    { "action": "move_y", "sources": { "key:up": -1, "key:z": -1, "key:w": -1, "key:down": 1, "key:s": 1 } },
+    { "action": "jump", "sources": { "key:space": 1 } },
+    { "action": "hand_left", "sources": { "mouse:left": 1 } },
+    { "action": "hand_right", "sources": { "mouse:right": 1 } },
+    { "action": "change", "sources": { "key:left_shift": 1, "key:right_shift": 1 } },
+    { "action": "pointer_x", "sources": { "mouse:x": 1 } },
+    { "action": "pointer_y", "sources": { "mouse:y": 1 } },
+    { "action": "harvest", "sources": { "key:f": 1 } },
+    { "action": "inventory", "sources": { "key:tab": 1 } },
+    { "action": "skip", "sources": { "key:escape": 1 } },
+    { "action": "pause", "sources": { "key:escape": 1 } },
+    { "action": "menu_up", "sources": { "key:up": 1, "key:z": 1, "key:w": 1 } },
+    { "action": "menu_down", "sources": { "key:down": 1, "key:s": 1 } },
+    { "action": "accept", "sources": { "key:return": 1, "key:space": 1 } },
+    { "action": "menu_click", "sources": { "mouse:left": 1 } },
+    // F1 to F8: straight to a scene of each biome (developers): plain, caverns, highlands, lakes,
+    // volcanic, forest, mines, veins.
+    { "action": "to_turn_plain", "sources": { "key:f1": 1 } },
+    { "action": "to_turn_caverns", "sources": { "key:f2": 1 } },
+    { "action": "to_turn_highlands", "sources": { "key:f3": 1 } },
+    { "action": "to_turn_lakes", "sources": { "key:f4": 1 } },
+    { "action": "to_turn_volcanic", "sources": { "key:f5": 1 } },
+    { "action": "to_turn_forest", "sources": { "key:f6": 1 } },
+    { "action": "to_turn_mines", "sources": { "key:f7": 1 } },
+    { "action": "to_turn_veins", "sources": { "key:f8": 1 } },
+    // F9 skips the tutorial, to test what comes after it (D38).
+    { "action": "skip_tutorial", "sources": { "key:f9": 1 } },
+    // F10: straight into the Observatory, the structure of the Blue (developers).
+    { "action": "dev_observatory", "sources": { "key:f10": 1 } },
+    { "action": "dev_colours", "sources": { "key:f11": 1 } },
+    // F12: straight into the World-Seed, the structure of the Green (developers).
+    { "action": "dev_world_seed", "sources": { "key:f12": 1 } },
+    { "action": "continue", "sources": { "key:return": 1, "key:space": 1, "mouse:left": 1, "mouse:right": 1, "key:f": 1, "key:tab": 1, "key:left_shift": 1, "key:right_shift": 1, "key:left": 1, "key:right": 1, "key:up": 1, "key:down": 1, "key:q": 1, "key:d": 1, "key:a": 1, "key:z": 1, "key:s": 1, "key:w": 1, "key:e": 1 } },
+  ],
+}

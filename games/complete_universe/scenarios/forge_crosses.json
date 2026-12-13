@@ -1,0 +1,52 @@
+// The Forge (fiche Rouge), from end to end. The film as he comes in (he cannot move), then: the
+// ray vaporises the first seal, then the second through where the first was; aimed at the
+// unstable matter heaped at the gate's foot, it sets off a chain of blasts that melts the gate
+// (the ray itself goes through it); then it cuts a way through the block of rock too high to
+// jump; he walks to the reactor: the Red is his.
+{
+  "schema_version": 1,
+  "name": "forge_crosses",
+  "scene": "forge",
+  "ticks": 2700,
+  "inputs": [
+    { "tick": 300, "action": "move_x", "value": 1 },
+    { "tick": 500, "action": "move_x", "value": 0 },
+    { "tick": 520, "action": "pointer_x", "value": 1446 },
+    { "tick": 520, "action": "pointer_y", "value": 465 },
+    { "tick": 530, "action": "hand_right", "value": 1 },
+    { "tick": 620, "action": "hand_right", "value": 0 },
+    { "tick": 640, "action": "pointer_y", "value": 561 },
+    { "tick": 650, "action": "hand_right", "value": 1 },
+    { "tick": 760, "action": "hand_right", "value": 0 },
+    { "tick": 780, "action": "move_x", "value": 1 },
+    { "tick": 950, "action": "move_x", "value": 0 },
+    { "tick": 980, "action": "pointer_x", "value": 1650 },
+    { "tick": 980, "action": "pointer_y", "value": 585 },
+    { "tick": 1000, "action": "hand_right", "value": 1 },
+    { "tick": 1060, "action": "hand_right", "value": 0 },
+    { "tick": 1200, "action": "move_x", "value": 1 },
+    { "tick": 1700, "action": "move_x", "value": 0 },
+    { "tick": 1710, "action": "pointer_x", "value": 1500 },
+    { "tick": 1710, "action": "pointer_y", "value": 580 },
+    { "tick": 1720, "action": "hand_right", "value": 1 },
+    { "tick": 1960, "action": "hand_right", "value": 0 },
+    { "tick": 1970, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 100, "check": "camera.camera2d.Camera.zoom < 0.8" },
+    { "at": 10, "check": "camera.transform2d.Position.x > 3000" },
+    { "at": 290, "check": "hero.transform2d.Position.x == 420" },
+    { "at": 299, "check": "camera.camera2d.Camera.zoom == 1.5" },
+    { "at": 500, "check": "hand_right.loadout.Slot.item == 4" },
+    { "at": 640, "check": "forge_seal_0 gone" },
+    { "at": 640, "check": "forge_seal_1 alive" },
+    { "at": 780, "check": "forge_seal_1 gone" },
+    { "at": 990, "check": "forge_gate alive" },
+    { "at": 1100, "check": "forge_gate gone" },
+    { "at": 1700, "check": "hero.transform2d.Position.x < 3700" },
+    { "at": 1700, "check": "red.reserve.Reserve.amount > 90" },
+    { "at": 2690, "check": "hero.transform2d.Position.x > 4200" },
+    { "at": 2690, "check": "fragments.rules.Number.value == 19" },
+    { "at": 2690, "check": "forge_core.light2d.Light.intensity < 0.1" },
+  ],
+}

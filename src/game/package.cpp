@@ -17,7 +17,7 @@ std::string folder_of(const std::string& path) {
     return slash == std::string::npos ? std::string() : path.substr(0, slash + 1);
 }
 
-/// The `.wav` files of `<folder>/sounds`, relative to the folder.
+/// The `.wav` and `.mp3` files of `<folder>/sounds`, relative to the folder.
 std::vector<std::string> sound_files(const std::string& folder) {
     namespace fs = std::filesystem;
     std::vector<std::string> found;
@@ -27,7 +27,8 @@ std::vector<std::string> sound_files(const std::string& folder) {
         return found;
     }
     for (const fs::directory_entry& entry : fs::directory_iterator(directory, ignored)) {
-        if (entry.is_regular_file(ignored) && entry.path().extension() == ".wav") {
+        const fs::path extension = entry.path().extension();
+        if (entry.is_regular_file(ignored) && (extension == ".wav" || extension == ".mp3")) {
             found.push_back("sounds/" + core::path_to_utf8(entry.path().filename()));
         }
     }

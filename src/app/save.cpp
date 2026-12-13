@@ -25,6 +25,14 @@ void SaveData::set(std::string_view key, std::int64_t value) {
     }
 }
 
+void SaveData::erase(std::string_view key) {
+    const auto found = values_.find(key);
+    if (found != values_.end()) {
+        values_.erase(found);
+        dirty_ = true;
+    }
+}
+
 std::string SaveData::to_text() const {
     std::string text;
     for (const auto& [key, value] : values_) {

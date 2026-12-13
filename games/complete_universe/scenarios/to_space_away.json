@@ -1,0 +1,41 @@
+// Leaving the tutorial by flying away (D40): shown how to fly, he does not go to the floating
+// rock but away from it; far enough, he goes on to space all the same.
+{
+  "schema_version": 1,
+  "name": "to_space_away",
+  "scene": "tutorial",
+  "ticks": 3400,
+  "inputs": [
+    { "tick": 30, "action": "skip_tutorial", "value": 1 },
+    { "tick": 31, "action": "skip_tutorial", "value": 0 },
+    { "tick": 200, "action": "jump", "value": 1 },
+    { "tick": 700, "action": "jump", "value": 0 },
+    { "tick": 900, "action": "continue", "value": 1 },
+    { "tick": 901, "action": "continue", "value": 0 },
+    { "tick": 940, "action": "continue", "value": 1 },
+    { "tick": 941, "action": "continue", "value": 0 },
+    { "tick": 980, "action": "continue", "value": 1 },
+    { "tick": 981, "action": "continue", "value": 0 },
+    { "tick": 1020, "action": "continue", "value": 1 },
+    { "tick": 1021, "action": "continue", "value": 0 },
+    { "tick": 1060, "action": "continue", "value": 1 },
+    { "tick": 1061, "action": "continue", "value": 0 },
+    { "tick": 1100, "action": "continue", "value": 1 },
+    { "tick": 1101, "action": "continue", "value": 0 },
+    { "tick": 1140, "action": "continue", "value": 1 },
+    { "tick": 1141, "action": "continue", "value": 0 },
+    { "tick": 1180, "action": "continue", "value": 1 },
+    { "tick": 1181, "action": "continue", "value": 0 },
+    { "tick": 1220, "action": "continue", "value": 1 },
+    { "tick": 1221, "action": "continue", "value": 0 },
+    // Away from the floating rock (down and left), instead of to it.
+    { "tick": 1240, "action": "move_x", "value": -1 },
+    { "tick": 1240, "action": "move_y", "value": 0.6 },
+  ],
+  "expect": [
+    { "at": 1240, "check": "story alive" },
+    "story gone",
+    "space_field alive",
+    "hero.gravity2d.Gravity.wells == true",
+  ],
+}

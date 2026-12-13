@@ -116,7 +116,8 @@ def prefabs():
                          "text2d.Text": {"string": "tile.value", "font": "font", "size": 34,
                                          "pivot_x": 0.5, "pivot_y": 0.5, "red": 90, "green": 80,
                                          "blue": 70},
-                         "ui.Bind": {"field": "slide_merge.Tile.value", "own": True}}}),
+                         "bind.Bind": {"source": "slide_merge.Tile.value", "target": "text2d.Text.value",
+                                       "copy": True}}}),
         "tile_four": ("The tile that is sometimes dealt instead of a 2.", {
             "schema_version": 1, "name": "tile_four", "extends": "tile",
             "components": {"slide_merge.Tile": {"value": 4}}}),
@@ -148,7 +149,7 @@ def text(string, size, x, y, anchor_x=0.0, anchor_y=0.0, pivot_x=0.0, pivot_y=0.
 
 
 def bound(components, source, field):
-    return dict(components, **{"ui.Bind": {"source": source, "field": field}})
+    return dict(components, **{"bind.Bind": {"source": field, "from": source, "target": "text2d.Text.value", "copy": True}})
 
 
 def shown_in(components, phases):

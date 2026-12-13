@@ -2,6 +2,7 @@
 #include "ge/app/render.hpp"
 #include "ge/app/runtime_lists.hpp"
 #include "ge/app/text.hpp"
+#include "ge/app/time.hpp"
 #include "ge/mod/text2d/text2d.gen.hpp"
 #include "ge/mod/transform2d/drawn.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -138,12 +139,21 @@ void draw_text(app::Renderer& renderer, const app::TextTable& table, const Text&
     const float left = position.x - text.pivot_x * widest;
     const float top = position.y - text.pivot_y * height;
 
+    // With letters, only the first ones are drawn (written letter by letter), each in its place.
+    const bool all = text.letters < 0.0F;
+    auto left_to_draw = all ? std::size_t{0} : static_cast<std::size_t>(std::floor(text.letters));
     for (std::size_t row = 0; row < lines.size(); ++row) {
         // Each line is placed by the same pivot, so a centred text has centred lines.
         const float line_width = static_cast<float>(lines[row].size()) * advance - spacing;
         const float x0 = left + text.pivot_x * (widest - line_width);
         const float y = top + static_cast<float>(row) * line_height + glyph_height / 2.0F;
         for (std::size_t column = 0; column < lines[row].size(); ++column) {
+            if (!all) {
+                if (left_to_draw == 0) {
+                    return;
+                }
+                left_to_draw -= 1;
+            }
             const int glyph = glyph_index(font, lines[row][column]);
             if (glyph < 0) {
                 continue; // a letter the font lacks leaves a gap
@@ -169,9 +179,11 @@ void draw(ecs::World& world) {
         return;
     }
     app::Renderer& renderer = backend->renderer();
+    const auto* time = world.resource<app::Time>();
+    const bool paused = time != nullptr && time->paused;
     world.each<const Text, const transform2d::Position>([&](ecs::Entity entity, const Text& text,
                                                             const transform2d::Position& now) {
-        if (world.has<transform2d::Hidden>(entity)) {
+        if (world.has<transform2d::Hidden>(entity) || (paused && !text.in_pause)) {
             return;
         }
         const transform2d::Position position = transform2d::drawn_position(world, entity, now);

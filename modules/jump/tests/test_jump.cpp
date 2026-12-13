@@ -4,6 +4,7 @@
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/gravity2d/gravity2d.gen.hpp"
 #include "ge/mod/jump/jump.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -50,6 +51,7 @@ struct Level {
     explicit Level(const jump::Jumper& jumper = {}, float fall = 1000.0F) {
         transform2d::install(app);
         collision2d::install(app);
+        ge::mod::tag::install(app);
         gravity2d::install(app);
         jump::install(app);
         CHECK(app.module_problems().empty());
@@ -204,4 +206,79 @@ TEST_CASE("jump: a Disabled jumper does not jump, and jumps again once enabled")
     level.hold(1);
     level.run(1);
     CHECK(level.jumps() == 1U);
+}
+
+namespace {
+
+/// A jumper whose jump charges from half to one and a half of its speed in a second, and wobbles
+/// at full charge.
+jump::Jumper charging() {
+    jump::Jumper charged;
+    charged.speed = 300.0F;
+    charged.charge_time = 1.0F;
+    charged.charge_low = 0.5F;
+    charged.charge_high = 1.5F;
+    charged.wobble = 200.0F;
+    return charged;
+}
+
+} // namespace
+
+TEST_CASE("jump: a charged jump goes higher the longer it was held") {
+    Level level(charging());
+    level.run(3);
+    level.hold(30); // half a second: half the charge
+    level.run(29);
+    CHECK(std::abs(level.app.world().get<jump::Jumper>(level.hero)->charge - 0.5F) < 0.03F);
+    CHECK(level.jumps() == 0U); // held: not yet
+    level.run(2);
+    CHECK(level.jumps() == 1U);
+    // 300 × (0.5 + 1 × 0.5), less what gravity took in the tick: about 300 up.
+    CHECK(level.app.world().get<transform2d::Velocity>(level.hero)->y < -270.0F);
+    CHECK(level.app.world().get<transform2d::Velocity>(level.hero)->y > -310.0F);
+    CHECK(level.app.world().get<jump::Jumper>(level.hero)->full_jumps == 0U);
+}
+
+TEST_CASE("jump: a fully charged jump goes highest, and wobbles") {
+    Level level(charging());
+    level.run(3);
+    level.hold(80); // more than the whole second: a full charge
+    level.run(40);
+    CHECK(level.app.world().get<jump::Jumper>(level.hero)->charge > 0.6F);
+    CHECK(level.app.world().get<collision2d::Blocked>(level.hero)->below);
+    level.run(30);
+    CHECK(level.app.world().get<jump::Jumper>(level.hero)->charge == 1.0F);
+    level.run(11);
+    CHECK(level.app.world().get<jump::Jumper>(level.hero)->full_jumps == 1U);
+    CHECK(level.app.world().get<transform2d::Velocity>(level.hero)->y < -400.0F);
+    CHECK(level.app.world().get<transform2d::Velocity>(level.hero)->x != 0.0F);
+}
+
+TEST_CASE("jump: a local jumper on a wall it falls toward stands on it and jumps away from it") {
+    ge::app::App app;
+    transform2d::install(app);
+    collision2d::install(app);
+    ge::mod::tag::install(app);
+    gravity2d::install(app);
+    jump::install(app);
+    // A wall (x -10..10) and a jumper pulled to the left, turned so that its down points left.
+    static_cast<void>(
+        spawn_box(app, 0.0F, 0.0F, collision2d::Collider{20.0F, 200.0F, 1U, 0xFFFFFFFFU, true}));
+    jump::Jumper jumper;
+    jumper.local = true;
+    const ge::ecs::Entity hero = spawn_jumper(app, 15.0F, 0.0F, jumper, 0.0F);
+    app.world().get<gravity2d::Gravity>(hero)->x = -1000.0F;
+    app.world().get<collision2d::Body>(hero)->local = true;
+    CHECK(app.world().insert(hero, transform2d::Rotation{90.0F}));
+    app.run_frames(3);
+    const collision2d::Blocked& sides = *app.world().get<collision2d::Blocked>(hero);
+    CHECK(sides.below); // the wall is under its feet
+    CHECK(!sides.left);
+    auto* input = app.world().resource<ge::app::ScriptedInput>();
+    input->add(3, "jump", 1.0F);
+    input->add(10, "jump", 0.0F);
+    app.run_frames(1);
+    CHECK(app.world().get<jump::Jumper>(hero)->jumps == 1U);
+    CHECK(app.world().get<transform2d::Velocity>(hero)->x > 300.0F); // away from the wall
+    CHECK(std::abs(app.world().get<transform2d::Velocity>(hero)->y) < 0.01F);
 }

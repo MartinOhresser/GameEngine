@@ -1,0 +1,19 @@
+// A planet without air leads only to biomes without air (T61): from the caverns, its caves lead
+// to the mines (or to the caverns again), never to a biome with a sky; the rare biome only on a
+// planet with blue ore.
+{
+  "schema_version": 1,
+  "name": "biomes_of_its_air",
+  "scene": "planet_caverns",
+  "ticks": 30,
+  "inputs": [],
+  "expect": [
+    "planet_air.rules.Number.value == 0",
+    "turn_to_mines.rules.Chance.weight == 1",
+    "turn_to_caverns_left.rules.Chance.weight == 1",
+    "turn_to_plain.rules.Chance.weight == 0",
+    "turn_to_forest_left.rules.Chance.weight == 0",
+    "turn_to_volcanic.rules.Chance.weight == 0",
+    "turn_to_veins.rules.Chance.weight == 0",
+  ],
+}

@@ -1,5 +1,7 @@
 #include "ge/app/time.hpp"
+#include "ge/mod/collision2d/bounce.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
+#include "ge/mod/collision2d/sides.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
@@ -86,29 +88,31 @@ void push_out(ecs::World& world, Box& body, const Box& wall) {
     auto* position = world.get<transform2d::Position>(body.entity);
     auto* velocity = world.get<transform2d::Velocity>(body.entity);
     auto* blocked = world.get<Blocked>(body.entity);
+    const auto* own = world.get<Body>(body.entity);
+    const float bounce = own != nullptr ? own->bounce : 0.0F;
     if (along_x < along_y) {
         const float shift = left < right ? -left : right;
         if (blocked != nullptr) {
             // Pushed to the left: the wall is on the right.
-            (shift < 0.0F ? blocked->right : blocked->left) = true;
+            note_side(*blocked, sides_frame(world, body.entity), shift < 0.0F ? -1.0F : 1.0F, 0.0F);
         }
         position->x += shift;
         body.min_x += shift;
         body.max_x += shift;
         if (velocity != nullptr && velocity->x * shift < 0.0F) {
-            velocity->x = 0.0F;
+            velocity->x = bounced(velocity->x, bounce);
         }
     } else {
         const float shift = up < down ? -up : down;
         if (blocked != nullptr) {
             // Pushed up (y grows downwards): the floor is below.
-            (shift < 0.0F ? blocked->below : blocked->above) = true;
+            note_side(*blocked, sides_frame(world, body.entity), 0.0F, shift < 0.0F ? -1.0F : 1.0F);
         }
         position->y += shift;
         body.min_y += shift;
         body.max_y += shift;
         if (velocity != nullptr && velocity->y * shift < 0.0F) {
-            velocity->y = 0.0F;
+            velocity->y = bounced(velocity->y, bounce);
         }
     }
 }
@@ -143,7 +147,8 @@ void after_push(ecs::World& world, ecs::Entity body, float push, float moved, fl
     auto* velocity = world.get<transform2d::Velocity>(body);
     if (moved == 0.0F) {
         if (auto* blocked = world.get<Blocked>(body); blocked != nullptr) {
-            (push > 0.0F ? blocked->right : blocked->left) = true;
+            // Stopped while pushing to the right: the crate is on its right.
+            note_side(*blocked, sides_frame(world, body), push > 0.0F ? -1.0F : 1.0F, 0.0F);
         }
         if (velocity != nullptr && velocity->x * push > 0.0F) {
             velocity->x = 0.0F;

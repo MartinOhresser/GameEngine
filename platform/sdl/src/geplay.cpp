@@ -10,6 +10,7 @@
 #include <iterator>
 #include <optional>
 #include <ostream>
+#include <string>
 
 namespace ge::platform::sdl {
 
@@ -23,7 +24,8 @@ constexpr const char* usage_text =
     "geplay - play a game described by JSON files, in a window\n"
     "\n"
     "Usage: geplay GAME.json [--frames N] [--size WxH] [--window WxH] [--headless]\n"
-    "                        [--screenshot FILE.bmp] [--save FILE]\n"
+    "                        [--screenshot FILE.bmp] [--save FILE] [--stats] [--no-vsync]\n"
+    "                        [--scenario NAME] [--shots N]\n"
     "\n"
     "Keys and buttons act on the game through the game's input file. The\n"
     "game's sounds are the .wav files of its sounds/ directory. The window\n"
@@ -35,6 +37,11 @@ constexpr const char* usage_text =
     "What the game keeps between two runs (high scores) is read from and written\n"
     "to FILE; by default a file in your application-data folder, except with\n"
     "--headless, which keeps nothing unless --save is given.\n"
+    "--scenario plays one of the game's scenarios (its scene and its scripted inputs) to see\n"
+    "it happen; --shots N, with --screenshot FILE.bmp, also saves a frame every N ticks, as\n"
+    "FILE_<tick>.bmp.\n"
+    "--stats writes, every two seconds, how long the simulation and the drawing of a\n"
+    "frame take; --no-vsync draws without waiting for the screen (to measure).\n"
     "Exit codes: 0 success, 1 invalid game or cannot start, 2 usage.\n";
 
 struct Arguments {
@@ -45,8 +52,12 @@ struct Arguments {
     int window_width = 0; ///< 0: the window has the size of the game's area.
     int window_height = 0;
     bool headless = false;
+    bool stats = false;
+    bool vsync = true;
     std::string screenshot;
     std::string save; ///< Empty: the application-data folder (a window) or nothing (headless).
+    std::string scenario;
+    std::uint64_t shots = 0; ///< With a screenshot: a frame every that many ticks, 0 none.
 };
 
 bool parse_number(const std::string& text, int& out) {
@@ -100,6 +111,12 @@ bool parse_valued(const std::vector<std::string>& args, std::size_t& i, Argument
     } else if (arg == "--screenshot") {
         const std::string* text = value_of(args, i, "a file name", error);
         out.screenshot = text != nullptr ? *text : out.screenshot;
+    } else if (arg == "--scenario") {
+        const std::string* text = value_of(args, i, "a scenario name", error);
+        out.scenario = text != nullptr ? *text : out.scenario;
+    } else if (arg == "--shots") {
+        const std::string* text = value_of(args, i, "a number", error);
+        error = text != nullptr ? parse_frames(*text, out.shots) : error;
     } else if (arg == "--save") {
         const std::string* text = value_of(args, i, "a file name", error);
         out.save = text != nullptr ? *text : out.save;
@@ -119,6 +136,10 @@ std::string parse(const std::vector<std::string>& args, Arguments& out) {
         }
         if (arg == "--headless") {
             out.headless = true;
+        } else if (arg == "--stats") {
+            out.stats = true;
+        } else if (arg == "--no-vsync") {
+            out.vsync = false;
         } else if (arg.starts_with("--")) {
             error = "unknown option " + arg;
         } else if (out.game_path.empty()) {
@@ -129,6 +150,9 @@ std::string parse(const std::vector<std::string>& args, Arguments& out) {
     }
     if (error.empty() && out.game_path.empty()) {
         error = "no game file given";
+    }
+    if (error.empty() && out.shots > 0 && out.screenshot.empty()) {
+        error = "--shots needs --screenshot FILE.bmp (the frames are named after it)";
     }
     return error;
 }
@@ -141,6 +165,17 @@ std::string save_path_of(const Arguments& arguments, const std::string& game_nam
     }
     const std::string directory = user_data_directory(game_name);
     return directory.empty() ? std::string() : directory + "save.txt";
+}
+
+/// Where the player's options live: beside the save data, in "settings.txt" (nowhere when the
+/// save data lives nowhere).
+std::string settings_path_of(const std::string& save_path) {
+    if (save_path.empty()) {
+        return {};
+    }
+    const std::size_t slash = save_path.find_last_of("/\\");
+    return (slash == std::string::npos ? std::string() : save_path.substr(0, slash + 1)) +
+           "settings.txt";
 }
 
 } // namespace
@@ -169,6 +204,8 @@ int run_geplay(const std::vector<std::string>& args, std::span<const game::Modul
     play.window_width = arguments.window_width;
     play.window_height = arguments.window_height;
     play.save_path = save_path_of(arguments, loaded.game.manifest.name);
+    play.settings_path = settings_path_of(play.save_path);
+    play.stats = arguments.stats ? &out : nullptr;
     const auto [width, height] = window_size_of(loaded, play);
 
     WindowOptions window;
@@ -176,12 +213,33 @@ int run_geplay(const std::vector<std::string>& args, std::span<const game::Modul
     window.width = width;
     window.height = height;
     window.headless = arguments.headless;
+    window.vsync = arguments.vsync;
     window.capture = !arguments.screenshot.empty();
     std::string error;
     const std::unique_ptr<SdlBackend> backend = SdlBackend::create(window, error);
     if (backend == nullptr) {
         err << "geplay: " << error << '\n';
         return exit_invalid;
+    }
+    play.scenario = arguments.scenario;
+    if (arguments.shots > 0) {
+        const std::string& shot = arguments.screenshot;
+        const std::string stem = shot.ends_with(".bmp") ? shot.substr(0, shot.size() - 4) : shot;
+        // A frame may run several ticks: the first frame past each multiple of `every`.
+        play.after_frame = [&backend, &err, stem, every = arguments.shots,
+                            last = std::uint64_t{0}](app::App& running) mutable {
+            const std::uint64_t tick = running.tick_count();
+            if (tick / every == last / every) {
+                return;
+            }
+            last = tick;
+            std::string number = std::to_string(tick);
+            number.insert(0, number.size() < 6 ? 6 - number.size() : 0, '0');
+            std::string problem;
+            if (!backend->save_frame_bmp(stem + "_" + number + ".bmp", problem)) {
+                err << "geplay: " << problem << '\n';
+            }
+        };
     }
     const PlayResult result =
         play_loaded(*backend, loaded, arguments.game_path, modules, play, err);

@@ -7,6 +7,7 @@
 #include "ge/platform/backend.hpp"
 
 #include <cstdint>
+#include <functional>
 #include <iosfwd>
 #include <span>
 #include <string>
@@ -28,6 +29,18 @@ struct PlayOptions {
     /// The file the game keeps what must last between two runs in (high scores);
     /// nothing is read or written when empty.
     std::string save_path;
+    /// The file the player's options are kept in (`app::Settings`): the size of the window, the
+    /// volumes, the keys. Nothing is read or written when empty.
+    std::string settings_path;
+    /// A scenario of the game (its name) to play instead of the start: its scene, and its
+    /// scripted inputs at their ticks (the player's own still count). Its checks are not run:
+    /// `gerun --test` does that; this is to see it happen. Empty: the game as it starts.
+    std::string scenario;
+    /// Called after every frame, once it is drawn (a caller that captures frames). Nothing when
+    /// empty.
+    std::function<void(app::App&)> after_frame;
+    /// Where to write how long frames take (LoopOptions::stats); nowhere when null.
+    std::ostream* stats = nullptr;
     /// Raw sources that leave the game for the host (the way back to a launcher): Escape, and the
     /// Back button of Android.
     std::vector<std::string> back_sources = {"key:escape", "key:ac_back"};
@@ -54,7 +67,7 @@ struct PlayResult {
 /// Starts `loaded` (a valid game read from `manifest_path`) on `backend` and plays it
 /// until the player leaves, closes the window, or `max_frames` is reached. It starts
 /// the backend's assets afresh, gives the window the game's size, loads the sounds
-/// (the .wav files of the game's `sounds/` directory) and the atlases, and keeps the
+/// (the .wav and .mp3 files of the game's `sounds/` directory) and the atlases, and keeps the
 /// save data. It does not restore the window afterwards: that is the host's business.
 PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
                        const std::string& manifest_path, std::span<const game::ModuleEntry> modules,

@@ -3,28 +3,65 @@
   "schema_version": 1,
   "name": "gravity2d",
   "version": "0.1.0",
-  "description": "Gravity: entities that have a Gravity are pulled in a direction, so that their Velocity grows each tick. Jumps, falls, thrown objects and arrows all come from it. The y axis points down, as on screen, so a gravity of 900 pulls downwards.",
-  "depends": ["transform2d"],
+  "description": "Gravity: entities that have a Gravity are pulled in a direction, or toward the nearest Well (a round world, a planet, an asteroid), so that their Velocity grows each tick. Jumps, falls, thrown objects and arrows all come from it. The y axis points down, as on screen, so a gravity of 900 pulls downwards.",
+  "depends": ["tag", "transform2d"],
   "components": [
     {
       "name": "Gravity",
-      "description": "Adds x and y (world units per second, per second) to the entity's Velocity every tick. terminal_speed, when it is not 0, is the fastest the entity may fall along each axis that gravity pulls on, in units per second: a falling body stops speeding up there (the speed in the other direction, a jump upwards, is not limited).",
+      "description": "Adds x and y (world units per second, per second) to the entity's Velocity every tick. terminal_speed, when it is not 0, is the fastest the entity may fall along each axis that gravity pulls on, in units per second: a falling body stops speeding up there (the speed in the other direction, a jump upwards, is not limited). With wells, the entity falls toward the nearest Well that reaches it instead (at that Well's strength, terminal_speed then limiting the speed toward it), and by x and y when none does. With orient, its transform2d.Rotation turns so that its own down points the way it falls (toward the Well, or along x and y), by at most turn degrees a second (0: at once), and back upright when nothing pulls it: a body that walks around a round world stands on it everywhere (see action_control.Controlled.local, jump.Jumper.local and collision2d.Body.local). pulled is on while a Well pulls it (for a rule: it lands on a round world, it leaves it).",
       "replicable": true,
       "fields": [
         { "name": "x", "type": "f32", "default": 0 },
         { "name": "y", "type": "f32", "default": 900 },
-        { "name": "terminal_speed", "type": "f32", "default": 0 }
+        { "name": "terminal_speed", "type": "f32", "default": 0 },
+        { "name": "wells", "type": "bool", "default": false },
+        { "name": "orient", "type": "bool", "default": false },
+        { "name": "turn", "type": "f32", "default": 0 },
+        { "name": "pulled", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Well",
+      "description": "Pulls the entities whose Gravity has wells toward its Position, by strength (world units per second, per second), when they are no further than reach from it (0: at any distance). Of several Wells, an entity falls toward the nearest one that reaches it (the oldest one on a tie). A transform2d.Disabled Well, or one whose strength is 0 or less, pulls nothing (bind its strength to what is left of a world, so that a world dug away stops pulling). With body (the radius of the world it is the middle of), inside it the pull lessens to nothing at the middle (strength times distance over body), as inside a world dug into: and a body there turns as much slower (Gravity.turn), so that it does not spin round near the middle.",
+      "replicable": true,
+      "fields": [
+        { "name": "strength", "type": "f32", "default": 900 },
+        { "name": "reach", "type": "f32", "default": 0 },
+        { "name": "body", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Topple",
+      "description": "Falls over once nothing holds it: as soon as it is free (no transform2d.Attach, or the Owner its Attach follows is gone), its transform2d.Rotation turns toward side (1: clockwise, its top to the right; -1: to the left; 0: away from the entity that answers to away_from, a tag.Tag, when it is set and found: a tree falls away from whoever cut it; else either, by chance), slowly at first and faster and faster as it leans, accel degrees a second each second at the start and more as it leans further (a felled tree, a statue knocked over, a domino); it turns around its Position (give its picture a pivot at its foot). At rest degrees it lands: it is thrown back up a little, bounce of its speed, falls again, and lies there once a bounce is too slow (lying). It needs a Rotation. The module keeps turning (degrees a second), falling and lying, and writes the side it chose.",
+      "replicable": true,
+      "fields": [
+        { "name": "side", "type": "i32", "default": 0 },
+        { "name": "away_from", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "accel", "type": "f32", "default": 240 },
+        { "name": "rest", "type": "f32", "default": 85 },
+        { "name": "bounce", "type": "f32", "default": 0.25 },
+        { "name": "turning", "type": "f32", "default": 0 },
+        { "name": "falling", "type": "bool", "default": false },
+        { "name": "lying", "type": "bool", "default": false }
       ]
     }
   ],
   "systems": [
     {
       "name": "pull",
-      "description": "Speeds up the Velocity of every Gravity entity by its gravity times the tick duration (and the transform2d speed_scale), then applies the terminal speed. Runs before transform2d.integrate, so a body that was thrown moves the very tick it is thrown.",
+      "description": "Speeds up the Velocity of every Gravity entity by its gravity (or the pull of its Well) times the tick duration (and the transform2d speed_scale and WorldSpeed, and the entity's own transform2d.SpeedScale), then applies the terminal speed, and turns the Rotation of those that orient. Runs before transform2d.integrate, so a body that was thrown moves the very tick it is thrown.",
       "stage": "FixedUpdate",
-      "reads": ["Gravity"],
-      "writes": ["transform2d.Velocity"],
+      "reads": ["Gravity", "Well", "transform2d.Position", "transform2d.Disabled", "transform2d.SpeedScale", "transform2d.WorldSpeed"],
+      "writes": ["transform2d.Velocity", "transform2d.Rotation", "Gravity"],
       "before": ["transform2d.integrate"]
+    },
+    {
+      "name": "topple",
+      "description": "Turns every free Topple toward its side, faster as it leans, bounces it where it lands and lays it there.",
+      "stage": "FixedUpdate",
+      "reads": ["Topple", "tag.Tag", "transform2d.Position", "transform2d.Attach", "transform2d.Owner", "transform2d.SpeedScale", "transform2d.WorldSpeed"],
+      "writes": ["Topple", "transform2d.Rotation"],
+      "after": ["transform2d.attach"]
     }
   ]
 }

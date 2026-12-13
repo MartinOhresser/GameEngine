@@ -1,12 +1,17 @@
 #include "ge/game/runtime.hpp"
 
+#include "ge/app/fields.hpp"
 #include "ge/app/lists.hpp"
+#include "ge/app/settings.hpp"
 #include "ge/app/spawn.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/core/random.hpp"
 
 #include <algorithm>
 #include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace ge::game {
 
@@ -144,6 +149,54 @@ ecs::Entity SetupResult::find(std::string_view name) const {
     return found == named.end() ? ecs::Entity{} : found->second;
 }
 
+namespace {
+
+const PrefabData* with_parts(const Game& game, std::string_view name);
+
+std::vector<ecs::Entity> spawn_parts(app::App& app, const Game& game, std::string_view prefab,
+                                     ecs::Entity owner, float x, float y);
+
+/// The parts of an entity of a scene that have a name, named after it ("<entity>_<part>").
+void name_parts(app::EntityNames* names, const EntityData& data, const PrefabData* prefab,
+                const std::vector<ecs::Entity>& parts) {
+    if (names == nullptr || prefab == nullptr || data.name.empty()) {
+        return;
+    }
+    for (std::size_t i = 0; i < parts.size() && i < prefab->part_names.size(); ++i) {
+        if (!prefab->part_names[i].empty()) {
+            names->set(data.name + "_" + prefab->part_names[i], parts[i]);
+        }
+    }
+}
+
+/// The names of the entities there before a scene is made: those kept from the previous scene
+/// (`scene_switch.Persistent`). Each stands in for the new scene's entity of the same name (the
+/// player carried from a level to the next, while the level played on its own has one).
+std::vector<std::string> kept_names(const app::App& app, const app::EntityNames* names) {
+    std::vector<std::string> kept;
+    if (names != nullptr) {
+        for (const auto& [name, entity] : names->all()) {
+            if (app.world().is_alive(entity)) {
+                kept.push_back(name);
+            }
+        }
+    }
+    return kept;
+}
+
+/// Where an entity is (its `transform2d.Position`, nothing when the game does not use it).
+std::pair<float, float> position_of(const app::App& app, ecs::Entity entity) {
+    const app::ComponentInfo* info = find_component_info(app, "transform2d.Position");
+    if (info == nullptr || info->read == nullptr) {
+        return {0.0F, 0.0F};
+    }
+    const auto x = info->read(app.world(), entity, "x");
+    const auto y = info->read(app.world(), entity, "y");
+    return {x ? app::scalar_as<float>(*x) : 0.0F, y ? app::scalar_as<float>(*y) : 0.0F};
+}
+
+} // namespace
+
 SetupResult spawn_scene(app::App& app, const Game& game, std::string_view scene_name) {
     SetupResult result;
     const SceneData* scene = game.find_scene(scene_name);
@@ -151,7 +204,12 @@ SetupResult spawn_scene(app::App& app, const Game& game, std::string_view scene_
         result.problems.push_back("no scene named '" + std::string(scene_name) + "'");
         return result;
     }
+    auto* names = app.world().resource<app::EntityNames>();
+    const std::vector<std::string> kept = kept_names(app, names);
     for (const EntityData& data : scene->entities) {
+        if (!data.name.empty() && std::find(kept.begin(), kept.end(), data.name) != kept.end()) {
+            continue;
+        }
         const ecs::Entity entity = app.world().spawn();
         for (const ComponentData& component :
              resolve_components(game, data.prefab, data.components)) {
@@ -166,9 +224,14 @@ SetupResult spawn_scene(app::App& app, const Game& game, std::string_view scene_
         }
         if (!data.name.empty()) {
             result.named.emplace_back(data.name, entity);
-            if (auto* names = app.world().resource<app::EntityNames>(); names != nullptr) {
+            if (names != nullptr) {
                 names->set(data.name, entity);
             }
+        }
+        if (!data.prefab.empty()) {
+            const auto [x, y] = position_of(app, entity);
+            name_parts(names, data, with_parts(game, data.prefab),
+                       spawn_parts(app, game, data.prefab, entity, x, y));
         }
     }
     return result;
@@ -193,8 +256,10 @@ void change_scene(app::App& app, const Game& game, std::uint32_t scene) {
     if (scene >= game.scenes.size()) {
         return; // validated games never ask for a scene that does not exist
     }
+    const auto* request = app.world().resource<app::SceneRequest>();
+    const bool fresh = request != nullptr && request->fresh;
     for (const ecs::Entity entity : app.world().entities()) {
-        if (!stays_between_scenes(app, entity)) {
+        if (fresh || !stays_between_scenes(app, entity)) {
             static_cast<void>(app.world().despawn(entity));
         }
     }
@@ -221,21 +286,108 @@ void put(app::App& app, ecs::Entity entity, std::string_view component,
 
 } // namespace
 
+namespace {
+
+/// The parts of a prefab: its own, else its base's (the nearest that has some).
+/// The prefab (it, or the one it extends) whose parts it has.
+const PrefabData* with_parts(const Game& game, std::string_view name) {
+    std::size_t hops = 0;
+    for (const PrefabData* step = game.find_prefab(name);
+         step != nullptr && hops <= game.prefabs.size(); step = game.find_prefab(step->extends)) {
+        if (!step->parts.empty()) {
+            return step;
+        }
+        hops += 1;
+    }
+    return nullptr;
+}
+
+const std::vector<std::vector<ComponentData>>* parts_of(const Game& game, std::string_view name) {
+    const PrefabData* prefab = with_parts(game, name);
+    return prefab != nullptr ? &prefab->parts : nullptr;
+}
+
+/// A number of a component of a game file (0 when it is not there).
+double number_of(const std::vector<ComponentData>& components, std::string_view component,
+                 std::string_view field) {
+    for (const ComponentData& data : components) {
+        if (data.name == component) {
+            const json::Value* value = data.fields.find(std::string(field));
+            return value != nullptr && value->is_number() ? value->as_real() : 0.0;
+        }
+    }
+    return 0.0;
+}
+
+void insert_all(app::App& app, const Game& game, ecs::Entity entity,
+                const std::vector<ComponentData>& components) {
+    for (const ComponentData& component : components) {
+        const app::ComponentInfo* info = find_component_info(app, component.name);
+        if (info != nullptr && info->insert != nullptr) {
+            info->insert(app.world(), entity, to_fields(game, *info, component.fields));
+        }
+    }
+}
+
+/// The parts of a new entity: each owned by it, placed by its own Position from it.
+std::vector<ecs::Entity> spawn_parts(app::App& app, const Game& game, std::string_view prefab,
+                                     ecs::Entity owner, float x, float y) {
+    std::vector<ecs::Entity> made;
+    const auto* parts = parts_of(game, prefab);
+    if (parts == nullptr) {
+        return made;
+    }
+    for (const std::vector<ComponentData>& part : *parts) {
+        const ecs::Entity entity = app.world().spawn();
+        insert_all(app, game, entity, part);
+        put(app, entity, "transform2d.Position",
+            {app::FieldValue{"x",
+                             static_cast<double>(x) + number_of(part, "transform2d.Position", "x")},
+             app::FieldValue{"y", static_cast<double>(y) +
+                                      number_of(part, "transform2d.Position", "y")}});
+        put(app, entity, "transform2d.Owner",
+            {app::FieldValue{"entity", static_cast<std::int64_t>(owner.to_link())}});
+        made.push_back(entity);
+    }
+    return made;
+}
+
+/// The fields a request sets, on each entity that has them.
+void set_fields(app::App& app, const app::SpawnRequest& request,
+                const std::vector<ecs::Entity>& entities) {
+    const auto* table = app.world().resource<app::FieldTable>();
+    if (table == nullptr) {
+        return;
+    }
+    for (const auto& [index, value] : request.fields) {
+        if (index >= table->entries.size() || table->entries[index].component == nullptr ||
+            table->entries[index].component->write == nullptr) {
+            continue;
+        }
+        const app::FieldEntry& field = table->entries[index];
+        for (const ecs::Entity entity : entities) {
+            static_cast<void>(
+                field.component->write(app.world(), entity, field.field, app::Scalar{value}));
+        }
+    }
+}
+
+} // namespace
+
 void spawn_prefab(app::App& app, const Game& game, const app::SpawnRequest& request) {
     const std::vector<std::string> names = game.ref_names("prefab");
     if (request.prefab >= names.size()) {
         return; // validated games only name prefabs that exist
     }
     const ecs::Entity entity = app.world().spawn();
-    for (const ComponentData& component : resolve_components(game, names[request.prefab], {})) {
-        const app::ComponentInfo* info = find_component_info(app, component.name);
-        if (info != nullptr && info->insert != nullptr) {
-            info->insert(app.world(), entity, to_fields(game, *info, component.fields));
-        }
-    }
+    insert_all(app, game, entity, resolve_components(game, names[request.prefab], {}));
     put(app, entity, "transform2d.Position",
         {app::FieldValue{"x", static_cast<double>(request.x)},
          app::FieldValue{"y", static_cast<double>(request.y)}});
+    std::vector<ecs::Entity> all =
+        spawn_parts(app, game, names[request.prefab], entity, request.x, request.y);
+    all.insert(all.begin(), entity);
+    set_fields(app, request, all);
     if (request.owner != 0U) {
         put(app, entity, "transform2d.Owner",
             {app::FieldValue{"entity", static_cast<std::int64_t>(request.owner)}});
@@ -249,19 +401,48 @@ void spawn_prefab(app::App& app, const Game& game, const app::SpawnRequest& requ
 
 app::TextTable text_table_of(const Game& game) {
     app::TextTable table;
-    if (const StringsData* words = game.active_strings(); words != nullptr) {
-        for (const std::string& key : game.ref_names("string")) {
+    const std::vector<std::string> keys = game.ref_names("string");
+    const StringsData* active = game.active_strings();
+    for (const StringsData& words : game.strings) {
+        std::vector<std::string> texts;
+        texts.reserve(keys.size());
+        for (const std::string& key : keys) {
             const auto found =
-                std::find_if(words->entries.begin(), words->entries.end(),
+                std::find_if(words.entries.begin(), words.entries.end(),
                              [&key](const auto& entry) { return entry.first == key; });
-            table.texts.push_back(found == words->entries.end() ? std::string() : found->second);
+            texts.push_back(found == words.entries.end() ? std::string() : found->second);
         }
+        if (&words == active) {
+            table.language = table.languages.size();
+            table.texts = texts;
+        }
+        table.languages.push_back(std::move(texts));
+        table.locales.push_back(words.locale);
     }
     for (const AtlasData& atlas : game.atlases) {
         table.fonts.push_back(
             app::FontInfo{app::decode_utf8(atlas.glyphs), atlas.cell_width, atlas.cell_height});
     }
     return table;
+}
+
+/// The named points of the atlases, in the order of the game's "point" list.
+app::AtlasPoints atlas_points_of(const Game& game) {
+    const std::vector<std::string> names = game.ref_names("point");
+    app::AtlasPoints made;
+    for (const AtlasData& atlas : game.atlases) {
+        app::AtlasPoints::Atlas cells{atlas.cell_width, atlas.cell_height, {}};
+        for (const std::string& name : names) {
+            const auto found =
+                std::find_if(atlas.points.begin(), atlas.points.end(),
+                             [&name](const auto& entry) { return entry.first == name; });
+            cells.points.push_back(found == atlas.points.end()
+                                       ? std::vector<std::pair<float, float>>{}
+                                       : found->second);
+        }
+        made.atlases.push_back(std::move(cells));
+    }
+    return made;
 }
 
 app::ListNames list_names_of(const Game& game) {
@@ -282,6 +463,15 @@ SetupResult setup_game(app::App& app, const Game& game, std::span<const ModuleEn
     app.world().insert_resource(Random{manifest.seed});
     app.world().insert_resource(app::Viewport{manifest.window_width, manifest.window_height});
     app.world().insert_resource(text_table_of(game));
+    app.world().insert_resource(atlas_points_of(game));
+    {
+        app::Settings settings;
+        for (const auto& [key, value] : manifest.settings) {
+            settings.set_default(key, value);
+        }
+        platform::publish_controls(game.input, settings);
+        app.world().insert_resource(std::move(settings));
+    }
     app.world().insert_resource(app::ActionNames{game.ref_names("action")});
     app.world().insert_resource(list_names_of(game));
     {

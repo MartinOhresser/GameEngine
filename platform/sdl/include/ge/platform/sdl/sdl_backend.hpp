@@ -85,6 +85,9 @@ public:
     }
     void reset_assets() override;
     bool load_sound(const std::string& name, const std::string& path, std::string& error) override;
+    bool apply_display(const DisplaySettings& display) override;
+    [[nodiscard]] std::vector<std::pair<int, int>> display_sizes() const override;
+    void wait(std::chrono::nanoseconds duration) override;
 
     /// Pushes a key press or release into SDL's event queue, as if the player
     /// had done it, so tests exercise the real event path. `key_name` is SDL's

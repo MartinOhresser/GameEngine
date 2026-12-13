@@ -1,0 +1,24 @@
+// The gallery of the veils in the Observatory (fiche Bleu): a wall of crystal stands across the
+// way; perceived, it thins and lets him through, for as long as the perception lasts (two veils
+// at most: then perceive again). Two shards found: its crystals already glow wider.
+{
+  "schema_version": 1,
+  "name": "observatory_veils",
+  "scene": "observatory_far",
+  "ticks": 540,
+  "inputs": [
+    { "tick": 10, "action": "move_x", "value": 1 },
+    { "tick": 200, "action": "hand_left", "value": 1 },
+    { "tick": 260, "action": "hand_left", "value": 0 },
+  ],
+  "expect": [
+    { "at": 20, "check": "obs_crystal_0.light2d.Light.radius > 150" },
+    { "at": 190, "check": "hero.transform2d.Position.x < 5400" },
+    { "at": 190, "check": "veil_0.collision2d.Collider.solid == true" },
+    { "at": 215, "check": "veil_0.collision2d.Collider.solid == false" },
+    { "at": 330, "check": "hero.transform2d.Position.x > 5420" },
+    { "at": 530, "check": "veil_2.collision2d.Collider.solid == true" },
+    { "at": 530, "check": "hero.transform2d.Position.x > 5920" },
+    { "at": 530, "check": "hero.transform2d.Position.x < 6400" },
+  ],
+}

@@ -186,6 +186,12 @@ Value game_schema(const Catalog& catalog) {
     properties.set("scenarios", array_of(type_only("string")));
     properties.set("input", type_only("string"));
     properties.set("start_scene", name_schema());
+    Value setting = Value::object();
+    setting.set("oneOf",
+                Value::array({type_only("integer"), type_only("boolean"), type_only("string")}));
+    Value settings = type_only("object");
+    settings.set("additionalProperties", std::move(setting));
+    properties.set("settings", std::move(settings));
     return document("Game manifest", std::move(properties),
                     required({"schema_version", "name", "modules"}));
 }
@@ -196,6 +202,16 @@ Value prefab_schema(const Catalog& catalog) {
     properties.set("name", name_schema());
     properties.set("extends", name_schema());
     properties.set("components", components_schema(catalog));
+    // More entities made with it, each owned by it.
+    Value part = type_only("object");
+    Value part_properties = Value::object();
+    part_properties.set("name", name_schema());
+    part_properties.set("components", components_schema(catalog));
+    part.set("properties", std::move(part_properties));
+    part.set("additionalProperties", Value::boolean(false));
+    Value parts = type_only("array");
+    parts.set("items", std::move(part));
+    properties.set("parts", std::move(parts));
     return document("Prefab", std::move(properties), required({"schema_version", "name"}));
 }
 
@@ -257,6 +273,10 @@ Value scenario_schema() {
     Value filled = type_only("object");
     filled.set("additionalProperties", array_of(type_only("string")));
     properties.set("lists", std::move(filled));
+    // What a previous run of the program saved: a name, then a whole number.
+    Value saved = type_only("object");
+    saved.set("additionalProperties", type_only("integer"));
+    properties.set("save", std::move(saved));
     const Value check = check_schema();
     properties.set("expect", array_of(check));
     return document("Scenario", std::move(properties),

@@ -1,10 +1,9 @@
-#include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/runtime_lists.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/time.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
-#include "ge/mod/tag/find.hpp"
 #include "ge/mod/text2d/text2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/ui/ui.gen.hpp"
@@ -14,6 +13,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <numbers>
 #include <numeric>
 #include <optional>
 #include <utility>
@@ -164,17 +164,23 @@ void raise(app::Actions& actions, const app::ActionNames* names, std::uint32_t a
     }
 }
 
-/// One menu's tick: keyboard focus, pointer focus, and the press.
-void run_menu(ecs::World& world, Menu& menu, app::Actions& actions, const app::ActionNames* names) {
+/// One menu's tick: keyboard focus, pointer focus, and the press. Returns the order of the
+/// button that has the focus, if any. While the button the menu remembers cannot be focused (it
+/// is switched off for now: a Continue with nothing to continue), the first one that can has
+/// the focus, but the menu keeps remembering its own until the player moves.
+std::optional<std::uint32_t> run_menu(ecs::World& world, Menu& menu, app::Actions& actions,
+                                      const app::ActionNames* names) {
     const std::vector<Candidate> buttons = buttons_of(world, menu.group);
     if (buttons.empty()) {
-        return;
+        return std::nullopt;
     }
     const auto by_order = std::find_if(buttons.begin(), buttons.end(), [&menu](const Candidate& c) {
         return c.order == menu.focused;
     });
     std::size_t current =
         by_order == buttons.end() ? 0U : static_cast<std::size_t>(by_order - buttons.begin());
+    const std::size_t first = current;
+    bool chose = by_order != buttons.end();
     const std::array<std::pair<std::uint32_t, Direction>, 4> keys = {
         {{menu.up, Direction::Up},
          {menu.down, Direction::Down},
@@ -193,6 +199,7 @@ void run_menu(ecs::World& world, Menu& menu, app::Actions& actions, const app::A
         // The pointer takes the focus only when it moves, so it does not undo the keyboard.
         if (over && (x != menu.last_x || y != menu.last_y)) {
             current = *over;
+            chose = true;
         }
         clicked = over && pressed(actions, names, menu.click);
         if (clicked) {
@@ -201,10 +208,17 @@ void run_menu(ecs::World& world, Menu& menu, app::Actions& actions, const app::A
         menu.last_x = x;
         menu.last_y = y;
     }
-    menu.focused = buttons[current].order;
-    if (clicked || pressed(actions, names, menu.accept)) {
-        raise(actions, names, buttons[current].action);
+    const bool accepted = clicked || pressed(actions, names, menu.accept);
+    if (chose || accepted || current != first) {
+        menu.focused = buttons[current].order;
     }
+    if (accepted) {
+        raise(actions, names, buttons[current].action);
+        if (auto* button = world.get<Button>(buttons[current].entity); button != nullptr) {
+            button->pressed = true;
+        }
+    }
+    return buttons[current].order;
 }
 
 } // namespace
@@ -238,33 +252,6 @@ void layout(ecs::World& world) {
         });
 }
 
-void bind(ecs::World& world) {
-    const auto* table = world.resource<app::FieldTable>();
-    if (table == nullptr) {
-        return;
-    }
-    // The oldest entity of each tag is the one a Bind finds.
-    const tag::Tagged tagged = tag::tagged(world);
-    world.each<const Bind>([&](ecs::Entity entity, const Bind& binding) {
-        float value = 0.0F;
-        const ecs::Entity from = binding.own ? entity : tagged.find(binding.source);
-        if (!from.is_null() && binding.field < table->entries.size()) {
-            const app::FieldEntry& field = table->entries[binding.field];
-            if (field.component != nullptr && field.component->read != nullptr) {
-                if (const auto read = field.component->read(world, from, field.field)) {
-                    value = app::scalar_as<float>(*read);
-                }
-            }
-        }
-        if (auto* text = world.get<text2d::Text>(entity); text != nullptr) {
-            text->value = value;
-        }
-        if (auto* bar = world.get<Bar>(entity); bar != nullptr) {
-            bar->value = value;
-        }
-    });
-}
-
 void fill(ecs::World& world) {
     world.each<const Bar, sprite2d::Sprite>(
         [](ecs::Entity, const Bar& bar, sprite2d::Sprite& sprite) {
@@ -283,24 +270,27 @@ void menu(ecs::World& world) {
     if (actions == nullptr) {
         return;
     }
-    world.each<Menu>(
-        [&](ecs::Entity, Menu& controller) { run_menu(world, controller, *actions, names); });
+    world.each<Button>([](ecs::Entity, Button& button) { button.pressed = false; });
     // Show which button has the focus.
     std::vector<std::pair<std::uint32_t, std::uint32_t>> focus; // menu, focused order
-    world.each<const Menu>([&focus](ecs::Entity, const Menu& controller) {
-        focus.emplace_back(controller.group, controller.focused);
+    world.each<Menu>([&](ecs::Entity, Menu& controller) {
+        if (const auto shown = run_menu(world, controller, *actions, names)) {
+            focus.emplace_back(controller.group, *shown);
+        }
     });
-    world.each<const Button, sprite2d::Sprite>(
-        [&focus](ecs::Entity, const Button& button, sprite2d::Sprite& sprite) {
-            const bool focused = std::any_of(focus.begin(), focus.end(), [&button](const auto& f) {
-                return f.first == button.menu && f.second == button.order;
-            });
+    world.each<Button>([&](ecs::Entity entity, Button& button) {
+        button.focused = button.enabled && !world.has<transform2d::Hidden>(entity) &&
+                         std::any_of(focus.begin(), focus.end(), [&button](const auto& f) {
+                             return f.first == button.menu && f.second == button.order;
+                         });
+        if (auto* sprite = world.get<sprite2d::Sprite>(entity); sprite != nullptr) {
             if (!button.enabled) {
-                sprite.frame = button.disabled_frame;
+                sprite->frame = button.disabled_frame;
             } else {
-                sprite.frame = focused ? button.focus_frame : button.normal_frame;
+                sprite->frame = button.focused ? button.focus_frame : button.normal_frame;
             }
-        });
+        }
+    });
 }
 
 namespace {
@@ -409,6 +399,58 @@ void select(ecs::World& world) {
         [&](ecs::Entity, const RowButton& row, const Button& button) {
             choose(row.list, row.item, button);
         });
+}
+
+namespace {
+
+/// The choice under the pointer at (px, py) on a wheel, or none near its middle.
+std::uint32_t wheel_pick(const Wheel& wheel, float px, float py) {
+    const float dx = px - wheel.x;
+    const float dy = py - wheel.y;
+    if (wheel.count == 0U || std::sqrt(dx * dx + dy * dy) < wheel.dead) {
+        return 4294967295U;
+    }
+    // 0 at the top, growing clockwise (y goes down on the screen).
+    float turn = std::atan2(dx, -dy) / (2.0F * std::numbers::pi_v<float>);
+    if (turn < 0.0F) {
+        turn += 1.0F;
+    }
+    const auto count = static_cast<float>(wheel.count);
+    return static_cast<std::uint32_t>(std::floor(turn * count + 0.5F)) % wheel.count;
+}
+
+} // namespace
+
+void wheel(ecs::World& world) {
+    const auto* actions = world.resource<app::Actions>();
+    const auto* names = world.resource<app::ActionNames>();
+    auto* params = world.resource<transform2d::Params>();
+    if (actions == nullptr || params == nullptr) {
+        return;
+    }
+    // Held time counts real game time, not the slowed one of the wheel.
+    const float tick = world.resource<app::Time>()->fixed_delta;
+    world.each<Wheel>([&](ecs::Entity, Wheel& ring) {
+        const std::string* name = action_name(names, ring.action);
+        const bool held = name != nullptr && actions->down(*name);
+        if (!held) {
+            ring.blocked = false;
+        }
+        ring.held = held && !ring.blocked ? ring.held + tick : 0.0F;
+        const float px = value_of(*actions, names, ring.pointer_x);
+        const float py = value_of(*actions, names, ring.pointer_y);
+        if (held && !ring.open && !ring.blocked && ring.held >= ring.delay) {
+            ring.open = true;
+            ring.x = px;
+            ring.y = py;
+            ring.restore = params->speed_scale;
+            params->speed_scale = ring.restore * ring.slow;
+        } else if (!held && ring.open) {
+            ring.open = false;
+            params->speed_scale = ring.restore;
+        }
+        ring.choice = ring.open ? wheel_pick(ring, px, py) : 4294967295U;
+    });
 }
 
 } // namespace ge::mod::ui

@@ -32,6 +32,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.acceleration = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "braking") {
             component.braking = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "local") {
+            component.local = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -63,6 +65,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "braking") {
         return ::ge::app::Scalar{static_cast<double>(component->braking)};
+    }
+    if (field == "local") {
+        return ::ge::app::Scalar{static_cast<bool>(component->local)};
     }
     return std::nullopt;
 }
@@ -102,14 +107,18 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->braking = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "local") {
+        component->local = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 7> component_0_fields{{{"speed", "f32", "", false}, {"horizontal", "bool", "", false}, {"vertical", "bool", "", false}, {"action_x", "u32", "action", false}, {"action_y", "u32", "action", false}, {"acceleration", "f32", "", false}, {"braking", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 8> component_0_fields{{{"speed", "f32", "", false}, {"horizontal", "bool", "", false}, {"vertical", "bool", "", false}, {"action_x", "u32", "action", false}, {"action_y", "u32", "action", false}, {"acceleration", "f32", "", false}, {"braking", "f32", "", false}, {"local", "bool", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Controlled", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
 
-constexpr std::array<std::string_view, 2> system_0_reads{"action_control.Controlled", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 3> system_0_reads{"action_control.Controlled", "transform2d.Disabled", "transform2d.Rotation"};
 constexpr std::array<std::string_view, 1> system_0_writes{"transform2d.Velocity"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"action_control.steer", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 

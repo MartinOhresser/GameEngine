@@ -1,0 +1,17 @@
+// A sentinel (fiche Bleu: sentinels of a vanished civilisation; GDD §8: enemies push him away
+// from what he wants). Walking toward it, he is pushed back: he cannot come into its reach.
+{
+  "schema_version": 1,
+  "name": "sentinel_pushes",
+  "scene": "sandbox_sentinel",
+  "ticks": 600,
+  "inputs": [
+    { "tick": 30, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 20, "check": "test_sentinel_body.transform2d.Position.y < 590" },
+    "hero.transform2d.Position.x > 550",
+    "hero.transform2d.Position.x < 860",
+    "test_sentinel_body.transform2d.Position.x > 900",
+  ],
+}

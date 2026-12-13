@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "far_cones",
+  "image": "far_cones.png",
+  "cell_width": 2048,
+  "cell_height": 300,
+  "filter": "linear"
+}

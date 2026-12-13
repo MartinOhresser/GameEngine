@@ -103,6 +103,21 @@ struct Shooter {
     [[nodiscard]] friend bool operator==(const Shooter&, const Shooter&) = default;
 };
 
+/// After after ticks (0: never), the entity goes and prefab (none: nothing) comes in its place, at its Position, with its Velocity when it has one: an egg that hatches, a fuse that blows, two stones that meet and break into pieces. age counts the ticks. Needs a Position.
+struct Remains {
+    std::uint32_t prefab = 4294967295U;
+    std::uint32_t after = 0U;
+    std::uint32_t age = 0U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(prefab);
+        hasher.add(after);
+        hasher.add(age);
+    }
+
+    [[nodiscard]] friend bool operator==(const Remains&, const Remains&) = default;
+};
+
 /// Builds the rows of every Generator that the camera has not yet gone past, and asks the app to create them (they appear between two ticks).
 /// Runs in FixedUpdate.
 void generate(::ge::ecs::World& world);
@@ -110,6 +125,10 @@ void generate(::ge::ecs::World& world);
 /// Fires the prefab of every Shooter whose action is pressed and whose cooldown is over.
 /// Runs in FixedUpdate.
 void shoot(::ge::ecs::World& world);
+
+/// Counts the age of every Remains; when it is due, the entity is removed and its prefab asked for in its place.
+/// Runs in FixedUpdate.
+void remain(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

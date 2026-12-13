@@ -41,6 +41,8 @@ Les valeurs de `LiveInput` sont posées sur `Actions` **au début de chaque tick
 
 La simulation ne change pas : pas fixe, déterministe, et la logique de jeu ne lit que des actions.
 
+Entre deux images, la boucle applique aussi les **options du joueur** (la ressource `app::Settings`) chaque fois qu'elles changent : `Backend::apply_display` (plein écran, fenêtré ou sans bordure, taille, VSync), le nombre d'images par seconde au plus (`Backend::wait`), et les touches choisies par le joueur à la place de celles du fichier d'entrées (`rebound`). Elle remplit la liste d'exécution `display_sizes` avec les tailles de l'écran (`Backend::display_sizes`). Quand le jeu attend une touche (`Settings::request_capture`), la première touche ou le premier bouton de souris pressé devient la touche du contrôle et le jeu ne le voit pas ; Échap abandonne. `LoopOptions::apply_display` à `false` laisse la fenêtre telle quelle (`geplay --size` ou `--window`). Le détail : [SETTINGS.md](SETTINGS.md).
+
 ### Sortir de la boucle
 
 La boucle rend un `LoopResult` qui dit pourquoi elle s'est arrêtée :
@@ -70,6 +72,9 @@ Le jeu ne dessine pas : un système (ici `debug_draw.draw`, qui dessine un carr�
 
 Pour le son, une interface `AudioDevice` (`play("nom")`), un périphérique nul par défaut et un enregistreur pour les tests. Avec SDL, les sons sont les `.wav` du dossier `sounds/` du jeu, nommés par leur nom de fichier sans extension. Le même son joué deux fois de suite se met en file ; des sons différents se mélangent.
 
+
+Le son (fichiers `.wav` et `.mp3`, voix, bus, volumes du joueur, module `sound`) : [SOUND.md](SOUND.md).
+
 ## Jouer : `geplay`
 
 ```
@@ -78,8 +83,9 @@ geplay games/move_sprite/game.json --size 1024x768
 geplay games/doodle_jump/game.json --window 360x800
 geplay games/move_sprite/game.json --headless --frames 120 --screenshot image.bmp
 geplay games/doodle_jump/game.json --save mes_scores.txt
+geplay games/lueur/game.json --headless --scenario NOM --frames 150 --shots 40 --screenshot vue.bmp
 ```
-`gelauncher` est le lanceur ([LAUNCHER.md](LAUNCHER.md)). `geplay` est `gerun` avec une fenêtre : mêmes fichiers, tous les modules du dépôt liés. `--window LxH` donne à la fenêtre elle-même cette taille (un jeu qui s'adapte prend sa forme : `--window 360x800` essaie un téléphone). `--headless` n'ouvre ni fenêtre ni son (les pilotes « dummy » de SDL) mais dessine quand même en mémoire, d'où `--screenshot`. C'est ce que la CI utilise pour vérifier le backend sans écran.
+`gelauncher` est le lanceur ([LAUNCHER.md](LAUNCHER.md)). `geplay` est `gerun` avec une fenêtre : mêmes fichiers, tous les modules du dépôt liés. `--window LxH` donne à la fenêtre elle-même cette taille (un jeu qui s'adapte prend sa forme : `--window 360x800` essaie un téléphone). `--headless` n'ouvre ni fenêtre ni son (les pilotes « dummy » de SDL) mais dessine quand même en mémoire, d'où `--screenshot`. C'est ce que la CI utilise pour vérifier le backend sans écran. `--scenario NOM` joue un scénario du jeu (sa scène, ses entrées au tick près, sans ses vérifications : `gerun --test` les fait) pour le voir se dérouler ; avec `--shots N` et `--screenshot vue.bmp`, une capture tous les N ticks (`vue_000040.bmp`…) : de quoi regarder un passage de scène, un mouvement de caméra, sans toucher au clavier. Sans fenêtre, le dessin est lent et une image fait plusieurs ticks.
 
 Ce que le jeu garde d'une partie à l'autre (un meilleur score : `SaveData`, voir [DOODLE_JUMP.md](DOODLE_JUMP.md)) est lu dans un fichier texte au démarrage et réécrit dès qu'il change. Par défaut ce fichier est `save.txt` dans le dossier de données de l'utilisateur, un sous-dossier par jeu (`~/.local/share/ge/NOM/` sous Linux, `~/Library/Application Support/ge/NOM/` sous macOS, `%APPDATA%\ge\NOM\` sous Windows) ; `--save FICHIER` en choisit un autre. Avec `--headless`, rien n'est lu ni écrit sauf si `--save` est donné.
 

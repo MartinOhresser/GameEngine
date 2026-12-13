@@ -6,6 +6,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ### Added
 
+- **Complete Universe** (`games/complete_universe`, GDD et fiches dans `docs/complete_universe/`) : le grand jeu, du tutoriel à la fin. Ouverture, tutoriel, espace et voyage, sept types de planètes à tours, neuf pouvoirs (Blanc, Noir, Rouge, Jaune, Orange, Vert, Bleu, Violet, Rose) seuls et en fusions, les structures des fragments avec leurs cinématiques, l'Observatoire, et la cinématique de fin. 83 scénarios.
+  - 21 nouveaux modules génériques : `aim2d`, `area2d`, `area_effect`, `attractor2d`, `beam2d`, `bind`, `cellbody2d`, `checkpoint`, `loadout`, `plant2d`, `reserve`, `rigid2d`, `scatter2d`, `settings`, `sketch2d`, `sound`, `starfield2d`, `terrain2d`, `tether2d`, `toggle`, `wind2d`.
+  - Moteur : réglages persistants (`ge/app/settings.hpp`), musique et sons (`dr_mp3`), rendu enrichi, entrées remappables, scénarios plus riches ; décisions techniques dans `docs/complete_universe/DECISIONS.md`, revue de modularité dans `docs/complete_universe/AUDIT_MODULES.md`.
+
 - ADR 0015, B9 : **la doc et les skills du sprint graphismes**.
   - `docs/GAMES.md` : pour chaque besoin, le jeu du dépôt qui le montre et sa doc.
   - `docs/MODULES.md`, « Recettes » : rester générique (ensembles, champs nommés, `Disabled`), en-têtes publics, ordre entre modules, simulation et dessin, ce qui fait échouer la CI.

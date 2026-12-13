@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ge/app/input.hpp"
+#include "ge/app/settings.hpp"
 
 #include <map>
 #include <string>
@@ -60,6 +61,21 @@ private:
 
 /// Whether `source` has the "kind:name" form with a known kind.
 [[nodiscard]] bool is_valid_source(std::string_view source);
+
+/// Whether a player may choose `source` as the key of a control in an options menu: a key or a
+/// button of the mouse; not where the pointer is, nor a finger or a pad.
+[[nodiscard]] bool is_choosable_source(std::string_view source);
+
+/// `base` with the keys the player chose (`app::Settings`, "input." + `app::control_name`): for
+/// each control (an action, and the side of the axis for a negative scale) the player chose keys
+/// for, its keys and mouse buttons are replaced by the chosen sources (separated by commas,
+/// scale 1, or -1 for the negative side); its other sources (pad, touch) stay. A chosen source
+/// that is not a valid one is left out.
+[[nodiscard]] InputMap rebound(const InputMap& base, const app::Settings& settings);
+
+/// Tells `settings` (`Settings::set_bound`) what drives each control of `map` that has a key or a
+/// mouse button: its choosable sources, in the order of the map, separated by commas.
+void publish_controls(const InputMap& map, app::Settings& settings);
 
 /// A problem in an input file: where (`path` inside the document) and why.
 struct InputProblem {

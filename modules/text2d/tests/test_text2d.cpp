@@ -3,6 +3,7 @@
 #include "ge/app/render.hpp"
 #include "ge/app/runtime_lists.hpp"
 #include "ge/app/text.hpp"
+#include "ge/app/time.hpp"
 #include "ge/mod/text2d/text2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
@@ -250,4 +251,29 @@ TEST_CASE("text2d: a hidden text is not drawn") {
     CHECK(scene.app.world().insert(entity, transform2d::Hidden{}));
     scene.app.run_frames(1);
     CHECK(scene.drawn().empty());
+}
+
+TEST_CASE("text2d: with letters, only the first ones are drawn, each in its place") {
+    Scene scene({"ab\nab"});
+    text2d::Text written = text_of(0);
+    written.letters = 3.6F; // three letters: the newline is not one
+    scene.show(0.0F, 0.0F, written);
+    REQUIRE(scene.drawn().size() == 3U);
+    CHECK(scene.drawn()[1].x == 12.0F); // the second letter where the whole text has it
+    CHECK(scene.drawn()[2].y == 12.0F); // the third on the second line
+    text2d::Text none = text_of(0);
+    none.letters = 0.0F;
+    scene.show(0.0F, 0.0F, none);
+    CHECK(scene.drawn().size() == 3U + 3U); // the first text again, and nothing of this one
+}
+
+TEST_CASE("text2d: without in_pause, a text is not drawn while the game is paused") {
+    Scene scene({"ab"});
+    text2d::Text hint = text_of(0);
+    hint.in_pause = false;
+    scene.app.world().resource<ge::app::Time>()->paused = true;
+    scene.show(0.0F, 0.0F, hint);
+    CHECK(scene.drawn().empty());
+    scene.show(0.0F, 0.0F, text_of(0)); // a text that stays in the pause is drawn
+    CHECK(scene.drawn().size() == 2U);
 }

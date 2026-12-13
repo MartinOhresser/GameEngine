@@ -2,6 +2,7 @@
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
 #include "ge/mod/action_control/action_control.gen.hpp"
+#include "ge/mod/transform2d/frame.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
@@ -49,15 +50,25 @@ void steer(ecs::World& world) {
         [&](ecs::Entity entity, const Controlled& controlled, transform2d::Velocity& velocity) {
             // A Disabled entity is steered as if nothing were pressed: it slows to a stop.
             const float on = world.has<transform2d::Disabled>(entity) ? 0.0F : 1.0F;
+            // Along its own axes when local (upright without a Rotation), else the world's.
+            const transform2d::Frame frame =
+                controlled.local ? transform2d::Frame::of(world, entity) : transform2d::Frame{};
+            transform2d::Velocity along =
+                controlled.local ? frame.to_local(velocity.x, velocity.y) : velocity;
             if (controlled.horizontal) {
                 const float wanted = on * value_of(*actions, names, controlled.action_x, "move_x") *
                                      controlled.speed;
-                velocity.x = steered(controlled, velocity.x, wanted, step);
+                along.x = steered(controlled, along.x, wanted, step);
             }
             if (controlled.vertical) {
                 const float wanted = on * value_of(*actions, names, controlled.action_y, "move_y") *
                                      controlled.speed;
-                velocity.y = steered(controlled, velocity.y, wanted, step);
+                along.y = steered(controlled, along.y, wanted, step);
+            }
+            if (controlled.local) {
+                velocity = frame.to_world(along.x, along.y);
+            } else {
+                velocity = along; // the world's own axes: nothing to turn back
             }
         });
 }

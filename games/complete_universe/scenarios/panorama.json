@@ -1,0 +1,31 @@
+// A fusion of the Blue (fiche Bleu: Noir + Bleu, vue panoramique). The Blue his (saved), he
+// gives his left hand the Blue (Shift and its button), then uses both hands: the camera goes
+// far back while they are held, and comes back when he lets go. It costs Echo (F11 gives some).
+{
+  "schema_version": 1,
+  "name": "panorama",
+  "scene": "space",
+  "ticks": 400,
+  "save": { "fragments": 7 },
+  "inputs": [
+    { "tick": 5, "action": "dev_colours", "value": 1 },
+    { "tick": 6, "action": "dev_colours", "value": 0 },
+    { "tick": 20, "action": "change", "value": 1 },
+    { "tick": 22, "action": "hand_left", "value": 1 },
+    { "tick": 24, "action": "hand_left", "value": 0 },
+    { "tick": 26, "action": "change", "value": 0 },
+    { "tick": 60, "action": "hand_left", "value": 1 },
+    { "tick": 60, "action": "hand_right", "value": 1 },
+    { "tick": 200, "action": "hand_left", "value": 0 },
+    { "tick": 200, "action": "hand_right", "value": 0 },
+  ],
+  "expect": [
+    { "at": 40, "check": "hand_left.loadout.Slot.item == 2" },
+    { "at": 40, "check": "camera.camera2d.Camera.zoom > 1.3" },
+    { "at": 150, "check": "panorama.loadout.Ability.active == true" },
+    { "at": 150, "check": "camera.camera2d.Camera.zoom < 0.8" },
+    "camera.camera2d.Camera.zoom > 1.3",
+    "blue.reserve.Reserve.amount < 300",
+    "blue.reserve.Reserve.amount > 200",
+  ],
+}

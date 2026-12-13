@@ -552,9 +552,11 @@
           "green": 110,
           "blue": 101
         },
-        "ui.Bind": {
-          "source": "board",
-          "field": "slide_merge.SlideBoard.score"
+        "bind.Bind": {
+          "source": "slide_merge.SlideBoard.score",
+          "from": "board",
+          "target": "text2d.Text.value",
+          "copy": true
         }
       }
     },
@@ -579,9 +581,11 @@
           "green": 110,
           "blue": 101
         },
-        "ui.Bind": {
-          "source": "scoreboard",
-          "field": "records.Record.best"
+        "bind.Bind": {
+          "source": "records.Record.best",
+          "from": "scoreboard",
+          "target": "text2d.Text.value",
+          "copy": true
         }
       }
     },

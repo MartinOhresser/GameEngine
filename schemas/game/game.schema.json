@@ -32,10 +32,18 @@
         "type": "string",
         "enum": [
           "action_control",
+          "aim2d",
+          "area2d",
+          "area_effect",
+          "attractor2d",
           "autofire",
+          "beam2d",
+          "bind",
           "bounce2d",
           "bounds2d",
           "camera2d",
+          "cellbody2d",
+          "checkpoint",
           "collision2d",
           "combat2d",
           "debug_draw",
@@ -51,28 +59,41 @@
           "jump",
           "lifetime",
           "light2d",
+          "loadout",
           "particles2d",
           "path2d",
           "patrol2d",
           "phase",
           "pickup",
+          "plant2d",
           "postfx",
           "progress",
           "records",
+          "reserve",
+          "rigid2d",
           "rules",
+          "scatter2d",
           "scene_switch",
           "screen_wrap",
+          "settings",
+          "sketch2d",
           "slide_merge",
+          "sound",
           "spawner2d",
           "sprite2d",
+          "starfield2d",
           "tag",
+          "terrain2d",
+          "tether2d",
           "text2d",
+          "toggle",
           "touch_controls",
           "transform2d",
           "turns",
           "tween2d",
           "ui",
-          "waves"
+          "waves",
+          "wind2d"
         ]
       }
     },
@@ -136,7 +157,37 @@
           "properties": {},
           "additionalProperties": false
         },
+        "aim2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "area2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "area_effect": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "attractor2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "autofire": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "beam2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "bind": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -156,9 +207,25 @@
           "properties": {},
           "additionalProperties": false
         },
-        "collision2d": {
+        "cellbody2d": {
           "type": "object",
           "properties": {},
+          "additionalProperties": false
+        },
+        "checkpoint": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "collision2d": {
+          "type": "object",
+          "properties": {
+            "climb": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
           "additionalProperties": false
         },
         "combat2d": {
@@ -231,6 +298,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "loadout": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "particles2d": {
           "type": "object",
           "properties": {},
@@ -256,6 +328,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "plant2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "postfx": {
           "type": "object",
           "properties": {},
@@ -271,7 +348,22 @@
           "properties": {},
           "additionalProperties": false
         },
+        "reserve": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "rigid2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "rules": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "scatter2d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -286,7 +378,22 @@
           "properties": {},
           "additionalProperties": false
         },
+        "settings": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "sketch2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "slide_merge": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "sound": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -301,12 +408,32 @@
           "properties": {},
           "additionalProperties": false
         },
+        "starfield2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "tag": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
         },
+        "terrain2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "tether2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "text2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "toggle": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -348,6 +475,11 @@
           "additionalProperties": false
         },
         "waves": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "wind2d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -395,6 +527,22 @@
     "start_scene": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      }
     }
   },
   "additionalProperties": false,

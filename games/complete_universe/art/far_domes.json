@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "far_domes",
+  "image": "far_domes.png",
+  "cell_width": 2048,
+  "cell_height": 300,
+  "filter": "linear"
+}

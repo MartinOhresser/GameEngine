@@ -22,13 +22,15 @@
     "path2d",
     "autofire",
     "waves",
+    "reserve",
     "economy",
     "rules",
     "phase",
     "sprite2d",
     "text2d",
     "scene_switch",
-    "ui"
+    "ui",
+    "bind"
   ],
   "simulation": {
     "tick_rate": 60,
@@ -43,6 +45,9 @@
   "lists": {
     "grid": [
       "board"
+    ],
+    "resource": [
+      "gold"
     ],
     "layer": [
       "enemy",

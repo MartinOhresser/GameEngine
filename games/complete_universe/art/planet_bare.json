@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "planet_bare",
+  "image": "planet_bare.png",
+  "cell_width": 2048,
+  "cell_height": 2048,
+  "filter": "linear"
+}

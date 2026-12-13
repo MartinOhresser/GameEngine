@@ -1,7 +1,9 @@
 #include "ge/platform/sdl/play.hpp"
 
 #include "ge/app/host.hpp"
+#include "ge/app/input.hpp"
 #include "ge/app/save.hpp"
+#include "ge/app/settings.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/core/path.hpp"
 #include "ge/platform/sdl/assets.hpp"
@@ -33,21 +35,23 @@ void write_text(const std::string& path, const std::string& text, std::ostream& 
     }
 }
 
-/// The .wav files of `<game directory>/sounds`, each named by its file name without extension.
+/// The .wav and .mp3 files of `<game directory>/sounds`, each named by its file name without
+/// extension.
 void load_sounds(Backend& backend, const std::string& manifest_path, std::ostream& err) {
     const std::size_t slash = manifest_path.find_last_of("/\\");
     const std::string folder =
         slash == std::string::npos ? std::string() : manifest_path.substr(0, slash + 1);
     for (const std::string& file : list_game_files(folder)) {
         constexpr std::string_view directory = "sounds/";
-        constexpr std::string_view extension = ".wav";
-        const bool is_sound = file.starts_with(directory) && file.ends_with(extension) &&
+        constexpr std::size_t extension = 4; // ".wav", ".mp3"
+        const bool is_sound = file.starts_with(directory) &&
+                              (file.ends_with(".wav") || file.ends_with(".mp3")) &&
                               file.find('/', directory.size()) == std::string::npos;
         if (!is_sound) {
             continue;
         }
         const std::string name =
-            file.substr(directory.size(), file.size() - directory.size() - extension.size());
+            file.substr(directory.size(), file.size() - directory.size() - extension);
         std::string error;
         if (!backend.load_sound(name, folder + file, error)) {
             err << manifest_path << ": " << error << '\n';
@@ -67,20 +71,33 @@ void warn_if_nothing_draws(const game::LoadedGame& loaded, const std::string& ma
     }
 }
 
-/// Reads the save file into the game, and arranges for it to be written when it changes.
-void keep_save_data(app::App& app, const std::string& path, LoopOptions& options,
-                    std::ostream& err) {
-    if (path.empty()) {
+/// Reads the save file and the file of the options into the game, and arranges for each to be
+/// written when it changes.
+void keep_save_data(app::App& app, const std::string& path, const std::string& settings_path,
+                    LoopOptions& options, std::ostream& err) {
+    if (!path.empty()) {
+        if (const std::optional<std::string> text = read_text(path); text) {
+            app.world().resource<app::SaveData>()->from_text(*text);
+        }
+    }
+    if (!settings_path.empty()) {
+        if (const std::optional<std::string> text = read_text(settings_path); text) {
+            app.world().resource<app::Settings>()->from_text(*text);
+        }
+    }
+    if (path.empty() && settings_path.empty()) {
         return;
     }
-    if (const std::optional<std::string> text = read_text(path); text) {
-        app.world().resource<app::SaveData>()->from_text(*text);
-    }
-    options.after_frame = [path, &err](app::App& running) {
+    options.after_frame = [path, settings_path, &err](app::App& running) {
         auto* save = running.world().resource<app::SaveData>();
-        if (save != nullptr && save->dirty()) {
+        if (!path.empty() && save != nullptr && save->dirty()) {
             write_text(path, save->to_text(), err);
             save->mark_clean();
+        }
+        auto* settings = running.world().resource<app::Settings>();
+        if (!settings_path.empty() && settings != nullptr && settings->dirty()) {
+            write_text(settings_path, settings->to_text(), err);
+            settings->mark_clean();
         }
     };
 }
@@ -100,12 +117,37 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
                        const PlayOptions& options, std::ostream& err) {
     PlayResult result;
     app::App app;
-    const game::SetupResult setup = game::setup_game(app, loaded.game, modules);
+    // A scenario starts the game in its own scene.
+    const game::ScenarioData* scenario = nullptr;
+    game::Game started;
+    const game::Game* game = &loaded.game;
+    if (!options.scenario.empty()) {
+        const auto& all = loaded.game.scenarios;
+        const auto found = std::ranges::find_if(
+            all, [&options](const auto& one) { return one.name == options.scenario; });
+        if (found == all.end()) {
+            err << manifest_path << ": no scenario is named \"" << options.scenario << "\"\n";
+            return result;
+        }
+        scenario = &*found;
+        started = loaded.game;
+        if (!scenario->scene.empty()) {
+            started.manifest.start_scene = scenario->scene;
+        }
+        game = &started;
+    }
+    const game::SetupResult setup = game::setup_game(app, *game, modules);
     for (const std::string& problem : setup.problems) {
         err << manifest_path << ": " << problem << '\n';
     }
     if (!setup.ok()) {
         return result;
+    }
+    if (auto* script = app.world().resource<app::ScriptedInput>();
+        script != nullptr && scenario != nullptr) {
+        for (const auto& input : scenario->inputs) {
+            script->add(input.tick, input.action, input.value);
+        }
     }
     if (auto* host = app.world().resource<app::HostInfo>(); host != nullptr) {
         host->mobile = options.mobile;
@@ -139,7 +181,27 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
     LoopOptions loop;
     loop.max_frames = options.max_frames;
     loop.back_sources = options.back_sources;
-    keep_save_data(app, options.save_path, loop, err);
+    loop.stats = options.stats;
+    // A window whose size the caller fixed (a phone tried on a computer) stays as it was asked.
+    loop.apply_display = options.width <= 0 && options.height <= 0 && options.window_width <= 0 &&
+                         options.window_height <= 0;
+    keep_save_data(app, options.save_path, options.settings_path, loop, err);
+    // A scenario starts from what it says was saved (as gerun --test plays it).
+    if (auto* save = app.world().resource<app::SaveData>();
+        save != nullptr && scenario != nullptr) {
+        for (const auto& [key, value] : scenario->save) {
+            save->set(key, value);
+        }
+    }
+    if (options.after_frame) {
+        loop.after_frame = [kept = std::move(loop.after_frame),
+                            extra = options.after_frame](app::App& running) {
+            if (kept) {
+                kept(running);
+            }
+            extra(running);
+        };
+    }
     result.started = true;
     result.loop = run_loop(app, backend, loaded.game.input, loop);
     result.ticks = app.tick_count();

@@ -1,5 +1,4 @@
 #include "ge/app/app.hpp"
-#include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/runtime_lists.hpp"
@@ -81,15 +80,6 @@ ui::Button button(std::uint32_t order, std::uint32_t action) {
     return result;
 }
 
-/// Where the field sits in the table of fields: what a game file's name becomes.
-std::uint32_t field_index(const ge::app::App& app, const std::string& name) {
-    const auto* table = app.world().resource<ge::app::FieldTable>();
-    const auto found = std::find_if(table->entries.begin(), table->entries.end(),
-                                    [&name](const auto& entry) { return entry.name == name; });
-    CHECK(found != table->entries.end());
-    return static_cast<std::uint32_t>(found - table->entries.begin());
-}
-
 } // namespace
 
 TEST_CASE("ui: a grid places its cells in rows and columns, and a column is a grid of one") {
@@ -135,53 +125,6 @@ TEST_CASE("ui: a bar fills with its value, from its pivot") {
     const auto* tall = scene.app.world().get<sprite2d::Sprite>(vertical);
     CHECK(tall->width == 6.0F);
     CHECK(tall->height == 80.0F);
-}
-
-TEST_CASE("ui: a text and a bar show a number of the game through a tag") {
-    Scene scene;
-    // Any numeric field can be shown; the x of a Position is at hand in every game.
-    const auto hero = scene.spawn(transform2d::Position{12.0F, 0.0F}, tag::Tag{1});
-    scene.spawn(transform2d::Position{99.0F, 0.0F}, tag::Tag{2}); // another tag, another number
-
-    ui::Bind bind;
-    bind.source = 1;
-    bind.field = field_index(scene.app, "transform2d.Position.x");
-    ui::Bar bar;
-    bar.max = 24.0F;
-    bar.length = 48.0F;
-    const auto label = scene.spawn(transform2d::Position{}, text2d::Text{}, bind);
-    const auto gauge = scene.spawn(transform2d::Position{}, sprite2d::Sprite{}, bar, bind);
-    scene.app.run_frames(1);
-    CHECK(scene.app.world().get<text2d::Text>(label)->value == 12.0F);
-    CHECK(scene.app.world().get<ui::Bar>(gauge)->value == 12.0F);
-    CHECK(scene.app.world().get<sprite2d::Sprite>(gauge)->width == 24.0F); // half of 48
-
-    scene.app.world().get<transform2d::Position>(hero)->x = 24.0F;
-    scene.app.run_frames(1);
-    CHECK(scene.app.world().get<text2d::Text>(label)->value == 24.0F);
-
-    ui::Bind nobody = bind;
-    nobody.source = 5; // nothing has that tag: the number is 0
-    const auto empty = scene.spawn(transform2d::Position{}, text2d::Text{}, nobody);
-    scene.app.run_frames(1);
-    CHECK(scene.app.world().get<text2d::Text>(empty)->value == 0.0F);
-}
-
-TEST_CASE("ui: with own, a text and a bar show a number of the entity itself") {
-    Scene scene;
-    ui::Bind bind;
-    bind.own = true;
-    bind.field = field_index(scene.app, "transform2d.Position.x");
-    ui::Bar bar;
-    bar.max = 10.0F;
-    bar.length = 100.0F;
-    const auto tile = scene.spawn(transform2d::Position{4.0F, 0.0F}, text2d::Text{}, bind);
-    const auto gauge =
-        scene.spawn(transform2d::Position{5.0F, 0.0F}, sprite2d::Sprite{}, bar, bind);
-    scene.spawn(transform2d::Position{99.0F, 0.0F}, tag::Tag{0}); // a tag is not needed
-    scene.app.run_frames(1);
-    CHECK(scene.app.world().get<text2d::Text>(tile)->value == 4.0F);
-    CHECK(scene.app.world().get<sprite2d::Sprite>(gauge)->width == 50.0F);
 }
 
 TEST_CASE("ui: a hidden button is not part of its menu") {

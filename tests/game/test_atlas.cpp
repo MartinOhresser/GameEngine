@@ -199,3 +199,26 @@ TEST_CASE("atlas: \"filter\" is nearest or linear, nothing else") {
     CHECK(!wrong.ok());
     CHECK(mentions(wrong, "\"linear\""));
 }
+
+TEST_CASE("atlas: named points of the cells are read, one a cell") {
+    const auto loaded = load_changed("g/art/hero.json", R"("cell_height": 32)",
+                                     R"("cell_height": 32,
+                                        "points": {"hand": [[1, -2], [3.5, 4]]})");
+    REQUIRE(loaded.ok());
+    const auto& points = loaded.game.atlases[1].points;
+    REQUIRE(points.size() == 1U);
+    CHECK(points[0].first == "hand");
+    REQUIRE(points[0].second.size() == 2U);
+    CHECK(points[0].second[1].first == 3.5F);
+    CHECK(points[0].second[0].second == -2.0F);
+}
+
+TEST_CASE("atlas: points that are not [x, y] pairs are refused") {
+    const auto loaded = load_changed("g/art/hero.json", R"("cell_height": 32)",
+                                     R"("cell_height": 32, "points": {"hand": [[1, 2, 3]]})");
+    CHECK(!loaded.ok());
+    CHECK(mentions(loaded, "each point is [x, y]"));
+    const auto wrong = load_changed("g/art/hero.json", R"("cell_height": 32)",
+                                    R"("cell_height": 32, "points": [1, 2])");
+    CHECK(mentions(wrong, "must be an object"));
+}

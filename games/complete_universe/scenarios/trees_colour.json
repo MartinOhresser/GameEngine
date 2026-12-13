@@ -1,0 +1,25 @@
+// The colours come back to the trees (ARBRES.md C1). Grey (Limbo) until the Green is his; then
+// their leaves take their colour over a few seconds, their wood after. F11 gives the colours (a
+// test): here, as if the Green and the Yellow were taken.
+{
+  "schema_version": 1,
+  "name": "trees_colour",
+  "scene": "sandbox_trees",
+  "ticks": 1200,
+  "inputs": [
+    { "tick": 60, "action": "dev_colours", "value": 1 },
+    { "tick": 61, "action": "dev_colours", "value": 0 },
+  ],
+  "expect": [
+    { "at": 50, "check": "palette_leaf.plant2d.Palette.leaf_colour == 0" },
+    { "at": 50, "check": "palette_glow.plant2d.Palette.glow_colour == 0" },
+    // Fading in: the leaves first, the wood after.
+    { "at": 200, "check": "palette_leaf.plant2d.Palette.leaf_colour > 0.6" },
+    { "at": 200, "check": "palette_leaf.plant2d.Palette.leaf_colour < 1" },
+    { "at": 200, "check": "palette_wood.plant2d.Palette.wood_colour < 0.6" },
+    "palette_leaf.plant2d.Palette.leaf_colour > 0.99",
+    "palette_wood.plant2d.Palette.wood_colour > 0.95",
+    "palette_glow.plant2d.Palette.glow_colour > 0.99",
+    "test_tree.plant2d.Plant.ink < 0.5",
+  ],
+}

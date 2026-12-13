@@ -1,0 +1,16 @@
+// Asteroids that collide (fiche Bleu: "astéroïdes en collision"). Two rocks drift toward each
+// other above him as he comes into space; they meet and break (spawner2d Remains): a swarm of
+// debris where they met, and a flash.
+{
+  "schema_version": 1,
+  "name": "rocks_crash",
+  "scene": "space",
+  "ticks": 520,
+  "expect": [
+    { "at": 100, "check": "crash_near_rock_a alive" },
+    { "at": 100, "check": "crash_near_rock_b alive" },
+    { "at": 460, "check": "crash_near_rock_a alive" },
+    "crash_near_rock_a gone",
+    "crash_near_rock_b gone",
+  ],
+}

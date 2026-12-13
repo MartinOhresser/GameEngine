@@ -2,9 +2,13 @@
 
 #include "ge/core/hash.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <memory>
+#include <numbers>
 #include <optional>
 #include <string>
 #include <utility>
@@ -45,6 +49,9 @@ struct DrawCommand {
     /// The position and size are pixels of the window and the camera does not
     /// apply: for the interface, which stays put while the world scrolls.
     bool screen = false;
+    /// Placed in the world, but drawn after the screen effects with the interface: never
+    /// blurred nor darkened by them.
+    bool over_effects = false;
     /// Lines: the end point, in world units.
     float x2 = 0.0F;
     float y2 = 0.0F;
@@ -55,6 +62,10 @@ struct DrawCommand {
     float thickness = 0.0F;
     /// Sprites: turned by this many degrees around their centre, clockwise on the screen.
     float angle = 0.0F;
+    /// Sprites: bent sideways, their bottom edge in place and their top edge moved this many world
+    /// units to the right (left when negative), the shift growing with the square of the height
+    /// above the bottom (a plant in the wind). 0: straight.
+    float bend = 0.0F;
     /// Sprites: how they mix with what is under them.
     Blend blend = Blend::Alpha;
     /// How much of the camera's movement applies, per axis: 1 moves with the world, 0.5 moves
@@ -94,7 +105,15 @@ struct ScreenEffects {
     /// The edges and corners of the picture darken (0: none, 1: black corners).
     float vignette = 0.0F;
     /// How far from the middle the darkening starts, as a share of the half diagonal.
+    /// Below 0 it reaches the middle too (-4 covers almost the whole picture).
     float vignette_size = 0.6F;
+    /// The colour of the vignette (0xRRGGBBAA): black darkens the edges, white whitens them.
+    std::uint32_t vignette_color = 0x000000FFU;
+    /// A second vignette laid over the first, the same way (0: none, 1: strong): edges that
+    /// light up while the first darkens them, or the other way round.
+    float edge_glow = 0.0F;
+    float edge_glow_size = 0.6F;
+    std::uint32_t edge_glow_color = 0xFFFFFFFFU;
     /// A fine moving grain, as on film (0: none, 1: strong).
     float grain = 0.0F;
     /// Every colour is multiplied by this one (0xRRGGBBAA; white changes nothing): a cold night,
@@ -106,11 +125,20 @@ struct ScreenEffects {
     /// Black bars at the top and bottom, as in a film: the share of the height they cover
     /// together (0 to 1).
     float letterbox = 0.0F;
+    /// Shafts of light out of the bright parts, away from a point of the screen (0: none, 1:
+    /// strong). The point is a share of the width and height; the length a share of the screen.
+    float rays = 0.0F;
+    float rays_x = 0.5F;
+    float rays_y = 0.35F;
+    float rays_length = 0.3F;
+    /// The whole picture softened (0: sharp, 1: a few soft blots): what is behind a pause menu.
+    float blur = 0.0F;
 
     /// Whether any effect is asked for.
     [[nodiscard]] bool any() const noexcept {
-        return bloom > 0.0F || vignette > 0.0F || grain > 0.0F || (tint | 0xFFU) != 0xFFFFFFFFU ||
-               (lift & 0xFFFFFF00U) != 0U || letterbox > 0.0F;
+        return bloom > 0.0F || vignette > 0.0F || edge_glow > 0.0F || grain > 0.0F ||
+               (tint | 0xFFU) != 0xFFFFFFFFU || (lift & 0xFFFFFF00U) != 0U || letterbox > 0.0F ||
+               rays > 0.0F || blur > 0.0F;
     }
 
     friend bool operator==(const ScreenEffects&, const ScreenEffects&) = default;
@@ -128,6 +156,32 @@ struct AtlasInfo {
     friend bool operator==(const AtlasInfo&, const AtlasInfo&) = default;
 };
 
+/// Named points of the cells of the game's atlases (a hand, the mouth of a gun, a foot), read
+/// from the atlas files: for each atlas, for each name of the game's "point" list, one point a
+/// cell, in pixels from the middle of the cell (x to the right, y down). A resource of the world,
+/// made from the game's files: what follows a point of a picture reads it.
+struct AtlasPoints {
+    struct Atlas {
+        int cell_width = 0;
+        int cell_height = 0;
+        std::vector<std::vector<std::pair<float, float>>> points; ///< [point][cell]
+    };
+    std::vector<Atlas> atlases;
+
+    /// The point of a cell of an atlas, or null when the atlas does not give it.
+    [[nodiscard]] const std::pair<float, float>* at(std::size_t atlas, std::size_t point,
+                                                    std::size_t cell) const noexcept {
+        if (atlas >= atlases.size() || point >= atlases[atlas].points.size() ||
+            cell >= atlases[atlas].points[point].size()) {
+            return nullptr;
+        }
+        return &atlases[atlas].points[point][cell];
+    }
+
+    /// Data of the game's files, the same on every run: not part of the fingerprint.
+    void hash(Hasher& /*hasher*/) const noexcept {}
+};
+
 /// Where the view is looking: the world point at the centre of the screen, and
 /// how much it is enlarged. Without a camera, one world unit is one pixel and
 /// the world's origin is the top left corner of the screen.
@@ -135,6 +189,42 @@ struct CameraView {
     float x = 0.0F;
     float y = 0.0F;
     float zoom = 1.0F;
+    /// How much the view is turned, in degrees, clockwise: what is turned this much (a
+    /// transform2d.Rotation of the same angle) looks upright on the screen.
+    float angle = 0.0F;
+
+    /// A gap in the world, from the camera's point (dx, dy), as pixels on the screen from its
+    /// middle: enlarged by the zoom and turned back by the angle.
+    void world_to_screen(float& dx, float& dy) const noexcept {
+        turn(dx, dy, -angle);
+        dx *= zoom;
+        dy *= zoom;
+    }
+
+    /// The other way: pixels from the middle of the screen as a gap in the world.
+    void screen_to_world(float& dx, float& dy) const noexcept {
+        const float scale = zoom > 0.0F ? zoom : 1.0F;
+        dx /= scale;
+        dy /= scale;
+        turn(dx, dy, angle);
+    }
+
+    /// (dx, dy) turned by degrees, clockwise on the screen (y grows downwards).
+    static void turn(float& dx, float& dy, float degrees) noexcept {
+        if (degrees == 0.0F) {
+            return;
+        }
+        const double radians = static_cast<double>(degrees) * std::numbers::pi / 180.0;
+        const auto c = static_cast<float>(std::cos(radians));
+        const auto s = static_cast<float>(std::sin(radians));
+        const float x = (dx * c) - (dy * s);
+        dy = (dx * s) + (dy * c);
+        dx = x;
+    }
+
+    /// Also a resource of the world, kept by the camera (module camera2d): where the view was last
+    /// drawn, for what draws only what can be seen. Presentation: not part of the fingerprint.
+    void hash(Hasher& /*hasher*/) const noexcept {}
 
     friend bool operator==(const CameraView&, const CameraView&) = default;
 };
@@ -160,6 +250,33 @@ public:
     virtual bool load_atlas(int /*index*/, const AtlasInfo& /*atlas*/, std::string& /*error*/) {
         return true;
     }
+
+    /// The atlas index of the first picture made while the game runs (`set_image`): far above
+    /// the game's own atlases, which are numbered from 0.
+    static constexpr int first_made_image = 1 << 24;
+
+    /// Whether this renderer shows pictures made while the game runs. A module that makes them
+    /// (a terrain that is dug, a map that is explored) skips the work when it does not.
+    [[nodiscard]] virtual bool makes_images() const noexcept { return false; }
+
+    /// Makes, or replaces, the picture of atlas number `index` (from `first_made_image`) out of
+    /// `pixels`: width by height colours 0xRRGGBBAA, row after row from the top left. One cell
+    /// covers the whole picture; `smooth` as for an atlas. Returns false if it cannot.
+    virtual bool set_image(int /*index*/, int /*width*/, int /*height*/,
+                           const std::vector<std::uint32_t>& /*pixels*/, bool /*smooth*/) {
+        return true;
+    }
+
+    /// Replaces a part of a picture made by `set_image`: width by height pixels from (x, y) of
+    /// it, `pixels` row after row (a big picture of which little changed). Returns false if it
+    /// cannot: then it is set whole.
+    virtual bool update_image(int /*index*/, int /*x*/, int /*y*/, int /*width*/, int /*height*/,
+                              const std::vector<std::uint32_t>& /*pixels*/) {
+        return false;
+    }
+
+    /// Forgets a picture made by `set_image`.
+    virtual void drop_image(int /*index*/) {}
 
     /// Sets the camera for the commands of this frame. A frame with no call has
     /// no camera.
@@ -195,6 +312,46 @@ public:
     void set_camera(const CameraView& camera) override { camera_ = camera; }
     void set_lighting(const Lighting& lighting) override { lighting_ = lighting; }
     void set_effects(const ScreenEffects& effects) override { effects_ = effects; }
+    [[nodiscard]] bool makes_images() const noexcept override { return true; }
+    bool set_image(int index, int width, int height, const std::vector<std::uint32_t>& pixels,
+                   bool /*smooth*/) override {
+        images_[index] = MadeImage{width, height, pixels};
+        image_updates_ += 1U;
+        return true;
+    }
+    bool update_image(int index, int x, int y, int width, int height,
+                      const std::vector<std::uint32_t>& pixels) override {
+        const auto found = images_.find(index);
+        if (found == images_.end() || x < 0 || y < 0 || width <= 0 || height <= 0 ||
+            x + width > found->second.width || y + height > found->second.height ||
+            pixels.size() < static_cast<std::size_t>(width) * static_cast<std::size_t>(height)) {
+            return false;
+        }
+        for (int row = 0; row < height; row += 1) {
+            std::copy_n(pixels.begin() +
+                            (static_cast<std::ptrdiff_t>(row) * static_cast<std::ptrdiff_t>(width)),
+                        width,
+                        found->second.pixels.begin() +
+                            (static_cast<std::ptrdiff_t>(y + row) *
+                             static_cast<std::ptrdiff_t>(found->second.width)) +
+                            static_cast<std::ptrdiff_t>(x));
+        }
+        image_parts_ += 1U;
+        return true;
+    }
+    void drop_image(int index) override { images_.erase(index); }
+
+    /// A picture made by `set_image`.
+    struct MadeImage {
+        int width = 0;
+        int height = 0;
+        std::vector<std::uint32_t> pixels;
+    };
+    /// The pictures made while the game runs, by index, and how many times one was set.
+    [[nodiscard]] const std::map<int, MadeImage>& images() const noexcept { return images_; }
+    [[nodiscard]] std::size_t image_updates() const noexcept { return image_updates_; }
+    /// How many times a part of a picture was replaced (`update_image`).
+    [[nodiscard]] std::size_t image_parts() const noexcept { return image_parts_; }
 
     [[nodiscard]] const std::vector<DrawCommand>& commands() const noexcept { return commands_; }
     [[nodiscard]] std::size_t frames() const noexcept { return frames_; }
@@ -211,6 +368,9 @@ private:
     std::vector<DrawCommand> commands_;
     std::size_t frames_ = 0;
     std::vector<AtlasInfo> atlases_;
+    std::map<int, MadeImage> images_;
+    std::size_t image_updates_ = 0;
+    std::size_t image_parts_ = 0;
     std::optional<CameraView> camera_;
     std::optional<Lighting> lighting_;
     std::optional<ScreenEffects> effects_;

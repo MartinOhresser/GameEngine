@@ -67,9 +67,11 @@
           "green": 60,
           "blue": 60
         },
-        "ui.Bind": {
-          "source": "scoreboard",
-          "field": "records.Record.best"
+        "bind.Bind": {
+          "source": "records.Record.best",
+          "from": "scoreboard",
+          "target": "text2d.Text.value",
+          "copy": true
         }
       }
     },

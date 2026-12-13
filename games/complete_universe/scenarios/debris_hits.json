@@ -1,0 +1,17 @@
+// The dangers of space (fiche Bleu): a swarm of debris near where he comes in. Flying to it,
+// his gravity draws the stones, which fall through him again and again: each hit costs carbon.
+{
+  "schema_version": 1,
+  "name": "debris_hits",
+  "scene": "space",
+  "ticks": 900,
+  "inputs": [
+    { "tick": 30, "action": "move_x", "value": 1 },
+    { "tick": 330, "action": "move_x", "value": 0 },
+  ],
+  "expect": [
+    { "at": 10, "check": "carbon.reserve.Reserve.amount == 80" },
+    "his_pull.attractor2d.Attractor.radius > 500",
+    "carbon.reserve.Reserve.amount < 80",
+  ],
+}
