@@ -852,6 +852,62 @@ void slide(ecs::World& world) {
     }
 }
 
+namespace {
+
+/// The cells of a terrain, made from its settings where it stands.
+Grid generated(const Terrain& terrain, const transform2d::Position& at) {
+    Grid grid;
+    grid.columns = terrain.columns;
+    grid.rows = terrain.rows;
+    grid.cell = std::max(terrain.cell, 0.01F);
+    grid.x = at.x;
+    grid.y = at.y;
+    grid.layer = terrain.layer;
+    grid.blur = terrain.smooth;
+    grid.edges_continue = terrain.world;
+    grid.seed = terrain.seed;
+    grid.solid.assign(static_cast<std::size_t>(grid.columns) * grid.rows, 0U);
+    if (terrain.filled) {
+        std::ranges::fill(grid.solid, std::uint8_t{1});
+    } else if (terrain.round) {
+        generate_round(terrain, grid);
+    } else {
+        generate_flat(terrain, grid);
+    }
+    harden_bottom(terrain, grid);
+    return grid;
+}
+
+/// Shapes not applied yet, or lasting ones on terrains built this tick, carve or fill the grids
+/// of their layers; the grids they change join `touched`.
+void apply_shapes(ecs::World& world, Cells& cells, std::vector<std::uint64_t>& touched) {
+    const std::vector<std::uint64_t> built = touched;
+    world.each<Shape, const transform2d::Position>([&](ecs::Entity entity, Shape& shape,
+                                                       const transform2d::Position& at) {
+        if (const auto* settle = world.get<Settle>(entity); settle != nullptr && !settle->settled) {
+            return;
+        }
+        if (shape.applied && !shape.lasting) {
+            return;
+        }
+        for (auto& [link, grid] : cells.grids) {
+            const bool fresh = !shape.applied || std::ranges::find(built, link) != built.end();
+            if (!fresh || (grid.layer & shape.layers) == 0U) {
+                continue;
+            }
+            apply_shape(shape, at, grid);
+            touched.push_back(link);
+            if (auto* terrain = world.get<Terrain>(ecs::Entity::from_link(link));
+                terrain != nullptr) {
+                terrain->revision += 1U;
+            }
+        }
+        shape.applied = true;
+    });
+}
+
+} // namespace
+
 void build(ecs::World& world) {
     Cells& cells = cells_of(world);
     std::vector<std::uint64_t> alive;
@@ -868,26 +924,7 @@ void build(ecs::World& world) {
                 found->second.layer = terrain.layer;
                 return;
             }
-            Grid grid;
-            grid.columns = terrain.columns;
-            grid.rows = terrain.rows;
-            grid.cell = std::max(terrain.cell, 0.01F);
-            grid.x = at.x;
-            grid.y = at.y;
-            grid.layer = terrain.layer;
-            grid.blur = terrain.smooth;
-            grid.edges_continue = terrain.world;
-            grid.seed = terrain.seed;
-            grid.solid.assign(static_cast<std::size_t>(grid.columns) * grid.rows, 0U);
-            if (terrain.filled) {
-                std::ranges::fill(grid.solid, std::uint8_t{1});
-            } else if (terrain.round) {
-                generate_round(terrain, grid);
-            } else {
-                generate_flat(terrain, grid);
-            }
-            harden_bottom(terrain, grid);
-            cells.grids[link] = std::move(grid);
+            cells.grids[link] = generated(terrain, at);
             touched.push_back(link);
             terrain.generated = true;
             terrain.revision += 1U;
@@ -897,28 +934,7 @@ void build(ecs::World& world) {
     });
     share_columns(cells);
 
-    const std::vector<std::uint64_t> built = touched;
-    world.each<Shape, const transform2d::Position>([&](ecs::Entity entity, Shape& shape,
-                                                       const transform2d::Position& at) {
-        if (const auto* settle = world.get<Settle>(entity); settle != nullptr && !settle->settled) {
-            return;
-        }
-        if (shape.applied && !shape.lasting) {
-            return;
-        }
-        for (auto& [link, grid] : cells.grids) {
-            const bool fresh = !shape.applied || std::ranges::find(built, link) != built.end();
-            if (fresh && (grid.layer & shape.layers) != 0U) {
-                apply_shape(shape, at, grid);
-                touched.push_back(link);
-                if (auto* terrain = world.get<Terrain>(ecs::Entity::from_link(link));
-                    terrain != nullptr) {
-                    terrain->revision += 1U;
-                }
-            }
-        }
-        shape.applied = true;
-    });
+    apply_shapes(world, cells, touched);
     for (const std::uint64_t link : touched) {
         if (const auto found = cells.grids.find(link); found != cells.grids.end()) {
             found->second.refresh_all();
