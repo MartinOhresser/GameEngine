@@ -59,7 +59,10 @@ float hills(std::uint32_t seed, float at, std::int64_t period) {
 
 /// A number in [-1, 1] for a whole point of a plane and a seed.
 float lattice2(std::uint32_t seed, std::int64_t x, std::int64_t y) {
-    return lattice(seed, x * 0x632BE59BD9B4E019LL + y);
+    // (Unsigned, so that it wraps around instead of overflowing; the same numbers as before.)
+    return lattice(seed,
+                   static_cast<std::int64_t>(static_cast<std::uint64_t>(x) * 0x632BE59BD9B4E019ULL +
+                                             static_cast<std::uint64_t>(y)));
 }
 
 /// Smooth noise over a plane, in [-1, 1].
