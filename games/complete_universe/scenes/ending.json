@@ -177,15 +177,30 @@
         },
         "sprite2d.Sprite": {
           "atlas": "glow",
-          "width": 0,
-          "height": 0,
+          "width": 1,
+          "height": 1,
           "layer": 46,
           "additive": true,
           "unlit": true,
-          "alpha": 230,
+          "alpha": 0,
           "red": 255,
           "green": 240,
           "blue": 250
+        }
+      }
+    },
+    {
+      "name": "end_glow_lights",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "end_glow",
+          "smooth": true,
+          "keys": 2,
+          "t0": 400,
+          "v0": 0,
+          "t1": 410,
+          "v1": 230
         }
       }
     },
@@ -198,7 +213,7 @@
           "smooth": true,
           "keys": 3,
           "t0": 400,
-          "v0": 0,
+          "v0": 1,
           "t1": 420,
           "v1": 900,
           "t2": 620,
@@ -215,7 +230,7 @@
           "smooth": true,
           "keys": 3,
           "t0": 400,
-          "v0": 0,
+          "v0": 1,
           "t1": 420,
           "v1": 900,
           "t2": 620,
@@ -410,7 +425,7 @@
           "t0": 250,
           "v0": 52,
           "t1": 260,
-          "v1": 0
+          "v1": 1
         }
       }
     },
@@ -424,6 +439,21 @@
           "keys": 2,
           "t0": 250,
           "v0": 52,
+          "t1": 260,
+          "v1": 1
+        }
+      }
+    },
+    {
+      "name": "end_gem_pink_gone",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "end_gem_pink",
+          "smooth": false,
+          "keys": 2,
+          "t0": 259,
+          "v0": 255,
           "t1": 260,
           "v1": 0
         }
@@ -545,7 +575,7 @@
           "t0": 272,
           "v0": 52,
           "t1": 282,
-          "v1": 0
+          "v1": 1
         }
       }
     },
@@ -559,6 +589,21 @@
           "keys": 2,
           "t0": 272,
           "v0": 52,
+          "t1": 282,
+          "v1": 1
+        }
+      }
+    },
+    {
+      "name": "end_gem_violet_gone",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "end_gem_violet",
+          "smooth": false,
+          "keys": 2,
+          "t0": 281,
+          "v0": 255,
           "t1": 282,
           "v1": 0
         }
@@ -680,7 +725,7 @@
           "t0": 295,
           "v0": 52,
           "t1": 305,
-          "v1": 0
+          "v1": 1
         }
       }
     },
@@ -694,6 +739,21 @@
           "keys": 2,
           "t0": 295,
           "v0": 52,
+          "t1": 305,
+          "v1": 1
+        }
+      }
+    },
+    {
+      "name": "end_gem_orange_gone",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "end_gem_orange",
+          "smooth": false,
+          "keys": 2,
+          "t0": 304,
+          "v0": 255,
           "t1": 305,
           "v1": 0
         }
@@ -815,7 +875,7 @@
           "t0": 318,
           "v0": 52,
           "t1": 328,
-          "v1": 0
+          "v1": 1
         }
       }
     },
@@ -829,6 +889,21 @@
           "keys": 2,
           "t0": 318,
           "v0": 52,
+          "t1": 328,
+          "v1": 1
+        }
+      }
+    },
+    {
+      "name": "end_gem_red_gone",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "end_gem_red",
+          "smooth": false,
+          "keys": 2,
+          "t0": 327,
+          "v0": 255,
           "t1": 328,
           "v1": 0
         }
@@ -950,7 +1025,7 @@
           "t0": 341,
           "v0": 52,
           "t1": 351,
-          "v1": 0
+          "v1": 1
         }
       }
     },
@@ -964,6 +1039,21 @@
           "keys": 2,
           "t0": 341,
           "v0": 52,
+          "t1": 351,
+          "v1": 1
+        }
+      }
+    },
+    {
+      "name": "end_gem_yellow_gone",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "end_gem_yellow",
+          "smooth": false,
+          "keys": 2,
+          "t0": 350,
+          "v0": 255,
           "t1": 351,
           "v1": 0
         }
@@ -1085,7 +1175,7 @@
           "t0": 364,
           "v0": 52,
           "t1": 374,
-          "v1": 0
+          "v1": 1
         }
       }
     },
@@ -1099,6 +1189,21 @@
           "keys": 2,
           "t0": 364,
           "v0": 52,
+          "t1": 374,
+          "v1": 1
+        }
+      }
+    },
+    {
+      "name": "end_gem_green_gone",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "end_gem_green",
+          "smooth": false,
+          "keys": 2,
+          "t0": 373,
+          "v0": 255,
           "t1": 374,
           "v1": 0
         }
@@ -1220,7 +1325,7 @@
           "t0": 387,
           "v0": 52,
           "t1": 397,
-          "v1": 0
+          "v1": 1
         }
       }
     },
@@ -1234,6 +1339,21 @@
           "keys": 2,
           "t0": 387,
           "v0": 52,
+          "t1": 397,
+          "v1": 1
+        }
+      }
+    },
+    {
+      "name": "end_gem_blue_gone",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "end_gem_blue",
+          "smooth": false,
+          "keys": 2,
+          "t0": 396,
+          "v0": 255,
           "t1": 397,
           "v1": 0
         }
@@ -1757,15 +1877,30 @@
         },
         "sprite2d.Sprite": {
           "atlas": "glow",
-          "width": 0,
-          "height": 0,
+          "width": 1,
+          "height": 1,
           "layer": -100,
           "additive": true,
           "unlit": true,
-          "alpha": 255,
+          "alpha": 0,
           "red": 255,
           "green": 225,
           "blue": 240
+        }
+      }
+    },
+    {
+      "name": "end_heart_lights",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "end_heart",
+          "smooth": true,
+          "keys": 2,
+          "t0": 1380,
+          "v0": 0,
+          "t1": 1420,
+          "v1": 255
         }
       }
     },
@@ -1778,7 +1913,7 @@
           "smooth": true,
           "keys": 4,
           "t0": 1380,
-          "v0": 0,
+          "v0": 1,
           "t1": 1580,
           "v1": 9900.0,
           "t2": 1640,
@@ -1797,7 +1932,7 @@
           "smooth": true,
           "keys": 4,
           "t0": 1380,
-          "v0": 0,
+          "v0": 1,
           "t1": 1580,
           "v1": 9900.0,
           "t2": 1640,

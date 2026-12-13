@@ -3106,10 +3106,10 @@
         },
         "sprite2d.Sprite": {
           "atlas": "glow",
-          "width": 0,
-          "height": 0,
+          "width": 1,
+          "height": 1,
           "layer": 14,
-          "alpha": 170,
+          "alpha": 0,
           "unlit": true,
           "red": 0,
           "green": 0,
@@ -3127,7 +3127,7 @@
           "onto": "black_hole_shadow",
           "low": 0,
           "high": 100,
-          "out_low": 0,
+          "out_low": 1,
           "out_high": 700,
           "power": 1
         }
@@ -3143,8 +3143,24 @@
           "onto": "black_hole_shadow",
           "low": 0,
           "high": 100,
-          "out_low": 0,
+          "out_low": 1,
           "out_high": 700,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "black_hole_shadow_dark",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.radius",
+          "from": "black_hole",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "black_hole_shadow",
+          "low": 0,
+          "high": 15,
+          "out_low": 0,
+          "out_high": 170,
           "power": 1
         }
       }
@@ -12125,7 +12141,7 @@
           "t1": 150,
           "v1": 60,
           "t2": 170,
-          "v2": 0,
+          "v2": 1,
           "start": "fragment_taken"
         }
       }
@@ -12143,7 +12159,23 @@
           "t1": 150,
           "v1": 60,
           "t2": 170,
-          "v2": 0,
+          "v2": 1,
+          "start": "fragment_taken"
+        }
+      }
+    },
+    {
+      "name": "fragment_gone",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "fragment_blue",
+          "smooth": false,
+          "keys": 2,
+          "t0": 169,
+          "v0": 255,
+          "t1": 170,
+          "v1": 0,
           "start": "fragment_taken"
         }
       }

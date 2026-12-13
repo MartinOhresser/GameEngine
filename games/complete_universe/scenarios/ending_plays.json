@@ -11,7 +11,7 @@
   "expect": [
     { "at": 120, "check": "end_gem_pink.sprite2d.Sprite.width > 50" },
     { "at": 120, "check": "end_dark.sprite2d.Sprite.alpha < 10" },
-    { "at": 430, "check": "end_gem_blue.sprite2d.Sprite.width < 1" },
+    { "at": 430, "check": "end_gem_blue.sprite2d.Sprite.alpha < 1" },
     { "at": 424, "check": "end_flash.sprite2d.Sprite.alpha > 200" },
     { "at": 800, "check": "end_nebula.sprite2d.Sprite.alpha > 200" },
     { "at": 800, "check": "camera.camera2d.Camera.zoom < 1.5" },

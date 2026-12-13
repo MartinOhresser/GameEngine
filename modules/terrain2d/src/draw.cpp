@@ -607,8 +607,8 @@ std::vector<std::uint8_t> wet_seen(const Grid& grid, std::int64_t c0, std::int64
              column += 1) {
             const auto amount = static_cast<std::uint8_t>(
                 std::lround(std::clamp(grid.water_at(column, row), 0.0F, 1.0F) * 15.0F));
-            seen.push_back(
-                static_cast<std::uint8_t>((amount << 1U) | (grid.around(column, row) ? 1U : 0U)));
+            seen.push_back(static_cast<std::uint8_t>((static_cast<unsigned>(amount) << 1U) |
+                                                     (grid.around(column, row) ? 1U : 0U)));
         }
     }
     return seen;
