@@ -126,7 +126,7 @@ struct Room {
     std::map<std::uint32_t, std::size_t> left;
 
     [[nodiscard]] std::size_t of(std::uint32_t pool) const {
-        std::size_t room = static_cast<std::size_t>(-1);
+        auto room = static_cast<std::size_t>(-1);
         for (const std::uint32_t key : {0U, pool}) {
             if (const auto found = left.find(key); found != left.end()) {
                 room = std::min(room, found->second);

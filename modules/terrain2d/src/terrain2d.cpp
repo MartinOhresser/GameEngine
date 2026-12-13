@@ -275,7 +275,8 @@ bool ground_top(const std::vector<const Grid*>& grids, float x, float y, float r
     }
     const bool inside = solid_at(grids, x, y, covered);
     const float step = grids.front()->cell;
-    for (float moved = 0.0F; moved <= reach; moved += step) {
+    float moved = 0.0F;
+    while (moved <= reach) {
         const float at = inside ? y - moved : y + moved;
         const bool solid = solid_at(grids, x, at, covered);
         if (inside != solid) {
@@ -285,6 +286,7 @@ bool ground_top(const std::vector<const Grid*>& grids, float x, float y, float r
             top = inside ? edge + grid->cell : edge;
             return true;
         }
+        moved += step;
     }
     return false;
 }
@@ -376,11 +378,13 @@ void settle_one(ecs::World& world, ecs::Entity entity, const Cells& cells, Settl
         return;
     }
     // Buried in a cave: further down, into the rock.
-    for (float down = 0.0F; settle.embed && down < settle.reach; down += step) {
+    float down = 0.0F;
+    while (settle.embed && down < settle.reach) {
         if (solid_at(grids, at.x, at.y, covered) || !covered) {
             break;
         }
         at.y += step;
+        down += step;
     }
     if (settle.embed && solid_at(grids, at.x, at.y, covered)) {
         at.y += step;
@@ -848,6 +852,62 @@ void slide(ecs::World& world) {
     }
 }
 
+namespace {
+
+/// The cells of a terrain, made from its settings where it stands.
+Grid generated(const Terrain& terrain, const transform2d::Position& at) {
+    Grid grid;
+    grid.columns = terrain.columns;
+    grid.rows = terrain.rows;
+    grid.cell = std::max(terrain.cell, 0.01F);
+    grid.x = at.x;
+    grid.y = at.y;
+    grid.layer = terrain.layer;
+    grid.blur = terrain.smooth;
+    grid.edges_continue = terrain.world;
+    grid.seed = terrain.seed;
+    grid.solid.assign(static_cast<std::size_t>(grid.columns) * grid.rows, 0U);
+    if (terrain.filled) {
+        std::ranges::fill(grid.solid, std::uint8_t{1});
+    } else if (terrain.round) {
+        generate_round(terrain, grid);
+    } else {
+        generate_flat(terrain, grid);
+    }
+    harden_bottom(terrain, grid);
+    return grid;
+}
+
+/// Shapes not applied yet, or lasting ones on terrains built this tick, carve or fill the grids
+/// of their layers; the grids they change join `touched`.
+void apply_shapes(ecs::World& world, Cells& cells, std::vector<std::uint64_t>& touched) {
+    const std::vector<std::uint64_t> built = touched;
+    world.each<Shape, const transform2d::Position>([&](ecs::Entity entity, Shape& shape,
+                                                       const transform2d::Position& at) {
+        if (const auto* settle = world.get<Settle>(entity); settle != nullptr && !settle->settled) {
+            return;
+        }
+        if (shape.applied && !shape.lasting) {
+            return;
+        }
+        for (auto& [link, grid] : cells.grids) {
+            const bool fresh = !shape.applied || std::ranges::find(built, link) != built.end();
+            if (!fresh || (grid.layer & shape.layers) == 0U) {
+                continue;
+            }
+            apply_shape(shape, at, grid);
+            touched.push_back(link);
+            if (auto* terrain = world.get<Terrain>(ecs::Entity::from_link(link));
+                terrain != nullptr) {
+                terrain->revision += 1U;
+            }
+        }
+        shape.applied = true;
+    });
+}
+
+} // namespace
+
 void build(ecs::World& world) {
     Cells& cells = cells_of(world);
     std::vector<std::uint64_t> alive;
@@ -864,26 +924,7 @@ void build(ecs::World& world) {
                 found->second.layer = terrain.layer;
                 return;
             }
-            Grid grid;
-            grid.columns = terrain.columns;
-            grid.rows = terrain.rows;
-            grid.cell = std::max(terrain.cell, 0.01F);
-            grid.x = at.x;
-            grid.y = at.y;
-            grid.layer = terrain.layer;
-            grid.blur = terrain.smooth;
-            grid.edges_continue = terrain.world;
-            grid.seed = terrain.seed;
-            grid.solid.assign(static_cast<std::size_t>(grid.columns) * grid.rows, 0U);
-            if (terrain.filled) {
-                std::ranges::fill(grid.solid, std::uint8_t{1});
-            } else if (terrain.round) {
-                generate_round(terrain, grid);
-            } else {
-                generate_flat(terrain, grid);
-            }
-            harden_bottom(terrain, grid);
-            cells.grids[link] = std::move(grid);
+            cells.grids[link] = generated(terrain, at);
             touched.push_back(link);
             terrain.generated = true;
             terrain.revision += 1U;
@@ -893,28 +934,7 @@ void build(ecs::World& world) {
     });
     share_columns(cells);
 
-    const std::vector<std::uint64_t> built = touched;
-    world.each<Shape, const transform2d::Position>([&](ecs::Entity entity, Shape& shape,
-                                                       const transform2d::Position& at) {
-        if (const auto* settle = world.get<Settle>(entity); settle != nullptr && !settle->settled) {
-            return;
-        }
-        if (shape.applied && !shape.lasting) {
-            return;
-        }
-        for (auto& [link, grid] : cells.grids) {
-            const bool fresh = !shape.applied || std::ranges::find(built, link) != built.end();
-            if (fresh && (grid.layer & shape.layers) != 0U) {
-                apply_shape(shape, at, grid);
-                touched.push_back(link);
-                if (auto* terrain = world.get<Terrain>(ecs::Entity::from_link(link));
-                    terrain != nullptr) {
-                    terrain->revision += 1U;
-                }
-            }
-        }
-        shape.applied = true;
-    });
+    apply_shapes(world, cells, touched);
     for (const std::uint64_t link : touched) {
         if (const auto found = cells.grids.find(link); found != cells.grids.end()) {
             found->second.refresh_all();
@@ -1039,68 +1059,98 @@ void hand_over(Cells& cells, Grid& grid) {
     }
 }
 
+/// What a pass of flowing works with.
+struct Flow {
+    Cells* cells = nullptr;
+    Grid* grid = nullptr;
+    std::vector<float>* next = nullptr; ///< the water of the grid after this pass
+    float flow = 0.0F;
+    float spread = 0.0F;
+    std::int64_t columns = 0;
+};
+
+/// Water of cell `here` spreads to the cell beside it (`side`, on `row`), in its grid or, past its
+/// edge, in the grid that stands for it (a wall where there is none). Returns how much.
+float spread_to(Flow& f, std::size_t here, std::int64_t side, std::int64_t row, float& left_over) {
+    Grid& grid = *f.grid;
+    std::vector<float>& next = *f.next;
+    if (side >= 0 && side < f.columns) {
+        if (grid.at(side, row)) {
+            return 0.0F;
+        }
+        const std::size_t there = grid.index(side, row);
+        const float even = std::min({(left_over - grid.water[there]) * f.spread * 0.5F,
+                                     left_over * 0.5F, 1.0F - next[there]});
+        if (even <= 0.001F) {
+            return 0.0F;
+        }
+        next[here] -= even;
+        next[there] += even;
+        left_over -= even;
+        return even;
+    }
+    const auto [other, cell] =
+        standing_for(*f.cells, grid, grid.x + (static_cast<float>(side) + 0.5F) * grid.cell,
+                     grid.y + (static_cast<float>(row) + 0.5F) * grid.cell);
+    if (other == nullptr || other == &grid || other->solid[cell] != 0U) {
+        return 0.0F;
+    }
+    if (other->water.empty()) {
+        other->water.assign(other->solid.size(), 0.0F);
+        other->liquid = grid.liquid;
+    }
+    const float even = std::min({(left_over - other->water[cell]) * f.spread * 0.5F,
+                                 left_over * 0.5F, 1.0F - other->water[cell]});
+    if (even <= 0.001F) {
+        return 0.0F;
+    }
+    next[here] -= even;
+    other->water[cell] += even;
+    other->still = false;
+    other->quiet = 0U;
+    left_over -= even;
+    return even;
+}
+
+/// The water of one cell falls into the open cell under it, then, lying on something, spreads to
+/// the cells beside. Returns how much moved.
+float flow_cell(Flow& f, std::int64_t column, std::int64_t row) {
+    Grid& grid = *f.grid;
+    std::vector<float>& next = *f.next;
+    const std::size_t here = grid.index(column, row);
+    float left_over = grid.water[here];
+    if (left_over <= 0.0F) {
+        return 0.0F;
+    }
+    float moved = 0.0F;
+    const bool open_below = grid.inside(column, row + 1) && !grid.at(column, row + 1);
+    if (open_below) {
+        const std::size_t below = grid.index(column, row + 1);
+        const float fall = std::min({left_over, f.flow, std::max(1.0F - next[below], 0.0F)});
+        next[here] -= fall;
+        next[below] += fall;
+        left_over -= fall;
+        moved += fall;
+    }
+    const bool lies = !open_below || grid.water[grid.index(column, row + 1)] >= 0.95F;
+    if (!lies || !grid.inside(0, row)) {
+        return moved;
+    }
+    for (const std::int64_t side : {column - 1, column + 1}) {
+        if (left_over > 0.0F) {
+            moved += spread_to(f, here, side, row, left_over);
+        }
+    }
+    return moved;
+}
+
 float flow_once(Cells& cells, Grid& grid, float flow, float spread) {
     std::vector<float> next = grid.water;
+    Flow f{&cells, &grid, &next, flow, spread, grid.owned_columns()};
     float moved = 0.0F;
-    const auto columns = grid.owned_columns();
     for (std::int64_t row = static_cast<std::int64_t>(grid.rows) - 1; row >= 0; row -= 1) {
-        for (std::int64_t column = 0; column < columns; column += 1) {
-            const std::size_t here = grid.index(column, row);
-            float left_over = grid.water[here];
-            if (left_over <= 0.0F) {
-                continue;
-            }
-            const bool open_below = grid.inside(column, row + 1) && !grid.at(column, row + 1);
-            if (open_below) {
-                const std::size_t below = grid.index(column, row + 1);
-                const float fall = std::min({left_over, flow, std::max(1.0F - next[below], 0.0F)});
-                next[here] -= fall;
-                next[below] += fall;
-                left_over -= fall;
-                moved += fall;
-            }
-            const bool lies = !open_below || grid.water[grid.index(column, row + 1)] >= 0.95F;
-            for (const std::int64_t side : {column - 1, column + 1}) {
-                if (!lies || left_over <= 0.0F || !grid.inside(0, row)) {
-                    continue;
-                }
-                if (side >= 0 && side < columns) {
-                    if (grid.at(side, row)) {
-                        continue;
-                    }
-                    const std::size_t there = grid.index(side, row);
-                    const float even = std::min({(left_over - grid.water[there]) * spread * 0.5F,
-                                                 left_over * 0.5F, 1.0F - next[there]});
-                    if (even > 0.001F) {
-                        next[here] -= even;
-                        next[there] += even;
-                        left_over -= even;
-                        moved += even;
-                    }
-                    continue;
-                }
-                // Past its edge: the grid that stands for the cell beside, if any (a wall else).
-                const auto [other, cell] = standing_for(
-                    cells, grid, grid.x + (static_cast<float>(side) + 0.5F) * grid.cell,
-                    grid.y + (static_cast<float>(row) + 0.5F) * grid.cell);
-                if (other == nullptr || other == &grid || other->solid[cell] != 0U) {
-                    continue;
-                }
-                if (other->water.empty()) {
-                    other->water.assign(other->solid.size(), 0.0F);
-                    other->liquid = grid.liquid;
-                }
-                const float even = std::min({(left_over - other->water[cell]) * spread * 0.5F,
-                                             left_over * 0.5F, 1.0F - other->water[cell]});
-                if (even > 0.001F) {
-                    next[here] -= even;
-                    other->water[cell] += even;
-                    other->still = false;
-                    other->quiet = 0U;
-                    left_over -= even;
-                    moved += even;
-                }
-            }
+        for (std::int64_t column = 0; column < f.columns; column += 1) {
+            moved += flow_cell(f, column, row);
         }
     }
     for (float& cell : next) {
@@ -1119,9 +1169,10 @@ bool ready(const ecs::World& world, ecs::Entity entity) {
 
 } // namespace
 
-void flood(ecs::World& world) {
-    Cells& cells = cells_of(world);
-    // New liquids (or their terrain laid again): poured in.
+namespace {
+
+/// New liquids (or their terrain laid again): poured in.
+void pour_new(ecs::World& world, Cells& cells) {
     world.each<const Liquid, const transform2d::Position>(
         [&](ecs::Entity entity, const Liquid& liquid, const transform2d::Position& at) {
             const std::uint64_t link = entity.to_link();
@@ -1150,26 +1201,33 @@ void flood(ecs::World& world) {
                 return;
             }
         });
-    std::erase_if(cells.pools, [&](const auto& entry) {
-        return !world.is_alive(ecs::Entity::from_link(entry.first));
-    });
-    // Then every terrain's liquid moves on its own.
+}
+
+/// The liquid that gives a terrain's water its look: its first one, or, that one gone, another
+/// poured into it.
+const Liquid* liquid_of(ecs::World& world, const Cells& cells, std::uint64_t grid_link,
+                        Grid& grid) {
+    const Liquid* liquid = world.get<Liquid>(ecs::Entity::from_link(grid.liquid));
+    if (liquid != nullptr) {
+        return liquid;
+    }
+    grid.liquid = 0U;
+    for (const auto& [link, pool] : cells.pools) {
+        if (pool.grid == grid_link) {
+            grid.liquid = link;
+            return world.get<Liquid>(ecs::Entity::from_link(link));
+        }
+    }
+    return nullptr;
+}
+
+/// Every terrain's liquid moves on its own.
+void move_liquids(ecs::World& world, Cells& cells) {
     for (auto& [grid_link, grid] : cells.grids) {
         if (grid.water.empty()) {
             continue;
         }
-        const Liquid* liquid = world.get<Liquid>(ecs::Entity::from_link(grid.liquid));
-        if (liquid == nullptr) {
-            // Its first liquid is gone: another poured into it gives the look.
-            grid.liquid = 0U;
-            for (const auto& [link, pool] : cells.pools) {
-                if (pool.grid == grid_link) {
-                    grid.liquid = link;
-                    liquid = world.get<Liquid>(ecs::Entity::from_link(link));
-                    break;
-                }
-            }
-        }
+        const Liquid* liquid = liquid_of(world, cells, grid_link, grid);
         const auto* terrain = world.get<Terrain>(ecs::Entity::from_link(grid_link));
         const std::uint32_t revision = terrain != nullptr ? terrain->revision : 0U;
         if (grid.flowed != revision) {
@@ -1187,6 +1245,10 @@ void flood(ecs::World& world) {
         grid.quiet = moved < 0.02F ? grid.quiet + 1U : 0U;
         grid.still = grid.quiet > 30U;
     }
+}
+
+/// How many cells of liquid each Liquid makes.
+void count_liquids(ecs::World& world, Cells& cells) {
     world.each<Liquid>([&](ecs::Entity entity, Liquid& liquid) {
         const auto pool = cells.pools.find(entity.to_link());
         const auto grid =
@@ -1199,6 +1261,18 @@ void flood(ecs::World& world) {
             liquid.cells = static_cast<std::uint32_t>(std::lround(total));
         }
     });
+}
+
+} // namespace
+
+void flood(ecs::World& world) {
+    Cells& cells = cells_of(world);
+    pour_new(world, cells);
+    std::erase_if(cells.pools, [&](const auto& entry) {
+        return !world.is_alive(ecs::Entity::from_link(entry.first));
+    });
+    move_liquids(world, cells);
+    count_liquids(world, cells);
 }
 
 void clear(ecs::World& world) {
@@ -1284,6 +1358,54 @@ void soak(ecs::World& world) {
         });
 }
 
+namespace {
+
+/// How high the terrains of the mask's layers let a body climb, and whether they keep it stuck
+/// to their slopes.
+std::pair<float, bool> climbing(ecs::World& world, std::uint32_t mask) {
+    float climb = 0.0F;
+    bool stick = false;
+    world.each<const Terrain>([&](ecs::Entity, const Terrain& terrain) {
+        if ((terrain.layer & mask) != 0U) {
+            climb = std::max(climb, terrain.climb);
+            stick = stick || terrain.stick;
+        }
+    });
+    return {climb, stick};
+}
+
+/// A body pushed into the ground (a barrier on a steep slope) gets out by the shortest way near,
+/// else back where it last was free, never up through the ground.
+void get_out(const Cells& cells, const std::vector<const Grid*>& grids, ecs::Entity entity,
+             Box& box, Stops& stops) {
+    Box out = box;
+    const bool up = step_out(grids, out);
+    const auto last = cells.free_at.find(entity.to_link());
+    if (free_at(grids, out, out.x, out.y)) {
+        stops.below = up;
+        box = out;
+    } else if (last != cells.free_at.end() &&
+               std::hypot(last->second.first - box.x, last->second.second - box.y) < 400.0F &&
+               free_at(grids, box, last->second.first, last->second.second)) {
+        box.x = last->second.first;
+        box.y = last->second.second;
+    } else {
+        stops.below = lift_out(grids, box);
+    }
+}
+
+/// A body stopped by the ground bounces off it, as much as its bounce says.
+void bounce_off(const Stops& stops, transform2d::Velocity& velocity, float bounce) {
+    if ((stops.below && velocity.y > 0.0F) || (stops.above && velocity.y < 0.0F)) {
+        velocity.y = collision2d::bounced(velocity.y, bounce);
+    }
+    if ((stops.left && velocity.x < 0.0F) || (stops.right && velocity.x > 0.0F)) {
+        velocity.x = collision2d::bounced(velocity.x, bounce);
+    }
+}
+
+} // namespace
+
 void collide(ecs::World& world) {
     const Cells& cells = cells_of(world);
     std::map<std::uint64_t, std::pair<float, float>> remembered;
@@ -1301,14 +1423,7 @@ void collide(ecs::World& world) {
         if (grids.empty()) {
             return;
         }
-        float climb = 0.0F;
-        bool stick = false;
-        world.each<const Terrain>([&](ecs::Entity, const Terrain& terrain) {
-            if ((terrain.layer & collider.mask) != 0U) {
-                climb = std::max(climb, terrain.climb);
-                stick = stick || terrain.stick;
-            }
-        });
+        const auto [climb, stick] = climbing(world, collider.mask);
         const float scale = world.has<transform2d::SpeedScale>(entity)
                                 ? world.get<transform2d::SpeedScale>(entity)->factor
                                 : 1.0F;
@@ -1327,23 +1442,7 @@ void collide(ecs::World& world) {
             return;
         }
         if (!free_at(grids, box, box.x, box.y)) {
-            // Pushed into the ground (a barrier on a steep slope): out by the shortest way
-            // near, else back where it last was free, never up through the ground.
-            Box out = box;
-            const bool up = step_out(grids, out);
-            const auto last = cells.free_at.find(entity.to_link());
-            if (free_at(grids, out, out.x, out.y)) {
-                stops.below = up;
-                box = out;
-            } else if (last != cells.free_at.end() &&
-                       std::hypot(last->second.first - box.x, last->second.second - box.y) <
-                           400.0F &&
-                       free_at(grids, box, last->second.first, last->second.second)) {
-                box.x = last->second.first;
-                box.y = last->second.second;
-            } else {
-                stops.below = lift_out(grids, box);
-            }
+            get_out(cells, grids, entity, box, stops);
         }
         const bool standing = !free_at(grids, box, box.x, box.y + 1.0F);
         move_x(grids, box, dx, climb, stops);
@@ -1351,12 +1450,7 @@ void collide(ecs::World& world) {
         if (stick && standing && !stops.below && velocity.y >= 0.0F && dx != 0.0F) {
             stops.below = step_down(grids, box, climb);
         }
-        if ((stops.below && velocity.y > 0.0F) || (stops.above && velocity.y < 0.0F)) {
-            velocity.y = collision2d::bounced(velocity.y, body.bounce);
-        }
-        if ((stops.left && velocity.x < 0.0F) || (stops.right && velocity.x > 0.0F)) {
-            velocity.x = collision2d::bounced(velocity.x, body.bounce);
-        }
+        bounce_off(stops, velocity, body.bounce);
         position.x = box.x;
         position.y = box.y;
         if (free_at(grids, box, box.x, box.y)) {

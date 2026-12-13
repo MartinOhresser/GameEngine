@@ -49,6 +49,20 @@ void write_source(ecs::World& world, const Record& record, std::int32_t value) {
                                              app::Scalar{static_cast<double>(value)}));
 }
 
+/// Reads a record's best from the save the first time (`save` null when it is not saved), and
+/// with restore gives it back to its source.
+void load(ecs::World& world, Record& record, const app::SaveData* save, std::string_view name) {
+    record.loaded = true;
+    if (save == nullptr) {
+        return;
+    }
+    record.best = static_cast<std::int32_t>(save->get(name, record.best));
+    const std::optional<std::int32_t> held = read_source(world, record);
+    if (record.restore && save->has(name) && (!held || record.best > *held)) {
+        write_source(world, record, record.best);
+    }
+}
+
 } // namespace
 
 void track(ecs::World& world) {
@@ -61,14 +75,7 @@ void track(ecs::World& world) {
             lists != nullptr ? lists->name("record", record.key) : std::string_view();
         const bool saved = save != nullptr && !name.empty();
         if (!record.loaded) {
-            record.loaded = true;
-            if (saved) {
-                record.best = static_cast<std::int32_t>(save->get(name, record.best));
-            }
-            const std::optional<std::int32_t> held = read_source(world, record);
-            if (record.restore && saved && save->has(name) && (!held || record.best > *held)) {
-                write_source(world, record, record.best);
-            }
+            load(world, record, saved ? save : nullptr, name);
         }
         if (actions != nullptr && names != nullptr && record.forget < names->names.size() &&
             actions->pressed(names->names[record.forget])) {

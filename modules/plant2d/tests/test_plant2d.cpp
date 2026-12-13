@@ -176,7 +176,9 @@ TEST_CASE("plant2d: its picture is painted while the game runs and shown by its 
     const int foot_row =
         static_cast<int>(std::floor(sprite->pivot_y * static_cast<float>(picture.height)));
     const auto at = [&picture](int column, int row) {
-        return picture.pixels[static_cast<std::size_t>((row * picture.width) + column)];
+        return picture
+            .pixels[(static_cast<std::size_t>(row) * static_cast<std::size_t>(picture.width)) +
+                    static_cast<std::size_t>(column)];
     };
     CHECK((at(foot_column, foot_row - 20) & 0xFFU) == 0xFFU);
     CHECK((at(0, 0) & 0xFFU) == 0U);
@@ -256,13 +258,13 @@ TEST_CASE("plant2d: masses of foliage at its limbs' ends, edged with leaves; kno
     int knots = 0;
     float lowest_foliage = -1e9F;
     for (const plant2d::Stroke& stroke : shape.strokes) {
-        if (stroke.matter == plant2d::Matter::foliage) {
+        if (stroke.matter == plant2d::Matter::Foliage) {
             foliage += 1;
             CHECK(stroke.x0 == stroke.x1 && stroke.y0 == stroke.y1); // (a disc)
             lowest_foliage = std::max(lowest_foliage, stroke.y0);
         }
-        leaves += stroke.matter == plant2d::Matter::leaf ? 1 : 0;
-        knots += stroke.matter == plant2d::Matter::knot ? 1 : 0;
+        leaves += stroke.matter == plant2d::Matter::Leaf ? 1 : 0;
+        knots += stroke.matter == plant2d::Matter::Knot ? 1 : 0;
     }
     CHECK(foliage >= 3 * 6); // (at least one mass a limb end, and one where they fork)
     CHECK(leaves >= 3 * 15);
@@ -271,7 +273,7 @@ TEST_CASE("plant2d: masses of foliage at its limbs' ends, edged with leaves; kno
 
     plant.masses = 0U;
     for (const plant2d::Stroke& stroke : plant2d::grow_shape(plant, 5U).strokes) {
-        CHECK(stroke.matter != plant2d::Matter::foliage);
+        CHECK(stroke.matter != plant2d::Matter::Foliage);
     }
 }
 
@@ -310,7 +312,7 @@ TEST_CASE("plant2d: a cap crowns its stem, spots glow on it; fruits hang under t
     const plant2d::Shape capped = plant2d::grow_shape(plant, 9U);
     int glowing = 0;
     for (const plant2d::Stroke& stroke : capped.strokes) {
-        glowing += stroke.matter == plant2d::Matter::glow ? 1 : 0;
+        glowing += stroke.matter == plant2d::Matter::Glow ? 1 : 0;
     }
     CHECK(glowing >= 4);
     CHECK(capped.right - capped.left > plant.height * 0.45F); // (as wide as its cap)
@@ -318,7 +320,7 @@ TEST_CASE("plant2d: a cap crowns its stem, spots glow on it; fruits hang under t
     const plant2d::Shape plain = plant2d::grow_shape(plant, 9U);
     CHECK(plain.strokes.size() == capped.strokes.size());
     for (const plant2d::Stroke& stroke : plain.strokes) {
-        CHECK(stroke.matter != plant2d::Matter::glow);
+        CHECK(stroke.matter != plant2d::Matter::Glow);
     }
 
     plant2d::Plant lantern;
@@ -333,7 +335,7 @@ TEST_CASE("plant2d: a cap crowns its stem, spots glow on it; fruits hang under t
     float lowest_limb_end = -1e9F;
     int fruits = 0;
     for (const plant2d::Stroke& stroke : hung.strokes) {
-        if (stroke.matter == plant2d::Matter::glow) {
+        if (stroke.matter == plant2d::Matter::Glow) {
             fruits += 1;
             lowest_limb_end = std::max(lowest_limb_end, stroke.y0);
         }

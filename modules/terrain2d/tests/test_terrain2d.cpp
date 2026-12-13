@@ -244,7 +244,8 @@ std::size_t shades_deep(const terrain2d::Look& made) {
     for (const auto& [image, picture] : renderer->images()) {
         // Rows 20 to 60 of cells: deep under the top, away from the lit lip.
         const auto height = static_cast<std::size_t>(picture.height);
-        for (std::size_t y = 20U * 4U; y < std::min<std::size_t>(60U * 4U, height); y += 1) {
+        for (std::size_t y = 80U; y < std::min<std::size_t>(240U, height);
+             y += 1) { // rows 20 to 60
             for (std::size_t x = 1; x + 1 < static_cast<std::size_t>(picture.width); x += 1) {
                 const std::uint32_t pixel =
                     picture.pixels[(y * static_cast<std::size_t>(picture.width)) + x];
@@ -447,7 +448,7 @@ TEST_CASE("terrain2d: a Look with tufts grows blades over the surfaces that face
     CHECK(drawn_over_ground(0.0F) == 0U);
     const std::size_t blades = drawn_over_ground(16.0F);
     CHECK(blades > 20U);
-    CHECK(blades < 64U * 4U); // not every column: tuft_density of them
+    CHECK(blades < 256U); // not every column: tuft_density of them
 }
 
 TEST_CASE("terrain2d: strata, pebbles and cracks pattern the body of the ground") {
@@ -1120,7 +1121,7 @@ TEST_CASE("terrain2d: a sliding ground given another seed is made again, what la
     CHECK(app.world().insert(sliding, made));
     const ge::ecs::Entity stone = app.world().spawn();
     CHECK(app.world().insert(stone, transform2d::Position{300.0F, 0.0F}));
-    terrain2d::Settle settle;
+    const terrain2d::Settle settle;
     CHECK(app.world().insert(stone, settle));
     app.run_frames(2);
     const auto top_of = [&app, sliding](float x) {

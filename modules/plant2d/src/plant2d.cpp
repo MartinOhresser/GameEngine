@@ -15,6 +15,50 @@ namespace ge::mod::plant2d {
 
 namespace {
 
+/// The limbs of each cell, in order and once each (a counting sort by cell, then each cell's
+/// few limbs sorted: as long as there are cells, not as long as a sort of every pair).
+void gather_members(cellbody2d::Grid& grid,
+                    const std::vector<std::pair<std::uint32_t, std::uint16_t>>& members) {
+    std::vector<std::uint32_t> start(grid.cells.size() + 1U, 0U);
+    for (const auto& [index, limb] : members) {
+        start[index + 1U] += 1U;
+    }
+    for (std::size_t i = 1; i < start.size(); i += 1U) {
+        start[i] += start[i - 1U];
+    }
+    std::vector<std::uint16_t> sorted(members.size(), 0U);
+    std::vector<std::uint32_t> filled(start.begin(), start.end() - 1);
+    for (const auto& [index, limb] : members) {
+        sorted[filled[index]] = limb;
+        filled[index] += 1U;
+    }
+    grid.first.assign(grid.cells.size() + 1U, 0U);
+    grid.members.reserve(members.size());
+    for (std::size_t at = 0; at < grid.cells.size(); at += 1U) {
+        const auto from = sorted.begin() + static_cast<std::ptrdiff_t>(start[at]);
+        const auto to = sorted.begin() + static_cast<std::ptrdiff_t>(start[at + 1U]);
+        std::sort(from, to);
+        const auto kept = std::unique(from, to);
+        grid.members.insert(grid.members.end(), from, kept);
+        grid.first[at + 1U] = static_cast<std::uint32_t>(grid.members.size());
+    }
+}
+
+/// Lays a cell of a stroke: dense, or light where nothing dense is; its limb noted once for it.
+void note(cellbody2d::Grid& grid, std::vector<std::uint32_t>& noted,
+          std::vector<std::pair<std::uint32_t, std::uint16_t>>& members, int index, bool dense,
+          std::uint16_t limb) {
+    auto& at = grid.cells[static_cast<std::size_t>(index)];
+    if (dense || at == cellbody2d::Cell::Empty) {
+        at = dense ? cellbody2d::Cell::Dense : cellbody2d::Cell::Light;
+    }
+    std::uint32_t& last = noted[static_cast<std::size_t>(index)];
+    if (last != static_cast<std::uint32_t>(limb) + 1U) {
+        last = static_cast<std::uint32_t>(limb) + 1U;
+        members.emplace_back(static_cast<std::uint32_t>(index), limb);
+    }
+}
+
 /// The cells of a plant: wood (and knots) dense, foliage and leaves light; its foot holds it. Each
 /// limb is a group of cells, held by the one it grows out of only where it joins it.
 cellbody2d::Grid cells_of(const Shape& shape, float cell, float hard) {
@@ -27,7 +71,7 @@ cellbody2d::Grid cells_of(const Shape& shape, float cell, float hard) {
     grid.top = box.top;
     grid.anchor = 0.0F;
     grid.cells.assign(static_cast<std::size_t>(box.columns) * static_cast<std::size_t>(box.rows),
-                      cellbody2d::Cell::empty);
+                      cellbody2d::Cell::Empty);
     std::vector<std::pair<std::uint32_t, std::uint16_t>> members; // (cell, limb)
     // The last limb noted in each cell (limb + 1; 0: none): the strokes of a limb overlap, and a
     // cell is noted once for each limb that covers it in a row of strokes.
@@ -69,22 +113,13 @@ cellbody2d::Grid cells_of(const Shape& shape, float cell, float hard) {
                 if (coverage(stroke, x, y, box.unit) < 0.5F) {
                     continue;
                 }
-                const int index = (row * box.columns) + column;
-                auto& at = grid.cells[static_cast<std::size_t>(index)];
-                if (dense || at == cellbody2d::Cell::empty) {
-                    at = dense ? cellbody2d::Cell::dense : cellbody2d::Cell::light;
-                }
-                std::uint32_t& last = noted[static_cast<std::size_t>(index)];
-                if (last != static_cast<std::uint32_t>(stroke.limb) + 1U) {
-                    last = static_cast<std::uint32_t>(stroke.limb) + 1U;
-                    members.emplace_back(static_cast<std::uint32_t>(index), stroke.limb);
-                }
+                note(grid, noted, members, (row * box.columns) + column, dense, stroke.limb);
             }
         }
     };
     for (const Stroke& stroke : shape.strokes) {
         // (Wood thinner than hard gives, as leaves do.)
-        lay(stroke, (stroke.matter == Matter::wood || stroke.matter == Matter::knot) &&
+        lay(stroke, (stroke.matter == Matter::Wood || stroke.matter == Matter::Knot) &&
                         std::max(stroke.w0, stroke.w1) >= hard);
     }
     // (Its ties: a cell wide, light.)
@@ -93,31 +128,7 @@ cellbody2d::Grid cells_of(const Shape& shape, float cell, float hard) {
         tie.w1 = std::max(tie.w1, box.unit * 1.5F);
         lay(tie, false);
     }
-    // The limbs of each cell, in order and once each (a counting sort by cell, then each cell's
-    // few limbs sorted: as long as there are cells, not as long as a sort of every pair).
-    std::vector<std::uint32_t> start(grid.cells.size() + 1U, 0U);
-    for (const auto& [index, limb] : members) {
-        start[index + 1U] += 1U;
-    }
-    for (std::size_t i = 1; i < start.size(); i += 1U) {
-        start[i] += start[i - 1U];
-    }
-    std::vector<std::uint16_t> sorted(members.size(), 0U);
-    std::vector<std::uint32_t> filled(start.begin(), start.end() - 1);
-    for (const auto& [index, limb] : members) {
-        sorted[filled[index]] = limb;
-        filled[index] += 1U;
-    }
-    grid.first.assign(grid.cells.size() + 1U, 0U);
-    grid.members.reserve(members.size());
-    for (std::size_t at = 0; at < grid.cells.size(); at += 1U) {
-        const auto from = sorted.begin() + static_cast<std::ptrdiff_t>(start[at]);
-        const auto to = sorted.begin() + static_cast<std::ptrdiff_t>(start[at + 1U]);
-        std::sort(from, to);
-        const auto kept = std::unique(from, to);
-        grid.members.insert(grid.members.end(), from, kept);
-        grid.first[at + 1U] = static_cast<std::uint32_t>(grid.members.size());
-    }
+    gather_members(grid, members);
     grid.groups.reserve(shape.limbs.size());
     for (const Limb& limb : shape.limbs) {
         // (Where it joins: its foot, half its width around, and a cell more.)

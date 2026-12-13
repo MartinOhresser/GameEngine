@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <vector>
 
 namespace ge::mod::gravity2d {
@@ -133,7 +134,7 @@ int side_of(ecs::World& world, const tag::Tagged& tags, ecs::Entity entity, cons
     return random != nullptr && random->below(2U) == 0U ? -1 : 1;
 }
 
-constexpr float degrees = 3.14159265F / 180.0F;
+constexpr float degrees = std::numbers::pi_v<float> / 180.0F;
 constexpr float rests_below = 20.0F; // a bounce slower than this (degrees a second): it lies
 
 /// One step of a falling Topple: its lean (degrees toward its side) and turning, landed at rest.

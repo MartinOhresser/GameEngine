@@ -28,6 +28,12 @@ struct Registrar {
     Registrar(const char* name, void (*function)()) { registry().push_back({name, function}); }
 };
 
+/// Whether a check's expression did not hold (a function: `!(a && b)` in the macros would read as
+/// a boolean to simplify in every test that checks two things at once).
+inline bool failed(bool held) {
+    return !held;
+}
+
 inline void report_failure(const char* file, int line, const char* expression) {
     std::fprintf(stderr, "  %s:%d: check failed: %s\n", file, line, expression);
     ++failure_count();
@@ -47,12 +53,14 @@ inline void report_failure(const char* file, int line, const char* expression) {
     const mini_test::Registrar MT_CONCAT(mt_registrar_,                                            \
                                          __LINE__)(name, &MT_CONCAT(MtTest, __LINE__)::run);       \
     }                                                                                              \
+    /* A test's checks may be many, as tests/.clang-tidy allows (modules' tests too). */           \
+    /* NOLINTNEXTLINE(readability-function-cognitive-complexity) */                                \
     void MT_CONCAT(MtTest, __LINE__)::run()
 
 /// Records a failure and keeps running the test.
 #define CHECK(expression)                                                                          \
     do {                                                                                           \
-        if (!(expression)) {                                                                       \
+        if (mini_test::failed(static_cast<bool>(expression))) {                                    \
             mini_test::report_failure(__FILE__, __LINE__, #expression);                            \
         }                                                                                          \
     } while (false)
@@ -60,7 +68,7 @@ inline void report_failure(const char* file, int line, const char* expression) {
 /// Records a failure and returns from the enclosing void function.
 #define REQUIRE(expression)                                                                        \
     do {                                                                                           \
-        if (!(expression)) {                                                                       \
+        if (mini_test::failed(static_cast<bool>(expression))) {                                    \
             mini_test::report_failure(__FILE__, __LINE__, #expression);                            \
             return;                                                                                \
         }                                                                                          \
