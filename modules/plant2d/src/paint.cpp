@@ -15,6 +15,12 @@ namespace ge::mod::plant2d {
 
 namespace {
 
+/// The place of (column, row) in an array laid out row by row, `width` to a row.
+std::size_t place(int column, int row, int width) {
+    return (static_cast<std::size_t>(row) * static_cast<std::size_t>(width)) +
+           static_cast<std::size_t>(column);
+}
+
 /// A fixed number in [-1, 1] for a point of a lattice.
 float speckle(std::int64_t x, std::int64_t y, std::uint32_t seed) {
     std::uint64_t value = (static_cast<std::uint64_t>(x) * 0x9E3779B97F4A7C15ULL) ^
@@ -212,15 +218,15 @@ void cover(const Shape& shape, const Box& box, Canvas& canvas) {
                 if (covered <= 0.0F) {
                     continue;
                 }
-                const auto index = static_cast<std::size_t>((row * box.columns) + column);
+                const auto index = place(column, row, box.columns);
                 canvas.alpha[index] = std::max(canvas.alpha[index], covered);
-                if (stroke.matter == Matter::leaf) {
+                if (stroke.matter == Matter::Leaf) {
                     canvas.leaf[index] = std::max(canvas.leaf[index], covered);
-                } else if (stroke.matter == Matter::knot) {
+                } else if (stroke.matter == Matter::Knot) {
                     canvas.knot[index] = std::max(canvas.knot[index], covered);
-                } else if (stroke.matter == Matter::glow) {
+                } else if (stroke.matter == Matter::Glow) {
                     canvas.glow[index] = std::max(canvas.glow[index], covered);
-                } else if (stroke.matter == Matter::wood && covered >= canvas.wood[index]) {
+                } else if (stroke.matter == Matter::Wood && covered >= canvas.wood[index]) {
                     canvas.wood[index] = covered;
                     const OnWood on = on_wood(stroke, x, y);
                     canvas.along[index] = on.along;
@@ -244,7 +250,7 @@ void fade_under(const Shape& shape, const Box& box, Canvas& canvas) {
         }
         const float fade = std::pow(std::clamp(1.0F - (y / depth), 0.0F, 1.0F), 1.5F);
         for (int column = 0; column < box.columns; column += 1) {
-            canvas.alpha[static_cast<std::size_t>((row * box.columns) + column)] *= fade;
+            canvas.alpha[place(column, row, box.columns)] *= fade;
         }
     }
 }
@@ -333,7 +339,7 @@ std::vector<std::uint32_t> paint(const Plant& plant, const Shape& shape, const B
     std::vector<std::uint32_t> out(canvas.size(), 0U);
     for (int row = 0; row < box.rows; row += 1) {
         for (int column = 0; column < box.columns; column += 1) {
-            const auto index = static_cast<std::size_t>((row * box.columns) + column);
+            const auto index = place(column, row, box.columns);
             const float alpha = canvas.alpha[index];
             const float aura = glows ? std::clamp(halo[index] * 0.6F, 0.0F, 1.0F) : 0.0F;
             if (alpha <= 0.0F) {
@@ -343,9 +349,8 @@ std::vector<std::uint32_t> paint(const Plant& plant, const Shape& shape, const B
                 continue;
             }
             const auto at = [&](const std::vector<float>& values, int c, int r) {
-                return values[static_cast<std::size_t>(
-                    (std::clamp(r, 0, box.rows - 1) * box.columns) +
-                    std::clamp(c, 0, box.columns - 1))];
+                return values[place(std::clamp(c, 0, box.columns - 1),
+                                    std::clamp(r, 0, box.rows - 1), box.columns)];
             };
             // Out of a mass: down its slope of depth.
             const float gx = at(deep, column - 1, row) - at(deep, column + 1, row);

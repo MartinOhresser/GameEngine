@@ -84,7 +84,7 @@ cellbody2d::Grid cells_of(const Shape& shape, float cell, float hard) {
     };
     for (const Stroke& stroke : shape.strokes) {
         // (Wood thinner than hard gives, as leaves do.)
-        lay(stroke, (stroke.matter == Matter::wood || stroke.matter == Matter::knot) &&
+        lay(stroke, (stroke.matter == Matter::Wood || stroke.matter == Matter::Knot) &&
                         std::max(stroke.w0, stroke.w1) >= hard);
     }
     // (Its ties: a cell wide, light.)

@@ -26,7 +26,7 @@
 #if !defined(__EMSCRIPTEN__) || defined(__EMSCRIPTEN_PTHREADS__)
 #include <atomic>
 #include <thread>
-#define GE_PLANT2D_THREADS 1
+#define GE_PLANT2D_THREADS 1 // NOLINT(cppcoreguidelines-macro-usage): it says what to compile
 #endif
 
 namespace ge::mod::plant2d {
@@ -129,8 +129,8 @@ void show_done(ecs::World& world, app::Renderer& renderer, Painted& painted,
         }
         // (New colours on the same shape: over what is left of it, if it was cut.)
         if (job.same && entry.grown == job.grown) {
-            cellbody2d::show_again(world, entity, job.detail, std::move(job.pixels),
-                                   job.box.columns, job.box.left, job.box.top);
+            cellbody2d::show_again(world, entity, job.detail, job.pixels, job.box.columns,
+                                   job.box.left, job.box.top);
         } else {
             cellbody2d::show(world, entity, job.detail, std::move(job.pixels));
         }
@@ -138,7 +138,7 @@ void show_done(ecs::World& world, app::Renderer& renderer, Painted& painted,
         if (entry.image == 0) {
             entry.image = made.take();
         }
-        renderer.set_image(entry.image, job.box.columns, job.box.rows, std::move(job.pixels), true);
+        renderer.set_image(entry.image, job.box.columns, job.box.rows, job.pixels, true);
         made.of_entity[link] = entry.image;
     }
     entry.grown = job.grown;
