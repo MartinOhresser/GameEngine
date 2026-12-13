@@ -328,9 +328,13 @@ public:
             return false;
         }
         for (int row = 0; row < height; row += 1) {
-            std::copy_n(pixels.begin() + static_cast<std::ptrdiff_t>(row * width), width,
+            std::copy_n(pixels.begin() +
+                            (static_cast<std::ptrdiff_t>(row) * static_cast<std::ptrdiff_t>(width)),
+                        width,
                         found->second.pixels.begin() +
-                            static_cast<std::ptrdiff_t>(((y + row) * found->second.width) + x));
+                            (static_cast<std::ptrdiff_t>(y + row) *
+                             static_cast<std::ptrdiff_t>(found->second.width)) +
+                            static_cast<std::ptrdiff_t>(x));
         }
         image_parts_ += 1U;
         return true;
