@@ -193,7 +193,9 @@ void meet_ground(ecs::World& world, const Beam& beam, Point from, Point way, flo
         }
         const float step = grid.cell * 0.5F;
         const float until = std::min(limit, best.t);
-        for (float t = 0.0F; t < until; t += step) {
+        const auto steps = static_cast<std::int64_t>(std::ceil(until / step));
+        for (std::int64_t index = 0; index < steps; index += 1) {
+            const float t = static_cast<float>(index) * step;
             const float x = from.x + (way.x * t);
             const float y = from.y + (way.y * t);
             if (grid.at(grid.column_of(x), grid.row_of(y))) {

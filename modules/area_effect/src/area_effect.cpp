@@ -54,7 +54,7 @@ void act(ecs::World& world, const app::FieldEntry& field, Zone& zone, float tick
         if (!value) {
             continue;
         }
-        const double before = app::scalar_as<double>(*value);
+        const auto before = app::scalar_as<double>(*value);
         const double after = changed(before, change, effect);
         if (after != before &&
             field.component->write(world, entity, field.field, app::Scalar{after})) {
