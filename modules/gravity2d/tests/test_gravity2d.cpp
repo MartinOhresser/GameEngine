@@ -194,7 +194,7 @@ TEST_CASE("gravity2d: a Topple of either side picks one, and falls that way") {
     CHECK(app.world().insert(thing, gravity2d::Topple{}));
     app.run_frames(1);
     const int side = app.world().get<gravity2d::Topple>(thing)->side;
-    CHECK(side == 1 || side == -1);
+    CHECK(std::abs(side) == 1);
     CHECK(app.world().get<transform2d::Rotation>(thing)->angle * static_cast<float>(side) > 0.0F);
 }
 

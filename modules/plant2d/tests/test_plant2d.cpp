@@ -176,7 +176,9 @@ TEST_CASE("plant2d: its picture is painted while the game runs and shown by its 
     const int foot_row =
         static_cast<int>(std::floor(sprite->pivot_y * static_cast<float>(picture.height)));
     const auto at = [&picture](int column, int row) {
-        return picture.pixels[static_cast<std::size_t>((row * picture.width) + column)];
+        return picture
+            .pixels[(static_cast<std::size_t>(row) * static_cast<std::size_t>(picture.width)) +
+                    static_cast<std::size_t>(column)];
     };
     CHECK((at(foot_column, foot_row - 20) & 0xFFU) == 0xFFU);
     CHECK((at(0, 0) & 0xFFU) == 0U);

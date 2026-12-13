@@ -257,8 +257,8 @@ TEST_CASE("scenes: without a loader a request is ignored, and a bad index change
 }
 
 TEST_CASE("scenes: with a delay, the change waits that long after the trigger, counting") {
-    const auto loaded = load_changed("g/scenes/menu.json", "\"action\": \"start\"",
-                                     "\"action\": \"start\", \"delay\": 3");
+    const auto loaded = load_changed("g/scenes/menu.json", R"("action": "start")",
+                                     R"("action": "start", "delay": 3)");
     REQUIRE(loaded.ok());
     ge::app::App app;
     REQUIRE(ge::game::setup_game(app, loaded.game, linked).ok());

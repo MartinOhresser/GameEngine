@@ -70,7 +70,8 @@ cellbody2d::Grid bar(int columns, int rows) {
     grid.left = -static_cast<float>(columns);
     grid.top = -static_cast<float>(rows);
     grid.anchor = 1e30F;
-    grid.cells.assign(static_cast<std::size_t>(columns * rows), Cell::Dense);
+    grid.cells.assign(static_cast<std::size_t>(columns) * static_cast<std::size_t>(rows),
+                      Cell::Dense);
     return grid;
 }
 
@@ -112,8 +113,7 @@ TEST_CASE("rigid2d: a post standing on a narrow foot, heavier on one side, toppl
         for (int column = 0; column < 30; column += 1) {
             const bool post = column < 6;
             const bool arm = row < 10;
-            l.cells[static_cast<std::size_t>((row * 30) + column)] =
-                post || arm ? Cell::Dense : Cell::Empty;
+            l.cells[cellbody2d::place(column, row, 30)] = post || arm ? Cell::Dense : Cell::Empty;
         }
     }
     const auto post = rigid_at(app, l, 300.0F, 256.0F - 61.0F);
@@ -156,7 +156,7 @@ TEST_CASE("rigid2d: a stake falling fast point first plants itself in the ground
     ground(app);
     rigid2d::Rigid rigid;
     rigid.plant_speed = 500.0F;
-    cellbody2d::Grid stake = bar(3, 40);
+    const cellbody2d::Grid stake = bar(3, 40);
     const auto thing = rigid_at(app, stake, 300.0F, 0.0F, rigid);
     app.world().get<transform2d::Velocity>(thing)->y = 900.0F;
     app.run_frames(60);
@@ -208,7 +208,7 @@ TEST_CASE("rigid2d: a big piece falling on a small one at rest lies on it, not t
     app.run_frames(60);
     CHECK(app.world().get<rigid2d::Rigid>(stick)->asleep);
     // A wide slab whose few edge points fall either side of the stick.
-    rigid2d::Rigid rigid;
+    const rigid2d::Rigid rigid;
     const auto slab = rigid_at(app, bar(120, 30), 300.0F, 100.0F, rigid);
     app.world().get<transform2d::Velocity>(slab)->y = 1200.0F;
     app.run_frames(120);
@@ -244,9 +244,11 @@ TEST_CASE("rigid2d: light_ground, a crown turned over lies on its leaves, not in
         cellbody2d::Grid grid = bar(20, 30);
         for (int row = 0; row < 30; row += 1) {
             for (int column = 0; column < 20; column += 1) {
-                const bool trunk = row < 10 && column >= 8 && column < 12;
-                grid.cells[static_cast<std::size_t>((row * 20) + column)] =
-                    row < 10 ? (trunk ? Cell::Dense : Cell::Empty) : Cell::Light;
+                Cell cell = row < 10 ? Cell::Empty : Cell::Light;
+                if (row < 10 && column >= 8 && column < 12) {
+                    cell = Cell::Dense; // the trunk
+                }
+                grid.cells[cellbody2d::place(column, row, 20)] = cell;
             }
         }
         return grid;
@@ -270,7 +272,7 @@ TEST_CASE("rigid2d: a round thing tilted on the ground settles, it does not rock
         for (int column = 0; column < 20; column += 1) {
             const float dx = static_cast<float>(column) - 9.5F;
             const float dy = static_cast<float>(row) + 0.5F;
-            bowl.cells[static_cast<std::size_t>((row * 20) + column)] =
+            bowl.cells[cellbody2d::place(column, row, 20)] =
                 (dx * dx) + (dy * dy) <= 100.0F ? Cell::Dense : Cell::Empty;
         }
     }

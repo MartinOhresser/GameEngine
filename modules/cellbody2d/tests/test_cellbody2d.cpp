@@ -52,10 +52,10 @@ cellbody2d::Grid post() {
     grid.left = -12.0F;
     grid.top = -40.0F;
     grid.anchor = 0.0F;
-    grid.cells.assign(12U * 22U, Cell::Empty);
+    grid.cells.assign(std::size_t{12} * 22U, Cell::Empty);
     for (int row = 0; row < 22; row += 1) {
         for (int column = 4; column < 8; column += 1) {
-            grid.cells[static_cast<std::size_t>((row * 12) + column)] = Cell::Dense;
+            grid.cells[cellbody2d::place(column, row, 12)] = Cell::Dense;
         }
     }
     for (int column = 0; column < 12; column += 1) {
@@ -233,7 +233,7 @@ cellbody2d::Grid two_blocks() {
         for (int column = 0; column < 30; column += 1) {
             const bool block = column < 10 || column >= 20;
             if (block || row == 5) {
-                grid.cells[static_cast<std::size_t>((row * 30) + column)] = Cell::Dense;
+                grid.cells[cellbody2d::place(column, row, 30)] = Cell::Dense;
             }
         }
     }
@@ -279,7 +279,7 @@ cellbody2d::Grid limbed() {
     grid.cells.assign(400U, Cell::Empty);
     std::vector<std::vector<std::uint16_t>> of(400U);
     const auto put = [&](int column, int row, std::uint16_t group) {
-        const auto at = static_cast<std::size_t>((row * 20) + column);
+        const auto at = cellbody2d::place(column, row, 20);
         grid.cells[at] = Cell::Dense;
         of[at].push_back(group);
     };
@@ -368,13 +368,13 @@ TEST_CASE("cellbody2d: cut through near its foot, it still holds by a way far ro
     arch.left = -80.0F;
     arch.top = -80.0F;
     arch.anchor = 0.0F;
-    arch.cells.assign(80U * 44U, Cell::Empty);
+    arch.cells.assign(std::size_t{80} * 44U, Cell::Empty);
     for (int row = 0; row < 44; row += 1) {
         for (int column = 0; column < 80; column += 1) {
             const bool leg = (column >= 4 && column < 8) || (column >= 72 && column < 76);
             const bool beam = row < 4 && column >= 4 && column < 76;
             if (leg || beam) {
-                arch.cells[static_cast<std::size_t>((row * 80) + column)] = Cell::Dense;
+                arch.cells[cellbody2d::place(column, row, 80)] = Cell::Dense;
             }
         }
     }
@@ -406,13 +406,14 @@ TEST_CASE(
     body.buried = true;
     const auto thing = body_at(app, body, 0.0F, 0.0F);
     cellbody2d::give(app.world(), thing, post());
-    cellbody2d::show(app.world(), thing, 1, std::vector<std::uint32_t>(12U * 22U, 0xFFFFFFFFU));
+    cellbody2d::show(app.world(), thing, 1,
+                     std::vector<std::uint32_t>(std::size_t{12} * 22U, 0xFFFFFFFFU));
     app.run_frames(1);
     CHECK(renderer->image_updates() == 1U);
     CHECK(renderer->images().size() == 1U);
     const auto& picture = renderer->images().begin()->second;
     const auto at = [&picture](int column, int row) {
-        return picture.pixels[static_cast<std::size_t>((row * picture.width) + column)];
+        return picture.pixels[cellbody2d::place(column, row, picture.width)];
     };
     CHECK(at(5, 10) == 0xFFFFFFFFU); // its post
     CHECK(at(0, 10) == 0U);          // (no cell there: not drawn)
