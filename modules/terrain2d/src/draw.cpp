@@ -47,6 +47,20 @@ struct Window {
     std::int64_t seen_last_column = -1;
     std::int64_t seen_first_row = 0;
     std::int64_t seen_last_row = -1;
+
+    /// Takes a picture from the budget; false when none is left.
+    bool spend() {
+        if (budget == 0) {
+            return false;
+        }
+        budget -= budget > 0 ? 1 : 0;
+        return true;
+    }
+
+    [[nodiscard]] bool sees(std::int64_t column, std::int64_t row) const {
+        return column >= seen_first_column && column <= seen_last_column && row >= seen_first_row &&
+               row <= seen_last_row;
+    }
 };
 
 /// The most part pictures painted in one frame when the view is known.
@@ -270,19 +284,20 @@ float pebble_at(Patterns& patterns, float x, float y, float size, float density)
         patterns.stone_cy = cy;
         patterns.stone_size = size;
         patterns.stone_density = density;
-        auto next = patterns.stones.begin();
-        for (std::int64_t j = cy - 1; j <= cy + 1; j += 1) {
-            for (std::int64_t i = cx - 1; i <= cx + 1; i += 1) {
-                Patterns::Stone& stone = *next;
-                next = std::next(next);
-                stone.here = roll(i, j, 5) < density;
-                if (stone.here) {
-                    stone.x = (static_cast<float>(i) + 0.2F + (0.6F * roll(i, j, 6))) * cell;
-                    stone.y = (static_cast<float>(j) + 0.2F + (0.6F * roll(i, j, 7))) * cell;
-                    stone.radius = size * (0.3F + (0.3F * roll(i, j, 8)));
-                }
+        std::int64_t made = 0; // the cells of the lattice around, row by row
+        std::ranges::generate(patterns.stones, [&] {
+            const std::int64_t i = cx - 1 + (made % 3);
+            const std::int64_t j = cy - 1 + (made / 3);
+            made += 1;
+            Patterns::Stone stone;
+            stone.here = roll(i, j, 5) < density;
+            if (stone.here) {
+                stone.x = (static_cast<float>(i) + 0.2F + (0.6F * roll(i, j, 6))) * cell;
+                stone.y = (static_cast<float>(j) + 0.2F + (0.6F * roll(i, j, 7))) * cell;
+                stone.radius = size * (0.3F + (0.3F * roll(i, j, 8)));
             }
-        }
+            return stone;
+        });
     }
     for (const Patterns::Stone& stone : patterns.stones) {
         if (!stone.here) {
@@ -306,14 +321,14 @@ float crack_at(Patterns& patterns, float x, float y, float size, float width) {
         patterns.crack_cx = cx;
         patterns.crack_cy = cy;
         patterns.crack_size = size;
-        auto next = patterns.plates.begin();
-        for (std::int64_t j = cy - 1; j <= cy + 1; j += 1) {
-            for (std::int64_t i = cx - 1; i <= cx + 1; i += 1) {
-                *next = {(static_cast<float>(i) + roll(i, j, 11)) * size,
-                         (static_cast<float>(j) + roll(i, j, 12)) * size};
-                next = std::next(next);
-            }
-        }
+        std::int64_t made = 0; // the cells of the lattice around, row by row
+        std::ranges::generate(patterns.plates, [&] {
+            const std::int64_t i = cx - 1 + (made % 3);
+            const std::int64_t j = cy - 1 + (made / 3);
+            made += 1;
+            return std::pair{(static_cast<float>(i) + roll(i, j, 11)) * size,
+                             (static_cast<float>(j) + roll(i, j, 12)) * size};
+        });
     }
     float nearest = 1e9F;
     float second = 1e9F;
@@ -402,6 +417,19 @@ struct PixelBox {
     int height = 0;
 };
 
+/// The last row of pixels in the open over `top`, looking up to `steps` rows (`field_at` of a
+/// row under 0.5: open); `none` when all of them are in the ground.
+template <typename Field>
+int open_above(int top, int steps, int none, const Field& field_at) {
+    int open = none;
+    for (int step = steps; step >= 1; step -= 1) {
+        if (field_at(top - step) < 0.5F) {
+            open = top - step;
+        }
+    }
+    return open;
+}
+
 std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_t c0,
                                  std::int64_t r0, std::int64_t above, const PixelBox& box) {
     const auto pixels = static_cast<float>(std::max(look.pixels, 1U));
@@ -424,11 +452,9 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
     const int lip_steps = static_cast<int>(std::floor(lip_pixels));
     std::vector<int> sky(static_cast<std::size_t>(box.width), std::numeric_limits<int>::min() / 2);
     for (int x = 0; x < box.width; x += 1) {
-        for (int step = lip_steps; step >= 1; step -= 1) {
-            if (field(solid, u_of(box.left + x), w_of(box.top - step)) < 0.5F) {
-                sky[static_cast<std::size_t>(x)] = box.top - step;
-            }
-        }
+        sky[static_cast<std::size_t>(x)] =
+            open_above(box.top, lip_steps, sky[static_cast<std::size_t>(x)],
+                       [&](int row) { return field(solid, u_of(box.left + x), w_of(row)); });
     }
     Patterns patterns;
     for (int py = box.top; py < box.top + box.height; py += 1) {
@@ -517,6 +543,52 @@ PixelBox changed_box(const std::vector<std::uint8_t>& before, const std::vector<
     return box;
 }
 
+/// Where a part's picture lies: its first cell, the rows over it it shows, its side in pixels.
+struct PartAt {
+    std::int64_t c0 = 0;
+    std::int64_t r0 = 0;
+    std::int64_t above = 0;
+    int side = 0;
+};
+
+/// Paints a part's picture again: only the `changed` box of one already painted (nothing when
+/// what changed reaches none of its pixels), else the whole picture.
+void repaint(app::Renderer& renderer, int image, const Grid& grid, const Look& look,
+             const PartAt& at, const PixelBox* changed) {
+    if (changed != nullptr &&
+        (changed->width == 0 ||
+         renderer.update_image(image, changed->left, changed->top, changed->width, changed->height,
+                               paint(grid, look, at.c0, at.r0, at.above, *changed)))) {
+        return;
+    }
+    renderer.set_image(image, at.side, at.side,
+                       paint(grid, look, at.c0, at.r0, at.above, PixelBox{0, 0, at.side, at.side}),
+                       true);
+}
+
+/// Makes a part's picture again from the cells it now shows (`seen`): only where they changed
+/// when it was `painted` whole before.
+void redo(app::Renderer& renderer, sprite2d::MadePictures& made, const Grid& grid, const Look& look,
+          Part& part, std::vector<std::uint8_t> seen, bool painted, const PartAt& at) {
+    const auto pixels = static_cast<int>(std::max(look.pixels, 1U));
+    const std::int64_t below = tuft_rows(grid, look);
+    const PixelBox changed =
+        painted ? changed_box(part.seen, seen, at.above, below,
+                              static_cast<std::int64_t>(look.smooth), pixels, at.side)
+                : PixelBox{};
+    part.empty = !grid.any_in(grid.x + static_cast<float>(at.c0) * grid.cell,
+                              grid.y + static_cast<float>(at.r0) * grid.cell,
+                              grid.x + static_cast<float>(at.c0 + part_cells) * grid.cell,
+                              grid.y + static_cast<float>(at.r0 + part_cells + below) * grid.cell);
+    if (part.image == 0) {
+        part.image = made.take();
+    }
+    part.seen = std::move(seen);
+    if (!part.empty) {
+        repaint(renderer, part.image, grid, look, at, painted ? &changed : nullptr);
+    }
+}
+
 /// Makes again, within the window, the pictures of the parts whose cells changed since they
 /// were made, and of those never made, as far as the window's budget goes. A picture already
 /// made is made again only in the box its changed cells reach (digging: a few cells).
@@ -543,40 +615,12 @@ void remake(app::Renderer& renderer, sprite2d::MadePictures& made, const Grid& g
             }
             // Only whole pictures count against the budget: a dug few cells are painted at once.
             const bool painted = part.image != 0 && !part.empty && part.seen.size() == seen.size();
-            const bool in_view = pc >= window.seen_first_column && pc <= window.seen_last_column &&
-                                 pr >= window.seen_first_row && pr <= window.seen_last_row;
-            const bool must = in_view && part.image == 0;
-            if (!painted && window.budget == 0 && !must) {
+            const bool must = window.sees(pc, pr) && part.image == 0;
+            if (!painted && !must && !window.spend()) {
                 continue; // (the next frame)
             }
             part.revision = revision;
-            window.budget -= !painted && !must && window.budget > 0 ? 1 : 0;
-            const PixelBox changed =
-                painted ? changed_box(part.seen, seen, above, below,
-                                      static_cast<std::int64_t>(look.smooth), pixels, side)
-                        : PixelBox{};
-            part.empty =
-                !grid.any_in(grid.x + static_cast<float>(c0) * grid.cell,
-                             grid.y + static_cast<float>(r0) * grid.cell,
-                             grid.x + static_cast<float>(c0 + part_cells) * grid.cell,
-                             grid.y + static_cast<float>(r0 + part_cells + below) * grid.cell);
-            if (part.image == 0) {
-                part.image = made.take();
-            }
-            part.seen = std::move(seen);
-            if (part.empty) {
-                continue;
-            }
-            if (painted && changed.width == 0) {
-                continue; // (what changed reaches none of its pixels)
-            }
-            if (!painted ||
-                !renderer.update_image(part.image, changed.left, changed.top, changed.width,
-                                       changed.height, paint(grid, look, c0, r0, above, changed))) {
-                renderer.set_image(part.image, side, side,
-                                   paint(grid, look, c0, r0, above, PixelBox{0, 0, side, side}),
-                                   true);
-            }
+            redo(renderer, made, grid, look, part, std::move(seen), painted, {c0, r0, above, side});
         }
     }
 }
