@@ -171,6 +171,11 @@
             "max": {
               "type": "number"
             },
+            "shields": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
             "touched": {
               "type": "integer",
               "minimum": 0,
@@ -2634,6 +2639,15 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "toggle": {
+              "type": "boolean"
+            },
+            "asked": {
+              "type": "boolean"
+            },
+            "latched": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -5578,6 +5592,11 @@
             },
             "was_on": {
               "type": "boolean"
+            },
+            "shields": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -6853,6 +6872,11 @@
                   },
                   "max": {
                     "type": "number"
+                  },
+                  "shields": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   },
                   "touched": {
                     "type": "integer",
@@ -9317,6 +9341,15 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "toggle": {
+                    "type": "boolean"
+                  },
+                  "asked": {
+                    "type": "boolean"
+                  },
+                  "latched": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -12261,6 +12294,11 @@
                   },
                   "was_on": {
                     "type": "boolean"
+                  },
+                  "shields": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false

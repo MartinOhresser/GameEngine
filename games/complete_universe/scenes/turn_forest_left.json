@@ -5848,6 +5848,65 @@
       }
     },
     {
+      "name": "black_hole_shadow",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "black_hole_shadow"
+        },
+        "follow2d.Follow": {
+          "target": "black_hole",
+          "stiffness": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 0,
+          "height": 0,
+          "layer": 14,
+          "alpha": 170,
+          "unlit": true,
+          "red": 0,
+          "green": 0,
+          "blue": 3
+        }
+      }
+    },
+    {
+      "name": "black_hole_shadow_wide",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.radius",
+          "from": "black_hole",
+          "target": "sprite2d.Sprite.width",
+          "onto": "black_hole_shadow",
+          "low": 0,
+          "high": 100,
+          "out_low": 0,
+          "out_high": 700,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "black_hole_shadow_tall",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.radius",
+          "from": "black_hole",
+          "target": "sprite2d.Sprite.height",
+          "onto": "black_hole_shadow",
+          "low": 0,
+          "high": 100,
+          "out_low": 0,
+          "out_high": 700,
+          "power": 1
+        }
+      }
+    },
+    {
       "name": "black_hole_wide",
       "components": {
         "bind.Bind": {
@@ -11745,6 +11804,7 @@
         "loadout.Ability": {
           "item": "blue",
           "kind": "blue",
+          "toggle": true,
           "per_second": 0.6
         }
       }
@@ -11905,7 +11965,7 @@
           "action": "seek_black",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 326
+          "value": 327
         }
       }
     },
@@ -11916,7 +11976,7 @@
           "action": "seek_black",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 326
+          "value": 327
         }
       }
     },
@@ -11941,7 +12001,7 @@
           "action": "seek_white",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 327
+          "value": 328
         }
       }
     },
@@ -11952,7 +12012,7 @@
           "action": "seek_white",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 327
+          "value": 328
         }
       }
     },
@@ -11977,7 +12037,7 @@
           "action": "seek_blue",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 328
+          "value": 329
         }
       }
     },
@@ -11988,7 +12048,7 @@
           "action": "seek_blue",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 328
+          "value": 329
         }
       }
     },
@@ -12013,7 +12073,7 @@
           "action": "seek_green",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 329
+          "value": 330
         }
       }
     },
@@ -12024,7 +12084,7 @@
           "action": "seek_green",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 329
+          "value": 330
         }
       }
     },
@@ -12049,7 +12109,7 @@
           "action": "seek_red",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 330
+          "value": 331
         }
       }
     },
@@ -12060,7 +12120,7 @@
           "action": "seek_red",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 330
+          "value": 331
         }
       }
     },
@@ -12085,7 +12145,7 @@
           "action": "seek_yellow",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 331
+          "value": 332
         }
       }
     },
@@ -12096,7 +12156,7 @@
           "action": "seek_yellow",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 331
+          "value": 332
         }
       }
     },
@@ -12121,7 +12181,7 @@
           "action": "seek_orange",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 332
+          "value": 333
         }
       }
     },
@@ -12132,7 +12192,7 @@
           "action": "seek_orange",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 332
+          "value": 333
         }
       }
     },
@@ -12157,7 +12217,7 @@
           "action": "seek_violet",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 333
+          "value": 334
         }
       }
     },
@@ -12168,7 +12228,7 @@
           "action": "seek_violet",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 333
+          "value": 334
         }
       }
     },
@@ -12193,7 +12253,7 @@
           "action": "seek_pink",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 334
+          "value": 335
         }
       }
     },
@@ -12204,7 +12264,7 @@
           "action": "seek_pink",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 334
+          "value": 335
         }
       }
     },
@@ -12810,6 +12870,10 @@
           "tag": "green_growth"
         },
         "area_effect.AreaEffect": {
+          "shields": [
+            "barrier",
+            "shield"
+          ],
           "width": 260,
           "height": 260,
           "layers": [
@@ -12843,6 +12907,10 @@
           "tag": "green_growth_tall"
         },
         "area_effect.AreaEffect": {
+          "shields": [
+            "barrier",
+            "shield"
+          ],
           "width": 260,
           "height": 260,
           "layers": [
@@ -12879,6 +12947,10 @@
           "tag": "green_growth_worth"
         },
         "area_effect.AreaEffect": {
+          "shields": [
+            "barrier",
+            "shield"
+          ],
           "width": 260,
           "height": 260,
           "layers": [
@@ -13072,6 +13144,10 @@
           "stiffness": 1
         },
         "area_effect.AreaEffect": {
+          "shields": [
+            "barrier",
+            "shield"
+          ],
           "width": 260,
           "height": 260,
           "layers": [
@@ -13099,6 +13175,10 @@
           "stiffness": 1
         },
         "area_effect.AreaEffect": {
+          "shields": [
+            "barrier",
+            "shield"
+          ],
           "width": 260,
           "height": 260,
           "layers": [
@@ -13126,6 +13206,10 @@
           "stiffness": 1
         },
         "area_effect.AreaEffect": {
+          "shields": [
+            "barrier",
+            "shield"
+          ],
           "width": 260,
           "height": 260,
           "layers": [
@@ -13634,6 +13718,10 @@
           "range": 360
         },
         "area_effect.AreaEffect": {
+          "shields": [
+            "barrier",
+            "shield"
+          ],
           "width": 220,
           "height": 220,
           "layers": [
@@ -13744,6 +13832,10 @@
           "range": 420
         },
         "tether2d.Linker": {
+          "shields": [
+            "barrier",
+            "shield"
+          ],
           "tether": "pink_bond",
           "layers": [
             "rock",
@@ -14529,6 +14621,10 @@
           "range": 360
         },
         "area_effect.AreaEffect": {
+          "shields": [
+            "barrier",
+            "shield"
+          ],
           "width": 220,
           "height": 220,
           "layers": [
@@ -14667,6 +14763,10 @@
           "blue": 110
         },
         "area_effect.AreaEffect": {
+          "shields": [
+            "barrier",
+            "shield"
+          ],
           "width": 220,
           "height": 220,
           "layers": [

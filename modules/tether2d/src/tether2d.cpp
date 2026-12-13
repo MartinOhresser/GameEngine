@@ -1,6 +1,7 @@
 #include "ge/app/render.hpp"
 #include "ge/app/time.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
+#include "ge/mod/collision2d/shields.hpp"
 #include "ge/mod/sprite2d/layered.hpp"
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/tether2d/tether2d.gen.hpp"
@@ -37,9 +38,11 @@ std::optional<ecs::Entity> alive(ecs::World& world, std::uint64_t link) {
 std::uint64_t nearest(ecs::World& world, ecs::Entity self, const Linker& linker, float x, float y) {
     std::uint64_t best = 0U;
     float best_distance = std::numeric_limits<float>::max();
+    const std::vector<collision2d::Shield> shields = collision2d::shields_of(world, linker.shields);
     world.each<const collision2d::Collider, const transform2d::Position>(
         [&](ecs::Entity entity, const collision2d::Collider& box, const transform2d::Position& at) {
-            if (entity == self || (box.layer & linker.layers) == 0U) {
+            if (entity == self || (box.layer & linker.layers) == 0U ||
+                collision2d::shielded(shields, at.x, at.y)) {
                 return;
             }
             const float distance = std::hypot(at.x - x, at.y - y);

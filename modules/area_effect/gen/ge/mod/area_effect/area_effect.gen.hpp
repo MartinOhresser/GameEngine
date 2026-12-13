@@ -11,7 +11,7 @@
 
 namespace ge::mod::area_effect {
 
-/// While the entity is not transform2d.Disabled (and its rate is not 0: a Bind may set it while a power is used), every entity whose middle is in the width by height box centred on its Position, and whose collision2d.Collider has a layer of layers, has its number field (written "module.Component.field", as for a Bind) changed by rate a second (a negative rate lowers it), kept between min and max (a number already past them is left alone on that side). touched is how many it changed on the last tick (a sound, a glow that shows it works).
+/// While the entity is not transform2d.Disabled (and its rate is not 0: a Bind may set it while a power is used), every entity whose middle is in the width by height box centred on its Position, and whose collision2d.Collider has a layer of layers, has its number field (written "module.Component.field", as for a Bind) changed by rate a second (a negative rate lowers it), kept between min and max (a number already past them is left alone on that side). touched is how many it changed on the last tick (a sound, a glow that shows it works). With shields (layers of collision2d.Shape discs: see collision2d/shields.hpp), what is inside such a disc that does not hold the zone's middle too is left alone: a bubble keeps out what comes from outside it.
 struct AreaEffect {
     float width = 100.0F;
     float height = 100.0F;
@@ -20,6 +20,7 @@ struct AreaEffect {
     float rate = 1.0F;
     float min = 0.0F;
     float max = 1.0F;
+    std::uint32_t shields = 0U;
     std::uint32_t touched = 0U;
 
     void hash(::ge::Hasher& hasher) const {
@@ -30,6 +31,7 @@ struct AreaEffect {
         hasher.add(rate);
         hasher.add(min);
         hasher.add(max);
+        hasher.add(shields);
         hasher.add(touched);
     }
 

@@ -32,6 +32,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.min = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "max") {
             component.max = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "shields") {
+            component.shields = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "touched") {
             component.touched = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
@@ -65,6 +67,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "max") {
         return ::ge::app::Scalar{static_cast<double>(component->max)};
+    }
+    if (field == "shields") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->shields)};
     }
     if (field == "touched") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->touched)};
@@ -107,6 +112,10 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->max = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "shields") {
+        component->shields = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     if (field == "touched") {
         component->touched = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
@@ -114,7 +123,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 8> component_0_fields{{{"width", "f32", "", false}, {"height", "f32", "", false}, {"layers", "u32", "layer", true}, {"field", "u32", "field", false}, {"rate", "f32", "", false}, {"min", "f32", "", false}, {"max", "f32", "", false}, {"touched", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 9> component_0_fields{{{"width", "f32", "", false}, {"height", "f32", "", false}, {"layers", "u32", "layer", true}, {"field", "u32", "field", false}, {"rate", "f32", "", false}, {"min", "f32", "", false}, {"max", "f32", "", false}, {"shields", "u32", "layer", true}, {"touched", "u32", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"AreaEffect", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
 

@@ -1,0 +1,21 @@
+// The end of the game (fiches, "Structure finale", Fin). All the colours his but the Pink, he
+// takes it at the end of the Web: leaving, he goes to the end and not to space. Seven gems turn
+// around him and come into him, a flash; the black fills with colours; the camera goes back until
+// the universe is in the heart of a giant, him; then the name of the game, and the title.
+{
+  "schema_version": 1,
+  "name": "game_ends",
+  "scene": "web_far",
+  "ticks": 3100,
+  "save": { "fragments": 255 },
+  "inputs": [
+    { "tick": 10, "action": "move_x", "value": 1 },
+    { "tick": 200, "action": "move_x", "value": 0 },
+  ],
+  "expect": [
+    { "at": 700, "check": "fragments.rules.Number.value == 511" },
+    { "at": 700, "check": "to_voyage.scene_switch.GoToScene.scene > 0" },
+    { "at": 1500, "check": "scene is ending" },
+    "scene is title",
+  ],
+}

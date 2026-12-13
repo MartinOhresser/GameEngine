@@ -29,7 +29,7 @@
     },
     {
       "name": "Linker",
-      "description": "Picks what a Tether links, where the entity is (a point under the pointer, aim2d): each time it starts working (it was transform2d.Disabled the tick before, and is not now), it takes the nearest entity whose collision2d.Collider layer meets layers, its middle within reach of the entity's Position. The first one taken undoes the link of the Tether that answers to tether (a tag.Tag: one link at a time) and waits; the second one makes it, its length the distance between the two then (each the same thing: nothing). picked is how many are taken (0 or 1), first the link of the one that waits, and made counts the links made.",
+      "description": "Picks what a Tether links, where the entity is (a point under the pointer, aim2d): each time it starts working (it was transform2d.Disabled the tick before, and is not now), it takes the nearest entity whose collision2d.Collider layer meets layers, its middle within reach of the entity's Position. The first one taken undoes the link of the Tether that answers to tether (a tag.Tag: one link at a time) and waits; the second one makes it, its length the distance between the two then (each the same thing: nothing). picked is how many are taken (0 or 1), first the link of the one that waits, and made counts the links made. With shields (layers of collision2d.Shape discs: see collision2d/shields.hpp), what is inside such a disc is never taken.",
       "replicable": true,
       "fields": [
         { "name": "tether", "type": "u32", "default": 4294967295, "ref": "tag" },
@@ -38,7 +38,8 @@
         { "name": "picked", "type": "u32", "default": 0 },
         { "name": "first", "type": "u64", "default": 0 },
         { "name": "made", "type": "u32", "default": 0 },
-        { "name": "was_on", "type": "bool", "default": false }
+        { "name": "was_on", "type": "bool", "default": false },
+        { "name": "shields", "type": "u32", "default": 0, "ref_set": "layer" }
       ]
     }
   ],

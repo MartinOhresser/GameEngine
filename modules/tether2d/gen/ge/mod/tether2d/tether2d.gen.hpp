@@ -48,7 +48,7 @@ struct Tether {
     [[nodiscard]] friend bool operator==(const Tether&, const Tether&) = default;
 };
 
-/// Picks what a Tether links, where the entity is (a point under the pointer, aim2d): each time it starts working (it was transform2d.Disabled the tick before, and is not now), it takes the nearest entity whose collision2d.Collider layer meets layers, its middle within reach of the entity's Position. The first one taken undoes the link of the Tether that answers to tether (a tag.Tag: one link at a time) and waits; the second one makes it, its length the distance between the two then (each the same thing: nothing). picked is how many are taken (0 or 1), first the link of the one that waits, and made counts the links made.
+/// Picks what a Tether links, where the entity is (a point under the pointer, aim2d): each time it starts working (it was transform2d.Disabled the tick before, and is not now), it takes the nearest entity whose collision2d.Collider layer meets layers, its middle within reach of the entity's Position. The first one taken undoes the link of the Tether that answers to tether (a tag.Tag: one link at a time) and waits; the second one makes it, its length the distance between the two then (each the same thing: nothing). picked is how many are taken (0 or 1), first the link of the one that waits, and made counts the links made. With shields (layers of collision2d.Shape discs: see collision2d/shields.hpp), what is inside such a disc is never taken.
 struct Linker {
     std::uint32_t tether = 4294967295U;
     std::uint32_t layers = 0U;
@@ -57,6 +57,7 @@ struct Linker {
     std::uint64_t first = 0ULL;
     std::uint32_t made = 0U;
     bool was_on = false;
+    std::uint32_t shields = 0U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(tether);
@@ -66,6 +67,7 @@ struct Linker {
         hasher.add(first);
         hasher.add(made);
         hasher.add(was_on);
+        hasher.add(shields);
     }
 
     [[nodiscard]] friend bool operator==(const Linker&, const Linker&) = default;

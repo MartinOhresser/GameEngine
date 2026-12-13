@@ -122,3 +122,30 @@ TEST_CASE("tether2d: a link pulled too far breaks") {
     CHECK(scene.tether().broken == 1U);
     CHECK(scene.tether().a == 0U);
 }
+
+TEST_CASE("tether2d: a linker never takes what a shield holds") {
+    Scene scene;
+    const Entity kept = scene.thing(0.0F, 0.0F, false);
+    const Entity bubble = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(bubble, transform2d::Position{0.0F, 0.0F}));
+    collision2d::Shape disc;
+    disc.on = true;
+    disc.round = true;
+    disc.radius = 40.0F;
+    disc.layer = 1U << 4U;
+    CHECK(scene.app.world().insert(bubble, disc));
+    ge::mod::tag::Tag named;
+    named.tag = 0U;
+    CHECK(scene.app.world().insert(scene.bond, named));
+    tether2d::Linker made;
+    made.tether = 0U;
+    made.layers = thing_layer;
+    made.reach = 50.0F;
+    made.shields = 1U << 4U;
+    const Entity tool = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(tool, transform2d::Position{10.0F, 5.0F}));
+    CHECK(scene.app.world().insert(tool, made));
+    scene.app.run_frames(1);
+    CHECK(scene.app.world().get<tether2d::Linker>(tool)->picked == 0U);
+    CHECK(scene.app.world().is_alive(kept));
+}

@@ -374,6 +374,12 @@ void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.time = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "with") {
             component.with = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "toggle") {
+            component.toggle = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "asked") {
+            component.asked = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "latched") {
+            component.latched = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -414,6 +420,15 @@ std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world,
     }
     if (field == "with") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->with)};
+    }
+    if (field == "toggle") {
+        return ::ge::app::Scalar{static_cast<bool>(component->toggle)};
+    }
+    if (field == "asked") {
+        return ::ge::app::Scalar{static_cast<bool>(component->asked)};
+    }
+    if (field == "latched") {
+        return ::ge::app::Scalar{static_cast<bool>(component->latched)};
     }
     return std::nullopt;
 }
@@ -465,10 +480,22 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->with = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "toggle") {
+        component->toggle = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "asked") {
+        component->asked = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "latched") {
+        component->latched = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 10> component_4_fields{{{"item", "u32", "ability", false}, {"kind", "u32", "resource", false}, {"per_use", "f32", "", false}, {"per_second", "f32", "", false}, {"active", "bool", "", false}, {"uses", "u32", "", false}, {"refused", "u32", "", false}, {"stopped", "bool", "", false}, {"time", "f32", "", false}, {"with", "u32", "ability", false}}};
+constexpr std::array<::ge::app::FieldInfo, 13> component_4_fields{{{"item", "u32", "ability", false}, {"kind", "u32", "resource", false}, {"per_use", "f32", "", false}, {"per_second", "f32", "", false}, {"active", "bool", "", false}, {"uses", "u32", "", false}, {"refused", "u32", "", false}, {"stopped", "bool", "", false}, {"time", "f32", "", false}, {"with", "u32", "ability", false}, {"toggle", "bool", "", false}, {"asked", "bool", "", false}, {"latched", "bool", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Kit", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Slot", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Combo", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Shortcut", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Ability", true, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
 

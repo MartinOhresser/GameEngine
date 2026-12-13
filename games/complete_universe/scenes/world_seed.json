@@ -2897,6 +2897,65 @@
       }
     },
     {
+      "name": "black_hole_shadow",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "black_hole_shadow"
+        },
+        "follow2d.Follow": {
+          "target": "black_hole",
+          "stiffness": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 0,
+          "height": 0,
+          "layer": 14,
+          "alpha": 170,
+          "unlit": true,
+          "red": 0,
+          "green": 0,
+          "blue": 3
+        }
+      }
+    },
+    {
+      "name": "black_hole_shadow_wide",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.radius",
+          "from": "black_hole",
+          "target": "sprite2d.Sprite.width",
+          "onto": "black_hole_shadow",
+          "low": 0,
+          "high": 100,
+          "out_low": 0,
+          "out_high": 700,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "black_hole_shadow_tall",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.radius",
+          "from": "black_hole",
+          "target": "sprite2d.Sprite.height",
+          "onto": "black_hole_shadow",
+          "low": 0,
+          "high": 100,
+          "out_low": 0,
+          "out_high": 700,
+          "power": 1
+        }
+      }
+    },
+    {
       "name": "black_hole_wide",
       "components": {
         "bind.Bind": {
@@ -3299,6 +3358,10 @@
           "tag": "green_growth"
         },
         "area_effect.AreaEffect": {
+          "shields": [
+            "barrier",
+            "shield"
+          ],
           "width": 260,
           "height": 260,
           "layers": [
@@ -3332,6 +3395,10 @@
           "tag": "green_growth_body"
         },
         "area_effect.AreaEffect": {
+          "shields": [
+            "barrier",
+            "shield"
+          ],
           "width": 260,
           "height": 260,
           "layers": [

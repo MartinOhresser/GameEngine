@@ -47,4 +47,21 @@ struct Shield {
     return false;
 }
 
+/// Whether (x, y) is kept from what comes from (from_x, from_y): it is inside a shield that does
+/// not hold that place too (a bubble keeps out what comes from outside it, not what is in it).
+[[nodiscard]] inline bool kept_from(const std::vector<Shield>& shields, float from_x, float from_y,
+                                    float x, float y) noexcept {
+    for (const Shield& shield : shields) {
+        const auto inside = [&shield](float px, float py) {
+            const float dx = px - shield.x;
+            const float dy = py - shield.y;
+            return dx * dx + dy * dy <= shield.radius * shield.radius;
+        };
+        if (inside(x, y) && !inside(from_x, from_y)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 } // namespace ge::mod::collision2d

@@ -371,3 +371,24 @@ TEST_CASE("loadout: a slot never holds what it bars, even by a swap") {
     CHECK(table.hand_of(table.left).item == wind);
     CHECK(table.hand_of(table.right).item == ice); // the next it may hold, not wind
 }
+
+TEST_CASE("loadout: a toggled ability is switched on by a press and off by the next one") {
+    Table table;
+    table.hand_of(table.left).item = fire;
+    const ge::ecs::Entity lamp = table.ability(fire);
+    table.app.world().get<loadout::Ability>(lamp)->toggle = true;
+    table.tap("left");
+    table.run(30);
+    CHECK(table.working(lamp)); // on after it was let go
+    CHECK(table.app.world().get<loadout::Ability>(lamp)->uses == 1U);
+    table.tap("left");
+    CHECK(!table.working(lamp)); // the next press switched it off
+    table.tap("left");
+    CHECK(table.working(lamp));
+    table.hand_of(table.left).item = ice; // no slot holds it any more: off
+    table.run(2);
+    CHECK(!table.working(lamp));
+    table.hand_of(table.left).item = fire; // held again: off until pressed
+    table.run(2);
+    CHECK(!table.working(lamp));
+}

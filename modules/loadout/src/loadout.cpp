@@ -201,6 +201,14 @@ bool wanted(const Kit& kit, const std::vector<std::pair<ecs::Entity, Slot*>>& ha
            });
 }
 
+/// Whether an unlocked slot holds the power.
+bool held(const Kit& kit, const std::vector<std::pair<ecs::Entity, Slot*>>& hands,
+          std::uint32_t power) {
+    return in(kit.unlocked, power) && std::ranges::any_of(hands, [power](const auto& entry) {
+               return entry.second->item == power;
+           });
+}
+
 /// What the other of the two first slots holds while one of them holds the power (none else).
 std::uint32_t partner_of(const std::vector<std::pair<ecs::Entity, Slot*>>& hands,
                          std::uint32_t power) {
@@ -220,10 +228,22 @@ void run_abilities(ecs::World& world, const Kit& kit,
     world.each<Ability>([&](ecs::Entity entity, Ability& ability) {
         ability.with = partner_of(hands, ability.item);
         const bool asked = wanted(kit, hands, joined, ability.item);
-        if (!asked) {
+        bool want = asked;
+        if (ability.toggle) {
+            // A press switches it on or off; it stays so between presses, while a slot holds it.
+            if (asked && !ability.asked) {
+                ability.latched = !ability.latched;
+                ability.stopped = false;
+            }
+            if (!held(kit, hands, ability.item)) {
+                ability.latched = false;
+            }
+            want = ability.latched;
+        } else if (!asked) {
             ability.stopped = false;
         }
-        bool on = asked && !ability.stopped;
+        ability.asked = asked;
+        bool on = want && !ability.stopped;
         if (on && !ability.active) {
             if (reserve::spend(world, ability.kind, ability.per_use)) {
                 ability.uses += 1U;
@@ -231,6 +251,7 @@ void run_abilities(ecs::World& world, const Kit& kit,
             } else {
                 ability.refused += 1U;
                 ability.stopped = true;
+                ability.latched = false;
                 on = false;
             }
         }
@@ -238,6 +259,7 @@ void run_abilities(ecs::World& world, const Kit& kit,
             !reserve::spend(world, ability.kind, ability.per_second * tick)) {
             on = false;
             ability.stopped = true;
+            ability.latched = false;
         }
         ability.time = on ? ability.time + (ability.active ? tick : 0.0F) : 0.0F;
         ability.active = on;

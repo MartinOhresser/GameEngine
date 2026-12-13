@@ -1,6 +1,7 @@
 // The Observatory (fiche Bleu): fallen into its hall, the left hand holds the Blue lent; a click
 // perceives: blue particles fly toward the nearest shard, and the phantom platforms are there,
-// solid, for four seconds; then they are gone again.
+// solid, for four seconds; a second click switches the Blue off (perceiving once more); then
+// they are gone again.
 {
   "schema_version": 1,
   "name": "observatory_perceives",
@@ -9,6 +10,8 @@
   "inputs": [
     { "tick": 120, "action": "hand_left", "value": 1 },
     { "tick": 180, "action": "hand_left", "value": 0 },
+    { "tick": 300, "action": "hand_left", "value": 1 },
+    { "tick": 310, "action": "hand_left", "value": 0 },
   ],
   "expect": [
     { "at": 100, "check": "phantom_0.collision2d.Collider.solid == false" },

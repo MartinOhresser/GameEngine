@@ -2939,6 +2939,18 @@ def powers(harvest_locked=False):
         bind("black_hole_shows", "black_hole", "attractor2d.Attractor.radius",
              "transform2d.Scale.factor", 0, 1000, 0, 1000, 1, onto="black_hole"),
         spin("black_hole_turns", "black_hole", 180),
+        # It drinks the light: a shadow around it, as wide as it grows (fiches, "règles
+        # transverses": the black hole absorbs the light and makes a zone of shadow around it).
+        entity("black_hole_shadow", 0, 0, {
+            "tag.Tag": {"tag": "black_hole_shadow"},
+            "follow2d.Follow": {"target": "black_hole", "stiffness": 1},
+            "sprite2d.Sprite": {"atlas": "glow", "width": 0, "height": 0,
+                                "layer": LAYERS["hero"] + 4, "alpha": 170, "unlit": True,
+                                "red": 0, "green": 0, "blue": 3}}),
+        bind("black_hole_shadow_wide", "black_hole", "attractor2d.Attractor.radius",
+             "sprite2d.Sprite.width", 0, 100, 0, 700, 1, onto="black_hole_shadow"),
+        bind("black_hole_shadow_tall", "black_hole", "attractor2d.Attractor.radius",
+             "sprite2d.Sprite.height", 0, 100, 0, 700, 1, onto="black_hole_shadow"),
         # (What the ray of the Red vanishes into: its heart.)
         bind("black_hole_wide", "black_hole", "attractor2d.Attractor.heart",
              "collision2d.Collider.width", 0, 1000, 0, 2000, 1, onto="black_hole"),
@@ -7921,7 +7933,7 @@ def green_power(lent=False):
     takes from the trees). Its hands hold it once its fragment is his (F11 gives it, to try)."""
     def grows(name, field, rate, high, follows=True):
         made = {"tag.Tag": {"tag": name},
-                "area_effect.AreaEffect": {"width": GREEN_ZONE, "height": GREEN_ZONE,
+                "area_effect.AreaEffect": {"shields": SHIELDS, "width": GREEN_ZONE, "height": GREEN_ZONE,
                                            "layers": ["rock"], "field": field,
                                            "rate": 0 if follows else rate, "min": 0,
                                            "max": high}}
@@ -8347,7 +8359,7 @@ def orange_power():
             "loadout.Ability": {"item": "orange", "kind": "orange",
                                 "per_second": ORANGE_COST},
             "aim2d.Aim": {"from": "hero", "range": 360},
-            "area_effect.AreaEffect": {"width": ORANGE_ZONE, "height": ORANGE_ZONE,
+            "area_effect.AreaEffect": {"shields": SHIELDS, "width": ORANGE_ZONE, "height": ORANGE_ZONE,
                                        "layers": ["old"], "field": "spawner2d.Remains.age",
                                        "rate": ORANGE_SPEED, "min": 0, "max": 4e9},
             "sprite2d.Sprite": {"atlas": "clock", "width": ORANGE_ZONE * 1.2,
@@ -8577,7 +8589,7 @@ def pink_power():
             "transform2d.Disabled": {},
             "loadout.Ability": {"item": "pink", "kind": "pink", "per_use": PINK_MAKE},
             "aim2d.Aim": {"from": "hero", "range": 420},
-            "tether2d.Linker": {"tether": "pink_bond",
+            "tether2d.Linker": {"shields": SHIELDS, "tether": "pink_bond",
                                 "layers": ["rock", "debris", "sentinel", "watcher"],
                                 "reach": 70},
             "sprite2d.Sprite": {"atlas": "glow", "width": 90, "height": 90,
@@ -8807,7 +8819,7 @@ def orange_fusions():
     zone = ORANGE_ZONE
     back = ability("rewind", "orange", 0, REWIND_COST, **{
         "aim2d.Aim": {"from": "hero", "range": 360},
-        "area_effect.AreaEffect": {"width": zone, "height": zone, "layers": ["old"],
+        "area_effect.AreaEffect": {"shields": SHIELDS, "width": zone, "height": zone, "layers": ["old"],
                                    "field": "spawner2d.Remains.age", "rate": -ORANGE_SPEED,
                                    "min": 0, "max": 4e9},
         "sprite2d.Sprite": {"atlas": "clock", "width": zone * 1.2, "height": zone * 1.2,
@@ -8824,7 +8836,7 @@ def orange_fusions():
             "layer": LAYERS["hero"] + 3, "area_width": zone, "area_height": zone, "max": 80}})
     clock = placed("time_clock_bubble", "time_clock", {
         "sprite2d.Sprite": bubble_sprite(ORANGE, zone),
-        "area_effect.AreaEffect": {"width": zone, "height": zone, "layers": ["old"],
+        "area_effect.AreaEffect": {"shields": SHIELDS, "width": zone, "height": zone, "layers": ["old"],
                                    "field": "spawner2d.Remains.age",
                                    "rate": ORANGE_SPEED * CLOCK_SHARE, "min": 0, "max": 4e9},
         "light2d.Light": {"radius": zone * 0.8, "red": ORANGE[0], "green": ORANGE[1],
@@ -8992,7 +9004,7 @@ def green_source():
         return entity(name, 0, GREEN_SOURCE_AWAY, {
             "tag.Tag": {"tag": name},
             "follow2d.Follow": {"target": "green_source_bubble", "stiffness": 1},
-            "area_effect.AreaEffect": {"width": side, "height": side, "layers": ["rock"],
+            "area_effect.AreaEffect": {"shields": SHIELDS, "width": side, "height": side, "layers": ["rock"],
                                        "field": field, "rate": rate * GREEN_SOURCE_SHARE,
                                        "min": 0, "max": high}})
     return [
@@ -9078,7 +9090,8 @@ def blue_power(lent=False, zoom=ZOOM):
     sense = entity("blue_sense", 0, 0, {
         "tag.Tag": {"tag": "blue_sense"},
         "transform2d.Disabled": {},
-        "loadout.Ability": {"item": "blue", "kind": "blue",
+        # A click switches it on, a click switches it off (fiche Bleu).
+        "loadout.Ability": {"item": "blue", "kind": "blue", "toggle": True,
                             "per_second": 0 if lent else BLUE_SENSE_COST}})
     needle = {"target": "hero", "toward": "sought" if lent else "seek_matter", "nearest": True,
               "stiffness": 1, "offset_y": -12}
@@ -9234,7 +9247,8 @@ def phantom_platforms():
     second)."""
     made = [entity("sight", 0, 0, {"tag.Tag": {"tag": "sight"},
                                     "transform2d.Velocity": {"x": -1}}),
-            raw_watch("perceives_watch", "blue_sense", "loadout.Ability.active", "perceives",
+            # Each click of the hand perceives anew (the Blue stays on between clicks).
+            raw_watch("perceives_watch", "blue_sense", "loadout.Ability.asked", "perceives",
                       low=1),
             on("sight_opens", "perceives", "sight", "transform2d.Position.x", PERCEIVED)]
     for index, (x, top) in enumerate(OBS_PLATFORMS):
@@ -10090,8 +10104,9 @@ def structure_heart(code, colour, at, opens=None, ending=(), size=130):
               [(320, 0), (380, 230), (640, 230), (720, 0)], start=taken),
         {"name": f"{colour}_taken_leaves", "components": {"rules.Press": {
             "start": taken, "action": "to_voyage", "delay": OBS_TAKEN + 80, "ticks": 2}}},
-        entity("to_voyage", 0, 0, {"scene_switch.GoToScene": {
+        entity("to_voyage", 0, 0, {"tag.Tag": {"tag": "to_voyage"}, "scene_switch.GoToScene": {
             "scene": "voyage", "use_action": True, "action": "to_voyage"}}),
+        *ends_the_game(),
         *dark_out(f"{code}_dark_out", taken, OBS_TAKEN + 80),
         cover(f"{code}_flash", 0, tuple(min(255, c + 90) for c in tint)),
         entity(f"{colour}_name", SCREEN_W / 2, SCREEN_H / 2 - 60, {
@@ -10711,12 +10726,184 @@ def structure_tags():
     """The tags of the structures' entities (and of their doors in space)."""
     made = []
     for scene in (forge(), temple(), frozen_city(), impossible(), web(), structure_doors(),
-                  observatory()):
+                  observatory(), ending()):
         for item in scene:
             tag = item["components"].get("tag.Tag", {}).get("tag")
             if tag is not None and tag not in made:
                 made.append(tag)
     return made
+
+
+# --- The end (fiches, "Structure finale", Fin) ----------------------------------------------------
+# The fragments leave his hands and fuse with his body; the black of space fills with colours,
+# nebulae everywhere instead of the void; then the camera goes back and back, until it comes into
+# the heart of the character: he has become the universe. (Played once all the colours are his;
+# until the final structure is made, the Pink's structure leads to it.)
+END_ORBIT = 260      # the fragments turn around him until this tick ...
+END_FUSE = 420       # ... and are in him at this one: a flash
+END_BACK = (640, 1500)  # the camera goes back between these ticks
+END_HEART = 1380     # the giant he has become shows from this tick
+END_TICKS = 2100     # then the title
+END_ZOOMS = [(0, ZOOM), (END_BACK[0], ZOOM), (900, ZOOM * 0.35), (1200, ZOOM * 0.08),
+             (END_BACK[1], ZOOM * 0.012)]
+END_GIANT = 0.75 / (ZOOM * 0.012) * SCREEN_H / CELL  # his height fills most of the last view
+
+
+def ending():
+    """The end of the game (fiche, "Structure finale", Fin): seven gems turn around him, come into
+    him one after the other's light, a flash; nebulae of every colour fill the black, stars are
+    born; the camera goes back and back; far out, the universe is in the heart of a giant: him.
+    Then its name, and the title."""
+    float_first, float_count = hero_frames("fall")
+    hero_light = hero_entity(0, 0)["components"]["light2d.Light"]
+    made = [
+        entity("camera", 0, 0, {"tag.Tag": {"tag": "camera"},
+                                "camera2d.Camera": {"zoom": ZOOM},
+                                "light2d.Ambient": {"red": 120, "green": 120, "blue": 130},
+                                "postfx.Effects": {"bloom": 0.9, "vignette": 0.5,
+                                                   "vignette_size": 0.4, "grain": 0.04}}),
+        track("end_goes_back", "camera", "camera2d.Camera.zoom", END_ZOOMS),
+        entity("void", 0, 0, {"tag.Tag": {"tag": "void"}, "sprite2d.Sprite": {
+            "atlas": "plain", "width": SCREEN_W * 2, "height": SCREEN_H * 2, "layer": -120,
+            "unlit": True, "red": 0, "green": 0, "blue": 0},
+            "sprite2d.Parallax": {"x": 0, "y": 0}, "transform2d.Scale": {"factor": 1}}),
+        track("void_covers", "void", "transform2d.Scale.factor",
+              [(tick, round(1 / zoom, 4)) for tick, zoom in END_ZOOMS]),
+        # Him, floating in the dark, his own light about him.
+        entity("end_hero", 0, 0, {"tag.Tag": {"tag": "end_hero"}, "sprite2d.Sprite": {
+            "atlas": "hero", "frame": float_first, "width": CELL, "height": CELL, "layer": 45,
+            "unlit": True}, "sprite2d.SpriteAnimation": {
+                "first_frame": float_first, "frame_count": float_count, "ticks_per_frame": 4,
+                "looping": True},
+            "light2d.Light": dict(hero_light)}),
+        entity("end_core", 0, -18, {"tag.Tag": {"tag": "end_core"},
+                                    "transform2d.Rotation": {}}),
+        spin("end_core_turns", "end_core", 240),
+        # His glow, the colours in him after the fusion.
+        entity("end_glow", 0, -18, {"tag.Tag": {"tag": "end_glow"}, "sprite2d.Sprite": {
+            "atlas": "glow", "width": 0, "height": 0, "layer": 46, "additive": True,
+            "unlit": True, "alpha": 230, "red": 255, "green": 240, "blue": 250}}),
+        track("end_glow_grows", "end_glow", "sprite2d.Sprite.width",
+              [(END_FUSE - 20, 0), (END_FUSE, 900), (END_FUSE + 200, 260)]),
+        track("end_glow_grows_high", "end_glow", "sprite2d.Sprite.height",
+              [(END_FUSE - 20, 0), (END_FUSE, 900), (END_FUSE + 200, 260)]),
+        cover("end_flash", 0, (255, 250, 252)),
+        track("end_flash_shows", "end_flash", "sprite2d.Sprite.alpha",
+              [(END_FUSE - 10, 0), (END_FUSE + 4, 255), (END_FUSE + 150, 0)]),
+        cover("end_dark", 255, (0, 0, 0)),
+        track("end_dark_in", "end_dark", "sprite2d.Sprite.alpha",
+              [(0, 255), (20, 255), (90, 0), (END_TICKS - 140, 0), (END_TICKS - 40, 255)]),
+    ]
+    # The seven fragments turn around him, then come into him.
+    count = len(FRAGMENT_COLOURS)
+    for index, (name, colour) in enumerate(FRAGMENT_COLOURS):
+        gem = f"end_gem_{name}"
+        angle = 2 * math.pi * index / count
+        dx, dy = round(170 * math.cos(angle), 2), round(170 * math.sin(angle), 2)
+        come = END_ORBIT + index * (END_FUSE - END_ORBIT) // count
+        made += [
+            entity(gem, dx, dy, {"tag.Tag": {"tag": gem}, "sprite2d.Sprite": {
+                "atlas": "gem", "width": 52, "height": 52, "layer": 47, "unlit": True,
+                "red": min(255, colour[0] + 40), "green": min(255, colour[1] + 40),
+                "blue": min(255, colour[2] + 40)},
+                "follow2d.Follow": {"target": "end_core", "stiffness": 1, "turned": True,
+                                    "offset_x": dx, "offset_y": dy},
+                "light2d.Light": {"radius": 140, "red": colour[0], "green": colour[1],
+                                  "blue": colour[2], "intensity": 0.8},
+                "particles2d.Emitter": {
+                    "rate": 14, "lifetime": 1.0, "speed": 14, "speed_spread": 10,
+                    "spread": 360, "size": 4, "end_size": 1, "red": colour[0],
+                    "green": colour[1], "blue": colour[2], "alpha": 220, "fade": True,
+                    "additive": True, "unlit": True, "layer": 46, "area_width": 30,
+                    "area_height": 30, "max": 30}}),
+            track(f"{gem}_in_x", gem, "follow2d.Follow.offset_x",
+                  [(0, dx), (come - 60, dx), (come, 0)]),
+            track(f"{gem}_in_y", gem, "follow2d.Follow.offset_y",
+                  [(0, dy), (come - 60, dy), (come, 0)]),
+            track(f"{gem}_goes", gem, "sprite2d.Sprite.width", [(come - 10, 52), (come, 0)]),
+            track(f"{gem}_goes_high", gem, "sprite2d.Sprite.height",
+                  [(come - 10, 52), (come, 0)]),
+            track(f"{gem}_quiet", gem, "particles2d.Emitter.rate", [(come - 1, 14), (come, 0)],
+                  smooth=False)]
+    # The black fills with colours: nebulae, gas, stars, and stars being born, on the screen.
+    for name, atlas, layer, additive, alpha in (
+            ("end_gas", "gas_colour", -112, False, 255),
+            ("end_nebula", "veil_colour", -104, False, 230),
+            ("end_stars_3", "stars_3", -109, True, 255), ("end_stars_2", "stars_2", -108, True, 255),
+            ("end_stars_1", "stars_1", -107, True, 255)):
+        sprite = {"atlas": atlas, "width": SCREEN_W * SKY_MARGIN, "height": SCREEN_H * SKY_MARGIN,
+                  "layer": layer, "alpha": 0, "unlit": True}
+        if additive:
+            sprite["additive"] = True
+        made += [entity(name, 0, 0, {"tag.Tag": {"tag": name}, "sprite2d.Sprite": sprite,
+                                     "sprite2d.Parallax": {"x": 0, "y": 0},
+                                     "transform2d.Scale": {"factor": 1}}),
+                 track(f"{name}_covers", name, "transform2d.Scale.factor",
+                       [(tick, round(1 / zoom, 4)) for tick, zoom in END_ZOOMS]),
+                 track(f"{name}_comes", name, "sprite2d.Sprite.alpha",
+                       [(END_FUSE, 0), (END_FUSE + 240, alpha)])]
+    made += [
+        entity("end_births", 0, 0, {"tag.Tag": {"tag": "end_births"}, "particles2d.Emitter": {
+            "rate": 0, "lifetime": 3.0, "lifetime_spread": 1.2, "speed": 0, "size": 5,
+            "end_size": 2, "red": 240, "green": 244, "blue": 255, "alpha": 255, "fade": True,
+            "additive": True, "unlit": True, "layer": -100,
+            "area_width": SCREEN_W, "area_height": SCREEN_H, "max": 300}}),
+        # (As wide as the screen, and its stars as big, however far the camera goes.)
+        *[track(f"end_births_{field}", "end_births", f"particles2d.Emitter.{field}",
+                [(tick, round(base * ZOOM / zoom, 2)) for tick, zoom in END_ZOOMS])
+          for field, base in (("area_width", SCREEN_W / ZOOM), ("area_height", SCREEN_H / ZOOM),
+                              ("size", 5), ("end_size", 2))],
+        track("end_births_come", "end_births", "particles2d.Emitter.rate",
+              [(END_FUSE, 0), (END_FUSE + 60, 90), (END_HEART, 90), (END_TICKS - 200, 20)]),
+        # Far out, the giant: him, the universe in his heart.
+        entity("end_giant", 0, round(18 * END_GIANT * CELL / CELL, 1), {
+            "tag.Tag": {"tag": "end_giant"}, "sprite2d.Sprite": {
+                "atlas": "hero", "frame": float_first, "width": CELL * END_GIANT,
+                "height": CELL * END_GIANT, "layer": -101, "unlit": True, "alpha": 0,
+                "red": 150, "green": 150, "blue": 175}}),
+        track("end_giant_shows", "end_giant", "sprite2d.Sprite.alpha",
+              [(END_HEART, 0), (END_HEART + 200, 210)]),
+        entity("end_heart", 0, 0, {"tag.Tag": {"tag": "end_heart"}, "sprite2d.Sprite": {
+            "atlas": "glow", "width": 0, "height": 0, "layer": -100, "additive": True,
+            "unlit": True, "alpha": 255, "red": 255, "green": 225, "blue": 240}}),
+        track("end_heart_beats", "end_heart", "sprite2d.Sprite.width",
+              [(END_HEART, 0), (END_HEART + 200, CELL * END_GIANT * 0.22),
+               (END_HEART + 260, CELL * END_GIANT * 0.3),
+               (END_HEART + 320, CELL * END_GIANT * 0.22)]),
+        track("end_heart_beats_high", "end_heart", "sprite2d.Sprite.height",
+              [(END_HEART, 0), (END_HEART + 200, CELL * END_GIANT * 0.22),
+               (END_HEART + 260, CELL * END_GIANT * 0.3),
+               (END_HEART + 320, CELL * END_GIANT * 0.22)]),
+        # Its name, and what he has become.
+        entity("end_title", SCREEN_W / 2, SCREEN_H / 2 - 40, {
+            "tag.Tag": {"tag": "end_title"},
+            "text2d.Text": {"string": "menu.title", "font": "font", "size": 92, "spacing": 10,
+                            "pivot_x": 0.5, "pivot_y": 0.5, "screen": True, "alpha": 0}}),
+        entity("end_line", SCREEN_W / 2, SCREEN_H / 2 + 50, {
+            "tag.Tag": {"tag": "end_line"},
+            "text2d.Text": {"string": "ending.line", "font": "font", "size": 32,
+                            "pivot_x": 0.5, "pivot_y": 0.5, "screen": True, "alpha": 0}}),
+        track("end_title_shows", "end_title", "text2d.Text.alpha",
+              [(END_HEART + 260, 0), (END_HEART + 340, 255), (END_TICKS - 150, 255),
+               (END_TICKS - 60, 0)]),
+        track("end_line_shows", "end_line", "text2d.Text.alpha",
+              [(END_HEART + 320, 0), (END_HEART + 400, 230), (END_TICKS - 150, 230),
+               (END_TICKS - 60, 0)]),
+        entity("end_to_title", 0, 0, {"scene_switch.GoToScene": {
+            "scene": "title", "after_ticks": END_TICKS, "fresh": True}}),
+    ]
+    return made
+
+
+def ends_the_game():
+    """Once all the colours are his, leaving the structure of the last one goes to the end."""
+    every = power_bits(*POWERS[:9])
+    return [raw_watch("all_colours_watch", FRAGMENTS_TAG, "rules.Number.value", "all_colours",
+                      low=every, once=True),
+            on("all_colours_end", "all_colours", "to_voyage", "scene_switch.GoToScene.scene",
+               # (The index of the scene in the manifest; not known yet while the tags are
+               # gathered, which needs none.)
+               SCENE_NAMES.index("ending") if "SCENE_NAMES" in globals() else 0)]
 
 
 LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
@@ -10926,7 +11113,7 @@ TAGS = ["front", "black_gathers", "white_gathers", "harvest_gathers", "walk_gath
         "keeper", "title_load_game", "title_load_game_label", "options", "controls",
         "resume_cover", "skip_cover", *[f"setting_{key}" for key, *_ in OPTIONS], "music", "ambience",
         *[f"{tag}_hums" for tag in BLACK_HOLES], "jump_hole_hums", "space_music"]
-TAGS += ["green", "green_bubble"]
+TAGS += ["green", "green_bubble", "black_hole_shadow"]
 TAGS += ["blue", "blue_bubble", "observatory", "blue_guide", SPACE_FIELD_TAG, "planet_t",
          "planet_near_t", "orbit_zone", "planet_left_watch", "first_planet", "air",
          "planet_ground", "ground", "ground_back", "planet_things", "planet_buried", "planet_buried_deep",
@@ -10976,7 +11163,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -11900,12 +12087,13 @@ def burns(biome):
 ACTIONS += [name for name in structure_actions() if name not in ACTIONS]
 TAGS += [name for name in structure_tags() if name not in TAGS]
 ACTIONS += [name for name in FUSION_ACTIONS if name not in ACTIONS]
+ACTIONS += ["all_colours"]
 TAGS += [name for name in fusion_tags() if name not in TAGS]
 
 PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
                  [f"turn_{biome}{suffix}" for biome in BIOMES for suffix in ("", "_left")])
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
-                "observatory_heart", "observatory_far", "world_seed", "world_seed_far"] +
+                "observatory_heart", "observatory_far", "world_seed", "world_seed_far", "ending"] +
                PLANET_SCENES +
                ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green", "sandbox_red", "sandbox_yellow", "sandbox_orange", "sandbox_violet", "sandbox_pink"] +
                [name for _, _, scene, _ in STRUCTURES for name in (scene, f"{scene}_far")])
@@ -11981,6 +12169,7 @@ def write_prefabs():
 # The words of the menus, in French then in English (the tutorial's are TEXTS and TEXTS_EN).
 MENU_WORDS = {
     "menu.title": ("COMPLETE UNIVERSE", "COMPLETE UNIVERSE"),
+    "ending.line": ("Il est devenu l'univers.", "He has become the universe."),
     "menu.continue": ("Continuer", "Continue"),
     "menu.new_game": ("Nouvelle partie", "New game"),
     "menu.options": ("Options", "Options"),
@@ -12352,6 +12541,7 @@ def write_scenes():
         write_scene(f"turn_{biome}_left", planet_scene(biome, landing=False, side=-1))
     write_scene("arrival", tutorial(arrival=True) + fragments_holder() + dev_jumps())
     write_scene("opening", opening())
+    write_scene("ending", ending())
     write_scene("title", title())
 
 

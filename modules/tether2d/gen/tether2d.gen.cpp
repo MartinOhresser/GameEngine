@@ -188,6 +188,8 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.made = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "was_on") {
             component.was_on = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "shields") {
+            component.shields = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -219,6 +221,9 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "was_on") {
         return ::ge::app::Scalar{static_cast<bool>(component->was_on)};
+    }
+    if (field == "shields") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->shields)};
     }
     return std::nullopt;
 }
@@ -258,10 +263,14 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->was_on = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "shields") {
+        component->shields = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 7> component_1_fields{{{"tether", "u32", "tag", false}, {"layers", "u32", "layer", true}, {"reach", "f32", "", false}, {"picked", "u32", "", false}, {"first", "u64", "", false}, {"made", "u32", "", false}, {"was_on", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 8> component_1_fields{{{"tether", "u32", "tag", false}, {"layers", "u32", "layer", true}, {"reach", "f32", "", false}, {"picked", "u32", "", false}, {"first", "u64", "", false}, {"made", "u32", "", false}, {"was_on", "bool", "", false}, {"shields", "u32", "layer", true}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Tether", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Linker", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
 

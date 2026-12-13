@@ -90,3 +90,26 @@ TEST_CASE("area_effect: a Disabled zone does nothing; a negative rate lowers dow
     scene.app.run_frames(20);
     CHECK(scene.scale(inside) == 0.5F);
 }
+
+TEST_CASE("area_effect: a shield keeps what it holds from a zone outside it, not from one inside") {
+    Scene scene;
+    scene.app.world().get<area_effect::AreaEffect>(scene.zone)->shields = 1U << 3U;
+    const Entity kept = scene.thing(80.0F, 1U << 1U);
+    const Entity bare = scene.thing(-80.0F, 1U << 1U);
+    // A bubble around the first thing, not around the zone's middle.
+    const Entity bubble = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(bubble, transform2d::Position{80.0F, 0.0F}));
+    collision2d::Shape disc;
+    disc.on = true;
+    disc.round = true;
+    disc.radius = 30.0F;
+    disc.layer = 1U << 3U;
+    CHECK(scene.app.world().insert(bubble, disc));
+    scene.app.run_frames(5);
+    CHECK(scene.scale(kept) == 1.0F);
+    CHECK(scene.scale(bare) > 1.4F);
+    // The bubble around the zone's middle too: what it holds is the zone's own.
+    scene.app.world().get<collision2d::Shape>(bubble)->radius = 200.0F;
+    scene.app.run_frames(5);
+    CHECK(scene.scale(kept) > 1.4F);
+}

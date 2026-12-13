@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "AreaEffect",
-      "description": "While the entity is not transform2d.Disabled (and its rate is not 0: a Bind may set it while a power is used), every entity whose middle is in the width by height box centred on its Position, and whose collision2d.Collider has a layer of layers, has its number field (written \"module.Component.field\", as for a Bind) changed by rate a second (a negative rate lowers it), kept between min and max (a number already past them is left alone on that side). touched is how many it changed on the last tick (a sound, a glow that shows it works).",
+      "description": "While the entity is not transform2d.Disabled (and its rate is not 0: a Bind may set it while a power is used), every entity whose middle is in the width by height box centred on its Position, and whose collision2d.Collider has a layer of layers, has its number field (written \"module.Component.field\", as for a Bind) changed by rate a second (a negative rate lowers it), kept between min and max (a number already past them is left alone on that side). touched is how many it changed on the last tick (a sound, a glow that shows it works). With shields (layers of collision2d.Shape discs: see collision2d/shields.hpp), what is inside such a disc that does not hold the zone's middle too is left alone: a bubble keeps out what comes from outside it.",
       "replicable": true,
       "fields": [
         { "name": "width", "type": "f32", "default": 100 },
@@ -18,6 +18,7 @@
         { "name": "rate", "type": "f32", "default": 1 },
         { "name": "min", "type": "f32", "default": 0 },
         { "name": "max", "type": "f32", "default": 1 },
+        { "name": "shields", "type": "u32", "default": 0, "ref_set": "layer" },
         { "name": "touched", "type": "u32", "default": 0 }
       ]
     }
