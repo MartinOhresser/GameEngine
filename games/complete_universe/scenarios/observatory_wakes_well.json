@@ -1,0 +1,17 @@
+// The three shards found, the Observatory wakes (Martin, 17 December 2026: he was stuck at the
+// foot of its well): long after the last perception, the reflections of the well of the
+// reflections stay, solid and lit; those of the hall of the platforms are gone.
+{
+  "schema_version": 1,
+  "name": "observatory_wakes_well",
+  "scene": "observatory_heart",
+  "ticks": 600,
+  "expect": [
+    "sight.transform2d.Position.x < 0",
+    "phantom_5.collision2d.Collider.solid == true",
+    "phantom_10.collision2d.Collider.solid == true",
+    "phantom_10.sprite2d.Sprite.alpha > 200",
+    "phantom_0.collision2d.Collider.solid == false",
+    "phantom_0.sprite2d.Sprite.alpha < 10",
+  ],
+}

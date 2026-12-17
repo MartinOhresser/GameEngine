@@ -17,6 +17,9 @@ namespace ge::platform {
 /// the pointer's position in pixels of the game (not clamped to [-1, 1]). "touch:down", "touch:x"
 /// and "touch:y" are the first finger, "touch:down2" and so on the next ones. Kinds: `key`,
 /// `mouse`, `touch`; `pad` is reserved for a later backend and already accepted in files.
+/// In an input file, a source may also be a chord: sources joined by '+'
+/// ("key:left_ctrl+key:f1"), which drives its action with the value of its last part while all
+/// the others are held; that last part alone then drives nothing (Ctrl+F1 is not F1 too).
 struct RawEvent {
     std::string source;
     float value = 0.0F;
@@ -59,11 +62,12 @@ private:
     std::vector<Binding> bindings_;
 };
 
-/// Whether `source` has the "kind:name" form with a known kind.
+/// Whether `source` has the "kind:name" form with a known kind, or is a chord of such sources
+/// joined by '+' (none of them a pointer's position).
 [[nodiscard]] bool is_valid_source(std::string_view source);
 
 /// Whether a player may choose `source` as the key of a control in an options menu: a key or a
-/// button of the mouse; not where the pointer is, nor a finger or a pad.
+/// button of the mouse; not where the pointer is, nor a finger, a pad or a chord.
 [[nodiscard]] bool is_choosable_source(std::string_view source);
 
 /// `base` with the keys the player chose (`app::Settings`, "input." + `app::control_name`): for
