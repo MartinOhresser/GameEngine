@@ -1435,8 +1435,8 @@
           "onto": "planet_near_t",
           "low": 0,
           "high": 2,
-          "out_low": 40,
-          "out_high": 42,
+          "out_low": 46,
+          "out_high": 48,
           "power": 1
         }
       }

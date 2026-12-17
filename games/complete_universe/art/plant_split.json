@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "plant_split",
+  "image": "plant_split.png",
+  "cell_width": 220,
+  "cell_height": 660,
+  "filter": "linear"
+}

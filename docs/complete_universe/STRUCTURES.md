@@ -44,27 +44,27 @@ Le Bleu prêté ne cherche plus les éclats : il trahirait la réponse des épre
 
 ## La Graine-monde (Vert)
 
-L'intérieur d'une graine géante : du bois, des racines, de la sève qui luit. Pouvoirs prêtés :
+L'intérieur d'une graine géante : du bois, des racines, de la sève qui luit. Pouvoirs prêtés, sans coût :
 
 - le Vert, dans la main droite ;
 - l'anti-biomasse (Noir + Vert) ;
 - la bulle-source (Blanc + Vert).
 
-Le Bleu, déjà à lui, sert aussi. Tout ce qui pousse est du végétal **dessiné** : lianes, branches, racines et ronces, en images de croissance générées, dont la forme solide suit la pousse. Il n'y a plus de barres.
+Le Bleu, déjà à lui, sert aussi ; la vue panoramique y est offerte. Tout ce qui pousse est du végétal **dessiné** : branches, liane, ronces, racines, arbre, en feuilles de croissance générées (12 images, de la pousse à la plante faite). La forme solide de chaque plante suit sa pousse. Il n'y a plus de barres.
 
 | Salle | Ce qu'il faut faire | Pouvoir | Ce qu'on y gagne |
 | --- | --- | --- | --- |
 | 1. La chute dans la graine | Tomber entre les racines ; un bourgeon au bord d'un gouffre | Vert seul | Le geste de faire pousser |
-| 2. La branche-pont | Faire pousser une branche par-dessus le gouffre : elle s'étire, se ramifie, puis porte le joueur | Vert seul | |
-| 3. La liane du mur | Un mur trop haut : une liane qui pousse le long du mur sort des feuilles en marches | Vert seul | |
-| 4. Les ronces | Des ronces vivantes barrent le passage et couvrent un pont de cristal fragile. Le trou noir arracherait le pont avec elles. Seule l'anti-biomasse les fait sécher sans rien abîmer dessous. | **Noir + Vert** | |
-| 5. La graine hors d'atteinte | Une graine de l'autre côté d'une paroi de verre, trop loin pour la zone du Vert. On porte la bulle-source jusqu'à elle à travers une fente ; elle pousse en racine qui ouvre la paroi. | **Blanc + Vert** | |
-| 6. Le labyrinthe de racines | Un dédale sombre de racines. Le Bleu, avec le Vert dans l'autre main, montre où est la sève (la graine qui ouvre la sortie) ; la vue panoramique aide à voir le dédale. | **Bleu + Vert** (pouvoir d'avant) | |
-| 7. Le cœur | Faire pousser l'arbre-monde lui-même : il soulève le joueur jusqu'au fragment | Vert | Le fragment |
+| 2. La branche-pont | Tenir le Vert sur le bourgeon : une branche s'étire par-dessus le gouffre, se ramifie, se couvre de feuilles ; on marche dessus | Vert seul | |
+| 3. La pente de la liane | Un mur de 500 unités : une liane grimpe la pente en ouvrant six larges feuilles, chacune une marche (un saut chargé) | Vert seul | |
+| 4. La racine de sève | Une racine pendue au plafond nourrit une branche, au-delà des ronces, par-dessus le second gouffre. Le Vert la fait gonfler, mais la sève se retire dès qu'on la lâche. Une bulle-source posée dessus la garde pleine. | **Blanc + Vert** | |
+| 5. Les ronces | Des ronces barrent le couloir. Le Vert les ferait pousser ; le trou noir ne les touche pas (c'est du vivant, pas de la matière) ; seule l'anti-biomasse les fane. On passe, puis on franchit le gouffre sur la branche que la source tient. | **Noir + Vert** | |
+| 6. Le noir des racines | Une galerie sombre, quatre graines pareilles, trois sèches. Le Bleu (main gauche) montre celle qui vit. Grandie, sa racine descend dans la roche et fend le mur de la galerie du bas, où l'on se laisse tomber par un puits. | **Bleu**, pouvoir d'avant, puis Vert | |
+| 7. Le cœur | Faire pousser l'arbre-monde sous ses pieds : sa couronne le soulève jusqu'au fragment | Vert | Le fragment |
 
-**Moteur** : les images de croissance sont générées par `make_assets.py` (une plante par étape de pousse), et la forme solide suit la pousse (`bind`). Il n'y a pas de nouveau module, sauf si les images ne suffisent pas.
+**Moteur** : rien de nouveau. Les images de croissance sont générées par `make_assets.py` (`plant_branch`, `plant_vine`, `plant_briar`, `plant_root`, `plant_split`, `plant_tree`). Chaque plante porte sa pousse (`rules.Number`, 0 à 11) sur la couche de collision `plant`. Le Vert, la bulle et l'anti-biomasse la changent (`area_effect`). L'image suit la pousse (`sprite2d.FrameBind`), le solide aussi (`bind`).
 
 ## Ordre de travail
 
 1. L'Observatoire : fait (`rules.Sequence`, le nouveau plan, les salles 3 à 6, les scénarios).
-2. La Graine-monde : les images de croissance, les salles, les scénarios, puis une PR.
+2. La Graine-monde : faite (les plantes dessinées, les salles 2 à 7, six scénarios).

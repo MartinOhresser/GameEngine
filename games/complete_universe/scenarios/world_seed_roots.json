@@ -1,0 +1,145 @@
+// The dark of the roots (World-Seed): dry seeds along the way, all alike; the Blue lent (left
+// hand) points at the one that lives. He jumps the shaft, makes it grow with the Green: its
+// root goes down through the rock and splits the wall that shuts the lower way. He drops
+// down the shaft and walks through, to the heart.
+{
+  "schema_version": 1,
+  "name": "world_seed_roots",
+  "scene": "world_seed_roots",
+  "ticks": 1100,
+  "inputs": [
+    {
+      "tick": 40,
+      "action": "change",
+      "value": 1
+    },
+    {
+      "tick": 42,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 43,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 45,
+      "action": "change",
+      "value": 0
+    },
+    {
+      "tick": 60,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 62,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 70,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 88,
+      "action": "jump",
+      "value": 1
+    },
+    {
+      "tick": 108,
+      "action": "jump",
+      "value": 0
+    },
+    {
+      "tick": 290,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 310,
+      "action": "pointer_x",
+      "value": 1035
+    },
+    {
+      "tick": 310,
+      "action": "pointer_y",
+      "value": 582
+    },
+    {
+      "tick": 320,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 410,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 430,
+      "action": "move_x",
+      "value": -1
+    },
+    {
+      "tick": 620,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 680,
+      "action": "move_x",
+      "value": 1
+    }
+  ],
+  "expect": [
+    {
+      "at": 50,
+      "check": "hand_left.loadout.Slot.item == 2"
+    },
+    {
+      "at": 100,
+      "check": "blue_sense.loadout.Ability.active == true"
+    },
+    {
+      "at": 100,
+      "check": "blue_needle.follow2d.Follow.angle > -10"
+    },
+    {
+      "at": 100,
+      "check": "blue_needle.follow2d.Follow.angle < 10"
+    },
+    {
+      "at": 300,
+      "check": "hero.transform2d.Position.x > 5300"
+    },
+    {
+      "at": 300,
+      "check": "hero.transform2d.Position.y < 680"
+    },
+    {
+      "at": 300,
+      "check": "ws_wall.collision2d.Collider.solid == true"
+    },
+    {
+      "at": 300,
+      "check": "seed_0_look.sprite2d.Sprite.frame == 0"
+    },
+    {
+      "at": 415,
+      "check": "seed_0_look.sprite2d.Sprite.frame == 11"
+    },
+    {
+      "at": 415,
+      "check": "ws_wall.collision2d.Collider.solid == false"
+    },
+    {
+      "at": 670,
+      "check": "hero.transform2d.Position.y > 1200"
+    },
+    "hero.transform2d.Position.x > 5900",
+    "hero.transform2d.Position.y > 1200"
+  ]
+}

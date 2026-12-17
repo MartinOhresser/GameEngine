@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "plant_briar",
+  "image": "plant_briar.png",
+  "cell_width": 240,
+  "cell_height": 280,
+  "filter": "linear"
+}

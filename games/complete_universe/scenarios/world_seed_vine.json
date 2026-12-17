@@ -1,0 +1,130 @@
+// The slope of the vine (World-Seed): the Green lent, held on its foot, makes a vine climb the
+// slope; its broad leaves open one after the other, each a step; he climbs them, a charged
+// jump each, up to the corridor of the briars.
+{
+  "schema_version": 1,
+  "name": "world_seed_vine",
+  "scene": "world_seed_vine",
+  "ticks": 600,
+  "inputs": [
+    {
+      "tick": 60,
+      "action": "pointer_x",
+      "value": 1245
+    },
+    {
+      "tick": 60,
+      "action": "pointer_y",
+      "value": 585
+    },
+    {
+      "tick": 70,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 160,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 170,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 215,
+      "action": "jump",
+      "value": 1
+    },
+    {
+      "tick": 237,
+      "action": "jump",
+      "value": 0
+    },
+    {
+      "tick": 265,
+      "action": "jump",
+      "value": 1
+    },
+    {
+      "tick": 287,
+      "action": "jump",
+      "value": 0
+    },
+    {
+      "tick": 315,
+      "action": "jump",
+      "value": 1
+    },
+    {
+      "tick": 337,
+      "action": "jump",
+      "value": 0
+    },
+    {
+      "tick": 365,
+      "action": "jump",
+      "value": 1
+    },
+    {
+      "tick": 387,
+      "action": "jump",
+      "value": 0
+    },
+    {
+      "tick": 415,
+      "action": "jump",
+      "value": 1
+    },
+    {
+      "tick": 437,
+      "action": "jump",
+      "value": 0
+    },
+    {
+      "tick": 465,
+      "action": "jump",
+      "value": 1
+    },
+    {
+      "tick": 487,
+      "action": "jump",
+      "value": 0
+    },
+    {
+      "tick": 515,
+      "action": "jump",
+      "value": 1
+    },
+    {
+      "tick": 537,
+      "action": "jump",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 65,
+      "check": "vine_step_0.collision2d.Collider.solid == false"
+    },
+    {
+      "at": 65,
+      "check": "vine_0_look.sprite2d.Sprite.frame == 0"
+    },
+    {
+      "at": 165,
+      "check": "vine_step_5.collision2d.Collider.solid == true"
+    },
+    {
+      "at": 165,
+      "check": "vine_0_look.sprite2d.Sprite.frame == 11"
+    },
+    {
+      "at": 305,
+      "check": "hero.transform2d.Position.y < 1080"
+    },
+    "hero.transform2d.Position.x > 2950",
+    "hero.transform2d.Position.y < 680"
+  ]
+}

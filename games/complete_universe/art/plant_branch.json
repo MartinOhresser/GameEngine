@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "plant_branch",
+  "image": "plant_branch.png",
+  "cell_width": 660,
+  "cell_height": 220,
+  "filter": "linear"
+}
