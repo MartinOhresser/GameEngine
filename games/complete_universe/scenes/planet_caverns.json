@@ -1720,6 +1720,20 @@
       }
     },
     {
+      "name": "buried_violet",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_buried",
+          "prefab": "exotic_ore",
+          "weight": 0.8,
+          "room": 20,
+          "field": "terrain2d.Settle.offset_y",
+          "low": 600,
+          "high": 1700
+        }
+      }
+    },
+    {
       "name": "planet_buried_deep",
       "components": {
         "transform2d.Position": {
@@ -1765,6 +1779,20 @@
           "scatter": "planet_buried_deep",
           "prefab": "crystal_buried",
           "weight": 1,
+          "room": 20,
+          "field": "terrain2d.Settle.offset_y",
+          "low": 1700,
+          "high": 2300
+        }
+      }
+    },
+    {
+      "name": "buried_violet_deep",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_buried_deep",
+          "prefab": "exotic_ore",
+          "weight": 0.8,
           "room": 20,
           "field": "terrain2d.Settle.offset_y",
           "low": 1700,
@@ -11940,6 +11968,81 @@
           "target": "loadout.Kit.unlocked",
           "onto": "kit",
           "copy": true
+        }
+      }
+    },
+    {
+      "name": "tier_2_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "fragments",
+          "own": false,
+          "field": "rules.Number.value",
+          "min": 7,
+          "max": 1000000000.0,
+          "action": "tier_2_opens",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "tier_2_offered",
+      "components": {
+        "rules.OnAction": {
+          "action": "tier_2_opens",
+          "source": "kit",
+          "field": "loadout.Kit.offered",
+          "value": 56
+        }
+      }
+    },
+    {
+      "name": "tier_3_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "fragments",
+          "own": false,
+          "field": "rules.Number.value",
+          "min": 63,
+          "max": 1000000000.0,
+          "action": "tier_3_opens",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "tier_3_offered",
+      "components": {
+        "rules.OnAction": {
+          "action": "tier_3_opens",
+          "source": "kit",
+          "field": "loadout.Kit.offered",
+          "value": 248
+        }
+      }
+    },
+    {
+      "name": "tier_4_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "fragments",
+          "own": false,
+          "field": "rules.Number.value",
+          "min": 255,
+          "max": 1000000000.0,
+          "action": "tier_4_opens",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "tier_4_offered",
+      "components": {
+        "rules.OnAction": {
+          "action": "tier_4_opens",
+          "source": "kit",
+          "field": "loadout.Kit.offered",
+          "value": 504
         }
       }
     },

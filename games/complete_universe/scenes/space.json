@@ -7872,6 +7872,62 @@
       }
     },
     {
+      "name": "field_photon_cloud",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "space_field",
+          "prefab": "photon_cloud",
+          "weight": 3,
+          "room": 260,
+          "field": "sprite2d.Sprite.frame",
+          "low": 0,
+          "high": 3
+        }
+      }
+    },
+    {
+      "name": "field_chrono_cloud",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "space_field",
+          "prefab": "chrono_cloud",
+          "weight": 2,
+          "room": 260,
+          "field": "sprite2d.Sprite.frame",
+          "low": 0,
+          "high": 3
+        }
+      }
+    },
+    {
+      "name": "field_unstable_cloud",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "space_field",
+          "prefab": "unstable_cloud",
+          "weight": 1,
+          "room": 260,
+          "field": "sprite2d.Sprite.frame",
+          "low": 0,
+          "high": 3
+        }
+      }
+    },
+    {
+      "name": "field_exotic_cloud",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "space_field",
+          "prefab": "exotic_cloud",
+          "weight": 1,
+          "room": 260,
+          "field": "sprite2d.Sprite.frame",
+          "low": 0,
+          "high": 3
+        }
+      }
+    },
+    {
       "name": "field_planet_far",
       "components": {
         "scatter2d.Choice": {
@@ -9500,15 +9556,95 @@
       }
     },
     {
+      "name": "world_seed_gathered",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "world_seed_gathered"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "green",
+          "target": "rules.Number.value",
+          "low": 99,
+          "high": 100,
+          "out_low": 0,
+          "out_high": 0
+        }
+      }
+    },
+    {
+      "name": "world_seed_tier_open",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "bind.Bind.out_high",
+          "onto": "world_seed_gathered",
+          "low": 6,
+          "high": 7,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "world_seed_call",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "world_seed_call"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "world_seed_gathered",
+          "target": "rules.Number.value",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1
+        }
+      }
+    },
+    {
+      "name": "world_seed_owned",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "bind.Bind.out_high",
+          "onto": "world_seed_call",
+          "mask": 8,
+          "low": 0,
+          "high": 1,
+          "out_low": 1,
+          "out_high": 0
+        }
+      }
+    },
+    {
       "name": "world_seed_shows",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "green",
+          "source": "rules.Number.value",
+          "from": "world_seed_call",
           "target": "sprite2d.Sprite.alpha",
           "onto": "world_seed",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 220,
           "power": 1
@@ -9519,12 +9655,12 @@
       "name": "world_seed_shines",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "green",
+          "source": "rules.Number.value",
+          "from": "world_seed_call",
           "target": "light2d.Light.radius",
           "onto": "world_seed",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 1400,
           "power": 1
@@ -9535,12 +9671,12 @@
       "name": "world_seed_opens",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "green",
+          "source": "rules.Number.value",
+          "from": "world_seed_call",
           "target": "collision2d.Collider.width",
           "onto": "world_seed",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 500,
           "power": 1
@@ -9551,12 +9687,12 @@
       "name": "world_seed_opens_tall",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "green",
+          "source": "rules.Number.value",
+          "from": "world_seed_call",
           "target": "collision2d.Collider.height",
           "onto": "world_seed",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 500,
           "power": 1
@@ -9631,9 +9767,8 @@
         "rules.OnAction": {
           "action": "dev_colours",
           "source": "green",
-          "field": "reserve.Reserve.gained",
-          "value": 100,
-          "add": true
+          "field": "reserve.Reserve.amount",
+          "value": 100
         }
       }
     },
@@ -9723,12 +9858,12 @@
       "name": "forge_door_alpha_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "red",
+          "source": "rules.Number.value",
+          "from": "forge_call",
           "target": "sprite2d.Sprite.alpha",
           "onto": "forge_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 220,
           "power": 1
@@ -9739,12 +9874,12 @@
       "name": "forge_door_radius_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "red",
+          "source": "rules.Number.value",
+          "from": "forge_call",
           "target": "light2d.Light.radius",
           "onto": "forge_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 1400,
           "power": 1
@@ -9755,12 +9890,12 @@
       "name": "forge_door_width_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "red",
+          "source": "rules.Number.value",
+          "from": "forge_call",
           "target": "collision2d.Collider.width",
           "onto": "forge_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 500,
           "power": 1
@@ -9771,12 +9906,12 @@
       "name": "forge_door_height_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "red",
+          "source": "rules.Number.value",
+          "from": "forge_call",
           "target": "collision2d.Collider.height",
           "onto": "forge_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 500,
           "power": 1
@@ -9787,15 +9922,95 @@
       "name": "forge_door_gem_alpha_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "red",
+          "source": "rules.Number.value",
+          "from": "forge_call",
           "target": "sprite2d.Sprite.alpha",
           "onto": "forge_door_gem",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 255,
           "power": 1
+        }
+      }
+    },
+    {
+      "name": "forge_gathered",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "forge_gathered"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "red",
+          "target": "rules.Number.value",
+          "low": 99,
+          "high": 100,
+          "out_low": 0,
+          "out_high": 0
+        }
+      }
+    },
+    {
+      "name": "forge_tier_open",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "bind.Bind.out_high",
+          "onto": "forge_gathered",
+          "low": 6,
+          "high": 7,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "forge_call",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "forge_call"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "forge_gathered",
+          "target": "rules.Number.value",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1
+        }
+      }
+    },
+    {
+      "name": "forge_owned",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "bind.Bind.out_high",
+          "onto": "forge_call",
+          "mask": 16,
+          "low": 0,
+          "high": 1,
+          "out_low": 1,
+          "out_high": 0
         }
       }
     },
@@ -9867,9 +10082,8 @@
         "rules.OnAction": {
           "action": "dev_colours",
           "source": "red",
-          "field": "reserve.Reserve.gained",
-          "value": 100,
-          "add": true
+          "field": "reserve.Reserve.amount",
+          "value": 100
         }
       }
     },
@@ -9959,12 +10173,12 @@
       "name": "temple_door_alpha_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "yellow",
+          "source": "rules.Number.value",
+          "from": "temple_call",
           "target": "sprite2d.Sprite.alpha",
           "onto": "temple_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 220,
           "power": 1
@@ -9975,12 +10189,12 @@
       "name": "temple_door_radius_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "yellow",
+          "source": "rules.Number.value",
+          "from": "temple_call",
           "target": "light2d.Light.radius",
           "onto": "temple_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 1400,
           "power": 1
@@ -9991,12 +10205,12 @@
       "name": "temple_door_width_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "yellow",
+          "source": "rules.Number.value",
+          "from": "temple_call",
           "target": "collision2d.Collider.width",
           "onto": "temple_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 500,
           "power": 1
@@ -10007,12 +10221,12 @@
       "name": "temple_door_height_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "yellow",
+          "source": "rules.Number.value",
+          "from": "temple_call",
           "target": "collision2d.Collider.height",
           "onto": "temple_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 500,
           "power": 1
@@ -10023,15 +10237,95 @@
       "name": "temple_door_gem_alpha_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "yellow",
+          "source": "rules.Number.value",
+          "from": "temple_call",
           "target": "sprite2d.Sprite.alpha",
           "onto": "temple_door_gem",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 255,
           "power": 1
+        }
+      }
+    },
+    {
+      "name": "temple_gathered",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "temple_gathered"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "yellow",
+          "target": "rules.Number.value",
+          "low": 99,
+          "high": 100,
+          "out_low": 0,
+          "out_high": 0
+        }
+      }
+    },
+    {
+      "name": "temple_tier_open",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "bind.Bind.out_high",
+          "onto": "temple_gathered",
+          "low": 6,
+          "high": 7,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "temple_call",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "temple_call"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "temple_gathered",
+          "target": "rules.Number.value",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1
+        }
+      }
+    },
+    {
+      "name": "temple_owned",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "bind.Bind.out_high",
+          "onto": "temple_call",
+          "mask": 32,
+          "low": 0,
+          "high": 1,
+          "out_low": 1,
+          "out_high": 0
         }
       }
     },
@@ -10103,9 +10397,8 @@
         "rules.OnAction": {
           "action": "dev_colours",
           "source": "yellow",
-          "field": "reserve.Reserve.gained",
-          "value": 100,
-          "add": true
+          "field": "reserve.Reserve.amount",
+          "value": 100
         }
       }
     },
@@ -10195,12 +10488,12 @@
       "name": "city_door_alpha_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "orange",
+          "source": "rules.Number.value",
+          "from": "city_call",
           "target": "sprite2d.Sprite.alpha",
           "onto": "city_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 220,
           "power": 1
@@ -10211,12 +10504,12 @@
       "name": "city_door_radius_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "orange",
+          "source": "rules.Number.value",
+          "from": "city_call",
           "target": "light2d.Light.radius",
           "onto": "city_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 1400,
           "power": 1
@@ -10227,12 +10520,12 @@
       "name": "city_door_width_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "orange",
+          "source": "rules.Number.value",
+          "from": "city_call",
           "target": "collision2d.Collider.width",
           "onto": "city_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 500,
           "power": 1
@@ -10243,12 +10536,12 @@
       "name": "city_door_height_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "orange",
+          "source": "rules.Number.value",
+          "from": "city_call",
           "target": "collision2d.Collider.height",
           "onto": "city_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 500,
           "power": 1
@@ -10259,15 +10552,95 @@
       "name": "city_door_gem_alpha_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "orange",
+          "source": "rules.Number.value",
+          "from": "city_call",
           "target": "sprite2d.Sprite.alpha",
           "onto": "city_door_gem",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 255,
           "power": 1
+        }
+      }
+    },
+    {
+      "name": "city_gathered",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "city_gathered"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "orange",
+          "target": "rules.Number.value",
+          "low": 99,
+          "high": 100,
+          "out_low": 0,
+          "out_high": 0
+        }
+      }
+    },
+    {
+      "name": "city_tier_open",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "bind.Bind.out_high",
+          "onto": "city_gathered",
+          "low": 62,
+          "high": 63,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "city_call",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "city_call"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "city_gathered",
+          "target": "rules.Number.value",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1
+        }
+      }
+    },
+    {
+      "name": "city_owned",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "bind.Bind.out_high",
+          "onto": "city_call",
+          "mask": 64,
+          "low": 0,
+          "high": 1,
+          "out_low": 1,
+          "out_high": 0
         }
       }
     },
@@ -10339,9 +10712,8 @@
         "rules.OnAction": {
           "action": "dev_colours",
           "source": "orange",
-          "field": "reserve.Reserve.gained",
-          "value": 100,
-          "add": true
+          "field": "reserve.Reserve.amount",
+          "value": 100
         }
       }
     },
@@ -10431,12 +10803,12 @@
       "name": "impossible_door_alpha_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "violet",
+          "source": "rules.Number.value",
+          "from": "impossible_call",
           "target": "sprite2d.Sprite.alpha",
           "onto": "impossible_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 220,
           "power": 1
@@ -10447,12 +10819,12 @@
       "name": "impossible_door_radius_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "violet",
+          "source": "rules.Number.value",
+          "from": "impossible_call",
           "target": "light2d.Light.radius",
           "onto": "impossible_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 1400,
           "power": 1
@@ -10463,12 +10835,12 @@
       "name": "impossible_door_width_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "violet",
+          "source": "rules.Number.value",
+          "from": "impossible_call",
           "target": "collision2d.Collider.width",
           "onto": "impossible_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 500,
           "power": 1
@@ -10479,12 +10851,12 @@
       "name": "impossible_door_height_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "violet",
+          "source": "rules.Number.value",
+          "from": "impossible_call",
           "target": "collision2d.Collider.height",
           "onto": "impossible_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 500,
           "power": 1
@@ -10495,15 +10867,95 @@
       "name": "impossible_door_gem_alpha_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "violet",
+          "source": "rules.Number.value",
+          "from": "impossible_call",
           "target": "sprite2d.Sprite.alpha",
           "onto": "impossible_door_gem",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 255,
           "power": 1
+        }
+      }
+    },
+    {
+      "name": "impossible_gathered",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "impossible_gathered"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "violet",
+          "target": "rules.Number.value",
+          "low": 99,
+          "high": 100,
+          "out_low": 0,
+          "out_high": 0
+        }
+      }
+    },
+    {
+      "name": "impossible_tier_open",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "bind.Bind.out_high",
+          "onto": "impossible_gathered",
+          "low": 62,
+          "high": 63,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "impossible_call",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "impossible_call"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "impossible_gathered",
+          "target": "rules.Number.value",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1
+        }
+      }
+    },
+    {
+      "name": "impossible_owned",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "bind.Bind.out_high",
+          "onto": "impossible_call",
+          "mask": 128,
+          "low": 0,
+          "high": 1,
+          "out_low": 1,
+          "out_high": 0
         }
       }
     },
@@ -10575,9 +11027,8 @@
         "rules.OnAction": {
           "action": "dev_colours",
           "source": "violet",
-          "field": "reserve.Reserve.gained",
-          "value": 100,
-          "add": true
+          "field": "reserve.Reserve.amount",
+          "value": 100
         }
       }
     },
@@ -10667,12 +11118,12 @@
       "name": "web_door_alpha_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "pink",
+          "source": "rules.Number.value",
+          "from": "web_call",
           "target": "sprite2d.Sprite.alpha",
           "onto": "web_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 220,
           "power": 1
@@ -10683,12 +11134,12 @@
       "name": "web_door_radius_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "pink",
+          "source": "rules.Number.value",
+          "from": "web_call",
           "target": "light2d.Light.radius",
           "onto": "web_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 1400,
           "power": 1
@@ -10699,12 +11150,12 @@
       "name": "web_door_width_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "pink",
+          "source": "rules.Number.value",
+          "from": "web_call",
           "target": "collision2d.Collider.width",
           "onto": "web_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 500,
           "power": 1
@@ -10715,12 +11166,12 @@
       "name": "web_door_height_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "pink",
+          "source": "rules.Number.value",
+          "from": "web_call",
           "target": "collision2d.Collider.height",
           "onto": "web_door",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 500,
           "power": 1
@@ -10731,15 +11182,95 @@
       "name": "web_door_gem_alpha_calls",
       "components": {
         "bind.Bind": {
-          "source": "reserve.Reserve.gained",
-          "from": "pink",
+          "source": "rules.Number.value",
+          "from": "web_call",
           "target": "sprite2d.Sprite.alpha",
           "onto": "web_door_gem",
-          "low": 99,
-          "high": 100,
+          "low": 0,
+          "high": 1,
           "out_low": 0,
           "out_high": 255,
           "power": 1
+        }
+      }
+    },
+    {
+      "name": "web_gathered",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "web_gathered"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "pink",
+          "target": "rules.Number.value",
+          "low": 99,
+          "high": 100,
+          "out_low": 0,
+          "out_high": 0
+        }
+      }
+    },
+    {
+      "name": "web_tier_open",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "bind.Bind.out_high",
+          "onto": "web_gathered",
+          "low": 254,
+          "high": 255,
+          "out_low": 0,
+          "out_high": 1,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "web_call",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "web_call"
+        },
+        "rules.Number": {
+          "value": 0
+        },
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "web_gathered",
+          "target": "rules.Number.value",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1
+        }
+      }
+    },
+    {
+      "name": "web_owned",
+      "components": {
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "from": "fragments",
+          "target": "bind.Bind.out_high",
+          "onto": "web_call",
+          "mask": 256,
+          "low": 0,
+          "high": 1,
+          "out_low": 1,
+          "out_high": 0
         }
       }
     },
@@ -10811,9 +11342,8 @@
         "rules.OnAction": {
           "action": "dev_colours",
           "source": "pink",
-          "field": "reserve.Reserve.gained",
-          "value": 100,
-          "add": true
+          "field": "reserve.Reserve.amount",
+          "value": 100
         }
       }
     },
@@ -10858,6 +11388,81 @@
           "target": "loadout.Kit.unlocked",
           "onto": "kit",
           "copy": true
+        }
+      }
+    },
+    {
+      "name": "tier_2_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "fragments",
+          "own": false,
+          "field": "rules.Number.value",
+          "min": 7,
+          "max": 1000000000.0,
+          "action": "tier_2_opens",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "tier_2_offered",
+      "components": {
+        "rules.OnAction": {
+          "action": "tier_2_opens",
+          "source": "kit",
+          "field": "loadout.Kit.offered",
+          "value": 56
+        }
+      }
+    },
+    {
+      "name": "tier_3_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "fragments",
+          "own": false,
+          "field": "rules.Number.value",
+          "min": 63,
+          "max": 1000000000.0,
+          "action": "tier_3_opens",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "tier_3_offered",
+      "components": {
+        "rules.OnAction": {
+          "action": "tier_3_opens",
+          "source": "kit",
+          "field": "loadout.Kit.offered",
+          "value": 248
+        }
+      }
+    },
+    {
+      "name": "tier_4_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "fragments",
+          "own": false,
+          "field": "rules.Number.value",
+          "min": 255,
+          "max": 1000000000.0,
+          "action": "tier_4_opens",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "tier_4_offered",
+      "components": {
+        "rules.OnAction": {
+          "action": "tier_4_opens",
+          "source": "kit",
+          "field": "loadout.Kit.offered",
+          "value": 504
         }
       }
     },
