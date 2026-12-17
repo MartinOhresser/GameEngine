@@ -18,6 +18,7 @@ Une structure ne peut exiger que des pouvoirs obtenus à coup sûr (fiches, « R
 | Observatoire | Noir, Blanc (le tutoriel), Bleu prêté |
 | Graine-monde (palier 2) | Noir, Blanc, Bleu, Vert prêté |
 | Forge (palier 2) | Noir, Blanc, Bleu, Rouge prêté |
+| Temple éteint (palier 2) | Noir, Blanc, Bleu, Jaune prêté |
 
 Une salle sert une idée. Le joueur la comprend par ce qu'il voit, et un texte court ne fait que nommer le geste la première fois.
 
@@ -87,9 +88,42 @@ Le Blanc du tutoriel sert d'une façon neuve : le laser rebondit sur une barriè
 
 **Moteur** : rien de nouveau. Le rayon chauffe ce qui entoure sa coupe (`area_effect` sur `beam2d.Heat`), d'après la fiche (« découpe sans faire exploser la matière instable autour »). La plaque est un terrain de la couche `seam`, sur lequel les deux rayons s'arrêtent mais que seule la coupe froide creuse. Le gardien a une nouvelle couche de collision, `guardian`.
 
+## Le Temple éteint (Jaune)
+
+Un temple solaire noir, dont les mécanismes n'ont plus d'énergie. Pouvoirs prêtés :
+
+- le Jaune, dans la main droite : une lumière autour de la main ;
+- la lampe (Blanc + Jaune) : une source de lumière dans une bulle, posée où l'on veut ;
+- la lumière noire (Noir + Jaune).
+
+| Salle | Ce qu'il faut faire | Pouvoir |
+| --- | --- | --- |
+| 1. La nef noire | La lumière montre les fresques des murs. Des ombres vivantes, deux yeux pâles dans le noir, sont attirées par elle et se tiennent à son bord. Un mécanisme mort devant la porte se réveille dans la lumière, et la porte monte. | Jaune seul |
+| 2. La grille | Une grille barre le chemin. Derrière, à 400 de là, un mécanisme mort, trop loin pour la lumière de la main. La lampe passe entre les barreaux et se pose près de lui : il s'éveille, la grille monte. | **Blanc + Jaune** |
+| 3. Les ombres solides (fiche, 2) | Une idole de pierre pendue au plafond. Son ombre, solide, se tient de l'autre côté de l'idole par rapport à la lumière la plus proche. La lumière de la main la fait tourner, hors d'atteinte. La lampe posée près de l'idole la fixe en marche, contre le mur, d'où l'on saute au couloir haut. | **Blanc + Jaune** |
+| 4. La porte de la nuit | Un œil d'or au-dessus de la grille, ébloui par un cristal solaire qui brûle à côté : tant qu'il voit clair, la grille reste fermée. La lumière noire posée sur lui fait la nuit : il se ferme. | **Noir + Jaune** |
+| 5. La lentille (fiche, 3) | Une lentille pendue au milieu d'une grande salle renvoie la lumière à l'opposé de sa source. Trois récepteurs : (a) derrière un pilier, par le miroir de la voûte, en se tenant sous la lentille ; (b) en haut à droite, la lampe basse à gauche ; (c) au fond d'une fosse sous une grille, la lampe au-dessus de la lentille (la main n'y monte jamais). | Jaune, **Blanc + Jaune** |
+| 6. Le sanctuaire (fiche, 4) | Des rayons partent des récepteurs vers le grand soleil du sanctuaire, qui tourne et brûle. Les lampes s'allument une à une, le noir devient or, la caméra recule. Le fragment entre dans la main. | |
+
+**Moteur** : rien de nouveau. Les ombres solides et la visée de la lentille sont des `follow2d.Follow` vers la lumière la plus proche (`toward`, `nearest`), avec `ahead` négatif. Le rayon de la lentille est un `beam2d.Beam` dont la portée suit cette distance. Deux couches de collision s'ajoutent : `receiver` et `temple_mirror`.
+
+## Le retour des couleurs dans l'univers
+
+Chaque fragment ajoute sa couleur à l'univers (GDD § 13). La première fois qu'on revient dans l'espace avec la nouvelle couleur, une vague part du personnage :
+
+- deux anneaux de la couleur traversent le ciel ;
+- des étincelles partent tout autour, un léger flash, un accord ;
+- la caméra recule le temps de la vague ;
+- derrière elle, les nébuleuses de la couleur apparaissent : bleutées, vertes, pourpres, dorées, orangées, violettes, roses. Le Bleu refroidit aussi les étoiles.
+
+Dans la structure déjà, quand le fragment entre dans la main, la caméra se rapproche de la gemme qui arrive, puis un anneau de sa couleur et ses étincelles partent du personnage : la vague qu'il sera dans l'espace.
+
+La sauvegarde garde ce qui a été montré : la vague ne se joue qu'une fois, et les fois suivantes les nébuleuses sont là d'emblée. Avec les sept couleurs, le ciel est plein de nébuleuses, comme le veut la fin du GDD.
+
 ## Ordre de travail
 
 1. L'Observatoire : fait (`rules.Sequence`, le nouveau plan, les salles 3 à 6, les scénarios).
 2. La Graine-monde : faite (les plantes dessinées, les salles 2 à 7, six scénarios).
 3. La Forge : faite (le gardien, le lingot, la trémie, cinq scénarios).
-4. Ensuite : le Temple éteint (Jaune), puis les structures du palier 3.
+4. Le Temple éteint : fait (la grille, les ombres solides, la porte de la nuit, la lentille, six scénarios), avec la vague de couleur dans l'univers.
+5. Ensuite : les structures du palier 3 (la Cité figée, la Structure impossible), puis la Toile.

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "grille",
+  "image": "grille.png",
+  "cell_width": 100,
+  "cell_height": 350,
+  "filter": "linear"
+}

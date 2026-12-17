@@ -5,7 +5,7 @@
   "schema_version": 1,
   "name": "observatory_fragment",
   "scene": "observatory_heart",
-  "ticks": 1150,
+  "ticks": 1600,
   "inputs": [
     { "tick": 30, "action": "move_x", "value": 1 },
     { "tick": 320, "action": "move_x", "value": 0 },
@@ -18,6 +18,8 @@
     "scene is voyage",
     "blue_veil.sprite2d.Sprite.alpha > 150",  // the Blue back in space: a blue veil, colder stars
     "sky.sprite2d.Sprite.red < 220",
+    "blue_wave_ring_0.sprite2d.Sprite.width > 3000",  // its wave went by, the first time
+    "nebula_blue_0.sprite2d.Sprite.alpha > 80",
     "fragments.rules.Number.value == 7",
     "kit.loadout.Kit.unlocked == 7",
     "kit.loadout.Kit.change == 7",

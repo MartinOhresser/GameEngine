@@ -1,0 +1,140 @@
+// The hall of the lens (fiche Jaune, 3). A lens hangs in it: a light of the Yellow near it, and
+// it sends a ray of sun the other way. He stands to the right of it, under it: the ray goes up,
+// off the mirror under the vault, behind the pillar, to the first receiver. The lamp (White +
+// Yellow) low on its left: the ray goes straight to the second, high on the right. The lamp
+// above it: the ray goes down through the grate to the third, at the bottom of a pit (his own
+// light never gets above the lens). All three awake, the temple lights up, the sanctuary opens.
+{
+  "schema_version": 1,
+  "name": "temple_lens",
+  "scene": "temple_lens",
+  "ticks": 1500,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 318,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 390,
+      "action": "pointer_x",
+      "value": 680
+    },
+    {
+      "tick": 390,
+      "action": "pointer_y",
+      "value": 488
+    },
+    {
+      "tick": 400,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 400,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 470,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 470,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 560,
+      "action": "pointer_x",
+      "value": 1019
+    },
+    {
+      "tick": 560,
+      "action": "pointer_y",
+      "value": 242
+    },
+    {
+      "tick": 570,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 570,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 650,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 650,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 1050,
+      "action": "move_x",
+      "value": 1
+    }
+  ],
+  "expect": [
+    {
+      "at": 340,
+      "check": "temple_sun_0.light2d.Light.radius < 1"
+    },
+    {
+      "at": 395,
+      "check": "temple_ray.beam2d.Beam.bounced == 1"
+    },
+    {
+      "at": 395,
+      "check": "temple_sun_0.light2d.Light.radius > 100"
+    },
+    {
+      "at": 530,
+      "check": "yellow_lamp_bubble.transform2d.Position.x < 6700"
+    },
+    {
+      "at": 530,
+      "check": "temple_sun_1.light2d.Light.radius > 100"
+    },
+    {
+      "at": 720,
+      "check": "yellow_lamp_bubble.transform2d.Position.y < 1100"
+    },
+    {
+      "at": 720,
+      "check": "temple_ray.beam2d.Beam.end_y > 1450"
+    },
+    {
+      "at": 760,
+      "check": "temple_awake.rules.Number.value == 3"
+    },
+    {
+      "at": 1000,
+      "check": "camera.light2d.Ambient.red > 40"
+    },
+    {
+      "at": 1000,
+      "check": "temple_lamp_0.light2d.Light.radius > 600"
+    },
+    {
+      "at": 1000,
+      "check": "temple_sun_ray_0.beam2d.Beam.range > 3000"
+    },
+    {
+      "at": 1000,
+      "check": "temple_door_3.transform2d.Position.y < 900"
+    },
+    "hero.transform2d.Position.x > 7950"
+  ]
+}

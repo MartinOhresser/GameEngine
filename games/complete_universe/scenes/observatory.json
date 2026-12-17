@@ -13712,9 +13712,9 @@
           "keys": 3,
           "t0": 160,
           "v0": 0,
-          "t1": 175,
-          "v1": 230,
-          "t2": 260,
+          "t1": 168,
+          "v1": 150,
+          "t2": 215,
           "v2": 0,
           "start": "fragment_taken"
         }
@@ -13727,11 +13727,136 @@
           "field": "camera2d.Camera.zoom",
           "onto": "camera",
           "smooth": true,
+          "keys": 4,
+          "t0": 0,
+          "v0": 1.5,
+          "t1": 130,
+          "v1": 1.9500000000000002,
+          "t2": 165,
+          "v2": 1.9500000000000002,
+          "t3": 520,
+          "v3": 0.6000000000000001,
+          "start": "fragment_taken"
+        }
+      }
+    },
+    {
+      "name": "blue_taken_ring",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "blue_taken_ring"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "stiffness": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "colour_ring",
+          "width": 0,
+          "height": 0,
+          "layer": 17,
+          "unlit": true,
+          "additive": true,
+          "alpha": 0,
+          "red": 150,
+          "green": 210,
+          "blue": 255
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 2.2,
+          "lifetime_spread": 0.6,
+          "speed": 260,
+          "speed_spread": 200,
+          "spread": 360,
+          "drag": 0.9,
+          "size": 7,
+          "end_size": 1,
+          "red": 150,
+          "green": 210,
+          "blue": 255,
+          "alpha": 255,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 17,
+          "max": 400
+        },
+        "transform2d.Smooth": {
+          "share": 0.3,
+          "most": 20,
+          "snap": 300
+        }
+      }
+    },
+    {
+      "name": "blue_taken_ring_grows",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.width",
+          "onto": "blue_taken_ring",
+          "smooth": true,
           "keys": 2,
           "t0": 160,
-          "v0": 1.5,
-          "t1": 520,
-          "v1": 0.6000000000000001,
+          "v0": 20,
+          "t1": 340,
+          "v1": 2600,
+          "start": "fragment_taken"
+        }
+      }
+    },
+    {
+      "name": "blue_taken_ring_grows_high",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.height",
+          "onto": "blue_taken_ring",
+          "smooth": true,
+          "keys": 2,
+          "t0": 160,
+          "v0": 20,
+          "t1": 340,
+          "v1": 2600,
+          "start": "fragment_taken"
+        }
+      }
+    },
+    {
+      "name": "blue_taken_ring_fades",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "blue_taken_ring",
+          "smooth": true,
+          "keys": 3,
+          "t0": 160,
+          "v0": 0,
+          "t1": 170,
+          "v1": 255,
+          "t2": 340,
+          "v2": 0,
+          "start": "fragment_taken"
+        }
+      }
+    },
+    {
+      "name": "blue_taken_ring_sparks",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "blue_taken_ring",
+          "smooth": true,
+          "keys": 3,
+          "t0": 160,
+          "v0": 0,
+          "t1": 162,
+          "v1": 900,
+          "t2": 200,
+          "v2": 0,
           "start": "fragment_taken"
         }
       }

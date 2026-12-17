@@ -205,7 +205,7 @@
           "look_ahead": 0.25,
           "bounded": true,
           "bound_left": 0,
-          "bound_right": 6600,
+          "bound_right": 9000,
           "bound_top": 0,
           "bound_bottom": 2600
         }
@@ -219,7 +219,7 @@
           "y": 0
         },
         "terrain2d.Terrain": {
-          "columns": 825,
+          "columns": 1125,
           "rows": 325,
           "cell": 8,
           "layer": [
@@ -259,7 +259,7 @@
           "y": 0
         },
         "terrain2d.Terrain": {
-          "columns": 825,
+          "columns": 1125,
           "rows": 325,
           "cell": 8,
           "layer": [
@@ -306,11 +306,11 @@
       "name": "temple_room_1",
       "components": {
         "transform2d.Position": {
-          "x": 2700.0,
+          "x": 1150.0,
           "y": 1225.0
         },
         "terrain2d.Shape": {
-          "width": 5000,
+          "width": 1900,
           "height": 350,
           "fill": false,
           "layers": [
@@ -323,13 +323,115 @@
       "name": "temple_room_2",
       "components": {
         "transform2d.Position": {
-          "x": 5800.0,
+          "x": 2650.0,
+          "y": 1225.0
+        },
+        "terrain2d.Shape": {
+          "width": 1100,
+          "height": 350,
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
+        }
+      }
+    },
+    {
+      "name": "temple_room_3",
+      "components": {
+        "transform2d.Position": {
+          "x": 3800.0,
+          "y": 1025.0
+        },
+        "terrain2d.Shape": {
+          "width": 1200,
+          "height": 750,
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
+        }
+      }
+    },
+    {
+      "name": "temple_room_4",
+      "components": {
+        "transform2d.Position": {
+          "x": 5100.0,
+          "y": 875.0
+        },
+        "terrain2d.Shape": {
+          "width": 1400,
+          "height": 250,
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
+        }
+      }
+    },
+    {
+      "name": "temple_room_5",
+      "components": {
+        "transform2d.Position": {
+          "x": 6800.0,
+          "y": 850.0
+        },
+        "terrain2d.Shape": {
+          "width": 2000,
+          "height": 1100,
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
+        }
+      }
+    },
+    {
+      "name": "temple_room_6",
+      "components": {
+        "transform2d.Position": {
+          "x": 6480.0,
+          "y": 1520.0
+        },
+        "terrain2d.Shape": {
+          "width": 320,
+          "height": 240,
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
+        }
+      }
+    },
+    {
+      "name": "temple_room_7",
+      "components": {
+        "transform2d.Position": {
+          "x": 8400.0,
           "y": 1050.0
         },
         "terrain2d.Shape": {
           "width": 1200,
           "height": 700,
           "fill": false,
+          "layers": [
+            "ground"
+          ]
+        }
+      }
+    },
+    {
+      "name": "temple_fill_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 6360.0,
+          "y": 900.0
+        },
+        "terrain2d.Shape": {
+          "width": 120,
+          "height": 400,
+          "fill": true,
           "layers": [
             "ground"
           ]
@@ -3573,6 +3675,232 @@
           "field": "reserve.Reserve.amount",
           "value": 100,
           "add": true
+        }
+      }
+    },
+    {
+      "name": "fusion_aim",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "fusion_aim"
+        },
+        "aim2d.Aim": {
+          "from": "hero",
+          "range": 0
+        }
+      }
+    },
+    {
+      "name": "black_light_combo",
+      "components": {
+        "loadout.Combo": {
+          "a": "black",
+          "b": "yellow",
+          "result": "black_light",
+          "by_hands": true
+        }
+      }
+    },
+    {
+      "name": "black_light",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "black_light"
+        },
+        "transform2d.Disabled": {},
+        "loadout.Ability": {
+          "item": "black_light",
+          "kind": "yellow",
+          "per_use": 0,
+          "per_second": 0.8,
+          "hide": true
+        },
+        "aim2d.Aim": {
+          "from": "hero",
+          "range": 360
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 420,
+          "height": 420,
+          "layer": 12,
+          "alpha": 235,
+          "unlit": true,
+          "red": 0,
+          "green": 0,
+          "blue": 4
+        },
+        "particles2d.Emitter": {
+          "rate": 40,
+          "lifetime": 1.2,
+          "speed": 0,
+          "pull": 260,
+          "swirl": 120,
+          "size": 6,
+          "end_size": 1,
+          "red": 20,
+          "green": 12,
+          "blue": 30,
+          "alpha": 230,
+          "fade": true,
+          "unlit": true,
+          "layer": 12,
+          "area_width": 420,
+          "area_height": 420,
+          "max": 80
+        }
+      }
+    },
+    {
+      "name": "yellow_lamp_combo",
+      "components": {
+        "loadout.Combo": {
+          "a": "white",
+          "b": "yellow",
+          "result": "yellow_lamp",
+          "by_hands": true
+        }
+      }
+    },
+    {
+      "name": "yellow_lamp",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "yellow_lamp"
+        },
+        "transform2d.Disabled": {},
+        "loadout.Ability": {
+          "item": "yellow_lamp",
+          "kind": "yellow",
+          "per_use": 0,
+          "per_second": 1.5
+        },
+        "aim2d.Aim": {
+          "from": "hero",
+          "range": 320
+        }
+      }
+    },
+    {
+      "name": "yellow_lamp_bubble",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": -100000
+        },
+        "tag.Tag": {
+          "tag": "yellow_lamp_bubble"
+        },
+        "follow2d.Follow": {
+          "target": "yellow_lamp",
+          "stiffness": 0
+        },
+        "bind.Bind": {
+          "source": "loadout.Ability.active",
+          "from": "yellow_lamp",
+          "target": "follow2d.Follow.stiffness",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "barrier",
+          "frame": 0,
+          "width": 110,
+          "height": 110,
+          "layer": 13,
+          "alpha": 200,
+          "unlit": true,
+          "red": 255,
+          "green": 255,
+          "blue": 140
+        },
+        "light2d.Light": {
+          "radius": 380,
+          "red": 240,
+          "green": 210,
+          "blue": 150,
+          "intensity": 1.0,
+          "flicker": 0.06,
+          "flicker_speed": 3
+        },
+        "particles2d.Emitter": {
+          "rate": 10,
+          "lifetime": 1.8,
+          "speed": 16,
+          "angle": -90,
+          "spread": 140,
+          "wander": 20,
+          "size": 4,
+          "end_size": 1,
+          "red": 255,
+          "green": 230,
+          "blue": 160,
+          "alpha": 220,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 13,
+          "area_width": 70,
+          "area_height": 70,
+          "max": 30
+        }
+      }
+    },
+    {
+      "name": "yellow_lamp_glow",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": -100000
+        },
+        "tag.Tag": {
+          "tag": "yellow_lamp_glow"
+        },
+        "follow2d.Follow": {
+          "target": "yellow_lamp_bubble",
+          "stiffness": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 150,
+          "height": 150,
+          "layer": 13,
+          "alpha": 210,
+          "additive": true,
+          "unlit": true,
+          "red": 240,
+          "green": 210,
+          "blue": 140
+        }
+      }
+    },
+    {
+      "name": "yellow_lamp_reach",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": -100000
+        },
+        "tag.Tag": {
+          "tag": "yellow_reach"
+        },
+        "follow2d.Follow": {
+          "target": "yellow_lamp_bubble",
+          "stiffness": 1
         }
       }
     },
@@ -8420,7 +8748,7 @@
           "smooth": true,
           "keys": 3,
           "t0": 0,
-          "v0": 5228.571428571428,
+          "v0": 7628.571428571428,
           "t1": 190,
           "v1": 1371.4285714285716,
           "t2": 270,
@@ -8558,6 +8886,305 @@
       }
     },
     {
+      "name": "temple_shade_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 900,
+          "y": 1200
+        },
+        "tag.Tag": {
+          "tag": "temple_shade_0"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "shade",
+          "width": 120,
+          "height": 120,
+          "layer": 8,
+          "unlit": true,
+          "alpha": 230
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": -320,
+          "offset_y": -120,
+          "stiffness": 0.012,
+          "wave_x": 70,
+          "wave_y": 40,
+          "wave_period": 4,
+          "away": "yellow_reach",
+          "away_reach": 330,
+          "away_level": true
+        }
+      }
+    },
+    {
+      "name": "temple_shade_0_melts",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "temple_shade_0",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 230,
+          "t1": 90,
+          "v1": 0,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_shade_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 1150,
+          "y": 1200
+        },
+        "tag.Tag": {
+          "tag": "temple_shade_1"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "shade",
+          "width": 120,
+          "height": 120,
+          "layer": 8,
+          "unlit": true,
+          "alpha": 230
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": 280,
+          "offset_y": -160,
+          "stiffness": 0.015,
+          "wave_x": 70,
+          "wave_y": 40,
+          "wave_period": 5,
+          "away": "yellow_reach",
+          "away_reach": 330,
+          "away_level": true
+        }
+      }
+    },
+    {
+      "name": "temple_shade_1_melts",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "temple_shade_1",
+          "smooth": true,
+          "keys": 2,
+          "t0": 20,
+          "v0": 230,
+          "t1": 110,
+          "v1": 0,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_shade_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 1400,
+          "y": 1200
+        },
+        "tag.Tag": {
+          "tag": "temple_shade_2"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "shade",
+          "width": 120,
+          "height": 120,
+          "layer": 8,
+          "unlit": true,
+          "alpha": 230
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": -180,
+          "offset_y": -70,
+          "stiffness": 0.018000000000000002,
+          "wave_x": 70,
+          "wave_y": 40,
+          "wave_period": 6,
+          "away": "yellow_reach",
+          "away_reach": 330,
+          "away_level": true
+        }
+      }
+    },
+    {
+      "name": "temple_shade_2_melts",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "temple_shade_2",
+          "smooth": true,
+          "keys": 2,
+          "t0": 40,
+          "v0": 230,
+          "t1": 130,
+          "v1": 0,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_shade_3",
+      "components": {
+        "transform2d.Position": {
+          "x": 1650,
+          "y": 1200
+        },
+        "tag.Tag": {
+          "tag": "temple_shade_3"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "shade",
+          "width": 120,
+          "height": 120,
+          "layer": 8,
+          "unlit": true,
+          "alpha": 230
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": 360,
+          "offset_y": -90,
+          "stiffness": 0.021,
+          "wave_x": 70,
+          "wave_y": 40,
+          "wave_period": 7,
+          "away": "yellow_reach",
+          "away_reach": 330,
+          "away_level": true
+        }
+      }
+    },
+    {
+      "name": "temple_shade_3_melts",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "temple_shade_3",
+          "smooth": true,
+          "keys": 2,
+          "t0": 60,
+          "v0": 230,
+          "t1": 150,
+          "v1": 0,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_shade_4",
+      "components": {
+        "transform2d.Position": {
+          "x": 1900,
+          "y": 1200
+        },
+        "tag.Tag": {
+          "tag": "temple_shade_4"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "shade",
+          "width": 120,
+          "height": 120,
+          "layer": 8,
+          "unlit": true,
+          "alpha": 230
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "offset_x": 60,
+          "offset_y": -220,
+          "stiffness": 0.024,
+          "wave_x": 70,
+          "wave_y": 40,
+          "wave_period": 8,
+          "away": "yellow_reach",
+          "away_reach": 330,
+          "away_level": true
+        }
+      }
+    },
+    {
+      "name": "temple_shade_4_melts",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "temple_shade_4",
+          "smooth": true,
+          "keys": 2,
+          "t0": 80,
+          "v0": 230,
+          "t1": 170,
+          "v1": 0,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_fresco_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 1100,
+          "y": 1170
+        },
+        "sprite2d.Sprite": {
+          "atlas": "fresco",
+          "width": 440,
+          "height": 206,
+          "layer": -3,
+          "red": 230,
+          "green": 200,
+          "blue": 150
+        }
+      }
+    },
+    {
+      "name": "temple_fresco_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 1700,
+          "y": 1170
+        },
+        "sprite2d.Sprite": {
+          "atlas": "fresco",
+          "width": 440,
+          "height": 206,
+          "layer": -3,
+          "red": 230,
+          "green": 200,
+          "blue": 150
+        }
+      }
+    },
+    {
+      "name": "temple_fresco_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 2500,
+          "y": 1170
+        },
+        "sprite2d.Sprite": {
+          "atlas": "fresco",
+          "width": 440,
+          "height": 206,
+          "layer": -3,
+          "red": 230,
+          "green": 200,
+          "blue": 150
+        }
+      }
+    },
+    {
       "name": "temple_awake",
       "components": {
         "transform2d.Position": {
@@ -8574,7 +9201,7 @@
       "name": "temple_receiver_0",
       "components": {
         "transform2d.Position": {
-          "x": 1640,
+          "x": 1840,
           "y": 1200
         },
         "tag.Tag": {
@@ -8653,8 +9280,8 @@
       "name": "temple_door_0",
       "components": {
         "transform2d.Position": {
-          "x": 1800,
-          "y": 1225
+          "x": 2000,
+          "y": 1225.0
         },
         "tag.Tag": {
           "tag": "temple_door_0"
@@ -8688,11 +9315,11 @@
           "smooth": true,
           "keys": 3,
           "t0": 0,
-          "v0": 1225,
+          "v0": 1225.0,
           "t1": 30,
-          "v1": 1215,
+          "v1": 1215.0,
           "t2": 150,
-          "v2": 880,
+          "v2": 875.0,
           "start": "temple_wakes_0",
           "let_go": true
         }
@@ -8716,14 +9343,52 @@
       }
     },
     {
-      "name": "temple_receiver_0_counts",
+      "name": "temple_door_0_dust",
       "components": {
-        "rules.OnAction": {
-          "action": "temple_wakes_0",
-          "source": "temple_awake",
-          "field": "rules.Number.value",
-          "value": 1,
-          "add": true
+        "transform2d.Position": {
+          "x": 2000,
+          "y": 1040
+        },
+        "tag.Tag": {
+          "tag": "temple_door_0_dust"
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 1.6,
+          "speed": 40,
+          "angle": 90,
+          "spread": 30,
+          "gravity_y": 220,
+          "size": 5,
+          "end_size": 2,
+          "red": 120,
+          "green": 104,
+          "blue": 80,
+          "alpha": 200,
+          "fade": true,
+          "layer": 12,
+          "area_width": 100,
+          "area_height": 10,
+          "max": 120
+        }
+      }
+    },
+    {
+      "name": "temple_door_0_dust_falls",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "temple_door_0_dust",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0,
+          "t1": 5,
+          "v1": 80,
+          "t2": 150,
+          "v2": 0,
+          "start": "temple_wakes_0",
+          "let_go": true
         }
       }
     },
@@ -8731,8 +9396,8 @@
       "name": "temple_receiver_1",
       "components": {
         "transform2d.Position": {
-          "x": 2840,
-          "y": 1200
+          "x": 2930,
+          "y": 1280
         },
         "tag.Tag": {
           "tag": "temple_receiver_1"
@@ -8810,20 +9475,20 @@
       "name": "temple_door_1",
       "components": {
         "transform2d.Position": {
-          "x": 3000,
-          "y": 1225
+          "x": 2600,
+          "y": 1225.0
         },
         "tag.Tag": {
           "tag": "temple_door_1"
         },
         "sprite2d.Sprite": {
-          "atlas": "old_wall",
+          "atlas": "grille",
           "width": 100,
           "height": 350,
-          "layer": -1,
-          "red": 190,
-          "green": 170,
-          "blue": 130
+          "layer": 1,
+          "red": 255,
+          "green": 255,
+          "blue": 255
         },
         "collision2d.Collider": {
           "width": 100,
@@ -8845,11 +9510,11 @@
           "smooth": true,
           "keys": 3,
           "t0": 0,
-          "v0": 1225,
+          "v0": 1225.0,
           "t1": 30,
-          "v1": 1215,
+          "v1": 1215.0,
           "t2": 150,
-          "v2": 880,
+          "v2": 875.0,
           "start": "temple_wakes_1",
           "let_go": true
         }
@@ -8873,93 +9538,314 @@
       }
     },
     {
-      "name": "temple_receiver_1_counts",
+      "name": "temple_door_1_dust",
       "components": {
-        "rules.OnAction": {
-          "action": "temple_wakes_1",
-          "source": "temple_awake",
-          "field": "rules.Number.value",
-          "value": 1,
-          "add": true
+        "transform2d.Position": {
+          "x": 2600,
+          "y": 1040
+        },
+        "tag.Tag": {
+          "tag": "temple_door_1_dust"
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 1.6,
+          "speed": 40,
+          "angle": 90,
+          "spread": 30,
+          "gravity_y": 220,
+          "size": 5,
+          "end_size": 2,
+          "red": 120,
+          "green": 104,
+          "blue": 80,
+          "alpha": 200,
+          "fade": true,
+          "layer": 12,
+          "area_width": 100,
+          "area_height": 10,
+          "max": 120
         }
       }
     },
     {
-      "name": "temple_receiver_2",
+      "name": "temple_door_1_dust_falls",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "temple_door_1_dust",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0,
+          "t1": 5,
+          "v1": 80,
+          "t2": 150,
+          "v2": 0,
+          "start": "temple_wakes_1",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_idol_chain",
       "components": {
         "transform2d.Position": {
-          "x": 4040,
-          "y": 1200
+          "x": 4100,
+          "y": 895.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "plain",
+          "width": 6,
+          "height": 490,
+          "layer": -2,
+          "red": 70,
+          "green": 60,
+          "blue": 44
+        }
+      }
+    },
+    {
+      "name": "temple_idol",
+      "components": {
+        "transform2d.Position": {
+          "x": 4100,
+          "y": 1140
         },
         "tag.Tag": {
-          "tag": "temple_receiver_2"
+          "tag": "temple_idol"
         },
         "sprite2d.Sprite": {
           "atlas": "mechanism",
-          "width": 110,
-          "height": 110,
+          "frame": 0,
+          "width": 120,
+          "height": 120,
           "layer": -1
+        }
+      }
+    },
+    {
+      "name": "temple_shadow",
+      "components": {
+        "transform2d.Position": {
+          "x": 4340,
+          "y": 1140
+        },
+        "tag.Tag": {
+          "tag": "temple_shadow"
         },
         "follow2d.Follow": {
-          "target": "temple_receiver_2",
-          "stiffness": 0,
+          "target": "temple_idol",
           "toward": "yellow_reach",
+          "nearest": true,
+          "ahead": -240,
+          "stiffness": 0.2
+        },
+        "sprite2d.Sprite": {
+          "atlas": "solid_shadow",
+          "width": 290,
+          "height": 94,
+          "layer": -1,
+          "unlit": true,
+          "alpha": 235
+        },
+        "collision2d.Collider": {
+          "width": 200,
+          "height": 24,
+          "layer": [
+            "ground"
+          ],
+          "mask": [],
+          "solid": true
+        },
+        "particles2d.Emitter": {
+          "rate": 14,
+          "lifetime": 1.4,
+          "speed": 12,
+          "angle": 90,
+          "spread": 60,
+          "size": 10,
+          "end_size": 3,
+          "red": 10,
+          "green": 6,
+          "blue": 16,
+          "alpha": 200,
+          "fade": true,
+          "unlit": true,
+          "layer": -1,
+          "area_width": 200,
+          "area_height": 10,
+          "max": 40
+        }
+      }
+    },
+    {
+      "name": "temple_sun_crystal",
+      "components": {
+        "transform2d.Position": {
+          "x": 5020,
+          "y": 950
+        },
+        "sprite2d.Sprite": {
+          "atlas": "crystal",
+          "width": 90,
+          "height": 100,
+          "layer": -1,
+          "unlit": true,
+          "red": 255,
+          "green": 214,
+          "blue": 120
+        },
+        "light2d.Light": {
+          "radius": 520,
+          "red": 255,
+          "green": 210,
+          "blue": 120,
+          "intensity": 1.2,
+          "flicker": 0.12,
+          "flicker_speed": 4
+        },
+        "particles2d.Emitter": {
+          "rate": 30,
+          "lifetime": 1.2,
+          "speed": 30,
+          "angle": -90,
+          "spread": 90,
+          "size": 5,
+          "end_size": 1,
+          "red": 255,
+          "green": 220,
+          "blue": 140,
+          "alpha": 230,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 12,
+          "area_width": 60,
+          "area_height": 60,
+          "max": 60
+        }
+      }
+    },
+    {
+      "name": "black_light_reach",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": -100000
+        },
+        "tag.Tag": {
+          "tag": "black_light_reach"
+        },
+        "follow2d.Follow": {
+          "target": "black_light",
+          "stiffness": 1,
+          "offset_y": 100000
+        }
+      }
+    },
+    {
+      "name": "black_light_reach_on",
+      "components": {
+        "bind.Bind": {
+          "source": "loadout.Ability.active",
+          "from": "black_light",
+          "target": "follow2d.Follow.offset_y",
+          "onto": "black_light_reach",
+          "low": 0,
+          "high": 1,
+          "out_low": 100000,
+          "out_high": 0
+        }
+      }
+    },
+    {
+      "name": "temple_eye",
+      "components": {
+        "transform2d.Position": {
+          "x": 5170,
+          "y": 830
+        },
+        "tag.Tag": {
+          "tag": "temple_eye"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "temple_eye",
+          "frame": 0,
+          "width": 130,
+          "height": 80,
+          "layer": -1,
+          "unlit": true
+        },
+        "follow2d.Follow": {
+          "target": "temple_eye",
+          "stiffness": 0,
+          "toward": "black_light_reach",
           "nearest": true
         },
         "rules.Watch": {
           "own": true,
           "field": "follow2d.Follow.distance",
           "min": 0,
-          "max": 260,
-          "action": "temple_wakes_2",
+          "max": 150,
+          "action": "temple_night",
           "once": true
         },
         "light2d.Light": {
-          "radius": 0,
-          "red": 240,
-          "green": 210,
-          "blue": 120,
-          "intensity": 0.9
-        },
-        "sound.Sound": {
-          "sound": "barrier_spawn",
-          "action": "temple_wakes_2",
-          "volume": 0.9,
-          "pitch": 0.5
+          "radius": 160,
+          "red": 255,
+          "green": 200,
+          "blue": 110,
+          "intensity": 0.8
         }
       }
     },
     {
-      "name": "temple_receiver_2_glows",
-      "components": {
-        "tween2d.Track": {
-          "field": "light2d.Light.radius",
-          "onto": "temple_receiver_2",
-          "smooth": true,
-          "keys": 2,
-          "t0": 0,
-          "v0": 0,
-          "t1": 40,
-          "v1": 260,
-          "start": "temple_wakes_2",
-          "let_go": true
-        }
-      }
-    },
-    {
-      "name": "temple_receiver_2_lit",
+      "name": "temple_eye_closes",
       "components": {
         "tween2d.Track": {
           "field": "sprite2d.Sprite.frame",
-          "onto": "temple_receiver_2",
+          "onto": "temple_eye",
           "smooth": false,
           "keys": 2,
           "t0": 0,
           "v0": 1,
           "t1": 1,
           "v1": 1,
-          "start": "temple_wakes_2",
+          "start": "temple_night",
           "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_eye_dims",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Light.radius",
+          "onto": "temple_eye",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 160,
+          "t1": 40,
+          "v1": 0,
+          "start": "temple_night",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_night_sound",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "sound.Sound": {
+          "sound": "blackhole_despawn",
+          "action": "temple_night",
+          "volume": 0.8,
+          "pitch": 0.6
         }
       }
     },
@@ -8967,8 +9853,8 @@
       "name": "temple_door_2",
       "components": {
         "transform2d.Position": {
-          "x": 4200,
-          "y": 1225
+          "x": 5300,
+          "y": 875.0
         },
         "tag.Tag": {
           "tag": "temple_door_2"
@@ -8976,7 +9862,7 @@
         "sprite2d.Sprite": {
           "atlas": "old_wall",
           "width": 100,
-          "height": 350,
+          "height": 250,
           "layer": -1,
           "red": 190,
           "green": 170,
@@ -8984,7 +9870,7 @@
         },
         "collision2d.Collider": {
           "width": 100,
-          "height": 350,
+          "height": 250,
           "layer": [
             "ground"
           ],
@@ -9002,12 +9888,12 @@
           "smooth": true,
           "keys": 3,
           "t0": 0,
-          "v0": 1225,
+          "v0": 875.0,
           "t1": 30,
-          "v1": 1215,
+          "v1": 865.0,
           "t2": 150,
-          "v2": 880,
-          "start": "temple_wakes_2",
+          "v2": 625.0,
+          "start": "temple_night",
           "let_go": true
         }
       }
@@ -9024,16 +9910,549 @@
           "v0": 6,
           "t1": 150,
           "v1": 0,
-          "start": "temple_wakes_2",
+          "start": "temple_night",
           "let_go": true
         }
       }
     },
     {
-      "name": "temple_receiver_2_counts",
+      "name": "temple_door_2_dust",
+      "components": {
+        "transform2d.Position": {
+          "x": 5300,
+          "y": 740
+        },
+        "tag.Tag": {
+          "tag": "temple_door_2_dust"
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 1.6,
+          "speed": 40,
+          "angle": 90,
+          "spread": 30,
+          "gravity_y": 220,
+          "size": 5,
+          "end_size": 2,
+          "red": 120,
+          "green": 104,
+          "blue": 80,
+          "alpha": 200,
+          "fade": true,
+          "layer": 12,
+          "area_width": 100,
+          "area_height": 10,
+          "max": 120
+        }
+      }
+    },
+    {
+      "name": "temple_door_2_dust_falls",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "temple_door_2_dust",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0,
+          "t1": 5,
+          "v1": 80,
+          "t2": 150,
+          "v2": 0,
+          "start": "temple_night",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lens_chain",
+      "components": {
+        "transform2d.Position": {
+          "x": 6800,
+          "y": 725.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "plain",
+          "width": 6,
+          "height": 850,
+          "layer": -2,
+          "red": 70,
+          "green": 60,
+          "blue": 44
+        }
+      }
+    },
+    {
+      "name": "temple_lens",
+      "components": {
+        "transform2d.Position": {
+          "x": 6800,
+          "y": 1150
+        },
+        "tag.Tag": {
+          "tag": "temple_lens"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "gem",
+          "width": 90,
+          "height": 90,
+          "layer": 1,
+          "unlit": true,
+          "red": 255,
+          "green": 236,
+          "blue": 180,
+          "alpha": 230
+        },
+        "follow2d.Follow": {
+          "target": "temple_lens",
+          "stiffness": 0,
+          "toward": "yellow_reach",
+          "nearest": true
+        }
+      }
+    },
+    {
+      "name": "temple_lens_aim",
+      "components": {
+        "transform2d.Position": {
+          "x": 6800,
+          "y": 1150
+        },
+        "tag.Tag": {
+          "tag": "temple_lens_aim"
+        },
+        "follow2d.Follow": {
+          "target": "temple_lens",
+          "toward": "yellow_reach",
+          "nearest": true,
+          "ahead": -200,
+          "stiffness": 1
+        }
+      }
+    },
+    {
+      "name": "temple_ray",
+      "components": {
+        "transform2d.Position": {
+          "x": 6800,
+          "y": 1150
+        },
+        "tag.Tag": {
+          "tag": "temple_ray"
+        },
+        "beam2d.Beam": {
+          "toward": "temple_lens_aim",
+          "range": 0,
+          "bounces": 4,
+          "mirrors": [
+            "temple_mirror"
+          ],
+          "stops": [
+            "receiver"
+          ],
+          "ground": [
+            "ground"
+          ],
+          "heat": 2.0,
+          "atlas": "sunbeam",
+          "thickness": 30,
+          "color": 4294967295,
+          "additive": true,
+          "layer": 14,
+          "flare": 70
+        },
+        "light2d.Light": {
+          "radius": 0,
+          "red": 255,
+          "green": 220,
+          "blue": 140,
+          "intensity": 0.9
+        }
+      }
+    },
+    {
+      "name": "temple_ray_on",
+      "components": {
+        "bind.Bind": {
+          "source": "follow2d.Follow.distance",
+          "from": "temple_lens",
+          "target": "beam2d.Beam.range",
+          "onto": "temple_ray",
+          "low": 260,
+          "high": 300,
+          "out_low": 3000,
+          "out_high": 0,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "temple_lens_glows",
+      "components": {
+        "bind.Bind": {
+          "source": "follow2d.Follow.distance",
+          "from": "temple_lens",
+          "target": "light2d.Light.radius",
+          "onto": "temple_ray",
+          "low": 260,
+          "high": 300,
+          "out_low": 260,
+          "out_high": 0,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "temple_grate",
+      "components": {
+        "transform2d.Position": {
+          "x": 6480.0,
+          "y": 1406
+        },
+        "sprite2d.Sprite": {
+          "atlas": "plain",
+          "width": 320,
+          "height": 12,
+          "layer": 1,
+          "red": 90,
+          "green": 76,
+          "blue": 52,
+          "alpha": 200
+        },
+        "collision2d.Collider": {
+          "width": 320,
+          "height": 12,
+          "layer": [
+            "ground"
+          ],
+          "mask": [],
+          "solid": true
+        }
+      }
+    },
+    {
+      "name": "temple_mirror",
+      "components": {
+        "transform2d.Position": {
+          "x": 6440,
+          "y": 386
+        },
+        "collision2d.Shape": {
+          "on": true,
+          "round": false,
+          "end_x": 6680,
+          "end_y": 534,
+          "thickness": 10,
+          "layer": [
+            "temple_mirror"
+          ]
+        }
+      }
+    },
+    {
+      "name": "temple_mirror_picture",
+      "components": {
+        "transform2d.Position": {
+          "x": 6560.0,
+          "y": 460.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "temple_mirror",
+          "width": 301.9645367772337,
+          "height": 34,
+          "layer": 1,
+          "unlit": true
+        },
+        "transform2d.Rotation": {
+          "angle": 31.660751096636602
+        }
+      }
+    },
+    {
+      "name": "temple_sun_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 5930,
+          "y": 560
+        },
+        "tag.Tag": {
+          "tag": "temple_sun_0"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "mechanism",
+          "width": 140,
+          "height": 140,
+          "layer": -1
+        },
+        "collision2d.Collider": {
+          "width": 140,
+          "height": 140,
+          "layer": [
+            "receiver"
+          ],
+          "mask": []
+        },
+        "beam2d.Heat": {
+          "melts": 0,
+          "cool": 0.4
+        },
+        "rules.Watch": {
+          "own": true,
+          "field": "beam2d.Heat.amount",
+          "min": 1,
+          "max": 1000000000.0,
+          "action": "temple_sun_wakes_0",
+          "once": true
+        },
+        "light2d.Light": {
+          "radius": 0,
+          "red": 240,
+          "green": 210,
+          "blue": 120,
+          "intensity": 0.9
+        },
+        "sound.Sound": {
+          "sound": "barrier_spawn",
+          "action": "temple_sun_wakes_0",
+          "volume": 0.9,
+          "pitch": 0.45
+        }
+      }
+    },
+    {
+      "name": "temple_sun_0_glows",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Light.radius",
+          "onto": "temple_sun_0",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 40,
+          "v1": 260,
+          "start": "temple_sun_wakes_0",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_sun_0_lit",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.frame",
+          "onto": "temple_sun_0",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 1,
+          "t1": 1,
+          "v1": 1,
+          "start": "temple_sun_wakes_0",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_sun_0_counts",
       "components": {
         "rules.OnAction": {
-          "action": "temple_wakes_2",
+          "action": "temple_sun_wakes_0",
+          "source": "temple_awake",
+          "field": "rules.Number.value",
+          "value": 1,
+          "add": true
+        }
+      }
+    },
+    {
+      "name": "temple_sun_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 7720,
+          "y": 640
+        },
+        "tag.Tag": {
+          "tag": "temple_sun_1"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "mechanism",
+          "width": 140,
+          "height": 140,
+          "layer": -1
+        },
+        "collision2d.Collider": {
+          "width": 140,
+          "height": 140,
+          "layer": [
+            "receiver"
+          ],
+          "mask": []
+        },
+        "beam2d.Heat": {
+          "melts": 0,
+          "cool": 0.4
+        },
+        "rules.Watch": {
+          "own": true,
+          "field": "beam2d.Heat.amount",
+          "min": 1,
+          "max": 1000000000.0,
+          "action": "temple_sun_wakes_1",
+          "once": true
+        },
+        "light2d.Light": {
+          "radius": 0,
+          "red": 240,
+          "green": 210,
+          "blue": 120,
+          "intensity": 0.9
+        },
+        "sound.Sound": {
+          "sound": "barrier_spawn",
+          "action": "temple_sun_wakes_1",
+          "volume": 0.9,
+          "pitch": 0.55
+        }
+      }
+    },
+    {
+      "name": "temple_sun_1_glows",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Light.radius",
+          "onto": "temple_sun_1",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 40,
+          "v1": 260,
+          "start": "temple_sun_wakes_1",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_sun_1_lit",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.frame",
+          "onto": "temple_sun_1",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 1,
+          "t1": 1,
+          "v1": 1,
+          "start": "temple_sun_wakes_1",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_sun_1_counts",
+      "components": {
+        "rules.OnAction": {
+          "action": "temple_sun_wakes_1",
+          "source": "temple_awake",
+          "field": "rules.Number.value",
+          "value": 1,
+          "add": true
+        }
+      }
+    },
+    {
+      "name": "temple_sun_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 6450,
+          "y": 1570
+        },
+        "tag.Tag": {
+          "tag": "temple_sun_2"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "mechanism",
+          "width": 140,
+          "height": 140,
+          "layer": -1
+        },
+        "collision2d.Collider": {
+          "width": 140,
+          "height": 140,
+          "layer": [
+            "receiver"
+          ],
+          "mask": []
+        },
+        "beam2d.Heat": {
+          "melts": 0,
+          "cool": 0.4
+        },
+        "rules.Watch": {
+          "own": true,
+          "field": "beam2d.Heat.amount",
+          "min": 1,
+          "max": 1000000000.0,
+          "action": "temple_sun_wakes_2",
+          "once": true
+        },
+        "light2d.Light": {
+          "radius": 0,
+          "red": 240,
+          "green": 210,
+          "blue": 120,
+          "intensity": 0.9
+        },
+        "sound.Sound": {
+          "sound": "barrier_spawn",
+          "action": "temple_sun_wakes_2",
+          "volume": 0.9,
+          "pitch": 0.65
+        }
+      }
+    },
+    {
+      "name": "temple_sun_2_glows",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Light.radius",
+          "onto": "temple_sun_2",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 40,
+          "v1": 260,
+          "start": "temple_sun_wakes_2",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_sun_2_lit",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.frame",
+          "onto": "temple_sun_2",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 1,
+          "t1": 1,
+          "v1": 1,
+          "start": "temple_sun_wakes_2",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_sun_2_counts",
+      "components": {
+        "rules.OnAction": {
+          "action": "temple_sun_wakes_2",
           "source": "temple_awake",
           "field": "rules.Number.value",
           "value": 1,
@@ -9085,6 +10504,28 @@
           "intensity": 0.9,
           "flicker": 0.15,
           "flicker_speed": 2
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 3,
+          "lifetime_spread": 1,
+          "speed": 14,
+          "angle": -90,
+          "spread": 160,
+          "wander": 18,
+          "size": 4,
+          "end_size": 1,
+          "red": 255,
+          "green": 226,
+          "blue": 150,
+          "alpha": 220,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 13,
+          "area_width": 500,
+          "area_height": 300,
+          "max": 60
         }
       }
     },
@@ -9096,10 +10537,10 @@
           "onto": "temple_lamp_0",
           "smooth": true,
           "keys": 2,
-          "t0": 0,
+          "t0": 60,
           "v0": 0,
-          "t1": 40,
-          "v1": 620,
+          "t1": 110,
+          "v1": 640,
           "start": "temple_lit",
           "let_go": true
         }
@@ -9112,11 +10553,30 @@
           "field": "sprite2d.Sprite.alpha",
           "onto": "temple_lamp_0",
           "smooth": true,
-          "keys": 2,
-          "t0": 0,
+          "keys": 3,
+          "t0": 60,
           "v0": 0,
-          "t1": 40,
+          "t1": 68,
           "v1": 255,
+          "t2": 110,
+          "v2": 200,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_0_motes",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "temple_lamp_0",
+          "smooth": true,
+          "keys": 2,
+          "t0": 60,
+          "v0": 0,
+          "t1": 110,
+          "v1": 12,
           "start": "temple_lit",
           "let_go": true
         }
@@ -9126,7 +10586,7 @@
       "name": "temple_lamp_1",
       "components": {
         "transform2d.Position": {
-          "x": 1400,
+          "x": 1500,
           "y": 1100
         },
         "tag.Tag": {
@@ -9152,6 +10612,28 @@
           "intensity": 0.9,
           "flicker": 0.15,
           "flicker_speed": 2
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 3,
+          "lifetime_spread": 1,
+          "speed": 14,
+          "angle": -90,
+          "spread": 160,
+          "wander": 18,
+          "size": 4,
+          "end_size": 1,
+          "red": 255,
+          "green": 226,
+          "blue": 150,
+          "alpha": 220,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 13,
+          "area_width": 500,
+          "area_height": 300,
+          "max": 60
         }
       }
     },
@@ -9163,10 +10645,10 @@
           "onto": "temple_lamp_1",
           "smooth": true,
           "keys": 2,
-          "t0": 25,
+          "t0": 78,
           "v0": 0,
-          "t1": 65,
-          "v1": 620,
+          "t1": 128,
+          "v1": 640,
           "start": "temple_lit",
           "let_go": true
         }
@@ -9179,11 +10661,30 @@
           "field": "sprite2d.Sprite.alpha",
           "onto": "temple_lamp_1",
           "smooth": true,
-          "keys": 2,
-          "t0": 25,
+          "keys": 3,
+          "t0": 78,
           "v0": 0,
-          "t1": 65,
+          "t1": 86,
           "v1": 255,
+          "t2": 128,
+          "v2": 200,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_1_motes",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "temple_lamp_1",
+          "smooth": true,
+          "keys": 2,
+          "t0": 78,
+          "v0": 0,
+          "t1": 128,
+          "v1": 12,
           "start": "temple_lit",
           "let_go": true
         }
@@ -9219,6 +10720,28 @@
           "intensity": 0.9,
           "flicker": 0.15,
           "flicker_speed": 2
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 3,
+          "lifetime_spread": 1,
+          "speed": 14,
+          "angle": -90,
+          "spread": 160,
+          "wander": 18,
+          "size": 4,
+          "end_size": 1,
+          "red": 255,
+          "green": 226,
+          "blue": 150,
+          "alpha": 220,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 13,
+          "area_width": 500,
+          "area_height": 300,
+          "max": 60
         }
       }
     },
@@ -9230,10 +10753,10 @@
           "onto": "temple_lamp_2",
           "smooth": true,
           "keys": 2,
-          "t0": 50,
+          "t0": 96,
           "v0": 0,
-          "t1": 90,
-          "v1": 620,
+          "t1": 146,
+          "v1": 640,
           "start": "temple_lit",
           "let_go": true
         }
@@ -9246,11 +10769,30 @@
           "field": "sprite2d.Sprite.alpha",
           "onto": "temple_lamp_2",
           "smooth": true,
-          "keys": 2,
-          "t0": 50,
+          "keys": 3,
+          "t0": 96,
           "v0": 0,
-          "t1": 90,
+          "t1": 104,
           "v1": 255,
+          "t2": 146,
+          "v2": 200,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_2_motes",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "temple_lamp_2",
+          "smooth": true,
+          "keys": 2,
+          "t0": 96,
+          "v0": 0,
+          "t1": 146,
+          "v1": 12,
           "start": "temple_lit",
           "let_go": true
         }
@@ -9260,7 +10802,7 @@
       "name": "temple_lamp_3",
       "components": {
         "transform2d.Position": {
-          "x": 3600,
+          "x": 3500,
           "y": 1100
         },
         "tag.Tag": {
@@ -9286,6 +10828,28 @@
           "intensity": 0.9,
           "flicker": 0.15,
           "flicker_speed": 2
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 3,
+          "lifetime_spread": 1,
+          "speed": 14,
+          "angle": -90,
+          "spread": 160,
+          "wander": 18,
+          "size": 4,
+          "end_size": 1,
+          "red": 255,
+          "green": 226,
+          "blue": 150,
+          "alpha": 220,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 13,
+          "area_width": 500,
+          "area_height": 300,
+          "max": 60
         }
       }
     },
@@ -9297,10 +10861,10 @@
           "onto": "temple_lamp_3",
           "smooth": true,
           "keys": 2,
-          "t0": 75,
+          "t0": 114,
           "v0": 0,
-          "t1": 115,
-          "v1": 620,
+          "t1": 164,
+          "v1": 640,
           "start": "temple_lit",
           "let_go": true
         }
@@ -9313,11 +10877,30 @@
           "field": "sprite2d.Sprite.alpha",
           "onto": "temple_lamp_3",
           "smooth": true,
-          "keys": 2,
-          "t0": 75,
+          "keys": 3,
+          "t0": 114,
           "v0": 0,
-          "t1": 115,
+          "t1": 122,
           "v1": 255,
+          "t2": 164,
+          "v2": 200,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_3_motes",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "temple_lamp_3",
+          "smooth": true,
+          "keys": 2,
+          "t0": 114,
+          "v0": 0,
+          "t1": 164,
+          "v1": 12,
           "start": "temple_lit",
           "let_go": true
         }
@@ -9327,8 +10910,8 @@
       "name": "temple_lamp_4",
       "components": {
         "transform2d.Position": {
-          "x": 4800,
-          "y": 1100
+          "x": 4700,
+          "y": 820
         },
         "tag.Tag": {
           "tag": "temple_lamp_4"
@@ -9353,6 +10936,28 @@
           "intensity": 0.9,
           "flicker": 0.15,
           "flicker_speed": 2
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 3,
+          "lifetime_spread": 1,
+          "speed": 14,
+          "angle": -90,
+          "spread": 160,
+          "wander": 18,
+          "size": 4,
+          "end_size": 1,
+          "red": 255,
+          "green": 226,
+          "blue": 150,
+          "alpha": 220,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 13,
+          "area_width": 500,
+          "area_height": 300,
+          "max": 60
         }
       }
     },
@@ -9364,10 +10969,10 @@
           "onto": "temple_lamp_4",
           "smooth": true,
           "keys": 2,
-          "t0": 100,
+          "t0": 132,
           "v0": 0,
-          "t1": 140,
-          "v1": 620,
+          "t1": 182,
+          "v1": 640,
           "start": "temple_lit",
           "let_go": true
         }
@@ -9380,11 +10985,30 @@
           "field": "sprite2d.Sprite.alpha",
           "onto": "temple_lamp_4",
           "smooth": true,
-          "keys": 2,
-          "t0": 100,
+          "keys": 3,
+          "t0": 132,
           "v0": 0,
           "t1": 140,
           "v1": 255,
+          "t2": 182,
+          "v2": 200,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_4_motes",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "temple_lamp_4",
+          "smooth": true,
+          "keys": 2,
+          "t0": 132,
+          "v0": 0,
+          "t1": 182,
+          "v1": 12,
           "start": "temple_lit",
           "let_go": true
         }
@@ -9394,8 +11018,8 @@
       "name": "temple_lamp_5",
       "components": {
         "transform2d.Position": {
-          "x": 5800,
-          "y": 1100
+          "x": 5400,
+          "y": 820
         },
         "tag.Tag": {
           "tag": "temple_lamp_5"
@@ -9420,6 +11044,28 @@
           "intensity": 0.9,
           "flicker": 0.15,
           "flicker_speed": 2
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 3,
+          "lifetime_spread": 1,
+          "speed": 14,
+          "angle": -90,
+          "spread": 160,
+          "wander": 18,
+          "size": 4,
+          "end_size": 1,
+          "red": 255,
+          "green": 226,
+          "blue": 150,
+          "alpha": 220,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 13,
+          "area_width": 500,
+          "area_height": 300,
+          "max": 60
         }
       }
     },
@@ -9431,10 +11077,10 @@
           "onto": "temple_lamp_5",
           "smooth": true,
           "keys": 2,
-          "t0": 125,
+          "t0": 150,
           "v0": 0,
-          "t1": 165,
-          "v1": 620,
+          "t1": 200,
+          "v1": 640,
           "start": "temple_lit",
           "let_go": true
         }
@@ -9447,11 +11093,925 @@
           "field": "sprite2d.Sprite.alpha",
           "onto": "temple_lamp_5",
           "smooth": true,
-          "keys": 2,
-          "t0": 125,
+          "keys": 3,
+          "t0": 150,
           "v0": 0,
-          "t1": 165,
+          "t1": 158,
           "v1": 255,
+          "t2": 200,
+          "v2": 200,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_5_motes",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "temple_lamp_5",
+          "smooth": true,
+          "keys": 2,
+          "t0": 150,
+          "v0": 0,
+          "t1": 200,
+          "v1": 12,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_6",
+      "components": {
+        "transform2d.Position": {
+          "x": 6100,
+          "y": 900
+        },
+        "tag.Tag": {
+          "tag": "temple_lamp_6"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 200,
+          "height": 200,
+          "layer": 8,
+          "unlit": true,
+          "additive": true,
+          "alpha": 0,
+          "red": 240,
+          "green": 210,
+          "blue": 120
+        },
+        "light2d.Light": {
+          "radius": 0,
+          "red": 240,
+          "green": 210,
+          "blue": 120,
+          "intensity": 0.9,
+          "flicker": 0.15,
+          "flicker_speed": 2
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 3,
+          "lifetime_spread": 1,
+          "speed": 14,
+          "angle": -90,
+          "spread": 160,
+          "wander": 18,
+          "size": 4,
+          "end_size": 1,
+          "red": 255,
+          "green": 226,
+          "blue": 150,
+          "alpha": 220,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 13,
+          "area_width": 500,
+          "area_height": 300,
+          "max": 60
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_6_lit",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Light.radius",
+          "onto": "temple_lamp_6",
+          "smooth": true,
+          "keys": 2,
+          "t0": 168,
+          "v0": 0,
+          "t1": 218,
+          "v1": 640,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_6_shows",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "temple_lamp_6",
+          "smooth": true,
+          "keys": 3,
+          "t0": 168,
+          "v0": 0,
+          "t1": 176,
+          "v1": 255,
+          "t2": 218,
+          "v2": 200,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_6_motes",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "temple_lamp_6",
+          "smooth": true,
+          "keys": 2,
+          "t0": 168,
+          "v0": 0,
+          "t1": 218,
+          "v1": 12,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_7",
+      "components": {
+        "transform2d.Position": {
+          "x": 7000,
+          "y": 760
+        },
+        "tag.Tag": {
+          "tag": "temple_lamp_7"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 200,
+          "height": 200,
+          "layer": 8,
+          "unlit": true,
+          "additive": true,
+          "alpha": 0,
+          "red": 240,
+          "green": 210,
+          "blue": 120
+        },
+        "light2d.Light": {
+          "radius": 0,
+          "red": 240,
+          "green": 210,
+          "blue": 120,
+          "intensity": 0.9,
+          "flicker": 0.15,
+          "flicker_speed": 2
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 3,
+          "lifetime_spread": 1,
+          "speed": 14,
+          "angle": -90,
+          "spread": 160,
+          "wander": 18,
+          "size": 4,
+          "end_size": 1,
+          "red": 255,
+          "green": 226,
+          "blue": 150,
+          "alpha": 220,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 13,
+          "area_width": 500,
+          "area_height": 300,
+          "max": 60
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_7_lit",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Light.radius",
+          "onto": "temple_lamp_7",
+          "smooth": true,
+          "keys": 2,
+          "t0": 186,
+          "v0": 0,
+          "t1": 236,
+          "v1": 640,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_7_shows",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "temple_lamp_7",
+          "smooth": true,
+          "keys": 3,
+          "t0": 186,
+          "v0": 0,
+          "t1": 194,
+          "v1": 255,
+          "t2": 236,
+          "v2": 200,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_7_motes",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "temple_lamp_7",
+          "smooth": true,
+          "keys": 2,
+          "t0": 186,
+          "v0": 0,
+          "t1": 236,
+          "v1": 12,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_8",
+      "components": {
+        "transform2d.Position": {
+          "x": 7600,
+          "y": 900
+        },
+        "tag.Tag": {
+          "tag": "temple_lamp_8"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 200,
+          "height": 200,
+          "layer": 8,
+          "unlit": true,
+          "additive": true,
+          "alpha": 0,
+          "red": 240,
+          "green": 210,
+          "blue": 120
+        },
+        "light2d.Light": {
+          "radius": 0,
+          "red": 240,
+          "green": 210,
+          "blue": 120,
+          "intensity": 0.9,
+          "flicker": 0.15,
+          "flicker_speed": 2
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 3,
+          "lifetime_spread": 1,
+          "speed": 14,
+          "angle": -90,
+          "spread": 160,
+          "wander": 18,
+          "size": 4,
+          "end_size": 1,
+          "red": 255,
+          "green": 226,
+          "blue": 150,
+          "alpha": 220,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 13,
+          "area_width": 500,
+          "area_height": 300,
+          "max": 60
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_8_lit",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Light.radius",
+          "onto": "temple_lamp_8",
+          "smooth": true,
+          "keys": 2,
+          "t0": 204,
+          "v0": 0,
+          "t1": 254,
+          "v1": 640,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_8_shows",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "temple_lamp_8",
+          "smooth": true,
+          "keys": 3,
+          "t0": 204,
+          "v0": 0,
+          "t1": 212,
+          "v1": 255,
+          "t2": 254,
+          "v2": 200,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_8_motes",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "temple_lamp_8",
+          "smooth": true,
+          "keys": 2,
+          "t0": 204,
+          "v0": 0,
+          "t1": 254,
+          "v1": 12,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_9",
+      "components": {
+        "transform2d.Position": {
+          "x": 8100,
+          "y": 1100
+        },
+        "tag.Tag": {
+          "tag": "temple_lamp_9"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 200,
+          "height": 200,
+          "layer": 8,
+          "unlit": true,
+          "additive": true,
+          "alpha": 0,
+          "red": 240,
+          "green": 210,
+          "blue": 120
+        },
+        "light2d.Light": {
+          "radius": 0,
+          "red": 240,
+          "green": 210,
+          "blue": 120,
+          "intensity": 0.9,
+          "flicker": 0.15,
+          "flicker_speed": 2
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 3,
+          "lifetime_spread": 1,
+          "speed": 14,
+          "angle": -90,
+          "spread": 160,
+          "wander": 18,
+          "size": 4,
+          "end_size": 1,
+          "red": 255,
+          "green": 226,
+          "blue": 150,
+          "alpha": 220,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 13,
+          "area_width": 500,
+          "area_height": 300,
+          "max": 60
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_9_lit",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Light.radius",
+          "onto": "temple_lamp_9",
+          "smooth": true,
+          "keys": 2,
+          "t0": 222,
+          "v0": 0,
+          "t1": 272,
+          "v1": 640,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_9_shows",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "temple_lamp_9",
+          "smooth": true,
+          "keys": 3,
+          "t0": 222,
+          "v0": 0,
+          "t1": 230,
+          "v1": 255,
+          "t2": 272,
+          "v2": 200,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_9_motes",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "temple_lamp_9",
+          "smooth": true,
+          "keys": 2,
+          "t0": 222,
+          "v0": 0,
+          "t1": 272,
+          "v1": 12,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_10",
+      "components": {
+        "transform2d.Position": {
+          "x": 8900,
+          "y": 1100
+        },
+        "tag.Tag": {
+          "tag": "temple_lamp_10"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 200,
+          "height": 200,
+          "layer": 8,
+          "unlit": true,
+          "additive": true,
+          "alpha": 0,
+          "red": 240,
+          "green": 210,
+          "blue": 120
+        },
+        "light2d.Light": {
+          "radius": 0,
+          "red": 240,
+          "green": 210,
+          "blue": 120,
+          "intensity": 0.9,
+          "flicker": 0.15,
+          "flicker_speed": 2
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 3,
+          "lifetime_spread": 1,
+          "speed": 14,
+          "angle": -90,
+          "spread": 160,
+          "wander": 18,
+          "size": 4,
+          "end_size": 1,
+          "red": 255,
+          "green": 226,
+          "blue": 150,
+          "alpha": 220,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 13,
+          "area_width": 500,
+          "area_height": 300,
+          "max": 60
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_10_lit",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Light.radius",
+          "onto": "temple_lamp_10",
+          "smooth": true,
+          "keys": 2,
+          "t0": 240,
+          "v0": 0,
+          "t1": 290,
+          "v1": 640,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_10_shows",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "temple_lamp_10",
+          "smooth": true,
+          "keys": 3,
+          "t0": 240,
+          "v0": 0,
+          "t1": 248,
+          "v1": 255,
+          "t2": 290,
+          "v2": 200,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_lamp_10_motes",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "temple_lamp_10",
+          "smooth": true,
+          "keys": 2,
+          "t0": 240,
+          "v0": 0,
+          "t1": 290,
+          "v1": 12,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_sun_ray_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 5930,
+          "y": 560
+        },
+        "tag.Tag": {
+          "tag": "temple_sun_ray_0"
+        },
+        "beam2d.Beam": {
+          "toward": "temple_sun",
+          "range": 0,
+          "atlas": "sunbeam",
+          "thickness": 18,
+          "color": 4294967232,
+          "additive": true,
+          "layer": -1,
+          "flare": 40
+        }
+      }
+    },
+    {
+      "name": "temple_sun_ray_0_runs",
+      "components": {
+        "tween2d.Track": {
+          "field": "beam2d.Beam.range",
+          "onto": "temple_sun_ray_0",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 90,
+          "v1": 4000,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_sun_ray_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 7720,
+          "y": 640
+        },
+        "tag.Tag": {
+          "tag": "temple_sun_ray_1"
+        },
+        "beam2d.Beam": {
+          "toward": "temple_sun",
+          "range": 0,
+          "atlas": "sunbeam",
+          "thickness": 18,
+          "color": 4294967232,
+          "additive": true,
+          "layer": -1,
+          "flare": 40
+        }
+      }
+    },
+    {
+      "name": "temple_sun_ray_1_runs",
+      "components": {
+        "tween2d.Track": {
+          "field": "beam2d.Beam.range",
+          "onto": "temple_sun_ray_1",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 90,
+          "v1": 4000,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_sun_ray_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 6450,
+          "y": 1570
+        },
+        "tag.Tag": {
+          "tag": "temple_sun_ray_2"
+        },
+        "beam2d.Beam": {
+          "toward": "temple_sun",
+          "range": 0,
+          "atlas": "sunbeam",
+          "thickness": 18,
+          "color": 4294967232,
+          "additive": true,
+          "layer": -1,
+          "flare": 40
+        }
+      }
+    },
+    {
+      "name": "temple_sun_ray_2_runs",
+      "components": {
+        "tween2d.Track": {
+          "field": "beam2d.Beam.range",
+          "onto": "temple_sun_ray_2",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 90,
+          "v1": 4000,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_sun",
+      "components": {
+        "transform2d.Position": {
+          "x": 8500,
+          "y": 980
+        },
+        "tag.Tag": {
+          "tag": "temple_sun"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "mechanism",
+          "frame": 0,
+          "width": 520,
+          "height": 520,
+          "layer": -2
+        },
+        "transform2d.Rotation": {},
+        "light2d.Light": {
+          "radius": 0,
+          "red": 255,
+          "green": 210,
+          "blue": 120,
+          "intensity": 1.0,
+          "flicker": 0.05,
+          "flicker_speed": 1
+        }
+      }
+    },
+    {
+      "name": "temple_sun_glow",
+      "components": {
+        "transform2d.Position": {
+          "x": 8500,
+          "y": 980
+        },
+        "tag.Tag": {
+          "tag": "temple_sun_glow"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 1100,
+          "height": 1100,
+          "layer": -3,
+          "unlit": true,
+          "additive": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 200,
+          "blue": 110
+        }
+      }
+    },
+    {
+      "name": "temple_sun_turns",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Rotation.angle",
+          "onto": "temple_sun",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 3600,
+          "v1": 360,
+          "loop": true
+        }
+      }
+    },
+    {
+      "name": "temple_sun_wakes",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.frame",
+          "onto": "temple_sun",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 90,
+          "v1": 1,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_sun_burns",
+      "components": {
+        "tween2d.Track": {
+          "field": "light2d.Light.radius",
+          "onto": "temple_sun",
+          "smooth": true,
+          "keys": 2,
+          "t0": 80,
+          "v0": 0,
+          "t1": 200,
+          "v1": 1500,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_sun_glows",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "temple_sun_glow",
+          "smooth": true,
+          "keys": 3,
+          "t0": 80,
+          "v0": 0,
+          "t1": 100,
+          "v1": 255,
+          "t2": 300,
+          "v2": 170,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_door_3",
+      "components": {
+        "transform2d.Position": {
+          "x": 7850,
+          "y": 1225.0
+        },
+        "tag.Tag": {
+          "tag": "temple_door_3"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "old_wall",
+          "width": 100,
+          "height": 350,
+          "layer": -1,
+          "red": 190,
+          "green": 170,
+          "blue": 130
+        },
+        "collision2d.Collider": {
+          "width": 100,
+          "height": 350,
+          "layer": [
+            "ground"
+          ],
+          "mask": [],
+          "solid": true
+        }
+      }
+    },
+    {
+      "name": "temple_door_3_rises",
+      "components": {
+        "tween2d.Track": {
+          "field": "transform2d.Position.y",
+          "onto": "temple_door_3",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 1225.0,
+          "t1": 30,
+          "v1": 1215.0,
+          "t2": 150,
+          "v2": 875.0,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_door_3_shakes",
+      "components": {
+        "tween2d.Track": {
+          "field": "camera2d.CameraShake.strength",
+          "onto": "camera",
+          "smooth": true,
+          "keys": 2,
+          "t0": 0,
+          "v0": 6,
+          "t1": 150,
+          "v1": 0,
+          "start": "temple_lit",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "temple_door_3_dust",
+      "components": {
+        "transform2d.Position": {
+          "x": 7850,
+          "y": 1040
+        },
+        "tag.Tag": {
+          "tag": "temple_door_3_dust"
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 1.6,
+          "speed": 40,
+          "angle": 90,
+          "spread": 30,
+          "gravity_y": 220,
+          "size": 5,
+          "end_size": 2,
+          "red": 120,
+          "green": 104,
+          "blue": 80,
+          "alpha": 200,
+          "fade": true,
+          "layer": 12,
+          "area_width": 100,
+          "area_height": 10,
+          "max": 120
+        }
+      }
+    },
+    {
+      "name": "temple_door_3_dust_falls",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "temple_door_3_dust",
+          "smooth": true,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0,
+          "t1": 5,
+          "v1": 80,
+          "t2": 150,
+          "v2": 0,
           "start": "temple_lit",
           "let_go": true
         }
@@ -9467,10 +12027,10 @@
           "keys": 3,
           "t0": 0,
           "v0": 4,
-          "t1": 180,
+          "t1": 120,
           "v1": 4,
           "t2": 360,
-          "v2": 70,
+          "v2": 82,
           "start": "temple_lit",
           "let_go": true
         }
@@ -9486,10 +12046,10 @@
           "keys": 3,
           "t0": 0,
           "v0": 4,
-          "t1": 180,
+          "t1": 120,
           "v1": 4,
           "t2": 360,
-          "v2": 56,
+          "v2": 64,
           "start": "temple_lit",
           "let_go": true
         }
@@ -9505,10 +12065,10 @@
           "keys": 3,
           "t0": 0,
           "v0": 4,
-          "t1": 180,
+          "t1": 120,
           "v1": 4,
           "t2": 360,
-          "v2": 34,
+          "v2": 38,
           "start": "temple_lit",
           "let_go": true
         }
@@ -9524,11 +12084,11 @@
           "keys": 4,
           "t0": 0,
           "v0": 1.5,
-          "t1": 120,
-          "v1": 0.675,
-          "t2": 300,
-          "v2": 0.675,
-          "t3": 400,
+          "t1": 140,
+          "v1": 0.6000000000000001,
+          "t2": 380,
+          "v2": 0.6000000000000001,
+          "t3": 500,
           "v3": 1.5,
           "start": "temple_lit",
           "let_go": true
@@ -9551,10 +12111,349 @@
       }
     },
     {
+      "name": "temple_hymn_high",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "sound.Sound": {
+          "sound": "barrier_spawn",
+          "action": "temple_lit",
+          "volume": 0.6,
+          "pitch": 0.7
+        }
+      }
+    },
+    {
+      "name": "temple_grille_hint_zone",
+      "components": {
+        "transform2d.Position": {
+          "x": 2300.0,
+          "y": 1225.0
+        },
+        "tag.Tag": {
+          "tag": "temple_grille_hint_zone"
+        },
+        "collision2d.Collider": {
+          "width": 300,
+          "height": 350,
+          "layer": [
+            "structure"
+          ],
+          "mask": [
+            "hero"
+          ]
+        },
+        "collision2d.Contacts": {}
+      }
+    },
+    {
+      "name": "temple_grille_hint_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "temple_grille_hint_zone",
+          "own": false,
+          "field": "collision2d.Contacts.count",
+          "min": 1,
+          "max": 1000000000.0,
+          "action": "temple_grille_hint_shows",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "temple_grille_hint",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 272
+        },
+        "tag.Tag": {
+          "tag": "temple_grille_hint"
+        },
+        "text2d.Text": {
+          "string": "temple.grille",
+          "font": "font",
+          "size": 28,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0,
+          "red": 170,
+          "green": 205,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "temple_grille_hint_track",
+      "components": {
+        "tween2d.Track": {
+          "field": "text2d.Text.alpha",
+          "onto": "temple_grille_hint",
+          "smooth": true,
+          "keys": 4,
+          "t0": 0,
+          "v0": 0,
+          "t1": 40,
+          "v1": 255,
+          "t2": 480,
+          "v2": 255,
+          "t3": 560,
+          "v3": 0,
+          "start": "temple_grille_hint_shows"
+        }
+      }
+    },
+    {
+      "name": "temple_shadow_hint_zone",
+      "components": {
+        "transform2d.Position": {
+          "x": 3400.0,
+          "y": 1150.0
+        },
+        "tag.Tag": {
+          "tag": "temple_shadow_hint_zone"
+        },
+        "collision2d.Collider": {
+          "width": 300,
+          "height": 500,
+          "layer": [
+            "structure"
+          ],
+          "mask": [
+            "hero"
+          ]
+        },
+        "collision2d.Contacts": {}
+      }
+    },
+    {
+      "name": "temple_shadow_hint_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "temple_shadow_hint_zone",
+          "own": false,
+          "field": "collision2d.Contacts.count",
+          "min": 1,
+          "max": 1000000000.0,
+          "action": "temple_shadow_hint_shows",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "temple_shadow_hint",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 272
+        },
+        "tag.Tag": {
+          "tag": "temple_shadow_hint"
+        },
+        "text2d.Text": {
+          "string": "temple.shadows",
+          "font": "font",
+          "size": 28,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0,
+          "red": 170,
+          "green": 205,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "temple_shadow_hint_track",
+      "components": {
+        "tween2d.Track": {
+          "field": "text2d.Text.alpha",
+          "onto": "temple_shadow_hint",
+          "smooth": true,
+          "keys": 4,
+          "t0": 0,
+          "v0": 0,
+          "t1": 40,
+          "v1": 255,
+          "t2": 480,
+          "v2": 255,
+          "t3": 560,
+          "v3": 0,
+          "start": "temple_shadow_hint_shows"
+        }
+      }
+    },
+    {
+      "name": "temple_night_hint_zone",
+      "components": {
+        "transform2d.Position": {
+          "x": 4600.0,
+          "y": 875.0
+        },
+        "tag.Tag": {
+          "tag": "temple_night_hint_zone"
+        },
+        "collision2d.Collider": {
+          "width": 200,
+          "height": 250,
+          "layer": [
+            "structure"
+          ],
+          "mask": [
+            "hero"
+          ]
+        },
+        "collision2d.Contacts": {}
+      }
+    },
+    {
+      "name": "temple_night_hint_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "temple_night_hint_zone",
+          "own": false,
+          "field": "collision2d.Contacts.count",
+          "min": 1,
+          "max": 1000000000.0,
+          "action": "temple_night_hint_shows",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "temple_night_hint",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 272
+        },
+        "tag.Tag": {
+          "tag": "temple_night_hint"
+        },
+        "text2d.Text": {
+          "string": "temple.night",
+          "font": "font",
+          "size": 28,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0,
+          "red": 170,
+          "green": 205,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "temple_night_hint_track",
+      "components": {
+        "tween2d.Track": {
+          "field": "text2d.Text.alpha",
+          "onto": "temple_night_hint",
+          "smooth": true,
+          "keys": 4,
+          "t0": 0,
+          "v0": 0,
+          "t1": 40,
+          "v1": 255,
+          "t2": 480,
+          "v2": 255,
+          "t3": 560,
+          "v3": 0,
+          "start": "temple_night_hint_shows"
+        }
+      }
+    },
+    {
+      "name": "temple_lens_hint_zone",
+      "components": {
+        "transform2d.Position": {
+          "x": 6200.0,
+          "y": 1200.0
+        },
+        "tag.Tag": {
+          "tag": "temple_lens_hint_zone"
+        },
+        "collision2d.Collider": {
+          "width": 400,
+          "height": 400,
+          "layer": [
+            "structure"
+          ],
+          "mask": [
+            "hero"
+          ]
+        },
+        "collision2d.Contacts": {}
+      }
+    },
+    {
+      "name": "temple_lens_hint_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "temple_lens_hint_zone",
+          "own": false,
+          "field": "collision2d.Contacts.count",
+          "min": 1,
+          "max": 1000000000.0,
+          "action": "temple_lens_hint_shows",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "temple_lens_hint",
+      "components": {
+        "transform2d.Position": {
+          "x": 960.0,
+          "y": 272
+        },
+        "tag.Tag": {
+          "tag": "temple_lens_hint"
+        },
+        "text2d.Text": {
+          "string": "temple.lens",
+          "font": "font",
+          "size": 28,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "alpha": 0,
+          "red": 170,
+          "green": 205,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "temple_lens_hint_track",
+      "components": {
+        "tween2d.Track": {
+          "field": "text2d.Text.alpha",
+          "onto": "temple_lens_hint",
+          "smooth": true,
+          "keys": 4,
+          "t0": 0,
+          "v0": 0,
+          "t1": 40,
+          "v1": 255,
+          "t2": 480,
+          "v2": 255,
+          "t3": 560,
+          "v3": 0,
+          "start": "temple_lens_hint_shows"
+        }
+      }
+    },
+    {
       "name": "temple_heart",
       "components": {
         "transform2d.Position": {
-          "x": 5800,
+          "x": 8500,
           "y": 1240
         },
         "tag.Tag": {
@@ -9577,7 +12476,7 @@
       "name": "fragment_yellow_halo",
       "components": {
         "transform2d.Position": {
-          "x": 5800,
+          "x": 8500,
           "y": 1240
         },
         "tag.Tag": {
@@ -9605,7 +12504,7 @@
       "name": "fragment_yellow",
       "components": {
         "transform2d.Position": {
-          "x": 5800,
+          "x": 8500,
           "y": 1240
         },
         "tag.Tag": {
@@ -9885,9 +12784,9 @@
           "keys": 3,
           "t0": 240,
           "v0": 0,
-          "t1": 255,
-          "v1": 230,
-          "t2": 340,
+          "t1": 248,
+          "v1": 150,
+          "t2": 300,
           "v2": 0,
           "start": "yellow_taken"
         }
@@ -9900,11 +12799,136 @@
           "field": "camera2d.Camera.zoom",
           "onto": "camera",
           "smooth": true,
+          "keys": 4,
+          "t0": 0,
+          "v0": 1.5,
+          "t1": 200,
+          "v1": 1.9500000000000002,
+          "t2": 245,
+          "v2": 1.9500000000000002,
+          "t3": 600,
+          "v3": 0.5249999999999999,
+          "start": "yellow_taken"
+        }
+      }
+    },
+    {
+      "name": "yellow_taken_ring",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "yellow_taken_ring"
+        },
+        "follow2d.Follow": {
+          "target": "hero",
+          "stiffness": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "colour_ring",
+          "width": 0,
+          "height": 0,
+          "layer": 17,
+          "unlit": true,
+          "additive": true,
+          "alpha": 0,
+          "red": 255,
+          "green": 255,
+          "blue": 160
+        },
+        "particles2d.Emitter": {
+          "rate": 0,
+          "lifetime": 2.2,
+          "lifetime_spread": 0.6,
+          "speed": 260,
+          "speed_spread": 200,
+          "spread": 360,
+          "drag": 0.9,
+          "size": 7,
+          "end_size": 1,
+          "red": 255,
+          "green": 255,
+          "blue": 160,
+          "alpha": 255,
+          "fade": true,
+          "additive": true,
+          "unlit": true,
+          "layer": 17,
+          "max": 400
+        },
+        "transform2d.Smooth": {
+          "share": 0.3,
+          "most": 20,
+          "snap": 300
+        }
+      }
+    },
+    {
+      "name": "yellow_taken_ring_grows",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.width",
+          "onto": "yellow_taken_ring",
+          "smooth": true,
           "keys": 2,
           "t0": 240,
-          "v0": 1.5,
-          "t1": 600,
-          "v1": 0.5249999999999999,
+          "v0": 20,
+          "t1": 420,
+          "v1": 2600,
+          "start": "yellow_taken"
+        }
+      }
+    },
+    {
+      "name": "yellow_taken_ring_grows_high",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.height",
+          "onto": "yellow_taken_ring",
+          "smooth": true,
+          "keys": 2,
+          "t0": 240,
+          "v0": 20,
+          "t1": 420,
+          "v1": 2600,
+          "start": "yellow_taken"
+        }
+      }
+    },
+    {
+      "name": "yellow_taken_ring_fades",
+      "components": {
+        "tween2d.Track": {
+          "field": "sprite2d.Sprite.alpha",
+          "onto": "yellow_taken_ring",
+          "smooth": true,
+          "keys": 3,
+          "t0": 240,
+          "v0": 0,
+          "t1": 250,
+          "v1": 255,
+          "t2": 420,
+          "v2": 0,
+          "start": "yellow_taken"
+        }
+      }
+    },
+    {
+      "name": "yellow_taken_ring_sparks",
+      "components": {
+        "tween2d.Track": {
+          "field": "particles2d.Emitter.rate",
+          "onto": "yellow_taken_ring",
+          "smooth": true,
+          "keys": 3,
+          "t0": 240,
+          "v0": 0,
+          "t1": 242,
+          "v1": 900,
+          "t2": 280,
+          "v2": 0,
           "start": "yellow_taken"
         }
       }
@@ -9998,7 +13022,7 @@
           "action": "all_colours",
           "source": "to_voyage",
           "field": "scene_switch.GoToScene.scene",
-          "value": 20
+          "value": 24
         }
       }
     },

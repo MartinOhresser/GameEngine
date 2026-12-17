@@ -6816,7 +6816,7 @@ def space(first=True):
     made = (space_kit() + space_drifts() + space_pull() + space_field(first) + flies_again(first) +
             (wandering_holes() + blue_call() + first_planet() if first else blue_called()) +
             observatory_door() + world_seed_door() + structure_doors() + fragments_holder() + colours_unlocked() + blue_power(zoom=SPACE_ZOOM) + green_power() + red_power() + yellow_power() + orange_power() + pink_power() + fusions() +
-            blue_universe() +
+            colour_universe() +
             debris(first) + crashes(first) +
             asteroid_rules() + planet_entry())
     # On a round world, a point to start again from: each time he lands.
@@ -7460,35 +7460,155 @@ BLUE_SKY = 170  # the alpha of the blue veil of space, once the Blue is his
 COLD_STARS = (196, 220, 255)  # the sky's tint then: cold stars
 
 
-def blue_universe():
-    """The Blue comes back to space (fiche Bleu: "étoiles froides et nébuleuses bleutées"): once
-    its fragment is his, a blue veil over the sky and colder stars fade in (at once in a scene
-    that begins with it his)."""
-    ease = 0.01
-    made = [entity("goal_blue", 0, 0, {
-                "tag.Tag": {"tag": "goal_blue"},
+# The colours come back to the universe (GDD §13: "chaque fragment ajoute sa couleur à
+# l'univers, petit à petit"; Martin, 17 December 2026: the transitions must be seen). Each colour
+# has its nebulae in the sky (fiches, "Couleurs ajoutées": nébuleuses bleutées, aurores vertes,
+# tempêtes pourpres, halos dorés, crépuscules, nébuleuses violettes, le rose); the Blue colder
+# stars too. Once its fragment is his, the first time he is back in space a wave of its colour
+# leaves him: a ring that crosses the sky, its sparks, a flash, the camera far back, and its
+# nebulae fade in behind it. What was shown is saved (shown_{colour}): the wave plays once.
+UNIVERSE_COLOURS = {"blue": (90, 150, 255), "green": (70, 230, 150), "red": (230, 50, 90),
+                    "yellow": (255, 200, 90), "orange": (255, 140, 60),
+                    "violet": (160, 90, 245), "pink": (255, 120, 200)}
+# Its nebulae: (x, y from the middle of the view, size, alpha, a picture of the clouds).
+UNIVERSE_NEBULAE = {
+    "blue": [(-430, -170, 950, 120, 0), (470, 230, 760, 100, 1)],
+    "green": [(400, -250, 820, 110, 2), (-520, 270, 680, 100, 3)],
+    "red": [(80, 310, 780, 110, 1), (-160, -320, 640, 95, 0)],
+    "yellow": [(580, -40, 680, 105, 3), (-610, -30, 720, 100, 2)],
+    "orange": [(-260, 120, 620, 90, 0), (260, -120, 580, 90, 1)],
+    "violet": [(0, -60, 1150, 85, 2), (630, 330, 520, 100, 3)],
+    "pink": [(-630, -330, 520, 100, 1), (150, 80, 920, 85, 0)]}
+UNIVERSE_EASE = 0.007  # how fast its colour comes (a share a tick): 95 % in about 7 seconds
+UNIVERSE_WAITS = 130  # ticks before it begins: the screen is back from black, the camera back
+WAVE_RING = 5600  # how wide the ring of a wave grows, in world units
+WAVE_TICKS = 300
+
+
+def colour_universe():
+    """For each colour after the Black and the White: a goal (whether its fragment is his), what
+    is shown of it (eased toward the goal, saved), its nebulae and its wave."""
+    made = []
+    for colour, tint in UNIVERSE_COLOURS.items():
+        goal, shown, wave = f"goal_{colour}", f"{colour}_shown", f"{colour}_wave"
+        made += [
+            entity(goal, 0, 0, {
+                "tag.Tag": {"tag": goal},
                 "bind.Bind": {"source": "rules.Number.value", "from": FRAGMENTS_TAG,
-                              "target": "transform2d.Position.x", "mask": power_bits("blue"),
+                              "target": "transform2d.Position.x", "mask": power_bits(colour),
                               "low": 0, "high": 1, "out_low": 0, "out_high": COLOUR_SCALE}}),
-            entity("blue_shown", 0, 0, {
-                "tag.Tag": {"tag": "blue_shown"},
-                "follow2d.Follow": {"target": "goal_blue", "stiffness": ease}}),
-            track("blue_shown_at_once", "blue_shown", "follow2d.Follow.stiffness",
-                  [(0, 1), (3, 1), (4, ease)], smooth=False, let_go=True),
-            entity("blue_veil", 0, 0, {
-                "tag.Tag": {"tag": "blue_veil"},
-                "sprite2d.Sprite": {"atlas": "veil_colour", "width": 1600 * 1.7,
-                                    "height": 900 * 1.7, "layer": LAYERS["sky"] + 6,
-                                    "unlit": True, "alpha": 0, "red": 120, "green": 170,
-                                    "blue": 255, "additive": True},
-                "sprite2d.Parallax": {"x": 0.05, "y": 0.05},
-                "bind.Bind": {"source": "transform2d.Position.x", "from": "blue_shown",
-                              "target": "sprite2d.Sprite.alpha", "low": 0,
-                              "high": COLOUR_SCALE, "out_low": 0, "out_high": BLUE_SKY}})]
+            entity(shown, 0, 0, {
+                "tag.Tag": {"tag": shown},
+                "follow2d.Follow": {"target": goal, "stiffness": 0}}),
+            track(f"{shown}_waits", shown, "follow2d.Follow.stiffness",
+                  [(0, 0), (UNIVERSE_WAITS, 0), (UNIVERSE_WAITS + 1, UNIVERSE_EASE)],
+                  smooth=False, let_go=True),
+            entity(f"{shown}_saved", 0, 0, {"records.Record": {
+                "key": f"shown_{colour}", "source": shown, "field": "transform2d.Position.x",
+                "restore": True, "current": True, "forget": "new_game"}}),
+            raw_watch(f"{wave}_watch", shown, "transform2d.Position.x", wave, low=1,
+                      high=COLOUR_SCALE * 0.8, once=True)]
+        for index, (x, y, size, alpha, frame) in enumerate(UNIVERSE_NEBULAE[colour]):
+            nebula = f"nebula_{colour}_{index}"
+            made += [
+                entity(nebula, x, y, {
+                    "tag.Tag": {"tag": nebula},
+                    "sprite2d.Sprite": {"atlas": "clouds", "frame": frame, "width": size,
+                                        "height": size, "layer": LAYERS["sky"] + 3,
+                                        "unlit": True, "additive": True, "alpha": 0,
+                                        "red": tint[0], "green": tint[1], "blue": tint[2]},
+                    "sprite2d.Parallax": {"x": 0.01, "y": 0.01, "from_here": True,
+                                          "zoom": ZOOM},
+                    "transform2d.Rotation": {"angle": index * 70},
+                    "bind.Bind": {"source": "transform2d.Position.x", "from": shown,
+                                  "target": "sprite2d.Sprite.alpha", "low": 0,
+                                  "high": COLOUR_SCALE, "out_low": 0, "out_high": alpha}}),
+                # (It turns, very slowly: a gas alive.)
+                track(f"{nebula}_turns", nebula, "transform2d.Rotation.angle",
+                      [(0, index * 70), (20000 + 3000 * index, index * 70 + 360)],
+                      smooth=False, loop=True)]
+        made += colour_wave(colour, tint)
+    made.append(entity("blue_veil", 0, 0, {
+        "tag.Tag": {"tag": "blue_veil"},
+        "sprite2d.Sprite": {"atlas": "veil_colour", "width": 1600 * 1.7, "height": 900 * 1.7,
+                            "layer": LAYERS["sky"] + 6, "unlit": True, "alpha": 0,
+                            "red": 120, "green": 170, "blue": 255, "additive": True},
+        "sprite2d.Parallax": {"x": 0.05, "y": 0.05, "zoom": ZOOM},
+        "bind.Bind": {"source": "transform2d.Position.x", "from": "blue_shown",
+                      "target": "sprite2d.Sprite.alpha", "low": 0, "high": COLOUR_SCALE,
+                      "out_low": 0, "out_high": BLUE_SKY}}))
     for channel, cold in zip(("red", "green"), COLD_STARS):
         made.append(bind(f"stars_cold_{channel}", "blue_shown", "transform2d.Position.x",
                          f"sprite2d.Sprite.{channel}", 0, COLOUR_SCALE, 255, cold, 1, onto="sky"))
     return made
+
+
+def colour_wave(colour, tint):
+    """The wave of a colour (its fragment just his): two rings of it that leave him and cross
+    the sky, its sparks thrown all round, a flash, a chord, and the camera far back while it
+    goes, then back to him."""
+    wave = f"{colour}_wave"
+    light = tuple(min(255, c + 70) for c in tint)
+    made = []
+    for index, (late, wide, strong) in enumerate(((0, WAVE_RING, 255), (40, WAVE_RING * 0.7, 150))):
+        ring = f"{wave}_ring_{index}"
+        made += [
+            entity(ring, 0, 0, {
+                "tag.Tag": {"tag": ring},
+                "follow2d.Follow": {"target": "hero", "stiffness": 1},
+                "sprite2d.Sprite": {"atlas": "colour_ring", "width": 0, "height": 0,
+                                    "layer": LAYERS["hero"] - 3, "unlit": True,
+                                    "additive": True, "alpha": 0, "red": light[0],
+                                    "green": light[1], "blue": light[2]}}),
+            track(f"{ring}_grows", ring, "sprite2d.Sprite.width",
+                  [(late, 40), (late + WAVE_TICKS, wide)], start=wave, let_go=True),
+            track(f"{ring}_grows_high", ring, "sprite2d.Sprite.height",
+                  [(late, 40), (late + WAVE_TICKS, wide)], start=wave, let_go=True),
+            track(f"{ring}_fades", ring, "sprite2d.Sprite.alpha",
+                  [(late, 0), (late + 12, strong), (late + WAVE_TICKS * 11 // 20, round(strong * 0.7)),
+                   (late + WAVE_TICKS, 0)], start=wave, let_go=True)]
+    sparks = f"{wave}_sparks"
+    made += [
+        entity(sparks, 0, 0, {
+            "tag.Tag": {"tag": sparks},
+            "follow2d.Follow": {"target": "hero", "stiffness": 1},
+            "particles2d.Emitter": {
+                "rate": 0, "lifetime": 2.6, "lifetime_spread": 0.8, "speed": 420,
+                "speed_spread": 300, "spread": 360, "drag": 0.8, "size": 9, "end_size": 1,
+                "red": light[0], "green": light[1], "blue": light[2], "alpha": 255,
+                "fade": True, "additive": True, "unlit": True, "layer": LAYERS["hero"] + 4,
+                "max": 500}}),
+        track(f"{sparks}_burst", sparks, "particles2d.Emitter.rate",
+              [(0, 0), (2, 1400), (40, 0)], start=wave, let_go=True),
+        cover(f"{wave}_flash", 0, light),
+        track(f"{wave}_flashes", f"{wave}_flash", "sprite2d.Sprite.alpha",
+              [(0, 0), (6, 70), (90, 0)], start=wave, let_go=True),
+        track(f"{wave}_far", "camera", "camera2d.Camera.zoom",
+              [(0, SPACE_ZOOM), (140, SPACE_ZOOM * 0.42), (430, SPACE_ZOOM * 0.42),
+               (600, SPACE_ZOOM)], start=wave, let_go=True),
+        entity(f"{wave}_chord", 0, 0, {"sound.Sound": {"sound": "barrier_spawn",
+                                                       "action": wave, "volume": 1.0,
+                                                       "pitch": 0.3}}),
+        entity(f"{wave}_chord_high", 0, 0, {"sound.Sound": {"sound": "barrier_spawn",
+                                                            "action": wave, "volume": 0.6,
+                                                            "pitch": 0.6}})]
+    return made
+
+
+def colour_ring():
+    """The ring of a wave of colour: a bright soft line, frayed by wisps, a faint glow inside it;
+    white, to be tinted."""
+    n = 512
+    y, x = np.mgrid[0:n, 0:n].astype(np.float64)
+    u, v = (x - n / 2 + 0.5) / (n / 2), (y - n / 2 + 0.5) / (n / 2)
+    r = np.hypot(u, v)
+    wisps = ridged(n, n, 312, 60, 5, 0.6, warp=30)
+    line = np.exp(-((r - 0.88) / 0.012) ** 2)
+    blur = np.exp(-((r - 0.86) / 0.06) ** 2) * (0.1 + 0.45 * wisps ** 2)
+    inside = np.clip(r / 0.88, 0, 1) ** 6 * 0.1 * (r < 0.88)
+    alpha = np.clip(line * (0.75 + 0.4 * wisps) + blur + inside, 0, 1) * np.clip((1 - r) * 12, 0, 1)
+    white = np.full((n, n), 255.0)
+    return to_image(np.dstack([white, white, white]), alpha)
 
 
 # The colours of each kind of tree (ARBRES.md: Ori): wood, leaves, what glows.
@@ -8089,6 +8209,36 @@ def laser_picture():
     light = np.clip((core + glow * ripple) * ends, 0, 1)
     rgb = np.dstack([255 * np.ones_like(light), 70 + 185 * core, 50 + 190 * core])
     return to_image(rgb, light)
+
+
+def sunbeam_picture():
+    """A ray of sun (the Temple, fiche Jaune): a white core in a wide soft gold, motes of dust
+    caught in it; stretched along the ray."""
+    w, h = 256, 64
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    across = np.abs(y - h / 2 + 0.5) / (h / 2)
+    core = np.exp(-(across / 0.1) ** 2)
+    glow = np.exp(-(across / 0.5) ** 2) * 0.6
+    ends = np.clip(np.minimum(x, w - 1 - x) / 10.0, 0, 1)
+    motes = (noise(w, h, 515, ((6, 1.0), (3, 0.5))) > 0.78) * glow * 0.8
+    light = np.clip((core + glow + motes) * ends, 0, 1)
+    rgb = np.dstack([255 * np.ones_like(light), 214 + 41 * core, 130 + 125 * core])
+    return to_image(rgb, light)
+
+
+def grille_picture():
+    """The grille of the Temple: bars of old bronze in a frame, the dark seen between them."""
+    w, h = 100, 350
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    bars = np.zeros((h, w))
+    for bx in (12, 37, 62, 87):
+        bars = np.maximum(bars, np.clip(1 - np.abs(x - bx) / 5, 0, 1))
+    rails = np.maximum(np.clip(1 - np.abs(y - 14) / 9, 0, 1), np.clip(1 - np.abs(y - h + 14) / 9, 0, 1))
+    rails = np.maximum(rails, np.clip(1 - np.abs(y - h / 2) / 5, 0, 1))
+    metal = np.clip(np.maximum(bars, rails), 0, 1)
+    shade = 0.6 + 0.4 * np.clip(1 - np.abs(x % 25 - 10) / 6, 0, 1)
+    rgb = np.dstack([150 * shade, 120 * shade, 70 * shade])
+    return to_image(rgb, metal)
 
 
 def unstable_picture():
@@ -9688,9 +9838,11 @@ def observatory_heart():
             on("echo_calls_no_more", "blue_owned", "blue", "reserve.Reserve.gained", -1e6),
             # The flash, the name of the power, the camera far back.
             track("taken_flash", "flash", "sprite2d.Sprite.alpha",
-                  [(160, 0), (175, 230), (260, 0)], start=taken),
+                  [(160, 0), (168, 150), (215, 0)], start=taken),
             track("taken_zoom", "camera", "camera2d.Camera.zoom",
-                  [(160, ZOOM), (520, ZOOM * 0.4)], start=taken),
+                  [(0, ZOOM), (130, ZOOM * 1.3), (165, ZOOM * 1.3), (520, ZOOM * 0.4)],
+                  start=taken),
+            *fragment_burst("blue", taken, 160),
             track("taken_title", "blue_name", "text2d.Text.alpha",
                   [(200, 0), (260, 255), (560, 255), (640, 0)], start=taken),
             track("taken_line", "blue_line", "text2d.Text.alpha",
@@ -10661,9 +10813,11 @@ def world_seed_heart():
            power_bits("green"), add=True),
         on("green_calls_no_more", "green_owned", "green", "reserve.Reserve.gained", -1e6),
         track("green_taken_flash", "ws_flash", "sprite2d.Sprite.alpha",
-              [(160, 0), (175, 230), (260, 0)], start=taken),
+              [(160, 0), (168, 150), (215, 0)], start=taken),
         track("green_taken_zoom", "camera", "camera2d.Camera.zoom",
-              [(160, ZOOM), (520, ZOOM * 0.4)], start=taken),
+              [(0, ZOOM), (130, ZOOM * 1.3), (165, ZOOM * 1.3), (520, ZOOM * 0.4)],
+              start=taken),
+        *fragment_burst("green", taken, 160),
         track("green_taken_title", "green_name", "text2d.Text.alpha",
               [(200, 0), (260, 255), (560, 255), (640, 0)], start=taken),
         track("green_taken_line", "green_line", "text2d.Text.alpha",
@@ -11017,6 +11171,36 @@ def fragment_gem(name, colour, x, y, size=110, layer_shift=6):
               [(0, -12), (150, 12), (300, -12)], loop=True)]
 
 
+def fragment_burst(colour, taken, at):
+    """As a fragment is his (at ticks after taken): a ring of its colour leaves him, with its
+    sparks: the wave it will be in space."""
+    tint = POWER_COLOURS[colour]
+    light = tuple(min(255, c + 80) for c in tint)
+    ring = f"{colour}_taken_ring"
+    return [
+        entity(ring, 0, 0, {
+            "tag.Tag": {"tag": ring},
+            "follow2d.Follow": {"target": "hero", "stiffness": 1},
+            "sprite2d.Sprite": {"atlas": "colour_ring", "width": 0, "height": 0,
+                                "layer": LAYERS["hero"] + 7, "unlit": True,
+                                "additive": True, "alpha": 0, "red": light[0],
+                                "green": light[1], "blue": light[2]},
+            "particles2d.Emitter": {
+                "rate": 0, "lifetime": 2.2, "lifetime_spread": 0.6, "speed": 260,
+                "speed_spread": 200, "spread": 360, "drag": 0.9, "size": 7, "end_size": 1,
+                "red": light[0], "green": light[1], "blue": light[2], "alpha": 255,
+                "fade": True, "additive": True, "unlit": True, "layer": LAYERS["hero"] + 7,
+                "max": 400}}),
+        track(f"{ring}_grows", ring, "sprite2d.Sprite.width",
+              [(at, 20), (at + 180, 2600)], start=taken),
+        track(f"{ring}_grows_high", ring, "sprite2d.Sprite.height",
+              [(at, 20), (at + 180, 2600)], start=taken),
+        track(f"{ring}_fades", ring, "sprite2d.Sprite.alpha",
+              [(at, 0), (at + 10, 255), (at + 180, 0)], start=taken),
+        track(f"{ring}_sparks", ring, "particles2d.Emitter.rate",
+              [(at, 0), (at + 2, 900), (at + 40, 0)], start=taken)]
+
+
 def structure_heart(code, colour, at, opens=None, ending=(), size=130):
     """Its heart: the gem of the fragment, in a zone (open from the start, or once `opens` is
     raised). Come into it: he stops, what the structure does at its end plays (ending: more
@@ -11059,9 +11243,12 @@ def structure_heart(code, colour, at, opens=None, ending=(), size=130):
            add=True),
         on(f"{colour}_calls_no_more", owned, colour, "reserve.Reserve.gained", -1e6),
         track(f"{colour}_taken_flash", f"{code}_flash", "sprite2d.Sprite.alpha",
-              [(240, 0), (255, 230), (340, 0)], start=taken),
+              [(240, 0), (248, 150), (300, 0)], start=taken),
+        # The camera comes close as the gem comes to him, then far back as it is his.
         track(f"{colour}_taken_zoom", "camera", "camera2d.Camera.zoom",
-              [(240, ZOOM), (600, ZOOM * 0.35)], start=taken),
+              [(0, ZOOM), (200, ZOOM * 1.3), (245, ZOOM * 1.3), (600, ZOOM * 0.35)],
+              start=taken),
+        *fragment_burst(colour, taken, 240),
         track(f"{colour}_taken_title", f"{colour}_name", "text2d.Text.alpha",
               [(280, 0), (340, 255), (640, 255), (720, 0)], start=taken),
         track(f"{colour}_taken_line", f"{colour}_line", "text2d.Text.alpha",
@@ -11548,44 +11735,344 @@ def forge(intro=True, entry=FORGE_ENTRY):
 
 
 # --- The Extinguished Temple (fiche Jaune): a solar temple without energy -------------------
-TEMPLE_W, TEMPLE_H = 6600, 2600
+# Its rooms (STRUCTURES.md): the black nave (his light shows its walls, wakes a mechanism, and
+# draws the shades), the grille (a mechanism too high for his light: the lamp, White + Yellow),
+# the solid shadows (an idol's shadow is a step, cast where the lamp puts it), the night door (an
+# eye dazzled by a sun crystal: the black light, Black + Yellow), the lens (it sends the light
+# away from where it comes, by the temple's mirrors, to three receivers), the sanctuary.
+TEMPLE_W, TEMPLE_H = 9000, 2600
 TEMPLE_FLOOR = 1400
+TEMPLE_HIGH = 1000  # the floor of the high corridor (the night door)
 TEMPLE_ENTRY = (420, 300)
 TEMPLE_LOOK = {"red": 16, "green": 13, "blue": 8, "top_red": 150, "top_green": 128,
                "top_blue": 80, "lip": 6, "grain": 0.1}
-TEMPLE_ROOMS = [(300, 0, 260, 1400),     # the shaft
-                (200, 1050, 5000, 350),  # the long nave (floor TEMPLE_FLOOR)
-                (5200, 700, 1200, 700)]  # the sanctuary
-TEMPLE_DOORS = [1800, 3000, 4200]  # three doors of stone, each opened by its receiver
-TEMPLE_SANCTUARY = (5800, TEMPLE_FLOOR - 160)
-TEMPLE_PILLARS = [900, 1400, 2400, 3600, 4800]  # its pillars (lamps lit at the end)
+TEMPLE_PIT_ROOM = (6320, 1400, 320, 240)  # the pit of the third receiver, under a grate
+TEMPLE_ROOMS = [(300, 0, 260, 1400),      # the shaft
+                (200, 1050, 1900, 350),   # the nave
+                (2100, 1050, 1100, 350),  # the grille
+                (3200, 650, 1200, 750),   # the solid shadows
+                (4400, 750, 1400, 250),   # the high corridor, the night door
+                (5800, 300, 2000, 1100),  # the hall of the lens
+                TEMPLE_PIT_ROOM,          # ... the pit of its third receiver
+                (7800, 700, 1200, 700)]   # the sanctuary
+TEMPLE_NAVE_DOOR = 2000  # its doors: each rises once its mechanism is awake
+TEMPLE_GRILLE_DOOR = 2600  # a grille across the way: its mechanism is behind it
+TEMPLE_GRILLE_MECHANISM = (2930, TEMPLE_FLOOR - 120)  # too far behind it for his light
+TEMPLE_IDOL = (4100, 1140)  # the idol of the solid shadows (hanging, a disc of stone)
+TEMPLE_SHADOW_REACH = 240  # its shadow lies this far from it, away from the nearest light
+TEMPLE_SHADOW = (200, 24)  # (its picture is bigger: a soft dark around it)
+TEMPLE_NIGHT_GATE = 5300
+TEMPLE_EYE = (5170, 830)
+TEMPLE_SUN_CRYSTAL = (5020, TEMPLE_HIGH - 50)
+TEMPLE_NIGHT_SLEEPS = 150  # the black light this near the eye: it is night for it
+TEMPLE_LENS = (6800, 1150)
+TEMPLE_LENS_LIT = 300  # a light of the Yellow this near the lens: it sends a ray
+TEMPLE_RAY = 3000
+TEMPLE_RAY_HEAT = 2.0
+TEMPLE_RECEIVERS = [(5930, 560), (7720, 640), (6450, 1570)]
+TEMPLE_PILLAR = (6300, 700, 120, 400)  # it hides the first receiver from the lens
+TEMPLE_MIRROR = ((6440, 386), (6680, 534))  # the mirror under the vault, toward the first
+TEMPLE_PIT = TEMPLE_PIT_ROOM
+TEMPLE_SANCTUARY_GATE = 7850
+TEMPLE_SANCTUARY = (8500, TEMPLE_FLOOR - 160)
+TEMPLE_SUN = (8500, 980)  # the great sun of the sanctuary, on its back wall
+# Its lamps, lit one after the other at the end: (x, y).
+TEMPLE_LAMPS = [(900, 1100), (1500, 1100), (2400, 1100), (3500, 1100), (4700, 820),
+                (5400, 820), (6100, 900), (7000, 760), (7600, 900), (8100, 1100),
+                (8900, 1100)]
+
+
+def shade_picture():
+    """A shade of the temple (fiche Jaune: ombres vivantes): smoke of black, thicker at its heart,
+    frayed at its edges, two pale eyes."""
+    n = 192
+    y, x = np.mgrid[0:n, 0:n].astype(np.float64)
+    u, v = (x - n / 2 + 0.5) / (n / 2), (y - n / 2 + 0.5) / (n / 2)
+    wisps = ridged(n, n, 401, 40, 5, 0.6, warp=24)
+    soft = noise(n, n, 402, ((48, 1.0), (24, 0.5), (12, 0.25)))
+    r = np.hypot(u * 1.1, v * 0.9) * (0.8 + 0.4 * soft)
+    body = np.clip((1 - r) * 1.6, 0, 1) ** 1.2 * (0.7 + 0.5 * wisps)
+    eyes = sum(np.exp(-(((u - ex) / 0.07) ** 2 + ((v + 0.12) / 0.045) ** 2)) for ex in (-0.17, 0.17))
+    alpha = np.clip(body + eyes, 0, 1)
+    value = np.clip(eyes * 230, 0, 230) + 8
+    return to_image(np.dstack([value, value * 0.97, value * 0.9 + 6]), alpha)
+
+
+def solid_shadow_picture():
+    """A solid shadow: a slab of black, soft and smoking at its edges, a faint violet sheen on
+    its top where one stands."""
+    w, h = 256, 64
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    u, v = (x - w / 2 + 0.5) / (w / 2), (y - h / 2 + 0.5) / (h / 2)
+    wisps = ridged(w, h, 410, 30, 5, 0.6, warp=16)
+    edge = np.clip((1 - np.abs(u)) * 5 * (0.7 + 0.6 * wisps), 0, 1) * \
+        np.clip((1 - np.abs(v)) * 3 * (0.7 + 0.6 * wisps), 0, 1)
+    sheen = np.exp(-((v + 0.35) / 0.12) ** 2) * 0.5
+    rgb = np.dstack([10 + 50 * sheen, 6 + 30 * sheen, 16 + 70 * sheen])
+    return to_image(rgb, np.clip(edge, 0, 1) * 0.95)
+
+
+def temple_mirror_picture():
+    """A mirror of the temple: a bar of polished gold in a dark frame, a bright line on it."""
+    w, h = 256, 48
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    v = (y - h / 2 + 0.5) / (h / 2)
+    u = (x - w / 2 + 0.5) / (w / 2)
+    frame = np.clip((1 - np.abs(u)) * 30, 0, 1) * np.clip((1 - np.abs(v)) * 8, 0, 1)
+    face = np.clip((0.55 - np.abs(v)) * 10, 0, 1) * np.clip((0.97 - np.abs(u)) * 30, 0, 1)
+    shine = np.exp(-((v + 0.15) / 0.12) ** 2) * face
+    gold = np.array([255, 205, 110], dtype=np.float64)
+    rgb = (np.array([60, 44, 26]) * (1 - face[..., None]) + gold * face[..., None] * 0.8 +
+           255 * shine[..., None] * 0.6)
+    return to_image(np.clip(rgb, 0, 255), frame)
+
+
+def temple_eye_picture():
+    """The eye over the night door: an almond of gold, wide open and burning (frame 0), shut, a
+    dark lid and a line of gold (frame 1)."""
+    w, h = 208, 128
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    u, v = (x - w / 2 + 0.5) / (w / 2 * 0.9), (y - h / 2 + 0.5) / (h / 2 * 0.9)
+    frames = []
+    for open_ in (1.0, 0.06):
+        lid = np.abs(v) - open_ * 0.8 * (1 - u ** 2)
+        almond = np.clip(-lid * 14, 0, 1) * (np.abs(u) < 1)
+        rim = np.exp(-(lid / 0.06) ** 2) * (np.abs(u) < 1)
+        pupil = np.exp(-((u / 0.22) ** 2 + (v / 0.5) ** 2)) * almond * open_
+        rgb = (np.array([255, 200, 90]) * almond[..., None] * (1 - pupil[..., None]) +
+               np.array([40, 20, 6]) * pupil[..., None] + np.array([255, 230, 150]) * rim[..., None])
+        alpha = np.clip(almond + rim, 0, 1)
+        frames.append(to_image(np.clip(rgb, 0, 255), alpha))
+    return sheet_of(frames, 2, w, h)
+
+
+def temple_shades():
+    """The black nave (fiche Jaune, 1): shades, eyes in the dark, drawn to his light; they keep at
+    its edge while it shines, and come close as soon as it goes out."""
+    made = []
+    for index, (dx, dy) in enumerate(((-320, -120), (280, -160), (-180, -70), (360, -90),
+                                      (60, -220))):
+        shade = f"temple_shade_{index}"
+        made += [entity(shade, 900 + 250 * index, TEMPLE_FLOOR - 200, {
+            "tag.Tag": {"tag": shade},
+            "sprite2d.Sprite": {"atlas": "shade", "width": 120, "height": 120,
+                                "layer": LAYERS["hero"] - 2, "unlit": True, "alpha": 230},
+            "follow2d.Follow": {"target": "hero", "offset_x": dx, "offset_y": dy,
+                                "stiffness": 0.012 + 0.003 * index, "wave_x": 70,
+                                "wave_y": 40, "wave_period": 4 + index,
+                                "away": "yellow_reach", "away_reach": 330,
+                                "away_level": True}}),
+                 # The temple lit, they melt away.
+                 track(f"{shade}_melts", shade, "sprite2d.Sprite.alpha",
+                       [(index * 20, 230), (index * 20 + 90, 0)], start="temple_lit",
+                       let_go=True)]
+    return made
+
+
+def temple_frescoes():
+    """The walls of the nave tell of the temple (its people, its sun): seen only in light."""
+    return [entity(f"temple_fresco_{index}", x, TEMPLE_FLOOR - 230, {
+        "sprite2d.Sprite": {"atlas": "fresco", "width": 440, "height": 206,
+                            "layer": LAYERS["ground"] - 3, "red": 230, "green": 200,
+                            "blue": 150}})
+        for index, x in enumerate((1100, 1700, 2500))]
+
+
+def temple_door(name, x, floor, wakes, height=350, look="old_wall"):
+    """A door of stone (or a grille: look) across a room: it rises into the ceiling once wakes
+    is raised."""
+    tint = (190, 170, 130) if look == "old_wall" else (255, 255, 255)
+    return [
+        entity(name, x, floor - height / 2, {
+            "tag.Tag": {"tag": name},
+            "sprite2d.Sprite": {"atlas": look, "width": 100, "height": height,
+                                "layer": LAYERS["ground"] + (1 if look == "grille" else -1),
+                                "red": tint[0], "green": tint[1], "blue": tint[2]},
+            "collision2d.Collider": {"width": 100, "height": height, "layer": ["ground"],
+                                     "mask": [], "solid": True}}),
+        track(f"{name}_rises", name, "transform2d.Position.y",
+              [(0, floor - height / 2), (30, floor - height / 2 - 10),
+               (150, floor - height * 1.5)], start=wakes, let_go=True),
+        track(f"{name}_shakes", "camera", "camera2d.CameraShake.strength",
+              [(0, 6), (150, 0)], start=wakes, let_go=True),
+        # Dust falls from the ceiling as it goes.
+        entity(f"{name}_dust", x, floor - height - 10, {
+            "tag.Tag": {"tag": f"{name}_dust"},
+            "particles2d.Emitter": {
+                "rate": 0, "lifetime": 1.6, "speed": 40, "angle": 90, "spread": 30,
+                "gravity_y": 220, "size": 5, "end_size": 2, "red": 120, "green": 104,
+                "blue": 80, "alpha": 200, "fade": True, "layer": LAYERS["hero"] + 2,
+                "area_width": 100, "area_height": 10, "max": 120}}),
+        track(f"{name}_dust_falls", f"{name}_dust", "particles2d.Emitter.rate",
+              [(0, 0), (5, 80), (150, 0)], start=wakes, let_go=True)]
 
 
 def temple_trials():
-    """The receivers (fiche Jaune, 3): before each door, an ancient mechanism dead in the
-    dark; the light of the Yellow wakes it, the door rises. All three awake: the temple lights
-    up (4). (The solid shadows, 2, are not there yet.)"""
+    """The nave and the grille: a mechanism wakes each door (fiche Jaune, 1)."""
     made = [entity("temple_awake", 0, 0, {"tag.Tag": {"tag": "temple_awake"},
                                           "rules.Number": {}})]
-    for index, x in enumerate(TEMPLE_DOORS):
-        wakes, door = f"temple_wakes_{index}", f"temple_door_{index}"
-        receiver = f"temple_receiver_{index}"
+    for receiver, at, door, x, wakes, look in (
+            ("temple_receiver_0", (TEMPLE_NAVE_DOOR - 160, TEMPLE_FLOOR - 200), "temple_door_0",
+             TEMPLE_NAVE_DOOR, "temple_wakes_0", "old_wall"),
+            ("temple_receiver_1", TEMPLE_GRILLE_MECHANISM, "temple_door_1",
+             TEMPLE_GRILLE_DOOR, "temple_wakes_1", "grille")):
+        made += [mechanism(receiver, *at, wakes), *mechanism_wakes(receiver, wakes),
+                 *temple_door(door, x, TEMPLE_FLOOR, wakes, look=look)]
+    return made
+
+
+def temple_shadows():
+    """The solid shadows (fiche Jaune, 2): an idol of stone hangs in the room; its shadow lies on
+    the far side of it from the nearest light of the Yellow, and it is solid: a step. His own
+    light swings it round as he walks; the lamp, set down near the idol, keeps it where it is."""
+    x, y = TEMPLE_IDOL
+    width, height = TEMPLE_SHADOW
+    return [
+        entity("temple_idol_chain", x, (650 + y) / 2, {
+            "sprite2d.Sprite": {"atlas": "plain", "width": 6, "height": y - 650,
+                                "layer": LAYERS["ground"] - 2, "red": 70, "green": 60,
+                                "blue": 44}}),
+        entity("temple_idol", x, y, {
+            "tag.Tag": {"tag": "temple_idol"},
+            "sprite2d.Sprite": {"atlas": "mechanism", "frame": 0, "width": 120,
+                                "height": 120, "layer": LAYERS["ground"] - 1}}),
+        entity("temple_shadow", x + TEMPLE_SHADOW_REACH, y, {
+            "tag.Tag": {"tag": "temple_shadow"},
+            "follow2d.Follow": {"target": "temple_idol", "toward": "yellow_reach",
+                                "nearest": True, "ahead": -TEMPLE_SHADOW_REACH,
+                                "stiffness": 0.2},
+            "sprite2d.Sprite": {"atlas": "solid_shadow", "width": width + 90,
+                                "height": height + 70, "layer": LAYERS["ground"] - 1,
+                                "unlit": True, "alpha": 235},
+            "collision2d.Collider": {"width": width, "height": height, "layer": ["ground"],
+                                     "mask": [], "solid": True},
+            # Smoke of shadow that clings to it.
+            "particles2d.Emitter": {
+                "rate": 14, "lifetime": 1.4, "speed": 12, "angle": 90, "spread": 60,
+                "size": 10, "end_size": 3, "red": 10, "green": 6, "blue": 16, "alpha": 200,
+                "fade": True, "unlit": True, "layer": LAYERS["ground"] - 1,
+                "area_width": width, "area_height": 10, "max": 40}})]
+
+
+def temple_night():
+    """The night door (Black + Yellow): an eye over the gate, dazzled by a sun crystal that
+    burns beside it, keeps the gate shut; the black light on it makes it night: it closes, and
+    the gate rises."""
+    ex, ey = TEMPLE_EYE
+    cx, cy = TEMPLE_SUN_CRYSTAL
+    sleeps = "temple_night"
+    return [
+        entity("temple_sun_crystal", cx, cy, {
+            "sprite2d.Sprite": {"atlas": "crystal", "width": 90, "height": 100,
+                                "layer": LAYERS["ground"] - 1, "unlit": True,
+                                "red": 255, "green": 214, "blue": 120},
+            "light2d.Light": {"radius": 520, "red": 255, "green": 210, "blue": 120,
+                              "intensity": 1.2, "flicker": 0.12, "flicker_speed": 4},
+            "particles2d.Emitter": {
+                "rate": 30, "lifetime": 1.2, "speed": 30, "angle": -90, "spread": 90,
+                "size": 5, "end_size": 1, "red": 255, "green": 220, "blue": 140,
+                "alpha": 230, "fade": True, "additive": True, "unlit": True,
+                "layer": LAYERS["hero"] + 2, "area_width": 60, "area_height": 60, "max": 60}}),
+        entity("black_light_reach", 0, FUSION_AWAY, {
+            "tag.Tag": {"tag": "black_light_reach"},
+            "follow2d.Follow": {"target": "black_light", "stiffness": 1,
+                                "offset_y": -FUSION_AWAY}}),
+        {"name": "black_light_reach_on", "components": {"bind.Bind": {
+            "source": "loadout.Ability.active", "from": "black_light",
+            "target": "follow2d.Follow.offset_y", "onto": "black_light_reach", "low": 0,
+            "high": 1, "out_low": -FUSION_AWAY, "out_high": 0}}},
+        entity("temple_eye", ex, ey, {
+            "tag.Tag": {"tag": "temple_eye"},
+            "sprite2d.Sprite": {"atlas": "temple_eye", "frame": 0, "width": 130,
+                                "height": 80, "layer": LAYERS["ground"] - 1, "unlit": True},
+            "follow2d.Follow": {"target": "temple_eye", "stiffness": 0,
+                                "toward": "black_light_reach", "nearest": True},
+            "rules.Watch": {"own": True, "field": "follow2d.Follow.distance", "min": 0,
+                            "max": TEMPLE_NIGHT_SLEEPS, "action": sleeps, "once": True},
+            "light2d.Light": {"radius": 160, "red": 255, "green": 200, "blue": 110,
+                              "intensity": 0.8}}),
+        track("temple_eye_closes", "temple_eye", "sprite2d.Sprite.frame", [(0, 1), (1, 1)],
+              start=sleeps, smooth=False, let_go=True),
+        track("temple_eye_dims", "temple_eye", "light2d.Light.radius", [(0, 160), (40, 0)],
+              start=sleeps, let_go=True),
+        entity("temple_night_sound", 0, 0, {"sound.Sound": {"sound": "blackhole_despawn",
+                                                             "action": sleeps, "volume": 0.8,
+                                                             "pitch": 0.6}}),
+        *temple_door("temple_door_2", TEMPLE_NIGHT_GATE, TEMPLE_HIGH, sleeps, height=250)]
+
+
+def temple_lens():
+    """The hall of the lens (fiche Jaune, 3): a lens hangs in it; a light of the Yellow near it
+    (his, or the lamp's), and it sends a ray of sun the other way, as far as the hall goes,
+    off the mirrors of the temple. Three receivers: one straight ahead, one hidden behind a
+    pillar (the mirror under the vault), one down in a pit under a grate (a light above the
+    lens: the lamp alone gets there). Each one hit long enough wakes; all three: the temple
+    lights up."""
+    lx, ly = TEMPLE_LENS
+    made = [
+        entity("temple_lens_chain", lx, (300 + ly) / 2, {
+            "sprite2d.Sprite": {"atlas": "plain", "width": 6, "height": ly - 300,
+                                "layer": LAYERS["ground"] - 2, "red": 70, "green": 60,
+                                "blue": 44}}),
+        entity("temple_lens", lx, ly, {
+            "tag.Tag": {"tag": "temple_lens"},
+            "sprite2d.Sprite": {"atlas": "gem", "width": 90, "height": 90,
+                                "layer": LAYERS["ground"] + 1, "unlit": True, "red": 255,
+                                "green": 236, "blue": 180, "alpha": 230},
+            "follow2d.Follow": {"target": "temple_lens", "stiffness": 0,
+                                "toward": "yellow_reach", "nearest": True}}),
+        # Where the ray goes: the other side of the lens from the nearest light.
+        entity("temple_lens_aim", lx, ly, {
+            "tag.Tag": {"tag": "temple_lens_aim"},
+            "follow2d.Follow": {"target": "temple_lens", "toward": "yellow_reach",
+                                "nearest": True, "ahead": -200, "stiffness": 1}}),
+        entity("temple_ray", lx, ly, {
+            "tag.Tag": {"tag": "temple_ray"},
+            "beam2d.Beam": {"toward": "temple_lens_aim", "range": 0, "bounces": 4,
+                            "mirrors": ["temple_mirror"], "stops": ["receiver"],
+                            "ground": ["ground"], "heat": TEMPLE_RAY_HEAT, "atlas": "sunbeam",
+                            "thickness": 30, "color": 0xFFFFFFFF, "additive": True,
+                            "layer": LAYERS["hero"] + 4, "flare": 70},
+            "light2d.Light": {"radius": 0, "red": 255, "green": 220, "blue": 140,
+                              "intensity": 0.9}}),
+        bind("temple_ray_on", "temple_lens", "follow2d.Follow.distance", "beam2d.Beam.range",
+             TEMPLE_LENS_LIT - 40, TEMPLE_LENS_LIT, TEMPLE_RAY, 0, 1, onto="temple_ray"),
+        bind("temple_lens_glows", "temple_lens", "follow2d.Follow.distance",
+             "light2d.Light.radius", TEMPLE_LENS_LIT - 40, TEMPLE_LENS_LIT, 260, 0, 1,
+             onto="temple_ray"),
+        # The pillar, the grate over the pit, the mirror under the vault.
+        entity("temple_grate", TEMPLE_PIT[0] + TEMPLE_PIT[2] / 2, TEMPLE_FLOOR + 6, {
+            "sprite2d.Sprite": {"atlas": "plain", "width": TEMPLE_PIT[2], "height": 12,
+                                "layer": LAYERS["ground"] + 1, "red": 90, "green": 76,
+                                "blue": 52, "alpha": 200},
+            "collision2d.Collider": {"width": TEMPLE_PIT[2], "height": 12,
+                                     "layer": ["ground"], "mask": [], "solid": True}})]
+    (ax, ay), (bx, by) = TEMPLE_MIRROR
+    mid_x, mid_y = (ax + bx) / 2, (ay + by) / 2
+    made.append(entity("temple_mirror", ax, ay, {
+        "collision2d.Shape": {"on": True, "round": False, "end_x": bx, "end_y": by, "thickness": 10,
+                              "layer": ["temple_mirror"]}}))
+    made.append(entity("temple_mirror_picture", mid_x, mid_y, {
+        "sprite2d.Sprite": {"atlas": "temple_mirror", "width": math.hypot(bx - ax, by - ay) + 20,
+                            "height": 34, "layer": LAYERS["ground"] + 1, "unlit": True},
+        "transform2d.Rotation": {"angle": math.degrees(math.atan2(by - ay, bx - ax))}}))
+    for index, (x, y) in enumerate(TEMPLE_RECEIVERS):
+        receiver, wakes = f"temple_sun_{index}", f"temple_sun_wakes_{index}"
         made += [
-            mechanism(receiver, x - 160, TEMPLE_FLOOR - 200, wakes),
+            entity(receiver, x, y, {
+                "tag.Tag": {"tag": receiver},
+                "sprite2d.Sprite": {"atlas": "mechanism", "width": 140, "height": 140,
+                                    "layer": LAYERS["ground"] - 1},
+                "collision2d.Collider": {"width": 140, "height": 140, "layer": ["receiver"],
+                                         "mask": []},
+                "beam2d.Heat": {"melts": 0, "cool": 0.4},
+                "rules.Watch": {"own": True, "field": "beam2d.Heat.amount", "min": 1,
+                                "max": 1e9, "action": wakes, "once": True},
+                "light2d.Light": {"radius": 0, "red": YELLOW[0], "green": YELLOW[1],
+                                  "blue": 120, "intensity": 0.9},
+                "sound.Sound": {"sound": "barrier_spawn", "action": wakes, "volume": 0.9,
+                                "pitch": 0.45 + 0.1 * index}}),
             *mechanism_wakes(receiver, wakes),
-            entity(door, x, TEMPLE_FLOOR - 175, {
-                "tag.Tag": {"tag": door},
-                "sprite2d.Sprite": {"atlas": "old_wall", "width": 100, "height": 350,
-                                    "layer": LAYERS["ground"] - 1, "red": 190, "green": 170,
-                                    "blue": 130},
-                "collision2d.Collider": {"width": 100, "height": 350, "layer": ["ground"],
-                                         "mask": [], "solid": True}}),
-            # The door rises into the ceiling, slowly, with the sound of stone.
-            track(f"{door}_rises", door, "transform2d.Position.y",
-                  [(0, TEMPLE_FLOOR - 175), (30, TEMPLE_FLOOR - 185), (150, TEMPLE_FLOOR - 520)],
-                  start=wakes, let_go=True),
-            track(f"{door}_shakes", "camera", "camera2d.CameraShake.strength",
-                  [(0, 6), (150, 0)], start=wakes, let_go=True),
             on(f"{receiver}_counts", wakes, "temple_awake", "rules.Number.value", 1, add=True)]
     made.append(raw_watch("temple_lit_watch", "temple_awake", "rules.Number.value",
                           "temple_lit", low=3, once=True))
@@ -11593,13 +12080,17 @@ def temple_trials():
 
 
 def temple_lights_up():
-    """The temple lights up (fiche Jaune, 4): a lamp on each pillar, one after the other, then
-    the warm light of the whole nave; the sanctuary opens."""
+    """The temple lights up (fiche Jaune, 4): from the receivers, rays of sun run to the great
+    sun of the sanctuary, which turns and burns; the lamps of the whole temple light one after
+    the other, its dark warms to gold, motes of light rise everywhere; the sanctuary opens."""
+    lit = "temple_lit"
+    sx, sy = TEMPLE_SUN
     made = []
-    for index, x in enumerate(TEMPLE_PILLARS + [TEMPLE_SANCTUARY[0]]):
+    for index, (x, y) in enumerate(TEMPLE_LAMPS):
         lamp = f"temple_lamp_{index}"
+        at = 60 + index * 18
         made += [
-            entity(lamp, x, TEMPLE_FLOOR - 300, {
+            entity(lamp, x, y, {
                 "tag.Tag": {"tag": lamp},
                 "sprite2d.Sprite": {"atlas": "glow", "width": 200, "height": 200,
                                     "layer": LAYERS["hero"] - 2, "unlit": True,
@@ -11607,35 +12098,95 @@ def temple_lights_up():
                                     "green": YELLOW[1], "blue": 120},
                 "light2d.Light": {"radius": 0, "red": YELLOW[0], "green": YELLOW[1],
                                   "blue": 120, "intensity": 0.9, "flicker": 0.15,
-                                  "flicker_speed": 2}}),
+                                  "flicker_speed": 2},
+                "particles2d.Emitter": {
+                    "rate": 0, "lifetime": 3, "lifetime_spread": 1, "speed": 14,
+                    "angle": -90, "spread": 160, "wander": 18, "size": 4, "end_size": 1,
+                    "red": 255, "green": 226, "blue": 150, "alpha": 220, "fade": True,
+                    "additive": True, "unlit": True, "layer": LAYERS["hero"] + 3,
+                    "area_width": 500, "area_height": 300, "max": 60}}),
             track(f"{lamp}_lit", lamp, "light2d.Light.radius",
-                  [(index * 25, 0), (index * 25 + 40, 620)], start="temple_lit", let_go=True),
+                  [(at, 0), (at + 50, 640)], start=lit, let_go=True),
             track(f"{lamp}_shows", lamp, "sprite2d.Sprite.alpha",
-                  [(index * 25, 0), (index * 25 + 40, 255)], start="temple_lit", let_go=True)]
-    for channel, value in zip(("red", "green", "blue"), (70, 56, 34)):
+                  [(at, 0), (at + 8, 255), (at + 50, 200)], start=lit, let_go=True),
+            track(f"{lamp}_motes", lamp, "particles2d.Emitter.rate",
+                  [(at, 0), (at + 50, 12)], start=lit, let_go=True)]
+    # The rays from the receivers to the sun.
+    for index, (x, y) in enumerate(TEMPLE_RECEIVERS):
+        ray = f"temple_sun_ray_{index}"
+        made += [
+            entity(ray, x, y, {
+                "tag.Tag": {"tag": ray},
+                "beam2d.Beam": {"toward": "temple_sun", "range": 0, "atlas": "sunbeam",
+                                "thickness": 18, "color": 0xFFFFFFC0, "additive": True,
+                                "layer": LAYERS["ground"] - 1, "flare": 40}}),
+            track(f"{ray}_runs", ray, "beam2d.Beam.range",
+                  [(0, 0), (90, 4000)], start=lit, let_go=True)]
+    made += [
+        entity("temple_sun", sx, sy, {
+            "tag.Tag": {"tag": "temple_sun"},
+            "sprite2d.Sprite": {"atlas": "mechanism", "frame": 0, "width": 520,
+                                "height": 520, "layer": LAYERS["ground"] - 2},
+            "transform2d.Rotation": {},
+            "light2d.Light": {"radius": 0, "red": 255, "green": 210, "blue": 120,
+                              "intensity": 1.0, "flicker": 0.05, "flicker_speed": 1}}),
+        entity("temple_sun_glow", sx, sy, {
+            "tag.Tag": {"tag": "temple_sun_glow"},
+            "sprite2d.Sprite": {"atlas": "glow", "width": 1100, "height": 1100,
+                                "layer": LAYERS["ground"] - 3, "unlit": True,
+                                "additive": True, "alpha": 0, "red": 255, "green": 200,
+                                "blue": 110}}),
+        spin("temple_sun_turns", "temple_sun", 3600),
+        track("temple_sun_wakes", "temple_sun", "sprite2d.Sprite.frame", [(0, 0), (90, 1)],
+              start=lit, smooth=False, let_go=True),
+        track("temple_sun_burns", "temple_sun", "light2d.Light.radius",
+              [(80, 0), (200, 1500)], start=lit, let_go=True),
+        track("temple_sun_glows", "temple_sun_glow", "sprite2d.Sprite.alpha",
+              [(80, 0), (100, 255), (300, 170)], start=lit, let_go=True),
+        *temple_door("temple_door_3", TEMPLE_SANCTUARY_GATE, TEMPLE_FLOOR, lit)]
+    for channel, value in zip(("red", "green", "blue"), (82, 64, 38)):
         made.append(track(f"temple_warms_{channel}", "camera", f"light2d.Ambient.{channel}",
-                          [(0, 4), (180, 4), (360, value)], start="temple_lit", let_go=True))
+                          [(0, 4), (120, 4), (360, value)], start=lit, let_go=True))
     made += [track("temple_lit_zoom", "camera", "camera2d.Camera.zoom",
-                   [(0, ZOOM), (120, ZOOM * 0.45), (300, ZOOM * 0.45), (400, ZOOM)],
-                   start="temple_lit", let_go=True),
+                   [(0, ZOOM), (140, ZOOM * 0.4), (380, ZOOM * 0.4), (500, ZOOM)],
+                   start=lit, let_go=True),
              entity("temple_hymn", 0, 0, {"sound.Sound": {"sound": "barrier_spawn",
-                                                          "action": "temple_lit",
-                                                          "volume": 1.0, "pitch": 0.35}})]
+                                                          "action": lit, "volume": 1.0,
+                                                          "pitch": 0.35}}),
+             entity("temple_hymn_high", 0, 0, {"sound.Sound": {"sound": "barrier_spawn",
+                                                               "action": lit, "volume": 0.6,
+                                                               "pitch": 0.7}})]
     return made
 
 
+def temple_hints():
+    return (room_hint("temple_grille_hint", "temple.grille", (2150, 1050, 300, 350)) +
+            room_hint("temple_shadow_hint", "temple.shadows", (3250, 900, 300, 500)) +
+            room_hint("temple_night_hint", "temple.night", (4500, 750, 200, 250)) +
+            room_hint("temple_lens_hint", "temple.lens", (6000, 1000, 400, 400)))
+
+
+TEMPLE_ACTIONS = ["temple_night", "temple_sun_wakes_0", "temple_sun_wakes_1",
+                  "temple_sun_wakes_2", "temple_grille_hint_shows", "temple_shadow_hint_shows",
+                  "temple_night_hint_shows", "temple_lens_hint_shows"]
+
+
 def temple(intro=True, entry=TEMPLE_ENTRY, awake=0):
-    """The Extinguished Temple (fiche Jaune), the structure of the Yellow: black, until its
-    three receivers are woken by his light. (awake: receivers already woken, for the tests.)"""
+    """The Extinguished Temple (fiche Jaune), the structure of the Yellow. (awake: receivers
+    already woken, for the tests: 3, it lights up at once.)"""
     ground = structure_ground("temple", TEMPLE_W, TEMPLE_H, TEMPLE_LOOK, TEMPLE_ROOMS,
-                              back=(30, 26, 18))
-    rest = (temple_trials() + temple_lights_up() +
+                              fills=[TEMPLE_PILLAR], back=(30, 26, 18))
+    rest = (temple_shades() + temple_frescoes() + temple_trials() + temple_shadows() +
+            temple_night() + temple_lens() + temple_lights_up() + temple_hints() +
             structure_heart("temple", "yellow", TEMPLE_SANCTUARY, opens="temple_lit"))
     if awake:
         rest.append(at_start("temple_awake_already", "temple_awake", "rules.Number.value",
                              awake))
+    power = yellow_power() + [entity("fusion_aim", 0, 0, {
+        "tag.Tag": {"tag": "fusion_aim"}, "aim2d.Aim": {"from": "hero", "range": 0}})] + \
+        yellow_fusions()
     return structure_scene("temple", "yellow", (TEMPLE_W, TEMPLE_H), entry, (4, 4, 6), ground,
-                           yellow_power(), rest, TEMPLE_FLOOR, intro, light=110)
+                           power, rest, TEMPLE_FLOOR, intro, light=110)
 
 
 # --- The Frozen City (fiche Orange): a city stopped at the instant of its fall ---------------
@@ -11941,7 +12492,7 @@ def structure_tags():
     """The tags of the structures' entities (and of their doors in space)."""
     made = []
     for scene in (forge(), temple(), frozen_city(), impossible(), web(), structure_doors(),
-                  observatory(), world_seed(), ending()):
+                  observatory(), world_seed(), ending(), colour_universe()):
         for item in scene:
             tag = item["components"].get("tag.Tag", {}).get("tag")
             if tag is not None and tag not in made:
@@ -12130,7 +12681,7 @@ def ends_the_game():
 
 LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
                "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher", "sentinel",
-               "hole", "old", "ghost", "shield", "scan", "plant", "guardian", "seam"]
+               "hole", "old", "ghost", "shield", "scan", "plant", "guardian", "seam", "receiver", "temple_mirror"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -12352,7 +12903,7 @@ TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
 ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
            "hero_curled", "orb", "black_hole", "rock", "fossil", "barrier", "harvest",
            "inventory", "plain", "font", "glow", "planet", "planet_blue", "planet_bare", "button", "crystal", "crystal_ledge", "ingot", "soft_rect", "plant_branch", "plant_vine", "plant_briar", "plant_root", "plant_split", "plant_tree", "cave_glints",
-           "cave_far", "ore", "planet_near", "planet_near_blue", "planet_near_bare", "bang_rays", "bang_core", "flares", "clouds", "row", "cave_back", "cave_front"]
+           "cave_far", "ore", "planet_near", "planet_near_blue", "planet_near_bare", "bang_rays", "bang_core", "flares", "clouds", "colour_ring", "shade", "solid_shadow", "temple_mirror", "temple_eye", "sunbeam", "grille", "row", "cave_back", "cave_front"]
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
 ATLASES += sorted(NEW_ART)
@@ -12386,7 +12937,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_continues_space",
              "stocks_kept", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "world_seed_briars", "world_seed_vine", "world_seed_roots", "world_seed_sap_drains", "forge_guardian", "forge_ingot", "forge_hopper", "forge_fragment", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well", "observatory_sky_map", "observatory_guardians", "observatory_echoes",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "world_seed_briars", "world_seed_vine", "world_seed_roots", "world_seed_sap_drains", "forge_guardian", "forge_ingot", "forge_hopper", "forge_fragment", "colours_return", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "temple_fragment", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well", "observatory_sky_map", "observatory_guardians", "observatory_echoes",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -13334,6 +13885,8 @@ TAGS += [name for name in structure_tags() if name not in TAGS]
 ACTIONS += [name for name in FUSION_ACTIONS if name not in ACTIONS]
 ACTIONS += [name for name in OBS_ACTIONS if name not in ACTIONS]
 ACTIONS += [name for name in FORGE_ACTIONS if name not in ACTIONS]
+ACTIONS += [name for name in TEMPLE_ACTIONS if name not in ACTIONS]
+ACTIONS += [f"{colour}_wave" for colour in UNIVERSE_COLOURS if f"{colour}_wave" not in ACTIONS]
 ACTIONS += [f"{name}_shows" for name in ("ws_briar_hint", "ws_root_hint", "ws_dark_hint",
                                          "ws_tree_hint")]
 ACTIONS += ["all_colours"]
@@ -13342,7 +13895,7 @@ TAGS += [name for name in fusion_tags() if name not in TAGS]
 PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
                  [f"turn_{biome}{suffix}" for biome in BIOMES for suffix in ("", "_left")])
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
-                "observatory_heart", "observatory_far", "observatory_sky", "observatory_low", "observatory_echoes", "world_seed_vine", "world_seed_corridor", "world_seed_roots", "forge_guardian", "forge_ingot", "forge_hopper", "world_seed", "world_seed_far", "ending"] +
+                "observatory_heart", "observatory_far", "observatory_sky", "observatory_low", "observatory_echoes", "world_seed_vine", "world_seed_corridor", "world_seed_roots", "forge_guardian", "forge_ingot", "forge_hopper", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "world_seed", "world_seed_far", "ending"] +
                PLANET_SCENES +
                ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green", "sandbox_red", "sandbox_yellow", "sandbox_orange", "sandbox_violet", "sandbox_pink"] +
                [name for _, _, scene, _ in STRUCTURES for name in (scene, f"{scene}_far")])
@@ -13376,7 +13929,8 @@ def write_manifest():
             "menu": ["title", "pause", "options", "controls"],
             "setting": [key for key, *_ in OPTIONS],
             "runtime_list": ["display_sizes", "keys"],
-            "record": ["progress", "fragments"] + [f"stock_{kind}" for kind in SAVED_STOCKS],
+            "record": ["progress", "fragments"] + [f"stock_{kind}" for kind in SAVED_STOCKS] +
+                      [f"shown_{colour}" for colour in UNIVERSE_COLOURS],
             "sound": SOUNDS,
         },
         "simulation": {"tick_rate": 60, "seed": 11},
@@ -13525,6 +14079,16 @@ MENU_WORDS = {
     # The structures of the five other fragments.
     "forge.name": ("La Forge", "The Forge"),
     "forge.guardian": ("Son tir rebondit sur le Blanc.", "Its fire bounces off the White."),
+    "temple.grille": ("Trop loin pour votre lumière. Blanc et Jaune ensemble : une lampe dans "
+                      "une bulle.",
+                      "Too far for your light. White and Yellow together: a lamp in a bubble."),
+    "temple.shadows": ("Les ombres de ce temple sont solides.",
+                       "The shadows of this temple are solid."),
+    "temple.night": ("Ébloui, l'œil garde la porte. Noir et Jaune ensemble : une lumière noire.",
+                     "Dazzled, the eye keeps the gate. Black and Yellow together: a black "
+                     "light."),
+    "temple.lens": ("La lentille renvoie la lumière loin de sa source.",
+                    "The lens sends the light away from where it comes."),
     "forge.ingot": ("Trop lourd pour un trou noir. Noir et Rouge ensemble : un trou instable.",
                     "Too heavy for a black hole. Black and Red together: an unstable hole."),
     "forge.hopper": ("Le rayon chauffe la plaque sans l'entamer. Blanc et Rouge ensemble : une "
@@ -13538,8 +14102,8 @@ MENU_WORDS = {
     "red.line": ("Laser : la main rouge détruit, et rebondit sur les barrières.",
                  "Laser: the red hand destroys, and bounces off barriers."),
     "temple.name": ("Le Temple éteint", "The Extinguished Temple"),
-    "temple.hint": ("Votre main jaune éclaire. Réveillez les trois récepteurs.",
-                    "Your yellow hand gives light. Wake the three receivers."),
+    "temple.hint": ("Votre main jaune éclaire. Rallumez le temple.",
+                    "Your yellow hand gives light. Light the temple again."),
     "yellow.name": ("LE JAUNE", "THE YELLOW"),
     "yellow.line": ("Lumière : la main jaune éclaire et réveille les mécanismes anciens.",
                     "Light: the yellow hand lights the dark and wakes ancient mechanisms."),
@@ -13845,7 +14409,12 @@ def write_scenes():
     write_scene("forge_ingot", forge(intro=False, entry=(6200, FORGE_FLOOR - 60)))
     write_scene("forge_hopper", forge(intro=False, entry=(6980, FORGE_FLOOR - 60)))
     write_scene("temple", temple() + dev_jumps())
-    write_scene("temple_far", temple(intro=False, entry=(5000, TEMPLE_FLOOR - 60), awake=2))
+    write_scene("temple_far", temple(intro=False, entry=(7500, TEMPLE_FLOOR - 60), awake=3))
+    for name, at in (("temple_grille", (2300, TEMPLE_FLOOR - 60)),
+                     ("temple_shadows", (3400, TEMPLE_FLOOR - 60)),
+                     ("temple_night", (4500, TEMPLE_HIGH - 60)),
+                     ("temple_lens", (5700, TEMPLE_HIGH - 60))):
+        write_scene(name, temple(intro=False, entry=at))
     write_scene("frozen_city", frozen_city() + dev_jumps())
     write_scene("frozen_city_far", frozen_city(intro=False, entry=(2800, CITY_FLOOR - 60)))
     write_scene("impossible", impossible() + dev_jumps())
@@ -13936,6 +14505,13 @@ def write_pictures():
     save(bang_core(), "bang_core")
     save(flares(), "flares", cell=(512, 128))
     save(clouds(), "clouds", cell=(CLOUD, CLOUD))
+    save(colour_ring(), "colour_ring")
+    save(shade_picture(), "shade")
+    save(solid_shadow_picture(), "solid_shadow")
+    save(temple_mirror_picture(), "temple_mirror")
+    save(temple_eye_picture(), "temple_eye", cell=(208, 128))
+    save(sunbeam_picture(), "sunbeam")
+    save(grille_picture(), "grille")
     save_font()
 
 
