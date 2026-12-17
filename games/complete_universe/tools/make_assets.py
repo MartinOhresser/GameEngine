@@ -7926,7 +7926,7 @@ PANORAMA_TICKS = 45  # ... in this long
 PANORAMA_COST = 0.4  # its Echo a second
 
 
-def panorama(zoom):
+def panorama(zoom, cost=PANORAMA_COST):
     """A fusion of the Blue (fiche Bleu: Noir + Bleu, "vue panoramique"): both hands, the Black
     and the Blue, used together, and the camera goes far back (the view of a lens) while they
     are held. It costs Echo."""
@@ -7938,7 +7938,7 @@ def panorama(zoom):
             "tag.Tag": {"tag": "panorama"},
             "transform2d.Disabled": {},
             "loadout.Ability": {"item": "panorama", "kind": "blue",
-                                "per_second": PANORAMA_COST}}),
+                                "per_second": cost}}),
         # (Whether it is used, on an entity never Disabled: the ability's own is, at rest.)
         entity("panorama_used", 0, 0, {
             "tag.Tag": {"tag": "panorama_used"}, "rules.Number": {},
@@ -7960,7 +7960,7 @@ ANALYSIS = 300  # the side of the zone of analysis
 ANALYSIS_COST = 0.3  # its Echo a second
 
 
-def analysis():
+def analysis(cost=ANALYSIS_COST):
     """The other fusion of the Blue (fiche Blanc: Blanc + Bleu, "zone d'analyse"): both hands, the
     White and the Blue, used together, raise a zone where the pointer is (it follows the pointer
     while they are held): whatever comes into it (debris, a sentinel, a Watcher, a stone) is scanned,
@@ -7973,7 +7973,7 @@ def analysis():
             "tag.Tag": {"tag": "analysis"},
             "transform2d.Disabled": {},
             "loadout.Ability": {"item": "analysis", "kind": "blue",
-                                "per_second": ANALYSIS_COST},
+                                "per_second": cost},
             "aim2d.Aim": {"from": "hero", "range": 320},
             "collision2d.Collider": {"width": ANALYSIS, "height": ANALYSIS, "layer": [],
                                      "mask": things},
@@ -7997,7 +7997,12 @@ def analysis():
             "sound.Sound": {"sound": "barrier_spawn", "action": "analysis_ping", "volume": 0.7,
                             "pitch": 1.8, "pitch_spread": 0.1}}),
         track("analysis_flash", "analysis", "sprite2d.Sprite.alpha",
-              [(0, 255), (24, 70)], start="analysis_ping", let_go=True)]
+              [(0, 255), (24, 70)], start="analysis_ping", let_go=True),
+        # While it is used, it is a scan: what hides from sight may feel it (layer scan).
+        {"name": "analysis_scans", "components": {"bind.Bind": {
+            "source": "loadout.Ability.active", "from": "analysis",
+            "target": "collision2d.Collider.layer", "onto": "analysis", "low": 0, "high": 1,
+            "out_low": 0, "out_high": 2 ** LAYER_NAMES.index("scan"), "power": 1}}}]
 
 
 GREEN_ZONE = 260  # the side of the zone the Green makes grow
@@ -9251,24 +9256,50 @@ def tag_seekable(prefab):
 # phantom platforms, there only while perceived, (3) the three shards hidden along the way,
 # brought to its heart, (4) the fragment comes into his hand. One cannot die in it: the Black and
 # the White do not wear away, and a fall brings him back to the last ledge.
-OBS_W, OBS_H = 9400, 2600
+# Its three trials (Martin, 17 December 2026: too simple, too few steps; the fusions of the Blue
+# shown and needed), put in between the hall of the floating crystals and the gallery of the
+# veils: everything after them is OBS_DX further right.
+OBS_DX = 5500
+OBS_W, OBS_H = 9400 + OBS_DX, 2600
 OBS_ENTRY = (420, 300)  # where he comes in: high in its shaft, falling
+OBS_SHAFTS = [5250, 5550, 5850, 6150, 6450]  # the shafts in the floor of the map of the sky (x)
+OBS_SHAFT_W = 110
+OBS_SHAFT_RIGHT = 6150  # ... the one that goes on, down to the low way; the others end in a fall
+OBS_LOW = 1900  # the floor of the low way of the guardians and of the hall of the echoes
+OBS_GUARDS = [6900, 7350, 7800]  # the invisible guardians of the low way (x)
+OBS_ECHOES = [8350, 8600, 8850, 9100]  # the vaults of the echoes, over the hall (left x)
+OBS_ECHO_SONG = [2, 0, 3, 1]  # the order they sing in
+OBS_ECHO_PITCH = [1.0, 1.26, 1.5, 1.68]  # ... each its note
+OBS_ECHO_DOOR = 9300  # the crystal that shuts the hall of the echoes until they are sung back
+# The steps up from the hall of the echoes to the gallery of the veils: (left x, floor).
+OBS_STAIRS = [(9400 + 100 * step, OBS_LOW - 70 * (step + 1)) for step in range(10)]
 # The hollows carved in its crystal: (x, y, width, height) from their top left corner.
 OBS_ROOMS = [
     (300, 0, 260, 1150),      # the shaft he falls down
     (200, 1100, 1100, 400),   # the hall (floor 1500)
     (1300, 1280, 700, 220),   # the blind corridor (floor 1500)
     (1880, 1500, 120, 180),   # ... a well down to a lower way
-    (1380, 1500, 620, 180),   # ... the lower way (floor 1680): a shard at its end
+    (1380, 1500, 620, 180),   # ... the lower way (floor 1680)
     (2000, 1220, 600, 240),   # ... up a step (floor 1460)
     (2600, 1180, 800, 240),   # ... up again (floor 1420), over a pit
     (2620, 1420, 120, 1100),  # ... the pit: a fall brings him back
-    (3000, 1060, 160, 140),   # ... a niche over the corridor: a shard
-    (3400, 600, 1500, 1900),  # the hall of the phantom platforms, a chasm under them
-    (4900, 960, 2000, 240),   # the gallery of the veils (floor 1200)
-    (6900, 300, 700, 1100),   # the well of the reflections (floor 1400), climbed
-    (7600, 360, 400, 200),    # ... out at its top (floor 560)
-    (8000, 100, 1200, 600),   # the heart (floor 700)
+    (3000, 1060, 160, 140),   # ... a niche over the corridor
+    (3400, 600, 1500, 1900),  # the hall of the floating crystals, a chasm under them
+    # The map of the sky (Noir + Bleu): a high hall (floor 1200), stars engraved under its vault
+    # that only a view from afar reads; five shafts in its floor, one goes on.
+    (4900, 500, 1800, 700),
+    *[(x, 1200, OBS_SHAFT_W, 300) for x in OBS_SHAFTS],
+    (OBS_SHAFT_RIGHT, 1200, OBS_SHAFT_W, OBS_LOW - 1380),
+    # The low way of the invisible guardians (Blanc + Bleu, then the Black).
+    (6050, OBS_LOW - 200, 2100, 200),
+    # The hall of the echoes: four crystals hang in vaults over it; sung back, they open it.
+    (8150, OBS_LOW - 180, 1250, 180),
+    *[(x, OBS_LOW - 340, 140, 170) for x in OBS_ECHOES],
+    *[(x, floor - 300, 100, 300) for x, floor in OBS_STAIRS],
+    (4900 + OBS_DX, 960, 2000, 240),   # the gallery of the veils (floor 1200)
+    (6900 + OBS_DX, 300, 700, 1100),   # the well of the reflections (floor 1400), climbed
+    (7600 + OBS_DX, 360, 400, 200),    # ... out at its top (floor 560)
+    (8000 + OBS_DX, 100, 1200, 600),   # the heart (floor 700)
 ]
 OBS_FLOOR_IN = 1420  # the ledge he comes into the hall of platforms on (x 3400 to 3560)
 # The ledges left standing in the hall of the platforms: (x, top, width).
@@ -9276,33 +9307,44 @@ OBS_LEDGES = [(3400, OBS_FLOOR_IN, 160), (4740, 1200, 160),
               # Steps up the well out of the lower way (Martin, 17 December 2026: walking on,
               # one falls in, and only a jump charged almost full got him out): small jumps.
               (1880, 1625, 60), (1940, 1550, 60)]
-# The phantom platforms: (middle x, top), 120 wide; and the third shard over the highest.
+# The floating crystals: (middle x, top), 120 wide.
 OBS_PLATFORMS = [(3700, 1400), (3950, 1340), (4210, 1290), (4470, 1240), (4620, 1080),
                  # ... and those of the well of the reflections, up to its way out
-                 (7060, 1270), (7300, 1140), (7480, 1000), (7250, 860), (7040, 720),
-                 (7300, 590)]
+                 *[(x + OBS_DX, top) for x, top in ((7060, 1270), (7300, 1140), (7480, 1000),
+                                                    (7250, 860), (7040, 720), (7300, 590))]]
 # The veils of the gallery: walls of crystal that let him through only while perceived (x).
-OBS_VEILS = [5400, 5900, 6400]
+OBS_VEILS = [x + OBS_DX for x in (5400, 5900, 6400)]
 OBS_VEIL_TOP, OBS_VEIL_H = 960, 240
 # The crystals that grow from its walls, lit a little more by each shard found: (x, y, size,
 # angle).
 OBS_CRYSTALS = [(250, 1450, 110, -20), (1240, 1460, 90, 25), (980, 1130, 70, 160),
                 (1960, 1650, 60, -10), (2400, 1420, 80, 15), (3180, 1390, 70, -25),
                 (3420, 1380, 100, -15), (3700, 2460, 160, 5), (4300, 2470, 200, -8),
-                (4850, 1160, 90, 20), (5150, 1170, 60, -12), (6150, 1170, 70, 10),
-                (6650, 1165, 80, -18), (6930, 1360, 110, 18), (7570, 1350, 130, -22),
-                (7570, 420, 90, -150), (8050, 650, 120, 12), (9150, 640, 140, -14),
-                (8300, 160, 100, 175), (8900, 150, 90, 185)]
+                (4850, 1160, 90, 20),
+                *[(x + OBS_DX, y, size, angle) for x, y, size, angle in (
+                    (5150, 1170, 60, -12), (6150, 1170, 70, 10), (6650, 1165, 80, -18),
+                    (6930, 1360, 110, 18), (7570, 1350, 130, -22), (7570, 420, 90, -150),
+                    (8050, 650, 120, 12), (9150, 640, 140, -14), (8300, 160, 100, 175),
+                    (8900, 150, 90, 185))],
+                # (the trials)
+                (5000, 1160, 80, 15), (6660, 1150, 90, -20), (6090, 1860, 70, 10),
+                (8120, 1865, 80, -15), (8180, 1870, 60, 20), (9980, 1150, 70, -10)]
 # The blue dust that drifts in its great halls: (x, y, width, height).
-OBS_DUST = [(750, 1300, 1100, 400), (4150, 1500, 1500, 1800), (7250, 850, 700, 1100),
-            (8600, 400, 1200, 600)]
+OBS_DUST = [(750, 1300, 1100, 400), (4150, 1500, 1500, 1800), (7250 + OBS_DX, 850, 700, 1100),
+            (8600 + OBS_DX, 400, 1200, 600), (5800, 850, 1800, 700), (7100, 1800, 2100, 200),
+            (8775, 1810, 1250, 180)]
 OBS_PLATFORM_W = 120
-OBS_SHARDS = [(1440, 1640), (3080, 1150), (4620, 960)]
-OBS_HEART = (8650, 520)
+# The three shards: one at the end of each trial.
+OBS_SHARDS = [(OBS_SHAFT_RIGHT + OBS_SHAFT_W / 2, OBS_LOW - 40), (8080, OBS_LOW - 40),
+              (9360, OBS_LOW - 40)]
+OBS_HEART = (8650 + OBS_DX, 520)
+OBS_SKY_BACK = (5000, 1200 - HERO_H / 2 - 2)  # where a wrong shaft puts him back
 OBS_FALLS = [  # (zone x, y, width, height, where he is put back)
     (2680, 2300, 300, 300, (2560, 1380)),
-    (4150, 2420, 1500, 160, (3480, OBS_FLOOR_IN - HERO_H / 2 - 2))]
-PERCEIVED = 4.0  # seconds a perception shows the phantom platforms
+    (4150, 2420, 1500, 160, (3480, OBS_FLOOR_IN - HERO_H / 2 - 2)),
+    *[(x + OBS_SHAFT_W / 2, 1460, OBS_SHAFT_W, 80, OBS_SKY_BACK) for x in OBS_SHAFTS
+      if x != OBS_SHAFT_RIGHT]]
+PERCEIVED = 4.0  # seconds a perception shows the floating crystals
 OBS_TAKEN = 760  # the ticks from the fragment taken to his leaving (back to space)
 
 
@@ -9323,9 +9365,62 @@ def observatory_ground():
     return made
 
 
+LEDGE_PX = (264, 154)  # the picture of a floating crystal
+LEDGE_W, LEDGE_H = 132, 77  # ... drawn this big (its flat face 120 wide)
+LEDGE_TOP = 0.2  # ... its flat face this far down the picture
+LEDGE_PIVOT = (12 + LEDGE_TOP * LEDGE_H) / LEDGE_H  # (its flat face on the top of the box)
+
+
+def soft_rect():
+    """A white rectangle whose edges fade out (a fifth of each side): a backdrop without a
+    hard edge, to be tinted."""
+    size = 256
+    ramp = np.clip(np.minimum(np.arange(size), size - 1 - np.arange(size)) / (size * 0.2), 0, 1)
+    ramp = ramp * ramp * (3 - 2 * ramp)
+    return to_image(np.full((size, size, 3), 255.0), np.outer(ramp, ramp))
+
+
+def crystal_ledge(seed=5):
+    """A shard of crystal floating in the dark: a flat face on top, lit, to stand on; facets
+    that narrow under it to a few points; white, to be tinted."""
+    rng = np.random.default_rng(seed)
+    w, h = LEDGE_PX[0] * SUPER, LEDGE_PX[1] * SUPER
+    picture = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(picture)
+    top = h * LEDGE_TOP
+    left, right = w * 0.06, w * 0.94
+    # Its underside: points and notches, from left to right.
+    under = [(left, top)]
+    for index, x in enumerate(np.linspace(0.14, 0.86, 7)):
+        deep = rng.uniform(0.72, 0.96) if index % 2 == 1 else rng.uniform(0.42, 0.58)
+        under.append((w * (x + rng.uniform(-0.025, 0.025)), h * deep))
+    under.append((right, top))
+    draw.polygon(under, fill=(190, 200, 222, 255))
+    # Facets: from the edge of the face down to each point, lit on the left, dark on the right.
+    for index in range(1, len(under) - 1):
+        x, y = under[index]
+        face_x = left + (right - left) * (index / (len(under) - 1))
+        shade = 236 if index % 2 == 1 else 160
+        draw.polygon([(face_x, top), under[index - 1], (x, y)],
+                     fill=(shade, shade + 6, min(255, shade + 26), 255))
+        draw.line([(face_x, top), (x, y)], fill=(255, 255, 255, 200), width=SUPER)
+    # The flat face, lit: a band of light along its top.
+    draw.polygon([(left - w * 0.01, top - h * 0.05), (right + w * 0.01, top - h * 0.05),
+                  (right, top), (left, top)], fill=(255, 255, 255, 255))
+    draw.line([(left, top), (right, top)], fill=(255, 255, 255, 255), width=SUPER * 2)
+    alpha = np.asarray(picture, dtype=np.float64)[..., 3] / 255.0
+    rgb = np.asarray(picture, dtype=np.float64)[..., :3]
+    halo = blur(alpha, 8 * SUPER) * 0.6
+    out_alpha = alpha + halo * (1 - alpha)
+    out_rgb = (rgb * alpha[..., None] + 235 * (halo * (1 - alpha))[..., None]) / np.maximum(
+        out_alpha[..., None], 1e-4)
+    return shrink(out_rgb, out_alpha, *LEDGE_PX)
+
+
 def phantom_platforms():
-    """The platforms that are there only while perceived (fiche Bleu, 2): a perception (a hand
-    that starts to perceive) shows them for PERCEIVED seconds, solid; they fade, then are gone:
+    """The floating crystals, there only while perceived (fiche Bleu, 2): shards of the crystal
+    that float in the dark, so dark they are not there until the light of a perception (a hand
+    that starts to perceive) shows them, solid, for PERCEIVED seconds; they fade, then are gone:
     reveal them, then jump before they go. One clock for all (sight: its x falls a unit a
     second)."""
     made = [entity("sight", 0, 0, {"tag.Tag": {"tag": "sight"},
@@ -9339,9 +9434,11 @@ def phantom_platforms():
         made += [
             entity(tag, x, top + 12, {
                 "tag.Tag": {"tag": tag},
-                "sprite2d.Sprite": {"atlas": "plain", "width": OBS_PLATFORM_W, "height": 24,
-                                    "layer": LAYERS["hero"] - 2, "unlit": True, "alpha": 0,
-                                    "red": 120, "green": 175, "blue": 255},
+                # A shard of the crystal, floating: its flat face is where he stands.
+                "sprite2d.Sprite": {"atlas": "crystal_ledge", "width": LEDGE_W, "height": LEDGE_H,
+                                    "pivot_y": LEDGE_PIVOT, "layer": LAYERS["hero"] - 2,
+                                    "unlit": True, "alpha": 0, "red": 130, "green": 185,
+                                    "blue": 255},
                 "light2d.Light": {"radius": 0, "red": BLUE[0], "green": BLUE[1],
                                   "blue": BLUE[2], "intensity": 0.7},
                 "collision2d.Collider": {"width": OBS_PLATFORM_W, "height": 24,
@@ -9452,8 +9549,8 @@ def observatory_shards(found=0):
                                      "reserve.Reserve": {"kind": "shard", "amount": found, "max": 3,
                                                          "drain": 0}})]
     for index, (x, y) in enumerate(OBS_SHARDS):
+        # (The reward of a trial, in sight once it is passed: the Blue lent seeks the heart.)
         made.append(entity(f"shard_{index}", x, y, {
-            "tag.Tag": {"tag": "sought"},
             "sprite2d.Sprite": {"atlas": "crystal", "width": 46, "height": 46,
                                 "layer": LAYERS["hero"] - 3, "unlit": True,
                                 "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
@@ -9473,6 +9570,28 @@ def observatory_shards(found=0):
                       index, index + 1, 60, 255, 1, onto=mark)]
     return made + [raw_watch("shards_found_watch", "shards", "reserve.Reserve.amount",
                              "shards_found", low=3, once=True)]
+
+
+# Glints along the way through its first halls, that the Blue lent seeks: (x, y).
+OBS_GLINTS = [(900, 1450), (1700, 1450), (2300, 1410), (3250, 1370), (4820, 1150)]
+
+
+def observatory_glints():
+    """Glints of light along the way (sought: the Blue lent seeks the nearest): taken as he
+    passes, it seeks the next. None in the trials, where it would tell the answer: there it
+    seeks the heart, far off."""
+    return [entity(f"glint_{index}", x, y, {
+                "tag.Tag": {"tag": "sought"},
+                "sprite2d.Sprite": {"atlas": "glow", "width": 40, "height": 40,
+                                    "layer": LAYERS["hero"] - 3, "unlit": True,
+                                    "additive": True, "red": BLUE[0], "green": BLUE[1],
+                                    "blue": BLUE[2]},
+                "light2d.Light": {"radius": 50, "red": BLUE[0], "green": BLUE[1],
+                                  "blue": BLUE[2], "intensity": 0.4, "flicker": 0.3,
+                                  "flicker_speed": 2},
+                # (Nothing to count: taken, it is only gone.)
+                "pickup.Pickup": {"kind": "shard", "value": 0, "radius": 40}})
+            for index, (x, y) in enumerate(OBS_GLINTS)]
 
 
 def observatory_heart():
@@ -9562,6 +9681,207 @@ def observatory_heart():
             ]
 
 
+def room_hint(name, string, zone):
+    """A line that tells, the first time he comes into the zone (x, y, width, height from its
+    top left corner), what a room asks: it names the gesture, never the answer."""
+    x, y, width, height = zone
+    shows = f"{name}_shows"
+    return [
+        entity(f"{name}_zone", x + width / 2, y + height / 2, {
+            "tag.Tag": {"tag": f"{name}_zone"},
+            "collision2d.Collider": {"width": width, "height": height, "layer": ["structure"],
+                                     "mask": ["hero"]},
+            "collision2d.Contacts": {}}),
+        raw_watch(f"{name}_watch", f"{name}_zone", "collision2d.Contacts.count", shows, low=1,
+                  once=True),
+        entity(name, SCREEN_W / 2, 272, {
+            "tag.Tag": {"tag": name},
+            "text2d.Text": {"string": string, "font": "font", "size": 28, "pivot_x": 0.5,
+                            "pivot_y": 0.5, "screen": True, "alpha": 0, "red": 170,
+                            "green": 205, "blue": 255}}),
+        track(f"{name}_track", name, "text2d.Text.alpha",
+              [(0, 0), (40, 255), (480, 255), (560, 0)], start=shows)]
+
+
+def zone_watch(name, action, middle, size, once=False):
+    """A zone that raises action each time he comes into it."""
+    return [entity(name, middle[0], middle[1], {
+                "tag.Tag": {"tag": name},
+                "collision2d.Collider": {"width": size[0], "height": size[1],
+                                         "layer": ["structure"], "mask": ["hero"]},
+                "collision2d.Contacts": {}}),
+            raw_watch(f"{name}_watch", name, "collision2d.Contacts.count", action, low=1,
+                      once=once)]
+
+
+# The stars engraved under the vault of the map of the sky: an arrow down to the shaft that goes
+# on; and others, scattered, that point nowhere. (x, y.)
+OBS_SKY_X = OBS_SHAFT_RIGHT + OBS_SHAFT_W / 2
+OBS_SKY_ARROW = [(OBS_SKY_X, 560), (OBS_SKY_X, 680), (OBS_SKY_X, 830), (OBS_SKY_X - 85, 735),
+                 (OBS_SKY_X + 85, 735)]
+OBS_SKY_LINES = [(0, 1), (1, 2), (2, 3), (2, 4)]
+OBS_SKY_SCATTERED = [(5020, 610), (5180, 700), (5330, 560), (5470, 760), (5640, 620),
+                     (5760, 700), (5910, 580), (6020, 760), (6390, 600), (6480, 720),
+                     (6600, 580), (5560, 540)]
+
+
+def observatory_sky_map():
+    """The map of the sky (fiche Bleu: Noir + Bleu, vue panoramique): stars engraved under the
+    vault of a high hall, too close to be read; seen from afar (the panorama) they light, and
+    an arrow among them shows which of the five shafts in the floor goes on. The others end in
+    a fall that puts him back at the door of the hall."""
+    low, high = round(ZOOM * PANORAMA + 0.05, 3), round(ZOOM * 0.85, 3)
+    made = room_hint("sky_hint", "observatory.sky", (4900, 500, 260, 700))
+    # Its vault: dark crystal, not the stars of space (the stars on it are engraved).
+    made.append(entity("sky_vault", 5800, 850, {"sprite2d.Sprite": {
+        "atlas": "soft_rect", "width": 2400, "height": 1000, "layer": LAYERS["ground"] - 3,
+        "red": 12, "green": 18, "blue": 38}}))
+
+    def star(name, x, y, size, alpha):
+        return [entity(name, x, y, {
+                    "tag.Tag": {"tag": name},
+                    "sprite2d.Sprite": {"atlas": "glow", "width": size, "height": size,
+                                        "layer": LAYERS["ground"] - 1, "unlit": True,
+                                        "additive": True, "alpha": 0, "red": 170,
+                                        "green": 210, "blue": 255}}),
+                bind(f"{name}_read", "camera", "camera2d.Camera.zoom", "sprite2d.Sprite.alpha",
+                     low, high, alpha, 0, 1, onto=name)]
+    for index, (x, y) in enumerate(OBS_SKY_ARROW):
+        made += star(f"sky_star_{index}", x, y, 170, 255)
+    for index, (x, y) in enumerate(OBS_SKY_SCATTERED):
+        made += star(f"sky_dust_{index}", x, y, 90 + 20 * (index % 3), 190)
+    for index, (a, b) in enumerate(OBS_SKY_LINES):
+        (ax, ay), (bx, by) = OBS_SKY_ARROW[a], OBS_SKY_ARROW[b]
+        name = f"sky_line_{index}"
+        made += [entity(name, (ax + bx) / 2, (ay + by) / 2, {
+                     "tag.Tag": {"tag": name},
+                     "sprite2d.Sprite": {"atlas": "plain", "width": math.hypot(bx - ax, by - ay),
+                                         "height": 8, "layer": LAYERS["ground"] - 1,
+                                         "unlit": True, "additive": True, "alpha": 0,
+                                         "red": 140, "green": 190, "blue": 255},
+                     "transform2d.Rotation": {"angle": math.degrees(math.atan2(by - ay,
+                                                                               bx - ax))}}),
+                 bind(f"{name}_read", "camera", "camera2d.Camera.zoom", "sprite2d.Sprite.alpha",
+                      low, high, 210, 0, 1, onto=name)]
+    return made
+
+
+GUARD_REACH = 260  # the invisible guardians push him back within this far
+
+
+def observatory_guardians():
+    """The low way (fiche Blanc: Blanc + Bleu, zone d'analyse): guardians stand in it, unseen;
+    they push him back, he cannot tell from where. The zone of analysis scans them: seen, they
+    stay seen, and only then can the black hole swallow them (unseen, nothing takes them)."""
+    made = room_hint("guard_hint", "observatory.guards", (6050, OBS_LOW - 200, 400, 200))
+    for index, x in enumerate(OBS_GUARDS):
+        tag, seen = f"guard_{index}", f"guard_{index}_seen"
+        made += [
+            entity(tag, x, OBS_LOW - SENTINEL_HEIGHT, {
+                "tag.Tag": {"tag": tag},
+                "sprite2d.Sprite": {"atlas": "sentinel", "width": SENTINEL_SIZE[0],
+                                    "height": SENTINEL_SIZE[1], "layer": LAYERS["hero"] - 1,
+                                    "alpha": 0},
+                "light2d.Light": {"radius": 0, "red": WATCHER_LIGHT[0],
+                                  "green": WATCHER_LIGHT[1], "blue": WATCHER_LIGHT[2],
+                                  "intensity": 0.45, "flicker": 0.2, "flicker_speed": 2.5},
+                "attractor2d.Attractor": {"start_radius": GUARD_REACH,
+                                          "max_radius": GUARD_REACH, "pull": -SENTINEL_PUSH,
+                                          "pulls": ["hero"], "inner": 0},
+                "particles2d.Emitter": {
+                    "rate": 0, "lifetime": 1.6, "speed": GUARD_REACH / 1.8, "spread": 360,
+                    "size": 14, "end_size": 4, "red": WATCHER_LIGHT[0],
+                    "green": WATCHER_LIGHT[1], "blue": WATCHER_LIGHT[2], "alpha": 115,
+                    "fade": True, "additive": True, "unlit": True,
+                    "layer": LAYERS["hero"] - 2, "max": 40},
+                "collision2d.Collider": {"width": 50, "height": 80, "layer": ["sentinel"],
+                                         "mask": ["scan"]},
+                "collision2d.Contacts": {},
+                # (Unseen, too heavy for any well.)
+                "attractor2d.Absorbable": {"mass": 1e6}}),
+            raw_watch(f"{tag}_watch", tag, "collision2d.Contacts.count", seen, low=1, once=True),
+            track(f"{tag}_shows", tag, "sprite2d.Sprite.alpha", [(0, 0), (30, 255)],
+                  start=seen),
+            on(f"{tag}_glows", seen, tag, "light2d.Light.radius", 220),
+            on(f"{tag}_rings", seen, tag, "particles2d.Emitter.rate", 9),
+            on(f"{tag}_can_go", seen, tag, "attractor2d.Absorbable.mass", 6)]
+    return made
+
+
+def observatory_echoes():
+    """The hall of the echoes: four crystals hang in vaults over it; as he comes in they sing,
+    one after the other, each its note. He makes them sing back in the same order, jumping into
+    their vaults; a wrong one and they sing it all again. Sung back, the crystal that shuts the
+    hall fades: the last shard is behind it."""
+    made = room_hint("echo_hint", "observatory.echoes", (8150, OBS_LOW - 180, 300, 180))
+    made += zone_watch("echo_listen", "echoes_sing", (8200, OBS_LOW - 90), (100, 180))
+    made += [
+        entity("echoes", 0, 0, {"tag.Tag": {"tag": "echoes"}, "rules.Sequence": {
+            "done": "echoes_open", "wrong": "echoes_wrong", "once": True}}),
+        # A wrong one: a low note, then the song again.
+        entity("echoes_wrong_note", 8775, OBS_LOW - 90, {"sound.Sound": {
+            "sound": "barrier_spawn", "action": "echoes_wrong", "volume": 0.8, "pitch": 0.5}}),
+        {"name": "echoes_again", "components": {"rules.Press": {
+            "start": "echoes_wrong", "action": "echoes_sing", "delay": 60, "ticks": 1}}},
+        # The crystal that shuts the hall.
+        entity("echo_door", OBS_ECHO_DOOR, OBS_LOW - 90, {
+            "tag.Tag": {"tag": "echo_door"},
+            "sprite2d.Sprite": {"atlas": "crystal", "width": 150, "height": 210,
+                                "layer": LAYERS["hero"] + 2, "unlit": True, "alpha": 255,
+                                "red": 70, "green": 115, "blue": 210},
+            "light2d.Light": {"radius": 140, "red": BLUE[0], "green": BLUE[1],
+                              "blue": BLUE[2], "intensity": 0.4},
+            "collision2d.Collider": {"width": 40, "height": 180, "layer": ["ground"],
+                                     "mask": [], "solid": True}}),
+        on("echo_door_opens", "echoes_open", "echo_door", "collision2d.Collider.solid", 0),
+        track("echo_door_fades", "echo_door", "sprite2d.Sprite.alpha", [(0, 255), (90, 0)],
+              start="echoes_open"),
+        track("echo_door_dims", "echo_door", "light2d.Light.radius", [(0, 140), (90, 0)],
+              start="echoes_open")]
+    for index, x in enumerate(OBS_ECHOES):
+        tag, glow = f"echo_{index}", f"echo_glow_{index}"
+        middle = x + 70
+        made += [
+            # Hung in its vault, pointing down.
+            entity(tag, middle, OBS_LOW - 270, {
+                "tag.Tag": {"tag": tag},
+                "sprite2d.Sprite": {"atlas": "crystal", "width": 90, "height": 120,
+                                    "layer": LAYERS["ground"] - 2, "unlit": True, "alpha": 130,
+                                    "red": 120, "green": 170, "blue": 255},
+                "transform2d.Rotation": {"angle": 180},
+                "light2d.Light": {"radius": 60, "red": BLUE[0], "green": BLUE[1],
+                                  "blue": BLUE[2], "intensity": 0.5},
+                "sound.Sound": {"sound": "barrier_spawn", "action": glow, "volume": 0.9,
+                                "pitch": OBS_ECHO_PITCH[index]}}),
+            # Struck (he jumps into its vault): a step; it sings.
+            *zone_watch(f"echo_touch_{index}", tag, (middle, OBS_LOW - 205), (120, 70)),
+            {"name": f"{tag}_sings", "components": {"rules.Press": {
+                "start": tag, "action": glow, "ticks": 1}}},
+            {"name": f"{tag}_step", "components": {"rules.Step": {
+                "sequence": "echoes", "order": OBS_ECHO_SONG.index(index), "action": tag}}},
+            track(f"{tag}_flash", tag, "sprite2d.Sprite.alpha", [(0, 255), (50, 130)],
+                  start=glow),
+            track(f"{tag}_flash_light", tag, "light2d.Light.radius", [(0, 320), (50, 60)],
+                  start=glow),
+            # Sung back: all at once, a chord.
+            {"name": f"{tag}_chord", "components": {"rules.Press": {
+                "start": "echoes_open", "action": glow, "ticks": 1}}}]
+    # The song, as he comes in and after a wrong one.
+    for order, index in enumerate(OBS_ECHO_SONG):
+        made.append({"name": f"echo_song_{order}", "components": {"rules.Press": {
+            "start": "echoes_sing", "action": f"echo_glow_{index}", "delay": 30 + 55 * order,
+            "ticks": 1}}})
+    return made
+
+
+OBS_ACTIONS = (["echoes_sing", "echoes_wrong", "echoes_open", "sky_hint_shows",
+                "guard_hint_shows", "echo_hint_shows"] +
+               [f"echo_{index}" for index in range(len(OBS_ECHOES))] +
+               [f"echo_glow_{index}" for index in range(len(OBS_ECHOES))] +
+               [f"guard_{index}_seen" for index in range(len(OBS_GUARDS))] +
+               [f"falls_back_{index}" for index in range(2, 6)])
+
+
 def observatory_falls():
     """A fall into the pit or the chasm brings him back to the last ledge (one cannot die in a
     structure): a short dark, and he stands there again."""
@@ -9635,10 +9955,13 @@ def observatory(entry=OBS_ENTRY, found=0, intro=True):
              for kind in ("matter", "carbon")]
     film = structure_intro("observatory", "blue", (OBS_W, OBS_H), entry, 1500, intro)
     return (sky_entity() + [hero, camera_made] + observatory_ground() + hero_clips() +
-            hero_trail() + kit + blue_power(lent=True) + inventory() + jump_hole() + life +
+            hero_trail() + kit + blue_power(lent=True) + panorama(ZOOM, cost=0) +
+            analysis(cost=0) + inventory() + jump_hole() + life +
             fragments_holder() + pause_menu() + stays + phantom_platforms() +
             observatory_veils() + observatory_light() +
             observatory_shards(found) + observatory_heart() + observatory_falls() + film +
+            observatory_sky_map() + observatory_guardians() + observatory_echoes() +
+            observatory_glints() +
             [entity("obs_glow", 760, 1300, {"light2d.Light": {
                 "radius": 600, "red": 60, "green": 90, "blue": 170, "intensity": 0.35}})])
 
@@ -11055,7 +11378,7 @@ def ends_the_game():
 
 LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
                "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher", "sentinel",
-               "hole", "old", "ghost", "shield"]
+               "hole", "old", "ghost", "shield", "scan"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -11276,7 +11599,7 @@ TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
          [f"burst_{name}" for name, _ in FRAGMENT_COLOURS + [("grey", None)]])
 ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
            "hero_curled", "orb", "black_hole", "rock", "fossil", "barrier", "harvest",
-           "inventory", "plain", "font", "glow", "planet", "planet_blue", "planet_bare", "button", "crystal", "cave_glints",
+           "inventory", "plain", "font", "glow", "planet", "planet_blue", "planet_bare", "button", "crystal", "crystal_ledge", "soft_rect", "cave_glints",
            "cave_far", "ore", "planet_near", "planet_near_blue", "planet_near_bare", "bang_rays", "bang_core", "flares", "clouds", "row", "cave_back", "cave_front"]
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
@@ -11311,7 +11634,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_continues_space",
              "stocks_kept", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well", "observatory_sky_map", "observatory_guardians", "observatory_echoes",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -12257,13 +12580,14 @@ def burns(biome):
 ACTIONS += [name for name in structure_actions() if name not in ACTIONS]
 TAGS += [name for name in structure_tags() if name not in TAGS]
 ACTIONS += [name for name in FUSION_ACTIONS if name not in ACTIONS]
+ACTIONS += [name for name in OBS_ACTIONS if name not in ACTIONS]
 ACTIONS += ["all_colours"]
 TAGS += [name for name in fusion_tags() if name not in TAGS]
 
 PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
                  [f"turn_{biome}{suffix}" for biome in BIOMES for suffix in ("", "_left")])
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
-                "observatory_heart", "observatory_far", "world_seed", "world_seed_far", "ending"] +
+                "observatory_heart", "observatory_far", "observatory_sky", "observatory_low", "observatory_echoes", "world_seed", "world_seed_far", "ending"] +
                PLANET_SCENES +
                ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green", "sandbox_red", "sandbox_yellow", "sandbox_orange", "sandbox_violet", "sandbox_pink"] +
                [name for _, _, scene, _ in STRUCTURES for name in (scene, f"{scene}_far")])
@@ -12405,10 +12729,22 @@ MENU_WORDS = {
     "input.waiting": ("Appuie sur une touche… (Échap : annuler)", "Press a key… (Esc: cancel)"),
     # The Blue and its Observatory (fiche Bleu).
     "observatory.name": ("L'Observatoire", "The Observatory"),
-    "observatory.hint": ("Clic gauche : percevoir. Ce que tu perçois se montre, les voiles "
-                         "s'effacent. Trois éclats se cachent dans le noir.",
-                         "Left click: perceive. What you perceive appears, the veils fade. "
-                         "Three shards hide in the dark."),
+    "observatory.hint": ("Clic gauche : percevoir. La lumière montre ce que le noir cache. "
+                         "Trois épreuves gardent trois éclats.",
+                         "Left click: perceive. The light shows what the dark hides. "
+                         "Three trials keep three shards."),
+    "observatory.sky": ("Des étoiles gravées sous la voûte, trop proches pour être lues. "
+                        "Noir et Bleu ensemble : voir de loin.",
+                        "Stars engraved under the vault, too close to be read. "
+                        "Black and Blue together: see from afar."),
+    "observatory.guards": ("Quelque chose te repousse sans se montrer. Blanc et Bleu ensemble : "
+                           "analyser.",
+                           "Something pushes you back, unseen. White and Blue together: "
+                           "analyse."),
+    "observatory.echoes": ("Les cristaux chantent. Saute dans leurs voûtes pour leur répondre, "
+                           "dans le même ordre.",
+                           "The crystals sing. Jump into their vaults to answer them, "
+                           "in the same order."),
     "observatory.wakes": ("Les trois éclats brillent : le cœur de l'Observatoire s'éveille.",
                           "The three shards shine: the heart of the Observatory wakes."),
     "blue.name": ("LE BLEU", "THE BLUE"),
@@ -12742,7 +13078,12 @@ def write_scenes():
     write_scene("observatory_heart", observatory(entry=(OBS_HEART[0] - 550, 650), found=3,
                                                  intro=False))
     # (For the tests: in the gallery of the veils, its first shards found.)
-    write_scene("observatory_far", observatory(entry=(5100, 1150), found=2, intro=False))
+    write_scene("observatory_far", observatory(entry=(5100 + OBS_DX, 1150), found=2, intro=False))
+    write_scene("observatory_sky", observatory(entry=OBS_SKY_BACK, intro=False))
+    write_scene("observatory_low", observatory(entry=(OBS_SHARDS[0][0], OBS_LOW - HERO_H / 2 - 2),
+                                               found=1, intro=False))
+    write_scene("observatory_echoes", observatory(entry=(8200, OBS_LOW - HERO_H / 2 - 2),
+                                                  found=2, intro=False))
     for biome in COMMON_BIOMES:
         write_scene(f"planet_{biome}", planet_scene(biome, landing=True))
     for biome in BIOMES:
@@ -12799,6 +13140,8 @@ def write_pictures():
     save(Image.new("RGBA", (4, 4), (255, 255, 255, 255)), "plain")
     save(glow(), "glow")
     save(crystal(), "crystal")
+    save(crystal_ledge(), "crystal_ledge")
+    save(soft_rect(), "soft_rect")
     save(planet(), "planet")
     save(planet_near(), "planet_near")
     save(planet(blue=True), "planet_blue")

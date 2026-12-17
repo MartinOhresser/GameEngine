@@ -298,3 +298,56 @@ TEST_CASE("rules: a draw chooses one Chance of a start, by weight, never one of 
     CHECK(a > 110U && b > 20U);
     CHECK(scene.app.world().get<rules::Chance>(never)->times == 0U);
 }
+
+TEST_CASE("rules: a Sequence is done by its Steps in order, and starts again on a wrong one") {
+    Scene scene;
+    auto& world = scene.app.world();
+    const auto order = world.spawn();
+    CHECK(world.insert(order, tag::Tag{5}));
+    rules::Sequence sequence;
+    sequence.wrong = 0U; // reached
+    sequence.done = 9U;  // no action: counted by times
+    CHECK(world.insert(order, sequence));
+    for (std::uint32_t step = 0U; step < 3U; step += 1U) {
+        const auto entity = world.spawn();
+        CHECK(world.insert(entity, rules::Step{5U, step, step + 1U}));
+    }
+    // A wrong step adds 1 to the x of the counter.
+    const auto counter = world.spawn();
+    CHECK(world.insert(counter, transform2d::Position{0.0F, 0.0F}));
+    rules::OnAction count;
+    count.action = 0U;
+    count.own = true;
+    count.field = scene.field("transform2d.Position.x");
+    count.value = 1.0F;
+    count.add = true;
+    CHECK(world.insert(counter, count));
+    const auto press = [&](const char* action) {
+        world.resource<ge::app::Actions>()->raise(action);
+        scene.app.run_frames(2);
+    };
+    const auto state = [&] { return *world.get<rules::Sequence>(order); };
+    press("set_x");
+    press("add_x");
+    CHECK(state().progress == 2U);
+    press("other");
+    CHECK(state().times == 1U);
+    CHECK(state().progress == 0U);
+    CHECK(scene.x(counter) == 0.0F);
+    press("set_x");
+    press("other"); // out of turn: back to the start
+    CHECK(state().progress == 0U);
+    CHECK(scene.x(counter) == 1.0F);
+    press("set_x");
+    press("set_x"); // out of turn, but the first step: it counts as the first
+    CHECK(state().progress == 1U);
+    CHECK(scene.x(counter) == 2.0F);
+    press("add_x");
+    press("other");
+    CHECK(state().times == 2U);
+    // With once, a sequence done no longer listens.
+    world.get<rules::Sequence>(order)->once = true;
+    press("set_x");
+    CHECK(state().progress == 0U);
+    CHECK(scene.x(counter) == 2.0F);
+}

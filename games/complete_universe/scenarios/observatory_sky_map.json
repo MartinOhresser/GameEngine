@@ -1,0 +1,28 @@
+// The map of the sky in the Observatory (fiche Bleu: Noir + Bleu, vue panoramique). The stars
+// engraved under its vault are dark from close by; both hands used together (the Blue lent and
+// the Black), the camera goes far back and they light: an arrow down to the shaft that goes on.
+// A wrong shaft ends in a fall that puts him back at the door of the hall.
+{
+  "schema_version": 1,
+  "name": "observatory_sky_map",
+  "scene": "observatory_sky",
+  "ticks": 700,
+  "inputs": [
+    { "tick": 60, "action": "hand_left", "value": 1 },
+    { "tick": 60, "action": "hand_right", "value": 1 },
+    { "tick": 200, "action": "hand_left", "value": 0 },
+    { "tick": 200, "action": "hand_right", "value": 0 },
+    { "tick": 300, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 40, "check": "sky_star_0.sprite2d.Sprite.alpha < 10" },
+    { "at": 40, "check": "sky_hint.text2d.Text.alpha > 200" },
+    { "at": 150, "check": "panorama.loadout.Ability.active == true" },
+    { "at": 150, "check": "sky_star_2.sprite2d.Sprite.alpha > 200" },
+    { "at": 150, "check": "sky_line_1.sprite2d.Sprite.alpha > 100" },
+    { "at": 290, "check": "sky_star_0.sprite2d.Sprite.alpha < 10" },
+    { "at": 340, "check": "hero.transform2d.Position.x > 5100" },
+    "hero.transform2d.Position.x < 5250",
+    "hero.transform2d.Position.y < 1200",
+  ],
+}
