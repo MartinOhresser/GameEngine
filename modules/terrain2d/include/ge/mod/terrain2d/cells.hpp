@@ -26,6 +26,8 @@ namespace ge::mod::terrain2d {
 
 /// The value of a solid cell that cannot be dug (any other solid cell is 1).
 inline constexpr std::uint8_t hard_cell = 2U;
+/// A solid cell held for a moment as one that no dig empties (under a shield).
+inline constexpr std::uint8_t sheltered = 3U;
 
 /// The cells of one terrain: columns by rows squares of side `cell`, the top-left one at (x, y).
 struct Grid {
@@ -378,6 +380,32 @@ struct Grid {
             refresh(first_column, first_row, last_column, last_row);
         }
         return carved;
+    }
+
+    /// Holds the plain solid cells whose middle is within radius of (cx, cy) as sheltered (on),
+    /// which neither carve nor crumble empties, or gives them back (off).
+    void shelter(float cx, float cy, float radius, bool on) noexcept {
+        if (radius <= 0.0F) {
+            return;
+        }
+        const std::int64_t first_column = std::max<std::int64_t>(column_of(cx - radius), 0);
+        const std::int64_t last_column =
+            std::min<std::int64_t>(column_of(cx + radius), static_cast<std::int64_t>(columns) - 1);
+        const std::int64_t first_row = std::max<std::int64_t>(row_of(cy - radius), 0);
+        const std::int64_t last_row =
+            std::min<std::int64_t>(row_of(cy + radius), static_cast<std::int64_t>(rows) - 1);
+        const std::uint8_t from = on ? 1U : sheltered;
+        const std::uint8_t to = on ? sheltered : 1U;
+        for (std::int64_t row = first_row; row <= last_row; row += 1) {
+            for (std::int64_t column = first_column; column <= last_column; column += 1) {
+                const float mx = x + (static_cast<float>(column) + 0.5F) * cell - cx;
+                const float my = y + (static_cast<float>(row) + 0.5F) * cell - cy;
+                std::uint8_t& value = solid[index(column, row)];
+                if (value == from && mx * mx + my * my <= radius * radius) {
+                    value = to;
+                }
+            }
+        }
     }
 
     /// After a dig around (cx, cy) within radius: the cells near it that are mostly surrounded by

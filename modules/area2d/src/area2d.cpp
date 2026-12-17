@@ -50,35 +50,43 @@ struct Slowing {
     float push_y = 0.0F;
 };
 
+/// How many bodies of the `holds` layers are inside the disc.
+std::uint32_t count_held(ecs::World& world, const Disc& disc, std::uint32_t holds) {
+    std::uint32_t count = 0U;
+    if (holds == 0U) {
+        return count;
+    }
+    world.each<const collision2d::Collider, const transform2d::Position>(
+        [&](ecs::Entity, const collision2d::Collider& collider,
+            const transform2d::Position& where) {
+            if ((collider.layer & holds) != 0U && disc.holds(where)) {
+                count += 1U;
+            }
+        });
+    return count;
+}
+
 } // namespace
 
 void apply(ecs::World& world) {
     const float tick = world.resource<app::Time>()->fixed_delta *
                        world.resource<transform2d::Params>()->speed_scale;
     std::vector<Slowing> slowing;
-    world.each<Area, const transform2d::Position>(
-        [&](ecs::Entity entity, Area& area, const transform2d::Position& at) {
-            const std::optional<Disc> disc = disc_of(world, entity, area, at);
-            area.inside = 0U;
-            if (!disc) {
-                area.held = 0.0F;
-                return;
-            }
-            if (area.holds != 0U) {
-                world.each<const collision2d::Collider, const transform2d::Position>(
-                    [&](ecs::Entity, const collision2d::Collider& collider,
-                        const transform2d::Position& where) {
-                        if ((collider.layer & area.holds) != 0U && disc->holds(where)) {
-                            area.inside += 1U;
-                        }
-                    });
-            }
-            area.held = area.inside > 0U ? area.held + tick : 0.0F;
-            if (area.layers != 0U &&
-                (area.speed != 1.0F || area.push_x != 0.0F || area.push_y != 0.0F)) {
-                slowing.push_back(Slowing{*disc, area.layers, area.speed, area.push_x, area.push_y});
-            }
-        });
+    world.each<Area, const transform2d::Position>([&](ecs::Entity entity, Area& area,
+                                                      const transform2d::Position& at) {
+        const std::optional<Disc> disc = disc_of(world, entity, area, at);
+        area.inside = 0U;
+        if (!disc) {
+            area.held = 0.0F;
+            return;
+        }
+        area.inside = count_held(world, *disc, area.holds);
+        area.held = area.inside > 0U ? area.held + tick : 0.0F;
+        if (area.layers != 0U &&
+            (area.speed != 1.0F || area.push_x != 0.0F || area.push_y != 0.0F)) {
+            slowing.push_back(Slowing{*disc, area.layers, area.speed, area.push_x, area.push_y});
+        }
+    });
     if (slowing.empty()) {
         return;
     }

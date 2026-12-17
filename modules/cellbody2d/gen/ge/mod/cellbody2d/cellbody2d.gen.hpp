@@ -54,18 +54,20 @@ struct Body {
     [[nodiscard]] friend bool operator==(const Body&, const Body&) = default;
 };
 
-/// Digs every tick the cells whose middle is within radius of the entity's Position, in every Body whose layers meet its layers, wherever the body is turned (transform2d.Rotation): a black hole, a harvest, a saw, an explosion. A transform2d.Disabled carver does not dig. The module writes the weight it dug this tick (last) and since it began (dug): another module turns it into something (a resource gathered, a score).
+/// Digs every tick the cells whose middle is within radius of the entity's Position, in every Body whose layers meet its layers, wherever the body is turned (transform2d.Rotation): a black hole, a harvest, a saw, an explosion. A transform2d.Disabled carver does not dig. The module writes the weight it dug this tick (last) and since it began (dug): another module turns it into something (a resource gathered, a score). A Body whose middle is inside a collision2d.Shape disc (on) whose layer meets shields is not dug: a shield keeps what it holds.
 struct Carver {
     float radius = 0.0F;
     std::uint32_t layers = 4294967295U;
     float last = 0.0F;
     float dug = 0.0F;
+    std::uint32_t shields = 0U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(radius);
         hasher.add(layers);
         hasher.add(last);
         hasher.add(dug);
+        hasher.add(shields);
     }
 
     [[nodiscard]] friend bool operator==(const Carver&, const Carver&) = default;

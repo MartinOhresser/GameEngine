@@ -36,8 +36,9 @@ ge::app::App game(const Requests& asked = std::make_shared<std::vector<ge::app::
     cellbody2d::install(app);
     CHECK(app.module_problems().empty());
     CHECK(app.schedule().problems().empty());
-    app.set_prefab_spawner(
-        [asked](ge::app::App& /*app*/, const ge::app::SpawnRequest& request) { asked->push_back(request); });
+    app.set_prefab_spawner([asked](ge::app::App& /*app*/, const ge::app::SpawnRequest& request) {
+        asked->push_back(request);
+    });
     return app;
 }
 
@@ -51,14 +52,14 @@ cellbody2d::Grid post() {
     grid.left = -12.0F;
     grid.top = -40.0F;
     grid.anchor = 0.0F;
-    grid.cells.assign(12U * 22U, Cell::empty);
+    grid.cells.assign(std::size_t{12} * 22U, Cell::Empty);
     for (int row = 0; row < 22; row += 1) {
         for (int column = 4; column < 8; column += 1) {
-            grid.cells[static_cast<std::size_t>((row * 12) + column)] = Cell::dense;
+            grid.cells[cellbody2d::place(column, row, 12)] = Cell::Dense;
         }
     }
     for (int column = 0; column < 12; column += 1) {
-        grid.cells[static_cast<std::size_t>(column)] = Cell::light;
+        grid.cells[static_cast<std::size_t>(column)] = Cell::Light;
     }
     return grid;
 }
@@ -111,7 +112,9 @@ TEST_CASE("cellbody2d: a carver digs the cells within its reach, and weighs them
     const auto* dug = app.world().get<cellbody2d::Carver>(carver);
     CHECK(app.world().get<cellbody2d::Body>(thing)->cells < before);
     CHECK(dug->last > 0.0F);
-    CHECK(std::abs(dug->last - (static_cast<float>(before - app.world().get<cellbody2d::Body>(thing)->cells) * 4.0F * 0.25F)) < 1e-3F);
+    CHECK(std::abs(dug->last -
+                   (static_cast<float>(before - app.world().get<cellbody2d::Body>(thing)->cells) *
+                    4.0F * 0.25F)) < 1e-3F);
     app.run_frames(1);
     CHECK(app.world().get<cellbody2d::Carver>(carver)->last == 0.0F); // (nothing left there)
     CHECK(app.world().get<cellbody2d::Carver>(carver)->dug == dug->dug);
@@ -144,8 +147,8 @@ TEST_CASE("cellbody2d: dug through, what is above comes away as a piece; the stu
     // (What came away was taken out of the stump's grid where it is: not made again.)
     const cellbody2d::Grid& stays = cellbody2d::grids(app.world()).of.at(thing.to_link());
     CHECK(!stays.node_cell.empty());
-    CHECK(stays.at(5, 0) == Cell::empty);
-    CHECK(stays.at(5, 21) == Cell::dense);
+    CHECK(stays.at(5, 0) == Cell::Empty);
+    CHECK(stays.at(5, 21) == Cell::Dense);
     // A piece spawned with its ticket takes those cells, its Position in their middle.
     cellbody2d::Body loose;
     loose.anchored = false;
@@ -175,7 +178,7 @@ TEST_CASE("cellbody2d: a piece cut in two keeps its biggest part, centred; crumb
     bar.cell = 2.0F;
     bar.left = -20.0F;
     bar.top = -2.0F;
-    bar.cells.assign(40U, Cell::dense);
+    bar.cells.assign(40U, Cell::Dense);
     const auto thing = body_at(app, loose, 0.0F, 0.0F);
     cellbody2d::give(app.world(), thing, bar);
     // A cut 3 cells from the right end: 17 columns stay, the 2 x 2 past it are crumbs.
@@ -204,7 +207,7 @@ TEST_CASE("cellbody2d: a turned body is dug where the carver is in its own frame
     bar.cell = 2.0F;
     bar.left = -20.0F;
     bar.top = -2.0F;
-    bar.cells.assign(40U, Cell::dense);
+    bar.cells.assign(40U, Cell::Dense);
     const auto thing = body_at(app, loose, 0.0F, 0.0F);
     CHECK(app.world().insert(thing, transform2d::Rotation{90.0F})); // (it stands up)
     cellbody2d::give(app.world(), thing, bar);
@@ -225,12 +228,12 @@ cellbody2d::Grid two_blocks() {
     grid.left = 0.0F;
     grid.top = 0.0F;
     grid.anchor = 0.0F;
-    grid.cells.assign(300U, Cell::empty);
+    grid.cells.assign(300U, Cell::Empty);
     for (int row = 0; row < 10; row += 1) {
         for (int column = 0; column < 30; column += 1) {
             const bool block = column < 10 || column >= 20;
             if (block || row == 5) {
-                grid.cells[static_cast<std::size_t>((row * 30) + column)] = Cell::dense;
+                grid.cells[cellbody2d::place(column, row, 30)] = Cell::Dense;
             }
         }
     }
@@ -250,11 +253,11 @@ TEST_CASE("cellbody2d: with crumble, a dig takes what it leaves hanging by a thr
         const auto carver = carver_at(app, 25.0F, 11.0F, 1.0F);
         app.run_frames(1);
         const auto& grid = cellbody2d::grids(app.world()).of.at(thing.to_link());
-        const bool thread_left = grid.at(13, 5) != Cell::empty || grid.at(14, 5) != Cell::empty;
+        const bool thread_left = grid.at(13, 5) != Cell::Empty || grid.at(14, 5) != Cell::Empty;
         CHECK(thread_left == (crumble == 0U));
-        CHECK(grid.at(5, 5) == Cell::dense); // the blocks stay
-        CHECK(grid.at(25, 5) == Cell::dense);
-        CHECK(grid.at(12, 5) == Cell::empty);
+        CHECK(grid.at(5, 5) == Cell::Dense); // the blocks stay
+        CHECK(grid.at(25, 5) == Cell::Dense);
+        CHECK(grid.at(12, 5) == Cell::Empty);
         // What crumbles is taken with what is dug, and weighed with it.
         CHECK((app.world().get<cellbody2d::Carver>(carver)->last > 4.0F) == (crumble != 0U));
     }
@@ -273,11 +276,11 @@ cellbody2d::Grid limbed() {
     grid.left = -20.0F;
     grid.top = -38.0F;
     grid.anchor = 0.0F;
-    grid.cells.assign(400U, Cell::empty);
+    grid.cells.assign(400U, Cell::Empty);
     std::vector<std::vector<std::uint16_t>> of(400U);
     const auto put = [&](int column, int row, std::uint16_t group) {
-        const auto at = static_cast<std::size_t>((row * 20) + column);
-        grid.cells[at] = Cell::dense;
+        const auto at = cellbody2d::place(column, row, 20);
+        grid.cells[at] = Cell::Dense;
         of[at].push_back(group);
     };
     for (int row = 0; row < 20; row += 1) {
@@ -299,8 +302,7 @@ cellbody2d::Grid limbed() {
         }
         grid.first.push_back(static_cast<std::uint32_t>(grid.members.size()));
     }
-    grid.groups = {cellbody2d::Group{}, cellbody2d::Group{},
-                   cellbody2d::Group{1U, 11, 8, 1}};
+    grid.groups = {cellbody2d::Group{}, cellbody2d::Group{}, cellbody2d::Group{1U, 11, 8, 1}};
     return grid;
 }
 
@@ -366,13 +368,13 @@ TEST_CASE("cellbody2d: cut through near its foot, it still holds by a way far ro
     arch.left = -80.0F;
     arch.top = -80.0F;
     arch.anchor = 0.0F;
-    arch.cells.assign(80U * 44U, Cell::empty);
+    arch.cells.assign(std::size_t{80} * 44U, Cell::Empty);
     for (int row = 0; row < 44; row += 1) {
         for (int column = 0; column < 80; column += 1) {
             const bool leg = (column >= 4 && column < 8) || (column >= 72 && column < 76);
             const bool beam = row < 4 && column >= 4 && column < 76;
             if (leg || beam) {
-                arch.cells[static_cast<std::size_t>((row * 80) + column)] = Cell::dense;
+                arch.cells[cellbody2d::place(column, row, 80)] = Cell::Dense;
             }
         }
     }
@@ -395,7 +397,8 @@ TEST_CASE("cellbody2d: cut through near its foot, it still holds by a way far ro
     CHECK(app.world().get<cellbody2d::Body>(thing)->cells < cut / 4U);
 }
 
-TEST_CASE("cellbody2d: dug, only the box dug of its picture is drawn again; buried, its foot hidden") {
+TEST_CASE(
+    "cellbody2d: dug, only the box dug of its picture is drawn again; buried, its foot hidden") {
     auto renderer = std::make_shared<ge::app::RecordingRenderer>();
     auto app = game();
     app.world().insert_resource(ge::app::RenderBackend{renderer});
@@ -403,13 +406,14 @@ TEST_CASE("cellbody2d: dug, only the box dug of its picture is drawn again; buri
     body.buried = true;
     const auto thing = body_at(app, body, 0.0F, 0.0F);
     cellbody2d::give(app.world(), thing, post());
-    cellbody2d::show(app.world(), thing, 1, std::vector<std::uint32_t>(12U * 22U, 0xFFFFFFFFU));
+    cellbody2d::show(app.world(), thing, 1,
+                     std::vector<std::uint32_t>(std::size_t{12} * 22U, 0xFFFFFFFFU));
     app.run_frames(1);
     CHECK(renderer->image_updates() == 1U);
     CHECK(renderer->images().size() == 1U);
     const auto& picture = renderer->images().begin()->second;
     const auto at = [&picture](int column, int row) {
-        return picture.pixels[static_cast<std::size_t>((row * picture.width) + column)];
+        return picture.pixels[cellbody2d::place(column, row, picture.width)];
     };
     CHECK(at(5, 10) == 0xFFFFFFFFU); // its post
     CHECK(at(0, 10) == 0U);          // (no cell there: not drawn)

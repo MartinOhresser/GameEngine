@@ -1,0 +1,45 @@
+// Black + Orange (fiche Orange: "remonte le temps d'un objet"). Its fragment his (saved) and
+// chronocrystals (F11): his right hand the Orange, held on the old wall: it ages and cracks. Then
+// Shift and the left button, twice: the Orange to the left, the Black to the right; both held on
+// the wall: its time runs back, it stands whole again.
+{
+  "schema_version": 1,
+  "name": "orange_rewind",
+  "scene": "sandbox_orange",
+  "ticks": 320,
+  "save": { "fragments": 67 },
+  "inputs": [
+    { "tick": 5, "action": "dev_colours", "value": 1 },
+    { "tick": 6, "action": "dev_colours", "value": 0 },
+    { "tick": 10, "action": "change", "value": 1 },
+    { "tick": 12, "action": "hand_right", "value": 1 },
+    { "tick": 13, "action": "hand_right", "value": 0 },
+    { "tick": 15, "action": "hand_right", "value": 1 },
+    { "tick": 16, "action": "hand_right", "value": 0 },
+    { "tick": 18, "action": "change", "value": 0 },
+    { "tick": 20, "action": "pointer_x", "value": 980 },
+    { "tick": 20, "action": "pointer_y", "value": 770 },
+    { "tick": 30, "action": "hand_right", "value": 1 },
+    { "tick": 140, "action": "hand_right", "value": 0 },
+    { "tick": 150, "action": "change", "value": 1 },
+    { "tick": 152, "action": "hand_left", "value": 1 },
+    { "tick": 153, "action": "hand_left", "value": 0 },
+    { "tick": 155, "action": "hand_left", "value": 1 },
+    { "tick": 156, "action": "hand_left", "value": 0 },
+    { "tick": 158, "action": "change", "value": 0 },
+    { "tick": 170, "action": "hand_left", "value": 1 },
+    { "tick": 170, "action": "hand_right", "value": 1 },
+    { "tick": 300, "action": "hand_left", "value": 0 },
+    { "tick": 300, "action": "hand_right", "value": 0 },
+  ],
+  "expect": [
+    { "at": 140, "check": "test_wall.sprite2d.Sprite.frame >= 2" },
+    { "at": 165, "check": "hand_left.loadout.Slot.item == 6" },
+    { "at": 165, "check": "hand_right.loadout.Slot.item == 0" },
+    { "at": 250, "check": "rewind.loadout.Ability.active == true" },
+    { "at": 250, "check": "orange_time.loadout.Ability.active == false" },
+    { "at": 300, "check": "test_wall.sprite2d.Sprite.frame < 1" },
+    "test_wall alive",
+    "orange.reserve.Reserve.amount < 95",
+  ],
+}

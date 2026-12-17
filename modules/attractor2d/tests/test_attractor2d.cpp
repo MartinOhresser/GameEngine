@@ -171,3 +171,29 @@ TEST_CASE("attractor2d: a well that wastes swallows and gives nothing") {
     CHECK(app.world().get<attractor2d::Attractor>(hole)->swallowed == 1U);
     CHECK(amount(app, coals) == 0.0F);
 }
+
+TEST_CASE("attractor2d: what is in a shield is neither pulled nor swallowed") {
+    ge::app::App app = game();
+    attractor2d::Attractor made;
+    made.start_radius = 60.0F;
+    made.max_radius = 60.0F;
+    made.inner = 1.0F;
+    made.pulls = 1U;
+    made.wastes = true;
+    made.shields = 4U;
+    static_cast<void>(well(app, made));
+    const ge::ecs::Entity kept = thing(app, 20.0F, 1U, 1.0F, stone, 1.0F);
+    const ge::ecs::Entity taken = thing(app, -20.0F, 1U, 1.0F, stone, 1.0F);
+    // A bubble round the first one.
+    const ge::ecs::Entity bubble = app.world().spawn();
+    CHECK(app.world().insert(bubble, transform2d::Position{24.0F, 0.0F}));
+    collision2d::Shape disc;
+    disc.radius = 10.0F;
+    disc.on = true;
+    disc.layer = 4U;
+    CHECK(app.world().insert(bubble, disc));
+    app.run_frames(5);
+    CHECK(app.world().is_alive(kept));
+    CHECK(app.world().get<transform2d::Velocity>(kept)->x == 0.0F);
+    CHECK(!app.world().is_alive(taken));
+}

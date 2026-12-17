@@ -244,8 +244,8 @@ std::size_t shades_deep(const terrain2d::Look& made) {
     for (const auto& [image, picture] : renderer->images()) {
         // Rows 20 to 60 of cells: deep under the top, away from the lit lip.
         const auto height = static_cast<std::size_t>(picture.height);
-        for (std::size_t y = 20U * 4U; y < std::min<std::size_t>(60U * 4U, height);
-             y += 1) {
+        for (std::size_t y = 80U; y < std::min<std::size_t>(240U, height);
+             y += 1) { // rows 20 to 60
             for (std::size_t x = 1; x + 1 < static_cast<std::size_t>(picture.width); x += 1) {
                 const std::uint32_t pixel =
                     picture.pixels[(y * static_cast<std::size_t>(picture.width)) + x];
@@ -448,7 +448,7 @@ TEST_CASE("terrain2d: a Look with tufts grows blades over the surfaces that face
     CHECK(drawn_over_ground(0.0F) == 0U);
     const std::size_t blades = drawn_over_ground(16.0F);
     CHECK(blades > 20U);
-    CHECK(blades < 64U * 4U); // not every column: tuft_density of them
+    CHECK(blades < 256U); // not every column: tuft_density of them
 }
 
 TEST_CASE("terrain2d: strata, pebbles and cracks pattern the body of the ground") {
@@ -542,7 +542,7 @@ TEST_CASE("terrain2d: with smooth, a body walks up steps of cells as an even slo
     }
 }
 
-TEST_CASE("terrain2d: with a view, only what can be seen is painted, a few parts a frame") {
+TEST_CASE("terrain2d: with a view, only what can be seen is painted, one more part a frame") {
     auto renderer = std::make_shared<ge::app::RecordingRenderer>();
     ge::app::App app = game();
     app.world().insert_resource(ge::app::RenderBackend{renderer});
@@ -563,7 +563,8 @@ TEST_CASE("terrain2d: with a view, only what can be seen is painted, a few parts
     CHECK(renderer->images().size() == 2U);                   // not the far ones
     app.world().resource<ge::app::CameraView>()->x = 2000.0F; // looking further on
     app.run_frames(1);
-    CHECK(renderer->images().size() == 4U); // two more a frame
+    // The two parts it sees at once (never shown unpainted), and one more around them a frame.
+    CHECK(renderer->images().size() == 5U);
     app.run_frames(1);
     CHECK(renderer->images().size() == 6U); // ... until the view and around it are covered
 }
@@ -1120,7 +1121,7 @@ TEST_CASE("terrain2d: a sliding ground given another seed is made again, what la
     CHECK(app.world().insert(sliding, made));
     const ge::ecs::Entity stone = app.world().spawn();
     CHECK(app.world().insert(stone, transform2d::Position{300.0F, 0.0F}));
-    terrain2d::Settle settle;
+    const terrain2d::Settle settle;
     CHECK(app.world().insert(stone, settle));
     app.run_frames(2);
     const auto top_of = [&app, sliding](float x) {
@@ -1138,4 +1139,46 @@ TEST_CASE("terrain2d: a sliding ground given another seed is made again, what la
     const float after = top_of(300.0F);
     CHECK(after != before); // another ground
     CHECK(std::abs(app.world().get<transform2d::Position>(stone)->y - after) < 9.0F); // on it
+}
+
+TEST_CASE("terrain2d: a terrain whose layer changes stops what its new layer stops") {
+    ge::app::App app = game();
+    terrain2d::Terrain made;
+    made.layer = 2U;
+    const ge::ecs::Entity land = ground(app, made);
+    const ge::ecs::Entity hero = body(app, 100.0F, 100.0F);
+    app.world().get<collision2d::Collider>(hero)->mask = 2U;
+    app.run_frames(40);
+    CHECK(app.world().get<transform2d::Position>(hero)->y < 130.0F); // stands on it
+    app.world().get<terrain2d::Terrain>(land)->layer = 4U;           // a ghost of another world
+    app.run_frames(40);
+    CHECK(app.world().resource<terrain2d::Cells>()->grids.begin()->second.layer == 4U);
+    CHECK(app.world().get<transform2d::Position>(hero)->y > 200.0F); // fell through it
+}
+
+TEST_CASE("terrain2d: a digger does not carve what a shield covers") {
+    ge::app::App app = game();
+    const ge::ecs::Entity land = ground(app);
+    app.run_frames(1);
+    const std::uint32_t before = app.world().get<terrain2d::Terrain>(land)->solid_cells;
+    // A bubble on the layer 2 (a shield) over the ground where the digger is.
+    const ge::ecs::Entity bubble = app.world().spawn();
+    CHECK(app.world().insert(bubble, transform2d::Position{100.0F, 140.0F}));
+    collision2d::Shape disc;
+    disc.radius = 40.0F;
+    disc.on = true;
+    disc.layer = 2U;
+    CHECK(app.world().insert(bubble, disc));
+    const ge::ecs::Entity drill = app.world().spawn();
+    CHECK(app.world().insert(drill, transform2d::Position{100.0F, 140.0F}));
+    terrain2d::Digger digger{24.0F};
+    digger.shields = 2U;
+    CHECK(app.world().insert(drill, digger));
+    app.run_frames(3);
+    CHECK(app.world().get<terrain2d::Digger>(drill)->removed == 0U);
+    CHECK(app.world().get<terrain2d::Terrain>(land)->solid_cells == before);
+    // A digger that does not heed that layer carves; the shield gone, so does this one.
+    app.world().get<collision2d::Shape>(bubble)->on = false;
+    app.run_frames(1);
+    CHECK(app.world().get<terrain2d::Digger>(drill)->removed > 10U);
 }

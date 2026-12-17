@@ -1,0 +1,33 @@
+// The Violet (fiche Violet, Portails et dimensions). Its fragment his (saved) and exotic matter
+// (F11), his right hand takes the Violet (the test ground's hands start empty: Shift and its
+// button, twice: the Black, then the Violet). A high wall bars his way in this plane; used, he
+// passes into the other plane, where there is none, and walks on. It costs exotic matter.
+{
+  "schema_version": 1,
+  "name": "violet_crosses",
+  "scene": "sandbox_violet",
+  "ticks": 420,
+  "save": { "fragments": 131 },
+  "inputs": [
+    { "tick": 5, "action": "dev_colours", "value": 1 },
+    { "tick": 6, "action": "dev_colours", "value": 0 },
+    { "tick": 10, "action": "change", "value": 1 },
+    { "tick": 12, "action": "hand_right", "value": 1 },
+    { "tick": 13, "action": "hand_right", "value": 0 },
+    { "tick": 15, "action": "hand_right", "value": 1 },
+    { "tick": 16, "action": "hand_right", "value": 0 },
+    { "tick": 18, "action": "change", "value": 0 },
+    { "tick": 30, "action": "move_x", "value": 1 },
+    { "tick": 200, "action": "hand_right", "value": 1 },
+    { "tick": 204, "action": "hand_right", "value": 0 },
+  ],
+  "expect": [
+    { "at": 25, "check": "hand_right.loadout.Slot.item == 7" },
+    { "at": 195, "check": "hero.transform2d.Position.x < 620" },
+    { "at": 195, "check": "plane.rules.Number.value == 0" },
+    { "at": 215, "check": "plane.rules.Number.value == 1" },
+    { "at": 400, "check": "hero.transform2d.Position.x > 800" },
+    { "at": 400, "check": "hero.transform2d.Position.y < 620" },
+    "violet.reserve.Reserve.amount == 90",
+  ],
+}

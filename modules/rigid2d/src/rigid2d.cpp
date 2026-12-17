@@ -26,19 +26,19 @@ namespace {
 constexpr float degrees = 180.0F / std::numbers::pi_v<float>;
 constexpr int iterations = 10;
 constexpr std::size_t most_points = 512;
-constexpr int rim_block = 2; ///< One point of its edge in each square this many cells a side.
-constexpr float slop = 1.0F;           ///< Units of overlap let be (no jitter at rest).
-constexpr float push_back = 0.3F;      ///< Share of an overlap undone each tick (moved, not sped).
-constexpr float bounce_from = 220.0F;  ///< Slower hits than this do not bounce.
-constexpr float rub = 3.0F;            ///< Share of its speed a second it loses where it lies.
-constexpr float roll_rub = 4.0F;       ///< ... and of its spin (it does not roll on for ever).
+constexpr int rim_block = 2;      ///< One point of its edge in each square this many cells a side.
+constexpr float slop = 1.0F;      ///< Units of overlap let be (no jitter at rest).
+constexpr float push_back = 0.3F; ///< Share of an overlap undone each tick (moved, not sped).
+constexpr float bounce_from = 220.0F; ///< Slower hits than this do not bounce.
+constexpr float rub = 3.0F;           ///< Share of its speed a second it loses where it lies.
+constexpr float roll_rub = 4.0F;      ///< ... and of its spin (it does not roll on for ever).
 constexpr std::uint32_t rest_after = 30U;
-constexpr float still_speed = 30.0F;   ///< Units a second.
-constexpr float still_spin = 0.3F;     ///< Radians a second.
-constexpr float rock_stop = 0.35F;     ///< Turning back slower than this on the ground, it stops.
-constexpr float wake_impulse = 40.0F;  ///< Speed (units a second) a hit gives that wakes it.
-constexpr float most_move = 4.0F;      ///< Units a point may go in one step (not through a limb).
-constexpr int most_steps = 8;          ///< Steps a tick at most.
+constexpr float still_speed = 30.0F;  ///< Units a second.
+constexpr float still_spin = 0.3F;    ///< Radians a second.
+constexpr float rock_stop = 0.35F;    ///< Turning back slower than this on the ground, it stops.
+constexpr float wake_impulse = 40.0F; ///< Speed (units a second) a hit gives that wakes it.
+constexpr float most_move = 4.0F;     ///< Units a point may go in one step (not through a limb).
+constexpr int most_steps = 8;         ///< Steps a tick at most.
 
 float cross(float ax, float ay, float bx, float by) {
     return (ax * by) - (ay * bx);
@@ -85,7 +85,7 @@ bool edge_cell(const cellbody2d::Grid& grid, int column, int row, bool wood_only
             return true;
         }
         const cellbody2d::Cell cell = grid.at(c, r);
-        return cell == cellbody2d::Cell::empty || (wood_only && cell != cellbody2d::Cell::dense);
+        return cell == cellbody2d::Cell::Empty || (wood_only && cell != cellbody2d::Cell::Dense);
     };
     return empty(column - 1, row) || empty(column + 1, row) || empty(column, row - 1) ||
            empty(column, row + 1);
@@ -136,55 +136,72 @@ void wood_of(Mass& mass, const std::vector<std::pair<float, float>>& wood) {
     mass.length = high - low;
 }
 
-Mass mass_of(const cellbody2d::Grid& grid, const cellbody2d::Body& body) {
-    Mass mass;
-    mass.changed = grid.changed;
-    const float area = grid.cell * grid.cell;
+/// The points of a body's cells its collisions use: one point of its edge, and of its wood's, in
+/// each block of cells (points close enough that a thin limb does not pass between them), and all
+/// of its wood.
+struct Points {
+    explicit Points(const cellbody2d::Grid& grid)
+        : blocks_across((grid.columns / rim_block) + 1),
+          taken(static_cast<std::size_t>(blocks_across) *
+                    static_cast<std::size_t>((grid.rows / rim_block) + 1) * 2U,
+                0) {}
+
+    /// Whether (column, row) is the first of its block for this kind of point (0 edge, 1 wood).
+    bool first_in_block(int column, int row, std::size_t which) {
+        const std::size_t block =
+            (cellbody2d::place(column / rim_block, row / rim_block, blocks_across) * 2U) + which;
+        const bool first = taken[block] == 0;
+        taken[block] = 1;
+        return first;
+    }
+
+    /// Notes the cell at (column, row), its middle at (x, y).
+    void add(const cellbody2d::Grid& grid, int column, int row, float x, float y) {
+        const bool dense = grid.at(column, row) == cellbody2d::Cell::Dense;
+        if (edge_cell(grid, column, row, false) && first_in_block(column, row, 0U)) {
+            edge.emplace_back(x, y);
+            if (!dense) {
+                light_edge.emplace_back(x, y);
+            }
+        }
+        if (dense) {
+            wood.emplace_back(x, y);
+            if (edge_cell(grid, column, row, true) && first_in_block(column, row, 1U)) {
+                wood_edge.emplace_back(x, y);
+            }
+        }
+    }
+
+    int blocks_across;
+    std::vector<char> taken;
     std::vector<std::pair<float, float>> edge;
     std::vector<std::pair<float, float>> wood;
     std::vector<std::pair<float, float>> wood_edge;
     std::vector<std::pair<float, float>> light_edge;
-    // (One point of its edge, and of its wood's, in each block of cells: points close enough that
-    // a thin limb does not pass between them.)
-    const int blocks_across = (grid.columns / rim_block) + 1;
-    std::vector<char> taken(static_cast<std::size_t>(blocks_across) *
-                                static_cast<std::size_t>((grid.rows / rim_block) + 1) * 2U,
-                            0);
-    const auto first_in_block = [&](int column, int row, std::size_t which) {
-        const auto block = (static_cast<std::size_t>(((row / rim_block) * blocks_across) +
-                                                     (column / rim_block)) * 2U) + which;
-        const bool first = taken[block] == 0;
-        taken[block] = 1;
-        return first;
-    };
+};
+
+Mass mass_of(const cellbody2d::Grid& grid, const cellbody2d::Body& body) {
+    Mass mass;
+    mass.changed = grid.changed;
+    const float area = grid.cell * grid.cell;
+    Points kept(grid);
     float second = 0.0F;
     for (int row = 0; row < grid.rows; row += 1) {
         const float y = grid.top + ((static_cast<float>(row) + 0.5F) * grid.cell);
         for (int column = 0; column < grid.columns; column += 1) {
             const cellbody2d::Cell cell = grid.at(column, row);
-            if (cell == cellbody2d::Cell::empty) {
+            if (cell == cellbody2d::Cell::Empty) {
                 continue;
             }
             const float x = grid.left + ((static_cast<float>(column) + 0.5F) * grid.cell);
-            const float m = area * std::max(cell == cellbody2d::Cell::dense ? body.weight
-                                                                           : body.light_weight,
-                                            1e-4F);
+            const float m =
+                area *
+                std::max(cell == cellbody2d::Cell::Dense ? body.weight : body.light_weight, 1e-4F);
             mass.mass += m;
             mass.cx += m * x;
             mass.cy += m * y;
             second += m * ((x * x) + (y * y) + (area / 6.0F));
-            if (edge_cell(grid, column, row, false) && first_in_block(column, row, 0U)) {
-                edge.emplace_back(x, y);
-                if (cell != cellbody2d::Cell::dense) {
-                    light_edge.emplace_back(x, y);
-                }
-            }
-            if (cell == cellbody2d::Cell::dense) {
-                wood.emplace_back(x, y);
-                if (edge_cell(grid, column, row, true) && first_in_block(column, row, 1U)) {
-                    wood_edge.emplace_back(x, y);
-                }
-            }
+            kept.add(grid, column, row, x, y);
         }
     }
     if (mass.mass <= 0.0F) {
@@ -192,8 +209,8 @@ Mass mass_of(const cellbody2d::Grid& grid, const cellbody2d::Body& body) {
     }
     mass.cx /= mass.mass;
     mass.cy /= mass.mass;
-    mass.inertia = std::max(second - (mass.mass * ((mass.cx * mass.cx) + (mass.cy * mass.cy))),
-                            mass.mass);
+    mass.inertia =
+        std::max(second - (mass.mass * ((mass.cx * mass.cx) + (mass.cy * mass.cy))), mass.mass);
     // At most most_points of its edge, evenly: the edge of its wood when it has some (its leaves
     // give: they go into what they meet).
     const auto evenly = [](const std::vector<std::pair<float, float>>& points,
@@ -204,13 +221,13 @@ Mass mass_of(const cellbody2d::Grid& grid, const cellbody2d::Body& body) {
             into.push_back(points[index]);
         }
     };
-    if (wood_edge.size() >= 2U) {
-        evenly(wood_edge, mass.rim);
-        evenly(light_edge, mass.soft);
+    if (kept.wood_edge.size() >= 2U) {
+        evenly(kept.wood_edge, mass.rim);
+        evenly(kept.light_edge, mass.soft);
     } else {
-        evenly(edge, mass.rim);
+        evenly(kept.edge, mass.rim);
     }
-    wood_of(mass, wood);
+    wood_of(mass, kept.wood);
     return mass;
 }
 
@@ -218,17 +235,17 @@ Mass mass_of(const cellbody2d::Grid& grid, const cellbody2d::Body& body) {
 std::vector<std::pair<float, float>> wood_rim(const cellbody2d::Grid& grid) {
     std::vector<std::pair<float, float>> rim;
     const int blocks_across = (grid.columns / rim_block) + 1;
-    std::vector<char> taken(
-        static_cast<std::size_t>(blocks_across) * static_cast<std::size_t>((grid.rows / rim_block) + 1),
-        0);
+    std::vector<char> taken(static_cast<std::size_t>(blocks_across) *
+                                static_cast<std::size_t>((grid.rows / rim_block) + 1),
+                            0);
     for (int row = 0; row < grid.rows; row += 1) {
         for (int column = 0; column < grid.columns; column += 1) {
-            if (grid.at(column, row) != cellbody2d::Cell::dense ||
+            if (grid.at(column, row) != cellbody2d::Cell::Dense ||
                 !edge_cell(grid, column, row, true)) {
                 continue;
             }
-            const auto block = static_cast<std::size_t>(((row / rim_block) * blocks_across) +
-                                                        (column / rim_block));
+            const std::size_t block =
+                cellbody2d::place(column / rim_block, row / rim_block, blocks_across);
             if (taken[block] != 0) {
                 continue;
             }
@@ -321,7 +338,7 @@ struct Contact {
     float depth = 0.0F;
     float normal = 0.0F; ///< The impulses given so far, along and across it.
     float tangent = 0.0F;
-    float out = 0.0F;    ///< ... and to move it out.
+    float out = 0.0F; ///< ... and to move it out.
     float bounce_to = 0.0F;
     bool ground = false;
 };
@@ -370,7 +387,7 @@ bool in_cells(const Solid& solid, float x, float y) {
     const auto row = static_cast<int>(std::floor((ly - grid.top) / grid.cell));
     // (Only wood is hard: what falls goes through leaves.)
     return column >= 0 && row >= 0 && column < grid.columns && row < grid.rows &&
-           grid.at(column, row) == cellbody2d::Cell::dense;
+           grid.at(column, row) == cellbody2d::Cell::Dense;
 }
 
 /// Its box in the world.
@@ -492,12 +509,8 @@ void touch_back(Masses& masses, const std::vector<Mover>& movers, int index, con
 }
 
 /// The contacts of a body's edge with the ground and the solids, and of theirs in it.
-void touch(ecs::World& world, Masses& masses, std::vector<Mover>& movers, int index,
-           const std::vector<Solid>& solids, std::vector<Contact>& contacts) {
-    Mover& mover = movers[static_cast<std::size_t>(index)];
-    const auto* cells = world.resource<terrain2d::Cells>();
-    const std::uint32_t mask = mover.rigid->mask;
-    // Only the solids its box meets.
+/// The box around a body's rim, in the world.
+Box rim_box(const Mover& mover) {
     Box box;
     for (const auto& [lx, ly] : mover.mass->rim) {
         const auto [x, y] = mover.pose.to_world(lx, ly);
@@ -506,19 +519,67 @@ void touch(ecs::World& world, Masses& masses, std::vector<Mover>& movers, int in
         box.top = std::min(box.top, y);
         box.bottom = std::max(box.bottom, y);
     }
-    // (Through what was cut from the same body as it, if it goes through its kin.)
-    const std::uint64_t kin = mover.rigid->through_kin
-                                  ? (mover.grid->kin != 0U ? mover.grid->kin
-                                                           : mover.entity.to_link())
-                                  : 0U;
+    return box;
+}
+
+/// What a body goes through: what was cut from the same body as it, if it goes through its kin
+/// (0: nothing).
+std::uint64_t kin_of(const Mover& mover) {
+    if (!mover.rigid->through_kin) {
+        return 0U;
+    }
+    return mover.grid->kin != 0U ? mover.grid->kin : mover.entity.to_link();
+}
+
+/// Whether the contact's point is in a ground of the mask's layers: then its way out.
+bool in_ground(const terrain2d::Cells* cells, std::uint32_t mask, Contact& contact) {
+    if (cells == nullptr) {
+        return false;
+    }
+    for (const auto& [link, grid] : cells->grids) {
+        if ((grid.layer & mask) == 0U) {
+            continue;
+        }
+        const auto inside = [&grid](float px, float py) {
+            return grid.blocks(px - 0.25F, py - 0.25F, px + 0.25F, py + 0.25F);
+        };
+        if (way_out(inside, contact.x, contact.y, std::max(grid.cell * 0.25F, 1.0F), contact.nx,
+                    contact.ny, contact.depth)) {
+            contact.ground = true;
+            return true;
+        }
+    }
+    return false;
+}
+
+/// Whether the contact's point is in one of the solids near: then its way out, and which.
+bool in_solid(const std::vector<const Solid*>& near, Contact& contact) {
+    for (const Solid* solid : near) {
+        const auto inside = [solid](float px, float py) { return in_cells(*solid, px, py); };
+        const float step = solid->box ? 1.0F : solid->grid->cell * 0.5F;
+        if (way_out(inside, contact.x, contact.y, step, contact.nx, contact.ny, contact.depth)) {
+            contact.b = solid->mover;
+            return true;
+        }
+    }
+    return false;
+}
+
+void touch(ecs::World& world, Masses& masses, std::vector<Mover>& movers, int index,
+           const std::vector<Solid>& solids, std::vector<Contact>& contacts) {
+    const Mover& mover = movers[static_cast<std::size_t>(index)];
+    const auto* cells = world.resource<terrain2d::Cells>();
+    const std::uint32_t mask = mover.rigid->mask;
+    // Only the solids its box meets.
+    const Box box = rim_box(mover);
+    const std::uint64_t kin = kin_of(mover);
     std::vector<const Solid*> near;
     const Solid* self = nullptr;
     for (const Solid& solid : solids) {
         if (solid.mover == index) {
             self = &solid;
         } else if ((solid.layers & mask) != 0U && (kin == 0U || solid.kin != kin) &&
-                   solid.left <= box.right &&
-                   solid.right >= box.left && solid.top <= box.bottom &&
+                   solid.left <= box.right && solid.right >= box.left && solid.top <= box.bottom &&
                    solid.bottom >= box.top) {
             near.push_back(&solid);
         }
@@ -529,57 +590,21 @@ void touch(ecs::World& world, Masses& masses, std::vector<Mover>& movers, int in
         contact.a = index;
         contact.x = x;
         contact.y = y;
-        bool found = false;
-        if (cells != nullptr) {
-            for (const auto& [link, grid] : cells->grids) {
-                if ((grid.layer & mask) == 0U) {
-                    continue;
-                }
-                const auto inside = [&grid](float px, float py) {
-                    return grid.blocks(px - 0.25F, py - 0.25F, px + 0.25F, py + 0.25F);
-                };
-                if (way_out(inside, x, y, std::max(grid.cell * 0.25F, 1.0F), contact.nx,
-                            contact.ny, contact.depth)) {
-                    contact.ground = true;
-                    found = true;
-                    break;
-                }
-            }
-        }
-        for (std::size_t s = 0; !found && s < near.size(); s += 1U) {
-            const Solid& solid = *near[s];
-            const auto inside = [&solid](float px, float py) { return in_cells(solid, px, py); };
-            const float step = solid.box ? 1.0F : solid.grid->cell * 0.5F;
-            if (way_out(inside, x, y, step, contact.nx, contact.ny, contact.depth)) {
-                contact.b = solid.mover;
-                found = true;
-            }
-        }
-        if (found) {
+        if (in_ground(cells, mask, contact) || in_solid(near, contact)) {
             contacts.push_back(contact);
         }
     }
     // Its leaves and twigs give, but do not go into the ground (with light_ground).
-    for (std::size_t k = 0; mover.rigid->light_ground && cells != nullptr &&
-                            k < mover.mass->soft.size();
-         k += 1U) {
-        const auto [x, y] = mover.pose.to_world(mover.mass->soft[k].first,
-                                                mover.mass->soft[k].second);
-        for (const auto& [link, grid] : cells->grids) {
-            Contact contact;
-            contact.a = index;
-            contact.x = x;
-            contact.y = y;
-            const auto inside = [&grid](float px, float py) {
-                return grid.blocks(px - 0.25F, py - 0.25F, px + 0.25F, py + 0.25F);
-            };
-            if ((grid.layer & mask) != 0U &&
-                way_out(inside, x, y, std::max(grid.cell * 0.25F, 1.0F), contact.nx, contact.ny,
-                        contact.depth)) {
-                contact.ground = true;
-                contacts.push_back(contact);
-                break;
-            }
+    for (std::size_t k = 0;
+         mover.rigid->light_ground && cells != nullptr && k < mover.mass->soft.size(); k += 1U) {
+        const auto [x, y] =
+            mover.pose.to_world(mover.mass->soft[k].first, mover.mass->soft[k].second);
+        Contact contact;
+        contact.a = index;
+        contact.x = x;
+        contact.y = y;
+        if (in_ground(cells, mask, contact)) {
+            contacts.push_back(contact);
         }
     }
     if (self != nullptr) {
@@ -700,8 +725,7 @@ void plant(Mover& mover, float dt) {
     const float span = mover.ground_high - mover.ground_low;
     if (rigid.plant_speed <= 0.0F || rigid.planted || mover.ground_points == 0 ||
         span > std::max(mover.mass->thickness, 2.0F * mover.grid->cell) ||
-        mover.hardest < rigid.plant_speed ||
-        mover.mass->length < 3.0F * mover.mass->thickness) {
+        mover.hardest < rigid.plant_speed || mover.mass->length < 3.0F * mover.mass->thickness) {
         return;
     }
     const float speed = std::sqrt((mover.velocity->x * mover.velocity->x) +
@@ -721,7 +745,8 @@ void plant(Mover& mover, float dt) {
 /// Still on something for a while, it rests.
 void rest(Mover& mover) {
     Rigid& rigid = *mover.rigid;
-    const float speed2 = (mover.velocity->x * mover.velocity->x) + (mover.velocity->y * mover.velocity->y);
+    const float speed2 =
+        (mover.velocity->x * mover.velocity->x) + (mover.velocity->y * mover.velocity->y);
     if (mover.hit && speed2 < still_speed * still_speed && std::abs(mover.w) < still_spin) {
         rigid.still += 1U;
     } else {
@@ -810,8 +835,7 @@ std::vector<Mover> movers_of(ecs::World& world, Masses& masses, bool first) {
     std::vector<Mover> movers;
     world.each<Rigid, const cellbody2d::Body, transform2d::Position, transform2d::Velocity,
                transform2d::Rotation>([&](ecs::Entity entity, Rigid& rigid,
-                                          const cellbody2d::Body& body,
-                                          transform2d::Position& at,
+                                          const cellbody2d::Body& body, transform2d::Position& at,
                                           transform2d::Velocity& velocity,
                                           transform2d::Rotation& rotation) {
         const auto grid = grids.find(entity.to_link());
@@ -870,13 +894,65 @@ std::vector<Mover> movers_of(ecs::World& world, Masses& masses, bool first) {
 }
 
 /// One step of dt seconds (the first of its tick, the last).
+/// Now and then a body at rest looks whether it still lies on something: if not, it wakes.
+void look_under(ecs::World& world, Masses& masses, std::vector<Mover>& movers, int index,
+                const std::vector<Solid>& solids) {
+    std::vector<Contact> under;
+    touch(world, masses, movers, index, solids, under);
+    if (under.empty()) {
+        const Mover& mover = movers[static_cast<std::size_t>(index)];
+        mover.rigid->asleep = false;
+        mover.rigid->still = 0U;
+    }
+}
+
+/// How fast a contact goes in at first: that is what bounces back, and what plants.
+void meet(std::vector<Mover>& movers, Contact& contact) {
+    Mover& a = movers[static_cast<std::size_t>(contact.a)];
+    auto [vx, vy] = speed_at(a, contact.x, contact.y);
+    if (contact.b >= 0) {
+        const auto [bx, by] =
+            speed_at(movers[static_cast<std::size_t>(contact.b)], contact.x, contact.y);
+        vx -= bx;
+        vy -= by;
+    }
+    const float into = (vx * contact.nx) + (vy * contact.ny);
+    contact.bounce_to = into < -bounce_from ? -into * a.rigid->bounce : 0.0F;
+    a.hit = true;
+    a.rigid->impact = std::max(a.rigid->impact, -into);
+    if (contact.ground) {
+        a.ground_points += 1;
+        const float across = ((contact.x - a.mx) * -a.uy) + ((contact.y - a.my) * a.ux);
+        a.ground_low = std::min(a.ground_low, across);
+        a.ground_high = std::max(a.ground_high, across);
+        a.hardest = std::max(a.hardest, -into);
+    }
+}
+
+/// A body moves on by its speeds, rests if it lies still, wakes if something woke it, and its
+/// shape is laid where it is now.
+void settle(ecs::World& world, Mover& mover, float dt, bool last) {
+    if (!mover.rigid->asleep && !mover.rigid->planted) {
+        move(mover, dt);
+        if (last) {
+            rest(mover);
+        }
+    }
+    if (mover.wake) {
+        mover.rigid->asleep = false;
+        mover.rigid->still = 0U;
+    }
+    mover.rigid->spin = mover.w * degrees;
+    lay_shape(world, mover);
+}
+
 void advance(ecs::World& world, float dt, bool first, bool last) {
     Masses& masses = masses_of(world);
     std::vector<Mover> movers = movers_of(world, masses, first);
     if (movers.empty()) {
         return;
     }
-    for (Mover& mover : movers) {
+    for (const Mover& mover : movers) {
         if (!mover.rigid->asleep && !mover.rigid->planted) {
             mover.velocity->y += mover.rigid->gravity * dt;
         }
@@ -885,39 +961,15 @@ void advance(ecs::World& world, float dt, bool first, bool last) {
     std::vector<Contact> contacts;
     const std::uint64_t tick = world.resource<app::Time>()->tick;
     for (std::size_t index = 0; index < movers.size(); index += 1U) {
-        Mover& mover = movers[index];
+        const Mover& mover = movers[index];
         if (!mover.rigid->asleep) {
             touch(world, masses, movers, static_cast<int>(index), solids, contacts);
         } else if (first && !mover.rigid->planted && (tick + mover.entity.to_link()) % 15U == 0U) {
-            // Now and then a body at rest looks whether it still lies on something.
-            std::vector<Contact> under;
-            touch(world, masses, movers, static_cast<int>(index), solids, under);
-            if (under.empty()) {
-                mover.rigid->asleep = false;
-                mover.rigid->still = 0U;
-            }
+            look_under(world, masses, movers, static_cast<int>(index), solids);
         }
     }
-    // How fast each contact goes in at first: that is what bounces back, and what plants.
     for (Contact& contact : contacts) {
-        Mover& a = movers[static_cast<std::size_t>(contact.a)];
-        auto [vx, vy] = speed_at(a, contact.x, contact.y);
-        if (contact.b >= 0) {
-            const auto [bx, by] = speed_at(movers[static_cast<std::size_t>(contact.b)], contact.x, contact.y);
-            vx -= bx;
-            vy -= by;
-        }
-        const float into = (vx * contact.nx) + (vy * contact.ny);
-        contact.bounce_to = into < -bounce_from ? -into * a.rigid->bounce : 0.0F;
-        a.hit = true;
-        a.rigid->impact = std::max(a.rigid->impact, -into);
-        if (contact.ground) {
-            a.ground_points += 1;
-            const float across = ((contact.x - a.mx) * -a.uy) + ((contact.y - a.my) * a.ux);
-            a.ground_low = std::min(a.ground_low, across);
-            a.ground_high = std::max(a.ground_high, across);
-            a.hardest = std::max(a.hardest, -into);
-        }
+        meet(movers, contact);
     }
     for (Mover& mover : movers) {
         plant(mover, dt);
@@ -933,26 +985,14 @@ void advance(ecs::World& world, float dt, bool first, bool last) {
         }
     }
     for (Mover& mover : movers) {
-        if (!mover.rigid->asleep && !mover.rigid->planted) {
-            move(mover, dt);
-            if (last) {
-                rest(mover);
-            }
-        }
-        if (mover.wake) {
-            mover.rigid->asleep = false;
-            mover.rigid->still = 0U;
-        }
-        mover.rigid->spin = mover.w * degrees;
-        lay_shape(world, mover);
+        settle(world, mover, dt, last);
     }
 }
 
 } // namespace
 
 void step(ecs::World& world) {
-    const float dt =
-        world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
+    const float dt = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
     if (dt <= 0.0F) {
         return;
     }

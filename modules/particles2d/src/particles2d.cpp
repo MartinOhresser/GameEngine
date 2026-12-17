@@ -57,7 +57,7 @@ struct Cloud {
     std::vector<Particle> particles;
     float owed = 0.0F; ///< Particles due but not let out yet (a fraction of one, usually).
     bool started = false;
-    bool seen = false; ///< Its emitter was found this tick.
+    bool seen = false;        ///< Its emitter was found this tick.
     transform2d::Position at; ///< Where its emitter is this tick.
 };
 
@@ -126,7 +126,7 @@ struct Room {
     std::map<std::uint32_t, std::size_t> left;
 
     [[nodiscard]] std::size_t of(std::uint32_t pool) const {
-        std::size_t room = static_cast<std::size_t>(-1);
+        auto room = static_cast<std::size_t>(-1);
         for (const std::uint32_t key : {0U, pool}) {
             if (const auto found = left.find(key); found != left.end()) {
                 room = std::min(room, found->second);
@@ -285,8 +285,9 @@ void advance(ecs::World& world) {
             move(cloud, nullptr, step);
         }
     }
-    std::erase_if(all.clouds,
-                  [](const auto& entry) { return !entry.second.seen && entry.second.particles.empty(); });
+    std::erase_if(all.clouds, [](const auto& entry) {
+        return !entry.second.seen && entry.second.particles.empty();
+    });
     // Then the emitters let out what they owe, within what their budgets leave.
     Room room = room_of(world, all);
     for (auto& [key, cloud] : all.clouds) {

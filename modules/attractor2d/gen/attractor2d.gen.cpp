@@ -46,6 +46,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.swallowed = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "pending") {
             component.pending = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "shields") {
+            component.shields = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -98,6 +100,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "pending") {
         return ::ge::app::Scalar{static_cast<double>(component->pending)};
+    }
+    if (field == "shields") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->shields)};
     }
     return std::nullopt;
 }
@@ -165,10 +170,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->pending = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "shields") {
+        component->shields = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 14> component_0_fields{{{"start_radius", "f32", "", false}, {"grow", "f32", "", false}, {"max_radius", "f32", "", false}, {"shrink", "f32", "", false}, {"pull", "f32", "", false}, {"pulls", "u32", "layer", true}, {"inner", "f32", "", false}, {"convert", "u32", "resource", false}, {"deferred", "bool", "", false}, {"wastes", "bool", "", false}, {"radius", "f32", "", false}, {"heart", "f32", "", false}, {"swallowed", "u32", "", false}, {"pending", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 15> component_0_fields{{{"start_radius", "f32", "", false}, {"grow", "f32", "", false}, {"max_radius", "f32", "", false}, {"shrink", "f32", "", false}, {"pull", "f32", "", false}, {"pulls", "u32", "layer", true}, {"inner", "f32", "", false}, {"convert", "u32", "resource", false}, {"deferred", "bool", "", false}, {"wastes", "bool", "", false}, {"radius", "f32", "", false}, {"heart", "f32", "", false}, {"swallowed", "u32", "", false}, {"pending", "f32", "", false}, {"shields", "u32", "layer", true}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

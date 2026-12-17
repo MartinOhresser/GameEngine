@@ -1859,6 +1859,7 @@ bool SdlBackend::load_sound(const std::string& name, const std::string& path, st
     return impl_->audio->load(name, path, error);
 }
 
+#if !defined(__ANDROID__) && !defined(SDL_PLATFORM_IOS) && !defined(__EMSCRIPTEN__)
 namespace {
 
 /// A window of `width` x `height` made small enough to fit in the part of the screen that
@@ -1877,17 +1878,18 @@ std::pair<int, int> fitted_window(SDL_DisplayID screen, int width, int height) {
 }
 
 } // namespace
+#endif
 
 bool SdlBackend::apply_display(const DisplaySettings& display) {
     if (impl_->headless) {
         return false;
     }
-    SDL_Window* window = impl_->session->window;
     SDL_SetRenderVSync(impl_->session->renderer, display.vsync ? 1 : 0);
 #if defined(__ANDROID__) || defined(SDL_PLATFORM_IOS) || defined(__EMSCRIPTEN__)
     // A phone, or a page of a browser: the game fills what it is given, always.
     return true;
 #else
+    SDL_Window* window = impl_->session->window;
     const SDL_DisplayID screen = SDL_GetDisplayForWindow(window);
     const SDL_DisplayMode* desktop = SDL_GetDesktopDisplayMode(screen);
     const int screen_width = desktop != nullptr ? desktop->w : impl_->design_width;

@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <vector>
 
 namespace ge::mod::gravity2d {
@@ -133,7 +134,7 @@ int side_of(ecs::World& world, const tag::Tagged& tags, ecs::Entity entity, cons
     return random != nullptr && random->below(2U) == 0U ? -1 : 1;
 }
 
-constexpr float degrees = 3.14159265F / 180.0F;
+constexpr float degrees = std::numbers::pi_v<float> / 180.0F;
 constexpr float rests_below = 20.0F; // a bounce slower than this (degrees a second): it lies
 
 /// One step of a falling Topple: its lean (degrees toward its side) and turning, landed at rest.
@@ -158,21 +159,21 @@ void fall_over(Topple& topple, float& lean, float step) {
 void topple(ecs::World& world) {
     const float step = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
     const tag::Tagged tags(world);
-    world.each<Topple, transform2d::Rotation>([&](ecs::Entity entity, Topple& topple,
-                                                  transform2d::Rotation& rotation) {
-        if (topple.lying || (!topple.falling && held(world, entity))) {
-            return;
-        }
-        if (!topple.falling) {
-            topple.falling = true;
-            topple.side = side_of(world, tags, entity, topple);
-        }
-        const float way = topple.side < 0 ? -1.0F : 1.0F;
-        const auto* own = world.get<transform2d::SpeedScale>(entity);
-        float lean = rotation.angle * way;
-        fall_over(topple, lean, own == nullptr ? step : step * own->factor);
-        rotation.angle = lean * way;
-    });
+    world.each<Topple, transform2d::Rotation>(
+        [&](ecs::Entity entity, Topple& topple, transform2d::Rotation& rotation) {
+            if (topple.lying || (!topple.falling && held(world, entity))) {
+                return;
+            }
+            if (!topple.falling) {
+                topple.falling = true;
+                topple.side = side_of(world, tags, entity, topple);
+            }
+            const float way = topple.side < 0 ? -1.0F : 1.0F;
+            const auto* own = world.get<transform2d::SpeedScale>(entity);
+            float lean = rotation.angle * way;
+            fall_over(topple, lean, own == nullptr ? step : step * own->factor);
+            rotation.angle = lean * way;
+        });
 }
 
 void pull(ecs::World& world) {

@@ -34,6 +34,11 @@
       "kind": "carbon",
       "amount": 30
     },
+    "beam2d.Heat": {
+      "melts": 1.2,
+      "cool": 0.5,
+      "prefab": "red_puff"
+    },
     "light2d.Light": {
       "radius": 70,
       "red": 220,

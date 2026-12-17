@@ -1,0 +1,53 @@
+// The fusions of the Pink (fiche Rose). Its fragment his (saved) and resonance (F11): his left
+// hand the Pink, his right the Black. Both held toward the stone set high: a thread of pink holds
+// on it and pulls him up there (a gravitational grapple). Then Shift and the right button: the
+// Pink to the right, the White to the left: both held, a protective link surrounds him (what hits
+// him is taken by the link, not by his White).
+{
+  "schema_version": 1,
+  "name": "pink_fusions",
+  "scene": "sandbox_pink",
+  "ticks": 240,
+  "save": { "fragments": 259 },
+  "inputs": [
+    { "tick": 5, "action": "dev_colours", "value": 1 },
+    { "tick": 6, "action": "dev_colours", "value": 0 },
+    { "tick": 10, "action": "change", "value": 1 },
+    { "tick": 12, "action": "hand_right", "value": 1 },
+    { "tick": 13, "action": "hand_right", "value": 0 },
+    { "tick": 15, "action": "hand_left", "value": 1 },
+    { "tick": 16, "action": "hand_left", "value": 0 },
+    { "tick": 18, "action": "hand_left", "value": 1 },
+    { "tick": 19, "action": "hand_left", "value": 0 },
+    { "tick": 21, "action": "change", "value": 0 },
+    { "tick": 23, "action": "pointer_x", "value": 980 },
+    { "tick": 23, "action": "pointer_y", "value": 595 },
+    { "tick": 30, "action": "hand_left", "value": 1 },
+    { "tick": 30, "action": "hand_right", "value": 1 },
+    { "tick": 100, "action": "hand_left", "value": 0 },
+    { "tick": 100, "action": "hand_right", "value": 0 },
+    { "tick": 130, "action": "change", "value": 1 },
+    { "tick": 132, "action": "hand_right", "value": 1 },
+    { "tick": 133, "action": "hand_right", "value": 0 },
+    { "tick": 135, "action": "change", "value": 0 },
+    { "tick": 150, "action": "hand_left", "value": 1 },
+    { "tick": 150, "action": "hand_right", "value": 1 },
+    { "tick": 200, "action": "hand_left", "value": 0 },
+    { "tick": 200, "action": "hand_right", "value": 0 },
+  ],
+  "expect": [
+    { "at": 25, "check": "hand_left.loadout.Slot.item == 8" },
+    { "at": 25, "check": "hand_right.loadout.Slot.item == 0" },
+    { "at": 29, "check": "hero.transform2d.Position.y > 540" },
+    { "at": 60, "check": "grapple.loadout.Ability.active == true" },
+    { "at": 40, "check": "grapple.beam2d.Beam.hit == true" },
+    { "at": 60, "check": "hero.transform2d.Position.y < 480" },
+    { "at": 60, "check": "hero.transform2d.Position.x > 550" },
+    { "at": 140, "check": "hand_left.loadout.Slot.item == 1" },
+    { "at": 140, "check": "hand_right.loadout.Slot.item == 8" },
+    { "at": 180, "check": "guard.loadout.Ability.active == true" },
+    "guard.loadout.Ability.active == false",
+    "grapple.loadout.Ability.active == false",
+    "pink.reserve.Reserve.amount < 99",
+  ],
+}

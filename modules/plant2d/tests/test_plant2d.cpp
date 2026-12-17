@@ -12,9 +12,11 @@
 #include "mini_test.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <memory>
+#include <thread>
 
 namespace {
 
@@ -139,6 +141,19 @@ TEST_CASE("plant2d: its sprite is sized to it, its foot on the Position; seed 0 
     CHECK(app.world().get<plant2d::Plant>(entity)->grown == 99U);
 }
 
+namespace {
+
+/// Runs frames, then more until the pictures being painted away from the frame are shown.
+void paint_frames(ge::app::App& app, std::uint32_t frames) {
+    app.run_frames(frames);
+    for (int wait = 0; wait < 5000 && plant2d::painting(app.world()); wait += 1) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        app.run_frames(1);
+    }
+}
+
+} // namespace
+
 TEST_CASE("plant2d: its picture is painted while the game runs and shown by its sprite") {
     auto renderer = std::make_shared<ge::app::RecordingRenderer>();
     ge::app::App app = game();
@@ -150,16 +165,20 @@ TEST_CASE("plant2d: its picture is painted while the game runs and shown by its 
     plant.pixels = 2.0F;
     plant.lean = 0.0F;
     const ge::ecs::Entity entity = plant_at(app, plant, 0.0F, 0.0F);
-    app.run_frames(2);
+    paint_frames(app, 2);
     CHECK(renderer->images().size() == 1U);
     const auto& picture = renderer->images().begin()->second;
     const auto* sprite = app.world().get<sprite2d::Sprite>(entity);
     CHECK(std::abs((static_cast<float>(picture.width) / 2.0F) - sprite->width) < 0.01F);
     // Its stem, just over its foot, is solid; a corner of its picture is clear.
-    const int foot_column = static_cast<int>(std::floor(sprite->pivot_x * static_cast<float>(picture.width)));
-    const int foot_row = static_cast<int>(std::floor(sprite->pivot_y * static_cast<float>(picture.height)));
+    const int foot_column =
+        static_cast<int>(std::floor(sprite->pivot_x * static_cast<float>(picture.width)));
+    const int foot_row =
+        static_cast<int>(std::floor(sprite->pivot_y * static_cast<float>(picture.height)));
     const auto at = [&picture](int column, int row) {
-        return picture.pixels[static_cast<std::size_t>((row * picture.width) + column)];
+        return picture
+            .pixels[(static_cast<std::size_t>(row) * static_cast<std::size_t>(picture.width)) +
+                    static_cast<std::size_t>(column)];
     };
     CHECK((at(foot_column, foot_row - 20) & 0xFFU) == 0xFFU);
     CHECK((at(0, 0) & 0xFFU) == 0U);
@@ -171,7 +190,7 @@ TEST_CASE("plant2d: its picture is painted while the game runs and shown by its 
     CHECK(shown);
     // Gone, its picture is forgotten.
     app.world().despawn(entity);
-    app.run_frames(1);
+    paint_frames(app, 1);
     CHECK(renderer->images().empty());
 }
 
@@ -187,7 +206,7 @@ TEST_CASE("plant2d: grey until its colours show, then painted again in them, ste
     plant.lean = 0.0F;
     plant.colour_steps = 2U;
     const ge::ecs::Entity entity = plant_at(app, plant, 0.0F, 0.0F);
-    app.run_frames(2);
+    paint_frames(app, 2);
     // How far from grey its most coloured pixel is.
     const auto colour = [&renderer]() {
         int most = 0;
@@ -202,24 +221,24 @@ TEST_CASE("plant2d: grey until its colours show, then painted again in them, ste
     CHECK(colour() == 0);
     // A little more colour, within a step: the same picture.
     app.world().get<plant2d::Plant>(entity)->wood_colour = 0.2F;
-    app.run_frames(1);
+    paint_frames(app, 1);
     CHECK(colour() == 0);
     // Half of it: painted again, coloured; all of it: more so.
     app.world().get<plant2d::Plant>(entity)->wood_colour = 0.5F;
-    app.run_frames(1);
+    paint_frames(app, 1);
     const int half = colour();
     CHECK(half > 0);
     app.world().get<plant2d::Plant>(entity)->wood_colour = 1.0F;
-    app.run_frames(1);
+    paint_frames(app, 1);
     CHECK(colour() > half);
     CHECK(renderer->images().size() == 1U);
     // Grey again; a Palette gives every plant its colours.
     app.world().get<plant2d::Plant>(entity)->wood_colour = 0.0F;
-    app.run_frames(1);
+    paint_frames(app, 1);
     CHECK(colour() == 0);
     const ge::ecs::Entity season = app.world().spawn();
     CHECK(app.world().insert(season, plant2d::Palette{1.0F, 1.0F, 1.0F}));
-    app.run_frames(1);
+    paint_frames(app, 1);
     CHECK(colour() > half);
 }
 
@@ -239,13 +258,13 @@ TEST_CASE("plant2d: masses of foliage at its limbs' ends, edged with leaves; kno
     int knots = 0;
     float lowest_foliage = -1e9F;
     for (const plant2d::Stroke& stroke : shape.strokes) {
-        if (stroke.matter == plant2d::Matter::foliage) {
+        if (stroke.matter == plant2d::Matter::Foliage) {
             foliage += 1;
             CHECK(stroke.x0 == stroke.x1 && stroke.y0 == stroke.y1); // (a disc)
             lowest_foliage = std::max(lowest_foliage, stroke.y0);
         }
-        leaves += stroke.matter == plant2d::Matter::leaf ? 1 : 0;
-        knots += stroke.matter == plant2d::Matter::knot ? 1 : 0;
+        leaves += stroke.matter == plant2d::Matter::Leaf ? 1 : 0;
+        knots += stroke.matter == plant2d::Matter::Knot ? 1 : 0;
     }
     CHECK(foliage >= 3 * 6); // (at least one mass a limb end, and one where they fork)
     CHECK(leaves >= 3 * 15);
@@ -254,7 +273,7 @@ TEST_CASE("plant2d: masses of foliage at its limbs' ends, edged with leaves; kno
 
     plant.masses = 0U;
     for (const plant2d::Stroke& stroke : plant2d::grow_shape(plant, 5U).strokes) {
-        CHECK(stroke.matter != plant2d::Matter::foliage);
+        CHECK(stroke.matter != plant2d::Matter::Foliage);
     }
 }
 
@@ -293,7 +312,7 @@ TEST_CASE("plant2d: a cap crowns its stem, spots glow on it; fruits hang under t
     const plant2d::Shape capped = plant2d::grow_shape(plant, 9U);
     int glowing = 0;
     for (const plant2d::Stroke& stroke : capped.strokes) {
-        glowing += stroke.matter == plant2d::Matter::glow ? 1 : 0;
+        glowing += stroke.matter == plant2d::Matter::Glow ? 1 : 0;
     }
     CHECK(glowing >= 4);
     CHECK(capped.right - capped.left > plant.height * 0.45F); // (as wide as its cap)
@@ -301,7 +320,7 @@ TEST_CASE("plant2d: a cap crowns its stem, spots glow on it; fruits hang under t
     const plant2d::Shape plain = plant2d::grow_shape(plant, 9U);
     CHECK(plain.strokes.size() == capped.strokes.size());
     for (const plant2d::Stroke& stroke : plain.strokes) {
-        CHECK(stroke.matter != plant2d::Matter::glow);
+        CHECK(stroke.matter != plant2d::Matter::Glow);
     }
 
     plant2d::Plant lantern;
@@ -316,7 +335,7 @@ TEST_CASE("plant2d: a cap crowns its stem, spots glow on it; fruits hang under t
     float lowest_limb_end = -1e9F;
     int fruits = 0;
     for (const plant2d::Stroke& stroke : hung.strokes) {
-        if (stroke.matter == plant2d::Matter::glow) {
+        if (stroke.matter == plant2d::Matter::Glow) {
             fruits += 1;
             lowest_limb_end = std::max(lowest_limb_end, stroke.y0);
         }
@@ -331,7 +350,8 @@ TEST_CASE("plant2d: a cap crowns its stem, spots glow on it; fruits hang under t
     same.fruit_size = 0.2F;
     same.cap_depth = 0.9F;
     same.waves = 4.0F;
-    CHECK(plant2d::grow_shape(tree, 4U).strokes.size() == plant2d::grow_shape(same, 4U).strokes.size());
+    CHECK(plant2d::grow_shape(tree, 4U).strokes.size() ==
+          plant2d::grow_shape(same, 4U).strokes.size());
     CHECK(plant2d::grow_shape(tree, 4U).right == plant2d::grow_shape(same, 4U).right);
 }
 
@@ -349,7 +369,8 @@ TEST_CASE("plant2d: sunk, its foot goes on under its Position as wide, and fades
     // Wood across its whole foot, down to that depth.
     bool deep_and_wide = false;
     for (const plant2d::Stroke& stroke : sunk.strokes) {
-        deep_and_wide = deep_and_wide || (stroke.y0 > 12.0F && stroke.x0 < -12.0F && stroke.x1 > 12.0F);
+        deep_and_wide =
+            deep_and_wide || (stroke.y0 > 12.0F && stroke.x0 < -12.0F && stroke.x1 > 12.0F);
     }
     CHECK(deep_and_wide);
 }

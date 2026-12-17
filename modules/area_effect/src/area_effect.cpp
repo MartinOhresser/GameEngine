@@ -2,6 +2,7 @@
 #include "ge/app/time.hpp"
 #include "ge/mod/area_effect/area_effect.gen.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
+#include "ge/mod/collision2d/shields.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
@@ -23,23 +24,27 @@ struct Zone {
 /// The number after one tick of the effect: moved by `change`, kept between min and max (a
 /// number already past one of them is left alone on that side).
 double changed(double value, float change, const AreaEffect& effect) {
-    const double next = value + change;
+    const double next = value + static_cast<double>(change);
+    const auto high = static_cast<double>(effect.max);
+    const auto low = static_cast<double>(effect.min);
     if (change > 0.0F) {
-        return value >= effect.max ? value : std::min<double>(next, effect.max);
+        return value >= high ? value : std::min(next, high);
     }
-    return value <= effect.min ? value : std::max<double>(next, effect.min);
+    return value <= low ? value : std::max(next, low);
 }
 
 void act(ecs::World& world, const app::FieldEntry& field, Zone& zone, float tick) {
     AreaEffect& effect = *zone.effect;
     const float change = effect.rate * tick;
+    const std::vector<collision2d::Shield> shields = collision2d::shields_of(world, effect.shields);
     std::vector<ecs::Entity> inside;
     world.each<const transform2d::Position, const collision2d::Collider>(
         [&](ecs::Entity entity, const transform2d::Position& at,
             const collision2d::Collider& collider) {
             if (entity == zone.entity || (collider.layer & effect.layers) == 0U ||
                 std::abs(at.x - zone.x) > effect.width * 0.5F ||
-                std::abs(at.y - zone.y) > effect.height * 0.5F) {
+                std::abs(at.y - zone.y) > effect.height * 0.5F ||
+                collision2d::kept_from(shields, zone.x, zone.y, at.x, at.y)) {
                 return;
             }
             inside.push_back(entity);
@@ -49,7 +54,7 @@ void act(ecs::World& world, const app::FieldEntry& field, Zone& zone, float tick
         if (!value) {
             continue;
         }
-        const double before = app::scalar_as<double>(*value);
+        const auto before = app::scalar_as<double>(*value);
         const double after = changed(before, change, effect);
         if (after != before &&
             field.component->write(world, entity, field.field, app::Scalar{after})) {

@@ -1,0 +1,42 @@
+// Nothing resists the Black but the White and what it keeps (Martin, 12 December 2026). A bubble of
+// the White raised on rock_1 holds it: a black hole on it digs nothing in the bubble and leaves the
+// stone, as long as the bubble holds; on rock_2, outside, it swallows it. (No alloy is made: none
+// can be, there are only natural ones.)
+{
+  "schema_version": 1,
+  "name": "white_keeps",
+  "scene": "sandbox",
+  "ticks": 560,
+    "inputs": [
+    { "tick": 0, "action": "change", "value": 1 },
+    { "tick": 1, "action": "hand_left", "value": 1 },
+    { "tick": 2, "action": "hand_left", "value": 0 },
+    { "tick": 3, "action": "hand_left", "value": 1 },
+    { "tick": 4, "action": "hand_left", "value": 0 },
+    { "tick": 5, "action": "hand_right", "value": 1 },
+    { "tick": 6, "action": "hand_right", "value": 0 },
+    { "tick": 7, "action": "change", "value": 0 },
+    { "tick": 8, "action": "pointer_x", "value": 800 },
+    { "tick": 8, "action": "pointer_y", "value": 884 },
+    { "tick": 10, "action": "hand_left", "value": 1 },
+    { "tick": 50, "action": "hand_left", "value": 0 },
+    { "tick": 260, "action": "hand_right", "value": 1 },
+    { "tick": 380, "action": "hand_right", "value": 0 },
+    { "tick": 400, "action": "pointer_x", "value": 880 },
+    { "tick": 410, "action": "hand_right", "value": 1 },
+    { "tick": 530, "action": "hand_right", "value": 0 },
+  ],
+  "expect": [
+    { "at": 9, "check": "hand_left.loadout.Slot.item == 1" },
+    { "at": 9, "check": "hand_right.loadout.Slot.item == 0" },
+    { "at": 60, "check": "barrier_1.collision2d.Shape.radius > 50" },
+    { "at": 250, "check": "rock_2.attractor2d.Absorbable.mass < 20" },
+    { "at": 250, "check": "rock_1.attractor2d.Absorbable.mass < 20" },
+    { "at": 370, "check": "black_hole.attractor2d.Attractor.radius > 80" },
+    { "at": 375, "check": "rock_1 alive" },
+    { "at": 375, "check": "black_hole.terrain2d.Digger.removed == 0" },
+    { "at": 520, "check": "black_hole.terrain2d.Digger.removed > 0" },
+    "rock_1 alive",
+    "rock_2 gone",
+  ],
+}

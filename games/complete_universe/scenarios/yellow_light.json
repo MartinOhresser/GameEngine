@@ -1,0 +1,37 @@
+// The Yellow (fiche Jaune, Lumière). Its fragment his (saved) and photons (F11), his right hand
+// takes the Yellow (the test ground's hands start empty: Shift and its button, twice: the Black,
+// then the Yellow). Held, without pressing anything, its light shines; he walks to the ancient
+// mechanism ahead of him, which wakes in it. It costs photons. Let go of, the light dies.
+{
+  "schema_version": 1,
+  "name": "yellow_light",
+  "scene": "sandbox_yellow",
+  "ticks": 420,
+  "save": { "fragments": 35 },
+  "inputs": [
+    { "tick": 5, "action": "dev_colours", "value": 1 },
+    { "tick": 6, "action": "dev_colours", "value": 0 },
+    { "tick": 10, "action": "change", "value": 1 },
+    { "tick": 12, "action": "hand_right", "value": 1 },
+    { "tick": 13, "action": "hand_right", "value": 0 },
+    { "tick": 15, "action": "hand_right", "value": 1 },
+    { "tick": 16, "action": "hand_right", "value": 0 },
+    { "tick": 18, "action": "change", "value": 0 },
+    { "tick": 60, "action": "move_x", "value": 1 },
+    { "tick": 200, "action": "move_x", "value": 0 },
+    { "tick": 300, "action": "change", "value": 1 },
+    { "tick": 302, "action": "hand_right", "value": 1 },
+    { "tick": 303, "action": "hand_right", "value": 0 },
+    { "tick": 305, "action": "change", "value": 0 },
+  ],
+  "expect": [
+    { "at": 9, "check": "yellow_halo.light2d.Light.radius < 1" },
+    { "at": 25, "check": "hand_right.loadout.Slot.item == 5" },
+    { "at": 40, "check": "yellow_halo.light2d.Light.radius > 500" },
+    { "at": 50, "check": "test_mechanism.light2d.Light.radius < 1" },
+    { "at": 290, "check": "test_mechanism.light2d.Light.radius > 200" },
+    { "at": 290, "check": "yellow.reserve.Reserve.amount < 97" },
+    "hand_right.loadout.Slot.item != 5",
+    "yellow_halo.light2d.Light.radius < 1",
+  ],
+}

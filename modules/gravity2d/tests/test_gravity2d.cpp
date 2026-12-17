@@ -178,7 +178,7 @@ TEST_CASE("gravity2d: a Topple held stands; let go, it falls over faster and fas
     const float early = app.world().get<transform2d::Rotation>(tree)->angle;
     app.run_frames(2);
     const float later = app.world().get<transform2d::Rotation>(tree)->angle;
-    CHECK(early < 0.0F); // to the left
+    CHECK(early < 0.0F);          // to the left
     CHECK(later - early < early); // turning faster
     const auto* fell = app.world().get<gravity2d::Topple>(tree);
     CHECK(fell->falling);
@@ -194,7 +194,7 @@ TEST_CASE("gravity2d: a Topple of either side picks one, and falls that way") {
     CHECK(app.world().insert(thing, gravity2d::Topple{}));
     app.run_frames(1);
     const int side = app.world().get<gravity2d::Topple>(thing)->side;
-    CHECK(side == 1 || side == -1);
+    CHECK(std::abs(side) == 1);
     CHECK(app.world().get<transform2d::Rotation>(thing)->angle * static_cast<float>(side) > 0.0F);
 }
 
@@ -226,7 +226,8 @@ TEST_CASE("gravity2d: pulled tells a Well pulls; without one, an oriented body t
     CHECK(near(app.world().get<transform2d::Rotation>(body)->angle, 15.0F));
 }
 
-TEST_CASE("gravity2d: inside the body of a Well the pull and the turning lessen toward the middle") {
+TEST_CASE(
+    "gravity2d: inside the body of a Well the pull and the turning lessen toward the middle") {
     auto app = game();
     gravity2d::Well world{100.0F, 0.0F};
     world.body = 200.0F;

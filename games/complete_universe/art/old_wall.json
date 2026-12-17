@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "old_wall",
+  "image": "old_wall.png",
+  "cell_width": 96,
+  "cell_height": 352,
+  "filter": "linear"
+}

@@ -92,3 +92,12 @@ Cassant pour `tower_defense`, `coin_dash`, `treasure_run` et `doodle_jump`.
 4. `reserve` comme stock commun.
 
 Chaque point est une PR vers `complete-universe`, ses scénarios rejoués. Les scénarios de Complete Universe protègent le comportement du jeu (barrières, mains, roue, réserves).
+
+## Relecture du 13 décembre 2026 (avant la fusion dans `dev`)
+
+63 modules, dont 21 créés sur la branche. `check_modules.py` passe. Aucun mot du jeu dans le code ni dans les noms ; ceux des descriptions (« trou noir », « récolte ») sont des exemples à côté d'autres.
+
+- **Boucliers** : un seul concept, dans `collision2d` (`shields.hpp`), que lisent `attractor2d`, `terrain2d`, `cellbody2d`, `area_effect` et `tether2d` par un ensemble de couches `shields` (vide par défaut : rien ne change pour les autres jeux). Il n'y a pas de module « barrière » : une barrière est une forme de `collision2d` placée par `sketch2d`.
+- **`area2d` et `area_effect`** : pas un doublon. `area2d` règle la vitesse, la poussée et le temps passé dans un disque (une forme de `collision2d`), et `area_effect` fait varier n'importe quel champ dans une boîte. On pourra un jour faire de la vitesse et de la poussée d'`area2d` deux `area_effect`, si `area_effect` apprend les disques et les valeurs remises à chaque tick.
+- **Couplages** : `beam2d`, `cellbody2d` et `rigid2d` dépendent de `terrain2d`, parce qu'ils creusent ou posent sur le sol. C'est ce que fait leur code livré. Un jeu sans terrain les utilise quand même, puisque le sol absent ne coûte rien. `attractor2d`, `loadout` et `sketch2d` dépendent de `reserve` pour payer et rendre, et `reserve` reste le stock commun (décision 3 de l'audit du 21 novembre, toujours en attente pour `pickup` et `economy`).
+- **`loadout.Ability.toggle`** : la bascule (un appui allume, le suivant éteint) est un réglage de l'effet, pas de la main. Une lampe, un sens ou une aura s'en servent sans code.

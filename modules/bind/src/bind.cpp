@@ -61,7 +61,7 @@ void follow(ecs::World& world) {
             return;
         }
         // (With a mask: whether the number, as a set of bits, has one of them.)
-        double number = app::scalar_as<double>(*value);
+        auto number = app::scalar_as<double>(*value);
         if (bind.mask != 0U) {
             const auto bits = static_cast<std::uint64_t>(std::max(number, 0.0));
             number = (bits & bind.mask) != 0U ? 1.0 : 0.0;

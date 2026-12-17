@@ -201,6 +201,14 @@ bool wanted(const Kit& kit, const std::vector<std::pair<ecs::Entity, Slot*>>& ha
            });
 }
 
+/// Whether an unlocked slot holds the power.
+bool held(const Kit& kit, const std::vector<std::pair<ecs::Entity, Slot*>>& hands,
+          std::uint32_t power) {
+    return in(kit.unlocked, power) && std::ranges::any_of(hands, [power](const auto& entry) {
+               return entry.second->item == power;
+           });
+}
+
 /// What the other of the two first slots holds while one of them holds the power (none else).
 std::uint32_t partner_of(const std::vector<std::pair<ecs::Entity, Slot*>>& hands,
                          std::uint32_t power) {
@@ -213,6 +221,47 @@ std::uint32_t partner_of(const std::vector<std::pair<ecs::Entity, Slot*>>& hands
     return hands[1].second->item == power ? hands[0].second->item : none;
 }
 
+/// Whether an ability is wanted on: while asked, or (toggle) since a press switched it on.
+bool wants(Ability& ability, bool asked, bool is_held) {
+    if (!ability.toggle) {
+        if (!asked) {
+            ability.stopped = false;
+        }
+        return asked;
+    }
+    // A press switches it on or off; it stays so between presses, while a slot holds it.
+    if (asked && !ability.asked) {
+        ability.latched = !ability.latched;
+        ability.stopped = false;
+    }
+    if (!is_held) {
+        ability.latched = false;
+    }
+    return ability.latched;
+}
+
+/// Whether an ability that would be on is paid for: its cost to start, then its cost by second.
+/// Not paid, it stops until it is asked again.
+bool paid(ecs::World& world, Ability& ability, bool on, float tick) {
+    if (!on) {
+        return false;
+    }
+    const bool starts = !ability.active;
+    if (reserve::spend(world, ability.kind, starts ? ability.per_use : ability.per_second * tick)) {
+        if (starts) {
+            ability.uses += 1U;
+            ability.time = 0.0F;
+        }
+        return true;
+    }
+    if (starts) {
+        ability.refused += 1U;
+    }
+    ability.stopped = true;
+    ability.latched = false;
+    return false;
+}
+
 void run_abilities(ecs::World& world, const Kit& kit,
                    const std::vector<std::pair<ecs::Entity, Slot*>>& hands, std::uint32_t joined,
                    float tick) {
@@ -220,25 +269,9 @@ void run_abilities(ecs::World& world, const Kit& kit,
     world.each<Ability>([&](ecs::Entity entity, Ability& ability) {
         ability.with = partner_of(hands, ability.item);
         const bool asked = wanted(kit, hands, joined, ability.item);
-        if (!asked) {
-            ability.stopped = false;
-        }
-        bool on = asked && !ability.stopped;
-        if (on && !ability.active) {
-            if (reserve::spend(world, ability.kind, ability.per_use)) {
-                ability.uses += 1U;
-                ability.time = 0.0F;
-            } else {
-                ability.refused += 1U;
-                ability.stopped = true;
-                on = false;
-            }
-        }
-        if (on && ability.active &&
-            !reserve::spend(world, ability.kind, ability.per_second * tick)) {
-            on = false;
-            ability.stopped = true;
-        }
+        const bool want = wants(ability, asked, held(kit, hands, ability.item));
+        ability.asked = asked;
+        const bool on = paid(world, ability, want && !ability.stopped, tick);
         ability.time = on ? ability.time + (ability.active ? tick : 0.0F) : 0.0F;
         ability.active = on;
         const bool disabled = world.has<transform2d::Disabled>(entity);

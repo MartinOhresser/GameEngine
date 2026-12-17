@@ -127,7 +127,9 @@ Span stop_span(ecs::World& world, ecs::Entity camera_entity, float target_x, flo
     return span;
 }
 
-bool within(float x, const Span& span) { return x >= span.low && x <= span.high; }
+bool within(float x, const Span& span) {
+    return x >= span.low && x <= span.high;
+}
 
 float clamped(float x, const Span& span) {
     return std::min(std::max(x, span.low), std::max(span.high, span.low));
@@ -135,6 +137,34 @@ float clamped(float x, const Span& span) {
 
 /// Speeds below this (units per second) are standing still for the look-ahead.
 constexpr float still_speed = 1.0F;
+
+/// The camera's next x, after the target, a little ahead of it, short of the stops.
+float followed_x(float x, const CameraFollow& follow, const Target& target, const Span& stops,
+                 float stiffness) {
+    float ahead = 0.0F;
+    if (std::abs(target.speed_x) > still_speed) {
+        ahead = target.speed_x > 0.0F ? follow.look_ahead : -follow.look_ahead;
+    }
+    // A stop holds the goal; a camera past it (the stop just came within reach) eases back to it
+    // instead of jumping.
+    const bool held = within(x, stops);
+    const float goal = clamped(target.position.x + follow.offset_x + ahead, stops);
+    float next = towards(x, goal, held ? follow.dead_x : 0.0F, stiffness);
+    next = limited(x, next, follow.only_left, follow.only_right);
+    return held ? clamped(next, stops) : next;
+}
+
+/// Keeps the view of the camera within the bounds of its CameraFollow.
+void keep_bounded(const Camera* camera, const app::Viewport* viewport, const CameraFollow& follow,
+                  transform2d::Position& position) {
+    const float zoom = camera != nullptr && camera->zoom > 0.0F ? camera->zoom : 1.0F;
+    const float half_width =
+        viewport != nullptr ? static_cast<float>(viewport->width) / 2.0F / zoom : 0.0F;
+    const float half_height =
+        viewport != nullptr ? static_cast<float>(viewport->height) / 2.0F / zoom : 0.0F;
+    position.x = bounded(position.x, half_width, follow.bound_left, follow.bound_right);
+    position.y = bounded(position.y, half_height, follow.bound_top, follow.bound_bottom);
+}
 
 } // namespace
 
@@ -147,20 +177,9 @@ void follow(ecs::World& world) {
     world.each<const CameraFollow, transform2d::Position>(
         [&](ecs::Entity entity, const CameraFollow& follow, transform2d::Position& position) {
             const float stiffness = std::clamp(follow.stiffness, 0.0F, 1.0F);
-            const Span stops =
-                stop_span(world, entity, target->position.x, target->position.y);
+            const Span stops = stop_span(world, entity, target->position.x, target->position.y);
             if (follow.follow_x) {
-                float ahead = 0.0F;
-                if (std::abs(target->speed_x) > still_speed) {
-                    ahead = target->speed_x > 0.0F ? follow.look_ahead : -follow.look_ahead;
-                }
-                // A stop holds the goal; a camera past it (the stop just came within reach)
-                // eases back to it instead of jumping.
-                const bool held = within(position.x, stops);
-                const float goal = clamped(target->position.x + follow.offset_x + ahead, stops);
-                float next = towards(position.x, goal, held ? follow.dead_x : 0.0F, stiffness);
-                next = limited(position.x, next, follow.only_left, follow.only_right);
-                position.x = held ? clamped(next, stops) : next;
+                position.x = followed_x(position.x, follow, *target, stops, stiffness);
             }
             if (follow.follow_y) {
                 const float goal = target->position.y + follow.offset_y;
@@ -168,15 +187,7 @@ void follow(ecs::World& world) {
                 position.y = limited(position.y, next, follow.only_up, follow.only_down);
             }
             if (follow.bounded) {
-                const auto* camera = world.get<Camera>(entity);
-                const float zoom = camera != nullptr && camera->zoom > 0.0F ? camera->zoom : 1.0F;
-                const float half_width =
-                    viewport != nullptr ? static_cast<float>(viewport->width) / 2.0F / zoom : 0.0F;
-                const float half_height =
-                    viewport != nullptr ? static_cast<float>(viewport->height) / 2.0F / zoom : 0.0F;
-                position.x = bounded(position.x, half_width, follow.bound_left, follow.bound_right);
-                position.y =
-                    bounded(position.y, half_height, follow.bound_top, follow.bound_bottom);
+                keep_bounded(world.get<Camera>(entity), viewport, follow, position);
             }
             if (!follow.follow_x) {
                 position.x = clamped(position.x, stops);

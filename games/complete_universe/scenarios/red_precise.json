@@ -1,0 +1,41 @@
+// White + Red (fiche Rouge: "un laser précis"). Its fragment his (saved) and unstable matter (F11):
+// his left hand the White, his right the Red (Shift and their buttons). Both held toward the heap of
+// unstable matter: a thin ray reaches it and cuts the ground there, but heats nothing: the stones do
+// not blow up. It costs unstable matter.
+{
+  "schema_version": 1,
+  "name": "red_precise",
+  "scene": "sandbox_red",
+  "ticks": 260,
+  "save": { "fragments": 19 },
+  "inputs": [
+    { "tick": 5, "action": "dev_colours", "value": 1 },
+    { "tick": 6, "action": "dev_colours", "value": 0 },
+    { "tick": 10, "action": "change", "value": 1 },
+    { "tick": 12, "action": "hand_right", "value": 1 },
+    { "tick": 13, "action": "hand_right", "value": 0 },
+    { "tick": 15, "action": "hand_right", "value": 1 },
+    { "tick": 16, "action": "hand_right", "value": 0 },
+    { "tick": 18, "action": "hand_left", "value": 1 },
+    { "tick": 19, "action": "hand_left", "value": 0 },
+    { "tick": 21, "action": "change", "value": 0 },
+    { "tick": 23, "action": "pointer_x", "value": 1200 },
+    { "tick": 23, "action": "pointer_y", "value": 884 },
+    { "tick": 30, "action": "hand_left", "value": 1 },
+    { "tick": 30, "action": "hand_right", "value": 1 },
+    { "tick": 200, "action": "hand_left", "value": 0 },
+    { "tick": 200, "action": "hand_right", "value": 0 },
+  ],
+  "expect": [
+    { "at": 25, "check": "hand_left.loadout.Slot.item == 1" },
+    { "at": 25, "check": "hand_right.loadout.Slot.item == 4" },
+    { "at": 60, "check": "red_precise.loadout.Ability.active == true" },
+    { "at": 60, "check": "red_beam.loadout.Ability.active == false" },
+    { "at": 60, "check": "red_precise.beam2d.Beam.hit == true" },
+    { "at": 60, "check": "red_precise_tip.terrain2d.Digger.radius > 5" },
+    { "at": 199, "check": "unstable_1 alive" },
+    { "at": 199, "check": "unstable_2 alive" },
+    "red_precise.loadout.Ability.active == false",
+    "red.reserve.Reserve.amount < 97",
+  ],
+}

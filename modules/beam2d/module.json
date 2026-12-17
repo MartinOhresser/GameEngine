@@ -1,0 +1,84 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "beam2d",
+  "version": "0.1.0",
+  "description": "Rays that go straight until something stops them: they bounce off some surfaces, vanish into others, stop on the ground or on a thing and heat it, until it melts or blows up (and a blast heats what is around it: chain reactions). A laser, a mining beam, the gun of a turret, a ray of light between mirrors.",
+  "depends": ["transform2d", "collision2d", "terrain2d", "sprite2d", "tag"],
+  "components": [
+    {
+      "name": "Beam",
+      "description": "While the entity is not transform2d.Disabled, a ray leaves its Position toward the entity that answers to toward (a tag.Tag; none: along angle, in degrees, 0 to the right, 90 down) and goes up to range units in all, whatever it bounces off. It bounces off the collision2d.Shape that are on and whose layer meets mirrors (a disc, from outside or from inside; a segment), at most bounces times (the last one it would make stops it there). It vanishes into the first collision2d.Collider whose layer meets voids, and stops on the first one whose layer meets stops, and on the solid cells of the terrain2d.Terrain whose layer meets ground. What it stops on is heated by heat a second, if it has a Heat. The module keeps angle (the way it leaves), end_x and end_y (where it ends), length (its length in all, bounces included), bounced (how many times it bounced), hit (it ended on the ground or on a thing: something there can dig or burn, by following end_x and end_y) and vanished (it ended in a void). Drawn, while it works, along each of its stretches: the cell frame of atlas (none: not drawn) stretched along it, thickness wide, tinted color (0xRRGGBBAA), on layer, with additive adding its light; with flare above 0, a glow of that radius where it ends.",
+      "replicable": true,
+      "fields": [
+        { "name": "toward", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "angle", "type": "f32", "default": 0 },
+        { "name": "range", "type": "f32", "default": 1000 },
+        { "name": "bounces", "type": "u32", "default": 4 },
+        { "name": "mirrors", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "voids", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "stops", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "ground", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "heat", "type": "f32", "default": 1 },
+        { "name": "atlas", "type": "u32", "default": 4294967295, "ref": "atlas" },
+        { "name": "frame", "type": "u32", "default": 0 },
+        { "name": "thickness", "type": "f32", "default": 8 },
+        { "name": "color", "type": "u32", "default": 4294967295 },
+        { "name": "layer", "type": "i32", "default": 0 },
+        { "name": "additive", "type": "bool", "default": false },
+        { "name": "flare", "type": "f32", "default": 0 },
+        { "name": "end_x", "type": "f32", "default": 0 },
+        { "name": "end_y", "type": "f32", "default": 0 },
+        { "name": "length", "type": "f32", "default": 0 },
+        { "name": "bounced", "type": "u32", "default": 0 },
+        { "name": "hit", "type": "bool", "default": false },
+        { "name": "vanished", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Heat",
+      "description": "The entity can be heated (by a Beam that stops on it, by a Blast near it): amount is how hot it is, and it cools by cool a second. Once amount reaches melts (0: never), the entity goes and prefab (none: nothing) comes in its place, at its Position: a wall melted through, a crate burnt, unstable rock that blows up (its prefab a Blast, that heats what is near: a chain reaction).",
+      "replicable": true,
+      "fields": [
+        { "name": "amount", "type": "f32", "default": 0 },
+        { "name": "melts", "type": "f32", "default": 1 },
+        { "name": "cool", "type": "f32", "default": 0 },
+        { "name": "prefab", "type": "u32", "default": 4294967295, "ref": "prefab" }
+      ]
+    },
+    {
+      "name": "Blast",
+      "description": "On its first tick, gives heat to the Heat of every entity whose Position is within radius of its own (the more, the nearer: all of it at its middle, nothing at the edge): an explosion that sets off what is near it. done says it has.",
+      "replicable": true,
+      "fields": [
+        { "name": "radius", "type": "f32", "default": 100 },
+        { "name": "heat", "type": "f32", "default": 1 },
+        { "name": "done", "type": "bool", "default": false }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "shine",
+      "description": "Casts every working Beam: its path, where it ends, and the heat it gives to what it stops on.",
+      "stage": "FixedUpdate",
+      "reads": ["transform2d.Position", "transform2d.Disabled", "collision2d.Collider", "collision2d.Shape"],
+      "writes": ["Beam", "Heat"],
+      "after": ["collision2d.shapes"]
+    },
+    {
+      "name": "melt",
+      "description": "Gives the heat of new Blasts, cools every Heat, and replaces what has melted by its prefab.",
+      "stage": "FixedUpdate",
+      "reads": ["transform2d.Position"],
+      "writes": ["Heat", "Blast"],
+      "after": ["shine"]
+    },
+    {
+      "name": "draw",
+      "description": "Puts the stretches of every working Beam among the sprites. Presentation only.",
+      "stage": "Update",
+      "reads": ["Beam", "transform2d.Position", "transform2d.Disabled", "collision2d.Collider", "collision2d.Shape"]
+    }
+  ]
+}

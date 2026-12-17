@@ -434,7 +434,6 @@ void check_names_of_game(Checker& checker, const Game& game, const std::string& 
     }
 }
 
-
 /// The names of the named parts of an entity made from a prefab ("<entity>_<part>").
 void add_part_names(const Game& game, const EntityData& entity, std::vector<std::string>& named) {
     std::size_t hops = 0;

@@ -619,7 +619,9 @@
           ]
         },
         "collision2d.Body": {},
-        "collision2d.Blocked": {},
+        "collision2d.Blocked": {
+          "below": true
+        },
         "gravity2d.Gravity": {
           "y": 1800,
           "terminal_speed": 1100
@@ -630,6 +632,19 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 12
+        },
+        "beam2d.Heat": {
+          "melts": 1.2,
+          "cool": 0.5,
+          "prefab": "red_puff"
+        },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
         },
         "sound.OnChange": {
           "sound": "footstep_1",
@@ -669,7 +684,9 @@
           ]
         },
         "collision2d.Body": {},
-        "collision2d.Blocked": {},
+        "collision2d.Blocked": {
+          "below": true
+        },
         "gravity2d.Gravity": {
           "y": 1800,
           "terminal_speed": 1100
@@ -680,6 +697,19 @@
         "reserve.Yield": {
           "kind": "matter",
           "amount": 12
+        },
+        "beam2d.Heat": {
+          "melts": 1.2,
+          "cool": 0.5,
+          "prefab": "red_puff"
+        },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
         },
         "sound.OnChange": {
           "sound": "footstep_1",
@@ -731,6 +761,19 @@
           "kind": "matter",
           "amount": 12
         },
+        "beam2d.Heat": {
+          "melts": 1.2,
+          "cool": 0.5,
+          "prefab": "red_puff"
+        },
+        "bind.Bind": {
+          "source": "attractor2d.Absorbable.mass",
+          "target": "sprite2d.Sprite.frame",
+          "low": 399,
+          "high": 400,
+          "out_low": 0,
+          "out_high": 1
+        },
         "sound.OnChange": {
           "sound": "footstep_1",
           "variants": 5,
@@ -780,6 +823,11 @@
         "reserve.Yield": {
           "kind": "carbon",
           "amount": 15
+        },
+        "beam2d.Heat": {
+          "melts": 1.2,
+          "cool": 0.5,
+          "prefab": "red_puff"
         },
         "light2d.Light": {
           "radius": 70,
@@ -3165,7 +3213,11 @@
             "sentinel"
           ],
           "inner": 1,
-          "deferred": true
+          "deferred": true,
+          "shields": [
+            "barrier",
+            "shield"
+          ]
         },
         "reserve.Drain": {
           "kind": "matter",
@@ -3177,6 +3229,10 @@
           "radius": 0,
           "layers": [
             "ground"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
         },
         "reserve.Gain": {
@@ -3256,6 +3312,10 @@
           "layers": [
             "wood",
             "wood_back"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
         },
         "reserve.Gain": {
@@ -3377,7 +3437,11 @@
             "sentinel"
           ],
           "inner": 0.4,
-          "wastes": true
+          "wastes": true,
+          "shields": [
+            "barrier",
+            "shield"
+          ]
         },
         "reserve.Drain": {
           "kind": "matter",
@@ -3388,13 +3452,29 @@
           "radius": 0,
           "layers": [
             "ground"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
         },
         "cellbody2d.Carver": {
           "layers": [
             "wood",
             "wood_back"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
           ]
+        },
+        "collision2d.Collider": {
+          "width": 0,
+          "height": 0,
+          "layer": [
+            "hole"
+          ],
+          "mask": []
         },
         "sprite2d.Sprite": {
           "atlas": "black_hole",
@@ -3505,6 +3585,113 @@
           "t1": 180,
           "v1": 360,
           "loop": true
+        }
+      }
+    },
+    {
+      "name": "black_hole_shadow",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "black_hole_shadow"
+        },
+        "follow2d.Follow": {
+          "target": "black_hole",
+          "stiffness": 1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "glow",
+          "width": 1,
+          "height": 1,
+          "layer": 14,
+          "alpha": 0,
+          "unlit": true,
+          "red": 0,
+          "green": 0,
+          "blue": 3
+        }
+      }
+    },
+    {
+      "name": "black_hole_shadow_wide",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.radius",
+          "from": "black_hole",
+          "target": "sprite2d.Sprite.width",
+          "onto": "black_hole_shadow",
+          "low": 0,
+          "high": 100,
+          "out_low": 1,
+          "out_high": 700,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "black_hole_shadow_tall",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.radius",
+          "from": "black_hole",
+          "target": "sprite2d.Sprite.height",
+          "onto": "black_hole_shadow",
+          "low": 0,
+          "high": 100,
+          "out_low": 1,
+          "out_high": 700,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "black_hole_shadow_dark",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.radius",
+          "from": "black_hole",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "black_hole_shadow",
+          "low": 0,
+          "high": 15,
+          "out_low": 0,
+          "out_high": 170,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "black_hole_wide",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.heart",
+          "from": "black_hole",
+          "target": "collision2d.Collider.width",
+          "onto": "black_hole",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 2000,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "black_hole_tall",
+      "components": {
+        "bind.Bind": {
+          "source": "attractor2d.Attractor.heart",
+          "from": "black_hole",
+          "target": "collision2d.Collider.height",
+          "onto": "black_hole",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 2000,
+          "power": 1
         }
       }
     },
@@ -7958,6 +8145,101 @@
         "checkpoint.Saved": {},
         "reserve.Reserve": {
           "kind": "green",
+          "amount": 0,
+          "max": 100,
+          "drain": 0
+        }
+      }
+    },
+    {
+      "name": "pink",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "pink"
+        },
+        "checkpoint.Saved": {},
+        "reserve.Reserve": {
+          "kind": "pink",
+          "amount": 0,
+          "max": 100,
+          "drain": 0
+        }
+      }
+    },
+    {
+      "name": "violet",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "violet"
+        },
+        "checkpoint.Saved": {},
+        "reserve.Reserve": {
+          "kind": "violet",
+          "amount": 0,
+          "max": 100,
+          "drain": 0
+        }
+      }
+    },
+    {
+      "name": "orange",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "orange"
+        },
+        "checkpoint.Saved": {},
+        "reserve.Reserve": {
+          "kind": "orange",
+          "amount": 0,
+          "max": 100,
+          "drain": 0
+        }
+      }
+    },
+    {
+      "name": "yellow",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "yellow"
+        },
+        "checkpoint.Saved": {},
+        "reserve.Reserve": {
+          "kind": "yellow",
+          "amount": 0,
+          "max": 100,
+          "drain": 0
+        }
+      }
+    },
+    {
+      "name": "red",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "tag.Tag": {
+          "tag": "red"
+        },
+        "checkpoint.Saved": {},
+        "reserve.Reserve": {
+          "kind": "red",
           "amount": 0,
           "max": 100,
           "drain": 0

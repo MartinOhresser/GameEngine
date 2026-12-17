@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "Attractor",
-      "description": "While the entity is not transform2d.Disabled, it grows from start_radius by grow units a second up to max_radius; once Disabled it shrinks by shrink units a second down to 0 (radius is kept by the module). Within radius, every entity with a Velocity and a collision2d.Collider whose layer meets pulls is pulled towards it, pull units a second faster each second at its heart, less towards the edge. Every Absorbable whose middle is within inner × radius of it, and whose mass is no more than radius, is swallowed (destroyed): what it holds (reserve.Yield) goes to the reserve of convert (none: its own kind), at once, or with deferred when the well stops; with wastes, it goes nowhere (what is swallowed is destroyed for nothing: a void, a furnace). The module keeps radius, heart (inner × radius: a digger or a picture can follow it), swallowed (things swallowed) and pending (what will be given when it stops).",
+      "description": "While the entity is not transform2d.Disabled, it grows from start_radius by grow units a second up to max_radius; once Disabled it shrinks by shrink units a second down to 0 (radius is kept by the module). Within radius, every entity with a Velocity and a collision2d.Collider whose layer meets pulls is pulled towards it, pull units a second faster each second at its heart, less towards the edge. Every Absorbable whose middle is within inner × radius of it, and whose mass is no more than radius, is swallowed (destroyed): what it holds (reserve.Yield) goes to the reserve of convert (none: its own kind), at once, or with deferred when the well stops; with wastes, it goes nowhere (what is swallowed is destroyed for nothing: a void, a furnace). The module keeps radius, heart (inner × radius: a digger or a picture can follow it), swallowed (things swallowed) and pending (what will be given when it stops). What is in a shield is safe from it: an entity whose middle is inside a collision2d.Shape disc (on) whose layer meets shields is neither pulled nor swallowed (a bubble keeps what it holds from a void).",
       "replicable": true,
       "fields": [
         { "name": "start_radius", "type": "f32", "default": 8 },
@@ -24,7 +24,8 @@
         { "name": "radius", "type": "f32", "default": 0 },
         { "name": "heart", "type": "f32", "default": 0 },
         { "name": "swallowed", "type": "u32", "default": 0 },
-        { "name": "pending", "type": "f32", "default": 0 }
+        { "name": "pending", "type": "f32", "default": 0 },
+        { "name": "shields", "type": "u32", "default": 0, "ref_set": "layer" }
       ]
     },
     {
