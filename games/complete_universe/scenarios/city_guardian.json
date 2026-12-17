@@ -1,0 +1,39 @@
+// The guardian of the Frozen City (fiche Orange, 3: "un être qui remonte le temps pour effacer
+// ses blessures"). The great clock turns his time back, a stream of blue from it to him: the
+// Orange alone on him is undone as it is done. White and Orange held together on him set the
+// clock in its bubble there: the bubble cuts the stream, the clock runs his time on; he ages,
+// cracks and falls to dust. The way to the heart is open: the fragment is his, and time takes
+// the city again.
+{
+  "schema_version": 1,
+  "name": "city_guardian",
+  "scene": "frozen_city_far",
+  "ticks": 1500,
+  "inputs": [
+    { "tick": 20, "action": "pointer_x", "value": 1440 },
+    { "tick": 20, "action": "pointer_y", "value": 435 },
+    { "tick": 30, "action": "hand_right", "value": 1 },
+    { "tick": 120, "action": "hand_right", "value": 0 },
+    { "tick": 130, "action": "pointer_x", "value": 1306 },
+    { "tick": 130, "action": "pointer_y", "value": 464 },
+    { "tick": 140, "action": "hand_left", "value": 1 },
+    { "tick": 140, "action": "hand_right", "value": 1 },
+    { "tick": 200, "action": "hand_left", "value": 0 },
+    { "tick": 200, "action": "hand_right", "value": 0 },
+    { "tick": 560, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 110, "check": "orange_time.loadout.Ability.active == true" },
+    { "at": 110, "check": "city_guardian.spawner2d.Remains.age < 1000" },
+    { "at": 110, "check": "city_great_clock.beam2d.Beam.range > 2000" },
+    { "at": 130, "check": "camera.camera2d.Camera.zoom < 1.1" },
+    { "at": 260, "check": "city_great_clock.beam2d.Beam.range < 1" },
+    { "at": 400, "check": "city_guardian.sprite2d.Sprite.frame >= 2" },
+    { "at": 400, "check": "city_guardian alive" },
+    { "at": 550, "check": "city_guardian gone" },
+    { "at": 550, "check": "city_clock_runs.area_effect.AreaEffect.rate == 0" },
+    { "at": 700, "check": "camera.camera2d.Camera.zoom > 1.4" },
+    { "at": 1000, "check": "city_tower_3.transform2d.Position.y > 2000" },
+    "fragments.rules.Number.value == 67",
+  ],
+}

@@ -6300,6 +6300,11 @@
                   "let_go": {
                     "type": "boolean"
                   },
+                  "clock": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
                   "started": {
                     "type": "boolean"
                   },

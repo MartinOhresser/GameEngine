@@ -14762,6 +14762,13 @@
           "green": 200,
           "blue": 110
         },
+        "collision2d.Shape": {
+          "on": true,
+          "radius": 110.0,
+          "layer": [
+            "shield"
+          ]
+        },
         "area_effect.AreaEffect": {
           "shields": [
             "barrier",
@@ -16228,6 +16235,20 @@
         "sound.OnChange": {
           "sound": "barrier_spawn",
           "source": "green_source_bubble",
+          "field": "collision2d.Shape.on",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.6,
+          "pitch_spread": 0.06
+        }
+      }
+    },
+    {
+      "name": "time_clock_bubble_rises",
+      "components": {
+        "sound.OnChange": {
+          "sound": "barrier_spawn",
+          "source": "time_clock_bubble",
           "field": "collision2d.Shape.on",
           "crosses": true,
           "at": 0.5,

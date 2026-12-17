@@ -1,0 +1,37 @@
+// The hall of the gears in the Frozen City (fiche Orange, 2). The gate falls back as soon as
+// its gear stops: White and Orange held together set the clock in its bubble on the gear; let
+// go, it stays and works the gear alone, and the gate rises. Between them the great pendulum
+// swings over the way: a bubble of the White (the left hand alone) at the top of its swing,
+// and its time stops in it as it comes in; it stays up there, and he passes under it.
+{
+  "schema_version": 1,
+  "name": "city_gears",
+  "scene": "city_gears",
+  "ticks": 1000,
+  "inputs": [
+    { "tick": 20, "action": "pointer_x", "value": 1260 },
+    { "tick": 20, "action": "pointer_y", "value": 315 },
+    { "tick": 40, "action": "hand_left", "value": 1 },
+    { "tick": 40, "action": "hand_right", "value": 1 },
+    { "tick": 100, "action": "hand_left", "value": 0 },
+    { "tick": 100, "action": "hand_right", "value": 0 },
+    { "tick": 110, "action": "move_x", "value": 1 },
+    { "tick": 232, "action": "move_x", "value": 0 },
+    { "tick": 270, "action": "pointer_x", "value": 1137 },
+    { "tick": 270, "action": "pointer_y", "value": 300 },
+    { "tick": 280, "action": "hand_left", "value": 1 },
+    { "tick": 345, "action": "hand_left", "value": 0 },
+    { "tick": 520, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 95, "check": "time_clock.loadout.Ability.active == true" },
+    { "at": 105, "check": "time_clock_bubble.transform2d.Position.x < 4560" },
+    { "at": 300, "check": "city_gate.transform2d.Position.y < 1100" },
+    { "at": 510, "check": "city_bob.transform2d.Position.x < 5000" },
+    { "at": 510, "check": "city_bob.transform2d.Position.y < 1440" },
+    { "at": 700, "check": "city_bob.transform2d.Position.x < 5000" },
+    { "at": 700, "check": "hero.transform2d.Position.x > 5400" },
+    "city_gate.transform2d.Position.y < 1100",
+    "hero.transform2d.Position.x > 6420",
+  ],
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "pendulum",
+  "image": "pendulum.png",
+  "cell_width": 160,
+  "cell_height": 820,
+  "filter": "linear"
+}

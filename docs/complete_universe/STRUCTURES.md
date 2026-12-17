@@ -19,6 +19,7 @@ Une structure ne peut exiger que des pouvoirs obtenus à coup sûr (fiches, « R
 | Graine-monde (palier 2) | Noir, Blanc, Bleu, Vert prêté |
 | Forge (palier 2) | Noir, Blanc, Bleu, Rouge prêté |
 | Temple éteint (palier 2) | Noir, Blanc, Bleu, Jaune prêté |
+| Cité figée (palier 3) | Noir, Blanc, Bleu, Vert, Rouge, Jaune, Orange prêté |
 
 Une salle sert une idée. Le joueur la comprend par ce qu'il voit, et un texte court ne fait que nommer le geste la première fois.
 
@@ -107,6 +108,26 @@ Un temple solaire noir, dont les mécanismes n'ont plus d'énergie. Pouvoirs pr�
 
 **Moteur** : rien de nouveau. Les ombres solides et la visée de la lentille sont des `follow2d.Follow` vers la lumière la plus proche (`toward`, `nearest`), avec `ahead` négatif. Le rayon de la lentille est un `beam2d.Beam` dont la portée suit cette distance. Deux couches de collision s'ajoutent : `receiver` et `temple_mirror`.
 
+## La Cité figée (Orange)
+
+Une ville arrêtée à l'instant de sa chute, au crépuscule : des tours penchées derrière les rues, des morceaux d'immeubles et de la poussière immobiles en l'air. Pouvoirs prêtés :
+
+- l'Orange, dans la main droite : il fait passer des heures en quelques secondes ;
+- le retour du temps (Noir + Orange) ;
+- l'horloge dans une bulle (Blanc + Orange), qui travaille seule là où on la pose.
+
+Le Blanc du tutoriel y sert d'une façon neuve : rien du dehors n'atteint ce qui est dans une bulle, le temps non plus (fiche Orange, « Règle »).
+
+| Salle | Ce qu'il faut faire | Pouvoir |
+| --- | --- | --- |
+| 1. Le seuil | Deux vieux murs barrent la rue. L'Orange les use : ils noircissent, se fendent, tombent en poussière. | Orange seul |
+| 2. Les ruines (fiche, 1) | Le pont est tombé dans un gouffre, et ses six pierres sont restées en l'air, en pleine chute. Noir + Orange tenu sur une pierre remonte son temps : elle remonte, se redresse, se pose à sa place dans un choc de pierre, et tient. On reconstruit le pont pierre par pierre, en marchant sur chaque pierre posée. | **Noir + Orange** |
+| 3. Les engrenages (fiche, 2) | Une grille se lève quand on accélère son engrenage, mais un contrepoids la fait retomber dès qu'on lâche, bien avant qu'on l'atteigne. L'horloge posée sur l'engrenage le fait tourner seule, et sa bulle tient le contrepoids dehors. Entre les deux, un grand pendule balaie le passage et rejette le joueur. Une bulle du Blanc au sommet de sa course : il y entre, son temps s'arrête, il reste là-haut, et l'on passe dessous. | **Blanc + Orange**, puis le Blanc |
+| 4. Le gardien (fiche, 3) | En entrant, la caméra recule : le gardien se tient devant le cadran de la grande horloge. Elle remonte sans cesse son temps : un filet de temps bleu va d'elle à lui. Ce que l'Orange lui fait s'efface aussitôt, et il rejette le joueur. L'horloge en bulle posée sur lui coupe le filet, et son temps file : il se fend, s'effrite, tombe en poussière. La grande horloge s'arrête. | **Blanc + Orange** |
+| 5. La fin (fiche, 4) | Le fragment entre dans la main. Les aiguilles de la grande horloge se mettent à filer en avant : les tours se penchent et tombent, les morceaux en l'air et le pont chutent, la poussière retombe. | |
+
+**Moteur** : `tween2d.Track` a un nouveau champ, générique, `clock` : une piste qui se joue au rythme d'un nombre plutôt qu'en comptant ses ticks. Ce qui accélère, arrête ou fait reculer ce nombre fait de même avec la piste. Exemples : un pendule qui balance à son propre temps, une porte qui suit son engrenage. Le temps du pendule et celui des aiguilles de l'horloge sont des `rules.Number` avancés par des `area_effect`, qu'une bulle tient dehors. Les pierres, l'engrenage et le gardien vieillissent par `spawner2d.Remains.age`, sur lequel agissent l'Orange, le retour et l'horloge. La bulle de l'horloge (Blanc + Orange) porte maintenant un disque `shield` : rien du dehors n'atteint ce qu'elle contient. Trois couches de collision s'ajoutent : `clockwork`, `ancient` et `clock_hand`.
+
 ## Le retour des couleurs dans l'univers
 
 Chaque fragment ajoute sa couleur à l'univers (GDD § 13). La première fois qu'on revient dans l'espace avec la nouvelle couleur, une vague part du personnage :
@@ -126,4 +147,5 @@ La sauvegarde garde ce qui a été montré : la vague ne se joue qu'une fois, et
 2. La Graine-monde : faite (les plantes dessinées, les salles 2 à 7, six scénarios).
 3. La Forge : faite (le gardien, le lingot, la trémie, cinq scénarios).
 4. Le Temple éteint : fait (la grille, les ombres solides, la porte de la nuit, la lentille, six scénarios), avec la vague de couleur dans l'univers.
-5. Ensuite : les structures du palier 3 (la Cité figée, la Structure impossible), puis la Toile.
+5. La Cité figée : faite (les ruines, les engrenages, le gardien, la ville qui reprend sa chute, quatre scénarios).
+6. Ensuite : la Structure impossible (Violet), puis la Toile (Rose).

@@ -328,3 +328,36 @@ TEST_CASE("tween2d: a curved Track goes through its keys without slowing down at
     CHECK(std::abs(xs[15] - 162.5F) < 0.01F);
     CHECK(std::abs(xs[20] - 200.0F) < 0.01F); // and stopping on the last
 }
+
+TEST_CASE("tween2d: a Track with a clock plays at a number: stopped, sped or turned back with it") {
+    ge::app::App app = game();
+    tween2d::Track track;
+    track.field = field_index(app, "transform2d.Position.x");
+    track.clock = field_index(app, "transform2d.Position.y");
+    track.smooth = false;
+    track.loop = true;
+    track.keys = 3U;
+    track.t0 = 0U;
+    track.v0 = 0.0F;
+    track.t1 = 10U;
+    track.v1 = 100.0F;
+    track.t2 = 20U;
+    track.v2 = 0.0F;
+    const ge::ecs::Entity swing = app.world().spawn();
+    CHECK(app.world().insert(swing, transform2d::Position{0.0F, 5.0F}));
+    CHECK(app.world().insert(swing, track));
+    app.run_frames(10); // the number stands still: so does the track
+    CHECK(std::abs(x_of(app, swing) - 50.0F) < 0.01F);
+    app.world().get<transform2d::Position>(swing)->y = 7.5F; // between two ticks
+    app.run_frames(1);
+    CHECK(std::abs(x_of(app, swing) - 75.0F) < 0.01F);
+    app.world().get<transform2d::Position>(swing)->y = 45.0F; // round twice: 5 into the third
+    app.run_frames(1);
+    CHECK(std::abs(x_of(app, swing) - 50.0F) < 0.01F);
+    app.world().get<transform2d::Position>(swing)->y = -5.0F; // back before its start: looped
+    app.run_frames(1);
+    CHECK(std::abs(x_of(app, swing) - 50.0F) < 0.01F);
+    app.world().get<transform2d::Position>(swing)->y = 12.0F;
+    app.run_frames(1);
+    CHECK(std::abs(x_of(app, swing) - 80.0F) < 0.01F);
+}
