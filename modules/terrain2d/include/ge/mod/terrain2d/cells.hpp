@@ -28,6 +28,9 @@ namespace ge::mod::terrain2d {
 inline constexpr std::uint8_t hard_cell = 2U;
 /// A solid cell held for a moment as one that no dig empties (under a shield).
 inline constexpr std::uint8_t sheltered = 3U;
+/// A solid cell that cannot be dug, but stops bodies as the smoothed ground does (unlike a
+/// hard_cell, which stops them whatever the average): the cells of a hard Terrain.
+inline constexpr std::uint8_t sealed_cell = 4U;
 
 /// The cells of one terrain: columns by rows squares of side `cell`, the top-left one at (x, y).
 struct Grid {

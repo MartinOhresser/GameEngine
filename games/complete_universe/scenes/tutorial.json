@@ -8089,7 +8089,8 @@
           "amount": 0,
           "max": 100,
           "drain": 0
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -8108,7 +8109,8 @@
           "amount": 0,
           "max": 100,
           "drain": 0
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -8127,7 +8129,8 @@
           "amount": 0,
           "max": 100,
           "drain": 0
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -8146,7 +8149,8 @@
           "amount": 0,
           "max": 100,
           "drain": 0
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -8165,7 +8169,8 @@
           "amount": 0,
           "max": 100,
           "drain": 0
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -22877,6 +22882,61 @@
         "rules.OnAction": {
           "action": "to_title",
           "source": "green",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "red_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "red",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "yellow_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "yellow",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "orange_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "orange",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "violet_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "violet",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "pink_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "pink",
           "field": "scene_switch.Persistent.keep",
           "value": 0
         }

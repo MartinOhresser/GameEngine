@@ -32,6 +32,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.loaded = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "restore") {
             component.restore = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "current") {
+            component.current = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "forget") {
             component.forget = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
@@ -65,6 +67,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "restore") {
         return ::ge::app::Scalar{static_cast<bool>(component->restore)};
+    }
+    if (field == "current") {
+        return ::ge::app::Scalar{static_cast<bool>(component->current)};
     }
     if (field == "forget") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->forget)};
@@ -107,6 +112,10 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->restore = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "current") {
+        component->current = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     if (field == "forget") {
         component->forget = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
@@ -114,7 +123,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 8> component_0_fields{{{"key", "u32", "record", false}, {"source", "u32", "tag", false}, {"field", "u32", "field", false}, {"best", "i32", "", false}, {"last", "i32", "", false}, {"loaded", "bool", "", false}, {"restore", "bool", "", false}, {"forget", "u32", "action", false}}};
+constexpr std::array<::ge::app::FieldInfo, 9> component_0_fields{{{"key", "u32", "record", false}, {"source", "u32", "tag", false}, {"field", "u32", "field", false}, {"best", "i32", "", false}, {"last", "i32", "", false}, {"loaded", "bool", "", false}, {"restore", "bool", "", false}, {"current", "bool", "", false}, {"forget", "u32", "action", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Record", false, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
 

@@ -363,6 +363,32 @@ float material(const Look& look, float x, float y, float unit, Patterns& pattern
     return change;
 }
 
+/// Whether the cell under (u, w) (in cells of the grid) cannot be dug.
+bool hard_at(const Grid& grid, float u, float w) {
+    const auto column = static_cast<std::int64_t>(std::floor(u));
+    const auto row = static_cast<std::int64_t>(std::floor(w));
+    if (column < 0 || row < 0 || column >= static_cast<std::int64_t>(grid.columns) ||
+        row >= static_cast<std::int64_t>(grid.rows)) {
+        return false;
+    }
+    const std::uint8_t value = grid.solid[grid.index(column, row)];
+    return value == hard_cell || value == sealed_cell;
+}
+
+/// `colour` (0xRRGGBBAA) taken `share` (0 to 1) of the way to the colour of the Look's veins.
+std::uint32_t veined(const Look& look, std::uint32_t colour, float share) {
+    const auto mix = [share](std::uint32_t from, std::uint32_t to) {
+        const float value = static_cast<float>(from) +
+                            ((static_cast<float>(std::min(to, 255U)) - static_cast<float>(from)) *
+                             std::clamp(share, 0.0F, 1.0F));
+        return static_cast<std::uint32_t>(std::lround(value));
+    };
+    const std::uint32_t red = mix((colour >> 24U) & 0xFFU, look.vein_red);
+    const std::uint32_t green = mix((colour >> 16U) & 0xFFU, look.vein_green);
+    const std::uint32_t blue = mix((colour >> 8U) & 0xFFU, look.vein_blue);
+    return (red << 24U) | (green << 16U) | (blue << 8U) | (colour & 0xFFU);
+}
+
 /// The colour of one pixel of the ground, from how deep under an open sky it is.
 std::uint32_t ground_colour(const Look& look, float alpha, float depth, float grain,
                             float made_of = 0.0F) {
@@ -457,6 +483,7 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
                        [&](int row) { return field(solid, u_of(box.left + x), w_of(row)); });
     }
     Patterns patterns;
+    Patterns vein_patterns;
     for (int py = box.top; py < box.top + box.height; py += 1) {
         const float w = w_of(py);
         for (int px = box.left; px < box.left + box.width; px += 1) {
@@ -490,9 +517,17 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
                     ? material(look, (u * grid.cell) + grid.x, (w * grid.cell) + grid.y,
                                grid.cell / pixels, patterns)
                     : 0.0F;
+            std::uint32_t colour = ground_colour(look, alpha, depth, grain, made_of);
+            if (look.veins > 0.0F && value >= 0.5F && hard_at(grid, u, w)) {
+                const float unit = grid.cell / pixels;
+                colour = veined(look, colour,
+                                look.veins * crack_at(vein_patterns, (u * grid.cell) + grid.x,
+                                                      (w * grid.cell) + grid.y,
+                                                      std::max(look.vein_size, unit * 6.0F),
+                                                      unit * 1.5F));
+            }
             out[static_cast<std::size_t>(py - box.top) * static_cast<std::size_t>(box.width) +
-                static_cast<std::size_t>(px - box.left)] =
-                ground_colour(look, alpha, depth, grain, made_of);
+                static_cast<std::size_t>(px - box.left)] = colour;
         }
     }
     return out;

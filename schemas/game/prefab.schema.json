@@ -2648,6 +2648,9 @@
             },
             "latched": {
               "type": "boolean"
+            },
+            "hide": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -2951,6 +2954,11 @@
             },
             "saved": {
               "type": "boolean"
+            },
+            "stored": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             },
             "steps": {
               "type": "integer",
@@ -3484,6 +3492,9 @@
               "type": "boolean"
             },
             "restore": {
+              "type": "boolean"
+            },
+            "current": {
               "type": "boolean"
             },
             "forget": {
@@ -5149,6 +5160,9 @@
               "minimum": 0,
               "maximum": 4294967295
             },
+            "hard": {
+              "type": "boolean"
+            },
             "climb": {
               "type": "number"
             },
@@ -5496,6 +5510,27 @@
             },
             "crack_size": {
               "type": "number"
+            },
+            "veins": {
+              "type": "number"
+            },
+            "vein_size": {
+              "type": "number"
+            },
+            "vein_red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "vein_green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "vein_blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -9350,6 +9385,9 @@
                   },
                   "latched": {
                     "type": "boolean"
+                  },
+                  "hide": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -9653,6 +9691,11 @@
                   },
                   "saved": {
                     "type": "boolean"
+                  },
+                  "stored": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   },
                   "steps": {
                     "type": "integer",
@@ -10186,6 +10229,9 @@
                     "type": "boolean"
                   },
                   "restore": {
+                    "type": "boolean"
+                  },
+                  "current": {
                     "type": "boolean"
                   },
                   "forget": {
@@ -11851,6 +11897,9 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
+                  "hard": {
+                    "type": "boolean"
+                  },
                   "climb": {
                     "type": "number"
                   },
@@ -12198,6 +12247,27 @@
                   },
                   "crack_size": {
                     "type": "number"
+                  },
+                  "veins": {
+                    "type": "number"
+                  },
+                  "vein_size": {
+                    "type": "number"
+                  },
+                  "vein_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "vein_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "vein_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false

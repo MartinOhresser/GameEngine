@@ -81,6 +81,17 @@ TEST_CASE("light2d: a light is a glow of its colour in the light map, at its off
     CHECK(command.color == 0xFFC86480U); // half strength: 128
 }
 
+TEST_CASE("light2d: a hidden entity gives no light") {
+    auto renderer = std::make_shared<ge::app::RecordingRenderer>();
+    ge::app::App app = game(renderer);
+    light2d::Light lamp;
+    lamp.radius = 80.0F;
+    const ge::ecs::Entity lit = spawn_light(app, 100.0F, 200.0F, lamp);
+    CHECK(app.world().insert(lit, transform2d::Hidden{}));
+    app.run_frames(1);
+    CHECK(renderer->commands().empty());
+}
+
 TEST_CASE("light2d: a flickering light wavers within its range, each in its own way") {
     auto renderer = std::make_shared<ge::app::RecordingRenderer>();
     ge::app::App app = game(renderer);

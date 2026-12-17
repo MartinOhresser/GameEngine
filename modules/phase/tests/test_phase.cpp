@@ -8,6 +8,7 @@
 
 #include "mini_test.hpp"
 
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
@@ -192,9 +193,11 @@ TEST_CASE("phase: a Keep's forget action forgets what was saved, even without a 
     const auto keeper = story.keeper(false, 3);
     story.app.run_frames(1);
     CHECK(story.app.world().get<phase::Keep>(keeper)->saved);
+    CHECK(story.app.world().get<phase::Keep>(keeper)->stored == static_cast<std::uint32_t>(won));
     story.press("restart");
     CHECK(!story.save().has("progress"));
     CHECK(!story.app.world().get<phase::Keep>(keeper)->saved);
+    CHECK(story.app.world().get<phase::Keep>(keeper)->stored == 0U);
 }
 
 TEST_CASE("phase: a Keep's skip action goes the way to skip_to, forward only") {

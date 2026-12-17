@@ -1,0 +1,30 @@
+// The well at the end of the blind corridor of the Observatory: walking on, one falls into the
+// lower way; its steps take him up again with short jumps (Martin, 17 December 2026: only a
+// jump charged almost full got him out).
+{
+  "schema_version": 1,
+  "name": "observatory_well",
+  "scene": "observatory",
+  "ticks": 1500,
+  "inputs": [
+    { "tick": 320, "action": "move_x", "value": 1 },
+    { "tick": 450, "action": "jump", "value": 1 },
+    { "tick": 470, "action": "jump", "value": 0 },
+    { "tick": 600, "action": "jump", "value": 1 },
+    { "tick": 620, "action": "jump", "value": 0 },
+    { "tick": 750, "action": "jump", "value": 1 },
+    { "tick": 770, "action": "jump", "value": 0 },
+    { "tick": 900, "action": "jump", "value": 1 },
+    { "tick": 920, "action": "jump", "value": 0 },
+    { "tick": 1050, "action": "jump", "value": 1 },
+    { "tick": 1070, "action": "jump", "value": 0 },
+    { "tick": 1200, "action": "jump", "value": 1 },
+    { "tick": 1220, "action": "jump", "value": 0 },
+    { "tick": 1350, "action": "jump", "value": 1 },
+    { "tick": 1370, "action": "jump", "value": 0 },
+  ],
+  "expect": [
+    "hero.transform2d.Position.x > 2100",
+    "hero.transform2d.Position.y < 1500",
+  ],
+}
