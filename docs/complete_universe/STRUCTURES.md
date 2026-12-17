@@ -17,6 +17,7 @@ Une structure ne peut exiger que des pouvoirs obtenus à coup sûr (fiches, « R
 | --- | --- |
 | Observatoire | Noir, Blanc (le tutoriel), Bleu prêté |
 | Graine-monde (palier 2) | Noir, Blanc, Bleu, Vert prêté |
+| Forge (palier 2) | Noir, Blanc, Bleu, Rouge prêté |
 
 Une salle sert une idée. Le joueur la comprend par ce qu'il voit, et un texte court ne fait que nommer le geste la première fois.
 
@@ -64,7 +65,31 @@ Le Bleu, déjà à lui, sert aussi ; la vue panoramique y est offerte. Tout ce q
 
 **Moteur** : rien de nouveau. Les images de croissance sont générées par `make_assets.py` (`plant_branch`, `plant_vine`, `plant_briar`, `plant_root`, `plant_split`, `plant_tree`). Chaque plante porte sa pousse (`rules.Number`, 0 à 11) sur la couche de collision `plant`. Le Vert, la bulle et l'anti-biomasse la changent (`area_effect`). L'image suit la pousse (`sprite2d.FrameBind`), le solide aussi (`bind`).
 
+## La Forge (Rouge)
+
+Un réacteur scellé, taillé dans une roche rouge, où il faut détruire avec précision. Pouvoirs prêtés :
+
+- le Rouge, dans la main droite ;
+- le trou instable (Noir + Rouge) ;
+- la coupe froide (Blanc + Rouge).
+
+Le Blanc du tutoriel sert d'une façon neuve : le laser rebondit sur une barrière (règle transverse).
+
+| Salle | Ce qu'il faut faire | Pouvoir |
+| --- | --- | --- |
+| 1. Les sceaux | Vaporiser deux murs de roche | Rouge seul |
+| 2. La porte | Le rayon la traverse sans dommage. Seule la réaction en chaîne de la matière instable entassée à son pied la fait fondre. | Rouge seul |
+| 3. La découpe | Un bloc trop haut pour être sauté : y tailler un passage | Rouge seul |
+| 4. Le gardien | Une construction au bout d'un couloir. Son tir repousse le joueur, et le laser du joueur ne le chauffe pas (il refroidit plus vite). Un mur de Blanc dressé devant son canon lui renvoie son propre tir : il surchauffe et saute. Une bulle posée derrière soi remplace le mur (une seule barrière). | **Rouge + barrière du Blanc** |
+| 5. Le lingot | Un bloc de métal forgé, deux fois plus haut que lui. Le rayon ne fait que chauffer sa face ; le trou noir est trop petit (rayon 90, il faut 200). Le trou instable l'avale. | **Noir + Rouge** |
+| 6. La trémie | Des pierres instables sur une plaque, haut au-dessus du sol. Le rayon chauffe la plaque sans l'entamer, et sa chaleur fait sauter les pierres sur place, loin de la porte basse ; la Forge recharge sa trémie. La coupe froide tranche la plaque : les pierres tombent au pied de la porte, et le rayon les y fait sauter. | **Blanc + Rouge**, puis Rouge |
+| 7. Le réacteur | Le cœur s'éteint, le fragment entre dans la main | |
+
+**Moteur** : rien de nouveau. Le rayon chauffe ce qui entoure sa coupe (`area_effect` sur `beam2d.Heat`), d'après la fiche (« découpe sans faire exploser la matière instable autour »). La plaque est un terrain de la couche `seam`, sur lequel les deux rayons s'arrêtent mais que seule la coupe froide creuse. Le gardien a une nouvelle couche de collision, `guardian`.
+
 ## Ordre de travail
 
 1. L'Observatoire : fait (`rules.Sequence`, le nouveau plan, les salles 3 à 6, les scénarios).
 2. La Graine-monde : faite (les plantes dessinées, les salles 2 à 7, six scénarios).
+3. La Forge : faite (le gardien, le lingot, la trémie, cinq scénarios).
+4. Ensuite : le Temple éteint (Jaune), puis les structures du palier 3.

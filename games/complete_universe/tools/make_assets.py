@@ -8072,6 +8072,8 @@ RED_HEAT = 2.0  # the heat it gives a second to what it stops on
 UNSTABLE_MELTS = 0.6  # unstable rock blows up past this one
 BLAST_RADIUS = 240  # what a blast reaches (and sets off: a chain)
 BLAST_HEAT = 2.0  # the heat it gives at its middle
+RED_AURA = 1.6  # the heat a second its cut gives to the stones around it (fiche Rouge, Blanc +
+RED_AURA_SIDE = 160  # Rouge "découpe sans faire exploser la matière instable autour")
 
 
 def laser_picture():
@@ -8239,7 +8241,11 @@ def red_prefabs():
         "sound.Repeat": {"sound": "earth_1", "variants": 3, "field": "beam2d.Blast.done",
                          "low": 1, "high": 1, "every": 30, "first": 0, "volume": 1.0,
                          "pitch": 0.7, "pitch_spread": 0.1}}}
-    return [puff, blast]
+    still = json.loads(json.dumps(blast))
+    still["name"] = "red_blast_still"  # (a blast in a forge's hopper: its metal holds it, it
+    del still["components"]["terrain2d.Digger"]  # digs nothing and throws nothing out)
+    del still["components"]["attractor2d.Attractor"]
+    return [puff, blast, still]
 
 
 PREFAB_LIST += red_prefabs()
@@ -8262,8 +8268,8 @@ def red_power():
             "follow2d.Follow": {"target": "hero", "offset_y": -8, "stiffness": 1},
             "beam2d.Beam": {"toward": "red_aim", "range": RED_RANGE, "bounces": 6,
                             "mirrors": ["barrier"], "voids": ["hole"],
-                            "stops": ["rock", "debris", "sentinel", "watcher"],
-                            "ground": ["ground"], "heat": RED_HEAT, "atlas": "laser",
+                            "stops": ["rock", "debris", "sentinel", "watcher", "guardian"],
+                            "ground": ["ground", "seam"], "heat": RED_HEAT, "atlas": "laser",
                             "thickness": 22, "color": 0xFFFFFFFF, "additive": True,
                             "layer": LAYERS["hero"] + 4, "flare": 60},
             "sound.Loop": {"sound": "blackhole_idle", "volume": 0.5, "fade": 0.1}}),
@@ -8278,7 +8284,11 @@ def red_power():
                 "speed_spread": 140, "spread": 360, "gravity_y": 600, "size": 6,
                 "end_size": 1, "red": 255, "green": 190, "blue": 120, "alpha": 255,
                 "fade": True, "additive": True, "unlit": True, "layer": LAYERS["hero"] + 4,
-                "max": 80}}),
+                "max": 80},
+            # Its cut heats the stones around it: unstable matter near it blows up.
+            "area_effect.AreaEffect": {"width": RED_AURA_SIDE, "height": RED_AURA_SIDE,
+                                       "layers": ["rock"], "field": "beam2d.Heat.amount",
+                                       "rate": 0, "min": 0, "max": 100}}),
         bind("red_tip_x", "red_beam", "beam2d.Beam.end_x", "transform2d.Position.x",
              -1e6, 1e6, -1e6, 1e6, 1, onto="red_tip"),
         bind("red_tip_y", "red_beam", "beam2d.Beam.end_y", "transform2d.Position.y",
@@ -8289,6 +8299,8 @@ def red_power():
              0, 1, 0, 120, 1, onto="red_tip"),
         bind("red_tip_lights", "red_beam", "beam2d.Beam.length", "light2d.Light.radius",
              0, 1, 0, 160, 1, onto="red_tip"),
+        bind("red_tip_heats", "red_beam", "beam2d.Beam.hit", "area_effect.AreaEffect.rate",
+             0, 1, 0, RED_AURA, 1, onto="red_tip"),
         # (A test: F11 gives unstable matter too.)
         on("dev_red_given", "dev_colours", "red", "reserve.Reserve.amount", 100, add=True)]
 
@@ -8816,14 +8828,15 @@ def red_fusions():
         "follow2d.Follow": {"target": "hero", "offset_y": -8, "stiffness": 1},
         "beam2d.Beam": {"toward": "fusion_aim", "range": RED_RANGE, "bounces": 6,
                         "mirrors": ["barrier"], "voids": ["hole"],
-                        "stops": ["rock", "debris", "sentinel", "watcher"],
-                        "ground": ["ground"], "heat": 0, "atlas": "laser", "thickness": 9,
+                        "stops": ["rock", "debris", "sentinel", "watcher", "guardian"],
+                        "ground": ["ground", "seam"], "heat": 0, "atlas": "laser", "thickness": 9,
                         "color": 0xFFE8E0FF, "additive": True, "layer": LAYERS["hero"] + 4,
                         "flare": 26},
         "sound.Loop": {"sound": "blackhole_idle", "volume": 0.35, "fade": 0.1}})
     tip = entity("red_precise_tip", 0, 0, {
         "tag.Tag": {"tag": "red_precise_tip"},
-        "terrain2d.Digger": {"radius": 0, "layers": ["ground"]},
+        # (It alone cuts a seam: a plate the ray only heats.)
+        "terrain2d.Digger": {"radius": 0, "layers": ["ground", "seam"]},
         "particles2d.Emitter": {
             "rate": 0, "lifetime": 0.3, "speed": 160, "speed_spread": 80, "spread": 360,
             "size": 3, "end_size": 1, "red": 255, "green": 230, "blue": 220, "alpha": 255,
@@ -11200,7 +11213,8 @@ def structure_actions():
 
 
 # --- The Forge (fiche Rouge): a sealed reactor, built by a people of forges -----------------
-FORGE_W, FORGE_H = 6200, 2400
+FORGE_DX = 3200  # (the trials of its fusions, before the reactor: Martin, 17 December 2026)
+FORGE_W, FORGE_H = 6200 + FORGE_DX, 2400
 FORGE_FLOOR = 1300
 FORGE_ENTRY = (420, 300)
 FORGE_LOOK = {"red": 22, "green": 8, "blue": 6, "top_red": 230, "top_green": 96,
@@ -11208,13 +11222,35 @@ FORGE_LOOK = {"red": 22, "green": 8, "blue": 6, "top_red": 230, "top_green": 96,
 FORGE_ROOMS = [(300, 0, 260, 1300),      # the shaft he falls down
                (200, 950, 3000, 350),    # the hall of the seals (floor FORGE_FLOOR)
                (3200, 650, 1500, 650),   # the hall of the cut: a block of rock in the middle
-               (4700, 600, 1300, 700)]   # the reactor
+               (4700, 1000, 1400, 300),  # the corridor of the guardian (floor FORGE_FLOOR)
+               (6100, 850, 800, 450),    # the hall of the ingot
+               (6900, 500, 500, 800),    # the hall of the hopper
+               (7400, 1050, 500, 250),   # ... a low doorway, the second gate in it
+               (4700 + FORGE_DX, 600, 1300, 700)]   # the reactor
 FORGE_BLOCK = (3700, 880, 420, 420)  # the block he cuts a way through (too high to jump)
 FORGE_SEALS = [1500, 1900]  # walls of rock the ray vaporises, one after the other
 FORGE_GATE = 2900  # the gate: the ray goes through it; only a chain of blasts melts it
 FORGE_UNSTABLE = [1289, 1266, 1243, 1220, 1197, 1174, 1151]  # the unstable matter heaped before it (its y)
-FORGE_CORE = (5450, 1000)
+FORGE_CORE = (5450 + FORGE_DX, 1000)
+GUARD_AT = (6020, FORGE_FLOOR - 150)  # the guardian (fiche Rouge, 3), at the end of its corridor
+GUARD_BARREL = (5920, FORGE_FLOOR - HERO_H / 2)  # where its fire leaves (his height)
+GUARD_HEAT = 6.0  # the heat its fire gives a second (its own: far hotter than his ray)
+GUARD_COOL = 2.5  # ... how fast it cools (his ray, 2 a second, never warms it)
+GUARD_MELTS = 3.0
+GUARD_PUSH = 1500  # how hard its fire pushes him back (he walks on against it, slowly; standing,
+GUARD_BACK = 150  # he slides back up to this a second)
+GUARD_RANGE = 2600  # (there and back, after his wall)
+INGOT = (6500, FORGE_FLOOR - 160, 240, 320)  # the ingot (middle, size): forged metal
+INGOT_MASS = 200  # (the black hole reaches 90; the unstable one, Noir + Rouge, 300)
+HOPPER = (7280, 990)  # the middle of the top of the floor of the hopper (rock), in view
+HOPPER_THICK = 24
+HOPPER_IN = 100  # inside it, from wall to wall
+HOPPER_STONES = [(7255, 978), (7305, 978), (7280, 945)]
+HOPPER_GATE = 7440  # the second gate, in the doorway: the stones fallen from the hopper melt it
+HOPPER_GATE_H = 250  # (low: the blasts in the hopper do not reach it, those at its foot do)
+HOPPER_GATE_MELTS = 0.5
 FORGE_CUT = 50  # how wide the ray cuts the rock of the Forge
+FORGE_COLD_CUT = 16  # ... and the cold cut (Blanc + Rouge)
 GATE_MELTS = 0.7  # (its middle is high: the blasts at its foot heat it less)
 
 
@@ -11263,6 +11299,196 @@ def forge_trials():
     return made
 
 
+def forge_guardian():
+    """The guardian (fiche Rouge, 3): a construction at the end of a corridor, its fire on him
+    (it pushes him back). His ray does not warm it; its own fire, sent back by a wall of the
+    White, does: it overheats and blows up."""
+    body, gun, tip = "forge_guard", "forge_guard_gun", "forge_guard_tip"
+    falls = "forge_guard_falls"
+    x, y = GUARD_AT
+    return [
+        entity(body, x, y, {
+            "tag.Tag": {"tag": body},
+            "sprite2d.Sprite": {"atlas": "mechanism", "frame": 0, "width": 170, "height": 300,
+                                "layer": LAYERS["ground"] - 1, "red": 255, "green": 120,
+                                "blue": 100, "unlit": True},
+            "collision2d.Collider": {"width": 160, "height": 300, "layer": ["guardian"],
+                                     "mask": [], "solid": True},
+            "beam2d.Heat": {"melts": GUARD_MELTS, "cool": GUARD_COOL, "prefab": "red_blast"},
+            "rules.Watch": {"own": True, "field": "beam2d.Heat.amount", "min": GUARD_MELTS - 0.05,
+                            "action": falls, "once": True},
+            "light2d.Light": {"radius": 200, "red": 255, "green": 80, "blue": 50,
+                              "intensity": 0.5}}),
+        bind("forge_guard_reddens", body, "beam2d.Heat.amount", "sprite2d.Sprite.green", 0,
+             GUARD_MELTS, 120, 30, 1, onto=body),
+        bind("forge_guard_glows", body, "beam2d.Heat.amount", "light2d.Light.intensity", 0,
+             GUARD_MELTS, 0.5, 2.5, 1, onto=body),
+        entity(gun, *GUARD_BARREL, {
+            "tag.Tag": {"tag": gun},
+            "beam2d.Beam": {"toward": "hero", "range": GUARD_RANGE, "bounces": 4,
+                            "mirrors": ["barrier"], "voids": ["hole"],
+                            "stops": ["hero", "guardian"], "ground": ["ground"],
+                            "heat": GUARD_HEAT, "atlas": "laser", "thickness": 16,
+                            "color": 0xFF7050FF, "additive": True,
+                            "layer": LAYERS["hero"] + 4, "flare": 40},
+            "sound.Loop": {"sound": "blackhole_idle", "volume": 0.4, "fade": 0.2}}),
+        # Where its fire ends, it pushes him back.
+        entity(tip, 0, 0, {
+            "tag.Tag": {"tag": tip},
+            "area_effect.AreaEffect": {"width": 70, "height": 100, "layers": ["hero"],
+                                       "field": "transform2d.Velocity.x", "rate": -GUARD_PUSH,
+                                       "min": -GUARD_BACK, "max": 1000}}),
+        bind("forge_guard_tip_x", gun, "beam2d.Beam.end_x", "transform2d.Position.x",
+             -1e6, 1e6, -1e6, 1e6, 1, onto=tip),
+        bind("forge_guard_tip_y", gun, "beam2d.Beam.end_y", "transform2d.Position.y",
+             -1e6, 1e6, -1e6, 1e6, 1, onto=tip),
+        on("forge_guard_quiet", falls, gun, "beam2d.Beam.range", 0),
+        on("forge_guard_silent", falls, gun, "sound.Loop.volume", 0),
+        on("forge_guard_lets_go", falls, tip, "area_effect.AreaEffect.rate", 0),
+        track("forge_guard_shakes", "camera", "camera2d.CameraShake.strength",
+              [(0, 16), (60, 0)], start=falls, let_go=True)]
+
+
+def forge_ingot():
+    """The ingot: a block of forged metal across the hall, twice his height. His ray only warms
+    its face; the black hole is too small for it; the unstable hole (Noir + Rouge) swallows it."""
+    x, y, width, height = INGOT
+    return [entity("forge_ingot", x, y, {
+        "tag.Tag": {"tag": "forge_ingot"},
+        "sprite2d.Sprite": {"atlas": "ingot", "width": width, "height": height,
+                            "layer": LAYERS["ground"] - 1},
+        "collision2d.Collider": {"width": width - 20, "height": height,
+                                 "layer": ["ground", "rock"], "mask": [], "solid": True},
+        "attractor2d.Absorbable": {"mass": INGOT_MASS},
+        "light2d.Light": {"radius": 260, "red": 255, "green": 120, "blue": 60,
+                          "intensity": 0.35}})]
+
+
+def hopper_stone(name, x, y):
+    """A stone of unstable matter of the hopper: its blast does not dig the hopper's floor."""
+    stone = unstable_entity(name, x, y)
+    stone["components"]["beam2d.Heat"]["prefab"] = "red_blast_still"
+    stone["components"]["collision2d.Collider"]["mask"].append("seam")  # (it lies on the plate)
+    return stone
+
+
+def forge_hopper():
+    """The hopper (Blanc + Rouge): high over the second gate, unstable stones lie on a thin floor
+    of rock between two walls of metal. Cut with the ray, the floor heats them: they blow up
+    there, far from the gate (the Forge refills its hopper as soon as it is empty). The precise
+    laser cuts it cold: they fall at the foot of the gate, and his ray sets them off there."""
+    x, y = HOPPER
+    floor = terrain_entity("hopper_floor", x - HOPPER_IN / 2 - 8, y, HOPPER_IN + 16,
+                           HOPPER_THICK, y, {"crumble": 0, "stick": False, "smooth": 0})
+    floor["components"]["terrain2d.Terrain"]["layer"] = ["seam"]
+    floor["components"]["terrain2d.Look"].update({
+        "layer": LAYERS["ground"] - 1, "pixels": 3, "red": 90, "green": 30, "blue": 24,
+        "top_red": 255, "top_green": 150, "top_blue": 90, "lip": 4, "grain": 0.2,
+        "smooth": 0})
+    made = [floor]
+    for index, side in enumerate((-1, 1)):
+        made.append(entity(f"hopper_wall_{index}", x + side * (HOPPER_IN / 2 + 10), y - 45, {
+            "sprite2d.Sprite": {"atlas": "old_wall", "width": 20, "height": 110,
+                                "layer": LAYERS["ground"] - 1, "red": 150, "green": 110,
+                                "blue": 100},
+            "collision2d.Collider": {"width": 20, "height": 110, "layer": ["ground"],
+                                     "mask": [], "solid": True}}))
+    # Its feeders, over it: three stones each time it is found empty (and as it starts).
+    made.append(entity("hopper_holds", x, y - 40, {
+        "tag.Tag": {"tag": "hopper_holds"},
+        "collision2d.Collider": {"width": HOPPER_IN, "height": 70, "layer": ["structure"],
+                                 "mask": ["rock"]},
+        "collision2d.Contacts": {}}))
+    made.append(raw_watch("hopper_empty_watch", "hopper_holds", "collision2d.Contacts.count",
+                          "hopper_empty", low=0, high=0))
+    made.append({"name": "hopper_refills", "components": {"rules.Press": {
+        "start": "hopper_empty", "action": "hopper_feed", "delay": 60, "ticks": 1}}})
+    for index, (sx, _) in enumerate(HOPPER_STONES):
+        feeder = f"hopper_feeder_{index}"
+        made += [entity(feeder, sx, y - 200 - 30 * index, {
+                     "tag.Tag": {"tag": feeder},
+                     "spawner2d.Shooter": {"prefab": "hopper_stone", "action": "hopper_feed",
+                                           "cooldown": 60, "speed": 0, "dir_x": 0,
+                                           "dir_y": 1}}),
+                 on(f"{feeder}_stops", "hopper_fuel", feeder, "spawner2d.Shooter.action",
+                    ACTIONS.index("locked"))]
+    # The pipe they come down.
+    made.append(entity("hopper_pipe", x, y - 330, {
+        "sprite2d.Sprite": {"atlas": "old_wall", "width": 60, "height": 300,
+                            "layer": LAYERS["ground"] - 2, "red": 110, "green": 80,
+                            "blue": 70}}))
+    # The second gate: as the first, only a chain of blasts at its foot melts it. Once stones
+    # lie there, the feeders stop.
+    gate = "forge_gate_2"
+    made += [
+        entity("hopper_fuel_zone", HOPPER[0], FORGE_FLOOR - 40, {
+            "tag.Tag": {"tag": "hopper_fuel_zone"},
+            "collision2d.Collider": {"width": 160, "height": 80, "layer": ["structure"],
+                                     "mask": ["rock"]},
+            "collision2d.Contacts": {}}),
+        raw_watch("hopper_fuel_watch", "hopper_fuel_zone", "collision2d.Contacts.count",
+                  "hopper_fuel", low=1, once=True),
+        entity(gate, HOPPER_GATE, FORGE_FLOOR - HOPPER_GATE_H / 2, {
+            "tag.Tag": {"tag": gate},
+            "sprite2d.Sprite": {"atlas": "mechanism", "frame": 0, "width": 140,
+                                "height": HOPPER_GATE_H, "layer": LAYERS["ground"] - 1,
+                                "red": 200, "green": 160, "blue": 140},
+            "collision2d.Collider": {"width": 120, "height": HOPPER_GATE_H, "layer": ["ground"],
+                                     "mask": [], "solid": True},
+            # (It cools a little: the far blasts of the hopper never add up to melt it.)
+            "beam2d.Heat": {"melts": HOPPER_GATE_MELTS, "cool": 0.05, "prefab": "red_blast"},
+            "rules.Watch": {"own": True, "field": "beam2d.Heat.amount",
+                            "min": HOPPER_GATE_MELTS - 0.01, "action": "forge_gate_2_falls",
+                            "once": True}}),
+        bind("forge_gate_2_glows", gate, "beam2d.Heat.amount", "sprite2d.Sprite.blue",
+             0, HOPPER_GATE_MELTS, 140, 40, 1, onto=gate),
+        track("forge_gate_2_shakes", "camera", "camera2d.CameraShake.strength",
+              [(0, 18), (60, 0)], start="forge_gate_2_falls", let_go=True)]
+    return made
+
+
+def forge_hints():
+    return (room_hint("forge_guard_hint", "forge.guardian", (4700, 1000, 300, 300)) +
+            room_hint("forge_ingot_hint", "forge.ingot", (6100, 850, 200, 450)) +
+            room_hint("forge_hopper_hint", "forge.hopper", (6900, 900, 200, 400)))
+
+
+def hopper_stone_prefab():
+    stone = hopper_stone("hopper_stone", 0, 0)
+    components = dict(stone["components"])
+    components.pop("transform2d.Position", None)
+    return {"schema_version": 1, "name": "hopper_stone", "components": components}
+
+
+PREFAB_LIST.append(hopper_stone_prefab())
+FORGE_ACTIONS = ["forge_guard_falls", "hopper_empty", "hopper_feed", "hopper_fuel",
+                 "forge_gate_2_falls", "forge_guard_hint_shows", "forge_ingot_hint_shows",
+                 "forge_hopper_hint_shows"]
+
+
+def ingot_picture():
+    """A block of forged metal: dark, its edges bevelled and lit, seams of heat across it."""
+    w, h = 240, 320
+    scale = SUPER
+    y, x = np.mgrid[0:h * scale, 0:w * scale].astype(np.float64) / scale
+    edge = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y))
+    bevel = np.clip(1 - edge / 14, 0, 1)
+    top_light = np.clip(1 - y / h, 0, 1) * 0.25
+    base = 0.18 + top_light + bevel * 0.35 * (y < h / 2)
+    rgb = np.dstack([base * 140 + 20, base * 110 + 16, base * 100 + 14])
+    rng = np.random.default_rng(21)
+    seams = np.zeros_like(x)
+    for _ in range(5):
+        y0 = rng.uniform(40, h - 40)
+        wave = y0 + 10 * np.sin(x / rng.uniform(20, 40) + rng.uniform(0, 6))
+        seams = np.maximum(seams, np.exp(-((y - wave) / 2.2) ** 2) * (edge > 10))
+    glow = blur(seams, 4 * scale)
+    heat = np.clip(seams + glow * 0.8, 0, 1)
+    rgb = rgb * (1 - heat[..., None]) + np.array([255, 130, 60]) * heat[..., None]
+    alpha = np.clip(edge * 2, 0, 1)
+    return shrink(rgb, alpha, w, h)
+
+
 def forge_reactor():
     """The reactor (fiche Rouge, 4): a core of red fire that roars, sparks rising from it, the
     whole hall red and trembling a little. When the fragment is taken from it, it goes out."""
@@ -11304,14 +11530,19 @@ def forge(intro=True, entry=FORGE_ENTRY):
     """The Forge (fiche Rouge), the structure of the Red: he falls into it from space."""
     ground = structure_ground("forge", FORGE_W, FORGE_H, FORGE_LOOK, FORGE_ROOMS,
                               fills=[FORGE_BLOCK], back=(46, 16, 11))
-    rest = (forge_trials() + forge_reactor() +
+    rest = (forge_trials() + forge_guardian() + forge_ingot() + forge_hopper() + forge_hints() +
+            forge_reactor() +
             structure_heart("forge", "red", (FORGE_CORE[0], FORGE_FLOOR - 120)) +
             [entity("forge_glow", 1400, 1100, {"light2d.Light": {
                 "radius": 900, "red": 200, "green": 70, "blue": 40, "intensity": 0.35}})])
-    power = red_power()
+    power = red_power() + [entity("fusion_aim", 0, 0, {
+        "tag.Tag": {"tag": "fusion_aim"}, "aim2d.Aim": {"from": "hero", "range": 0}})] + \
+        red_fusions()
     for item in power:  # (its rock is soft: the ray cuts a way wide enough for him)
         if item["name"] == "red_tip_digs":
             item["components"]["bind.Bind"]["out_high"] = FORGE_CUT
+        if item["name"] == "red_precise_digs":  # (and the cold cut, a hole a stone falls by)
+            item["components"]["bind.Bind"]["out_high"] = FORGE_COLD_CUT
     return structure_scene("forge", "red", (FORGE_W, FORGE_H), entry, (60, 20, 14), ground,
                            power, rest, FORGE_FLOOR, intro)
 
@@ -11899,7 +12130,7 @@ def ends_the_game():
 
 LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
                "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher", "sentinel",
-               "hole", "old", "ghost", "shield", "scan", "plant"]
+               "hole", "old", "ghost", "shield", "scan", "plant", "guardian", "seam"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -12120,7 +12351,7 @@ TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
          [f"burst_{name}" for name, _ in FRAGMENT_COLOURS + [("grey", None)]])
 ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
            "hero_curled", "orb", "black_hole", "rock", "fossil", "barrier", "harvest",
-           "inventory", "plain", "font", "glow", "planet", "planet_blue", "planet_bare", "button", "crystal", "crystal_ledge", "soft_rect", "plant_branch", "plant_vine", "plant_briar", "plant_root", "plant_split", "plant_tree", "cave_glints",
+           "inventory", "plain", "font", "glow", "planet", "planet_blue", "planet_bare", "button", "crystal", "crystal_ledge", "ingot", "soft_rect", "plant_branch", "plant_vine", "plant_briar", "plant_root", "plant_split", "plant_tree", "cave_glints",
            "cave_far", "ore", "planet_near", "planet_near_blue", "planet_near_bare", "bang_rays", "bang_core", "flares", "clouds", "row", "cave_back", "cave_front"]
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
@@ -12155,7 +12386,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_continues_space",
              "stocks_kept", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "world_seed_briars", "world_seed_vine", "world_seed_roots", "world_seed_sap_drains", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well", "observatory_sky_map", "observatory_guardians", "observatory_echoes",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "world_seed_briars", "world_seed_vine", "world_seed_roots", "world_seed_sap_drains", "forge_guardian", "forge_ingot", "forge_hopper", "forge_fragment", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well", "observatory_sky_map", "observatory_guardians", "observatory_echoes",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -13102,6 +13333,7 @@ ACTIONS += [name for name in structure_actions() if name not in ACTIONS]
 TAGS += [name for name in structure_tags() if name not in TAGS]
 ACTIONS += [name for name in FUSION_ACTIONS if name not in ACTIONS]
 ACTIONS += [name for name in OBS_ACTIONS if name not in ACTIONS]
+ACTIONS += [name for name in FORGE_ACTIONS if name not in ACTIONS]
 ACTIONS += [f"{name}_shows" for name in ("ws_briar_hint", "ws_root_hint", "ws_dark_hint",
                                          "ws_tree_hint")]
 ACTIONS += ["all_colours"]
@@ -13110,7 +13342,7 @@ TAGS += [name for name in fusion_tags() if name not in TAGS]
 PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
                  [f"turn_{biome}{suffix}" for biome in BIOMES for suffix in ("", "_left")])
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
-                "observatory_heart", "observatory_far", "observatory_sky", "observatory_low", "observatory_echoes", "world_seed_vine", "world_seed_corridor", "world_seed_roots", "world_seed", "world_seed_far", "ending"] +
+                "observatory_heart", "observatory_far", "observatory_sky", "observatory_low", "observatory_echoes", "world_seed_vine", "world_seed_corridor", "world_seed_roots", "forge_guardian", "forge_ingot", "forge_hopper", "world_seed", "world_seed_far", "ending"] +
                PLANET_SCENES +
                ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green", "sandbox_red", "sandbox_yellow", "sandbox_orange", "sandbox_violet", "sandbox_pink"] +
                [name for _, _, scene, _ in STRUCTURES for name in (scene, f"{scene}_far")])
@@ -13292,6 +13524,13 @@ MENU_WORDS = {
                    "Growth: the green hand makes what it touches grow."),
     # The structures of the five other fragments.
     "forge.name": ("La Forge", "The Forge"),
+    "forge.guardian": ("Son tir rebondit sur le Blanc.", "Its fire bounces off the White."),
+    "forge.ingot": ("Trop lourd pour un trou noir. Noir et Rouge ensemble : un trou instable.",
+                    "Too heavy for a black hole. Black and Red together: an unstable hole."),
+    "forge.hopper": ("Le rayon chauffe la plaque sans l'entamer. Blanc et Rouge ensemble : une "
+                     "coupe froide.",
+                     "The ray heats the plate without cutting it. White and Red together: a "
+                     "cold cut."),
     "forge.hint": ("Clic droit : le Rouge. Vaporisez les sceaux ; la matière instable fait "
                    "fondre la porte.", "Right click: the Red. Vaporise the seals; unstable "
                    "matter melts the gate."),
@@ -13601,7 +13840,10 @@ def write_scenes():
     write_scene("world_seed_corridor", world_seed(entry=(3000, WS_HIGH - HERO_H / 2 - 2)))
     write_scene("world_seed_roots", world_seed(entry=(4500, WS_HIGH - HERO_H / 2 - 2)))
     write_scene("forge", forge() + dev_jumps())
-    write_scene("forge_far", forge(intro=False, entry=(5000, FORGE_FLOOR - 60)))
+    write_scene("forge_far", forge(intro=False, entry=(5000 + FORGE_DX, FORGE_FLOOR - 60)))
+    write_scene("forge_guardian", forge(intro=False, entry=(4800, FORGE_FLOOR - 60)))
+    write_scene("forge_ingot", forge(intro=False, entry=(6200, FORGE_FLOOR - 60)))
+    write_scene("forge_hopper", forge(intro=False, entry=(6980, FORGE_FLOOR - 60)))
     write_scene("temple", temple() + dev_jumps())
     write_scene("temple_far", temple(intro=False, entry=(5000, TEMPLE_FLOOR - 60), awake=2))
     write_scene("frozen_city", frozen_city() + dev_jumps())
@@ -13677,6 +13919,7 @@ def write_pictures():
     save(glow(), "glow")
     save(crystal(), "crystal")
     save(crystal_ledge(), "crystal_ledge")
+    save(ingot_picture(), "ingot")
     save_plants()
     save(soft_rect(), "soft_rect")
     save(planet(), "planet")

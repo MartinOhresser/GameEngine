@@ -1,0 +1,15 @@
+// The end of the Forge (fiche Rouge, 4): past the second gate, he walks into the reactor; the
+// fragment comes into his hand, the core goes out, and the Red is his for good.
+{
+  "schema_version": 1,
+  "name": "forge_fragment",
+  "scene": "forge_far",
+  "ticks": 900,
+  "inputs": [
+    { "tick": 30, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 800, "check": "fragments.rules.Number.value == 19" },
+    { "at": 800, "check": "forge_core.light2d.Light.intensity < 0.1" },
+  ],
+}
