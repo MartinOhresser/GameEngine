@@ -9373,11 +9373,11 @@ def observatory_ground():
     of a deeper blue (inside, not the stars but its crystal)."""
     made = structure_ground("observatory", OBS_W, OBS_H,
                             {"red": 8, "green": 12, "blue": 26, "top_red": 70, "top_green": 120,
-                             "top_blue": 220, "lip": 6, "grain": 0.12}, [], back=(10, 16, 34))
+                             "top_blue": 220, "lip": 6, "grain": 0.12}, OBS_ROOMS,
+                            back=(10, 16, 34))
+    # (Its rooms carved in its crystal only, not in its back wall: inside, never the stars of
+    # space; the map of the sky has its own, under its vault.)
     made[0]["name"] = "observatory_ground"
-    for index, (x, y, width, height) in enumerate(OBS_ROOMS):
-        made.append(shape(f"obs_room_{index}", x + width / 2, y + height / 2, width, height,
-                          False))
     for index, (x, top, width) in enumerate(OBS_LEDGES):
         made.append(shape(f"obs_ledge_{index}", x + width / 2, top + 40, width, 80, True,
                           hard=True))

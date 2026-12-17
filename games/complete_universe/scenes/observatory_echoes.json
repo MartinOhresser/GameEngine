@@ -286,7 +286,7 @@
       }
     },
     {
-      "name": "obs_room_0",
+      "name": "observatory_room_0",
       "components": {
         "transform2d.Position": {
           "x": 430.0,
@@ -295,12 +295,15 @@
         "terrain2d.Shape": {
           "width": 260,
           "height": 1150,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_1",
+      "name": "observatory_room_1",
       "components": {
         "transform2d.Position": {
           "x": 750.0,
@@ -309,12 +312,15 @@
         "terrain2d.Shape": {
           "width": 1100,
           "height": 400,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_2",
+      "name": "observatory_room_2",
       "components": {
         "transform2d.Position": {
           "x": 1650.0,
@@ -323,12 +329,15 @@
         "terrain2d.Shape": {
           "width": 700,
           "height": 220,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_3",
+      "name": "observatory_room_3",
       "components": {
         "transform2d.Position": {
           "x": 1940.0,
@@ -337,12 +346,15 @@
         "terrain2d.Shape": {
           "width": 120,
           "height": 180,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_4",
+      "name": "observatory_room_4",
       "components": {
         "transform2d.Position": {
           "x": 1690.0,
@@ -351,12 +363,15 @@
         "terrain2d.Shape": {
           "width": 620,
           "height": 180,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_5",
+      "name": "observatory_room_5",
       "components": {
         "transform2d.Position": {
           "x": 2300.0,
@@ -365,12 +380,15 @@
         "terrain2d.Shape": {
           "width": 600,
           "height": 240,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_6",
+      "name": "observatory_room_6",
       "components": {
         "transform2d.Position": {
           "x": 3000.0,
@@ -379,12 +397,15 @@
         "terrain2d.Shape": {
           "width": 800,
           "height": 240,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_7",
+      "name": "observatory_room_7",
       "components": {
         "transform2d.Position": {
           "x": 2680.0,
@@ -393,12 +414,15 @@
         "terrain2d.Shape": {
           "width": 120,
           "height": 1100,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_8",
+      "name": "observatory_room_8",
       "components": {
         "transform2d.Position": {
           "x": 3080.0,
@@ -407,12 +431,15 @@
         "terrain2d.Shape": {
           "width": 160,
           "height": 140,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_9",
+      "name": "observatory_room_9",
       "components": {
         "transform2d.Position": {
           "x": 4150.0,
@@ -421,12 +448,15 @@
         "terrain2d.Shape": {
           "width": 1500,
           "height": 1900,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_10",
+      "name": "observatory_room_10",
       "components": {
         "transform2d.Position": {
           "x": 5800.0,
@@ -435,12 +465,15 @@
         "terrain2d.Shape": {
           "width": 1800,
           "height": 700,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_11",
+      "name": "observatory_room_11",
       "components": {
         "transform2d.Position": {
           "x": 5305.0,
@@ -449,12 +482,15 @@
         "terrain2d.Shape": {
           "width": 110,
           "height": 300,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_12",
+      "name": "observatory_room_12",
       "components": {
         "transform2d.Position": {
           "x": 5605.0,
@@ -463,12 +499,15 @@
         "terrain2d.Shape": {
           "width": 110,
           "height": 300,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_13",
+      "name": "observatory_room_13",
       "components": {
         "transform2d.Position": {
           "x": 5905.0,
@@ -477,12 +516,15 @@
         "terrain2d.Shape": {
           "width": 110,
           "height": 300,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_14",
+      "name": "observatory_room_14",
       "components": {
         "transform2d.Position": {
           "x": 6205.0,
@@ -491,12 +533,15 @@
         "terrain2d.Shape": {
           "width": 110,
           "height": 300,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_15",
+      "name": "observatory_room_15",
       "components": {
         "transform2d.Position": {
           "x": 6505.0,
@@ -505,12 +550,15 @@
         "terrain2d.Shape": {
           "width": 110,
           "height": 300,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_16",
+      "name": "observatory_room_16",
       "components": {
         "transform2d.Position": {
           "x": 6205.0,
@@ -519,12 +567,15 @@
         "terrain2d.Shape": {
           "width": 110,
           "height": 520,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_17",
+      "name": "observatory_room_17",
       "components": {
         "transform2d.Position": {
           "x": 7100.0,
@@ -533,12 +584,15 @@
         "terrain2d.Shape": {
           "width": 2100,
           "height": 200,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_18",
+      "name": "observatory_room_18",
       "components": {
         "transform2d.Position": {
           "x": 8775.0,
@@ -547,12 +601,15 @@
         "terrain2d.Shape": {
           "width": 1250,
           "height": 180,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_19",
+      "name": "observatory_room_19",
       "components": {
         "transform2d.Position": {
           "x": 8420.0,
@@ -561,12 +618,15 @@
         "terrain2d.Shape": {
           "width": 140,
           "height": 170,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_20",
+      "name": "observatory_room_20",
       "components": {
         "transform2d.Position": {
           "x": 8670.0,
@@ -575,12 +635,15 @@
         "terrain2d.Shape": {
           "width": 140,
           "height": 170,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_21",
+      "name": "observatory_room_21",
       "components": {
         "transform2d.Position": {
           "x": 8920.0,
@@ -589,12 +652,15 @@
         "terrain2d.Shape": {
           "width": 140,
           "height": 170,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_22",
+      "name": "observatory_room_22",
       "components": {
         "transform2d.Position": {
           "x": 9170.0,
@@ -603,12 +669,15 @@
         "terrain2d.Shape": {
           "width": 140,
           "height": 170,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_23",
+      "name": "observatory_room_23",
       "components": {
         "transform2d.Position": {
           "x": 9450.0,
@@ -617,12 +686,15 @@
         "terrain2d.Shape": {
           "width": 100,
           "height": 300,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_24",
+      "name": "observatory_room_24",
       "components": {
         "transform2d.Position": {
           "x": 9550.0,
@@ -631,12 +703,15 @@
         "terrain2d.Shape": {
           "width": 100,
           "height": 300,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_25",
+      "name": "observatory_room_25",
       "components": {
         "transform2d.Position": {
           "x": 9650.0,
@@ -645,12 +720,15 @@
         "terrain2d.Shape": {
           "width": 100,
           "height": 300,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_26",
+      "name": "observatory_room_26",
       "components": {
         "transform2d.Position": {
           "x": 9750.0,
@@ -659,12 +737,15 @@
         "terrain2d.Shape": {
           "width": 100,
           "height": 300,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_27",
+      "name": "observatory_room_27",
       "components": {
         "transform2d.Position": {
           "x": 9850.0,
@@ -673,12 +754,15 @@
         "terrain2d.Shape": {
           "width": 100,
           "height": 300,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_28",
+      "name": "observatory_room_28",
       "components": {
         "transform2d.Position": {
           "x": 9950.0,
@@ -687,12 +771,15 @@
         "terrain2d.Shape": {
           "width": 100,
           "height": 300,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_29",
+      "name": "observatory_room_29",
       "components": {
         "transform2d.Position": {
           "x": 10050.0,
@@ -701,12 +788,15 @@
         "terrain2d.Shape": {
           "width": 100,
           "height": 300,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_30",
+      "name": "observatory_room_30",
       "components": {
         "transform2d.Position": {
           "x": 10150.0,
@@ -715,12 +805,15 @@
         "terrain2d.Shape": {
           "width": 100,
           "height": 300,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_31",
+      "name": "observatory_room_31",
       "components": {
         "transform2d.Position": {
           "x": 10250.0,
@@ -729,12 +822,15 @@
         "terrain2d.Shape": {
           "width": 100,
           "height": 300,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_32",
+      "name": "observatory_room_32",
       "components": {
         "transform2d.Position": {
           "x": 10350.0,
@@ -743,12 +839,15 @@
         "terrain2d.Shape": {
           "width": 100,
           "height": 300,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_33",
+      "name": "observatory_room_33",
       "components": {
         "transform2d.Position": {
           "x": 11400.0,
@@ -757,12 +856,15 @@
         "terrain2d.Shape": {
           "width": 2000,
           "height": 240,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_34",
+      "name": "observatory_room_34",
       "components": {
         "transform2d.Position": {
           "x": 12750.0,
@@ -771,12 +873,15 @@
         "terrain2d.Shape": {
           "width": 700,
           "height": 1100,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_35",
+      "name": "observatory_room_35",
       "components": {
         "transform2d.Position": {
           "x": 13300.0,
@@ -785,12 +890,15 @@
         "terrain2d.Shape": {
           "width": 400,
           "height": 200,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
     {
-      "name": "obs_room_36",
+      "name": "observatory_room_36",
       "components": {
         "transform2d.Position": {
           "x": 14100.0,
@@ -799,7 +907,10 @@
         "terrain2d.Shape": {
           "width": 1200,
           "height": 600,
-          "fill": false
+          "fill": false,
+          "layers": [
+            "ground"
+          ]
         }
       }
     },
