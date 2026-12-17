@@ -280,6 +280,12 @@ void run_abilities(ecs::World& world, const Kit& kit,
         } else if (!on && !disabled) {
             commands->insert(entity, transform2d::Disabled{});
         }
+        const bool hidden = world.has<transform2d::Hidden>(entity);
+        if (ability.hide && !on && !hidden) {
+            commands->insert(entity, transform2d::Hidden{});
+        } else if (hidden && (on || !ability.hide)) {
+            commands->remove<transform2d::Hidden>(entity);
+        }
     });
 }
 

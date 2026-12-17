@@ -8796,7 +8796,8 @@
         "loadout.Ability": {
           "item": "anti_green",
           "kind": "green",
-          "per_second": 0.6
+          "per_second": 0.6,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",

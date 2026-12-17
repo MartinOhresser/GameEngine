@@ -218,6 +218,24 @@ TEST_CASE("loadout: an ability works while its slot is held, and pays for it") {
     run_out_then_refused(table, stock, flame);
 }
 
+TEST_CASE("loadout: with hide, an ability is hidden while it does not work") {
+    Table table;
+    table.hand_of(table.left).item = fire;
+    const ge::ecs::Entity glow = table.ability(fire);
+    const ge::ecs::Entity seen = table.ability(wind);
+    table.app.world().get<loadout::Ability>(glow)->hide = true;
+    table.run(1);
+    CHECK(table.app.world().has<transform2d::Hidden>(glow));
+    CHECK(!table.app.world().has<transform2d::Hidden>(seen)); // without hide: shown off too
+    table.set("left", 1.0F);
+    table.run(1);
+    CHECK(table.working(glow));
+    CHECK(!table.app.world().has<transform2d::Hidden>(glow));
+    table.set("left", 0.0F);
+    table.run(1);
+    CHECK(table.app.world().has<transform2d::Hidden>(glow));
+}
+
 TEST_CASE("loadout: an ability held but not unlocked does nothing") {
     Table table(0b0001U, 0b0010U);
     table.hand_of(table.left).item = ice;

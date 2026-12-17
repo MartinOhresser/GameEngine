@@ -4918,6 +4918,11 @@ def title():
         entity("keeper", 0, 0, {"tag.Tag": {"tag": "keeper"}, "phase.Keep": {
             "key": "progress", "forget": "new_game"}}),
         *fragments_saved(),
+        # Continue goes back to the step of the tutorial reached; past it (the departure saved),
+        # to space (Q3), with what was saved.
+        bind("continue_where", "keeper", "phase.Keep.stored", "scene_switch.GoToScene.scene",
+             STEPS.index("departure") - 1, STEPS.index("departure"),
+             SCENE_NAMES.index("tutorial"), SCENE_NAMES.index("space"), 1, onto="to_continue"),
         bind("load_enabled", "keeper", "phase.Keep.saved", "ui.Button.enabled", 0, 1, 0, 1, 1,
              onto="title_load_game"),
         bind("load_dimmed", "keeper", "phase.Keep.saved", "text2d.Text.alpha", 0, 1, 90, 240,
@@ -6185,7 +6190,8 @@ SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
 # planet is left behind for good. What he is and has comes with him (scene_switch.Persistent):
 # a scene's entity named like one kept is not made, the kept one stands in for it; played on its
 # own (the scenarios), the scene has its own.
-KEPT = ["hero", "camera", "sky", "veil", "matter", "carbon", "blue", "green", "space_music",
+KEPT = ["hero", "camera", "sky", "veil", "matter", "carbon", "blue", "green", "red", "yellow",
+        "orange", "violet", "pink", "space_music",
         "space_field", "planet_field", "first_blue_watch", "blue_calls_watch", "dust",
         "planet_seed", "planet_rich", "planet_air", "planet_look", "planet_way",
         "planet_before", "fragments"]
@@ -7347,6 +7353,19 @@ def fragments_saved():
     return [entity("fragments_saved", 0, 0, {"records.Record": {
         "key": "fragments", "source": FRAGMENTS_TAG, "field": "rules.Number.value",
         "restore": True, "forget": "new_game"}})]
+
+
+# The stocks of the colours other than the Black and the White are saved (Q3, T6): played again,
+# the game gives them back as they were. (The Black and the White are his life: not saved.)
+SAVED_STOCKS = ["blue", "green", "red", "yellow", "orange", "violet", "pink"]
+
+
+def stocks_saved():
+    """Each stock of SAVED_STOCKS is saved as it is (records current) and given back when the game
+    is played again; New game forgets them (on the title, where they are not)."""
+    return [entity(f"stock_{kind}_saved", 0, 0, {"records.Record": {
+        "key": f"stock_{kind}", "source": kind, "field": "reserve.Reserve.amount",
+        "restore": True, "current": True, "forget": "new_game"}}) for kind in SAVED_STOCKS]
 
 
 def colours_unlocked():
@@ -9195,7 +9214,10 @@ OBS_ROOMS = [
 ]
 OBS_FLOOR_IN = 1420  # the ledge he comes into the hall of platforms on (x 3400 to 3560)
 # The ledges left standing in the hall of the platforms: (x, top, width).
-OBS_LEDGES = [(3400, OBS_FLOOR_IN, 160), (4740, 1200, 160)]
+OBS_LEDGES = [(3400, OBS_FLOOR_IN, 160), (4740, 1200, 160),
+              # Steps up the well out of the lower way (Martin, 17 December 2026: walking on,
+              # one falls in, and only a jump charged almost full got him out): small jumps.
+              (1880, 1625, 60), (1940, 1550, 60)]
 # The phantom platforms: (middle x, top), 120 wide; and the third shard over the highest.
 OBS_PLATFORMS = [(3700, 1400), (3950, 1340), (4210, 1290), (4470, 1240), (4620, 1080),
                  # ... and those of the well of the reflections, up to its way out
@@ -9512,8 +9534,6 @@ def observatory(entry=OBS_ENTRY, found=0, intro=True):
             components["loadout.Slot"]["item"] = "blue"  # the Blue lent (GDD §10)
         if item["name"] == "hand_right":
             components["loadout.Slot"]["item"] = "black"
-        # The structure cannot be dug (fiche Noir: never the structures of the fragments).
-        components.pop("terrain2d.Digger", None)
     stays = [at_start(f"obs_{index}", "hero", field, value) for index, (field, value) in
              enumerate([("transform2d.Position.x", entry[0]),
                         ("transform2d.Position.y", entry[1]),
@@ -9616,7 +9636,9 @@ GREEN_CALL = 100  # the biomass gathered that opens it
 
 
 def world_seed_ground():
-    made = [terrain_entity("world_seed_ground", 0, 0, WS_W, WS_H, 0, {"crumble": 0})]
+    made = [terrain_entity("world_seed_ground", 0, 0, WS_W, WS_H, 0, {"crumble": 0,
+                                                                       "hard": True})]
+    made[0]["components"]["terrain2d.Look"].update(ALLOY_LOOK)  # (an alloy: structure_ground)
     made[0]["components"]["terrain2d.Look"].update({
         "red": 8, "green": 22, "blue": 12, "top_red": 90, "top_green": 200, "top_blue": 120,
         "lip": 6, "grain": 0.14})
@@ -9771,7 +9793,6 @@ def world_seed(entry=WS_ENTRY):
             components["loadout.Slot"]["item"] = "white"
         if item["name"] == "hand_right":
             components["loadout.Slot"]["item"] = "green"  # the Green lent
-        components.pop("terrain2d.Digger", None)
     # (As in the Observatory: what he was in space or on a planet is set back as it starts.)
     stays = [at_start(f"ws_{index}", "hero", field, value) for index, (field, value) in
              enumerate([("transform2d.Position.x", entry[0]),
@@ -9859,12 +9880,20 @@ STRUCTURE_INTRO = 300  # the ticks of the film as he comes in (he cannot move)
 LENT_REFILL = 40  # what the reserve of the power lent gets back a second, in its structure
 
 
+ALLOY_LOOK = {"veins": 0.8, "vein_size": 70, "vein_red": 235, "vein_green": 240,
+              "vein_blue": 255}
+
+
 def structure_ground(code, width, height, look, rooms, fills=(), layers=None, back=None):
     """The rock a structure is carved in: a ground that cannot be crumbled, of its own colours;
     its rooms carved (x, y, width, height from their top left corner), then fills put back.
     Behind, its back wall (back: its colour), never carved: inside, not the sky but its walls."""
     layers = layers or ["ground"]
-    ground = terrain_entity(f"{code}_ground", 0, 0, width, height, 0, {"crumble": 0})
+    # Its rock is an alloy with the White (T108, Martin, 17 December 2026: only what holds the
+    # White resists the Black): it cannot be dug, and its white veins show it.
+    ground = terrain_entity(f"{code}_ground", 0, 0, width, height, 0, {"crumble": 0,
+                                                                       "hard": True})
+    ground["components"]["terrain2d.Look"].update(ALLOY_LOOK)
     ground["components"]["terrain2d.Look"].update(look)
     ground["components"]["terrain2d.Terrain"]["layer"] = layers
     made = [ground]
@@ -9881,6 +9910,8 @@ def structure_ground(code, width, height, look, rooms, fills=(), layers=None, ba
         room["components"]["terrain2d.Shape"]["layers"] = layers
         made.append(room)
     for index, (x, y, w, h) in enumerate(fills):
+        # (A fill is plain rock, without the White: a block to cut through, a tower to bring
+        # down. Only the walls are an alloy.)
         fill = shape(f"{code}_fill_{index}", x + w / 2, y + h / 2, w, h, True)
         fill["components"]["terrain2d.Shape"]["layers"] = layers
         made.append(fill)
@@ -9914,7 +9945,8 @@ def structure_stays(code, entry, light=None):
 
 def structure_kit(colour, left="white"):
     """His hands in a structure: the power lent in the right one, the White (or what is given)
-    in the left; the Black, the White and that power only; nothing dug."""
+    in the left; the Black, the White and that power only. The Black digs as anywhere: the
+    walls, an alloy with the White, resist it."""
     kit = hands(fixed=False) + powers()
     for item in kit:
         components = item["components"]
@@ -9926,7 +9958,6 @@ def structure_kit(colour, left="white"):
             components["loadout.Slot"]["item"] = left
         if item["name"] == "hand_right":
             components["loadout.Slot"]["item"] = colour
-        components.pop("terrain2d.Digger", None)
     return kit
 
 
@@ -10549,7 +10580,7 @@ def impossible_ground():
     # (Rooms carved in both: a shape with no layers carves every ground.)
     made = first[:2] + other[:1] + first[2:]
     for index, (x, y, w, h, fill, plane) in enumerate(IMPOSSIBLE_PARTS):
-        part = shape(f"impossible_part_{index}", x + w / 2, y + h / 2, w, h, fill)
+        part = shape(f"impossible_part_{index}", x + w / 2, y + h / 2, w, h, fill, hard=fill)
         part["components"]["terrain2d.Shape"]["layers"] = ["ground" if plane == 0 else "ghost"]
         made.append(part)
     return made + two_planes("impossible_ground", "impossible_other")
@@ -11179,8 +11210,9 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "inventory_opens", "charged_jump", "dies_and_restarts",
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
-             "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
+             "title_starts", "jumps_sideways", "title_continues", "title_continues_space",
+             "stocks_kept", "title_new_game_forgets",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -12135,7 +12167,7 @@ def write_manifest():
         "lists": {
             "action": ACTIONS,
             "layer": LAYER_NAMES,
-            "tag": TAGS,
+            "tag": list(dict.fromkeys(TAGS)),
             "resource": ["matter", "carbon", "blue", "green", "shard", "red", "yellow", "orange", "violet", "pink"],
             "point": ["hand_white", "hand_black"],
             "phase": STEPS,
@@ -12144,7 +12176,7 @@ def write_manifest():
             "menu": ["title", "pause", "options", "controls"],
             "setting": [key for key, *_ in OPTIONS],
             "runtime_list": ["display_sizes", "keys"],
-            "record": ["progress", "fragments"],
+            "record": ["progress", "fragments"] + [f"stock_{kind}" for kind in SAVED_STOCKS],
             "sound": SOUNDS,
         },
         "simulation": {"tick_rate": 60, "seed": 11},
@@ -12491,8 +12523,32 @@ def opening_sounds():
     ]
 
 
+def hidden_when_off(entities):
+    """An effect switched off keeps its picture and its light (transform2d.Disabled): those
+    that would show while off are hidden then (loadout.Ability.hide; Martin, 17 December 2026:
+    a pink shield and the dials of the Orange were always there, as if every power were used).
+    Those whose picture its size makes (a hole: scale 0 off) show nothing anyway."""
+    for item in entities:
+        components = item.get("components", {})
+        if "loadout.Ability" not in components or "transform2d.Disabled" not in components:
+            continue
+        sprite = components.get("sprite2d.Sprite")
+        light = components.get("light2d.Light")
+        drawn = (sprite is not None and sprite.get("alpha", 255) > 0 and
+                 "transform2d.Scale" not in components and
+                 max(sprite.get("width", 0), sprite.get("height", 0)) > 2)
+        lit = light is not None and light.get("radius", 0) > 0 and light.get("intensity", 1) > 0
+        if drawn or lit:
+            components["loadout.Ability"]["hide"] = True
+
+
 def write_scene(name, entities):
     smoothed(entities)
+    hidden_when_off(entities)
+    # After the tutorial, where the fragments are saved, so are the stocks.
+    if (name not in ("tutorial", "arrival") and not name.startswith("sandbox") and
+            any(item.get("name") == "fragments_saved" for item in entities)):
+        entities = entities + stocks_saved()
     entities = entities + scene_sounds(name, entities)
     if name in ("arrival", "tutorial", "space", "voyage", "observatory", "observatory_heart",
                 "observatory_far") or name in PLANET_SCENES:

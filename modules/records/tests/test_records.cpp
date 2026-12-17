@@ -168,3 +168,18 @@ TEST_CASE("records: with restore, a saved best is given back to the source; forg
     CHECK(record_of(app, record).best == 0);
     CHECK(!app.world().resource<ge::app::SaveData>()->has("best_height"));
 }
+
+TEST_CASE("records: with current, the value is saved as it is, and given back as it was") {
+    auto app = game();
+    app.world().resource<ge::app::SaveData>()->set("best_height", 4);
+    const Entity player = spawn_player(app, 9.0F);
+    const Entity record = spawn_record(app, 0);
+    app.world().get<records::Record>(record)->restore = true;
+    app.world().get<records::Record>(record)->current = true;
+    app.run_frames(1);
+    CHECK(app.world().get<ui::Bar>(player)->value == 4.0F); // given back, though lower
+    app.world().get<ui::Bar>(player)->value = 2.0F;
+    app.run_frames(1);
+    CHECK(record_of(app, record).best == 2);
+    CHECK(app.world().resource<ge::app::SaveData>()->get("best_height", -1) == 2);
+}

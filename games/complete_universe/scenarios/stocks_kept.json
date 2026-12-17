@@ -1,0 +1,15 @@
+// The stocks of the colours are saved as they are (records current): one spent goes down in the
+// save too. Here the green, given back at 40, is set to 25: the save follows it.
+{
+  "schema_version": 1,
+  "name": "stocks_kept",
+  "scene": "space",
+  "ticks": 40,
+  "save": { "stock_green": 40, "stock_red": 12 },
+  "inputs": [],
+  "expect": [
+    { "at": 5, "check": "green.reserve.Reserve.amount == 40" },
+    "red.reserve.Reserve.amount == 12",
+    "stock_red_saved.records.Record.best == 12",
+  ],
+}

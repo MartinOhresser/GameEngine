@@ -874,6 +874,9 @@ Grid generated(const Terrain& terrain, const transform2d::Position& at) {
     } else {
         generate_flat(terrain, grid);
     }
+    if (terrain.hard) {
+        std::ranges::replace(grid.solid, std::uint8_t{1}, sealed_cell);
+    }
     harden_bottom(terrain, grid);
     return grid;
 }

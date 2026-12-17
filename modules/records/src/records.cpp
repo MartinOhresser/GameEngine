@@ -58,7 +58,7 @@ void load(ecs::World& world, Record& record, const app::SaveData* save, std::str
     }
     record.best = static_cast<std::int32_t>(save->get(name, record.best));
     const std::optional<std::int32_t> held = read_source(world, record);
-    if (record.restore && save->has(name) && (!held || record.best > *held)) {
+    if (record.restore && save->has(name) && (!held || record.current || record.best > *held)) {
         write_source(world, record, record.best);
     }
 }
@@ -89,7 +89,7 @@ void track(ecs::World& world) {
             return;
         }
         record.last = *value;
-        if (*value > record.best) {
+        if (*value > record.best || (record.current && *value != record.best)) {
             record.best = *value;
             if (saved) {
                 save->set(name, record.best);

@@ -380,6 +380,8 @@ void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.asked = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "latched") {
             component.latched = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "hide") {
+            component.hide = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -429,6 +431,9 @@ std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world,
     }
     if (field == "latched") {
         return ::ge::app::Scalar{static_cast<bool>(component->latched)};
+    }
+    if (field == "hide") {
+        return ::ge::app::Scalar{static_cast<bool>(component->hide)};
     }
     return std::nullopt;
 }
@@ -492,15 +497,19 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->latched = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "hide") {
+        component->hide = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 13> component_4_fields{{{"item", "u32", "ability", false}, {"kind", "u32", "resource", false}, {"per_use", "f32", "", false}, {"per_second", "f32", "", false}, {"active", "bool", "", false}, {"uses", "u32", "", false}, {"refused", "u32", "", false}, {"stopped", "bool", "", false}, {"time", "f32", "", false}, {"with", "u32", "ability", false}, {"toggle", "bool", "", false}, {"asked", "bool", "", false}, {"latched", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 14> component_4_fields{{{"item", "u32", "ability", false}, {"kind", "u32", "resource", false}, {"per_use", "f32", "", false}, {"per_second", "f32", "", false}, {"active", "bool", "", false}, {"uses", "u32", "", false}, {"refused", "u32", "", false}, {"stopped", "bool", "", false}, {"time", "f32", "", false}, {"with", "u32", "ability", false}, {"toggle", "bool", "", false}, {"asked", "bool", "", false}, {"latched", "bool", "", false}, {"hide", "bool", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Kit", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Slot", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Combo", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Shortcut", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Ability", true, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
 
 constexpr std::array<std::string_view, 5> system_0_reads{"loadout.Kit", "loadout.Combo", "reserve.Reserve", "loadout.Shortcut", "ui.Wheel"};
-constexpr std::array<std::string_view, 7> system_0_writes{"loadout.Kit", "loadout.Slot", "loadout.Ability", "transform2d.Disabled", "reserve.Reserve", "loadout.Shortcut", "ui.Wheel"};
+constexpr std::array<std::string_view, 8> system_0_writes{"loadout.Kit", "loadout.Slot", "loadout.Ability", "transform2d.Disabled", "transform2d.Hidden", "reserve.Reserve", "loadout.Shortcut", "ui.Wheel"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"loadout.select", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 
 constexpr std::array<std::string_view, 3> depends{"transform2d", "reserve", "ui"};

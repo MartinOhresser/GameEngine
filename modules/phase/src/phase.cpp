@@ -165,6 +165,7 @@ void keep(ecs::World& world) {
             save->set(key, static_cast<std::int64_t>(*current));
         }
         keep.saved = save->has(key);
+        keep.stored = keep.saved ? static_cast<std::uint32_t>(save->get(key)) : 0U;
     });
 }
 

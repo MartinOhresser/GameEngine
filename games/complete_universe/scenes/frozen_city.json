@@ -242,7 +242,8 @@
           "surface": 0.0,
           "crumble": 0,
           "stick": true,
-          "smooth": 2
+          "smooth": 2,
+          "hard": true
         },
         "terrain2d.Look": {
           "layer": 0,
@@ -255,7 +256,12 @@
           "top_blue": 90,
           "lip": 6,
           "grain": 0.14,
-          "smooth": 2
+          "smooth": 2,
+          "veins": 0.8,
+          "vein_size": 70,
+          "vein_red": 235,
+          "vein_green": 240,
+          "vein_blue": 255
         }
       }
     },
@@ -2585,6 +2591,16 @@
           "field": "attractor2d.Attractor.radius",
           "per_unit": 0.004
         },
+        "terrain2d.Digger": {
+          "radius": 0,
+          "layers": [
+            "ground"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
+          ]
+        },
         "reserve.Gain": {
           "kind": "matter",
           "field": "terrain2d.Digger.last",
@@ -2797,6 +2813,16 @@
           "kind": "matter",
           "field": "attractor2d.Attractor.radius",
           "per_unit": 0.012
+        },
+        "terrain2d.Digger": {
+          "radius": 0,
+          "layers": [
+            "ground"
+          ],
+          "shields": [
+            "barrier",
+            "shield"
+          ]
         },
         "cellbody2d.Carver": {
           "layers": [
@@ -3409,7 +3435,8 @@
         "loadout.Ability": {
           "item": "orange",
           "kind": "orange",
-          "per_second": 1.5
+          "per_second": 1.5,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -10476,6 +10503,125 @@
           "scene": "turn_veins",
           "use_action": true,
           "action": "to_turn_veins"
+        }
+      }
+    },
+    {
+      "name": "stock_blue_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_blue",
+          "source": "blue",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_green_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_green",
+          "source": "green",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_red_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_red",
+          "source": "red",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_yellow_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_yellow",
+          "source": "yellow",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_orange_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_orange",
+          "source": "orange",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_violet_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_violet",
+          "source": "violet",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_pink_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_pink",
+          "source": "pink",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
         }
       }
     },

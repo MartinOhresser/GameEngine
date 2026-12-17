@@ -8422,7 +8422,8 @@
         "loadout.Ability": {
           "item": "orange",
           "kind": "orange",
-          "per_second": 1.5
+          "per_second": 1.5,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -8564,7 +8565,8 @@
           "item": "red_hole",
           "kind": "red",
           "per_use": 30,
-          "per_second": 8.0
+          "per_second": 8.0,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -9016,7 +9018,8 @@
           "item": "black_light",
           "kind": "yellow",
           "per_use": 0,
-          "per_second": 0.8
+          "per_second": 0.8,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -9225,7 +9228,8 @@
           "item": "rewind",
           "kind": "orange",
           "per_use": 0,
-          "per_second": 2.0
+          "per_second": 2.0,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -9513,7 +9517,8 @@
         },
         "transform2d.Disabled": {},
         "loadout.Ability": {
-          "item": "grapple"
+          "item": "grapple",
+          "hide": true
         },
         "attractor2d.Attractor": {
           "start_radius": 520,
@@ -9609,7 +9614,8 @@
           "item": "guard",
           "kind": "pink",
           "per_use": 0,
-          "per_second": 0.8
+          "per_second": 0.8,
+          "hide": true
         },
         "follow2d.Follow": {
           "target": "hero",

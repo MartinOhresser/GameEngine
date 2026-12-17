@@ -18,7 +18,7 @@
     },
     {
       "name": "Light",
-      "description": "A soft round light on the entity, offset_x and offset_y away from its Position (a lantern held above a head): brightest in the middle and fading to nothing at radius. red, green and blue (0 to 255) are its colour, intensity (0 to 1) how much it brightens. flicker (0 to 1) makes it waver like a flame, its intensity going down by up to that share, flicker_speed times a second; two lights never waver together.",
+      "description": "A soft round light on the entity, offset_x and offset_y away from its Position (a lantern held above a head): brightest in the middle and fading to nothing at radius. red, green and blue (0 to 255) are its colour, intensity (0 to 1) how much it brightens. A hidden entity (transform2d.Hidden) gives no light. flicker (0 to 1) makes it waver like a flame, its intensity going down by up to that share, flicker_speed times a second; two lights never waver together.",
       "replicable": true,
       "fields": [
         { "name": "radius", "type": "f32", "default": 150 },
@@ -38,7 +38,7 @@
       "name": "shine",
       "description": "Tells the renderer the ambient colour of the frame and adds every Light to its light map, where the entity is drawn.",
       "stage": "Update",
-      "reads": ["Ambient", "Light", "transform2d.Position"]
+      "reads": ["Ambient", "Light", "transform2d.Position", "transform2d.Hidden"]
     }
   ]
 }

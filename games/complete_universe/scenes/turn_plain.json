@@ -7209,7 +7209,8 @@
           "amount": 0,
           "max": 100,
           "drain": 0
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -7228,7 +7229,8 @@
           "amount": 0,
           "max": 100,
           "drain": 0
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -7247,7 +7249,8 @@
           "amount": 0,
           "max": 100,
           "drain": 0
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -7266,7 +7269,8 @@
           "amount": 0,
           "max": 100,
           "drain": 0
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -7285,7 +7289,8 @@
           "amount": 0,
           "max": 100,
           "drain": 0
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -11956,7 +11961,7 @@
           "action": "seek_black",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 327
+          "value": 332
         }
       }
     },
@@ -11967,7 +11972,7 @@
           "action": "seek_black",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 327
+          "value": 332
         }
       }
     },
@@ -11992,7 +11997,7 @@
           "action": "seek_white",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 328
+          "value": 333
         }
       }
     },
@@ -12003,7 +12008,7 @@
           "action": "seek_white",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 328
+          "value": 333
         }
       }
     },
@@ -12028,7 +12033,7 @@
           "action": "seek_blue",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 329
+          "value": 334
         }
       }
     },
@@ -12039,7 +12044,7 @@
           "action": "seek_blue",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 329
+          "value": 334
         }
       }
     },
@@ -12064,7 +12069,7 @@
           "action": "seek_green",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 330
+          "value": 335
         }
       }
     },
@@ -12075,7 +12080,7 @@
           "action": "seek_green",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 330
+          "value": 335
         }
       }
     },
@@ -12100,7 +12105,7 @@
           "action": "seek_red",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 331
+          "value": 336
         }
       }
     },
@@ -12111,7 +12116,7 @@
           "action": "seek_red",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 331
+          "value": 336
         }
       }
     },
@@ -12136,7 +12141,7 @@
           "action": "seek_yellow",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 332
+          "value": 337
         }
       }
     },
@@ -12147,7 +12152,7 @@
           "action": "seek_yellow",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 332
+          "value": 337
         }
       }
     },
@@ -12172,7 +12177,7 @@
           "action": "seek_orange",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 333
+          "value": 338
         }
       }
     },
@@ -12183,7 +12188,7 @@
           "action": "seek_orange",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 333
+          "value": 338
         }
       }
     },
@@ -12208,7 +12213,7 @@
           "action": "seek_violet",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 334
+          "value": 339
         }
       }
     },
@@ -12219,7 +12224,7 @@
           "action": "seek_violet",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 334
+          "value": 339
         }
       }
     },
@@ -12244,7 +12249,7 @@
           "action": "seek_pink",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 335
+          "value": 340
         }
       }
     },
@@ -12255,7 +12260,7 @@
           "action": "seek_pink",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 335
+          "value": 340
         }
       }
     },
@@ -12393,7 +12398,8 @@
         "loadout.Ability": {
           "item": "analysis",
           "kind": "blue",
-          "per_second": 0.3
+          "per_second": 0.3,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -13238,7 +13244,8 @@
         "loadout.Ability": {
           "item": "anti_green",
           "kind": "green",
-          "per_second": 0.6
+          "per_second": 0.6,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -13702,7 +13709,8 @@
         "loadout.Ability": {
           "item": "orange",
           "kind": "orange",
-          "per_second": 1.5
+          "per_second": 1.5,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -13816,7 +13824,8 @@
         "loadout.Ability": {
           "item": "pink",
           "kind": "pink",
-          "per_use": 5
+          "per_use": 5,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -13944,7 +13953,8 @@
           "item": "red_hole",
           "kind": "red",
           "per_use": 30,
-          "per_second": 8.0
+          "per_second": 8.0,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -14396,7 +14406,8 @@
           "item": "black_light",
           "kind": "yellow",
           "per_use": 0,
-          "per_second": 0.8
+          "per_second": 0.8,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -14605,7 +14616,8 @@
           "item": "rewind",
           "kind": "orange",
           "per_use": 0,
-          "per_second": 2.0
+          "per_second": 2.0,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -14893,7 +14905,8 @@
         },
         "transform2d.Disabled": {},
         "loadout.Ability": {
-          "item": "grapple"
+          "item": "grapple",
+          "hide": true
         },
         "attractor2d.Attractor": {
           "start_radius": 520,
@@ -14989,7 +15002,8 @@
           "item": "guard",
           "kind": "pink",
           "per_use": 0,
-          "per_second": 0.8
+          "per_second": 0.8,
+          "hide": true
         },
         "follow2d.Follow": {
           "target": "hero",
@@ -15916,6 +15930,125 @@
       }
     },
     {
+      "name": "stock_blue_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_blue",
+          "source": "blue",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_green_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_green",
+          "source": "green",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_red_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_red",
+          "source": "red",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_yellow_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_yellow",
+          "source": "yellow",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_orange_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_orange",
+          "source": "orange",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_violet_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_violet",
+          "source": "violet",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_pink_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_pink",
+          "source": "pink",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
       "name": "space_music",
       "components": {
         "tag.Tag": {
@@ -16256,6 +16389,61 @@
         "rules.OnAction": {
           "action": "to_title",
           "source": "green",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "red_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "red",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "yellow_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "yellow",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "orange_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "orange",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "violet_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "violet",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "pink_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "pink",
           "field": "scene_switch.Persistent.keep",
           "value": 0
         }
