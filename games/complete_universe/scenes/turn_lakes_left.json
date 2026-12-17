@@ -11637,6 +11637,81 @@
       }
     },
     {
+      "name": "tier_2_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "fragments",
+          "own": false,
+          "field": "rules.Number.value",
+          "min": 7,
+          "max": 1000000000.0,
+          "action": "tier_2_opens",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "tier_2_offered",
+      "components": {
+        "rules.OnAction": {
+          "action": "tier_2_opens",
+          "source": "kit",
+          "field": "loadout.Kit.offered",
+          "value": 56
+        }
+      }
+    },
+    {
+      "name": "tier_3_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "fragments",
+          "own": false,
+          "field": "rules.Number.value",
+          "min": 63,
+          "max": 1000000000.0,
+          "action": "tier_3_opens",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "tier_3_offered",
+      "components": {
+        "rules.OnAction": {
+          "action": "tier_3_opens",
+          "source": "kit",
+          "field": "loadout.Kit.offered",
+          "value": 248
+        }
+      }
+    },
+    {
+      "name": "tier_4_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "fragments",
+          "own": false,
+          "field": "rules.Number.value",
+          "min": 255,
+          "max": 1000000000.0,
+          "action": "tier_4_opens",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "tier_4_offered",
+      "components": {
+        "rules.OnAction": {
+          "action": "tier_4_opens",
+          "source": "kit",
+          "field": "loadout.Kit.offered",
+          "value": 504
+        }
+      }
+    },
+    {
       "name": "colours_open_watch",
       "components": {
         "rules.Watch": {

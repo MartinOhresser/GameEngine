@@ -4967,7 +4967,7 @@ def sandbox_green():
     """The test ground where the Green may be used (its fragment saved): rock_1 grows."""
     # (A tree past the stones: the anti-biomass eats it.)
     middle = {"plant2d.Plant": {"big_chance": 0, "small_chance": 0}}
-    return sandbox_scene() + fragments_holder() + colours_unlocked() + green_power() + [wind_entity(), {"name": "test_tree", "prefab": "tree_canopy",
+    return sandbox_scene() + fragments_holder() + colours_unlocked(offer=False) + green_power() + [wind_entity(), {"name": "test_tree", "prefab": "tree_canopy",
                                       "components": {
                                           "transform2d.Position": {"x": 680, "y": GROUND_Y - 50},
                                           **middle}}]
@@ -6319,25 +6319,43 @@ def asteroid_prefab(name, radius, crystals, seed=1):
         "parts": parts + crystal_parts(radius, crystals, seed + 7)}
 
 
-def blue_cloud_prefab():
+def blue_cloud_prefab(name="blue_cloud", kind="blue", tint=None, amount=BLUE_CLOUD_AMOUNT,
+                      size=420):
     """A cloud of blue matter in the void: he gathers it flying through (pickup), and it is
-    gone."""
-    return {"schema_version": 1, "name": "blue_cloud", "components": {
-        "sprite2d.Sprite": {"atlas": "clouds", "frame": 0, "width": 420, "height": 420,
+    gone. The same for the other colours found in the void (COLOUR_CLOUDS)."""
+    tint = tint or BLUE
+    made = {"schema_version": 1, "name": name, "components": {
+        "sprite2d.Sprite": {"atlas": "clouds", "frame": 0, "width": size, "height": size,
                             "layer": LAYERS["hero"] - 4, "unlit": True, "additive": True,
-                            "alpha": 170, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
+                            "alpha": 170, "red": tint[0], "green": tint[1], "blue": tint[2]},
         "transform2d.Rotation": {},
-        "light2d.Light": {"radius": 260, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2],
-                          "intensity": 0.45},
+        "light2d.Light": {"radius": round(size * 0.62), "red": tint[0], "green": tint[1],
+                          "blue": tint[2], "intensity": 0.45},
         # Drained little by little as he goes through it (Martin, 1 December 2026): it shrinks with
         # what is left.
-        "pickup.Pickup": {"kind": "blue", "value": BLUE_CLOUD_AMOUNT, "radius": 150,
+        "pickup.Pickup": {"kind": kind, "value": amount, "radius": round(size * 5 / 14),
                           "rate": BLUE_CLOUD_RATE},
         "transform2d.Scale": {"factor": 1},
         "bind.Bind": {"source": "pickup.Pickup.value", "target": "transform2d.Scale.factor",
-                      "low": 0, "high": BLUE_CLOUD_AMOUNT, "out_low": 0.1, "out_high": 1,
+                      "low": 0, "high": amount, "out_low": 0.1, "out_high": 1,
                       "power": 0.7},
         "scatter2d.Placed": {"room": 260}}}
+    if kind != "blue":
+        made["components"]["tag.Tag"] = {"tag": f"seek_{kind}"}
+    return made
+
+
+# The resources of the other colours that are found in the void (fiches, "Où la trouver"): the
+# photons of the Yellow and the chronocrystals of the Orange there only, the unstable matter of
+# the Red (remains of supernovae) and the exotic matter of the Violet (anomalies) rarer, as both
+# are found on the planets too (COLOUR_ORES). (name, kind, amount, weight in the field, size.)
+COLOUR_CLOUDS = [("photon_cloud", "yellow", 10, 3, 380), ("chrono_cloud", "orange", 12, 2, 300),
+                 ("unstable_cloud", "red", 12, 1, 320), ("exotic_cloud", "violet", 12, 1, 340)]
+
+
+def colour_cloud_prefabs():
+    return [blue_cloud_prefab(name, kind, POWER_COLOURS[kind], amount, size)
+            for name, kind, amount, _, size in COLOUR_CLOUDS]
 
 
 
@@ -6436,7 +6454,7 @@ PLANET_AIR_COLOUR = (196, 202, 214)  # the air of the planets, lit: their edge's
 
 
 SPACE_PREFABS = ([asteroid_prefab(name, radius, crystals) for name, radius, crystals, _ in
-                  ASTEROID_KINDS] + [blue_cloud_prefab()] +
+                  ASTEROID_KINDS] + [blue_cloud_prefab()] + colour_cloud_prefabs() +
                  [planet_far_prefab(*kind[:3]) for kind in PLANET_KINDS])
 PREFAB_LIST += SPACE_PREFABS
 
@@ -6476,6 +6494,10 @@ def space_field(first=True):
     made.append({"name": "field_blue_cloud", "components": {"scatter2d.Choice": {
         "scatter": SPACE_FIELD_TAG, "prefab": "blue_cloud", "weight": BLUE_CLOUD_WEIGHT,
         "room": 260, "field": "sprite2d.Sprite.frame", "low": 0, "high": 3}}})
+    for name, _, _, weight, _ in COLOUR_CLOUDS:
+        made.append({"name": f"field_{name}", "components": {"scatter2d.Choice": {
+            "scatter": SPACE_FIELD_TAG, "prefab": name, "weight": weight,
+            "room": 260, "field": "sprite2d.Sprite.frame", "low": 0, "high": 3}}})
     for name, _, _, weight in PLANET_KINDS:
         made.append({"name": f"field_{name}", "components": {"scatter2d.Choice": {
             "scatter": PLANET_FIELD_TAG, "prefab": name, "weight": weight,
@@ -7368,13 +7390,28 @@ def stocks_saved():
         "restore": True, "current": True, "forget": "new_game"}}) for kind in SAVED_STOCKS]
 
 
-def colours_unlocked():
+def colours_unlocked(offer=True):
     """His hands hold what his fragments give (the kit follows the fragments). Once he has more
-    than the Black and the White, the colours can be changed (Shift and a button, the wheel)."""
+    than the Black and the White, the colours can be changed (Shift and a button, the wheel).
+    Without offer (the test grounds of each power, whose saves give a power on its own), the
+    colours of the open tiers are not held grey."""
     follow = {"name": "kit_follows_fragments", "components": {"bind.Bind": {
         "source": "rules.Number.value", "from": FRAGMENTS_TAG, "target": "loadout.Kit.unlocked",
         "onto": "kit", "copy": True}}}
-    return [follow,
+    # The colours of an open tier are held before they are his, grey, without effect (D3): the
+    # Blue with one of them in the other hand finds its resource (fiches, "cycle d'un fragment").
+    # The tiers open in their order, so each sets all the colours open so far.
+    offered = []
+    tiers = (("green", "red", "yellow"), ("orange", "violet"), ("pink",)) if offer else ()
+    for tier, colours in enumerate(tiers):
+        opens = TIER_OPENS[colours[0]]
+        shown = power_bits(*[colour for colour in POWERS[3:9]
+                             if TIER_OPENS[colour] <= opens])
+        offered += [raw_watch(f"tier_{tier + 2}_watch", FRAGMENTS_TAG, "rules.Number.value",
+                              f"tier_{tier + 2}_opens", low=opens),
+                    on(f"tier_{tier + 2}_offered", f"tier_{tier + 2}_opens", "kit",
+                       "loadout.Kit.offered", shown)]
+    return [follow, *offered,
             raw_watch("colours_open_watch", FRAGMENTS_TAG, "rules.Number.value", "colours_open",
                       low=START_POWERS + 1),
             on("colours_change", "colours_open", "kit", "loadout.Kit.change",
@@ -7508,6 +7545,8 @@ WATCHER_FEAR = 320  # they keep this far from him
 WATCHER_ECHO = 12  # what one gives to the harvest
 WATCHER_SIZE = (44, 60)
 WATCHER_LIGHT = (176, 200, 255)
+RESONANCE_MOTES = 3  # the motes of resonance (the Pink) in the hall of an outpost
+RESONANCE_MOTE = 12  # what one holds
 
 
 def watcher_picture():
@@ -7651,6 +7690,26 @@ def outpost_prefab(index):
                                      "mask": []},
             "attractor2d.Absorbable": {"mass": 4},
             "reserve.Yield": {"kind": "blue", "amount": WATCHER_ECHO}}})
+    # The resonance of the Pink (fiche Rose: "autour des êtres conscients et des civilisations"):
+    # a few motes floating in the hall, gathered flying through them, as the clouds of space.
+    pink = POWER_COLOURS["pink"]
+    for number in range(RESONANCE_MOTES):
+        x = start + 60 + (number + 0.5) * (hall - 120) / RESONANCE_MOTES
+        parts.append(settled(round(x, 1), floor - 70 - 40 * (number % 2), {
+            "tag.Tag": {"tag": "seek_pink"},
+            "sprite2d.Sprite": {"atlas": "clouds", "frame": number % 4, "width": 150,
+                                "height": 150, "layer": LAYERS["hero"] - 2, "unlit": True,
+                                "additive": True, "alpha": 190, "red": pink[0],
+                                "green": pink[1], "blue": pink[2]},
+            "light2d.Light": {"radius": 140, "red": pink[0], "green": pink[1],
+                              "blue": pink[2], "intensity": 0.5, "flicker": 0.15,
+                              "flicker_speed": 0.8},
+            "pickup.Pickup": {"kind": "pink", "value": RESONANCE_MOTE, "radius": 60,
+                              "rate": BLUE_CLOUD_RATE},
+            "transform2d.Scale": {"factor": 1},
+            "bind.Bind": {"source": "pickup.Pickup.value", "target": "transform2d.Scale.factor",
+                          "low": 0, "high": RESONANCE_MOTE, "out_low": 0.1, "out_high": 1,
+                          "power": 0.7}}))
     return {"schema_version": 1, "name": f"outpost_{index}", "components": {
         "sprite2d.Sprite": {"atlas": "prop_ruin", "width": 150, "height": 190,
                             "layer": LAYERS["ground"] - 2, "pivot_y": 1.0, "red": 150,
@@ -8232,7 +8291,7 @@ def red_power():
 def sandbox_red():
     """The test ground of the Red (its fragment saved): stones, a wall of rock and a heap of
     unstable matter ahead of him."""
-    return sandbox_scene() + fragments_holder() + colours_unlocked() + red_power() + fusions() + [
+    return sandbox_scene() + fragments_holder() + colours_unlocked(offer=False) + red_power() + fusions() + [
         unstable_entity("unstable_1", 900, GROUND_Y - 11),
         unstable_entity("unstable_2", 960, GROUND_Y - 11),
         unstable_entity("unstable_3", 1020, GROUND_Y - 11),
@@ -8353,7 +8412,7 @@ def mechanism_picture():
 def sandbox_yellow():
     """The test ground of the Yellow (its fragment saved), in the dark: an ancient mechanism
     ahead of him wakes when his light comes near."""
-    made = sandbox_scene() + fragments_holder() + colours_unlocked() + yellow_power() + fusions() + [
+    made = sandbox_scene() + fragments_holder() + colours_unlocked(offer=False) + yellow_power() + fusions() + [
         mechanism("test_mechanism", 760, GROUND_Y - 120, "test_mechanism_wakes")]
     made += mechanism_wakes("test_mechanism", "test_mechanism_wakes")
     for one in made:  # (the dark: what only the Yellow lights)
@@ -8502,7 +8561,7 @@ def old_wall_picture():
 
 def sandbox_orange():
     """The test ground of the Orange (its fragment saved): an old wall stands in his way."""
-    return sandbox_scene() + fragments_holder() + colours_unlocked() + orange_power() + fusions() + [
+    return sandbox_scene() + fragments_holder() + colours_unlocked(offer=False) + orange_power() + fusions() + [
         old_wall("test_wall", 700, GROUND_Y - 110)]
 
 
@@ -8575,7 +8634,7 @@ def two_planes(first, other):
 def sandbox_violet():
     """The test ground of the Violet (its fragment saved): two planes; in the first, a high wall
     of rock bars his way; in the other there is none."""
-    made = sandbox_scene() + fragments_holder() + colours_unlocked() + violet_power() + \
+    made = sandbox_scene() + fragments_holder() + colours_unlocked(offer=False) + violet_power() + \
         violet_fusions()
     for one in made:
         if one.get("name") == "ground":
@@ -8644,7 +8703,7 @@ def sandbox_pink():
         "collision2d.Collider": {"width": 30, "height": 30, "layer": ["rock"], "mask": []}})
     deposits = [deposit_entity(f"deposit_{colour}", 1400 + 160 * index, GROUND_Y - 14, colour)
                 for index, colour in enumerate(("red", "yellow", "orange", "violet", "pink"))]
-    return sandbox_scene() + fragments_holder() + colours_unlocked() + pink_power() + \
+    return sandbox_scene() + fragments_holder() + colours_unlocked(offer=False) + pink_power() + \
         blue_power() + fusions() + [anchor_stone] + deposits
 
 
@@ -9846,16 +9905,13 @@ def world_seed_door():
             "collision2d.Collider": {"width": 0, "height": 0, "layer": ["structure"],
                                      "mask": ["hero"]},
             "collision2d.Contacts": {}}),
-        bind("world_seed_shows", "green", "reserve.Reserve.gained", "sprite2d.Sprite.alpha",
-             GREEN_CALL - 1, GREEN_CALL, 0, 220, 1, onto="world_seed"),
-        bind("world_seed_shines", "green", "reserve.Reserve.gained", "light2d.Light.radius",
-             GREEN_CALL - 1, GREEN_CALL, 0, 1400, 1, onto="world_seed"),
-        bind("world_seed_opens", "green", "reserve.Reserve.gained",
-             "collision2d.Collider.width", GREEN_CALL - 1, GREEN_CALL, 0, 500, 1,
-             onto="world_seed"),
-        bind("world_seed_opens_tall", "green", "reserve.Reserve.gained",
-             "collision2d.Collider.height", GREEN_CALL - 1, GREEN_CALL, 0, 500, 1,
-             onto="world_seed"),
+        *door_call("world_seed", "green", GREEN_CALL, TIER_OPENS["green"]),
+        *[bind(f"world_seed_{name}", "world_seed_call", "rules.Number.value", target, 0, 1, 0,
+               out, 1, onto="world_seed")
+          for name, target, out in (("shows", "sprite2d.Sprite.alpha", 220),
+                                    ("shines", "light2d.Light.radius", 1400),
+                                    ("opens", "collision2d.Collider.width", 500),
+                                    ("opens_tall", "collision2d.Collider.height", 500))],
         raw_watch("world_seed_near_watch", "world_seed", "collision2d.Contacts.count",
                   "world_seed_nears", low=1, once=True),
         entity("to_world_seed", 0, 0, {"tag.Tag": {"tag": "to_world_seed"},
@@ -9864,8 +9920,7 @@ def world_seed_door():
             "delay": LEAVE_TICKS * 2}}),
         *leaving_cover("to_world_seed", (210, 255, 220)),
         # (A test: F11 makes it call him, as if he had gathered its biomass.)
-        on("dev_green_calls", "dev_colours", "green", "reserve.Reserve.gained", GREEN_CALL,
-           add=True),
+        on("dev_green_calls", "dev_colours", "green", "reserve.Reserve.amount", GREEN_CALL),
     ]
 
 
@@ -10214,9 +10269,9 @@ def structure_door(code, colour, at, size=900):
                               ("collision2d.Collider.width", 500, door),
                               ("collision2d.Collider.height", 500, door),
                               ("sprite2d.Sprite.alpha", 255, f"{door}_gem")):
-        made.append(bind(f"{onto}_{target.split('.')[-1]}_calls", colour,
-                         "reserve.Reserve.gained", target, STRUCTURE_CALL - 1, STRUCTURE_CALL,
-                         0, out, 1, onto=onto))
+        made.append(bind(f"{onto}_{target.split('.')[-1]}_calls", f"{code}_call",
+                         "rules.Number.value", target, 0, 1, 0, out, 1, onto=onto))
+    made += door_call(code, colour, STRUCTURE_CALL, TIER_OPENS[colour])
     made += [
         raw_watch(f"{door}_near_watch", door, "collision2d.Contacts.count", nears, low=1,
                   once=True),
@@ -10224,9 +10279,42 @@ def structure_door(code, colour, at, size=900):
             "scene": STRUCTURE_SCENES[code], "use_action": True, "action": nears,
             "delay": LEAVE_TICKS * 2}}),
         *leaving_cover(f"to_{code}", tuple(min(255, c + 120) for c in tint)),
-        on(f"dev_{code}_calls", "dev_colours", colour, "reserve.Reserve.gained", STRUCTURE_CALL,
-           add=True)]
+        on(f"dev_{code}_calls", "dev_colours", colour, "reserve.Reserve.amount", STRUCTURE_CALL)]
     return made
+
+
+# The tiers (fiches, "Ordre semi-libre"): the Green, the Red and the Yellow once the Blue is his;
+# the Orange and the Violet once those three are; the Pink once those two are. Each a set of
+# fragments; got in that order, the number of the fragments reaches it only once all are his.
+TIER_OPENS = {"green": power_bits("black", "white", "blue"),
+              "red": power_bits("black", "white", "blue"),
+              "yellow": power_bits("black", "white", "blue")}
+TIER_OPENS["orange"] = TIER_OPENS["violet"] = power_bits(*POWERS[:6])
+TIER_OPENS["pink"] = power_bits(*POWERS[:8])
+
+
+def door_call(code, colour, call, opens):
+    """Whether the door of a structure calls him ({code}_call, 0 or 1): what he holds of its
+    colour has reached call (the reserve, not what was ever gathered: kept by the save), its tier
+    is open (the fragments reach opens), and its fragment is not his yet (else coming in again
+    would play it again). Three binds in a row: each sets how far the next one goes."""
+    gathered, called = f"{code}_gathered", f"{code}_call"
+    return [
+        entity(gathered, 0, 0, {"tag.Tag": {"tag": gathered}, "rules.Number": {"value": 0},
+                                "bind.Bind": {"source": "reserve.Reserve.amount",
+                                              "from": colour, "target": "rules.Number.value",
+                                              "low": call - 1, "high": call, "out_low": 0,
+                                              "out_high": 0}}),
+        bind(f"{code}_tier_open", FRAGMENTS_TAG, "rules.Number.value", "bind.Bind.out_high",
+             opens - 1, opens, 0, 1, 1, onto=gathered),
+        entity(called, 0, 0, {"tag.Tag": {"tag": called}, "rules.Number": {"value": 0},
+                              "bind.Bind": {"source": "rules.Number.value", "from": gathered,
+                                            "target": "rules.Number.value", "low": 0,
+                                            "high": 1, "out_low": 0, "out_high": 1}}),
+        {"name": f"{code}_owned", "components": {"bind.Bind": {
+            "source": "rules.Number.value", "from": FRAGMENTS_TAG,
+            "target": "bind.Bind.out_high", "onto": called, "mask": power_bits(colour),
+            "low": 0, "high": 1, "out_low": 1, "out_high": 0}}}]
 
 
 STRUCTURE_CALL = 100  # what is gathered of a colour that opens its structure
@@ -11185,7 +11273,7 @@ ATLASES += sorted(NEW_ART)
 ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "beam",
                                                      "tree_tall", "watcher", "fresco", "sentinel"]
 # The Blue, its Observatory and its fragment.
-ACTIONS += ["colours_open", "seek_black", "seek_white", "seek_blue", "seek_green", "perceives",
+ACTIONS += ["colours_open", "tier_2_opens", "tier_3_opens", "tier_4_opens", "seek_black", "seek_white", "seek_blue", "seek_green", "perceives",
             "shards_found", "fragment_taken", "blue_owned", "observatory_nears",
             "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours", "panorama_on", "panorama_off", "analysis_ping", "dev_world_seed", "world_seed_nears", "green_taken", "green_owned", "ws_falls_back_0", "ws_falls_back_1", "test_mechanism_wakes", "violet_crosses"]
 TAGS += ["blue_sense", "blue_needle", "blue_needle_light", *[f"chest_{colour}" for colour in POWERS[2:9]], *SEEK_TAGS,
@@ -11194,7 +11282,7 @@ TAGS += ["blue_sense", "blue_needle", "blue_needle_light", *[f"chest_{colour}" f
          "fragment_blue", "blue_name", "blue_line", "fall_dark",
          *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
          "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field",
-         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow", "green_growth_body", "bridge_0", "bridge_1", "ws_fall_dark", "ws_fall_0", "ws_fall_1", "ws_heart", "fragment_green", "ws_flash", "green_name", "green_line", "green_source", "green_source_bubble", "green_source_wide", "green_source_tall", "green_source_worth", "anti_green", "red", "red_aim", "red_beam", "red_tip", "yellow", "yellow_halo", "yellow_reach", "test_mechanism", "orange", "orange_time", "test_wall", "violet", "violet_shift", "plane", "violet_flash", "other_plane", "pink", "pink_linker", "pink_bond", "world_seed_name", "world_seed_hint", "world_seed", "to_world_seed", "ws_dark_out", "voyage_dark_in"]
+         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow", "green_growth_body", "bridge_0", "bridge_1", "ws_fall_dark", "ws_fall_0", "ws_fall_1", "ws_heart", "fragment_green", "ws_flash", "green_name", "green_line", "green_source", "green_source_bubble", "green_source_wide", "green_source_tall", "green_source_worth", "anti_green", "red", "red_aim", "red_beam", "red_tip", "yellow", "yellow_halo", "yellow_reach", "test_mechanism", "orange", "orange_time", "test_wall", "violet", "violet_shift", "plane", "violet_flash", "other_plane", "pink", "pink_linker", "pink_bond", "world_seed_name", "world_seed_hint", "world_seed", "world_seed_gathered", "world_seed_call", "to_world_seed", "ws_dark_out", "voyage_dark_in"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -11212,7 +11300,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_continues_space",
              "stocks_kept", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "structures_tier3", "structures_last", "blue_seeks_red_ore",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -11580,26 +11668,45 @@ def buried_prefabs():
     for name in ("collision2d.Body", "collision2d.Blocked", "gravity2d.Gravity",
                  "transform2d.Velocity"):
         fossil["components"].pop(name, None)  # in the rock, it stays (dug out: harvested)
-    blue = entity("blue_ore", 0, 0, {
+    ores = [glowing_ore("blue_ore", "blue", BLUE, BLUE_CRYSTAL_AMOUNT, (150, 200, 255))] + [
+        glowing_ore(name, kind, POWER_COLOURS[kind], amount)
+        for name, kind, amount, _ in COLOUR_ORES]
+    return [buried_settled(lying_prefab("ore_buried", matter, None)),
+            buried_settled(lying_prefab("crystal_buried", carbon, None)),
+            buried_settled(lying_prefab("fossil_buried", fossil, None), cling=False)] + [
+        buried_settled(lying_prefab(ore["name"], ore, None)) for ore in ores]
+
+
+# The ores of the other colours in the ground of the planets (fiches, "Où la trouver"): the
+# unstable matter of the Red in the volcanoes, the exotic matter of the Violet in the rifts of the
+# caverns and of the mines. (name, kind, amount of one, the biomes that have it and its weight.)
+COLOUR_ORES = [("unstable_ore", "red", 8, {"volcanic": 1.4}),
+               ("exotic_ore", "violet", 8, {"caverns": 0.8, "mines": 0.8})]
+
+
+def glowing_ore(name, kind, tint, amount, spark=None):
+    """An ore of a colour in the ground: a crystal of its colour, glowing, sparkling; the harvest
+    or a black hole takes it (the Blue with that colour finds it)."""
+    spark = spark or tuple(min(255, round(c * 0.6 + 110)) for c in tint)
+    made = entity(name, 0, 0, {
         "sprite2d.Sprite": {"atlas": "crystal", "width": BLUE_ORE_SIZE,
                             "height": BLUE_ORE_SIZE, "layer": LAYERS["hero"] - 3,
-                            "unlit": True, "red": BLUE[0], "green": BLUE[1],
-                            "blue": BLUE[2]},
+                            "unlit": True, "red": tint[0], "green": tint[1],
+                            "blue": tint[2]},
         "collision2d.Collider": {"width": 26, "height": 26, "layer": ["rock"], "mask": []},
         "attractor2d.Absorbable": {"mass": 10},
-        "reserve.Yield": {"kind": "blue", "amount": BLUE_CRYSTAL_AMOUNT},
-        "light2d.Light": {"radius": 150, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2],
+        "reserve.Yield": {"kind": kind, "amount": amount},
+        "light2d.Light": {"radius": 150, "red": tint[0], "green": tint[1], "blue": tint[2],
                           "intensity": 0.8, "flicker": 0.2, "flicker_speed": 1.4},
         "particles2d.Emitter": {"rate": 3, "lifetime": 1.4, "lifetime_spread": 0.4,
                                 "speed": 14, "speed_spread": 8, "spread": 360, "size": 4,
-                                "end_size": 1, "red": 150, "green": 200, "blue": 255,
-                                "alpha": 230, "fade": True, "additive": True, "unlit": True,
-                                "layer": LAYERS["hero"] - 2, "area_width": 30,
+                                "end_size": 1, "red": spark[0], "green": spark[1],
+                                "blue": spark[2], "alpha": 230, "fade": True, "additive": True,
+                                "unlit": True, "layer": LAYERS["hero"] - 2, "area_width": 30,
                                 "area_height": 30, "max": 8}})
-    return [buried_settled(lying_prefab("ore_buried", matter, None)),
-            buried_settled(lying_prefab("crystal_buried", carbon, None)),
-            buried_settled(lying_prefab("fossil_buried", fossil, None), cling=False),
-            buried_settled(lying_prefab("blue_ore", blue, None))]
+    if kind != "blue":
+        made["components"]["tag.Tag"] = {"tag": f"seek_{kind}"}
+    return made
 
 
 PLANET_PREFABS = ([cave_prefab(1), cave_prefab(-1)] +
@@ -11701,6 +11808,9 @@ def planet_ground(biome):
     if BIOMES[biome].get("rare"):
         # The blue ore (D41, D42): plenty, here only.
         buried_kinds.append(("buried_blue", "blue_ore", 1.4, DEEP_LOW, DEEP_HIGH))
+    # The ores of the other colours, in their biomes (COLOUR_ORES).
+    buried_kinds += [(f"buried_{kind}", name, biomes[biome], DEEP_LOW, DEEP_HIGH)
+                     for name, kind, _, biomes in COLOUR_ORES if biome in biomes]
     made += [choice(name, BURIED_FIELD, prefab, weight, room=20,
                     field="terrain2d.Settle.offset_y", low=low, high=high)
              for name, prefab, weight, low, high in buried_kinds]

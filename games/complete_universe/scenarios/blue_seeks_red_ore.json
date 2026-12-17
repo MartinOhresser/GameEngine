@@ -1,0 +1,32 @@
+// The Blue his, not the Red: the colours of tier 2 are held anyway, without effect (D3), and the
+// Blue with the Red in the other hand finds the unstable ore in the ground of a volcanic biome
+// (fiches, "cycle d'un fragment").
+{
+  "schema_version": 1,
+  "name": "blue_seeks_red_ore",
+  "scene": "planet_volcanic",
+  "ticks": 400,
+  "save": { "fragments": 7, "stock_blue": 50 },
+  "inputs": [
+    { "tick": 250, "action": "change", "value": 1 },
+    { "tick": 252, "action": "hand_left", "value": 1 },
+    { "tick": 253, "action": "hand_left", "value": 0 },
+    { "tick": 255, "action": "hand_left", "value": 1 },
+    { "tick": 256, "action": "hand_left", "value": 0 },
+    { "tick": 258, "action": "hand_left", "value": 1 },
+    { "tick": 259, "action": "hand_left", "value": 0 },
+    { "tick": 261, "action": "hand_right", "value": 1 },
+    { "tick": 262, "action": "hand_right", "value": 0 },
+    { "tick": 267, "action": "change", "value": 0 },
+    { "tick": 280, "action": "hand_right", "value": 1 },
+    { "tick": 282, "action": "hand_right", "value": 0 },
+  ],
+  "expect": [
+    { "at": 240, "check": "kit.loadout.Kit.offered == 56" },
+    { "at": 275, "check": "hand_left.loadout.Slot.item == 4" },
+    { "at": 275, "check": "hand_right.loadout.Slot.item == 2" },
+    { "at": 380, "check": "blue_sense.loadout.Ability.active == true" },
+    { "at": 380, "check": "blue_sense.loadout.Ability.with == 4" },
+    { "at": 380, "check": "blue_needle.follow2d.Follow.distance > 0" },
+  ],
+}
