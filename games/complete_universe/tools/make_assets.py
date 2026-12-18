@@ -8774,10 +8774,11 @@ def violet_power():
            add=True)]
 
 
-def two_planes(first, other):
+def two_planes(first, other, shown="plane", joins=None):
     """Two grounds in one place, the planes of a planet (fiche Violet): first is the plane he is
     in, other the ghost of the other one; as the plane changes they swap their layers (what
-    stops him), their looks and their depth."""
+    stops him), their looks and their depth. Their looks follow shown (the plane, or a number
+    eased towards it); with joins (an action), both take the looks of his plane then."""
     made = []
     for name, start, end in ((first, "ground", "ghost"), (other, "ghost", "ground")):
         made.append({"name": f"{name}_is", "components": {"bind.Bind": {
@@ -8788,13 +8789,21 @@ def two_planes(first, other):
         depths = ((LAYERS["ground"], LAYERS["near"] + 10) if start == "ground"
                   else (LAYERS["near"] + 10, LAYERS["ground"]))
         made.append({"name": f"{name}_depth", "components": {"bind.Bind": {
-            "source": "rules.Number.value", "from": "plane", "target": "terrain2d.Look.layer",
+            "source": "rules.Number.value", "from": shown, "target": "terrain2d.Look.layer",
             "onto": name, "low": 0, "high": 1, "out_low": depths[0], "out_high": depths[1]}}})
         for field in ("red", "green", "blue", "top_red", "top_green", "top_blue"):
             made.append({"name": f"{name}_{field}", "components": {"bind.Bind": {
-                "source": "rules.Number.value", "from": "plane",
+                "source": "rules.Number.value", "from": shown,
                 "target": f"terrain2d.Look.{field}", "onto": name, "low": 0, "high": 1,
                 "out_low": looks[0][field], "out_high": looks[1][field]}}})
+            if joins:
+                made[-1]["components"]["tag.Tag"] = {"tag": f"{name}_{field}"}
+                for bound, value in (("out_low", looks[0][field]),
+                                     ("out_high", looks[1][field])):
+                    made.append(track(f"{name}_{field}_{bound}_joins", f"{name}_{field}",
+                                      f"bind.Bind.{bound}",
+                                      [(0, value), (150, PLANE_LOOK[field])], start=joins,
+                                      let_go=True))
     return made
 
 
@@ -12794,25 +12803,233 @@ CITY_ACTIONS = [f"city_stone_{index}_set" for index in range(len(CITY_BRIDGE))] 
 
 
 # --- The Impossible Object (fiche Violet): rooms in two planes ------------------------------
-IMPOSSIBLE_W, IMPOSSIBLE_H = 5800, 2400
+# (Martin, 17 December 2026: the fusions shown and needed, the powers of before at times.) Four
+# rooms, as the fiche has them: the two planes (the Violet alone), the transfer (a portal, White
+# and Violet together, takes a block from one plane to the other), the wanderers (drawn through a
+# portal into the other plane, left there by breaking it: Black and Violet), the end (the planes
+# join). Things too are in one plane or the other (plane_thing): seen through, violet and dim,
+# in the other; only a portal takes them across.
+IMPOSSIBLE_W, IMPOSSIBLE_H = 8800, 2400
 IMPOSSIBLE_FLOOR = 1300
 IMPOSSIBLE_ENTRY = (420, 300)
-IMPOSSIBLE_ROOMS = [(300, 0, 260, 1300), (200, 950, 5400, 350)]
+IMPOSSIBLE_ROOMS = [(300, 0, 260, 1300),      # the shaft he falls in by
+                    (200, 950, 2950, 350),    # the threshold of the two planes
+                    (3150, 450, 2150, 850),   # the hall of the transfer
+                    (5300, 900, 2450, 400),   # the corridor of the wanderers
+                    (7750, 650, 850, 650)]    # the heart
+IMPOSSIBLE_PIT = (4380, 280, 140)  # x, width, depth: in the first plane only, the plate in it
 # What only one plane has: (x, y, width, height, fill, plane: 0 the first, 1 the other).
-IMPOSSIBLE_PARTS = [(1500, 950, 120, 350, True, 0),     # a wall in the first
-                    (2600, 950, 120, 350, True, 1),     # a wall in the other
-                    (3400, 1300, 520, 1100, False, 0),  # a chasm in the first
-                    (4500, 950, 120, 350, True, 1)]     # a wall in the other
-IMPOSSIBLE_HEART = (5250, IMPOSSIBLE_FLOOR - 140)
-IMPOSSIBLE_FALLS = [(3660, 2300, 520, 160, (3300, IMPOSSIBLE_FLOOR - HERO_H / 2 - 2))]
+IMPOSSIBLE_PARTS = [(1300, 950, 120, 350, True, 0),     # a wall in the first
+                    (1900, 950, 120, 350, True, 1),     # a wall in the other
+                    (2350, 1300, 520, 1100, False, 0),  # a chasm in the first
+                    (IMPOSSIBLE_PIT[0], IMPOSSIBLE_FLOOR, IMPOSSIBLE_PIT[1],
+                     IMPOSSIBLE_PIT[2], False, 0),       # the pit of the plate, in the first
+                    (6050, 900, 120, 400, True, 1)]     # the corridor walled in the other
+IMPOSSIBLE_HEART = (8250, IMPOSSIBLE_FLOOR - 140)
+IMPOSSIBLE_FALLS = [(2610, 2300, 520, 160, (2200, IMPOSSIBLE_FLOOR - HERO_H / 2 - 2))]
+IMPOSSIBLE_BLOCK = (3750, 100)     # the block, x and side: in the other plane, on the floor
+IMPOSSIBLE_GATE = (5150, 400)      # the gate, x and height: in both planes
+IMPOSSIBLE_WANDERERS = [(6450, 1150, 3.1), (6750, 1070, 3.7), (7050, 1160, 4.3)]  # x, y, sway
+IMPOSSIBLE_WAKE = 5450             # they come once he is this far
+WANDER_REACH = 210                 # how far they push him back
+GHOST_TINT = (175, 130, 255)       # what is in the other plane, seen through
+
+
+def tumbling_blocks_picture():
+    """The walls of the Impossible Object: cubes seen from above that are also seen from below
+    (tumbling blocks), dark violet stone, their edges a thin violet light, a few faces aglow.
+    It repeats side by side and one above the other."""
+    side = 48
+    w_cell = side * math.sqrt(3)
+    width, height = int(round(w_cell * 6)), side * 3 * 4
+    scale = 2
+    picture = Image.new("RGB", (width * scale, height * scale), (0, 0, 0))
+    draw = ImageDraw.Draw(picture)
+    glow = Image.new("L", picture.size, 0)
+    glow_draw = ImageDraw.Draw(glow)
+    rng = np.random.default_rng(777)
+    rows = int(height / (1.5 * side)) + 3
+    columns = 9
+    for row in range(-1, rows):
+        for column in range(-2, columns):
+            cx = (column * w_cell + (row % 2) * w_cell / 2) * scale
+            cy = row * 1.5 * side * scale
+            s, hw = side * scale, w_cell * scale / 2
+            top = [(cx, cy - s), (cx + hw, cy - s / 2), (cx, cy), (cx - hw, cy - s / 2)]
+            left = [(cx - hw, cy - s / 2), (cx, cy), (cx, cy + s), (cx - hw, cy + s / 2)]
+            right = [(cx, cy), (cx + hw, cy - s / 2), (cx + hw, cy + s / 2), (cx, cy + s)]
+            shade = rng.uniform(0.85, 1.15)
+            for face, colour in ((top, (52, 34, 76)), (left, (32, 20, 50)),
+                                 (right, (20, 13, 34))):
+                draw.polygon(face, fill=tuple(int(c * shade) for c in colour))
+                draw.line(face + [face[0]], fill=(96, 64, 150), width=2)
+                glow_draw.line(face + [face[0]], fill=110, width=3)
+            if rng.uniform() < 0.07:
+                glow_draw.polygon(top if rng.uniform() < 0.5 else left, fill=90)
+    rgb = np.asarray(picture, dtype=np.float64)
+    light = blur(np.asarray(glow, dtype=np.float64) / 255.0, 6 * scale)
+    grain = noise(width * scale, height * scale, 4040, ((64, 1.0), (16, 0.5), (4, 0.3)))
+    rgb = rgb * (0.8 + 0.4 * grain[..., None]) + light[..., None] * np.array([120, 70, 210])
+    return shrink(np.clip(rgb, 0, 255), np.ones((height * scale, width * scale)), width, height)
+
+
+def impossible_block_picture():
+    """The block of the transfer: a cube of violet crystal and stone, its three faces seen at
+    once, a rune of two diamonds on its top, its edges glowing."""
+    n = 256
+    picture = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(picture)
+    cx, cy, s = n / 2, n / 2 + 6, n * 0.46
+    hw = s * math.sqrt(3) / 2
+    top = [(cx, cy - s), (cx + hw, cy - s / 2), (cx, cy), (cx - hw, cy - s / 2)]
+    left = [(cx - hw, cy - s / 2), (cx, cy), (cx, cy + s), (cx - hw, cy + s / 2)]
+    right = [(cx, cy), (cx + hw, cy - s / 2), (cx + hw, cy + s / 2), (cx, cy + s)]
+    for face, colour in ((top, (150, 110, 215)), (left, (96, 62, 150)),
+                         (right, (62, 38, 104))):
+        draw.polygon(face, fill=colour + (255,))
+    for face in (top, left, right):
+        draw.line(face + [face[0]], fill=(225, 200, 255, 255), width=5)
+    rune = [(cx, cy - s * 0.82), (cx + hw * 0.34, cy - s * 0.5), (cx, cy - s * 0.18),
+            (cx - hw * 0.34, cy - s * 0.5)]
+    draw.polygon(rune, outline=(245, 230, 255, 255), width=4)
+    small = [(x + (x - cx) * -0.45, y + (y - (cy - s * 0.5)) * -0.45) for x, y in rune]
+    draw.polygon(small, outline=(245, 230, 255, 255), width=3)
+    rgba = np.asarray(picture, dtype=np.float64)
+    grain = noise(n, n, 5151, ((32, 1.0), (8, 0.5)))
+    rgb = rgba[..., :3] * (0.82 + 0.3 * grain[..., None])
+    return shrink(rgb, rgba[..., 3] / 255.0, 128, 128)
+
+
+def impossible_plate_picture():
+    """The plate at the bottom of the pit: a slab of dark stone, two diamonds cut in it; the
+    second frame lit, the cuts glowing violet, as something lies on it."""
+    w, h = 220, 48
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    slab = ((np.abs(x - w / 2) < w / 2 - 4) & (y > 10)).astype(np.float64)
+    cuts = np.zeros((h, w))
+    for middle in (w * 0.33, w * 0.67):
+        d = np.abs(x - middle) / 30 + np.abs(y - 28) / 12
+        cuts = np.maximum(cuts, np.exp(-((d - 1) / 0.12) ** 2))
+    grain = noise(w, h, 6262, ((16, 1.0), (4, 0.5)))
+    shade = 0.6 + 0.4 * (1 - y / h) + 0.2 * grain
+    frames = []
+    for lit in (0, 1):
+        rgb = np.dstack([60 * shade + (40 + 200 * lit) * cuts, 48 * shade + (30 + 140 * lit) * cuts,
+                         70 * shade + (60 + 195 * lit) * cuts])
+        frames.append(to_image(np.clip(rgb, 0, 255), slab))
+    return sheet_of(frames, 2, w, h)
+
+
+def wanderer_picture():
+    """A wanderer between the planes: two diamonds of pale light that turn through one another
+    (the motif of the Violet), a bright core, two pale eyes. Four frames as they turn."""
+    w, h = 128, 160
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    nx, ny = (x - w / 2) / (w / 2), (y - h / 2) / (h / 2)
+    frames = []
+    for step in range(4):
+        turn = step * math.pi / 8
+        shapes = np.zeros((h, w))
+        for sign in (1, -1):
+            a = sign * turn
+            rx = nx * math.cos(a) - ny * math.sin(a)
+            ry = nx * math.sin(a) + ny * math.cos(a)
+            d = np.abs(rx) / 0.62 + np.abs(ry) / 0.88
+            shapes = np.maximum(shapes, np.exp(-((d - 1) / 0.07) ** 2))
+            shapes = np.maximum(shapes, 0.35 * np.clip(1 - d, 0, 1))
+        core = np.exp(-(nx ** 2 + ny ** 2) / 0.05)
+        eyes = np.exp(-(((np.abs(nx) - 0.13) / 0.05) ** 2 + ((ny + 0.12) / 0.035) ** 2))
+        alpha = np.clip(shapes + core * 0.9, 0, 1) * (1 - eyes * 0.0)
+        rgb = np.dstack([190 + 60 * core, 160 + 80 * core, 255 + 0 * core])
+        rgb = rgb * (1 - eyes[..., None]) + np.array([20, 10, 40]) * eyes[..., None]
+        frames.append(to_image(np.clip(rgb, 0, 255), np.clip(alpha + eyes, 0, 1)))
+    return sheet_of(frames, 4, w, h)
+
+
+def linked_diamonds_picture():
+    """The motif of the Violet, great, behind the rooms: two diamonds of light linked one in the
+    other, each passing over and under the other in turn."""
+    n = 512
+    y, x = np.mgrid[0:n, 0:n].astype(np.float64)
+    nx, ny = (x - n / 2) / (n / 2), (y - n / 2) / (n / 2)
+    first = np.abs(nx + 0.24) / 0.5 + np.abs(ny) / 0.85
+    second = np.abs(nx - 0.24) / 0.5 + np.abs(ny) / 0.85
+    line_a = np.exp(-((first - 1) / 0.025) ** 2)
+    line_b = np.exp(-((second - 1) / 0.025) ** 2)
+    # Over and under: the first is over the second in the top half, under it below.
+    over_a = ny < 0
+    cut_b = np.exp(-((first - 1) / 0.06) ** 2) * over_a
+    cut_a = np.exp(-((second - 1) / 0.06) ** 2) * (~over_a)
+    a = np.clip(line_a * (1 - cut_a), 0, 1)
+    b = np.clip(line_b * (1 - cut_b), 0, 1)
+    lines = np.maximum(a, b)
+    halo = blur(lines, 10)
+    alpha = np.clip(lines + halo * 1.4, 0, 1)
+    rgb = np.dstack([200 + 55 * lines, 160 + 60 * lines, 255 + 0 * lines])
+    return to_image(rgb, alpha)
+
+
+def plane_thing(name, home, physics=(), looks=()):
+    """Something that is in one of the two planes (fiche Violet): home 0 the first, 1 the other.
+    Where it is is counted from the plane he is in: in his, it is solid and seen as it is; in
+    the other, a ghost nothing of his plane touches, seen through, dim and violet. Only a portal
+    takes it across: its action {name}_crosses (raised by a Watch of its own, or of what senses
+    for it) turns its plane round. physics: (field of it, in his plane, in the other) set at
+    once; looks: the same, eased as he crosses (so are the planes' grounds); a fourth value,
+    when given, is the one it takes as the planes join, at the end."""
+    side, rel, look = f"{name}_side", f"{name}_rel", f"{name}_look"
+    made = [
+        # (home + the plane he is in + its own crossings): odd, the other plane. Its crossings
+        # are added to the bounds of the Bind, the plane is its source, the parity is the next.
+        entity(side, 0, 0, {"tag.Tag": {"tag": side}, "rules.Number": {"value": home},
+                            "bind.Bind": {"source": "rules.Number.value", "from": "plane",
+                                          "target": "rules.Number.value", "low": 0, "high": 1,
+                                          "out_low": home, "out_high": home + 1}}),
+        entity(rel, 0, 0, {"tag.Tag": {"tag": rel}, "rules.Number": {"value": home},
+                           "bind.Bind": {"source": "rules.Number.value", "from": side,
+                                         "target": "rules.Number.value", "low": 0, "high": 1,
+                                         "out_low": 0, "out_high": 1, "mask": 1}}),
+        on(f"{name}_crosses_low", f"{name}_crosses", side, "bind.Bind.out_low", 1, add=True),
+        on(f"{name}_crosses_high", f"{name}_crosses", side, "bind.Bind.out_high", 1, add=True),
+        entity(look, 0, 0, {"tag.Tag": {"tag": look}, "rules.Number": {"value": home},
+                            "tween2d.Settle": {"field": "rules.Number.value", "toward": home,
+                                               "rate": 0.12}}),
+        bind(f"{look}_eases", rel, "rules.Number.value", "tween2d.Settle.toward", 0, 1, 0, 1, 1,
+             onto=look)]
+    for index, (target, here, there) in enumerate(physics):
+        made.append(bind(f"{name}_is_{index}", rel, "rules.Number.value", target, 0, 1, here,
+                         there, 1, onto=name))
+    for index, (target, here, there, *end) in enumerate(looks):
+        made.append(bind(f"{name}_looks_{index}", look, "rules.Number.value", target, 0, 1,
+                         here, there, 1, onto=name))
+        if end:
+            made[-1]["components"]["tag.Tag"] = {"tag": f"{name}_looks_{index}"}
+            for bound, start in (("out_low", here), ("out_high", there)):
+                made.append(track(f"{name}_looks_{index}_{bound}_joins",
+                                  f"{name}_looks_{index}", f"bind.Bind.{bound}",
+                                  [(0, start), (150, end[0])], start="violet_taken",
+                                  let_go=True))
+    return made
+
+
+def ghost_looks(colour=(255, 255, 255), alpha=255, ghost_alpha=110, end_alpha=None,
+                layer=None, ghost_layer=None):
+    """The looks of a thing of a plane: as it is in his; through, violet and dim, in the other."""
+    end = () if end_alpha is None else (end_alpha,)
+    looks = [("sprite2d.Sprite.alpha", alpha, ghost_alpha, *end)]
+    for channel, value, ghost in zip(("red", "green", "blue"), colour, GHOST_TINT):
+        looks.append((f"sprite2d.Sprite.{channel}", value, ghost * value / 255,
+                      *((value,) if end else ())))
+    if layer is not None:
+        looks.append(("sprite2d.Sprite.layer", layer, ghost_layer))
+    return looks
 
 
 def impossible_ground():
     """Its two planes: the same rooms in both, but each has walls and chasms the other has not
     (fiche Violet, 1): he crosses from one to the other to go round them."""
     look = {"lip": 6, "grain": 0.1}
-    first = structure_ground("impossible", IMPOSSIBLE_W, IMPOSSIBLE_H, look, IMPOSSIBLE_ROOMS,
-                             back=(22, 14, 32))
+    first = structure_ground("impossible", IMPOSSIBLE_W, IMPOSSIBLE_H, look, IMPOSSIBLE_ROOMS)
     for item in first:  # (its rooms are in both planes)
         if item["name"].startswith("impossible_room_"):
             item["components"]["terrain2d.Shape"]["layers"] = ["ground", "ghost"]
@@ -12823,31 +13040,250 @@ def impossible_ground():
     other[0]["components"]["tag.Tag"] = {"tag": "impossible_other"}
     other[0]["components"]["terrain2d.Look"].update(GHOST_LOOK)
     other[0]["components"]["terrain2d.Look"]["layer"] = LAYERS["near"] + 10
-    # (Rooms carved in both: a shape with no layers carves every ground.)
-    made = first[:2] + other[:1] + first[2:]
+    made = first[:1] + other[:1] + first[1:]
     for index, (x, y, w, h, fill, plane) in enumerate(IMPOSSIBLE_PARTS):
         part = shape(f"impossible_part_{index}", x + w / 2, y + h / 2, w, h, fill, hard=fill)
         part["components"]["terrain2d.Shape"]["layers"] = ["ground" if plane == 0 else "ghost"]
         made.append(part)
-    return made + two_planes("impossible_ground", "impossible_other")
+    return made
+
+
+def impossible_back():
+    """Behind the rooms, its walls: tumbling blocks of violet stone, never still to the eye, and
+    great linked diamonds of light, the motif of the Violet, that breathe."""
+    made = []
+    tile_w, tile_h = 998, 1152
+    for column in range(IMPOSSIBLE_W // tile_w + 1):
+        for row in range(2):
+            made.append(entity(f"impossible_wall_{column}_{row}", column * tile_w + tile_w / 2,
+                               row * tile_h + tile_h / 2 - 60, {"sprite2d.Sprite": {
+                                   "atlas": "tumbling_blocks", "width": tile_w + 2,
+                                   "height": tile_h + 2, "layer": LAYERS["near"] - 4}}))
+    for index, (x, y, size) in enumerate(((1100, 760, 900), (3900, 640, 1200),
+                                          (6400, 700, 1000), (8200, 600, 1100))):
+        name = f"impossible_diamonds_{index}"
+        made += [entity(name, x, y, {"tag.Tag": {"tag": name}, "sprite2d.Sprite": {
+                     "atlas": "linked_diamonds", "width": size, "height": size,
+                     "layer": LAYERS["near"] - 2, "additive": True, "unlit": True,
+                     "alpha": 60, "red": VIOLET[0], "green": VIOLET[1], "blue": VIOLET[2]}}),
+                 track(f"{name}_breathes", name, "sprite2d.Sprite.alpha",
+                       [(0, 40), (150 + 40 * index, 95), (300 + 80 * index, 40)], loop=True)]
+    return made + [entity("impossible_glow", 4400, 1000, {"light2d.Light": {
+        "radius": 4800, "red": VIOLET[0], "green": VIOLET[1], "blue": VIOLET[2],
+        "intensity": 0.28}})]
+
+
+def impossible_crossing():
+    """Each change of plane, a ring of violet goes out from him, the planes trade their places
+    as it passes (they ease: plane_look), and a reversed echo sounds."""
+    ring = "plane_ripple"
+    made = [entity("plane_look", 0, 0, {"tag.Tag": {"tag": "plane_look"}, "rules.Number": {},
+                                        "tween2d.Settle": {"field": "rules.Number.value",
+                                                           "toward": 0, "rate": 0.1}}),
+            bind("plane_look_eases", "plane", "rules.Number.value", "tween2d.Settle.toward",
+                 0, 1, 0, 1, 1, onto="plane_look"),
+            entity(ring, 0, 0, {"tag.Tag": {"tag": ring},
+                                "follow2d.Follow": {"target": "hero", "stiffness": 1},
+                                "sprite2d.Sprite": {"atlas": "colour_ring", "width": 0,
+                                                    "height": 0, "layer": LAYERS["hero"] + 4,
+                                                    "additive": True, "unlit": True,
+                                                    "alpha": 0, "red": VIOLET[0],
+                                                    "green": VIOLET[1], "blue": VIOLET[2]}})]
+    for action in ("violet_crosses", "portal_crosses"):
+        for field in ("width", "height"):
+            made.append(track(f"{ring}_{action}_{field}", ring, f"sprite2d.Sprite.{field}",
+                              [(0, 40), (40, 1400)], start=action, let_go=True))
+        made.append(track(f"{ring}_{action}_alpha", ring, "sprite2d.Sprite.alpha",
+                          [(0, 230), (40, 0)], start=action, let_go=True))
+    return made
+
+
+def impossible_threshold():
+    return room_hint("impossible_hint_room", "impossible.hint", (700, 950, 300, 350))
+
+
+def impossible_transfer(placed=False):
+    """The transfer (fiche Violet, 2). In the hall, a gate in both planes; before it, in the first
+    plane only, a pit, a plate at its bottom: what lies on it holds the gate up. The block that
+    weighs on it is in the other plane, on its floor, over the pit there is not. He pushes it
+    there; a portal (White and Violet) opened in its way takes it into the first plane: it falls
+    into the pit, onto the plate. (placed: it is there already, for the tests.)"""
+    bx, side = IMPOSSIBLE_BLOCK
+    px, pw, pd = IMPOSSIBLE_PIT
+    gx, gh = IMPOSSIBLE_GATE
+    floor = IMPOSSIBLE_FLOOR
+    home = 0 if placed else 1
+    at = (px + pw / 2, floor + pd - side / 2) if placed else (bx, floor - side / 2)
+    ground, ghost = layer_bit("ground"), layer_bit("ghost")
+    made = room_hint("impossible_transfer_hint", "impossible.transfer", (3250, 900, 300, 400))
+    made += [
+        entity("imp_block", *at, {
+            "tag.Tag": {"tag": "imp_block"},
+            "transform2d.Velocity": {},
+            "sprite2d.Sprite": {"atlas": "impossible_block", "width": side * 1.12,
+                                "height": side * 1.12, "layer": LAYERS["ground"] + 2},
+            "collision2d.Collider": {"width": side, "height": side,
+                                     "layer": ["ground" if home == 0 else "ghost"],
+                                     "mask": ["ground" if home == 0 else "ghost"],
+                                     "solid": True},
+            "collision2d.Body": {}, "collision2d.Blocked": {},
+            "collision2d.Pushable": {"speed": 150},
+            # (Heavy: through a portal it drops at once, under his feet before he follows it.)
+            "gravity2d.Gravity": {"y": 3600, "terminal_speed": 1400},
+            "light2d.Light": {"radius": 160, "red": VIOLET[0], "green": VIOLET[1],
+                              "blue": VIOLET[2], "intensity": 0.5}}),
+        # What feels the portal for it: small, ahead of its middle (it crosses as that does).
+        entity("imp_block_sense", *at, {
+            "tag.Tag": {"tag": "imp_block_sense"},
+            "follow2d.Follow": {"target": "imp_block", "stiffness": 1, "offset_x": side * 0.3},
+            "collision2d.Collider": {"width": 20, "height": 20, "layer": [],
+                                     "mask": ["portal"]},
+            "collision2d.Contacts": {},
+            "rules.Watch": {"own": True, "field": "collision2d.Contacts.count", "min": 1,
+                            "action": "imp_block_crosses"}}),
+        entity("imp_block_sound", 0, 0, {"sound.Sound": {"sound": "swoosh",
+                                                         "action": "imp_block_crosses",
+                                                         "volume": 0.8, "pitch": 1.1}})]
+    made += plane_thing("imp_block", home,
+                        physics=[("collision2d.Collider.layer", ground, ghost),
+                                 ("collision2d.Collider.mask", ground, ghost),
+                                 ("light2d.Light.intensity", 0.5, 0.15)],
+                        # (In front of the ground in both: seen through it, a ghost, from the
+                        # other plane, so that he sees where it fell.)
+                        looks=ghost_looks(ghost_alpha=130, end_alpha=255))
+    plate_y = floor + pd - 14
+    made += [
+        entity("imp_plate", px + pw / 2, plate_y, {
+            "tag.Tag": {"tag": "imp_plate"},
+            "sprite2d.Sprite": {"atlas": "impossible_plate", "width": pw - 20, "height": 44,
+                                "layer": LAYERS["ground"] + 1},
+            "collision2d.Collider": {"width": pw - 40, "height": 30, "layer": [],
+                                     "mask": ["ground"]},
+            "collision2d.Contacts": {},
+            "light2d.Light": {"radius": 0, "red": VIOLET[0], "green": VIOLET[1],
+                              "blue": VIOLET[2], "intensity": 0.9}}),
+        bind("imp_plate_lit", "imp_plate", "collision2d.Contacts.count",
+             "sprite2d.Sprite.frame", 0, 1, 0, 1, 1, onto="imp_plate"),
+        bind("imp_plate_glows", "imp_plate", "collision2d.Contacts.count",
+             "light2d.Light.radius", 0, 1, 0, 300, 1, onto="imp_plate"),
+        entity("imp_plate_sound", 0, 0, {"sound.Sound": {"sound": "earth_1",
+                                                         "action": "imp_plate_pressed",
+                                                         "volume": 0.7, "pitch": 0.8}}),
+        raw_watch("imp_plate_watch", "imp_plate", "collision2d.Contacts.count",
+                  "imp_plate_pressed", low=1)]
+    made += plane_thing("imp_plate", 0, physics=[("collision2d.Collider.mask", ground, ghost)],
+                        looks=ghost_looks(ghost_alpha=90, end_alpha=255))
+    gate_y = floor - gh / 2
+    made += [
+        entity("imp_gate", gx, gate_y, {
+            "tag.Tag": {"tag": "imp_gate"},
+            "sprite2d.Sprite": {"atlas": "grille", "width": 110, "height": gh,
+                                "layer": LAYERS["ground"] + 1, "red": 200, "green": 170,
+                                "blue": 255},
+            "collision2d.Collider": {"width": 100, "height": gh, "layer": ["ground"],
+                                     "mask": [], "solid": True}}),
+        # (It rises as the plate is weighed on, eased; it falls again if the weight goes.)
+        entity("imp_gate_open", 0, 0, {"tag.Tag": {"tag": "imp_gate_open"},
+                                       "rules.Number": {"value": 1 if placed else 0},
+                                       "tween2d.Settle": {"field": "rules.Number.value",
+                                                          "toward": 0, "rate": 0.04}}),
+        bind("imp_gate_wants", "imp_plate", "collision2d.Contacts.count",
+             "tween2d.Settle.toward", 0, 1, 0, 1, 1, onto="imp_gate_open"),
+        bind("imp_gate_rises", "imp_gate_open", "rules.Number.value", "transform2d.Position.y",
+             0, 1, gate_y, gate_y - gh + 40, 1, onto="imp_gate"),
+        entity("imp_gate_sound", 0, 0, {"sound.Sound": {"sound": "earth_1",
+                                                        "action": "imp_plate_pressed",
+                                                        "volume": 0.5, "pitch": 0.6}})]
+    return made
+
+
+def impossible_wanderers():
+    """The wanderers (fiche Violet, 3): beings of the planes in the corridor, in the first plane;
+    in the other, a wall. They come to him once he is near and push him back. They follow the
+    living, even from the other plane, and go through portals as he does: a portal opened
+    behind him, he goes into the other plane, they come after him through it; the portal broken
+    (Black and Violet), he crosses back alone with the Violet, and they stay there, ghosts."""
+    made = room_hint("impossible_wanderers_hint", "impossible.wanderers",
+                     (5350, 900, 300, 400))
+    made.append(raw_watch("wanderers_wake_watch", "hero", "transform2d.Position.x",
+                          "wanderers_wake", low=IMPOSSIBLE_WAKE, once=True))
+    for index, (x, y, sway) in enumerate(IMPOSSIBLE_WANDERERS):
+        name = f"wanderer_{index}"
+        made += [
+            entity(name, x, y, {
+                "tag.Tag": {"tag": name},
+                "sprite2d.Sprite": {"atlas": "wanderer", "width": 96, "height": 120,
+                                    "layer": LAYERS["hero"] + 2, "additive": True,
+                                    "unlit": True},
+                "follow2d.Follow": {"target": "hero", "stiffness": 0, "offset_y": -30,
+                                    "wave_x": 30, "wave_y": 24, "wave_period": sway},
+                "collision2d.Collider": {"width": 50, "height": 70, "layer": [],
+                                         "mask": ["portal"]},
+                "collision2d.Contacts": {},
+                "rules.Watch": {"own": True, "field": "collision2d.Contacts.count", "min": 1,
+                                "action": f"{name}_crosses"},
+                "attractor2d.Attractor": {"start_radius": WANDER_REACH,
+                                          "max_radius": WANDER_REACH, "pull": -SENTINEL_PUSH,
+                                          "pulls": ["hero"], "inner": 0},
+                "light2d.Light": {"radius": 220, "red": 200, "green": 160, "blue": 255,
+                                  "intensity": 0.6, "flicker": 0.15, "flicker_speed": 3},
+                "particles2d.Emitter": {
+                    "rate": 10, "lifetime": 1.2, "speed": 20, "speed_spread": 15,
+                    "spread": 360, "size": 5, "end_size": 1, "red": 210, "green": 180,
+                    "blue": 255, "alpha": 180, "fade": True, "additive": True, "unlit": True,
+                    "layer": LAYERS["hero"] + 1, "area_width": 60, "area_height": 80,
+                    "max": 24}}),
+            track(f"{name}_shimmers", name, "sprite2d.Sprite.frame",
+                  [(0, 0), (24 + 4 * index, 3.99)], loop=True, smooth=False),
+            on(f"{name}_wakes", "wanderers_wake", name, "follow2d.Follow.stiffness", 0.014),
+            entity(f"{name}_sound", 0, 0, {"sound.Sound": {"sound": "swoosh",
+                                                           "action": f"{name}_crosses",
+                                                           "volume": 0.6,
+                                                           "pitch": 0.5 + 0.1 * index}})]
+        made += plane_thing(name, 0,
+                            physics=[("attractor2d.Attractor.pull", -SENTINEL_PUSH, 0),
+                                     ("light2d.Light.intensity", 0.6, 0.12)],
+                            looks=ghost_looks(ghost_alpha=70, end_alpha=0))
+    return made
 
 
 def impossible_power():
     """The Violet in its structure: each use takes him to the other plane, back and forth (the
-    structure is the fragment's own: it lets him come back). The plane follows the count of its
-    uses (odd: the other one); each change of plane flashes (as he comes in, too)."""
+    structure is the fragment's own: it lets him come back), and so does each portal he goes
+    into: the plane is the parity of both, counted together. Its fusions are lent: the portal
+    (White and Violet), and its breaking (Black and Violet)."""
     made = [item for item in violet_power() if item["name"] != "violet_into_other"]
     for item in made:
         if item["name"] == "violet_shift":
             item["components"].pop("rules.Watch")
-    return made + [
+    fusions = [item for item in violet_fusions()
+               if item["name"] not in ("portal_turns_plane", "plane_turns_round")]
+    for item in fusions:
+        if item["name"] == "portal":
+            item["components"]["collision2d.Collider"]["layer"] = ["portal"]
+    return made + fusions + [
+        entity("fusion_aim", 0, 0, {"tag.Tag": {"tag": "fusion_aim"},
+                                    "aim2d.Aim": {"from": "hero", "range": 0}}),
         entity("crossings", 0, 0, {"tag.Tag": {"tag": "crossings"}, "rules.Number": {}}),
         {"name": "crossings_counted", "components": {"bind.Bind": {
             "source": "loadout.Ability.uses", "from": "violet_shift",
             "target": "rules.Number.value", "onto": "crossings", "copy": True}}},
-        {"name": "plane_follows_crossings", "components": {"bind.Bind": {
-            "source": "rules.Number.value", "from": "crossings", "target": "rules.Number.value",
-            "onto": "plane", "low": 0, "high": 1, "out_low": 0, "out_high": 1, "mask": 1}}},
+        # (The portals he went into add to its bounds: see plane_thing.)
+        entity("plane_raw", 0, 0, {"tag.Tag": {"tag": "plane_raw"}, "rules.Number": {},
+                                   "bind.Bind": {"source": "rules.Number.value",
+                                                 "from": "crossings",
+                                                 "target": "rules.Number.value", "low": 0,
+                                                 "high": 1, "out_low": 0, "out_high": 1,
+                                                 "mask": 1}}),
+        on("portal_turns_plane_low", "portal_crosses", "plane_raw", "bind.Bind.out_low", 1,
+           add=True),
+        on("portal_turns_plane_high", "portal_crosses", "plane_raw", "bind.Bind.out_high", 1,
+           add=True),
+        entity("plane_follows", 0, 0, {"tag.Tag": {"tag": "plane_follows"}, "bind.Bind": {
+            "source": "rules.Number.value", "from": "plane_raw", "target": "rules.Number.value",
+            "onto": "plane", "low": 0, "high": 1, "out_low": 0, "out_high": 1, "mask": 1}}),
+        # The planes joined, he is in the first for good.
+        on("planes_join_first", "violet_taken", "plane_follows", "bind.Bind.out_high", 0),
         raw_watch("plane_other_watch", "plane", "rules.Number.value", "violet_crosses", low=1,
                   high=1),
         raw_watch("plane_first_watch", "plane", "rules.Number.value", "violet_crosses", low=0,
@@ -12855,8 +13291,8 @@ def impossible_power():
 
 
 def impossible_end():
-    """The planes join (fiche Violet, 4): violet rings, the camera thrown, and the other plane
-    fades into the first."""
+    """The planes join (fiche Violet, 4): the other plane comes into the first (its ground, its
+    things take the looks of his), violet rings, the camera thrown; the wanderers fade."""
     return [
         track("impossible_joins_shakes", "camera", "camera2d.CameraShake.strength",
               [(0, 0), (60, 16), (240, 0)], start="violet_taken"),
@@ -12874,17 +13310,26 @@ def impossible_end():
               [(0, 240), (120, 240), (121, 0)], start="violet_taken", smooth=False)]
 
 
-def impossible(intro=True, entry=IMPOSSIBLE_ENTRY):
+def impossible(intro=True, entry=IMPOSSIBLE_ENTRY, placed=False):
     """The Impossible Object (fiche Violet), the structure of the Violet: a shape that has no
     meaning in two dimensions; its rooms are in two planes."""
-    rest = (structure_falls("impossible", IMPOSSIBLE_FALLS) + impossible_end() +
-            structure_heart("impossible", "violet", IMPOSSIBLE_HEART) +
-            [entity("impossible_glow", 2800, 1100, {"light2d.Light": {
-                "radius": 2600, "red": VIOLET[0], "green": VIOLET[1], "blue": VIOLET[2],
-                "intensity": 0.35}})])
+    # (The grounds trade their layers after the plane is set, in the same tick as the things of
+    # the planes do: a thing never meets for a tick the ground of the plane it has just left.)
+    rest = (two_planes("impossible_ground", "impossible_other", shown="plane_look",
+                       joins="violet_taken") +
+            impossible_back() + impossible_crossing() + impossible_threshold() +
+            impossible_transfer(placed) + impossible_wanderers() +
+            structure_falls("impossible", IMPOSSIBLE_FALLS) + impossible_end() +
+            structure_heart("impossible", "violet", IMPOSSIBLE_HEART))
     return structure_scene("impossible", "violet", (IMPOSSIBLE_W, IMPOSSIBLE_H), entry,
                            (20, 12, 30), impossible_ground(), impossible_power(), rest,
                            IMPOSSIBLE_FLOOR, intro)
+
+
+IMPOSSIBLE_ACTIONS = (["imp_block_crosses", "imp_plate_crosses", "imp_plate_pressed", "wanderers_wake",
+                       "impossible_hint_room_shows", "impossible_transfer_hint_shows",
+                       "impossible_wanderers_hint_shows"] +
+                      [f"wanderer_{index}_crosses" for index in range(len(IMPOSSIBLE_WANDERERS))])
 
 
 # --- The Web (fiche Rose): filaments of light, the cosmic web -------------------------------
@@ -13202,7 +13647,7 @@ def ends_the_game():
 
 LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
                "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher", "sentinel",
-               "hole", "old", "ghost", "shield", "scan", "plant", "guardian", "seam", "receiver", "temple_mirror", "clockwork", "ancient", "clock_hand"]
+               "hole", "old", "ghost", "shield", "scan", "plant", "guardian", "seam", "receiver", "temple_mirror", "clockwork", "ancient", "clock_hand", "portal"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -13424,7 +13869,7 @@ TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
 ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
            "hero_curled", "orb", "black_hole", "rock", "fossil", "barrier", "harvest",
            "inventory", "plain", "font", "glow", "planet", "planet_blue", "planet_bare", "button", "crystal", "crystal_ledge", "ingot", "soft_rect", "plant_branch", "plant_vine", "plant_briar", "plant_root", "plant_split", "plant_tree", "cave_glints",
-           "cave_far", "ore", "planet_near", "planet_near_blue", "planet_near_bare", "bang_rays", "bang_core", "flares", "clouds", "colour_ring", "shade", "solid_shadow", "temple_mirror", "temple_eye", "sunbeam", "grille", "city_tower", "gear", "pendulum", "great_clock", "city_guardian", "dusk", "row", "cave_back", "cave_front"]
+           "cave_far", "ore", "planet_near", "planet_near_blue", "planet_near_bare", "bang_rays", "bang_core", "flares", "clouds", "colour_ring", "shade", "solid_shadow", "temple_mirror", "temple_eye", "sunbeam", "grille", "city_tower", "gear", "pendulum", "great_clock", "city_guardian", "dusk", "tumbling_blocks", "impossible_block", "impossible_plate", "wanderer", "linked_diamonds", "row", "cave_back", "cave_front"]
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
 ATLASES += sorted(NEW_ART)
@@ -13458,7 +13903,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_continues_space",
              "stocks_kept", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "world_seed_briars", "world_seed_vine", "world_seed_roots", "world_seed_sap_drains", "forge_guardian", "forge_ingot", "forge_hopper", "forge_fragment", "colours_return", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "temple_fragment", "city_ruins", "city_gears", "city_guardian", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well", "observatory_sky_map", "observatory_guardians", "observatory_echoes",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "world_seed_briars", "world_seed_vine", "world_seed_roots", "world_seed_sap_drains", "forge_guardian", "forge_ingot", "forge_hopper", "forge_fragment", "colours_return", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "temple_fragment", "city_ruins", "city_gears", "city_guardian", "impossible_transfer", "impossible_wanderers", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well", "observatory_sky_map", "observatory_guardians", "observatory_echoes",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -14408,6 +14853,7 @@ ACTIONS += [name for name in OBS_ACTIONS if name not in ACTIONS]
 ACTIONS += [name for name in FORGE_ACTIONS if name not in ACTIONS]
 ACTIONS += [name for name in TEMPLE_ACTIONS if name not in ACTIONS]
 ACTIONS += [name for name in CITY_ACTIONS if name not in ACTIONS]
+ACTIONS += [name for name in IMPOSSIBLE_ACTIONS if name not in ACTIONS]
 ACTIONS += [f"{colour}_wave" for colour in UNIVERSE_COLOURS if f"{colour}_wave" not in ACTIONS]
 ACTIONS += [f"{name}_shows" for name in ("ws_briar_hint", "ws_root_hint", "ws_dark_hint",
                                          "ws_tree_hint")]
@@ -14417,7 +14863,7 @@ TAGS += [name for name in fusion_tags() if name not in TAGS]
 PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
                  [f"turn_{biome}{suffix}" for biome in BIOMES for suffix in ("", "_left")])
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
-                "observatory_heart", "observatory_far", "observatory_sky", "observatory_low", "observatory_echoes", "world_seed_vine", "world_seed_corridor", "world_seed_roots", "forge_guardian", "forge_ingot", "forge_hopper", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "city_walls", "city_ruins", "city_gears", "world_seed", "world_seed_far", "ending"] +
+                "observatory_heart", "observatory_far", "observatory_sky", "observatory_low", "observatory_echoes", "world_seed_vine", "world_seed_corridor", "world_seed_roots", "forge_guardian", "forge_ingot", "forge_hopper", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "city_walls", "city_ruins", "city_gears", "impossible_hall", "impossible_corridor", "world_seed", "world_seed_far", "ending"] +
                PLANET_SCENES +
                ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green", "sandbox_red", "sandbox_yellow", "sandbox_orange", "sandbox_violet", "sandbox_pink"] +
                [name for _, _, scene, _ in STRUCTURES for name in (scene, f"{scene}_far")])
@@ -14651,6 +15097,12 @@ MENU_WORDS = {
     "impossible.hint": ("Clic droit : le Violet. Passez d'un plan à l'autre pour contourner "
                         "les murs.", "Right click: the Violet. Cross from one plane to the "
                         "other to go round the walls."),
+    "impossible.transfer": ("Seul un portail fait passer les choses d'un plan à l'autre : "
+                            "Blanc et Violet ensemble.", "Only a portal takes things from one "
+                            "plane to the other: White and Violet together."),
+    "impossible.wanderers": ("Les errants suivent les vivants, jusque par les portails. Noir et "
+                             "Violet : le portail se brise.", "The wanderers follow the living, "
+                             "even through portals. Black and Violet: the portal breaks."),
     "violet.name": ("LE VIOLET", "THE VIOLET"),
     "violet.line": ("Plans : la main violette fait passer dans l'autre plan.",
                     "Planes: the violet hand takes you into the other plane."),
@@ -14956,7 +15408,12 @@ def write_scenes():
                      ("city_gears", (4300, CITY_FLOOR - 60))):
         write_scene(name, frozen_city(intro=False, entry=at))
     write_scene("impossible", impossible() + dev_jumps())
-    write_scene("impossible_far", impossible(intro=False, entry=(4700, IMPOSSIBLE_FLOOR - 60)))
+    write_scene("impossible_far", impossible(intro=False, entry=(7850, IMPOSSIBLE_FLOOR - 60),
+                                             placed=True))
+    write_scene("impossible_hall", impossible(intro=False, entry=(3300, IMPOSSIBLE_FLOOR - 60)))
+    write_scene("impossible_corridor", impossible(intro=False,
+                                                  entry=(5250, IMPOSSIBLE_FLOOR - 60),
+                                                  placed=True))
     write_scene("web", web() + dev_jumps())
     write_scene("web_far", web(intro=False, entry=(5000, WEB_FLOOR - 60)))
     # (For the tests: at the way to its heart, the three shards found.)
@@ -15055,6 +15512,11 @@ def write_pictures():
     save(pendulum_picture(), "pendulum")
     save(great_clock_picture(), "great_clock")
     save(city_guardian_picture(), "city_guardian", cell=(160, 256))
+    save(tumbling_blocks_picture(), "tumbling_blocks")
+    save(impossible_block_picture(), "impossible_block")
+    save(impossible_plate_picture(), "impossible_plate", cell=(220, 48))
+    save(wanderer_picture(), "wanderer", cell=(128, 160))
+    save(linked_diamonds_picture(), "linked_diamonds")
     save(grille_picture(), "grille")
     save_font()
 

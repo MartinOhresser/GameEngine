@@ -180,6 +180,8 @@
     "orange.line": "Temps : la main orange fait passer des heures en quelques secondes.",
     "impossible.name": "L'Objet impossible",
     "impossible.hint": "Clic droit : le Violet. Passez d'un plan à l'autre pour contourner les murs.",
+    "impossible.transfer": "Seul un portail fait passer les choses d'un plan à l'autre : Blanc et Violet ensemble.",
+    "impossible.wanderers": "Les errants suivent les vivants, jusque par les portails. Noir et Violet : le portail se brise.",
     "violet.name": "LE VIOLET",
     "violet.line": "Plans : la main violette fait passer dans l'autre plan.",
     "web.name": "La Toile",

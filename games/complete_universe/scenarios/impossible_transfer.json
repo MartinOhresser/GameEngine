@@ -1,0 +1,42 @@
+// The transfer (fiche Violet, 2). In the hall, a gate in both planes; in the first plane only,
+// a pit before it, a plate at its bottom that holds the gate up while something lies on it. The
+// block is in the other plane. The Violet takes him there; he pushes the block over where the
+// pit is in the first plane, opens a portal before it (White and Violet together) and pushes on:
+// the block goes through, into the first plane, and falls onto the plate. He goes after it
+// through the portal, falls into the pit beside it and jumps out of it (a charged jump): the
+// gate is up.
+{
+  "schema_version": 1,
+  "name": "impossible_transfer",
+  "scene": "impossible_hall",
+  "ticks": 1000,
+  "inputs": [
+    { "tick": 20, "action": "hand_right", "value": 1 },
+    { "tick": 22, "action": "hand_right", "value": 0 },
+    { "tick": 30, "action": "move_x", "value": 1 },
+    { "tick": 346, "action": "move_x", "value": 0 },
+    { "tick": 410, "action": "pointer_x", "value": 1440 },
+    { "tick": 410, "action": "pointer_y", "value": 540 },
+    { "tick": 420, "action": "hand_left", "value": 1 },
+    { "tick": 420, "action": "hand_right", "value": 1 },
+    { "tick": 470, "action": "hand_left", "value": 0 },
+    { "tick": 470, "action": "hand_right", "value": 0 },
+    { "tick": 480, "action": "move_x", "value": 1 },
+    { "tick": 660, "action": "jump", "value": 1 },
+    { "tick": 735, "action": "jump", "value": 0 },
+  ],
+  "expect": [
+    { "at": 120, "check": "plane.rules.Number.value == 1" },
+    { "at": 200, "check": "imp_block.transform2d.Position.x > 3850" },
+    { "at": 460, "check": "portal_make.loadout.Ability.active == true" },
+    { "at": 475, "check": "portal.transform2d.Position.x > 4480" },
+    { "at": 475, "check": "imp_gate_open.rules.Number.value < 0.05" },
+    { "at": 650, "check": "plane.rules.Number.value == 0" },
+    { "at": 650, "check": "imp_block_rel.rules.Number.value == 0" },
+    { "at": 650, "check": "imp_block.transform2d.Position.y > 1350" },
+    { "at": 650, "check": "imp_plate.collision2d.Contacts.count >= 1" },
+    { "at": 780, "check": "imp_gate_open.rules.Number.value > 0.9" },
+    "hero.transform2d.Position.x > 5300",
+    "imp_plate.collision2d.Contacts.count >= 1",
+  ],
+}

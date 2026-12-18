@@ -20,6 +20,7 @@ Une structure ne peut exiger que des pouvoirs obtenus à coup sûr (fiches, « R
 | Forge (palier 2) | Noir, Blanc, Bleu, Rouge prêté |
 | Temple éteint (palier 2) | Noir, Blanc, Bleu, Jaune prêté |
 | Cité figée (palier 3) | Noir, Blanc, Bleu, Vert, Rouge, Jaune, Orange prêté |
+| Objet impossible (palier 3) | Noir, Blanc, Bleu, Vert, Rouge, Jaune, Violet prêté (l'Orange n'est pas garanti) |
 
 Une salle sert une idée. Le joueur la comprend par ce qu'il voit, et un texte court ne fait que nommer le geste la première fois.
 
@@ -128,6 +129,29 @@ Le Blanc du tutoriel y sert d'une façon neuve : rien du dehors n'atteint ce qui
 
 **Moteur** : `tween2d.Track` a un nouveau champ, générique, `clock` : une piste qui se joue au rythme d'un nombre plutôt qu'en comptant ses ticks. Ce qui accélère, arrête ou fait reculer ce nombre fait de même avec la piste. Exemples : un pendule qui balance à son propre temps, une porte qui suit son engrenage. Le temps du pendule et celui des aiguilles de l'horloge sont des `rules.Number` avancés par des `area_effect`, qu'une bulle tient dehors. Les pierres, l'engrenage et le gardien vieillissent par `spawner2d.Remains.age`, sur lequel agissent l'Orange, le retour et l'horloge. La bulle de l'horloge (Blanc + Orange) porte maintenant un disque `shield` : rien du dehors n'atteint ce qu'elle contient. Trois couches de collision s'ajoutent : `clockwork`, `ancient` et `clock_hand`.
 
+## L'Objet impossible (Violet)
+
+Une forme qui n'a pas de sens en deux dimensions. Ses murs sont des cubes vus à la fois d'en haut et d'en bas, et de grands losanges de lumière liés l'un dans l'autre (le motif du Violet) y respirent. Ses salles existent dans deux plans superposés. L'autre plan se voit en transparence, violet et sombre ; rien de ce qu'il contient ne touche le joueur. Pouvoirs prêtés :
+
+- le Violet, dans la main droite : il fait passer dans l'autre plan, et dans la structure il permet d'en revenir ;
+- le portail (Blanc + Violet), posé au pointeur : un seul à la fois, et ce qui y entre change de plan, le joueur comme les choses ;
+- le portail brisé (Noir + Violet).
+
+Les choses aussi sont dans un plan ou dans l'autre, et seul un portail les fait passer (fiche, « Ce qu'il touche »). À chaque changement de plan, un anneau violet part du joueur, et les deux plans échangent leur place en douceur.
+
+| Salle | Ce qu'il faut faire | Pouvoir |
+| --- | --- | --- |
+| 1. Les deux plans (fiche, 1) | Un mur dans le premier plan, un mur dans l'autre, un gouffre dans le premier : on passe de l'un à l'autre pour les contourner. | Violet seul |
+| 2. Le transfert (fiche, 2) | Une porte, dans les deux plans, ne se lève que si quelque chose pèse sur une plaque au fond d'une fosse ; fosse et plaque n'existent que dans le premier plan. Le seul bloc est dans l'autre plan, sur un sol qui passe au-dessus de la fosse. On le pousse jusque-là, on ouvre un portail devant lui, et on pousse encore : il passe dans le premier plan et tombe sur la plaque. On peut le suivre par le portail ; on sort de la fosse d'un saut chargé. | **Blanc + Violet** |
+| 3. Les errants (fiche, 3) | Dans le couloir, dans le premier plan, des êtres de losanges de lumière viennent au joueur et le repoussent ; dans l'autre plan, un mur. Ils suivent les vivants, même depuis l'autre plan, et passent par les portails. On ouvre un portail derrière soi, ils nous y poussent : on est dans l'autre plan. Ils y viennent par le portail et nous repoussent encore. On brise le portail, puis le Violet seul nous ramène, seuls. Ils restent dans l'autre plan, fantômes qui nous suivent sans rien toucher. | **Blanc + Violet**, puis **Noir + Violet** |
+| 4. La fin (fiche, 4) | Le fragment entre dans la main. Les plans se rejoignent : l'autre sol et ce qu'il porte prennent l'aspect du premier, les errants s'effacent, des anneaux violets partent du cœur. | |
+
+**Moteur** : un correctif générique dans `terrain2d`. Une couche changée pendant un tick, après la construction du sol, ne comptait qu'au tick suivant pour les collisions ; elle compte maintenant tout de suite (test ajouté). Sans ce correctif, au changement de plan, un bloc qui tombait était repoussé hors du sol qu'il venait de quitter. Le reste se fait avec les modules existants :
+
+- **Plan d'une chose.** Le plan d'une chose se compte depuis celui du joueur : c'est la parité de son plan de départ, du plan du joueur et de ses passages. Deux `bind` le calculent, et chaque passage ajoute 1 aux bornes du premier.
+- **Collision et aspect.** Sa collision suit ce plan. Son aspect le suit en douceur, par `tween2d.Settle`.
+- **Les portails.** Ils portent une nouvelle couche de collision, `portal`.
+
 ## Le retour des couleurs dans l'univers
 
 Chaque fragment ajoute sa couleur à l'univers (GDD § 13). La première fois qu'on revient dans l'espace avec la nouvelle couleur, une vague part du personnage :
@@ -148,4 +172,5 @@ La sauvegarde garde ce qui a été montré : la vague ne se joue qu'une fois, et
 3. La Forge : faite (le gardien, le lingot, la trémie, cinq scénarios).
 4. Le Temple éteint : fait (la grille, les ombres solides, la porte de la nuit, la lentille, six scénarios), avec la vague de couleur dans l'univers.
 5. La Cité figée : faite (les ruines, les engrenages, le gardien, la ville qui reprend sa chute, quatre scénarios).
-6. Ensuite : la Structure impossible (Violet), puis la Toile (Rose).
+6. L'Objet impossible : fait (les choses des deux plans, le transfert, les errants, les plans qui se rejoignent, trois scénarios).
+7. Ensuite : la Toile (Rose).
