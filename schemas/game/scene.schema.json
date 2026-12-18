@@ -122,7 +122,18 @@
                   "shape": {
                     "type": "boolean"
                   },
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  },
                   "layers": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "shields": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
@@ -135,36 +146,6 @@
                   },
                   "push_y": {
                     "type": "number"
-                  },
-                  "holds": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "held": {
-                    "type": "number"
-                  },
-                  "inside": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  }
-                },
-                "additionalProperties": false
-              },
-              "area_effect.AreaEffect": {
-                "type": "object",
-                "properties": {
-                  "width": {
-                    "type": "number"
-                  },
-                  "height": {
-                    "type": "number"
-                  },
-                  "layers": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
                   },
                   "field": {
                     "type": "integer",
@@ -180,12 +161,20 @@
                   "max": {
                     "type": "number"
                   },
-                  "shields": {
+                  "touched": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
                   },
-                  "touched": {
+                  "holds": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "held": {
+                    "type": "number"
+                  },
+                  "inside": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
@@ -768,31 +757,6 @@
                     "type": "number"
                   },
                   "ticket": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  }
-                },
-                "additionalProperties": false
-              },
-              "cellbody2d.Carver": {
-                "type": "object",
-                "properties": {
-                  "radius": {
-                    "type": "number"
-                  },
-                  "layers": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "last": {
-                    "type": "number"
-                  },
-                  "dug": {
-                    "type": "number"
-                  },
-                  "shields": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
@@ -2566,7 +2530,7 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
-                  "by_hands": {
+                  "by_triggers": {
                     "type": "boolean"
                   }
                 },
@@ -5483,6 +5447,12 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "weight_last": {
+                    "type": "number"
+                  },
+                  "weight_dug": {
+                    "type": "number"
                   },
                   "shields": {
                     "type": "integer",

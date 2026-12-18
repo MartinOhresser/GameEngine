@@ -1,4 +1,4 @@
-// Things made of cells: dug where a Carver reaches, parts dug off what holds them coming away as
+// Things made of cells: dug where a terrain2d.Digger reaches, parts dug off what holds them coming away as
 // pieces of their own.
 
 #include "ge/app/fields.hpp"
@@ -9,6 +9,7 @@
 #include "ge/mod/collision2d/shields.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
+#include "ge/mod/terrain2d/terrain2d.gen.hpp"
 #include "ge/mod/transform2d/drawn.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
@@ -1034,9 +1035,9 @@ void carve(ecs::World& world) {
             }
         });
     std::map<std::uint64_t, DugBox> dug;
-    world.each<Carver, const transform2d::Position>(
-        [&](ecs::Entity entity, Carver& carver, const transform2d::Position& at) {
-            carver.last = 0.0F;
+    world.each<terrain2d::Digger, const transform2d::Position>(
+        [&](ecs::Entity entity, terrain2d::Digger& carver, const transform2d::Position& at) {
+            carver.weight_last = 0.0F;
             if (carver.radius <= 0.0F || world.has<transform2d::Disabled>(entity)) {
                 return;
             }
@@ -1053,11 +1054,11 @@ void carve(ecs::World& world) {
                 const float weight =
                     dig(grid, *world.get<Body>(target.entity), x, y, carver.radius, box);
                 if (weight > 0.0F) {
-                    carver.last += weight;
+                    carver.weight_last += weight;
                     box.carver_x = at.x;
                 }
             }
-            carver.dug += carver.last;
+            carver.weight_dug += carver.weight_last;
         });
     const PieceFields fields{field_index(world, "cellbody2d.Body.ticket"),
                              field_index(world, "transform2d.Velocity.x"),

@@ -2883,7 +2883,7 @@
           "a": "black",
           "b": "white",
           "result": "harvest",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -3281,7 +3281,8 @@
           "from": "hero",
           "range": 240
         },
-        "cellbody2d.Carver": {
+        "terrain2d.Digger": {
+          "radius": 0,
           "layers": [
             "wood",
             "wood_back"
@@ -3293,7 +3294,7 @@
         },
         "reserve.Gain": {
           "kind": "green",
-          "field": "cellbody2d.Carver.last",
+          "field": "terrain2d.Digger.weight_last",
           "per_unit": 0.0004
         },
         "particles2d.Emitter": {
@@ -3320,7 +3321,7 @@
           "pool": 1
         },
         "bind.Bind": {
-          "source": "cellbody2d.Carver.last",
+          "source": "terrain2d.Digger.weight_last",
           "target": "particles2d.Emitter.rate",
           "low": 0,
           "high": 80,
@@ -3351,7 +3352,7 @@
         "bind.Bind": {
           "source": "attractor2d.Attractor.heart",
           "from": "harvest_bubble",
-          "target": "cellbody2d.Carver.radius",
+          "target": "terrain2d.Digger.radius",
           "onto": "harvest_wood",
           "low": 0,
           "high": 1000,
@@ -3424,15 +3425,7 @@
         "terrain2d.Digger": {
           "radius": 0,
           "layers": [
-            "ground"
-          ],
-          "shields": [
-            "barrier",
-            "shield"
-          ]
-        },
-        "cellbody2d.Carver": {
-          "layers": [
+            "ground",
             "wood",
             "wood_back"
           ],
@@ -3504,22 +3497,6 @@
           "source": "attractor2d.Attractor.heart",
           "from": "black_hole",
           "target": "terrain2d.Digger.radius",
-          "onto": "black_hole",
-          "low": 0,
-          "high": 1000,
-          "out_low": 0,
-          "out_high": 1000,
-          "power": 1
-        }
-      }
-    },
-    {
-      "name": "black_hole_cuts",
-      "components": {
-        "bind.Bind": {
-          "source": "attractor2d.Attractor.heart",
-          "from": "black_hole",
-          "target": "cellbody2d.Carver.radius",
           "onto": "black_hole",
           "low": 0,
           "high": 1000,
@@ -4546,7 +4523,7 @@
           "a": "black",
           "b": "blue",
           "result": "panorama",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -4655,7 +4632,7 @@
           "a": "white",
           "b": "blue",
           "result": "analysis",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },

@@ -5432,7 +5432,7 @@
           "a": "black",
           "b": "white",
           "result": "harvest",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -5830,7 +5830,8 @@
           "from": "hero",
           "range": 240
         },
-        "cellbody2d.Carver": {
+        "terrain2d.Digger": {
+          "radius": 0,
           "layers": [
             "wood",
             "wood_back"
@@ -5842,7 +5843,7 @@
         },
         "reserve.Gain": {
           "kind": "green",
-          "field": "cellbody2d.Carver.last",
+          "field": "terrain2d.Digger.weight_last",
           "per_unit": 0.0004
         },
         "particles2d.Emitter": {
@@ -5869,7 +5870,7 @@
           "pool": 1
         },
         "bind.Bind": {
-          "source": "cellbody2d.Carver.last",
+          "source": "terrain2d.Digger.weight_last",
           "target": "particles2d.Emitter.rate",
           "low": 0,
           "high": 80,
@@ -5900,7 +5901,7 @@
         "bind.Bind": {
           "source": "attractor2d.Attractor.heart",
           "from": "harvest_bubble",
-          "target": "cellbody2d.Carver.radius",
+          "target": "terrain2d.Digger.radius",
           "onto": "harvest_wood",
           "low": 0,
           "high": 1000,
@@ -5973,15 +5974,7 @@
         "terrain2d.Digger": {
           "radius": 0,
           "layers": [
-            "ground"
-          ],
-          "shields": [
-            "barrier",
-            "shield"
-          ]
-        },
-        "cellbody2d.Carver": {
-          "layers": [
+            "ground",
             "wood",
             "wood_back"
           ],
@@ -6053,22 +6046,6 @@
           "source": "attractor2d.Attractor.heart",
           "from": "black_hole",
           "target": "terrain2d.Digger.radius",
-          "onto": "black_hole",
-          "low": 0,
-          "high": 1000,
-          "out_low": 0,
-          "out_high": 1000,
-          "power": 1
-        }
-      }
-    },
-    {
-      "name": "black_hole_cuts",
-      "components": {
-        "bind.Bind": {
-          "source": "attractor2d.Attractor.heart",
-          "from": "black_hole",
-          "target": "cellbody2d.Carver.radius",
           "onto": "black_hole",
           "low": 0,
           "high": 1000,
@@ -12764,7 +12741,7 @@
           "a": "black",
           "b": "blue",
           "result": "panorama",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -12873,7 +12850,7 @@
           "a": "white",
           "b": "blue",
           "result": "analysis",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -13375,7 +13352,7 @@
         "tag.Tag": {
           "tag": "green_growth"
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -13412,7 +13389,7 @@
         "tag.Tag": {
           "tag": "green_growth_tall"
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -13434,7 +13411,7 @@
         "bind.Bind": {
           "source": "loadout.Ability.active",
           "from": "green_growth",
-          "target": "area_effect.AreaEffect.rate",
+          "target": "area2d.Area.rate",
           "low": 0,
           "high": 1,
           "out_low": 0,
@@ -13452,7 +13429,7 @@
         "tag.Tag": {
           "tag": "green_growth_worth"
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -13474,7 +13451,7 @@
         "bind.Bind": {
           "source": "loadout.Ability.active",
           "from": "green_growth",
-          "target": "area_effect.AreaEffect.rate",
+          "target": "area2d.Area.rate",
           "low": 0,
           "high": 1,
           "out_low": 0,
@@ -13538,7 +13515,7 @@
           "a": "white",
           "b": "green",
           "result": "green_source",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -13649,7 +13626,7 @@
           "target": "green_source_bubble",
           "stiffness": 1
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -13680,7 +13657,7 @@
           "target": "green_source_bubble",
           "stiffness": 1
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -13711,7 +13688,7 @@
           "target": "green_source_bubble",
           "stiffness": 1
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -13735,7 +13712,7 @@
           "a": "black",
           "b": "green",
           "result": "anti_green",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -13760,7 +13737,7 @@
           "from": "hero",
           "range": 300
         },
-        "cellbody2d.Carver": {
+        "terrain2d.Digger": {
           "radius": 70,
           "layers": [
             "wood",
@@ -13801,7 +13778,7 @@
           "max": 80
         },
         "bind.Bind": {
-          "source": "cellbody2d.Carver.last",
+          "source": "terrain2d.Digger.weight_last",
           "target": "particles2d.Emitter.rate",
           "low": 0,
           "high": 80,
@@ -13926,7 +13903,7 @@
           "layer": 14,
           "max": 80
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "width": 160,
           "height": 160,
           "layers": [
@@ -14025,7 +14002,7 @@
         "bind.Bind": {
           "source": "beam2d.Beam.hit",
           "from": "red_beam",
-          "target": "area_effect.AreaEffect.rate",
+          "target": "area2d.Area.rate",
           "onto": "red_tip",
           "low": 0,
           "high": 1,
@@ -14254,7 +14231,7 @@
           "from": "hero",
           "range": 360
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -14472,7 +14449,7 @@
           "a": "black",
           "b": "red",
           "result": "red_hole",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -14520,15 +14497,7 @@
         "terrain2d.Digger": {
           "radius": 0,
           "layers": [
-            "ground"
-          ],
-          "shields": [
-            "barrier",
-            "shield"
-          ]
-        },
-        "cellbody2d.Carver": {
-          "layers": [
+            "ground",
             "wood",
             "wood_back"
           ],
@@ -14610,22 +14579,6 @@
           "source": "attractor2d.Attractor.heart",
           "from": "red_hole",
           "target": "terrain2d.Digger.radius",
-          "onto": "red_hole",
-          "low": 0,
-          "high": 1000,
-          "out_low": 0,
-          "out_high": 1000,
-          "power": 1
-        }
-      }
-    },
-    {
-      "name": "red_hole_cuts",
-      "components": {
-        "bind.Bind": {
-          "source": "attractor2d.Attractor.heart",
-          "from": "red_hole",
-          "target": "cellbody2d.Carver.radius",
           "onto": "red_hole",
           "low": 0,
           "high": 1000,
@@ -14758,7 +14711,7 @@
           "a": "white",
           "b": "red",
           "result": "red_precise",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -14928,7 +14881,7 @@
           "a": "black",
           "b": "yellow",
           "result": "black_light",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -14993,7 +14946,7 @@
           "a": "white",
           "b": "yellow",
           "result": "yellow_lamp",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -15138,7 +15091,7 @@
           "a": "black",
           "b": "orange",
           "result": "rewind",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -15164,7 +15117,7 @@
           "from": "hero",
           "range": 360
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -15244,7 +15197,7 @@
           "a": "white",
           "b": "orange",
           "result": "time_clock",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -15313,7 +15266,7 @@
             "shield"
           ]
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -15386,7 +15339,7 @@
           "a": "black",
           "b": "pink",
           "result": "grapple",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -15531,7 +15484,7 @@
           "a": "white",
           "b": "pink",
           "result": "guard",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },

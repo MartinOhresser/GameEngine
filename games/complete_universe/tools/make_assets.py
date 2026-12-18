@@ -2771,7 +2771,7 @@ def hands(fixed=True, harvest_by_hands=True):
             {"name": "harvest_combo", "components": {
                 "tag.Tag": {"tag": "harvest_combo"},
                 "loadout.Combo": {"a": "black", "b": "white", "result": "harvest",
-                                  "by_hands": harvest_by_hands}}}]
+                                  "by_triggers": harvest_by_hands}}}]
     # The White is always in his left hand, the Black in his right (Martin, 11 December 2026);
     # the other colours go in either.
     for name, slot, side, item in (("hand_left", 0, -1, "white"), ("hand_right", 1, 1, "black")):
@@ -2837,8 +2837,8 @@ def powers(harvest_locked=False):
         # Matter a second for each unit of radius: about a unit a second at full size.
         "reserve.Drain": {"kind": "matter", "field": "attractor2d.Attractor.radius",
                           "per_unit": 0.012},
-        "terrain2d.Digger": {"radius": 0, "layers": ["ground"], "shields": SHIELDS},
-        "cellbody2d.Carver": {"layers": ["wood", "wood_back"], "shields": SHIELDS},
+        "terrain2d.Digger": {"radius": 0, "layers": ["ground", "wood", "wood_back"],
+                             "shields": SHIELDS},
         # (What the ray of the Red vanishes into: as wide as its heart.)
         "collision2d.Collider": {"width": 0, "height": 0, "layer": ["hole"], "mask": []},
         "sprite2d.Sprite": {"atlas": "black_hole", "width": 2, "height": 2,
@@ -2894,8 +2894,8 @@ def powers(harvest_locked=False):
     wood = entity("harvest_wood", 0, 0, {
         "tag.Tag": {"tag": "harvest_wood"},
         "aim2d.Aim": {"from": "hero", "range": 240},
-        "cellbody2d.Carver": {"layers": ["wood", "wood_back"], "shields": SHIELDS},
-        "reserve.Gain": {"kind": "green", "field": "cellbody2d.Carver.last",
+        "terrain2d.Digger": {"radius": 0, "layers": ["wood", "wood_back"], "shields": SHIELDS},
+        "reserve.Gain": {"kind": "green", "field": "terrain2d.Digger.weight_last",
                          "per_unit": TREE_GREEN_PER},
         # Chips fly where it takes wood (ARBRES.md A4), as many as it takes.
         "particles2d.Emitter": {
@@ -2904,7 +2904,7 @@ def powers(harvest_locked=False):
             "end_size": 3, "red": 46, "green": 50, "blue": 48, "fade": True, "additive": False,
             "unlit": True, "area_width": 30, "area_height": 30, "layer": LAYERS["hero"] - 1,
             "max": 60, "pool": DEBRIS_POOL},
-        "bind.Bind": {"source": "cellbody2d.Carver.last", "target": "particles2d.Emitter.rate",
+        "bind.Bind": {"source": "terrain2d.Digger.weight_last", "target": "particles2d.Emitter.rate",
                       "low": 0, "high": 80, "out_low": 0, "out_high": 240}})
     shortcut = {"name": "harvest_key", "components": {
         "tag.Tag": {"tag": "harvest_key"},
@@ -2928,14 +2928,12 @@ def powers(harvest_locked=False):
         bind("harvest_digs", "harvest_bubble", "attractor2d.Attractor.heart",
              "terrain2d.Digger.radius", 0, 1000, 0, 700, 1, onto="harvest_bubble"),
         bind("harvest_cuts", "harvest_bubble", "attractor2d.Attractor.heart",
-             "cellbody2d.Carver.radius", 0, 1000, 0, 700, 1, onto="harvest_wood"),
+             "terrain2d.Digger.radius", 0, 1000, 0, 700, 1, onto="harvest_wood"),
         bind("harvest_shows", "harvest_bubble", "attractor2d.Attractor.radius",
              "transform2d.Scale.factor", 0, 1000, 0, 1000, 1, onto="harvest_bubble"),
         hole,
         bind("black_hole_digs", "black_hole", "attractor2d.Attractor.heart",
              "terrain2d.Digger.radius", 0, 1000, 0, 1000, 1, onto="black_hole"),
-        bind("black_hole_cuts", "black_hole", "attractor2d.Attractor.heart",
-             "cellbody2d.Carver.radius", 0, 1000, 0, 1000, 1, onto="black_hole"),
         bind("black_hole_shows", "black_hole", "attractor2d.Attractor.radius",
              "transform2d.Scale.factor", 0, 1000, 0, 1000, 1, onto="black_hole"),
         spin("black_hole_turns", "black_hole", 180),
@@ -5736,7 +5734,7 @@ def story(fall=0):
         on("gives_harvest", "harvest_show_done", "harvest_key", "loadout.Shortcut.action",
            ACTIONS.index("harvest")),
         on("gives_harvest_hands", "harvest_show_done", "harvest_combo",
-           "loadout.Combo.by_hands", 1),
+           "loadout.Combo.by_triggers", 1),
         # A fossil harvested whole (its carbon comes in as the harvest ends); none for a while: a
         # new one comes.
         watch("harvest_watch", "harvest", "carbon", "reserve.Reserve.gained", "harvest_ok",
@@ -8053,7 +8051,7 @@ def panorama(zoom, cost=PANORAMA_COST):
     wide = round(zoom * PANORAMA, 3)
     return [
         {"name": "panorama_combo", "components": {"loadout.Combo": {
-            "a": "black", "b": "blue", "result": "panorama", "by_hands": True}}},
+            "a": "black", "b": "blue", "result": "panorama", "by_triggers": True}}},
         entity("panorama", 0, 0, {
             "tag.Tag": {"tag": "panorama"},
             "transform2d.Disabled": {},
@@ -8088,7 +8086,7 @@ def analysis(cost=ANALYSIS_COST):
     things = ["debris", "sentinel", "watcher", "rock"]
     return [
         {"name": "analysis_combo", "components": {"loadout.Combo": {
-            "a": "white", "b": "blue", "result": "analysis", "by_hands": True}}},
+            "a": "white", "b": "blue", "result": "analysis", "by_triggers": True}}},
         entity("analysis", 0, 0, {
             "tag.Tag": {"tag": "analysis"},
             "transform2d.Disabled": {},
@@ -8134,18 +8132,18 @@ GREEN_YIELD = 40  # ... and gives up to this much
 def green_power(lent=False):
     """The Green, a first sketch (fiche Vert: "accélère le développement géologique d'une zone",
     ROADMAP phase 5): while a hand uses it, what lies in a zone at the pointer (crystals, stones)
-    grows, bigger and worth more (module area_effect). It costs biomass (the green the harvest
+    grows, bigger and worth more (module area2d). It costs biomass (the green the harvest
     takes from the trees). Its hands hold it once its fragment is his (F11 gives it, to try)."""
     def grows(name, field, rate, high, follows=True, layers=("rock",)):
         made = {"tag.Tag": {"tag": name},
-                "area_effect.AreaEffect": {"shields": SHIELDS, "width": GREEN_ZONE, "height": GREEN_ZONE,
+                "area2d.Area": {"shields": SHIELDS, "width": GREEN_ZONE, "height": GREEN_ZONE,
                                            "layers": list(layers), "field": field,
                                            "rate": 0 if follows else rate, "min": 0,
                                            "max": high}}
         if follows:
             made["follow2d.Follow"] = {"target": "green_growth", "stiffness": 1}
             made["bind.Bind"] = {"source": "loadout.Ability.active", "from": "green_growth",
-                                 "target": "area_effect.AreaEffect.rate", "low": 0, "high": 1,
+                                 "target": "area2d.Area.rate", "low": 0, "high": 1,
                                  "out_low": 0, "out_high": rate}
         return made
     if lent:  # (the plants of the World-Seed: their growth)
@@ -8452,7 +8450,7 @@ def red_power():
                 "fade": True, "additive": True, "unlit": True, "layer": LAYERS["hero"] + 4,
                 "max": 80},
             # Its cut heats the stones around it: unstable matter near it blows up.
-            "area_effect.AreaEffect": {"width": RED_AURA_SIDE, "height": RED_AURA_SIDE,
+            "area2d.Area": {"width": RED_AURA_SIDE, "height": RED_AURA_SIDE,
                                        "layers": ["rock"], "field": "beam2d.Heat.amount",
                                        "rate": 0, "min": 0, "max": 100}}),
         bind("red_tip_x", "red_beam", "beam2d.Beam.end_x", "transform2d.Position.x",
@@ -8465,7 +8463,7 @@ def red_power():
              0, 1, 0, 120, 1, onto="red_tip"),
         bind("red_tip_lights", "red_beam", "beam2d.Beam.length", "light2d.Light.radius",
              0, 1, 0, 160, 1, onto="red_tip"),
-        bind("red_tip_heats", "red_beam", "beam2d.Beam.hit", "area_effect.AreaEffect.rate",
+        bind("red_tip_heats", "red_beam", "beam2d.Beam.hit", "area2d.Area.rate",
              0, 1, 0, RED_AURA, 1, onto="red_tip"),
         # (A test: F11 gives unstable matter too.)
         on("dev_red_given", "dev_colours", "red", "reserve.Reserve.amount", 100, add=True)]
@@ -8613,7 +8611,7 @@ WALL_AGE = 3600 * 60 * 3  # a wall that the Orange wears down falls at this age 
 
 def orange_power():
     """The Orange (fiche Orange, Temps): while a hand uses it, the time of what is in a zone at
-    the pointer runs an hour a second (module area_effect on the age of spawner2d.Remains):
+    the pointer runs an hour a second (module area2d on the age of spawner2d.Remains):
     a wall wears down and falls, whatever ages comes to its end. Not him, not the universe. It
     costs chronocrystals. Its hands hold it once its fragment is his (F11 gives it)."""
     return [
@@ -8623,7 +8621,7 @@ def orange_power():
             "loadout.Ability": {"item": "orange", "kind": "orange",
                                 "per_second": ORANGE_COST},
             "aim2d.Aim": {"from": "hero", "range": 360},
-            "area_effect.AreaEffect": {"shields": SHIELDS, "width": ORANGE_ZONE, "height": ORANGE_ZONE,
+            "area2d.Area": {"shields": SHIELDS, "width": ORANGE_ZONE, "height": ORANGE_ZONE,
                                        "layers": ["old"], "field": "spawner2d.Remains.age",
                                        "rate": ORANGE_SPEED, "min": 0, "max": 4e9},
             "sprite2d.Sprite": {"atlas": "clock", "width": ORANGE_ZONE * 1.2,
@@ -8935,7 +8933,7 @@ POWERS += [name for name, _, _ in FUSIONS]
 def combo(result):
     _, a, b = next(item for item in FUSIONS if item[0] == result)
     return {"name": f"{result}_combo", "components": {"loadout.Combo": {
-        "a": a, "b": b, "result": result, "by_hands": True}}}
+        "a": a, "b": b, "result": result, "by_triggers": True}}}
 
 
 def ability(name, kind, per_use=0, per_second=0, **more):
@@ -8985,8 +8983,8 @@ def red_fusions():
                                   "shrink": 600, "pull": 4200,
                                   "pulls": ["rock", "debris", "watcher", "sentinel"],
                                   "inner": 0.5, "wastes": True, "shields": SHIELDS},
-        "terrain2d.Digger": {"radius": 0, "layers": ["ground"], "shields": SHIELDS},
-        "cellbody2d.Carver": {"layers": ["wood", "wood_back"], "shields": SHIELDS},
+        "terrain2d.Digger": {"radius": 0, "layers": ["ground", "wood", "wood_back"],
+                             "shields": SHIELDS},
         "collision2d.Collider": {"width": 0, "height": 0, "layer": ["hole"], "mask": []},
         "sprite2d.Sprite": {"atlas": "black_hole", "width": 2, "height": 2,
                             "layer": LAYERS["hero"] + 5, "unlit": True, "red": 255,
@@ -9020,8 +9018,6 @@ def red_fusions():
     return [combo("red_hole"), big,
             bind("red_hole_digs", "red_hole", "attractor2d.Attractor.heart",
                  "terrain2d.Digger.radius", 0, 1000, 0, 1000, 1, onto="red_hole"),
-            bind("red_hole_cuts", "red_hole", "attractor2d.Attractor.heart",
-                 "cellbody2d.Carver.radius", 0, 1000, 0, 1000, 1, onto="red_hole"),
             bind("red_hole_shows", "red_hole", "attractor2d.Attractor.radius",
                  "transform2d.Scale.factor", 0, 1000, 0, 1000, 1, onto="red_hole"),
             bind("red_hole_wide", "red_hole", "attractor2d.Attractor.heart",
@@ -9093,7 +9089,7 @@ def orange_fusions():
     zone = ORANGE_ZONE
     back = ability("rewind", "orange", 0, REWIND_COST, **{
         "aim2d.Aim": {"from": "hero", "range": 360},
-        "area_effect.AreaEffect": {"shields": SHIELDS, "width": zone, "height": zone, "layers": ["old"],
+        "area2d.Area": {"shields": SHIELDS, "width": zone, "height": zone, "layers": ["old"],
                                    "field": "spawner2d.Remains.age", "rate": -ORANGE_SPEED,
                                    "min": 0, "max": 4e9},
         "sprite2d.Sprite": {"atlas": "clock", "width": zone * 1.2, "height": zone * 1.2,
@@ -9112,7 +9108,7 @@ def orange_fusions():
         "sprite2d.Sprite": bubble_sprite(ORANGE, zone),
         # A bubble of the White: nothing from outside reaches what is in it, time neither.
         "collision2d.Shape": {"on": True, "radius": zone / 2, "layer": ["shield"]},
-        "area_effect.AreaEffect": {"shields": SHIELDS, "width": zone, "height": zone, "layers": ["old"],
+        "area2d.Area": {"shields": SHIELDS, "width": zone, "height": zone, "layers": ["old"],
                                    "field": "spawner2d.Remains.age",
                                    "rate": ORANGE_SPEED * CLOCK_SHARE, "min": 0, "max": 4e9},
         "light2d.Light": {"radius": zone * 0.8, "red": ORANGE[0], "green": ORANGE[1],
@@ -9280,7 +9276,7 @@ def green_source(lent=False):
         return entity(name, 0, GREEN_SOURCE_AWAY, {
             "tag.Tag": {"tag": name},
             "follow2d.Follow": {"target": "green_source_bubble", "stiffness": 1},
-            "area_effect.AreaEffect": {"shields": SHIELDS, "width": side, "height": side,
+            "area2d.Area": {"shields": SHIELDS, "width": side, "height": side,
                                        "layers": list(layers), "field": field,
                                        "rate": rate * GREEN_SOURCE_SHARE, "min": 0,
                                        "max": high}})
@@ -9295,7 +9291,7 @@ def green_source(lent=False):
                    grows("green_source_worth", "reserve.Yield.amount", 6, GREEN_YIELD)]
     return [
         {"name": "green_source_combo", "components": {"loadout.Combo": {
-            "a": "white", "b": "green", "result": "green_source", "by_hands": True}}},
+            "a": "white", "b": "green", "result": "green_source", "by_triggers": True}}},
         entity("green_source", 0, 0, {
             "tag.Tag": {"tag": "green_source"},
             "transform2d.Disabled": {},
@@ -9338,14 +9334,14 @@ def anti_green(lent=False):
     ash = (70, 78, 60)
     return [
         {"name": "anti_green_combo", "components": {"loadout.Combo": {
-            "a": "black", "b": "green", "result": "anti_green", "by_hands": True}}},
+            "a": "black", "b": "green", "result": "anti_green", "by_triggers": True}}},
         entity("anti_green", 0, 0, {
             "tag.Tag": {"tag": "anti_green"},
             "transform2d.Disabled": {},
             "loadout.Ability": {"item": "anti_green", "kind": "green",
                                 "per_second": 0 if lent else ANTI_GREEN_COST},
             "aim2d.Aim": {"from": "hero", "range": 300},
-            "cellbody2d.Carver": {"radius": ANTI_GREEN_RADIUS, "layers": ["wood", "wood_back"]},
+            "terrain2d.Digger": {"radius": ANTI_GREEN_RADIUS, "layers": ["wood", "wood_back"]},
             "sprite2d.Sprite": {"atlas": "glow", "width": ANTI_GREEN_RADIUS * 3,
                                 "height": ANTI_GREEN_RADIUS * 3, "layer": LAYERS["hero"] + 3,
                                 "alpha": 90, "unlit": True, "red": 40, "green": 60,
@@ -9358,19 +9354,19 @@ def anti_green(lent=False):
                 "fade": True, "unlit": True, "area_width": ANTI_GREEN_RADIUS * 1.4,
                 "area_height": ANTI_GREEN_RADIUS * 1.4, "layer": LAYERS["hero"] - 1,
                 "max": 80},
-            "bind.Bind": {"source": "cellbody2d.Carver.last",
+            "bind.Bind": {"source": "terrain2d.Digger.weight_last",
                           "target": "particles2d.Emitter.rate", "low": 0, "high": 80,
                           "out_low": 0, "out_high": 200}})] + ([
         # (In the World-Seed: what grows there withers, its growth taken.)
         entity("anti_green_withers", 0, 0, {
             "tag.Tag": {"tag": "anti_green_withers"},
             "follow2d.Follow": {"target": "anti_green", "stiffness": 1},
-            "area_effect.AreaEffect": {"width": ANTI_GREEN_RADIUS * 3,
+            "area2d.Area": {"width": ANTI_GREEN_RADIUS * 3,
                                        "height": ANTI_GREEN_RADIUS * 3, "layers": ["plant"],
                                        "field": "rules.Number.value", "rate": 0, "min": 0,
                                        "max": PLANT_TOP},
             "bind.Bind": {"source": "loadout.Ability.active", "from": "anti_green",
-                          "target": "area_effect.AreaEffect.rate", "low": 0, "high": 1,
+                          "target": "area2d.Area.rate", "low": 0, "high": 1,
                           "out_low": 0, "out_high": -PLANT_WITHER}})] if lent else [])
 
 
@@ -10693,7 +10689,7 @@ def world_seed_plants():
     made += plant("sap_root", (WS_ROOT[0], WS_ROOT[1] + 60), "plant_root", ROOT_PX,
                   (ROOT_PX[0] / 2, 60))
     made += [entity("sap_root_drains", WS_ROOT[0], WS_ROOT[1] + 60, {
-                 "area_effect.AreaEffect": {"width": 120, "height": 120, "layers": ["plant"],
+                 "area2d.Area": {"width": 120, "height": 120, "layers": ["plant"],
                                             "field": "rules.Number.value", "rate": -PLANT_DRAIN,
                                             "min": 0, "max": PLANT_TOP}}),
              entity("sap_glow", WS_ROOT[0], WS_ROOT[1] + 140, {
@@ -11564,7 +11560,7 @@ def forge_guardian():
         # Where its fire ends, it pushes him back.
         entity(tip, 0, 0, {
             "tag.Tag": {"tag": tip},
-            "area_effect.AreaEffect": {"width": 70, "height": 100, "layers": ["hero"],
+            "area2d.Area": {"width": 70, "height": 100, "layers": ["hero"],
                                        "field": "transform2d.Velocity.x", "rate": -GUARD_PUSH,
                                        "min": -GUARD_BACK, "max": 1000}}),
         bind("forge_guard_tip_x", gun, "beam2d.Beam.end_x", "transform2d.Position.x",
@@ -11573,7 +11569,7 @@ def forge_guardian():
              -1e6, 1e6, -1e6, 1e6, 1, onto=tip),
         on("forge_guard_quiet", falls, gun, "beam2d.Beam.range", 0),
         on("forge_guard_silent", falls, gun, "sound.Loop.volume", 0),
-        on("forge_guard_lets_go", falls, tip, "area_effect.AreaEffect.rate", 0),
+        on("forge_guard_lets_go", falls, tip, "area2d.Area.rate", 0),
         track("forge_guard_shakes", "camera", "camera2d.CameraShake.strength",
               [(0, 16), (60, 0)], start=falls, let_go=True)]
 
@@ -12588,11 +12584,11 @@ def city_bridge():
 
 def city_gears():
     """The hall of the gears (fiche Orange, 2). A gate that its gear winds up; a counterweight
-    turns the gear back as soon as nothing speeds it (an area_effect on its age): held by the
+    turns the gear back as soon as nothing speeds it (an area2d.Area on its age): held by the
     hand, the gate rises and falls again before he is there. White + Orange: the clock in its
     bubble, set by the gear, works it alone, and its bubble keeps the counterweight out.
     Between them a great pendulum swings over the way, its own time running (rules.Number,
-    by an area_effect, played by a tween2d.Track with a clock): a bubble of the White at the
+    by an area2d.Area, played by a tween2d.Track with a clock): a bubble of the White at the
     top of its swing, and the time of the pendulum stops in it; it stays up there."""
     wx, wy = CITY_WINCH
     gate_y = CITY_FLOOR - CITY_GATE_H / 2
@@ -12628,7 +12624,7 @@ def city_gears():
              onto="city_winch_small"),
         # The counterweight: it turns the gear back (its middle is high: a bubble set on the
         # gear does not hold it, and keeps it out).
-        entity("city_weight", wx, wy - 500, {"area_effect.AreaEffect": {
+        entity("city_weight", wx, wy - 500, {"area2d.Area": {
             "width": 400, "height": 1300, "layers": ["old"], "field": "spawner2d.Remains.age",
             "rate": -CITY_WEIGHT, "min": 0, "max": 4e9, "shields": SHIELDS}}),
         # The chain from the gear to the gate, along the ceiling.
@@ -12645,7 +12641,7 @@ def city_gears():
         bind("city_gate_rises", "city_winch", "spawner2d.Remains.age", "transform2d.Position.y",
              0, CITY_GATE_OPEN, gate_y, gate_y - CITY_GATE_H + 30, 1, onto="city_gate"),
         # The pendulum's own time runs, a tick a tick, except in a bubble.
-        entity("city_clockwork", px, 1200, {"area_effect.AreaEffect": {
+        entity("city_clockwork", px, 1200, {"area2d.Area": {
             "width": 2000, "height": 900, "layers": ["clockwork"], "field": "rules.Number.value",
             "rate": 60, "min": -1e9, "max": 1e12, "shields": SHIELDS}}),
         entity("city_bob", px, low_y, {
@@ -12712,26 +12708,26 @@ def city_guardian():
             "light2d.Light": {"radius": 420, "red": 120, "green": 170, "blue": 255,
                               "intensity": 0.6},
             # It turns his time back.
-            "area_effect.AreaEffect": {"width": 2200, "height": 1600, "layers": ["ancient"],
+            "area2d.Area": {"width": 2200, "height": 1600, "layers": ["ancient"],
                                        "field": "spawner2d.Remains.age",
                                        "rate": -ORANGE_SPEED * 1.2, "min": 0, "max": 4e9,
                                        "shields": SHIELDS},
             "beam2d.Beam": {"toward": "city_guardian", "range": 0, "atlas": "sunbeam",
                             "thickness": 22, "color": 0x8CC0FFC0, "additive": True,
                             "stops": ["ancient"], "layer": LAYERS["ground"], "flare": 30}}),
-        bind("city_stream", "city_great_clock", "area_effect.AreaEffect.touched",
+        bind("city_stream", "city_great_clock", "area2d.Area.touched",
              "beam2d.Beam.range", 0, 1, 0, 3000, 1, onto="city_great_clock"),
-        # Its hands run backwards (their own time, by an area_effect): stopped when he falls,
+        # Its hands run backwards (their own time, by an area2d.Area): stopped when he falls,
         # rushing forwards when time takes the city again.
         entity("city_clock_runs", cx, cy, {
             "tag.Tag": {"tag": "city_clock_runs"},
-            "area_effect.AreaEffect": {"width": 100, "height": 100, "layers": ["clock_hand"],
+            "area2d.Area": {"width": 100, "height": 100, "layers": ["clock_hand"],
                                        "field": "rules.Number.value", "rate": -40,
                                        "min": -1e12, "max": 1e12}}),
         on("city_clock_stops", "city_guardian_falls", "city_clock_runs",
-           "area_effect.AreaEffect.rate", 0),
+           "area2d.Area.rate", 0),
         on("city_clock_rushes", "orange_taken", "city_clock_runs",
-           "area_effect.AreaEffect.rate", 2400)]
+           "area2d.Area.rate", 2400)]
     for name, length, width, turn in (("city_hand_hours", 105, 14, 4320),
                                       ("city_hand_minutes", 155, 9, 360)):
         made += [
@@ -15217,7 +15213,7 @@ def write_manifest():
             "follow2d", "attractor2d", "sketch2d", "area2d", "toggle", "rules", "checkpoint",
             "spawner2d", "bounds2d", "tween2d", "phase", "text2d", "particles2d",
             "scene_switch", "ui", "host", "settings", "sound", "pickup", "scatter2d", "cellbody2d",
-            "plant2d", "rigid2d", "wind2d", "records", "lifetime", "area_effect", "beam2d", "tether2d"],
+            "plant2d", "rigid2d", "wind2d", "records", "lifetime", "beam2d", "tether2d"],
         "lists": {
             "action": ACTIONS,
             "layer": LAYER_NAMES,

@@ -24,14 +24,30 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.radius = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "shape") {
             component.shape = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "width") {
+            component.width = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "height") {
+            component.height = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "layers") {
             component.layers = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "shields") {
+            component.shields = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "speed") {
             component.speed = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "push_x") {
             component.push_x = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "push_y") {
             component.push_y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "field") {
+            component.field = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "rate") {
+            component.rate = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "min") {
+            component.min = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "max") {
+            component.max = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "touched") {
+            component.touched = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "holds") {
             component.holds = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "held") {
@@ -58,8 +74,17 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     if (field == "shape") {
         return ::ge::app::Scalar{static_cast<bool>(component->shape)};
     }
+    if (field == "width") {
+        return ::ge::app::Scalar{static_cast<double>(component->width)};
+    }
+    if (field == "height") {
+        return ::ge::app::Scalar{static_cast<double>(component->height)};
+    }
     if (field == "layers") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->layers)};
+    }
+    if (field == "shields") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->shields)};
     }
     if (field == "speed") {
         return ::ge::app::Scalar{static_cast<double>(component->speed)};
@@ -69,6 +94,21 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "push_y") {
         return ::ge::app::Scalar{static_cast<double>(component->push_y)};
+    }
+    if (field == "field") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->field)};
+    }
+    if (field == "rate") {
+        return ::ge::app::Scalar{static_cast<double>(component->rate)};
+    }
+    if (field == "min") {
+        return ::ge::app::Scalar{static_cast<double>(component->min)};
+    }
+    if (field == "max") {
+        return ::ge::app::Scalar{static_cast<double>(component->max)};
+    }
+    if (field == "touched") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->touched)};
     }
     if (field == "holds") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->holds)};
@@ -101,8 +141,20 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->shape = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "width") {
+        component->width = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "height") {
+        component->height = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "layers") {
         component->layers = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "shields") {
+        component->shields = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
     if (field == "speed") {
@@ -115,6 +167,26 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     }
     if (field == "push_y") {
         component->push_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "field") {
+        component->field = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "rate") {
+        component->rate = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "min") {
+        component->min = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "max") {
+        component->max = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "touched") {
+        component->touched = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
     if (field == "holds") {
@@ -132,13 +204,15 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 10> component_0_fields{{{"on", "bool", "", false}, {"radius", "f32", "", false}, {"shape", "bool", "", false}, {"layers", "u32", "layer", true}, {"speed", "f32", "", false}, {"push_x", "f32", "", false}, {"push_y", "f32", "", false}, {"holds", "u32", "layer", true}, {"held", "f32", "", false}, {"inside", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 18> component_0_fields{{{"on", "bool", "", false}, {"radius", "f32", "", false}, {"shape", "bool", "", false}, {"width", "f32", "", false}, {"height", "f32", "", false}, {"layers", "u32", "layer", true}, {"shields", "u32", "layer", true}, {"speed", "f32", "", false}, {"push_x", "f32", "", false}, {"push_y", "f32", "", false}, {"field", "u32", "field", false}, {"rate", "f32", "", false}, {"min", "f32", "", false}, {"max", "f32", "", false}, {"touched", "u32", "", false}, {"holds", "u32", "layer", true}, {"held", "f32", "", false}, {"inside", "u32", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Area", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"collision2d.Shape", "collision2d.Collider", "transform2d.Position"};
-constexpr std::array<std::string_view, 3> system_0_writes{"area2d.Area", "transform2d.SpeedScale", "transform2d.Velocity"};
-constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"area2d.apply", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
+constexpr std::array<std::string_view, 1> system_0_writes{"area2d.Area"};
+constexpr std::array<std::string_view, 3> system_1_reads{"collision2d.Shape", "collision2d.Collider", "transform2d.Position"};
+constexpr std::array<std::string_view, 3> system_1_writes{"area2d.Area", "transform2d.SpeedScale", "transform2d.Velocity"};
+constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"area2d.change", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"area2d.apply", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}}};
 
 constexpr std::array<std::string_view, 2> depends{"transform2d", "collision2d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -146,12 +220,13 @@ constexpr std::array<::ge::app::ParamInfo, 0> params{};
 } // namespace
 
 const ::ge::app::ModuleInfo& info() noexcept {
-    static const ::ge::app::ModuleInfo value{"area2d", "0.1.0", depends, components, systems, params, nullptr};
+    static const ::ge::app::ModuleInfo value{"area2d", "0.2.0", depends, components, systems, params, nullptr};
     return value;
 }
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    app.add_system(::ge::app::Stage::FixedUpdate, &change, "area2d.change");
     app.add_system(::ge::app::Stage::FixedUpdate, &apply, "area2d.apply", ::ge::app::Order::between({"collision2d.shapes"}, {}));
 }
 

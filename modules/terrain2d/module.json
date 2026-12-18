@@ -123,13 +123,15 @@
     },
     {
       "name": "Digger",
-      "description": "Carves every tick the cells whose middle is within radius of the entity's Position, in every Terrain whose layer meets layers: a drill, an explosion, the mouth of something that eats the ground. A transform2d.Disabled digger does not dig. The module keeps removed, every cell it ever carved, and last, the cells it carved this tick: another module can turn them into something (a resource gathered, a score). Cells whose middle is inside a collision2d.Shape disc (on) whose layer meets shields are not carved: a shield keeps the ground it covers.",
+      "description": "Carves every tick the cells whose middle is within radius of the entity's Position, in every Terrain whose layer meets layers: a drill, an explosion, a saw, a harvest, the mouth of something that eats the ground. Other modules dig their own matter with it too (cellbody2d: things made of cells, whose layers meet layers). A transform2d.Disabled digger, or one whose radius is 0, does not dig. The module keeps removed, every cell of ground it ever carved, and last, the cells it carved this tick; a module that digs things weighed (cellbody2d) writes weight_last, the weight dug this tick, and weight_dug, since it began: another module can turn them into something (a resource gathered, a score). What is inside a collision2d.Shape disc (on) whose layer meets shields is not carved: a shield keeps what it covers.",
       "replicable": true,
       "fields": [
         { "name": "radius", "type": "f32", "default": 16 },
         { "name": "layers", "type": "u32", "default": 4294967295, "ref_set": "layer" },
         { "name": "removed", "type": "u32", "default": 0 },
         { "name": "last", "type": "u32", "default": 0 },
+        { "name": "weight_last", "type": "f32", "default": 0 },
+        { "name": "weight_dug", "type": "f32", "default": 0 },
         { "name": "shields", "type": "u32", "default": 0, "ref_set": "layer" }
       ]
     },

@@ -305,10 +305,10 @@ TEST_CASE("loadout: a held shortcut uses two abilities together, then gives the 
     let_go_of_shortcut(table, cloud);
 }
 
-TEST_CASE("loadout: a combo without by_hands is made by its shortcut only") {
+TEST_CASE("loadout: a combo without by_triggers is made by its shortcut only") {
     Table table;
     loadout::Combo mix{fire, ice, steam};
-    mix.by_hands = false;
+    mix.by_triggers = false;
     const ge::ecs::Entity combo = table.app.world().spawn();
     CHECK(table.app.world().insert(combo, mix));
     table.app.world().insert_resource(ge::app::ActionNames{{"left", "right", "change", "gather"}});

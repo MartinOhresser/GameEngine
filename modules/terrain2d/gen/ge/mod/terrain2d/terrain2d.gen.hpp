@@ -211,12 +211,14 @@ struct Clearance {
     [[nodiscard]] friend bool operator==(const Clearance&, const Clearance&) = default;
 };
 
-/// Carves every tick the cells whose middle is within radius of the entity's Position, in every Terrain whose layer meets layers: a drill, an explosion, the mouth of something that eats the ground. A transform2d.Disabled digger does not dig. The module keeps removed, every cell it ever carved, and last, the cells it carved this tick: another module can turn them into something (a resource gathered, a score). Cells whose middle is inside a collision2d.Shape disc (on) whose layer meets shields are not carved: a shield keeps the ground it covers.
+/// Carves every tick the cells whose middle is within radius of the entity's Position, in every Terrain whose layer meets layers: a drill, an explosion, a saw, a harvest, the mouth of something that eats the ground. Other modules dig their own matter with it too (cellbody2d: things made of cells, whose layers meet layers). A transform2d.Disabled digger, or one whose radius is 0, does not dig. The module keeps removed, every cell of ground it ever carved, and last, the cells it carved this tick; a module that digs things weighed (cellbody2d) writes weight_last, the weight dug this tick, and weight_dug, since it began: another module can turn them into something (a resource gathered, a score). What is inside a collision2d.Shape disc (on) whose layer meets shields is not carved: a shield keeps what it covers.
 struct Digger {
     float radius = 16.0F;
     std::uint32_t layers = 4294967295U;
     std::uint32_t removed = 0U;
     std::uint32_t last = 0U;
+    float weight_last = 0.0F;
+    float weight_dug = 0.0F;
     std::uint32_t shields = 0U;
 
     void hash(::ge::Hasher& hasher) const {
@@ -224,6 +226,8 @@ struct Digger {
         hasher.add(layers);
         hasher.add(removed);
         hasher.add(last);
+        hasher.add(weight_last);
+        hasher.add(weight_dug);
         hasher.add(shields);
     }
 
