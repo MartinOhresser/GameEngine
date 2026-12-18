@@ -361,3 +361,48 @@ TEST_CASE("tween2d: a Track with a clock plays at a number: stopped, sped or tur
     app.run_frames(1);
     CHECK(std::abs(x_of(app, swing) - 80.0F) < 0.01F);
 }
+
+TEST_CASE("tween2d: a Track goes on with the keys of the Track its more names, as many as needed") {
+    ge::app::App app = game();
+    const ge::ecs::Entity thing = app.world().spawn();
+    CHECK(app.world().insert(thing, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(thing, tag::Tag{7U}));
+    // Nine keys, 10 ticks apart, x going up by 10 each: six here, three in the next Track.
+    tween2d::Track first;
+    first.field = field_index(app, "transform2d.Position.x");
+    first.onto = 7U;
+    first.smooth = false;
+    first.keys = 6U;
+    first.t1 = 10U;
+    first.v1 = 10.0F;
+    first.t2 = 20U;
+    first.v2 = 20.0F;
+    first.t3 = 30U;
+    first.v3 = 30.0F;
+    first.t4 = 40U;
+    first.v4 = 40.0F;
+    first.t5 = 50U;
+    first.v5 = 50.0F;
+    first.more = 8U;
+    tween2d::Track rest; // only its keys are read
+    rest.keys = 3U;
+    rest.t0 = 60U;
+    rest.v0 = 60.0F;
+    rest.t1 = 70U;
+    rest.v1 = 70.0F;
+    rest.t2 = 80U;
+    rest.v2 = 80.0F;
+    const ge::ecs::Entity player = app.world().spawn();
+    CHECK(app.world().insert(player, first));
+    const ge::ecs::Entity after = app.world().spawn();
+    CHECK(app.world().insert(after, rest));
+    CHECK(app.world().insert(after, tag::Tag{8U}));
+    app.run_frames(56);
+    CHECK(std::abs(x_of(app, thing) - 55.0F) < 0.01F); // between the sixth key and the seventh
+    app.run_frames(20);
+    CHECK(std::abs(x_of(app, thing) - 75.0F) < 0.01F);
+    CHECK(!app.world().get<tween2d::Track>(player)->done);
+    app.run_frames(10);
+    CHECK(std::abs(x_of(app, thing) - 80.0F) < 0.01F);
+    CHECK(app.world().get<tween2d::Track>(player)->done);
+}
