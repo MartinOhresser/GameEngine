@@ -1,0 +1,396 @@
+// The bridge of the Frozen City (fiche Orange, 1: "remonter le temps de bâtiments
+// effondrés"). Its six stones hang under the chasm where they were falling when time
+// stopped. The Orange to his left hand (Shift and the left button), the Black to his
+// right: both held on a stone, its time runs back, it rises to its place, and holds.
+// One after the other, he rebuilds the way, and crosses.
+{
+  "schema_version": 1,
+  "name": "city_ruins",
+  "scene": "city_ruins",
+  "ticks": 2630,
+  "inputs": [
+    {
+      "tick": 30,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 95,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 100,
+      "action": "change",
+      "value": 1
+    },
+    {
+      "tick": 102,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 103,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 108,
+      "action": "change",
+      "value": 0
+    },
+    {
+      "tick": 120,
+      "action": "pointer_x",
+      "value": 1203
+    },
+    {
+      "tick": 120,
+      "action": "pointer_y",
+      "value": 1050
+    },
+    {
+      "tick": 125,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 125,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 185,
+      "action": "pointer_y",
+      "value": 892
+    },
+    {
+      "tick": 245,
+      "action": "pointer_y",
+      "value": 735
+    },
+    {
+      "tick": 305,
+      "action": "pointer_y",
+      "value": 690
+    },
+    {
+      "tick": 435,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 435,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 443,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 485,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 515,
+      "action": "pointer_x",
+      "value": 1189
+    },
+    {
+      "tick": 515,
+      "action": "pointer_y",
+      "value": 1059
+    },
+    {
+      "tick": 520,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 520,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 580,
+      "action": "pointer_y",
+      "value": 901
+    },
+    {
+      "tick": 640,
+      "action": "pointer_y",
+      "value": 744
+    },
+    {
+      "tick": 700,
+      "action": "pointer_y",
+      "value": 690
+    },
+    {
+      "tick": 830,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 830,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 838,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 880,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 910,
+      "action": "pointer_x",
+      "value": 1226
+    },
+    {
+      "tick": 910,
+      "action": "pointer_y",
+      "value": 990
+    },
+    {
+      "tick": 915,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 915,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 975,
+      "action": "pointer_y",
+      "value": 832
+    },
+    {
+      "tick": 1035,
+      "action": "pointer_y",
+      "value": 690
+    },
+    {
+      "tick": 1165,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 1165,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 1173,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 1215,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 1245,
+      "action": "pointer_x",
+      "value": 1171
+    },
+    {
+      "tick": 1245,
+      "action": "pointer_y",
+      "value": 1065
+    },
+    {
+      "tick": 1250,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 1250,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 1310,
+      "action": "pointer_y",
+      "value": 908
+    },
+    {
+      "tick": 1370,
+      "action": "pointer_y",
+      "value": 750
+    },
+    {
+      "tick": 1430,
+      "action": "pointer_y",
+      "value": 690
+    },
+    {
+      "tick": 1560,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 1560,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 1568,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 1610,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 1640,
+      "action": "pointer_x",
+      "value": 1203
+    },
+    {
+      "tick": 1640,
+      "action": "pointer_y",
+      "value": 1053
+    },
+    {
+      "tick": 1645,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 1645,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 1705,
+      "action": "pointer_y",
+      "value": 896
+    },
+    {
+      "tick": 1765,
+      "action": "pointer_y",
+      "value": 738
+    },
+    {
+      "tick": 1825,
+      "action": "pointer_y",
+      "value": 690
+    },
+    {
+      "tick": 1955,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 1955,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 1963,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 2005,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 2035,
+      "action": "pointer_x",
+      "value": 1226
+    },
+    {
+      "tick": 2035,
+      "action": "pointer_y",
+      "value": 1035
+    },
+    {
+      "tick": 2040,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 2040,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 2100,
+      "action": "pointer_y",
+      "value": 878
+    },
+    {
+      "tick": 2160,
+      "action": "pointer_y",
+      "value": 720
+    },
+    {
+      "tick": 2290,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 2290,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 2298,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 2340,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 2370,
+      "action": "move_x",
+      "value": 1
+    }
+  ],
+  "expect": [
+    {
+      "at": 435,
+      "check": "city_stone_0.spawner2d.Remains.age < 20000"
+    },
+    {
+      "at": 830,
+      "check": "city_stone_1.spawner2d.Remains.age < 20000"
+    },
+    {
+      "at": 1165,
+      "check": "city_stone_2.spawner2d.Remains.age < 20000"
+    },
+    {
+      "at": 1560,
+      "check": "city_stone_3.spawner2d.Remains.age < 20000"
+    },
+    {
+      "at": 1955,
+      "check": "city_stone_4.spawner2d.Remains.age < 20000"
+    },
+    {
+      "at": 2290,
+      "check": "city_stone_5.spawner2d.Remains.age < 20000"
+    },
+    "hero.transform2d.Position.x > 3700",
+    "hero.transform2d.Position.y < 1600"
+  ]
+}

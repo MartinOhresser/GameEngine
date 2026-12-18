@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <vector>
 
@@ -53,19 +54,20 @@ float curved(const std::vector<Key>& keys, std::uint32_t count, std::uint32_t in
            (t3 - t2) * span * slope_at(keys, count, index);
 }
 
-/// The number at a tick of the track; false before its first key.
-bool value_at(const Track& track, std::uint32_t tick, float& value) {
+/// The number at a tick of the track (a whole tick, or any point between two with a clock);
+/// false before its first key.
+bool value_at(const Track& track, double tick, float& value) {
     const std::vector<Key> keys = keys_of(track);
     const std::uint32_t count = std::clamp(track.keys, 1U, most_keys);
-    if (tick < keys[0].tick) {
+    if (tick < static_cast<double>(keys[0].tick)) {
         return false;
     }
     for (std::uint32_t index = 1; index < count; index += 1) {
         const Key& from = keys[index - 1];
         const Key& to = keys[index];
-        if (tick < to.tick) {
-            float t = static_cast<float>(tick - from.tick) /
-                      static_cast<float>(std::max(to.tick - from.tick, 1U));
+        if (tick < static_cast<double>(to.tick)) {
+            float t = static_cast<float>((tick - static_cast<double>(from.tick)) /
+                                         static_cast<double>(std::max(to.tick - from.tick, 1U)));
             if (track.curve) {
                 value = curved(keys, count, index, t);
                 return true;
@@ -96,12 +98,65 @@ void raise(ecs::World& world, std::uint32_t action) {
     }
 }
 
+/// Where a track with a clock is: its number, taken round the keys with loop, or kept to them.
+bool clock_tick(const ecs::World& world, const app::FieldTable& table, const Track& track,
+                ecs::Entity target, double& tick) {
+    if (track.clock >= table.entries.size()) {
+        return false;
+    }
+    const app::FieldEntry& entry = table.entries[track.clock];
+    if (entry.component == nullptr || entry.component->read == nullptr) {
+        return false;
+    }
+    const auto number = entry.component->read(world, target, entry.field);
+    if (!number) {
+        return false;
+    }
+    const std::uint32_t count = std::clamp(track.keys, 1U, most_keys);
+    const auto first = static_cast<double>(track.t0);
+    const auto last = static_cast<double>(keys_of(track)[count - 1].tick);
+    tick = app::scalar_as<double>(*number);
+    if (track.loop && last > first) {
+        tick = first + std::fmod(std::fmod(tick - first, last - first) + (last - first),
+                                 last - first);
+    } else {
+        tick = std::clamp(tick, first, last);
+    }
+    return true;
+}
+
+/// Writes the number of a track at tick into its field.
+void write_at(ecs::World& world, const app::FieldTable& table, const Track& track,
+              ecs::Entity target, double tick) {
+    float value = 0.0F;
+    if (track.field >= table.entries.size() || !value_at(track, tick, value)) {
+        return;
+    }
+    const app::FieldEntry& entry = table.entries[track.field];
+    if (entry.component != nullptr && entry.component->write != nullptr) {
+        static_cast<void>(entry.component->write(world, target, entry.field,
+                                                 app::Scalar{static_cast<double>(value)}));
+    }
+}
+
 } // namespace
 
 void play(ecs::World& world) {
     const auto* table = world.resource<app::FieldTable>();
     const tag::Tagged tags(world);
     world.each<Track>([&](ecs::Entity entity, Track& track) {
+        if (track.clock != none) {
+            // Played at a number, not counted.
+            const ecs::Entity target = track.onto == none ? entity : tags.find(track.onto);
+            double tick = 0.0;
+            if (table != nullptr && world.is_alive(target) &&
+                clock_tick(world, *table, track, target, tick)) {
+                track.started = true;
+                track.elapsed = static_cast<std::uint32_t>(tick);
+                write_at(world, *table, track, target, tick);
+            }
+            return;
+        }
         if (!track.started) {
             track.started = track.start == none || pressed(world, track.start);
             if (!track.started) {
@@ -113,14 +168,8 @@ void play(ecs::World& world) {
             return; // played: the number is free again
         }
         const ecs::Entity target = track.onto == none ? entity : tags.find(track.onto);
-        float value = 0.0F;
-        if (table != nullptr && track.field < table->entries.size() && world.is_alive(target) &&
-            value_at(track, track.elapsed, value)) {
-            const app::FieldEntry& entry = table->entries[track.field];
-            if (entry.component != nullptr && entry.component->write != nullptr) {
-                static_cast<void>(entry.component->write(world, target, entry.field,
-                                                         app::Scalar{static_cast<double>(value)}));
-            }
+        if (table != nullptr && world.is_alive(target)) {
+            write_at(world, *table, track, target, static_cast<double>(track.elapsed));
         }
         const std::uint32_t last = keys_of(track)[std::clamp(track.keys, 1U, most_keys) - 1].tick;
         if (track.loop && track.elapsed >= last) {

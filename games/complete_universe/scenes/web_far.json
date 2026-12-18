@@ -13093,13 +13093,62 @@
       }
     },
     {
-      "name": "pink_taken_stops",
+      "name": "pink_taken_stops_heart_off",
       "components": {
         "rules.OnAction": {
           "action": "pink_taken",
-          "source": "hero",
-          "field": "action_control.Controlled.horizontal",
+          "source": "web_heart",
+          "field": "collision2d.Collider.width",
           "value": 0
+        }
+      }
+    },
+    {
+      "name": "pink_taken_stops_heart_off_high",
+      "components": {
+        "rules.OnAction": {
+          "action": "pink_taken",
+          "source": "web_heart",
+          "field": "collision2d.Collider.height",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "pink_taken_stops",
+      "components": {
+        "tween2d.Track": {
+          "field": "action_control.Controlled.speed",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0,
+          "t1": 20,
+          "v1": 0,
+          "t2": 21,
+          "v2": 240,
+          "start": "pink_taken",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "pink_taken_stops_steering",
+      "components": {
+        "tween2d.Track": {
+          "field": "action_control.Controlled.horizontal",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 1,
+          "t1": 20,
+          "v1": 1,
+          "t2": 21,
+          "v2": 0,
+          "start": "pink_taken",
+          "let_go": true
         }
       }
     },
@@ -13503,7 +13552,7 @@
           "action": "all_colours",
           "source": "to_voyage",
           "field": "scene_switch.GoToScene.scene",
-          "value": 24
+          "value": 27
         }
       }
     },

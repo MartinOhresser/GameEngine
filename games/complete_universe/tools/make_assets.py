@@ -9085,6 +9085,8 @@ def orange_fusions():
             "layer": LAYERS["hero"] + 3, "area_width": zone, "area_height": zone, "max": 80}})
     clock = placed("time_clock_bubble", "time_clock", {
         "sprite2d.Sprite": bubble_sprite(ORANGE, zone),
+        # A bubble of the White: nothing from outside reaches what is in it, time neither.
+        "collision2d.Shape": {"on": True, "radius": zone / 2, "layer": ["shield"]},
         "area_effect.AreaEffect": {"shields": SHIELDS, "width": zone, "height": zone, "layers": ["old"],
                                    "field": "spawner2d.Remains.age",
                                    "rate": ORANGE_SPEED * CLOCK_SHARE, "min": 0, "max": 4e9},
@@ -9816,7 +9818,7 @@ def observatory_heart():
             raw_watch("heart_reached_watch", "heart", "collision2d.Contacts.count", taken,
                       low=1, once=True),
             # He stops; the fragment glides into his hand, then onto his chest.
-            on("taken_stops", taken, "hero", "action_control.Controlled.horizontal", 0),
+            *heart_stops("taken_stops", taken, "heart"),
             on("taken_no_jump", taken, "hero", "jump.Jumper.action", ACTIONS.index("locked")),
             track("fragment_comes", "fragment_blue", "follow2d.Follow.stiffness",
                   [(0, 0), (60, 0.02), (150, 0.2), (160, 1)], start=taken),
@@ -10796,7 +10798,7 @@ def world_seed_heart():
                 "area_height": 60, "max": 80}}),
         raw_watch("ws_heart_reached_watch", "ws_heart", "collision2d.Contacts.count", taken,
                   low=1, once=True),
-        on("green_taken_stops", taken, "hero", "action_control.Controlled.horizontal", 0),
+        *heart_stops("green_taken_stops", taken, "ws_heart"),
         on("green_taken_no_jump", taken, "hero", "jump.Jumper.action", ACTIONS.index("locked")),
         track("green_fragment_comes", "fragment_green", "follow2d.Follow.stiffness",
               [(0, 0), (60, 0.02), (150, 0.2), (160, 1)], start=taken),
@@ -11201,6 +11203,21 @@ def fragment_burst(colour, taken, at):
               [(at, 0), (at + 2, 900), (at + 40, 0)], start=taken)]
 
 
+def heart_stops(name, taken, heart):
+    """He comes into a heart: he brakes (his walking speed to 0, the steering on: it slows him
+    down in a few ticks), then stands, his steering off and his speed given back: he is kept
+    from one scene to the next, and goes on in the next one as he was. (The steering off alone
+    would leave his speed as it was: walking in, he would glide on past the heart.) The heart
+    is taken out of his contacts: still touching it as he goes back to space, he would be
+    seen there touching a structure, and be taken into it again."""
+    return [on(f"{name}_heart_off", taken, heart, "collision2d.Collider.width", 0),
+            on(f"{name}_heart_off_high", taken, heart, "collision2d.Collider.height", 0),
+            track(name, "hero", "action_control.Controlled.speed",
+                  [(0, 0), (20, 0), (21, 240)], start=taken, smooth=False, let_go=True),
+            track(f"{name}_steering", "hero", "action_control.Controlled.horizontal",
+                  [(0, 1), (20, 1), (21, 0)], start=taken, smooth=False, let_go=True)]
+
+
 def structure_heart(code, colour, at, opens=None, ending=(), size=130):
     """Its heart: the gem of the fragment, in a zone (open from the start, or once `opens` is
     raised). Come into it: he stops, what the structure does at its end plays (ending: more
@@ -11223,7 +11240,7 @@ def structure_heart(code, colour, at, opens=None, ending=(), size=130):
     made += [
         raw_watch(f"{heart}_reached_watch", heart, "collision2d.Contacts.count", taken, low=1,
                   once=True),
-        on(f"{colour}_taken_stops", taken, "hero", "action_control.Controlled.horizontal", 0),
+        *heart_stops(f"{colour}_taken_stops", taken, heart),
         on(f"{colour}_taken_no_jump", taken, "hero", "jump.Jumper.action",
            ACTIONS.index("locked")),
         track(f"{gem}_comes", gem, "follow2d.Follow.stiffness",
@@ -12190,34 +12207,241 @@ def temple(intro=True, entry=TEMPLE_ENTRY, awake=0):
 
 
 # --- The Frozen City (fiche Orange): a city stopped at the instant of its fall ---------------
-CITY_W, CITY_H = 7200, 2800
+CITY_W, CITY_H = 8400, 2800
 CITY_FLOOR = 1600
 CITY_ENTRY = (420, 300)
 CITY_LOOK = {"red": 26, "green": 16, "blue": 12, "top_red": 220, "top_green": 150,
              "top_blue": 90, "lip": 6, "grain": 0.14}
+CITY_CHASM = (2500, 3520)  # the street fallen away under the bridge
 CITY_ROOMS = [(300, 0, 260, 1600),       # the shaft
-              (200, 500, 6800, 1100),    # the city, open (floor CITY_FLOOR)
-              (4300, 1600, 900, 1200)]   # a street fallen away: a chasm
-CITY_TOWER = (2100, 1000, 300, 600)  # a tower fallen across the way (too high to jump)
-# Pieces of buildings stopped in their fall, that he climbs on: (middle x, top, width, angle).
-CITY_FROZEN = [(1620, 1470, 180, -6), (1820, 1330, 160, 8), (1990, 1190, 150, -4),
-               (4400, 1600, 200, 4), (4620, 1600, 200, -3), (4840, 1600, 200, 5),
-               (5060, 1600, 200, -4),
-               (2900, 800, 220, 20), (3600, 700, 260, -14), (5600, 820, 240, 12),
-               (6300, 760, 200, -18)]  # (the last four, high: only to be seen)
-CITY_WALLS = [3200, 3700]  # old walls across the way, that the Orange brings down
-CITY_HEART = (6400, CITY_FLOOR - 140)
-CITY_FALLS = [(4750, 2700, 900, 160, (4220, CITY_FLOOR - HERO_H / 2 - 2))]
+              (200, 1100, 2300, 500),    # the threshold, its old walls
+              (2500, 900, 1020, 1900),   # the chasm (to the bottom)
+              (2400, 900, 1820, 700),    # over it, and past it
+              (4220, 800, 2280, 800),    # the hall of the gears
+              (6500, 700, 1900, 900)]    # the hall of the great clock
+CITY_WALLS = [1250, 1750]  # old walls across the way, that the Orange brings down
+# The bridge (fiche Orange, 1: "remonter le temps de bâtiments effondrés"): its stones, stopped
+# in their fall (depth under the deck, angle); Black + Orange brings each back to its place.
+CITY_BRIDGE = [(260, -14), (330, 10), (220, -6), (380, 18), (300, -10), (250, 8)]
+CITY_STONE = (CITY_CHASM[1] - CITY_CHASM[0]) / len(CITY_BRIDGE)
+CITY_FELL = 3600 * 60 * 3  # the age of a stone of the bridge: it began to fall three hours ago
+# The hall of the gears (fiche Orange, 2).
+CITY_WINCH = (4470, 1390)  # the gear that winds the gate
+CITY_GATE = 6320
+CITY_GATE_H = 400
+CITY_GATE_OPEN = ORANGE_SPEED * 1.5  # the age of the gear at which the gate is all open
+CITY_WEIGHT = ORANGE_SPEED * 0.5  # the counterweight: it turns the gear back this fast
+CITY_PIVOT = (5300, 820)  # the pendulum hangs here
+CITY_ROD = 700
+CITY_SWING = 40  # degrees either way
+CITY_PERIOD = 270  # ticks
+CITY_BOB = 130
+# The hall of the great clock (fiche Orange, 3).
+CITY_CLOCK = (7330, 1240)  # behind him: he stands before its dial
+CITY_CLOCK_SIZE = 380
+CITY_GUARDIAN = (7320, CITY_FLOOR - 130)
+CITY_GUARD_AGE = 3600 * 60 * 2  # he crumbles at two hours old
+CITY_GUARD_REACH = 300
+CITY_HEART = (8050, CITY_FLOOR - 140)
+CITY_FALLS = [((CITY_CHASM[0] + CITY_CHASM[1]) / 2, 2700, CITY_CHASM[1] - CITY_CHASM[0], 160,
+               (CITY_CHASM[0] - 40, CITY_FLOOR - HERO_H / 2 - 2))]
+# Pieces of buildings stopped in the air, high over the streets: (x, y, width, angle).
+CITY_FROZEN = [(900, 760, 200, 20), (1500, 620, 260, -14), (2050, 820, 180, 30),
+               (2900, 640, 240, 12), (3350, 720, 200, -24), (4700, 560, 260, -8),
+               (5900, 600, 220, 16), (6900, 520, 260, -18), (7800, 600, 200, 22)]
+# The towers of the city behind, leaning as they were when time stopped: (x, height, angle).
+CITY_TOWERS = [(700, 900, -4), (1300, 1150, 6), (1900, 800, -9), (2600, 1250, 3),
+               (3300, 950, -6), (4000, 1200, 8), (4700, 1000, -3), (5400, 1300, 5),
+               (6100, 900, -7), (6800, 1250, 4), (7500, 1100, -5), (8150, 950, 7)]
 
 
-def city_frozen():
-    """The city in its fall (fiche Orange): pieces of buildings stopped in the air, dust stopped
-    around them; he climbs them. At the end, time takes them again: they fall."""
+def city_tower_picture():
+    """A tower of the city, as a silhouette at dusk: a tall body, stepped at its top, broken at
+    one corner; rows of windows, a few still lit orange; a warm rim on its left side."""
+    w, h = 192, 640
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    rng = np.random.default_rng(77)
+    frames = []
+    for variant in range(2):
+        half = w * (0.36 if variant else 0.42)
+        body = (np.abs(x - w / 2) < half).astype(np.float64)
+        step = (y > 60) | (np.abs(x - w / 2) < w * 0.22)
+        spire = (y > 20) | (np.abs(x - w / 2) < 6)
+        broken = ~((x > w * (0.62 - 0.1 * variant)) & (y < 140 - 0.6 * (x - w * 0.6)))
+        shape = body * step * spire * broken
+        windows = ((x % 24 > 10) & (x % 24 < 18) & (y % 40 > 14) & (y % 40 < 30) & (y > 90))
+        lit = rng.random((h // 40 + 1, w // 24 + 1)) > 0.82
+        lit = lit[(y // 40).astype(int), (x // 24).astype(int)] & windows
+        rim = np.clip(1 - (x - (w / 2 - half)) / 10, 0, 1) * body
+        grain = noise(w, h, 300 + variant, ((32, 1.0), (8, 0.5))) * 0.25
+        dark = 18 + 14 * grain
+        rgb = np.dstack([dark + 150 * lit + 90 * rim, dark * 0.75 + 80 * lit + 50 * rim,
+                         dark * 0.6 + 30 * lit + 24 * rim])
+        frames.append(to_image(np.clip(rgb, 0, 255), np.clip(shape, 0, 1)))
+    return sheet_of(frames, 2, w, h)
+
+
+def dusk_picture():
+    """The sky of the Frozen City, stopped at dusk: deep violet high up, a band of orange low
+    down where the sun went, darker under it; a little haze."""
+    w, h = 64, 512
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    t = y / (h - 1)
+    band = np.exp(-((t - 0.72) / 0.12) ** 2)
+    haze = noise(w, h, 4242, ((32, 1.0), (8, 0.4))) * 0.08
+    rgb = np.dstack([40 + 50 * t + 135 * band, 22 + 28 * t + 72 * band, 52 + 10 * t + 6 * band])
+    rgb = rgb * (1 + haze[..., None]) * (1 - 0.5 * np.clip((t - 0.85) / 0.15, 0, 1))[..., None]
+    return to_image(np.clip(rgb, 0, 255), np.ones((h, w)))
+
+
+def gear_picture():
+    """A gear of old bronze: teeth all round, a rim, six spokes, a hub; lit from the top left."""
+    n = 256
+    y, x = np.mgrid[0:n, 0:n].astype(np.float64)
+    nx, ny = (x - n / 2 + 0.5) / (n / 2), (y - n / 2 + 0.5) / (n / 2)
+    r = np.hypot(nx, ny)
+    a = np.arctan2(ny, nx)
+    teeth = 0.86 + 0.08 * np.clip(np.sin(a * 18) * 3, -1, 1)
+    outer = np.clip((teeth - r) * n * 0.4, 0, 1)
+    rim = (r > 0.62).astype(np.float64)
+    spokes = (np.abs(np.sin(a * 3)) < 0.16).astype(np.float64) * (r < 0.64)
+    hub = (r < 0.2).astype(np.float64)
+    hole = r < 0.07
+    metal = np.clip(np.maximum.reduce([rim, spokes, hub]) * outer, 0, 1) * ~hole
+    shade = 0.55 + 0.45 * np.clip(-(nx + ny) * 0.5 + 0.5, 0, 1)
+    edge = np.exp(-((r - 0.62) / 0.02) ** 2) + np.exp(-((r - 0.2) / 0.02) ** 2)
+    rgb = np.dstack([150 * shade + 60 * edge, 108 * shade + 40 * edge, 60 * shade + 20 * edge])
+    return to_image(np.clip(rgb, 0, 255), metal)
+
+
+def pendulum_picture():
+    """The pendulum of the hall: a rod of dark iron from the cell's top, ending in a heavy disc of
+    bronze, a sun engraved on it, its edge a blade (drawn hanging down from its top)."""
+    w, h = 160, 820
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    cx, cy = w / 2, h - 80
+    nx, ny = (x - cx) / 78, (y - cy) / 78
+    r = np.hypot(nx, ny)
+    disc = np.clip((1 - r) * 40, 0, 1)
+    rod = ((np.abs(x - w / 2) < 11) & (y < cy)).astype(np.float64)
+    rod_shade = np.clip(1 - np.abs(x - w / 2 + 4) / 9, 0, 1)
+    a = np.arctan2(ny, nx)
+    sun = (np.exp(-((r - 0.45) / 0.05) ** 2) + np.exp(-(r / 0.18) ** 2) +
+           (np.abs(np.sin(a * 8)) > 0.9) * (r > 0.5) * (r < 0.8) * 0.6)
+    blade = np.exp(-((r - 0.96) / 0.03) ** 2)
+    shade = 0.5 + 0.5 * np.clip(-(nx + ny) * 0.5 + 0.5, 0, 1)
+    alpha = np.clip(np.maximum(rod, disc), 0, 1)
+    metal = disc > 0.5
+    rgb = np.dstack([np.where(metal, 150 * shade + 70 * sun + 90 * blade, 70 + 90 * rod_shade),
+                     np.where(metal, 110 * shade + 50 * sun + 90 * blade, 58 + 70 * rod_shade),
+                     np.where(metal, 60 * shade + 20 * sun + 90 * blade, 50 + 45 * rod_shade)])
+    return to_image(np.clip(rgb, 0, 255), alpha)
+
+
+def great_clock_picture():
+    """The great clock of the city: a dial of pale stone, twelve marks and a ring of runes that
+    glow blue (its time runs back), a dark centre; no hands (they are apart)."""
+    n = 512
+    y, x = np.mgrid[0:n, 0:n].astype(np.float64)
+    nx, ny = (x - n / 2 + 0.5) / (n / 2), (y - n / 2 + 0.5) / (n / 2)
+    r = np.hypot(nx, ny)
+    a = np.arctan2(ny, nx)
+    face = np.clip((0.95 - r) * n * 0.3, 0, 1)
+    rims = np.exp(-((r - 0.9) / 0.015) ** 2) + np.exp(-((r - 0.62) / 0.01) ** 2)
+    marks = (np.abs(np.sin(a * 6)) < 0.06) * (r > 0.72) * (r < 0.86)
+    runes = (np.exp(-((r - 0.78) / 0.035) ** 2) * (np.abs(np.sin(a * 30)) > 0.6) *
+             (np.abs(np.sin(a * 6)) > 0.2))
+    grain = noise(n, n, 909, ((64, 1.0), (16, 0.5), (4, 0.3))) * 0.2
+    stone = 0.55 + 0.25 * np.clip(-(nx + ny) * 0.5 + 0.5, 0, 1) + grain
+    glow = runes * 0.9 + marks * 0.7
+    rgb = np.dstack([96 * stone + 40 * rims + 80 * glow, 86 * stone + 40 * rims + 170 * glow,
+                     76 * stone + 40 * rims + 255 * glow])
+    centre = np.exp(-(r / 0.08) ** 2)
+    rgb = rgb * (1 - centre[..., None] * 0.7)
+    return to_image(np.clip(rgb, 0, 255), face)
+
+
+def city_guardian_picture():
+    """The guardian of the city: a tall robed figure of bronze and stone, a ring of time behind
+    its head, an hourglass in its chest that glows blue, two pale eyes. Four frames as it ages:
+    whole; cracked; crumbling, pieces gone; ruined, its light out."""
+    w, h = 160, 256
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    nx, ny = (x - w / 2) / (w / 2), (y - h / 2) / (h / 2)
+    robe = ((np.abs(nx) < 0.34 + 0.32 * np.clip((ny + 0.45) / 1.4, 0, 1)) &
+            (ny > -0.5) & (ny < 0.97)).astype(np.float64)
+    head = (np.hypot(nx / 0.2, (ny + 0.68) / 0.15) < 1).astype(np.float64)
+    arms = ((np.abs(np.abs(nx) - 0.48) < 0.09) & (ny > -0.42) & (ny < 0.35)).astype(np.float64)
+    shape = np.clip(robe + head + arms, 0, 1)
+    ring_r = np.hypot(nx / 0.42, (ny + 0.68) / 0.26)
+    ring = np.exp(-((ring_r - 1) / 0.06) ** 2) * (1 - head)
+    folds = 0.5 + 0.5 * np.sin(nx * 26 + ny * 3)
+    glass = np.exp(-((nx / 0.09) ** 2 + ((np.abs(ny + 0.02) - 0.1) / 0.09) ** 2))
+    eyes = np.exp(-(((np.abs(nx) - 0.07) / 0.035) ** 2 + ((ny + 0.7) / 0.025) ** 2))
+    grain = noise(w, h, 515, ((24, 1.0), (6, 0.5)))
+    cracks_all = (np.abs(noise(w, h, 616, ((40, 1.0), (12, 0.4))) - 0.5) < 0.025)
+    rim = np.clip(1 - np.abs(nx + 0.3) / 0.25, 0, 1) * 0.5
+    shade = 0.45 + 0.35 * folds * (ny > -0.5) + rim
+    frames = []
+    for age in range(4):
+        crack = cracks_all * (age >= 1) * shape
+        gone = (grain > 0.8 - 0.12 * age) * (age >= 2)
+        alpha = np.clip(np.maximum(shape * (1 - gone), ring * (1 - age / 3.0)) *
+                        (1 - 0.3 * (age == 3)), 0, 1)
+        life = 1.0 - age / 3.0
+        grey = 1 - 0.3 * age / 3
+        rgb = np.dstack([
+            (120 * shade + 30 * grain) * grey - 70 * crack + 110 * (glass + ring) * life +
+            170 * eyes * life,
+            (92 * shade + 24 * grain) * grey - 70 * crack + 180 * (glass + ring) * life +
+            210 * eyes * life,
+            (64 * shade + 18 * grain) * grey - 55 * crack + 255 * (glass + ring) * life +
+            255 * eyes * life])
+        frames.append(to_image(np.clip(rgb, 0, 255), alpha))
+    return sheet_of(frames, 4, w, h)
+
+
+def city_back():
+    """The city behind, at dusk: its towers, leaning as time stopped them; pieces of them stopped
+    in the air over the streets; dust hanging still. At the end, time takes them again."""
     made = []
-    for index, (x, top, width, angle) in enumerate(CITY_FROZEN):
+    for index, (x, height, angle) in enumerate(CITY_TOWERS):
+        name = f"city_tower_{index}"
+        y = CITY_FLOOR + 100 - height / 2
+        made += [
+            entity(name, x, y, {
+                "tag.Tag": {"tag": name},
+                "sprite2d.Sprite": {"atlas": "city_tower", "frame": index % 2,
+                                    "width": height * 0.24, "height": height,
+                                    "layer": LAYERS["ground"] - 5, "unlit": True, "red": 190,
+                                    "green": 160, "blue": 150},
+                "transform2d.Rotation": {"angle": angle}}),
+            # The end: they lean further, and fall, one after the other.
+            track(f"{name}_leans", name, "transform2d.Rotation.angle",
+                  [(index * 14, angle), (index * 14 + 160, angle * 6)], start="orange_taken",
+                  let_go=True),
+            track(f"{name}_falls", name, "transform2d.Position.y",
+                  [(index * 14 + 40, y), (index * 14 + 220, y + 2400)], start="orange_taken",
+                  let_go=True)]
+    # Farther, paler in the haze of the dusk, smaller: the rest of the city.
+    for index in range(16):
+        x = 300 + index * 530 + (index % 3) * 70
+        height = 520 + 230 * ((index * 7) % 5) / 4
+        name = f"city_far_tower_{index}"
+        y = CITY_FLOOR - 60 - height / 2
+        made += [
+            entity(name, x, y, {
+                "tag.Tag": {"tag": name},
+                "sprite2d.Sprite": {"atlas": "city_tower", "frame": (index + 1) % 2,
+                                    "width": height * 0.3, "height": height,
+                                    "layer": LAYERS["ground"] - 6, "unlit": True, "red": 255,
+                                    "green": 190, "blue": 170, "alpha": 120},
+                "transform2d.Rotation": {"angle": ((index * 5) % 9) - 4}}),
+            track(f"{name}_falls", name, "transform2d.Position.y",
+                  [(index * 9 + 60, y), (index * 9 + 260, y + 2000)], start="orange_taken",
+                  let_go=True)]
+    for index, (x, y, width, angle) in enumerate(CITY_FROZEN):
         name = f"city_frozen_{index}"
-        high = index >= 7
-        y = top + 20
         made += [
             entity(name, x, y, {
                 "tag.Tag": {"tag": name},
@@ -12225,19 +12449,15 @@ def city_frozen():
                                     "width": 46, "height": width, "layer": LAYERS["ground"] - 1,
                                     "red": 200, "green": 160, "blue": 130},
                 "transform2d.Rotation": {"angle": 90 + angle},
-                "collision2d.Collider": {"width": width, "height": 40, "layer": ["ground"],
-                                         "mask": [], "solid": not high},
                 "particles2d.Emitter": {
                     "rate": 0, "lifetime": 1.6, "speed": 40, "speed_spread": 30,
                     "angle": -90, "spread": 120, "gravity_y": 300, "size": 6, "end_size": 2,
                     "red": 180, "green": 150, "blue": 120, "alpha": 200, "fade": True,
                     "layer": LAYERS["hero"] + 2, "area_width": width, "area_height": 30,
                     "max": 60}}),
-            # The end: it falls, faster and faster, raising dust, and is gone.
             track(f"{name}_falls", name, "transform2d.Position.y",
                   [(index * 8, y), (index * 8 + 30, y + 40), (index * 8 + 90, y + 2600)],
                   start="orange_taken", let_go=True),
-            on(f"{name}_lets_go", "orange_taken", name, "collision2d.Collider.solid", 0),
             on(f"{name}_dusts", "orange_taken", name, "particles2d.Emitter.rate", 40)]
     return made + [
         track("city_falls_shakes", "camera", "camera2d.CameraShake.strength",
@@ -12245,31 +12465,332 @@ def city_frozen():
         entity("city_falls_sound", 0, 0, {"sound.Sound": {"sound": "earth_1",
                                                           "action": "orange_taken",
                                                           "volume": 1.0, "pitch": 0.5}}),
-        # Dust hanging in the air, unmoving (time stopped).
-        entity("city_dust", 3400, 1000, {"particles2d.Emitter": {
-            "rate": 0, "burst": 220, "lifetime": 1e6, "speed": 0, "spread": 360, "size": 5,
-            "end_size": 5, "red": 210, "green": 170, "blue": 130, "alpha": 120,
-            "layer": LAYERS["hero"] - 3, "area_width": 6000, "area_height": 1000,
-            "max": 220}})]
+        # Dust hanging in the air, unmoving (time stopped); the end lets it fall.
+        entity("city_dust", CITY_W / 2, 1100, {
+            "tag.Tag": {"tag": "city_dust"},
+            "particles2d.Emitter": {
+                "rate": 0, "burst": 320, "lifetime": 1e6, "speed": 0, "spread": 360, "size": 5,
+                "end_size": 5, "red": 210, "green": 170, "blue": 130, "alpha": 120,
+                "layer": LAYERS["hero"] - 3, "area_width": CITY_W - 400, "area_height": 1000,
+                "max": 320}}),
+        on("city_dust_falls", "orange_taken", "city_dust", "particles2d.Emitter.gravity_y", 400),
+        # The sky, stopped at dusk, behind the towers.
+        entity("city_sky", CITY_W / 2, 1050, {"sprite2d.Sprite": {
+            "atlas": "dusk", "width": CITY_W, "height": 1500, "layer": LAYERS["ground"] - 7,
+            "unlit": True}}),
+        # Under the streets, the dark of the chasm, warm at its top.
+        entity("city_abyss", CITY_W / 2, CITY_FLOOR + 750, {"sprite2d.Sprite": {
+            "atlas": "plain", "width": CITY_W, "height": 1500, "layer": LAYERS["ground"] - 7,
+            "unlit": True, "red": 26, "green": 14, "blue": 14}}),
+        # The dusk over the city.
+        entity("city_glow", CITY_W / 2, 700, {"light2d.Light": {
+            "radius": 5200, "red": 255, "green": 140, "blue": 70, "intensity": 0.28}})]
 
 
-def city_trials():
-    """The fallen tower (climbed on the pieces stopped in the air) and the old walls (fiche
-    Orange: what time brings down). (The mechanisms, 2, and the guardian, 3, not yet.)"""
-    return [old_wall(f"city_wall_{index}", x, CITY_FLOOR - 176, width=90, height=352)
-            for index, x in enumerate(CITY_WALLS)]
+def city_threshold():
+    """The threshold: two old walls across the street; the Orange wears them down."""
+    return ([old_wall(f"city_wall_{index}", x, CITY_FLOOR - 176, width=90, height=352)
+             for index, x in enumerate(CITY_WALLS)] +
+            room_hint("city_hint_room", "city.hint", (700, 1150, 300, 450)))
+
+
+def city_bridge():
+    """The bridge (fiche Orange, 1): its stones hang under the chasm where they were falling when
+    time stopped. Black + Orange turns each one's time back (spawner2d.Remains.age, by area
+    rewind): it rises, turns back, and stands in its place; only there is it solid. The Orange
+    alone would let it fall on: it is as low as it goes already."""
+    made = room_hint("city_ruins_hint", "city.ruins", (2150, 1000, 300, 600))
+    for index, (depth, angle) in enumerate(CITY_BRIDGE):
+        name = f"city_stone_{index}"
+        x = CITY_CHASM[0] + CITY_STONE * (index + 0.5)
+        deck = CITY_FLOOR + 20
+        made += [
+            entity(name, x, deck + depth, {
+                "tag.Tag": {"tag": name},
+                "sprite2d.Sprite": {"atlas": "old_wall", "frame": index % 2,
+                                    "width": 44, "height": CITY_STONE + 6,
+                                    "layer": LAYERS["ground"] + 1, "red": 210, "green": 170,
+                                    "blue": 130},
+                "transform2d.Rotation": {"angle": 90 + angle},
+                "collision2d.Collider": {"width": CITY_STONE, "height": 40,
+                                         "layer": ["ground", "old"], "mask": [],
+                                         "solid": False},
+                "spawner2d.Remains": {"after": 0, "age": CITY_FELL},
+                # Dust that rises with it as it comes back.
+                "particles2d.Emitter": {
+                    "rate": 0, "lifetime": 0.8, "speed": 30, "angle": -90, "spread": 60,
+                    "gravity_y": -200, "size": 5, "end_size": 2, "red": 200, "green": 170,
+                    "blue": 130, "alpha": 200, "fade": True, "layer": LAYERS["hero"] + 2,
+                    "area_width": CITY_STONE, "area_height": 30, "max": 40}}),
+            # (It is in its place a little before its time is all undone: no step between two.)
+            bind(f"{name}_rises", name, "spawner2d.Remains.age", "transform2d.Position.y",
+                 CITY_FELL * 0.05, CITY_FELL, deck, deck + depth, 1, onto=name),
+            bind(f"{name}_turns", name, "spawner2d.Remains.age", "transform2d.Rotation.angle",
+                 CITY_FELL * 0.05, CITY_FELL, 90, 90 + angle, 1, onto=name),
+            # It lands in its place: a knock of stone.
+            raw_watch(f"{name}_set_watch", name, "spawner2d.Remains.age", f"{name}_set",
+                      high=CITY_FELL * 0.05),
+            entity(f"{name}_knock", x, deck - 20, {
+                "tag.Tag": {"tag": f"{name}_knock"},
+                "sound.Sound": {"sound": "earth_1", "action": f"{name}_set", "volume": 0.6,
+                                "pitch": 0.9 + 0.05 * index},
+                "particles2d.Emitter": {
+                    "rate": 0, "lifetime": 0.9, "speed": 90, "speed_spread": 50, "angle": -90,
+                    "spread": 150, "gravity_y": 260, "drag": 1.2, "size": 7, "end_size": 2,
+                    "red": 200, "green": 170, "blue": 130, "alpha": 220, "fade": True,
+                    "layer": LAYERS["hero"] + 2, "area_width": CITY_STONE, "area_height": 10,
+                    "max": 60}}),
+            track(f"{name}_puffs", f"{name}_knock", "particles2d.Emitter.rate",
+                  [(0, 400), (8, 0)], start=f"{name}_set", smooth=False),
+            # Solid only back in its place (any number but 0 is true).
+            bind(f"{name}_holds", name, "spawner2d.Remains.age", "collision2d.Collider.solid",
+                 0, CITY_FELL * 0.06, 1, 0, 1, onto=name),
+            bind(f"{name}_dusts", name, "spawner2d.Remains.age", "particles2d.Emitter.rate",
+                 CITY_FELL * 0.05, CITY_FELL * 0.95, 0, 30, 0.3, onto=name),
+            # The end: the bridge falls again, with the rest.
+            on(f"{name}_lets_go", "orange_taken", name, "collision2d.Collider.solid", 0),
+            track(f"{name}_falls", name, "transform2d.Position.y",
+                  [(30 + index * 10, deck), (130 + index * 10, deck + 2600)],
+                  start="orange_taken", let_go=True)]
+    # The two ends of the bridge, still standing.
+    for index, x in enumerate((CITY_CHASM[0] - 30, CITY_CHASM[1] + 30)):
+        made.append(entity(f"city_bridge_end_{index}", x, CITY_FLOOR + 80, {
+            "sprite2d.Sprite": {"atlas": "old_wall", "frame": 0, "width": 70, "height": 160,
+                                "layer": LAYERS["ground"] + 1, "red": 180, "green": 140,
+                                "blue": 110}}))
+    return made
+
+
+def city_gears():
+    """The hall of the gears (fiche Orange, 2). A gate that its gear winds up; a counterweight
+    turns the gear back as soon as nothing speeds it (an area_effect on its age): held by the
+    hand, the gate rises and falls again before he is there. White + Orange: the clock in its
+    bubble, set by the gear, works it alone, and its bubble keeps the counterweight out.
+    Between them a great pendulum swings over the way, its own time running (rules.Number,
+    by an area_effect, played by a tween2d.Track with a clock): a bubble of the White at the
+    top of its swing, and the time of the pendulum stops in it; it stays up there."""
+    wx, wy = CITY_WINCH
+    gate_y = CITY_FLOOR - CITY_GATE_H / 2
+    px, py = CITY_PIVOT
+    reach_x = CITY_ROD * math.sin(math.radians(CITY_SWING))
+    low_y = py + CITY_ROD
+    high_y = py + CITY_ROD * math.cos(math.radians(CITY_SWING))
+    made = room_hint("city_gears_hint", "city.gears", (4250, 1100, 300, 500))
+    pendulum_hint = room_hint("city_pendulum_hint", "city.pendulum", (4700, 1100, 200, 500))
+    for item in pendulum_hint:
+        if item["name"] == "city_pendulum_hint":
+            item["components"]["transform2d.Position"]["y"] = 322
+    made += pendulum_hint
+    made += [
+        # The gear: its age is how far it has wound the gate.
+        entity("city_winch", wx, wy, {
+            "tag.Tag": {"tag": "city_winch"},
+            "sprite2d.Sprite": {"atlas": "gear", "width": 220, "height": 220,
+                                "layer": LAYERS["ground"] - 1},
+            "transform2d.Rotation": {},
+            "collision2d.Collider": {"width": 200, "height": 200, "layer": ["old"],
+                                     "mask": [], "solid": False},
+            "spawner2d.Remains": {"after": 0, "age": 0}}),
+        bind("city_winch_turns", "city_winch", "spawner2d.Remains.age",
+             "transform2d.Rotation.angle", 0, CITY_GATE_OPEN, 0, 540, 1, onto="city_winch"),
+        entity("city_winch_small", wx + 150, wy - 110, {
+            "tag.Tag": {"tag": "city_winch_small"},
+            "sprite2d.Sprite": {"atlas": "gear", "width": 110, "height": 110,
+                                "layer": LAYERS["ground"] - 1},
+            "transform2d.Rotation": {}}),
+        bind("city_winch_small_turns", "city_winch", "spawner2d.Remains.age",
+             "transform2d.Rotation.angle", 0, CITY_GATE_OPEN, 0, -1080, 1,
+             onto="city_winch_small"),
+        # The counterweight: it turns the gear back (its middle is high: a bubble set on the
+        # gear does not hold it, and keeps it out).
+        entity("city_weight", wx, wy - 500, {"area_effect.AreaEffect": {
+            "width": 400, "height": 1300, "layers": ["old"], "field": "spawner2d.Remains.age",
+            "rate": -CITY_WEIGHT, "min": 0, "max": 4e9, "shields": SHIELDS}}),
+        # The chain from the gear to the gate, along the ceiling.
+        entity("city_chain", (wx + CITY_GATE) / 2, 862, {
+            "sprite2d.Sprite": {"atlas": "plain", "width": CITY_GATE - wx, "height": 6,
+                                "layer": LAYERS["ground"] - 1, "red": 70, "green": 56,
+                                "blue": 44}}),
+        entity("city_gate", CITY_GATE, gate_y, {
+            "tag.Tag": {"tag": "city_gate"},
+            "sprite2d.Sprite": {"atlas": "grille", "width": 110, "height": CITY_GATE_H,
+                                "layer": LAYERS["ground"] + 1},
+            "collision2d.Collider": {"width": 100, "height": CITY_GATE_H, "layer": ["ground"],
+                                     "mask": [], "solid": True}}),
+        bind("city_gate_rises", "city_winch", "spawner2d.Remains.age", "transform2d.Position.y",
+             0, CITY_GATE_OPEN, gate_y, gate_y - CITY_GATE_H + 30, 1, onto="city_gate"),
+        # The pendulum's own time runs, a tick a tick, except in a bubble.
+        entity("city_clockwork", px, 1200, {"area_effect.AreaEffect": {
+            "width": 2000, "height": 900, "layers": ["clockwork"], "field": "rules.Number.value",
+            "rate": 60, "min": -1e9, "max": 1e12, "shields": SHIELDS}}),
+        entity("city_bob", px, low_y, {
+            "tag.Tag": {"tag": "city_bob"},
+            "transform2d.Rotation": {},
+            "rules.Number": {"value": CITY_PERIOD / 4},
+            "collision2d.Collider": {"width": CITY_BOB * 0.8, "height": CITY_BOB * 0.8,
+                                     "layer": ["clockwork"], "mask": [], "solid": False},
+            # It throws him back if he is in its way.
+            "attractor2d.Attractor": {"start_radius": CITY_BOB * 0.85,
+                                      "max_radius": CITY_BOB * 0.85, "pull": -SENTINEL_PUSH * 2,
+                                      "pulls": ["hero"], "inner": 0}}),
+        {"name": "city_bob_swings", "components": {"tween2d.Track": {
+            "field": "transform2d.Rotation.angle", "onto": "city_bob",
+            "clock": "rules.Number.value", "loop": True, "smooth": True, "keys": 3, "t0": 0,
+            "v0": CITY_SWING, "t1": CITY_PERIOD // 2, "v1": -CITY_SWING, "t2": CITY_PERIOD,
+            "v2": CITY_SWING}}},
+        # Where its angle puts it on its arc (x straight from the angle; y as its square).
+        bind("city_bob_x", "city_bob", "transform2d.Rotation.angle", "transform2d.Position.x",
+             -CITY_SWING, CITY_SWING, px + reach_x, px - reach_x, 1, onto="city_bob"),
+        {"name": "city_bob_y", "components": {"bind.Bind": {
+            "source": "transform2d.Rotation.angle", "from": "city_bob",
+            "target": "transform2d.Position.y", "onto": "city_bob", "low": 0,
+            "high": CITY_SWING, "out_low": low_y, "out_high": high_y, "power": 2,
+            "absolute": True}}},
+        entity("city_pendulum", px, py, {
+            "tag.Tag": {"tag": "city_pendulum"},
+            "sprite2d.Sprite": {"atlas": "pendulum", "width": 160 * (CITY_ROD + 80) / 820,
+                                "height": CITY_ROD + 80, "pivot_y": 0,
+                                "layer": LAYERS["ground"] + 1},
+            "transform2d.Rotation": {}}),
+        {"name": "city_pendulum_turns", "components": {"bind.Bind": {
+            "source": "transform2d.Rotation.angle", "from": "city_bob",
+            "target": "transform2d.Rotation.angle", "onto": "city_pendulum", "copy": True}}},
+        entity("city_pivot", px, py, {
+            "sprite2d.Sprite": {"atlas": "gear", "width": 70, "height": 70,
+                                "layer": LAYERS["ground"] + 2}}),
+        entity("city_bob_sound", 0, 0, {"sound.Sound": {
+            "sound": "swoosh", "action": "city_gears_hint_shows", "volume": 0.6,
+            "pitch": 0.5}}),
+    ]
+    return made
+
+
+def city_guardian():
+    """The guardian (fiche Orange, 3): "un être qui remonte le temps pour effacer ses
+    blessures". The great clock of the city turns his time back, always (a stream of blue runs
+    from it to him): what the Orange does to him is undone as it is done. In a bubble, nothing
+    from outside reaches him, the clock's stream neither: the clock of White + Orange set on
+    him, his time runs on, he ages, cracks, and falls to dust."""
+    gx, gy = CITY_GUARDIAN
+    cx, cy = CITY_CLOCK
+    made = room_hint("city_guardian_hint", "city.guardian", (6550, 1100, 500, 500))
+    made += [track("city_hall_frames", "camera", "camera2d.Camera.zoom",
+                   [(0, ZOOM), (120, ZOOM * 0.72)], start="city_guardian_hint_shows",
+                   let_go=True),
+             track("city_hall_lets_go", "camera", "camera2d.Camera.zoom",
+                   [(0, ZOOM * 0.72), (160, ZOOM)], start="city_guardian_falls", let_go=True)]
+    made += [
+        entity("city_great_clock", cx, cy, {
+            "tag.Tag": {"tag": "city_great_clock"},
+            "sprite2d.Sprite": {"atlas": "great_clock", "width": CITY_CLOCK_SIZE,
+                                "height": CITY_CLOCK_SIZE, "layer": LAYERS["ground"] - 1},
+            "light2d.Light": {"radius": 420, "red": 120, "green": 170, "blue": 255,
+                              "intensity": 0.6},
+            # It turns his time back.
+            "area_effect.AreaEffect": {"width": 2200, "height": 1600, "layers": ["ancient"],
+                                       "field": "spawner2d.Remains.age",
+                                       "rate": -ORANGE_SPEED * 1.2, "min": 0, "max": 4e9,
+                                       "shields": SHIELDS},
+            "beam2d.Beam": {"toward": "city_guardian", "range": 0, "atlas": "sunbeam",
+                            "thickness": 22, "color": 0x8CC0FFC0, "additive": True,
+                            "stops": ["ancient"], "layer": LAYERS["ground"], "flare": 30}}),
+        bind("city_stream", "city_great_clock", "area_effect.AreaEffect.touched",
+             "beam2d.Beam.range", 0, 1, 0, 3000, 1, onto="city_great_clock"),
+        # Its hands run backwards (their own time, by an area_effect): stopped when he falls,
+        # rushing forwards when time takes the city again.
+        entity("city_clock_runs", cx, cy, {
+            "tag.Tag": {"tag": "city_clock_runs"},
+            "area_effect.AreaEffect": {"width": 100, "height": 100, "layers": ["clock_hand"],
+                                       "field": "rules.Number.value", "rate": -40,
+                                       "min": -1e12, "max": 1e12}}),
+        on("city_clock_stops", "city_guardian_falls", "city_clock_runs",
+           "area_effect.AreaEffect.rate", 0),
+        on("city_clock_rushes", "orange_taken", "city_clock_runs",
+           "area_effect.AreaEffect.rate", 2400)]
+    for name, length, width, turn in (("city_hand_hours", 105, 14, 4320),
+                                      ("city_hand_minutes", 155, 9, 360)):
+        made += [
+            entity(name, cx, cy, {
+                "tag.Tag": {"tag": name},
+                "sprite2d.Sprite": {"atlas": "plain", "width": width, "height": length,
+                                    "pivot_y": 1, "layer": LAYERS["ground"],
+                                    "red": 40, "green": 50, "blue": 70},
+                "transform2d.Rotation": {},
+                "rules.Number": {},
+                "collision2d.Collider": {"width": 4, "height": 4, "layer": ["clock_hand"],
+                                         "mask": [], "solid": False}}),
+            {"name": f"{name}_turns", "components": {"tween2d.Track": {
+                "field": "transform2d.Rotation.angle", "onto": name,
+                "clock": "rules.Number.value", "loop": True, "smooth": False, "keys": 2,
+                "t0": 0, "v0": 0, "t1": turn, "v1": 360}}}]
+    made += [
+        entity("city_guardian", gx, gy, {
+            "tag.Tag": {"tag": "city_guardian"},
+            # (Over the clock in its bubble when it is set on him: he is seen to age.)
+            "sprite2d.Sprite": {"atlas": "city_guardian", "width": 160, "height": 256,
+                                "layer": LAYERS["hero"] + 4},
+            "collision2d.Collider": {"width": 120, "height": 200, "layer": ["ancient", "old"],
+                                     "mask": [], "solid": False},
+            "spawner2d.Remains": {"prefab": "city_guardian_dust", "after": CITY_GUARD_AGE,
+                                  "age": 0},
+            "attractor2d.Attractor": {"start_radius": CITY_GUARD_REACH,
+                                      "max_radius": CITY_GUARD_REACH, "pull": -SENTINEL_PUSH,
+                                      "pulls": ["hero"], "inner": 0},
+            "light2d.Light": {"radius": 260, "red": 130, "green": 180, "blue": 255,
+                              "intensity": 0.7, "flicker": 0.1, "flicker_speed": 2},
+            # Its rings of time, flowing in (backwards).
+            "particles2d.Emitter": {
+                "rate": 14, "lifetime": 1.4, "speed": 0, "pull": 150, "swirl": -120,
+                "size": 6, "end_size": 1, "red": 150, "green": 190, "blue": 255,
+                "alpha": 200, "fade": True, "additive": True, "unlit": True,
+                "layer": LAYERS["hero"] - 1, "area_width": 260, "area_height": 300,
+                "max": 40}}),
+        bind("city_guardian_ages", "city_guardian", "spawner2d.Remains.age",
+             "sprite2d.Sprite.frame", 0, CITY_GUARD_AGE, 0, 3.99, 1, onto="city_guardian"),
+        bind("city_guardian_weakens", "city_guardian", "spawner2d.Remains.age",
+             "attractor2d.Attractor.pull", 0, CITY_GUARD_AGE, -SENTINEL_PUSH,
+             -SENTINEL_PUSH * 0.3, 1, onto="city_guardian"),
+        bind("city_guardian_dims", "city_guardian", "spawner2d.Remains.age",
+             "light2d.Light.intensity", 0, CITY_GUARD_AGE, 0.7, 0.1, 1, onto="city_guardian"),
+        raw_watch("city_guardian_watch", "city_guardian", "spawner2d.Remains.age",
+                  "city_guardian_falls", low=CITY_GUARD_AGE * 0.97, once=True),
+        track("city_guardian_shakes", "camera", "camera2d.CameraShake.strength",
+              [(0, 10), (90, 0)], start="city_guardian_falls"),
+        entity("city_guardian_sound", gx, gy, {"sound.Sound": {
+            "sound": "earth_1", "action": "city_guardian_falls", "volume": 1.0, "pitch": 0.7}})]
+    return made
+
+
+def city_prefabs():
+    """What is left of the guardian: stone and bronze falling as dust."""
+    return [{"schema_version": 1, "name": "city_guardian_dust", "components": {
+        "lifetime.Lifetime": {"ticks": 160},
+        "particles2d.Emitter": {
+            "rate": 0, "burst": 260, "lifetime": 2.0, "lifetime_spread": 0.6, "speed": 70,
+            "speed_spread": 60, "spread": 360, "gravity_y": 380, "size": 9, "end_size": 3,
+            "red": 160, "green": 140, "blue": 120, "alpha": 240, "fade": True,
+            "layer": LAYERS["hero"] + 2, "area_width": 120, "area_height": 240, "max": 260}}}]
+
+
+PREFAB_LIST += city_prefabs()
 
 
 def frozen_city(intro=True, entry=CITY_ENTRY):
     """The Frozen City (fiche Orange), the structure of the Orange."""
-    ground = structure_ground("city", CITY_W, CITY_H, CITY_LOOK, CITY_ROOMS, fills=[CITY_TOWER],
-                              back=(44, 30, 22))
-    rest = (city_frozen() + city_trials() + structure_falls("city", CITY_FALLS) +
-            structure_heart("city", "orange", CITY_HEART) +
-            [entity("city_glow", 3000, 900, {"light2d.Light": {
-                "radius": 2400, "red": 255, "green": 150, "blue": 80, "intensity": 0.3}})])
+    ground = structure_ground("city", CITY_W, CITY_H, CITY_LOOK, CITY_ROOMS)
+    rest = (city_back() + city_threshold() + city_bridge() + city_gears() + city_guardian() +
+            structure_falls("city", CITY_FALLS) +
+            structure_heart("city", "orange", CITY_HEART, opens="city_guardian_falls"))
+    power = orange_power() + [entity("fusion_aim", 0, 0, {
+        "tag.Tag": {"tag": "fusion_aim"}, "aim2d.Aim": {"from": "hero", "range": 0}})] + \
+        orange_fusions()
     return structure_scene("city", "orange", (CITY_W, CITY_H), entry, (40, 26, 18), ground,
-                           orange_power(), rest, CITY_FLOOR, intro)
+                           power, rest, CITY_FLOOR, intro)
+
+
+CITY_ACTIONS = [f"city_stone_{index}_set" for index in range(len(CITY_BRIDGE))] + [
+                "city_guardian_falls", "city_hint_room_shows", "city_ruins_hint_shows",
+                "city_gears_hint_shows", "city_pendulum_hint_shows", "city_guardian_hint_shows"]
 
 
 # --- The Impossible Object (fiche Violet): rooms in two planes ------------------------------
@@ -12681,7 +13202,7 @@ def ends_the_game():
 
 LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
                "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher", "sentinel",
-               "hole", "old", "ghost", "shield", "scan", "plant", "guardian", "seam", "receiver", "temple_mirror"]
+               "hole", "old", "ghost", "shield", "scan", "plant", "guardian", "seam", "receiver", "temple_mirror", "clockwork", "ancient", "clock_hand"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -12903,7 +13424,7 @@ TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
 ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
            "hero_curled", "orb", "black_hole", "rock", "fossil", "barrier", "harvest",
            "inventory", "plain", "font", "glow", "planet", "planet_blue", "planet_bare", "button", "crystal", "crystal_ledge", "ingot", "soft_rect", "plant_branch", "plant_vine", "plant_briar", "plant_root", "plant_split", "plant_tree", "cave_glints",
-           "cave_far", "ore", "planet_near", "planet_near_blue", "planet_near_bare", "bang_rays", "bang_core", "flares", "clouds", "colour_ring", "shade", "solid_shadow", "temple_mirror", "temple_eye", "sunbeam", "grille", "row", "cave_back", "cave_front"]
+           "cave_far", "ore", "planet_near", "planet_near_blue", "planet_near_bare", "bang_rays", "bang_core", "flares", "clouds", "colour_ring", "shade", "solid_shadow", "temple_mirror", "temple_eye", "sunbeam", "grille", "city_tower", "gear", "pendulum", "great_clock", "city_guardian", "dusk", "row", "cave_back", "cave_front"]
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
 ATLASES += sorted(NEW_ART)
@@ -12937,7 +13458,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_continues_space",
              "stocks_kept", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "world_seed_briars", "world_seed_vine", "world_seed_roots", "world_seed_sap_drains", "forge_guardian", "forge_ingot", "forge_hopper", "forge_fragment", "colours_return", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "temple_fragment", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well", "observatory_sky_map", "observatory_guardians", "observatory_echoes",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "world_seed_briars", "world_seed_vine", "world_seed_roots", "world_seed_sap_drains", "forge_guardian", "forge_ingot", "forge_hopper", "forge_fragment", "colours_return", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "temple_fragment", "city_ruins", "city_gears", "city_guardian", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well", "observatory_sky_map", "observatory_guardians", "observatory_echoes",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -13886,6 +14407,7 @@ ACTIONS += [name for name in FUSION_ACTIONS if name not in ACTIONS]
 ACTIONS += [name for name in OBS_ACTIONS if name not in ACTIONS]
 ACTIONS += [name for name in FORGE_ACTIONS if name not in ACTIONS]
 ACTIONS += [name for name in TEMPLE_ACTIONS if name not in ACTIONS]
+ACTIONS += [name for name in CITY_ACTIONS if name not in ACTIONS]
 ACTIONS += [f"{colour}_wave" for colour in UNIVERSE_COLOURS if f"{colour}_wave" not in ACTIONS]
 ACTIONS += [f"{name}_shows" for name in ("ws_briar_hint", "ws_root_hint", "ws_dark_hint",
                                          "ws_tree_hint")]
@@ -13895,7 +14417,7 @@ TAGS += [name for name in fusion_tags() if name not in TAGS]
 PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
                  [f"turn_{biome}{suffix}" for biome in BIOMES for suffix in ("", "_left")])
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
-                "observatory_heart", "observatory_far", "observatory_sky", "observatory_low", "observatory_echoes", "world_seed_vine", "world_seed_corridor", "world_seed_roots", "forge_guardian", "forge_ingot", "forge_hopper", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "world_seed", "world_seed_far", "ending"] +
+                "observatory_heart", "observatory_far", "observatory_sky", "observatory_low", "observatory_echoes", "world_seed_vine", "world_seed_corridor", "world_seed_roots", "forge_guardian", "forge_ingot", "forge_hopper", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "city_walls", "city_ruins", "city_gears", "world_seed", "world_seed_far", "ending"] +
                PLANET_SCENES +
                ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green", "sandbox_red", "sandbox_yellow", "sandbox_orange", "sandbox_violet", "sandbox_pink"] +
                [name for _, _, scene, _ in STRUCTURES for name in (scene, f"{scene}_far")])
@@ -14108,6 +14630,18 @@ MENU_WORDS = {
     "yellow.line": ("Lumière : la main jaune éclaire et réveille les mécanismes anciens.",
                     "Light: the yellow hand lights the dark and wakes ancient mechanisms."),
     "city.name": ("La Cité figée", "The Frozen City"),
+    "city.ruins": ("Ce pont tombe depuis trois heures. Noir et Orange ensemble : le temps "
+                   "remonte.",
+                   "This bridge has been falling for three hours. Black and Orange together: time "
+                   "runs back."),
+    "city.gears": ("La grille retombe dès que son engrenage s'arrête. Blanc et Orange ensemble : "
+                   "une horloge qui travaille seule.",
+                   "The gate falls as soon as its gear stops. White and Orange together: a clock "
+                   "that works alone."),
+    "city.pendulum": ("Dans une bulle du Blanc, le temps ne passe plus.",
+                      "In a bubble of the White, time does not pass."),
+    "city.guardian": ("Le gardien remonte son temps : ce que vous lui faites s'efface.",
+                      "The guardian turns his time back: what you do to him is undone."),
     "city.hint": ("Clic droit : l'Orange. Le temps abat les vieux murs.",
                   "Right click: the Orange. Time brings down the old walls."),
     "orange.name": ("L'ORANGE", "THE ORANGE"),
@@ -14416,7 +14950,11 @@ def write_scenes():
                      ("temple_lens", (5700, TEMPLE_HIGH - 60))):
         write_scene(name, temple(intro=False, entry=at))
     write_scene("frozen_city", frozen_city() + dev_jumps())
-    write_scene("frozen_city_far", frozen_city(intro=False, entry=(2800, CITY_FLOOR - 60)))
+    for name, at in (("frozen_city_far", (7000, CITY_FLOOR - 60)),
+                     ("city_walls", (950, CITY_FLOOR - 60)),
+                     ("city_ruins", (2200, CITY_FLOOR - 60)),
+                     ("city_gears", (4300, CITY_FLOOR - 60))):
+        write_scene(name, frozen_city(intro=False, entry=at))
     write_scene("impossible", impossible() + dev_jumps())
     write_scene("impossible_far", impossible(intro=False, entry=(4700, IMPOSSIBLE_FLOOR - 60)))
     write_scene("web", web() + dev_jumps())
@@ -14511,6 +15049,12 @@ def write_pictures():
     save(temple_mirror_picture(), "temple_mirror")
     save(temple_eye_picture(), "temple_eye", cell=(208, 128))
     save(sunbeam_picture(), "sunbeam")
+    save(city_tower_picture(), "city_tower", cell=(192, 640))
+    save(gear_picture(), "gear")
+    save(dusk_picture(), "dusk")
+    save(pendulum_picture(), "pendulum")
+    save(great_clock_picture(), "great_clock")
+    save(city_guardian_picture(), "city_guardian", cell=(160, 256))
     save(grille_picture(), "grille")
     save_font()
 

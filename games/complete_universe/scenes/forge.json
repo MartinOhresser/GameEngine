@@ -10969,13 +10969,62 @@
       }
     },
     {
-      "name": "red_taken_stops",
+      "name": "red_taken_stops_heart_off",
       "components": {
         "rules.OnAction": {
           "action": "red_taken",
-          "source": "hero",
-          "field": "action_control.Controlled.horizontal",
+          "source": "forge_heart",
+          "field": "collision2d.Collider.width",
           "value": 0
+        }
+      }
+    },
+    {
+      "name": "red_taken_stops_heart_off_high",
+      "components": {
+        "rules.OnAction": {
+          "action": "red_taken",
+          "source": "forge_heart",
+          "field": "collision2d.Collider.height",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "red_taken_stops",
+      "components": {
+        "tween2d.Track": {
+          "field": "action_control.Controlled.speed",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0,
+          "t1": 20,
+          "v1": 0,
+          "t2": 21,
+          "v2": 240,
+          "start": "red_taken",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "red_taken_stops_steering",
+      "components": {
+        "tween2d.Track": {
+          "field": "action_control.Controlled.horizontal",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 1,
+          "t1": 20,
+          "v1": 1,
+          "t2": 21,
+          "v2": 0,
+          "start": "red_taken",
+          "let_go": true
         }
       }
     },
@@ -11379,7 +11428,7 @@
           "action": "all_colours",
           "source": "to_voyage",
           "field": "scene_switch.GoToScene.scene",
-          "value": 24
+          "value": 27
         }
       }
     },
