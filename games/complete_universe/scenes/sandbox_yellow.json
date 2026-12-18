@@ -8929,10 +8929,12 @@
             "rock",
             "debris",
             "sentinel",
-            "watcher"
+            "watcher",
+            "guardian"
           ],
           "ground": [
-            "ground"
+            "ground",
+            "seam"
           ],
           "heat": 0,
           "atlas": "laser",
@@ -8962,7 +8964,8 @@
         "terrain2d.Digger": {
           "radius": 0,
           "layers": [
-            "ground"
+            "ground",
+            "seam"
           ]
         },
         "particles2d.Emitter": {

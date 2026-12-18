@@ -13317,10 +13317,12 @@
             "rock",
             "debris",
             "sentinel",
-            "watcher"
+            "watcher",
+            "guardian"
           ],
           "ground": [
-            "ground"
+            "ground",
+            "seam"
           ],
           "heat": 2.0,
           "atlas": "laser",
@@ -13379,6 +13381,17 @@
           "unlit": true,
           "layer": 14,
           "max": 80
+        },
+        "area_effect.AreaEffect": {
+          "width": 160,
+          "height": 160,
+          "layers": [
+            "rock"
+          ],
+          "field": "beam2d.Heat.amount",
+          "rate": 0,
+          "min": 0,
+          "max": 100
         }
       }
     },
@@ -13458,6 +13471,22 @@
           "high": 1,
           "out_low": 0,
           "out_high": 160,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "red_tip_heats",
+      "components": {
+        "bind.Bind": {
+          "source": "beam2d.Beam.hit",
+          "from": "red_beam",
+          "target": "area_effect.AreaEffect.rate",
+          "onto": "red_tip",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1.6,
           "power": 1
         }
       }
@@ -14225,10 +14254,12 @@
             "rock",
             "debris",
             "sentinel",
-            "watcher"
+            "watcher",
+            "guardian"
           ],
           "ground": [
-            "ground"
+            "ground",
+            "seam"
           ],
           "heat": 0,
           "atlas": "laser",
@@ -14258,7 +14289,8 @@
         "terrain2d.Digger": {
           "radius": 0,
           "layers": [
-            "ground"
+            "ground",
+            "seam"
           ]
         },
         "particles2d.Emitter": {
