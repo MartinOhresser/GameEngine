@@ -363,6 +363,20 @@ TEST_CASE("sprite2d: a Parallax makes a plane that follows the camera partly") {
     CHECK(renderer->commands()[1].repeat_x);
 }
 
+TEST_CASE("sprite2d: a Parallax with a zoom is drawn at that zoom, whatever the camera's") {
+    auto renderer = std::make_shared<ge::app::RecordingRenderer>();
+    ge::app::App app = game(renderer);
+    spawn(app, 0.0F, 0.0F, sprite2d::Sprite{}); // the camera's zoom
+    const ge::ecs::Entity sky = spawn(app, 0.0F, 0.0F, sprite2d::Sprite{});
+    sprite2d::Parallax far{0.0F, 0.0F};
+    far.zoom = 1.5F;
+    CHECK(app.world().insert(sky, far));
+    app.run_frames(1);
+    REQUIRE(renderer->commands().size() == 2U);
+    CHECK(renderer->commands()[0].zoom == 0.0F);
+    CHECK(renderer->commands()[1].zoom == 1.5F);
+}
+
 TEST_CASE("sprite2d: a Parallax from_here counts the camera's moves from where it first shows") {
     auto renderer = std::make_shared<ge::app::RecordingRenderer>();
     ge::app::App app = game(renderer);

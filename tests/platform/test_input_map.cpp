@@ -119,6 +119,43 @@ TEST_CASE("input map: sources have the kind:name form") {
     CHECK(!ge::platform::is_valid_source("key:Space"));
 }
 
+TEST_CASE("input map: a chord drives its action while its modifiers are held") {
+    const auto result = ge::platform::parse_input_map(R"({
+      "schema_version": 1,
+      "bindings": [
+        { "action": "jump", "sources": { "key:f1": 1 } },
+        { "action": "warp", "sources": { "key:left_ctrl+key:f1": 1, "key:right_ctrl+key:f1": 1 } },
+      ],
+    })",
+                                                      "input.json");
+    CHECK(result.ok());
+    RawState raw;
+    LiveInput actions;
+    raw.set("key:f1", 1.0F);
+    result.map.apply(raw, actions);
+    CHECK(actions.value("jump") == 1.0F);
+    CHECK(actions.value("warp") == 0.0F);
+
+    raw.set("key:left_ctrl", 1.0F); // the chord takes F1: F1 alone drives nothing
+    result.map.apply(raw, actions);
+    CHECK(actions.value("jump") == 0.0F);
+    CHECK(actions.value("warp") == 1.0F);
+
+    raw.set("key:f1", 0.0F); // the modifier alone does nothing
+    result.map.apply(raw, actions);
+    CHECK(actions.value("jump") == 0.0F);
+    CHECK(actions.value("warp") == 0.0F);
+}
+
+TEST_CASE("input map: a chord is a valid source, but not one a player chooses") {
+    CHECK(ge::platform::is_valid_source("key:left_ctrl+key:f1"));
+    CHECK(ge::platform::is_valid_source("key:left_shift+mouse:left"));
+    CHECK(!ge::platform::is_valid_source("key:left_ctrl+"));
+    CHECK(!ge::platform::is_valid_source("key:left_ctrl+mouse:x"));
+    CHECK(!ge::platform::is_choosable_source("key:left_ctrl+key:f1"));
+    CHECK(ge::platform::is_valid_source("mouse:x"));
+}
+
 TEST_CASE("input map: problems say where and why") {
     const auto bad_json = ge::platform::parse_input_map("{ nope", "input.json");
     CHECK(!bad_json.ok());

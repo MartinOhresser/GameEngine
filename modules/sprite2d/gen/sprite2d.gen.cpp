@@ -233,6 +233,8 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.from_y = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "started") {
             component.started = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "zoom") {
+            component.zoom = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -264,6 +266,9 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "started") {
         return ::ge::app::Scalar{static_cast<bool>(component->started)};
+    }
+    if (field == "zoom") {
+        return ::ge::app::Scalar{static_cast<double>(component->zoom)};
     }
     return std::nullopt;
 }
@@ -303,10 +308,14 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->started = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "zoom") {
+        component->zoom = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 7> component_1_fields{{{"x", "f32", "", false}, {"y", "f32", "", false}, {"repeat_x", "bool", "", false}, {"from_here", "bool", "", false}, {"from_x", "f32", "", false}, {"from_y", "f32", "", false}, {"started", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 8> component_1_fields{{{"x", "f32", "", false}, {"y", "f32", "", false}, {"repeat_x", "bool", "", false}, {"from_here", "bool", "", false}, {"from_x", "f32", "", false}, {"from_y", "f32", "", false}, {"started", "bool", "", false}, {"zoom", "f32", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

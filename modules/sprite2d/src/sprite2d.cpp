@@ -84,6 +84,7 @@ app::DrawCommand sprite_command(const ecs::World& world, ecs::Entity entity, con
             command.y += parallax->from_y * parallax->y;
         }
         command.repeat_x = parallax->repeat_x;
+        command.zoom = parallax->zoom;
     }
     command.atlas = static_cast<int>(std::min<std::uint32_t>(sprite.atlas, 0x7FFFFFFFU));
     command.frame = sprite.frame;

@@ -23,26 +23,11 @@
         "sprite2d.Parallax": {
           "x": 0,
           "y": 0,
-          "from_here": true
+          "from_here": true,
+          "zoom": 1.5
         },
         "transform2d.Scale": {
           "factor": 1
-        }
-      }
-    },
-    {
-      "name": "sky_covers",
-      "components": {
-        "bind.Bind": {
-          "source": "camera2d.Camera.zoom",
-          "from": "camera",
-          "target": "transform2d.Scale.factor",
-          "onto": "sky",
-          "low": 0.9,
-          "high": 1.5,
-          "out_low": 1.6666666666666665,
-          "out_high": 1.0,
-          "power": 1
         }
       }
     },
@@ -66,7 +51,8 @@
         },
         "sprite2d.Parallax": {
           "x": 0.06,
-          "y": 0.06
+          "y": 0.06,
+          "zoom": 1.5
         }
       }
     },
@@ -9959,6 +9945,20 @@
       }
     },
     {
+      "name": "dev_to_observatory",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "observatory",
+          "use_action": true,
+          "action": "dev_observatory"
+        }
+      }
+    },
+    {
       "name": "dev_to_world_seed",
       "components": {
         "transform2d.Position": {
@@ -9973,16 +9973,72 @@
       }
     },
     {
-      "name": "dev_to_observatory",
+      "name": "dev_to_forge",
       "components": {
         "transform2d.Position": {
           "x": 0,
           "y": 0
         },
         "scene_switch.GoToScene": {
-          "scene": "observatory",
+          "scene": "forge",
           "use_action": true,
-          "action": "dev_observatory"
+          "action": "dev_forge"
+        }
+      }
+    },
+    {
+      "name": "dev_to_temple",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "temple",
+          "use_action": true,
+          "action": "dev_temple"
+        }
+      }
+    },
+    {
+      "name": "dev_to_frozen_city",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "frozen_city",
+          "use_action": true,
+          "action": "dev_city"
+        }
+      }
+    },
+    {
+      "name": "dev_to_impossible",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "impossible",
+          "use_action": true,
+          "action": "dev_impossible"
+        }
+      }
+    },
+    {
+      "name": "dev_to_web",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "web",
+          "use_action": true,
+          "action": "dev_web"
         }
       }
     },

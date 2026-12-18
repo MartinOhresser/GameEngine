@@ -3232,17 +3232,16 @@ def sky_entity(coloured=False):
             "tag.Tag": {"tag": "sky"},
             "sprite2d.Sprite": {"atlas": "sky_colour" if coloured else "sky", "width": VIEW_W,
                                 "height": VIEW_H, "layer": LAYERS["sky"], "unlit": True},
-            "sprite2d.Parallax": {"x": 0, "y": 0, "from_here": True},
+            # Stars infinitely far (Martin, 17 December 2026): drawn at the zoom of the camera at
+            # rest, whatever the camera's; going back (the panorama, space) never shrinks it.
+            "sprite2d.Parallax": {"x": 0, "y": 0, "from_here": True, "zoom": ZOOM},
             "transform2d.Scale": {"factor": 1}}),
-        # The camera going back (the voyage), the sky grows with it: it always covers the screen.
-        bind("sky_covers", "camera", "camera2d.Camera.zoom", "transform2d.Scale.factor",
-             0.9, ZOOM, ZOOM / 0.9, 1.0, 1, onto="sky"),
         entity("veil", 0, 0, {
             "tag.Tag": {"tag": "veil"},
             "sprite2d.Sprite": {"atlas": "veil_colour" if coloured else "veil",
                                 "width": 1600 * 1.6, "height": 900 * 1.6,
                                 "layer": LAYERS["sky"] + 5, "unlit": True, "alpha": 200},
-            "sprite2d.Parallax": {"x": 0.06, "y": 0.06}}),
+            "sprite2d.Parallax": {"x": 0.06, "y": 0.06, "zoom": ZOOM}}),
     ]
 
 
@@ -9354,7 +9353,19 @@ def phantom_platforms():
             bind(f"{tag}_holds", "sight", "transform2d.Position.x", "collision2d.Collider.solid",
                  0, 0.02, 0, 1, 1, onto=tag),
         ]
+        if index >= OBS_WELL_FIRST:
+            # The three shards found, the Observatory wakes: the reflections of its well stay,
+            # solid and lit, the way up to its heart (Martin, 17 December 2026: he was stuck
+            # at its foot). Each bind then gives, unperceived, what it gives perceived.
+            binds = made[-3:]
+            for item, (name, out) in zip(binds, (("shows", 230), ("glows", 180), ("holds", 1))):
+                item["components"]["tag.Tag"] = {"tag": f"{tag}_{name}"}
+                made.append(on(f"{tag}_{name}_stays", "shards_found", f"{tag}_{name}",
+                               "bind.Bind.out_low", out))
     return made
+
+
+OBS_WELL_FIRST = 5  # the first phantom platform of the well of the reflections (OBS_PLATFORMS)
 
 
 def observatory_veils():
@@ -11275,10 +11286,10 @@ ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "be
 # The Blue, its Observatory and its fragment.
 ACTIONS += ["colours_open", "tier_2_opens", "tier_3_opens", "tier_4_opens", "seek_black", "seek_white", "seek_blue", "seek_green", "perceives",
             "shards_found", "fragment_taken", "blue_owned", "observatory_nears",
-            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours", "panorama_on", "panorama_off", "analysis_ping", "dev_world_seed", "world_seed_nears", "green_taken", "green_owned", "ws_falls_back_0", "ws_falls_back_1", "test_mechanism_wakes", "violet_crosses"]
+            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours", "panorama_on", "panorama_off", "analysis_ping", "dev_world_seed", "dev_forge", "dev_temple", "dev_city", "dev_impossible", "dev_web", "world_seed_nears", "green_taken", "green_owned", "ws_falls_back_0", "ws_falls_back_1", "test_mechanism_wakes", "violet_crosses"]
 TAGS += ["blue_sense", "blue_needle", "blue_needle_light", *[f"chest_{colour}" for colour in POWERS[2:9]], *SEEK_TAGS,
          "sight", *[f"phantom_{index}" for index in range(len(OBS_PLATFORMS))], "shards",
-         *[f"shard_mark_{index}" for index in range(len(OBS_SHARDS))], "heart",
+         *[f"shard_mark_{index}" for index in range(len(OBS_SHARDS))], "heart", *[f"phantom_{index}_{name}" for index in range(OBS_WELL_FIRST, len(OBS_PLATFORMS)) for name in ("shows", "glows", "holds")],
          "fragment_blue", "blue_name", "blue_line", "fall_dark",
          *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
          "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field",
@@ -11300,7 +11311,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_continues_space",
              "stocks_kept", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "structures_tier3", "structures_last", "blue_seeks_red_ore",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -12201,7 +12212,7 @@ def planet_scene(biome, landing, side=1):
             walks_again(landing, LANDING_X if landing else
                                          LANDING_X - side * CAVE_EXIT_GAP +
                                          side * (VIEW_W / 2 - CAVE_EDGE)) +
-            leaves_planet() + blue_points_up() + look_light(biome) +
+            leaves_planet() + blue_points_up() + look_light(biome) + dev_structures() +
             fragments_holder() + colours_unlocked() + blue_power() + green_power() + red_power() + yellow_power() + orange_power() + pink_power() + fusions() + palettes() +
             look_leaves(biome) +
             (look_settles(biome) + look_near_things(biome) if biome in BIOME_LOOKS else []))
@@ -12673,12 +12684,27 @@ def write_scene(name, entities):
         out.write("\n")
 
 
+# For the developers: straight into each structure, Ctrl+F1 to Ctrl+F7 (input.json), in the
+# order the fragments come (the scene, the action).
+DEV_STRUCTURES = [("observatory", "dev_observatory"), ("world_seed", "dev_world_seed"),
+                  ("forge", "dev_forge"), ("temple", "dev_temple"),
+                  ("frozen_city", "dev_city"), ("impossible", "dev_impossible"),
+                  ("web", "dev_web")]
+
+
+def dev_structures():
+    """Ctrl+F1 to Ctrl+F7 (developers): straight into each structure, from anywhere in the
+    game."""
+    return [entity(f"dev_to_{scene}", 0, 0, {"scene_switch.GoToScene": {
+        "scene": scene, "use_action": True, "action": action}})
+            for scene, action in DEV_STRUCTURES]
+
+
 def dev_jumps():
-    """For the developers (input.json: F1 to F8, in the order of BIOMES): straight to a scene of
-    each biome, as after a cave. On a planet, its caves' own GoToScene do it (turn_out). F10: the Observatory."""
-    return [entity("dev_to_world_seed", 0, 0, {"scene_switch.GoToScene": {
-        "scene": "world_seed", "use_action": True, "action": "dev_world_seed"}}), entity("dev_to_observatory", 0, 0, {"scene_switch.GoToScene": {
-        "scene": "observatory", "use_action": True, "action": "dev_observatory"}})] + [entity(f"to_turn_{biome}", 0, 0, {"scene_switch.GoToScene": {
+    """For the developers (input.json): F1 to F8, in the order of BIOMES, straight to a scene of
+    each biome, as after a cave (on a planet, its caves' own GoToScene do it: turn_out); Ctrl+F1
+    to Ctrl+F7, into each structure."""
+    return dev_structures() + [entity(f"to_turn_{biome}", 0, 0, {"scene_switch.GoToScene": {
         "scene": f"turn_{biome}", "use_action": True, "action": f"to_turn_{biome}"}})
             for biome in BIOMES]
 

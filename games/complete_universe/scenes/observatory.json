@@ -23,28 +23,13 @@
         "sprite2d.Parallax": {
           "x": 0,
           "y": 0,
-          "from_here": true
+          "from_here": true,
+          "zoom": 1.5
         },
         "transform2d.Scale": {
           "factor": 1
         },
         "scene_switch.Persistent": {}
-      }
-    },
-    {
-      "name": "sky_covers",
-      "components": {
-        "bind.Bind": {
-          "source": "camera2d.Camera.zoom",
-          "from": "camera",
-          "target": "transform2d.Scale.factor",
-          "onto": "sky",
-          "low": 0.9,
-          "high": 1.5,
-          "out_low": 1.6666666666666665,
-          "out_high": 1.0,
-          "power": 1
-        }
       }
     },
     {
@@ -67,7 +52,8 @@
         },
         "sprite2d.Parallax": {
           "x": 0.06,
-          "y": 0.06
+          "y": 0.06,
+          "zoom": 1.5
         },
         "scene_switch.Persistent": {}
       }
@@ -9388,6 +9374,9 @@
           "out_low": 0,
           "out_high": 230,
           "power": 0.7
+        },
+        "tag.Tag": {
+          "tag": "phantom_5_shows"
         }
       }
     },
@@ -9404,6 +9393,9 @@
           "out_low": 0,
           "out_high": 180,
           "power": 1
+        },
+        "tag.Tag": {
+          "tag": "phantom_5_glows"
         }
       }
     },
@@ -9420,6 +9412,42 @@
           "out_low": 0,
           "out_high": 1,
           "power": 1
+        },
+        "tag.Tag": {
+          "tag": "phantom_5_holds"
+        }
+      }
+    },
+    {
+      "name": "phantom_5_shows_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_5_shows",
+          "field": "bind.Bind.out_low",
+          "value": 230
+        }
+      }
+    },
+    {
+      "name": "phantom_5_glows_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_5_glows",
+          "field": "bind.Bind.out_low",
+          "value": 180
+        }
+      }
+    },
+    {
+      "name": "phantom_5_holds_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_5_holds",
+          "field": "bind.Bind.out_low",
+          "value": 1
         }
       }
     },
@@ -9475,6 +9503,9 @@
           "out_low": 0,
           "out_high": 230,
           "power": 0.7
+        },
+        "tag.Tag": {
+          "tag": "phantom_6_shows"
         }
       }
     },
@@ -9491,6 +9522,9 @@
           "out_low": 0,
           "out_high": 180,
           "power": 1
+        },
+        "tag.Tag": {
+          "tag": "phantom_6_glows"
         }
       }
     },
@@ -9507,6 +9541,42 @@
           "out_low": 0,
           "out_high": 1,
           "power": 1
+        },
+        "tag.Tag": {
+          "tag": "phantom_6_holds"
+        }
+      }
+    },
+    {
+      "name": "phantom_6_shows_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_6_shows",
+          "field": "bind.Bind.out_low",
+          "value": 230
+        }
+      }
+    },
+    {
+      "name": "phantom_6_glows_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_6_glows",
+          "field": "bind.Bind.out_low",
+          "value": 180
+        }
+      }
+    },
+    {
+      "name": "phantom_6_holds_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_6_holds",
+          "field": "bind.Bind.out_low",
+          "value": 1
         }
       }
     },
@@ -9562,6 +9632,9 @@
           "out_low": 0,
           "out_high": 230,
           "power": 0.7
+        },
+        "tag.Tag": {
+          "tag": "phantom_7_shows"
         }
       }
     },
@@ -9578,6 +9651,9 @@
           "out_low": 0,
           "out_high": 180,
           "power": 1
+        },
+        "tag.Tag": {
+          "tag": "phantom_7_glows"
         }
       }
     },
@@ -9594,6 +9670,42 @@
           "out_low": 0,
           "out_high": 1,
           "power": 1
+        },
+        "tag.Tag": {
+          "tag": "phantom_7_holds"
+        }
+      }
+    },
+    {
+      "name": "phantom_7_shows_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_7_shows",
+          "field": "bind.Bind.out_low",
+          "value": 230
+        }
+      }
+    },
+    {
+      "name": "phantom_7_glows_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_7_glows",
+          "field": "bind.Bind.out_low",
+          "value": 180
+        }
+      }
+    },
+    {
+      "name": "phantom_7_holds_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_7_holds",
+          "field": "bind.Bind.out_low",
+          "value": 1
         }
       }
     },
@@ -9649,6 +9761,9 @@
           "out_low": 0,
           "out_high": 230,
           "power": 0.7
+        },
+        "tag.Tag": {
+          "tag": "phantom_8_shows"
         }
       }
     },
@@ -9665,6 +9780,9 @@
           "out_low": 0,
           "out_high": 180,
           "power": 1
+        },
+        "tag.Tag": {
+          "tag": "phantom_8_glows"
         }
       }
     },
@@ -9681,6 +9799,42 @@
           "out_low": 0,
           "out_high": 1,
           "power": 1
+        },
+        "tag.Tag": {
+          "tag": "phantom_8_holds"
+        }
+      }
+    },
+    {
+      "name": "phantom_8_shows_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_8_shows",
+          "field": "bind.Bind.out_low",
+          "value": 230
+        }
+      }
+    },
+    {
+      "name": "phantom_8_glows_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_8_glows",
+          "field": "bind.Bind.out_low",
+          "value": 180
+        }
+      }
+    },
+    {
+      "name": "phantom_8_holds_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_8_holds",
+          "field": "bind.Bind.out_low",
+          "value": 1
         }
       }
     },
@@ -9736,6 +9890,9 @@
           "out_low": 0,
           "out_high": 230,
           "power": 0.7
+        },
+        "tag.Tag": {
+          "tag": "phantom_9_shows"
         }
       }
     },
@@ -9752,6 +9909,9 @@
           "out_low": 0,
           "out_high": 180,
           "power": 1
+        },
+        "tag.Tag": {
+          "tag": "phantom_9_glows"
         }
       }
     },
@@ -9768,6 +9928,42 @@
           "out_low": 0,
           "out_high": 1,
           "power": 1
+        },
+        "tag.Tag": {
+          "tag": "phantom_9_holds"
+        }
+      }
+    },
+    {
+      "name": "phantom_9_shows_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_9_shows",
+          "field": "bind.Bind.out_low",
+          "value": 230
+        }
+      }
+    },
+    {
+      "name": "phantom_9_glows_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_9_glows",
+          "field": "bind.Bind.out_low",
+          "value": 180
+        }
+      }
+    },
+    {
+      "name": "phantom_9_holds_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_9_holds",
+          "field": "bind.Bind.out_low",
+          "value": 1
         }
       }
     },
@@ -9823,6 +10019,9 @@
           "out_low": 0,
           "out_high": 230,
           "power": 0.7
+        },
+        "tag.Tag": {
+          "tag": "phantom_10_shows"
         }
       }
     },
@@ -9839,6 +10038,9 @@
           "out_low": 0,
           "out_high": 180,
           "power": 1
+        },
+        "tag.Tag": {
+          "tag": "phantom_10_glows"
         }
       }
     },
@@ -9855,6 +10057,42 @@
           "out_low": 0,
           "out_high": 1,
           "power": 1
+        },
+        "tag.Tag": {
+          "tag": "phantom_10_holds"
+        }
+      }
+    },
+    {
+      "name": "phantom_10_shows_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_10_shows",
+          "field": "bind.Bind.out_low",
+          "value": 230
+        }
+      }
+    },
+    {
+      "name": "phantom_10_glows_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_10_glows",
+          "field": "bind.Bind.out_low",
+          "value": 180
+        }
+      }
+    },
+    {
+      "name": "phantom_10_holds_stays",
+      "components": {
+        "rules.OnAction": {
+          "action": "shards_found",
+          "source": "phantom_10_holds",
+          "field": "bind.Bind.out_low",
+          "value": 1
         }
       }
     },
@@ -13003,6 +13241,20 @@
       }
     },
     {
+      "name": "dev_to_observatory",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "observatory",
+          "use_action": true,
+          "action": "dev_observatory"
+        }
+      }
+    },
+    {
       "name": "dev_to_world_seed",
       "components": {
         "transform2d.Position": {
@@ -13017,16 +13269,72 @@
       }
     },
     {
-      "name": "dev_to_observatory",
+      "name": "dev_to_forge",
       "components": {
         "transform2d.Position": {
           "x": 0,
           "y": 0
         },
         "scene_switch.GoToScene": {
-          "scene": "observatory",
+          "scene": "forge",
           "use_action": true,
-          "action": "dev_observatory"
+          "action": "dev_forge"
+        }
+      }
+    },
+    {
+      "name": "dev_to_temple",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "temple",
+          "use_action": true,
+          "action": "dev_temple"
+        }
+      }
+    },
+    {
+      "name": "dev_to_frozen_city",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "frozen_city",
+          "use_action": true,
+          "action": "dev_city"
+        }
+      }
+    },
+    {
+      "name": "dev_to_impossible",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "impossible",
+          "use_action": true,
+          "action": "dev_impossible"
+        }
+      }
+    },
+    {
+      "name": "dev_to_web",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "web",
+          "use_action": true,
+          "action": "dev_web"
         }
       }
     },

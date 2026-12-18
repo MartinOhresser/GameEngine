@@ -4838,6 +4838,9 @@
             },
             "started": {
               "type": "boolean"
+            },
+            "zoom": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -11575,6 +11578,9 @@
                   },
                   "started": {
                     "type": "boolean"
+                  },
+                  "zoom": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

@@ -73,6 +73,11 @@ struct DrawCommand {
     /// applies the same to all. No effect without a camera or on `screen` drawings.
     float parallax_x = 1.0F;
     float parallax_y = 1.0F;
+    /// The zoom it is drawn at: 0 (the default) is the camera's; above 0, this one whatever the
+    /// camera's, so that it keeps its size and its place on the screen as the camera zooms (a sky
+    /// of stars infinitely far: going back shows more of the world, never less of the sky). The
+    /// view still turns it.
+    float zoom = 0.0F;
     /// Sprites: drawn again side by side, every `width`, across the whole width of the view, so
     /// one picture makes an endless band (a sky, a row of hills, a ground).
     bool repeat_x = false;
