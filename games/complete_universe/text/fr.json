@@ -186,6 +186,11 @@
     "violet.line": "Plans : la main violette fait passer dans l'autre plan.",
     "web.name": "La Toile",
     "web.hint": "Clic droit : le Rose. Liez les deux nœuds d'un gouffre : un pont de lumière.",
+    "web.middle": "Un seul lien à la fois, mais un pont de lumière reste.",
+    "web.grapple": "Noir et Rose : un lien qui attire.",
+    "web.weight": "Le gardien repousse les vivants. Liez-le à ce qui est lourd.",
+    "web.wind": "Blanc et Rose : le lien encaisse à votre place.",
+    "web.net": "Bleu et Rose : la résonance des filaments. Reliez-les tous à vous.",
     "pink.name": "LE ROSE",
     "pink.line": "Lien : la main rose relie deux choses."
   }

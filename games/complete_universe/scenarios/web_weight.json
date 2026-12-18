@@ -1,0 +1,54 @@
+// The counterweight (fiche Rose, 2). Over the chasm after the cliff, a warden of the Web keeps
+// him off: he cannot walk into its reach, nor onto a bridge there. Before it, a heavy stone and a
+// hole into the void. He pushes the stone near the hole, links it to the warden with the Pink
+// (the stone, then the warden), and pushes on: the stone falls, the link drags the warden down
+// after it, its light goes out (the stone, lost in the void, comes back to its place). He jumps
+// the hole (a charged jump), links the two knots of the chasm, and crosses on the bridge.
+{
+  "schema_version": 1,
+  "name": "web_weight",
+  "scene": "web_weight",
+  "ticks": 900,
+  "inputs": [
+    { "tick": 10, "action": "move_x", "value": 1 },
+    { "tick": 150, "action": "move_x", "value": 0 },
+    { "tick": 235, "action": "pointer_x", "value": 1098 },
+    { "tick": 235, "action": "pointer_y", "value": 562 },
+    { "tick": 240, "action": "hand_right", "value": 1 },
+    { "tick": 250, "action": "hand_right", "value": 0 },
+    { "tick": 260, "action": "pointer_x", "value": 1780 },
+    { "tick": 260, "action": "pointer_y", "value": 462 },
+    { "tick": 270, "action": "hand_right", "value": 1 },
+    { "tick": 280, "action": "hand_right", "value": 0 },
+    { "tick": 300, "action": "move_x", "value": 1 },
+    { "tick": 342, "action": "move_x", "value": 0 },
+    { "tick": 400, "action": "jump", "value": 1 },
+    { "tick": 438, "action": "move_x", "value": 1 },
+    { "tick": 440, "action": "jump", "value": 0 },
+    { "tick": 485, "action": "move_x", "value": 0 },
+    { "tick": 560, "action": "pointer_x", "value": 1098 },
+    { "tick": 560, "action": "pointer_y", "value": 702 },
+    { "tick": 570, "action": "hand_right", "value": 1 },
+    { "tick": 580, "action": "hand_right", "value": 0 },
+    { "tick": 590, "action": "pointer_x", "value": 1728 },
+    { "tick": 600, "action": "hand_right", "value": 1 },
+    { "tick": 610, "action": "hand_right", "value": 0 },
+    { "tick": 630, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 40, "check": "web_weight_hint.text2d.Text.alpha > 100" },
+    { "at": 290, "check": "pink_bond.tether2d.Tether.holds == true" },
+    { "at": 290, "check": "web_warden.attractor2d.Attractor.pull < -1000" },
+    { "at": 380, "check": "web_stone.transform2d.Position.y > 1200" },
+    { "at": 380, "check": "web_warden.transform2d.Position.y > 950" },
+    { "at": 380, "check": "web_warden.attractor2d.Attractor.pull == 0" },
+    { "at": 380, "check": "web_bridge_3_light.collision2d.Shape.on == false" },
+    { "at": 520, "check": "web_stone.transform2d.Position.x == 4900" },
+    { "at": 520, "check": "hero.transform2d.Position.x > 5180" },
+    { "at": 520, "check": "hero.transform2d.Position.y < 940" },
+    { "at": 620, "check": "web_bridge_3_light.collision2d.Shape.on == true" },
+    "web_warden.sprite2d.Sprite.alpha == 0",
+    "hero.transform2d.Position.x > 5800",
+    "hero.transform2d.Position.y < 940",
+  ],
+}

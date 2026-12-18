@@ -1,0 +1,40 @@
+// The grapple (fiche Rose, fusions: Black + Pink). A cliff too high for any jump; above its
+// edge, a knot of light. He puts the Pink in his left hand and the Black in his right (Shift and
+// the buttons), aims at the knot and holds both: a thread of pink holds on it and pulls him up.
+// He lets go as he passes it, and lands on the cliff.
+{
+  "schema_version": 1,
+  "name": "web_grapple",
+  "scene": "web_cliff",
+  "ticks": 400,
+  "inputs": [
+    { "tick": 10, "action": "change", "value": 1 },
+    { "tick": 12, "action": "hand_right", "value": 1 },
+    { "tick": 13, "action": "hand_right", "value": 0 },
+    { "tick": 15, "action": "hand_left", "value": 1 },
+    { "tick": 16, "action": "hand_left", "value": 0 },
+    { "tick": 18, "action": "hand_left", "value": 1 },
+    { "tick": 19, "action": "hand_left", "value": 0 },
+    { "tick": 21, "action": "change", "value": 0 },
+    { "tick": 30, "action": "move_x", "value": 1 },
+    { "tick": 50, "action": "move_x", "value": 0 },
+    { "tick": 140, "action": "pointer_x", "value": 1380 },
+    { "tick": 140, "action": "pointer_y", "value": 40 },
+    { "tick": 150, "action": "hand_left", "value": 1 },
+    { "tick": 150, "action": "hand_right", "value": 1 },
+    { "tick": 180, "action": "move_x", "value": 1 },
+    { "tick": 188, "action": "hand_left", "value": 0 },
+    { "tick": 188, "action": "hand_right", "value": 0 },
+    { "tick": 300, "action": "move_x", "value": 0 },
+  ],
+  "expect": [
+    { "at": 40, "check": "hand_left.loadout.Slot.item == 8" },
+    { "at": 40, "check": "hand_right.loadout.Slot.item == 0" },
+    { "at": 140, "check": "web_grapple_hint.text2d.Text.alpha > 200" },
+    { "at": 175, "check": "grapple.beam2d.Beam.hit == true" },
+    { "at": 175, "check": "hero.transform2d.Position.y < 1150" },
+    { "at": 240, "check": "hero.transform2d.Position.y < 800" },
+    "hero.transform2d.Position.x > 4400",
+    "hero.transform2d.Position.y < 940",
+  ],
+}

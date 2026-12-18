@@ -21,6 +21,7 @@ Une structure ne peut exiger que des pouvoirs obtenus à coup sûr (fiches, « R
 | Temple éteint (palier 2) | Noir, Blanc, Bleu, Jaune prêté |
 | Cité figée (palier 3) | Noir, Blanc, Bleu, Vert, Rouge, Jaune, Orange prêté |
 | Objet impossible (palier 3) | Noir, Blanc, Bleu, Vert, Rouge, Jaune, Violet prêté (l'Orange n'est pas garanti) |
+| Toile (palier 4) | Tous, Rose prêté |
 
 Une salle sert une idée. Le joueur la comprend par ce qu'il voit, et un texte court ne fait que nommer le geste la première fois.
 
@@ -152,6 +153,32 @@ Les choses aussi sont dans un plan ou dans l'autre, et seul un portail les fait 
 - **Collision et aspect.** Sa collision suit ce plan. Son aspect le suit en douceur, par `tween2d.Settle`.
 - **Les portails.** Ils portent une nouvelle couche de collision, `portal`.
 
+## La Toile (Rose)
+
+Des îles de roche dans le vide. Derrière, la toile cosmique : des nœuds de lumière reliés par des filaments, qui respirent. Pouvoirs prêtés :
+
+- le Rose, dans la main droite : un clic sur une chose, puis un clic sur une autre, les lie ;
+- le grappin (Noir + Rose) ;
+- le lien protecteur (Blanc + Rose).
+
+Le Bleu, pouvoir d'avant, y revient : tenu avec le Rose, il montre la résonance. Un seul lien à la fois. Dans la Toile, le Rose porte plus loin (700).
+
+| Salle | Ce qu'il faut faire | Pouvoir |
+| --- | --- | --- |
+| 1. Les filaments (fiche, 1) | Au bord de chaque gouffre, un nœud de lumière. Lier les deux nœuds d'un gouffre tend un pont de lumière, qui reste. Le second gouffre est trop large pour un lien : un nœud flotte en son milieu, et le premier pont tient quand on fait le second. | Rose seul |
+| 2. Le grappin | Une falaise trop haute pour tout saut ; au-dessus de son bord, un nœud. Le lien qui attire s'y accroche et l'y emporte ; on lâche en passant, on se pose en haut. | **Noir + Rose** |
+| 3. Le contrepoids (fiche, 2) | Au-dessus du gouffre suivant, un gardien de la Toile repousse les vivants : on ne peut ni l'approcher ni passer sur un pont. Avant lui, une lourde pierre et un trou dans le vide. On lie le gardien à la pierre, on pousse la pierre dans le trou : elle tombe et l'entraîne, sa lumière s'éteint. Une pierre poussée seule revient à sa place. On saute le trou (saut chargé), on tend le pont, on passe. | Rose |
+| 4. Le vent | Au bout du couloir haut, un évent de résonance repousse le joueur, d'autant plus fort qu'il est près : on ne peut pas marcher jusqu'au puits du dôme. Le lien protecteur encaisse le vent à sa place : on avance et on tombe dans le dôme. | **Blanc + Rose** |
+| 5. Le réseau (fiche, 3) | Dans le noir d'un dôme, cinq nœuds à peine visibles. Le Bleu tenu avec le Rose envoie ses particules vers le plus proche. Le Rose posé sur un nœud le relie au joueur : un filament part du nœud et le suit. Les cinq reliés, le dôme s'allume et le cœur s'ouvre : une image en petit de la fin, tout relié à lui. | **Bleu + Rose**, puis Rose |
+| 6. La fin (fiche, 4) | Le fragment entre dans la main. Les filaments de la toile s'allument un à un. Sept courants de particules, une par couleur, partent de lui vers un même point, loin en haut : tous les guidages pointent vers un seul endroit. | |
+
+**Moteur** : rien de nouveau. Le reste se fait avec les modules existants :
+
+- **Les ponts** reconnaissent un lien par sa longueur à sa création (`tether2d.Tether.length`), et non par la distance du moment. Sinon, la pierre liée au gardien et poussée passerait par toutes les distances.
+- **Le gardien** n'est entraîné que par un lien : sa vitesse vers le bas le fait lâcher son poste (`rules.Watch`), puis il tombe.
+- **Le Rose** est senti là où il pointe, par une nouvelle couche de collision, `link`. Sa zone ne s'ouvre que pendant son usage (`bind`).
+- **Les filaments du réseau** sont des rayons (`beam2d`) du nœud vers le joueur.
+
 ## Le retour des couleurs dans l'univers
 
 Chaque fragment ajoute sa couleur à l'univers (GDD § 13). La première fois qu'on revient dans l'espace avec la nouvelle couleur, une vague part du personnage :
@@ -173,4 +200,4 @@ La sauvegarde garde ce qui a été montré : la vague ne se joue qu'une fois, et
 4. Le Temple éteint : fait (la grille, les ombres solides, la porte de la nuit, la lentille, six scénarios), avec la vague de couleur dans l'univers.
 5. La Cité figée : faite (les ruines, les engrenages, le gardien, la ville qui reprend sa chute, quatre scénarios).
 6. L'Objet impossible : fait (les choses des deux plans, le transfert, les errants, les plans qui se rejoignent, trois scénarios).
-7. Ensuite : la Toile (Rose).
+7. La Toile : faite (les filaments, le grappin, le contrepoids, le vent, le réseau, cinq scénarios). Toutes les structures sont refaites.
