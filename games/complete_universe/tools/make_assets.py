@@ -8016,10 +8016,10 @@ def green_power(lent=False):
     ROADMAP phase 5): while a hand uses it, what lies in a zone at the pointer (crystals, stones)
     grows, bigger and worth more (module area_effect). It costs biomass (the green the harvest
     takes from the trees). Its hands hold it once its fragment is his (F11 gives it, to try)."""
-    def grows(name, field, rate, high, follows=True):
+    def grows(name, field, rate, high, follows=True, layers=("rock",)):
         made = {"tag.Tag": {"tag": name},
                 "area_effect.AreaEffect": {"shields": SHIELDS, "width": GREEN_ZONE, "height": GREEN_ZONE,
-                                           "layers": ["rock"], "field": field,
+                                           "layers": list(layers), "field": field,
                                            "rate": 0 if follows else rate, "min": 0,
                                            "max": high}}
         if follows:
@@ -8028,8 +8028,12 @@ def green_power(lent=False):
                                  "target": "area_effect.AreaEffect.rate", "low": 0, "high": 1,
                                  "out_low": 0, "out_high": rate}
         return made
-    wide, wide_rate = (WS_BRIDGE_W, 320) if lent else (GREEN_SIZE, GREEN_SIZE * 0.4)
-    growth = grows("green_growth", "sprite2d.Sprite.width", wide_rate, wide, follows=False)
+    if lent:  # (the plants of the World-Seed: their growth)
+        growth = grows("green_growth", "rules.Number.value", PLANT_GROW, PLANT_TOP,
+                       follows=False, layers=("plant",))
+    else:
+        growth = grows("green_growth", "sprite2d.Sprite.width", GREEN_SIZE * 0.4, GREEN_SIZE,
+                       follows=False)
     growth.update({
         "transform2d.Disabled": {},
         "loadout.Ability": {"item": "green", "kind": "green",
@@ -8046,12 +8050,9 @@ def green_power(lent=False):
             "bind.Bind": {"source": "loadout.Ability.active", "from": "green_growth",
                           "target": "sprite2d.Sprite.alpha", "low": 0, "high": 1,
                           "out_low": 0, "out_high": 120}}
-    if lent:  # (the bridges: their body grows with their picture)
-        return [entity("green_growth", 0, 0, growth),
-                entity("green_growth_body", 0, 0, grows("green_growth_body",
-                                                        "collision2d.Collider.width", wide_rate,
-                                                        wide)),
-                entity("green_glow", 0, 0, glow)]
+    if lent:
+        return ([entity("green_growth", 0, 0, growth), entity("green_glow", 0, 0, glow)] +
+                green_source(lent=True) + anti_green(lent=True))
     return [entity("green_growth", 0, 0, growth),
             entity("green_growth_tall", 0, 0, grows("green_growth_tall", "sprite2d.Sprite.height",
                                                     GREEN_SIZE * 0.4, GREEN_SIZE)),
@@ -9076,7 +9077,7 @@ GREEN_SOURCE_COST = 1.5  # its biomass a second while it is held (moved)
 GREEN_SOURCE_AWAY = -100000  # where it waits until it is first placed: nothing grows there
 
 
-def green_source():
+def green_source(lent=False):
     """A fusion of the Green (fiche Vert: Blanc + Vert, "bulle-source de Vert, qui peut être
     déplacée"): both hands, the White and the Green, held together, and a bubble of the White,
     full of the Green, follows the pointer; let go, it stays where it is and goes on making what
@@ -9085,13 +9086,23 @@ def green_source():
     side = GREEN_ZONE
     colour = POWER_COLOURS["green"]
 
-    def grows(name, field, rate, high):
+    def grows(name, field, rate, high, layers=("rock",)):
         return entity(name, 0, GREEN_SOURCE_AWAY, {
             "tag.Tag": {"tag": name},
             "follow2d.Follow": {"target": "green_source_bubble", "stiffness": 1},
-            "area_effect.AreaEffect": {"shields": SHIELDS, "width": side, "height": side, "layers": ["rock"],
-                                       "field": field, "rate": rate * GREEN_SOURCE_SHARE,
-                                       "min": 0, "max": high}})
+            "area_effect.AreaEffect": {"shields": SHIELDS, "width": side, "height": side,
+                                       "layers": list(layers), "field": field,
+                                       "rate": rate * GREEN_SOURCE_SHARE, "min": 0,
+                                       "max": high}})
+    if lent:  # (in the World-Seed: the growth of its plants, for nothing)
+        growing = [grows("green_source_grows", "rules.Number.value",
+                         PLANT_SOURCE / GREEN_SOURCE_SHARE, PLANT_TOP, layers=("plant",))]
+    else:
+        growing = [grows("green_source_wide", "sprite2d.Sprite.width", GREEN_SIZE * 0.4,
+                         GREEN_SIZE),
+                   grows("green_source_tall", "sprite2d.Sprite.height", GREEN_SIZE * 0.4,
+                         GREEN_SIZE),
+                   grows("green_source_worth", "reserve.Yield.amount", 6, GREEN_YIELD)]
     return [
         {"name": "green_source_combo", "components": {"loadout.Combo": {
             "a": "white", "b": "green", "result": "green_source", "by_hands": True}}},
@@ -9099,7 +9110,7 @@ def green_source():
             "tag.Tag": {"tag": "green_source"},
             "transform2d.Disabled": {},
             "loadout.Ability": {"item": "green_source", "kind": "green",
-                                "per_second": GREEN_SOURCE_COST},
+                                "per_second": 0 if lent else GREEN_SOURCE_COST},
             "aim2d.Aim": {"from": "hero", "range": 300}}),
         # The bubble: it follows the pointer only while both hands hold it (stiffness 0 stays).
         entity("green_source_bubble", 0, GREEN_SOURCE_AWAY, {
@@ -9121,17 +9132,14 @@ def green_source():
                 "size": 5, "end_size": 2, "red": colour[0], "green": colour[1],
                 "blue": colour[2], "alpha": 200, "fade": True, "additive": True, "unlit": True,
                 "layer": LAYERS["hero"] + 3, "area_width": side * 0.6,
-                "area_height": side * 0.6, "max": 40}}),
-        grows("green_source_wide", "sprite2d.Sprite.width", GREEN_SIZE * 0.4, GREEN_SIZE),
-        grows("green_source_tall", "sprite2d.Sprite.height", GREEN_SIZE * 0.4, GREEN_SIZE),
-        grows("green_source_worth", "reserve.Yield.amount", 6, GREEN_YIELD)]
+                "area_height": side * 0.6, "max": 40}})] + growing
 
 
 ANTI_GREEN_RADIUS = 70  # how wide the anti-biomass eats
 ANTI_GREEN_COST = 0.6  # its biomass a second
 
 
-def anti_green():
+def anti_green(lent=False):
     """The other fusion of the Green (fiche Vert: Noir + Vert, "anti-biomasse"): both hands, the
     Black and the Green, held together, and what lives withers where the pointer is (the wood and
     the leaves of the trees, of both planes), and only that: unlike the black hole, it leaves the
@@ -9145,7 +9153,7 @@ def anti_green():
             "tag.Tag": {"tag": "anti_green"},
             "transform2d.Disabled": {},
             "loadout.Ability": {"item": "anti_green", "kind": "green",
-                                "per_second": ANTI_GREEN_COST},
+                                "per_second": 0 if lent else ANTI_GREEN_COST},
             "aim2d.Aim": {"from": "hero", "range": 300},
             "cellbody2d.Carver": {"radius": ANTI_GREEN_RADIUS, "layers": ["wood", "wood_back"]},
             "sprite2d.Sprite": {"atlas": "glow", "width": ANTI_GREEN_RADIUS * 3,
@@ -9162,7 +9170,18 @@ def anti_green():
                 "max": 80},
             "bind.Bind": {"source": "cellbody2d.Carver.last",
                           "target": "particles2d.Emitter.rate", "low": 0, "high": 80,
-                          "out_low": 0, "out_high": 200}})]
+                          "out_low": 0, "out_high": 200}})] + ([
+        # (In the World-Seed: what grows there withers, its growth taken.)
+        entity("anti_green_withers", 0, 0, {
+            "tag.Tag": {"tag": "anti_green_withers"},
+            "follow2d.Follow": {"target": "anti_green", "stiffness": 1},
+            "area_effect.AreaEffect": {"width": ANTI_GREEN_RADIUS * 3,
+                                       "height": ANTI_GREEN_RADIUS * 3, "layers": ["plant"],
+                                       "field": "rules.Number.value", "rate": 0, "min": 0,
+                                       "max": PLANT_TOP},
+            "bind.Bind": {"source": "loadout.Ability.active", "from": "anti_green",
+                          "target": "area_effect.AreaEffect.rate", "low": 0, "high": 1,
+                          "out_low": 0, "out_high": -PLANT_WITHER}})] if lent else [])
 
 
 def blue_power(lent=False, zoom=ZOOM):
@@ -9354,11 +9373,11 @@ def observatory_ground():
     of a deeper blue (inside, not the stars but its crystal)."""
     made = structure_ground("observatory", OBS_W, OBS_H,
                             {"red": 8, "green": 12, "blue": 26, "top_red": 70, "top_green": 120,
-                             "top_blue": 220, "lip": 6, "grain": 0.12}, [], back=(10, 16, 34))
+                             "top_blue": 220, "lip": 6, "grain": 0.12}, OBS_ROOMS,
+                            back=(10, 16, 34))
+    # (Its rooms carved in its crystal only, not in its back wall: inside, never the stars of
+    # space; the map of the sky has its own, under its vault.)
     made[0]["name"] = "observatory_ground"
-    for index, (x, y, width, height) in enumerate(OBS_ROOMS):
-        made.append(shape(f"obs_room_{index}", x + width / 2, y + height / 2, width, height,
-                          False))
     for index, (x, top, width) in enumerate(OBS_LEDGES):
         made.append(shape(f"obs_ledge_{index}", x + width / 2, top + 40, width, 80, True,
                           hard=True))
@@ -10009,54 +10028,552 @@ def observatory_door():
 # seed of a bridge in the middle of each: the Green lent makes it grow from side to side, and he
 # crosses; at its heart, the fragment.
 GREEN = POWER_COLOURS["green"]
-WS_W, WS_H = 4200, 2100
+# Its halls (Martin, 17 December 2026: plants, not bars; the fusions of the Green shown and
+# needed, and the Blue of before): a branch to grow over a chasm, a vine up a wall, briars to
+# wither (Noir + Vert), a root of sap that withdraws as soon as it is let go (Blanc + Vert: the
+# source keeps it), roots in the dark (the Blue finds the seed that splits their wall), and the
+# world-tree that lifts him to the fragment.
+WS_W, WS_H = 6920, 2200
 WS_ENTRY = (420, 300)
 WS_FLOOR = 1200
+WS_HIGH = 700  # the floor of the corridor of the briars and of the upper way of the roots
+WS_LOW = 1300  # the floor of the lower way of the roots and of the heart
 WS_ROOMS = [  # (x, y, width, height) from their top left corner
     (300, 0, 240, 900),       # the shaft he falls down
-    (200, 850, 3600, 350),    # the long hall (floor WS_FLOOR)
-    (1300, 1150, 600, 950),   # the first chasm
-    (2300, 1150, 520, 950),   # the second chasm
-    (2900, 600, 900, 300),    # the heart, high
+    (200, 850, 1100, 350),    # the first hall (floor WS_FLOOR)
+    (1300, 850, 600, 1300),   # the first chasm: a branch to grow over it
+    (1900, 850, 400, 350),    # the second hall
+    (2300, 450, 620, 750),    # the slope of the vine
+    (2920, 450, 1100, 250),   # the corridor of the briars (floor WS_HIGH)
+    (3080, 300, 180, 160),    # ... a niche in its vault: the root of sap
+    (4020, 450, 420, 1500),   # the second chasm: the branch of the root
+    (4440, 450, 1300, 250),   # the upper way of the roots (floor WS_HIGH), the seed at its end
+    (4620, 690, 100, 430),    # ... a shaft down (jumped over, or dropped into)
+    (4440, 1100, 1300, 200),  # the lower way (floor WS_LOW), shut by a wall at its end
+    (5740, 1100, 300, 200),   # ... past the wall
+    (6040, 200, 760, 1100),   # the heart: the world-tree
 ]
-WS_BRIDGES = [1600, 2560]  # the middle of each chasm
-WS_BRIDGE_W = 640  # the width a bridge grows to
-WS_FALLS = [(1600, 2000, 600, 160, (1240, WS_FLOOR - HERO_H / 2 - 2)),
-            (2560, 2000, 520, 160, (2240, WS_FLOOR - HERO_H / 2 - 2))]
-WS_HEART = (3400, 1040)
+# (No way back up the shaft: the lower way opens on the second chasm, and a fall there brings
+# him back before its branch.)
+WS_BRANCH = (1300, WS_FLOOR)  # the foot of the first branch (on the wall of the chasm)
+WS_BRANCH_LONG = 630
+WS_VINE = (2340, WS_FLOOR)  # the foot of the vine, that climbs the slope to the right
+# Its broad leaves (world x of their middle, top): steps up to the corridor of the briars, each
+# a charged jump above the last and clear of it (nothing over his head).
+WS_VINE_STEPS = [(2400 + 100 * step, WS_FLOOR - 70 * (step + 1)) for step in range(6)]
+VINE_PX = (640, 600)  # its picture: its left edge 40 left of its foot, its bottom on the floor
+WS_VINE_PX = [(x - WS_VINE[0] + 40, top - (WS_FLOOR - VINE_PX[1])) for x, top in WS_VINE_STEPS]
+VINE_BORN = [0.12 + 0.13 * step for step in range(6)]  # (shares of its growth) each leaf opens
+WS_BRIAR = 3570  # the briars across the corridor (x)
+WS_ROOT = (3170, 300)  # the root of sap: it hangs from here
+WS_BRIDGE = (4020, WS_HIGH)  # the foot of the branch the root feeds
+WS_BRIDGE_LONG = 440
+WS_SEED = (5450, WS_HIGH)  # the seed whose root splits the wall under it
+WS_HUSKS = [4950, 5200, 5700]  # dry seeds like it along the dark way: the Blue tells them apart
+WS_WALL = 5450  # the wall it splits (x), in the lower way
+WS_TREE = (6420, WS_LOW)  # the foot of the world-tree
+PLANT_GROW = 12  # what the Green lent adds to a growth a second
+PLANT_SOURCE = 9  # ... the source
+PLANT_WITHER = 10  # what the anti-biomass takes a second
+PLANT_DRAIN = 6  # what the root of sap loses a second, left to itself
+WS_FALLS = [(1600, 2080, 600, 120, (1240, WS_FLOOR - HERO_H / 2 - 2)),
+            (4230, 1880, 420, 120, (3960, WS_HIGH - HERO_H / 2 - 2))]
+WS_HEART = (6420, 330)
 WORLD_SEED_AT = (-2600, 2000)  # in space, from where he comes in
 GREEN_CALL = 100  # the biomass gathered that opens it
 
 
+# --- What grows in the World-Seed (Martin, 17 December 2026: "on veut de la biomasse, des
+# branches, des vignes, quelque chose de végétal"): each plant a sheet of PLANT_FRAMES pictures,
+# from nothing (or a bud) to grown; its growth (rules.Number) chooses the picture
+# (sprite2d.FrameBind) and its solid parts follow it (bind).
+PLANT_FRAMES = 12
+PLANT_TOP = PLANT_FRAMES - 1  # the growth of a plant fully grown
+PLANT_WOOD = {"wood": (66, 48, 34), "light": (128, 98, 66), "dark": (28, 20, 14)}
+BRIAR_WOOD = {"wood": (54, 62, 34), "light": (98, 112, 58), "dark": (22, 26, 12)}
+ROOT_WOOD = {"wood": (92, 72, 50), "light": (160, 128, 86), "dark": (40, 30, 20)}
+PLANT_LEAF = {"leaf": (62, 150, 70), "light": (110, 200, 100), "vein": (36, 96, 44)}
+
+
+def stroke(points, w0, w1, born, takes, look=None, thorns=False):
+    """A stem, a branch, a root: a line through points, w0 wide at its start and w1 at its end,
+    that grows along itself from born to born + takes (shares of the whole growth)."""
+    return {"points": points, "w0": w0, "w1": w1, "born": born, "takes": takes,
+            "look": look or PLANT_WOOD, "thorns": thorns}
+
+
+def leaf(x, y, angle, length, width, born, flat=False):
+    """A leaf from (x, y), pointing angle degrees (0: right, 90: down), length long; it opens
+    from born on. flat: a broad leaf held level, its top flat (a step)."""
+    return {"x": x, "y": y, "angle": angle, "length": length, "width": width, "born": born,
+            "flat": flat}
+
+
+def bent(start, end, wiggle=0.0, waves=1.0, steps=40, phase=0.0):
+    """Points from start to end, waving across by wiggle."""
+    (ax, ay), (bx, by) = start, end
+    dx, dy = bx - ax, by - ay
+    long = math.hypot(dx, dy) or 1.0
+    nx, ny = -dy / long, dx / long
+    return [(ax + dx * u + nx * wiggle * math.sin(u * waves * 2 * math.pi + phase),
+             ay + dy * u + ny * wiggle * math.sin(u * waves * 2 * math.pi + phase))
+            for u in np.linspace(0, 1, steps)]
+
+
+def along(points, share):
+    """The point share of the way along points, and the direction there (radians)."""
+    lengths = [math.dist(a, b) for a, b in zip(points, points[1:])]
+    goal, walked = share * sum(lengths), 0.0
+    for (a, b), length in zip(zip(points, points[1:]), lengths):
+        if walked + length >= goal or length == lengths[-1] and b == points[-1]:
+            u = (goal - walked) / length if length else 0.0
+            return ((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u),
+                    math.atan2(b[1] - a[1], b[0] - a[0]))
+        walked += length
+    return points[-1], 0.0
+
+
+def draw_stroke(draw, item, grown, scale):
+    """Draws the part of a stroke grown so far (grown: its share, 0 to 1), its tip tapered."""
+    if grown <= 0:
+        return
+    look, points = item["look"], item["points"]
+    count = max(2, int(len(points) * grown))
+    shown = points[:count]
+    tip, _ = along(points, grown)
+    shown = shown + [tip]
+    for layer, colour, shrink_by, dx in (("dark", look["dark"], 1.0, 0.0),
+                                         ("wood", look["wood"], 0.78, 0.0),
+                                         ("light", look["light"], 0.32, -0.22)):
+        for index, (a, b) in enumerate(zip(shown, shown[1:])):
+            u = index / max(1, len(points) - 1)
+            taper = min(1.0, max(0.3, (grown - u) * 7 + 0.3))
+            width = (item["w0"] + (item["w1"] - item["w0"]) * u) * taper * shrink_by * scale
+            off = dx * width
+            a2 = (a[0] * scale + off, a[1] * scale + off)
+            b2 = (b[0] * scale + off, b[1] * scale + off)
+            draw.line([a2, b2], fill=colour + (255,), width=max(1, int(width)))
+            r = width / 2
+            draw.ellipse([b2[0] - r, b2[1] - r, b2[0] + r, b2[1] + r], fill=colour + (255,))
+    if item["thorns"]:
+        for index in range(2, count, 3):
+            (x, y), angle = along(points, index / (len(points) - 1))
+            side = 1 if index % 2 else -1
+            u = index / max(1, len(points) - 1)
+            width = (item["w0"] + (item["w1"] - item["w0"]) * u) * scale
+            nx, ny = -math.sin(angle) * side, math.cos(angle) * side
+            base = (x * scale + nx * width * 0.4, y * scale + ny * width * 0.4)
+            tip_at = (base[0] + nx * 9 * scale + math.cos(angle) * 4 * scale,
+                      base[1] + ny * 9 * scale + math.sin(angle) * 4 * scale)
+            draw.polygon([(base[0] - math.cos(angle) * 3 * scale,
+                           base[1] - math.sin(angle) * 3 * scale),
+                          (base[0] + math.cos(angle) * 3 * scale,
+                           base[1] + math.sin(angle) * 3 * scale), tip_at],
+                         fill=(150, 60, 50, 255))
+
+
+def draw_leaf(draw, item, opened, scale):
+    """Draws a leaf opened by its share (0 to 1)."""
+    if opened <= 0:
+        return
+    length, width = item["length"] * opened * scale, item["width"] * opened * scale
+    x, y = item["x"] * scale, item["y"] * scale
+    if item["flat"]:  # level, its top flat: a step
+        top = y
+        outline = [(x - length / 2, top), (x + length / 2, top)]
+        for u in np.linspace(1, 0, 16):
+            outline.append((x - length / 2 + length * u,
+                            top + width * math.sin(math.pi * u) ** 0.7))
+        draw.polygon(outline, fill=PLANT_LEAF["leaf"] + (255,))
+        draw.polygon(outline[:2] + [(x + length * 0.4, top + width * 0.35),
+                                    (x - length * 0.4, top + width * 0.35)],
+                     fill=PLANT_LEAF["light"] + (255,))
+        draw.line([(x - length * 0.45, top + width * 0.4), (x + length * 0.45, top + width * 0.4)],
+                  fill=PLANT_LEAF["vein"] + (255,), width=max(1, int(2 * scale)))
+        return
+    angle = math.radians(item["angle"])
+    ux, uy = math.cos(angle), math.sin(angle)
+    nx, ny = -uy, ux
+    left, right = [], []
+    for u in np.linspace(0, 1, 14):
+        half = width / 2 * math.sin(math.pi * u) ** 0.8
+        cx, cy = x + ux * length * u, y + uy * length * u
+        left.append((cx + nx * half, cy + ny * half))
+        right.append((cx - nx * half, cy - ny * half))
+    draw.polygon(left + right[::-1], fill=PLANT_LEAF["leaf"] + (255,))
+    draw.polygon(left + [(x + ux * length, y + uy * length)][:0] + [
+        (x + ux * length * u, y + uy * length * u) for u in np.linspace(1, 0, 14)],
+        fill=PLANT_LEAF["light"] + (255,))
+    draw.line([(x, y), (x + ux * length, y + uy * length)], fill=PLANT_LEAF["vein"] + (255,),
+              width=max(1, int(1.5 * scale)))
+
+
+def plant_frames(size, strokes, leaves, buds=(), glow=(120, 230, 130)):
+    """The PLANT_FRAMES pictures of a plant growing (size in world units: a pixel a unit): its
+    strokes grow, its leaves open; buds (x, y, size) are there from the first; a faint glow of
+    life around it all."""
+    w, h = size
+    scale = SUPER
+    frames = []
+    for frame in range(PLANT_FRAMES):
+        t = frame / PLANT_TOP
+        picture = Image.new("RGBA", (w * scale, h * scale), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(picture)
+        for item in strokes:
+            draw_stroke(draw, item, min(1.0, max(0.0, (t - item["born"]) / item["takes"])),
+                        scale)
+        for item in leaves:
+            draw_leaf(draw, item, min(1.0, max(0.0, (t - item["born"]) / 0.12)), scale)
+        for x, y, side in buds:
+            r = side / 2 * scale
+            draw.ellipse([x * scale - r, y * scale - r * 1.3, x * scale + r, y * scale + r * 0.7],
+                         fill=PLANT_LEAF["light"] + (255,))
+        alpha = np.asarray(picture, dtype=np.float64)[..., 3] / 255.0
+        rgb = np.asarray(picture, dtype=np.float64)[..., :3]
+        halo = blur(alpha, 6 * scale) * 0.45
+        out_alpha = alpha + halo * (1 - alpha)
+        out_rgb = (rgb * alpha[..., None] + np.array(glow) * (halo * (1 - alpha))[..., None]) / \
+            np.maximum(out_alpha[..., None], 1e-4)
+        frames.append(shrink(out_rgb, out_alpha, w, h))
+    return frames
+
+
+BRANCH_PX = (660, 220)  # the branch that bridges a chasm: its foot at (0, BRANCH_Y)
+BRANCH_Y = 80
+BRANCH_GROWS = 0.85  # the share of the growth its length takes
+
+
+def branch_frames(length=630, seed=11):
+    """A branch that grows level from a wall across a chasm: thick at its foot, twigs up and
+    down along it, leaves; its top is where he walks."""
+    rng = np.random.default_rng(seed)
+    main = [(x, BRANCH_Y + 5 * math.sin(x / 110) + x * 0.012) for x in np.linspace(0, length, 60)]
+    strokes = [stroke(main, 34, 12, 0, BRANCH_GROWS)]
+    leaves = []
+    for index, share in enumerate((0.16, 0.3, 0.45, 0.6, 0.74, 0.88)):
+        (x, y), _ = along(main, share)
+        up = index % 2 == 0
+        angle = math.radians(-55 if up else 40) + rng.uniform(-0.2, 0.2)
+        reach = rng.uniform(60, 100)
+        end = (x + math.cos(angle) * reach, y + math.sin(angle) * reach)
+        born = BRANCH_GROWS * share
+        strokes.append(stroke(bent((x, y), end, 6, 1, 12), 11, 3, born, 0.18))
+        for k in range(3):
+            at_share = 0.5 + 0.25 * k
+            (lx, ly), a = along(bent((x, y), end, 6, 1, 12), at_share)
+            leaves.append(leaf(lx, ly, math.degrees(a) + (k - 1) * 40, rng.uniform(26, 38),
+                               rng.uniform(12, 16), born + 0.12 + 0.03 * k))
+        leaves.append(leaf(x, y + 14, 100 + rng.uniform(-20, 20), rng.uniform(24, 34), 12,
+                           born + 0.1))
+    return plant_frames(BRANCH_PX, strokes, leaves, buds=[(6, BRANCH_Y - 4, 26)])
+
+
+def vine_frames(steps, seed=12):
+    """A vine that climbs a slope from its foot (40 from the left of its picture, on its bottom):
+    a waving stem that reaches each broad level leaf (steps: x of its middle, top, in the
+    picture) as it grows (VINE_BORN), small leaves along it."""
+    rng = np.random.default_rng(seed)
+    w, h = VINE_PX
+    knots = [(40, h - 4)] + [(x - 34, top + 16) for x, top in steps] + \
+        [(steps[-1][0] + 40, steps[-1][1] - 30)]
+    strokes, leaves = [], []
+    for index, (start, end) in enumerate(zip(knots, knots[1:])):
+        born = 0 if index == 0 else VINE_BORN[index - 1]
+        takes = (VINE_BORN[index] if index < len(VINE_BORN) else 0.95) - born
+        strokes.append(stroke(bent(start, end, 10, 0.5, 14, index), 16 - index, 14 - index,
+                              born, max(0.05, takes)))
+        for k in range(2):
+            (lx, ly), angle = along(bent(start, end, 10, 0.5, 14, index), 0.35 + 0.35 * k)
+            side = 1 if k else -1
+            leaves.append(leaf(lx, ly, math.degrees(angle) + side * rng.uniform(50, 80),
+                               rng.uniform(22, 32), 12, born + takes * (0.4 + 0.3 * k)))
+    for (x, top), born in zip(steps, VINE_BORN):
+        leaves.append(leaf(x, top, 0, 86, 22, born - 0.02, flat=True))
+    return plant_frames(VINE_PX, strokes, leaves, buds=[(40, h - 10, 22)])
+
+
+BRIAR_PX = (240, 280)
+
+
+def briar_frames(seed=13):
+    """Briars: thorny stems that tangle, from the ground up and across (grown, they bar the
+    way; withered, nothing is left of them but their foot)."""
+    rng = np.random.default_rng(seed)
+    w, h = BRIAR_PX
+    strokes = []
+    for index in range(11):
+        foot = (rng.uniform(30, w - 30), h - 4)
+        end = (rng.uniform(10, w - 10), rng.uniform(16, h * 0.55))
+        strokes.append(stroke(bent(foot, end, rng.uniform(20, 45), rng.uniform(0.6, 1.4), 30,
+                                    rng.uniform(0, 6)), rng.uniform(8, 11), 3,
+                              rng.uniform(0, 0.3), 0.6, BRIAR_WOOD, thorns=True))
+    leaves = [leaf(rng.uniform(30, w - 30), rng.uniform(40, h - 40), rng.uniform(0, 360),
+                   rng.uniform(16, 24), 9, rng.uniform(0.5, 0.85)) for _ in range(10)]
+    return plant_frames(BRIAR_PX, strokes, leaves, glow=(140, 170, 90))
+
+
+ROOT_PX = (220, 320)  # the root of sap that hangs from a vault
+
+
+def sap_root_frames(seed=14):
+    """A root that hangs from a vault and swells with sap: roots that reach down, pods of sap
+    that glow along them."""
+    rng = np.random.default_rng(seed)
+    w, h = ROOT_PX
+    main = bent((w / 2, 0), (w / 2 + 10, h - 30), 14, 1.5, 40)
+    strokes = [stroke(main, 26, 6, 0, 0.7, ROOT_WOOD)]
+    leaves = []
+    for index, share in enumerate((0.2, 0.35, 0.5, 0.65, 0.8)):
+        (x, y), _ = along(main, share)
+        side = 1 if index % 2 else -1
+        end = (x + side * rng.uniform(50, 90), y + rng.uniform(40, 80))
+        strokes.append(stroke(bent((x, y), end, 8, 1, 14), 11, 3, 0.7 * share, 0.25,
+                              ROOT_WOOD))
+    return plant_frames(ROOT_PX, strokes, leaves, buds=[(w / 2, 8, 30)], glow=(200, 230, 120))
+
+
+SPLIT_PX = (220, 660)  # the root that splits a wall: from its seed at the top, down
+
+
+def split_root_frames(seed=15):
+    """A root that grows down from a seed through the rock and splits it: thick, knotted,
+    rootlets spreading out of it."""
+    rng = np.random.default_rng(seed)
+    w, h = SPLIT_PX
+    main = bent((w / 2, 10), (w / 2 + 20, h - 10), 18, 2, 60)
+    strokes = [stroke(main, 34, 14, 0, 0.9, ROOT_WOOD)]
+    for index, share in enumerate(np.linspace(0.12, 0.92, 9)):
+        (x, y), _ = along(main, share)
+        side = 1 if index % 2 else -1
+        end = (x + side * rng.uniform(50, 100), y + rng.uniform(20, 70))
+        strokes.append(stroke(bent((x, y), end, 6, 1, 12), 10, 2, 0.9 * share, 0.15,
+                              ROOT_WOOD))
+    return plant_frames(SPLIT_PX, strokes, [], buds=[(w / 2, 14, 34)], glow=(200, 230, 120))
+
+
+TREE_PX = (560, 980)  # the world-tree of the heart: its foot at the bottom middle
+TREE_LOW, TREE_HIGH = 40, 900  # how tall it is, a sapling, then grown
+TREE_GROWS = 0.9
+
+
+def tree_height(t):
+    return TREE_LOW + (TREE_HIGH - TREE_LOW) * min(1.0, t / TREE_GROWS)
+
+
+def tree_frames(seed=16):
+    """The world-tree: a trunk that rises, branches spreading from it, leaves; at its top, a
+    broad crown of leaves (the hero stands on it and is lifted up)."""
+    rng = np.random.default_rng(seed)
+    w, h = TREE_PX
+    foot = (w / 2, h - 6)
+    trunk = bent(foot, (w / 2, h - 6 - TREE_HIGH), 16, 1.2, 80)
+    strokes = [stroke(trunk, 64, 22, 0, TREE_GROWS)]
+    leaves = []
+    for index, share in enumerate(np.linspace(0.18, 0.86, 9)):
+        (x, y), _ = along(trunk, share)
+        side = 1 if index % 2 else -1
+        end = (x + side * rng.uniform(120, 220), y - rng.uniform(40, 120))
+        born = TREE_GROWS * share
+        branch = bent((x, y), end, 12, 1, 20)
+        strokes.append(stroke(branch, 20, 5, born, 0.2))
+        for k in range(5):
+            (lx, ly), a = along(branch, 0.4 + 0.15 * k)
+            leaves.append(leaf(lx, ly, math.degrees(a) + rng.uniform(-70, 70),
+                               rng.uniform(28, 42), rng.uniform(13, 18), born + 0.1 + 0.02 * k))
+    frames = plant_frames(TREE_PX, strokes, leaves, buds=[(w / 2, h - 10, 30)])
+    # Its crown, where its trunk has reached: a broad pad of leaves, level on top.
+    for frame, picture in enumerate(frames):
+        top = h - 6 - tree_height(frame / PLANT_TOP)
+        draw = ImageDraw.Draw(picture)
+        for k in range(9):
+            dx = (k - 4) * 22
+            draw.ellipse([w / 2 + dx - 30, top - 4 + abs(k - 4) * 2, w / 2 + dx + 30,
+                          top + 26 + abs(k - 4) * 2], fill=PLANT_LEAF["leaf"] + (255,))
+        draw.rectangle([w / 2 - 100, top - 2, w / 2 + 100, top + 4], fill=PLANT_LEAF["light"] + (255,))
+    return frames
+
+
+PLANT_SHEETS = {"plant_branch": (branch_frames, BRANCH_PX), "plant_briar": (briar_frames, BRIAR_PX),
+                "plant_root": (sap_root_frames, ROOT_PX), "plant_split": (split_root_frames, SPLIT_PX),
+                "plant_tree": (tree_frames, TREE_PX)}
+
+
+def save_plants():
+    """The sheets of the plants of the World-Seed."""
+    for name, (make, (w, h)) in PLANT_SHEETS.items():
+        save(sheet_of(make(), 4, w, h), name, cell=(w, h))
+    save(sheet_of(vine_frames(WS_VINE_PX), 4, *VINE_PX), "plant_vine", cell=VINE_PX)
+
+
 def world_seed_ground():
-    made = [terrain_entity("world_seed_ground", 0, 0, WS_W, WS_H, 0, {"crumble": 0,
-                                                                       "hard": True})]
-    made[0]["components"]["terrain2d.Look"].update(ALLOY_LOOK)  # (an alloy: structure_ground)
-    made[0]["components"]["terrain2d.Look"].update({
-        "red": 8, "green": 22, "blue": 12, "top_red": 90, "top_green": 200, "top_blue": 120,
-        "lip": 6, "grain": 0.14})
-    for index, (x, y, width, height) in enumerate(WS_ROOMS):
-        made.append(shape(f"ws_room_{index}", x + width / 2, y + height / 2, width, height,
-                          False))
+    """The wood of the World-Seed, its rooms carved in it; behind, its back wall of a darker
+    wood (inside a seed, not the stars)."""
+    made = structure_ground("world_seed", WS_W, WS_H,
+                            {"red": 8, "green": 22, "blue": 12, "top_red": 90, "top_green": 200,
+                             "top_blue": 120, "lip": 6, "grain": 0.14}, WS_ROOMS,
+                            back=(20, 24, 13))
+    made[0]["name"] = "world_seed_ground"
     return made
 
 
-def world_seed_bridges():
-    """A seed of a bridge in the middle of each chasm (ROADMAP: "pousser des ponts"): a short
-    stem, solid, that the Green makes grow wide (its picture and its body, area_effect)."""
+def plant(name, at, atlas, size, foot, grown=0, sought=False):
+    """A plant of the World-Seed: what the Green touches (at: its bud, its seed, its root; on the
+    layer plant) holds its growth (rules.Number, 0 to PLANT_TOP); its picture (atlas, size,
+    the point foot of the picture on at) shows that growth."""
+    tag = f"{name}_look"
+    # (Sought: the Blue lent seeks it; its growth is read by that tag, the only one sought.)
+    sensor = {"tag.Tag": {"tag": "sought" if sought else name}, "rules.Number": {"value": grown},
+              "collision2d.Collider": {"width": 40, "height": 40, "layer": ["plant"],
+                                       "mask": []}}
+    made = [entity(name, at[0], at[1], sensor)]
+    look = entity(tag, at[0] - foot[0] + size[0] / 2, at[1] - foot[1] + size[1] / 2, {
+        "tag.Tag": {"tag": tag},
+        "rules.Number": {"value": grown},
+        "sprite2d.Sprite": {"atlas": atlas, "width": size[0], "height": size[1],
+                            "layer": LAYERS["hero"] - 2, "unlit": True},
+        "sprite2d.FrameBind": {"field": "rules.Number.value", "frame_count": PLANT_FRAMES}})
+    made.append(look)
+    return made
+
+
+def follows_growth(name, source, target, onto, low, high, out_low, out_high):
+    """A number of onto that follows the growth of the plant source."""
+    return {"name": name, "components": {"bind.Bind": {
+        "source": "rules.Number.value", "from": source, "target": target, "onto": onto,
+        "low": low, "high": high, "out_low": out_low, "out_high": out_high, "power": 1}}}
+
+
+def copies_growth(name, source, onto):
+    return {"name": name, "components": {"bind.Bind": {
+        "source": "rules.Number.value", "from": source, "target": "rules.Number.value",
+        "onto": onto, "copy": True}}}
+
+
+def branch_body(name, foot, long, growth):
+    """The body of a branch growing level from foot: as long as it has grown (its top where he
+    walks)."""
+    x, y = foot
+    full = PLANT_TOP * BRANCH_GROWS * min(1.0, long / WS_BRANCH_LONG)
+    # (Its top a little under the floor it grows from: the ground lies a few units lower than
+    # its rooms say, and he steps onto it without a jump.)
+    return [entity(name, x, y + 17, {
+                "tag.Tag": {"tag": name},
+                "collision2d.Collider": {"width": 0, "height": 24, "layer": ["ground"],
+                                         "mask": [], "solid": True}}),
+            follows_growth(f"{name}_long", growth, "collision2d.Collider.width", name, 0, full,
+                           0, long),
+            follows_growth(f"{name}_middle", growth, "transform2d.Position.x", name, 0, full,
+                           x, x + long / 2)]
+
+
+def world_seed_plants():
+    """What grows in the World-Seed (fiche Vert): the Green lent makes a plant grow where it is
+    held (its bud, its seed); each shows its growth and gives what it has grown a body."""
+    branch_foot = (0, BRANCH_Y - 17)  # (the top of the branch at its foot)
     made = []
-    for index, x in enumerate(WS_BRIDGES):
-        made.append(entity(f"bridge_{index}", x, WS_FLOOR + 11, {
-            "tag.Tag": {"tag": f"bridge_{index}"},
-            "sprite2d.Sprite": {"atlas": "plain", "width": 24, "height": 22,
-                                "layer": LAYERS["hero"] - 2, "unlit": True,
-                                "red": GREEN[0], "green": GREEN[1], "blue": GREEN[2]},
-            "light2d.Light": {"radius": 140, "red": GREEN[0], "green": GREEN[1],
-                              "blue": GREEN[2], "intensity": 0.6, "flicker": 0.15,
-                              "flicker_speed": 1.0},
-            "collision2d.Collider": {"width": 24, "height": 22, "layer": ["ground", "rock"],
-                                     "mask": [], "solid": True}}))
+    # The branch over the first chasm.
+    made += plant("branch_0", (WS_BRANCH[0] + 20, WS_BRANCH[1] - 10), "plant_branch",
+                  BRANCH_PX, (branch_foot[0] - 20, branch_foot[1] - 10))
+    made += branch_body("branch_0_body", WS_BRANCH, WS_BRANCH_LONG, "branch_0")
+    # The vine up the wall: its broad leaves are steps, there once they have opened.
+    made += plant("vine_0", (WS_VINE[0], WS_VINE[1] - 12), "plant_vine", VINE_PX,
+                  (40, VINE_PX[1] - 12))
+    for index, (x, top) in enumerate(WS_VINE_STEPS):
+        opened = PLANT_TOP * min(1.0, VINE_BORN[index] + 0.1)
+        step = f"vine_step_{index}"
+        made += [entity(step, x, top + 6, {
+                     "tag.Tag": {"tag": step},
+                     "collision2d.Collider": {"width": 80, "height": 12, "layer": ["ground"],
+                                              "mask": [], "solid": False}}),
+                 follows_growth(f"{step}_holds", "vine_0", "collision2d.Collider.solid", step,
+                                opened - 0.02, opened, 0, 1)]
+    # The briars across the corridor: grown, they bar it.
+    made += plant("briar_0", (WS_BRIAR, WS_HIGH - 125), "plant_briar", BRIAR_PX,
+                  (BRIAR_PX[0] / 2, BRIAR_PX[1] - 125), grown=PLANT_TOP)
+    made += [entity("briar_0_body", WS_BRIAR, WS_HIGH - 125, {
+                 "tag.Tag": {"tag": "briar_0_body"},
+                 "collision2d.Collider": {"width": 130, "height": 250, "layer": ["ground"],
+                                          "mask": [], "solid": True}}),
+             follows_growth("briar_0_bars", "briar_0", "collision2d.Collider.solid",
+                            "briar_0_body", 2, 2.02, 0, 1)]
+    # The root of sap in its niche: it withdraws when left to itself; it feeds the branch over
+    # the second chasm, far from it.
+    made += plant("sap_root", (WS_ROOT[0], WS_ROOT[1] + 60), "plant_root", ROOT_PX,
+                  (ROOT_PX[0] / 2, 60))
+    made += [entity("sap_root_drains", WS_ROOT[0], WS_ROOT[1] + 60, {
+                 "area_effect.AreaEffect": {"width": 120, "height": 120, "layers": ["plant"],
+                                            "field": "rules.Number.value", "rate": -PLANT_DRAIN,
+                                            "min": 0, "max": PLANT_TOP}}),
+             entity("sap_glow", WS_ROOT[0], WS_ROOT[1] + 140, {
+                 "tag.Tag": {"tag": "sap_glow"},
+                 "light2d.Light": {"radius": 0, "red": 200, "green": 230, "blue": 120,
+                                   "intensity": 0.6}}),
+             follows_growth("sap_glows", "sap_root", "light2d.Light.radius", "sap_glow", 0,
+                            PLANT_TOP, 40, 260)]
+    made.append(entity("branch_1", 0, 0, {"tag.Tag": {"tag": "branch_1"},
+                                          "rules.Number": {}}))
+    made.append(copies_growth("branch_1_fed", "sap_root", "branch_1"))
+    look = plant("branch_1_seen", (WS_BRIDGE[0] + 20, WS_BRIDGE[1] - 10), "plant_branch",
+                 BRANCH_PX, (branch_foot[0] - 20, branch_foot[1] - 10))[1]
+    made += [look, copies_growth("branch_1_shows", "sap_root", "branch_1_seen_look")]
+    made += branch_body("branch_1_body", WS_BRIDGE, WS_BRIDGE_LONG, "sap_root")
+    # The seed at the end of the upper way of the roots (the Blue seeks it): its root grows
+    # down through the rock and splits the wall that shuts the lower way.
+    made += plant("seed_0", (WS_SEED[0], WS_SEED[1] - 14), "plant_split", SPLIT_PX,
+                  (SPLIT_PX[0] / 2 - 20, 14), sought=True)
+    made.append(copies_growth("seed_0_shows", "sought", "seed_0_look"))
+    made += [entity(f"husk_{index}", x + 20,
+                    WS_SEED[1] - 14 - 14 + SPLIT_PX[1] / 2, {
+                        "sprite2d.Sprite": {"atlas": "plant_split", "frame": 0,
+                                            "width": SPLIT_PX[0], "height": SPLIT_PX[1],
+                                            "layer": LAYERS["hero"] - 2, "unlit": True}})
+             for index, x in enumerate(WS_HUSKS)]
+    made += [entity("seed_growth", 0, 0, {"tag.Tag": {"tag": "seed_growth"},
+                                          "rules.Number": {}}),
+             {"name": "seed_growth_read", "components": {"bind.Bind": {
+                 "source": "rules.Number.value", "from": "seed_0_look",
+                 "target": "rules.Number.value", "onto": "seed_growth", "copy": True}}},
+             entity("ws_wall", WS_WALL, WS_LOW - 100, {
+                 "tag.Tag": {"tag": "ws_wall"},
+                 "sprite2d.Sprite": {"atlas": "rock", "frame": 0, "width": 90, "height": 220,
+                                     "layer": LAYERS["hero"] - 3, "red": 70, "green": 90,
+                                     "blue": 60},
+                 "collision2d.Collider": {"width": 40, "height": 200, "layer": ["ground"],
+                                          "mask": [], "solid": True}}),
+             follows_growth("ws_wall_splits", "seed_growth", "collision2d.Collider.solid",
+                            "ws_wall", PLANT_TOP - 0.6, PLANT_TOP - 0.5, 1, 0),
+             follows_growth("ws_wall_falls", "seed_growth", "sprite2d.Sprite.alpha", "ws_wall",
+                            PLANT_TOP - 1, PLANT_TOP - 0.5, 255, 0)]
+    # The world-tree: its crown is what the Green touches (it lifts him); its picture follows.
+    x, y = WS_TREE
+    made += [entity("world_tree", x, y - TREE_LOW + 12, {
+                 "tag.Tag": {"tag": "world_tree"}, "rules.Number": {},
+                 "collision2d.Collider": {"width": 200, "height": 24,
+                                          "layer": ["ground", "plant"], "mask": [],
+                                          "solid": True}}),
+             follows_growth("world_tree_rises", "world_tree", "transform2d.Position.y",
+                            "world_tree", 0, PLANT_TOP * TREE_GROWS, y - TREE_LOW + 12,
+                            y - TREE_HIGH + 12),
+             entity("world_tree_look", x, y - TREE_PX[1] / 2 + 6, {
+                 "tag.Tag": {"tag": "world_tree_look"}, "rules.Number": {},
+                 "sprite2d.Sprite": {"atlas": "plant_tree", "width": TREE_PX[0],
+                                     "height": TREE_PX[1], "layer": LAYERS["hero"] - 2,
+                                     "unlit": True},
+                 "sprite2d.FrameBind": {"field": "rules.Number.value",
+                                        "frame_count": PLANT_FRAMES}}),
+             copies_growth("world_tree_shows", "world_tree", "world_tree_look")]
+    # Each plant's picture follows its growth.
+    for name in ("branch_0", "vine_0", "briar_0", "sap_root"):
+        made.append(copies_growth(f"{name}_shows", name, f"{name}_look"))
     return made
+
+
+def world_seed_hints():
+    """What its halls ask, named once (the gesture, never the answer)."""
+    return (room_hint("ws_briar_hint", "world_seed.briars", (2920, 450, 300, 250)) +
+            room_hint("ws_root_hint", "world_seed.root", (3720, 450, 300, 250)) +
+            room_hint("ws_dark_hint", "world_seed.dark", (4440, 450, 200, 250)) +
+            room_hint("ws_tree_hint", "world_seed.tree", (6040, 1000, 200, 300)))
 
 
 def world_seed_falls():
@@ -10179,7 +10696,7 @@ def world_seed(entry=WS_ENTRY):
     for item in kit:
         components = item["components"]
         if item["name"] == "kit":
-            components["loadout.Kit"].update({"unlocked": ["black", "white", "green"],
+            components["loadout.Kit"].update({"unlocked": ["black", "white", "blue", "green"],
                                               "change": "change"})
             components["ui.Wheel"]["action"] = "change"
         if item["name"] == "hand_left":
@@ -10217,11 +10734,15 @@ def world_seed(entry=WS_ENTRY):
     life += [at_start(f"{kind}_kept_in_seed", kind, "reserve.Reserve.drain", 0)
              for kind in ("matter", "carbon")]
     return (sky_entity() + [hero, camera_made] + world_seed_ground() + hero_clips() +
-            hero_trail() + kit + green_power(lent=True) + inventory() + jump_hole() + life +
-            fragments_holder() + pause_menu() + stays + world_seed_bridges() +
-            world_seed_falls() + world_seed_heart() +
-            [entity("ws_glow", 760, 1000, {"light2d.Light": {
-                "radius": 700, "red": 60, "green": 150, "blue": 80, "intensity": 0.4}})])
+            hero_trail() + kit + green_power(lent=True) + blue_power(lent=True) +
+            panorama(ZOOM, cost=0) + inventory() + jump_hole() + life +
+            fragments_holder() + pause_menu() + stays + world_seed_plants() +
+            world_seed_hints() + world_seed_falls() + world_seed_heart() +
+            [entity(f"ws_glow_{index}", x, y, {"light2d.Light": {
+                "radius": radius, "red": 60, "green": 150, "blue": 80, "intensity": 0.4}})
+             for index, (x, y, radius) in enumerate(((760, 1000, 700), (2100, 1000, 500),
+                                                      (2610, 900, 500), (3520, 560, 600),
+                                                      (4220, 600, 450), (6420, 800, 800)))])
 
 
 def world_seed_door():
@@ -11189,7 +11710,7 @@ def structure_tags():
     """The tags of the structures' entities (and of their doors in space)."""
     made = []
     for scene in (forge(), temple(), frozen_city(), impossible(), web(), structure_doors(),
-                  observatory(), ending()):
+                  observatory(), world_seed(), ending()):
         for item in scene:
             tag = item["components"].get("tag.Tag", {}).get("tag")
             if tag is not None and tag not in made:
@@ -11378,7 +11899,7 @@ def ends_the_game():
 
 LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
                "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher", "sentinel",
-               "hole", "old", "ghost", "shield", "scan"]
+               "hole", "old", "ghost", "shield", "scan", "plant"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -11599,7 +12120,7 @@ TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
          [f"burst_{name}" for name, _ in FRAGMENT_COLOURS + [("grey", None)]])
 ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
            "hero_curled", "orb", "black_hole", "rock", "fossil", "barrier", "harvest",
-           "inventory", "plain", "font", "glow", "planet", "planet_blue", "planet_bare", "button", "crystal", "crystal_ledge", "soft_rect", "cave_glints",
+           "inventory", "plain", "font", "glow", "planet", "planet_blue", "planet_bare", "button", "crystal", "crystal_ledge", "soft_rect", "plant_branch", "plant_vine", "plant_briar", "plant_root", "plant_split", "plant_tree", "cave_glints",
            "cave_far", "ore", "planet_near", "planet_near_blue", "planet_near_bare", "bang_rays", "bang_core", "flares", "clouds", "row", "cave_back", "cave_front"]
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
@@ -11634,7 +12155,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_continues_space",
              "stocks_kept", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well", "observatory_sky_map", "observatory_guardians", "observatory_echoes",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "world_seed_briars", "world_seed_vine", "world_seed_roots", "world_seed_sap_drains", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well", "observatory_sky_map", "observatory_guardians", "observatory_echoes",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -12581,13 +13102,15 @@ ACTIONS += [name for name in structure_actions() if name not in ACTIONS]
 TAGS += [name for name in structure_tags() if name not in TAGS]
 ACTIONS += [name for name in FUSION_ACTIONS if name not in ACTIONS]
 ACTIONS += [name for name in OBS_ACTIONS if name not in ACTIONS]
+ACTIONS += [f"{name}_shows" for name in ("ws_briar_hint", "ws_root_hint", "ws_dark_hint",
+                                         "ws_tree_hint")]
 ACTIONS += ["all_colours"]
 TAGS += [name for name in fusion_tags() if name not in TAGS]
 
 PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
                  [f"turn_{biome}{suffix}" for biome in BIOMES for suffix in ("", "_left")])
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
-                "observatory_heart", "observatory_far", "observatory_sky", "observatory_low", "observatory_echoes", "world_seed", "world_seed_far", "ending"] +
+                "observatory_heart", "observatory_far", "observatory_sky", "observatory_low", "observatory_echoes", "world_seed_vine", "world_seed_corridor", "world_seed_roots", "world_seed", "world_seed_far", "ending"] +
                PLANET_SCENES +
                ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green", "sandbox_red", "sandbox_yellow", "sandbox_orange", "sandbox_violet", "sandbox_pink"] +
                [name for _, _, scene, _ in STRUCTURES for name in (scene, f"{scene}_far")])
@@ -12752,8 +13275,18 @@ MENU_WORDS = {
                   "Perception: the blue hand shows what the other hand seeks."),
     # The Green and its World-Seed (fiche Vert, a first sketch).
     "world_seed.name": ("La Graine-monde", "The World-Seed"),
-    "world_seed.hint": ("Clic droit : le Vert. Faites pousser les graines des ponts.",
-                        "Right click: the Green. Make the seeds of the bridges grow."),
+    "world_seed.hint": ("Clic droit : le Vert. Ce qui vit pousse sous ta main.",
+                        "Right click: the Green. What lives grows under your hand."),
+    "world_seed.briars": ("Des ronces. Noir et Vert ensemble : faner ce qui vit.",
+                          "Briars. Black and Green together: wither what lives."),
+    "world_seed.root": ("La sève se retire dès qu'on la lâche. Blanc et Vert ensemble : une "
+                        "bulle-source, qui reste.",
+                        "The sap withdraws as soon as it is let go. White and Green together: "
+                        "a source, that stays."),
+    "world_seed.dark": ("Le noir des racines. Le Bleu cherche la graine.",
+                        "The dark of the roots. The Blue seeks the seed."),
+    "world_seed.tree": ("L'arbre-monde, encore une pousse.",
+                        "The world-tree, still a shoot."),
     "green.name": ("LE VERT", "THE GREEN"),
     "green.line": ("Croissance : la main verte fait pousser ce qu'elle touche.",
                    "Growth: the green hand makes what it touches grow."),
@@ -13063,7 +13596,10 @@ def write_scenes():
     write_scene("observatory", observatory() + dev_jumps())
     write_scene("world_seed", world_seed() + dev_jumps())
     # (For the tests: before the second chasm.)
-    write_scene("world_seed_far", world_seed(entry=(2150, 1150)))
+    write_scene("world_seed_far", world_seed(entry=(6220, WS_LOW - HERO_H / 2 - 2)))
+    write_scene("world_seed_vine", world_seed(entry=(2150, WS_FLOOR - HERO_H / 2 - 2)))
+    write_scene("world_seed_corridor", world_seed(entry=(3000, WS_HIGH - HERO_H / 2 - 2)))
+    write_scene("world_seed_roots", world_seed(entry=(4500, WS_HIGH - HERO_H / 2 - 2)))
     write_scene("forge", forge() + dev_jumps())
     write_scene("forge_far", forge(intro=False, entry=(5000, FORGE_FLOOR - 60)))
     write_scene("temple", temple() + dev_jumps())
@@ -13141,6 +13677,7 @@ def write_pictures():
     save(glow(), "glow")
     save(crystal(), "crystal")
     save(crystal_ledge(), "crystal_ledge")
+    save_plants()
     save(soft_rect(), "soft_rect")
     save(planet(), "planet")
     save(planet_near(), "planet_near")
