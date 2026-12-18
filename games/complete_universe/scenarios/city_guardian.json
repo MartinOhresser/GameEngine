@@ -34,6 +34,9 @@
     { "at": 550, "check": "city_clock_runs.area_effect.AreaEffect.rate == 0" },
     { "at": 700, "check": "camera.camera2d.Camera.zoom > 1.4" },
     { "at": 1000, "check": "city_tower_3.transform2d.Position.y > 2000" },
+    // He walks into the heart holding right: he brakes and stands there, he does not glide on.
+    { "at": 1100, "check": "hero.transform2d.Position.x < 8250" },
+    { "at": 1100, "check": "hero.transform2d.Position.y < 1600" },
     "fragments.rules.Number.value == 67",
   ],
 }

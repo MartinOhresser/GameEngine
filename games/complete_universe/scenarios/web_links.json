@@ -47,7 +47,7 @@
     { "at": 1395, "check": "hero.transform2d.Position.x > 3900" },
     { "at": 1460, "check": "web_bridge_2_light.collision2d.Shape.on == true" },
     { "at": 1460, "check": "pink.reserve.Reserve.amount > 50" },
-    "hero.transform2d.Position.x > 5500",
+    "hero.transform2d.Position.x > 5450",  // at the heart, stopped there
     "fragments.rules.Number.value == 259",
   ],
 }

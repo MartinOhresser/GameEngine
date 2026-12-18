@@ -13535,13 +13535,62 @@
       }
     },
     {
-      "name": "taken_stops",
+      "name": "taken_stops_heart_off",
       "components": {
         "rules.OnAction": {
           "action": "fragment_taken",
-          "source": "hero",
-          "field": "action_control.Controlled.horizontal",
+          "source": "heart",
+          "field": "collision2d.Collider.width",
           "value": 0
+        }
+      }
+    },
+    {
+      "name": "taken_stops_heart_off_high",
+      "components": {
+        "rules.OnAction": {
+          "action": "fragment_taken",
+          "source": "heart",
+          "field": "collision2d.Collider.height",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "taken_stops",
+      "components": {
+        "tween2d.Track": {
+          "field": "action_control.Controlled.speed",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 0,
+          "t1": 20,
+          "v1": 0,
+          "t2": 21,
+          "v2": 240,
+          "start": "fragment_taken",
+          "let_go": true
+        }
+      }
+    },
+    {
+      "name": "taken_stops_steering",
+      "components": {
+        "tween2d.Track": {
+          "field": "action_control.Controlled.horizontal",
+          "onto": "hero",
+          "smooth": false,
+          "keys": 3,
+          "t0": 0,
+          "v0": 1,
+          "t1": 20,
+          "v1": 1,
+          "t2": 21,
+          "v2": 0,
+          "start": "fragment_taken",
+          "let_go": true
         }
       }
     },

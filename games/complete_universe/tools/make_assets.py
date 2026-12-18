@@ -9818,7 +9818,7 @@ def observatory_heart():
             raw_watch("heart_reached_watch", "heart", "collision2d.Contacts.count", taken,
                       low=1, once=True),
             # He stops; the fragment glides into his hand, then onto his chest.
-            on("taken_stops", taken, "hero", "action_control.Controlled.horizontal", 0),
+            *heart_stops("taken_stops", taken, "heart"),
             on("taken_no_jump", taken, "hero", "jump.Jumper.action", ACTIONS.index("locked")),
             track("fragment_comes", "fragment_blue", "follow2d.Follow.stiffness",
                   [(0, 0), (60, 0.02), (150, 0.2), (160, 1)], start=taken),
@@ -10798,7 +10798,7 @@ def world_seed_heart():
                 "area_height": 60, "max": 80}}),
         raw_watch("ws_heart_reached_watch", "ws_heart", "collision2d.Contacts.count", taken,
                   low=1, once=True),
-        on("green_taken_stops", taken, "hero", "action_control.Controlled.horizontal", 0),
+        *heart_stops("green_taken_stops", taken, "ws_heart"),
         on("green_taken_no_jump", taken, "hero", "jump.Jumper.action", ACTIONS.index("locked")),
         track("green_fragment_comes", "fragment_green", "follow2d.Follow.stiffness",
               [(0, 0), (60, 0.02), (150, 0.2), (160, 1)], start=taken),
@@ -11203,6 +11203,21 @@ def fragment_burst(colour, taken, at):
               [(at, 0), (at + 2, 900), (at + 40, 0)], start=taken)]
 
 
+def heart_stops(name, taken, heart):
+    """He comes into a heart: he brakes (his walking speed to 0, the steering on: it slows him
+    down in a few ticks), then stands, his steering off and his speed given back: he is kept
+    from one scene to the next, and goes on in the next one as he was. (The steering off alone
+    would leave his speed as it was: walking in, he would glide on past the heart.) The heart
+    is taken out of his contacts: still touching it as he goes back to space, he would be
+    seen there touching a structure, and be taken into it again."""
+    return [on(f"{name}_heart_off", taken, heart, "collision2d.Collider.width", 0),
+            on(f"{name}_heart_off_high", taken, heart, "collision2d.Collider.height", 0),
+            track(name, "hero", "action_control.Controlled.speed",
+                  [(0, 0), (20, 0), (21, 240)], start=taken, smooth=False, let_go=True),
+            track(f"{name}_steering", "hero", "action_control.Controlled.horizontal",
+                  [(0, 1), (20, 1), (21, 0)], start=taken, smooth=False, let_go=True)]
+
+
 def structure_heart(code, colour, at, opens=None, ending=(), size=130):
     """Its heart: the gem of the fragment, in a zone (open from the start, or once `opens` is
     raised). Come into it: he stops, what the structure does at its end plays (ending: more
@@ -11225,7 +11240,7 @@ def structure_heart(code, colour, at, opens=None, ending=(), size=130):
     made += [
         raw_watch(f"{heart}_reached_watch", heart, "collision2d.Contacts.count", taken, low=1,
                   once=True),
-        on(f"{colour}_taken_stops", taken, "hero", "action_control.Controlled.horizontal", 0),
+        *heart_stops(f"{colour}_taken_stops", taken, heart),
         on(f"{colour}_taken_no_jump", taken, "hero", "jump.Jumper.action",
            ACTIONS.index("locked")),
         track(f"{gem}_comes", gem, "follow2d.Follow.stiffness",
