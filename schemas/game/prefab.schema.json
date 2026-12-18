@@ -2499,6 +2499,15 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "mate": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "partner": {
+              "type": "integer",
+              "minimum": 0
             }
           },
           "additionalProperties": false
@@ -2554,6 +2563,16 @@
               "maximum": 4294967295
             },
             "held_second": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "first_slot": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "second_slot": {
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
@@ -9264,6 +9283,15 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "mate": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "partner": {
+                    "type": "integer",
+                    "minimum": 0
                   }
                 },
                 "additionalProperties": false
@@ -9319,6 +9347,16 @@
                     "maximum": 4294967295
                   },
                   "held_second": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "first_slot": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "second_slot": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295

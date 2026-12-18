@@ -24,7 +24,7 @@ struct Collector {
     [[nodiscard]] friend bool operator==(const Collector&, const Collector&) = default;
 };
 
-/// Can be collected: value goes to the Reserve of kind (nothing when the game keeps none of that kind: the Pickup only disappears). Touching means the distance between the two Positions is at most the sum of both radii. With rate above 0, it is taken little by little: rate a second while it is touched, its value going down (a cloud drained, a fountain that refills a flask), until nothing is left; then it is counted and disappears.
+/// Can be collected: value goes to the Reserve of kind of the Collector that takes it (its own, or the one of what it belongs to: see reserve.Reserve; two players, two scores) (nothing when the game keeps none of that kind: the Pickup only disappears). Touching means the distance between the two Positions is at most the sum of both radii. With rate above 0, it is taken little by little: rate a second while it is touched, its value going down (a cloud drained, a fountain that refills a flask), until nothing is left; then it is counted and disappears.
 struct Pickup {
     std::uint32_t kind = 0U;
     float value = 1.0F;

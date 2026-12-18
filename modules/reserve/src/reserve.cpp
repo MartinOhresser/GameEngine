@@ -46,7 +46,7 @@ void flow(ecs::World& world) {
     world.each<const Gain>([&](ecs::Entity entity, const Gain& gain) {
         const std::optional<float> count = number_of(world, entity, table, gain.field);
         if (count) {
-            give(world, gain.kind, std::abs(*count) * gain.per_unit);
+            give(world, gain.kind, std::abs(*count) * gain.per_unit, entity);
         }
     });
     world.each<const Drain>([&](ecs::Entity entity, const Drain& use) {
@@ -54,7 +54,7 @@ void flow(ecs::World& world) {
             return;
         }
         const float units = std::abs(number_of(world, entity, table, use.field).value_or(0.0F));
-        drain(world, use.kind, (use.per_second + units * use.per_unit) * tick);
+        drain(world, use.kind, (use.per_second + units * use.per_unit) * tick, entity);
     });
     world.each<Reserve>([&](ecs::Entity entity, Reserve& stock) {
         const bool had_some = stock.fill > 0.0F;

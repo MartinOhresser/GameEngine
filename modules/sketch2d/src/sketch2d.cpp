@@ -55,10 +55,11 @@ std::uint32_t last_order(ecs::World& world) {
     return last;
 }
 
-void place_shape(ecs::World& world, Sketch& sketch, const transform2d::Position& at) {
+void place_shape(ecs::World& world, ecs::Entity self, Sketch& sketch,
+                 const transform2d::Position& at) {
     const bool segment = is_segment(sketch, at);
     const float size = segment ? length(sketch.end_x - at.x, sketch.end_y - at.y) : sketch.radius;
-    if (!reserve::spend(world, sketch.kind, size * sketch.per_unit)) {
+    if (!reserve::spend(world, sketch.kind, size * sketch.per_unit, self)) {
         sketch.refused += 1U;
         return;
     }
@@ -222,7 +223,7 @@ void place(ecs::World& world) {
             return;
         }
         if (sketch.working) {
-            place_shape(world, sketch, at);
+            place_shape(world, entity, sketch, at);
         }
         sketch.working = false;
         sketch.radius = 0.0F;

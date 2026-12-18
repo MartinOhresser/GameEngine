@@ -11,7 +11,7 @@
 
 namespace ge::mod::loadout {
 
-/// The rules of the slots (the oldest Kit is used). unlocked is the set of abilities that work; offered, the abilities that may be held without working (shown, not yet earned). Holding the action change (none: the action named change) and pressing a slot's trigger gives that slot the next ability, in the order of the list. With a ui.Wheel on the same entity, the abilities are laid around the wheel (the first at the top, clockwise), and a slot's trigger pressed while it is open gives the slot the one chosen; a trigger that changed an ability keeps the wheel from opening during that hold. An ability given to a slot that another slot holds is swapped: the other slot gets the first one's. Both triggers of the two first slots pressed within together seconds of each other use them together (see Combo); a slot used alone waits that long first when a Combo could join it to the other one. The module keeps held (the set of abilities in the slots: a rule can watch that two of them are held, whichever slots hold them). With late, a slot used alone never waits: the other trigger pressed while it is held joins them at once (its own use ends, the Combo begins), however late it comes.
+/// The rules of the slots of one character (a player, a vehicle, an enemy). The Slots, Shortcuts and Abilities that belong to it are the ones on its entity or on an entity that belongs to it (transform2d.Owner), or that belong to its owner, and so on up the line of owners; those that belong to no Kit go to the oldest one (one Kit: everything is its own). unlocked is the set of abilities that work; offered, the abilities that may be held without working (shown, not yet earned). Holding the action change (none: the action named change) and pressing a slot's trigger gives that slot the next ability, in the order of the list. With a ui.Wheel on the same entity, the abilities are laid around the wheel (the first at the top, clockwise), and a slot's trigger pressed while it is open gives the slot the one chosen; a trigger that changed an ability keeps the wheel from opening during that hold. An ability given to a slot that another slot holds is swapped: the other slot gets the first one's. The triggers of two slots pressed within together seconds of each other use them together when their abilities make a Combo; a slot used alone waits that long first when a Combo could join it to another one. The module keeps held (the set of abilities in the slots: a rule can watch that two of them are held, whichever slots hold them). With late, a slot used alone never waits: another trigger pressed while it is held joins them at once (its own use ends, the Combo begins), however late it comes.
 struct Kit {
     std::uint32_t unlocked = 0U;
     std::uint32_t offered = 0U;
@@ -32,7 +32,7 @@ struct Kit {
     [[nodiscard]] friend bool operator==(const Kit&, const Kit&) = default;
 };
 
-/// A slot (a hand, a place on a weapon bar): item is the ability it holds (none: empty), used while the action trigger is held. order orders the slots (the first two are the ones a Combo joins). The module keeps acting (the slot is being used, alone or with the other one), joined (it is used together with the other one), since (seconds since its trigger was pressed) and waiting (it has been used for something else, a change of ability or a joined use that ended: it does nothing until its trigger is let go). barred lists the abilities the slot never holds (a left hand that never takes the shield): a change skips them, the wheel cannot give them to it, and a swap that would give one to it gives it the next one it may hold instead.
+/// A slot (a hand, a place on a weapon bar): item is the ability it holds (none: empty), used while the action trigger is held. order orders the slots of its Kit. mate is the order of the slot whose ability Ability.with reports for this one (none: for the two first slots, each other). The module keeps acting (the slot is being used, alone or with another one), joined (it is used together with another one, partner: a link to it), since (seconds since its trigger was pressed) and waiting (it has been used for something else, a change of ability or a joined use that ended: it does nothing until its trigger is let go). barred lists the abilities the slot never holds (a left hand that never takes the shield): a change skips them, the wheel cannot give them to it, and a swap that would give one to it gives it the next one it may hold instead.
 struct Slot {
     std::uint32_t order = 0U;
     std::uint32_t item = 4294967295U;
@@ -42,6 +42,8 @@ struct Slot {
     float since = 0.0F;
     bool waiting = false;
     std::uint32_t barred = 0U;
+    std::uint32_t mate = 4294967295U;
+    std::uint64_t partner = 0ULL;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(order);
@@ -52,12 +54,14 @@ struct Slot {
         hasher.add(since);
         hasher.add(waiting);
         hasher.add(barred);
+        hasher.add(mate);
+        hasher.add(partner);
     }
 
     [[nodiscard]] friend bool operator==(const Slot&, const Slot&) = default;
 };
 
-/// Two abilities used together, a and b (in either of the two first slots), make the ability result instead: fire and wind make a storm. Without by_triggers, only a Shortcut makes it: pressing both buttons then uses each slot on its own. It is made when both a and b are unlocked (Kit.unlocked), or when result is unlocked itself: the combination alone may then be used, not its parts.
+/// Two abilities used together, a and b (in any two slots of a Kit), make the ability result instead: fire and wind make a storm. Without by_triggers, only a Shortcut makes it: pressing both buttons then uses each slot on its own. It is made when both a and b are unlocked (Kit.unlocked), or when result is unlocked itself: the combination alone may then be used, not its parts.
 struct Combo {
     std::uint32_t a = 0U;
     std::uint32_t b = 0U;
@@ -74,7 +78,7 @@ struct Combo {
     [[nodiscard]] friend bool operator==(const Combo&, const Combo&) = default;
 };
 
-/// While the action is held, the two first slots hold first and second and are used together (the Combo they make, at once, with no trigger), whatever they held before; when it is let go, they get back what they held, and wait for their triggers to be let go. A key that combines two abilities that must otherwise be chosen by hand. The module keeps engaged and what the slots held before (held_first, held_second).
+/// While the action is held, two slots of its Kit (first_slot and second_slot: their places among its slots by order, 0 the first) hold first and second and are used together (the Combo they make, at once, with no trigger), whatever they held before; when it is let go, they get back what they held, and wait for their triggers to be let go. A key that combines two abilities that must otherwise be chosen by hand. The module keeps engaged and what the slots held before (held_first, held_second).
 struct Shortcut {
     std::uint32_t action = 4294967295U;
     std::uint32_t first = 0U;
@@ -82,6 +86,8 @@ struct Shortcut {
     bool engaged = false;
     std::uint32_t held_first = 4294967295U;
     std::uint32_t held_second = 4294967295U;
+    std::uint32_t first_slot = 0U;
+    std::uint32_t second_slot = 1U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(action);
@@ -90,12 +96,14 @@ struct Shortcut {
         hasher.add(engaged);
         hasher.add(held_first);
         hasher.add(held_second);
+        hasher.add(first_slot);
+        hasher.add(second_slot);
     }
 
     [[nodiscard]] friend bool operator==(const Shortcut&, const Shortcut&) = default;
 };
 
-/// The entity is the effect of item (an ability): it works (it has no transform2d.Disabled) while an unlocked slot uses that ability alone, or while two slots make it together, and as long as its costs are paid: per_use of the reserve kind (none: free) when it starts, per_second of it while it works. A use that cannot be paid does not start (refused counts them); one that runs out stops; either way it does not try again until its slot is let go (stopped says so). The module keeps active, uses (the uses started) and time (seconds since the current use started: an effect that grows while it is held), and with: the item the other of the two first slots holds while one of them holds item (none when neither does): an ability that acts on what the other slot holds, a sense tuned by the other slot (it seeks what matches). With toggle, a press of its slot switches it on and the next one switches it off (a sense, a lamp): it works while latched, between them, as long as a slot holds it; asked is whether a slot used it on the last tick. With hide, the entity is also hidden (transform2d.Hidden) while it does not work: an effect seen only while it is used (a glow, a dial, a shield).
+/// The entity is the effect of item (an ability): it works (it has no transform2d.Disabled) while an unlocked slot uses that ability alone, or while two slots make it together, and as long as its costs are paid: per_use of the reserve kind (none: free; the reserve.Reserve that serves this entity: its own, or its owner's) when it starts, per_second of it while it works. A use that cannot be paid does not start (refused counts them); one that runs out stops; either way it does not try again until its slot is let go (stopped says so). The module keeps active, uses (the uses started) and time (seconds since the current use started: an effect that grows while it is held), and with: the item the mate of the slot that holds item holds (the slot it is joined with, else its Slot.mate, else the other of the two first slots; none when there is none): an ability that acts on what the other slot holds, a sense tuned by the other slot (it seeks what matches). With toggle, a press of its slot switches it on and the next one switches it off (a sense, a lamp): it works while latched, between them, as long as a slot holds it; asked is whether a slot used it on the last tick. With hide, the entity is also hidden (transform2d.Hidden) while it does not work: an effect seen only while it is used (a glow, a dial, a shield).
 struct Ability {
     std::uint32_t item = 0U;
     std::uint32_t kind = 4294967295U;
