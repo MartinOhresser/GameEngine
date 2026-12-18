@@ -2384,7 +2384,7 @@
           "a": "black",
           "b": "white",
           "result": "harvest",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -3636,7 +3636,7 @@
           "a": "white",
           "b": "violet",
           "result": "portal_make",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -3783,7 +3783,7 @@
           "a": "black",
           "b": "violet",
           "result": "portal_break",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },

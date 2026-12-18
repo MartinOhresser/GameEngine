@@ -36,13 +36,13 @@
     },
     {
       "name": "Combo",
-      "description": "Two abilities used together, a and b (in either of the two first slots), make the ability result instead: fire and wind make a storm. Without by_hands, only a Shortcut makes it: pressing both buttons then uses each slot on its own. It is made when both a and b are unlocked (Kit.unlocked), or when result is unlocked itself: the combination alone may then be used, not its parts.",
+      "description": "Two abilities used together, a and b (in either of the two first slots), make the ability result instead: fire and wind make a storm. Without by_triggers, only a Shortcut makes it: pressing both buttons then uses each slot on its own. It is made when both a and b are unlocked (Kit.unlocked), or when result is unlocked itself: the combination alone may then be used, not its parts.",
       "replicable": true,
       "fields": [
         { "name": "a", "type": "u32", "default": 0, "ref": "ability" },
         { "name": "b", "type": "u32", "default": 0, "ref": "ability" },
         { "name": "result", "type": "u32", "default": 0, "ref": "ability" },
-        { "name": "by_hands", "type": "bool", "default": true }
+        { "name": "by_triggers", "type": "bool", "default": true }
       ]
     },
     {
@@ -60,7 +60,7 @@
     },
     {
       "name": "Ability",
-      "description": "The entity is the effect of item (an ability): it works (it has no transform2d.Disabled) while an unlocked slot uses that ability alone, or while two slots make it together, and as long as its costs are paid: per_use of the reserve kind (none: free) when it starts, per_second of it while it works. A use that cannot be paid does not start (refused counts them); one that runs out stops; either way it does not try again until its slot is let go (stopped says so). The module keeps active, uses (the uses started) and time (seconds since the current use started: an effect that grows while it is held), and with: the item the other of the two first slots holds while one of them holds item (none when neither does): an ability that acts on what the other hand holds, a sense that seeks the matter of the other hand's colour. With toggle, a press of its slot switches it on and the next one switches it off (a sense, a lamp): it works while latched, between them, as long as a slot holds it; asked is whether a slot used it on the last tick. With hide, the entity is also hidden (transform2d.Hidden) while it does not work: an effect seen only while it is used (a glow, a dial, a shield).",
+      "description": "The entity is the effect of item (an ability): it works (it has no transform2d.Disabled) while an unlocked slot uses that ability alone, or while two slots make it together, and as long as its costs are paid: per_use of the reserve kind (none: free) when it starts, per_second of it while it works. A use that cannot be paid does not start (refused counts them); one that runs out stops; either way it does not try again until its slot is let go (stopped says so). The module keeps active, uses (the uses started) and time (seconds since the current use started: an effect that grows while it is held), and with: the item the other of the two first slots holds while one of them holds item (none when neither does): an ability that acts on what the other slot holds, a sense tuned by the other slot (it seeks what matches). With toggle, a press of its slot switches it on and the next one switches it off (a sense, a lamp): it works while latched, between them, as long as a slot holds it; asked is whether a slot used it on the last tick. With hide, the entity is also hidden (transform2d.Hidden) while it does not work: an effect seen only while it is used (a glow, a dial, a shield).",
       "replicable": true,
       "fields": [
         { "name": "item", "type": "u32", "default": 0, "ref": "ability" },

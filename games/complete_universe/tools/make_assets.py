@@ -2771,7 +2771,7 @@ def hands(fixed=True, harvest_by_hands=True):
             {"name": "harvest_combo", "components": {
                 "tag.Tag": {"tag": "harvest_combo"},
                 "loadout.Combo": {"a": "black", "b": "white", "result": "harvest",
-                                  "by_hands": harvest_by_hands}}}]
+                                  "by_triggers": harvest_by_hands}}}]
     # The White is always in his left hand, the Black in his right (Martin, 11 December 2026);
     # the other colours go in either.
     for name, slot, side, item in (("hand_left", 0, -1, "white"), ("hand_right", 1, 1, "black")):
@@ -5736,7 +5736,7 @@ def story(fall=0):
         on("gives_harvest", "harvest_show_done", "harvest_key", "loadout.Shortcut.action",
            ACTIONS.index("harvest")),
         on("gives_harvest_hands", "harvest_show_done", "harvest_combo",
-           "loadout.Combo.by_hands", 1),
+           "loadout.Combo.by_triggers", 1),
         # A fossil harvested whole (its carbon comes in as the harvest ends); none for a while: a
         # new one comes.
         watch("harvest_watch", "harvest", "carbon", "reserve.Reserve.gained", "harvest_ok",
@@ -8053,7 +8053,7 @@ def panorama(zoom, cost=PANORAMA_COST):
     wide = round(zoom * PANORAMA, 3)
     return [
         {"name": "panorama_combo", "components": {"loadout.Combo": {
-            "a": "black", "b": "blue", "result": "panorama", "by_hands": True}}},
+            "a": "black", "b": "blue", "result": "panorama", "by_triggers": True}}},
         entity("panorama", 0, 0, {
             "tag.Tag": {"tag": "panorama"},
             "transform2d.Disabled": {},
@@ -8088,7 +8088,7 @@ def analysis(cost=ANALYSIS_COST):
     things = ["debris", "sentinel", "watcher", "rock"]
     return [
         {"name": "analysis_combo", "components": {"loadout.Combo": {
-            "a": "white", "b": "blue", "result": "analysis", "by_hands": True}}},
+            "a": "white", "b": "blue", "result": "analysis", "by_triggers": True}}},
         entity("analysis", 0, 0, {
             "tag.Tag": {"tag": "analysis"},
             "transform2d.Disabled": {},
@@ -8935,7 +8935,7 @@ POWERS += [name for name, _, _ in FUSIONS]
 def combo(result):
     _, a, b = next(item for item in FUSIONS if item[0] == result)
     return {"name": f"{result}_combo", "components": {"loadout.Combo": {
-        "a": a, "b": b, "result": result, "by_hands": True}}}
+        "a": a, "b": b, "result": result, "by_triggers": True}}}
 
 
 def ability(name, kind, per_use=0, per_second=0, **more):
@@ -9295,7 +9295,7 @@ def green_source(lent=False):
                    grows("green_source_worth", "reserve.Yield.amount", 6, GREEN_YIELD)]
     return [
         {"name": "green_source_combo", "components": {"loadout.Combo": {
-            "a": "white", "b": "green", "result": "green_source", "by_hands": True}}},
+            "a": "white", "b": "green", "result": "green_source", "by_triggers": True}}},
         entity("green_source", 0, 0, {
             "tag.Tag": {"tag": "green_source"},
             "transform2d.Disabled": {},
@@ -9338,7 +9338,7 @@ def anti_green(lent=False):
     ash = (70, 78, 60)
     return [
         {"name": "anti_green_combo", "components": {"loadout.Combo": {
-            "a": "black", "b": "green", "result": "anti_green", "by_hands": True}}},
+            "a": "black", "b": "green", "result": "anti_green", "by_triggers": True}}},
         entity("anti_green", 0, 0, {
             "tag.Tag": {"tag": "anti_green"},
             "transform2d.Disabled": {},

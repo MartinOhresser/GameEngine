@@ -2898,7 +2898,7 @@
           "a": "black",
           "b": "white",
           "result": "harvest",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },

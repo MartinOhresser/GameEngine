@@ -6010,7 +6010,7 @@
           "a": "black",
           "b": "white",
           "result": "harvest",
-          "by_hands": false
+          "by_triggers": false
         }
       }
     },
@@ -12470,7 +12470,7 @@
         "rules.OnAction": {
           "action": "harvest_show_done",
           "source": "harvest_combo",
-          "field": "loadout.Combo.by_hands",
+          "field": "loadout.Combo.by_triggers",
           "value": 1
         }
       }

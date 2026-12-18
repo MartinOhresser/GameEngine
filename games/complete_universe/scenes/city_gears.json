@@ -2262,7 +2262,7 @@
           "a": "black",
           "b": "white",
           "result": "harvest",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -3545,7 +3545,7 @@
           "a": "black",
           "b": "orange",
           "result": "rewind",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -3651,7 +3651,7 @@
           "a": "white",
           "b": "orange",
           "result": "time_clock",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },

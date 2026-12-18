@@ -2416,7 +2416,7 @@
           "a": "black",
           "b": "white",
           "result": "harvest",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -3642,7 +3642,7 @@
           "a": "white",
           "b": "green",
           "result": "green_source",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -3777,7 +3777,7 @@
           "a": "black",
           "b": "green",
           "result": "anti_green",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -4406,7 +4406,7 @@
           "a": "black",
           "b": "blue",
           "result": "panorama",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },

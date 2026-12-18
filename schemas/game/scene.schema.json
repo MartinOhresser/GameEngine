@@ -2566,7 +2566,7 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
-                  "by_hands": {
+                  "by_triggers": {
                     "type": "boolean"
                   }
                 },

@@ -2347,7 +2347,7 @@
           "a": "black",
           "b": "white",
           "result": "harvest",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -3701,7 +3701,7 @@
           "a": "black",
           "b": "yellow",
           "result": "black_light",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -3766,7 +3766,7 @@
           "a": "white",
           "b": "yellow",
           "result": "yellow_lamp",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },

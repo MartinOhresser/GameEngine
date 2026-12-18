@@ -5214,7 +5214,7 @@
           "a": "black",
           "b": "white",
           "result": "harvest",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -12546,7 +12546,7 @@
           "a": "black",
           "b": "blue",
           "result": "panorama",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -12655,7 +12655,7 @@
           "a": "white",
           "b": "blue",
           "result": "analysis",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -13320,7 +13320,7 @@
           "a": "white",
           "b": "green",
           "result": "green_source",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -13517,7 +13517,7 @@
           "a": "black",
           "b": "green",
           "result": "anti_green",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -14254,7 +14254,7 @@
           "a": "black",
           "b": "red",
           "result": "red_hole",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -14540,7 +14540,7 @@
           "a": "white",
           "b": "red",
           "result": "red_precise",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -14710,7 +14710,7 @@
           "a": "black",
           "b": "yellow",
           "result": "black_light",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -14775,7 +14775,7 @@
           "a": "white",
           "b": "yellow",
           "result": "yellow_lamp",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -14920,7 +14920,7 @@
           "a": "black",
           "b": "orange",
           "result": "rewind",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -15026,7 +15026,7 @@
           "a": "white",
           "b": "orange",
           "result": "time_clock",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -15168,7 +15168,7 @@
           "a": "black",
           "b": "pink",
           "result": "grapple",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -15313,7 +15313,7 @@
           "a": "white",
           "b": "pink",
           "result": "guard",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
