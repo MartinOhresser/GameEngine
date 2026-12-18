@@ -9558,7 +9558,7 @@
             "ground"
           ],
           "heat": 0,
-          "atlas": "laser",
+          "atlas": "filament",
           "thickness": 12,
           "color": 4035100415,
           "additive": true,

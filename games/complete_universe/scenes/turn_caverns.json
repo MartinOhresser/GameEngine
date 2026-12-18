@@ -13978,7 +13978,7 @@
         "tether2d.Tether": {
           "stiffness": 0.35,
           "breaks": 400,
-          "atlas": "laser",
+          "atlas": "filament",
           "thickness": 12,
           "color": 4035100415,
           "additive": true,
@@ -14988,7 +14988,7 @@
             "ground"
           ],
           "heat": 0,
-          "atlas": "laser",
+          "atlas": "filament",
           "thickness": 12,
           "color": 4035100415,
           "additive": true,

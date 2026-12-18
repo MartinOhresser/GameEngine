@@ -186,6 +186,11 @@
     "violet.line": "Planes: the violet hand takes you into the other plane.",
     "web.name": "The Web",
     "web.hint": "Right click: the Pink. Link the two knots of a chasm: a bridge of light.",
+    "web.middle": "One link at a time, but a bridge of light stays.",
+    "web.grapple": "Black and Pink: a link that pulls.",
+    "web.weight": "The warden pushes the living back. Link it to something heavy.",
+    "web.wind": "White and Pink: the link takes it for you.",
+    "web.net": "Blue and Pink: the resonance of the filaments. Link them all to you.",
     "pink.name": "THE PINK",
     "pink.line": "Link: the pink hand links two things."
   }

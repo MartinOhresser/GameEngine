@@ -8211,6 +8211,21 @@ def laser_picture():
     return to_image(rgb, light)
 
 
+def filament_picture():
+    """A filament of light (fiche Rose): the strip of the ray, but white through and through (the
+    sprite tints it), its core brighter, beads of light along it, as dew on a thread."""
+    w, h = 256, 64
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    across = np.abs(y - h / 2 + 0.5) / (h / 2)
+    core = np.exp(-(across / 0.1) ** 2)
+    glow = np.exp(-(across / 0.5) ** 2) * 0.6
+    ends = np.clip(np.minimum(x, w - 1 - x) / 10.0, 0, 1)
+    beads = 0.8 + 0.2 * np.cos(x / w * math.pi * 16) ** 8
+    light = np.clip((core + glow * beads) * ends, 0, 1)
+    rgb = np.dstack([200 + 55 * core] * 3)
+    return to_image(rgb, light)
+
+
 def sunbeam_picture():
     """A ray of sun (the Temple, fiche Jaune): a white core in a wide soft gold, motes of dust
     caught in it; stretched along the ray."""
@@ -8346,6 +8361,7 @@ def gem_picture(n=256, seed=5):
 
 
 NEW_ART = {"gem": lambda: gem_picture(), "laser": laser_picture, "unstable": unstable_picture,
+           "filament": filament_picture,
            "mechanism": lambda: mechanism_picture(), "clock": lambda: clock_picture(),
            "old_wall": lambda: old_wall_picture()}
 # The atlases of NEW_ART made of several cells (the others are one picture).
@@ -8858,7 +8874,7 @@ def pink_power():
                                "at": 0, "volume": 0.8, "pitch": 1.5}}),
         entity("pink_bond", 0, 0, {
             "tag.Tag": {"tag": "pink_bond"},
-            "tether2d.Tether": {"stiffness": 0.35, "breaks": PINK_BREAKS, "atlas": "laser",
+            "tether2d.Tether": {"stiffness": 0.35, "breaks": PINK_BREAKS, "atlas": "filament",
                                 "thickness": 12, "color": (PINK[0] << 24) | (PINK[1] << 16)
                                 | (PINK[2] << 8) | 255, "additive": True,
                                 "layer": LAYERS["hero"] + 4},
@@ -9169,7 +9185,7 @@ def pink_fusions():
         "follow2d.Follow": {"target": "hero", "offset_y": -8, "stiffness": 1},
         "beam2d.Beam": {"toward": "fusion_aim", "range": GRAPPLE_RANGE, "bounces": 0,
                         "stops": ["rock", "debris", "sentinel", "watcher", "structure"],
-                        "ground": ["ground"], "heat": 0, "atlas": "laser", "thickness": 12,
+                        "ground": ["ground"], "heat": 0, "atlas": "filament", "thickness": 12,
                         "color": (PINK[0] << 24) | (PINK[1] << 16) | (PINK[2] << 8) | 255,
                         "additive": True, "layer": LAYERS["hero"] + 4, "flare": 30},
         "sound.Loop": {"sound": "blackhole_idle", "volume": 0.4, "fade": 0.1}})
@@ -13333,22 +13349,57 @@ IMPOSSIBLE_ACTIONS = (["imp_block_crosses", "imp_plate_crosses", "imp_plate_pres
 
 
 # --- The Web (fiche Rose): filaments of light, the cosmic web -------------------------------
-WEB_W, WEB_H = 6400, 2600
-WEB_FLOOR = 1300
+# Islands in the void, the Web behind: knots of light linked by filaments. Five rooms, each a
+# gesture of the Pink (Martin, 17 December 2026: its fusions shown, then needed; a power of
+# before, the Blue, comes back):
+#   1. the filaments: the Pink links the two knots of a chasm, a bridge of light; one link at
+#      a time, but a bridge stays (the second chasm has a knot in its middle);
+#   2. the grapple (Black + Pink): a cliff too high to jump, a knot of light above it;
+#   3. the counterweight (fiche, 2): a warden over a chasm keeps him off its bridge; linked to
+#      a heavy stone pushed into a hole, it is dragged down into the void;
+#   4. the wind (White + Pink): a vent of resonance blows him back; the link takes it for him;
+#   5. the network (fiche, 3): knots in the dark of a dome; the Blue with the Pink shows the
+#      way to them, the Pink links each to him: their filaments all come to him, and the heart
+#      opens.
+WEB_W, WEB_H = 10000, 2600
+WEB_FLOOR = 1300  # the islands, in the void
+WEB_HIGH = 940  # above the cliff: the warden, the wind
+WEB_DEEP = 1900  # the floor of the dome of the network
 WEB_ENTRY = (420, 300)
 WEB_LOOK = {"red": 18, "green": 10, "blue": 22, "top_red": 230, "top_green": 140,
             "top_blue": 200, "lip": 6, "grain": 0.1}
-# Islands of rock in the void (x from, x to), all at WEB_FLOOR; between them, chasms of
-# different widths (the way the Web knows which one a filament crosses).
-WEB_ISLANDS = [(200, 1300), (1600, 2600), (2960, 4100), (4430, 6200)]
-WEB_HEART = (5600, WEB_FLOOR - 140)
+WEB_CHASMS = [(1300, 1600), (2400, 3100)]  # under the islands: the void
+WEB_MIDDLE = 2760  # a knot in the middle of the second chasm (too wide for one link)
+WEB_CLIFF = 4300  # the cliff: from WEB_FLOOR up to WEB_HIGH
+WEB_HOLE = (5040, 120)  # a hole into the void, before the warden's chasm (x, width)
+WEB_GAP = (5300, 5680)  # the chasm the warden keeps
+WEB_DROP = (7240, 7400)  # where he drops into the dome
+WEB_DOME = (7000, 9800)
+# The bridges: (knot a x, knot b x, y); each its own length (the way the Web knows which one
+# a link makes).
+WEB_BRIDGES = [(1280, 1620, WEB_FLOOR), (2380, WEB_MIDDLE, WEB_FLOOR),
+               (WEB_MIDDLE, 3120, WEB_FLOOR), (5280, 5700, WEB_HIGH)]
+WEB_ANCHOR = (4240, 900)  # the knot the grapple holds, above the cliff's edge
+WEB_GRAPPLE = 800  # how far the grapple reaches in the Web
+WEB_STONE = (4900, WEB_HIGH - 50)
+WEB_WARDEN = (5480, WEB_HIGH - 110)
+WEB_WARDEN_REACH = 300
+WEB_VENT = (7380, WEB_HIGH - 120)
+WEB_WIND = 9000  # the vent pushes him back this hard at its mouth ...
+WEB_WIND_REACH = 1000  # ... within this far
+WEB_NET = [(7600, 1600), (8050, 1530), (8500, 1680), (8950, 1560), (9380, 1640)]
+WEB_HEART = (9550, WEB_DEEP - 140)
+WEB_LINK_RANGE = 700  # how far the Pink reaches in the Web
 
 
 def web_ground():
-    rooms = [(300, 0, 260, 1300), (200, 600, 6000, WEB_FLOOR - 600)]
-    # Under the floor, between the islands: the void.
-    for (_, end), (start, _) in zip(WEB_ISLANDS, WEB_ISLANDS[1:]):
-        rooms.append((end, WEB_FLOOR, start - end, WEB_H - WEB_FLOOR))
+    rooms = [(300, 0, 260, 1300), (200, 500, WEB_CLIFF - 200, WEB_FLOOR - 500)]
+    rooms += [(a, WEB_FLOOR, b - a, WEB_H - WEB_FLOOR) for a, b in WEB_CHASMS]
+    rooms += [(WEB_CLIFF, 150, WEB_DROP[1] - WEB_CLIFF, WEB_HIGH - 150),
+              (WEB_HOLE[0], WEB_HIGH, WEB_HOLE[1], WEB_H - WEB_HIGH),
+              (WEB_GAP[0], WEB_HIGH, WEB_GAP[1] - WEB_GAP[0], WEB_H - WEB_HIGH),
+              (WEB_DROP[0], WEB_HIGH, WEB_DROP[1] - WEB_DROP[0], 1110 - WEB_HIGH),
+              (WEB_DOME[0], 1100, WEB_DOME[1] - WEB_DOME[0], WEB_DEEP - 1100)]
     return structure_ground("web", WEB_W, WEB_H, WEB_LOOK, rooms)  # (no wall: the Web behind)
 
 
@@ -13357,7 +13408,7 @@ def web_filament(name, a, b, alpha=60, thickness=5, layer=None):
     (x1, y1), (x2, y2) = a, b
     return entity(name, (x1 + x2) / 2, (y1 + y2) / 2, {
         "tag.Tag": {"tag": name},
-        "sprite2d.Sprite": {"atlas": "laser", "width": math.hypot(x2 - x1, y2 - y1),
+        "sprite2d.Sprite": {"atlas": "filament", "width": math.hypot(x2 - x1, y2 - y1),
                             "height": thickness,
                             "layer": LAYERS["far"] + 5 if layer is None else layer,
                             "unlit": True, "additive": True, "alpha": alpha,
@@ -13370,7 +13421,7 @@ def web_back():
     largest scale. They brighten at the end (the network, fiche Rose 3-4)."""
     rng = np.random.default_rng(41)
     knots = [(float(rng.uniform(100, WEB_W - 100)), float(rng.uniform(100, WEB_H - 300)))
-             for _ in range(46)]
+             for _ in range(70)]
     made = []
     for index, (x, y) in enumerate(knots):
         knot = f"web_knot_{index}"
@@ -13379,7 +13430,10 @@ def web_back():
             "sprite2d.Sprite": {"atlas": "glow", "width": 70, "height": 70,
                                 "layer": LAYERS["far"] + 6, "unlit": True, "additive": True,
                                 "alpha": 120, "red": PINK[0], "green": PINK[1],
-                                "blue": PINK[2]}})]
+                                "blue": PINK[2]}}),
+                 track(f"{knot}_breathes", knot, "sprite2d.Sprite.alpha",
+                       [(0, 90), (160 + 7 * (index % 9), 150), (320 + 14 * (index % 9), 90)],
+                       loop=True)]
     pairs = sorted({tuple(sorted((index, other))) for index, a in enumerate(knots)
                     for other in sorted(range(len(knots)),
                                         key=lambda k: math.dist(a, knots[k]))[1:3]})
@@ -13389,69 +13443,347 @@ def web_back():
                  track(f"{name}_brightens", name, "sprite2d.Sprite.alpha",
                        [(count * 2, 60), (count * 2 + 60, 230)], start="pink_taken",
                        let_go=True)]
+    # A few lights along the way: the Web is dark, its knots glow.
+    for index, (x, y, radius) in enumerate(((700, 1100, 600), (2000, 1100, 600),
+                                            (3600, 1100, 600), (4700, 650, 600),
+                                            (6400, 650, 700), (8400, 1600, 900))):
+        made.append(entity(f"web_glow_{index}", x, y, {"light2d.Light": {
+            "radius": radius, "red": 120, "green": 60, "blue": 110, "intensity": 0.35}}))
     return made
 
 
-def web_trials():
+def web_knot(name, x, y, size=80, layers=("rock",)):
+    """A knot of light the Pink can link (its collider on the layers the Pink takes)."""
+    return entity(name, x, y, {
+        "tag.Tag": {"tag": name},
+        "sprite2d.Sprite": {"atlas": "glow", "width": size, "height": size,
+                            "layer": LAYERS["hero"] - 2, "unlit": True, "additive": True,
+                            "red": PINK[0], "green": PINK[1], "blue": PINK[2]},
+        "light2d.Light": {"radius": 160, "red": PINK[0], "green": PINK[1], "blue": PINK[2],
+                          "intensity": 0.6, "flicker": 0.2, "flicker_speed": 1.2},
+        "collision2d.Collider": {"width": 40, "height": 40, "layer": list(layers),
+                                 "mask": []},
+        "particles2d.Emitter": {
+            "rate": 6, "lifetime": 1.6, "speed": 14, "speed_spread": 10, "spread": 360,
+            "size": 4, "end_size": 1, "red": PINK[0], "green": PINK[1], "blue": PINK[2],
+            "alpha": 200, "fade": True, "additive": True, "unlit": True,
+            "layer": LAYERS["hero"] - 2, "area_width": 30, "area_height": 30, "max": 16}})
+
+
+def web_bridges():
     """The filaments (fiche Rose, 1): at the edges of each chasm a knot of light; linked by the
     Pink, the two knots of a chasm make a bridge of light he walks on (collision2d.Shape: a
-    segment), and it stays. (The counterweights, 2, are not there yet.)"""
-    made = []
-    for index, ((_, end), (start, _)) in enumerate(zip(WEB_ISLANDS, WEB_ISLANDS[1:])):
-        left, right = (end - 20, WEB_FLOOR - 30), (start + 20, WEB_FLOOR - 30)
-        width = right[0] - left[0]
-        bridge, crossed = f"web_bridge_{index}", f"web_bridge_{index}"
-        for side, (x, y) in (("a", left), ("b", right)):
-            node = f"web_node_{index}_{side}"
-            made.append(entity(node, x, y, {
-                "tag.Tag": {"tag": node},
-                "sprite2d.Sprite": {"atlas": "glow", "width": 80, "height": 80,
-                                    "layer": LAYERS["hero"] - 2, "unlit": True,
-                                    "additive": True, "red": PINK[0], "green": PINK[1],
-                                    "blue": PINK[2]},
-                "light2d.Light": {"radius": 160, "red": PINK[0], "green": PINK[1],
-                                  "blue": PINK[2], "intensity": 0.6, "flicker": 0.2,
-                                  "flicker_speed": 1.2},
-                "collision2d.Collider": {"width": 40, "height": 40, "layer": ["rock"],
-                                         "mask": []}}))
+    segment), and it stays. One link at a time: the second chasm, too wide for one, has a knot
+    in its middle; the first bridge stays as the second is made."""
+    made = room_hint("web_middle_hint", "web.middle", (2050, 900, 250, 400))
+    knots = sorted({(x, y) for a, b, y in WEB_BRIDGES for x in (a, b)})
+    for index, (x, y) in enumerate(knots):
+        made.append(web_knot(f"web_node_{index}", x, y - 30))
+    for index, (a, b, y) in enumerate(WEB_BRIDGES):
+        width = b - a
+        bridge = f"web_bridge_{index}"
+        light = f"{bridge}_light"
         made += [
-            # A filament the length of this chasm: its two knots are linked.
+            # A link made the length of this chasm: its two knots are linked. (Its length,
+            # set as it is made, not how far apart its ends are: a stone linked to the warden
+            # and pushed along passes through every distance.)
             {"name": f"{bridge}_watch", "components": {"rules.Watch": {
-                "source": "pink_bond", "own": False, "field": "tether2d.Tether.distance",
-                "min": width - 6, "max": width + 6, "action": crossed, "once": True}}},
-            entity(f"{bridge}_light", (left[0] + right[0]) / 2, WEB_FLOOR + 6, {
-                "tag.Tag": {"tag": f"{bridge}_light"},
-                "sprite2d.Sprite": {"atlas": "laser", "width": width, "height": 14,
+                "source": "pink_bond", "own": False, "field": "tether2d.Tether.length",
+                "min": width - 6, "max": width + 6, "action": bridge, "once": True}}},
+            entity(light, (a + b) / 2, y + 6, {
+                "tag.Tag": {"tag": light},
+                "sprite2d.Sprite": {"atlas": "filament", "width": width, "height": 14,
                                     "layer": LAYERS["hero"] - 1, "unlit": True,
                                     "additive": True, "alpha": 0, "red": PINK[0],
                                     "green": PINK[1], "blue": PINK[2]},
+                "light2d.Light": {"radius": 0, "red": PINK[0], "green": PINK[1],
+                                  "blue": PINK[2], "intensity": 0.5},
                 # (Its start from its middle, its end where it is: flush with the islands.)
                 "collision2d.Shape": {"on": False, "round": False, "start_x": -width / 2,
-                                      "end_x": right[0],
-                                      "end_y": WEB_FLOOR + 6, "thickness": 12,
+                                      "end_x": b, "end_y": y + 6, "thickness": 12,
                                       "layer": ["ground"]}}),
-            on(f"{bridge}_holds", crossed, f"{bridge}_light", "collision2d.Shape.on", 1),
-            track(f"{bridge}_shows", f"{bridge}_light", "sprite2d.Sprite.alpha",
-                  [(0, 0), (40, 255)], start=crossed, let_go=True)]
+            on(f"{bridge}_holds", bridge, light, "collision2d.Shape.on", 1),
+            # It is drawn from one knot to the other, then thickens and glows.
+            track(f"{bridge}_shows", light, "sprite2d.Sprite.alpha",
+                  [(0, 0), (12, 255), (60, 200)], start=bridge, let_go=True),
+            track(f"{bridge}_thickens", light, "sprite2d.Sprite.height",
+                  [(0, 3), (18, 22), (60, 14)], start=bridge, let_go=True),
+            track(f"{bridge}_glows", light, "light2d.Light.radius",
+                  [(0, 0), (20, width * 0.7), (60, width * 0.5)], start=bridge, let_go=True),
+            entity(f"{bridge}_sound", 0, 0, {"sound.Sound": {
+                "sound": "barrier_spawn", "action": bridge, "volume": 0.7,
+                "pitch": 1.2 + 0.1 * index}})]
     return made
 
 
-def web(intro=True, entry=WEB_ENTRY):
-    """The Web (fiche Rose), the structure of the Pink."""
-    falls = [((end + start) / 2, WEB_H - 100, start - end, 160,
-              (end - 60, WEB_FLOOR - HERO_H / 2 - 2))
-             for (_, end), (start, _) in zip(WEB_ISLANDS, WEB_ISLANDS[1:])]
-    rest = (web_back() + web_trials() + structure_falls("web", falls) +
-            structure_heart("web", "pink", WEB_HEART) +
-            [track("web_end_zoom", "camera", "camera2d.Camera.zoom",
-                   [(0, ZOOM), (240, ZOOM * 0.3)], start="pink_taken")])
-    power = pink_power()
-    for item in power:  # (in the Web, the Pink reaches further: from one edge to the other)
+def web_grapple():
+    """The grapple (Black + Pink): a cliff too high for a jump; above its edge, a knot of light.
+    The link that pulls holds on it and takes him up; let go, he lands on the cliff."""
+    return (room_hint("web_grapple_hint", "web.grapple", (3700, 900, 300, 400)) +
+            [web_knot("web_anchor", *WEB_ANCHOR, size=110),
+             track("web_anchor_breathes", "web_anchor", "sprite2d.Sprite.width",
+                   [(0, 100), (90, 125), (180, 100)], loop=True),
+             track("web_anchor_breathes_high", "web_anchor", "sprite2d.Sprite.height",
+                   [(0, 100), (90, 125), (180, 100)], loop=True)])
+
+
+def web_counterweight():
+    """The counterweight (fiche Rose, 2): over the chasm after the cliff, a warden of the Web
+    keeps him off (he cannot walk into its reach, nor onto the bridge). Before it, a heavy
+    stone and a hole into the void. The Pink links the warden to the stone; pushed into the
+    hole, the stone falls and drags it down after it: it goes, its light out. (A stone pushed
+    in alone comes back.)"""
+    x, y = WEB_STONE
+    falls = "web_warden_falls"
+    made = room_hint("web_weight_hint", "web.weight", (4450, 500, 300, WEB_HIGH - 500))
+    made += [
+        entity("web_stone", x, y, {
+            "tag.Tag": {"tag": "web_stone"},
+            "transform2d.Velocity": {},
+            "sprite2d.Sprite": {"atlas": "rock", "width": 104, "height": 100,
+                                "layer": LAYERS["ground"] + 2, "red": 200, "green": 170,
+                                "blue": 200},
+            "collision2d.Collider": {"width": 96, "height": 96, "layer": ["ground", "rock"],
+                                     "mask": ["ground"], "solid": True},
+            "collision2d.Body": {}, "collision2d.Blocked": {},
+            "collision2d.Pushable": {"speed": 120},
+            "gravity2d.Gravity": {"y": 3600, "terminal_speed": 1400}}),
+        raw_watch("web_stone_lost_watch", "web_stone", "transform2d.Position.y",
+                  "web_stone_lost", low=WEB_H + 400),
+        on("web_stone_back_x", "web_stone_lost", "web_stone", "transform2d.Position.x", x),
+        on("web_stone_back_y", "web_stone_lost", "web_stone", "transform2d.Position.y", y),
+        on("web_stone_back_still", "web_stone_lost", "web_stone", "transform2d.Velocity.y", 0),
+        entity("web_warden_post", *WEB_WARDEN, {"tag.Tag": {"tag": "web_warden_post"}}),
+        entity("web_warden", *WEB_WARDEN, {
+            "tag.Tag": {"tag": "web_warden"},
+            "transform2d.Velocity": {},
+            "sprite2d.Sprite": {"atlas": "sentinel", "width": SENTINEL_SIZE[0] * 1.3,
+                                "height": SENTINEL_SIZE[1] * 1.3, "layer": LAYERS["hero"] - 1,
+                                "red": 255, "green": 190, "blue": 230},
+            "light2d.Light": {"radius": 260, "red": PINK[0], "green": PINK[1],
+                              "blue": PINK[2], "intensity": 0.6, "flicker": 0.2,
+                              "flicker_speed": 2.5},
+            "follow2d.Follow": {"target": "web_warden_post", "stiffness": 0.05,
+                                "wave_x": 20, "wave_y": 14, "wave_period": 5},
+            "attractor2d.Attractor": {"start_radius": WEB_WARDEN_REACH,
+                                      "max_radius": WEB_WARDEN_REACH, "pull": -SENTINEL_PUSH,
+                                      "pulls": ["hero"], "inner": 0},
+            "particles2d.Emitter": {
+                "rate": 9, "lifetime": 1.9, "speed": WEB_WARDEN_REACH / 2.1, "spread": 360,
+                "size": 16, "end_size": 4, "red": PINK[0], "green": PINK[1],
+                "blue": PINK[2], "alpha": 115, "fade": True, "additive": True,
+                "unlit": True, "layer": LAYERS["hero"] - 2, "max": 40},
+            "collision2d.Collider": {"width": 60, "height": 100, "layer": ["sentinel"],
+                                     "mask": []},
+            "gravity2d.Gravity": {"y": 0, "terminal_speed": 1400}}),
+        # Only a link can move it: dragged down, it lets go of its post and falls.
+        raw_watch("web_warden_falls_watch", "web_warden", "transform2d.Velocity.y", falls,
+                  low=60, once=True),
+        on("web_warden_lets_go", falls, "web_warden", "follow2d.Follow.stiffness", 0),
+        on("web_warden_heavy", falls, "web_warden", "gravity2d.Gravity.y", 1800),
+        on("web_warden_still", falls, "web_warden", "attractor2d.Attractor.pull", 0),
+        on("web_warden_quiet", falls, "web_warden", "particles2d.Emitter.rate", 0),
+        track("web_warden_fades", "web_warden", "sprite2d.Sprite.alpha",
+              [(0, 255), (30, 255), (110, 0)], start=falls),
+        track("web_warden_dims", "web_warden", "light2d.Light.intensity",
+              [(0, 1.2), (110, 0)], start=falls),
+        entity("web_warden_sound", 0, 0, {"sound.Sound": {
+            "sound": "blackhole_despawn", "action": falls, "volume": 0.8, "pitch": 0.7}})]
+    return made
+
+
+def web_wind():
+    """The wind (White + Pink): at the end of the high corridor, a vent of resonance blows him
+    back, harder the nearer he is: he cannot walk to the drop into the dome. The protective
+    link takes it for him: while it holds, the wind does not touch him."""
+    made = room_hint("web_wind_hint", "web.wind", (5850, 500, 300, WEB_HIGH - 500))
+    made += [
+        used("guard"),
+        entity("web_vent", *WEB_VENT, {
+            "tag.Tag": {"tag": "web_vent"},
+            "sprite2d.Sprite": {"atlas": "glow", "width": 220, "height": 260,
+                                "layer": LAYERS["hero"] - 3, "unlit": True, "additive": True,
+                                "alpha": 200, "red": PINK[0], "green": PINK[1],
+                                "blue": PINK[2]},
+            "light2d.Light": {"radius": 500, "red": PINK[0], "green": PINK[1],
+                              "blue": PINK[2], "intensity": 0.7, "flicker": 0.25,
+                              "flicker_speed": 4},
+            "attractor2d.Attractor": {"start_radius": WEB_WIND_REACH,
+                                      "max_radius": WEB_WIND_REACH, "pull": -WEB_WIND,
+                                      "pulls": ["hero"], "inner": 0},
+            # The wind: shards of resonance blown along the corridor.
+            "particles2d.Emitter": {
+                "rate": 150, "lifetime": 1.9, "lifetime_spread": 0.4, "speed": 700,
+                "speed_spread": 180, "angle": 180, "spread": 6, "drag": 0.1, "wander": 30,
+                "size": 10, "end_size": 3, "red": 255, "green": 170, "blue": 220,
+                "alpha": 240, "fade": True, "additive": True, "unlit": True,
+                "layer": LAYERS["hero"] + 2, "area_width": 20, "area_height": 300,
+                "max": 420}}),
+        # Gusts: broad, soft, slow lights carried along the corridor.
+        entity("web_gusts", WEB_VENT[0], WEB_VENT[1], {
+            "tag.Tag": {"tag": "web_gusts"},
+            "particles2d.Emitter": {
+                "rate": 9, "lifetime": 2.6, "lifetime_spread": 0.5, "speed": 480,
+                "speed_spread": 120, "angle": 180, "spread": 4, "size": 150, "end_size": 260,
+                "red": PINK[0], "green": PINK[1], "blue": PINK[2], "alpha": 45, "fade": True,
+                "additive": True, "unlit": True, "layer": LAYERS["hero"] - 3,
+                "area_width": 20, "area_height": 260, "max": 40}}),
+        track("web_vent_breathes", "web_vent", "sprite2d.Sprite.alpha",
+              [(0, 160), (40, 230), (80, 160)], loop=True),
+        # The link takes the wind: while it holds, it does not push him.
+        bind("web_wind_taken", "guard_used", "rules.Number.value",
+             "attractor2d.Attractor.pull", 0, 1, -WEB_WIND, 0, 1, onto="web_vent")]
+    return made
+
+
+def web_network(whole=False):
+    """The network (fiche Rose, 3): in the dark of a dome, five knots of the Web, faint. The
+    Blue with the Pink shows the way to the nearest (they are resonance); the Pink used on one
+    links it to him: a filament leaves it for him and follows him. All five his, the network
+    lights and the heart opens: a small image of the end, all things linked to him."""
+    count, whole_action = "web_net", "web_net_whole"
+    made = room_hint("web_net_hint", "web.net", (WEB_DOME[0] + 100, 1100, 400, 800))
+    made += [entity(count, 0, 0, {"tag.Tag": {"tag": count}, "rules.Number": {}}),
+             raw_watch("web_net_whole_watch", count, "rules.Number.value", whole_action,
+                       low=len(WEB_NET), once=True),
+             entity("web_net_light", 8500, 1500, {
+                 "tag.Tag": {"tag": "web_net_light"},
+                 "light2d.Light": {"radius": 0, "red": PINK[0], "green": PINK[1],
+                                   "blue": PINK[2], "intensity": 0.7}}),
+             track("web_net_lights", "web_net_light", "light2d.Light.radius",
+                   [(0, 0), (120, 1600)], start=whole_action, let_go=True),
+             entity("web_net_sound", 0, 0, {"sound.Sound": {
+                 "sound": "barrier_spawn", "action": whole_action, "volume": 0.9,
+                 "pitch": 0.8}})]
+    for index, (x, y) in enumerate(WEB_NET):
+        knot, joins = f"web_net_{index}", f"web_net_{index}_joins"
+        made += [
+            entity(knot, x, y, {
+                "tag.Tag": {"tag": knot},
+                "sprite2d.Sprite": {"atlas": "glow", "width": 90, "height": 90,
+                                    "layer": LAYERS["hero"] - 2, "unlit": True,
+                                    "additive": True, "alpha": 40, "red": PINK[0],
+                                    "green": PINK[1], "blue": PINK[2]},
+                "light2d.Light": {"radius": 0, "red": PINK[0], "green": PINK[1],
+                                  "blue": PINK[2], "intensity": 0.7, "flicker": 0.15,
+                                  "flicker_speed": 1.5},
+                # What feels the Pink used on it.
+                "collision2d.Collider": {"width": 70, "height": 70, "layer": [],
+                                         "mask": ["link"]},
+                "collision2d.Contacts": {},
+                # Its filament to him: drawn once it is his, to wherever he is.
+                "beam2d.Beam": {"toward": "hero", "range": 0, "bounces": 0, "stops": ["hero"],
+                                "heat": 0, "atlas": "filament", "thickness": 6,
+                                "color": (PINK[0] << 24) | (PINK[1] << 16) | (PINK[2] << 8)
+                                | 200, "additive": True, "layer": LAYERS["hero"] - 1,
+                                "flare": 16}}),
+            # The Blue finds it (resonance) until it is his: then it goes (far away, as its
+            # filament reaches out).
+            entity(f"{knot}_resonance", x, y, {
+                "tag.Tag": {"tag": "seek_pink"},
+                "bind.Bind": {"source": "beam2d.Beam.range", "from": knot,
+                              "target": "transform2d.Position.y", "low": 0, "high": 1,
+                              "out_low": y, "out_high": FUSION_AWAY}}),
+            raw_watch(f"{knot}_watch", knot, "collision2d.Contacts.count", joins, low=1,
+                      once=True),
+            on(f"{knot}_count", joins, count, "rules.Number.value", 1, add=True),
+            on(f"{knot}_reaches", joins, knot, "beam2d.Beam.range", 4000),
+            track(f"{knot}_lights", knot, "sprite2d.Sprite.alpha",
+                  [(0, 40), (10, 255), (50, 220)], start=joins, let_go=True),
+            track(f"{knot}_grows", knot, "sprite2d.Sprite.width",
+                  [(0, 90), (10, 170), (50, 120)], start=joins, let_go=True),
+            track(f"{knot}_grows_high", knot, "sprite2d.Sprite.height",
+                  [(0, 90), (10, 170), (50, 120)], start=joins, let_go=True),
+            track(f"{knot}_glows", knot, "light2d.Light.radius",
+                  [(0, 0), (20, 300), (60, 220)], start=joins, let_go=True),
+            entity(f"{knot}_sound", 0, 0, {"sound.Sound": {
+                "sound": "barrier_spawn", "action": joins, "volume": 0.6,
+                "pitch": 1.0 + 0.12 * index}})]
+        if whole:
+            made.append(at_start(f"{knot}_joined", count, "rules.Number.value", len(WEB_NET)))
+    return made
+
+
+def web_end():
+    """The end (fiche Rose, 4): the fragment his, the Web lights, and every guidance of the
+    Blue points to one place: streams of the seven colours leave him for the same point, far
+    up, where the universe began."""
+    made = []
+    for index, colour in enumerate(POWERS[2:9]):
+        tint = POWER_COLOURS[colour]
+        name = f"web_guidance_{colour}"
+        made += [entity(name, 0, 0, {
+                     "tag.Tag": {"tag": name},
+                     "follow2d.Follow": {"target": "hero", "stiffness": 1,
+                                         "offset_x": (index - 3) * 6, "offset_y": -20},
+                     "particles2d.Emitter": {
+                         "rate": 0, "lifetime": 2.4, "lifetime_spread": 0.4, "speed": 520,
+                         "speed_spread": 80, "angle": -62 + (index - 3) * 1.5, "spread": 5,
+                         "drag": 0.05, "wander": 12, "size": 8, "end_size": 2,
+                         "red": tint[0], "green": tint[1], "blue": tint[2], "alpha": 240,
+                         "fade": True, "additive": True, "unlit": True,
+                         "layer": LAYERS["hero"] + 5, "area_width": 10, "area_height": 10,
+                         "max": 260}}),
+                 track(f"{name}_flows", name, "particles2d.Emitter.rate",
+                       [(260 + index * 12, 0), (300 + index * 12, 90), (560, 90), (640, 0)],
+                       start="pink_taken")]
+    return made
+
+
+WEB_ACTIONS = ([f"web_bridge_{index}" for index in range(len(WEB_BRIDGES))] +
+               ["web_warden_falls", "web_stone_lost", "web_net_whole"] +
+               [f"web_net_{index}_joins" for index in range(len(WEB_NET))] +
+               [f"{name}_shows" for name in ("web_middle_hint", "web_grapple_hint",
+                                             "web_weight_hint", "web_wind_hint", "web_net_hint")])
+
+
+def web_power():
+    """The Pink in its structure, with its fusions (the grapple, the protective link) and the
+    Blue (a power of before: with the Pink, it shows the way to resonance). The Pink reaches
+    further there; used, it is felt where it points (the knots of the network)."""
+    made = pink_power() + pink_fusions() + blue_power() + [
+        entity("fusion_aim", 0, 0, {"tag.Tag": {"tag": "fusion_aim"},
+                                    "aim2d.Aim": {"from": "hero", "range": 0}})]
+    for item in made:
+        components = item["components"]
         if item["name"] == "pink_linker":
-            item["components"]["aim2d.Aim"]["range"] = 560
-            item["components"]["tether2d.Linker"]["reach"] = 90
-    return structure_scene("web", "pink", (WEB_W, WEB_H), entry, (16, 10, 22), web_ground(),
-                           power, rest, WEB_FLOOR, intro)
+            components["aim2d.Aim"]["range"] = WEB_LINK_RANGE
+            components["tether2d.Linker"]["reach"] = 90
+            components["collision2d.Collider"] = {"width": 0, "height": 0, "layer": ["link"],
+                                                  "mask": []}
+        if item["name"] == "grapple":
+            components["beam2d.Beam"]["range"] = WEB_GRAPPLE
+        if item["name"] == "grapple_hook":
+            attractor = components["attractor2d.Attractor"]
+            attractor.update(start_radius=WEB_GRAPPLE + 60, max_radius=WEB_GRAPPLE + 60)
+    made += [bind(f"pink_felt_{side}", "pink_linker", "loadout.Ability.active",
+                  f"collision2d.Collider.{side}", 0, 1, 0, 60, 1, onto="pink_linker")
+             for side in ("width", "height")]
+    # The Blue is his: full, and it fills back (one cannot run out in a structure).
+    made += [at_start("blue_full_in_web", "blue", "reserve.Reserve.amount", 100),
+             at_start("blue_lent_in_web", "blue", "reserve.Reserve.drain", -LENT_REFILL)]
+    return made
+
+
+def web(intro=True, entry=WEB_ENTRY, whole=False):
+    """The Web (fiche Rose), the structure of the Pink. (whole: the network already his, its
+    heart open: a test that starts at the end.)"""
+    falls = [((a + b) / 2, WEB_H - 100, b - a, 160, (a - 60, WEB_FLOOR - HERO_H / 2 - 2))
+             for a, b in WEB_CHASMS]
+    falls += [(WEB_HOLE[0] + WEB_HOLE[1] / 2, WEB_H - 100, WEB_HOLE[1], 160,
+               (WEB_HOLE[0] - 90, WEB_HIGH - HERO_H / 2 - 2)),
+              ((WEB_GAP[0] + WEB_GAP[1]) / 2, WEB_H - 100, WEB_GAP[1] - WEB_GAP[0], 160,
+               (WEB_GAP[0] - 70, WEB_HIGH - HERO_H / 2 - 2))]
+    rest = (web_back() + web_bridges() + web_grapple() + web_counterweight() + web_wind() +
+            web_network(whole) + web_end() + structure_falls("web", falls) +
+            structure_heart("web", "pink", WEB_HEART,
+                            opens=None if whole else "web_net_whole"))
+    made = structure_scene("web", "pink", (WEB_W, WEB_H), entry, (16, 10, 22), web_ground(),
+                           web_power(), rest, WEB_FLOOR, intro)
+    for item in made:  # (the Blue comes back: a power of before)
+        if item["name"] == "kit":
+            item["components"]["loadout.Kit"]["unlocked"] = ["black", "white", "blue", "pink"]
+    return made
 
 
 def structure_tags():
@@ -13647,7 +13979,7 @@ def ends_the_game():
 
 LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
                "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher", "sentinel",
-               "hole", "old", "ghost", "shield", "scan", "plant", "guardian", "seam", "receiver", "temple_mirror", "clockwork", "ancient", "clock_hand", "portal"]
+               "hole", "old", "ghost", "shield", "scan", "plant", "guardian", "seam", "receiver", "temple_mirror", "clockwork", "ancient", "clock_hand", "portal", "link"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -13903,7 +14235,7 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
              "title_starts", "jumps_sideways", "title_continues", "title_continues_space",
              "stocks_kept", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "world_seed_briars", "world_seed_vine", "world_seed_roots", "world_seed_sap_drains", "forge_guardian", "forge_ingot", "forge_hopper", "forge_fragment", "colours_return", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "temple_fragment", "city_ruins", "city_gears", "city_guardian", "impossible_transfer", "impossible_wanderers", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well", "observatory_sky_map", "observatory_guardians", "observatory_echoes",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "world_seed_briars", "world_seed_vine", "world_seed_roots", "world_seed_sap_drains", "forge_guardian", "forge_ingot", "forge_hopper", "forge_fragment", "colours_return", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "temple_fragment", "city_ruins", "city_gears", "city_guardian", "impossible_transfer", "impossible_wanderers", "web_grapple", "web_weight", "web_wind", "web_network", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well", "observatory_sky_map", "observatory_guardians", "observatory_echoes",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -14854,6 +15186,7 @@ ACTIONS += [name for name in FORGE_ACTIONS if name not in ACTIONS]
 ACTIONS += [name for name in TEMPLE_ACTIONS if name not in ACTIONS]
 ACTIONS += [name for name in CITY_ACTIONS if name not in ACTIONS]
 ACTIONS += [name for name in IMPOSSIBLE_ACTIONS if name not in ACTIONS]
+ACTIONS += [name for name in WEB_ACTIONS if name not in ACTIONS]
 ACTIONS += [f"{colour}_wave" for colour in UNIVERSE_COLOURS if f"{colour}_wave" not in ACTIONS]
 ACTIONS += [f"{name}_shows" for name in ("ws_briar_hint", "ws_root_hint", "ws_dark_hint",
                                          "ws_tree_hint")]
@@ -14863,7 +15196,7 @@ TAGS += [name for name in fusion_tags() if name not in TAGS]
 PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
                  [f"turn_{biome}{suffix}" for biome in BIOMES for suffix in ("", "_left")])
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
-                "observatory_heart", "observatory_far", "observatory_sky", "observatory_low", "observatory_echoes", "world_seed_vine", "world_seed_corridor", "world_seed_roots", "forge_guardian", "forge_ingot", "forge_hopper", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "city_walls", "city_ruins", "city_gears", "impossible_hall", "impossible_corridor", "world_seed", "world_seed_far", "ending"] +
+                "observatory_heart", "observatory_far", "observatory_sky", "observatory_low", "observatory_echoes", "world_seed_vine", "world_seed_corridor", "world_seed_roots", "forge_guardian", "forge_ingot", "forge_hopper", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "city_walls", "city_ruins", "city_gears", "impossible_hall", "impossible_corridor", "web_cliff", "web_weight", "web_wind", "web_net", "world_seed", "world_seed_far", "ending"] +
                PLANET_SCENES +
                ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green", "sandbox_red", "sandbox_yellow", "sandbox_orange", "sandbox_violet", "sandbox_pink"] +
                [name for _, _, scene, _ in STRUCTURES for name in (scene, f"{scene}_far")])
@@ -15109,6 +15442,15 @@ MENU_WORDS = {
     "web.name": ("La Toile", "The Web"),
     "web.hint": ("Clic droit : le Rose. Liez les deux nœuds d'un gouffre : un pont de lumière.",
                  "Right click: the Pink. Link the two knots of a chasm: a bridge of light."),
+    "web.middle": ("Un seul lien à la fois, mais un pont de lumière reste.",
+                   "One link at a time, but a bridge of light stays."),
+    "web.grapple": ("Noir et Rose : un lien qui attire.", "Black and Pink: a link that pulls."),
+    "web.weight": ("Le gardien repousse les vivants. Liez-le à ce qui est lourd.",
+                   "The warden pushes the living back. Link it to something heavy."),
+    "web.wind": ("Blanc et Rose : le lien encaisse à votre place.",
+                 "White and Pink: the link takes it for you."),
+    "web.net": ("Bleu et Rose : la résonance des filaments. Reliez-les tous à vous.",
+                "Blue and Pink: the resonance of the filaments. Link them all to you."),
     "pink.name": ("LE ROSE", "THE PINK"),
     "pink.line": ("Lien : la main rose relie deux choses.",
                   "Link: the pink hand links two things."),
@@ -15415,7 +15757,11 @@ def write_scenes():
                                                   entry=(5250, IMPOSSIBLE_FLOOR - 60),
                                                   placed=True))
     write_scene("web", web() + dev_jumps())
-    write_scene("web_far", web(intro=False, entry=(5000, WEB_FLOOR - 60)))
+    write_scene("web_far", web(intro=False, entry=(9150, WEB_DEEP - 60), whole=True))
+    write_scene("web_cliff", web(intro=False, entry=(3900, WEB_FLOOR - 60)))
+    write_scene("web_weight", web(intro=False, entry=(4500, WEB_HIGH - 60)))
+    write_scene("web_wind", web(intro=False, entry=(6000, WEB_HIGH - 60)))
+    write_scene("web_net", web(intro=False, entry=(7150, WEB_DEEP - 60)))
     # (For the tests: at the way to its heart, the three shards found.)
     write_scene("observatory_heart", observatory(entry=(OBS_HEART[0] - 550, 650), found=3,
                                                  intro=False))
