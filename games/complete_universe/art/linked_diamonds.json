@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "linked_diamonds",
+  "image": "linked_diamonds.png",
+  "cell_width": 512,
+  "cell_height": 512,
+  "filter": "linear"
+}

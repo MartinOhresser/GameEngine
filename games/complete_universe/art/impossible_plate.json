@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "impossible_plate",
+  "image": "impossible_plate.png",
+  "cell_width": 220,
+  "cell_height": 48,
+  "filter": "linear"
+}

@@ -1177,6 +1177,24 @@ TEST_CASE("terrain2d: a terrain whose layer changes stops what its new layer sto
     CHECK(app.world().get<transform2d::Position>(hero)->y > 200.0F); // fell through it
 }
 
+TEST_CASE("terrain2d: a layer changed after the ground was built counts in the same tick") {
+    ge::app::App app = game();
+    terrain2d::Terrain made;
+    made.layer = 2U;
+    const ge::ecs::Entity land = ground(app, made);
+    const ge::ecs::Entity hero = body(app, 100.0F, 100.0F);
+    app.world().get<collision2d::Collider>(hero)->mask = 4U;
+    app.run_frames(1);
+    // The ground and the body change their layers together, after the ground was built this
+    // tick (as another module would): the body now stands in a ground of its layer, and is
+    // put out of it at once, not a tick later.
+    app.world().get<terrain2d::Terrain>(land)->layer = 4U;
+    app.world().get<transform2d::Position>(hero)->y = 140.0F; // its middle in the ground
+    terrain2d::collide(app.world());
+    CHECK(app.world().resource<terrain2d::Cells>()->grids.begin()->second.layer == 4U);
+    CHECK(app.world().get<transform2d::Position>(hero)->y <= 118.5F); // on top of it
+}
+
 TEST_CASE("terrain2d: a digger does not carve what a shield covers") {
     ge::app::App app = game();
     const ge::ecs::Entity land = ground(app);

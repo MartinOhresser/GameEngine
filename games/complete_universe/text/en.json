@@ -180,6 +180,8 @@
     "orange.line": "Time: the orange hand makes hours pass in seconds.",
     "impossible.name": "The Impossible Object",
     "impossible.hint": "Right click: the Violet. Cross from one plane to the other to go round the walls.",
+    "impossible.transfer": "Only a portal takes things from one plane to the other: White and Violet together.",
+    "impossible.wanderers": "The wanderers follow the living, even through portals. Black and Violet: the portal breaks.",
     "violet.name": "THE VIOLET",
     "violet.line": "Planes: the violet hand takes you into the other plane.",
     "web.name": "The Web",
