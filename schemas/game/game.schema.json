@@ -34,7 +34,6 @@
           "action_control",
           "aim2d",
           "area2d",
-          "area_effect",
           "attractor2d",
           "autofire",
           "beam2d",
@@ -163,11 +162,6 @@
           "additionalProperties": false
         },
         "area2d": {
-          "type": "object",
-          "properties": {},
-          "additionalProperties": false
-        },
-        "area_effect": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

@@ -197,85 +197,10 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 17> component_0_fields{{{"cell", "f32", "", false}, {"detail", "u32", "", false}, {"weight", "f32", "", false}, {"light_weight", "f32", "", false}, {"layers", "u32", "layer", true}, {"anchored", "bool", "", false}, {"piece", "u32", "prefab", false}, {"crumbs", "u32", "", false}, {"crumble", "u32", "", false}, {"buried", "bool", "", false}, {"bury_in", "u32", "layer", true}, {"kick", "f32", "", false}, {"away_from", "u32", "tag", false}, {"post", "f32", "", false}, {"cells", "u32", "", false}, {"stands", "f32", "", false}, {"ticket", "u32", "", false}}};
 
-void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
-                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
-    Carver component;
-    for (const ::ge::app::FieldValue& field : values) {
-        if (field.name == "radius") {
-            component.radius = ::ge::app::scalar_as<float>(field.value);
-        } else if (field.name == "layers") {
-            component.layers = ::ge::app::scalar_as<std::uint32_t>(field.value);
-        } else if (field.name == "last") {
-            component.last = ::ge::app::scalar_as<float>(field.value);
-        } else if (field.name == "dug") {
-            component.dug = ::ge::app::scalar_as<float>(field.value);
-        } else if (field.name == "shields") {
-            component.shields = ::ge::app::scalar_as<std::uint32_t>(field.value);
-        }
-    }
-    static_cast<void>(world.insert(entity, std::move(component)));
-}
-
-std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
-                      [[maybe_unused]] std::string_view field) {
-    const Carver* component = world.get<Carver>(entity);
-    if (component == nullptr) {
-        return std::nullopt;
-    }
-    if (field == "radius") {
-        return ::ge::app::Scalar{static_cast<double>(component->radius)};
-    }
-    if (field == "layers") {
-        return ::ge::app::Scalar{static_cast<std::int64_t>(component->layers)};
-    }
-    if (field == "last") {
-        return ::ge::app::Scalar{static_cast<double>(component->last)};
-    }
-    if (field == "dug") {
-        return ::ge::app::Scalar{static_cast<double>(component->dug)};
-    }
-    if (field == "shields") {
-        return ::ge::app::Scalar{static_cast<std::int64_t>(component->shields)};
-    }
-    return std::nullopt;
-}
-
-bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
-                      [[maybe_unused]] std::string_view field,
-                      [[maybe_unused]] const ::ge::app::Scalar& value) {
-    Carver* component = world.get<Carver>(entity);
-    if (component == nullptr) {
-        return false;
-    }
-    if (field == "radius") {
-        component->radius = ::ge::app::scalar_as<float>(value);
-        return true;
-    }
-    if (field == "layers") {
-        component->layers = ::ge::app::scalar_as<std::uint32_t>(value);
-        return true;
-    }
-    if (field == "last") {
-        component->last = ::ge::app::scalar_as<float>(value);
-        return true;
-    }
-    if (field == "dug") {
-        component->dug = ::ge::app::scalar_as<float>(value);
-        return true;
-    }
-    if (field == "shields") {
-        component->shields = ::ge::app::scalar_as<std::uint32_t>(value);
-        return true;
-    }
-    return false;
-}
-
-constexpr std::array<::ge::app::FieldInfo, 5> component_1_fields{{{"radius", "f32", "", false}, {"layers", "u32", "layer", true}, {"last", "f32", "", false}, {"dug", "f32", "", false}, {"shields", "u32", "layer", true}}};
-
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Body", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Carver", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Body", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
 
 constexpr std::array<std::string_view, 0> system_0_reads{};
-constexpr std::array<std::string_view, 5> system_0_writes{"cellbody2d.Body", "cellbody2d.Carver", "transform2d.Position", "sprite2d.Sprite", "collision2d.Collider"};
+constexpr std::array<std::string_view, 5> system_0_writes{"cellbody2d.Body", "terrain2d.Digger", "transform2d.Position", "sprite2d.Sprite", "collision2d.Collider"};
 constexpr std::array<std::string_view, 2> system_1_reads{"cellbody2d.Body", "sprite2d.Sprite"};
 constexpr std::array<std::string_view, 0> system_1_writes{};
 constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"cellbody2d.carve", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"cellbody2d.draw", ::ge::app::Stage::Update, system_1_reads, system_1_writes}}};

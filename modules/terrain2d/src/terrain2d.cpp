@@ -961,7 +961,7 @@ void dig(ecs::World& world) {
     world.each<Digger, const transform2d::Position>(
         [&](ecs::Entity entity, Digger& digger, const transform2d::Position& at) {
             digger.last = 0U;
-            if (world.has<transform2d::Disabled>(entity)) {
+            if (digger.radius <= 0.0F || world.has<transform2d::Disabled>(entity)) {
                 return;
             }
             const std::vector<collision2d::Shield> shields =

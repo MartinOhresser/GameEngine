@@ -76,7 +76,7 @@ ge::ecs::Entity body_at(ge::app::App& app, const cellbody2d::Body& body, float x
 ge::ecs::Entity carver_at(ge::app::App& app, float x, float y, float radius) {
     const ge::ecs::Entity entity = app.world().spawn();
     CHECK(app.world().insert(entity, transform2d::Position{x, y}));
-    CHECK(app.world().insert(entity, cellbody2d::Carver{radius}));
+    CHECK(app.world().insert(entity, ge::mod::terrain2d::Digger{radius}));
     return entity;
 }
 
@@ -109,15 +109,15 @@ TEST_CASE("cellbody2d: a carver digs the cells within its reach, and weighs them
     // On the light bar's right end (no dense cell within 2.5 units): four light cells.
     const auto carver = carver_at(app, 100.0F + 10.0F, 50.0F - 39.0F, 2.5F);
     app.run_frames(1);
-    const auto* dug = app.world().get<cellbody2d::Carver>(carver);
+    const auto* dug = app.world().get<ge::mod::terrain2d::Digger>(carver);
     CHECK(app.world().get<cellbody2d::Body>(thing)->cells < before);
-    CHECK(dug->last > 0.0F);
-    CHECK(std::abs(dug->last -
+    CHECK(dug->weight_last > 0.0F);
+    CHECK(std::abs(dug->weight_last -
                    (static_cast<float>(before - app.world().get<cellbody2d::Body>(thing)->cells) *
                     4.0F * 0.25F)) < 1e-3F);
     app.run_frames(1);
-    CHECK(app.world().get<cellbody2d::Carver>(carver)->last == 0.0F); // (nothing left there)
-    CHECK(app.world().get<cellbody2d::Carver>(carver)->dug == dug->dug);
+    CHECK(app.world().get<ge::mod::terrain2d::Digger>(carver)->weight_last == 0.0F); // (nothing left there)
+    CHECK(app.world().get<ge::mod::terrain2d::Digger>(carver)->weight_dug == dug->weight_dug);
 }
 
 TEST_CASE("cellbody2d: dug through, what is above comes away as a piece; the stump stays") {
@@ -154,7 +154,7 @@ TEST_CASE("cellbody2d: dug through, what is above comes away as a piece; the stu
     loose.anchored = false;
     loose.ticket = waiting.begin()->first;
     const auto fallen = body_at(app, loose, requests[0].x, requests[0].y);
-    app.world().get<cellbody2d::Carver>(carver)->radius = 0.0F;
+    app.world().get<ge::mod::terrain2d::Digger>(carver)->radius = 0.0F;
     app.run_frames(1);
     CHECK(cellbody2d::grids(app.world()).waiting.empty());
     const auto* taken = app.world().get<cellbody2d::Body>(fallen);
@@ -184,7 +184,7 @@ TEST_CASE("cellbody2d: a piece cut in two keeps its biggest part, centred; crumb
     // A cut 3 cells from the right end: 17 columns stay, the 2 x 2 past it are crumbs.
     const auto carver = carver_at(app, 15.0F, 0.0F, 1.9F);
     app.run_frames(1);
-    app.world().get<cellbody2d::Carver>(carver)->radius = 0.0F;
+    app.world().get<ge::mod::terrain2d::Digger>(carver)->radius = 0.0F;
     const auto* kept = app.world().get<cellbody2d::Body>(thing);
     CHECK(kept->cells == 34U);
     CHECK(app.world().get<transform2d::Position>(thing)->x == -3.0F);
@@ -259,7 +259,7 @@ TEST_CASE("cellbody2d: with crumble, a dig takes what it leaves hanging by a thr
         CHECK(grid.at(25, 5) == Cell::Dense);
         CHECK(grid.at(12, 5) == Cell::Empty);
         // What crumbles is taken with what is dug, and weighed with it.
-        CHECK((app.world().get<cellbody2d::Carver>(carver)->last > 4.0F) == (crumble != 0U));
+        CHECK((app.world().get<ge::mod::terrain2d::Digger>(carver)->weight_last > 4.0F) == (crumble != 0U));
     }
 }
 

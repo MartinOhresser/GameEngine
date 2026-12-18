@@ -67,7 +67,7 @@ Le Bleu, déjà à lui, sert aussi ; la vue panoramique y est offerte. Tout ce q
 | 6. Le noir des racines | Une galerie sombre, quatre graines pareilles, trois sèches. Le Bleu (main gauche) montre celle qui vit. Grandie, sa racine descend dans la roche et fend le mur de la galerie du bas, où l'on se laisse tomber par un puits. | **Bleu**, pouvoir d'avant, puis Vert | |
 | 7. Le cœur | Faire pousser l'arbre-monde sous ses pieds : sa couronne le soulève jusqu'au fragment | Vert | Le fragment |
 
-**Moteur** : rien de nouveau. Les images de croissance sont générées par `make_assets.py` (`plant_branch`, `plant_vine`, `plant_briar`, `plant_root`, `plant_split`, `plant_tree`). Chaque plante porte sa pousse (`rules.Number`, 0 à 11) sur la couche de collision `plant`. Le Vert, la bulle et l'anti-biomasse la changent (`area_effect`). L'image suit la pousse (`sprite2d.FrameBind`), le solide aussi (`bind`).
+**Moteur** : rien de nouveau. Les images de croissance sont générées par `make_assets.py` (`plant_branch`, `plant_vine`, `plant_briar`, `plant_root`, `plant_split`, `plant_tree`). Chaque plante porte sa pousse (`rules.Number`, 0 à 11) sur la couche de collision `plant`. Le Vert, la bulle et l'anti-biomasse la changent (`area2d.Area`). L'image suit la pousse (`sprite2d.FrameBind`), le solide aussi (`bind`).
 
 ## La Forge (Rouge)
 
@@ -89,7 +89,7 @@ Le Blanc du tutoriel sert d'une façon neuve : le laser rebondit sur une barriè
 | 6. La trémie | Des pierres instables sur une plaque, haut au-dessus du sol. Le rayon chauffe la plaque sans l'entamer, et sa chaleur fait sauter les pierres sur place, loin de la porte basse ; la Forge recharge sa trémie. La coupe froide tranche la plaque : les pierres tombent au pied de la porte, et le rayon les y fait sauter. | **Blanc + Rouge**, puis Rouge |
 | 7. Le réacteur | Le cœur s'éteint, le fragment entre dans la main | |
 
-**Moteur** : rien de nouveau. Le rayon chauffe ce qui entoure sa coupe (`area_effect` sur `beam2d.Heat`), d'après la fiche (« découpe sans faire exploser la matière instable autour »). La plaque est un terrain de la couche `seam`, sur lequel les deux rayons s'arrêtent mais que seule la coupe froide creuse. Le gardien a une nouvelle couche de collision, `guardian`.
+**Moteur** : rien de nouveau. Le rayon chauffe ce qui entoure sa coupe (`area2d.Area` sur `beam2d.Heat`), d'après la fiche (« découpe sans faire exploser la matière instable autour »). La plaque est un terrain de la couche `seam`, sur lequel les deux rayons s'arrêtent mais que seule la coupe froide creuse. Le gardien a une nouvelle couche de collision, `guardian`.
 
 ## Le Temple éteint (Jaune)
 
@@ -128,7 +128,7 @@ Le Blanc du tutoriel y sert d'une façon neuve : rien du dehors n'atteint ce qui
 | 4. Le gardien (fiche, 3) | En entrant, la caméra recule : le gardien se tient devant le cadran de la grande horloge. Elle remonte sans cesse son temps : un filet de temps bleu va d'elle à lui. Ce que l'Orange lui fait s'efface aussitôt, et il rejette le joueur. L'horloge en bulle posée sur lui coupe le filet, et son temps file : il se fend, s'effrite, tombe en poussière. La grande horloge s'arrête. | **Blanc + Orange** |
 | 5. La fin (fiche, 4) | Le fragment entre dans la main. Les aiguilles de la grande horloge se mettent à filer en avant : les tours se penchent et tombent, les morceaux en l'air et le pont chutent, la poussière retombe. | |
 
-**Moteur** : `tween2d.Track` a un nouveau champ, générique, `clock` : une piste qui se joue au rythme d'un nombre plutôt qu'en comptant ses ticks. Ce qui accélère, arrête ou fait reculer ce nombre fait de même avec la piste. Exemples : un pendule qui balance à son propre temps, une porte qui suit son engrenage. Le temps du pendule et celui des aiguilles de l'horloge sont des `rules.Number` avancés par des `area_effect`, qu'une bulle tient dehors. Les pierres, l'engrenage et le gardien vieillissent par `spawner2d.Remains.age`, sur lequel agissent l'Orange, le retour et l'horloge. La bulle de l'horloge (Blanc + Orange) porte maintenant un disque `shield` : rien du dehors n'atteint ce qu'elle contient. Trois couches de collision s'ajoutent : `clockwork`, `ancient` et `clock_hand`.
+**Moteur** : `tween2d.Track` a un nouveau champ, générique, `clock` : une piste qui se joue au rythme d'un nombre plutôt qu'en comptant ses ticks. Ce qui accélère, arrête ou fait reculer ce nombre fait de même avec la piste. Exemples : un pendule qui balance à son propre temps, une porte qui suit son engrenage. Le temps du pendule et celui des aiguilles de l'horloge sont des `rules.Number` avancés par des `area2d.Area`, qu'une bulle tient dehors. Les pierres, l'engrenage et le gardien vieillissent par `spawner2d.Remains.age`, sur lequel agissent l'Orange, le retour et l'horloge. La bulle de l'horloge (Blanc + Orange) porte maintenant un disque `shield` : rien du dehors n'atteint ce qu'elle contient. Trois couches de collision s'ajoutent : `clockwork`, `ancient` et `clock_hand`.
 
 ## L'Objet impossible (Violet)
 

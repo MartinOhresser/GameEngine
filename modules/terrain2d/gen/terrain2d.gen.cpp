@@ -863,6 +863,10 @@ void insert_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.removed = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "last") {
             component.last = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "weight_last") {
+            component.weight_last = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "weight_dug") {
+            component.weight_dug = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "shields") {
             component.shields = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
@@ -887,6 +891,12 @@ std::optional<::ge::app::Scalar> read_component_6(const ::ge::ecs::World& world,
     }
     if (field == "last") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->last)};
+    }
+    if (field == "weight_last") {
+        return ::ge::app::Scalar{static_cast<double>(component->weight_last)};
+    }
+    if (field == "weight_dug") {
+        return ::ge::app::Scalar{static_cast<double>(component->weight_dug)};
     }
     if (field == "shields") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->shields)};
@@ -917,6 +927,14 @@ bool write_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->last = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "weight_last") {
+        component->weight_last = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "weight_dug") {
+        component->weight_dug = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "shields") {
         component->shields = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
@@ -924,7 +942,7 @@ bool write_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 5> component_6_fields{{{"radius", "f32", "", false}, {"layers", "u32", "layer", true}, {"removed", "u32", "", false}, {"last", "u32", "", false}, {"shields", "u32", "layer", true}}};
+constexpr std::array<::ge::app::FieldInfo, 7> component_6_fields{{{"radius", "f32", "", false}, {"layers", "u32", "layer", true}, {"removed", "u32", "", false}, {"last", "u32", "", false}, {"weight_last", "f32", "", false}, {"weight_dug", "f32", "", false}, {"shields", "u32", "layer", true}}};
 
 void insert_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
