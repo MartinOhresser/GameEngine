@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "colour_ring",
+  "image": "colour_ring.png",
+  "cell_width": 512,
+  "cell_height": 512,
+  "filter": "linear"
+}
