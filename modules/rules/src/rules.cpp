@@ -172,4 +172,75 @@ void press(ecs::World& world) {
     });
 }
 
+namespace {
+
+/// A step pressed this tick: the sequence it belongs to and its place in it.
+struct Taken {
+    ecs::Entity sequence;
+    std::uint32_t order = 0;
+};
+
+/// Moves `sequence` on with one step taken: in turn, or out of turn.
+void take(Sequence& sequence, std::uint32_t order, std::uint32_t length,
+          const app::ActionNames* names, app::Actions* actions) {
+    if (order != sequence.progress) {
+        sequence.progress = order == 0U ? 1U : 0U;
+        raise(names, actions, sequence.wrong);
+        if (sequence.progress < length) {
+            return;
+        }
+    } else {
+        sequence.progress += 1U;
+    }
+    if (sequence.progress >= length) {
+        sequence.progress = 0U;
+        sequence.times += 1U;
+        raise(names, actions, sequence.done);
+    }
+}
+
+} // namespace
+
+void follow(ecs::World& world) {
+    const auto* names = world.resource<app::ActionNames>();
+    auto* actions = world.resource<app::Actions>();
+    if (names == nullptr || actions == nullptr) {
+        return;
+    }
+    const tag::Tagged tagged = tag::tagged(world);
+    // Each sequence's length (its highest order plus one), and the steps pressed this tick.
+    std::vector<std::pair<ecs::Entity, std::uint32_t>> lengths;
+    std::vector<Taken> taken;
+    world.each<const Step>([&](ecs::Entity entity, const Step& step) {
+        if (world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
+        const ecs::Entity sequence = tagged.find(step.sequence);
+        if (!world.is_alive(sequence)) {
+            return;
+        }
+        auto found = std::ranges::find(lengths, sequence,
+                                       &std::pair<ecs::Entity, std::uint32_t>::first);
+        if (found == lengths.end()) {
+            lengths.emplace_back(sequence, step.order + 1U);
+        } else {
+            found->second = std::max(found->second, step.order + 1U);
+        }
+        if (step.action < names->names.size() && actions->pressed(names->names[step.action])) {
+            taken.push_back({sequence, step.order});
+        }
+    });
+    for (const Taken& step : taken) {
+        auto* sequence = world.get<Sequence>(step.sequence);
+        if (sequence == nullptr || world.has<transform2d::Disabled>(step.sequence) ||
+            (sequence->once && sequence->times > 0U)) {
+            continue;
+        }
+        const auto length = std::ranges::find(lengths, step.sequence,
+                                              &std::pair<ecs::Entity, std::uint32_t>::first)
+                                ->second;
+        take(*sequence, step.order, length, names, actions);
+    }
+}
+
 } // namespace ge::mod::rules

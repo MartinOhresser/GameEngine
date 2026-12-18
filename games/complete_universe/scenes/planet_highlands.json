@@ -1437,8 +1437,8 @@
           "onto": "planet_near_t",
           "low": 0,
           "high": 2,
-          "out_low": 38,
-          "out_high": 40,
+          "out_low": 40,
+          "out_high": 42,
           "power": 1
         }
       }
@@ -12977,6 +12977,22 @@
           "v1": 70,
           "start": "analysis_ping",
           "let_go": true
+        }
+      }
+    },
+    {
+      "name": "analysis_scans",
+      "components": {
+        "bind.Bind": {
+          "source": "loadout.Ability.active",
+          "from": "analysis",
+          "target": "collision2d.Collider.layer",
+          "onto": "analysis",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1048576,
+          "power": 1
         }
       }
     },

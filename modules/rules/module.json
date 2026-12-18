@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "rules",
   "version": "0.1.0",
-  "description": "Small game rules as data: watch a number and raise an action when it enters a range (a score that reaches a goal, a life that falls to 0, a timer that runs out), and change a number when an action is raised (choose what a button places, set a speed, empty a score). Numbers are fields (\"module.Component.field\") of the entity the rule watches or changes, which is itself or the one carrying a tag. No rule here is about a particular game.",
+  "description": "Small game rules as data: watch a number and raise an action when it enters a range (a score that reaches a goal, a life that falls to 0, a timer that runs out), and change a number when an action is raised (choose what a button places, set a speed, empty a score). Numbers are fields (\"module.Component.field\") of the entity the rule watches or changes, which is itself or the one carrying a tag. Steps to take in order (a code, a melody). No rule here is about a particular game.",
   "depends": ["tag", "transform2d"],
   "components": [
     {
@@ -69,6 +69,28 @@
         { "name": "weight", "type": "f32", "default": 1 },
         { "name": "times", "type": "u32", "default": 0 }
       ]
+    },
+    {
+      "name": "Sequence",
+      "description": "An order to follow: the Steps that name it (by a tag of this entity) must be pressed one after the other, in the order of their order fields (0 first). Each right step moves progress on; the last one raises done (a code, a melody, levers pulled in the right order, a combo). A step pressed out of turn raises wrong and starts again (from 1 if that step is the first). With once, the sequence stops listening once done. times counts the times it was done. A Disabled sequence, or Disabled steps, do not count.",
+      "replicable": false,
+      "fields": [
+        { "name": "done", "type": "u32", "default": 0, "ref": "action" },
+        { "name": "wrong", "type": "u32", "default": 0, "ref": "action" },
+        { "name": "once", "type": "bool", "default": false },
+        { "name": "progress", "type": "u32", "default": 0 },
+        { "name": "times", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Step",
+      "description": "One step of a Sequence (the entity with the tag sequence): it is taken when action is pressed. order is its place in the sequence, from 0; the sequence is as long as its highest order plus one.",
+      "replicable": false,
+      "fields": [
+        { "name": "sequence", "type": "u32", "default": 0, "ref": "tag" },
+        { "name": "order", "type": "u32", "default": 0 },
+        { "name": "action", "type": "u32", "default": 0, "ref": "action" }
+      ]
     }
   ],
   "systems": [
@@ -99,6 +121,13 @@
       "stage": "FixedUpdate",
       "reads": ["transform2d.Disabled"],
       "writes": ["Press"]
+    },
+    {
+      "name": "follow",
+      "description": "Moves every Sequence on with the Steps pressed this tick, in turn or out of turn, and raises its done or wrong action.",
+      "stage": "FixedUpdate",
+      "reads": ["Step", "tag.Tag", "transform2d.Disabled"],
+      "writes": ["Sequence"]
     }
   ]
 }
