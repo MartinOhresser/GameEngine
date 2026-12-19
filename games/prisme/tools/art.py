@@ -288,17 +288,24 @@ def finger(p, x, y):
     p.shape(shape, 1.0)
 
 
+def tip(p, x, y):
+    """A small arrow at the edge of a cell, to the right: where a colour goes out of a prism."""
+    p.shape(polygon(x, y, [(0.68, -0.15), (0.90, 0.0), (0.68, 0.15)]) - 0.02, 1.0)
+
+
 def halo_ring(p, x, y):
     p.shape(ring(x, y, 0.86, 0.06), 1.0, 1.0, 0.06)
 
 
 PIECES = [tile, wall, mirror, fixed_mirror, slider_base, slider_mirror, rail, rail_stop, lamp,
           turning_base, gem(False), gem(True), relay(False), relay(True), glass, prism, door,
-          door_open, mark(0), mark(1), mark(2), mark(3), cursor, finger, halo_ring]
+          door_open, mark(0), mark(1), mark(2), mark(3), cursor, finger, halo_ring,
+          tip]
 PIECE = {name: index for index, name in enumerate(
     ["tile", "wall", "mirror", "fixed", "slider_base", "slider_mirror", "rail", "rail_stop",
      "lamp", "turning_base", "gem", "gem_lit", "relay", "relay_lit", "glass", "prism", "door",
-     "door_open", "mark0", "mark1", "mark2", "mark3", "cursor", "finger", "ring"])}
+     "door_open", "mark0", "mark1", "mark2", "mark3", "cursor", "finger", "ring",
+     "tip"])}
 
 
 # --- the interface -------------------------------------------------------------------------
@@ -432,4 +439,5 @@ def draw_all(folder):
     keep("icons", sheet(ICONS, 5, 128), (128, 128))
     keep("beam", beam_sheet(), (16, 64))
     keep("facets", backdrop(5), (270, 480))
+    keep("prism", sheet([prism], 1, 480), (480, 480))
     return made

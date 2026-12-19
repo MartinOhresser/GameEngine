@@ -2677,6 +2677,30 @@
    }
   },
   {
+   "name": "prism_0_red_tip",
+   "components": {
+    "transform2d.Position": {
+     "x": -200.0,
+     "y": -100.0
+    },
+    "transform2d.Rotation": {
+     "angle": 0
+    },
+    "sprite2d.Sprite": {
+     "atlas": "pieces",
+     "frame": 25,
+     "width": 105.0,
+     "height": 105.0,
+     "layer": 7,
+     "red": 255,
+     "green": 74,
+     "blue": 80,
+     "unlit": true,
+     "alpha": 210
+    }
+   }
+  },
+  {
    "name": "prism_0_red",
    "components": {
     "tag.Tag": {
@@ -2762,6 +2786,30 @@
    }
   },
   {
+   "name": "prism_0_green_tip",
+   "components": {
+    "transform2d.Position": {
+     "x": -200.0,
+     "y": -100.0
+    },
+    "transform2d.Rotation": {
+     "angle": 90
+    },
+    "sprite2d.Sprite": {
+     "atlas": "pieces",
+     "frame": 25,
+     "width": 105.0,
+     "height": 105.0,
+     "layer": 7,
+     "red": 84,
+     "green": 255,
+     "blue": 128,
+     "unlit": true,
+     "alpha": 210
+    }
+   }
+  },
+  {
    "name": "prism_0_green",
    "components": {
     "tag.Tag": {
@@ -2843,6 +2891,30 @@
      "onto": "sparks_5",
      "target": "transform2d.Position.y",
      "copy": true
+    }
+   }
+  },
+  {
+   "name": "prism_0_blue_tip",
+   "components": {
+    "transform2d.Position": {
+     "x": -200.0,
+     "y": -100.0
+    },
+    "transform2d.Rotation": {
+     "angle": 180
+    },
+    "sprite2d.Sprite": {
+     "atlas": "pieces",
+     "frame": 25,
+     "width": 105.0,
+     "height": 105.0,
+     "layer": 7,
+     "red": 74,
+     "green": 130,
+     "blue": 255,
+     "unlit": true,
+     "alpha": 210
     }
    }
   },
@@ -3828,7 +3900,7 @@
    "name": "record",
    "components": {
     "records.Record": {
-     "key": "stars_3_12",
+     "key": "stars_36",
      "source": "result",
      "field": "rules.Number.value"
     }
@@ -3889,20 +3961,43 @@
     "transform2d.Anchor": {
      "anchor_x": 0,
      "anchor_y": 0,
-     "offset_x": 70,
-     "offset_y": 54
+     "offset_x": 24,
+     "offset_y": 46
     },
     "text2d.Text": {
-     "string": "level.3",
+     "string": "level",
      "font": "font",
-     "size": 34,
-     "pivot_x": 0.5,
+     "size": 42,
+     "pivot_x": 0,
      "pivot_y": 0.5,
      "screen": true,
      "red": 233,
      "green": 214,
      "blue": 255,
-     "value": 12
+     "value": 36
+    }
+   }
+  },
+  {
+   "name": "world",
+   "components": {
+    "transform2d.Position": {},
+    "transform2d.Anchor": {
+     "anchor_x": 0,
+     "anchor_y": 0,
+     "offset_x": 24,
+     "offset_y": 82
+    },
+    "text2d.Text": {
+     "string": "world.3",
+     "font": "font",
+     "size": 20,
+     "pivot_x": 0,
+     "pivot_y": 0.5,
+     "screen": true,
+     "red": 206,
+     "green": 164,
+     "blue": 255
     }
    }
   },
@@ -3911,16 +4006,16 @@
    "components": {
     "transform2d.Position": {},
     "transform2d.Anchor": {
-     "anchor_x": 1,
+     "anchor_x": 0.5,
      "anchor_y": 0,
-     "offset_x": -70,
-     "offset_y": 46
+     "offset_x": -8,
+     "offset_y": 92
     },
     "text2d.Text": {
      "string": "moves",
      "font": "font",
-     "size": 38,
-     "pivot_x": 0.5,
+     "size": 30,
+     "pivot_x": 1,
      "pivot_y": 0.5,
      "screen": true,
      "red": 233,
@@ -3940,16 +4035,16 @@
    "components": {
     "transform2d.Position": {},
     "transform2d.Anchor": {
-     "anchor_x": 1,
+     "anchor_x": 0.5,
      "anchor_y": 0,
-     "offset_x": -70,
-     "offset_y": 80
+     "offset_x": 0,
+     "offset_y": 93
     },
     "text2d.Text": {
      "string": "par",
      "font": "font",
-     "size": 20,
-     "pivot_x": 0.5,
+     "size": 22,
+     "pivot_x": 0,
      "pivot_y": 0.5,
      "screen": true,
      "red": 206,
@@ -3967,7 +4062,7 @@
      "anchor_x": 0.5,
      "anchor_y": 0,
      "offset_x": -44,
-     "offset_y": 54
+     "offset_y": 46
     },
     "sprite2d.Sprite": {
      "atlas": "icons",
@@ -3990,7 +4085,7 @@
      "anchor_x": 0.5,
      "anchor_y": 0,
      "offset_x": -44,
-     "offset_y": 54
+     "offset_y": 46
     },
     "sprite2d.Sprite": {
      "atlas": "icons",
@@ -4021,7 +4116,7 @@
      "anchor_x": 0.5,
      "anchor_y": 0,
      "offset_x": 0,
-     "offset_y": 54
+     "offset_y": 46
     },
     "sprite2d.Sprite": {
      "atlas": "icons",
@@ -4044,7 +4139,7 @@
      "anchor_x": 0.5,
      "anchor_y": 0,
      "offset_x": 0,
-     "offset_y": 54
+     "offset_y": 46
     },
     "sprite2d.Sprite": {
      "atlas": "icons",
@@ -4075,7 +4170,7 @@
      "anchor_x": 0.5,
      "anchor_y": 0,
      "offset_x": 44,
-     "offset_y": 54
+     "offset_y": 46
     },
     "sprite2d.Sprite": {
      "atlas": "icons",
@@ -4098,7 +4193,7 @@
      "anchor_x": 0.5,
      "anchor_y": 0,
      "offset_x": 44,
-     "offset_y": 54
+     "offset_y": 46
     },
     "sprite2d.Sprite": {
      "atlas": "icons",
@@ -4122,13 +4217,13 @@
    }
   },
   {
-   "name": "button_levels",
+   "name": "button_restart",
    "prefab": "play_button",
    "components": {
     "transform2d.Anchor": {
      "anchor_x": 0.5,
      "anchor_y": 1,
-     "offset_x": -150,
+     "offset_x": -90,
      "offset_y": -66
     },
     "sprite2d.Sprite": {
@@ -4144,63 +4239,6 @@
     },
     "ui.Button": {
      "order": 0,
-     "action": "levels",
-     "width": 76,
-     "height": 76
-    }
-   }
-  },
-  {
-   "name": "button_levels_icon",
-   "components": {
-    "transform2d.Position": {},
-    "transform2d.Anchor": {
-     "anchor_x": 0.5,
-     "anchor_y": 1,
-     "offset_x": -150,
-     "offset_y": -66
-    },
-    "sprite2d.Sprite": {
-     "atlas": "icons",
-     "frame": 7,
-     "width": 65,
-     "height": 65,
-     "layer": 44,
-     "red": 255,
-     "green": 255,
-     "blue": 255,
-     "screen": true
-    },
-    "phase.ShowIn": {
-     "phases": [
-      "playing"
-     ]
-    }
-   }
-  },
-  {
-   "name": "button_restart",
-   "prefab": "play_button",
-   "components": {
-    "transform2d.Anchor": {
-     "anchor_x": 0.5,
-     "anchor_y": 1,
-     "offset_x": 0,
-     "offset_y": -66
-    },
-    "sprite2d.Sprite": {
-     "atlas": "icons",
-     "frame": 1,
-     "width": 76,
-     "height": 76,
-     "layer": 43,
-     "red": 206,
-     "green": 164,
-     "blue": 255,
-     "screen": true
-    },
-    "ui.Button": {
-     "order": 1,
      "action": "restart",
      "width": 76,
      "height": 76
@@ -4214,7 +4252,7 @@
     "transform2d.Anchor": {
      "anchor_x": 0.5,
      "anchor_y": 1,
-     "offset_x": 0,
+     "offset_x": -90,
      "offset_y": -66
     },
     "sprite2d.Sprite": {
@@ -4242,7 +4280,7 @@
     "transform2d.Anchor": {
      "anchor_x": 0.5,
      "anchor_y": 1,
-     "offset_x": 150,
+     "offset_x": 90,
      "offset_y": -66
     },
     "sprite2d.Sprite": {
@@ -4257,7 +4295,7 @@
      "screen": true
     },
     "ui.Button": {
-     "order": 2,
+     "order": 1,
      "action": "hint",
      "width": 76,
      "height": 76
@@ -4271,7 +4309,7 @@
     "transform2d.Anchor": {
      "anchor_x": 0.5,
      "anchor_y": 1,
-     "offset_x": 150,
+     "offset_x": 90,
      "offset_y": -66
     },
     "sprite2d.Sprite": {
@@ -4299,7 +4337,7 @@
     "transform2d.Anchor": {
      "anchor_x": 0.5,
      "anchor_y": 1,
-     "offset_x": 150,
+     "offset_x": 90,
      "offset_y": -16
     },
     "text2d.Text": {
@@ -4331,6 +4369,78 @@
   {
    "name": "won_veil",
    "prefab": "won_veil"
+  },
+  {
+   "name": "won_band",
+   "prefab": "won_band",
+   "components": {
+    "transform2d.Anchor": {
+     "anchor_x": 0.5,
+     "anchor_y": 0.5,
+     "offset_x": 0,
+     "offset_y": 8
+    },
+    "sprite2d.Sprite": {
+     "atlas": "icons",
+     "frame": 0,
+     "width": 3000,
+     "height": 330,
+     "layer": 40,
+     "red": 19,
+     "green": 15,
+     "blue": 37,
+     "screen": true,
+     "alpha": 0
+    }
+   }
+  },
+  {
+   "name": "won_edge_0",
+   "prefab": "won_part",
+   "components": {
+    "transform2d.Anchor": {
+     "anchor_x": 0.5,
+     "anchor_y": 0.5,
+     "offset_x": 0,
+     "offset_y": -157
+    },
+    "sprite2d.Sprite": {
+     "atlas": "icons",
+     "frame": 0,
+     "width": 3000,
+     "height": 2,
+     "layer": 41,
+     "red": 206,
+     "green": 164,
+     "blue": 255,
+     "screen": true,
+     "alpha": 170
+    }
+   }
+  },
+  {
+   "name": "won_edge_2",
+   "prefab": "won_part",
+   "components": {
+    "transform2d.Anchor": {
+     "anchor_x": 0.5,
+     "anchor_y": 0.5,
+     "offset_x": 0,
+     "offset_y": 173
+    },
+    "sprite2d.Sprite": {
+     "atlas": "icons",
+     "frame": 0,
+     "width": 3000,
+     "height": 2,
+     "layer": 41,
+     "red": 206,
+     "green": 164,
+     "blue": 255,
+     "screen": true,
+     "alpha": 170
+    }
+   }
   },
   {
    "name": "won_back_1",

@@ -106,8 +106,9 @@ class Scene:
 class Board:
     """The scene of a level."""
 
-    def __init__(self, world, number, text, after):
+    def __init__(self, world, number, place, text, after):
         self.world, self.number, self.after = world, number, after
+        self.place = place  # from 1, all worlds together
         self.level = parse(text)
         self.solution = solve(self.level, 400000)
         if self.solution is None:
@@ -284,6 +285,9 @@ class Board:
             sprite2d__Sprite=piece("prism", "piece"))
         for part, side in ((1, 3), (2, 0), (4, 1)):
             name = f"{tag}_{KINDS[part]}"
+            add(f"{name}_tip", transform2d__Position=place,
+                transform2d__Rotation={"angle": (prism["dir"] + side) % 4 * 90},
+                sprite2d__Sprite=piece("tip", "glow", LIGHT[part], unlit=True, alpha=210))
             add(name, tag__Tag={"tag": name}, transform2d__Position=place,
                 beam2d__Beam=self.beam(part, (prism["dir"] + side) % 4),
                 bind__Bind={"source": "beam2d.Heat.kinds", "from": tag, "mask": part,
@@ -418,7 +422,7 @@ class Board:
             add(f"won_{count}", "won_star",
                 rules__Watch={"min": count, "action": f"star_{count}"})
             add(f"won_{count}_counts", "won_counts", rules__OnAction={"action": f"star_{count}"})
-        add("record", records__Record={"key": f"stars_{self.world}_{self.number:02d}",
+        add("record", records__Record={"key": f"stars_{self.place}",
                                        "source": "result", "field": "rules.Number.value"})
         for name, action, scene in (("restart_scene", "restart", self.scene.name),
                                     ("next_scene", "next", self.after)):
@@ -430,28 +434,37 @@ class Board:
 
     def interface(self):
         add, text, accent = self.scene.add, self.scene.text, self.accent
-        text("title", f"level.{self.world}", anchor(0, 0, 70, 54), 34, self.pale,
-             {"value": self.number})
-        text("moves_text", "moves", anchor(1, 0, -70, 46), 38, self.pale,
+        text("title", "level", anchor(0, 0, 24, 46), 42, self.pale,
+             {"value": self.place, "pivot_x": 0})
+        text("world", f"world.{self.world}", anchor(0, 0, 24, 82), 20, accent, {"pivot_x": 0})
+        text("moves_text", "moves", anchor(0.5, 0, -8, 92), 30, self.pale, {"pivot_x": 1},
              bind__Bind={"source": "rules.Number.value", "from": "moves",
                          "target": "text2d.Text.value", "copy": True})
-        text("par_text", "par", anchor(1, 0, -70, 80), 20, accent, {"value": self.par})
+        text("par_text", "par", anchor(0.5, 0, 0, 93), 22, accent,
+             {"value": self.par, "pivot_x": 0})
         for count in (1, 2, 3):
-            place = anchor(0.5, 0, (count - 2) * 44, 54)
+            place = anchor(0.5, 0, (count - 2) * 44, 46)
             add(f"top_back_{count}", transform2d__Position={}, transform2d__Anchor=place,
                 sprite2d__Sprite=icon("star_empty", 42, 20, accent))
             add(f"top_star_{count}", transform2d__Position={}, transform2d__Anchor=place,
                 sprite2d__Sprite=icon("star", 42, 21, GOLD),
                 bind__Bind={"source": "rules.Number.value", "from": "stars", "low": count - 1,
                             "high": count, "target": "sprite2d.Sprite.alpha", "out_high": 255})
-        for order, (name, x) in enumerate((("levels", -150), ("restart", 0), ("hint", 150))):
+        for order, (name, x) in enumerate((("restart", -90), ("hint", 90))):
             self.button(f"button_{name}", "play_button", order, anchor(0.5, 1, x, -66), 76, name,
                         name, "playing")
-        text("hint_price", "hint.price", anchor(0.5, 1, 150, -16), 17, accent,
+        text("hint_price", "hint.price", anchor(0.5, 1, 90, -16), 17, accent,
              phase__ShowIn={"phases": ["playing"]})
         add("play_menu", "play_menu")
         add("won_menu", "won_menu")
         add("won_veil", "won_veil")
+        add("won_band", "won_band", transform2d__Anchor=anchor(0.5, 0.5, 0, 8),
+            sprite2d__Sprite=icon("plain", (3000, 330), 40, mixed((4, 6, 14), self.colors["back"],
+                                                                 0.12), alpha=0))
+        for side in (-1, 1):
+            add(f"won_edge_{side + 1}", "won_part",
+                transform2d__Anchor=anchor(0.5, 0.5, 0, 8 + side * 165),
+                sprite2d__Sprite=icon("plain", (3000, 2), 41, accent, alpha=170))
         for count in (1, 2, 3):
             size, high = (134, -64) if count == 2 else (106, -40)
             place, at = anchor(0.5, 0.5, (count - 2) * 128, high), 24 + 16 * count
@@ -513,7 +526,9 @@ class Board:
         return cells
 
     def pointer(self, cell, width, height):
-        """Where a cell is in the window (as camera2d.CameraFit puts it)."""
+        """Where a cell is in the window (as camera2d.CameraFit puts it), whose width stays and
+        whose height follows the shape of the screen."""
+        width, height = WIDTH, round(WIDTH / min(max(width / height, 0.4), 0.8))
         wide, high = self.area()
         zoom = min((width - 16) / wide, (height - 260) / high, 1.1)
         place = self.at(cell)
