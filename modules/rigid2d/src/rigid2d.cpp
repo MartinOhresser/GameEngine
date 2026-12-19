@@ -536,7 +536,8 @@ bool in_ground(const terrain2d::Cells* cells, std::uint32_t mask, Contact& conta
     if (cells == nullptr) {
         return false;
     }
-    for (const auto& [link, grid] : cells->grids) {
+    for (const auto& entry : cells->grids) {
+        const terrain2d::Grid& grid = entry.second;
         if ((grid.layer & mask) == 0U) {
             continue;
         }

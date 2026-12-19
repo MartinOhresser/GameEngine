@@ -14,6 +14,7 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <numbers>
 #include <optional>
 #include <stb_image.h>
 #include <string>
@@ -657,7 +658,7 @@ private:
         const auto texture_height = static_cast<float>(std::max(1, atlas.height));
         const float middle_x = target.x + (target.w / 2.0F);
         const float middle_y = target.y + (target.h / 2.0F);
-        const float radians = angle * 3.14159265F / 180.0F;
+        const float radians = angle * std::numbers::pi_v<float> / 180.0F;
         const float cos = std::cos(radians);
         const float sin = std::sin(radians);
         const SDL_FColor tint{static_cast<float>((colour >> 24U) & 0xFFU) / 255.0F,
