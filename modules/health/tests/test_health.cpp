@@ -6,6 +6,8 @@
 
 #include "mini_test.hpp"
 
+#include <cmath>
+
 namespace {
 
 namespace health = ge::mod::health;
@@ -109,4 +111,62 @@ TEST_CASE("health: damage on something that has no health is ignored and removed
     app.run_frames(1);
     CHECK(app.world().is_alive(rock));
     CHECK(!app.world().has<health::Damage>(rock));
+}
+
+TEST_CASE("health: armor lessens a wound, which still takes at least 1") {
+    auto app = game();
+    const Entity knight = with_health(app, 10);
+    app.world().get<health::Health>(knight)->armor = 2;
+    hurt(app, knight, 5);
+    app.run_frames(1);
+    CHECK(app.world().get<health::Health>(knight)->amount == 7);
+    hurt(app, knight, 1);
+    app.run_frames(1);
+    CHECK(app.world().get<health::Health>(knight)->amount == 6);
+    CHECK(app.world().get<health::Health>(knight)->hurts == 2U);
+    CHECK(std::abs(app.world().get<health::Health>(knight)->share - 0.6F) < 0.001F);
+}
+
+TEST_CASE("health: with grace, a wound protects for a while, but healing still works") {
+    auto app = game();
+    const Entity player = with_health(app, 10);
+    app.world().get<health::Health>(player)->grace = 5;
+    hurt(app, player, 2);
+    app.run_frames(1);
+    hurt(app, player, 2);
+    app.run_frames(1);
+    CHECK(app.world().get<health::Health>(player)->amount == 8);
+    hurt(app, player, -1);
+    app.run_frames(1);
+    CHECK(app.world().get<health::Health>(player)->amount == 9);
+    app.run_frames(5);
+    hurt(app, player, 2);
+    app.run_frames(1);
+    CHECK(app.world().get<health::Health>(player)->amount == 7);
+}
+
+TEST_CASE("health: Mend gives points back up to the max, and a negative one stops at 1") {
+    auto app = game();
+    const Entity body = with_health(app, 10);
+    hurt(app, body, 6);
+    app.run_frames(1);
+    CHECK(app.world().insert(body, health::Mend{2.0F, 0.0F}));
+    app.run_frames(61);
+    CHECK(app.world().get<health::Health>(body)->amount == 6);
+    app.run_frames(600);
+    CHECK(app.world().get<health::Health>(body)->amount == 10);
+    app.world().get<health::Mend>(body)->per_second = -60.0F;
+    app.run_frames(30);
+    CHECK(app.world().get<health::Health>(body)->amount == 1);
+}
+
+TEST_CASE("health: the dead do not mend") {
+    auto app = game();
+    const Entity body = with_health(app, 3);
+    app.world().get<health::Health>(body)->despawn_on_zero = false;
+    hurt(app, body, 3);
+    app.run_frames(1);
+    CHECK(app.world().insert(body, health::Mend{60.0F, 0.0F}));
+    app.run_frames(10);
+    CHECK(app.world().get<health::Health>(body)->amount == 0);
 }

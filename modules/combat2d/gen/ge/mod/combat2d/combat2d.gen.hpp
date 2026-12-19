@@ -11,24 +11,36 @@
 
 namespace ge::mod::combat2d {
 
-/// The entity hurts what it touches: every entity that has a Health and a Collider on one of the layers (a set of names or bits of the game's layer list, all by default) and overlaps this entity's Collider gets a Damage of amount. It needs a Collider and a Position. With cooldown the entity hurts at most once every that many ticks (wait is what is left); without it, it hurts at each tick it touches. A monster that bites, a spike, fire, a body that kills the player that runs into it.
+/// The entity hurts what it touches: every entity that has a Health and a Collider on one of the layers (a set of names or bits of the game's layer list, all by default) and overlaps this entity's Collider gets a Damage of amount. It needs a Collider and a Position. With cooldown the entity hurts at most once every that many ticks (wait is what is left); without it, it hurts at each tick it touches. A monster that bites, a spike, fire, a body that kills the player that runs into it. With round, it hurts in the disc of the Collider's width instead of its box (an aura, a blast). With scaled, its size is multiplied by the entity's transform2d.Scale. With knock above 0 what it hurts and has a Velocity is thrown away from it, that many units a second. With speed_factor under 1, what it hurts is slowed to that share of its speed for speed_ticks ticks. hits counts the entities hurt so far.
 struct ContactDamage {
     std::int32_t amount = 1;
     std::uint32_t layers = 4294967295U;
     std::uint32_t cooldown = 0U;
     std::uint32_t wait = 0U;
+    bool round = false;
+    bool scaled = false;
+    float knock = 0.0F;
+    float speed_factor = 1.0F;
+    std::uint32_t speed_ticks = 0U;
+    std::uint32_t hits = 0U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(amount);
         hasher.add(layers);
         hasher.add(cooldown);
         hasher.add(wait);
+        hasher.add(round);
+        hasher.add(scaled);
+        hasher.add(knock);
+        hasher.add(speed_factor);
+        hasher.add(speed_ticks);
+        hasher.add(hits);
     }
 
     [[nodiscard]] friend bool operator==(const ContactDamage&, const ContactDamage&) = default;
 };
 
-/// The entity flies and hurts the first entity with a Health whose Collider (on one of the layers, all by default) it overlaps: damage points, and it is destroyed by the hit. It needs a Collider and moves by its own Velocity (a Lifetime lets it end by itself). With splash_radius above 0 everything with a Health within that many units of the hit is hurt as well (an explosion). With pierce above 0 it goes through that many targets before it is destroyed (it never hits the same one twice in a row). With homing above 0 (0 to 1, the share of the turn made each tick) it steers towards the nearest entity it could hit, keeping its speed. With on_hit_speed_factor under 1 the entities it hurts are slowed to that share of their speed for on_hit_speed_ticks ticks (transform2d.SpeedScale).
+/// The entity flies and hurts the first entity with a Health whose Collider (on one of the layers, all by default) it overlaps: damage points, and it is destroyed by the hit. It needs a Collider and moves by its own Velocity (a Lifetime lets it end by itself). With splash_radius above 0 everything with a Health within that many units of the hit is hurt as well (an explosion). With pierce above 0 it goes through that many targets before it is destroyed (it never hits the same one twice in a row). With homing above 0 (0 to 1, the share of the turn made each tick) it steers towards the nearest entity it could hit, keeping its speed. With on_hit_speed_factor under 1 the entities it hurts are slowed to that share of their speed for on_hit_speed_ticks ticks (transform2d.SpeedScale). With scaled, its Collider and its splash_radius are multiplied by its transform2d.Scale. With knock above 0 what it hits and has a Velocity is pushed along the way it flies, that many units a second (away from it when it does not move, and for those a splash reaches). hit_prefab (none by default) is created where it hits: sparks, a puff, a pool left behind.
 struct Projectile {
     std::int32_t damage = 1;
     std::uint32_t layers = 4294967295U;
@@ -38,6 +50,9 @@ struct Projectile {
     float on_hit_speed_factor = 1.0F;
     std::uint32_t on_hit_speed_ticks = 0U;
     std::uint64_t last_hit = 0ULL;
+    bool scaled = false;
+    float knock = 0.0F;
+    std::uint32_t hit_prefab = 4294967295U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(damage);
@@ -48,9 +63,46 @@ struct Projectile {
         hasher.add(on_hit_speed_factor);
         hasher.add(on_hit_speed_ticks);
         hasher.add(last_hit);
+        hasher.add(scaled);
+        hasher.add(knock);
+        hasher.add(hit_prefab);
     }
 
     [[nodiscard]] friend bool operator==(const Projectile&, const Projectile&) = default;
+};
+
+/// What the entity leaves where it dies (when it gets a health.Dead): the DropItems of its table (an item of the game's drop_table list), each by its own chance. Every entity of a kind names the same table. done says it has.
+struct Drop {
+    std::uint32_t table = 0U;
+    bool done = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(table);
+        hasher.add(done);
+    }
+
+    [[nodiscard]] friend bool operator==(const Drop&, const Drop&) = default;
+};
+
+/// One thing a Drop of the same table may leave, an entity of its own: with chance (0 to 1), prefab (none: nothing) is created where the entity died, count times, each moved by up to scatter units in a random direction. times counts the deaths that left it: with a chance of 1 and no prefab, it counts the dead of its table (a score, a goal). A coin, a spark, a puff of smoke, smaller monsters. A transform2d.Disabled DropItem is left out.
+struct DropItem {
+    std::uint32_t table = 0U;
+    std::uint32_t prefab = 4294967295U;
+    float chance = 1.0F;
+    std::uint32_t count = 1U;
+    float scatter = 0.0F;
+    std::uint32_t times = 0U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(table);
+        hasher.add(prefab);
+        hasher.add(chance);
+        hasher.add(count);
+        hasher.add(scatter);
+        hasher.add(times);
+    }
+
+    [[nodiscard]] friend bool operator==(const DropItem&, const DropItem&) = default;
 };
 
 /// Turns every homing Projectile towards the nearest entity it could hit.
@@ -64,6 +116,10 @@ void shots(::ge::ecs::World& world);
 /// Gives a Damage to every entity with a Health that a ContactDamage entity overlaps.
 /// Runs in FixedUpdate.
 void touch(::ge::ecs::World& world);
+
+/// Creates what the DropItems of the table of a Drop say where its entity has just died.
+/// Runs in FixedUpdate.
+void leave(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

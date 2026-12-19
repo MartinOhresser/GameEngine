@@ -34,6 +34,28 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.target_layer = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "action") {
             component.action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "aim") {
+            component.aim = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "turn") {
+            component.turn = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "count") {
+            component.count = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "spread") {
+            component.spread = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "burst") {
+            component.burst = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "burst_ticks") {
+            component.burst_ticks = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "place") {
+            component.place = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "owned") {
+            component.owned = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "angle") {
+            component.angle = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "left") {
+            component.left = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "shots") {
+            component.shots = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -68,6 +90,39 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "action") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->action)};
+    }
+    if (field == "aim") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->aim)};
+    }
+    if (field == "turn") {
+        return ::ge::app::Scalar{static_cast<double>(component->turn)};
+    }
+    if (field == "count") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->count)};
+    }
+    if (field == "spread") {
+        return ::ge::app::Scalar{static_cast<double>(component->spread)};
+    }
+    if (field == "burst") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->burst)};
+    }
+    if (field == "burst_ticks") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->burst_ticks)};
+    }
+    if (field == "place") {
+        return ::ge::app::Scalar{static_cast<bool>(component->place)};
+    }
+    if (field == "owned") {
+        return ::ge::app::Scalar{static_cast<bool>(component->owned)};
+    }
+    if (field == "angle") {
+        return ::ge::app::Scalar{static_cast<double>(component->angle)};
+    }
+    if (field == "left") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->left)};
+    }
+    if (field == "shots") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->shots)};
     }
     return std::nullopt;
 }
@@ -111,14 +166,106 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->action = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "aim") {
+        component->aim = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "turn") {
+        component->turn = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "count") {
+        component->count = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "spread") {
+        component->spread = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "burst") {
+        component->burst = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "burst_ticks") {
+        component->burst_ticks = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "place") {
+        component->place = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "owned") {
+        component->owned = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "angle") {
+        component->angle = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "left") {
+        component->left = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "shots") {
+        component->shots = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 8> component_0_fields{{{"range", "f32", "", false}, {"cooldown", "u32", "", false}, {"wait", "u32", "", false}, {"prefab", "u32", "prefab", false}, {"projectile_speed", "f32", "", false}, {"targeting", "u32", "", false}, {"target_layer", "u32", "layer", true}, {"action", "u32", "action", false}}};
+constexpr std::array<::ge::app::FieldInfo, 19> component_0_fields{{{"range", "f32", "", false}, {"cooldown", "u32", "", false}, {"wait", "u32", "", false}, {"prefab", "u32", "prefab", false}, {"projectile_speed", "f32", "", false}, {"targeting", "u32", "", false}, {"target_layer", "u32", "layer", true}, {"action", "u32", "action", false}, {"aim", "u32", "", false}, {"turn", "f32", "", false}, {"count", "u32", "", false}, {"spread", "f32", "", false}, {"burst", "u32", "", false}, {"burst_ticks", "u32", "", false}, {"place", "bool", "", false}, {"owned", "bool", "", false}, {"angle", "f32", "", false}, {"left", "u32", "", false}, {"shots", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"AutoFire", false, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Give component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "field") {
+            component.field = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "value") {
+            component.value = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
 
-constexpr std::array<std::string_view, 4> system_0_reads{"health.Health", "collision2d.Collider", "path2d.PathFollower", "transform2d.Position"};
+std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Give* component = world.get<Give>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "field") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->field)};
+    }
+    if (field == "value") {
+        return ::ge::app::Scalar{static_cast<double>(component->value)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Give* component = world.get<Give>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "field") {
+        component->field = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "value") {
+        component->value = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 2> component_1_fields{{{"field", "u32", "field", false}, {"value", "f32", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"AutoFire", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Give", false, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+
+constexpr std::array<std::string_view, 7> system_0_reads{"health.Health", "collision2d.Collider", "path2d.PathFollower", "transform2d.Position", "transform2d.Velocity", "transform2d.Owner", "autofire.Give"};
 constexpr std::array<std::string_view, 1> system_0_writes{"autofire.AutoFire"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"autofire.aim_and_fire", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 

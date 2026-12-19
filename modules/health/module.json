@@ -7,13 +7,18 @@
   "components": [
     {
       "name": "Health",
-      "description": "How much the entity can take. amount is what is left (it never goes above max or below 0) and max what it started with. When damage brings amount to 0 the entity gets a Dead marker, and the action on_zero is raised once (none: no action). With despawn_on_zero the entity is then destroyed, in the same tick (a monster); without it, it stays, dead (a player the game wants to keep on screen).",
+      "description": "How much the entity can take. amount is what is left (it never goes above max or below 0) and max what it started with. When damage brings amount to 0 the entity gets a Dead marker, and the action on_zero is raised once (none: no action). With despawn_on_zero the entity is then destroyed, in the same tick (a monster); without it, it stays, dead (a player the game wants to keep on screen). armor is taken off each Damage applied (the damage of one tick, all its sources added), which still takes at least 1. With grace above 0, what is hurt cannot be hurt again for that many ticks (safe is what is left of them; healing still works). The module keeps share, amount divided by max (0 to 1), for a gauge, a light or a rule, and hurts, the times it lost health (a sound, a flash).",
       "replicable": true,
       "fields": [
         { "name": "amount", "type": "i32", "default": 1 },
         { "name": "max", "type": "i32", "default": 1 },
         { "name": "on_zero", "type": "u32", "default": 4294967295, "ref": "action" },
-        { "name": "despawn_on_zero", "type": "bool", "default": true }
+        { "name": "despawn_on_zero", "type": "bool", "default": true },
+        { "name": "armor", "type": "i32", "default": 0 },
+        { "name": "grace", "type": "u32", "default": 0 },
+        { "name": "safe", "type": "u32", "default": 0 },
+        { "name": "share", "type": "f32", "default": 1 },
+        { "name": "hurts", "type": "u32", "default": 0 }
       ]
     },
     {
@@ -29,9 +34,26 @@
       "description": "The entity's Health has reached 0. Put there by the module, once; it stays on the entity (unless despawn_on_zero) so that other modules (a bounty, a rule) can react to the death in the tick it happens, and so that nothing hurts a dead entity again.",
       "replicable": true,
       "fields": []
+    },
+    {
+      "name": "Mend",
+      "description": "Gives health back little by little: per_second points a second to the Health of the same entity, up to its max, as long as it is not Dead (a body that heals, a wall that rebuilds itself; a negative number wears it out, down to 1). carry is the part of a point not given yet.",
+      "replicable": true,
+      "fields": [
+        { "name": "per_second", "type": "f32", "default": 1 },
+        { "name": "carry", "type": "f32", "default": 0 }
+      ]
     }
   ],
   "systems": [
+    {
+      "name": "mend",
+      "description": "Gives every Mend entity its points back.",
+      "stage": "FixedUpdate",
+      "reads": ["Dead"],
+      "writes": ["Mend", "Health"],
+      "before": ["apply_damage"]
+    },
     {
       "name": "apply_damage",
       "description": "Applies every Damage to the Health of its entity and removes it; an entity whose health reaches 0 gets Dead and raises its on_zero action.",

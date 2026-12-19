@@ -11,18 +11,28 @@
 
 namespace ge::mod::health {
 
-/// How much the entity can take. amount is what is left (it never goes above max or below 0) and max what it started with. When damage brings amount to 0 the entity gets a Dead marker, and the action on_zero is raised once (none: no action). With despawn_on_zero the entity is then destroyed, in the same tick (a monster); without it, it stays, dead (a player the game wants to keep on screen).
+/// How much the entity can take. amount is what is left (it never goes above max or below 0) and max what it started with. When damage brings amount to 0 the entity gets a Dead marker, and the action on_zero is raised once (none: no action). With despawn_on_zero the entity is then destroyed, in the same tick (a monster); without it, it stays, dead (a player the game wants to keep on screen). armor is taken off each Damage applied (the damage of one tick, all its sources added), which still takes at least 1. With grace above 0, what is hurt cannot be hurt again for that many ticks (safe is what is left of them; healing still works). The module keeps share, amount divided by max (0 to 1), for a gauge, a light or a rule, and hurts, the times it lost health (a sound, a flash).
 struct Health {
     std::int32_t amount = 1;
     std::int32_t max = 1;
     std::uint32_t on_zero = 4294967295U;
     bool despawn_on_zero = true;
+    std::int32_t armor = 0;
+    std::uint32_t grace = 0U;
+    std::uint32_t safe = 0U;
+    float share = 1.0F;
+    std::uint32_t hurts = 0U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(amount);
         hasher.add(max);
         hasher.add(on_zero);
         hasher.add(despawn_on_zero);
+        hasher.add(armor);
+        hasher.add(grace);
+        hasher.add(safe);
+        hasher.add(share);
+        hasher.add(hurts);
     }
 
     [[nodiscard]] friend bool operator==(const Health&, const Health&) = default;
@@ -45,6 +55,23 @@ struct Dead {
 
     [[nodiscard]] friend bool operator==(const Dead&, const Dead&) = default;
 };
+
+/// Gives health back little by little: per_second points a second to the Health of the same entity, up to its max, as long as it is not Dead (a body that heals, a wall that rebuilds itself; a negative number wears it out, down to 1). carry is the part of a point not given yet.
+struct Mend {
+    float per_second = 1.0F;
+    float carry = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(per_second);
+        hasher.add(carry);
+    }
+
+    [[nodiscard]] friend bool operator==(const Mend&, const Mend&) = default;
+};
+
+/// Gives every Mend entity its points back.
+/// Runs in FixedUpdate.
+void mend(::ge::ecs::World& world);
 
 /// Applies every Damage to the Health of its entity and removes it; an entity whose health reaches 0 gets Dead and raises its on_zero action.
 /// Runs in FixedUpdate.

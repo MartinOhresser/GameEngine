@@ -178,3 +178,45 @@ TEST_CASE("reserve: a Reserve on the entity itself serves it, and a loop of owne
     CHECK(reserve::stock_of(app.world(), water, pilot) == app.world().get<reserve::Reserve>(ship));
     CHECK(reserve::stock_of(app.world(), water, ship) == app.world().get<reserve::Reserve>(ship));
 }
+
+TEST_CASE("reserve: a Ladder goes up a step when its stock is full, and keeps what is over") {
+    ge::app::App app = game();
+    const ge::ecs::Entity xp = stock(app, reserve::Reserve{water, 0.0F, 10.0F});
+    reserve::Ladder ladder;
+    ladder.kind = water;
+    ladder.add = 5.0F;
+    ladder.grow = 0.5F;
+    ladder.action = 0U;
+    ladder.wait = 3U;
+    const ge::ecs::Entity steps = app.world().spawn();
+    CHECK(app.world().insert(steps, ladder));
+    const auto climbed = [&] { return app.world().get<reserve::Ladder>(steps)->step; };
+    reserve::give(app.world(), water, 9.0F);
+    app.run_frames(2);
+    CHECK(climbed() == 0U);
+    reserve::give(app.world(), water, 4.0F); // 13: one step of 10, 3 left
+    app.run_frames(1);
+    CHECK(climbed() == 1U);
+    CHECK(near(app.world().get<reserve::Reserve>(xp)->amount, 3.0F));
+    CHECK(near(app.world().get<reserve::Reserve>(xp)->max, 20.0F)); // 10 × 1.5 + 5
+    app.run_frames(1);
+    CHECK(app.world().resource<ge::app::Actions>()->pressed("dry"));
+}
+
+TEST_CASE("reserve: a big gift climbs several steps, one at a time") {
+    ge::app::App app = game();
+    const ge::ecs::Entity xp = stock(app, reserve::Reserve{water, 0.0F, 10.0F});
+    reserve::Ladder ladder;
+    ladder.add = 0.0F;
+    ladder.wait = 3U;
+    const ge::ecs::Entity steps = app.world().spawn();
+    CHECK(app.world().insert(steps, ladder));
+    reserve::give(app.world(), water, 35.0F);
+    app.run_frames(1);
+    CHECK(app.world().get<reserve::Ladder>(steps)->step == 1U);
+    app.run_frames(2);
+    CHECK(app.world().get<reserve::Ladder>(steps)->step == 1U); // it waits for an answer
+    app.run_frames(20);
+    CHECK(app.world().get<reserve::Ladder>(steps)->step == 3U);
+    CHECK(near(app.world().get<reserve::Reserve>(xp)->amount, 5.0F));
+}

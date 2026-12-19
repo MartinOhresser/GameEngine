@@ -50,6 +50,21 @@
         { "name": "kind", "type": "u32", "default": 0, "ref": "resource" },
         { "name": "amount", "type": "f32", "default": 10 }
       ]
+    },
+    {
+      "name": "Ladder",
+      "description": "Steps climbed by filling a stock: each time the Reserve of kind (the one of this entity, see Reserve) is full, step goes up by one, action is raised (none: nothing) and the stock starts again from what was left over, towards a higher max: the next one is max × (1 + grow) + add. Experience and levels, a city that grows, a combo. What was given beyond the max is not lost: it counts for the next step. Two steps are at least wait ticks apart, so that the game can answer one (a choice to make, a pause) before the next. paid is what the steps already climbed took, and rest the ticks left to wait.",
+      "replicable": false,
+      "fields": [
+        { "name": "kind", "type": "u32", "default": 0, "ref": "resource" },
+        { "name": "step", "type": "u32", "default": 0 },
+        { "name": "add", "type": "f32", "default": 10 },
+        { "name": "grow", "type": "f32", "default": 0 },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "wait", "type": "u32", "default": 10 },
+        { "name": "paid", "type": "f64", "default": 0 },
+        { "name": "rest", "type": "u32", "default": 0 }
+      ]
     }
   ],
   "systems": [
@@ -59,6 +74,13 @@
       "stage": "FixedUpdate",
       "reads": ["Drain", "Gain", "transform2d.Disabled", "transform2d.Owner"],
       "writes": ["Reserve"]
+    },
+    {
+      "name": "climb",
+      "description": "Moves every Ladder whose stock is full to its next step.",
+      "stage": "FixedUpdate",
+      "writes": ["Ladder", "Reserve"],
+      "after": ["flow"]
     }
   ]
 }

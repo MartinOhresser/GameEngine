@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "follow2d",
   "version": "0.1.0",
-  "description": "Following: an entity glides after another one, at a distance, behind it or ahead of it, and may float around that place. Companions, pets, a crowd that trails a leader, a marker that hovers over what it points at.",
+  "description": "Following: an entity glides after another one, at a distance, behind it or ahead of it, and may float around that place; or it goes after it at a steady speed, or circles around it. Companions, pets, a crowd that trails a leader, a hunter, a guard that circles, moons, a marker that hovers over what it points at.",
   "depends": ["transform2d", "tag", "sprite2d"],
   "components": [
     {
@@ -39,6 +39,42 @@
         { "name": "away_reach", "type": "f32", "default": 0 },
         { "name": "away_level", "type": "bool", "default": false }
       ]
+    },
+    {
+      "name": "Chase",
+      "description": "Goes straight to the entity that answers to target (a tag.Tag; the oldest when several do) at a steady speed (units a second), whatever the distance: a hunter, a homing creature, a cart on its way back. It writes the entity's transform2d.Velocity. With accel above 0 the velocity turns into the one it wants by at most accel units a second, each second, so that a blow or a wind that changed it wears off instead of being forgotten at once. Within stop units of the target it stands still (an archer that keeps its distance); with reach above 0 it only goes while the target is within reach units. sway (degrees) makes it stray to each side of its way, to and fro every sway_period seconds, each entity in its own time, so that a crowd does not march in line. With rush_every above 0 it also charges: every rush_every seconds it stands for rush_pause seconds, then goes in the direction its target had at the end of that pause, at rush_speed, for rush_time seconds. It stands still while the target is missing. The module keeps clock (the seconds into the turn between two charges), rushing (it charges now) and dir_x and dir_y, the way it goes (a length of 1). A transform2d.Disabled entity does not chase.",
+      "replicable": true,
+      "fields": [
+        { "name": "target", "type": "u32", "default": 0, "ref": "tag" },
+        { "name": "speed", "type": "f32", "default": 60 },
+        { "name": "accel", "type": "f32", "default": 0 },
+        { "name": "stop", "type": "f32", "default": 0 },
+        { "name": "reach", "type": "f32", "default": 0 },
+        { "name": "sway", "type": "f32", "default": 0 },
+        { "name": "sway_period", "type": "f32", "default": 2 },
+        { "name": "rush_every", "type": "f32", "default": 0 },
+        { "name": "rush_pause", "type": "f32", "default": 0.5 },
+        { "name": "rush_time", "type": "f32", "default": 0.5 },
+        { "name": "rush_speed", "type": "f32", "default": 300 },
+        { "name": "clock", "type": "f32", "default": 0 },
+        { "name": "rushing", "type": "bool", "default": false },
+        { "name": "dir_x", "type": "f32", "default": 1 },
+        { "name": "dir_y", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Orbit",
+      "description": "Circles around the entity that answers to target (a tag.Tag), or with owner around the entity of its transform2d.Owner: its Position is radius units from it, going round speed degrees a second (clockwise; a negative speed goes the other way). Several entities share a ring: rank is the place of this one among count (0 the first), and they are spread evenly, whatever the count. One whose rank is count or more has no place on the ring: it is transform2d.Disabled and transform2d.Hidden until count grows (moons, shields or guards gained one after the other: change count on all of them). angle (degrees, 0 to the right, 90 down) is where the ring is turned now; give every entity of a ring the same speed and angle. It stays where it is while its target is missing.",
+      "replicable": true,
+      "fields": [
+        { "name": "target", "type": "u32", "default": 0, "ref": "tag" },
+        { "name": "owner", "type": "bool", "default": false },
+        { "name": "radius", "type": "f32", "default": 60 },
+        { "name": "speed", "type": "f32", "default": 90 },
+        { "name": "angle", "type": "f32", "default": 0 },
+        { "name": "rank", "type": "u32", "default": 0 },
+        { "name": "count", "type": "u32", "default": 1 }
+      ]
     }
   ],
   "systems": [
@@ -49,6 +85,22 @@
       "reads": ["tag.Tag", "transform2d.Owner", "transform2d.Velocity", "transform2d.Rotation", "transform2d.Scale", "sprite2d.Sprite"],
       "writes": ["Follow", "transform2d.Position"],
       "after": ["transform2d.integrate", "sprite2d.animate"]
+    },
+    {
+      "name": "chase",
+      "description": "Gives every Chase entity the velocity that takes it to its target, or makes it charge.",
+      "stage": "FixedUpdate",
+      "reads": ["tag.Tag", "transform2d.Position"],
+      "writes": ["Chase", "transform2d.Velocity"],
+      "before": ["transform2d.integrate"]
+    },
+    {
+      "name": "orbit",
+      "description": "Puts every Orbit entity at its place around its target, after the targets have moved, and switches off those without a place.",
+      "stage": "FixedUpdate",
+      "reads": ["tag.Tag", "transform2d.Owner"],
+      "writes": ["Orbit", "transform2d.Position", "transform2d.Disabled", "transform2d.Hidden"],
+      "after": ["transform2d.integrate", "follow"]
     }
   ]
 }

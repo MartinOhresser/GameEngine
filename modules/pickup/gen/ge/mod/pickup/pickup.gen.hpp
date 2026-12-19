@@ -11,31 +11,41 @@
 
 namespace ge::mod::pickup {
 
-/// Collects the Pickups it touches; count is how many it has collected so far.
+/// Collects the Pickups it touches; count is how many it has collected so far. With pull_radius above 0, a Pickup that comes within that many units is drawn to the collector and flies to it at pull_speed units a second until it is taken (a magnet). pull_all draws every Pickup there is, once (the module puts it back to false).
 struct Collector {
     float radius = 16.0F;
     std::uint32_t count = 0U;
+    float pull_radius = 0.0F;
+    float pull_speed = 400.0F;
+    bool pull_all = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(radius);
         hasher.add(count);
+        hasher.add(pull_radius);
+        hasher.add(pull_speed);
+        hasher.add(pull_all);
     }
 
     [[nodiscard]] friend bool operator==(const Collector&, const Collector&) = default;
 };
 
-/// Can be collected: value goes to the Reserve of kind of the Collector that takes it (its own, or the one of what it belongs to: see reserve.Reserve; two players, two scores) (nothing when the game keeps none of that kind: the Pickup only disappears). Touching means the distance between the two Positions is at most the sum of both radii. With rate above 0, it is taken little by little: rate a second while it is touched, its value going down (a cloud drained, a fountain that refills a flask), until nothing is left; then it is counted and disappears.
+/// Can be collected: value goes to the Reserve of kind of the Collector that takes it (its own, or the one of what it belongs to: see reserve.Reserve; two players, two scores) (nothing when the game keeps none of that kind: the Pickup only disappears). Touching means the distance between the two Positions is at most the sum of both radii. With rate above 0, it is taken little by little: rate a second while it is touched, its value going down (a cloud drained, a fountain that refills a flask), until nothing is left; then it is counted and disappears. When it is taken, action is raised (none: nothing): a remedy, a bomb, a key that opens something. pulled is the link of the Collector that draws it to itself (0: none).
 struct Pickup {
     std::uint32_t kind = 0U;
     float value = 1.0F;
     float radius = 8.0F;
     float rate = 0.0F;
+    std::uint32_t action = 4294967295U;
+    std::uint64_t pulled = 0ULL;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(kind);
         hasher.add(value);
         hasher.add(radius);
         hasher.add(rate);
+        hasher.add(action);
+        hasher.add(pulled);
     }
 
     [[nodiscard]] friend bool operator==(const Pickup&, const Pickup&) = default;

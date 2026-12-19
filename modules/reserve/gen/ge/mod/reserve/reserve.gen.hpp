@@ -81,9 +81,38 @@ struct Yield {
     [[nodiscard]] friend bool operator==(const Yield&, const Yield&) = default;
 };
 
+/// Steps climbed by filling a stock: each time the Reserve of kind (the one of this entity, see Reserve) is full, step goes up by one, action is raised (none: nothing) and the stock starts again from what was left over, towards a higher max: the next one is max × (1 + grow) + add. Experience and levels, a city that grows, a combo. What was given beyond the max is not lost: it counts for the next step. Two steps are at least wait ticks apart, so that the game can answer one (a choice to make, a pause) before the next. paid is what the steps already climbed took, and rest the ticks left to wait.
+struct Ladder {
+    std::uint32_t kind = 0U;
+    std::uint32_t step = 0U;
+    float add = 10.0F;
+    float grow = 0.0F;
+    std::uint32_t action = 4294967295U;
+    std::uint32_t wait = 10U;
+    double paid = 0.0;
+    std::uint32_t rest = 0U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(kind);
+        hasher.add(step);
+        hasher.add(add);
+        hasher.add(grow);
+        hasher.add(action);
+        hasher.add(wait);
+        hasher.add(paid);
+        hasher.add(rest);
+    }
+
+    [[nodiscard]] friend bool operator==(const Ladder&, const Ladder&) = default;
+};
+
 /// Gives what every Gain brings, takes what every Reserve and Drain uses, keeps each amount between its floor and its max, updates fill, and presses the empty_action of a Reserve that has just run out.
 /// Runs in FixedUpdate.
 void flow(::ge::ecs::World& world);
+
+/// Moves every Ladder whose stock is full to its next step.
+/// Runs in FixedUpdate.
+void climb(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

@@ -11,7 +11,7 @@
 
 namespace ge::mod::autofire {
 
-/// Every cooldown ticks, if some entity with a Health and a Collider on one of target_layer (a set of names or bits of the game's layer list, all by default) is within range units of this entity's Position, creates prefab there with a Velocity of projectile_speed units per second towards the chosen target, and raises action (none: nothing; for a sound). targeting chooses among the entities in range: 0 the closest, 1 the first (the one with the biggest PathFollower progress), 2 the last (the smallest), 3 the strongest (the most health left), 4 the weakest. Dead and Disabled entities are never chosen. wait is the cooldown left. A Disabled shooter does nothing.
+/// Every cooldown ticks, if some entity with a Health and a Collider on one of target_layer (a set of names or bits of the game's layer list, all by default) is within range units of this entity's Position, creates prefab there with a Velocity of projectile_speed units per second towards the chosen target, and raises action (none: nothing; for a sound). targeting chooses among the entities in range: 0 the closest, 1 the first (the one with the biggest PathFollower progress), 2 the last (the smallest), 3 the strongest (the most health left), 4 the weakest, 5 one at random. Dead and Disabled entities are never chosen. wait is the cooldown left. A Disabled shooter does nothing. aim says where it fires: 0 at the target, 1 the way the entity goes (its Velocity, the last one while it stands still), 2 anywhere at random, 3 along angle, which turns by turn degrees after each shot (a lighthouse, a sprinkler). With a range of 0 it needs no target and fires every cooldown ticks (aim 1, 2 or 3). Each shot makes count things, fanned out spread degrees apart around the aim (360 / count makes a full ring). burst shots follow each other burst_ticks ticks apart before the cooldown starts. With place, each thing is created on a target instead of at the shooter (a strike, a trap under someone's feet), count of them on different targets. With owned, what is made belongs to the shooter (transform2d.Owner). The module keeps angle (the way of the last shot, in degrees, 0 to the right, 90 down), left (the shots left in the burst) and shots (the shots fired).
 struct AutoFire {
     float range = 150.0F;
     std::uint32_t cooldown = 30U;
@@ -21,6 +21,17 @@ struct AutoFire {
     std::uint32_t targeting = 0U;
     std::uint32_t target_layer = 4294967295U;
     std::uint32_t action = 4294967295U;
+    std::uint32_t aim = 0U;
+    float turn = 0.0F;
+    std::uint32_t count = 1U;
+    float spread = 10.0F;
+    std::uint32_t burst = 1U;
+    std::uint32_t burst_ticks = 6U;
+    bool place = false;
+    bool owned = false;
+    float angle = 0.0F;
+    std::uint32_t left = 0U;
+    std::uint32_t shots = 0U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(range);
@@ -31,9 +42,33 @@ struct AutoFire {
         hasher.add(targeting);
         hasher.add(target_layer);
         hasher.add(action);
+        hasher.add(aim);
+        hasher.add(turn);
+        hasher.add(count);
+        hasher.add(spread);
+        hasher.add(burst);
+        hasher.add(burst_ticks);
+        hasher.add(place);
+        hasher.add(owned);
+        hasher.add(angle);
+        hasher.add(left);
+        hasher.add(shots);
     }
 
     [[nodiscard]] friend bool operator==(const AutoFire&, const AutoFire&) = default;
+};
+
+/// Sets a number of what a shooter makes: the number field ("module.Component.field") of each thing created by the AutoFire of this entity, or of the one it belongs to (transform2d.Owner), is value instead of what its prefab says. One entity for each number: the damage of a gun that gets better, the size of its shots, how long they last. The same prefab then serves every level of a weapon.
+struct Give {
+    std::uint32_t field = 4294967295U;
+    float value = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(field);
+        hasher.add(value);
+    }
+
+    [[nodiscard]] friend bool operator==(const Give&, const Give&) = default;
 };
 
 /// Lets every AutoFire entity whose cooldown is over choose a target in range and fire at it.

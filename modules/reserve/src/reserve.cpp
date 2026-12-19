@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdint>
 #include <optional>
+#include <vector>
 
 namespace ge::mod::reserve {
 
@@ -68,6 +69,42 @@ void flow(ecs::World& world) {
             press(world, stock.empty_action);
         }
     });
+}
+
+void climb(ecs::World& world) {
+    // (stock_of goes through the Reserves: the Ladders are listed first.)
+    std::vector<ecs::Entity> ladders;
+    world.each<const Ladder>(
+        [&ladders](ecs::Entity entity, const Ladder&) { ladders.push_back(entity); });
+    for (const ecs::Entity entity : ladders) {
+        Ladder& ladder = *world.get<Ladder>(entity);
+        Reserve* stock = stock_of(world, ladder.kind, entity);
+        if (stock == nullptr || stock->max <= 0.0F) {
+            continue;
+        }
+        const auto gained = static_cast<double>(stock->gained);
+        const bool filled = stock->amount >= stock->max;
+        if (!filled) {
+            ladder.paid = gained - static_cast<double>(stock->amount);
+        }
+        if (ladder.rest > 0U) {
+            --ladder.rest;
+            continue;
+        }
+        if (!filled) {
+            continue;
+        }
+        // What was given past the max is in `gained`: it counts for the steps that follow.
+        const auto full = static_cast<double>(stock->max);
+        const double over = std::max(gained - ladder.paid - full, 0.0);
+        ladder.paid += full;
+        stock->max = std::max(stock->max * (1.0F + ladder.grow) + ladder.add, 1e-3F);
+        stock->amount = std::min(static_cast<float>(over), stock->max);
+        stock->fill = stock->amount / stock->max;
+        ++ladder.step;
+        ladder.rest = ladder.wait;
+        press(world, ladder.action);
+    }
 }
 
 } // namespace ge::mod::reserve
