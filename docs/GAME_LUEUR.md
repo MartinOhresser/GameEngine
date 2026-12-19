@@ -12,7 +12,55 @@ Gauche et droite (ou A et D) : marcher. Espace, Haut ou W : sauter, plus haut si
 
 Le jeu s'ouvre sur la forêt avec des bandes noires de cinéma : le héros ne bouge pas encore, et l'esprit descend des arbres jusqu'à lui. Les bandes s'effacent, et la partie commence. À la sortie du sous-bois, la forêt s'ouvre sur le soleil bas : le héros marche seul vers la lumière, les bandes reviennent, l'image s'éteint, et le jeu recommence à l'ouverture.
 
-## Les niveaux
+## L'aventure : quatre chapitres
+
+Une lueur est tombée du ciel. Un enfant la recueille au crépuscule, et tous deux traversent une longue nuit pour la ramener là-haut. Derrière eux avance **la Nuit**, une masse noire aux yeux pâles que la lumière attire. Le jeu ne raconte rien avec des mots : un nom de chapitre qui s'efface, et des images.
+
+La lueur **n'est pas une arme**. C'est une compagne qui apprend, un chapitre après l'autre, une nouvelle façon d'aider. Chaque pouvoir est donné au milieu d'un niveau calme, enseigné dans la minute qui suit, puis mêlé aux précédents.
+
+| Chapitre | Palette et lumière | Ce qu'on y apprend | Moment marquant |
+| --- | --- | --- | --- |
+| **I. La forêt** | Bleu nuit, brume gris-vert, soleil bas orange | **L'éclat** : la lueur brille tant qu'on tient la touche. Les corolles s'ouvrent et portent l'enfant ; les ombres se dissipent. Il marche plus lentement tant qu'elle brille. | **La poursuite** : la Nuit se lève et avale la forêt derrière l'enfant. |
+| **II. Le marais** | Vert profond et lune voilée, eau noire qui luit | **L'élan** : la lueur soulève l'enfant, un second saut en l'air. | **La crue** : l'eau monte dans une gorge où dort un vieux moulin ; il faut grimper plus vite qu'elle. |
+| **III. Les ruines** | Violet froid, rais d'or tombés des voûtes | **La halte** : la lueur se pose et reste briller là où on la laisse. Les cristaux éclairés ouvrent les portes et lèvent les dalles. | **La traversée sans elle** : séparé de la lueur, l'enfant avance dans le noir, d'une luciole à l'autre. |
+| **IV. La montagne** | Gris perle, neige, puis le rose de l'aube | **Le voile** : tenir le saut en retombant fait planer, la lueur déployée au-dessus de lui ; le vent porte. | **La tempête** : monter de courant en courant, la Nuit sous les pieds. |
+
+### Les niveaux
+
+| Niveau | Lieu | Ce qui s'y joue |
+| --- | --- | --- |
+| I.1 `forest` | L'orée | Marcher, sauter, pousser une caisse. Précédé de l'ouverture (`prologue`). |
+| I.2 `hollow` | Le sous-bois | Les cosses qui montent et descendent ; la caisse qui comble une fosse ; la lueur apprend l'éclat. |
+| I.3 `brambles` | Les ronces | Ponts de corolles qui ne restent ouverts qu'un moment ; premières ombres. |
+| I.4 `nightfall` | La nuit qui marche | La poursuite. |
+| II.1 `still_water` | Les eaux dormantes | L'eau noire ; nénuphars qui s'enfoncent sous le poids ; troncs à la dérive. |
+| II.2 `reeds` | Les roseaux | La lueur apprend l'élan ; champignons qui renvoient en l'air. |
+| II.3 `wisps` | Les feux follets | Éclat et élan ensemble : corolles au-dessus de l'eau, ombres sur les îlots. |
+| II.4 `flood` | La crue | La montée des eaux, à la verticale. |
+| III.1 `threshold` | Le seuil | Dalles à peser avec une caisse ; pierres qui tombent et remontent. |
+| III.2 `watchers` | Les veilleurs | La lueur apprend la halte ; portes tenues ouvertes par un cristal éclairé. |
+| III.3 `nave` | La nef | Les énigmes du chapitre : laisser la lueur au bon endroit, au bon moment. |
+| III.4 `without_her` | Sans elle | Le noir, seul. |
+| III.5 `well` | Le puits | Dalles qui montent, remontée vers le jour. |
+| IV.1 `spur` | L'éperon | Corniches qui cèdent ; rafales. |
+| IV.2 `drafts` | Les courants | La lueur apprend le voile ; colonnes de vent. |
+| IV.3 `crest` | La crête | Les quatre pouvoirs ensemble. |
+| IV.4 `storm` | La tempête | La Nuit monte. |
+| IV.5 `summit` | Le sommet | Les derniers pas, puis l'adieu (`ending`) et le retour (`homeward`). |
+
+### La fin répond à l'ouverture
+
+Au début, la lueur **descend** des arbres jusqu'à l'enfant immobile, sous les bandes noires. À la fin, au sommet, les bandes reviennent, l'enfant s'arrête, et la lueur **remonte** au ciel ; l'aube se lève, et la Nuit se défait. Puis le premier plan du jeu revient, la même orée cette fois en plein jour : l'enfant rentre chez lui, seul, et un point de lumière lui répond entre les arbres.
+
+### Les secrets
+
+Chaque niveau cache des **éclats perdus**, de petites lumières hors du chemin. Les trouver ne donne aucun avantage. Chacun devient une étoile dans le ciel de l'adieu.
+
+### Mourir, reprendre
+
+Une seule touche des ronces, d'une ombre ou de l'eau suffit. L'écran s'assombrit, et l'enfant reprend à la dernière **fleur-lanterne** allumée, jamais à plus d'une minute de là. Tout ce qui bouge (caisses, ombres, eau, Nuit) reprend la place qu'il avait quand la fleur s'est allumée.
+
+## Les deux premiers niveaux (état actuel)
 
 | Niveau | Ce qu'il faut faire |
 | --- | --- |
