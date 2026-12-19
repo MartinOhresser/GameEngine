@@ -289,7 +289,7 @@ constexpr std::array<::ge::app::FieldInfo, 2> component_3_fields{{{"kind", "u32"
 
 constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Reserve", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Drain", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Gain", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Yield", true, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
 
-constexpr std::array<std::string_view, 3> system_0_reads{"reserve.Drain", "reserve.Gain", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 4> system_0_reads{"reserve.Drain", "reserve.Gain", "transform2d.Disabled", "transform2d.Owner"};
 constexpr std::array<std::string_view, 1> system_0_writes{"reserve.Reserve"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"reserve.flow", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 

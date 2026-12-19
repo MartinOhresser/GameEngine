@@ -76,7 +76,7 @@ void collect(ecs::World& world) {
             continue;
         }
         const Taken taken = take(world, pickup, step);
-        reserve::give(world, pickup.kind, taken.given);
+        reserve::give(world, pickup.kind, taken.given, pickup.by);
         if (taken.emptied) {
             world.get<Collector>(pickup.by)->count += 1U;
             commands->despawn(pickup.entity);

@@ -122,3 +122,58 @@ TEST_CASE("reserve: a Drain follows a number, a Gain counts what was gathered") 
     app.run_frames(10);
     CHECK(app.world().get<reserve::Reserve>(tank)->amount == before);
 }
+
+namespace {
+
+/// A Reserve on an entity of its own that belongs to owner (a character's mana, its strength).
+ge::ecs::Entity owned_stock(ge::app::App& app, ge::ecs::Entity owner, const reserve::Reserve& made) {
+    const ge::ecs::Entity entity = stock(app, made);
+    CHECK(app.world().insert(entity, transform2d::Owner{owner.to_link()}));
+    return entity;
+}
+
+} // namespace
+
+TEST_CASE("reserve: each character spends and gathers its own stock, the others share the oldest") {
+    ge::app::App app = game();
+    const ge::ecs::Entity shared = stock(app, reserve::Reserve{water, 50.0F, 100.0F});
+    const ge::ecs::Entity first = app.world().spawn();
+    const ge::ecs::Entity second = app.world().spawn();
+    const ge::ecs::Entity first_water =
+        owned_stock(app, first, reserve::Reserve{water, 30.0F, 100.0F});
+    const ge::ecs::Entity first_stone = owned_stock(app, first, reserve::Reserve{stone, 0.0F, 100.0F});
+    const ge::ecs::Entity second_water = stock(app, reserve::Reserve{water, 20.0F, 100.0F});
+    CHECK(app.world().insert(second_water, transform2d::Owner{second.to_link()}));
+    // A tool of the first character (owned by it) spends from the first character's water.
+    const ge::ecs::Entity tool = app.world().spawn();
+    CHECK(app.world().insert(tool, transform2d::Owner{first.to_link()}));
+    CHECK(reserve::spend(app.world(), water, 10.0F, tool));
+    CHECK(near(app.world().get<reserve::Reserve>(first_water)->amount, 20.0F));
+    CHECK(!reserve::spend(app.world(), water, 21.0F, second)); // the second has only 20
+    CHECK(near(reserve::give(app.world(), stone, 4.0F, first), 4.0F));
+    CHECK(near(app.world().get<reserve::Reserve>(first_stone)->amount, 4.0F));
+    // The second keeps no stone: what it gathers goes to the oldest stone, the first's.
+    CHECK(reserve::stock_of(app.world(), stone, second) ==
+          app.world().get<reserve::Reserve>(first_stone));
+    // Nobody: the oldest of the kind. And the same for an entity that belongs to no one.
+    CHECK(reserve::spend(app.world(), water, 5.0F));
+    CHECK(reserve::spend(app.world(), water, 5.0F, app.world().spawn()));
+    CHECK(near(app.world().get<reserve::Reserve>(shared)->amount, 40.0F));
+    // A Drain on the second character takes from its own water.
+    CHECK(app.world().insert(second, reserve::Drain{water, 60.0F}));
+    app.run_frames(10);
+    CHECK(near(app.world().get<reserve::Reserve>(second_water)->amount, 10.0F));
+    CHECK(near(app.world().get<reserve::Reserve>(shared)->amount, 40.0F));
+}
+
+TEST_CASE("reserve: a Reserve on the entity itself serves it, and a loop of owners ends") {
+    ge::app::App app = game();
+    stock(app, reserve::Reserve{water, 50.0F, 100.0F});
+    const ge::ecs::Entity ship = stock(app, reserve::Reserve{water, 10.0F, 100.0F});
+    const ge::ecs::Entity pilot = app.world().spawn();
+    CHECK(app.world().insert(pilot, transform2d::Owner{ship.to_link()}));
+    CHECK(app.world().insert(ship, transform2d::Owner{pilot.to_link()})); // a loop
+    CHECK(reserve::stock_of(app.world(), water, pilot) ==
+          app.world().get<reserve::Reserve>(ship));
+    CHECK(reserve::stock_of(app.world(), water, ship) == app.world().get<reserve::Reserve>(ship));
+}

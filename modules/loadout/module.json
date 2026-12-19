@@ -3,12 +3,12 @@
   "schema_version": 1,
   "name": "loadout",
   "version": "0.1.0",
-  "description": "What a character holds and uses: slots (two hands, a weapon bar, a spell book) that each hold one item of the game's \"ability\" list, changed one after the other or chosen on a ui.Wheel, used with a button each, alone or together for a combined effect, at a cost in reserves. The effects themselves are entities of their own (a fire, a shield, a hook) that this module switches on and off with transform2d.Disabled, so any module can be an effect.",
+  "description": "What a character holds and uses: slots (two hands, a weapon bar, a spell book) that each hold one item of the game's \"ability\" list, changed one after the other or chosen on a ui.Wheel, used with a button each, alone or two together for a combined effect, at a cost in reserves. Each character, vehicle or player may have its own: a Kit and what belongs to it (transform2d.Owner). The effects themselves are entities of their own (a fire, a shield, a hook) that this module switches on and off with transform2d.Disabled, so any module can be an effect.",
   "depends": ["transform2d", "reserve", "ui"],
   "components": [
     {
       "name": "Kit",
-      "description": "The rules of the slots (the oldest Kit is used). unlocked is the set of abilities that work; offered, the abilities that may be held without working (shown, not yet earned). Holding the action change (none: the action named change) and pressing a slot's trigger gives that slot the next ability, in the order of the list. With a ui.Wheel on the same entity, the abilities are laid around the wheel (the first at the top, clockwise), and a slot's trigger pressed while it is open gives the slot the one chosen; a trigger that changed an ability keeps the wheel from opening during that hold. An ability given to a slot that another slot holds is swapped: the other slot gets the first one's. Both triggers of the two first slots pressed within together seconds of each other use them together (see Combo); a slot used alone waits that long first when a Combo could join it to the other one. The module keeps held (the set of abilities in the slots: a rule can watch that two of them are held, whichever slots hold them). With late, a slot used alone never waits: the other trigger pressed while it is held joins them at once (its own use ends, the Combo begins), however late it comes.",
+      "description": "The rules of the slots of one character (a player, a vehicle, an enemy). The Slots, Shortcuts and Abilities that belong to it are the ones on its entity or on an entity that belongs to it (transform2d.Owner), or that belong to its owner, and so on up the line of owners; those that belong to no Kit go to the oldest one (one Kit: everything is its own). unlocked is the set of abilities that work; offered, the abilities that may be held without working (shown, not yet earned). Holding the action change (none: the action named change) and pressing a slot's trigger gives that slot the next ability, in the order of the list. With a ui.Wheel on the same entity, the abilities are laid around the wheel (the first at the top, clockwise), and a slot's trigger pressed while it is open gives the slot the one chosen; a trigger that changed an ability keeps the wheel from opening during that hold. An ability given to a slot that another slot holds is swapped: the other slot gets the first one's. The triggers of two slots pressed within together seconds of each other use them together when their abilities make a Combo; a slot used alone waits that long first when a Combo could join it to another one. The module keeps held (the set of abilities in the slots: a rule can watch that two of them are held, whichever slots hold them). With late, a slot used alone never waits: another trigger pressed while it is held joins them at once (its own use ends, the Combo begins), however late it comes.",
       "replicable": true,
       "fields": [
         { "name": "unlocked", "type": "u32", "default": 0, "ref_set": "ability" },
@@ -21,7 +21,7 @@
     },
     {
       "name": "Slot",
-      "description": "A slot (a hand, a place on a weapon bar): item is the ability it holds (none: empty), used while the action trigger is held. order orders the slots (the first two are the ones a Combo joins). The module keeps acting (the slot is being used, alone or with the other one), joined (it is used together with the other one), since (seconds since its trigger was pressed) and waiting (it has been used for something else, a change of ability or a joined use that ended: it does nothing until its trigger is let go). barred lists the abilities the slot never holds (a left hand that never takes the shield): a change skips them, the wheel cannot give them to it, and a swap that would give one to it gives it the next one it may hold instead.",
+      "description": "A slot (a hand, a place on a weapon bar): item is the ability it holds (none: empty), used while the action trigger is held. order orders the slots of its Kit. mate is the order of the slot whose ability Ability.with reports for this one (none: for the two first slots, each other). The module keeps acting (the slot is being used, alone or with another one), joined (it is used together with another one, partner: a link to it), since (seconds since its trigger was pressed) and waiting (it has been used for something else, a change of ability or a joined use that ended: it does nothing until its trigger is let go). barred lists the abilities the slot never holds (a left hand that never takes the shield): a change skips them, the wheel cannot give them to it, and a swap that would give one to it gives it the next one it may hold instead.",
       "replicable": true,
       "fields": [
         { "name": "order", "type": "u32", "default": 0 },
@@ -31,12 +31,14 @@
         { "name": "joined", "type": "bool", "default": false },
         { "name": "since", "type": "f32", "default": 0 },
         { "name": "waiting", "type": "bool", "default": false },
-        { "name": "barred", "type": "u32", "default": 0, "ref_set": "ability" }
+        { "name": "barred", "type": "u32", "default": 0, "ref_set": "ability" },
+        { "name": "mate", "type": "u32", "default": 4294967295 },
+        { "name": "partner", "type": "u64", "default": 0 }
       ]
     },
     {
       "name": "Combo",
-      "description": "Two abilities used together, a and b (in either of the two first slots), make the ability result instead: fire and wind make a storm. Without by_triggers, only a Shortcut makes it: pressing both buttons then uses each slot on its own. It is made when both a and b are unlocked (Kit.unlocked), or when result is unlocked itself: the combination alone may then be used, not its parts.",
+      "description": "Two abilities used together, a and b (in any two slots of a Kit), make the ability result instead: fire and wind make a storm. Without by_triggers, only a Shortcut makes it: pressing both buttons then uses each slot on its own. It is made when both a and b are unlocked (Kit.unlocked), or when result is unlocked itself: the combination alone may then be used, not its parts.",
       "replicable": true,
       "fields": [
         { "name": "a", "type": "u32", "default": 0, "ref": "ability" },
@@ -47,7 +49,7 @@
     },
     {
       "name": "Shortcut",
-      "description": "While the action is held, the two first slots hold first and second and are used together (the Combo they make, at once, with no trigger), whatever they held before; when it is let go, they get back what they held, and wait for their triggers to be let go. A key that combines two abilities that must otherwise be chosen by hand. The module keeps engaged and what the slots held before (held_first, held_second).",
+      "description": "While the action is held, two slots of its Kit (first_slot and second_slot: their places among its slots by order, 0 the first) hold first and second and are used together (the Combo they make, at once, with no trigger), whatever they held before; when it is let go, they get back what they held, and wait for their triggers to be let go. A key that combines two abilities that must otherwise be chosen by hand. The module keeps engaged and what the slots held before (held_first, held_second).",
       "replicable": true,
       "fields": [
         { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
@@ -55,12 +57,14 @@
         { "name": "second", "type": "u32", "default": 0, "ref": "ability" },
         { "name": "engaged", "type": "bool", "default": false },
         { "name": "held_first", "type": "u32", "default": 4294967295, "ref": "ability" },
-        { "name": "held_second", "type": "u32", "default": 4294967295, "ref": "ability" }
+        { "name": "held_second", "type": "u32", "default": 4294967295, "ref": "ability" },
+        { "name": "first_slot", "type": "u32", "default": 0 },
+        { "name": "second_slot", "type": "u32", "default": 1 }
       ]
     },
     {
       "name": "Ability",
-      "description": "The entity is the effect of item (an ability): it works (it has no transform2d.Disabled) while an unlocked slot uses that ability alone, or while two slots make it together, and as long as its costs are paid: per_use of the reserve kind (none: free) when it starts, per_second of it while it works. A use that cannot be paid does not start (refused counts them); one that runs out stops; either way it does not try again until its slot is let go (stopped says so). The module keeps active, uses (the uses started) and time (seconds since the current use started: an effect that grows while it is held), and with: the item the other of the two first slots holds while one of them holds item (none when neither does): an ability that acts on what the other slot holds, a sense tuned by the other slot (it seeks what matches). With toggle, a press of its slot switches it on and the next one switches it off (a sense, a lamp): it works while latched, between them, as long as a slot holds it; asked is whether a slot used it on the last tick. With hide, the entity is also hidden (transform2d.Hidden) while it does not work: an effect seen only while it is used (a glow, a dial, a shield).",
+      "description": "The entity is the effect of item (an ability): it works (it has no transform2d.Disabled) while an unlocked slot uses that ability alone, or while two slots make it together, and as long as its costs are paid: per_use of the reserve kind (none: free; the reserve.Reserve that serves this entity: its own, or its owner's) when it starts, per_second of it while it works. A use that cannot be paid does not start (refused counts them); one that runs out stops; either way it does not try again until its slot is let go (stopped says so). The module keeps active, uses (the uses started) and time (seconds since the current use started: an effect that grows while it is held), and with: the item the mate of the slot that holds item holds (the slot it is joined with, else its Slot.mate, else the other of the two first slots; none when there is none): an ability that acts on what the other slot holds, a sense tuned by the other slot (it seeks what matches). With toggle, a press of its slot switches it on and the next one switches it off (a sense, a lamp): it works while latched, between them, as long as a slot holds it; asked is whether a slot used it on the last tick. With hide, the entity is also hidden (transform2d.Hidden) while it does not work: an effect seen only while it is used (a glow, a dial, a shield).",
       "replicable": true,
       "fields": [
         { "name": "item", "type": "u32", "default": 0, "ref": "ability" },
@@ -85,7 +89,7 @@
       "name": "select",
       "description": "Reads the triggers and the change action: changes the abilities of the slots, joins the slots, then switches every Ability on or off and pays for it.",
       "stage": "FixedUpdate",
-      "reads": ["Kit", "Combo", "reserve.Reserve", "Shortcut", "ui.Wheel"],
+      "reads": ["Kit", "Combo", "reserve.Reserve", "Shortcut", "ui.Wheel", "transform2d.Owner"],
       "writes": ["Kit", "Slot", "Ability", "transform2d.Disabled", "transform2d.Hidden", "reserve.Reserve", "Shortcut", "ui.Wheel"],
       "before": ["transform2d.integrate", "ui.wheel"]
     }

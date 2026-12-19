@@ -39,10 +39,10 @@ struct Output {
     }
 };
 
-/// The money of a placer: the Reserve of its kind (null when the game keeps none: then all is
-/// free).
-reserve::Reserve* money(ecs::World& world, const Placer& placer) {
-    return reserve::stock_of(world, placer.kind);
+/// The money of a placer: the Reserve of its kind that serves its entity (see reserve::stock_of;
+/// null when the game keeps none: then all is free).
+reserve::Reserve* money(ecs::World& world, const Placer& placer, ecs::Entity self) {
+    return reserve::stock_of(world, placer.kind, self);
 }
 
 /// Whether the money holds price; takes it if it does.
@@ -90,7 +90,7 @@ ecs::Entity occupant(ecs::World& world, const grid2d::Layout& layout, std::int32
     return grid2d::occupancy(world, layout)[layout.index(col, row)];
 }
 
-void click(ecs::World& world, Placer& placer, const grid2d::Layout& layout,
+void click(ecs::World& world, ecs::Entity self, Placer& placer, const grid2d::Layout& layout,
            const grid2d::GridCursor& cursor, const Output& out) {
     const ecs::Entity there = occupant(world, layout, cursor.col, cursor.row);
     if (can_be_selected(world, there)) {
@@ -99,7 +99,7 @@ void click(ecs::World& world, Placer& placer, const grid2d::Layout& layout,
     }
     auto* requests = world.resource<app::SpawnRequests>();
     if (there.is_null() && placer.prefab != no_prefab && requests != nullptr) {
-        if (!pay(money(world, placer), placer.price)) {
+        if (!pay(money(world, placer, self), placer.price)) {
             out.raise(placer.refused_action);
         } else {
             requests->spawn(placer.prefab, layout.x_of(cursor.col), layout.y_of(cursor.row));
@@ -110,8 +110,8 @@ void click(ecs::World& world, Placer& placer, const grid2d::Layout& layout,
 }
 
 /// Replaces the selected entity by its next version, or sells it.
-void change(ecs::World& world, Placer& placer, const grid2d::Layout& layout, bool upgrade,
-            const Output& out) {
+void change(ecs::World& world, ecs::Entity self, Placer& placer, const grid2d::Layout& layout,
+            bool upgrade, const Output& out) {
     const ecs::Entity chosen = ecs::Entity::from_link(placer.selected);
     auto* at = world.get<grid2d::GridPos>(chosen);
     if (!world.is_alive(chosen) || at == nullptr) {
@@ -126,7 +126,7 @@ void change(ecs::World& world, Placer& placer, const grid2d::Layout& layout, boo
         if (next == nullptr || requests == nullptr) {
             return;
         }
-        if (!pay(money(world, placer), next->price)) {
+        if (!pay(money(world, placer, self), next->price)) {
             out.raise(placer.refused_action);
             return;
         }
@@ -135,7 +135,7 @@ void change(ecs::World& world, Placer& placer, const grid2d::Layout& layout, boo
         placer.reselect_row = row;
         placer.reselect_in = reselect_ticks;
     } else if (const auto* sale = world.get<Sellable>(chosen)) {
-        reserve::give(world, placer.kind, static_cast<float>(sale->refund));
+        reserve::give(world, placer.kind, static_cast<float>(sale->refund), self);
     } else {
         return;
     }
@@ -192,13 +192,13 @@ void handle(ecs::World& world, ecs::Entity entity, const Output& out) {
         let_go(*placer, out); // sold, or destroyed by something else
     }
     if (out.pressed(placer->upgrade_action)) {
-        change(world, *placer, *layout, true, out);
+        change(world, entity, *placer, *layout, true, out);
         // No `reselect` in the tick of the change: the entity it replaces is still there.
     } else if (out.pressed(placer->sell_action)) {
-        change(world, *placer, *layout, false, out);
+        change(world, entity, *placer, *layout, false, out);
     } else {
         if (cursor != nullptr && cursor->clicked) {
-            click(world, *placer, *layout, *cursor, out);
+            click(world, entity, *placer, *layout, *cursor, out);
         }
         reselect(world, *placer, *layout, out);
     }
