@@ -70,6 +70,7 @@ def files(folder):
 def manifest(scenes, prefabs):
     return {
         "schema_version": 1, "name": "profondeurs", "title": "Profondeurs", "version": "1.0.0",
+        "icon": "art/icon_of_the_game.png",
         "description": "Dig a mine that is never the same, carry its ore back up before the fuel "
                        "runs out, and buy a better rig: five layers, five dangers, and what waits "
                        "under them.",

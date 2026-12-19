@@ -1,6 +1,7 @@
 """The pictures of Profondeurs, drawn point by point from a few shapes (no binary that cannot be
 reviewed), with the drawing tools of tools/gamekit."""
 import math
+import os
 import random
 
 from gamekit.fonts import save_font
@@ -117,6 +118,7 @@ def rig(art):
     cell.fill(box(100, 34, 14, 12, 4), (70, 60, 66))
     cell.fill(disc(106, 34, 5.5), (255, 248, 214))
     save_atlas(art, "rig", cell)
+    hull_cell = cell
 
     frames = []
     for frame in range(4):
@@ -134,6 +136,19 @@ def rig(art):
         cell.fill(box(8, 32, 9, 46, 3), (70, 62, 72))
         frames.append(cell)
     save_atlas(art, "drill", frames)
+
+    icon = Picture(192, 192)
+    icon.fill(box(96, 96, 188, 188, 40), (44, 28, 42))
+    icon.fill(disc(128, 96, 62), (255, 190, 110), 0.3)
+    for part, left, top in ((frames[0], 122, 66), (hull_cell, 10, 40)):
+        def pixel(x, y, part=part, left=left, top=top):
+            column, row = int(x) - left, int(y) - top
+            if not (0 <= column < part.width and 0 <= row < part.height):
+                return None
+            red, green, blue, alpha = part.data[4 * (row * part.width + column):][:4]
+            return red, green, blue, alpha / 255
+        icon.paint(pixel)
+    icon.save(os.path.join(art, "icon_of_the_game.png"))
 
 
 def things(art):
