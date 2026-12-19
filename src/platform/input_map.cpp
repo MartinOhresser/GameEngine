@@ -222,9 +222,11 @@ void InputMap::apply(const RawState& raw, app::LiveInput& live) const {
 
 bool is_valid_source(std::string_view source) {
     const std::vector<std::string_view> parts = parts_of(source);
-    return std::all_of(parts.begin(), parts.end(), [](std::string_view part) {
-        return is_single_source(part) && !is_pointer_position(part);
-    }) || (parts.size() == 1 && is_single_source(source));
+    return std::all_of(parts.begin(), parts.end(),
+                       [](std::string_view part) {
+                           return is_single_source(part) && !is_pointer_position(part);
+                       }) ||
+           (parts.size() == 1 && is_single_source(source));
 }
 
 InputMapResult parse_input_map(std::string_view text, std::string_view file) {

@@ -47,9 +47,8 @@ struct Table {
         loadout::install(app);
         CHECK(app.module_problems().empty());
         CHECK(app.schedule().problems().empty());
-        app.world().insert_resource(
-            ge::app::ActionNames{{"left", "right", "change", "pointer_x", "pointer_y", "third",
-                                  "fourth"}});
+        app.world().insert_resource(ge::app::ActionNames{
+            {"left", "right", "change", "pointer_x", "pointer_y", "third", "fourth"}});
         loadout::Kit rules;
         rules.unlocked = unlocked;
         rules.offered = offered;

@@ -23,7 +23,7 @@ struct Zone {
     float x = 0.0F;
     float y = 0.0F;
     float radius = 0.0F;
-    float half_width = 0.0F;  ///< (A box when above 0.)
+    float half_width = 0.0F; ///< (A box when above 0.)
     float half_height = 0.0F;
     std::vector<collision2d::Shield> shields;
     Area* area = nullptr;
@@ -173,17 +173,18 @@ float tick_of(ecs::World& world) {
 }
 
 /// The zones of the Areas that work now; `off` is called for the others.
-template <typename Off> std::vector<Zone> zones_of(ecs::World& world, Off off) {
+template <typename Off>
+std::vector<Zone> zones_of(ecs::World& world, Off off) {
     std::vector<Zone> zones;
-    world.each<Area, const transform2d::Position>([&](ecs::Entity entity, Area& area,
-                                                      const transform2d::Position& at) {
-        std::optional<Zone> zone = zone_of(world, entity, area, at);
-        if (zone) {
-            zones.push_back(std::move(*zone));
-        } else {
-            off(area);
-        }
-    });
+    world.each<Area, const transform2d::Position>(
+        [&](ecs::Entity entity, Area& area, const transform2d::Position& at) {
+            std::optional<Zone> zone = zone_of(world, entity, area, at);
+            if (zone) {
+                zones.push_back(std::move(*zone));
+            } else {
+                off(area);
+            }
+        });
     return zones;
 }
 

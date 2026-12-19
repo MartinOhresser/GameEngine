@@ -132,8 +132,8 @@ bool clock_tick(const ecs::World& world, const app::FieldTable& table, const Tra
     const auto last = static_cast<double>(keys.back().tick);
     tick = app::scalar_as<double>(*number);
     if (track.loop && last > first) {
-        tick = first + std::fmod(std::fmod(tick - first, last - first) + (last - first),
-                                 last - first);
+        tick =
+            first + std::fmod(std::fmod(tick - first, last - first) + (last - first), last - first);
     } else {
         tick = std::clamp(tick, first, last);
     }

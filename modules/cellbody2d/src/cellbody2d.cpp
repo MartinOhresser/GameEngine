@@ -1,5 +1,5 @@
-// Things made of cells: dug where a terrain2d.Digger reaches, parts dug off what holds them coming away as
-// pieces of their own.
+// Things made of cells: dug where a terrain2d.Digger reaches, parts dug off what holds them coming
+// away as pieces of their own.
 
 #include "ge/app/fields.hpp"
 #include "ge/app/spawn.hpp"
