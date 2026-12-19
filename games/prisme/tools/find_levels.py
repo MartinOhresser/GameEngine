@@ -240,9 +240,15 @@ def slide(m, at, stops):
     line = line[first:] + line[:first]
     mark = MARK[m.solved[at]]
     del m.words[at]
-    for cell in line:
-        m.way.setdefault(cell, set()).update((0, 1))
+    for col in range(line_of(line, 0)[0], line_of(line, 0)[1] + 1):
+        for row in range(line_of(line, 1)[0], line_of(line, 1)[1] + 1):
+            m.way.setdefault((col, row), set()).update((0, 1))  # (nothing more goes there)
     m.rails.append(f"rail {mark} " + " ".join(f"{c},{r}" for c, r in line))
+
+
+def line_of(cells, axis):
+    """From where to where cells go, across or down."""
+    return min(cell[axis] for cell in cells), max(cell[axis] for cell in cells)
 
 
 def clear(m, a, b):

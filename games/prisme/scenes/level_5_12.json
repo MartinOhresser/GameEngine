@@ -979,24 +979,17 @@
           "to": 1,
           "delay": 6,
           "ticks": 20,
-          "easing": 4
+          "easing": 2
         },
         "sprite2d.Sprite": {
           "atlas": "pieces",
-          "frame": 1,
+          "frame": 0,
           "width": 105.0,
           "height": 105.0,
           "layer": 0,
-          "red": 223,
-          "green": 155,
-          "blue": 183
-        },
-        "collision2d.Collider": {
-          "width": 88,
-          "height": 88,
-          "layer": [
-            "solid"
-          ]
+          "red": 196,
+          "green": 74,
+          "blue": 124
         }
       }
     },

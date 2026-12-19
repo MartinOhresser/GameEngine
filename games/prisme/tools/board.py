@@ -99,6 +99,10 @@ def parse(text):
     for line in lines:
         if line[0] == "rail":
             stops = [tuple(int(n) for n in stop.split(",")) for stop in line[2:]]
+            for col in range(min(stops)[0], max(stops)[0] + 1):
+                for row in range(min(s[1] for s in stops), max(s[1] for s in stops) + 1):
+                    if (col, row) in level.cells:
+                        raise ValueError(f"the rail {' '.join(line)} goes through {col},{row}")
             level.add(stops[0], {"kind": "slider", "stops": stops, "states": len(stops),
                                  "start": 0, "state": MIRRORS.get(line[1])})
     return level
