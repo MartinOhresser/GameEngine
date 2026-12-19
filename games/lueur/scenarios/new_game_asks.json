@@ -1,0 +1,61 @@
+// A new game asks first; then nothing is kept.
+{
+  "schema_version": 1,
+  "name": "new_game_asks",
+  "scene": "title",
+  "ticks": 180,
+  "save": {
+    "progress": 5,
+    "light_hollow_1": 1
+  },
+  "inputs": [
+    {
+      "tick": 60,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 61,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 70,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 71,
+      "action": "accept",
+      "value": 0
+    },
+    {
+      "tick": 90,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 91,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 100,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 101,
+      "action": "accept",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 80,
+      "check": "confirm.toggle.Toggle.on == true"
+    },
+    "scene is prologue",
+    "kept_progress.rules.Number.value == 0"
+  ]
+}

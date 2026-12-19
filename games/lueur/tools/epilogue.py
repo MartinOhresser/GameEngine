@@ -122,7 +122,7 @@ def homeward():
     look["air"] = {"leaves": chapter_1.LEAVES, "dust": dict(DUST, alpha=170)}
     look["alone"] = True
     look["comes"] = 0.03
-    level = Path("homeward", 1, 3400, look, next_scene="prologue", seed=11)
+    level = Path("homeward", 1, 3400, look, next_scene="title", seed=11)
     level.walker = True
     level.walk(3600)
     level.start = (2450, level.ground_at(2450))
@@ -140,7 +140,7 @@ def homeward():
         **track("light2d.Light.intensity", [(0, 0), (650, 0), (720, 0.9), (840, 0.9), (900, 0.2),
                                             (960, 0.8)], started=True)})
     chapter_1.dress(level)
-    clock(level, HOMEWARD, "prologue")
+    clock(level, HOMEWARD, "title")
     return level
 
 

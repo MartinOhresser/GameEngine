@@ -58,6 +58,14 @@
       "layer": 10,
       "max": 36
     },
+    "sound.OnChange": {
+      "sound": "shade",
+      "field": "rules.Number.value",
+      "at": 0.5,
+      "crosses": true,
+      "volume": 0.45,
+      "pitch_spread": 0.1
+    },
     "checkpoint.Saved": {}
   },
   "parts": [

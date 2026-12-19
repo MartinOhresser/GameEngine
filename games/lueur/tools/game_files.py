@@ -4,6 +4,7 @@ import os
 import struct
 import zlib
 
+import finish
 import scenes
 from world import BITS, prefabs
 
@@ -112,15 +113,16 @@ def tags_of(every_scene):
     return tags
 
 
-def write_game(levels, extra):
-    """Everything but the pictures. extra: what else the manifest needs (see make_assets.py)."""
+def write_game(levels, around):
+    """Everything but the pictures and the sounds. around: the menus and the rest (finish.py)."""
+    kit = around.kit
     made = {**prefabs(), **scenes.more_prefabs()}
     for name, prefab in made.items():
         write_prefab(name, prefab)
-    every = {level.name: scenes.scene(level) for level in levels}
-    every.update(extra.get("scenes", {}))
-    for name, entities in every.items():
-        write_scene(name, entities)
+    every = {"title": around.title(), "levels": around.choice()}
+    every.update({level.name: scenes.scene(level) + around.around(level) for level in levels})
+    for play in around.scenarios():
+        kit.write(f"scenarios/{play.name}.json", play.data(), play.comment)
     for folder, wanted in (("scenes", every), ("prefabs", made)):
         for old in os.listdir(os.path.join(GAME, folder)):
             if old[:-5] not in wanted:
@@ -145,25 +147,34 @@ def write_game(levels, extra):
         "description": "A child and a small spirit of light cross a long night: a forest, a "
                        "marsh, ruins and a mountain. Silhouettes and mist, and a light that "
                        "learns a new way to help in each of them.",
-        "modules": MODULES + extra.get("modules", []),
+        "modules": list(MODULES),
         "lists": {
-            "action": actions + extra.get("actions", []),
+            "action": actions,
             "phase": ["opening", "play", "dying", "scene"],
             "layer": BITS,
-            "tag": tags_of([every, made]) + extra.get("tags", []),
+            "tag": tags_of([every, made]),
             "animation_set": ["hero"],
-            **extra.get("lists", {}),
         },
         "simulation": {"tick_rate": 60, "seed": 7},
-        "window": {"width": 1280, "height": 720},
+        "window": {"width": 1280, "height": 720, "adapt": True},
         "input": "input.json",
-        **extra.get("manifest", {}),
-        "atlases": [f"art/{name}.json" for name in ATLASES] + extra.get("atlases", []),
+        "atlases": [f"art/{name}.json" for name in [*ATLASES, "font", "title_font"]],
         "prefabs": [f"prefabs/{name}.json" for name in made],
         "scenes": [f"scenes/{name}.json" for name in every],
         "scenarios": [f"scenarios/{name}" for name in scenarios],
-        "start_scene": extra.get("start", "prologue"),
+        "start_scene": "title",
     }
+    entities = [entity for one in every.values() for entity in one]
+    for prefab in made.values():
+        entities += [prefab, *prefab.get("parts", [])]
+    kit.merge(manifest, entities)
+    for name, one in every.items():  # (after merge, which completes the title)
+        write_scene(name, one)
+    kit.save_art()
+    kit.write("input.json", {"schema_version": 1, "bindings": kit.bindings(finish.BINDINGS)})
+    for language, words in kit.texts(finish.WORDS).items():
+        kit.write(f"text/{language}.json", {"schema_version": 1, "locale": language,
+                                            "entries": words})
     write("game.json", "// \"Lueur\" (glimmer), a game of light and shadows made of data alone: "
           "see docs/GAME_LUEUR.md.\n" + GENERATED + json.dumps(manifest, indent=2,
                                                                ensure_ascii=False) + "\n")

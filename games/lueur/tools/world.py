@@ -162,6 +162,8 @@ def prefabs():
         "sprite2d.Sprite": sprite("bloom", *BLOOM_PIC, LAYERS["thing"],
                                   pivot_y=round((BLOOM_TOP + 8) / BLOOM_PIC[1], 4)),
         "checkpoint.Saved": {},
+        "sound.OnChange": {"sound": "opens", "field": "rules.Number.value", "at": 0.5,
+                           "crosses": True, "volume": 0.3, "pitch_spread": 0.12},
     }), "parts": [part({
         **bind("rules.Number.value", "sprite2d.Sprite.frame", high=0.7,
                out_high=BLOOM_FRAMES - 0.5, from_owner=True, onto_owner=True)}),
@@ -186,6 +188,8 @@ def prefabs():
             "angle": -90, "spread": 80, "wander": 30, "area_width": 70, "area_height": 50,
             "size": 26, "end_size": 6, "red": 5, "green": 6, "blue": 9, "alpha": 190,
             "additive": False, "unlit": True, "layer": LAYERS["hero"], "max": 36},
+        "sound.OnChange": {"sound": "shade", "field": "rules.Number.value", "at": 0.5,
+                           "crosses": True, "volume": 0.45, "pitch_spread": 0.1},
         "checkpoint.Saved": {},
     }), "parts": [part({
         **bind("rules.Number.value", "sprite2d.Sprite.alpha", high=0.7, out_low=255, out_high=14,
@@ -195,6 +199,8 @@ def prefabs():
         "rules.Number": {"value": 0},
         "collision2d.Collider": {"width": 40, "height": 80, "layer": ["lit"], "mask": []},
         "sprite2d.Sprite": sprite("crystal", 96, 128, LAYERS["hero"] - 3),
+        "sound.OnChange": {"sound": "lights", "field": "rules.Number.value", "at": 0.5,
+                           "crosses": True, "volume": 0.45, "pitch_spread": 0.05},
         "checkpoint.Saved": {},
     }), "parts": [part({
         "sprite2d.Sprite": sprite("crystal", 96, 128, LAYERS["hero"] - 2, frame=1, alpha=0,
@@ -439,6 +445,11 @@ class Level:
             **track("transform2d.Position.y",
                     [(0, high), (period * 0.42, high), (period * 0.5, low), (period * 0.62, low),
                      (period, high)], loop=True, started=True, elapsed=round(phase * period)),
+            # Heard when it lands, from near enough.
+            "area2d.Area": {"radius": 900, "holds": ["hero"]},
+            "sound.Repeat": {"sound": "stone", "field": "transform2d.Position.y",
+                             "low": low - 6, "high": low + 6, "also": "area2d.Area.inside",
+                             "also_low": 1, "every": 60, "volume": 0.5, "pitch_spread": 0.08},
             "checkpoint.Saved": {}})
 
     def water(self, x0, x1, y, depth, deadly=True, rising=None, name=None):
@@ -530,6 +541,8 @@ class Level:
         name = self.box("crumble", x, y, width, height, {
             "area2d.Area": {"width": width + 10, "height": height + 120, "holds": ["hero"]},
             "rules.Watch": {"field": "area2d.Area.inside", "min": 1, "once": True, "action": go},
+            "sound.Sound": {"sound": "crumbles", "action": go, "volume": 0.5,
+                            "pitch_spread": 0.1},
             **track("transform2d.Position.y",
                     [(0, middle), (12, middle + 4), (30, middle + 2), (80, middle + 900),
                      (back, middle + 900), (back + 1, middle)], start=go)}, atlas=atlas)
@@ -565,6 +578,8 @@ class Level:
             "tween2d.Settle": {"field": "rules.Number.value", "rate": 0.07},
             **bind("area2d.Area.inside", "tween2d.Settle.toward"),
             **light(120, (190, 170, 255), 0.35),
+            "sound.OnChange": {"sound": "stone", "field": "rules.Number.value", "at": 0.3,
+                               "crosses": True, "volume": 0.35},
             "checkpoint.Saved": {}})
 
     def gate(self, x, y, tag, width=46, height=230, opens=None, kind="gate"):
@@ -627,6 +642,10 @@ class Level:
             **bind("area2d.Area.rate", "particles2d.Emitter.rate", high=abs(push),
                    out_high=(x1 - x0) / 9, absolute=True,
                    **{"from": f"gust_{self.counts['gust']}"})})
+        self.things.append({"name": f"{name}_heard", "components": {
+            "sound.Loop": {"sound": "wind", "volume": 0, "fade": 0.6},
+            **bind("area2d.Area.rate", "sound.Loop.volume", high=abs(push), out_high=0.45,
+                   absolute=True, **{"from": f"gust_{self.counts['gust']}"})}})
 
     # -- the way
 

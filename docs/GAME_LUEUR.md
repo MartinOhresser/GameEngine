@@ -12,6 +12,9 @@ geplay games/lueur/game.json
 | Espace, Haut ou W | sauter, plus haut si on tient ; une seconde fois en l'air (chapitre II) ; tenu en retombant, planer (chapitre IV) |
 | E ou Maj, tenu | la lueur brille (dès le sous-bois) |
 | Bas, S ou F | la lueur se pose là où elle est, ou revient (chapitre III) |
+| Échap ou P | la pause, avec les options |
+
+Les touches se changent dans les options. `input.json` nomme aussi les boutons d'une manette (stick gauche, bouton du bas pour sauter, de gauche pour briller, du haut pour poser la lueur).
 
 Chaque touche est montrée une fois, dessinée en lumière dans le décor, là où elle sert.
 
@@ -77,6 +80,12 @@ Une seule touche des ronces, d'une ombre ou de l'eau suffit. L'écran s'assombri
 
 Ces nombres ne sont pas mesurés, mais calculés par `tools/reach.py` à partir de sa vitesse, de son saut et de la gravité (`python3 games/lueur/tools/reach.py` les affiche). Aucun saut demandé n'en dépasse 90 % : le script qui écrit les niveaux vérifie chaque fosse et chaque corniche, et s'arrête sinon.
 
+## Autour des niveaux
+
+L'écran titre propose de continuer (au dernier niveau atteint), de recommencer (il demande avant d'effacer), de choisir un niveau parmi ceux déjà atteints, et les options : affichage, volumes, langue (français ou anglais), touches. Sous chaque niveau, une petite lumière dit si son éclat perdu a été trouvé. La pause permet de recommencer le niveau. Atteindre un niveau suffit pour y revenir.
+
+Les sons sont calculés par `finish.py` : une nappe par chapitre, et par-dessus des cloches dont la boucle n'a pas la même durée, pour que l'ensemble ne se répète pas ; un battement sourd dans les trois niveaux de fuite ; la Nuit, les pierres et les rafales s'entendent de près.
+
 ## Ce qui le réalise
 
 | Dans le jeu | Dans les fichiers |
@@ -104,7 +113,8 @@ Ces nombres ne sont pas mesurés, mais calculés par `tools/reach.py` à partir 
 
 ```
 python3 games/lueur/tools/make_assets.py            # images, scènes, préfabs, manifeste (numpy et Pillow)
-python3 games/lueur/tools/make_assets.py --scenes   # sans les images : rien d'autre que Python
+python3 games/lueur/tools/make_assets.py --scenes   # sans les images ni les sons : rien d'autre que Python
+python3 games/lueur/tools/make_assets.py --sounds   # de même, avec les polices et les sons (une minute)
 python3 games/lueur/tools/routes.py [niveau…]       # joue les niveaux et écrit leurs scénarios (gerun)
 ```
 
@@ -114,6 +124,7 @@ python3 games/lueur/tools/routes.py [niveau…]       # joue les niveaux et écr
 | `path.py` | ces mots : chacun pose un morceau du niveau **et** ce qu'un joueur y fait |
 | `world.py`, `scenes.py` | ce que chaque chose devient en entités ; l'enfant, la lueur, ses pouvoirs, la caméra |
 | `reach.py` | la portée de ses sauts |
+| `finish.py` | le titre, le choix du niveau, la pause, les noms des chapitres, la sauvegarde, les sons, avec le [kit commun](GAMEKIT.md) |
 | `routes.py`, `trials.py` | les parcours joués dans le moteur, et les essais des dangers |
 | `art_places.py`, `art_things.py`, `art_life.py` | les images |
 | `game_files.py` | l'écriture des fichiers |
@@ -126,7 +137,7 @@ Pour ajouter un passage, on ajoute une ligne à un chapitre, on écrit les scèn
 - `<niveau>_through` : chacun des dix-huit niveaux traversé de bout en bout, sans être pris une seule fois ;
 - un essai par danger (épines, cosse, ombre, eau, nénuphar, crue, pierre, Nuit, vide, rafale), par reprise et par chose qui s'ouvre.
 
-Les autres sont écrits à la main : les mouvements, l'animation, la caméra, l'ouverture, l'adieu, les étoiles, le retour.
+Les autres sont courts : les mouvements, l'animation, la caméra, l'ouverture, l'adieu, les étoiles, le retour, et les menus (commencer, continuer, effacer, choisir un niveau, mettre en pause).
 
 ## L'exporter
 

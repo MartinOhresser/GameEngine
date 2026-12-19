@@ -1,0 +1,60 @@
+// Escape stops everything, and starts it again.
+{
+  "schema_version": 1,
+  "name": "pauses",
+  "scene": "forest",
+  "ticks": 170,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 60,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 60,
+      "action": "pause",
+      "value": 1
+    },
+    {
+      "tick": 61,
+      "action": "pause",
+      "value": 0
+    },
+    {
+      "tick": 70,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 130,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 140,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 141,
+      "action": "accept",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 70,
+      "check": "pause.toggle.Toggle.on == true"
+    },
+    {
+      "at": 130,
+      "check": "hero.transform2d.Position.x < 520"
+    },
+    "pause.toggle.Toggle.on == false"
+  ]
+}

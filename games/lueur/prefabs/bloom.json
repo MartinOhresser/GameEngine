@@ -31,7 +31,15 @@
       "layer": 6,
       "pivot_y": 0.384
     },
-    "checkpoint.Saved": {}
+    "checkpoint.Saved": {},
+    "sound.OnChange": {
+      "sound": "opens",
+      "field": "rules.Number.value",
+      "at": 0.5,
+      "crosses": true,
+      "volume": 0.3,
+      "pitch_spread": 0.12
+    }
   },
   "parts": [
     {

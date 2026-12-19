@@ -20,6 +20,14 @@
       "height": 128,
       "layer": 7
     },
+    "sound.OnChange": {
+      "sound": "lights",
+      "field": "rules.Number.value",
+      "at": 0.5,
+      "crosses": true,
+      "volume": 0.45,
+      "pitch_spread": 0.05
+    },
     "checkpoint.Saved": {}
   },
   "parts": [

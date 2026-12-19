@@ -540,6 +540,11 @@ def more_prefabs():
     made["night"] = {"components": clean({
         "collision2d.Collider": {"width": 60, "height": 1500, "layer": ["hazard"], "mask": []},
         "tag.Tag": {"tag": "night"},
+        # Heard from far behind him, louder as it comes.
+        "area2d.Area": {"radius": 1500, "holds": ["hero"]},
+        "rules.Number": {"value": 0},
+        "tween2d.Settle": {"field": "rules.Number.value", "rate": 0.02},
+        "sound.Loop": {"sound": "night", "volume": 0, "fade": 0.5},
         "sprite2d.Sprite": sprite("black", 2000, 2600, LAYERS["front"] + 3, pivot_x=1.0,
                                   unlit=True),
         "particles2d.Emitter": {
@@ -560,7 +565,11 @@ def more_prefabs():
             **light(120, (220, 230, 255), 0.25)}, x, y)
             for index, (x, y, size) in enumerate([
                 (-70, -250, 88), (-190, -90, 60), (-20, -40, 46), (-150, 120, 74),
-                (-60, 250, 52), (-260, -330, 40), (-250, 60, 36)])]}
+                (-60, 250, 52), (-260, -330, 40), (-250, 60, 36)])] + [
+        part(bind("area2d.Area.inside", "tween2d.Settle.toward", from_owner=True,
+                  onto_owner=True)),
+        part(bind("rules.Number.value", "sound.Loop.volume", out_high=0.8, from_owner=True,
+                  onto_owner=True))]}
     return made
 
 
