@@ -1,0 +1,18 @@
+// A tap (the first finger is also the mouse) or a click turns a piece. Arrows or W A S D (Z Q S D)
+// choose a cell, Enter or Space taps it. R starts the level again, H shows the hint.
+{
+  "schema_version": 1,
+  "bindings": [
+    { "action": "pointer_x", "sources": { "mouse:x": 1 } },
+    { "action": "pointer_y", "sources": { "mouse:y": 1 } },
+    { "action": "click", "sources": { "mouse:left": 1 } },
+    { "action": "left", "sources": { "key:left": 1, "key:a": 1, "key:q": 1 } },
+    { "action": "right", "sources": { "key:right": 1, "key:d": 1 } },
+    { "action": "up", "sources": { "key:up": 1, "key:w": 1, "key:z": 1 } },
+    { "action": "down", "sources": { "key:down": 1, "key:s": 1 } },
+    { "action": "accept", "sources": { "key:return": 1, "key:space": 1 } },
+    { "action": "restart", "sources": { "key:r": 1 } },
+    { "action": "hint", "sources": { "key:h": 1 } },
+    { "action": "levels", "sources": { "key:l": 1 } },
+  ],
+}
