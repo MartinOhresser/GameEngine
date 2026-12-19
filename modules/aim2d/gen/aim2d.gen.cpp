@@ -161,11 +161,196 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 13> component_0_fields{{{"pointer_x", "u32", "action", false}, {"pointer_y", "u32", "action", false}, {"from", "u32", "tag", false}, {"range", "f32", "", false}, {"lock", "bool", "", false}, {"x", "f32", "", false}, {"y", "f32", "", false}, {"reach_x", "f32", "", false}, {"reach_y", "f32", "", false}, {"distance", "f32", "", false}, {"dir_x", "f32", "", false}, {"dir_y", "f32", "", false}, {"working", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Aim", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Pull component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "pointer_x") {
+            component.pointer_x = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "pointer_y") {
+            component.pointer_y = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "press") {
+            component.press = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "cancel") {
+            component.cancel = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "released") {
+            component.released = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "dead") {
+            component.dead = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "full") {
+            component.full = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "curve") {
+            component.curve = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "forward") {
+            component.forward = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "on") {
+            component.on = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "dir_x") {
+            component.dir_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "dir_y") {
+            component.dir_y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "power") {
+            component.power = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "pulls") {
+            component.pulls = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "held") {
+            component.held = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "start_x") {
+            component.start_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "start_y") {
+            component.start_y = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Pull* component = world.get<Pull>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "pointer_x") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->pointer_x)};
+    }
+    if (field == "pointer_y") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->pointer_y)};
+    }
+    if (field == "press") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->press)};
+    }
+    if (field == "cancel") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->cancel)};
+    }
+    if (field == "released") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->released)};
+    }
+    if (field == "dead") {
+        return ::ge::app::Scalar{static_cast<double>(component->dead)};
+    }
+    if (field == "full") {
+        return ::ge::app::Scalar{static_cast<double>(component->full)};
+    }
+    if (field == "curve") {
+        return ::ge::app::Scalar{static_cast<double>(component->curve)};
+    }
+    if (field == "forward") {
+        return ::ge::app::Scalar{static_cast<bool>(component->forward)};
+    }
+    if (field == "on") {
+        return ::ge::app::Scalar{static_cast<bool>(component->on)};
+    }
+    if (field == "dir_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->dir_x)};
+    }
+    if (field == "dir_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->dir_y)};
+    }
+    if (field == "power") {
+        return ::ge::app::Scalar{static_cast<double>(component->power)};
+    }
+    if (field == "pulls") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->pulls)};
+    }
+    if (field == "held") {
+        return ::ge::app::Scalar{static_cast<bool>(component->held)};
+    }
+    if (field == "start_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->start_x)};
+    }
+    if (field == "start_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->start_y)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Pull* component = world.get<Pull>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "pointer_x") {
+        component->pointer_x = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "pointer_y") {
+        component->pointer_y = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "press") {
+        component->press = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "cancel") {
+        component->cancel = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "released") {
+        component->released = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "dead") {
+        component->dead = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "full") {
+        component->full = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "curve") {
+        component->curve = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "forward") {
+        component->forward = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "on") {
+        component->on = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "dir_x") {
+        component->dir_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "dir_y") {
+        component->dir_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "power") {
+        component->power = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "pulls") {
+        component->pulls = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "held") {
+        component->held = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "start_x") {
+        component->start_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "start_y") {
+        component->start_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 17> component_1_fields{{{"pointer_x", "u32", "action", false}, {"pointer_y", "u32", "action", false}, {"press", "u32", "action", false}, {"cancel", "u32", "action", false}, {"released", "u32", "action", false}, {"dead", "f32", "", false}, {"full", "f32", "", false}, {"curve", "f32", "", false}, {"forward", "bool", "", false}, {"on", "bool", "", false}, {"dir_x", "f32", "", false}, {"dir_y", "f32", "", false}, {"power", "f32", "", false}, {"pulls", "u32", "", false}, {"held", "bool", "", false}, {"start_x", "f32", "", false}, {"start_y", "f32", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Aim", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Pull", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"camera2d.Camera", "tag.Tag", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 2> system_0_writes{"aim2d.Aim", "transform2d.Position"};
-constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"aim2d.aim", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
+constexpr std::array<std::string_view, 3> system_1_reads{"camera2d.Camera", "transform2d.Position", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 1> system_1_writes{"aim2d.Pull"};
+constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"aim2d.aim", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"aim2d.pull", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}}};
 
 constexpr std::array<std::string_view, 3> depends{"transform2d", "camera2d", "tag"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -180,6 +365,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 void install(::ge::app::App& app) {
     app.add_module(info());
     app.add_system(::ge::app::Stage::FixedUpdate, &aim, "aim2d.aim", ::ge::app::Order::between({"camera2d.follow"}, {}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &pull, "aim2d.pull", ::ge::app::Order::between({"camera2d.follow"}, {}));
 }
 
 } // namespace ge::mod::aim2d

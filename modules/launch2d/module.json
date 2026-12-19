@@ -1,0 +1,131 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "launch2d",
+  "version": "0.1.0",
+  "description": "Bodies thrown, flying on their own until something ends their flight: thrown on an action in a direction and with a power (a ball, a stone, a ship, a frog that leaps), they fall with gravity2d, are pushed by the zones of area2d, bounce off some shapes, land on others and leave from there, are lost, or are caught by a goal. And the path a throw would take, shown before it is made: worked out with the very steps of the flight, it is the path the body then follows.",
+  "depends": ["transform2d", "tag", "gravity2d", "collision2d", "area2d", "sprite2d"],
+  "components": [
+    {
+      "name": "Thrown",
+      "description": "The body (a disc of radius around its Position, with a Velocity, and a gravity2d.Gravity when it falls) that is thrown. At rest (resting), it stays where it is; when action is pressed, it leaves at speed times power in the direction (dir_x, dir_y) (bind them to an aim2d.Pull or Aim), unless power is below min_power or the direction goes into what it rests on. In flight it meets the collision2d.Shape that are on, discs and segments, by their layer: caught_by, it is caught (caught stays on: it glides to the middle of the shape, share of the way each tick, and flies no more); lost_on, it is lost; lands_on, it comes to rest there, and moves with it from then on; bounces_on, it bounces with bounce of the speed that went into the shape. It is lost too when its Position leaves the area from (left, top) to (right, bottom) (none when right is not above left) or after flight_max seconds of flight (0: no limit). Lost, it is gone (away is on, and it stays where it was lost) for back_ticks ticks, then it is back at rest where it was thrown from. Starting with resting off, it starts in flight, at its Velocity; starting at rest against a shape of lands_on, it rests on it. Each event raises its action (none: nothing): thrown_action, landed_action, bounced_action, lost_action, caught_action; the module counts throws, landings, bounces and losses, and keeps flown, the seconds of the flight in course. The other fields are its own state: on (a link to what it rests on), rest_x and rest_y (where it rests, from there), wait, settled. A transform2d.Disabled one is not thrown.",
+      "replicable": true,
+      "fields": [
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "dir_x", "type": "f32", "default": 1 },
+        { "name": "dir_y", "type": "f32", "default": 0 },
+        { "name": "power", "type": "f32", "default": 1 },
+        { "name": "min_power", "type": "f32", "default": 0 },
+        { "name": "speed", "type": "f32", "default": 600 },
+        { "name": "radius", "type": "f32", "default": 12 },
+        { "name": "lands_on", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "bounces_on", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "lost_on", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "caught_by", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "bounce", "type": "f32", "default": 0.8 },
+        { "name": "share", "type": "f32", "default": 0.2 },
+        { "name": "left", "type": "f32", "default": 0 },
+        { "name": "top", "type": "f32", "default": 0 },
+        { "name": "right", "type": "f32", "default": 0 },
+        { "name": "bottom", "type": "f32", "default": 0 },
+        { "name": "flight_max", "type": "f32", "default": 0 },
+        { "name": "back_ticks", "type": "u32", "default": 30 },
+        { "name": "thrown_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "landed_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "bounced_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "lost_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "caught_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "resting", "type": "bool", "default": true },
+        { "name": "away", "type": "bool", "default": false },
+        { "name": "caught", "type": "bool", "default": false },
+        { "name": "throws", "type": "u32", "default": 0 },
+        { "name": "landings", "type": "u32", "default": 0 },
+        { "name": "bounces", "type": "u32", "default": 0 },
+        { "name": "losses", "type": "u32", "default": 0 },
+        { "name": "flown", "type": "f32", "default": 0 },
+        { "name": "on", "type": "u64", "default": 0 },
+        { "name": "rest_x", "type": "f32", "default": 0 },
+        { "name": "rest_y", "type": "f32", "default": 0 },
+        { "name": "wait", "type": "u32", "default": 0 },
+        { "name": "settled", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Forecast",
+      "description": "Shows the path the Thrown of the same entity would follow if it were thrown now, with its direction and power: while it is at rest and shown is on (bind it to whether the player aims), its flight is worked out ticks ticks ahead, step by step as the world would make it (the pull of the Wells, the gravity2d.Orbit that go on round, the zones that push, the bounces), up to where it lands, is lost or is caught. What else moves is taken where it is now. A dot is drawn every every ticks, the cell frame of atlas (none: a soft round glow), from size wide to end_size at the far end, tinted color (0xRRGGBBAA) and fading to end_alpha (a share of it), on layer, with additive adding its light. The module keeps end_x, end_y (where the path shown ends), ahead (how many ticks it covers; 0: nothing to show) and stops (it ends against something).",
+      "replicable": true,
+      "fields": [
+        { "name": "shown", "type": "bool", "default": true },
+        { "name": "ticks", "type": "u32", "default": 60 },
+        { "name": "every", "type": "u32", "default": 4 },
+        { "name": "atlas", "type": "u32", "default": 4294967295, "ref": "atlas" },
+        { "name": "frame", "type": "u32", "default": 0 },
+        { "name": "size", "type": "f32", "default": 12 },
+        { "name": "end_size", "type": "f32", "default": 6 },
+        { "name": "color", "type": "u32", "default": 4294967295 },
+        { "name": "end_alpha", "type": "f32", "default": 0.2 },
+        { "name": "layer", "type": "i32", "default": 0 },
+        { "name": "additive", "type": "bool", "default": false },
+        { "name": "end_x", "type": "f32", "default": 0 },
+        { "name": "end_y", "type": "f32", "default": 0 },
+        { "name": "ahead", "type": "u32", "default": 0 },
+        { "name": "stops", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Trace",
+      "description": "Keeps the path of the last flight of the Thrown of the same entity and shows it while it is at rest or away: what to aim differently from. A dot every every ticks of flight, the cell frame of atlas (none: a soft round glow), size wide, tinted color (0xRRGGBBAA), on layer, with additive adding its light; at most max dots. Presentation only.",
+      "replicable": false,
+      "fields": [
+        { "name": "every", "type": "u32", "default": 4 },
+        { "name": "max", "type": "u32", "default": 200 },
+        { "name": "atlas", "type": "u32", "default": 4294967295, "ref": "atlas" },
+        { "name": "frame", "type": "u32", "default": 0 },
+        { "name": "size", "type": "f32", "default": 5 },
+        { "name": "color", "type": "u32", "default": 4294967295 },
+        { "name": "layer", "type": "i32", "default": 0 },
+        { "name": "additive", "type": "bool", "default": false }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "launch",
+      "description": "Holds every Thrown at rest still, and throws the ones whose action is pressed, after gravity has pulled and before anything moves.",
+      "stage": "FixedUpdate",
+      "reads": ["transform2d.Position", "transform2d.Disabled", "collision2d.Shape"],
+      "writes": ["Thrown", "transform2d.Velocity"],
+      "after": ["gravity2d.pull"],
+      "before": ["transform2d.integrate"]
+    },
+    {
+      "name": "land",
+      "description": "Makes every Thrown in flight meet what is in its way (caught, lost, landed, bounced), keeps those at rest on what carries them, and brings back the lost ones.",
+      "stage": "FixedUpdate",
+      "reads": ["collision2d.Shape"],
+      "writes": ["Thrown", "transform2d.Position", "transform2d.Velocity"],
+      "after": ["transform2d.integrate", "transform2d.attach", "collision2d.shapes", "area2d.apply"]
+    },
+    {
+      "name": "foresee",
+      "description": "Works out where the path of every shown Forecast ends.",
+      "stage": "FixedUpdate",
+      "reads": ["Thrown", "gravity2d.Gravity", "gravity2d.Well", "gravity2d.Orbit", "area2d.Area", "collision2d.Shape", "collision2d.Collider", "transform2d.Position", "transform2d.Disabled"],
+      "writes": ["Forecast"],
+      "after": ["land"]
+    },
+    {
+      "name": "trace",
+      "description": "Keeps the dots of the flight of every Trace.",
+      "stage": "FixedUpdate",
+      "reads": ["Thrown", "Trace", "transform2d.Position"],
+      "after": ["land"]
+    },
+    {
+      "name": "draw",
+      "description": "Puts the dots of every shown Forecast and Trace among the sprites. Presentation only.",
+      "stage": "Update",
+      "reads": ["Thrown", "Forecast", "Trace", "transform2d.Position"]
+    }
+  ]
+}

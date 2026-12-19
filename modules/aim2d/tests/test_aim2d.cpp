@@ -1,5 +1,6 @@
 #include "ge/app/app.hpp"
 #include "ge/app/input.hpp"
+#include "ge/app/scene.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/mod/aim2d/aim2d.gen.hpp"
 #include "ge/mod/camera2d/camera2d.gen.hpp"
@@ -124,4 +125,116 @@ TEST_CASE("aim2d: locked once it works") {
     CHECK(near(app.world().get<transform2d::Position>(mark)->x, 150.0F));
     app.run_frames(1);
     CHECK(near(app.world().get<transform2d::Position>(mark)->x, 100.0F));
+}
+
+namespace {
+
+constexpr std::uint32_t press = 0U;
+constexpr std::uint32_t cancel = 1U;
+constexpr std::uint32_t released = 2U;
+
+/// A game with a Pull of 20 dead pixels and full power at 120.
+ge::ecs::Entity puller(ge::app::App& app, bool forward = false) {
+    app.world().insert_resource(ge::app::ActionNames{{"press", "cancel", "released"}});
+    const ge::ecs::Entity entity = app.world().spawn();
+    aim2d::Pull pull;
+    pull.press = press;
+    pull.cancel = cancel;
+    pull.released = released;
+    pull.dead = 20.0F;
+    pull.full = 120.0F;
+    pull.forward = forward;
+    CHECK(app.world().insert(entity, pull));
+    return entity;
+}
+
+void hold(ge::app::App& app, float down) {
+    app.world().resource<ge::app::LiveInput>()->set("press", down);
+}
+
+} // namespace
+
+TEST_CASE("aim2d: pulling back aims the other way, as far as it is pulled") {
+    ge::app::App app = game();
+    const ge::ecs::Entity entity = puller(app);
+    point(app, 400.0F, 300.0F);
+    hold(app, 1.0F);
+    app.run_frames(1);
+    const auto* pull = app.world().get<aim2d::Pull>(entity);
+    CHECK(pull->held);
+    CHECK(!pull->on); // not pulled yet
+    point(app, 330.0F, 300.0F);
+    app.run_frames(1);
+    CHECK(pull->on);
+    CHECK(near(pull->dir_x, 1.0F));
+    CHECK(near(pull->dir_y, 0.0F));
+    CHECK(near(pull->power, 0.5F)); // 70 pixels, between 20 and 120
+    point(app, 0.0F, 300.0F);
+    app.run_frames(1);
+    CHECK(near(pull->power, 1.0F));
+}
+
+TEST_CASE("aim2d: letting go raises the action and keeps the aim") {
+    ge::app::App app = game();
+    const ge::ecs::Entity entity = puller(app, true);
+    point(app, 400.0F, 300.0F);
+    hold(app, 1.0F);
+    app.run_frames(1);
+    point(app, 400.0F, 370.0F);
+    app.run_frames(1);
+    hold(app, 0.0F);
+    app.run_frames(1);
+    const auto* pull = app.world().get<aim2d::Pull>(entity);
+    CHECK(!pull->on);
+    CHECK(pull->pulls == 1U);
+    CHECK(near(pull->dir_y, 1.0F)); // forward: the way it was pulled
+    CHECK(near(pull->power, 0.5F));
+    app.run_frames(1);
+    CHECK(app.world().resource<ge::app::Actions>()->pressed("released"));
+}
+
+TEST_CASE("aim2d: a tap, or a pull cancelled, throws nothing") {
+    ge::app::App app = game();
+    const ge::ecs::Entity entity = puller(app);
+    point(app, 400.0F, 300.0F);
+    hold(app, 1.0F);
+    app.run_frames(1);
+    point(app, 390.0F, 300.0F);
+    app.run_frames(1);
+    hold(app, 0.0F);
+    app.run_frames(2);
+    const auto* pull = app.world().get<aim2d::Pull>(entity);
+    CHECK(pull->pulls == 0U);
+    hold(app, 1.0F);
+    app.run_frames(1);
+    point(app, 200.0F, 300.0F);
+    app.run_frames(1);
+    CHECK(pull->on);
+    app.world().resource<ge::app::LiveInput>()->set("cancel", 1.0F);
+    app.run_frames(1);
+    CHECK(!pull->on);
+    hold(app, 0.0F);
+    app.run_frames(1);
+    CHECK(pull->pulls == 0U);
+}
+
+TEST_CASE("aim2d: a pull is seen through a turned camera, and a switched off one forgets") {
+    ge::app::App app = game();
+    const ge::ecs::Entity camera = app.world().spawn();
+    CHECK(app.world().insert(camera, transform2d::Position{}));
+    camera2d::Camera turned{1.0F};
+    turned.angle = 90.0F;
+    CHECK(app.world().insert(camera, turned));
+    const ge::ecs::Entity entity = puller(app);
+    point(app, 400.0F, 300.0F);
+    hold(app, 1.0F);
+    app.run_frames(1);
+    point(app, 400.0F, 400.0F);
+    app.run_frames(1);
+    const auto* pull = app.world().get<aim2d::Pull>(entity);
+    CHECK(near(std::abs(pull->dir_x), 1.0F));
+    CHECK(near(pull->dir_y, 0.0F));
+    CHECK(app.world().insert(entity, transform2d::Disabled{}));
+    app.run_frames(1);
+    CHECK(!app.world().get<aim2d::Pull>(entity)->held);
 }
