@@ -472,6 +472,9 @@
             },
             "onto_owner": {
               "type": "boolean"
+            },
+            "step": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -7349,6 +7352,9 @@
                   },
                   "onto_owner": {
                     "type": "boolean"
+                  },
+                  "step": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

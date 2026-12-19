@@ -229,8 +229,7 @@ bool beyond(const Grid& grid, float u, float w, float pixels) {
     const float margin = 1.5F / pixels;
     return (grid.edges_continue &&
             (u < -margin || u >= static_cast<float>(grid.owned_columns()) + margin)) ||
-           (grid.rows_continue &&
-            (w < -margin || w >= static_cast<float>(grid.rows) + margin));
+           (grid.rows_continue && (w < -margin || w >= static_cast<float>(grid.rows) + margin));
 }
 
 /// A fixed number in [0, 1] for a point of a lattice (and a seed telling uses apart).
@@ -413,9 +412,8 @@ std::uint32_t ground_colour(const Look& look, float alpha, float depth, float gr
         const float body =
             static_cast<float>(channel(own)) +
             (static_cast<float>(channel(lower)) - static_cast<float>(channel(own))) * low;
-        const float value =
-            body + (static_cast<float>(channel(lit)) - body) * top +
-            grain * 40.0F * look.grain + made_of * (1.0F - top);
+        const float value = body + (static_cast<float>(channel(lit)) - body) * top +
+                            grain * 40.0F * look.grain + made_of * (1.0F - top);
         return static_cast<std::uint32_t>(std::clamp(value, 0.0F, 255.0F));
     };
     const std::uint32_t red = mixed(look.red, look.low_red, look.top_red);
@@ -555,10 +553,10 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
             const bool inside = value >= 0.5F;
             const float made_of =
                 material_where(patterned && inside, grid, look, u, w, pixels, patterns);
-            const std::uint32_t colour =
-                with_veins(grid, look, inside, u, w, pixels,
-                           ground_colour(look, alpha, depth, grain, made_of, lowness(grid, look, w)),
-                           vein_patterns);
+            const std::uint32_t colour = with_veins(
+                grid, look, inside, u, w, pixels,
+                ground_colour(look, alpha, depth, grain, made_of, lowness(grid, look, w)),
+                vein_patterns);
             out[static_cast<std::size_t>(py - box.top) * static_cast<std::size_t>(box.width) +
                 static_cast<std::size_t>(px - box.left)] = colour;
         }

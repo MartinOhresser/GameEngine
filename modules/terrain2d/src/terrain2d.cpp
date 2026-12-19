@@ -13,7 +13,10 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <iterator>
+#include <map>
 #include <numbers>
+#include <numeric>
 #include <vector>
 
 namespace ge::mod::terrain2d {
@@ -199,15 +202,22 @@ std::uint32_t count_solid(const Grid& grid) {
     return static_cast<std::uint32_t>(std::ranges::count(grid.solid, std::uint8_t{1}));
 }
 
+/// Half the width and half the height of the box that holds a Shape.
+std::pair<float, float> half_sizes(const Shape& shape) {
+    if (shape.radius > 0.0F) {
+        return {shape.radius, shape.radius};
+    }
+    // Its widest row (a slope leans its sides out downwards, or upwards when negative).
+    const float half_h = shape.height / 2.0F;
+    return {std::max(0.0F, (shape.width / 2.0F) + (std::abs(shape.slope) * half_h)), half_h};
+}
+
 /// Applies a Shape to the grid, within the columns from to to (all of them by default).
 void apply_shape(const Shape& shape, const transform2d::Position& at, Grid& grid,
                  std::int64_t from = 0, std::int64_t to = -1) {
     const bool disc = shape.radius > 0.0F;
-    const float half_h = disc ? shape.radius : shape.height / 2.0F;
     const float lean = disc ? 0.0F : shape.slope;
-    // Its widest row (a slope leans its sides out downwards, or upwards when negative).
-    const float half_w =
-        disc ? shape.radius : std::max(0.0F, (shape.width / 2.0F) + (std::abs(lean) * half_h));
+    const auto [half_w, half_h] = half_sizes(shape);
     const std::int64_t last = to < 0 ? static_cast<std::int64_t>(grid.columns) - 1 : to;
     const std::int64_t first_column =
         std::max<std::int64_t>(grid.column_of(at.x - half_w), std::max<std::int64_t>(from, 0));
@@ -405,6 +415,23 @@ bool free_at(const std::vector<const Grid*>& grids, const Box& box, float x, flo
     return std::ranges::none_of(grids, [&](const Grid* grid) {
         return grid->blocks(x - box.half_w, y - box.half_h, x + box.half_w, y + box.half_h);
     });
+}
+
+/// The grids a body could touch this tick: the box it is in and where it goes, with room around
+/// for the ways it may be moved out of the ground. All of them when none is near.
+std::vector<const Grid*> grids_near(const std::vector<const Grid*>& grids, const Box& box, float dx,
+                                    float dy) {
+    constexpr float room = 400.0F;
+    std::vector<const Grid*> near;
+    std::ranges::copy_if(grids, std::back_inserter(near), [&](const Grid* grid) {
+        const float right = grid->x + (static_cast<float>(grid->columns) * grid->cell);
+        const float bottom = grid->y + (static_cast<float>(grid->rows) * grid->cell);
+        const float reach_x = box.half_w + std::abs(dx) + room;
+        const float reach_y = box.half_h + std::abs(dy) + room;
+        return box.x + reach_x >= grid->x && box.x - reach_x <= right &&
+               box.y + reach_y >= grid->y && box.y - reach_y <= bottom;
+    });
+    return near.empty() ? grids : near;
 }
 
 /// The smallest cell side of the grids: the steps of the solving are half of it.
@@ -885,9 +912,8 @@ Grid generated(const Terrain& terrain, const transform2d::Position& at) {
 }
 
 /// Shapes not applied yet, or lasting ones on terrains built this tick, carve or fill the grids
-/// of their layers; the grids they change join `touched`.
-void apply_shapes(ecs::World& world, Cells& cells, std::vector<std::uint64_t>& touched) {
-    const std::vector<std::uint64_t> built = touched;
+/// of their layers; the smoothing of what they change is redone (all of it for `built`, later).
+void apply_shapes(ecs::World& world, Cells& cells, const std::vector<std::uint64_t>& built) {
     world.each<Shape, const transform2d::Position>([&](ecs::Entity entity, Shape& shape,
                                                        const transform2d::Position& at) {
         if (const auto* settle = world.get<Settle>(entity); settle != nullptr && !settle->settled) {
@@ -897,12 +923,21 @@ void apply_shapes(ecs::World& world, Cells& cells, std::vector<std::uint64_t>& t
             return;
         }
         for (auto& [link, grid] : cells.grids) {
-            const bool fresh = !shape.applied || std::ranges::find(built, link) != built.end();
-            if (!fresh || (grid.layer & shape.layers) == 0U) {
+            const bool made = std::ranges::find(built, link) != built.end();
+            const auto [half_w, half_h] = half_sizes(shape);
+            const std::int64_t c0 = grid.column_of(at.x - half_w);
+            const std::int64_t c1 = grid.column_of(at.x + half_w);
+            const std::int64_t r0 = grid.row_of(at.y - half_h);
+            const std::int64_t r1 = grid.row_of(at.y + half_h);
+            const bool apart = c1 < 0 || r1 < 0 || c0 >= static_cast<std::int64_t>(grid.columns) ||
+                               r0 >= static_cast<std::int64_t>(grid.rows);
+            if ((shape.applied && !made) || (grid.layer & shape.layers) == 0U || apart) {
                 continue;
             }
             apply_shape(shape, at, grid);
-            touched.push_back(link);
+            if (!made) {
+                grid.refresh(c0, r0, c1, r1);
+            }
             if (auto* terrain = world.get<Terrain>(ecs::Entity::from_link(link));
                 terrain != nullptr) {
                 terrain->revision += 1U;
@@ -917,7 +952,7 @@ void apply_shapes(ecs::World& world, Cells& cells, std::vector<std::uint64_t>& t
 void build(ecs::World& world) {
     Cells& cells = cells_of(world);
     std::vector<std::uint64_t> alive;
-    std::vector<std::uint64_t> touched; // built or shaped this tick: their smoothing is redone
+    std::vector<std::uint64_t> touched; // built this tick: their smoothing is made
     world.each<Terrain, const transform2d::Position>(
         [&](ecs::Entity entity, Terrain& terrain, const transform2d::Position& at) {
             const std::uint64_t link = entity.to_link();
@@ -953,8 +988,11 @@ void build(ecs::World& world) {
         });
 
     world.each<Terrain>([&](ecs::Entity entity, Terrain& terrain) {
-        if (const auto found = cells.grids.find(entity.to_link()); found != cells.grids.end()) {
+        // (Only when the ground changed: a Digger keeps the count itself.)
+        if (const auto found = cells.grids.find(entity.to_link());
+            found != cells.grids.end() && found->second.counted != terrain.revision) {
             terrain.solid_cells = count_solid(found->second);
+            found->second.counted = terrain.revision;
         }
     });
 }
@@ -972,13 +1010,26 @@ struct Wear {
 std::uint32_t dig_grid(Grid& grid, const Terrain* terrain, const Digger& digger,
                        const transform2d::Position& at, Wear& wear) {
     const float toughness = terrain != nullptr ? std::max(terrain->toughness, 0.001F) : 1.0F;
-    std::uint32_t carved = digger.rate > 0.0F ? grid.wear(at.x, at.y, digger.radius, toughness,
-                                                          wear.budget, wear.more)
-                                              : grid.carve(at.x, at.y, digger.radius);
+    std::uint32_t carved =
+        digger.rate > 0.0F ? grid.wear(at.x, at.y, digger.radius, toughness, wear.budget, wear.more)
+                           : grid.carve(at.x, at.y, digger.radius);
     if (carved > 0U && terrain != nullptr) {
         carved += grid.crumble(at.x, at.y, digger.radius, terrain->crumble);
     }
     return carved;
+}
+
+/// The ground was dug: its cells are counted already, and its liquid, if it lies far from there,
+/// need not move again.
+void note_dug(Grid& grid, const Digger& digger, const transform2d::Position& at,
+              std::uint32_t revision) {
+    if (grid.counted == revision) {
+        grid.counted = revision + 1U;
+    }
+    if (grid.flowed == revision && !grid.water.empty() &&
+        !grid.wet_near(at.x, at.y, digger.radius)) {
+        grid.flowed = revision + 1U;
+    }
 }
 
 } // namespace
@@ -1019,6 +1070,7 @@ void dig(ecs::World& world) {
                     static_cast<float>(carved) * (terrain != nullptr ? terrain->toughness : 1.0F);
                 if (terrain != nullptr) {
                     terrain->solid_cells -= std::min(terrain->solid_cells, carved);
+                    note_dug(grid, digger, at, terrain->revision);
                     terrain->revision += 1U;
                 }
             }
@@ -1086,6 +1138,9 @@ namespace {
 /// Liquid in cells that have become solid goes up to the open cell over them (or is lost).
 void displace(Grid& grid) {
     for (std::int64_t row = 0; row < static_cast<std::int64_t>(grid.rows); row += 1) {
+        if (!grid.wet_row(row)) {
+            continue;
+        }
         for (std::int64_t column = 0; column < static_cast<std::int64_t>(grid.columns);
              column += 1) {
             float& here = grid.water[grid.index(column, row)];
@@ -1266,6 +1321,9 @@ float flow_once(Cells& cells, Grid& grid, float flow, float spread) {
     Flow f{&cells, &grid, &next, flow, spread, grid.owned_columns()};
     float moved = 0.0F;
     for (std::int64_t row = static_cast<std::int64_t>(grid.rows) - 1; row >= 0; row -= 1) {
+        if (!grid.wet_row(row)) {
+            continue;
+        }
         for (std::int64_t column = 0; column < f.columns; column += 1) {
             moved += flow_cell(f, column, row);
         }
@@ -1366,16 +1424,18 @@ void move_liquids(ecs::World& world, Cells& cells) {
 
 /// How many cells of liquid each Liquid makes.
 void count_liquids(ecs::World& world, Cells& cells) {
+    std::map<std::uint64_t, std::uint32_t> counts; // each terrain once, however many its liquids
     world.each<Liquid>([&](ecs::Entity entity, Liquid& liquid) {
         const auto pool = cells.pools.find(entity.to_link());
         const auto grid =
             pool == cells.pools.end() ? cells.grids.end() : cells.grids.find(pool->second.grid);
         if (grid != cells.grids.end() && (!grid->second.still || liquid.cells == 0U)) {
-            float total = 0.0F;
-            for (const float cell : grid->second.water) {
-                total += cell;
+            const auto [count, fresh] = counts.try_emplace(grid->first, 0U);
+            if (fresh) {
+                count->second = static_cast<std::uint32_t>(std::lround(
+                    std::accumulate(grid->second.water.begin(), grid->second.water.end(), 0.0F)));
             }
-            liquid.cells = static_cast<std::uint32_t>(std::lround(total));
+            liquid.cells = count->second;
         }
     });
 }
@@ -1549,8 +1609,8 @@ void collide(ecs::World& world) {
                                           const collision2d::Collider& collider,
                                           transform2d::Position& position,
                                           transform2d::Velocity& velocity) {
-        const std::vector<const Grid*> grids = grids_for(cells, collider.mask);
-        if (grids.empty()) {
+        const std::vector<const Grid*> all = grids_for(cells, collider.mask);
+        if (all.empty()) {
             return;
         }
         const auto [climb, stick] = climbing(world, collider.mask);
@@ -1560,6 +1620,7 @@ void collide(ecs::World& world) {
         const float dx = velocity.x * tick * scale;
         const float dy = velocity.y * tick * scale;
         Box box{position.x - dx, position.y - dy, collider.width / 2.0F, collider.height / 2.0F};
+        const std::vector<const Grid*> grids = grids_near(all, box, dx, dy);
         Stops stops;
         if (body.local) {
             const Along along{&grids, transform2d::Frame::of(world, entity)};

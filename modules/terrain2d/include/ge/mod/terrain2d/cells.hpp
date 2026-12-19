@@ -73,6 +73,8 @@ struct Grid {
     std::uint32_t quiet = 0U;
     /// The terrain's revision its liquid last knew.
     std::uint32_t flowed = 0xFFFFFFFFU;
+    /// The terrain's revision its solid cells were counted at (Terrain.solid_cells).
+    std::uint32_t counted = 0xFFFFFFFFU;
     /// The first liquid lying in it (the link of its entity): how what is in it is drawn and
     /// slowed.
     std::uint64_t liquid = 0U;
@@ -87,6 +89,30 @@ struct Grid {
     /// Whether the liquid fills enough of the cell to be in (a body, its middle there).
     [[nodiscard]] bool wet_at(std::int64_t column, std::int64_t row) const noexcept {
         return water_at(column, row) > 0.25F;
+    }
+
+    /// Whether there is any liquid in a row.
+    [[nodiscard]] bool wet_row(std::int64_t row) const noexcept {
+        const float* cells = water.data() + index(0, row);
+        float most = 0.0F;
+        for (std::uint32_t column = 0; column < columns; column += 1) {
+            most = cells[column] > most ? cells[column] : most;
+        }
+        return most > 0.0F;
+    }
+
+    /// Whether there is any liquid within radius (world units) of a point, or two cells further.
+    [[nodiscard]] bool wet_near(float at_x, float at_y, float radius) const noexcept {
+        const float reach = radius + (2.0F * cell);
+        for (std::int64_t row = row_of(at_y - reach); row <= row_of(at_y + reach); row += 1) {
+            for (std::int64_t column = column_of(at_x - reach); column <= column_of(at_x + reach);
+                 column += 1) {
+                if (water_at(column, row) > 0.0F) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /// The cells volume cells of liquid fill, poured at (column, row): the lowest open cells it
