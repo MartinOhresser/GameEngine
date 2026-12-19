@@ -26,7 +26,7 @@ add_library(ge::module ALIAS ge_module)
 target_link_libraries(ge_module PUBLIC ge::json)
 ge_target_options(ge_module)
 
-add_library(ge_platform STATIC platform/input_map.cpp platform/backend.cpp)
+add_library(ge_platform STATIC platform/input_map.cpp platform/pad.cpp platform/backend.cpp)
 add_library(ge::platform ALIAS ge_platform)
 target_link_libraries(ge_platform PUBLIC ge::app ge::json)
 ge_target_options(ge_platform)

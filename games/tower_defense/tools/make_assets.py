@@ -562,7 +562,10 @@ def shop_entities(gold):
         {"name": "hand", "components": tagged({
             "transform2d.Position": {},
             "grid2d.GridCursor": {"grid": "board", "pointer_x": "pointer_x",
-                                  "pointer_y": "pointer_y", "click": "click"},
+                                  "pointer_y": "pointer_y", "click": "click",
+                                  "left": "cursor_left", "right": "cursor_right",
+                                  "up": "cursor_up", "down": "cursor_down",
+                                  "accept": "accept"},
             "economy.Placer": {
                 "grid": "board", "prefab": "cannon_1", "price": BUY["cannon"],
                 "placed_action": "placed", "refused_action": "refused",
@@ -587,6 +590,23 @@ def shop_entities(gold):
                                 "action": "pick_" + name, "source": "button_" + other,
                                 "field": "ui.Button." + field,
                                 "value": chosen if other == name else usual}}})
+    return out
+
+
+def cursor_mark():
+    """The square that shows where the cursor is when a gamepad or the keys move it (the pointer
+    shows itself): its place and its opacity follow the GridCursor (module bind)."""
+    out = [{"name": "cursor_mark", "components": tagged({
+        "transform2d.Position": {},
+        "sprite2d.Sprite": sprite(0, CELL, -1, red=255, green=255, blue=255, alpha=0),
+        "phase.ShowIn": {"phases": ALIVE}}, "cursor_mark")}]
+    for name, source, target, high, out_low, out_high in (
+            ("col", "col", "transform2d.Position.x", COLS - 1, centre(0, 0)[0], centre(COLS - 1, 0)[0]),
+            ("row", "row", "transform2d.Position.y", ROWS - 1, centre(0, 0)[1], centre(0, ROWS - 1)[1]),
+            ("shown", "keyed", "sprite2d.Sprite.alpha", 1, 0, 130)):
+        out.append({"name": "cursor_mark_" + name, "components": {"bind.Bind": {
+            "source": "grid2d.GridCursor." + source, "from": "hand", "target": target,
+            "onto": "cursor_mark", "high": high, "out_low": out_low, "out_high": out_high}}})
     return out
 
 
@@ -649,7 +669,7 @@ def interface_entities():
 def scene(towers=(), groups=WAVES, enemies=(), gold=START_GOLD, lives=START_LIVES, current=0):
     """The game (a few towers, monsters and waves given for a bench)."""
     out = terrain() + [base_entity(lives)] + phases() + waves_entities(groups, current)
-    out += shop_entities(gold) + interface_entities()
+    out += shop_entities(gold) + cursor_mark() + interface_entities()
     for name, col, row in towers:
         x, y = centre(col, row)
         out.append({"name": "tower_%d_%d" % (col, row), "prefab": name, "components": {
@@ -760,6 +780,16 @@ def scenarios():
         "buying_takes_the_price", "A touch on a free cell builds the chosen tower (the cannon "
         "to begin with) and takes its price.", 30, touch(10, 3, 2),
         at_tick(30, GOLD % (START_GOLD - 50), "entities == %d" % (size + 1))))
+    steps = ["cursor_right"] * 3 + ["cursor_down"] * 2 + ["accept"]
+    walk = [item for index, step in enumerate(steps) for item in tap(10 + 4 * index, step)]
+    out.append(scenario(
+        "played_with_a_gamepad", "Without a pointer: the cursor goes from cell to cell (a gamepad "
+        "or the arrows), shows where it is, and accept builds there.", 50, walk,
+        at_tick(9, "cursor_mark.sprite2d.Sprite.alpha == 0") +
+        at_tick(50, GOLD % (START_GOLD - 50), "entities == %d" % (size + 1),
+                "cursor_mark.sprite2d.Sprite.alpha == 130",
+                "cursor_mark.transform2d.Position.x == %g" % centre(3, 2)[0],
+                "cursor_mark.transform2d.Position.y == %g" % centre(3, 2)[1])))
     out.append(scenario(
         "not_enough_gold", "A tower that costs more than the gold left is not built.", 60,
         touch(10, 3, 2) + tap(20, "pick_sniper") + touch(30, 4, 2),
@@ -959,9 +989,10 @@ def write_manifest(scenes_list, scenarios_list):
             "phase": PHASES,
             "action": ["start_wave", "wave_started", "wave_cleared", "all_cleared", "placed",
                        "refused", "selected", "final", "deselected", "upgrade", "sell", "lost",
-                       "new_game", "pick_cannon", "pick_mortar", "pick_ice", "pick_sniper"],
+                       "new_game", "pick_cannon", "pick_mortar", "pick_ice", "pick_sniper",
+                       "cursor_left", "cursor_right", "cursor_up", "cursor_down", "accept"],
             "menu": ["game_menu"],
-            "tag": ["base", "wallet", "hand", "waves"] + ["button_" + t for t in TOWERS],
+            "tag": ["base", "wallet", "hand", "waves", "cursor_mark"] + ["button_" + t for t in TOWERS],
         },
         "atlases": ["art/towers.json", "art/monsters.json", "art/world.json", "art/ui.json",
                     "art/font.json"],
@@ -980,18 +1011,25 @@ def write_manifest(scenes_list, scenarios_list):
 
 INPUT = """// A touch or a click on a cell builds, or selects a tower; the buttons of the bottom bar do
 // the rest. 1 to 4 choose the tower to build, space calls the next wave, R starts again. The
-// first finger of a touch screen is also the mouse.
+// first finger of a touch screen is also the mouse. The arrows and Enter, or the left stick of a
+// gamepad and its bottom button, do the same from cell to cell; its cross chooses the tower, its
+// top button improves, its left one sells, its right shoulder calls the wave, start starts again.
 {
   "schema_version": 1,
   "bindings": [
-    { "action": "pick_cannon", "sources": { "key:1": 1 } },
-    { "action": "pick_mortar", "sources": { "key:2": 1 } },
-    { "action": "pick_ice", "sources": { "key:3": 1 } },
-    { "action": "pick_sniper", "sources": { "key:4": 1 } },
-    { "action": "start_wave", "sources": { "key:space": 1 } },
-    { "action": "upgrade", "sources": { "key:u": 1 } },
-    { "action": "sell", "sources": { "key:s": 1 } },
-    { "action": "new_game", "sources": { "key:r": 1 } },
+    { "action": "pick_cannon", "sources": { "key:1": 1, "pad:dpad_left": 1 } },
+    { "action": "pick_mortar", "sources": { "key:2": 1, "pad:dpad_up": 1 } },
+    { "action": "pick_ice", "sources": { "key:3": 1, "pad:dpad_right": 1 } },
+    { "action": "pick_sniper", "sources": { "key:4": 1, "pad:dpad_down": 1 } },
+    { "action": "start_wave", "sources": { "key:space": 1, "pad:right_shoulder": 1 } },
+    { "action": "upgrade", "sources": { "key:u": 1, "pad:north": 1 } },
+    { "action": "sell", "sources": { "key:s": 1, "pad:west": 1 } },
+    { "action": "new_game", "sources": { "key:r": 1, "pad:start": 1 } },
+    { "action": "cursor_left", "sources": { "key:left": 1, "pad:left_stick_left": 1 } },
+    { "action": "cursor_right", "sources": { "key:right": 1, "pad:left_stick_right": 1 } },
+    { "action": "cursor_up", "sources": { "key:up": 1, "pad:left_stick_up": 1 } },
+    { "action": "cursor_down", "sources": { "key:down": 1, "pad:left_stick_down": 1 } },
+    { "action": "accept", "sources": { "key:return": 1, "pad:south": 1 } },
     { "action": "pointer_x", "sources": { "mouse:x": 1 } },
     { "action": "pointer_y", "sources": { "mouse:y": 1 } },
     { "action": "click", "sources": { "mouse:left": 1 } },

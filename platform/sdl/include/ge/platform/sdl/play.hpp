@@ -41,9 +41,9 @@ struct PlayOptions {
     std::function<void(app::App&)> after_frame;
     /// Where to write how long frames take (LoopOptions::stats); nowhere when null.
     std::ostream* stats = nullptr;
-    /// Raw sources that leave the game for the host (the way back to a launcher): Escape, and the
-    /// Back button of Android.
-    std::vector<std::string> back_sources = {"key:escape", "key:ac_back"};
+    /// Raw sources that leave the game for the host (the way back to a launcher): Escape, the
+    /// Back button of Android, and the back button of a gamepad.
+    std::vector<std::string> back_sources = {"key:escape", "key:ac_back", "pad:back"};
     /// Whether the host is a phone or a tablet: closing a game is then the system's job, so the
     /// "Quit" buttons of the game do nothing (module `host`).
 #ifdef __ANDROID__

@@ -1,7 +1,11 @@
 #include "ge/game/schema.hpp"
 
+#include "ge/platform/pad.hpp"
+
 #include <cstdint>
 #include <limits>
+#include <string>
+#include <string_view>
 #include <utility>
 
 namespace ge::game {
@@ -289,8 +293,13 @@ Value scenario_schema() {
 Value input_schema() {
     Value source_names = type_only("string");
     // One source, or a chord of them joined by '+' ("key:left_ctrl+key:f1").
-    source_names.set("pattern", Value::string("^(key|mouse|pad|touch):[a-z0-9_]+"
-                                              "(\\+(key|mouse|pad|touch):[a-z0-9_]+)*$"));
+    std::string one = "((key|mouse|touch):[a-z0-9_]+|pad[1-4]?:(";
+    for (const std::string_view control : platform::pad_controls()) {
+        one += control == platform::pad_controls().front() ? "" : "|";
+        one += control;
+    }
+    one += "))";
+    source_names.set("pattern", Value::string("^" + one + "(\\+" + one + ")*$"));
     Value sources = type_only("object");
     sources.set("propertyNames", std::move(source_names));
     sources.set("additionalProperties", type_only("number"));

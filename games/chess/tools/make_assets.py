@@ -416,10 +416,13 @@ def rules_entities():
         # The only way in for a move: the picker fills it, a network opponent would too.
         {"name": "moves", "components": {"grid_moves.MoveRequest": {
             "grid": "board", "moved_action": "moved", "refused_action": "refused"}}},
-        {"name": "cursor", "components": {
+        {"name": "cursor", "components": tagged({
             "grid2d.GridCursor": {"grid": "board", "pointer_x": "pointer_x",
-                                  "pointer_y": "pointer_y", "click": "click"},
-            "phase.ActiveIn": {"phases": PLAYING}}},
+                                  "pointer_y": "pointer_y", "click": "click",
+                                  "left": "cursor_left", "right": "cursor_right",
+                                  "up": "cursor_up", "down": "cursor_down",
+                                  "accept": "accept"},
+            "phase.ActiveIn": {"phases": PLAYING}}, "cursor")},
         {"name": "picker", "components": {
             "grid_moves.Picker": {"grid": "board"},
             "phase.ActiveIn": {"phases": PLAYING}}},
@@ -444,6 +447,24 @@ def rules_entities():
             "grid": "board", "col": 0, "row": row, "columns": SIZE, "rows": 1,
             "match_field": "grid_moves.Mover.kind", "match_value": PAWN,
             "action": "need_promotion"}}, tag)})
+    return out
+
+
+def cursor_mark():
+    """The square that shows where the cursor is when a gamepad or the keys move it (the pointer
+    shows itself): its place and its opacity follow the GridCursor (module bind)."""
+    out = [{"name": "cursor_mark", "components": tagged({
+        "transform2d.Position": {},
+        "sprite2d.Sprite": {"atlas": "ui", "frame": 0, "width": CELL, "height": CELL,
+                            "layer": 1, "red": 70, "green": 130, "blue": 220, "alpha": 0},
+        "phase.ShowIn": {"phases": PLAYING}}, "cursor_mark")}]
+    for name, source, target, high, out_low, out_high in (
+            ("col", "col", "transform2d.Position.x", SIZE - 1, centre(0, 0)[0], centre(SIZE - 1, 0)[0]),
+            ("row", "row", "transform2d.Position.y", SIZE - 1, centre(0, 0)[1], centre(0, SIZE - 1)[1]),
+            ("shown", "keyed", "sprite2d.Sprite.alpha", 1, 0, 130)):
+        out.append({"name": "cursor_mark_" + name, "components": {"bind.Bind": {
+            "source": "grid2d.GridCursor." + source, "from": "cursor", "target": target,
+            "onto": "cursor_mark", "high": high, "out_low": out_low, "out_high": out_high}}})
     return out
 
 
@@ -499,13 +520,14 @@ def interface_entities():
             BLACK_WON)},
         {"name": "draw_text", "components": shown_in(
             text("end.draw", 26, 0, -150, 0.5, 1, 0.5, 0.5, red=60, green=90, blue=150), DRAW)},
-        # Only the pointer drives the buttons.
+        # The pointer drives the buttons; the keys or a gamepad choose the promotion too.
         {"name": "game_menu_input", "components": {"ui.Menu": {
             "group": "game_menu", "use_pointer": True, "pointer_x": "pointer_x",
             "pointer_y": "pointer_y", "click": "click"}}},
         {"name": "promotion_menu_input", "components": {"ui.Menu": {
             "group": "promotion_menu", "use_pointer": True, "pointer_x": "pointer_x",
-            "pointer_y": "pointer_y", "click": "click"}}},
+            "pointer_y": "pointer_y", "click": "click", "left": "cursor_left",
+            "right": "cursor_right", "accept": "accept"}}},
         {"name": "button_new", "prefab": "button", "components": {
             "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 1.0, "offset_y": -45},
             "ui.Button": {"order": 0, "action": "new_game"},
@@ -539,7 +561,7 @@ def scene(pieces=None):
     (name, kind, player, square)."""
     placed = start_position() if pieces is None else pieces
     out = [paper()] + squares() + markers() + rules_entities() + phase_entities()
-    out += patterns() + interface_entities()
+    out += patterns() + cursor_mark() + interface_entities()
     out += [piece_entity(*item) for item in placed]
     return out
 
@@ -596,6 +618,16 @@ def moves(*items, start=10, gap=12):
     for item in items:
         inputs += touch(tick, *pixel_of(item[:2]))
         inputs += touch(tick + gap // 2, *pixel_of(item[2:4]))
+        tick += gap
+    return inputs, tick
+
+
+def walk(tick, steps, gap=4):
+    """Presses of the cursor's actions ("left", "accept"), `gap` ticks apart. Returns the inputs
+    and the tick after the last."""
+    inputs = []
+    for step in steps:
+        inputs += tap(tick, step if step == "accept" else "cursor_" + step)
         tick += gap
     return inputs, tick
 
@@ -803,6 +835,18 @@ def scenarios():
         at_tick(end + 40, *on("e2", "e2"), "turn.turns.Turn.current == 0"),
         "game")
 
+    inputs, end = walk(10, ["right"] * 4 + ["down"] * 6 + ["accept"] + ["up"] * 2 + ["accept"])
+    add("played_with_a_gamepad",
+        "Without a pointer: the cursor goes from square to square (a gamepad or the arrows), shows\n"
+        "where it is, and accept takes the piece, then puts it down.",
+        end + 10, inputs,
+        at_tick(9, "cursor_mark.sprite2d.Sprite.alpha == 0") +
+        at_tick(end + 10, *on("e2", "e4"), "turn.turns.Turn.current == 1",
+                "cursor_mark.sprite2d.Sprite.alpha == 130",
+                "cursor_mark.transform2d.Position.x == %g" % centre(4, 4)[0],
+                "cursor_mark.transform2d.Position.y == %g" % centre(4, 4)[1]),
+        "game")
+
     inputs, end = moves("e2e4")
     resign_black = (round(WIDTH / 2 + 108), HEIGHT - 100)
     add("resigning_loses",
@@ -833,7 +877,7 @@ def write_manifest(scenes_list, scenarios_list):
                        "to. Check, mate, stalemate, castling, the capture in passing and the "
                        "promotion of pawns are all there. R or the button starts a new game.",
         "modules": ["transform2d", "collision2d", "camera2d", "grid2d", "turns", "grid_moves",
-                    "rules", "phase", "sprite2d", "text2d", "scene_switch", "ui"],
+                    "rules", "phase", "sprite2d", "text2d", "scene_switch", "ui", "tag", "bind"],
         "simulation": {"tick_rate": 60, "seed": 1},
         "window": {"width": WIDTH, "height": HEIGHT, "adapt": True},
         "input": "input.json",
@@ -844,10 +888,11 @@ def write_manifest(scenes_list, scenarios_list):
             "action": ["moved", "refused", "white_mated", "black_mated", "stalemate", "check_on",
                        "check_off", "need_promotion", "promote_queen", "promote_rook",
                        "promote_bishop", "promote_knight", "resign_white", "resign_black",
-                       "new_game"],
+                       "new_game", "cursor_left", "cursor_right", "cursor_up",
+                       "cursor_down", "accept"],
             "menu": ["game_menu", "promotion_menu"],
             "tag": ["side_white", "side_black", "check_text", "promotion_top",
-                    "promotion_bottom"],
+                    "promotion_bottom", "cursor", "cursor_mark"],
         },
         "atlases": ["art/pieces.json", "art/ui.json", "art/font.json"],
         "strings": ["text/en.json", "text/fr.json"],

@@ -1,5 +1,6 @@
 #include "ge/platform/sdl/sdl_backend.hpp"
 
+#include "ge/platform/pad.hpp"
 #include "ge/platform/sdl/assets.hpp"
 
 #include <SDL3/SDL.h>
@@ -60,6 +61,59 @@ std::string mouse_source(std::uint8_t button) {
     default:
         return {};
     }
+}
+
+/// The buttons of a pad SDL knows, under the names of `pad_controls`.
+constexpr std::array<std::pair<SDL_GamepadButton, std::string_view>, 21> pad_buttons = {{
+    {SDL_GAMEPAD_BUTTON_SOUTH, "south"},
+    {SDL_GAMEPAD_BUTTON_EAST, "east"},
+    {SDL_GAMEPAD_BUTTON_WEST, "west"},
+    {SDL_GAMEPAD_BUTTON_NORTH, "north"},
+    {SDL_GAMEPAD_BUTTON_BACK, "back"},
+    {SDL_GAMEPAD_BUTTON_GUIDE, "guide"},
+    {SDL_GAMEPAD_BUTTON_START, "start"},
+    {SDL_GAMEPAD_BUTTON_LEFT_STICK, "left_stick"},
+    {SDL_GAMEPAD_BUTTON_RIGHT_STICK, "right_stick"},
+    {SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, "left_shoulder"},
+    {SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, "right_shoulder"},
+    {SDL_GAMEPAD_BUTTON_DPAD_UP, "dpad_up"},
+    {SDL_GAMEPAD_BUTTON_DPAD_DOWN, "dpad_down"},
+    {SDL_GAMEPAD_BUTTON_DPAD_LEFT, "dpad_left"},
+    {SDL_GAMEPAD_BUTTON_DPAD_RIGHT, "dpad_right"},
+    {SDL_GAMEPAD_BUTTON_MISC1, "misc1"},
+    {SDL_GAMEPAD_BUTTON_RIGHT_PADDLE1, "right_paddle1"},
+    {SDL_GAMEPAD_BUTTON_LEFT_PADDLE1, "left_paddle1"},
+    {SDL_GAMEPAD_BUTTON_RIGHT_PADDLE2, "right_paddle2"},
+    {SDL_GAMEPAD_BUTTON_LEFT_PADDLE2, "left_paddle2"},
+    {SDL_GAMEPAD_BUTTON_TOUCHPAD, "touchpad"},
+}};
+
+constexpr std::array<std::pair<SDL_GamepadAxis, std::string_view>, 6> pad_axes = {{
+    {SDL_GAMEPAD_AXIS_LEFTX, "left_x"},
+    {SDL_GAMEPAD_AXIS_LEFTY, "left_y"},
+    {SDL_GAMEPAD_AXIS_RIGHTX, "right_x"},
+    {SDL_GAMEPAD_AXIS_RIGHTY, "right_y"},
+    {SDL_GAMEPAD_AXIS_LEFT_TRIGGER, "left_trigger"},
+    {SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, "right_trigger"},
+}};
+
+struct CloseGamepad {
+    void operator()(SDL_Gamepad* pad) const { SDL_CloseGamepad(pad); }
+};
+struct CloseJoystick {
+    void operator()(SDL_Joystick* joystick) const { SDL_CloseJoystick(joystick); }
+};
+
+/// A made-up pad, for the tests: SDL treats it as one that was plugged in.
+struct TestPad {
+    SDL_JoystickID id = 0;
+    std::unique_ptr<SDL_Joystick, CloseJoystick> joystick;
+};
+
+float axis_of(SDL_Gamepad* pad, SDL_GamepadAxis axis) {
+    const float value =
+        static_cast<float>(SDL_GetGamepadAxis(pad, axis)) / static_cast<float>(SDL_MAX_SINT16);
+    return std::clamp(value, -1.0F, 1.0F);
 }
 
 /// SDL itself, a window and its renderer. Shared by everything that uses them
@@ -1637,7 +1691,55 @@ struct SdlBackend::Impl {
     float max_aspect = 0.0F;
     /// The fingers on the screen, in the order they came: slot i is `touch:down{i+1}`. 0 = free.
     std::vector<SDL_FingerID> fingers = std::vector<SDL_FingerID>(max_fingers, 0);
+    /// The pads that are open, by SDL's number, and what they become for the game.
+    std::map<SDL_JoystickID, std::unique_ptr<SDL_Gamepad, CloseGamepad>> open_pads;
+    Pads pads;
+    std::map<int, TestPad> test_pads; ///< Made by `inject_pad`.
+
+    void plug_pad(SDL_JoystickID id);
+    void unplug_pad(SDL_JoystickID id, std::vector<RawEvent>& events);
+    void press_pad(const SDL_GamepadButtonEvent& button, std::vector<RawEvent>& events);
+    /// Where the sticks and the triggers are, once a frame: they move many times between two.
+    void read_axes(std::vector<RawEvent>& events);
 };
+
+void SdlBackend::Impl::plug_pad(SDL_JoystickID id) {
+    // Without a window (a test, a capture), the pads of the machine are nobody's business.
+    if ((headless && !SDL_IsJoystickVirtual(id)) || open_pads.contains(id)) {
+        return;
+    }
+    std::unique_ptr<SDL_Gamepad, CloseGamepad> pad(SDL_OpenGamepad(id));
+    if (pad != nullptr && pads.plug(id)) {
+        open_pads.emplace(id, std::move(pad));
+    }
+}
+
+void SdlBackend::Impl::unplug_pad(SDL_JoystickID id, std::vector<RawEvent>& events) {
+    pads.unplug(id, events);
+    open_pads.erase(id);
+}
+
+void SdlBackend::Impl::press_pad(const SDL_GamepadButtonEvent& button,
+                                 std::vector<RawEvent>& events) {
+    for (const auto& [known, name] : pad_buttons) {
+        if (known == static_cast<SDL_GamepadButton>(button.button)) {
+            pads.button(button.which, name, button.down, events);
+        }
+    }
+}
+
+void SdlBackend::Impl::read_axes(std::vector<RawEvent>& events) {
+    for (const auto& [id, pad] : open_pads) {
+        PadAxes axes;
+        axes.left_x = axis_of(pad.get(), SDL_GAMEPAD_AXIS_LEFTX);
+        axes.left_y = axis_of(pad.get(), SDL_GAMEPAD_AXIS_LEFTY);
+        axes.right_x = axis_of(pad.get(), SDL_GAMEPAD_AXIS_RIGHTX);
+        axes.right_y = axis_of(pad.get(), SDL_GAMEPAD_AXIS_RIGHTY);
+        axes.left_trigger = axis_of(pad.get(), SDL_GAMEPAD_AXIS_LEFT_TRIGGER);
+        axes.right_trigger = axis_of(pad.get(), SDL_GAMEPAD_AXIS_RIGHT_TRIGGER);
+        pads.axes(id, axes, events);
+    }
+}
 
 SdlBackend::SdlBackend(std::unique_ptr<Impl> impl) : impl_(std::move(impl)) {}
 
@@ -1668,6 +1770,8 @@ std::unique_ptr<SdlBackend> SdlBackend::create(const WindowOptions& options, std
     if (options.headless) {
         SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
         SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "dummy");
+        // No window has the focus then, and a pad is only listened to with it.
+        SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     }
     // A touch is reported once, as a finger (`touch:` sources) that the backend also turns into a
     // click: not SDL's own mouse events on top of it. On Android the Back button arrives as a key
@@ -1679,6 +1783,8 @@ std::unique_ptr<SdlBackend> SdlBackend::create(const WindowOptions& options, std
         error = "cannot start SDL: " + sdl_error();
         return nullptr;
     }
+    // A machine that cannot read pads still plays with everything else.
+    static_cast<void>(SDL_InitSubSystem(SDL_INIT_GAMEPAD));
     auto impl = std::make_unique<Impl>();
     impl->headless = options.headless;
     impl->capture = options.capture;
@@ -1801,10 +1907,21 @@ bool SdlBackend::poll(std::vector<RawEvent>& events) {
         case SDL_EVENT_FINGER_CANCELED:
             push_finger(impl_->fingers, *impl_->session, event.tfinger, events);
             break;
+        case SDL_EVENT_GAMEPAD_ADDED: // also for the pads that were there before the game
+            impl_->plug_pad(event.gdevice.which);
+            break;
+        case SDL_EVENT_GAMEPAD_REMOVED:
+            impl_->unplug_pad(event.gdevice.which, events);
+            break;
+        case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+        case SDL_EVENT_GAMEPAD_BUTTON_UP:
+            impl_->press_pad(event.gbutton, events);
+            break;
         default:
             break;
         }
     }
+    impl_->read_axes(events);
     if (impl_->headless) {
         SDL_Delay(16); // no vsync without a window: pace the loop like one
     }
@@ -2013,6 +2130,58 @@ bool SdlBackend::inject_finger(std::uint64_t id, float x, float y, std::string_v
     event.tfinger.x = x;
     event.tfinger.y = y;
     return SDL_PushEvent(&event);
+}
+
+bool SdlBackend::inject_pad(int number, bool plugged) {
+    if (!plugged) {
+        const auto found = impl_->test_pads.find(number);
+        if (found == impl_->test_pads.end()) {
+            return false;
+        }
+        const SDL_JoystickID id = found->second.id;
+        impl_->test_pads.erase(found);
+        return SDL_DetachVirtualJoystick(id);
+    }
+    if (impl_->test_pads.contains(number)) {
+        return false;
+    }
+    SDL_VirtualJoystickDesc desc;
+    SDL_INIT_INTERFACE(&desc);
+    desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+    desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
+    desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+    desc.name = "Test pad";
+    TestPad pad;
+    pad.id = SDL_AttachVirtualJoystick(&desc);
+    pad.joystick.reset(pad.id == 0 ? nullptr : SDL_OpenJoystick(pad.id));
+    if (pad.joystick == nullptr) {
+        return false;
+    }
+    impl_->test_pads.emplace(number, std::move(pad));
+    return true;
+}
+
+bool SdlBackend::inject_pad_button(int number, std::string_view name, bool down) {
+    const auto pad = impl_->test_pads.find(number);
+    const auto known = std::ranges::find_if(
+        pad_buttons, [name](const auto& button) { return button.second == name; });
+    return pad != impl_->test_pads.end() && known != pad_buttons.end() &&
+           SDL_SetJoystickVirtualButton(pad->second.joystick.get(), known->first, down);
+}
+
+bool SdlBackend::inject_pad_axis(int number, std::string_view name, float value) {
+    const auto pad = impl_->test_pads.find(number);
+    const auto known =
+        std::ranges::find_if(pad_axes, [name](const auto& axis) { return axis.second == name; });
+    if (pad == impl_->test_pads.end() || known == pad_axes.end()) {
+        return false;
+    }
+    // A trigger at rest is at the bottom of its axis, a stick in the middle.
+    const bool trigger = name.ends_with("trigger");
+    const float at = std::clamp(trigger ? value * 2.0F - 1.0F : value, -1.0F, 1.0F);
+    return SDL_SetJoystickVirtualAxis(
+        pad->second.joystick.get(), known->first,
+        static_cast<Sint16>(std::lround(at * static_cast<float>(SDL_MAX_SINT16))));
 }
 
 bool SdlBackend::inject_window_size(int width, int height) {

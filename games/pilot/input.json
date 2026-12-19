@@ -1,15 +1,17 @@
-// Which keys and buttons drive which actions. The game only knows the actions;
-// a gamepad or a touch screen will add sources here without touching the game.
+// Which keys, buttons and sticks drive which actions. The game only knows the actions: another
+// source is a line here, without touching the game.
 {
   "schema_version": 1,
   "bindings": [
     {
       "action": "move_x",
-      "sources": { "key:right": 1, "key:d": 1, "key:left": -1, "key:a": -1 },
+      "sources": { "key:right": 1, "key:d": 1, "key:left": -1, "key:a": -1,
+                   "pad:left_x": 1, "pad:dpad_right": 1, "pad:dpad_left": -1 },
     },
     {
       "action": "move_y",
-      "sources": { "key:down": 1, "key:s": 1, "key:up": -1, "key:w": -1 },
+      "sources": { "key:down": 1, "key:s": 1, "key:up": -1, "key:w": -1,
+                   "pad:left_y": 1, "pad:dpad_down": 1, "pad:dpad_up": -1 },
     },
   ],
 }

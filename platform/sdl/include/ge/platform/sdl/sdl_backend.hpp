@@ -101,6 +101,18 @@ public:
     /// 0 to 1 as SDL reports them, `phase` is "down", "motion" or "up". False for another phase.
     bool inject_finger(std::uint64_t id, float x, float y, std::string_view phase);
 
+    /// Plugs in a made-up gamepad, or unplugs it; `number` is how the test calls it. False when SDL
+    /// cannot make one, or when it is already so.
+    bool inject_pad(int number, bool plugged);
+
+    /// Holds or lets go a button of a made-up gamepad, under its name in a source ("south",
+    /// "dpad_up"). False for an unknown gamepad or name.
+    bool inject_pad_button(int number, std::string_view name, bool down);
+
+    /// Moves an axis of a made-up gamepad: a stick ("left_x") from -1 to 1, a trigger
+    /// ("left_trigger") from 0 to 1. False for an unknown gamepad or name.
+    bool inject_pad_axis(int number, std::string_view name, float value);
+
     /// Gives the window another size in pixels, as the player (or a turn of the phone) does; the
     /// drawing area of a game that follows the screen changes with the next `poll`.
     bool inject_window_size(int width, int height);

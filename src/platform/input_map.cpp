@@ -1,6 +1,7 @@
 #include "ge/platform/input_map.hpp"
 
 #include "ge/json/json.hpp"
+#include "ge/platform/pad.hpp"
 
 #include <algorithm>
 #include <array>
@@ -11,7 +12,7 @@ namespace ge::platform {
 
 namespace {
 
-constexpr std::array<std::string_view, 4> source_kinds = {"key", "mouse", "pad", "touch"};
+constexpr std::array<std::string_view, 3> source_kinds = {"key", "mouse", "touch"};
 
 bool is_name_char(char c) {
     return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
@@ -61,8 +62,33 @@ bool is_single_source(std::string_view source) {
     }
     const std::string_view kind = source.substr(0, colon);
     const std::string_view name = source.substr(colon + 1);
+    if (is_pad_kind(kind)) {
+        const auto controls = pad_controls();
+        return std::find(controls.begin(), controls.end(), name) != controls.end();
+    }
     return std::find(source_kinds.begin(), source_kinds.end(), kind) != source_kinds.end() &&
            !name.empty() && std::all_of(name.begin(), name.end(), is_name_char);
+}
+
+/// Why a source is refused: a pad has a known list of controls, the other kinds do not.
+std::string source_problem(const std::string& source) {
+    for (const std::string_view part : parts_of(source)) {
+        const std::size_t colon = part.find(':');
+        if (colon == std::string_view::npos || !is_pad_kind(part.substr(0, colon)) ||
+            is_single_source(part)) {
+            continue;
+        }
+        std::string message = "\"" + std::string(part) + "\" is not a control of a pad; expected ";
+        for (const std::string_view control : pad_controls()) {
+            message += control == pad_controls().front() ? "" : ", ";
+            message += control;
+        }
+        return message;
+    }
+    return "\"" + source +
+           "\" is not a source; write kind:name in lower case, with a kind among key, mouse, "
+           "touch, pad, pad1 to pad4 (e.g. \"key:left\"), or a chord of them joined by + "
+           "(\"key:left_ctrl+key:f1\")";
 }
 
 /// The last part of a chord whose other parts are all held, or nothing: the key the chord takes.
@@ -146,11 +172,7 @@ private:
             where += ".sources.";
             where += source;
             if (!is_valid_source(source)) {
-                problem(where, "\"" + source +
-                                   "\" is not a source; write kind:name in lower case, with a "
-                                   "kind among key, mouse, pad, touch (e.g. \"key:left\"), "
-                                   "or a chord of them joined by + "
-                                   "(\"key:left_ctrl+key:f1\")");
+                problem(where, source_problem(source));
             } else if (!scale.is_number()) {
                 problem(where, "the scale must be a number (1 or -1 for a button)");
             } else {

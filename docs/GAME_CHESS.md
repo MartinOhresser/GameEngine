@@ -8,6 +8,8 @@ geplay games/chess/game.json
 
 On touche (ou on clique) une pièce du camp qui a la main : les cases où elle peut aller s'allument (un point pour une case libre, un anneau pour une prise). Une seconde touche sur une case allumée joue le coup ; une touche ailleurs relâche la pièce. R ou N, ou le bouton : nouvelle partie. Chaque camp peut abandonner.
 
+Sans pointeur : les flèches, ou la croix ou le stick gauche d'une manette, promènent un curseur bleu de case en case ; Entrée, Espace ou le bouton du bas choisit. Start commence une nouvelle partie. Abandonner se fait seulement au pointeur.
+
 ## Les règles, et ce qui les réalise
 
 | Dans le jeu | Dans les fichiers |
@@ -36,4 +38,4 @@ python3 games/chess/tools/make_assets.py
 
 ## Les scénarios
 
-`gerun games/chess/game.json --test` joue vingt-trois scénarios, tous par des touches à l'écran (on touche la case de la pièce, puis celle d'arrivée) : la position de départ, le pas du pion (un ou deux), le camp qui a la main, les coups refusés, un clouage, un échec qu'il faut parer, le mat du fou, le mat du berger, le pat, le roque des deux côtés (et refusé : case menacée, tour déjà bougée), la prise en passant (et pas plus tard), la promotion en chacune des quatre pièces (blancs et noirs, et une promotion qui fait mat), l'abandon, et une nouvelle partie (bouton et touche). Les `test_*` sont la vraie scène avec peu de pièces posées à la main.
+`gerun games/chess/game.json --test` joue vingt-quatre scénarios, tous par des touches à l'écran (on touche la case de la pièce, puis celle d'arrivée) : la position de départ, le pas du pion (un ou deux), le camp qui a la main, les coups refusés, un clouage, un échec qu'il faut parer, le mat du fou, le mat du berger, le pat, le roque des deux côtés (et refusé : case menacée, tour déjà bougée), la prise en passant (et pas plus tard), la promotion en chacune des quatre pièces (blancs et noirs, et une promotion qui fait mat), l'abandon, et une nouvelle partie (bouton et touche). Les `test_*` sont la vraie scène avec peu de pièces posées à la main.

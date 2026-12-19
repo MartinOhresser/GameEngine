@@ -2,7 +2,8 @@
 {
   "schema_version": 1,
   "bindings": [
-    { "action": "move_y", "sources": { "key:down": 1, "key:s": 1, "key:up": -1, "key:w": -1 } },
-    { "action": "restart", "sources": { "key:r": 1 } },
+    { "action": "move_y", "sources": { "key:down": 1, "key:s": 1, "key:up": -1, "key:w": -1,
+                   "pad:left_y": 1, "pad:dpad_down": 1, "pad:dpad_up": -1 } },
+    { "action": "restart", "sources": { "key:r": 1, "pad:start": 1 } },
   ],
 }

@@ -1,8 +1,10 @@
-// Left and right (or A and D) walk; Space, Up or W jumps, higher for a longer press.
+// Left and right (or A and D) walk; Space, Up or W jumps, higher for a longer press. On a
+// gamepad: the left stick or the cross, and the bottom button.
 {
   "schema_version": 1,
   "bindings": [
-    { "action": "move_x", "sources": { "key:right": 1, "key:d": 1, "key:left": -1, "key:a": -1 } },
-    { "action": "jump", "sources": { "key:space": 1, "key:up": 1, "key:w": 1 } },
+    { "action": "move_x", "sources": { "key:right": 1, "key:d": 1, "key:left": -1, "key:a": -1,
+                   "pad:left_x": 1, "pad:dpad_right": 1, "pad:dpad_left": -1 } },
+    { "action": "jump", "sources": { "key:space": 1, "key:up": 1, "key:w": 1, "pad:south": 1 } },
   ],
 }

@@ -21,7 +21,7 @@
             "type": "object",
             "propertyNames": {
               "type": "string",
-              "pattern": "^(key|mouse|pad|touch):[a-z0-9_]+(\\+(key|mouse|pad|touch):[a-z0-9_]+)*$"
+              "pattern": "^((key|mouse|touch):[a-z0-9_]+|pad[1-4]?:(south|east|west|north|back|guide|start|left_stick|right_stick|left_shoulder|right_shoulder|dpad_up|dpad_down|dpad_left|dpad_right|misc1|right_paddle1|left_paddle1|right_paddle2|left_paddle2|touchpad|left_x|left_y|right_x|right_y|left_trigger|right_trigger|left_stick_up|left_stick_down|left_stick_left|left_stick_right|right_stick_up|right_stick_down|right_stick_left|right_stick_right))(\\+((key|mouse|touch):[a-z0-9_]+|pad[1-4]?:(south|east|west|north|back|guide|start|left_stick|right_stick|left_shoulder|right_shoulder|dpad_up|dpad_down|dpad_left|dpad_right|misc1|right_paddle1|left_paddle1|right_paddle2|left_paddle2|touchpad|left_x|left_y|right_x|right_y|left_trigger|right_trigger|left_stick_up|left_stick_down|left_stick_left|left_stick_right|right_stick_up|right_stick_down|right_stick_left|right_stick_right)))*$"
             },
             "additionalProperties": {
               "type": "number"

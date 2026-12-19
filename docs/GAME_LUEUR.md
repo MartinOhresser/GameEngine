@@ -6,7 +6,7 @@
 geplay games/lueur/game.json
 ```
 
-Gauche et droite (ou A et D) : marcher. Espace, Haut ou W : sauter, plus haut si on tient la touche.
+Gauche et droite (ou A et D) : marcher. Espace, Haut ou W : sauter, plus haut si on tient la touche. À la manette : le stick gauche ou la croix, et le bouton du bas.
 
 ## L'histoire
 

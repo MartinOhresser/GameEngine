@@ -16,7 +16,8 @@ namespace ge::platform {
 /// "mouse:left". A button is 0 (up) or 1 (down). "mouse:x" and "mouse:y" are
 /// the pointer's position in pixels of the game (not clamped to [-1, 1]). "touch:down", "touch:x"
 /// and "touch:y" are the first finger, "touch:down2" and so on the next ones. Kinds: `key`,
-/// `mouse`, `touch`; `pad` is reserved for a later backend and already accepted in files.
+/// `mouse`, `touch`, `pad` (any gamepad) and `pad1` to `pad4` (the gamepad of one player): the
+/// names of a pad's controls are in pad.hpp ("pad:south", "pad:left_x").
 /// In an input file, a source may also be a chord: sources joined by '+'
 /// ("key:left_ctrl+key:f1"), which drives its action with the value of its last part while all
 /// the others are held; that last part alone then drives nothing (Ctrl+F1 is not F1 too).
@@ -62,7 +63,8 @@ private:
     std::vector<Binding> bindings_;
 };
 
-/// Whether `source` has the "kind:name" form with a known kind, or is a chord of such sources
+/// Whether `source` has the "kind:name" form with a known kind (and, for a pad, a name of
+/// `pad_controls`), or is a chord of such sources
 /// joined by '+' (none of them a pointer's position).
 [[nodiscard]] bool is_valid_source(std::string_view source);
 

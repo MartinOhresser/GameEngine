@@ -161,6 +161,84 @@ TEST_CASE("sdl: fingers arrive as touch sources, the first one also as a click")
     CHECK(ge::platform::is_valid_source("touch:down5"));
 }
 
+/// The value the last event of a source gave it, or nothing when no event named it.
+std::optional<float> last_of(const std::vector<ge::platform::RawEvent>& events,
+                             const std::string& source) {
+    std::optional<float> value;
+    for (const auto& event : events) {
+        if (event.source == source) {
+            value = event.value;
+        }
+    }
+    return value;
+}
+
+TEST_CASE("sdl: a gamepad plugged in during the game arrives as pad sources") {
+    auto backend = open();
+    REQUIRE(backend != nullptr);
+    std::vector<ge::platform::RawEvent> events;
+    CHECK(!backend->inject_pad_button(1, "south", true)); // no gamepad yet
+    REQUIRE(backend->inject_pad(1, true));
+    CHECK(backend->poll(events));
+    CHECK(events.empty()); // at rest, its triggers included
+    CHECK(backend->inject_pad_button(1, "south", true));
+    CHECK(backend->inject_pad_button(1, "dpad_up", true));
+    CHECK(!backend->inject_pad_button(1, "nothing", true));
+    CHECK(backend->inject_pad_axis(1, "left_x", -1.0F));
+    CHECK(backend->inject_pad_axis(1, "right_trigger", 1.0F));
+    CHECK(backend->poll(events));
+    CHECK(last_of(events, "pad:south") == 1.0F);
+    CHECK(last_of(events, "pad1:south") == 1.0F);
+    CHECK(last_of(events, "pad:dpad_up") == 1.0F);
+    CHECK(last_of(events, "pad:left_x") == -1.0F);
+    CHECK(last_of(events, "pad:left_stick_left") == 1.0F);
+    CHECK(last_of(events, "pad:right_trigger") == 1.0F);
+    CHECK(!last_of(events, "pad:right_x").has_value());
+    events.clear();
+    CHECK(backend->inject_pad(1, false)); // the cable is pulled out, the button still held
+    CHECK(backend->poll(events));
+    CHECK(last_of(events, "pad:south") == 0.0F);
+    CHECK(last_of(events, "pad:left_x") == 0.0F);
+}
+
+TEST_CASE("sdl: two gamepads are two players, and any of them is pad") {
+    auto backend = open();
+    REQUIRE(backend != nullptr);
+    std::vector<ge::platform::RawEvent> events;
+    REQUIRE(backend->inject_pad(1, true));
+    CHECK(backend->poll(events));
+    REQUIRE(backend->inject_pad(2, true));
+    CHECK(backend->poll(events));
+    CHECK(backend->inject_pad_button(2, "east", true));
+    CHECK(backend->poll(events));
+    CHECK(last_of(events, "pad2:east") == 1.0F);
+    CHECK(last_of(events, "pad:east") == 1.0F);
+    CHECK(!last_of(events, "pad1:east").has_value());
+}
+
+TEST_CASE("sdl: every button of a gamepad has the name the input files use") {
+    auto backend = open();
+    REQUIRE(backend != nullptr);
+    std::vector<ge::platform::RawEvent> events;
+    REQUIRE(backend->inject_pad(1, true));
+    CHECK(backend->poll(events));
+    for (const char* name :
+         {"south", "east", "west", "north", "back", "start", "left_stick", "right_stick",
+          "left_shoulder", "right_shoulder", "dpad_up", "dpad_down", "dpad_left", "dpad_right"}) {
+        events.clear();
+        CHECK(backend->inject_pad_button(1, name, true));
+        CHECK(backend->poll(events));
+        CHECK(last_of(events, std::string("pad:") + name) == 1.0F);
+        CHECK(backend->inject_pad_button(1, name, false));
+        CHECK(backend->poll(events));
+        CHECK(last_of(events, std::string("pad:") + name) == 0.0F);
+    }
+    // SDL keeps this one down for a quarter of a second, however short the press.
+    CHECK(backend->inject_pad_button(1, "guide", true));
+    CHECK(backend->poll(events));
+    CHECK(last_of(events, "pad:guide") == 1.0F);
+}
+
 TEST_CASE("sdl: the Back button of Android is a key like another") {
     auto backend = open();
     REQUIRE(backend != nullptr);
