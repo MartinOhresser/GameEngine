@@ -277,3 +277,16 @@ TEST_CASE("text2d: without in_pause, a text is not drawn while the game is pause
     scene.show(0.0F, 0.0F, text_of(0)); // a text that stays in the pause is drawn
     CHECK(scene.drawn().size() == 2U);
 }
+
+TEST_CASE("text2d: a font with advances gives each letter its own width") {
+    Scene scene({"ab"});
+    scene.app.world().resource<ge::app::TextTable>()->fonts[0].advances = {4.0F, 6.0F};
+    text2d::Text text = text_of(0);
+    text.spacing = 1.0F;
+    text.pivot_x = 1.0F; // the text is 4 + 1 + 6 wide: it starts 11 to the left
+    scene.show(100.0F, 0.0F, text);
+    REQUIRE(scene.drawn().size() == 2U);
+    CHECK(scene.drawn()[0].width == 8.0F); // the whole cell is drawn, around the letter's room
+    CHECK(scene.drawn()[0].x == 91.0F);    // 89 + 4 / 2
+    CHECK(scene.drawn()[1].x == 97.0F);    // 89 + 5 + 6 / 2
+}

@@ -165,3 +165,19 @@ TEST_CASE("strings: the lists the manifest builds cannot also be declared by han
                                 "\"locale\": \"fr\", \"lists\": {\"string\": [\"x\"]},"),
                    "the string list is built by"));
 }
+
+TEST_CASE("strings: a font can give each letter its own width, one for each") {
+    const auto loaded =
+        load_changed("g/art/font.json", R"("glyphs": "abé")", R"("glyphs": "abé", "advances": [3, 4.5, 6])");
+    REQUIRE(loaded.ok());
+    const ge::app::TextTable table = ge::game::text_table_of(loaded.game);
+    REQUIRE(table.fonts[0].advances.size() == 3U);
+    CHECK(table.fonts[0].advances[1] == 4.5F);
+    for (const char* wrong : {R"("glyphs": "abé", "advances": [3, 4])",
+                              R"("glyphs": "abé", "advances": [3, 4, -1])",
+                              R"("glyphs": "abé", "advances": 3)"}) {
+        const auto refused = load_changed("g/art/font.json", R"("glyphs": "abé")", wrong);
+        CHECK(!refused.ok());
+        CHECK(mentions(refused, "one for each of the glyphs"));
+    }
+}

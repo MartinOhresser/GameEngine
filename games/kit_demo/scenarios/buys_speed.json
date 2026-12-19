@@ -1,0 +1,59 @@
+// Four sparks: one upgrade, kept, and no second one.
+{
+  "schema_version": 1,
+  "name": "buys_speed",
+  "scene": "levels",
+  "ticks": 60,
+  "save": {
+    "progress": 1,
+    "stars_1": 2,
+    "sparks": 4
+  },
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 870
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 660
+    },
+    {
+      "tick": 21,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "pointer_x",
+      "value": 870
+    },
+    {
+      "tick": 40,
+      "action": "pointer_y",
+      "value": 660
+    },
+    {
+      "tick": 41,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 42,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "kept_speed.records.Record.best == 1",
+    "kept_sparks.records.Record.best == 1",
+    "levels_buy_speed.ui.Button.enabled == false"
+  ]
+}

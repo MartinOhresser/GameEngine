@@ -1,5 +1,6 @@
 #include "ge/game/game.hpp"
 
+#include "ge/app/text.hpp"
 #include "ge/core/path.hpp"
 
 #include "check.hpp"
@@ -665,6 +666,23 @@ void read_points(Checker& checker, const json::Value& points, AtlasData& atlas) 
     }
 }
 
+/// The widths of the letters of a font: one number for each of its glyphs.
+void read_advances(Checker& checker, const json::Value& advances, AtlasData& atlas) {
+    const char* const wanted = "must be a list of widths in pixels, one for each of the glyphs";
+    if (!advances.is_array() ||
+        advances.items().size() != app::decode_utf8(atlas.glyphs).size()) {
+        checker.error("advances", wanted);
+        return;
+    }
+    for (const json::Value& advance : advances.items()) {
+        if (!advance.is_number() || advance.as_real() < 0.0) {
+            checker.error("advances", wanted);
+            return;
+        }
+        atlas.advances.push_back(static_cast<float>(advance.as_real()));
+    }
+}
+
 std::optional<AtlasData> read_atlas(const Context& context, const std::string& file,
                                     const json::Value& root) {
     Checker checker(file, *context.diagnostics);
@@ -674,7 +692,7 @@ std::optional<AtlasData> read_atlas(const Context& context, const std::string& f
     }
     checker.reject_unknown(*object, "",
                            {"$schema", "schema_version", "name", "image", "cell_width",
-                            "cell_height", "glyphs", "filter", "points"});
+                            "cell_height", "glyphs", "advances", "filter", "points"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {
@@ -697,6 +715,9 @@ std::optional<AtlasData> read_atlas(const Context& context, const std::string& f
     static_cast<void>(read_cell_size(checker, *object, "cell_width", atlas.cell_width));
     static_cast<void>(read_cell_size(checker, *object, "cell_height", atlas.cell_height));
     static_cast<void>(checker.text(*object, "glyphs", "", false, atlas.glyphs));
+    if (const json::Value* advances = object->find("advances"); advances != nullptr) {
+        read_advances(checker, *advances, atlas);
+    }
     std::string filter;
     if (checker.text(*object, "filter", "", false, filter)) {
         if (filter == "linear") {

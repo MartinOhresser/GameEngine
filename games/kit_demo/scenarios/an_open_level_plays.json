@@ -1,0 +1,37 @@
+// The right arrow, then Enter.
+{
+  "schema_version": 1,
+  "name": "an_open_level_plays",
+  "scene": "levels",
+  "ticks": 80,
+  "save": {
+    "progress": 1,
+    "stars_1": 2,
+    "sparks": 4
+  },
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "menu_right",
+      "value": 1
+    },
+    {
+      "tick": 21,
+      "action": "menu_right",
+      "value": 0
+    },
+    {
+      "tick": 30,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 31,
+      "action": "accept",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "scene is level_2"
+  ]
+}

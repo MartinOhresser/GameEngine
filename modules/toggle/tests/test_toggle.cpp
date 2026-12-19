@@ -179,3 +179,27 @@ TEST_CASE("toggle: with also, a second toggle must hold too; a Toggle switched o
     CHECK(!app.world().has<transform2d::Hidden>(first));
     open_page_then_try_closing(app, menu, first);
 }
+
+TEST_CASE("toggle: turn_on only switches on, however often it is pressed") {
+    ge::app::App app;
+    transform2d::install(app);
+    tag::install(app);
+    toggle::install(app);
+    app.world().insert_resource(ge::app::ActionNames{{"won", "close"}});
+    const auto screen = app.world().spawn();
+    toggle::Toggle won;
+    won.turn_on = 0U;
+    won.off = 1U;
+    CHECK(app.world().insert(screen, won));
+    auto* input = app.world().resource<ge::app::ScriptedInput>();
+    for (const std::uint64_t tick : {1U, 3U}) {
+        input->add(tick, "won", 1.0F);
+        input->add(tick + 1U, "won", 0.0F);
+    }
+    input->add(6, "close", 1.0F);
+    app.run_frames(5); // pressed twice
+    CHECK(app.world().get<toggle::Toggle>(screen)->on);
+    CHECK(app.world().get<toggle::Toggle>(screen)->times == 1U);
+    app.run_frames(2);
+    CHECK(!app.world().get<toggle::Toggle>(screen)->on);
+}

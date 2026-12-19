@@ -1,0 +1,36 @@
+// On a long phone the corner is farther; it answers.
+{
+  "schema_version": 1,
+  "name": "pause_on_a_phone",
+  "scene": "level_1",
+  "ticks": 40,
+  "screen": {
+    "width": 2400,
+    "height": 1080
+  },
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 1562
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 38
+    },
+    {
+      "tick": 21,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "pause.toggle.Toggle.on == true"
+  ]
+}
