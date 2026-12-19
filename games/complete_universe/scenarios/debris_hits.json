@@ -5,6 +5,7 @@
   "name": "debris_hits",
   "scene": "space",
   "ticks": 900,
+  "long": true,
   "inputs": [
     { "tick": 30, "action": "move_x", "value": 1 },
     { "tick": 330, "action": "move_x", "value": 0 },

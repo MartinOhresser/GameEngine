@@ -8,6 +8,7 @@
   "name": "pink_fusions",
   "scene": "sandbox_pink",
   "ticks": 240,
+  "long": true,
   "save": { "fragments": 259 },
   "inputs": [
     { "tick": 5, "action": "dev_colours", "value": 1 },

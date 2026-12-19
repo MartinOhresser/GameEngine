@@ -336,7 +336,7 @@ std::optional<ScenarioData> read_scenario(const Context& context, const std::str
     }
     checker.reject_unknown(*object, "",
                            {"$schema", "schema_version", "name", "description", "scene", "ticks",
-                            "screen", "inputs", "lists", "save", "expect"});
+                            "long", "screen", "inputs", "lists", "save", "expect"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {
@@ -353,6 +353,13 @@ std::optional<ScenarioData> read_scenario(const Context& context, const std::str
                       "expected a number of ticks between 1 and " + std::to_string(max_ticks));
     } else {
         scenario.ticks = static_cast<std::uint64_t>(ticks->as_int());
+    }
+    if (const json::Value* long_run = object->find("long"); long_run != nullptr) {
+        if (long_run->is_bool()) {
+            scenario.long_run = long_run->as_bool();
+        } else {
+            checker.error("long", "expected true or false");
+        }
     }
     read_screen(checker, *object, scenario);
     read_inputs(checker, *object, scenario);

@@ -8,6 +8,7 @@
   "name": "web_network",
   "scene": "web_net",
   "ticks": 1500,
+  "long": true,
   "inputs": [
     { "tick": 10, "action": "change", "value": 1 },
     { "tick": 12, "action": "hand_left", "value": 1 },

@@ -7,6 +7,7 @@
   "name": "orange_clock",
   "scene": "sandbox_orange",
   "ticks": 620,
+  "long": true,
   "save": { "fragments": 67 },
   "inputs": [
     { "tick": 5, "action": "dev_colours", "value": 1 },

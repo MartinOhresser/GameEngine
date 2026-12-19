@@ -33,6 +33,9 @@ concurrency:
 env:
   # Minimum line coverage of the engine code (include/ and src/), in percent.
   COVERAGE_MIN: "90"
+  # The tests leave out the scenarios marked long (gerun --test --quick): those run in full on the
+  # developer's machine and at a milestone, not on every pull request.
+  GE_QUICK_SCENARIOS: "1"
 
 jobs:
   # Decides how much to run. `full`: promotion, push to main, merge group. `engine`: the engine,

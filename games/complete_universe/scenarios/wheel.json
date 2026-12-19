@@ -6,6 +6,7 @@
   "name": "wheel",
   "scene": "sandbox",
   "ticks": 60,
+  "long": true,
   "inputs": [
     { "tick": 0, "action": "pointer_x", "value": 960 },
     { "tick": 0, "action": "pointer_y", "value": 540 },

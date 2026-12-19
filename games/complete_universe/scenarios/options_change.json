@@ -7,6 +7,7 @@
   "name": "options_change",
   "scene": "title",
   "ticks": 260,
+  "long": true,
   "inputs": [
     { "tick": 10, "action": "menu_down", "value": 1 },
     { "tick": 11, "action": "menu_down", "value": 0 },

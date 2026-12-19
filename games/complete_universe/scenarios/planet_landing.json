@@ -7,6 +7,7 @@
   "name": "planet_landing",
   "scene": "planet_plain",
   "ticks": 1500,
+  "long": true,
   "inputs": [
     { "tick": 600, "action": "move_x", "value": 1 },
     { "tick": 700, "action": "move_x", "value": 0 },

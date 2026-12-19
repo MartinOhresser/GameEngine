@@ -5,6 +5,7 @@
   "name": "forge_fragment",
   "scene": "forge_far",
   "ticks": 900,
+  "long": true,
   "inputs": [
     { "tick": 30, "action": "move_x", "value": 1 },
   ],

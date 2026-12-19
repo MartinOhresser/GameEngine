@@ -5,6 +5,7 @@
   "name": "inventory_opens",
   "scene": "sandbox_low",
   "ticks": 40,
+  "long": true,
   "inputs": [
     { "tick": 5, "action": "inventory", "value": 1 },
     { "tick": 6, "action": "inventory", "value": 0 },

@@ -6,6 +6,7 @@
   "name": "world_seed_vine",
   "scene": "world_seed_vine",
   "ticks": 600,
+  "long": true,
   "inputs": [
     {
       "tick": 60,

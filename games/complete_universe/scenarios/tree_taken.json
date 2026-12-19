@@ -8,6 +8,7 @@
   "name": "tree_taken",
   "scene": "sandbox_trees",
   "ticks": 600,
+  "long": true,
   "inputs": [
     { "tick": 0, "action": "change", "value": 1 },
     { "tick": 1, "action": "hand_right", "value": 1 },

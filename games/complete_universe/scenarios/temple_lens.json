@@ -9,6 +9,7 @@
   "name": "temple_lens",
   "scene": "temple_lens",
   "ticks": 1500,
+  "long": true,
   "inputs": [
     {
       "tick": 20,

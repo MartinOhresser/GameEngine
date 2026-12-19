@@ -9,6 +9,7 @@
   "name": "web_weight",
   "scene": "web_weight",
   "ticks": 900,
+  "long": true,
   "inputs": [
     { "tick": 10, "action": "move_x", "value": 1 },
     { "tick": 150, "action": "move_x", "value": 0 },

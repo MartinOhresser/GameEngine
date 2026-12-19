@@ -9,6 +9,7 @@
   "name": "city_guardian",
   "scene": "frozen_city_far",
   "ticks": 1500,
+  "long": true,
   "inputs": [
     { "tick": 20, "action": "pointer_x", "value": 1440 },
     { "tick": 20, "action": "pointer_y", "value": 435 },

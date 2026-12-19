@@ -6,6 +6,7 @@
   "name": "tutorial_through",
   "scene": "tutorial",
   "ticks": 10475,
+  "long": true,
   "inputs": [
     {
       "tick": 479,

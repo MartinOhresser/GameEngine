@@ -7,6 +7,7 @@
   "name": "observatory_perceives",
   "scene": "observatory",
   "ticks": 600,
+  "long": true,
   "inputs": [
     { "tick": 120, "action": "hand_left", "value": 1 },
     { "tick": 180, "action": "hand_left", "value": 0 },

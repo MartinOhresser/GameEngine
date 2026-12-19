@@ -6,6 +6,7 @@
   "name": "observatory_fragment",
   "scene": "observatory_heart",
   "ticks": 1600,
+  "long": true,
   "inputs": [
     { "tick": 30, "action": "move_x", "value": 1 },
     { "tick": 320, "action": "move_x", "value": 0 },

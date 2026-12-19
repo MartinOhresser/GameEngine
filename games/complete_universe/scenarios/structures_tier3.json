@@ -6,6 +6,7 @@
   "name": "structures_tier3",
   "scene": "voyage",
   "ticks": 40,
+  "long": true,
   "save": { "fragments": 63, "stock_red": 100, "stock_yellow": 100, "stock_orange": 100,
             "stock_violet": 100, "stock_pink": 100 },
   "expect": [

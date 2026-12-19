@@ -7,6 +7,7 @@
   "name": "terrain",
   "scene": "sandbox",
   "ticks": 600,
+  "long": true,
   "inputs": [
     { "tick": 0, "action": "move_x", "value": 1 },
     { "tick": 250, "action": "move_x", "value": 0 },

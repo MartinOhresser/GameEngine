@@ -7,6 +7,7 @@
   "name": "orange_wears",
   "scene": "sandbox_orange",
   "ticks": 360,
+  "long": true,
   "save": { "fragments": 67 },
   "inputs": [
     { "tick": 5, "action": "dev_colours", "value": 1 },

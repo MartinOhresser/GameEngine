@@ -5,6 +5,7 @@
   "name": "world_seed_calls",
   "scene": "voyage",
   "ticks": 40,
+  "long": true,
   "save": { "fragments": 7, "stock_green": 100 },
   "expect": [
     "world_seed.sprite2d.Sprite.alpha > 200",

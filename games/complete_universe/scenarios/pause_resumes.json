@@ -5,6 +5,7 @@
   "name": "pause_resumes",
   "scene": "sandbox",
   "ticks": 900,
+  "long": true,
   "inputs": [
     { "tick": 30, "action": "pause", "value": 1 },
     { "tick": 31, "action": "pause", "value": 0 },

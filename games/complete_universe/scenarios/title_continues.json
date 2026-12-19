@@ -6,6 +6,7 @@
   "name": "title_continues",
   "scene": "title",
   "ticks": 300,
+  "long": true,
   "save": { "progress": 20 },
   "inputs": [
     { "tick": 20, "action": "accept", "value": 1 },

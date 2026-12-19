@@ -6,6 +6,7 @@
   "name": "city_falls",
   "scene": "city_walls",
   "ticks": 1100,
+  "long": true,
   "inputs": [
     { "tick": 10, "action": "move_x", "value": 1 },
     { "tick": 120, "action": "move_x", "value": 0 },

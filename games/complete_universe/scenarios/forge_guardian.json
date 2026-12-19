@@ -8,6 +8,7 @@
   "name": "forge_guardian",
   "scene": "forge_guardian",
   "ticks": 800,
+  "long": true,
   "inputs": [
     {
       "tick": 60,

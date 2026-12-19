@@ -7,6 +7,7 @@
   "name": "observatory_echoes",
   "scene": "observatory_echoes",
   "ticks": 900,
+  "long": true,
   "inputs": [
     { "tick": 300, "action": "move_x", "value": 1 },
     { "tick": 355, "action": "move_x", "value": 0 },

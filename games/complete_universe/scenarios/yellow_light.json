@@ -7,6 +7,7 @@
   "name": "yellow_light",
   "scene": "sandbox_yellow",
   "ticks": 420,
+  "long": true,
   "save": { "fragments": 35 },
   "inputs": [
     { "tick": 5, "action": "dev_colours", "value": 1 },

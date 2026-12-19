@@ -5,6 +5,7 @@
   "name": "forge_ingot",
   "scene": "forge_ingot",
   "ticks": 800,
+  "long": true,
   "inputs": [
     {
       "tick": 40,

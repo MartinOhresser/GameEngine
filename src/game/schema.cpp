@@ -261,6 +261,8 @@ Value scenario_schema() {
     properties.set("description", type_only("string"));
     properties.set("scene", name_schema());
     properties.set("ticks", integer_between(1, 10'000'000));
+    // A long scenario, left out of a quick run (gerun --test --quick).
+    properties.set("long", type_only("boolean"));
     // The screen it is played on (a phone's, say): a game that follows the screen takes its shape.
     Value screen = Value::object();
     screen.set("width", integer_between(1, 16384));

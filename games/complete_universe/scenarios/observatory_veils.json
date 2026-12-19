@@ -6,6 +6,7 @@
   "name": "observatory_veils",
   "scene": "observatory_far",
   "ticks": 540,
+  "long": true,
   "inputs": [
     { "tick": 10, "action": "move_x", "value": 1 },
     { "tick": 200, "action": "hand_left", "value": 1 },

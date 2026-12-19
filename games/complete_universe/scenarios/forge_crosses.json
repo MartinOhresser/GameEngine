@@ -8,6 +8,7 @@
   "name": "forge_crosses",
   "scene": "forge",
   "ticks": 2700,
+  "long": true,
   "inputs": [
     { "tick": 300, "action": "move_x", "value": 1 },
     { "tick": 500, "action": "move_x", "value": 0 },

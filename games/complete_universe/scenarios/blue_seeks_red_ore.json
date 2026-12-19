@@ -6,6 +6,7 @@
   "name": "blue_seeks_red_ore",
   "scene": "planet_volcanic",
   "ticks": 400,
+  "long": true,
   "save": { "fragments": 7, "stock_blue": 50 },
   "inputs": [
     { "tick": 250, "action": "change", "value": 1 },

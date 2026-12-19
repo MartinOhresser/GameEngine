@@ -8,6 +8,7 @@
   "name": "impossible_crosses",
   "scene": "impossible",
   "ticks": 1150,
+  "long": true,
   "inputs": [
     { "tick": 300, "action": "move_x", "value": 1 },
     { "tick": 495, "action": "hand_right", "value": 1 },
