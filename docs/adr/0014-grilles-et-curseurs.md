@@ -1,6 +1,6 @@
 # ADR 0014 : une seule grille et un seul curseur de cases
 
-Statut : accepté (option A, choisie par Martin le 21 novembre 2026), en cours de réalisation.
+Statut : accepté (option A, choisie par Martin le 21 novembre 2026), fait (étapes 1 et 2 le 21 novembre, étape 3 le 19 décembre 2026).
 
 ## Contexte
 
@@ -58,10 +58,17 @@ Ce qui casse : rien. Ce qui reste : deux grilles, et `Hand` qui ne sait toujours
 
 ## Décision
 
-À prendre par Martin. Recommandation : **A**, faite en trois PR qui passent chacune la CI :
+**A**, choisie par Martin, en trois PR qui passent chacune la CI :
 
 1. `ui.Anchor` devient `transform2d.Anchor` (renommage seul, tous les jeux) ;
 2. `grid2d` : écran, espacement, navigation au clavier et à la manette du `GridCursor` (ajouts seuls, rien ne casse) ;
 3. retrait de `ui.Grid`/`ui.Cell`, `inventory.Hand` sur `GridCursor`, migration de treasure_run et doodle_jump, docs et skills.
 
 Les positions des boutons et des cases ne doivent pas bouger à l'écran : les scénarios existants (dont ceux joués sur un écran de téléphone) et les touchers de l'émulateur Android le vérifient.
+
+## Ce que l'étape 3 a précisé
+
+- `inventory.Hand` perd aussi `container` et `cursor` : le conteneur se lit sur le `Slot` de la case, et la case est celle du `GridCursor`. Une main passe donc d'un conteneur à l'autre quand leurs cases sont sur la même grille.
+- `Hand` garde son action `select` : elle agit sur la dernière case du curseur même si le pointeur a quitté la grille, ce que `GridCursor.accept` ne fait pas (clavier et souris ensemble dans `treasure_run`).
+- `ui.layout` tournait pendant une pause : `grid2d.place` aussi désormais, mais pour les seules grilles à l'écran. Celles du monde attendent.
+- Un jeu qui range ses boutons liste `grid2d` avant `ui` dans ses modules : `ui` ne dépend pas de `grid2d`, et c'est l'ordre des modules qui place les boutons avant que le menu ne les lise.

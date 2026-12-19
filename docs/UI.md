@@ -1,6 +1,6 @@
 # Interface, menus et inventaire
 
-Rien n'est câblé en dur : le moteur ne contient ni « le » menu ni « l'» inventaire. Un jeu assemble des **entités** avec les composants des modules `ui` et `inventory`, et décide de tout dans ses fichiers JSON : la taille, les cases, l'affichage, les règles de chaque case. Le jeu de référence est `games/treasure_run` (menu, HUD, barre d'objets) ; les scénarios de `games/treasure_run/scenarios/` montrent comment les tester sans fenêtre.
+Rien n'est câblé en dur : le moteur ne contient ni « le » menu ni « l'» inventaire. Un jeu assemble des **entités** avec les composants des modules `ui`, `grid2d` et `inventory`, et décide de tout dans ses fichiers JSON : la taille, les cases, l'affichage, les règles de chaque case. Le jeu de référence est `games/treasure_run` (menu, HUD, barre d'objets) ; les scénarios de `games/treasure_run/scenarios/` montrent comment les tester sans fenêtre.
 
 ## Les noms propres au jeu
 
@@ -9,7 +9,7 @@ Les champs qui désignent « un élément d'une liste » s'écrivent avec des no
 ```jsonc
 "lists": {
   "menu": ["main_menu"],                    // les menus (ui.Menu / ui.Button)
-  "group": ["menu_buttons", "hotbar"],      // les groupes de cases d'une grille (ui.Grid / ui.Cell)
+  "grid": ["menu_buttons", "hotbar"],       // les grilles (grid2d.Grid / GridPos / GridCursor)
   "tag": ["player"],                        // les étiquettes (tag.Tag)
   "container": ["backpack", "chest"],       // les conteneurs (inventory.Slot / Item)
   "item_kind": ["key", "sword", "potion"],  // les genres d'objets
@@ -34,7 +34,6 @@ La position du pointeur arrive comme des actions : liez `mouse:x` et `mouse:y` �
 | Composant | Rôle |
 | --- | --- |
 | `Anchor` | place la `Position` relativement à la fenêtre : `anchor_x`/`anchor_y` (0 bord haut-gauche, 0,5 milieu, 1 bord bas-droit) et `offset_x`/`offset_y` en pixels |
-| `Grid` + `Cell` | une grille place les entités qui ont un `Cell` du même `group` : la cellule `index` va en colonne `index % columns`, ligne `index / columns`. 1 colonne : une liste ; beaucoup : une rangée |
 | `Tag` | un nom que porte une entité (« player »), pour la retrouver sans référence |
 | `Bar` | une barre : un `Sprite` de longueur `length * value / max` ; avec un `pivot_x` de 0 elle grandit depuis son bord gauche |
 | `Menu` + `Button` | le contrôleur d'un menu et ses boutons, lus comme un tableau d'après leur place à l'écran (les boutons côte à côte, à peu près à la même hauteur, forment une ligne) : `left`/`right` déplacent le focus le long de la ligne, `up`/`down` vont à la ligne du dessus ou du dessous, sur le bouton le plus proche ; des boutons au même endroit se suivent dans l'ordre de leurs numéros ; `accept` appuie ; avec `use_pointer`, la souris focalise le bouton survolé et `click` appuie |
@@ -52,10 +51,27 @@ Un champ d'action laissé de côté vaut « aucune » : il ne fait rien.
 ```jsonc
 // Un bouton : un sprite, un texte et un Button, assemblés dans un préfab.
 { "name": "button_play", "prefab": "button", "components": {
-    "ui.Cell":   { "group": "menu_buttons", "index": 0 },
+    "grid2d.GridPos": { "grid": "menu_buttons", "row": 0 },
     "ui.Button": { "order": 0, "action": "start_game" },
     "text2d.Text": { "string": "menu.play" } } }
 ```
+
+## Ranger en grille
+
+Une barre d'objets, un inventaire, une liste de boutons ou un tableau sont des **grilles de `grid2d`**, comme un échiquier (ADR 0014 : une seule grille pour tout le moteur). Avec `"screen": true`, la grille est en pixels de la fenêtre :
+
+```jsonc
+// Trois boutons l'un sous l'autre, au milieu de la fenêtre.
+{ "name": "menu_list", "components": {
+    "transform2d.Position": {}, "transform2d.Anchor": { "anchor_x": 0.5, "anchor_y": 0.5 },
+    "grid2d.Grid": { "id": "menu_buttons", "columns": 1, "rows": 3, "cell_width": 240,
+                     "cell_height": 48, "spacing_y": 14, "screen": true } } }
+```
+
+- La `Position` (donc l'`Anchor`) est le **centre de toute la grille**, pas la première case.
+- Chaque entité dit sa case par un `grid2d.GridPos` (`grid`, `col`, `row`) ; hors de `columns` × `rows`, elle n'est pas placée.
+- Dans `modules` de `game.json`, mettez `grid2d` avant `ui` : les boutons sont alors placés avant que le menu ne lise où ils sont.
+- Pendant une pause, les grilles à l'écran sont encore placées (un menu de pause), celles du monde attendent.
 
 ## Du texte qui n'est pas dans les fichiers du jeu
 
@@ -86,7 +102,7 @@ Un inventaire est fait de **cases** (`Slot`) et d'**objets** (`Item`) ; il n'y e
 
 - Une case a une adresse (`container`, `index`) et ses propres règles : `accepts` (l'ensemble des catégories qu'elle prend ; vide : tout), `max_stack` (taille de pile maximale, 0 : celle de l'objet), `locked` (ne reçoit ni ne donne). Une case « épées seulement » : `"accepts": ["weapon"]`.
 - Un objet a un `kind`, des `categories`, une `quantity`, un `max_stack` (1 : il ne s'empile pas) et, une fois rangé, l'adresse de sa case. Les objets sont des entités créées par des préfabs : un objet est donc entièrement décrit en JSON.
-- La **taille** d'un inventaire est le nombre de cases que la scène crée. Une grille, une barre rapide ou une silhouette d'équipement ne sont que des `ui.Grid` (ou des positions écrites à la main) sur les mêmes cases. Les indices d'un conteneur vont de 0 sans trou.
+- La **taille** d'un inventaire est le nombre de cases que la scène crée. Une grille, une barre rapide ou une silhouette d'équipement ne sont que des `grid2d.Grid` (ou des positions écrites à la main) sur les mêmes cases. Les indices d'un conteneur vont de 0 sans trou.
 
 Ce qui les fait bouger, toujours dans la simulation (donc testable en scénario) :
 
@@ -94,18 +110,24 @@ Ce qui les fait bouger, toujours dans la simulation (donc testable en scénario)
 | --- | --- |
 | `Gatherer` | ramasse dans son conteneur les objets posés à moins de `radius` : sur une pile du même genre qui a de la place, sinon dans la première case libre qui accepte l'objet ; sinon l'objet reste au sol |
 | `Transfer` | une demande de déplacement d'une case à une autre, éventuellement d'un autre conteneur : sur une case vide la pile entière passe ; sur le même genre les piles fusionnent autant qu'il y a de place ; sur un autre genre les deux objets s'échangent si chaque case accepte l'objet de l'autre. `status` devient 1 (fait) ou 2 (refusé) |
-| `Hand` | le curseur d'un joueur : gauche/droite/haut/bas (actions du jeu) déplacent le curseur sur les cases (`columns` par rangée), `select` prend l'objet puis le pose sur la case suivante, `cancel` le lâche ; avec `use_pointer` la souris pointe une case. Mêmes règles que `Transfer` |
+| `Hand` | la main d'un joueur, sur la même entité qu'un `grid2d.GridCursor` (souris, doigt, touches) : la case visée est le `Slot` dont le `GridPos` est sous le curseur. Un clic ou `select` prend l'objet, puis le pose sur la case suivante ; `cancel` le lâche. Les cases d'une même grille peuvent être de plusieurs conteneurs (une barre au-dessus d'un sac, un sac à côté d'un coffre). Mêmes règles que `Transfer` |
 
 Un objet rangé est **affiché** sur sa case : sa position suit celle de la case, son `Sprite` et son `Text` passent en coordonnées d'écran ; un `Text` de l'objet affiche la quantité (`"x{value}"`) tant qu'il est rangé. Un objet posé dans le monde reste un sprite du monde.
 
 ```jsonc
 // Cinq cases en rangée : la 0 n'accepte que des outils, la 1 que des armes, la 4 deux objets de même genre au plus.
-{ "name": "slot_0", "prefab": "slot", "components": { "inventory.Slot": { "index": 0, "accepts": ["tool"] }, "ui.Cell": { "index": 0 } } }
+{ "name": "slot_0", "prefab": "slot", "components": { "inventory.Slot": { "index": 0, "accepts": ["tool"] }, "grid2d.GridPos": { "grid": "hotbar", "col": 0 } } }
+// Le curseur du joueur : GridCursor le déplace, Hand prend et pose.
+{ "name": "hand", "components": {
+    "transform2d.Position": {}, "sprite2d.Sprite": { "atlas": "ui", "frame": 2, "screen": true },
+    "grid2d.GridCursor": { "grid": "hotbar", "left": "slot_prev", "right": "slot_next",
+                           "pointer_x": "pointer_x", "pointer_y": "pointer_y", "click": "click" },
+    "inventory.Hand": { "select": "slot_select", "cancel": "slot_cancel", "cursor_frame": 2, "holding_frame": 3 } } }
 ```
 
 ## Ce qui n'y est pas encore
 
-- La `Hand` déplace dans un seul conteneur ; passer d'un conteneur à un autre (sac vers coffre, boutique) se fait par des `Transfer` créés par une règle : une règle pilotée par données n'existe pas encore.
+- Une `Hand` reste sur une grille : les cases de plusieurs conteneurs (sac et coffre) doivent être sur la même pour qu'elle passe de l'un à l'autre. Entre deux grilles, ou dans une boutique, il faut des `Transfer` créés par une règle : une règle pilotée par données n'existe pas encore.
 - Une pile ne se coupe pas : un `Transfer` n'a pas de quantité, la pile passe en entier ou fusionne.
 - Pas de défilement, pas de mise en page automatique au-delà des grilles, pas de texte enrichi, pas de glisser-déposer à la souris (clic puis clic).
 - Les coordonnées sont en pixels de la fenêtre : pas d'échelle automatique selon la résolution ni de mise en page adaptative.

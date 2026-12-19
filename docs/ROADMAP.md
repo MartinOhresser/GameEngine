@@ -103,6 +103,8 @@ flowchart LR
 
 De nouveaux modules génériques l'accompagnent : saut, côtés de contact, accélération, caméra vivante, `light2d`, `particles2d`, `postfx`, animation par états. Les images sont générées par script (numpy, Pillow). Étapes : B0 ADR (**fait**), B1 SDL 3.4 et mesure de performance (**fait**), B2 renderer (**fait**), B3 premier décor (**fait**), B4 déplacement (**fait**), B5 lumière et particules (**fait**), B6 effets d'écran sans shader (**fait**), B7 animation par états (**fait**), B8 le jeu `lueur` (**fait**), B9 documentation et skills (**fait**). Mis de côté : le niveau à shader de B6.
 
+**Complete Universe (en pause depuis le 19 décembre 2026).** Le premier jalon du grand jeu est dans `main`, avec ses modules génériques ; son plan est dans `docs/complete_universe/ROADMAP.md`. Le travail reprend sur le moteur lui-même : une seule grille (ADR 0014, **fait**). Proposés ensuite : la manette (`pad:` est accepté dans `input.json`, aucun backend ne la lit encore), puis `spawner2d.Generator` avec une liste de choix au lieu d'emplacements figés.
+
 **Après le MVP, non planifié :** réseau, 3D, manette, iOS et web. Le jour où tu voudras en lancer un, il deviendra un jalon qui ajoute des modules, sans modifier le noyau ni les jeux existants. La section suivante liste ce qui est imposé dès maintenant pour que ce soit vrai.
 
 ## Garde-fous d'architecture

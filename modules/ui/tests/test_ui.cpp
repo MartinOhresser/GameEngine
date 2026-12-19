@@ -82,31 +82,6 @@ ui::Button button(std::uint32_t order, std::uint32_t action) {
 
 } // namespace
 
-TEST_CASE("ui: a grid places its cells in rows and columns, and a column is a grid of one") {
-    Scene scene;
-    ui::Grid grid;
-    grid.group = 1;
-    grid.columns = 3;
-    grid.cell_width = 20.0F;
-    grid.cell_height = 10.0F;
-    grid.spacing_x = 4.0F;
-    grid.spacing_y = 2.0F;
-    scene.spawn(transform2d::Position{100.0F, 50.0F}, grid);
-    std::vector<ge::ecs::Entity> cells;
-    for (std::uint32_t i = 0; i < 5; ++i) {
-        cells.push_back(scene.spawn(transform2d::Position{}, ui::Cell{1, i}));
-    }
-    const auto elsewhere = scene.spawn(transform2d::Position{7.0F, 7.0F}, ui::Cell{2, 0});
-    scene.app.run_frames(1);
-    CHECK(scene.position(cells[0])->x == 100.0F);
-    CHECK(scene.position(cells[0])->y == 50.0F);
-    CHECK(scene.position(cells[2])->x == 148.0F); // two columns of 24
-    CHECK(scene.position(cells[3])->x == 100.0F); // back to the first column...
-    CHECK(scene.position(cells[3])->y == 62.0F);  // ...one row of 12 lower
-    CHECK(scene.position(cells[4])->x == 124.0F);
-    CHECK(scene.position(elsewhere)->x == 7.0F); // another group: no grid, not moved
-}
-
 TEST_CASE("ui: a bar fills with its value, from its pivot") {
     Scene scene;
     ui::Bar bar;

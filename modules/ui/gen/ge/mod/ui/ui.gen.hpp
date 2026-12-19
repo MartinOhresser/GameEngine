@@ -11,40 +11,6 @@
 
 namespace ge::mod::ui {
 
-/// Lays out the entities that have a Cell of the same group: cell number n goes in column n % columns and row n / columns, cell_width + spacing_x and cell_height + spacing_y apart, the first cell being centred on the Grid's own Position. columns 1 makes a column, a large number a row. A hotbar, an inventory, a list of buttons and a table are all grids with other numbers. group names an item of the game's "group" list (game.json lists).
-struct Grid {
-    std::uint32_t group = 0U;
-    std::uint32_t columns = 1U;
-    float cell_width = 32.0F;
-    float cell_height = 32.0F;
-    float spacing_x = 0.0F;
-    float spacing_y = 0.0F;
-
-    void hash(::ge::Hasher& hasher) const {
-        hasher.add(group);
-        hasher.add(columns);
-        hasher.add(cell_width);
-        hasher.add(cell_height);
-        hasher.add(spacing_x);
-        hasher.add(spacing_y);
-    }
-
-    [[nodiscard]] friend bool operator==(const Grid&, const Grid&) = default;
-};
-
-/// An entity that a Grid of the same group places: index is its number in the grid, counted from 0.
-struct Cell {
-    std::uint32_t group = 0U;
-    std::uint32_t index = 0U;
-
-    void hash(::ge::Hasher& hasher) const {
-        hasher.add(group);
-        hasher.add(index);
-    }
-
-    [[nodiscard]] friend bool operator==(const Cell&, const Cell&) = default;
-};
-
 /// A bar that fills as value goes from 0 to max: the entity's Sprite is made length * value / max long and thickness thick (the other way round when vertical). Give the Sprite a pivot_x of 0 (pivot_y of 1 when vertical) and the bar grows from its left (bottom) end, which sits on the Position. A bind.Bind with copy (target "ui.Bar.value") makes it show a number of the game.
 struct Bar {
     float value = 0.0F;
@@ -221,10 +187,6 @@ struct RowButton {
 
     [[nodiscard]] friend bool operator==(const RowButton&, const RowButton&) = default;
 };
-
-/// Places the cells of every grid.
-/// Runs in FixedUpdate, even while paused.
-void layout(::ge::ecs::World& world);
 
 /// Opens and closes every Wheel as its action is held and let go, slows the game while it is open, and reads the choice under the pointer.
 /// Runs in FixedUpdate.

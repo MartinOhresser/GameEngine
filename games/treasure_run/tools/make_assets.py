@@ -250,21 +250,21 @@ def hud():
     # tools, slot 1 only weapons; the others hold anything, and slot 4 at most 2 of a kind.
     out.append({"name": "hotbar", "components": {
         "transform2d.Position": {},
-        "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 1, "offset_x": -88, "offset_y": -34},
-        "ui.Grid": {"group": "hotbar", "columns": 5, "cell_width": 40, "cell_height": 40,
-                    "spacing_x": 4}}})
+        "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 1, "offset_y": -34},
+        "grid2d.Grid": {"id": "hotbar", "columns": 5, "rows": 1, "cell_width": 40,
+                        "cell_height": 40, "spacing_x": 4, "screen": True}}})
     rules = [{"accepts": ["tool"]}, {"accepts": ["weapon"]}, {}, {}, {"max_stack": 2}]
     for index, rule in enumerate(rules):
-        slot = {"inventory.Slot": dict({"index": index}, **rule), "ui.Cell": {"index": index}}
+        slot = {"inventory.Slot": dict({"index": index}, **rule), "grid2d.GridPos": {"col": index}}
         out.append({"name": "slot_%d" % index, "prefab": "slot", "components": slot})
     out.append({"name": "hand", "components": {
         "transform2d.Position": {},
         "sprite2d.Sprite": {"atlas": "ui", "frame": 2, "width": 44, "height": 44,
                             "screen": True, "layer": 30},
-        "inventory.Hand": {"container": "backpack", "columns": 5, "left": "slot_prev",
-                           "right": "slot_next", "select": "slot_select", "cancel": "slot_cancel",
-                           "use_pointer": True, "pointer_x": "pointer_x", "pointer_y": "pointer_y",
-                           "click": "click", "slot_width": 40, "slot_height": 40,
+        "grid2d.GridCursor": {"grid": "hotbar", "left": "slot_prev", "right": "slot_next",
+                              "pointer_x": "pointer_x", "pointer_y": "pointer_y",
+                              "click": "click"},
+        "inventory.Hand": {"select": "slot_select", "cancel": "slot_cancel",
                            "cursor_frame": 2, "holding_frame": 3}}})
     out.append({"name": "hotbar_label", "components": text(
         "hud.items", 12, 0, -62, anchor_x=0.5, anchor_y=1, pivot_x=0.5)})
@@ -303,13 +303,14 @@ def menu_scene():
             "click": "click"}}},
         {"name": "menu_list", "components": {
             "transform2d.Position": {},
-            "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 0.5, "offset_y": -10},
-            "ui.Grid": {"group": "menu_buttons", "columns": 1, "cell_width": 240,
-                        "cell_height": 48, "spacing_y": 14}}},
+            "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 0.5, "offset_y": 52},
+            "grid2d.Grid": {"id": "menu_buttons", "columns": 1, "rows": len(buttons),
+                            "cell_width": 240, "cell_height": 48, "spacing_y": 14,
+                            "screen": True}}},
     ]
     for index, (name, label, action) in enumerate(buttons):
         out.append({"name": "button_" + name, "prefab": "button", "components": {
-            "ui.Cell": {"group": "menu_buttons", "index": index},
+            "grid2d.GridPos": {"grid": "menu_buttons", "row": index},
             "ui.Button": {"order": index, "action": action},
             "text2d.Text": {"string": label}}})
     out.append({"name": "go_play", "components": {"scene_switch.GoToScene": {
