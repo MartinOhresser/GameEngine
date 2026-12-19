@@ -393,3 +393,39 @@ TEST_CASE("collision2d: a local body names the sides of its own frame, on a Shap
     CHECK(!sides.left);
     CHECK(!sides.right);
 }
+
+TEST_CASE("collision2d: what stands on a Carries goes with it, along x and down") {
+    ge::app::App app = game();
+    app.set_tick_rate(10);
+    const ge::ecs::Entity raft = wall(app, 0.0F, 100.0F, 60.0F, 20.0F); // its top at 90
+    CHECK(app.world().insert(raft, collision2d::Carries{}));
+    CHECK(app.world().insert(raft, transform2d::Velocity{0.0F, 0.0F}));
+    const ge::ecs::Entity rider = mover(app, 0.0F, 85.0F, 0.0F, 0.0F);
+    const ge::ecs::Entity beside = mover(app, 200.0F, 85.0F, 0.0F, 0.0F);
+    const ge::ecs::Entity above = mover(app, 0.0F, 60.0F, 0.0F, 0.0F);
+    app.run_frames(1); // where it is, is known from the first tick on
+    *app.world().get<transform2d::Velocity>(raft) = transform2d::Velocity{30.0F, 20.0F};
+    app.run_frames(10); // 10 ticks of 3 and 2 units
+    CHECK(std::abs(position_of(app, rider).x - 30.0F) < 0.01F);
+    CHECK(std::abs(position_of(app, rider).y - 105.0F) < 2.01F);
+    CHECK(position_of(app, beside).x == 200.0F);
+    CHECK(position_of(app, above).x == 0.0F);
+}
+
+TEST_CASE("collision2d: a Carries put back to its start carries nothing, nor one that leaps") {
+    ge::app::App app = game();
+    app.set_tick_rate(10);
+    const ge::ecs::Entity raft = wall(app, 0.0F, 100.0F, 60.0F, 20.0F);
+    CHECK(app.world().insert(raft, collision2d::Carries{}));
+    const ge::ecs::Entity rider = mover(app, 0.0F, 85.0F, 0.0F, 0.0F);
+    app.run_frames(2);
+    app.world().get<transform2d::Position>(raft)->x = 500.0F; // past most (64)
+    app.run_frames(1);
+    CHECK(position_of(app, rider).x == 0.0F);
+    app.world().get<transform2d::Position>(raft)->x = 0.0F;
+    app.run_frames(1);
+    app.world().get<transform2d::Position>(raft)->x = 10.0F;
+    app.world().get<transform2d::Velocity>(rider)->y = -50.0F; // it jumps as the raft moves
+    app.run_frames(1);
+    CHECK(position_of(app, rider).x == 0.0F);
+}

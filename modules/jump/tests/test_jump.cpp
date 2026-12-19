@@ -282,3 +282,39 @@ TEST_CASE("jump: a local jumper on a wall it falls toward stands on it and jumps
     CHECK(app.world().get<transform2d::Velocity>(hero)->x > 300.0F); // away from the wall
     CHECK(std::abs(app.world().get<transform2d::Velocity>(hero)->y) < 0.01F);
 }
+
+TEST_CASE("jump: holding the action while falling glides, letting go falls again") {
+    jump::Jumper jumper;
+    jumper.speed = 300.0F;
+    jumper.glide_speed = 60.0F;
+    Level level(jumper);
+    level.run(5);
+    level.hold(40);
+    level.run(30); // up for 18 ticks (300 / 1000 s), then down
+    const auto* hero = level.app.world().get<jump::Jumper>(level.hero);
+    CHECK(hero->gliding);
+    const float before = level.y();
+    level.run(6); // 60 units a second, and what gravity adds to it within the tick
+    CHECK(level.y() - before > 5.9F);
+    CHECK(level.y() - before < 8.0F);
+    level.run(6); // let go at the 45th tick
+    CHECK(!level.app.world().get<jump::Jumper>(level.hero)->gliding);
+    CHECK(level.app.world().get<transform2d::Velocity>(level.hero)->y > 60.0F);
+}
+
+TEST_CASE("jump: a glide goes on while something lifts it, and ends on the ground") {
+    jump::Jumper jumper;
+    jumper.speed = 300.0F;
+    jumper.glide_speed = 60.0F;
+    Level level(jumper);
+    level.run(5);
+    level.hold(200);
+    level.run(30);
+    level.app.world().get<transform2d::Velocity>(level.hero)->y = -100.0F; // a rising wind
+    level.run(1);
+    CHECK(level.app.world().get<jump::Jumper>(level.hero)->gliding);
+    CHECK(level.app.world().get<transform2d::Velocity>(level.hero)->y < 0.0F);
+    level.run(160);
+    CHECK(level.on_floor());
+    CHECK(!level.app.world().get<jump::Jumper>(level.hero)->gliding);
+}

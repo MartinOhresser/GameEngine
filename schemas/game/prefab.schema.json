@@ -917,6 +917,24 @@
           },
           "additionalProperties": false
         },
+        "collision2d.Carries": {
+          "type": "object",
+          "properties": {
+            "most": {
+              "type": "number"
+            },
+            "last_x": {
+              "type": "number"
+            },
+            "last_y": {
+              "type": "number"
+            },
+            "known": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "combat2d.ContactDamage": {
           "type": "object",
           "properties": {
@@ -2297,6 +2315,12 @@
               "maximum": 4294967295
             },
             "local": {
+              "type": "boolean"
+            },
+            "glide_speed": {
+              "type": "number"
+            },
+            "gliding": {
               "type": "boolean"
             }
           },
@@ -7602,6 +7626,24 @@
                 },
                 "additionalProperties": false
               },
+              "collision2d.Carries": {
+                "type": "object",
+                "properties": {
+                  "most": {
+                    "type": "number"
+                  },
+                  "last_x": {
+                    "type": "number"
+                  },
+                  "last_y": {
+                    "type": "number"
+                  },
+                  "known": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
               "combat2d.ContactDamage": {
                 "type": "object",
                 "properties": {
@@ -8982,6 +9024,12 @@
                     "maximum": 4294967295
                   },
                   "local": {
+                    "type": "boolean"
+                  },
+                  "glide_speed": {
+                    "type": "number"
+                  },
+                  "gliding": {
                     "type": "boolean"
                   }
                 },

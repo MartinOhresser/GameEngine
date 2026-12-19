@@ -123,6 +123,27 @@ struct Shape {
     [[nodiscard]] friend bool operator==(const Shape&, const Shape&) = default;
 };
 
+/// Takes along the Bodies that stand on it: when this solid Collider has moved since the last tick, whatever moved it (its Velocity, a tween, a bind), every Body whose mask includes its layer and whose feet rest on its top moves as much, along x and y. A moving platform, a lift, a raft, the back of a big creature. A move longer than most units in one tick carries nothing (a platform put back to its start). last_x, last_y and known are the module's own state: where it was the tick before.
+struct Carries {
+    float most = 64.0F;
+    float last_x = 0.0F;
+    float last_y = 0.0F;
+    bool known = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(most);
+        hasher.add(last_x);
+        hasher.add(last_y);
+        hasher.add(known);
+    }
+
+    [[nodiscard]] friend bool operator==(const Carries&, const Carries&) = default;
+};
+
+/// Moves the Bodies that stand on a Carries as much as it has moved since the last tick, before they are pushed out of the walls.
+/// Runs in FixedUpdate.
+void carry(::ge::ecs::World& world);
+
 /// Pushes every Body out of the solid colliders it overlaps, along the shortest way out, cancels its Velocity towards the wall, and notes in its Blocked (when it has one) the sides that stopped it; a Pushable it walks into is moved along instead, as far as it can go. Entities are handled from left to right (then in creation order), so the result is the same on every run.
 /// Runs in FixedUpdate.
 void block(::ge::ecs::World& world);
