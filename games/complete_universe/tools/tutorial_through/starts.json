@@ -1,0 +1,14 @@
+{
+ "black": 1575,
+ "black_charge_test": 2110,
+ "white": 2585,
+ "white_protect": 3270,
+ "harvest": 3920,
+ "walk": 4560,
+ "jump": 5115,
+ "obstacles_test": 5780,
+ "lack_white_test": 7170,
+ "lack_black_test": 7650,
+ "departure": 8405,
+ "orbit_test": 9875
+}

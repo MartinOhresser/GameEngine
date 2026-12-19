@@ -11,7 +11,7 @@
 
 namespace ge::mod::sprite2d {
 
-/// Draws one cell of an atlas centred on the entity's Position. atlas names an atlas of the game (game.json "atlases"); frame is the cell number, counted row by row from the top left. width and height are in world units, 0 meaning the cell's own size. Sprites with a higher layer are drawn over lower ones; at equal layers the older entity is drawn first. red, green, blue and alpha (0 to 255) tint and fade the picture; 255 leaves it as it is. pivot_x and pivot_y say which point of the picture sits on the Position: 0 is the left or top edge, 0.5 the middle (the default), 1 the right or bottom edge; they need a width and a height to have an effect. With screen, the Position and the size are pixels of the window and the camera does not move or zoom the sprite: that is how an interface stays put while the world scrolls.
+/// Draws one cell of an atlas centred on the entity's Position. atlas names an atlas of the game (game.json "atlases"); frame is the cell number, counted row by row from the top left. width and height are in world units, 0 meaning the cell's own size. Sprites with a higher layer are drawn over lower ones; at equal layers the older entity is drawn first. red, green, blue and alpha (0 to 255) tint and fade the picture; 255 leaves it as it is. pivot_x and pivot_y say which point of the picture sits on the Position: 0 is the left or top edge, 0.5 the middle (the default), 1 the right or bottom edge; they need a width and a height to have an effect. With screen, the Position and the size are pixels of the window and the camera does not move or zoom the sprite: that is how an interface stays put while the world scrolls. additive adds the picture's light to what is under it (glows, sparks, rays of light: black adds nothing); multiply darkens what is under it by the picture's colour (shadows, tints: white changes nothing); with neither it simply covers what is under it. A transform2d.Rotation turns the picture around its Position. When the game has lighting (module light2d), a sprite is darkened by the dark and brightened by the lights around it; unlit keeps its own colours (a sky, a far plane painted with its own light, a glow), and light makes the picture a light instead of a drawing: it is added to the light map and brightens what is around it (a shaft of sunlight, a lit window), without being drawn itself. Without lighting, unlit changes nothing and a light sprite is not drawn. over_effects draws it in the world, but after the screen effects (postfx): never blurred nor darkened by them (the one thing kept sharp while all around is blurred, a pause). bend bends it sideways: its bottom edge stays and its top edge is drawn bend units to the right (left when negative), the shift growing with the square of the height above the bottom (a plant in the wind, written by another module).
 struct Sprite {
     std::uint32_t atlas = 0U;
     std::uint32_t frame = 0U;
@@ -22,10 +22,16 @@ struct Sprite {
     float pivot_y = 0.5F;
     bool flip_x = false;
     bool screen = false;
+    bool over_effects = false;
     std::uint32_t red = 255U;
     std::uint32_t green = 255U;
     std::uint32_t blue = 255U;
     std::uint32_t alpha = 255U;
+    bool additive = false;
+    bool multiply = false;
+    bool unlit = false;
+    bool light = false;
+    float bend = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(atlas);
@@ -37,13 +43,44 @@ struct Sprite {
         hasher.add(pivot_y);
         hasher.add(flip_x);
         hasher.add(screen);
+        hasher.add(over_effects);
         hasher.add(red);
         hasher.add(green);
         hasher.add(blue);
         hasher.add(alpha);
+        hasher.add(additive);
+        hasher.add(multiply);
+        hasher.add(unlit);
+        hasher.add(light);
+        hasher.add(bend);
     }
 
     [[nodiscard]] friend bool operator==(const Sprite&, const Sprite&) = default;
+};
+
+/// Makes the entity's Sprite a plane at a distance: x and y say how much of the camera's movement it follows (1 moves with the world, 0.5 half as much, as a far plane does; 0 stays put on the screen, as the sky does; above 1 moves faster, as a plane nearer than the action does). The camera's zoom applies to it as to the rest, unless zoom is above 0: it is then always drawn at that zoom, and keeps its size and its place on the screen whatever the camera's (a sky of stars infinitely far, that the camera going back never shrinks: give it the zoom the camera has at rest). With repeat_x the picture is drawn again side by side, every width, across the whole view: one picture makes an endless band (hills, clouds, a ground). Put the farthest planes on the lowest layers. With from_here, its movement counts from where the camera is the first time it is drawn (from_x, from_y, then started is set): it shows where its Position puts it on the screen whatever the camera's place then (a backdrop that comes in while the camera is far from the start of the world). Clear started (with a new x or y) to count again from there, without a jump.
+struct Parallax {
+    float x = 1.0F;
+    float y = 1.0F;
+    bool repeat_x = false;
+    bool from_here = false;
+    float from_x = 0.0F;
+    float from_y = 0.0F;
+    bool started = false;
+    float zoom = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(x);
+        hasher.add(y);
+        hasher.add(repeat_x);
+        hasher.add(from_here);
+        hasher.add(from_x);
+        hasher.add(from_y);
+        hasher.add(started);
+        hasher.add(zoom);
+    }
+
+    [[nodiscard]] friend bool operator==(const Parallax&, const Parallax&) = default;
 };
 
 /// Makes the entity's Sprite play the cells first_frame, first_frame + 1, ... for frame_count cells, each shown for ticks_per_frame simulation ticks. With looping it starts over; without, it stays on the last cell. elapsed counts the ticks played and is the animation's own state: leave it at 0, or set it to start part-way.
@@ -53,6 +90,7 @@ struct SpriteAnimation {
     std::uint32_t ticks_per_frame = 6U;
     bool looping = true;
     std::uint32_t elapsed = 0U;
+    float carry = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(first_frame);
@@ -60,6 +98,7 @@ struct SpriteAnimation {
         hasher.add(ticks_per_frame);
         hasher.add(looping);
         hasher.add(elapsed);
+        hasher.add(carry);
     }
 
     [[nodiscard]] friend bool operator==(const SpriteAnimation&, const SpriteAnimation&) = default;
@@ -82,11 +121,98 @@ struct FrameBind {
     [[nodiscard]] friend bool operator==(const FrameBind&, const FrameBind&) = default;
 };
 
-/// Advances every SpriteAnimation by one tick and sets its Sprite's frame. It runs in the simulation, so an animation is the same on every run and every machine.
+/// Chooses the entity's animation from its state, among the AnimationClips of its set (an item of the game's animation_set list): every tick, the clip with the highest priority whose condition holds for this entity is played by its SpriteAnimation (one is added when it has none). Switching to another clip starts it from its first cell; staying on the same one lets it run on. Many entities can share one set: every enemy of a kind, every copy of a prefab. When it goes from one clip to another and a transition clip of the set joins them, the transition plays first, once, then the new clip (a turn between running left and running right, a landing between falling and standing). With finish, a transition always plays to its end: a change of state during it waits, then goes from the clip it led to (by its own transition, if there is one), so that quick changes (a fall that stops at once, a turn in the air) are passages one after the other, never a jump from the middle of one. clip (the id of the clip it is on, or that its transition leads to) and transition (the ticks of transition left) are kept for you.
+struct Animator {
+    std::uint32_t set = 0U;
+    bool finish = false;
+    std::uint32_t clip = 4294967295U;
+    std::uint32_t transition = 0U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(set);
+        hasher.add(finish);
+        hasher.add(clip);
+        hasher.add(transition);
+    }
+
+    [[nodiscard]] friend bool operator==(const Animator&, const Animator&) = default;
+};
+
+/// One animation of a set, for the Animators of that set: an entity of its own, which draws nothing. It plays the cells first_frame to first_frame + frame_count - 1, each for ticks_per_frame ticks, over and over with looping, or once and then stays on the last. It is chosen when its condition holds: the animated entity's own number field ("module.Component.field", for example "transform2d.Velocity.y" or "collision2d.Blocked.below", a bool counting as 0 or 1) is between min and max. With absolute the size of the number is compared, whatever its sign (a speed in either direction). A clip without a field always holds: give it the lowest priority, it is what plays when nothing else does. Among the clips that hold, the highest priority wins, then the oldest. A missing component makes the condition fail. and_field, with and_min and and_max, is a second condition that must hold too (rising and going right: a jump to the right); none, the default, adds nothing. id is a number for the clip in its set, for transitions. A clip with a from_id is a transition instead, never chosen by a condition: it plays once when an Animator of its set goes from the clip with id from_id to the clip with id to_id (to any clip when to_id is left out; a transition for that very pair wins over one to any clip). and_absolute compares the size of the second number, whatever its sign: both numbers small, a character that hardly moves (floating, drifting).
+struct AnimationClip {
+    std::uint32_t set = 0U;
+    std::int32_t priority = 0;
+    std::uint32_t field = 4294967295U;
+    float min = -1e+09F;
+    float max = 1e+09F;
+    bool absolute = false;
+    std::uint32_t first_frame = 0U;
+    std::uint32_t frame_count = 1U;
+    std::uint32_t ticks_per_frame = 6U;
+    bool looping = true;
+    std::uint32_t and_field = 4294967295U;
+    float and_min = -1e+09F;
+    float and_max = 1e+09F;
+    bool and_absolute = false;
+    std::uint32_t id = 0U;
+    std::uint32_t from_id = 4294967295U;
+    std::uint32_t to_id = 4294967295U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(set);
+        hasher.add(priority);
+        hasher.add(field);
+        hasher.add(min);
+        hasher.add(max);
+        hasher.add(absolute);
+        hasher.add(first_frame);
+        hasher.add(frame_count);
+        hasher.add(ticks_per_frame);
+        hasher.add(looping);
+        hasher.add(and_field);
+        hasher.add(and_min);
+        hasher.add(and_max);
+        hasher.add(and_absolute);
+        hasher.add(id);
+        hasher.add(from_id);
+        hasher.add(to_id);
+    }
+
+    [[nodiscard]] friend bool operator==(const AnimationClip&, const AnimationClip&) = default;
+};
+
+/// Turns the Sprite towards where the entity goes: when its number (field, "module.Component.field"; none, the default, reads the entity's transform2d.Velocity x) goes above threshold the picture faces right, below -threshold it faces left, and in between it keeps its side (a character that stops keeps looking the way it went). drawn_left says the picture itself faces left. The side is kept in the Sprite's flip_x.
+struct Facing {
+    std::uint32_t field = 4294967295U;
+    float threshold = 1.0F;
+    bool drawn_left = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(field);
+        hasher.add(threshold);
+        hasher.add(drawn_left);
+    }
+
+    [[nodiscard]] friend bool operator==(const Facing&, const Facing&) = default;
+};
+
+/// Gives every Animator the clip of its set that its state asks for (see AnimationClip), with the transition that joins it to the previous one, before the animations advance.
+/// Runs in FixedUpdate.
+void choose_clip(::ge::ecs::World& world);
+
+/// Advances every SpriteAnimation by one tick (by less in a slow motion, transform2d.WorldSpeed: carry keeps the share of a tick not played yet) and sets its Sprite's frame. It runs in the simulation, so an animation is the same on every run and every machine.
 /// Runs in FixedUpdate.
 void animate(::ge::ecs::World& world);
 
-/// Asks the renderer to draw every Sprite, lowest layer first. Presentation only: it never changes the simulation. The frame is ended by whoever runs the loop.
+/// Turns every Sprite that has a Facing towards where its entity goes.
+/// Runs in FixedUpdate.
+void face(::ge::ecs::World& world);
+
+/// Gives every Parallax with from_here that has not started the camera's place (the app's CameraView), before it is drawn.
+/// Runs in PostUpdate.
+void start_planes(::ge::ecs::World& world);
+
+/// Asks the renderer to draw every Sprite, lowest layer first, with the drawings other modules put on a layer (LayeredDraws, ge/mod/sprite2d/layered.hpp). Presentation only: it never changes the simulation. The frame is ended by whoever runs the loop.
 /// Runs in PostUpdate.
 void draw(::ge::ecs::World& world);
 

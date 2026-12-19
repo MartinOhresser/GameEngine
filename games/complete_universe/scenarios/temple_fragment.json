@@ -1,0 +1,17 @@
+// The end of the Temple (fiche Jaune, 4): lit, its sanctuary open, he walks to the great sun;
+// the fragment comes into his hand, and the Yellow is his for good.
+{
+  "schema_version": 1,
+  "name": "temple_fragment",
+  "scene": "temple_far",
+  "ticks": 1100,
+  "long": true,
+  "inputs": [
+    { "tick": 200, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 190, "check": "temple_door_3.transform2d.Position.y < 900" },
+    { "at": 190, "check": "temple_sun.light2d.Light.radius > 1000" },
+    { "at": 1000, "check": "fragments.rules.Number.value == 35" },
+  ],
+}

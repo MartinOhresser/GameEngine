@@ -1,13 +1,17 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/time.hpp"
+#include "ge/core/random.hpp"
 #include "ge/mod/rules/rules.gen.hpp"
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -90,10 +94,153 @@ void on_action(ecs::World& world) {
         if (field == nullptr || field->component->write == nullptr || !world.is_alive(target)) {
             return;
         }
-        const float next = rule.add ? number(world, target, field) + rule.value : rule.value;
+        float value = rule.value;
+        if (auto* random = world.resource<Random>(); rule.random && random != nullptr) {
+            value = rule.value + (random->unit_float() * (rule.high - rule.value));
+            if (std::floor(rule.value) == rule.value && std::floor(rule.high) == rule.high) {
+                value = std::floor(value);
+            }
+        }
+        const float next = rule.add ? number(world, target, field) + value : value;
         static_cast<void>(field->component->write(world, target, field->field,
                                                   app::Scalar{static_cast<double>(next)}));
     });
+}
+
+void draw(ecs::World& world) {
+    const auto* names = world.resource<app::ActionNames>();
+    auto* actions = world.resource<app::Actions>();
+    auto* random = world.resource<Random>();
+    if (names == nullptr || actions == nullptr || random == nullptr) {
+        return;
+    }
+    // The starts pressed this tick, each with the total weight of its Chances.
+    std::vector<std::pair<std::uint32_t, float>> starts;
+    world.each<const Chance>([&](ecs::Entity entity, const Chance& chance) {
+        if (chance.start >= names->names.size() || chance.weight <= 0.0F ||
+            !actions->pressed(names->names[chance.start]) ||
+            world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
+        auto found =
+            std::ranges::find(starts, chance.start, &std::pair<std::uint32_t, float>::first);
+        if (found == starts.end()) {
+            starts.emplace_back(chance.start, chance.weight);
+        } else {
+            found->second += chance.weight;
+        }
+    });
+    for (const auto& [start, total] : starts) {
+        float left = random->unit_float() * total;
+        bool chosen = false;
+        world.each<Chance>([&](ecs::Entity entity, Chance& chance) {
+            if (chosen || chance.start != start || chance.weight <= 0.0F ||
+                world.has<transform2d::Disabled>(entity)) {
+                return;
+            }
+            left -= chance.weight;
+            if (left < 0.0F) {
+                chosen = true;
+                chance.times += 1U;
+                raise(names, actions, chance.action);
+            }
+        });
+    }
+}
+
+void press(ecs::World& world) {
+    const auto* names = world.resource<app::ActionNames>();
+    const auto* actions = world.resource<app::Actions>();
+    auto* script = world.resource<app::ScriptedInput>();
+    const auto* time = world.resource<app::Time>();
+    if (names == nullptr || actions == nullptr || script == nullptr || time == nullptr) {
+        return;
+    }
+    world.each<Press>([&](ecs::Entity entity, Press& press) {
+        if (press.start >= names->names.size() || press.action >= names->names.size() ||
+            !actions->pressed(names->names[press.start]) ||
+            world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
+        // The script of tick N is applied as tick N starts: the next tick is the first that can
+        // still be held.
+        const std::uint64_t from = time->tick + 1U + press.delay;
+        const std::string& action = names->names[press.action];
+        script->add(from, action, press.value);
+        script->add(from + std::max<std::uint32_t>(press.ticks, 1U), action, 0.0F);
+        press.times += 1U;
+    });
+}
+
+namespace {
+
+/// A step pressed this tick: the sequence it belongs to and its place in it.
+struct Taken {
+    ecs::Entity sequence;
+    std::uint32_t order = 0;
+};
+
+/// Moves `sequence` on with one step taken: in turn, or out of turn.
+void take(Sequence& sequence, std::uint32_t order, std::uint32_t length,
+          const app::ActionNames* names, app::Actions* actions) {
+    if (order != sequence.progress) {
+        sequence.progress = order == 0U ? 1U : 0U;
+        raise(names, actions, sequence.wrong);
+        if (sequence.progress < length) {
+            return;
+        }
+    } else {
+        sequence.progress += 1U;
+    }
+    if (sequence.progress >= length) {
+        sequence.progress = 0U;
+        sequence.times += 1U;
+        raise(names, actions, sequence.done);
+    }
+}
+
+} // namespace
+
+void follow(ecs::World& world) {
+    const auto* names = world.resource<app::ActionNames>();
+    auto* actions = world.resource<app::Actions>();
+    if (names == nullptr || actions == nullptr) {
+        return;
+    }
+    const tag::Tagged tagged = tag::tagged(world);
+    // Each sequence's length (its highest order plus one), and the steps pressed this tick.
+    std::vector<std::pair<ecs::Entity, std::uint32_t>> lengths;
+    std::vector<Taken> taken;
+    world.each<const Step>([&](ecs::Entity entity, const Step& step) {
+        if (world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
+        const ecs::Entity sequence = tagged.find(step.sequence);
+        if (!world.is_alive(sequence)) {
+            return;
+        }
+        auto found =
+            std::ranges::find(lengths, sequence, &std::pair<ecs::Entity, std::uint32_t>::first);
+        if (found == lengths.end()) {
+            lengths.emplace_back(sequence, step.order + 1U);
+        } else {
+            found->second = std::max(found->second, step.order + 1U);
+        }
+        if (step.action < names->names.size() && actions->pressed(names->names[step.action])) {
+            taken.push_back({sequence, step.order});
+        }
+    });
+    for (const Taken& step : taken) {
+        auto* sequence = world.get<Sequence>(step.sequence);
+        if (sequence == nullptr || world.has<transform2d::Disabled>(step.sequence) ||
+            (sequence->once && sequence->times > 0U)) {
+            continue;
+        }
+        const auto length =
+            std::ranges::find(lengths, step.sequence, &std::pair<ecs::Entity, std::uint32_t>::first)
+                ->second;
+        take(*sequence, step.order, length, names, actions);
+    }
 }
 
 } // namespace ge::mod::rules

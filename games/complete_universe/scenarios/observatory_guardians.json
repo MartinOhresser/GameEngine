@@ -1,0 +1,44 @@
+// The low way of the Observatory (fiche Blanc: Blanc + Bleu, zone d'analyse). Unseen guardians
+// push him back; his left hand takes the White and his right the Blue (Shift and their buttons), both used, the
+// zone of analysis goes where he points: the guardian in it is seen, and stays seen. Seen, the
+// black hole (the Black) swallows it; unseen, the second one stands, heavy as ever.
+{
+  "schema_version": 1,
+  "name": "observatory_guardians",
+  "scene": "observatory_low",
+  "ticks": 900,
+  "long": true,
+  "inputs": [
+    { "tick": 20, "action": "move_x", "value": 1 },
+    { "tick": 200, "action": "change", "value": 1 },
+    { "tick": 206, "action": "hand_left", "value": 1 },
+    { "tick": 208, "action": "hand_left", "value": 0 },
+    { "tick": 212, "action": "hand_right", "value": 1 },
+    { "tick": 214, "action": "hand_right", "value": 0 },
+    { "tick": 216, "action": "change", "value": 0 },
+    { "tick": 220, "action": "pointer_x", "value": 1260 },
+    { "tick": 220, "action": "pointer_y", "value": 500 },
+    { "tick": 240, "action": "hand_left", "value": 1 },
+    { "tick": 240, "action": "hand_right", "value": 1 },
+    { "tick": 320, "action": "hand_left", "value": 0 },
+    { "tick": 320, "action": "hand_right", "value": 0 },
+    { "tick": 340, "action": "change", "value": 1 },
+    { "tick": 346, "action": "hand_right", "value": 1 },
+    { "tick": 348, "action": "hand_right", "value": 0 },
+    { "tick": 350, "action": "change", "value": 0 },
+    { "tick": 380, "action": "hand_right", "value": 1 },
+    { "tick": 620, "action": "hand_right", "value": 0 },
+  ],
+  "expect": [
+    { "at": 190, "check": "hero.transform2d.Position.x < 6760" },
+    { "at": 190, "check": "guard_0.sprite2d.Sprite.alpha < 10" },
+    { "at": 230, "check": "hand_left.loadout.Slot.item == 1" },
+    { "at": 230, "check": "hand_right.loadout.Slot.item == 2" },
+    { "at": 300, "check": "analysis.loadout.Ability.active == true" },
+    { "at": 330, "check": "guard_0.sprite2d.Sprite.alpha > 200" },
+    { "at": 330, "check": "guard_1.sprite2d.Sprite.alpha < 10" },
+    { "at": 360, "check": "hand_right.loadout.Slot.item == 0" },
+    "guard_0 gone",
+    "guard_1.attractor2d.Absorbable.mass > 1000",
+  ],
+}

@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "Sprite",
-      "description": "Draws one cell of an atlas centred on the entity's Position. atlas names an atlas of the game (game.json \"atlases\"); frame is the cell number, counted row by row from the top left. width and height are in world units, 0 meaning the cell's own size. Sprites with a higher layer are drawn over lower ones; at equal layers the older entity is drawn first. red, green, blue and alpha (0 to 255) tint and fade the picture; 255 leaves it as it is. pivot_x and pivot_y say which point of the picture sits on the Position: 0 is the left or top edge, 0.5 the middle (the default), 1 the right or bottom edge; they need a width and a height to have an effect. With screen, the Position and the size are pixels of the window and the camera does not move or zoom the sprite: that is how an interface stays put while the world scrolls.",
+      "description": "Draws one cell of an atlas centred on the entity's Position. atlas names an atlas of the game (game.json \"atlases\"); frame is the cell number, counted row by row from the top left. width and height are in world units, 0 meaning the cell's own size. Sprites with a higher layer are drawn over lower ones; at equal layers the older entity is drawn first. red, green, blue and alpha (0 to 255) tint and fade the picture; 255 leaves it as it is. pivot_x and pivot_y say which point of the picture sits on the Position: 0 is the left or top edge, 0.5 the middle (the default), 1 the right or bottom edge; they need a width and a height to have an effect. With screen, the Position and the size are pixels of the window and the camera does not move or zoom the sprite: that is how an interface stays put while the world scrolls. additive adds the picture's light to what is under it (glows, sparks, rays of light: black adds nothing); multiply darkens what is under it by the picture's colour (shadows, tints: white changes nothing); with neither it simply covers what is under it. A transform2d.Rotation turns the picture around its Position. When the game has lighting (module light2d), a sprite is darkened by the dark and brightened by the lights around it; unlit keeps its own colours (a sky, a far plane painted with its own light, a glow), and light makes the picture a light instead of a drawing: it is added to the light map and brightens what is around it (a shaft of sunlight, a lit window), without being drawn itself. Without lighting, unlit changes nothing and a light sprite is not drawn. over_effects draws it in the world, but after the screen effects (postfx): never blurred nor darkened by them (the one thing kept sharp while all around is blurred, a pause). bend bends it sideways: its bottom edge stays and its top edge is drawn bend units to the right (left when negative), the shift growing with the square of the height above the bottom (a plant in the wind, written by another module).",
       "replicable": false,
       "fields": [
         { "name": "atlas", "type": "u32", "default": 0, "ref": "atlas" },
@@ -20,10 +20,31 @@
         { "name": "pivot_y", "type": "f32", "default": 0.5 },
         { "name": "flip_x", "type": "bool", "default": false },
         { "name": "screen", "type": "bool", "default": false },
+        { "name": "over_effects", "type": "bool", "default": false },
         { "name": "red", "type": "u32", "default": 255 },
         { "name": "green", "type": "u32", "default": 255 },
         { "name": "blue", "type": "u32", "default": 255 },
-        { "name": "alpha", "type": "u32", "default": 255 }
+        { "name": "alpha", "type": "u32", "default": 255 },
+        { "name": "additive", "type": "bool", "default": false },
+        { "name": "multiply", "type": "bool", "default": false },
+        { "name": "unlit", "type": "bool", "default": false },
+        { "name": "light", "type": "bool", "default": false },
+        { "name": "bend", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Parallax",
+      "description": "Makes the entity's Sprite a plane at a distance: x and y say how much of the camera's movement it follows (1 moves with the world, 0.5 half as much, as a far plane does; 0 stays put on the screen, as the sky does; above 1 moves faster, as a plane nearer than the action does). The camera's zoom applies to it as to the rest, unless zoom is above 0: it is then always drawn at that zoom, and keeps its size and its place on the screen whatever the camera's (a sky of stars infinitely far, that the camera going back never shrinks: give it the zoom the camera has at rest). With repeat_x the picture is drawn again side by side, every width, across the whole view: one picture makes an endless band (hills, clouds, a ground). Put the farthest planes on the lowest layers. With from_here, its movement counts from where the camera is the first time it is drawn (from_x, from_y, then started is set): it shows where its Position puts it on the screen whatever the camera's place then (a backdrop that comes in while the camera is far from the start of the world). Clear started (with a new x or y) to count again from there, without a jump.",
+      "replicable": false,
+      "fields": [
+        { "name": "x", "type": "f32", "default": 1 },
+        { "name": "y", "type": "f32", "default": 1 },
+        { "name": "repeat_x", "type": "bool", "default": false },
+        { "name": "from_here", "type": "bool", "default": false },
+        { "name": "from_x", "type": "f32", "default": 0 },
+        { "name": "from_y", "type": "f32", "default": 0 },
+        { "name": "started", "type": "bool", "default": false },
+        { "name": "zoom", "type": "f32", "default": 0 }
       ]
     },
     {
@@ -35,7 +56,8 @@
         { "name": "frame_count", "type": "u32", "default": 1 },
         { "name": "ticks_per_frame", "type": "u32", "default": 6 },
         { "name": "looping", "type": "bool", "default": true },
-        { "name": "elapsed", "type": "u32", "default": 0 }
+        { "name": "elapsed", "type": "u32", "default": 0 },
+        { "name": "carry", "type": "f32", "default": 0 }
       ]
     },
     {
@@ -48,21 +70,89 @@
         { "name": "log2", "type": "bool", "default": false },
         { "name": "frame_count", "type": "u32", "default": 0 }
       ]
+    },
+    {
+      "name": "Animator",
+      "description": "Chooses the entity's animation from its state, among the AnimationClips of its set (an item of the game's animation_set list): every tick, the clip with the highest priority whose condition holds for this entity is played by its SpriteAnimation (one is added when it has none). Switching to another clip starts it from its first cell; staying on the same one lets it run on. Many entities can share one set: every enemy of a kind, every copy of a prefab. When it goes from one clip to another and a transition clip of the set joins them, the transition plays first, once, then the new clip (a turn between running left and running right, a landing between falling and standing). With finish, a transition always plays to its end: a change of state during it waits, then goes from the clip it led to (by its own transition, if there is one), so that quick changes (a fall that stops at once, a turn in the air) are passages one after the other, never a jump from the middle of one. clip (the id of the clip it is on, or that its transition leads to) and transition (the ticks of transition left) are kept for you.",
+      "replicable": false,
+      "fields": [
+        { "name": "set", "type": "u32", "default": 0, "ref": "animation_set" },
+        { "name": "finish", "type": "bool", "default": false },
+        { "name": "clip", "type": "u32", "default": 4294967295 },
+        { "name": "transition", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "AnimationClip",
+      "description": "One animation of a set, for the Animators of that set: an entity of its own, which draws nothing. It plays the cells first_frame to first_frame + frame_count - 1, each for ticks_per_frame ticks, over and over with looping, or once and then stays on the last. It is chosen when its condition holds: the animated entity's own number field (\"module.Component.field\", for example \"transform2d.Velocity.y\" or \"collision2d.Blocked.below\", a bool counting as 0 or 1) is between min and max. With absolute the size of the number is compared, whatever its sign (a speed in either direction). A clip without a field always holds: give it the lowest priority, it is what plays when nothing else does. Among the clips that hold, the highest priority wins, then the oldest. A missing component makes the condition fail. and_field, with and_min and and_max, is a second condition that must hold too (rising and going right: a jump to the right); none, the default, adds nothing. id is a number for the clip in its set, for transitions. A clip with a from_id is a transition instead, never chosen by a condition: it plays once when an Animator of its set goes from the clip with id from_id to the clip with id to_id (to any clip when to_id is left out; a transition for that very pair wins over one to any clip). and_absolute compares the size of the second number, whatever its sign: both numbers small, a character that hardly moves (floating, drifting).",
+      "replicable": false,
+      "fields": [
+        { "name": "set", "type": "u32", "default": 0, "ref": "animation_set" },
+        { "name": "priority", "type": "i32", "default": 0 },
+        { "name": "field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "min", "type": "f32", "default": -1000000000 },
+        { "name": "max", "type": "f32", "default": 1000000000 },
+        { "name": "absolute", "type": "bool", "default": false },
+        { "name": "first_frame", "type": "u32", "default": 0 },
+        { "name": "frame_count", "type": "u32", "default": 1 },
+        { "name": "ticks_per_frame", "type": "u32", "default": 6 },
+        { "name": "looping", "type": "bool", "default": true },
+        { "name": "and_field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "and_min", "type": "f32", "default": -1000000000 },
+        { "name": "and_max", "type": "f32", "default": 1000000000 },
+        { "name": "and_absolute", "type": "bool", "default": false },
+        { "name": "id", "type": "u32", "default": 0 },
+        { "name": "from_id", "type": "u32", "default": 4294967295 },
+        { "name": "to_id", "type": "u32", "default": 4294967295 }
+      ]
+    },
+    {
+      "name": "Facing",
+      "description": "Turns the Sprite towards where the entity goes: when its number (field, \"module.Component.field\"; none, the default, reads the entity's transform2d.Velocity x) goes above threshold the picture faces right, below -threshold it faces left, and in between it keeps its side (a character that stops keeps looking the way it went). drawn_left says the picture itself faces left. The side is kept in the Sprite's flip_x.",
+      "replicable": false,
+      "fields": [
+        { "name": "field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "threshold", "type": "f32", "default": 1 },
+        { "name": "drawn_left", "type": "bool", "default": false }
+      ]
     }
   ],
   "systems": [
     {
-      "name": "animate",
-      "description": "Advances every SpriteAnimation by one tick and sets its Sprite's frame. It runs in the simulation, so an animation is the same on every run and every machine.",
+      "name": "choose_clip",
+      "description": "Gives every Animator the clip of its set that its state asks for (see AnimationClip), with the transition that joins it to the previous one, before the animations advance.",
       "stage": "FixedUpdate",
-      "reads": [],
+      "reads": ["Animator", "AnimationClip"],
+      "writes": ["SpriteAnimation"],
+      "before": ["animate"]
+    },
+    {
+      "name": "animate",
+      "description": "Advances every SpriteAnimation by one tick (by less in a slow motion, transform2d.WorldSpeed: carry keeps the share of a tick not played yet) and sets its Sprite's frame. It runs in the simulation, so an animation is the same on every run and every machine.",
+      "stage": "FixedUpdate",
+      "reads": ["transform2d.WorldSpeed"],
       "writes": ["Sprite", "SpriteAnimation"]
     },
     {
-      "name": "draw",
-      "description": "Asks the renderer to draw every Sprite, lowest layer first. Presentation only: it never changes the simulation. The frame is ended by whoever runs the loop.",
+      "name": "face",
+      "description": "Turns every Sprite that has a Facing towards where its entity goes.",
+      "stage": "FixedUpdate",
+      "reads": ["Facing", "transform2d.Velocity"],
+      "writes": ["Sprite"]
+    },
+    {
+      "name": "start_planes",
+      "description": "Gives every Parallax with from_here that has not started the camera's place (the app's CameraView), before it is drawn.",
       "stage": "PostUpdate",
-      "reads": ["Sprite", "transform2d.Position", "transform2d.Hidden", "transform2d.Scale"]
+      "reads": [],
+      "writes": ["Parallax"],
+      "before": ["draw"]
+    },
+    {
+      "name": "draw",
+      "description": "Asks the renderer to draw every Sprite, lowest layer first, with the drawings other modules put on a layer (LayeredDraws, ge/mod/sprite2d/layered.hpp). Presentation only: it never changes the simulation. The frame is ended by whoever runs the loop.",
+      "stage": "PostUpdate",
+      "reads": ["Sprite", "Parallax", "transform2d.Position", "transform2d.Hidden", "transform2d.Scale", "transform2d.Rotation"]
     },
     {
       "name": "bind_frame",

@@ -1,11 +1,19 @@
 #include "ge/platform/backend.hpp"
 
 #include "ge/app/host.hpp"
+#include "ge/app/runtime_lists.hpp"
+#include "ge/app/settings.hpp"
 #include "ge/app/viewport.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <ostream>
+#include <string>
+#include <thread>
+#include <utility>
+#include <vector>
 
 namespace ge::platform {
 
@@ -83,6 +91,54 @@ std::pair<int, int> adapted_view(int width, int height, float min_aspect, float 
             height};
 }
 
+void Backend::wait(std::chrono::nanoseconds duration) {
+    if (duration.count() > 0) {
+        std::this_thread::sleep_for(duration);
+    }
+}
+
+std::string size_label(int width, int height) {
+    return std::to_string(width) + " x " + std::to_string(height);
+}
+
+std::pair<int, int> parse_size_label(std::string_view label) {
+    const auto number = [](std::string_view text) {
+        int value = 0;
+        if (text.empty() || text.size() > 5) {
+            return 0;
+        }
+        for (const char c : text) {
+            if (c < '0' || c > '9') {
+                return 0;
+            }
+            value = value * 10 + (c - '0');
+        }
+        return value;
+    };
+    const std::size_t cross = label.find(" x ");
+    if (cross == std::string_view::npos) {
+        return {0, 0};
+    }
+    const int width = number(label.substr(0, cross));
+    const int height = number(label.substr(cross + 3));
+    return width > 0 && height > 0 ? std::pair<int, int>{width, height} : std::pair<int, int>{0, 0};
+}
+
+DisplaySettings display_settings_of(const app::Settings& settings) {
+    DisplaySettings display;
+    const std::int64_t mode = settings.get_int(app::setting::display_mode, 1);
+    if (mode == 0) {
+        display.mode = DisplayMode::Fullscreen;
+    } else if (mode == 2) {
+        display.mode = DisplayMode::Borderless;
+    }
+    const auto [width, height] = parse_size_label(settings.get(app::setting::display_size));
+    display.width = width;
+    display.height = height;
+    display.vsync = settings.get_int(app::setting::vsync, 1) != 0;
+    return display;
+}
+
 namespace {
 
 /// Makes the viewport the size of the drawing area, when the backend lets it follow the screen:
@@ -138,38 +194,200 @@ void apply_events(RawState& raw, const std::vector<RawEvent>& events, std::vecto
     }
 }
 
+/// While the game waits for a key (`Settings::capture`), the first key or mouse button pressed
+/// becomes the key of the control, Escape gives up; no press reaches the game meanwhile.
+void take_capture(app::Settings& settings, std::vector<RawEvent>& events, const RawState& raw) {
+    if (settings.capture().empty()) {
+        return;
+    }
+    std::vector<RawEvent> kept;
+    for (RawEvent& event : events) {
+        const bool press =
+            event.value > 0.5F && !is_position(event.source) && raw.value(event.source) <= 0.5F;
+        if (!press) {
+            kept.push_back(std::move(event));
+            continue;
+        }
+        if (settings.capture().empty()) {
+            continue; // the rest of the frame's presses go too: they were meant for the capture
+        }
+        if (event.source == "key:escape") {
+            settings.clear_capture();
+        } else if (is_choosable_source(event.source)) {
+            settings.set(app::control_key(settings.capture()), event.source);
+            settings.clear_capture();
+        }
+    }
+    events = std::move(kept);
+}
+
+/// What the loop applies of the player's options, and when it did last.
+class AppliedSettings {
+public:
+    AppliedSettings(const InputMap& base, bool apply_display)
+        : base_(&base), active_(base), apply_display_(apply_display) {}
+
+    /// Applies the settings again if they changed since the last time.
+    void update(app::App& app, Backend& backend) {
+        auto* settings = app.world().resource<app::Settings>();
+        if (settings == nullptr || (applied_ && settings->revision() == revision_)) {
+            return;
+        }
+        revision_ = settings->revision();
+        active_ = rebound(*base_, *settings);
+        publish_controls(active_, *settings);
+        frame_rate_ = std::max<std::int64_t>(settings->get_int(app::setting::frame_rate, 0), 0);
+        if (const auto* audio = app.world().resource<app::AudioBackend>(); audio != nullptr) {
+            const auto share = [&settings](std::string_view key) {
+                return static_cast<float>(
+                           std::clamp<std::int64_t>(settings->get_int(key, 100), 0, 100)) /
+                       100.0F;
+            };
+            audio->device().set_mix(share(app::setting::volume_master),
+                                    share(app::setting::volume_music),
+                                    share(app::setting::volume_effects));
+        }
+        const bool shows = settings->has(app::setting::display_mode) ||
+                           settings->has(app::setting::display_size) ||
+                           settings->has(app::setting::vsync);
+        if (apply_display_ && shows) {
+            const DisplaySettings display = display_settings_of(*settings);
+            if (!displayed_ || display != display_) {
+                backend.apply_display(display);
+                display_ = display;
+                displayed_ = true;
+            }
+        }
+        if (!applied_) {
+            fill_sizes(app, backend);
+        }
+        applied_ = true;
+    }
+
+    [[nodiscard]] const InputMap& map() const noexcept { return active_; }
+
+    /// The time of one frame at the most frames a second the player allowed; 0 without limit.
+    [[nodiscard]] std::chrono::nanoseconds frame_time() const noexcept {
+        return frame_rate_ > 0 ? std::chrono::nanoseconds(1'000'000'000 / frame_rate_)
+                               : std::chrono::nanoseconds(0);
+    }
+
+private:
+    static void fill_sizes(app::App& app, const Backend& backend) {
+        auto* lists = app.world().resource<app::RuntimeLists>();
+        if (lists == nullptr) {
+            return;
+        }
+        std::vector<std::string> labels;
+        for (const auto& [width, height] : backend.display_sizes()) {
+            labels.push_back(size_label(width, height));
+        }
+        lists->set(app::setting::display_sizes_list, std::move(labels));
+    }
+
+    const InputMap* base_;
+    InputMap active_;
+    bool apply_display_;
+    bool applied_ = false;
+    std::uint64_t revision_ = 0;
+    std::int64_t frame_rate_ = 0;
+    DisplaySettings display_;
+    bool displayed_ = false;
+};
+
+/// Waits until the next frame is due, at the most frames a second the player allowed.
+void keep_pace(Backend& backend, std::chrono::nanoseconds frame_time,
+               std::chrono::nanoseconds& due) {
+    if (frame_time.count() <= 0) {
+        return;
+    }
+    const std::chrono::nanoseconds now = backend.now();
+    due += frame_time;
+    if (due < now - frame_time) {
+        due = now; // far behind (a slow frame): start counting again from now
+    }
+    if (due > now) {
+        backend.wait(due - now);
+    }
+}
+
 } // namespace
 
 LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
                     const LoopOptions& options) {
     app.world().insert_resource(app::RenderBackend{backend.renderer()});
     app.world().insert_resource(app::AudioBackend{backend.audio()});
+    if (auto* time = app.world().resource<app::Time>(); time != nullptr) {
+        time->interpolate = true; // real time: draw between ticks
+    }
 
+    // A back source the game binds to one of its own actions is the game's (Escape for its
+    // pause menu): it no longer leaves.
+    std::vector<std::string> back_sources;
+    for (const std::string& source : options.back_sources) {
+        const auto& bound = map.bindings();
+        if (std::none_of(bound.begin(), bound.end(),
+                         [&source](const auto& binding) { return binding.source == source; })) {
+            back_sources.push_back(source);
+        }
+    }
+
+    AppliedSettings settings(map, options.apply_display);
     LoopResult result;
     RawState raw;
     std::vector<RawEvent> events;
     std::vector<RawEvent> held; // releases that wait for the next frame
     std::chrono::nanoseconds last = backend.now();
+    using Clock = std::chrono::steady_clock;
+    double simulated_ms = 0.0;
+    double drawn_ms = 0.0;
+    std::uint32_t measured = 0;
+    Clock::time_point window_start = Clock::now();
+    std::chrono::nanoseconds due = last;
     while (options.max_frames == 0 || result.frames < options.max_frames) {
+        settings.update(app, backend);
         events.clear();
         if (!backend.poll(events)) {
             result.backend_stopped = true;
             break;
         }
-        if (back_pressed(options.back_sources, events, raw)) {
+        if (auto* chosen = app.world().resource<app::Settings>(); chosen != nullptr) {
+            take_capture(*chosen, events, raw);
+            settings.update(app, backend); // a key just taken counts from this frame
+        }
+        if (back_pressed(back_sources, events, raw)) {
             result.back_requested = true;
             break;
         }
         apply_events(raw, events, held);
         follow_view(app, backend);
         if (auto* live = app.world().resource<app::LiveInput>(); live != nullptr) {
-            map.apply(raw, *live);
+            settings.map().apply(raw, *live);
         }
         const std::chrono::nanoseconds now = backend.now();
+        const Clock::time_point before = Clock::now();
         app.advance(now - last);
+        const Clock::time_point simulated = Clock::now();
         app.world().resource<app::RenderBackend>()->renderer().end_frame();
+        if (options.stats != nullptr) {
+            const Clock::time_point drawn = Clock::now();
+            simulated_ms += std::chrono::duration<double, std::milli>(simulated - before).count();
+            drawn_ms += std::chrono::duration<double, std::milli>(drawn - simulated).count();
+            measured += 1;
+            if (measured >= options.stats_every) {
+                const double seconds = std::chrono::duration<double>(drawn - window_start).count();
+                *options.stats << "frame: simulation " << simulated_ms / measured << " ms, drawing "
+                               << drawn_ms / measured << " ms, " << measured / seconds
+                               << " frames a second\n";
+                simulated_ms = 0.0;
+                drawn_ms = 0.0;
+                measured = 0;
+                window_start = drawn;
+            }
+        }
         last = now;
         ++result.frames;
+        keep_pace(backend, settings.frame_time(), due);
         if (options.after_frame) {
             options.after_frame(app);
         }

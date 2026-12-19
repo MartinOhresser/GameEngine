@@ -1,0 +1,18 @@
+// A black hole wandering in space (phase 3.6): he stays where he is, and the black hole that
+// drifts between the asteroids comes near him. It draws him in (he does not steer); reaching its
+// heart he swallows it (he is one himself): it shrinks away, and he gets its matter.
+{
+  "schema_version": 1,
+  "name": "wandering_hole_absorbed",
+  "scene": "space",
+  "ticks": 6400,
+  "long": true,
+  "expect": [
+    { "at": 4000, "check": "hero.transform2d.Position.x == 0" },  // still
+    { "at": 5000, "check": "hero.transform2d.Position.y < -2" },  // drawn toward it
+    { "at": 6000, "check": "matter.reserve.Reserve.amount > 90" },  // 66 and its 40
+    { "at": 6000, "check": "dead.toggle.Toggle.on == false" },
+    "wandering_hole.attractor2d.Attractor.radius == 0",
+    "wandering_hole.sprite2d.Sprite.alpha == 0",
+  ],
+}

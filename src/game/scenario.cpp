@@ -278,6 +278,22 @@ void read_lists(Checker& checker, const json::Value& root, ScenarioData& scenari
     }
 }
 
+/// The optional "save": what a previous run of the program saved, as `name: whole number`.
+void read_save(Checker& checker, const json::Value& root, ScenarioData& scenario) {
+    const json::Value* save = root.find("save");
+    if (save == nullptr || checker.object(*save, "save") == nullptr) {
+        return;
+    }
+    for (const auto& member : save->members()) {
+        if (member.second.is_int()) {
+            scenario.save.emplace_back(member.first, member.second.as_int());
+        } else {
+            checker.error(join_path("save", member.first),
+                          "expected a whole number, found " + describe(member.second));
+        }
+    }
+}
+
 void read_check(Checker& checker, const json::Value& value, const std::string& path,
                 ScenarioData& scenario) {
     Check check;
@@ -320,7 +336,7 @@ std::optional<ScenarioData> read_scenario(const Context& context, const std::str
     }
     checker.reject_unknown(*object, "",
                            {"$schema", "schema_version", "name", "description", "scene", "ticks",
-                            "screen", "inputs", "lists", "expect"});
+                            "long", "screen", "inputs", "lists", "save", "expect"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {
@@ -338,9 +354,17 @@ std::optional<ScenarioData> read_scenario(const Context& context, const std::str
     } else {
         scenario.ticks = static_cast<std::uint64_t>(ticks->as_int());
     }
+    if (const json::Value* long_run = object->find("long"); long_run != nullptr) {
+        if (long_run->is_bool()) {
+            scenario.long_run = long_run->as_bool();
+        } else {
+            checker.error("long", "expected true or false");
+        }
+    }
     read_screen(checker, *object, scenario);
     read_inputs(checker, *object, scenario);
     read_lists(checker, *object, scenario);
+    read_save(checker, *object, scenario);
     if (const json::Value* expect = checker.array(*object, "expect", ""); expect != nullptr) {
         for (std::size_t i = 0; i < expect->items().size(); ++i) {
             read_check(checker, expect->items()[i], index_path("expect", i), scenario);
@@ -417,6 +441,23 @@ void check_names_of_game(Checker& checker, const Game& game, const std::string& 
     }
 }
 
+/// The names of the named parts of an entity made from a prefab ("<entity>_<part>").
+void add_part_names(const Game& game, const EntityData& entity, std::vector<std::string>& named) {
+    std::size_t hops = 0;
+    for (const PrefabData* step = game.find_prefab(entity.prefab);
+         step != nullptr && hops <= game.prefabs.size(); step = game.find_prefab(step->extends)) {
+        if (!step->parts.empty()) {
+            for (const std::string& part : step->part_names) {
+                if (!part.empty()) {
+                    named.push_back(entity.name + "_" + part);
+                }
+            }
+            return;
+        }
+        hops += 1;
+    }
+}
+
 void check_one_scenario(const Context& context, const Game& game, const ScenarioData& scenario,
                         const std::string& file) {
     Checker checker(file, *context.diagnostics);
@@ -446,6 +487,7 @@ void check_one_scenario(const Context& context, const Game& game, const Scenario
         for (const EntityData& entity : scene->entities) {
             if (!entity.name.empty()) {
                 named.push_back(entity.name);
+                add_part_names(game, entity, named);
             }
         }
     }

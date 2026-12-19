@@ -162,7 +162,7 @@ def text(string, size, x, y, anchor_x=0.0, anchor_y=0.0, pivot_x=0.0, pivot_y=0.
 
 def bound(components, source, field):
     """The same entity, showing a number of the game."""
-    return dict(components, **{"ui.Bind": {"source": source, "field": field}})
+    return dict(components, **{"bind.Bind": {"source": field, "from": source, "target": "text2d.Text.value", "copy": True}})
 
 
 def paper():

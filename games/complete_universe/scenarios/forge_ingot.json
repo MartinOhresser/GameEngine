@@ -1,0 +1,133 @@
+// The ingot of the Forge (Noir + Rouge): a block of forged metal across the hall. The black
+// hole is too small for it; Black and Red together open an unstable hole that swallows it.
+{
+  "schema_version": 1,
+  "name": "forge_ingot",
+  "scene": "forge_ingot",
+  "ticks": 800,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 40,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 140,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 150,
+      "action": "change",
+      "value": 1
+    },
+    {
+      "tick": 152,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 153,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 156,
+      "action": "change",
+      "value": 0
+    },
+    {
+      "tick": 160,
+      "action": "pointer_x",
+      "value": 1150
+    },
+    {
+      "tick": 160,
+      "action": "pointer_y",
+      "value": 363
+    },
+    {
+      "tick": 170,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 400,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 420,
+      "action": "change",
+      "value": 1
+    },
+    {
+      "tick": 422,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 423,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 426,
+      "action": "change",
+      "value": 0
+    },
+    {
+      "tick": 440,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 440,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 600,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 600,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 640,
+      "action": "move_x",
+      "value": 1
+    }
+  ],
+  "expect": [
+    {
+      "at": 148,
+      "check": "hero.transform2d.Position.x < 6400"
+    },
+    {
+      "at": 158,
+      "check": "hand_right.loadout.Slot.item == 0"
+    },
+    {
+      "at": 390,
+      "check": "black_hole.attractor2d.Attractor.radius < 91"
+    },
+    {
+      "at": 390,
+      "check": "forge_ingot alive"
+    },
+    {
+      "at": 430,
+      "check": "hand_left.loadout.Slot.item == 4"
+    },
+    {
+      "at": 590,
+      "check": "forge_ingot gone"
+    },
+    "hero.transform2d.Position.x > 6650"
+  ]
+}

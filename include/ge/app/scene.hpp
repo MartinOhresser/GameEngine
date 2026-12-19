@@ -17,6 +17,9 @@ namespace ge::app {
 struct SceneRequest {
     /// The scene to go to: its index in the game's `scene` list.
     std::optional<std::uint32_t> scene;
+    /// Nothing is kept: the entities that ask to stay between scenes (a
+    /// `scene_switch.Persistent`) go too (a way back to the main menu).
+    bool fresh = false;
 };
 
 /// The scene the game is in: its index in the game's `scene` list.

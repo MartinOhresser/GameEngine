@@ -1,0 +1,23 @@
+// The film of the end, on its own: seven gems turn around him, then come into him (a flash);
+// nebulae and stars fill the black; the camera goes back and back; the giant he has become shows,
+// a heart of light at the middle of the universe; the name of the game; then the title.
+{
+  "schema_version": 1,
+  "name": "ending_plays",
+  "scene": "ending",
+  "ticks": 2120,
+  "long": true,
+  "inputs": [
+  ],
+  "expect": [
+    { "at": 120, "check": "end_gem_pink.sprite2d.Sprite.width > 50" },
+    { "at": 120, "check": "end_dark.sprite2d.Sprite.alpha < 10" },
+    { "at": 430, "check": "end_gem_blue.sprite2d.Sprite.alpha < 1" },
+    { "at": 424, "check": "end_flash.sprite2d.Sprite.alpha > 200" },
+    { "at": 800, "check": "end_nebula.sprite2d.Sprite.alpha > 200" },
+    { "at": 800, "check": "camera.camera2d.Camera.zoom < 1.5" },
+    { "at": 1600, "check": "end_giant.sprite2d.Sprite.alpha > 150" },
+    { "at": 1800, "check": "end_title.text2d.Text.alpha > 200" },
+    "scene is title",
+  ],
+}

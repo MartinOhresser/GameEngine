@@ -5,14 +5,8 @@
   "version": "0.1.0",
   "description": "Position and velocity in the 2D plane, and the movement that links them; also what only concerns where an entity is shown or who it belongs to: hiding or switching it off, resizing its drawing, giving it an owner and letting it follow that owner, and placing it relative to the edges of the window.",
   "params": [
-    {
-      "name": "speed_scale",
-      "description": "Multiplies every velocity: 0.5 runs the whole game at half speed.",
-      "type": "f32",
-      "default": 1,
-      "min": 0,
-      "max": 10
-    }
+    { "name": "speed_scale", "description": "Multiplies every velocity: 0.5 runs the whole game at half speed.", "type": "f32", "default": 1, "min": 0, "max": 10 },
+    { "name": "snap_distance", "description": "When the game is drawn in real time, each entity is drawn between where it was one tick before and where it is now, so that it moves smoothly on any screen; a move longer than this, in world units in one tick, is a jump (a teleport, a wrap around the screen) and is drawn at once instead of sliding. 0 never snaps.", "type": "f32", "default": 256, "min": 0, "max": 100000 }
   ],
   "components": [
     {
@@ -49,7 +43,7 @@
     },
     {
       "name": "Attach",
-      "description": "The entity follows its Owner: each tick its Position is the Owner's Position moved by offset_x and offset_y, and it disappears with the Owner (a health bar, a range circle, a shadow, a shield). Without an Owner, or while its Owner has no Position, it stays where it is.",
+      "description": "The entity follows its Owner: each tick its Position is the Owner's Position moved by offset_x and offset_y (and its Velocity, if it has one, the Owner's, or none: let go, it does not start at a speed gathered while held), and it disappears with the Owner (a health bar, a range circle, a shadow, a shield). Without an Owner, or while its Owner has no Position, it stays where it is.",
       "replicable": false,
       "fields": [
         { "name": "offset_x", "type": "f32", "default": 0 },
@@ -63,6 +57,14 @@
       "replicable": false,
       "fields": [
         { "name": "factor", "type": "f32", "default": 1 }
+      ]
+    },
+    {
+      "name": "Rotation",
+      "description": "How much the entity is turned, in degrees, clockwise on the screen (90 points what was to the right downwards). Sprites turn around their Position (the pivot stays put); it changes nothing else (not the collisions). Animate it for a spin, a swing, a wobble.",
+      "replicable": false,
+      "fields": [
+        { "name": "angle", "type": "f32", "default": 0 }
       ]
     },
     {
@@ -81,6 +83,27 @@
       ]
     },
     {
+      "name": "WorldSpeed",
+      "description": "The speed of the whole world while an entity has it: every movement (Velocity, and the modules that follow it: gravity, particles, the playing of animations) goes at factor times its speed, on top of the game's speed_scale. 0.25 is a slow motion (a moment to show, a choice to make), 0 stops the world, 1 is the normal speed. Its factor can be played along (a tween2d.Track): the world slows down and speeds up again. Several multiply. Read through ge/mod/transform2d/world_speed.hpp.",
+      "replicable": true,
+      "fields": [
+        { "name": "factor", "type": "f32", "default": 1 }
+      ]
+    },
+    {
+      "name": "Smooth",
+      "description": "Draws the entity a little behind where it is, gliding after it: a stop against a wall, a step climbed, a corner turned show as a short glide instead of a jump. Each tick the drawn place covers share of the way to the true one (1 at once, 0.25 a soft glide), never more than most units behind it; a move longer than snap (a teleport, a respawn) is drawn at once. Presentation only: the simulation, the collisions and the camera use the true Position. Give it with the same numbers to what is drawn on the entity (a hand, a glow that follows it), so that it glides with it. x, y and tick are the module's own state (the drawn place, and the tick it was last moved).",
+      "replicable": false,
+      "fields": [
+        { "name": "share", "type": "f32", "default": 0.25 },
+        { "name": "most", "type": "f32", "default": 24 },
+        { "name": "snap", "type": "f32", "default": 300 },
+        { "name": "x", "type": "f32", "default": 0 },
+        { "name": "y", "type": "f32", "default": 0 },
+        { "name": "tick", "type": "u64", "default": 0 }
+      ]
+    },
+    {
       "name": "Anchor",
       "description": "Puts the entity's Position relative to the window: anchor_x and anchor_y say which point of the window (0 is the left or top edge, 0.5 the middle, 1 the right or bottom edge) and offset_x and offset_y move it from there, in pixels. The entity then follows the window's size (the game's \"window\"). Use it with screen sprites and texts (a HUD, a button, a touch control), or with a grid drawn on the screen.",
       "replicable": false,
@@ -95,17 +118,17 @@
   "systems": [
     {
       "name": "integrate",
-      "description": "Moves every entity that has a Velocity by velocity times the tick duration (times its SpeedScale, if it has one).",
+      "description": "Moves every entity that has a Velocity by velocity times the tick duration (times its SpeedScale, if it has one, and the WorldSpeed).",
       "stage": "FixedUpdate",
-      "reads": ["Velocity", "SpeedScale"],
+      "reads": ["Velocity", "SpeedScale", "WorldSpeed"],
       "writes": ["Position"]
     },
     {
       "name": "attach",
-      "description": "Moves every Attach entity onto its Owner's Position, plus its offset; removes the ones whose Owner is gone when despawn_with_owner is on.",
+      "description": "Moves every Attach entity onto its Owner's Position, plus its offset, at its Owner's Velocity; removes the ones whose Owner is gone when despawn_with_owner is on.",
       "stage": "FixedUpdate",
       "reads": ["Owner", "Attach"],
-      "writes": ["Position"],
+      "writes": ["Position", "Velocity"],
       "after": ["integrate"]
     },
     {
@@ -122,6 +145,20 @@
       "reads": ["Anchor"],
       "writes": ["Position"],
       "after": ["attach"]
+    },
+    {
+      "name": "remember",
+      "description": "When the game is drawn in real time, keeps where every entity was at the last two ticks, so that the drawing modules place things between them (ge/mod/transform2d/drawn.hpp). Presentation only: nothing in the simulation reads it, and it does nothing in tests and scenarios.",
+      "stage": "PreUpdate",
+      "reads": ["Position"]
+    },
+    {
+      "name": "smooth",
+      "description": "Moves the drawn place of every Smooth entity after its true Position, share of the way each tick (ge/mod/transform2d/drawn.hpp draws it there). It runs at the start of each tick, on where the last tick left the entity: the glide is then always one tick behind, the same on every frame, whether a frame runs a tick or not (a 144 Hz screen draws two or three frames per tick).",
+      "stage": "FixedUpdate",
+      "reads": ["Position"],
+      "writes": ["Smooth"],
+      "before": ["integrate"]
     }
   ]
 }

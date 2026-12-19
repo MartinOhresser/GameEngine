@@ -44,9 +44,10 @@
       "green": 80,
       "blue": 70
     },
-    "ui.Bind": {
-      "field": "slide_merge.Tile.value",
-      "own": true
+    "bind.Bind": {
+      "source": "slide_merge.Tile.value",
+      "target": "text2d.Text.value",
+      "copy": true
     }
   }
 }

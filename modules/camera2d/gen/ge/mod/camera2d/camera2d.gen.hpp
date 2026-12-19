@@ -11,12 +11,14 @@
 
 namespace ge::mod::camera2d {
 
-/// Marks the entity whose Position is at the centre of the screen. zoom 2 shows everything twice as big. If several entities have a Camera, the oldest one is used.
+/// Marks the entity whose Position is at the centre of the screen. zoom 2 shows everything twice as big. If several entities have a Camera, the oldest one is used. angle (degrees, clockwise) turns the view: what is turned that much (a transform2d.Rotation of the same angle) looks upright on the screen, and the pointer is turned back the same way (aim2d, grid2d).
 struct Camera {
     float zoom = 1.0F;
+    float angle = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(zoom);
+        hasher.add(angle);
     }
 
     [[nodiscard]] friend bool operator==(const Camera&, const Camera&) = default;
@@ -29,7 +31,7 @@ struct CameraTarget {
     [[nodiscard]] friend bool operator==(const CameraTarget&, const CameraTarget&) = default;
 };
 
-/// Makes the Camera's entity move towards the CameraTarget each tick. stiffness is the share of the distance covered per tick: 1 sticks to the target, 0.1 trails it smoothly, 0 does not follow. follow_x and follow_y turn an axis off (a camera that only scrolls up and down keeps follow_x false). offset_y puts the camera that many units below the target (y grows downwards), so a target that climbs is shown above the middle of the screen. only_up makes the camera never move down (y never grows): a climber that falls back does not drag the view with it. offset_x is the same for x (the camera is that many units to the right of the target), and only_down, only_left and only_right are the three other directions of only_up: a runner whose camera never goes back uses only_right.
+/// Makes the Camera's entity move towards the CameraTarget each tick. stiffness is the share of the distance covered per tick: 1 sticks to the target, 0.1 trails it smoothly, 0 does not follow. follow_x and follow_y turn an axis off (a camera that only scrolls up and down keeps follow_x false). offset_y puts the camera that many units below the target (y grows downwards), so a target that climbs is shown above the middle of the screen. only_up makes the camera never move down (y never grows): a climber that falls back does not drag the view with it. offset_x is the same for x (the camera is that many units to the right of the target), and only_down, only_left and only_right are the three other directions of only_up: a runner whose camera never goes back uses only_right. dead_x and dead_y make a dead zone: while the target stays within that distance of where the camera aims, the camera does not move, and past it the camera only follows the part that goes beyond (small steps and jumps leave the view still). look_ahead aims that far ahead of the target along x, on the side its Velocity goes, so that a moving character sees more of what comes. bounded keeps the view inside the area from (bound_left, bound_top) to (bound_right, bound_bottom): the edges of the level are never passed, whatever the size of the window, and an area smaller than the view is centred. With turn, the Camera's angle follows the CameraTarget's transform2d.Rotation, turn_share of the way each tick (1 at once): on a round world, the ground under the target stays at the bottom of the screen; the offsets, dead zones and look-ahead stay along the world's axes.
 struct CameraFollow {
     float stiffness = 1.0F;
     bool follow_x = true;
@@ -40,6 +42,16 @@ struct CameraFollow {
     bool only_down = false;
     bool only_left = false;
     bool only_right = false;
+    float dead_x = 0.0F;
+    float dead_y = 0.0F;
+    float look_ahead = 0.0F;
+    bool bounded = false;
+    float bound_left = 0.0F;
+    float bound_top = 0.0F;
+    float bound_right = 0.0F;
+    float bound_bottom = 0.0F;
+    bool turn = false;
+    float turn_share = 0.1F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(stiffness);
@@ -51,9 +63,49 @@ struct CameraFollow {
         hasher.add(only_down);
         hasher.add(only_left);
         hasher.add(only_right);
+        hasher.add(dead_x);
+        hasher.add(dead_y);
+        hasher.add(look_ahead);
+        hasher.add(bounded);
+        hasher.add(bound_left);
+        hasher.add(bound_top);
+        hasher.add(bound_right);
+        hasher.add(bound_bottom);
+        hasher.add(turn);
+        hasher.add(turn_share);
     }
 
     [[nodiscard]] friend bool operator==(const CameraFollow&, const CameraFollow&) = default;
+};
+
+/// A place the view of a following camera does not go past (a door, the mouth of a cave, the end of a road): while the CameraTarget is within reach of it (along x) and within reach_y of it (along y; 0: at any height), the camera stops where the entity's Position is margin units inside the edge of the view, on the side it is from the target, whatever the target does: walking to it, the target goes to the edge of a still screen; walking away, the camera follows again.
+struct CameraStop {
+    float reach = 1500.0F;
+    float margin = 0.0F;
+    float reach_y = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(reach);
+        hasher.add(margin);
+        hasher.add(reach_y);
+    }
+
+    [[nodiscard]] friend bool operator==(const CameraStop&, const CameraStop&) = default;
+};
+
+/// Shakes the view of the Camera's entity: while strength is more than 0, the picture is moved by up to strength world units in every direction, speed times a second, and strength goes down by decay units a second until it is 0 again. A game shakes the camera by setting strength (a fall, a blow, an explosion); the camera's Position is left alone, only the drawing moves.
+struct CameraShake {
+    float strength = 0.0F;
+    float decay = 30.0F;
+    float speed = 18.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(strength);
+        hasher.add(decay);
+        hasher.add(speed);
+    }
+
+    [[nodiscard]] friend bool operator==(const CameraShake&, const CameraShake&) = default;
 };
 
 /// Makes the Camera's entity show a whole area of the world, whatever the shape of the screen: each tick (before drawing) its zoom and Position are set so that the area width by height, centred on (center_x, center_y), is as big as it can be in the window while still fitting entirely. The margins (pixels of the window) keep room at the edges for an interface (a score at the top, buttons at the bottom): the area is centred in what is left. max_zoom, when it is more than 0, stops the area from being enlarged past that zoom (a small board is not blown up on a huge screen). A board, a level seen at once, a map.
@@ -83,13 +135,17 @@ struct CameraFit {
     [[nodiscard]] friend bool operator==(const CameraFit&, const CameraFit&) = default;
 };
 
-/// Moves every Camera that has a CameraFollow towards the CameraTarget's Position.
+/// Moves every Camera that has a CameraFollow towards the CameraTarget's Position (and ahead of its Velocity), then keeps its view within its bounds, and short of every CameraStop near it.
 /// Runs in FixedUpdate.
 void follow(::ge::ecs::World& world);
 
-/// Tells the renderer where the camera is and how far it is zoomed, before the frame's drawing systems run. Presentation only: it never changes the simulation.
+/// Tells the renderer where the camera is (shaken by its CameraShake) and how far it is zoomed, before the frame's drawing systems run. Presentation only: it never changes the simulation.
 /// Runs in Update.
 void apply(::ge::ecs::World& world);
+
+/// Lowers the strength of every CameraShake by its decay, down to 0.
+/// Runs in FixedUpdate.
+void settle(::ge::ecs::World& world);
 
 /// Sets the zoom and the Position of every Camera that has a CameraFit so that its area fits the window (the Viewport) inside its margins.
 /// Runs in Update.

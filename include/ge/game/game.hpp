@@ -27,6 +27,13 @@ struct PrefabData {
     std::string name;
     std::string extends;
     std::vector<ComponentData> components;
+    /// `"parts": [{"components": {...}}, ...]`: more entities made with it, each owned by it
+    /// (`transform2d.Owner`), placed by its own Position from the prefab's (the back wall of a
+    /// world, its well, the crystals on it). A prefab without parts takes its base's.
+    std::vector<std::vector<ComponentData>> parts;
+    /// The name of each part (empty: none): an entity of a scene made from the prefab names it
+    /// "<its name>_<the part's name>".
+    std::vector<std::string> part_names;
 };
 
 /// One entity of a scene: optionally built from a prefab, then adjusted by its own components.
@@ -86,6 +93,9 @@ struct ScenarioData {
     /// The scene it starts; empty means the game's `start_scene`.
     std::string scene;
     std::uint64_t ticks = 0;
+    /// A long scenario: left out of a quick run (`gerun --test --quick`), which keeps the short
+    /// ones for a fast check (a continuous integration).
+    bool long_run = false;
     /// The size in pixels of the screen the game is played on, as a phone would have it (0: the
     /// game's own window). A game that follows the screen (`window.adapt`) takes its shape, and the
     /// pointer inputs of the scenario are in pixels of that drawing area.
@@ -94,6 +104,9 @@ struct ScenarioData {
     std::vector<ScenarioInput> inputs;
     /// Run-time lists (`RuntimeLists`) filled before the first tick, as a host would: name, items.
     std::vector<std::pair<std::string, std::vector<std::string>>> lists;
+    /// What the save data holds before the first tick (`SaveData`), as a previous run of the
+    /// program left it: name, whole number.
+    std::vector<std::pair<std::string, std::int64_t>> save;
     std::vector<Check> checks;
 };
 
@@ -113,6 +126,12 @@ struct AtlasData {
     int cell_height = 0;
     /// For a font: the characters the cells show, in cell order (UTF-8).
     std::string glyphs;
+    /// `"filter": "linear"`: smoothed when scaled or turned; `"nearest"` (the default) keeps
+    /// pixel art sharp.
+    bool smooth = false;
+    /// `"points": {"hand": [[x, y], ...]}`: named points of the cells, one a cell in cell order,
+    /// in pixels from the middle of the cell. Each name is an item of the game's "point" list.
+    std::vector<std::pair<std::string, std::vector<std::pair<float, float>>>> points;
 };
 
 /// The words of one language: `entries` in file order, key then text.
@@ -161,6 +180,9 @@ struct Manifest {
     /// The file that binds keys and buttons to actions; empty if the game has none.
     std::string input_file;
     std::string start_scene;
+    /// The defaults of the player's options (`settings`), name then value, in file order: what
+    /// `app::Settings` gives while the player chose nothing.
+    std::vector<std::pair<std::string, std::string>> settings;
 };
 
 /// A whole game: its manifest and the prefabs, scenes and scenarios the manifest lists.

@@ -1,0 +1,23 @@
+// The title with a game saved past the tutorial (the departure, step 29), the Blue (fragments
+// 7) and stocks of colours: "Continuer" goes to space (Q3), not back to the tutorial, and gives
+// back the fragments and the stocks as they were saved.
+{
+  "schema_version": 1,
+  "name": "title_continues_space",
+  "scene": "title",
+  "ticks": 200,
+  "long": true,
+  "save": { "progress": 29, "fragments": 7, "stock_blue": 120, "stock_green": 40 },
+  "inputs": [
+    { "tick": 20, "action": "accept", "value": 1 },
+    { "tick": 21, "action": "accept", "value": 0 },
+  ],
+  "expect": [
+    { "at": 10, "check": "to_continue.scene_switch.GoToScene.scene == 4" },
+    "scene is space",
+    "fragments.rules.Number.value == 7",
+    "kit.loadout.Kit.unlocked == 7",
+    "blue.reserve.Reserve.amount == 120",
+    "green.reserve.Reserve.amount == 40",
+  ],
+}

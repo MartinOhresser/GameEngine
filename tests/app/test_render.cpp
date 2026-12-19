@@ -3,6 +3,7 @@
 
 #include "../support/mini_test.hpp"
 
+#include <cmath>
 #include <memory>
 
 using ge::app::App;
@@ -73,4 +74,22 @@ TEST_CASE("render: the simulation ends in the same state whatever renderer is at
     const std::uint64_t with_nothing = run(std::make_shared<NullRenderer>());
     const std::uint64_t with_recorder = run(std::make_shared<RecordingRenderer>());
     CHECK(with_nothing == with_recorder);
+}
+
+TEST_CASE("render: a turned camera view turns the world back on the screen, and the pointer too") {
+    const ge::app::CameraView view{0.0F, 0.0F, 2.0F, 90.0F};
+    float dx = 0.0F; // a point under the camera's point, 10 units down in the world
+    float dy = 10.0F;
+    view.world_to_screen(dx, dy);
+    CHECK(std::abs(dx - 20.0F) < 0.001F); // seen to the right: the world turned a quarter back
+    CHECK(std::abs(dy) < 0.001F);
+    view.screen_to_world(dx, dy);
+    CHECK(std::abs(dx) < 0.001F);
+    CHECK(std::abs(dy - 10.0F) < 0.001F);
+    const ge::app::CameraView upright{0.0F, 0.0F, 1.0F};
+    float x = 3.0F;
+    float y = 4.0F;
+    upright.world_to_screen(x, y);
+    CHECK(x == 3.0F);
+    CHECK(y == 4.0F);
 }

@@ -8,10 +8,11 @@
   "components": [
     {
       "name": "Camera",
-      "description": "Marks the entity whose Position is at the centre of the screen. zoom 2 shows everything twice as big. If several entities have a Camera, the oldest one is used.",
+      "description": "Marks the entity whose Position is at the centre of the screen. zoom 2 shows everything twice as big. If several entities have a Camera, the oldest one is used. angle (degrees, clockwise) turns the view: what is turned that much (a transform2d.Rotation of the same angle) looks upright on the screen, and the pointer is turned back the same way (aim2d, grid2d).",
       "replicable": false,
       "fields": [
-        { "name": "zoom", "type": "f32", "default": 1 }
+        { "name": "zoom", "type": "f32", "default": 1 },
+        { "name": "angle", "type": "f32", "default": 0 }
       ]
     },
     {
@@ -22,7 +23,7 @@
     },
     {
       "name": "CameraFollow",
-      "description": "Makes the Camera's entity move towards the CameraTarget each tick. stiffness is the share of the distance covered per tick: 1 sticks to the target, 0.1 trails it smoothly, 0 does not follow. follow_x and follow_y turn an axis off (a camera that only scrolls up and down keeps follow_x false). offset_y puts the camera that many units below the target (y grows downwards), so a target that climbs is shown above the middle of the screen. only_up makes the camera never move down (y never grows): a climber that falls back does not drag the view with it. offset_x is the same for x (the camera is that many units to the right of the target), and only_down, only_left and only_right are the three other directions of only_up: a runner whose camera never goes back uses only_right.",
+      "description": "Makes the Camera's entity move towards the CameraTarget each tick. stiffness is the share of the distance covered per tick: 1 sticks to the target, 0.1 trails it smoothly, 0 does not follow. follow_x and follow_y turn an axis off (a camera that only scrolls up and down keeps follow_x false). offset_y puts the camera that many units below the target (y grows downwards), so a target that climbs is shown above the middle of the screen. only_up makes the camera never move down (y never grows): a climber that falls back does not drag the view with it. offset_x is the same for x (the camera is that many units to the right of the target), and only_down, only_left and only_right are the three other directions of only_up: a runner whose camera never goes back uses only_right. dead_x and dead_y make a dead zone: while the target stays within that distance of where the camera aims, the camera does not move, and past it the camera only follows the part that goes beyond (small steps and jumps leave the view still). look_ahead aims that far ahead of the target along x, on the side its Velocity goes, so that a moving character sees more of what comes. bounded keeps the view inside the area from (bound_left, bound_top) to (bound_right, bound_bottom): the edges of the level are never passed, whatever the size of the window, and an area smaller than the view is centred. With turn, the Camera's angle follows the CameraTarget's transform2d.Rotation, turn_share of the way each tick (1 at once): on a round world, the ground under the target stays at the bottom of the screen; the offsets, dead zones and look-ahead stay along the world's axes.",
       "replicable": false,
       "fields": [
         { "name": "stiffness", "type": "f32", "default": 1 },
@@ -33,7 +34,37 @@
         { "name": "offset_x", "type": "f32", "default": 0 },
         { "name": "only_down", "type": "bool", "default": false },
         { "name": "only_left", "type": "bool", "default": false },
-        { "name": "only_right", "type": "bool", "default": false }
+        { "name": "only_right", "type": "bool", "default": false },
+        { "name": "dead_x", "type": "f32", "default": 0 },
+        { "name": "dead_y", "type": "f32", "default": 0 },
+        { "name": "look_ahead", "type": "f32", "default": 0 },
+        { "name": "bounded", "type": "bool", "default": false },
+        { "name": "bound_left", "type": "f32", "default": 0 },
+        { "name": "bound_top", "type": "f32", "default": 0 },
+        { "name": "bound_right", "type": "f32", "default": 0 },
+        { "name": "bound_bottom", "type": "f32", "default": 0 },
+        { "name": "turn", "type": "bool", "default": false },
+        { "name": "turn_share", "type": "f32", "default": 0.1 }
+      ]
+    },
+    {
+      "name": "CameraStop",
+      "description": "A place the view of a following camera does not go past (a door, the mouth of a cave, the end of a road): while the CameraTarget is within reach of it (along x) and within reach_y of it (along y; 0: at any height), the camera stops where the entity's Position is margin units inside the edge of the view, on the side it is from the target, whatever the target does: walking to it, the target goes to the edge of a still screen; walking away, the camera follows again.",
+      "replicable": false,
+      "fields": [
+        { "name": "reach", "type": "f32", "default": 1500 },
+        { "name": "margin", "type": "f32", "default": 0 },
+        { "name": "reach_y", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "CameraShake",
+      "description": "Shakes the view of the Camera's entity: while strength is more than 0, the picture is moved by up to strength world units in every direction, speed times a second, and strength goes down by decay units a second until it is 0 again. A game shakes the camera by setting strength (a fall, a blow, an explosion); the camera's Position is left alone, only the drawing moves.",
+      "replicable": false,
+      "fields": [
+        { "name": "strength", "type": "f32", "default": 0 },
+        { "name": "decay", "type": "f32", "default": 30 },
+        { "name": "speed", "type": "f32", "default": 18 }
       ]
     },
     {
@@ -56,17 +87,23 @@
   "systems": [
     {
       "name": "follow",
-      "description": "Moves every Camera that has a CameraFollow towards the CameraTarget's Position.",
+      "description": "Moves every Camera that has a CameraFollow towards the CameraTarget's Position (and ahead of its Velocity), then keeps its view within its bounds, and short of every CameraStop near it.",
       "stage": "FixedUpdate",
-      "reads": ["CameraFollow", "CameraTarget"],
-      "writes": ["transform2d.Position"],
+      "reads": ["CameraFollow", "CameraTarget", "Camera", "transform2d.Velocity", "transform2d.Rotation", "CameraStop"],
+      "writes": ["transform2d.Position", "Camera"],
       "after": ["transform2d.integrate"]
     },
     {
       "name": "apply",
-      "description": "Tells the renderer where the camera is and how far it is zoomed, before the frame's drawing systems run. Presentation only: it never changes the simulation.",
+      "description": "Tells the renderer where the camera is (shaken by its CameraShake) and how far it is zoomed, before the frame's drawing systems run. Presentation only: it never changes the simulation.",
       "stage": "Update",
-      "reads": ["Camera", "transform2d.Position"]
+      "reads": ["Camera", "CameraShake", "transform2d.Position"]
+    },
+    {
+      "name": "settle",
+      "description": "Lowers the strength of every CameraShake by its decay, down to 0.",
+      "stage": "FixedUpdate",
+      "writes": ["CameraShake"]
     },
     {
       "name": "fit",

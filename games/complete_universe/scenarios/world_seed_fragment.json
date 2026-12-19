@@ -1,0 +1,29 @@
+// The heart of the World-Seed: he jumps onto the shoot of the world-tree and makes it grow under
+// his feet; its crown lifts him up to the fragment, which comes into his hand: the Green is his
+// for good (its seed calls no more); then he is back in space.
+{
+  "schema_version": 1,
+  "name": "world_seed_fragment",
+  "scene": "world_seed_far",
+  "ticks": 1600,
+  "long": true,
+  "inputs": [
+    { "tick": 30, "action": "move_x", "value": 1 },
+    { "tick": 34, "action": "jump", "value": 1 },
+    { "tick": 50, "action": "jump", "value": 0 },
+    { "tick": 75, "action": "move_x", "value": 0 },
+    { "tick": 120, "action": "pointer_x", "value": 1160 },
+    { "tick": 120, "action": "pointer_y", "value": 620 },
+    { "tick": 130, "action": "hand_right", "value": 1 },
+  ],
+  "expect": [
+    { "at": 120, "check": "hero.transform2d.Position.x > 6360" },
+    { "at": 120, "check": "hero.transform2d.Position.x < 6480" },
+    { "at": 120, "check": "hero.transform2d.Position.y < 1250" },
+    { "at": 400, "check": "world_tree.transform2d.Position.y < 1000" },
+    { "at": 700, "check": "fragments.rules.Number.value == 11" },
+    { "at": 700, "check": "green.reserve.Reserve.gained < -1000" },
+    "scene is voyage",
+    "fragments.rules.Number.value == 11",
+  ],
+}

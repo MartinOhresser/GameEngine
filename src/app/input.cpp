@@ -80,8 +80,17 @@ void ScriptedInput::add(std::uint64_t tick, std::string action, float value) {
 
 void ScriptedInput::apply(std::uint64_t tick, Actions& actions) {
     while (next_ < events_.size() && events_[next_].tick <= tick) {
-        actions.set(events_[next_].action, events_[next_].value);
+        const InputEvent& event = events_[next_];
+        actions.set(event.action, event.value); // a 0 still counts on its tick
+        if (event.value != 0.0F) {
+            held_.insert_or_assign(event.action, event.value);
+        } else if (const auto found = held_.find(event.action); found != held_.end()) {
+            held_.erase(found);
+        }
         ++next_;
+    }
+    for (const auto& [action, value] : held_) {
+        actions.set(action, value);
     }
 }
 

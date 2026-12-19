@@ -92,6 +92,13 @@ constexpr std::array<::ge::app::FieldInfo, 5> component_0_fields{{{"width", "f32
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Body component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "local") {
+            component.local = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "bounce") {
+            component.bounce = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
@@ -100,6 +107,12 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     const Body* component = world.get<Body>(entity);
     if (component == nullptr) {
         return std::nullopt;
+    }
+    if (field == "local") {
+        return ::ge::app::Scalar{static_cast<bool>(component->local)};
+    }
+    if (field == "bounce") {
+        return ::ge::app::Scalar{static_cast<double>(component->bounce)};
     }
     return std::nullopt;
 }
@@ -111,10 +124,18 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     if (component == nullptr) {
         return false;
     }
+    if (field == "local") {
+        component->local = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "bounce") {
+        component->bounce = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 0> component_1_fields{};
+constexpr std::array<::ge::app::FieldInfo, 2> component_1_fields{{{"local", "bool", "", false}, {"bounce", "f32", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -164,28 +185,260 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 2> component_2_fields{{{"count", "u32", "", false}, {"layers", "u32", "layer", true}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Collider", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Body", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Contacts", true, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Blocked component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "below") {
+            component.below = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "above") {
+            component.above = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "left") {
+            component.left = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "right") {
+            component.right = ::ge::app::scalar_as<bool>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
 
-constexpr std::array<std::string_view, 1> system_0_reads{"collision2d.Collider"};
-constexpr std::array<std::string_view, 2> system_0_writes{"transform2d.Position", "transform2d.Velocity"};
+std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Blocked* component = world.get<Blocked>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "below") {
+        return ::ge::app::Scalar{static_cast<bool>(component->below)};
+    }
+    if (field == "above") {
+        return ::ge::app::Scalar{static_cast<bool>(component->above)};
+    }
+    if (field == "left") {
+        return ::ge::app::Scalar{static_cast<bool>(component->left)};
+    }
+    if (field == "right") {
+        return ::ge::app::Scalar{static_cast<bool>(component->right)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Blocked* component = world.get<Blocked>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "below") {
+        component->below = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "above") {
+        component->above = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "left") {
+        component->left = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "right") {
+        component->right = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 4> component_3_fields{{{"below", "bool", "", false}, {"above", "bool", "", false}, {"left", "bool", "", false}, {"right", "bool", "", false}}};
+
+void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Pushable component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "speed") {
+            component.speed = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Pushable* component = world.get<Pushable>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "speed") {
+        return ::ge::app::Scalar{static_cast<double>(component->speed)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Pushable* component = world.get<Pushable>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "speed") {
+        component->speed = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 1> component_4_fields{{{"speed", "f32", "", false}}};
+
+void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Shape component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "on") {
+            component.on = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "round") {
+            component.round = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "radius") {
+            component.radius = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "end_x") {
+            component.end_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "end_y") {
+            component.end_y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "start_x") {
+            component.start_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "start_y") {
+            component.start_y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "thickness") {
+            component.thickness = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "layer") {
+            component.layer = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Shape* component = world.get<Shape>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "on") {
+        return ::ge::app::Scalar{static_cast<bool>(component->on)};
+    }
+    if (field == "round") {
+        return ::ge::app::Scalar{static_cast<bool>(component->round)};
+    }
+    if (field == "radius") {
+        return ::ge::app::Scalar{static_cast<double>(component->radius)};
+    }
+    if (field == "end_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->end_x)};
+    }
+    if (field == "end_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->end_y)};
+    }
+    if (field == "start_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->start_x)};
+    }
+    if (field == "start_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->start_y)};
+    }
+    if (field == "thickness") {
+        return ::ge::app::Scalar{static_cast<double>(component->thickness)};
+    }
+    if (field == "layer") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->layer)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Shape* component = world.get<Shape>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "on") {
+        component->on = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "round") {
+        component->round = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "radius") {
+        component->radius = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "end_x") {
+        component->end_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "end_y") {
+        component->end_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "start_x") {
+        component->start_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "start_y") {
+        component->start_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "thickness") {
+        component->thickness = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "layer") {
+        component->layer = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 9> component_5_fields{{{"on", "bool", "", false}, {"round", "bool", "", false}, {"radius", "f32", "", false}, {"end_x", "f32", "", false}, {"end_y", "f32", "", false}, {"start_x", "f32", "", false}, {"start_y", "f32", "", false}, {"thickness", "f32", "", false}, {"layer", "u32", "layer", true}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Collider", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Body", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Contacts", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Blocked", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Pushable", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Shape", true, component_5_fields, insert_component_5, read_component_5, write_component_5}}};
+
+constexpr std::array<std::string_view, 2> system_0_reads{"collision2d.Collider", "collision2d.Pushable"};
+constexpr std::array<std::string_view, 3> system_0_writes{"transform2d.Position", "transform2d.Velocity", "collision2d.Blocked"};
 constexpr std::array<std::string_view, 2> system_1_reads{"collision2d.Collider", "transform2d.Position"};
 constexpr std::array<std::string_view, 1> system_1_writes{"collision2d.Contacts"};
-constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"collision2d.block", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"collision2d.detect", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}}};
+constexpr std::array<std::string_view, 3> system_2_reads{"collision2d.Shape", "collision2d.Collider", "collision2d.Body"};
+constexpr std::array<std::string_view, 3> system_2_writes{"transform2d.Position", "transform2d.Velocity", "collision2d.Blocked"};
+constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"collision2d.block", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"collision2d.detect", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"collision2d.shapes", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}}};
 
 constexpr std::array<std::string_view, 1> depends{"transform2d"};
-constexpr std::array<::ge::app::ParamInfo, 0> params{};
+constexpr std::array<::ge::app::ParamInfo, 1> params{{{"climb", "f32", 0.0, 1000.0}}};
+
+void apply_params(::ge::ecs::World& world, std::span<const ::ge::app::FieldValue> values) {
+    Params* target = world.resource<Params>();
+    if (target == nullptr) {
+        return;
+    }
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "climb") {
+            (*target).climb = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+}
 
 } // namespace
 
 const ::ge::app::ModuleInfo& info() noexcept {
-    static const ::ge::app::ModuleInfo value{"collision2d", "0.1.0", depends, components, systems, params, nullptr};
+    static const ::ge::app::ModuleInfo value{"collision2d", "0.1.0", depends, components, systems, params, &apply_params};
     return value;
 }
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    app.world().insert_resource(Params{});
     app.add_system(::ge::app::Stage::FixedUpdate, &block, "collision2d.block", ::ge::app::Order::between({"transform2d.integrate"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &detect, "collision2d.detect", ::ge::app::Order::between({"collision2d.block"}, {}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &shapes, "collision2d.shapes", ::ge::app::Order::between({"collision2d.block"}, {}));
 }
 
 } // namespace ge::mod::collision2d

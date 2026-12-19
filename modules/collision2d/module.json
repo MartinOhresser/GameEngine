@@ -3,8 +3,11 @@
   "schema_version": 1,
   "name": "collision2d",
   "version": "0.1.0",
-  "description": "Boxes that know when they overlap: walls and floors that stop moving entities, and a count of what an entity is touching. It works on positions only, so it does not depend on drawing and runs the same with or without a window.",
+  "description": "Boxes that know when they overlap: walls and floors that stop moving entities, and a count of what an entity is touching; discs and segments that stop them too (Shape). It works on positions only, so it does not depend on drawing and runs the same with or without a window.",
   "depends": ["transform2d"],
+  "params": [
+    { "name": "climb", "description": "A body that comes against the side of a Shape whose top is no more than this many units above its feet steps up onto it, as onto a low step of ground, instead of being stopped. 0: it is stopped.", "type": "f32", "default": 0, "min": 0, "max": 1000 }
+  ],
   "components": [
     {
       "name": "Collider",
@@ -20,9 +23,12 @@
     },
     {
       "name": "Body",
-      "description": "The entity is pushed out of solid colliders (and loses the speed that went into them) instead of crossing them. Needs a Collider. Moves faster than its own size in one tick can jump over a thin wall: keep walls at least as thick as the fastest body travels per tick.",
+      "description": "The entity is pushed out of solid colliders (and loses the speed that went into them) instead of crossing them. Needs a Collider. Moves faster than its own size in one tick can jump over a thin wall: keep walls at least as thick as the fastest body travels per tick. With local, the sides of its Blocked are those of its own frame (its transform2d.Rotation): below is the ground under its feet wherever they point, on a round world (see gravity2d.Gravity.orient). With bounce (0 to 1), the speed that went into what stopped it is thrown back, that share of it (a ball, a branch that hits the ground, a stone thrown at a wall), until a bounce is slower than 40 units a second: then it rests (ge/mod/collision2d/bounce.hpp, for the other modules that stop bodies).",
       "replicable": true,
-      "fields": []
+      "fields": [
+        { "name": "local", "type": "bool", "default": false },
+        { "name": "bounce", "type": "f32", "default": 0 }
+      ]
     },
     {
       "name": "Contacts",
@@ -32,15 +38,50 @@
         { "name": "count", "type": "u32", "default": 0 },
         { "name": "layers", "type": "u32", "default": 0, "ref_set": "layer" }
       ]
+    },
+    {
+      "name": "Blocked",
+      "description": "Filled in every tick for a Body: the sides on which a solid collider stopped it during that tick. below is a floor under it (it stands on something), above a ceiling, left and right a wall on that side. A body resting on a floor is pulled into it by gravity every tick and pushed back out, so below stays true while it stands. Put it on the bodies whose rules depend on it (a jump allowed only from the ground, a slide along a wall). The sides are those of the world, or of the body's own frame when its Body is local.",
+      "replicable": true,
+      "fields": [
+        { "name": "below", "type": "bool", "default": false },
+        { "name": "above", "type": "bool", "default": false },
+        { "name": "left", "type": "bool", "default": false },
+        { "name": "right", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Pushable",
+      "description": "Makes a solid collider something a Body can push: a Body that walks into its side moves it along instead of being stopped, as far as the way is free (another solid in the pushable's mask stops it, and the Body with it). speed, when it is more than 0, is the fastest it can be pushed, in units per second: the Body that pushes goes along at that speed (a heavy crate is pushed slowly). From above or below it is an ordinary solid: a Body stands on it. Give it a Body, a Blocked and a gravity2d.Gravity as well, and it falls when pushed over an edge (a crate pushed into a pit makes a step).",
+      "replicable": true,
+      "fields": [
+        { "name": "speed", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Shape",
+      "description": "A solid that is not a box: while on, a disc of radius around the entity's Position (round), or a segment from the Position (moved by start_x, start_y) to (end_x, end_y), thickness thick. It stops every Body whose Collider mask meets layer, from outside only: pushed out, the body loses the speed that went into it and its Blocked notes the side (a body stands on top of it); a body whose middle was already inside a disc stays inside (a bubble closed on something keeps it). A force field, a shield, an ice wall, a bridge of light, a round platform. Anything may set its fields while the game runs (sketch2d places shapes drawn by a player).",
+      "replicable": true,
+      "fields": [
+        { "name": "on", "type": "bool", "default": false },
+        { "name": "round", "type": "bool", "default": true },
+        { "name": "radius", "type": "f32", "default": 32 },
+        { "name": "end_x", "type": "f32", "default": 0 },
+        { "name": "end_y", "type": "f32", "default": 0 },
+        { "name": "start_x", "type": "f32", "default": 0 },
+        { "name": "start_y", "type": "f32", "default": 0 },
+        { "name": "thickness", "type": "f32", "default": 12 },
+        { "name": "layer", "type": "u32", "default": 1, "ref_set": "layer" }
+      ]
     }
   ],
   "systems": [
     {
       "name": "block",
-      "description": "Pushes every Body out of the solid colliders it overlaps, along the shortest way out, and cancels its Velocity towards the wall. Entities are handled in creation order, so the result is the same on every run.",
+      "description": "Pushes every Body out of the solid colliders it overlaps, along the shortest way out, cancels its Velocity towards the wall, and notes in its Blocked (when it has one) the sides that stopped it; a Pushable it walks into is moved along instead, as far as it can go. Entities are handled from left to right (then in creation order), so the result is the same on every run.",
       "stage": "FixedUpdate",
-      "reads": ["Collider"],
-      "writes": ["transform2d.Position", "transform2d.Velocity"],
+      "reads": ["Collider", "Pushable"],
+      "writes": ["transform2d.Position", "transform2d.Velocity", "Blocked"],
       "after": ["transform2d.integrate"]
     },
     {
@@ -49,6 +90,14 @@
       "stage": "FixedUpdate",
       "reads": ["Collider", "transform2d.Position"],
       "writes": ["Contacts"],
+      "after": ["block"]
+    },
+    {
+      "name": "shapes",
+      "description": "Pushes every Body out of the Shapes that are on and stop it, from outside, and lifts it onto one whose top is low enough (climb).",
+      "stage": "FixedUpdate",
+      "reads": ["Shape", "Collider", "Body"],
+      "writes": ["transform2d.Position", "transform2d.Velocity", "Blocked"],
       "after": ["block"]
     }
   ]

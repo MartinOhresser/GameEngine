@@ -1,0 +1,52 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "area2d",
+  "version": "0.2.0",
+  "description": "Zones that act on what is inside them: things go slower, or stand still (a field that freezes time, a patch of mud, a slow-motion bubble), or are pushed (a wind, a current, the jet of a geyser, a conveyor), or a number of theirs changes while they stay (a power that makes plants grow, a field that ages, a light that feeds, an aura that calms, a fire that heats); and the zone knows how long something has stayed in it (a shelter held for a while, a zone to defend, a circle to stand in). A zone is a disc, a box, or the disc of a collision2d.Shape of the same entity, so that a solid bubble also freezes what it closed on.",
+  "depends": ["transform2d", "collision2d"],
+  "components": [
+    {
+      "name": "Area",
+      "description": "A zone around the entity's Position, while on and not transform2d.Disabled: the width by height box centred on it when both are above 0; otherwise the disc of radius; with shape, the disc of the collision2d.Shape of the same entity instead, while that one is on and round (a segment has no inside). What is inside is every other entity with a collision2d.Collider whose layer meets layers and whose middle is in the zone; with shields (layers of collision2d.Shape discs: see collision2d/shields.hpp), what is inside such a disc that does not hold the zone's middle too is left out: a bubble keeps out what comes from outside it. What is inside and has a transform2d.Velocity goes at speed times its speed (a transform2d.SpeedScale, renewed each tick and gone a tick after it leaves): 0 freezes it, 0.5 halves it, 1 leaves it alone; push_x and push_y are added to its speed every second (units a second, every second): a wind, a current, a geyser's jet; switched on and off (on), it blows in gusts. With field (written \"module.Component.field\", as for a Bind), the number field of what is inside changes by rate a second (a negative rate lowers it), kept between min and max (a number already past them is left alone on that side); touched is how many it changed on the last tick (a sound, a glow that shows it works). held counts the seconds a Collider whose layer meets holds has stayed inside, its middle within the zone, without a break (back to 0 when none is, or when the zone goes); inside is how many of them are there now.",
+      "replicable": true,
+      "fields": [
+        { "name": "on", "type": "bool", "default": true },
+        { "name": "radius", "type": "f32", "default": 32 },
+        { "name": "shape", "type": "bool", "default": false },
+        { "name": "width", "type": "f32", "default": 0 },
+        { "name": "height", "type": "f32", "default": 0 },
+        { "name": "layers", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "shields", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "speed", "type": "f32", "default": 1 },
+        { "name": "push_x", "type": "f32", "default": 0 },
+        { "name": "push_y", "type": "f32", "default": 0 },
+        { "name": "field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "rate", "type": "f32", "default": 1 },
+        { "name": "min", "type": "f32", "default": 0 },
+        { "name": "max", "type": "f32", "default": 1 },
+        { "name": "touched", "type": "u32", "default": 0 },
+        { "name": "holds", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "held", "type": "f32", "default": 0 },
+        { "name": "inside", "type": "u32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "change",
+      "description": "Changes the number of what is inside every Area that has a field, one tick's worth: at its place among the game's modules, before what moves things (a zone of a collision2d.Shape is the one of the last tick).",
+      "stage": "FixedUpdate",
+      "reads": ["collision2d.Shape", "collision2d.Collider", "transform2d.Position"],
+      "writes": ["Area"]
+    },
+    {
+      "name": "apply",
+      "description": "Slows, freezes or pushes what is inside every Area, and counts how long what it holds has stayed in it.",
+      "stage": "FixedUpdate",
+      "reads": ["collision2d.Shape", "collision2d.Collider", "transform2d.Position"],
+      "writes": ["Area", "transform2d.SpeedScale", "transform2d.Velocity"],
+      "after": ["collision2d.shapes"]
+    }
+  ]
+}

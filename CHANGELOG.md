@@ -6,6 +6,66 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ### Added
 
+- **Complete Universe** (`games/complete_universe`, GDD et fiches dans `docs/complete_universe/`) : le grand jeu, du tutoriel à la fin. Ouverture, tutoriel, espace et voyage, sept types de planètes à tours, neuf pouvoirs (Blanc, Noir, Rouge, Jaune, Orange, Vert, Bleu, Violet, Rose) seuls et en fusions, les structures des fragments avec leurs cinématiques, l'Observatoire, et la cinématique de fin. 83 scénarios.
+  - 21 nouveaux modules génériques : `aim2d`, `area2d`, `area_effect`, `attractor2d`, `beam2d`, `bind`, `cellbody2d`, `checkpoint`, `loadout`, `plant2d`, `reserve`, `rigid2d`, `scatter2d`, `settings`, `sketch2d`, `sound`, `starfield2d`, `terrain2d`, `tether2d`, `toggle`, `wind2d`.
+  - Moteur : réglages persistants (`ge/app/settings.hpp`), musique et sons (`dr_mp3`), rendu enrichi, entrées remappables, scénarios plus riches ; décisions techniques dans `docs/complete_universe/DECISIONS.md`, revue de modularité dans `docs/complete_universe/AUDIT_MODULES.md`.
+
+- ADR 0015, B9 : **la doc et les skills du sprint graphismes**.
+  - `docs/GAMES.md` : pour chaque besoin, le jeu du dépôt qui le montre et sa doc.
+  - `docs/MODULES.md`, « Recettes » : rester générique (ensembles, champs nommés, `Disabled`), en-têtes publics, ordre entre modules, simulation et dessin, ce qui fait échouer la CI.
+  - Skills : `game-from-prompt` gagne « Faire un jeu beau » et ne dit plus que le tactile ou le rendu manquent ; `engine-catalog` renvoie à `docs/GAMES.md` au lieu d'une liste figée ; `add-module` reprend les leçons de CI ; `playtest-headless` documente `"screen"` et la façon de caler un long scénario.
+  - README : statut et feuille de route à jour.
+- ADR 0015, B8 (fin) : **l'histoire de `lueur`**.
+  - Une ouverture : bandes noires, héros immobile pendant que l'esprit descend vers lui, puis les bandes s'effacent (`phase`, `tween2d` sur `postfx.Effects.letterbox`).
+  - Une fin : le héros marche seul vers la lumière, l'image s'éteint, le jeu recommence.
+  - Mourir assombrit l'écran avant de recommencer le niveau.
+  - Un clip de marche lente pour le héros. Deux scénarios de plus (onze).
+- `action_control.Controlled` et `jump.Jumper` ignorent une entité `transform2d.Disabled` (un personnage pendant une cinématique) : elle ralentit jusqu'à l'arrêt et ne saute plus.
+- ADR 0015, B8 (première partie) : **les niveaux de `lueur`**.
+  - `collision2d.Pushable` : une caisse qu'un corps pousse en marchant contre elle, jusqu'à ce qu'un solide l'arrête, à une vitesse limitée si on le veut ; elle tombe quand on la pousse au-delà d'un bord.
+  - `lueur` : deux niveaux, la forêt et le sous-bois. Fosses d'épines, rocher à gravir grâce à la caisse, fosse que la caisse comble, cosses épineuses qui montent et descendent. Une touche d'épines fait recommencer le niveau ; la lumière au bout mène au niveau suivant. Six scénarios dont les deux traversées complètes. `docs/GAME_LUEUR.md`.
+- ADR 0015, B7 : **l'animation par états**, le héros et l'esprit.
+  - `sprite2d` : `Animator` et `AnimationClip` (l'animation choisie par l'état de l'entité : une condition sur un de ses nombres, une priorité ; des ensembles partagés entre entités), `Facing` (l'image tournée vers où va l'entité).
+  - Nouveau module **`follow2d`** (`Follow`) : une entité glisse après une autre, derrière ou devant elle, et peut flotter autour de sa place (compagnons, marqueurs, une file qui suit un meneur).
+  - `lueur` : le héros reste debout, court, monte, retombe et se retourne ; un petit esprit de lumière le suit en flottant, avec sa lumière et une traînée d'étincelles.
+- ADR 0015, B6 : **les effets d'écran**, sans shader.
+  - Nouveau module **`postfx`** (`Effects`) : halo autour de ce qui est clair (`bloom`), vignettage, grain de pellicule, étalonnage simple (teinte multipliée, ombres relevées vers une couleur), bandes noires de cinéma (`letterbox`).
+  - Renderer : `ScreenEffects` et `Renderer::set_effects`. Avec des effets, le monde est dessiné dans une image à part, les effets la posent sur l'écran, puis l'interface est dessinée par-dessus. Uniquement des modes de mélange de base : marche avec tous les pilotes.
+  - `lueur` : halo, coins assombris, léger grain et ombres bleutées.
+- ADR 0015, B5 (2/2) : **les particules et le tremblement de caméra**.
+  - Nouveau module **`particles2d`** (`Emitter`) : débit et éclat, zone, durée de vie, vitesse et direction, gravité, freinage, ondulation, taille, couleur et fondu, disque doux ou image d'atlas, mélange additif, éclairage, couche. Les particules ne sont pas des entités, n'entrent pas dans l'empreinte de la simulation, et sont pourtant les mêmes d'une partie à l'autre.
+  - `sprite2d` : `LayeredDraws` (`ge/mod/sprite2d/layered.hpp`) laisse d'autres modules dessiner parmi les sprites, sur une couche.
+  - `camera2d.CameraShake` : la caméra tremble tant que `strength` est au-dessus de 0, sans que sa position change.
+  - `lueur` : des lucioles au-dessus de l'herbe et des feuilles qui tombent des arbres du premier plan.
+- ADR 0015, B5 (1/2) : **la lumière**.
+  - Nouveau module **`light2d`** : `Ambient` (la couleur de l'obscurité, qui allume l'éclairage) et `Light` (lumière ronde et douce : rayon, couleur, intensité, décalage, vacillement).
+  - `sprite2d.Sprite` gagne `unlit` (garde ses couleurs : ciel, plans lointains) et `light` (l'image devient une lumière qui éclaire ce qui l'entoure).
+  - Le renderer compose l'image : carte de lumière (couleur ambiante + lumières ajoutées), dessins éclairés multipliés par elle, dessins non éclairés et interface tels quels, dans leur ordre. `DrawCommand` gagne `lit`, `light` et la forme `"glow"` (disque doux) ; `Renderer::set_lighting`. Sans éclairage, rien ne change.
+  - `lueur` : les plans proches sont dans la pénombre, éclairés par le soleil bas et par une lueur chaude et vacillante autour du héros.
+- ADR 0015, B4 : **le héros de `games/lueur` marche et saute**, et la caméra le suit.
+  - Nouveau module **`jump`** (`jump.Jumper`) : un saut commandé par une action, permis au sol, avec un délai de grâce après le bord (`coyote_time`), un appui mémorisé juste avant l'atterrissage (`buffer_time`), un saut plus bas pour un appui court (`cut`) et des sauts en l'air (`air_jumps`). `jumps` compte les sauts faits.
+  - `collision2d.Blocked` : les côtés (`below`, `above`, `left`, `right`) où un mur solide a arrêté un `Body` pendant le tick. Un jeu sait enfin si son héros est au sol.
+  - `action_control.Controlled` gagne `acceleration` et `braking` : la vitesse rejoint la commande peu à peu (0 garde le comportement d'avant).
+  - `camera2d.CameraFollow` gagne une zone morte (`dead_x`, `dead_y`), l'anticipation dans le sens de la marche (`look_ahead`) et des limites de niveau (`bounded`, `bound_left`, `bound_top`, `bound_right`, `bound_bottom`) : la vue ne dépasse jamais les bords, quelle que soit la taille de la fenêtre.
+  - `lueur` : sol et bords du niveau solides, héros piloté au clavier (flèches ou A/D, saut avec Espace, Haut ou W), trois scénarios (`walks`, `jumps`, `camera_stays_in_level`).
+- ADR 0015, B3 : **`games/lueur`, la forêt**. Premier décor du plateformer aux silhouettes de Limbo et à la lumière d'Ori :
+  - un ciel de crépuscule et un soleil bas, avec sa lumière ajoutée devant les plans lointains ;
+  - une crête et trois plans de forêt de plus en plus pâles et flous avec la distance ;
+  - trois nappes de brume, des rayons de lumière tournés ;
+  - un sol herbeux, le héros (silhouette aux yeux pâles, poses de repos, de course et de saut) et un premier plan de branches et d'herbes hautes.
+
+  La caméra dérive et chaque plan glisse à sa vitesse. Toutes les images sont générées par `tools/make_assets.py` (numpy et Pillow, graine fixe), raccordées pour se répéter sans couture, et lissées. Un scénario (`camera_drifts`).
+- ADR 0015, B2 : **un mouvement fluide sur tous les écrans**. En temps réel (`geplay`, le lanceur, un jeu exporté), chaque entité et la caméra sont dessinées entre leurs positions des deux derniers ticks, au prorata de `Time::alpha`. Un saut de plus de `snap_distance` (nouveau réglage de `transform2d`, 256 par défaut) est dessiné d'un coup. `Time::interpolate` (mis par `run_loop`) l'active ; les tests et les scénarios voient toujours exactement le dernier tick. Nouveau système `transform2d.remember` ; `ge/mod/transform2d/drawn.hpp` donne `drawn_position` aux modules de dessin (`sprite2d`, `debug_draw`, `text2d`, `camera2d`).
+- ADR 0015, B2 : **le renderer tourne, mélange, lisse et fait de la parallaxe**. Côté jeu :
+  - `transform2d.Rotation` (`angle` en degrés) tourne un sprite autour de sa `Position` ;
+  - `sprite2d.Sprite` gagne `additive` (ajoute sa lumière : halos, rayons) et `multiply` (assombrit : ombres, voiles) ;
+  - `sprite2d.Parallax` (`x`, `y`, `repeat_x`) fait d'un sprite un plan lointain qui suit la caméra en partie, et le répète en bande sans fin ;
+  - un atlas prend `"filter": "linear"` pour lisser les images peintes ; le pixel art reste net par défaut.
+
+  Côté moteur, `DrawCommand` gagne `angle`, `blend`, `parallax_x`, `parallax_y` et `repeat_x`, et `AtlasInfo` gagne `smooth`. Rien ne change pour les jeux existants.
+- ADR 0015, B1 : **SDL passe de 3.2.30 à 3.4.20**, sans changement de code. Tous les tests passent, et les images fixes des jeux sont identiques au pixel près. Nouveau programme **`gebench`** : combien de sprites et de plans plein écran le renderer dessine à 60 images/s, pilote par pilote. La mesure que l'ADR 0008 n'avait pas pu faire est dans l'ADR 0015 : environ 64 000 sprites ou 128 plans plein écran sur une carte graphique intégrée. `WindowOptions` gagne `render_driver` (demander un pilote de rendu SDL) et `vsync` ; `SdlBackend::render_driver()` dit lequel est utilisé. Sous Linux, SDL 3.4 demande en plus les en-têtes de XTest (`libxtst-dev`), ajoutés à la CI et à `scripts/setup_linux.sh`.
+- ADR 0015 (un rendu 2D atmosphérique, et un plateformer pour le prouver) : le style du jeu d'essai (silhouettes de Limbo, lumière d'Ori, petite cinématique), un seul renderer, l'actuel amélioré (SDL 3.4, effets sans shader partout, effets à shader sous le pilote « gpu » seulement), les modules génériques à ajouter (saut, côtés de contact, accélération, caméra, lumière, particules, effets d'écran, animation par états), les images générées par script et les étapes B1 à B9.
+
 - Une pression plus courte qu'une image (un toucher très bref sur un appareil lent, ou `adb shell input tap`) n'était jamais vue par le jeu : le bouton montait avant que la simulation le lise. Le bouton reste maintenant enfoncé pendant un tick, puis se relâche à l'image suivante (`run_loop`). Le tower defense range aussi sa barre du bas dans 600 pixels de large (la forme la plus étroite qu'il prend), pour que rien ne soit coupé sur un téléphone tenu droit. Sur Android, la fenêtre est maintenant vraiment plein écran (`SDL_WINDOW_FULLSCREEN`) : la barre d'état restait affichée, la fenêtre était 24 pixels plus courte que l'écran et recouvrait le haut du jeu ; un toucher visé sur l'écran tombait donc à côté. Le script de l'émulateur écrit, quand un toucher ne change rien, l'état du système et un balayage de touchers.
 
 - ADR 0013, G11 : les trois jeux d'essai (`game_2048`, `chess`, `tower_defense`) entrent dans la CI et la release. Job `export` : zips Windows et Linux vérifiés ; job `android-export` : vrai export Android puis jeu dans l'émulateur par des touchers (une pièce choisie puis jouée, une tour construite puis la vague suivante) et des glissés (2048) ; release : zips et APK des six jeux. `platform/android/run_game_on_device.sh` apprend `GAME_TOUCHES` et `GAME_SWIPES` (chaque toucher doit changer l'écran), `spike/pixel.py differs` compare deux captures.

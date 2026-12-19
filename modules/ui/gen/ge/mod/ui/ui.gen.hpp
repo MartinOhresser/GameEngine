@@ -45,22 +45,7 @@ struct Cell {
     [[nodiscard]] friend bool operator==(const Cell&, const Cell&) = default;
 };
 
-/// Shows a number of the game: every tick, the value of field (written "module.Component.field", for example "pickup.Collector.score") of the entity tagged source is copied into this entity's Text value and into its Bar value, whichever it has. With own, the entity reads the field of itself instead of the entity tagged source: the number written on a tile, the health bar of a monster (put a Bind on the entity that has the Bar and the Health). A missing source or component leaves the value at 0.
-struct Bind {
-    std::uint32_t source = 0U;
-    std::uint32_t field = 0U;
-    bool own = false;
-
-    void hash(::ge::Hasher& hasher) const {
-        hasher.add(source);
-        hasher.add(field);
-        hasher.add(own);
-    }
-
-    [[nodiscard]] friend bool operator==(const Bind&, const Bind&) = default;
-};
-
-/// A bar that fills as value goes from 0 to max: the entity's Sprite is made length * value / max long and thickness thick (the other way round when vertical). Give the Sprite a pivot_x of 0 (pivot_y of 1 when vertical) and the bar grows from its left (bottom) end, which sits on the Position. Put a Bind on the entity to show a number of the game.
+/// A bar that fills as value goes from 0 to max: the entity's Sprite is made length * value / max long and thickness thick (the other way round when vertical). Give the Sprite a pivot_x of 0 (pivot_y of 1 when vertical) and the bar grows from its left (bottom) end, which sits on the Position. A bind.Bind with copy (target "ui.Bar.value") makes it show a number of the game.
 struct Bar {
     float value = 0.0F;
     float max = 1.0F;
@@ -116,7 +101,7 @@ struct Menu {
     [[nodiscard]] friend bool operator==(const Menu&, const Menu&) = default;
 };
 
-/// A button of the menu of the same group: number order in the focus order, centred on the Position and width by height pixels big (for the pointer). Pressing it raises the action named by action (none when left out), which lasts one tick: a GoToScene that uses that action then changes the scene, an inventory or any rule can listen to it too. The entity's Sprite shows cell normal_frame, or focus_frame while the button is focused. A button that is not enabled cannot be focused, hovered or pressed, and shows disabled_frame (a Row turns its button off when the page has no item for it).
+/// A button of the menu of the same group: number order in the focus order, centred on the Position and width by height pixels big (for the pointer). Pressing it raises the action named by action (none when left out), which lasts one tick: a GoToScene that uses that action then changes the scene, an inventory or any rule can listen to it too. The entity's Sprite shows cell normal_frame, or focus_frame while the button is focused. A button that is not enabled cannot be focused, hovered or pressed, and shows disabled_frame (a Row turns its button off when the page has no item for it). focused is on while the button has the focus, and pressed during the tick it is pressed (both written for you), so another component of the entity can answer to it: an option of a settings menu that changes when its line is pressed.
 struct Button {
     std::uint32_t menu = 0U;
     std::uint32_t order = 0U;
@@ -127,6 +112,8 @@ struct Button {
     std::uint32_t focus_frame = 0U;
     bool enabled = true;
     std::uint32_t disabled_frame = 0U;
+    bool focused = false;
+    bool pressed = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(menu);
@@ -138,9 +125,48 @@ struct Button {
         hasher.add(focus_frame);
         hasher.add(enabled);
         hasher.add(disabled_frame);
+        hasher.add(focused);
+        hasher.add(pressed);
     }
 
     [[nodiscard]] friend bool operator==(const Button&, const Button&) = default;
+};
+
+/// A ring of choices that opens while an action is held: a weapon wheel, a ring of spells, of orders, of emotes. Holding action delay seconds opens it (unless blocked, which the game or another module sets to keep it shut during that hold: it is cleared when the action is let go); while it is open the game runs at slow of its speed (transform2d speed_scale), and the direction of the pointer (the actions pointer_x and pointer_y) from where it was when it opened, x and y, chooses one of count choices laid around a circle, the first at the top, clockwise: choice is its number, or none (4294967295) within dead pixels of the middle. Letting the action go closes it. The module keeps open, choice, x, y, held (seconds the action has been held) and restore (the speed to go back to). Another module (loadout) or a rule reads the choice; entities with a bind.Bind can draw the ring.
+struct Wheel {
+    std::uint32_t action = 4294967295U;
+    float delay = 0.33F;
+    float slow = 0.2F;
+    float dead = 30.0F;
+    std::uint32_t pointer_x = 4294967295U;
+    std::uint32_t pointer_y = 4294967295U;
+    std::uint32_t count = 0U;
+    bool blocked = false;
+    bool open = false;
+    std::uint32_t choice = 4294967295U;
+    float x = 0.0F;
+    float y = 0.0F;
+    float held = 0.0F;
+    float restore = 1.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(action);
+        hasher.add(delay);
+        hasher.add(slow);
+        hasher.add(dead);
+        hasher.add(pointer_x);
+        hasher.add(pointer_y);
+        hasher.add(count);
+        hasher.add(blocked);
+        hasher.add(open);
+        hasher.add(choice);
+        hasher.add(x);
+        hasher.add(y);
+        hasher.add(held);
+        hasher.add(restore);
+    }
+
+    [[nodiscard]] friend bool operator==(const Wheel&, const Wheel&) = default;
 };
 
 /// A list filled while the game runs (the games a launcher found, the players of a lobby), shown a page at a time. list names an item of the game's "runtime_list" list; page_size is how many Rows show it at once and page the one shown (0 is the first). The actions previous and next (an action left out is none) change the page, which never leaves 0 to pages - 1; pages is written for you, at least 1. menu names the game's "menu" whose Buttons are the Rows: the Row that has the focus becomes the selected item of the list, and stays selected when the focus goes to another button (Previous, Play...), so host.Call can act on it.
@@ -197,27 +223,27 @@ struct RowButton {
 };
 
 /// Places the cells of every grid.
-/// Runs in FixedUpdate.
+/// Runs in FixedUpdate, even while paused.
 void layout(::ge::ecs::World& world);
 
-/// Copies the bound numbers into the texts and bars that show them.
+/// Opens and closes every Wheel as its action is held and let go, slows the game while it is open, and reads the choice under the pointer.
 /// Runs in FixedUpdate.
-void bind(::ge::ecs::World& world);
+void wheel(::ge::ecs::World& world);
 
 /// Sizes the sprite of every bar from its value.
-/// Runs in FixedUpdate.
+/// Runs in FixedUpdate, even while paused.
 void fill(::ge::ecs::World& world);
 
 /// Moves the focus of every menu and raises the action of the button that is pressed.
-/// Runs in FixedUpdate.
+/// Runs in FixedUpdate, even while paused.
 void menu(::ge::ecs::World& world);
 
 /// Turns the pages of every Pager and gives each Row and RowButton its item, switching off the buttons that have none.
-/// Runs in FixedUpdate.
+/// Runs in FixedUpdate, even while paused.
 void pager(::ge::ecs::World& world);
 
 /// Makes the item of the focused Row (or RowButton) the selected item of its list.
-/// Runs in FixedUpdate.
+/// Runs in FixedUpdate, even while paused.
 void select(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.

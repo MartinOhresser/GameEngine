@@ -55,6 +55,33 @@ struct Scene {
 
 } // namespace
 
+TEST_CASE("rules: a Press holds an action for a while, as a player would") {
+    Scene scene;
+    const auto entity = scene.app.world().spawn();
+    rules::Press press;
+    press.start = 0U;  // reached
+    press.action = 3U; // other
+    press.value = 0.5F;
+    press.delay = 2U;
+    press.ticks = 4U;
+    CHECK(scene.app.world().insert(entity, press));
+    auto* input = scene.app.world().resource<ge::app::ScriptedInput>();
+    input->add(1, "reached", 1.0F);
+    input->add(2, "reached", 0.0F);
+    const auto held = [&scene] {
+        return scene.app.world().resource<ge::app::Actions>()->value("other");
+    };
+    scene.app.run_frames(4); // ticks 0 to 3: pressed on tick 1, held from tick 4
+    CHECK(held() == 0.0F);
+    scene.app.run_frames(1);
+    CHECK(held() == 0.5F);
+    scene.app.run_frames(3);
+    CHECK(held() == 0.5F);
+    scene.app.run_frames(1);
+    CHECK(held() == 0.0F);
+    CHECK(scene.app.world().get<rules::Press>(entity)->times == 1U);
+}
+
 TEST_CASE("rules: a Watch raises its action when the number comes into its range") {
     Scene scene;
     const auto entity = scene.app.world().spawn();
@@ -223,4 +250,104 @@ TEST_CASE("rules: OnAction with a link to nobody, or to an entity that is gone, 
     scene.app.world().resource<ge::app::Actions>()->raise("set_x");
     scene.app.run_frames(2);
     CHECK(scene.x(holder) == 0.0F);
+}
+
+TEST_CASE("rules: OnAction with random draws a whole number between value and high") {
+    Scene scene;
+    const auto holder = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(holder, rules::Number{}));
+    CHECK(scene.app.world().insert(holder, tag::Tag{2}));
+    rules::OnAction draw;
+    draw.action = 1; // set_x
+    draw.source = 2;
+    draw.field = scene.field("rules.Number.value");
+    draw.value = 10.0F;
+    draw.high = 20.0F;
+    draw.random = true;
+    CHECK(scene.app.world().insert(scene.app.world().spawn(), draw));
+    for (int round = 0; round < 5; round += 1) {
+        scene.app.world().resource<ge::app::Actions>()->raise("set_x");
+        scene.app.run_frames(1);
+        const double value = scene.app.world().get<rules::Number>(holder)->value;
+        CHECK(value >= 10.0 && value <= 20.0);
+        CHECK(value == static_cast<double>(static_cast<int>(value)));
+    }
+}
+
+TEST_CASE("rules: a draw chooses one Chance of a start, by weight, never one of weight 0") {
+    Scene scene;
+    const auto make = [&](std::uint32_t action, float weight) {
+        const auto entity = scene.app.world().spawn();
+        rules::Chance chance;
+        chance.start = 0U; // reached
+        chance.action = action;
+        chance.weight = weight;
+        CHECK(scene.app.world().insert(entity, chance));
+        return entity;
+    };
+    const auto often = make(1U, 3.0F);
+    const auto rarely = make(2U, 1.0F);
+    const auto never = make(3U, 0.0F);
+    for (int round = 0; round < 200; round += 1) {
+        scene.app.world().resource<ge::app::Actions>()->raise("reached");
+        scene.app.run_frames(2); // pressed again only after a tick without it
+    }
+    const std::uint32_t a = scene.app.world().get<rules::Chance>(often)->times;
+    const std::uint32_t b = scene.app.world().get<rules::Chance>(rarely)->times;
+    CHECK(a + b == 200U); // one of them every time
+    CHECK(a > 110U && b > 20U);
+    CHECK(scene.app.world().get<rules::Chance>(never)->times == 0U);
+}
+
+TEST_CASE("rules: a Sequence is done by its Steps in order, and starts again on a wrong one") {
+    Scene scene;
+    auto& world = scene.app.world();
+    const auto order = world.spawn();
+    CHECK(world.insert(order, tag::Tag{5}));
+    rules::Sequence sequence;
+    sequence.wrong = 0U; // reached
+    sequence.done = 9U;  // no action: counted by times
+    CHECK(world.insert(order, sequence));
+    for (std::uint32_t step = 0U; step < 3U; step += 1U) {
+        const auto entity = world.spawn();
+        CHECK(world.insert(entity, rules::Step{5U, step, step + 1U}));
+    }
+    // A wrong step adds 1 to the x of the counter.
+    const auto counter = world.spawn();
+    CHECK(world.insert(counter, transform2d::Position{0.0F, 0.0F}));
+    rules::OnAction count;
+    count.action = 0U;
+    count.own = true;
+    count.field = scene.field("transform2d.Position.x");
+    count.value = 1.0F;
+    count.add = true;
+    CHECK(world.insert(counter, count));
+    const auto press = [&](const char* action) {
+        world.resource<ge::app::Actions>()->raise(action);
+        scene.app.run_frames(2);
+    };
+    const auto state = [&] { return *world.get<rules::Sequence>(order); };
+    press("set_x");
+    press("add_x");
+    CHECK(state().progress == 2U);
+    press("other");
+    CHECK(state().times == 1U);
+    CHECK(state().progress == 0U);
+    CHECK(scene.x(counter) == 0.0F);
+    press("set_x");
+    press("other"); // out of turn: back to the start
+    CHECK(state().progress == 0U);
+    CHECK(scene.x(counter) == 1.0F);
+    press("set_x");
+    press("set_x"); // out of turn, but the first step: it counts as the first
+    CHECK(state().progress == 1U);
+    CHECK(scene.x(counter) == 2.0F);
+    press("add_x");
+    press("other");
+    CHECK(state().times == 2U);
+    // With once, a sequence done no longer listens.
+    world.get<rules::Sequence>(order)->once = true;
+    press("set_x");
+    CHECK(state().progress == 0U);
+    CHECK(scene.x(counter) == 2.0F);
 }

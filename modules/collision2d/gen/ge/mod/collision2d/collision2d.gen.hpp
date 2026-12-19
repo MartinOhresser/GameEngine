@@ -11,6 +11,18 @@
 
 namespace ge::mod::collision2d {
 
+/// Settings of the module, filled from the game's manifest. Read them with
+/// `world.resource<Params>()`.
+struct Params {
+    float climb = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(climb);
+    }
+
+    [[nodiscard]] friend bool operator==(const Params&, const Params&) = default;
+};
+
 /// An axis-aligned box of the given width and height centred on the entity's Position. layer says what the entity is, mask says which layers it reacts to. Both are sets of names from the game's layer list (for example ["wall"], or ["player", "enemy"] for a mask) or plain bit sets (1 is the first name, 2 the second, 4 the third...). solid makes it a wall that stops every Body whose mask includes its layer.
 struct Collider {
     float width = 16.0F;
@@ -30,9 +42,15 @@ struct Collider {
     [[nodiscard]] friend bool operator==(const Collider&, const Collider&) = default;
 };
 
-/// The entity is pushed out of solid colliders (and loses the speed that went into them) instead of crossing them. Needs a Collider. Moves faster than its own size in one tick can jump over a thin wall: keep walls at least as thick as the fastest body travels per tick.
+/// The entity is pushed out of solid colliders (and loses the speed that went into them) instead of crossing them. Needs a Collider. Moves faster than its own size in one tick can jump over a thin wall: keep walls at least as thick as the fastest body travels per tick. With local, the sides of its Blocked are those of its own frame (its transform2d.Rotation): below is the ground under its feet wherever they point, on a round world (see gravity2d.Gravity.orient). With bounce (0 to 1), the speed that went into what stopped it is thrown back, that share of it (a ball, a branch that hits the ground, a stone thrown at a wall), until a bounce is slower than 40 units a second: then it rests (ge/mod/collision2d/bounce.hpp, for the other modules that stop bodies).
 struct Body {
-    void hash(::ge::Hasher& /*hasher*/) const {}
+    bool local = false;
+    float bounce = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(local);
+        hasher.add(bounce);
+    }
 
     [[nodiscard]] friend bool operator==(const Body&, const Body&) = default;
 };
@@ -50,13 +68,72 @@ struct Contacts {
     [[nodiscard]] friend bool operator==(const Contacts&, const Contacts&) = default;
 };
 
-/// Pushes every Body out of the solid colliders it overlaps, along the shortest way out, and cancels its Velocity towards the wall. Entities are handled in creation order, so the result is the same on every run.
+/// Filled in every tick for a Body: the sides on which a solid collider stopped it during that tick. below is a floor under it (it stands on something), above a ceiling, left and right a wall on that side. A body resting on a floor is pulled into it by gravity every tick and pushed back out, so below stays true while it stands. Put it on the bodies whose rules depend on it (a jump allowed only from the ground, a slide along a wall). The sides are those of the world, or of the body's own frame when its Body is local.
+struct Blocked {
+    bool below = false;
+    bool above = false;
+    bool left = false;
+    bool right = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(below);
+        hasher.add(above);
+        hasher.add(left);
+        hasher.add(right);
+    }
+
+    [[nodiscard]] friend bool operator==(const Blocked&, const Blocked&) = default;
+};
+
+/// Makes a solid collider something a Body can push: a Body that walks into its side moves it along instead of being stopped, as far as the way is free (another solid in the pushable's mask stops it, and the Body with it). speed, when it is more than 0, is the fastest it can be pushed, in units per second: the Body that pushes goes along at that speed (a heavy crate is pushed slowly). From above or below it is an ordinary solid: a Body stands on it. Give it a Body, a Blocked and a gravity2d.Gravity as well, and it falls when pushed over an edge (a crate pushed into a pit makes a step).
+struct Pushable {
+    float speed = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(speed);
+    }
+
+    [[nodiscard]] friend bool operator==(const Pushable&, const Pushable&) = default;
+};
+
+/// A solid that is not a box: while on, a disc of radius around the entity's Position (round), or a segment from the Position (moved by start_x, start_y) to (end_x, end_y), thickness thick. It stops every Body whose Collider mask meets layer, from outside only: pushed out, the body loses the speed that went into it and its Blocked notes the side (a body stands on top of it); a body whose middle was already inside a disc stays inside (a bubble closed on something keeps it). A force field, a shield, an ice wall, a bridge of light, a round platform. Anything may set its fields while the game runs (sketch2d places shapes drawn by a player).
+struct Shape {
+    bool on = false;
+    bool round = true;
+    float radius = 32.0F;
+    float end_x = 0.0F;
+    float end_y = 0.0F;
+    float start_x = 0.0F;
+    float start_y = 0.0F;
+    float thickness = 12.0F;
+    std::uint32_t layer = 1U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(on);
+        hasher.add(round);
+        hasher.add(radius);
+        hasher.add(end_x);
+        hasher.add(end_y);
+        hasher.add(start_x);
+        hasher.add(start_y);
+        hasher.add(thickness);
+        hasher.add(layer);
+    }
+
+    [[nodiscard]] friend bool operator==(const Shape&, const Shape&) = default;
+};
+
+/// Pushes every Body out of the solid colliders it overlaps, along the shortest way out, cancels its Velocity towards the wall, and notes in its Blocked (when it has one) the sides that stopped it; a Pushable it walks into is moved along instead, as far as it can go. Entities are handled from left to right (then in creation order), so the result is the same on every run.
 /// Runs in FixedUpdate.
 void block(::ge::ecs::World& world);
 
 /// Counts what every Contacts entity touches, after bodies have been moved out of walls.
 /// Runs in FixedUpdate.
 void detect(::ge::ecs::World& world);
+
+/// Pushes every Body out of the Shapes that are on and stop it, from outside, and lifts it onto one whose top is low enough (climb).
+/// Runs in FixedUpdate.
+void shapes(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

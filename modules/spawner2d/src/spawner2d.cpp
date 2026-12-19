@@ -4,6 +4,7 @@
 #include "ge/app/spawn.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/core/random.hpp"
+#include "ge/ecs/commands.hpp"
 #include "ge/mod/bounds2d/edge.hpp"
 #include "ge/mod/camera2d/camera2d.gen.hpp"
 #include "ge/mod/spawner2d/spawner2d.gen.hpp"
@@ -139,6 +140,32 @@ void shoot(ecs::World& world) {
             shooter.wait = shooter.cooldown;
             requests->spawn_moving(shooter.prefab, position.x + shooter.dx, position.y + shooter.dy,
                                    shooter.dir_x * shooter.speed, shooter.dir_y * shooter.speed);
+        });
+}
+
+void remain(ecs::World& world) {
+    auto* requests = world.resource<app::SpawnRequests>();
+    auto* commands = world.resource<ecs::Commands>();
+    if (commands == nullptr) {
+        return;
+    }
+    world.each<Remains, const transform2d::Position>(
+        [&](ecs::Entity entity, Remains& remains, const transform2d::Position& position) {
+            remains.age += 1U;
+            if (remains.after == 0U || remains.age < remains.after) {
+                return;
+            }
+            if (requests != nullptr && remains.prefab != no_prefab) {
+                const auto* velocity = world.get<transform2d::Velocity>(entity);
+                if (velocity != nullptr) {
+                    requests->spawn_moving(remains.prefab, position.x, position.y, velocity->x,
+                                           velocity->y);
+                } else {
+                    requests->spawn(remains.prefab, position.x, position.y);
+                }
+            }
+            remains.after = 0U; // (once)
+            commands->despawn(entity);
         });
 }
 

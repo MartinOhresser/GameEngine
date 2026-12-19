@@ -1,0 +1,51 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "wind2d",
+  "version": "0.1.0",
+  "description": "Wind, and the things it sways: trees, grass, bushes, flags, hanging cloth. A Wind gives the world its wind now, steady with gusts; every Sway bends its sprite with it (its bottom stays, its top moves), flutters to and fro, and is pushed aside by a Parter that goes through it (a body parting foliage). Presentation only: nothing it bends moves in the simulation. Other modules may follow the wind through Wind.now (module bind: falling leaves drift with it).",
+  "depends": ["transform2d", "sprite2d"],
+  "components": [
+    {
+      "name": "Wind",
+      "description": "The wind of the world (the oldest Wind when there are several; none: no wind). strength is its steady push, to the right when positive (1: a strong wind); gust is how much stronger its gusts make it, the same way, one every gust_period seconds or so, irregular. The module writes the wind now (now), which other modules may follow.",
+      "replicable": true,
+      "fields": [
+        { "name": "strength", "type": "f32", "default": 0.2 },
+        { "name": "gust", "type": "f32", "default": 0.4 },
+        { "name": "gust_period", "type": "f32", "default": 5 },
+        { "name": "now", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Sway",
+      "description": "Its sprite2d.Sprite bends with the wind (Sprite.bend): its top reach units to the side for a wind of 1, and flutter units to and fro, speed times a second (more in a stronger wind), each thing in its own time (from where it stands). A Parter in the part_width share of its sprite's width (around its Position) and within its sprite's height pushes its top part units away from it, the more the nearer. give is how fast it follows all this (the share of the way it goes in a second: low is a heavy tree, high a blade of grass). The module writes its bend (bend).",
+      "replicable": true,
+      "fields": [
+        { "name": "reach", "type": "f32", "default": 20 },
+        { "name": "flutter", "type": "f32", "default": 4 },
+        { "name": "speed", "type": "f32", "default": 0.5 },
+        { "name": "part", "type": "f32", "default": 0 },
+        { "name": "part_width", "type": "f32", "default": 0.5 },
+        { "name": "give", "type": "f32", "default": 3 },
+        { "name": "bend", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Parter",
+      "description": "It parts what sways as it goes through it (Sway.part): reach units each side of its Position count as inside it.",
+      "replicable": true,
+      "fields": [
+        { "name": "reach", "type": "f32", "default": 16 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "blow",
+      "description": "Writes the wind now, then bends every Sway's sprite: with the wind, to and fro, and away from the Parters inside it.",
+      "stage": "FixedUpdate",
+      "writes": ["Wind", "Sway", "sprite2d.Sprite"]
+    }
+  ]
+}

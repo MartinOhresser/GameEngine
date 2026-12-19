@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "crystal_ledge",
+  "image": "crystal_ledge.png",
+  "cell_width": 264,
+  "cell_height": 154,
+  "filter": "linear"
+}

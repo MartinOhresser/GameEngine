@@ -1,0 +1,127 @@
+// The solid shadows (fiche Jaune, 2). An idol of stone hangs in the room; its shadow lies on the
+// far side of it from the nearest light of the Yellow, and it is solid. His own light swings
+// it round as he walks: high out of reach. The lamp (White + Yellow) set down near the idol,
+// up to its left, holds it low, by the wall: a step. He jumps onto it, then up to the high
+// corridor.
+{
+  "schema_version": 1,
+  "name": "temple_shadows",
+  "scene": "temple_shadows",
+  "ticks": 700,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 30,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 142,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 150,
+      "action": "pointer_x",
+      "value": 1192
+    },
+    {
+      "tick": 150,
+      "action": "pointer_y",
+      "value": 168
+    },
+    {
+      "tick": 160,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 160,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 230,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 230,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 250,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 328,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 335,
+      "action": "jump",
+      "value": 1
+    },
+    {
+      "tick": 393,
+      "action": "jump",
+      "value": 0
+    },
+    {
+      "tick": 393,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 430,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 470,
+      "action": "jump",
+      "value": 1
+    },
+    {
+      "tick": 528,
+      "action": "jump",
+      "value": 0
+    },
+    {
+      "tick": 528,
+      "action": "move_x",
+      "value": 1
+    }
+  ],
+  "expect": [
+    {
+      "at": 145,
+      "check": "temple_shadow.transform2d.Position.y < 1100"
+    },
+    {
+      "at": 145,
+      "check": "temple_shadow.transform2d.Position.x < 4300"
+    },
+    {
+      "at": 330,
+      "check": "temple_shadow.transform2d.Position.y > 1180"
+    },
+    {
+      "at": 330,
+      "check": "temple_shadow.transform2d.Position.x > 4300"
+    },
+    {
+      "at": 460,
+      "check": "hero.transform2d.Position.y < 1200"
+    },
+    {
+      "at": 460,
+      "check": "temple_shadow.transform2d.Position.y > 1180"
+    },
+    "hero.transform2d.Position.y < 1000",
+    "hero.transform2d.Position.x > 4500"
+  ]
+}

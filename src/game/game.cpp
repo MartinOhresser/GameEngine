@@ -291,6 +291,38 @@ void read_window(Checker& checker, const json::Value& root, Manifest& manifest) 
     read_window_adapt(checker, *object, manifest);
 }
 
+/// `settings`: the defaults of the player's options, {"display_mode": 2, "volume_music": 80}.
+/// A value is a whole number, true or false (1 or 0), or a text; a name is lower_snake_case.
+void read_settings(Checker& checker, const json::Value& root, Manifest& manifest) {
+    const json::Value* settings = root.find("settings");
+    if (settings == nullptr) {
+        return;
+    }
+    const json::Value* object = checker.object(*settings, "settings");
+    if (object == nullptr) {
+        return;
+    }
+    for (const auto& [key, value] : object->members()) {
+        const std::string path = join_path("settings", key);
+        if (!is_snake(key)) {
+            checker.error(path, "\"" + key +
+                                    "\" must be lower_snake_case (lowercase letters, digits, "
+                                    "underscores)");
+            continue;
+        }
+        if (value.is_int()) {
+            manifest.settings.emplace_back(key, std::to_string(value.as_int()));
+        } else if (value.is_bool()) {
+            manifest.settings.emplace_back(key, value.as_bool() ? "1" : "0");
+        } else if (value.is_string()) {
+            manifest.settings.emplace_back(key, value.as_string());
+        } else {
+            checker.error(path, "expected a whole number, true, false or a string, found " +
+                                    describe(value));
+        }
+    }
+}
+
 void read_modules(const Context& context, Checker& checker, const json::Value& root,
                   Manifest& manifest) {
     manifest.modules = checker.texts(root, "modules", "");
@@ -556,12 +588,12 @@ bool read_manifest(const Context& context, Checker& checker, const json::Value& 
     if (object == nullptr) {
         return false;
     }
-    checker.reject_unknown(*object, "", {"$schema",    "schema_version", "name",      "description",
-                                         "title",      "version",        "id",        "icon",
-                                         "modules",    "simulation",     "window",    "params",
-                                         "lists",      "locale",         "strings",   "atlases",
-                                         "prefabs",    "scenes",         "scenarios", "input",
-                                         "start_scene"});
+    checker.reject_unknown(
+        *object, "",
+        {"$schema",   "schema_version", "name",        "description", "title",   "version",
+         "id",        "icon",           "modules",     "simulation",  "window",  "params",
+         "lists",     "locale",         "strings",     "atlases",     "prefabs", "scenes",
+         "scenarios", "input",          "start_scene", "settings"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {
@@ -582,6 +614,7 @@ bool read_manifest(const Context& context, Checker& checker, const json::Value& 
     manifest.scene_files = read_file_list(checker, *object, "scenes");
     manifest.scenario_files = read_file_list(checker, *object, "scenarios");
     read_input_file(checker, *object, manifest);
+    read_settings(checker, *object, manifest);
     static_cast<void>(checker.name(*object, "start_scene", "", true, manifest.start_scene));
     return true;
 }
@@ -605,6 +638,33 @@ bool read_cell_size(Checker& checker, const json::Value& object, const char* key
     return true;
 }
 
+/// The named points of an atlas: {"name": [[x, y], ...], ...}.
+void read_points(Checker& checker, const json::Value& points, AtlasData& atlas) {
+    if (!points.is_object()) {
+        checker.error("points", "must be an object: a name, then a point [x, y] for each cell");
+        return;
+    }
+    for (const auto& [name, cells] : points.members()) {
+        const std::string path = "points." + name;
+        if (!cells.is_array()) {
+            checker.error(path, "must be a list of points [x, y], one for each cell");
+            continue;
+        }
+        std::vector<std::pair<float, float>> made;
+        for (const json::Value& point : cells.items()) {
+            const bool pair = point.is_array() && point.items().size() == 2U &&
+                              point.items()[0].is_number() && point.items()[1].is_number();
+            if (!pair) {
+                checker.error(path, "each point is [x, y]: two numbers");
+                break;
+            }
+            made.emplace_back(static_cast<float>(point.items()[0].as_real()),
+                              static_cast<float>(point.items()[1].as_real()));
+        }
+        atlas.points.emplace_back(name, std::move(made));
+    }
+}
+
 std::optional<AtlasData> read_atlas(const Context& context, const std::string& file,
                                     const json::Value& root) {
     Checker checker(file, *context.diagnostics);
@@ -612,9 +672,9 @@ std::optional<AtlasData> read_atlas(const Context& context, const std::string& f
     if (object == nullptr) {
         return std::nullopt;
     }
-    checker.reject_unknown(
-        *object, "",
-        {"$schema", "schema_version", "name", "image", "cell_width", "cell_height", "glyphs"});
+    checker.reject_unknown(*object, "",
+                           {"$schema", "schema_version", "name", "image", "cell_width",
+                            "cell_height", "glyphs", "filter", "points"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {
@@ -637,6 +697,18 @@ std::optional<AtlasData> read_atlas(const Context& context, const std::string& f
     static_cast<void>(read_cell_size(checker, *object, "cell_width", atlas.cell_width));
     static_cast<void>(read_cell_size(checker, *object, "cell_height", atlas.cell_height));
     static_cast<void>(checker.text(*object, "glyphs", "", false, atlas.glyphs));
+    std::string filter;
+    if (checker.text(*object, "filter", "", false, filter)) {
+        if (filter == "linear") {
+            atlas.smooth = true;
+        } else if (filter != "nearest") {
+            checker.error("filter", "must be \"nearest\" (sharp pixels, the default) or "
+                                    "\"linear\" (smoothed)");
+        }
+    }
+    if (const json::Value* points = object->find("points"); points != nullptr) {
+        read_points(checker, *points, atlas);
+    }
     return atlas;
 }
 
@@ -762,7 +834,7 @@ std::optional<PrefabData> read_prefab(const Context& context, const std::string&
         return std::nullopt;
     }
     checker.reject_unknown(*object, "",
-                           {"$schema", "schema_version", "name", "extends", "components"});
+                           {"$schema", "schema_version", "name", "extends", "components", "parts"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {
@@ -773,6 +845,24 @@ std::optional<PrefabData> read_prefab(const Context& context, const std::string&
     static_cast<void>(checker.name(*object, "extends", "", false, prefab.extends));
     if (const json::Value* components = object->find("components"); components != nullptr) {
         prefab.components = read_components(context, checker, *components, "components");
+    }
+    if (const json::Value* parts = checker.array(*object, "parts", ""); parts != nullptr) {
+        for (std::size_t i = 0; i < parts->items().size(); ++i) {
+            const std::string path = index_path("parts", i);
+            const json::Value* part = checker.object(parts->items()[i], path);
+            if (part == nullptr) {
+                continue;
+            }
+            checker.reject_unknown(*part, path, {"name", "components"});
+            const json::Value* named = part->find("name");
+            prefab.part_names.push_back(named != nullptr && named->is_string() ? named->as_string()
+                                                                               : std::string{});
+            const json::Value* components = part->find("components");
+            prefab.parts.push_back(components == nullptr
+                                       ? std::vector<ComponentData>{}
+                                       : read_components(context, checker, *components,
+                                                         join_path(path, "components")));
+        }
     }
     return prefab;
 }

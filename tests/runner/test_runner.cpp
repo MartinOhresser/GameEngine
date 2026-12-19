@@ -1,6 +1,7 @@
 #include "../support/mini_test.hpp"
 #include "runner.hpp"
 
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -69,6 +70,23 @@ std::string tiny(const char* extra) {
     std::string text = tiny_game;
     text.replace(text.find("%s"), 2, extra);
     return text;
+}
+
+/// Whether the tests are asked to be quick (GE_QUICK_SCENARIOS set, as the continuous integration
+/// does): then the long scenarios of the games are left out.
+bool quick_scenarios() {
+#ifdef _WIN32
+    char* value = nullptr;
+    std::size_t size = 0;
+    if (_dupenv_s(&value, &size, "GE_QUICK_SCENARIOS") != 0 || value == nullptr) {
+        return false;
+    }
+    std::free(value); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory)
+    return true;
+#else
+    // NOLINTNEXTLINE(concurrency-mt-unsafe)
+    return std::getenv("GE_QUICK_SCENARIOS") != nullptr;
+#endif
 }
 
 } // namespace
@@ -173,6 +191,29 @@ TEST_CASE("runner: a scenario that does not match the game stops the run") {
     CHECK(has(run.err, "no entity named \"bal\" (did you mean \"ball\"?)"));
 }
 
+TEST_CASE("runner: --quick leaves out the long scenarios, unless one is asked for by name") {
+    const Scratch scratch("quick");
+    scratch.write("game.json", tiny(R"(, "scenarios": ["short.json", "long.json"])"));
+    scratch.write("main.json", R"({"schema_version": 1, "name": "main", "entities": [
+        {"name": "ball", "components": {"transform2d.Position": {"x": 1}}}]})");
+    scratch.write("short.json", R"({"schema_version": 1, "name": "short", "ticks": 5,
+        "expect": ["ball.transform2d.Position.x == 1"]})");
+    scratch.write("long.json", R"({"schema_version": 1, "name": "long", "ticks": 50, "long": true,
+        "expect": ["ball.transform2d.Position.x == 1"]})");
+    const Run all = gerun({scratch.path("game.json"), "--test"});
+    CHECK(all.code == 0);
+    CHECK(has(all.out, "2 passed, 0 failed\n"));
+    const Run quick = gerun({scratch.path("game.json"), "--test", "--quick"});
+    CHECK(quick.code == 0);
+    CHECK(has(quick.out, "PASS tiny/short"));
+    CHECK(!has(quick.out, "tiny/long"));
+    CHECK(has(quick.out, "1 passed, 0 failed, 1 long left out"));
+    const Run named = gerun({scratch.path("game.json"), "--quick", "--scenario", "long"});
+    CHECK(has(named.out, "PASS tiny/long"));
+    scratch.write("long.json", R"({"schema_version": 1, "name": "long", "ticks": 50, "long": 1})");
+    CHECK(has(gerun({scratch.path("game.json"), "--test"}).err, "expected true or false"));
+}
+
 TEST_CASE("runner: the scenarios of every game of the repository pass") {
     int games = 0;
     for (const auto& entry :
@@ -182,7 +223,8 @@ TEST_CASE("runner: the scenarios of every game of the repository pass") {
             continue;
         }
         ++games;
-        const Run run = gerun({manifest, "--test"});
+        const Run run = quick_scenarios() ? gerun({manifest, "--test", "--quick"})
+                                          : gerun({manifest, "--test"});
         CHECK(run.err.empty());
         CHECK(run.code == 0);
         if (run.code != 0) {

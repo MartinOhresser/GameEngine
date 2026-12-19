@@ -21,7 +21,7 @@
             "type": "object",
             "propertyNames": {
               "type": "string",
-              "pattern": "^(key|mouse|pad|touch):[a-z0-9_]+$"
+              "pattern": "^(key|mouse|pad|touch):[a-z0-9_]+(\\+(key|mouse|pad|touch):[a-z0-9_]+)*$"
             },
             "additionalProperties": {
               "type": "number"

@@ -1,0 +1,20 @@
+{
+ "entity_show": 5,
+ "entity_black": 4,
+ "entity_white": 5.5,
+ "entity_balance": 4,
+ "black_show": 4,
+ "black_charge": 4,
+ "white_show": 4,
+ "white_cost": 4,
+ "white_protect_show": 4,
+ "harvest_show": 5,
+ "inventory": 3.2666666666666666,
+ "walk_show": 3,
+ "jump_show": 4,
+ "obstacles": 4.316666666666666,
+ "lack_white": 4,
+ "lack_black": 4,
+ "after_death": 4.333333333333333,
+ "orbit": 4.233333333333333
+}

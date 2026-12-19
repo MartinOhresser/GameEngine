@@ -1,0 +1,24 @@
+// In space, a structure is unseen until he holds 100 of its colour, its tier is open and its
+// fragment is not his yet (fiches, "Ordre semi-libre"). The Blue his (tier 2 open): the Temple
+// (100 photons) calls him, not the Forge (99), nor the Orange's, the Violet's or the Pink's
+// (their tiers closed, however much he holds), nor the World-Seed (no biomass).
+{
+  "schema_version": 1,
+  "name": "structures_call",
+  "scene": "voyage",
+  "ticks": 40,
+  "long": true,
+  "save": { "fragments": 7, "stock_red": 99, "stock_yellow": 100, "stock_orange": 100,
+            "stock_violet": 100, "stock_pink": 100 },
+  "expect": [
+    "temple_door.sprite2d.Sprite.alpha > 200",
+    "temple_door_gem.sprite2d.Sprite.alpha > 200",
+    "temple_door.collision2d.Collider.width > 400",
+    "forge_door.sprite2d.Sprite.alpha == 0",
+    "forge_door.collision2d.Collider.width == 0",
+    "city_door.sprite2d.Sprite.alpha == 0",
+    "impossible_door.light2d.Light.radius == 0",
+    "web_door_gem.sprite2d.Sprite.alpha == 0",
+    "world_seed.sprite2d.Sprite.alpha == 0",
+  ],
+}

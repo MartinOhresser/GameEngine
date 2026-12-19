@@ -6,6 +6,7 @@
 #include "ge/mod/economy/economy.gen.hpp"
 #include "ge/mod/grid2d/grid2d.gen.hpp"
 #include "ge/mod/health/health.gen.hpp"
+#include "ge/mod/reserve/reserve.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
@@ -48,6 +49,7 @@ struct Scene {
         ge::mod::camera2d::install(app);
         grid2d::install(app);
         health::install(app);
+        ge::mod::reserve::install(app);
         economy::install(app);
         CHECK(app.module_problems().empty());
         CHECK(app.schedule().problems().empty());
@@ -67,7 +69,10 @@ struct Scene {
         grid.cell_height = 10.0F;
         CHECK(app.world().insert(board, grid));
         purse = app.world().spawn();
-        CHECK(app.world().insert(purse, economy::Wallet{100}));
+        ge::mod::reserve::Reserve money;
+        money.amount = 100.0F;
+        money.max = 1000.0F;
+        CHECK(app.world().insert(purse, money));
         cursor = app.world().spawn();
         CHECK(app.world().insert(cursor, transform2d::Position{0.0F, 0.0F}));
         grid2d::GridCursor look;
@@ -130,7 +135,9 @@ struct Scene {
         play(4);
     }
 
-    [[nodiscard]] int wallet() const { return app.world().get<economy::Wallet>(purse)->amount; }
+    [[nodiscard]] int wallet() const {
+        return static_cast<int>(app.world().get<ge::mod::reserve::Reserve>(purse)->amount);
+    }
     [[nodiscard]] economy::Placer& placer() { return *app.world().get<economy::Placer>(cursor); }
     [[nodiscard]] bool cursor_shown() const {
         return !app.world().has<transform2d::Hidden>(cursor);
@@ -161,7 +168,7 @@ TEST_CASE("economy: a click on a free cell builds the chosen tower and takes its
 
 TEST_CASE("economy: not enough money builds nothing") {
     Scene scene;
-    scene.app.world().get<economy::Wallet>(scene.purse)->amount = 30;
+    scene.app.world().get<ge::mod::reserve::Reserve>(scene.purse)->amount = 30.0F;
     scene.touch(1, 3);
     CHECK(scene.asked->empty());
     CHECK(scene.wallet() == 30);
@@ -190,11 +197,27 @@ TEST_CASE("economy: nothing is built on a blocked cell, on a tower, or without a
     CHECK(scene.wallet() == 60);
 }
 
-TEST_CASE("economy: no wallet, nothing is built") {
+TEST_CASE("economy: a game that keeps no money builds for free") {
     Scene scene;
     CHECK(scene.app.world().despawn(scene.purse));
     scene.touch(1, 1);
-    CHECK(scene.asked->empty());
+    CHECK(scene.asked->size() == 1U);
+    CHECK(scene.seen["placed"] == 1);
+}
+
+TEST_CASE("economy: the money is the Reserve of the placer's kind") {
+    Scene scene;
+    ge::mod::reserve::Reserve other;
+    other.kind = 1;
+    other.amount = 500.0F;
+    other.max = 1000.0F;
+    const Entity second = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(second, other));
+    scene.placer().kind = 1;
+    scene.touch(1, 1);
+    CHECK(scene.asked->size() == 1U);
+    CHECK(scene.wallet() == 100); // the kind 0 is not touched
+    CHECK(scene.app.world().get<ge::mod::reserve::Reserve>(second)->amount == 460.0F);
 }
 
 TEST_CASE("economy: a click on a tower selects it and shows what can be done with it") {
@@ -250,7 +273,7 @@ TEST_CASE("economy: the improved tower is a final one: it can only be sold") {
 
 TEST_CASE("economy: an improvement that costs too much changes nothing") {
     Scene scene;
-    scene.app.world().get<economy::Wallet>(scene.purse)->amount = 50;
+    scene.app.world().get<ge::mod::reserve::Reserve>(scene.purse)->amount = 50.0F;
     scene.touch(2, 2);
     scene.touch(2, 2);
     scene.press("upgrade"); // 10 left, 30 needed
@@ -288,7 +311,7 @@ TEST_CASE("economy: a selected tower that is destroyed lets the selection go") {
 TEST_CASE("economy: a dead Bounty is paid once") {
     Scene scene;
     const Entity monster = scene.app.world().spawn();
-    CHECK(scene.app.world().insert(monster, economy::Bounty{7, false}));
+    CHECK(scene.app.world().insert(monster, economy::Bounty{0, 7, false}));
     health::Health life;
     life.amount = 1;
     life.max = 1;

@@ -44,6 +44,10 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.alpha = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "screen") {
             component.screen = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "letters") {
+            component.letters = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "in_pause") {
+            component.in_pause = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -93,6 +97,12 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "screen") {
         return ::ge::app::Scalar{static_cast<bool>(component->screen)};
+    }
+    if (field == "letters") {
+        return ::ge::app::Scalar{static_cast<double>(component->letters)};
+    }
+    if (field == "in_pause") {
+        return ::ge::app::Scalar{static_cast<bool>(component->in_pause)};
     }
     return std::nullopt;
 }
@@ -156,10 +166,18 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->screen = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "letters") {
+        component->letters = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "in_pause") {
+        component->in_pause = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 13> component_0_fields{{{"string", "u32", "string", false}, {"font", "u32", "atlas", false}, {"size", "f32", "", false}, {"spacing", "f32", "", false}, {"line_spacing", "f32", "", false}, {"pivot_x", "f32", "", false}, {"pivot_y", "f32", "", false}, {"value", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"alpha", "u32", "", false}, {"screen", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 15> component_0_fields{{{"string", "u32", "string", false}, {"font", "u32", "atlas", false}, {"size", "f32", "", false}, {"spacing", "f32", "", false}, {"line_spacing", "f32", "", false}, {"pivot_x", "f32", "", false}, {"pivot_y", "f32", "", false}, {"value", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"alpha", "u32", "", false}, {"screen", "bool", "", false}, {"letters", "f32", "", false}, {"in_pause", "bool", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

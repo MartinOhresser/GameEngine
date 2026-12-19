@@ -6,6 +6,7 @@
     "transform2d.Velocity": {},
     "action_control.Controlled": { "speed": 120 },  // units per second: 2 per tick
     "pickup.Collector": { "radius": 16 },
+    "reserve.Reserve": { "kind": "score", "amount": 0, "max": 1000000 },  // the score
     "debug_draw.Square": { "size": 24, "red": 96, "green": 165, "blue": 250 },
   },
 }

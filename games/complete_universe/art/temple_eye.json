@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "temple_eye",
+  "image": "temple_eye.png",
+  "cell_width": 208,
+  "cell_height": 128,
+  "filter": "linear"
+}

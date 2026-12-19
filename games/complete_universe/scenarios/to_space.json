@@ -1,0 +1,73 @@
+// Leaving the tutorial (D40): F9 skips to the departure; the jump held long throws him into
+// space; shown how to fly, he flies to the floating rock; flying learnt, he goes on to space: the
+// tutorial's planet is gone for good, the field is laid around him. He, his reserves, the camera
+// and the sky are the same; he falls to what pulls him, the camera is free. Then he flies to the
+// first planet (D41): reaching its middle, he lands on it, and stays.
+{
+  "schema_version": 1,
+  "name": "to_space",
+  "scene": "tutorial",
+  "ticks": 4400,
+  "long": true,
+  "inputs": [
+    { "tick": 30, "action": "skip_tutorial", "value": 1 },
+    { "tick": 31, "action": "skip_tutorial", "value": 0 },
+    { "tick": 200, "action": "jump", "value": 1 },
+    { "tick": 700, "action": "jump", "value": 0 },
+    { "tick": 900, "action": "continue", "value": 1 },
+    { "tick": 901, "action": "continue", "value": 0 },
+    { "tick": 940, "action": "continue", "value": 1 },
+    { "tick": 941, "action": "continue", "value": 0 },
+    { "tick": 980, "action": "continue", "value": 1 },
+    { "tick": 981, "action": "continue", "value": 0 },
+    { "tick": 1020, "action": "continue", "value": 1 },
+    { "tick": 1021, "action": "continue", "value": 0 },
+    { "tick": 1060, "action": "continue", "value": 1 },
+    { "tick": 1061, "action": "continue", "value": 0 },
+    { "tick": 1100, "action": "continue", "value": 1 },
+    { "tick": 1101, "action": "continue", "value": 0 },
+    { "tick": 1140, "action": "continue", "value": 1 },
+    { "tick": 1141, "action": "continue", "value": 0 },
+    { "tick": 1180, "action": "continue", "value": 1 },
+    { "tick": 1181, "action": "continue", "value": 0 },
+    { "tick": 1220, "action": "continue", "value": 1 },
+    { "tick": 1221, "action": "continue", "value": 0 },
+    { "tick": 1240, "action": "move_x", "value": 1 },
+    { "tick": 1240, "action": "move_y", "value": -0.6 },
+    { "tick": 1600, "action": "move_x", "value": 0 },
+    { "tick": 1600, "action": "move_y", "value": 0 },
+    // In space: to the first planet, up and left, to its middle.
+    { "tick": 1900, "action": "move_x", "value": -0.832 },
+    { "tick": 1900, "action": "move_y", "value": -0.555 },
+    { "tick": 3700, "action": "move_x", "value": 0 },
+    { "tick": 3700, "action": "move_y", "value": 0 },
+  ],
+  "expect": [
+    { "at": 1200, "check": "story.phase.Phase.current == 31" },
+    { "at": 1200, "check": "to_space alive" },
+    { "at": 1900, "check": "story gone" },
+    { "at": 1900, "check": "space_field alive" },
+    { "at": 1900, "check": "hero.transform2d.Position.x > 1000" },  // where the tutorial left him
+    { "at": 1900, "check": "hero.gravity2d.Gravity.wells == true" },  // he falls to asteroids
+    { "at": 1900, "check": "camera.camera2d.CameraFollow.bounded == false" },
+    { "at": 1900, "check": "camera.camera2d.Camera.zoom == 1.35" },
+    { "at": 1900, "check": "space_field.scatter2d.Scatter.laid > 10" },
+    { "at": 1900, "check": "dust.particles2d.Emitter.rate == 7" },
+    // Near its middle, its air takes him (he no longer steers) and rises over the screen; the
+    // planet's scene starts in it, and it clears (Martin: fluid, no jump).
+    { "at": 3400, "check": "hero.action_control.Controlled.horizontal == false" },
+    { "at": 3400, "check": "air.sprite2d.Sprite.alpha > 100" },
+    { "at": 3400, "check": "story gone" },
+    { "at": 3450, "check": "air.sprite2d.Sprite.alpha == 255" },
+    { "at": 3550, "check": "air.sprite2d.Sprite.alpha == 0" },
+    // The first planet reached: its landing; he stays on it.
+    { "at": 3800, "check": "first_planet gone" },
+    { "at": 3800, "check": "ground.terrain2d.Terrain.generated == true" },  // its endless ground
+    "hero.action_control.Controlled.horizontal == true",  // landed (or in a lake): he walks
+    "hero.transform2d.Position.x == 600",  // where the landing puts him
+    "ground alive",
+    // The first planet has blue ore, so no air (T61): a biome without air, its picture blue.
+    "planet_air.rules.Number.value == 0",
+    "planet_look.rules.Number.value == 1",
+  ],
+}

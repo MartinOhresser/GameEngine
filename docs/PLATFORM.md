@@ -22,7 +22,7 @@ Un jeu déclare dans `game.json` : `"input": "input.json"`. Le fichier associe d
 ```
 
 - Une source s'écrit `genre:nom` en minuscules. Genres : `key`, `mouse`, `touch` ; `pad` est déjà accepté et réservé à un futur backend.
-- Les noms de touches sont ceux de SDL en minuscules, espaces remplacés par `_` : `key:left`, `key:space`, `key:a`, `key:left_shift`, `key:return`. Souris : `mouse:left`, `mouse:middle`, `mouse:right`, et la position du pointeur en pixels de la fenêtre, `mouse:x` et `mouse:y` (liées à une action, par exemple `pointer_x`, elles ne sont pas limitées à [-1, 1]). Les positions de la souris et des doigts sont en pixels **du jeu** (la taille de `window`), même si la fenêtre est redimensionnée ou entourée de bandes. **Tactile** : jusqu'à cinq doigts, dans l'ordre où ils se posent ; le premier donne `touch:down`, `touch:x`, `touch:y`, le deuxième `touch:down2`, `touch:x2`, `touch:y2`, etc. jusqu'à `touch:down5`. Le premier doigt est aussi une souris (`mouse:left`, `mouse:x`, `mouse:y`) : un jeu fait pour la souris se joue au doigt sans rien changer, et le toucher n'est compté qu'une fois (les événements souris de SDL pour le tactile sont coupés). Le bouton Retour d'Android est la touche `key:ac_back` et quitte le jeu comme Échap. Un hôte mobile ne fait rien d'un bouton « Quitter » (module `host`). La taille de la fenêtre est la clé `window` de `game.json` (`{"width": 800, "height": 600}` par défaut) ; `--size` la remplace. Avec `"adapt": true` la zone de dessin suit la forme de l'écran ([UI.md](UI.md#la-fenêtre)) ; `Backend::adapt_view` la demande, `view_size` la donne et la boucle de jeu la recopie dans `Viewport` à chaque image.
+- Les noms de touches sont ceux de SDL en minuscules, espaces remplacés par `_` : `key:left`, `key:space`, `key:a`, `key:left_shift`, `key:return`. Souris : `mouse:left`, `mouse:middle`, `mouse:right`, et la position du pointeur en pixels de la fenêtre, `mouse:x` et `mouse:y` (liées à une action, par exemple `pointer_x`, elles ne sont pas limitées à [-1, 1]). Les positions de la souris et des doigts sont en pixels **du jeu** (la taille de `window`), même si la fenêtre est redimensionnée ou entourée de bandes. **Tactile** : jusqu'à cinq doigts, dans l'ordre où ils se posent ; le premier donne `touch:down`, `touch:x`, `touch:y`, le deuxième `touch:down2`, `touch:x2`, `touch:y2`, etc. jusqu'à `touch:down5`. Le premier doigt est aussi une souris (`mouse:left`, `mouse:x`, `mouse:y`) : un jeu fait pour la souris se joue au doigt sans rien changer, et le toucher n'est compté qu'une fois (les événements souris de SDL pour le tactile sont coupés). **Combinaisons** : des sources jointes par `+`, par exemple `"key:left_ctrl+key:f1"`, commandent leur action avec la valeur de leur dernière touche tant que les autres sont tenues ; cette dernière touche ne commande alors rien d'autre (Ctrl+F1 n'est pas aussi F1). Une combinaison n'est pas proposée au choix des touches du joueur. Le bouton Retour d'Android est la touche `key:ac_back` et quitte le jeu comme Échap. Un hôte mobile ne fait rien d'un bouton « Quitter » (module `host`). La taille de la fenêtre est la clé `window` de `game.json` (`{"width": 800, "height": 600}` par défaut) ; `--size` la remplace. Avec `"adapt": true` la zone de dessin suit la forme de l'écran ([UI.md](UI.md#la-fenêtre)) ; `Backend::adapt_view` la demande, `view_size` la donne et la boucle de jeu la recopie dans `Viewport` à chaque image.
 - Une action vaut la somme `valeur × échelle` de ses sources, bornée à [-1, 1] : deux touches de même sens ne dépassent pas 1, deux touches opposées se compensent.
 - Une action ne figure qu'une fois dans le fichier ; toutes ses sources vont dans la même entrée.
 - Un jeu sans `input` n'a pas d'entrées de joueur : il tourne, mais seul un script peut le piloter.
@@ -40,6 +40,8 @@ Un jeu déclare dans `game.json` : `"input": "input.json"`. Le fichier associe d
 Les valeurs de `LiveInput` sont posées sur `Actions` **au début de chaque tick**, après la mémorisation des valeurs précédentes : `pressed` et `released` voient donc une touche au tick où elle change, exactement comme avec une entrée scriptée. Le rendu et le son du backend remplacent ceux de l'`App` (`RenderBackend`, `AudioBackend`).
 
 La simulation ne change pas : pas fixe, déterministe, et la logique de jeu ne lit que des actions.
+
+Entre deux images, la boucle applique aussi les **options du joueur** (la ressource `app::Settings`) chaque fois qu'elles changent : `Backend::apply_display` (plein écran, fenêtré ou sans bordure, taille, VSync), le nombre d'images par seconde au plus (`Backend::wait`), et les touches choisies par le joueur à la place de celles du fichier d'entrées (`rebound`). Elle remplit la liste d'exécution `display_sizes` avec les tailles de l'écran (`Backend::display_sizes`). Quand le jeu attend une touche (`Settings::request_capture`), la première touche ou le premier bouton de souris pressé devient la touche du contrôle et le jeu ne le voit pas ; Échap abandonne. `LoopOptions::apply_display` à `false` laisse la fenêtre telle quelle (`geplay --size` ou `--window`). Le détail : [SETTINGS.md](SETTINGS.md).
 
 ### Sortir de la boucle
 
@@ -70,6 +72,9 @@ Le jeu ne dessine pas : un système (ici `debug_draw.draw`, qui dessine un carr�
 
 Pour le son, une interface `AudioDevice` (`play("nom")`), un périphérique nul par défaut et un enregistreur pour les tests. Avec SDL, les sons sont les `.wav` du dossier `sounds/` du jeu, nommés par leur nom de fichier sans extension. Le même son joué deux fois de suite se met en file ; des sons différents se mélangent.
 
+
+Le son (fichiers `.wav` et `.mp3`, voix, bus, volumes du joueur, module `sound`) : [SOUND.md](SOUND.md).
+
 ## Jouer : `geplay`
 
 ```
@@ -78,10 +83,23 @@ geplay games/move_sprite/game.json --size 1024x768
 geplay games/doodle_jump/game.json --window 360x800
 geplay games/move_sprite/game.json --headless --frames 120 --screenshot image.bmp
 geplay games/doodle_jump/game.json --save mes_scores.txt
+geplay games/lueur/game.json --headless --scenario NOM --frames 150 --shots 40 --screenshot vue.bmp
 ```
-`gelauncher` est le lanceur ([LAUNCHER.md](LAUNCHER.md)). `geplay` est `gerun` avec une fenêtre : mêmes fichiers, tous les modules du dépôt liés. `--window LxH` donne à la fenêtre elle-même cette taille (un jeu qui s'adapte prend sa forme : `--window 360x800` essaie un téléphone). `--headless` n'ouvre ni fenêtre ni son (les pilotes « dummy » de SDL) mais dessine quand même en mémoire, d'où `--screenshot`. C'est ce que la CI utilise pour vérifier le backend sans écran.
+`gelauncher` est le lanceur ([LAUNCHER.md](LAUNCHER.md)). `geplay` est `gerun` avec une fenêtre : mêmes fichiers, tous les modules du dépôt liés. `--window LxH` donne à la fenêtre elle-même cette taille (un jeu qui s'adapte prend sa forme : `--window 360x800` essaie un téléphone). `--headless` n'ouvre ni fenêtre ni son (les pilotes « dummy » de SDL) mais dessine quand même en mémoire, d'où `--screenshot`. C'est ce que la CI utilise pour vérifier le backend sans écran. `--scenario NOM` joue un scénario du jeu (sa scène, ses entrées au tick près, sans ses vérifications : `gerun --test` les fait) pour le voir se dérouler ; avec `--shots N` et `--screenshot vue.bmp`, une capture tous les N ticks (`vue_000040.bmp`…) : de quoi regarder un passage de scène, un mouvement de caméra, sans toucher au clavier. Sans fenêtre, le dessin est lent et une image fait plusieurs ticks.
 
 Ce que le jeu garde d'une partie à l'autre (un meilleur score : `SaveData`, voir [DOODLE_JUMP.md](DOODLE_JUMP.md)) est lu dans un fichier texte au démarrage et réécrit dès qu'il change. Par défaut ce fichier est `save.txt` dans le dossier de données de l'utilisateur, un sous-dossier par jeu (`~/.local/share/ge/NOM/` sous Linux, `~/Library/Application Support/ge/NOM/` sous macOS, `%APPDATA%\ge\NOM\` sous Windows) ; `--save FICHIER` en choisit un autre. Avec `--headless`, rien n'est lu ni écrit sauf si `--save` est donné.
+
+## Mesurer le dessin : `gebench`
+
+```
+gebench                                   tous les pilotes de rendu que SDL connaît
+gebench --drivers default,vulkan          SDL choisit (default), puis Vulkan
+gebench --atlas art/tiles.png --cell 16 --size 1920x1080
+```
+
+`gebench` ouvre une fenêtre par pilote de rendu, sans synchronisation verticale, et double une charge tant qu'une image prend moins de 1/60 s. Il mesure deux charges : des sprites de 32 × 32, et des plans qui couvrent toute la fenêtre (le remplissage des pixels, ce que coûte une parallaxe). Il dessine à travers le `Renderer` du moteur, comme un jeu, et sort un tableau Markdown. Le lancer depuis la racine du dépôt (son atlas par défaut est celui de treasure_run). Mesure de référence : [ADR 0015](adr/0015-rendu-atmospherique.md).
+
+`WindowOptions` permet aussi de demander un pilote (`render_driver` : `direct3d11`, `vulkan`, `gpu`… ; le rendu logiciel reste le secours) et de couper la synchronisation verticale (`vsync`).
 
 ## Compiler le backend
 
@@ -91,7 +109,7 @@ cmake --build --preset platform
 ctest --preset platform
 ```
 
-SDL3 (3.2) est pris sur le système s'il est installé, et compilé depuis les sources sinon (`FetchContent`), donc un poste neuf n'a besoin que d'un compilateur et d'un accès à GitHub. Sur Linux, SDL3 demande les en-têtes de développement d'un système de fenêtres (X11 ou Wayland) ; la liste des paquets Debian/Ubuntu est dans le job `Platform` de `.github/workflows/ci.yml`. Sans l'option, ni SDL ni `geplay` ne sont compilés et tout le reste est identique.
+SDL3 (3.4) est pris sur le système s'il est installé, et compilé depuis les sources sinon (`FetchContent`), donc un poste neuf n'a besoin que d'un compilateur et d'un accès à GitHub. Sur Linux, SDL3 demande les en-têtes de développement d'un système de fenêtres (X11 ou Wayland) ; la liste des paquets Debian/Ubuntu est dans le job `Platform` de `.github/workflows/ci.yml`. Sans l'option, ni SDL ni `geplay` ne sont compilés et tout le reste est identique.
 
 Une seule règle de dépendance, vérifiée en CI par `scripts/check_modules.py` : **aucun fichier hors de `platform/sdl/` n'inclut un en-tête SDL**. Le moteur, les modules et les jeux ne savent pas que SDL existe, et les en-têtes publics du backend n'en exposent aucun type.
 

@@ -63,6 +63,67 @@ struct Settle {
     [[nodiscard]] friend bool operator==(const Settle&, const Settle&) = default;
 };
 
+/// A number played along keys: for keys keys (2 to 6), the number field ("camera2d.Camera.zoom") of the entity that answers to onto (a tag.Tag; none: this entity) is v0 at tick t0, v1 at tick t1 and so on (the ticks are counted from the start and go up), and slides from one to the next, smoothly at both ends of each slide with smooth. It starts on the first tick, or with start when that action is pressed; before its first key it is not written, after its last it stays at the last value (written each tick, unless let_go: then no more, and the number is free to change: a value set as a scene starts) and end_action is pressed once (none: nothing); with loop it starts again from its first key instead, for ever (a spin, a sway, a pulse). With more (a tag.Tag), the Track of the entity that answers to it holds the keys that come after its last one: its own keys keys (counted from the start of this track too, going up), then those of its own more, and so on, so that a track has as many keys as it needs; only the keys of such a Track are read (give it no field of its own). Several Tracks can play several numbers of the same entity at once: a camera that moves, zooms and fades in a cut scene. The module keeps started, elapsed (ticks since the start) and done. With curve, the number goes through the keys along one smooth curve: it does not slow down at each key (smooth does, between every two), only at the first and the last; a camera's long move, a planet that grows and slides, all one motion. With clock (a number field of the entity that answers to onto, "rules.Number.value", counted in ticks), the track is not counted by itself but played at that number, read each tick: what speeds, stops or turns back that number (an area2d.Area, a bubble that keeps it out) does the same to the track; with loop the number is taken round the keys again and again (a pendulum that swings with its own time, a door that follows its gear). start, end_action and let_go are left aside with a clock.
+struct Track {
+    std::uint32_t field = 4294967295U;
+    std::uint32_t onto = 4294967295U;
+    std::uint32_t start = 4294967295U;
+    bool smooth = true;
+    bool curve = false;
+    std::uint32_t keys = 2U;
+    std::uint32_t t0 = 0U;
+    float v0 = 0.0F;
+    std::uint32_t t1 = 0U;
+    float v1 = 0.0F;
+    std::uint32_t t2 = 0U;
+    float v2 = 0.0F;
+    std::uint32_t t3 = 0U;
+    float v3 = 0.0F;
+    std::uint32_t t4 = 0U;
+    float v4 = 0.0F;
+    std::uint32_t t5 = 0U;
+    float v5 = 0.0F;
+    std::uint32_t end_action = 4294967295U;
+    bool loop = false;
+    bool let_go = false;
+    std::uint32_t clock = 4294967295U;
+    bool started = false;
+    std::uint32_t elapsed = 0U;
+    bool done = false;
+    std::uint32_t more = 4294967295U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(field);
+        hasher.add(onto);
+        hasher.add(start);
+        hasher.add(smooth);
+        hasher.add(curve);
+        hasher.add(keys);
+        hasher.add(t0);
+        hasher.add(v0);
+        hasher.add(t1);
+        hasher.add(v1);
+        hasher.add(t2);
+        hasher.add(v2);
+        hasher.add(t3);
+        hasher.add(v3);
+        hasher.add(t4);
+        hasher.add(v4);
+        hasher.add(t5);
+        hasher.add(v5);
+        hasher.add(end_action);
+        hasher.add(loop);
+        hasher.add(let_go);
+        hasher.add(clock);
+        hasher.add(started);
+        hasher.add(elapsed);
+        hasher.add(done);
+        hasher.add(more);
+    }
+
+    [[nodiscard]] friend bool operator==(const Track&, const Track&) = default;
+};
+
 /// Advances every Tween by one tick and writes the number it gives.
 /// Runs in FixedUpdate.
 void run(::ge::ecs::World& world);
@@ -70,6 +131,10 @@ void run(::ge::ecs::World& world);
 /// Moves every Settle's number a share of the way to its goal.
 /// Runs in FixedUpdate.
 void settle(::ge::ecs::World& world);
+
+/// Moves every started Track one tick on and writes its number.
+/// Runs in FixedUpdate.
+void play(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

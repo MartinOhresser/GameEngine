@@ -1,0 +1,20 @@
+// The wind (ARBRES.md A4): the tree of his plane sways with it, its top the way the wind blows,
+// and he walks by it, behind it (Martin, 9 December 2026): it never
+// bars his way.
+{
+  "schema_version": 1,
+  "name": "trees_sway",
+  "scene": "sandbox_trees",
+  "ticks": 320,
+  "long": true,
+  "inputs": [
+    { "tick": 120, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 1, "check": "test_tree.sprite2d.Sprite.bend > 0" },  // the wind takes it at once
+    { "at": 120, "check": "wind.wind2d.Wind.now >= 0.2" },  // steady, gusts only add to it
+    { "at": 120, "check": "test_tree.wind2d.Sway.bend > 2" },  // its top the wind's way
+    { "at": 120, "check": "test_tree.wind2d.Sway.bend < 20" },
+    "hero.transform2d.Position.x > 900",  // he went by it
+  ],
+}

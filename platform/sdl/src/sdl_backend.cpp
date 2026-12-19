@@ -7,10 +7,17 @@
 #include <array>
 #include <cctype>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <dr_mp3.h>
+#include <initializer_list>
 #include <iterator>
 #include <map>
+#include <memory>
+#include <numbers>
 #include <optional>
 #include <stb_image.h>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -93,6 +100,16 @@ public:
                 SDL_DestroyTexture(atlas.texture);
             }
         }
+        for (const auto& [index, image] : images_) {
+            SDL_DestroyTexture(image.texture);
+        }
+        for (SDL_Texture* texture :
+             {glow_, light_map_, world_, mask_, vignette_, edge_glow_, grain_}) {
+            if (texture != nullptr) {
+                SDL_DestroyTexture(texture);
+            }
+        }
+        destroy_effect_targets();
     }
     SdlRenderer(const SdlRenderer&) = delete;
     SdlRenderer& operator=(const SdlRenderer&) = delete;
@@ -105,10 +122,183 @@ public:
         half_height_ = static_cast<float>(view_height) / 2.0F;
     }
 
-    void draw(const app::DrawCommand& command) override {
-        open_frame();
+    /// Commands are kept until the end of the frame: the light map has to be made from every
+    /// light of the frame before the drawings it darkens.
+    void draw(const app::DrawCommand& command) override { pending_.push_back(command); }
+
+    bool load_atlas(int index, const app::AtlasInfo& atlas, std::string& error) override {
+        return load_atlas_now(index, atlas, error);
+    }
+
+    void set_camera(const app::CameraView& camera) override { camera_ = camera; }
+    void set_lighting(const app::Lighting& lighting) override { lighting_ = lighting; }
+    void set_effects(const app::ScreenEffects& effects) override { effects_ = effects; }
+
+    [[nodiscard]] bool makes_images() const noexcept override { return true; }
+
+    bool set_image(int index, int width, int height, const std::vector<std::uint32_t>& pixels,
+                   bool smooth) override {
+        if (width <= 0 || height <= 0 ||
+            pixels.size() < static_cast<std::size_t>(width) * static_cast<std::size_t>(height)) {
+            return false;
+        }
+        Atlas& slot = images_[index];
+        if (slot.texture == nullptr || slot.width != width || slot.height != height) {
+            if (slot.texture != nullptr) {
+                SDL_DestroyTexture(slot.texture);
+            }
+            // 0xRRGGBBAA as a 32-bit number is SDL's RGBA8888, whatever the byte order.
+            slot.texture = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA8888,
+                                             SDL_TEXTUREACCESS_STATIC, width, height);
+            if (slot.texture == nullptr) {
+                images_.erase(index);
+                return false;
+            }
+            SDL_SetTextureBlendMode(slot.texture, SDL_BLENDMODE_BLEND);
+            slot.width = width;
+            slot.height = height;
+            slot.cell_width = width;
+            slot.cell_height = height;
+        }
+        SDL_SetTextureScaleMode(slot.texture,
+                                smooth ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
+        return SDL_UpdateTexture(slot.texture, nullptr, pixels.data(), width * 4);
+    }
+
+    bool update_image(int index, int x, int y, int width, int height,
+                      const std::vector<std::uint32_t>& pixels) override {
+        const auto made = images_.find(index);
+        if (made == images_.end() || made->second.texture == nullptr || x < 0 || y < 0 ||
+            width <= 0 || height <= 0 || x + width > made->second.width ||
+            y + height > made->second.height ||
+            pixels.size() < static_cast<std::size_t>(width) * static_cast<std::size_t>(height)) {
+            return false;
+        }
+        const SDL_Rect rect{x, y, width, height};
+        return SDL_UpdateTexture(made->second.texture, &rect, pixels.data(), width * 4);
+    }
+
+    void drop_image(int index) override {
+        if (const auto made = images_.find(index); made != images_.end()) {
+            SDL_DestroyTexture(made->second.texture);
+            images_.erase(made);
+        }
+    }
+
+    void end_frame() override {
+        open_frame(); // a frame with nothing in it is still a frame: the screen is cleared
+        if (effects_.any() && make_effect_targets()) {
+            // The world goes to a picture of its own, the effects lay it on the screen, then the
+            // interface is drawn over them.
+            base_ = scene_;
+            SDL_SetRenderTarget(renderer_, scene_);
+            SDL_SetRenderDrawColor(renderer_, 18, 20, 32, 255);
+            SDL_RenderClear(renderer_);
+            compose(Part::World);
+            base_ = nullptr;
+            SDL_SetRenderTarget(renderer_, nullptr);
+            apply_effects();
+            compose(Part::Screen);
+        } else {
+            compose(Part::All);
+        }
+        if (capture_) {
+            capture_frame();
+        }
+        SDL_RenderPresent(renderer_);
+        open_ = false;
+        camera_.reset();
+        lighting_ = {};
+        effects_ = {};
+        pending_.clear();
+        ++presented_;
+    }
+
+    [[nodiscard]] const Frame& last_frame() const noexcept { return frame_; }
+    [[nodiscard]] std::uint64_t presented() const noexcept { return presented_; }
+
+private:
+    /// Which drawings a pass of `compose` draws: all of them, or the world and the interface
+    /// apart (with screen effects between them).
+    enum class Part : std::uint8_t { All, World, Screen };
+
+    /// Draws the frame's commands in their order. With lighting, the light drawings make the
+    /// light map first; then each run of lit drawings is drawn darkened by it, between the unlit
+    /// ones.
+    void compose(Part part) {
+        const bool lighting = part != Part::Screen && lighting_.on && make_targets();
+        if (lighting) {
+            draw_light_map();
+        }
+        const auto lit = [lighting](const app::DrawCommand& command) {
+            return lighting && command.lit && !command.screen;
+        };
+        std::size_t index = 0;
+        while (index < pending_.size()) {
+            const app::DrawCommand& command = pending_[index];
+            // Drawn in the other part, or a light: in the light map, or nowhere without lighting.
+            const bool after = command.screen || command.over_effects;
+            if ((part == Part::World && after) || (part == Part::Screen && !after) ||
+                command.light) {
+                ++index;
+            } else if (!lit(command)) {
+                draw_now(command);
+                ++index;
+            } else {
+                std::size_t end = index;
+                while (end < pending_.size() && (pending_[end].light || lit(pending_[end]))) {
+                    ++end;
+                }
+                draw_lit(index, end);
+                index = end;
+            }
+        }
+    }
+
+    /// The lit drawings from `first` to `last` (light drawings among them are skipped), each
+    /// drawn twice on opaque pictures: their colours over black, darkened by the light map, and
+    /// how much they cover what is behind them (white where they are not, black where they are
+    /// opaque). On the screen, what is there is multiplied by the second and the first is added.
+    /// That is the same as drawing them darkened over it, without asking the renderer to keep
+    /// transparency in a picture it draws into (SDL's software renderer does not always).
+    void draw_lit(std::size_t first, std::size_t last) {
+        SDL_SetRenderTarget(renderer_, world_);
+        SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
+        SDL_RenderClear(renderer_);
+        for (std::size_t index = first; index < last; ++index) {
+            if (!pending_[index].light) {
+                draw_now(pending_[index]);
+            }
+        }
+        SDL_RenderTexture(renderer_, light_map_, nullptr, nullptr);
+
+        SDL_SetRenderTarget(renderer_, mask_);
+        SDL_SetRenderDrawColor(renderer_, 255, 255, 255, 255);
+        SDL_RenderClear(renderer_);
+        for (std::size_t index = first; index < last; ++index) {
+            const app::DrawCommand& command = pending_[index];
+            if (command.light || command.blend == app::Blend::Add) {
+                continue; // added light hides nothing behind it
+            }
+            if (command.blend == app::Blend::Multiply) {
+                draw_now(command); // it darkens what is behind it as much as the rest
+                continue;
+            }
+            app::DrawCommand shadow = command;
+            shadow.color &= 0xFFU; // black, as opaque as the drawing
+            draw_now(shadow);
+        }
+
+        SDL_SetRenderTarget(renderer_, base_);
+        SDL_RenderTexture(renderer_, mask_, nullptr, nullptr);
+        SDL_RenderTexture(renderer_, world_, nullptr, nullptr);
+    }
+
+    void draw_now(const app::DrawCommand& command) {
         if (command.atlas >= 0) {
             draw_sprite(command);
+        } else if (command.what == "glow") {
+            draw_glow(command);
         } else if (command.what == "rect") {
             draw_rect(command);
         } else if (command.what == "circle") {
@@ -120,7 +310,7 @@ public:
         }
     }
 
-    bool load_atlas(int index, const app::AtlasInfo& atlas, std::string& error) override {
+    bool load_atlas_now(int index, const app::AtlasInfo& atlas, std::string& error) {
         const std::optional<std::string> bytes = read_file(atlas.image);
         if (!bytes.has_value()) {
             error = "cannot read the image \"" + atlas.image + "\"";
@@ -148,7 +338,9 @@ public:
             error = "cannot use \"" + atlas.image + "\": " + sdl_error();
             return false;
         }
-        SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST); // pixel art stays sharp
+        // Pixel art stays sharp; painted pictures are smoothed.
+        SDL_SetTextureScaleMode(texture,
+                                atlas.smooth ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
         if (static_cast<std::size_t>(index) >= atlases_.size()) {
             atlases_.resize(static_cast<std::size_t>(index) + 1U);
         }
@@ -156,28 +348,13 @@ public:
         if (slot.texture != nullptr) {
             SDL_DestroyTexture(slot.texture);
         }
-        slot = Atlas{texture, width, height, atlas.cell_width, atlas.cell_height};
+        slot = Atlas{texture, width, height, atlas.cell_width, atlas.cell_height, atlas.smooth};
         return true;
     }
 
-    void set_camera(const app::CameraView& camera) override { camera_ = camera; }
-
-    void end_frame() override {
-        open_frame(); // a frame with nothing in it is still a frame: the screen is cleared
-        if (capture_) {
-            capture_frame();
-        }
-        SDL_RenderPresent(renderer_);
-        open_ = false;
-        camera_.reset();
-        ++presented_;
-    }
-
-    [[nodiscard]] const Frame& last_frame() const noexcept { return frame_; }
-    [[nodiscard]] std::uint64_t presented() const noexcept { return presented_; }
-
-private:
     static constexpr float default_size = 16.0F;
+    /// Side of the picture of a glow, in pixels: smoothed when drawn bigger.
+    static constexpr int glow_size = 256;
 
     struct Atlas {
         SDL_Texture* texture = nullptr;
@@ -185,6 +362,7 @@ private:
         int height = 0;
         int cell_width = 0;
         int cell_height = 0;
+        bool smooth = false; ///< smoothed when drawn bigger or smaller
     };
 
     /// The world point seen through the camera, as pixels of the screen.
@@ -196,12 +374,69 @@ private:
             screen_y = world_y;
             return;
         }
-        screen_x = (world_x - camera_->x) * camera_->zoom + half_width_;
-        screen_y = (world_y - camera_->y) * camera_->zoom + half_height_;
+        // A far plane (parallax below 1) follows the camera only partly.
+        float dx = world_x - camera_->x * command.parallax_x;
+        float dy = world_y - camera_->y * command.parallax_y;
+        if (turned_with_view(command)) {
+            app::CameraView::turn(dx, dy, -camera_->angle);
+        }
+        dx *= zoom(command);
+        dy *= zoom(command);
+        screen_x = dx + half_width_;
+        screen_y = dy + half_height_;
+    }
+
+    /// Whether a drawing turns with a turned view: everything does (a backdrop too: give it room
+    /// to cover the screen turned) but an endless band, whose copies are laid along the screen.
+    [[nodiscard]] static bool turned_with_view(const app::DrawCommand& command) {
+        return !command.repeat_x;
+    }
+
+    /// How much the screen turns a drawing of the world: back by the camera's angle.
+    [[nodiscard]] float view_turn(const app::DrawCommand& command) const {
+        return camera_ && !command.screen && turned_with_view(command) ? -camera_->angle : 0.0F;
+    }
+
+    /// A filled rectangle of the screen, w by h around (x, y), turned by degrees.
+    void fill_turned(float x, float y, float w, float h, float degrees, const app::DrawCommand& c) {
+        float ax = w / 2.0F;
+        float ay = 0.0F;
+        float bx = 0.0F;
+        float by = h / 2.0F;
+        app::CameraView::turn(ax, ay, degrees);
+        app::CameraView::turn(bx, by, degrees);
+        const std::uint32_t colour = c.color;
+        const SDL_FColor color{static_cast<float>((colour >> 24U) & 0xFFU) / 255.0F,
+                               static_cast<float>((colour >> 16U) & 0xFFU) / 255.0F,
+                               static_cast<float>((colour >> 8U) & 0xFFU) / 255.0F,
+                               static_cast<float>(colour & 0xFFU) / 255.0F};
+        const std::array<SDL_Vertex, 4> corners{
+            {{{x - ax - bx, y - ay - by}, color, {0.0F, 0.0F}},
+             {{x + ax - bx, y + ay - by}, color, {0.0F, 0.0F}},
+             {{x + ax + bx, y + ay + by}, color, {0.0F, 0.0F}},
+             {{x - ax + bx, y - ay + by}, color, {0.0F, 0.0F}}}};
+        const std::array<int, 6> order{0, 1, 2, 0, 2, 3};
+        SDL_RenderGeometry(renderer_, nullptr, corners.data(), static_cast<int>(corners.size()),
+                           order.data(), static_cast<int>(order.size()));
+    }
+
+    static SDL_BlendMode blend_mode(app::Blend blend) {
+        switch (blend) {
+        case app::Blend::Add:
+            return SDL_BLENDMODE_ADD;
+        case app::Blend::Multiply:
+            return SDL_BLENDMODE_MUL;
+        case app::Blend::Alpha:
+            break;
+        }
+        return SDL_BLENDMODE_BLEND;
     }
 
     [[nodiscard]] float zoom(const app::DrawCommand& command) const {
-        return camera_ && !command.screen ? camera_->zoom : 1.0F;
+        if (!camera_ || command.screen) {
+            return 1.0F;
+        }
+        return command.zoom > 0.0F ? command.zoom : camera_->zoom;
     }
 
     void set_color(const app::DrawCommand& command) {
@@ -218,6 +453,10 @@ private:
         float x = 0.0F;
         float y = 0.0F;
         to_screen(command, x, y);
+        if (const float turn = view_turn(command); turn != 0.0F) {
+            fill_turned(x, y, size, size, turn, command);
+            return;
+        }
         const SDL_FRect rect{x - size / 2.0F, y - size / 2.0F, size, size};
         SDL_RenderFillRect(renderer_, &rect);
     }
@@ -230,6 +469,10 @@ private:
         float x = 0.0F;
         float y = 0.0F;
         to_screen(command, x, y);
+        if (const float turn = view_turn(command); turn != 0.0F) {
+            draw_turned_rect(command, x, y, width, height, turn);
+            return;
+        }
         const float left = x - width / 2.0F;
         const float top = y - height / 2.0F;
         if (command.thickness <= 0.0F) {
@@ -245,6 +488,30 @@ private:
              {left, top + edge, edge, height - 2.0F * edge},
              {left + width - edge, top + edge, edge, height - 2.0F * edge}}};
         SDL_RenderFillRects(renderer_, bars.data(), static_cast<int>(bars.size()));
+    }
+
+    /// A rectangle in a turned view: filled, or four bars along its edges.
+    void draw_turned_rect(const app::DrawCommand& command, float x, float y, float width,
+                          float height, float turn) {
+        if (command.thickness <= 0.0F) {
+            fill_turned(x, y, width, height, turn, command);
+            return;
+        }
+        const float edge = std::min(std::max(command.thickness * zoom(command), 1.0F),
+                                    std::min(width, height) / 2.0F);
+        // The middles of the four bars, from the middle of the rectangle, turned with it.
+        const std::array<std::array<float, 4>, 4> bars{{
+            {0.0F, -(height - edge) / 2.0F, width, edge},
+            {0.0F, (height - edge) / 2.0F, width, edge},
+            {-(width - edge) / 2.0F, 0.0F, edge, height - 2.0F * edge},
+            {(width - edge) / 2.0F, 0.0F, edge, height - 2.0F * edge},
+        }};
+        for (const auto& bar : bars) {
+            float dx = bar[0];
+            float dy = bar[1];
+            app::CameraView::turn(dx, dy, turn);
+            fill_turned(x + dx, y + dy, bar[2], bar[3], turn, command);
+        }
     }
 
     /// A disc or a ring, drawn one pixel row at a time.
@@ -312,21 +579,37 @@ private:
                            order.data(), static_cast<int>(order.size()));
     }
 
-    void draw_sprite(const app::DrawCommand& command) {
-        const auto index = static_cast<std::size_t>(command.atlas);
-        if (index >= atlases_.size() || atlases_[index].texture == nullptr) {
-            return; // an atlas that failed to load draws nothing
+    /// The atlas of a sprite: one of the game's, or a picture made while it runs; null for none.
+    [[nodiscard]] const Atlas* atlas_at(int number) const {
+        if (number >= app::Renderer::first_made_image) {
+            const auto made = images_.find(number);
+            return made == images_.end() ? nullptr : &made->second;
         }
-        const Atlas& atlas = atlases_[index];
+        const auto index = static_cast<std::size_t>(number);
+        if (number < 0 || index >= atlases_.size() || atlases_[index].texture == nullptr) {
+            return nullptr; // an atlas that failed to load draws nothing
+        }
+        return &atlases_[index];
+    }
+
+    void draw_sprite(const app::DrawCommand& command) {
+        const Atlas* found = atlas_at(command.atlas);
+        if (found == nullptr) {
+            return;
+        }
+        const Atlas& atlas = *found;
         const int columns = std::max(1, atlas.width / std::max(1, atlas.cell_width));
         const int rows = std::max(1, atlas.height / std::max(1, atlas.cell_height));
         const int frame = static_cast<int>(command.frame) % (columns * rows);
         const int column = frame % columns;
         const int row = frame / columns;
-        const SDL_FRect source{static_cast<float>(column * atlas.cell_width),
-                               static_cast<float>(row * atlas.cell_height),
-                               static_cast<float>(atlas.cell_width),
-                               static_cast<float>(atlas.cell_height)};
+        // A smoothed picture is sampled between pixels: half a pixel in from the edges of its
+        // cell, so that the edge of the cell next to it (opaque, say) never shows as a line.
+        const float inset = atlas.smooth && columns * rows > 1 ? 0.5F : 0.0F;
+        const SDL_FRect source{static_cast<float>(column * atlas.cell_width) + inset,
+                               static_cast<float>(row * atlas.cell_height) + inset,
+                               static_cast<float>(atlas.cell_width) - (2.0F * inset),
+                               static_cast<float>(atlas.cell_height) - (2.0F * inset)};
         const float width =
             (command.width > 0.0F ? command.width : static_cast<float>(atlas.cell_width)) *
             zoom(command) * command.scale;
@@ -336,14 +619,561 @@ private:
         float x = 0.0F;
         float y = 0.0F;
         to_screen(command, x, y);
-        const SDL_FRect target{x - width / 2.0F, y - height / 2.0F, width, height};
+        SDL_FRect target{x - width / 2.0F, y - height / 2.0F, width, height};
         const std::uint32_t c = command.color;
         SDL_SetTextureColorMod(atlas.texture, static_cast<std::uint8_t>((c >> 24U) & 0xFFU),
                                static_cast<std::uint8_t>((c >> 16U) & 0xFFU),
                                static_cast<std::uint8_t>((c >> 8U) & 0xFFU));
         SDL_SetTextureAlphaMod(atlas.texture, static_cast<std::uint8_t>(c & 0xFFU));
-        SDL_RenderTextureRotated(renderer_, atlas.texture, &source, &target, 0.0, nullptr,
-                                 command.flip_x ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+        SDL_SetTextureBlendMode(atlas.texture, blend_mode(command.blend));
+        const SDL_FlipMode flip = command.flip_x ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+        const auto angle = static_cast<double>(command.angle + view_turn(command));
+        if (command.bend != 0.0F && !command.repeat_x) {
+            draw_bent(atlas, source, target, static_cast<float>(angle), command.flip_x,
+                      command.bend * zoom(command) * command.scale, c);
+            return;
+        }
+        if (!command.repeat_x || width < 1.0F) {
+            draw_cut(atlas.texture, source, target, angle, flip);
+            return;
+        }
+        // An endless band: copies side by side from the left edge of the view to its right edge.
+        const float view_width = half_width_ * 2.0F;
+        float left = std::fmod(target.x, width);
+        if (left > 0.0F) {
+            left -= width;
+        }
+        for (target.x = left; target.x < view_width; target.x += width) {
+            draw_cut(atlas.texture, source, target, angle, flip);
+        }
+    }
+
+    /// A sprite bent sideways (DrawCommand::bend, already in pixels): its bottom edge stays, its
+    /// top edge moves `bend` to the side, the shift growing with the square of the height; drawn
+    /// as strips, then turned around its centre.
+    void draw_bent(const Atlas& atlas, const SDL_FRect& source, const SDL_FRect& target,
+                   float angle, bool flip, float bend, std::uint32_t colour) {
+        constexpr int strips = 12;
+        const auto texture_width = static_cast<float>(std::max(1, atlas.width));
+        const auto texture_height = static_cast<float>(std::max(1, atlas.height));
+        const float middle_x = target.x + (target.w / 2.0F);
+        const float middle_y = target.y + (target.h / 2.0F);
+        const float radians = angle * std::numbers::pi_v<float> / 180.0F;
+        const float cos = std::cos(radians);
+        const float sin = std::sin(radians);
+        const SDL_FColor tint{static_cast<float>((colour >> 24U) & 0xFFU) / 255.0F,
+                              static_cast<float>((colour >> 16U) & 0xFFU) / 255.0F,
+                              static_cast<float>((colour >> 8U) & 0xFFU) / 255.0F,
+                              static_cast<float>(colour & 0xFFU) / 255.0F};
+        float left_u = source.x / texture_width;
+        float right_u = (source.x + source.w) / texture_width;
+        if (flip) {
+            std::swap(left_u, right_u);
+        }
+        std::vector<SDL_Vertex> vertices;
+        std::vector<int> order;
+        vertices.reserve(static_cast<std::size_t>(strips + 1) * 2U);
+        order.reserve(static_cast<std::size_t>(strips) * 6U);
+        for (int k = 0; k <= strips; k += 1) {
+            const float down = static_cast<float>(k) / static_cast<float>(strips);
+            const float up = 1.0F - down;
+            const float shift = bend * up * up;
+            const float y = target.y + (target.h * down) - middle_y;
+            const float v = (source.y + (source.h * down)) / texture_height;
+            for (int side = 0; side < 2; side += 1) {
+                const float x = target.x + shift + (side == 0 ? 0.0F : target.w) - middle_x;
+                vertices.push_back(
+                    SDL_Vertex{{middle_x + (x * cos) - (y * sin), middle_y + (x * sin) + (y * cos)},
+                               tint,
+                               {side == 0 ? left_u : right_u, v}});
+            }
+            if (k > 0) {
+                const int a = (k - 1) * 2;
+                order.insert(order.end(), {a, a + 1, a + 2, a + 1, a + 3, a + 2});
+            }
+        }
+        // (The tint is in the corners: the texture's own is left white.)
+        SDL_SetTextureColorMod(atlas.texture, 255, 255, 255);
+        SDL_SetTextureAlphaMod(atlas.texture, 255);
+        SDL_RenderGeometry(renderer_, atlas.texture, vertices.data(),
+                           static_cast<int>(vertices.size()), order.data(),
+                           static_cast<int>(order.size()));
+    }
+
+    /// Draws part of a texture, first cut to the view when it is not turned: renderers without
+    /// a graphics card scale the whole target, so a sprite much bigger than the view (a backdrop)
+    /// would otherwise take gigabytes and minutes.
+    void draw_cut(SDL_Texture* texture, SDL_FRect source, SDL_FRect target, double angle,
+                  SDL_FlipMode flip) {
+        const float view_width = half_width_ * 2.0F;
+        const float view_height = half_height_ * 2.0F;
+        const float right = target.x + target.w;
+        const float bottom = target.y + target.h;
+        const bool beyond =
+            target.x < 0.0F || target.y < 0.0F || right > view_width || bottom > view_height;
+        if (angle == 0.0 && beyond && target.w > 0.0F && target.h > 0.0F) {
+            const float left = std::max(target.x, 0.0F);
+            const float top = std::max(target.y, 0.0F);
+            const float kept_right = std::min(right, view_width);
+            const float kept_bottom = std::min(bottom, view_height);
+            if (kept_right <= left || kept_bottom <= top) {
+                return;
+            }
+            const float per_x = source.w / target.w;
+            const float per_y = source.h / target.h;
+            float cut_left = left - target.x;
+            float cut_right = right - kept_right;
+            if (flip == SDL_FLIP_HORIZONTAL) {
+                std::swap(cut_left, cut_right);
+            }
+            source.x += cut_left * per_x;
+            source.w -= (cut_left + cut_right) * per_x;
+            source.y += (top - target.y) * per_y;
+            source.h -= (top - target.y + bottom - kept_bottom) * per_y;
+            target = SDL_FRect{left, top, kept_right - left, kept_bottom - top};
+        }
+        SDL_RenderTextureRotated(renderer_, texture, &source, &target, angle, nullptr, flip);
+    }
+
+    /// A soft disc, from the glow picture made on first use.
+    void draw_glow(const app::DrawCommand& command) {
+        if (glow_ == nullptr) {
+            glow_ = make_glow();
+            if (glow_ == nullptr) {
+                return;
+            }
+        }
+        const float radius = command.size * zoom(command) * command.scale;
+        if (radius <= 0.0F) {
+            return;
+        }
+        float x = 0.0F;
+        float y = 0.0F;
+        to_screen(command, x, y);
+        const std::uint32_t c = command.color;
+        SDL_SetTextureColorMod(glow_, static_cast<std::uint8_t>((c >> 24U) & 0xFFU),
+                               static_cast<std::uint8_t>((c >> 16U) & 0xFFU),
+                               static_cast<std::uint8_t>((c >> 8U) & 0xFFU));
+        SDL_SetTextureAlphaMod(glow_, static_cast<std::uint8_t>(c & 0xFFU));
+        SDL_SetTextureBlendMode(glow_, blend_mode(command.blend));
+        const SDL_FRect target{x - radius, y - radius, radius * 2.0F, radius * 2.0F};
+        SDL_RenderTexture(renderer_, glow_, nullptr, &target);
+    }
+
+    /// White, opaque in the middle and fading smoothly to nothing at the edge of the disc.
+    SDL_Texture* make_glow() {
+        SDL_Surface* surface = SDL_CreateSurface(glow_size, glow_size, SDL_PIXELFORMAT_RGBA32);
+        if (surface == nullptr) {
+            return nullptr;
+        }
+        auto* bytes = static_cast<std::uint8_t*>(surface->pixels);
+        const float half = static_cast<float>(glow_size) / 2.0F;
+        for (int y = 0; y < glow_size; ++y) {
+            std::uint8_t* row = bytes + static_cast<std::ptrdiff_t>(y) * surface->pitch;
+            for (int x = 0; x < glow_size; ++x) {
+                const float dx = (static_cast<float>(x) + 0.5F - half) / half;
+                const float dy = (static_cast<float>(y) + 0.5F - half) / half;
+                const float fade = std::max(1.0F - (dx * dx + dy * dy), 0.0F);
+                std::uint8_t* pixel = row + static_cast<std::ptrdiff_t>(x) * 4;
+                pixel[0] = 255U;
+                pixel[1] = 255U;
+                pixel[2] = 255U;
+                pixel[3] = static_cast<std::uint8_t>(std::lround(fade * fade * 255.0F));
+            }
+        }
+        SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer_, surface);
+        SDL_DestroySurface(surface);
+        if (texture != nullptr) {
+            SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_LINEAR);
+        }
+        return texture;
+    }
+
+    /// The light map, the world picture and its mask, the size of the view. False if they
+    /// cannot be made (a renderer without render targets): the frame is then drawn without
+    /// lighting.
+    bool make_targets() {
+        const int width = static_cast<int>(std::lround(half_width_ * 2.0F));
+        const int height = static_cast<int>(std::lround(half_height_ * 2.0F));
+        if (light_map_ != nullptr && world_ != nullptr && mask_ != nullptr &&
+            width == target_width_ && height == target_height_) {
+            return true;
+        }
+        for (SDL_Texture** texture : {&light_map_, &world_, &mask_}) {
+            if (*texture != nullptr) {
+                SDL_DestroyTexture(*texture);
+            }
+            // The light map is soft: half the size is enough, and a quarter of the pixels to fill.
+            const int divide = texture == &light_map_ ? light_map_divide : 1;
+            *texture =
+                SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET,
+                                  std::max(width / divide, 1), std::max(height / divide, 1));
+        }
+        if (light_map_ == nullptr || world_ == nullptr || mask_ == nullptr) {
+            return false;
+        }
+        SDL_SetTextureScaleMode(light_map_, SDL_SCALEMODE_LINEAR);
+        SDL_SetTextureBlendMode(light_map_, SDL_BLENDMODE_MOD);
+        SDL_SetTextureBlendMode(mask_, SDL_BLENDMODE_MOD);
+        SDL_SetTextureBlendMode(world_, SDL_BLENDMODE_ADD);
+        target_width_ = width;
+        target_height_ = height;
+        return true;
+    }
+
+    /// The ambient colour everywhere, then every light added on top.
+    void draw_light_map() {
+        SDL_SetRenderTarget(renderer_, light_map_);
+        const std::uint32_t c = lighting_.ambient;
+        SDL_SetRenderDrawColor(renderer_, static_cast<std::uint8_t>((c >> 24U) & 0xFFU),
+                               static_cast<std::uint8_t>((c >> 16U) & 0xFFU),
+                               static_cast<std::uint8_t>((c >> 8U) & 0xFFU), 255U);
+        SDL_RenderClear(renderer_);
+        constexpr float shrink = 1.0F / static_cast<float>(light_map_divide);
+        SDL_SetRenderScale(renderer_, shrink, shrink);
+        for (const app::DrawCommand& command : pending_) {
+            if (command.light) {
+                app::DrawCommand light = command;
+                light.blend = app::Blend::Add;
+                draw_now(light);
+            }
+        }
+        SDL_SetRenderScale(renderer_, 1.0F, 1.0F);
+        SDL_SetRenderTarget(renderer_, base_);
+    }
+
+    /// The pictures the screen effects need, the size of the view (the blur ones smaller). False
+    /// if they cannot be made: the frame is then drawn without effects.
+    bool make_effect_targets() {
+        const int width = static_cast<int>(std::lround(half_width_ * 2.0F));
+        const int height = static_cast<int>(std::lround(half_height_ * 2.0F));
+        if (scene_ != nullptr && width == effect_width_ && height == effect_height_) {
+            return true;
+        }
+        destroy_effect_targets();
+        const auto make = [this](int w, int h) {
+            SDL_Texture* texture =
+                SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET,
+                                  std::max(w, 1), std::max(h, 1));
+            if (texture != nullptr) {
+                SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_LINEAR);
+                SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_NONE);
+            }
+            return texture;
+        };
+        scene_ = make(width, height);
+        quarter_ = make(width / 4, height / 4);
+        blur_ = make(width / 16, height / 16);
+        bright_ = make(width / 16, height / 16);
+        bloom_ = make(width / 4, height / 4);
+        bloom_spare_ = make(width / 4, height / 4);
+        if (scene_ == nullptr || quarter_ == nullptr || blur_ == nullptr || bright_ == nullptr ||
+            bloom_ == nullptr || bloom_spare_ == nullptr) {
+            destroy_effect_targets();
+            return false;
+        }
+        effect_width_ = width;
+        effect_height_ = height;
+        return true;
+    }
+
+    void destroy_effect_targets() {
+        for (SDL_Texture** texture :
+             {&scene_, &quarter_, &blur_, &bright_, &bloom_, &bloom_spare_}) {
+            if (*texture != nullptr) {
+                SDL_DestroyTexture(*texture);
+                *texture = nullptr;
+            }
+        }
+        effect_width_ = 0;
+        effect_height_ = 0;
+    }
+
+    /// Lays the picture of the world on the screen, with the effects of the frame. Each uses only
+    /// the plain blend modes, so it works with every renderer, software included.
+    void apply_effects() {
+        SDL_RenderTexture(renderer_, scene_, nullptr, nullptr);
+        if (effects_.blur > 0.0F) {
+            apply_blur(std::min(effects_.blur, 1.0F));
+        }
+        if (effects_.bloom > 0.0F || effects_.rays > 0.0F) {
+            make_bright();
+        }
+        if (effects_.bloom > 0.0F) {
+            add_bright(std::min(effects_.bloom, 1.0F));
+        }
+        if (effects_.rays > 0.0F) {
+            apply_rays(std::min(effects_.rays, 1.0F));
+        }
+        apply_grade();
+        if (effects_.vignette > 0.0F) {
+            apply_vignette();
+        }
+        if (effects_.edge_glow > 0.0F) {
+            apply_edges(edge_glow_, edge_glow_made_for_, effects_.edge_glow,
+                        effects_.edge_glow_size, effects_.edge_glow_color);
+        }
+        if (effects_.grain > 0.0F) {
+            apply_grain();
+        }
+        if (effects_.letterbox > 0.0F) {
+            const float view_width = half_width_ * 2.0F;
+            const float bar = std::min(effects_.letterbox, 1.0F) * half_height_;
+            SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_NONE);
+            SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
+            const std::array<SDL_FRect, 2> bars{
+                {{0.0F, 0.0F, view_width, bar},
+                 {0.0F, (half_height_ * 2.0F) - bar, view_width, bar}}};
+            SDL_RenderFillRects(renderer_, bars.data(), static_cast<int>(bars.size()));
+            SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_BLEND);
+        }
+    }
+
+    /// `bright_` becomes the picture shrunk twice, its bright parts kept by multiplying it by
+    /// itself (a dark grey cubed is nearly black, white stays white), spread out.
+    void make_bright() {
+        SDL_SetRenderTarget(renderer_, quarter_);
+        SDL_RenderTexture(renderer_, scene_, nullptr, nullptr);
+        SDL_SetRenderTarget(renderer_, blur_);
+        SDL_RenderTexture(renderer_, quarter_, nullptr, nullptr);
+        SDL_SetRenderTarget(renderer_, bright_);
+        SDL_RenderTexture(renderer_, blur_, nullptr, nullptr);
+        SDL_SetTextureBlendMode(blur_, SDL_BLENDMODE_MOD);
+        SDL_RenderTexture(renderer_, blur_, nullptr, nullptr);
+        SDL_RenderTexture(renderer_, blur_, nullptr, nullptr);
+        SDL_SetTextureBlendMode(blur_, SDL_BLENDMODE_NONE);
+        spread(bright_, blur_);
+        spread(blur_, bright_);
+        SDL_SetRenderTarget(renderer_, nullptr);
+    }
+
+    /// The picture softened: shrunk to a quarter and enlarged again, smoothly, over the screen
+    /// (up to a strength of 0.5), then shrunk to a sixteenth, spread, and enlarged (up to 1).
+    void apply_blur(float strength) {
+        SDL_SetRenderTarget(renderer_, quarter_);
+        SDL_RenderTexture(renderer_, scene_, nullptr, nullptr);
+        SDL_SetRenderTarget(renderer_, blur_);
+        SDL_RenderTexture(renderer_, quarter_, nullptr, nullptr);
+        spread(blur_, bright_);
+        spread(bright_, blur_);
+        SDL_SetRenderTarget(renderer_, nullptr);
+        const auto lay = [this](SDL_Texture* texture, float alpha) {
+            if (alpha <= 0.0F) {
+                return;
+            }
+            SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
+            SDL_SetTextureAlphaMod(
+                texture, static_cast<std::uint8_t>(std::lround(std::min(alpha, 1.0F) * 255.0F)));
+            SDL_RenderTexture(renderer_, texture, nullptr, nullptr);
+            SDL_SetTextureAlphaMod(texture, 255U);
+            SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_NONE);
+        };
+        lay(quarter_, strength * 2.0F);
+        lay(blur_, (strength * 2.0F) - 1.0F);
+    }
+
+    /// The bright parts enlarged and added over the screen: a soft glow around what is bright.
+    /// Enlarged in two steps, softened between them: a sixteenth of the view laid straight on the
+    /// screen shows its pixels, as blocks and creases in the glows.
+    void add_bright(float strength) {
+        SDL_SetRenderTarget(renderer_, bloom_);
+        SDL_RenderTexture(renderer_, bright_, nullptr, nullptr);
+        spread(bloom_, bloom_spare_);
+        spread(bloom_spare_, bloom_);
+        SDL_SetRenderTarget(renderer_, nullptr);
+        SDL_SetTextureBlendMode(bloom_, SDL_BLENDMODE_ADD);
+        SDL_SetTextureAlphaMod(bloom_, static_cast<std::uint8_t>(std::lround(strength * 255.0F)));
+        SDL_RenderTexture(renderer_, bloom_, nullptr, nullptr);
+        SDL_SetTextureBlendMode(bloom_, SDL_BLENDMODE_NONE);
+        SDL_SetTextureAlphaMod(bloom_, 255U);
+    }
+
+    /// Shafts of light: the bright parts added again and again, each copy bigger around the rays'
+    /// point and fainter, so that light streams away from it.
+    void apply_rays(float strength) {
+        // Drawn on the quarter-sized picture (it is soft anyway), then laid once on the screen:
+        // a sixteenth of the pixels to fill for each copy.
+        constexpr int copies = 14;
+        float width = 0.0F;
+        float height = 0.0F;
+        SDL_GetTextureSize(quarter_, &width, &height);
+        const float cx = effects_.rays_x * width;
+        const float cy = effects_.rays_y * height;
+        SDL_SetRenderTarget(renderer_, quarter_);
+        SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
+        SDL_RenderClear(renderer_);
+        SDL_SetTextureBlendMode(bright_, SDL_BLENDMODE_ADD);
+        for (int copy = 1; copy <= copies; copy += 1) {
+            const float share = static_cast<float>(copy) / static_cast<float>(copies);
+            const float grow = 1.0F + (effects_.rays_length * share);
+            const float fade = (1.0F - share) * strength * 2.4F / static_cast<float>(copies);
+            SDL_SetTextureAlphaMod(
+                bright_, static_cast<std::uint8_t>(std::lround(std::min(fade, 1.0F) * 255.0F)));
+            const SDL_FRect grown{cx - (cx * grow), cy - (cy * grow), width * grow, height * grow};
+            SDL_RenderTexture(renderer_, bright_, nullptr, &grown);
+        }
+        SDL_SetTextureBlendMode(bright_, SDL_BLENDMODE_NONE);
+        SDL_SetTextureAlphaMod(bright_, 255U);
+        SDL_SetRenderTarget(renderer_, nullptr);
+        SDL_SetTextureBlendMode(quarter_, SDL_BLENDMODE_ADD);
+        SDL_RenderTexture(renderer_, quarter_, nullptr, nullptr);
+        SDL_SetTextureBlendMode(quarter_, SDL_BLENDMODE_NONE);
+    }
+
+    /// `target` becomes `source` blurred: the average of five copies, one in place and four
+    /// moved by two pixels in each direction (each copy is laid over the average of the
+    /// previous ones with its share of the weight).
+    void spread(SDL_Texture* source, SDL_Texture* target) {
+        constexpr float step = 2.0F;
+        float width = 0.0F;
+        float height = 0.0F;
+        SDL_GetTextureSize(source, &width, &height);
+        SDL_SetRenderTarget(renderer_, target);
+        SDL_RenderTexture(renderer_, source, nullptr, nullptr);
+        SDL_SetTextureBlendMode(source, SDL_BLENDMODE_BLEND);
+        const std::array<std::array<float, 2>, 4> moves{
+            {{-step, 0.0F}, {step, 0.0F}, {0.0F, -step}, {0.0F, step}}};
+        float copies = 1.0F;
+        for (const std::array<float, 2>& move : moves) {
+            copies += 1.0F;
+            SDL_SetTextureAlphaMod(source, static_cast<std::uint8_t>(std::lround(255.0F / copies)));
+            const SDL_FRect moved{move[0], move[1], width, height};
+            SDL_RenderTexture(renderer_, source, nullptr, &moved);
+        }
+        SDL_SetTextureAlphaMod(source, 255U);
+        SDL_SetTextureBlendMode(source, SDL_BLENDMODE_NONE);
+    }
+
+    /// The tint multiplies the whole picture, the lift is added to it.
+    void apply_grade() {
+        const std::uint32_t tint = effects_.tint;
+        const std::uint32_t lift = effects_.lift;
+        if ((tint | 0xFFU) != 0xFFFFFFFFU) {
+            SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_MOD);
+            SDL_SetRenderDrawColor(renderer_, static_cast<std::uint8_t>((tint >> 24U) & 0xFFU),
+                                   static_cast<std::uint8_t>((tint >> 16U) & 0xFFU),
+                                   static_cast<std::uint8_t>((tint >> 8U) & 0xFFU), 255U);
+            SDL_RenderFillRect(renderer_, nullptr);
+        }
+        if ((lift & 0xFFFFFF00U) != 0U) {
+            SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_ADD);
+            SDL_SetRenderDrawColor(renderer_, static_cast<std::uint8_t>((lift >> 24U) & 0xFFU),
+                                   static_cast<std::uint8_t>((lift >> 16U) & 0xFFU),
+                                   static_cast<std::uint8_t>((lift >> 8U) & 0xFFU), 255U);
+            SDL_RenderFillRect(renderer_, nullptr);
+        }
+        SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_BLEND);
+    }
+
+    /// Black, more opaque towards the corners, over the whole screen.
+    /// Lays a vignette over the picture: the edges take `color`, `strength` (0 to 1) of it, from
+    /// `size` of the way out. `texture` and `made_for` cache its picture.
+    void apply_edges(SDL_Texture*& texture, float& made_for, float strength, float size,
+                     std::uint32_t color) {
+        if (texture == nullptr || made_for != size) {
+            if (texture != nullptr) {
+                SDL_DestroyTexture(texture);
+            }
+            texture = make_vignette(size);
+            made_for = size;
+        }
+        if (texture == nullptr) {
+            return;
+        }
+        SDL_SetTextureColorMod(texture, static_cast<std::uint8_t>((color >> 24U) & 0xFFU),
+                               static_cast<std::uint8_t>((color >> 16U) & 0xFFU),
+                               static_cast<std::uint8_t>((color >> 8U) & 0xFFU));
+        SDL_SetTextureAlphaMod(
+            texture, static_cast<std::uint8_t>(std::lround(std::min(strength, 1.0F) * 255.0F)));
+        SDL_RenderTexture(renderer_, texture, nullptr, nullptr);
+    }
+
+    void apply_vignette() {
+        apply_edges(vignette_, vignette_made_for_, effects_.vignette, effects_.vignette_size,
+                    effects_.vignette_color);
+    }
+
+    SDL_Texture* make_vignette(float size) {
+        constexpr int side = 256;
+        SDL_Surface* surface = SDL_CreateSurface(side, side, SDL_PIXELFORMAT_RGBA32);
+        if (surface == nullptr) {
+            return nullptr;
+        }
+        auto* bytes = static_cast<std::uint8_t*>(surface->pixels);
+        const float start = std::clamp(size, -4.0F, 0.99F);
+        for (int y = 0; y < side; ++y) {
+            std::uint8_t* row = bytes + static_cast<std::ptrdiff_t>(y) * surface->pitch;
+            for (int x = 0; x < side; ++x) {
+                // Distance from the middle, 1 at a corner.
+                const float dx =
+                    ((static_cast<float>(x) + 0.5F) / static_cast<float>(side) - 0.5F) * 2.0F;
+                const float dy =
+                    ((static_cast<float>(y) + 0.5F) / static_cast<float>(side) - 0.5F) * 2.0F;
+                const float distance = std::sqrt((dx * dx + dy * dy) / 2.0F);
+                const float t = std::clamp((distance - start) / (1.0F - start), 0.0F, 1.0F);
+                std::uint8_t* pixel = row + static_cast<std::ptrdiff_t>(x) * 4;
+                pixel[0] = 255U; // white: the colour comes from the colour mod
+                pixel[1] = 255U;
+                pixel[2] = 255U;
+                pixel[3] =
+                    static_cast<std::uint8_t>(std::lround(t * t * (3.0F - 2.0F * t) * 255.0F));
+            }
+        }
+        SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer_, surface);
+        SDL_DestroySurface(surface);
+        if (texture != nullptr) {
+            SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_LINEAR);
+            SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
+        }
+        return texture;
+    }
+
+    /// A picture of random greys laid over the screen, moved to another place every frame.
+    void apply_grain() {
+        constexpr int side = 256;
+        if (grain_ == nullptr) {
+            SDL_Surface* surface = SDL_CreateSurface(side, side, SDL_PIXELFORMAT_RGBA32);
+            if (surface == nullptr) {
+                return;
+            }
+            auto* bytes = static_cast<std::uint8_t*>(surface->pixels);
+            std::uint32_t state = 0x9E3779B9U;
+            for (int y = 0; y < side; ++y) {
+                std::uint8_t* row = bytes + static_cast<std::ptrdiff_t>(y) * surface->pitch;
+                for (int x = 0; x < side; ++x) {
+                    state ^= state << 13U;
+                    state ^= state >> 17U;
+                    state ^= state << 5U;
+                    const auto grey = static_cast<std::uint8_t>(state >> 24U);
+                    std::uint8_t* pixel = row + static_cast<std::ptrdiff_t>(x) * 4;
+                    pixel[0] = grey;
+                    pixel[1] = grey;
+                    pixel[2] = grey;
+                    pixel[3] = 255U;
+                }
+            }
+            grain_ = SDL_CreateTextureFromSurface(renderer_, surface);
+            SDL_DestroySurface(surface);
+            if (grain_ == nullptr) {
+                return;
+            }
+            SDL_SetTextureScaleMode(grain_, SDL_SCALEMODE_NEAREST);
+            SDL_SetTextureBlendMode(grain_, SDL_BLENDMODE_BLEND);
+        }
+        SDL_SetTextureAlphaMod(
+            grain_, static_cast<std::uint8_t>(std::lround(std::min(effects_.grain, 1.0F) * 64.0F)));
+        // A new place each frame, the same on every run.
+        const auto shift_x = static_cast<int>((presented_ * 97U) % side);
+        const auto shift_y = static_cast<int>((presented_ * 61U) % side);
+        const auto view_width = static_cast<int>(std::lround(half_width_ * 2.0F));
+        const auto view_height = static_cast<int>(std::lround(half_height_ * 2.0F));
+        for (int y = -shift_y; y < view_height; y += side) {
+            for (int x = -shift_x; x < view_width; x += side) {
+                const SDL_FRect target{static_cast<float>(x), static_cast<float>(y),
+                                       static_cast<float>(side), static_cast<float>(side)};
+                SDL_RenderTexture(renderer_, grain_, nullptr, &target);
+            }
+        }
     }
 
     void open_frame() {
@@ -389,15 +1219,120 @@ private:
     bool capture_;
     bool open_ = false;
     std::vector<Atlas> atlases_;
+    std::map<int, Atlas> images_; ///< The pictures made while the game runs (set_image).
     std::optional<app::CameraView> camera_;
+    app::Lighting lighting_;
+    std::vector<app::DrawCommand> pending_;
+    SDL_Texture* glow_ = nullptr;
+    SDL_Texture* light_map_ = nullptr;
+    /// The light map is this many times smaller than the view on each side.
+    static constexpr int light_map_divide = 2;
+    SDL_Texture* world_ = nullptr;
+    SDL_Texture* mask_ = nullptr;
+    app::ScreenEffects effects_;
+    /// Where the world is drawn: the screen, or the picture the effects start from.
+    SDL_Texture* base_ = nullptr;
+    SDL_Texture* scene_ = nullptr;
+    SDL_Texture* quarter_ = nullptr;
+    SDL_Texture* blur_ = nullptr;
+    SDL_Texture* bright_ = nullptr;
+    /// The glow of the bright parts, enlarged from `bright_` to a quarter of the view and softened
+    /// there, before it goes on the screen.
+    SDL_Texture* bloom_ = nullptr;
+    SDL_Texture* bloom_spare_ = nullptr;
+    SDL_Texture* vignette_ = nullptr;
+    SDL_Texture* edge_glow_ = nullptr;
+    SDL_Texture* grain_ = nullptr;
+    float vignette_made_for_ = -1.0F;
+    float edge_glow_made_for_ = -1.0F;
+    int effect_width_ = 0;
+    int effect_height_ = 0;
+    int target_width_ = 0;
+    int target_height_ = 0;
     float half_width_;
     float half_height_;
     std::uint64_t presented_ = 0;
     Frame frame_;
 };
 
-/// Plays the .wav files it was given. Each sound has its own stream, so
-/// different sounds mix; the same sound played twice queues.
+/// A sound of the game's bank, ready to play: decoded, or, for a long one (music), kept as it
+/// was in its file and decoded while it plays.
+struct Clip {
+    SDL_AudioSpec spec{};
+    std::vector<std::uint8_t> pcm;     ///< the whole sound, in `spec` (empty when streamed)
+    std::vector<std::uint8_t> encoded; ///< the MP3 file of a long sound
+};
+
+/// An MP3 file bigger than this (about 30 s at the usual rates) is decoded while it plays,
+/// not all at once: three minutes of music would take some 30 MB once decoded.
+constexpr std::size_t stream_above = std::size_t{1024U} * 1024U;
+
+/// Reads a whole file through SDL (paths in UTF-8 on every system).
+std::vector<std::uint8_t> read_file(const std::string& path) {
+    std::size_t size = 0;
+    void* data = SDL_LoadFile(path.c_str(), &size);
+    if (data == nullptr) {
+        return {};
+    }
+    const auto* bytes = static_cast<const std::uint8_t*>(data);
+    std::vector<std::uint8_t> file(
+        bytes, bytes + size); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    SDL_free(data);
+    return file;
+}
+
+/// A .wav or .mp3 file, ready to play; null (with `error`) when it cannot be read.
+std::shared_ptr<const Clip> load_clip(const std::string& path, std::string& error) {
+    auto clip = std::make_shared<Clip>();
+    const bool mp3 =
+        path.size() >= 4 && SDL_strcasecmp(path.c_str() + path.size() - 4, ".mp3") == 0;
+    if (!mp3) {
+        std::uint8_t* data = nullptr;
+        std::uint32_t length = 0;
+        if (!SDL_LoadWAV(path.c_str(), &clip->spec, &data, &length)) {
+            error = "cannot load \"" + path + "\": " + sdl_error();
+            return nullptr;
+        }
+        clip->pcm.assign(data,
+                         data + length); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+        SDL_free(data);
+        return clip;
+    }
+    std::vector<std::uint8_t> file = read_file(path);
+    drmp3 decoder{};
+    if (file.empty() || drmp3_init_memory(&decoder, file.data(), file.size(), nullptr) == 0) {
+        error = "cannot read the MP3 file \"" + path + "\"";
+        return nullptr;
+    }
+    clip->spec.format = SDL_AUDIO_F32;
+    clip->spec.channels = static_cast<int>(decoder.channels);
+    clip->spec.freq = static_cast<int>(decoder.sampleRate);
+    if (file.size() > stream_above) {
+        drmp3_uninit(&decoder);
+        clip->encoded = std::move(file);
+        return clip;
+    }
+    std::vector<float> samples;
+    std::vector<float> chunk(std::size_t{4096U} * decoder.channels);
+    while (true) {
+        const drmp3_uint64 frames = drmp3_read_pcm_frames_f32(&decoder, 4096, chunk.data());
+        if (frames == 0) {
+            break;
+        }
+        samples.insert(samples.end(), chunk.begin(),
+                       chunk.begin() + static_cast<std::ptrdiff_t>(frames * decoder.channels));
+    }
+    drmp3_uninit(&decoder);
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+    const auto* bytes = reinterpret_cast<const std::uint8_t*>(samples.data());
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    clip->pcm.assign(bytes, bytes + (samples.size() * sizeof(float)));
+    return clip;
+}
+
+/// Plays the .wav and .mp3 files it was given, as many at once as asked (each sound being
+/// played is its own SDL audio stream, bound to one device that mixes them). A long sound is
+/// decoded while it plays, a little ahead, by `pump`, which the backend calls every frame.
 class SdlAudio final : public app::AudioDevice {
 public:
     explicit SdlAudio(std::shared_ptr<Session> session) : session_(std::move(session)) {}
@@ -406,52 +1341,219 @@ public:
     SdlAudio(SdlAudio&&) = delete;
     SdlAudio& operator=(SdlAudio&&) = delete;
     ~SdlAudio() override {
-        for (auto& [name, sound] : sounds_) {
-            SDL_DestroyAudioStream(sound.stream);
-            SDL_free(sound.data);
+        for (Playing& voice : voices_) {
+            release(voice);
+        }
+        if (device_ != 0) {
+            SDL_CloseAudioDevice(device_);
         }
     }
 
     bool load(const std::string& name, const std::string& path, std::string& error) {
-        Sound sound;
-        if (!SDL_LoadWAV(path.c_str(), &sound.spec, &sound.data, &sound.length)) {
-            error = "cannot load \"" + path + "\": " + sdl_error();
+        std::shared_ptr<const Clip> clip = load_clip(path, error);
+        if (clip == nullptr) {
             return false;
         }
-        sound.stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &sound.spec,
-                                                 nullptr, nullptr);
-        if (sound.stream == nullptr) {
-            error = "cannot open the sound device: " + sdl_error();
-            SDL_free(sound.data);
-            return false;
-        }
-        SDL_ResumeAudioStreamDevice(sound.stream);
-        if (const auto old = sounds_.find(name); old != sounds_.end()) {
-            SDL_DestroyAudioStream(old->second.stream);
-            SDL_free(old->second.data);
-            sounds_.erase(old);
-        }
-        sounds_.emplace(name, sound);
+        clips_[name] = std::move(clip);
+        // (The device is opened as the game loads its sounds: opened at its first sound, it took
+        // most of a second, the game standing still.)
+        open_device();
         return true;
     }
 
-    void play(std::string_view sound) override {
-        const auto found = sounds_.find(sound);
-        if (found != sounds_.end()) {
-            SDL_PutAudioStreamData(found->second.stream, found->second.data,
-                                   static_cast<int>(found->second.length));
+    app::Voice start(const app::SoundStart& sound) override {
+        const auto found = clips_.find(sound.sound);
+        if (found == clips_.end() || !open_device()) {
+            return 0;
+        }
+        make_room();
+        const Clip& clip = *found->second;
+        SDL_AudioStream* stream = SDL_CreateAudioStream(&clip.spec, &clip.spec);
+        if (stream == nullptr || !SDL_BindAudioStream(device_, stream)) {
+            SDL_DestroyAudioStream(stream);
+            return 0;
+        }
+        Playing voice;
+        voice.id = next_id_;
+        next_id_ = next_id_ == 0xFFFFFFFFU ? 1U : next_id_ + 1U;
+        voice.clip = found->second;
+        voice.stream = stream;
+        voice.loop = sound.loop;
+        voice.bus = sound.bus;
+        voice.volume = sound.volume;
+        SDL_SetAudioStreamFrequencyRatio(stream, std::clamp(sound.pitch, 0.01F, 100.0F));
+        if (!clip.encoded.empty()) {
+            voice.decoder = std::make_unique<drmp3>();
+            if (drmp3_init_memory(voice.decoder.get(), clip.encoded.data(), clip.encoded.size(),
+                                  nullptr) == 0) {
+                voice.decoder.reset();
+                SDL_DestroyAudioStream(stream);
+                return 0;
+            }
+        }
+        voices_.push_back(std::move(voice));
+        apply_gain(voices_.back());
+        feed(voices_.back());
+        return voices_.back().id;
+    }
+
+    void set_volume(app::Voice voice, float volume) override {
+        if (Playing* found = find(voice); found != nullptr && found->volume != volume) {
+            found->volume = volume;
+            apply_gain(*found);
         }
     }
 
+    void stop(app::Voice voice) override {
+        const auto found = std::find_if(voices_.begin(), voices_.end(),
+                                        [voice](const Playing& p) { return p.id == voice; });
+        if (found != voices_.end()) {
+            release(*found);
+            voices_.erase(found);
+        }
+    }
+
+    void set_mix(float master, float music, float effects) override {
+        master_ = std::max(master, 0.0F);
+        music_ = std::max(music, 0.0F);
+        effects_ = std::max(effects, 0.0F);
+        for (const Playing& voice : voices_) {
+            apply_gain(voice);
+        }
+    }
+
+    /// Keeps every sound fed a little ahead, starts the loops again, and lets go of the sounds
+    /// that ended.
+    void pump() {
+        for (Playing& voice : voices_) {
+            feed(voice);
+        }
+        const auto ended = std::remove_if(voices_.begin(), voices_.end(), [](Playing& voice) {
+            const bool done = voice.flushed && SDL_GetAudioStreamQueued(voice.stream) == 0 &&
+                              SDL_GetAudioStreamAvailable(voice.stream) == 0;
+            if (done) {
+                release(voice);
+            }
+            return done;
+        });
+        voices_.erase(ended, voices_.end());
+    }
+
 private:
-    struct Sound {
-        SDL_AudioSpec spec{};
-        std::uint8_t* data = nullptr;
-        std::uint32_t length = 0;
+    struct Playing {
+        app::Voice id = 0;
+        std::shared_ptr<const Clip> clip;
         SDL_AudioStream* stream = nullptr;
+        bool loop = false;
+        app::AudioBus bus = app::AudioBus::Effects;
+        float volume = 1.0F;
+        std::unique_ptr<drmp3> decoder; ///< for a long sound
+        bool flushed = false;           ///< all of it was given: it ends once heard
     };
+
+    /// Most sounds heard at once: beyond, the oldest one that does not loop makes room.
+    static constexpr std::size_t most_voices = 64;
+    /// How far ahead a sound is given to SDL, in seconds.
+    static constexpr float ahead = 0.75F;
+
+    static void release(Playing& voice) {
+        SDL_DestroyAudioStream(voice.stream); // unbinds it from the device
+        voice.stream = nullptr;
+        if (voice.decoder != nullptr) {
+            drmp3_uninit(voice.decoder.get());
+            voice.decoder.reset();
+        }
+    }
+
+    bool open_device() {
+        if (device_ == 0) {
+            device_ = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
+        }
+        return device_ != 0;
+    }
+
+    void make_room() {
+        if (voices_.size() < most_voices) {
+            return;
+        }
+        const auto oldest = std::find_if(voices_.begin(), voices_.end(),
+                                         [](const Playing& voice) { return !voice.loop; });
+        if (oldest != voices_.end()) {
+            release(*oldest);
+            voices_.erase(oldest);
+        }
+    }
+
+    Playing* find(app::Voice voice) {
+        const auto found = std::find_if(voices_.begin(), voices_.end(),
+                                        [voice](const Playing& p) { return p.id == voice; });
+        return found == voices_.end() ? nullptr : &*found;
+    }
+
+    void apply_gain(const Playing& voice) const {
+        const float bus = voice.bus == app::AudioBus::Music ? music_ : effects_;
+        SDL_SetAudioStreamGain(voice.stream, std::max(voice.volume, 0.0F) * bus * master_);
+    }
+
+    /// Gives SDL what comes next of the sound, so that it has some seconds ahead.
+    static void feed(Playing& voice) {
+        if (voice.flushed) {
+            return;
+        }
+        const Clip& clip = *voice.clip;
+        const int frame_bytes =
+            static_cast<int>((static_cast<unsigned>(clip.spec.format) & 0xFFU) / 8U) *
+            clip.spec.channels; // SDL_AUDIO_FRAMESIZE, without its sign conversions
+        const auto wanted =
+            static_cast<int>(ahead * static_cast<float>(clip.spec.freq)) * frame_bytes;
+        if (voice.decoder == nullptr) {
+            // A decoded sound: all of it at once; a loop, again each time it runs low.
+            if (clip.pcm.empty()) {
+                voice.flushed = true;
+                return;
+            }
+            const int whole = static_cast<int>(clip.pcm.size());
+            while (SDL_GetAudioStreamQueued(voice.stream) < std::min(wanted, whole) + 1) {
+                const bool put = SDL_PutAudioStreamData(voice.stream, clip.pcm.data(), whole);
+                if (!voice.loop || !put) {
+                    SDL_FlushAudioStream(voice.stream);
+                    voice.flushed = true;
+                    return;
+                }
+            }
+            return;
+        }
+        std::vector<float> chunk(4096U * static_cast<std::size_t>(clip.spec.channels));
+        bool rewound = false;
+        while (SDL_GetAudioStreamQueued(voice.stream) < wanted) {
+            const drmp3_uint64 frames =
+                drmp3_read_pcm_frames_f32(voice.decoder.get(), 4096, chunk.data());
+            if (frames > 0) {
+                rewound = false;
+                if (!SDL_PutAudioStreamData(voice.stream, chunk.data(),
+                                            static_cast<int>(frames) * frame_bytes)) {
+                    return; // SDL refuses more for now: the next frame tries again
+                }
+                continue;
+            }
+            // The end of the file: round again, or let it end.
+            if (!voice.loop || rewound || drmp3_seek_to_pcm_frame(voice.decoder.get(), 0) == 0) {
+                SDL_FlushAudioStream(voice.stream);
+                voice.flushed = true;
+                return;
+            }
+            rewound = true;
+        }
+    }
+
     std::shared_ptr<Session> session_; // declared first: destroyed after the sounds
-    std::map<std::string, Sound, std::less<>> sounds_;
+    SDL_AudioDeviceID device_ = 0;
+    std::map<std::string, std::shared_ptr<const Clip>, std::less<>> clips_;
+    std::vector<Playing> voices_;
+    app::Voice next_id_ = 1;
+    float master_ = 1.0F;
+    float music_ = 1.0F;
+    float effects_ = 1.0F;
 };
 
 /// The suffix of the sources of finger `slot`: "" for the first ("touch:x"), "2" for the second.
@@ -596,6 +1698,8 @@ std::unique_ptr<SdlBackend> SdlBackend::create(const WindowOptions& options, std
     };
     if (options.software) {
         SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
+    } else if (!options.render_driver.empty()) {
+        SDL_SetHint(SDL_HINT_RENDER_DRIVER, options.render_driver.c_str());
     }
     // A computer without a usable graphics card still runs the game: draw with the processor.
     bool opened = open_window();
@@ -608,7 +1712,8 @@ std::unique_ptr<SdlBackend> SdlBackend::create(const WindowOptions& options, std
         return nullptr;
     }
     if (!options.headless) {
-        SDL_SetRenderVSync(impl->session->renderer, 1);
+        // Said both ways: some drivers ("gpu") wait for the screen unless told not to.
+        SDL_SetRenderVSync(impl->session->renderer, options.vsync ? 1 : 0);
     }
     SDL_SetRenderLogicalPresentation(impl->session->renderer, options.width, options.height,
                                      SDL_LOGICAL_PRESENTATION_LETTERBOX);
@@ -654,6 +1759,7 @@ void SdlBackend::follow_window() {
 
 bool SdlBackend::poll(std::vector<RawEvent>& events) {
     follow_window();
+    impl_->audio->pump();
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         switch (event.type) {
@@ -756,6 +1862,109 @@ bool SdlBackend::load_sound(const std::string& name, const std::string& path, st
     return impl_->audio->load(name, path, error);
 }
 
+#if !defined(__ANDROID__) && !defined(SDL_PLATFORM_IOS) && !defined(__EMSCRIPTEN__)
+namespace {
+
+/// A window of `width` x `height` made small enough to fit in the part of the screen that
+/// windows may use (without the task bar), with room for its border, keeping its shape.
+std::pair<int, int> fitted_window(SDL_DisplayID screen, int width, int height) {
+    SDL_Rect usable{};
+    if (!SDL_GetDisplayUsableBounds(screen, &usable) || usable.w <= 0 || usable.h <= 0) {
+        return {width, height};
+    }
+    constexpr float room = 0.92F; // the border and the title bar of the window
+    const float scale =
+        std::min({1.0F, room * static_cast<float>(usable.w) / static_cast<float>(width),
+                  room * static_cast<float>(usable.h) / static_cast<float>(height)});
+    return {std::max(1, static_cast<int>(static_cast<float>(width) * scale)),
+            std::max(1, static_cast<int>(static_cast<float>(height) * scale))};
+}
+
+} // namespace
+#endif
+
+bool SdlBackend::apply_display(const DisplaySettings& display) {
+    if (impl_->headless) {
+        return false;
+    }
+    SDL_SetRenderVSync(impl_->session->renderer, display.vsync ? 1 : 0);
+#if defined(__ANDROID__) || defined(SDL_PLATFORM_IOS) || defined(__EMSCRIPTEN__)
+    // A phone, or a page of a browser: the game fills what it is given, always.
+    return true;
+#else
+    SDL_Window* window = impl_->session->window;
+    const SDL_DisplayID screen = SDL_GetDisplayForWindow(window);
+    const SDL_DisplayMode* desktop = SDL_GetDesktopDisplayMode(screen);
+    const int screen_width = desktop != nullptr ? desktop->w : impl_->design_width;
+    const int screen_height = desktop != nullptr ? desktop->h : impl_->design_height;
+    const bool sized = display.width > 0 && display.height > 0;
+    switch (display.mode) {
+    case DisplayMode::Fullscreen: {
+        SDL_DisplayMode chosen{};
+        const bool found = SDL_GetClosestFullscreenDisplayMode(
+            screen, sized ? display.width : screen_width, sized ? display.height : screen_height,
+            0.0F, true, &chosen);
+        SDL_SetWindowFullscreenMode(window, found ? &chosen : nullptr);
+        SDL_SetWindowFullscreen(window, true);
+        break;
+    }
+    case DisplayMode::Borderless:
+        SDL_SetWindowFullscreenMode(window, nullptr); // the screen keeps its own size
+        SDL_SetWindowFullscreen(window, true);
+        break;
+    case DisplayMode::Windowed: {
+        SDL_SetWindowFullscreen(window, false);
+        SDL_SetWindowBordered(window, true);
+        const auto [width, height] =
+            fitted_window(screen, sized ? display.width : impl_->design_width,
+                          sized ? display.height : impl_->design_height);
+        SDL_SetWindowSize(window, width, height);
+        SDL_SetWindowPosition(window, static_cast<int>(SDL_WINDOWPOS_CENTERED_DISPLAY(screen)),
+                              static_cast<int>(SDL_WINDOWPOS_CENTERED_DISPLAY(screen)));
+        break;
+    }
+    }
+    SDL_SyncWindow(window);
+    return true;
+#endif
+}
+
+std::vector<std::pair<int, int>> SdlBackend::display_sizes() const {
+    std::vector<std::pair<int, int>> sizes;
+    if (impl_->headless) {
+        return sizes;
+    }
+    int count = 0;
+    SDL_DisplayMode** modes =
+        SDL_GetFullscreenDisplayModes(SDL_GetDisplayForWindow(impl_->session->window), &count);
+    if (modes == nullptr) {
+        return sizes;
+    }
+    constexpr int smallest_width = 640; // below, a game made for a computer is unreadable
+    for (int i = 0; i < count; ++i) {
+        const SDL_DisplayMode* mode =
+            modes[i]; // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+        const std::pair<int, int> size{mode->w, mode->h};
+        if (mode->w >= smallest_width &&
+            std::find(sizes.begin(), sizes.end(), size) == sizes.end()) {
+            sizes.push_back(size);
+        }
+    }
+    // SDL gives the list as one block, to free as such.
+    // NOLINTNEXTLINE(bugprone-multi-level-implicit-pointer-conversion)
+    SDL_free(static_cast<void*>(modes));
+    std::stable_sort(sizes.begin(), sizes.end(), [](const auto& a, const auto& b) {
+        return a.first * a.second > b.first * b.second;
+    });
+    return sizes;
+}
+
+void SdlBackend::wait(std::chrono::nanoseconds duration) {
+    if (duration.count() > 0) {
+        SDL_DelayPrecise(static_cast<Uint64>(duration.count()));
+    }
+}
+
 bool SdlBackend::inject_key(std::string_view key_name, bool down) {
     const std::string name(key_name);
     const SDL_Keycode key = SDL_GetKeyFromName(name.c_str());
@@ -822,6 +2031,11 @@ void SdlBackend::inject_quit() {
 
 const Frame& SdlBackend::last_frame() const noexcept {
     return impl_->renderer->last_frame();
+}
+
+std::string SdlBackend::render_driver() const {
+    const char* name = SDL_GetRendererName(impl_->session->renderer);
+    return name == nullptr ? std::string() : std::string(name);
 }
 
 bool SdlBackend::save_frame_bmp(const std::string& path, std::string& error) const {

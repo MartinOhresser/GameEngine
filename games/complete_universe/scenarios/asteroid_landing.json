@@ -1,0 +1,47 @@
+// The first asteroid (phase 3, D37, D40): in space, he flies up and right to the asteroid, whose
+// well pulls him onto it: his feet toward its middle, the camera turned with him. He walks a good
+// part of the way round, on its ground all along; a full jump takes him away from it, and he and
+// the camera turn upright again.
+{
+  "schema_version": 1,
+  "name": "asteroid_landing",
+  "scene": "space",
+  "ticks": 1700,
+  "long": true,
+  "inputs": [
+    // To the asteroid, then along its ground, then away from it.
+    { "tick": 10, "action": "move_x", "value": 1 },
+    { "tick": 10, "action": "move_y", "value": -0.45 },
+    { "tick": 20, "action": "harvest", "value": 1 },  // he harvests as he flies
+    { "tick": 50, "action": "harvest", "value": 0 },
+    { "tick": 620, "action": "move_x", "value": 0 },
+    { "tick": 620, "action": "move_y", "value": 0 },
+    { "tick": 800, "action": "move_x", "value": 1 },
+    { "tick": 1040, "action": "move_x", "value": 0 },
+    { "tick": 1100, "action": "jump", "value": 1 },
+    { "tick": 1200, "action": "jump", "value": 0 },
+  ],
+  "expect": [
+    { "at": 40, "check": "harvest_bubble.loadout.Ability.uses == 1" },
+    { "at": 40, "check": "kit.loadout.Kit.unlocked == 3" },  // the Black and the White, flying
+    { "at": 300, "check": "hero.gravity2d.Gravity.pulled == false" },
+    { "at": 700, "check": "hero.gravity2d.Gravity.pulled == true" },
+    { "at": 790, "check": "hero.collision2d.Blocked.below == true" },
+    { "at": 790, "check": "hero.collision2d.Body.local == true" },
+    { "at": 790, "check": "hero.action_control.Controlled.local == true" },
+    { "at": 790, "check": "hero.transform2d.Rotation.angle < -40" },  // his feet toward it
+    { "at": 790, "check": "camera.camera2d.Camera.angle < -40" },
+    { "at": 1040, "check": "hero.collision2d.Blocked.below == true" },
+    { "at": 1040, "check": "hero.transform2d.Rotation.angle > 90" },  // a good part of the way
+    // The jump's black hole over his head, whichever way he stands: here outward, right and down
+    // (he is at 2492, -857, turned 116 degrees).
+    { "at": 1150, "check": "jump_hole.transform2d.Position.x > 2540" },
+    { "at": 1150, "check": "jump_hole.transform2d.Position.y > -840" },
+    { "at": 1400, "check": "hero.gravity2d.Gravity.pulled == false" },
+    { "at": 1400, "check": "hero.collision2d.Body.local == false" },
+    { "at": 1400, "check": "hero.jump.Jumper.jumps == 1" },
+    "hero.transform2d.Rotation.angle == 0",
+    "camera.camera2d.Camera.angle < 1",
+    "camera.camera2d.Camera.angle > -1",
+  ],
+}

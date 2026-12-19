@@ -179,6 +179,29 @@ TEST_CASE("scenes: touching a door and a timer also change the scene") {
     CHECK(alive(app, "score"));
 }
 
+TEST_CASE("scenes: a fresh change keeps nothing, not even what is persistent") {
+    const auto loaded = load_changed("g/scenes/credits.json", R"("after_ticks": 5)",
+                                     R"("after_ticks": 5, "fresh": true)");
+    REQUIRE(loaded.ok());
+    ge::app::App app;
+    REQUIRE(ge::game::setup_game(app, loaded.game, linked).ok());
+    auto* names = app.world().resource<ge::app::EntityNames>();
+    const ge::ecs::Entity first_score = names->find("score");
+    app.world().get<transform2d::Position>(first_score)->x = 42.0F;
+    app.world().resource<ge::app::LiveInput>()->set("start", 1.0F);
+    app.run_frames(1);
+    app.world().resource<ge::app::LiveInput>()->set("start", 0.0F);
+    app.run_frames(16);
+    REQUIRE(scene_of(app) == 2U);
+    CHECK(alive(app, "score")); // an ordinary change kept it
+    app.run_frames(6);
+    REQUIRE(scene_of(app) == 0U);
+    CHECK(!app.world().is_alive(first_score)); // the fresh one let it go...
+    REQUIRE(alive(app, "score"));              // ...and the menu made its own
+    CHECK(app.world().get<transform2d::Position>(names->find("score"))->x == 7.0F);
+    CHECK(!app.world().resource<ge::app::SceneRequest>()->fresh);
+}
+
 TEST_CASE("scenes: a scenario follows the game from scene to scene") {
     Files files = sample();
     std::string& manifest = files["g/game.json"];
@@ -231,4 +254,25 @@ TEST_CASE("scenes: without a loader a request is ignored, and a bad index change
     ge::game::change_scene(running, loaded.game, 42U);
     CHECK(scene_of(running) == 0U);
     CHECK(alive(running, "menu_prop"));
+}
+
+TEST_CASE("scenes: with a delay, the change waits that long after the trigger, counting") {
+    const auto loaded = load_changed("g/scenes/menu.json", R"("action": "start")",
+                                     R"("action": "start", "delay": 3)");
+    REQUIRE(loaded.ok());
+    ge::app::App app;
+    REQUIRE(ge::game::setup_game(app, loaded.game, linked).ok());
+    app.world().resource<ge::app::LiveInput>()->set("start", 1.0F);
+    app.run_frames(1);
+    CHECK(scene_of(app) == 0U); // leaving...
+    const auto* names = app.world().resource<ge::app::EntityNames>();
+    const auto* go = app.world().get<scene_switch::GoToScene>(names->find("start_button"));
+    REQUIRE(go != nullptr);
+    CHECK(go->leaving);
+    CHECK(go->waited == 0U);
+    app.run_frames(2);
+    CHECK(scene_of(app) == 0U);
+    CHECK(go->waited == 2U);
+    app.run_frames(1);
+    CHECK(scene_of(app) == 1U); // three ticks after
 }

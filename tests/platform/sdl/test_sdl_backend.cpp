@@ -9,7 +9,7 @@
 
 #include <cmath>
 #include <cstdint>
-#include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <optional>
@@ -306,6 +306,53 @@ TEST_CASE("sdl: sounds load from .wav files and play without a sound card") {
     fs::remove(path, ignored);
 }
 
+TEST_CASE("sdl: an mp3 sound plays, loops, changes volume and stops; several at once") {
+    auto backend = open();
+    REQUIRE(backend != nullptr);
+    std::string error;
+    const std::string tick = std::string(GE_SOURCE_DIR) + "/tests/platform/sdl/data/tick.mp3";
+    REQUIRE(backend->load_sound("tick", tick, error));
+    auto audio = backend->audio();
+    const ge::app::Voice once = audio->start({"tick"});
+    const ge::app::Voice again = audio->start({"tick", 0.5F, 1.5F});
+    const ge::app::Voice looped =
+        audio->start({"tick", 1.0F, 1.0F, true, ge::app::AudioBus::Music});
+    CHECK(once != 0);
+    CHECK(again != 0);
+    CHECK(looped != 0);
+    CHECK(once != again);
+    CHECK(audio->start({"unknown"}) == 0);
+    audio->set_mix(0.5F, 0.2F, 1.0F);
+    audio->set_volume(looped, 0.3F);
+    std::vector<ge::platform::RawEvent> events;
+    for (int frame = 0; frame < 20; ++frame) {
+        CHECK(backend->poll(events)); // feeds the loop again and again
+    }
+    audio->stop(looped);
+    audio->stop(looped); // already stopped: nothing
+    audio->set_volume(looped, 1.0F);
+    CHECK(!backend->load_sound("broken", temp_file("missing.mp3").string(), error));
+    CHECK(error.find("MP3") != std::string::npos);
+}
+
+TEST_CASE("sdl: a long music is decoded while it plays") {
+    auto backend = open();
+    REQUIRE(backend != nullptr);
+    std::string error;
+    const std::string music =
+        std::string(GE_SOURCE_DIR) + "/games/complete_universe/sounds/music_fill.mp3";
+    REQUIRE(backend->load_sound("music", music, error));
+    auto audio = backend->audio();
+    const ge::app::Voice voice =
+        audio->start({"music", 1.0F, 1.0F, true, ge::app::AudioBus::Music});
+    CHECK(voice != 0);
+    std::vector<ge::platform::RawEvent> events;
+    for (int frame = 0; frame < 10; ++frame) {
+        CHECK(backend->poll(events));
+    }
+    audio->stop(voice);
+}
+
 TEST_CASE("sdl: the devices a game keeps outlive the backend") {
     // An App holds the renderer and the sound device and may be destroyed after
     // the backend: SDL must stay up until the last of them is gone.
@@ -345,6 +392,26 @@ TEST_CASE("sdl: the software renderer draws the same frame") {
     renderer->end_frame();
     CHECK(backend->last_frame().at(100, 50) == 0xFF8000FFU);
     CHECK(backend->last_frame().at(400, 300) == 0x121420FFU);
+}
+
+TEST_CASE("sdl: a render driver can be asked for, and an unknown one falls back") {
+    sdl::WindowOptions options = headless(true);
+    options.render_driver = "software";
+    std::string error;
+    auto backend = sdl::SdlBackend::create(options, error);
+    REQUIRE(backend != nullptr);
+    CHECK(backend->render_driver() == "software");
+    backend.reset();
+
+    options.render_driver = "no_such_driver";
+    options.vsync = false;
+    backend = sdl::SdlBackend::create(options, error);
+    REQUIRE(backend != nullptr); // the software renderer is the fallback
+    CHECK(backend->render_driver() == "software");
+    auto renderer = backend->renderer();
+    renderer->draw({"square", 100.0F, 50.0F, 20.0F, 0xFF8000FFU});
+    renderer->end_frame();
+    CHECK(backend->last_frame().at(100, 50) == 0xFF8000FFU);
 }
 
 TEST_CASE("sdl: a frame is drawn, captured and saved") {
@@ -456,6 +523,366 @@ TEST_CASE("sdl: the camera moves and zooms sprites and squares, for one frame") 
     renderer->draw(sprite); // the next frame has no camera again
     renderer->end_frame();
     CHECK(backend->last_frame().at(100, 100) == 0xFF0000FFU);
+}
+
+namespace {
+/// The red channel of a 0xRRGGBBAA pixel.
+std::uint32_t red_of(std::uint32_t pixel) {
+    return pixel >> 24U;
+}
+
+ge::app::DrawCommand cell(float x, float y, std::uint32_t frame) {
+    ge::app::DrawCommand command{"sprite", x, y, 0.0F, 0xFFFFFFFFU};
+    command.atlas = 0;
+    command.frame = frame;
+    return command;
+}
+} // namespace
+
+TEST_CASE("sdl: an added sprite brightens what is under it, a multiplied one darkens it") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    std::string error;
+    REQUIRE(renderer->load_atlas(0, {test_atlas(), 8, 8}, error));
+    renderer->draw(cell(100.0F, 100.0F, 1)); // green
+    ge::app::DrawCommand added = cell(100.0F, 100.0F, 0);
+    added.blend = ge::app::Blend::Add; // red light on green: yellow
+    renderer->draw(added);
+    renderer->draw(cell(200.0F, 100.0F, 1));
+    ge::app::DrawCommand multiplied = cell(200.0F, 100.0F, 0);
+    multiplied.blend = ge::app::Blend::Multiply; // green seen through red: black
+    renderer->draw(multiplied);
+    renderer->end_frame();
+    const sdl::Frame& frame = backend->last_frame();
+    CHECK(frame.at(100, 100) == 0xFFFF00FFU);
+    CHECK(frame.at(200, 100) == 0x000000FFU);
+}
+
+TEST_CASE("sdl: a sprite turns around its centre") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    std::string error;
+    REQUIRE(renderer->load_atlas(0, {test_atlas(), 8, 8}, error));
+    ge::app::DrawCommand turned = cell(100.0F, 100.0F, 0);
+    turned.width = 32.0F; // big pixels, so the turn is easy to see
+    turned.height = 32.0F;
+    turned.angle = 90.0F;
+    renderer->draw(turned);
+    renderer->end_frame();
+    const sdl::Frame& frame = backend->last_frame();
+    // The darker left column of the red cell is now along the top (clockwise).
+    CHECK(red_of(frame.at(100, 86)) < 0xC0U);
+    CHECK(red_of(frame.at(86, 100)) == 0xFFU);
+    CHECK(red_of(frame.at(100, 100)) == 0xFFU);
+}
+
+TEST_CASE("sdl: a parallax plane follows the camera partly, and a repeated one fills the width") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    std::string error;
+    REQUIRE(renderer->load_atlas(0, {test_atlas(), 8, 8}, error));
+    renderer->set_camera({100.0F, 100.0F, 1.0F});
+    ge::app::DrawCommand half = cell(100.0F, 100.0F, 0);
+    half.parallax_x = 0.5F; // the camera moved 100 from the origin: the plane moved 50
+    half.parallax_y = 0.5F;
+    renderer->draw(half);
+    ge::app::DrawCommand band = cell(0.0F, 200.0F, 1);
+    band.repeat_x = true;
+    renderer->draw(band);
+    renderer->end_frame();
+    const sdl::Frame& frame = backend->last_frame();
+    CHECK(frame.at(450, 350) == 0xFF0000FFU); // (100 - 50) + 400, (100 - 50) + 300
+    CHECK(frame.at(400, 300) != 0xFF0000FFU); // where a plane of the world would be
+    CHECK(frame.at(301, 400) == 0x00FF00FFU); // the band, at its own place...
+    CHECK(frame.at(5, 400) == 0x00FF00FFU);   // ...and copies to the left edge...
+    CHECK(frame.at(797, 400) == 0x00FF00FFU); // ...and to the right one
+    CHECK(frame.at(400, 410) == 0x121420FFU); // but not above or below it
+}
+
+namespace {
+/// A flat square of side `size`, white unless told otherwise.
+ge::app::DrawCommand flat(float x, float y, float size, std::uint32_t color = 0xFFFFFFFFU) {
+    return ge::app::DrawCommand{"square", x, y, size, color};
+}
+} // namespace
+
+TEST_CASE("sdl: with lighting, lit drawings are darkened by the ambient, unlit ones are not") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    renderer->set_lighting({true, 0x404040FFU});
+    renderer->draw(flat(100.0F, 100.0F, 20.0F)); // lit (the default): grey
+    ge::app::DrawCommand unlit = flat(200.0F, 100.0F, 20.0F);
+    unlit.lit = false;
+    renderer->draw(unlit); // keeps its white
+    ge::app::DrawCommand interface = flat(300.0F, 100.0F, 20.0F);
+    interface.screen = true;
+    renderer->draw(interface); // the interface is never lit
+    renderer->end_frame();
+    const sdl::Frame& frame = backend->last_frame();
+    CHECK(red_of(frame.at(100, 100)) >= 0x3FU);
+    CHECK(red_of(frame.at(100, 100)) <= 0x41U);
+    CHECK(frame.at(200, 100) == 0xFFFFFFFFU);
+    CHECK(frame.at(300, 100) == 0xFFFFFFFFU);
+}
+
+TEST_CASE("sdl: under a white ambient, a see-through lit drawing looks as it does unlit") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    std::string error;
+    REQUIRE(renderer->load_atlas(0, {test_atlas(), 8, 8}, error));
+    renderer->set_lighting({true, 0xFFFFFFFFU});
+    renderer->draw(flat(100.0F, 100.0F, 20.0F, 0xFF804080U)); // lit, half transparent
+    ge::app::DrawCommand unlit = flat(200.0F, 100.0F, 20.0F, 0xFF804080U);
+    unlit.lit = false;
+    renderer->draw(unlit);
+    ge::app::DrawCommand sprite = cell(300.0F, 100.0F, 1); // green, half transparent
+    sprite.color = 0xFFFFFF80U;
+    sprite.width = 20.0F;
+    sprite.height = 20.0F;
+    renderer->draw(sprite);
+    sprite.x = 400.0F;
+    sprite.lit = false;
+    renderer->draw(sprite);
+    renderer->end_frame();
+    const sdl::Frame& frame = backend->last_frame();
+    for (const int x : {100, 300}) {
+        const std::uint32_t lit = frame.at(x, 100);
+        const std::uint32_t plain = frame.at(x + 100, 100);
+        for (const std::uint32_t shift : {24U, 16U, 8U}) {
+            const auto one = static_cast<int>((lit >> shift) & 0xFFU);
+            const auto other = static_cast<int>((plain >> shift) & 0xFFU);
+            CHECK(one - other <= 2);
+            CHECK(other - one <= 2);
+        }
+    }
+}
+
+TEST_CASE("sdl: a light brightens the lit drawings around it, and is not drawn itself") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    renderer->set_lighting({true, 0x000000FFU}); // black where no light reaches
+    ge::app::DrawCommand lamp{"glow", 100.0F, 100.0F, 60.0F, 0xFFFFFFFFU};
+    lamp.light = true;
+    renderer->draw(lamp);
+    renderer->draw(flat(100.0F, 100.0F, 20.0F)); // under the lamp
+    renderer->draw(flat(220.0F, 100.0F, 20.0F)); // out of its reach
+    renderer->end_frame();
+    const sdl::Frame& frame = backend->last_frame();
+    CHECK(red_of(frame.at(100, 100)) > 0xF0U);
+    CHECK(frame.at(220, 100) == 0x000000FFU);
+    CHECK(red_of(frame.at(100, 140)) < 0x40U); // the background: the lamp is light, not paint
+}
+
+TEST_CASE("sdl: with lighting, drawings keep their order, lit and unlit") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    renderer->set_lighting({true, 0x808080FFU});
+    renderer->draw(flat(100.0F, 100.0F, 40.0F)); // lit, grey
+    ge::app::DrawCommand over = flat(100.0F, 100.0F, 10.0F, 0xFF0000FFU);
+    over.lit = false;
+    renderer->draw(over);                                    // unlit, on top of it
+    renderer->draw(flat(100.0F, 100.0F, 4.0F, 0x0000FFFFU)); // lit again, on top of both
+    renderer->end_frame();
+    const sdl::Frame& frame = backend->last_frame();
+    CHECK(red_of(frame.at(115, 100)) >= 0x7FU);
+    CHECK(red_of(frame.at(115, 100)) <= 0x81U);
+    CHECK(frame.at(97, 100) == 0xFF0000FFU);
+    CHECK(red_of(frame.at(100, 100)) == 0U);
+    CHECK(((frame.at(100, 100) >> 8U) & 0xFFU) >= 0x7FU); // its blue, darkened
+}
+
+TEST_CASE("sdl: without lighting, lights draw nothing and nothing is darkened") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    ge::app::DrawCommand lamp{"glow", 100.0F, 100.0F, 60.0F, 0xFF0000FFU};
+    lamp.light = true;
+    renderer->draw(lamp);
+    renderer->draw(flat(200.0F, 100.0F, 20.0F));
+    const ge::app::DrawCommand halo{"glow", 300.0F, 100.0F, 40.0F, 0xFF0000FFU};
+    renderer->draw(halo); // a glow that is not a light is drawn like any shape
+    renderer->end_frame();
+    const sdl::Frame& frame = backend->last_frame();
+    CHECK(frame.at(100, 100) == frame.at(5, 5)); // the background
+    CHECK(frame.at(200, 100) == 0xFFFFFFFFU);
+    CHECK(red_of(frame.at(300, 100)) > 0xF0U);
+}
+
+TEST_CASE("sdl: under a white ambient, a soft-edged picture looks as it does unlit") {
+    // At its own size, the picture is copied pixel by pixel: the edges of the world texture
+    // must stay see-through, or they come out as a dark rim.
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    std::string error;
+    REQUIRE(renderer->load_atlas(
+        0, {std::string(GE_SOURCE_DIR) + "/tests/platform/sdl/data/soft.png", 32, 32}, error));
+    renderer->set_lighting({true, 0xFFFFFFFFU});
+    ge::app::DrawCommand soft = cell(100.0F, 100.0F, 0);
+    renderer->draw(soft);
+    soft.x = 200.0F;
+    soft.lit = false;
+    renderer->draw(soft);
+    renderer->end_frame();
+    const sdl::Frame& frame = backend->last_frame();
+    int worst = 0;
+    for (int y = 84; y < 116; ++y) {
+        for (int x = 84; x < 116; ++x) {
+            for (const std::uint32_t shift : {24U, 16U, 8U}) {
+                const int difference = static_cast<int>((frame.at(x, y) >> shift) & 0xFFU) -
+                                       static_cast<int>((frame.at(x + 100, y) >> shift) & 0xFFU);
+                worst = std::max(worst, std::abs(difference));
+            }
+        }
+    }
+    CHECK(worst <= 2);
+}
+
+namespace {
+/// The green channel of a 0xRRGGBBAA pixel.
+std::uint32_t green_of(std::uint32_t pixel) {
+    return (pixel >> 16U) & 0xFFU;
+}
+
+/// The blue channel of a 0xRRGGBBAA pixel.
+std::uint32_t blue_of(std::uint32_t pixel) {
+    return (pixel >> 8U) & 0xFFU;
+}
+
+/// One frame of a white square over the whole 800 by 600 view, with `effects`.
+const sdl::Frame& white_frame(sdl::SdlBackend& backend, const ge::app::ScreenEffects& effects) {
+    auto renderer = backend.renderer();
+    renderer->set_effects(effects);
+    renderer->draw(flat(400.0F, 300.0F, 1000.0F));
+    renderer->end_frame();
+    return backend.last_frame();
+}
+} // namespace
+
+TEST_CASE("sdl: a vignette darkens the corners and leaves the middle") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    ge::app::ScreenEffects effects;
+    effects.vignette = 1.0F;
+    effects.vignette_size = 0.3F;
+    const sdl::Frame& frame = white_frame(*backend, effects);
+    CHECK(frame.at(400, 300) == 0xFFFFFFFFU);
+    CHECK(red_of(frame.at(2, 2)) < 0x20U);
+    CHECK(red_of(frame.at(797, 597)) < 0x20U);
+}
+
+TEST_CASE("sdl: a tint multiplies the picture, a lift adds to it, the interface is left alone") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    ge::app::ScreenEffects effects;
+    effects.tint = 0x8040FFFFU;
+    effects.lift = 0x000020FFU;
+    renderer->set_effects(effects);
+    renderer->draw(flat(200.0F, 300.0F, 100.0F));
+    ge::app::DrawCommand interface = flat(600.0F, 300.0F, 100.0F);
+    interface.screen = true;
+    renderer->draw(interface);
+    renderer->end_frame();
+    const sdl::Frame& frame = backend->last_frame();
+    const std::uint32_t graded = frame.at(200, 300);
+    CHECK(red_of(graded) >= 0x7FU);
+    CHECK(red_of(graded) <= 0x81U);
+    CHECK(green_of(graded) >= 0x3FU);
+    CHECK(green_of(graded) <= 0x41U);
+    CHECK(blue_of(graded) == 0xFFU);
+    CHECK(frame.at(600, 300) == 0xFFFFFFFFU);
+    // The background: (18, 20, 32) tinted, then lifted in blue.
+    CHECK(blue_of(frame.at(400, 50)) >= 0x3FU);
+}
+
+TEST_CASE("sdl: bloom lights up around bright things, and not the dark far from them") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    renderer->draw(flat(400.0F, 300.0F, 40.0F));
+    renderer->end_frame();
+    const std::uint32_t near_before = red_of(backend->last_frame().at(440, 300));
+    const std::uint32_t far_before = red_of(backend->last_frame().at(60, 60));
+    ge::app::ScreenEffects effects;
+    effects.bloom = 1.0F;
+    renderer->set_effects(effects);
+    renderer->draw(flat(400.0F, 300.0F, 40.0F));
+    renderer->end_frame();
+    const sdl::Frame& frame = backend->last_frame();
+    CHECK(red_of(frame.at(440, 300)) > near_before + 8U);
+    CHECK(red_of(frame.at(60, 60)) <= far_before + 2U);
+    CHECK(frame.at(400, 300) == 0xFFFFFFFFU);
+}
+
+TEST_CASE("sdl: letterbox bars cover the top and bottom, under the interface") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    ge::app::ScreenEffects effects;
+    effects.letterbox = 0.2F; // 60 pixels at the top, 60 at the bottom
+    renderer->set_effects(effects);
+    renderer->draw(flat(400.0F, 300.0F, 1000.0F));
+    ge::app::DrawCommand title = flat(400.0F, 20.0F, 10.0F, 0xFF0000FFU);
+    title.screen = true;
+    renderer->draw(title);
+    renderer->end_frame();
+    const sdl::Frame& frame = backend->last_frame();
+    CHECK(frame.at(100, 30) == 0x000000FFU);
+    CHECK(frame.at(100, 580) == 0x000000FFU);
+    CHECK(frame.at(100, 300) == 0xFFFFFFFFU);
+    CHECK(frame.at(400, 20) == 0xFF0000FFU);
+}
+
+TEST_CASE("sdl: grain changes the picture a little, and differently from frame to frame") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    ge::app::ScreenEffects effects;
+    effects.grain = 1.0F;
+    const std::uint32_t first = white_frame(*backend, effects).at(300, 200);
+    int changed = 0;
+    for (int x = 300; x < 340; ++x) {
+        const std::uint32_t pixel = backend->last_frame().at(x, 200);
+        changed += red_of(pixel) < 0xFFU ? 1 : 0;
+        CHECK(red_of(pixel) >= 0xBFU); // a quarter at most
+    }
+    CHECK(changed > 10);
+    bool moved = false;
+    for (int frame = 0; frame < 3 && !moved; ++frame) {
+        moved = white_frame(*backend, effects).at(300, 200) != first;
+    }
+    CHECK(moved);
+}
+
+TEST_CASE("sdl: a smooth atlas blends its pixels when enlarged, a sharp one does not") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    std::string error;
+    REQUIRE(renderer->load_atlas(0, {test_atlas(), 8, 8, false}, error));
+    REQUIRE(renderer->load_atlas(1, {test_atlas(), 8, 8, true}, error));
+    ge::app::DrawCommand sharp = cell(100.0F, 100.0F, 0);
+    sharp.width = 32.0F; // each pixel of the cell becomes 4 x 4
+    sharp.height = 32.0F;
+    ge::app::DrawCommand smooth = sharp;
+    smooth.atlas = 1;
+    smooth.x = 200.0F;
+    renderer->draw(sharp);
+    renderer->draw(smooth);
+    renderer->end_frame();
+    const sdl::Frame& frame = backend->last_frame();
+    // Between the darker first column and the second one (the cell starts at x - 16).
+    CHECK(red_of(frame.at(88, 100)) == 0xFFU);
+    const std::uint32_t blended = red_of(frame.at(188, 100));
+    CHECK(blended > 0x7FU);
+    CHECK(blended < 0xFFU);
 }
 
 TEST_CASE("sdl: an atlas that cannot be loaded says why") {

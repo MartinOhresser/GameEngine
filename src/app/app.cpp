@@ -9,6 +9,7 @@
 #include "ge/app/runtime_lists.hpp"
 #include "ge/app/save.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/settings.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/core/assert.hpp"
 #include "ge/core/random.hpp"
@@ -172,7 +173,12 @@ void Schedule::run_stage(Stage stage, ecs::World& world) {
         order_cache_[slot] = execution_order(stage, nullptr);
         order_dirty_[slot] = false;
     }
+    const Time* time = world.resource<Time>();
+    const bool paused = stage == Stage::FixedUpdate && time != nullptr && time->paused;
     for (const std::size_t entry : order_cache_[slot]) {
+        if (paused && !stages_[slot][entry].order.runs_while_paused) {
+            continue;
+        }
         stages_[slot][entry].run(world);
         if (auto* commands = world.resource<ecs::Commands>(); commands != nullptr) {
             commands->apply(world);
@@ -236,6 +242,7 @@ App::App() {
     world_.insert_resource(HostInfo{});
     world_.insert_resource(RuntimeLists{});
     world_.insert_resource(SaveData{});
+    world_.insert_resource(Settings{});
     world_.insert_resource(ListNames{});
     world_.insert_resource(EntityNames{});
     world_.insert_resource(ScriptedInput{});
@@ -346,6 +353,9 @@ void App::apply_scene_request() {
     const std::uint32_t scene = *request->scene;
     request->scene.reset();
     scene_loader_(*this, scene);
+    if (auto* done = world_.resource<SceneRequest>(); done != nullptr) {
+        done->fresh = false; // read by the loader; the next request says it again
+    }
 }
 
 void App::apply_spawn_requests() {

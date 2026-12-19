@@ -30,12 +30,12 @@ Ce que le projet n'est pas : un éditeur visuel, ni un concurrent d'Unity/Godot.
 | `tools/launcher/` | Le lanceur de jeux, lui-même un jeu JSON |
 | `runner/` | `gerun`/`geplay` : joue un jeu ou ses scénarios |
 | `schemas/` | Schémas JSON (module, jeu, préfab, scène, scénario, entrées), générés par `gectl schema` |
-| `docs/` | Docs en français ; `docs/adr/` : décisions (0001 à 0013) ; `docs/MODULES.md`, `AUTHORING.md`, `TESTING.md`, `UI.md`, `EXPORT*.md`, jeux (`GAME_*.md`) |
+| `docs/` | Docs en français ; `docs/adr/` : décisions (0001 à 0015) ; `docs/MODULES.md` (dont « Recettes »), `AUTHORING.md`, `TESTING.md`, `UI.md`, `RENDERING.md`, `EXPORT*.md`, `GAMES.md` (besoin → jeu de référence), jeux (`GAME_*.md`) |
 | `.claude/skills/` | Skills du dépôt : `engine-catalog`, `game-from-prompt`, `add-module`, `add-level`, `playtest-headless` (cohérence vérifiée par `scripts/check_skills.py`) |
 
-Jeux existants : `doodle_jump`, `treasure_run`, `coin_dash`, `sideways_jump`, `sparks`, `pilot`, `move_sprite` (référence), et les trois jeux d'essai de l'ADR 0013 : `game_2048`, `chess`, `tower_defense`.
+Jeux existants : `complete_universe` (le grand jeu, sur la branche `complete-universe`, à venir), `lueur` (le plateformer de l'ADR 0015), `doodle_jump`, `treasure_run`, `coin_dash`, `sideways_jump`, `sparks`, `pilot`, `move_sprite` (référence), et les trois jeux d'essai de l'ADR 0013 : `game_2048`, `chess`, `tower_defense`.
 
-Modules (37) : `transform2d`, `camera2d`, `sprite2d`, `text2d`, `collision2d`, `combat2d`, `health`, `bounds2d`, `gravity2d`, `bounce2d`, `action_control`, `touch_controls`, `gesture`, `screen_wrap`, `spawner2d`, `lifetime`, `patrol2d`, `pickup`, `progress`, `phase`, `scene_switch`, `tween2d`, `debug_draw`, `host`, `records`, `ui`, `inventory`, `grid2d`, `grid_moves`, `turns`, `slide_merge`, `rules`, `path2d`, `autofire`, `waves`, `economy`, `tag`.
+Modules (42) : `transform2d`, `camera2d`, `sprite2d`, `text2d`, `collision2d`, `combat2d`, `health`, `bounds2d`, `gravity2d`, `bounce2d`, `action_control`, `touch_controls`, `gesture`, `screen_wrap`, `spawner2d`, `lifetime`, `patrol2d`, `pickup`, `progress`, `phase`, `scene_switch`, `tween2d`, `debug_draw`, `host`, `records`, `ui`, `inventory`, `grid2d`, `grid_moves`, `turns`, `slide_merge`, `rules`, `path2d`, `autofire`, `waves`, `economy`, `tag`, `jump`, `light2d`, `particles2d`, `postfx`, `follow2d`.
 
 ### Règles d'un module (vérifiées par `scripts/check_modules.py` et clang-tidy)
 
@@ -49,7 +49,8 @@ Modules (37) : `transform2d`, `camera2d`, `sprite2d`, `text2d`, `collision2d`, `
 
 ```bash
 cmake --preset dev && cmake --build --preset dev && ctest --preset dev   # cycle rapide
-CLANG_FORMAT=clang-format-18 ./scripts/check.sh                          # contrôles locaux complets (~25-30 min à froid ; incrémental + ccache ensuite)
+TIDY=changed CLANG_FORMAT=clang-format-18 ./scripts/check.sh             # contrôles locaux avant une PR (clang-tidy sur ce que la branche change seulement)
+CLANG_FORMAT=clang-format-18 ./scripts/check.sh                          # contrôles complets, clang-tidy sur tout (≈ 1 h à froid sur le portable : tidy ne se met pas en cache)
 ./build/dev/tools/gectl catalog                  # modules, composants, réglages disponibles
 ./build/dev/tools/gectl new-module <nom> --depends a,b
 ./build/dev/tools/gectl generate                 # code généré des modules (obligatoire après toute modif de module.json)
@@ -66,7 +67,7 @@ Scénarios (`docs/TESTING.md`) : entrées scriptées et vérifications sans fen�
 ## 4. Workflow git, PR et CI
 
 - **Les PR visent toujours `dev`, jamais `main`.** `main` avance par le workflow « Promote dev to main ». Pas de commit direct sur `dev` ni `main`.
-- Avant chaque push : `CLANG_FORMAT=clang-format-18 ./scripts/check.sh` doit passer (AddressSanitizer, clang-tidy, tests, format, modules, skills, validité des jeux et scénarios ne tournent **pas** en CI). Pour un commit qui ne touche aucun C++ (workflows, docs), un contrôle ciblé suffit.
+- Avant chaque push : `TIDY=changed CLANG_FORMAT=clang-format-18 ./scripts/check.sh` doit passer (clang-tidy sur les fichiers que la branche change et ceux qui incluent un en-tête changé ; `TIDY_BASE=<branche>` pour une branche posée sur une autre ; sans `TIDY=changed`, tidy passe sur tout le projet, à faire de temps en temps) (AddressSanitizer, clang-tidy, tests, format, modules, skills, validité des jeux et scénarios ne tournent **pas** en CI). Pour un commit qui ne touche aucun C++ (workflows, docs), un contrôle ciblé suffit.
 - Commits en conventional commits (le titre de PR aussi, contrôlé par la CI). Pied de commit : `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` et `Claude-Session: <url de session>` ; corps de PR en français, terminé par `🤖 Generated with [Claude Code](https://claude.com/claude-code)` et l'URL de session.
 - Dépôt : `MartinOhresser/GameEngine`. Avec `gh`, GraphQL est bloqué dans l'environnement cloud : utiliser l'API REST (`gh api repos/MartinOhresser/GameEngine/pulls ...`, fusion par `gh api -X PUT .../pulls/N/merge -f merge_method=merge`).
 - **CI à deux niveaux** (`.github/workflows/ci.yml`, refonte de la PR #61) : une PR vers `dev` lance builds/tests (GCC, Clang, macOS, Windows MSVC, WebAssembly, NDK, iOS, SDL), format, modules, skills, lint des workflows ; exports réels et émulateur Android seulement si le moteur ou l'export changent (job `changes`). `main` / promotion / PR vers `main` : tout, avec couverture ≥ 90 % et exports des trois jeux d'essai. Un push sur `dev` relance le niveau des PR, seulement pour réchauffer les caches (personne ne l'attend ; un échec y ouvre une issue `ci-failure`).
@@ -78,9 +79,9 @@ Scénarios (`docs/TESTING.md`) : entrées scriptées et vérifications sans fen�
 
 Depuis le 20 novembre 2026, Martin travaille dans **Claude Code (application de bureau) sur son PC Windows 11** :
 
-- Dépôt : `C:\Users\marti\Desktop\GameEngine`. Visual Studio 2026 Community (CMake fourni dans `Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin`, pas dans le PATH d'un PowerShell ordinaire), WSL 2 Ubuntu pour `check.sh`, `gh` dans `C:\Program Files\GitHub CLI\gh.exe` (connecté). Pas de Python côté Windows (seulement dans WSL). L'exécution de scripts `.ps1` est désactivée : passer par des `.cmd` ou bash.
+- Dépôt : `C:\Users\Martin\Desktop\GameEngine`. Visual Studio 2026 Community (CMake fourni dans `Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin`, pas dans le PATH d'un PowerShell ordinaire), WSL 2 Ubuntu pour `check.sh`, `gh` dans `C:\Program Files\GitHub CLI\gh.exe` (connecté). Pas de Python côté Windows (seulement dans WSL). L'exécution de scripts `.ps1` est désactivée : passer par des `.cmd` ou bash.
 - **Il veut voir les commandes longues dans un terminal visible** (panneau Terminal de l'app) : builds, tests, exports, `check.sh`.
-- Les dossiers `build/<preset>` du dépôt Windows sont des builds MSVC : **ne pas lancer de build Linux depuis WSL dans `/mnt/c/...`** (même dossiers, et le disque Windows vu de WSL est lent). Les builds et `check.sh` côté Linux se font dans un clone sur le disque de WSL, `~/ge-verify`, qui récupère la branche du dépôt Windows (`git fetch /mnt/c/Users/marti/Desktop/GameEngine <branche>`). Outils de WSL (installés) : ccache, clang, clang-tidy-18, clang-format-18. **Formater avec le `clang-format-18` de WSL**, pas avec celui de Visual Studio (version 22, qui diffère de la CI sur certaines lignes). clang 18 y prend par erreur la chaîne GCC 14 sans sa libstdc++ : configurer le preset `tidy` avec `-DCMAKE_CXX_FLAGS=--gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/13`.
+- Les dossiers `build/<preset>` du dépôt Windows sont des builds MSVC : **ne pas lancer de build Linux depuis WSL dans `/mnt/c/...`** (même dossiers, et le disque Windows vu de WSL est lent). Les builds et `check.sh` côté Linux se font dans un clone sur le disque de WSL, `~/ge-verify`, qui récupère la branche du dépôt Windows (`git fetch /mnt/c/Users/Martin/Desktop/GameEngine <branche>`). Outils de WSL (installés le 23 novembre 2026 par `scripts/setup_linux.sh --dev --android`) : ccache, clang, clang-tidy-18, clang-format-18, SDK et NDK Android (`~/Android/Sdk`), numpy et Pillow (images des jeux). XTest (`libxtst-dev`, demandé par SDL 3.4) n'y est pas encore : passer `-DSDL_X11_XTEST=OFF` aux builds du backend SDL dans WSL (`GE_TIDY_CMAKE_ARGS` pour le tidy ciblé). Ne pas lancer de build Windows et de build WSL en même temps : le portable (Core Ultra 7 255U, 15 Go, dont 7,6 pour WSL) sature et tout ralentit. **Formater avec le `clang-format-18` de WSL**, pas avec celui de Visual Studio (version 22, qui diffère de la CI sur certaines lignes). clang 18 y prend par erreur la chaîne GCC 14 sans sa libstdc++ : configurer le preset `tidy` avec `-DCMAKE_CXX_FLAGS=--gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/13`.
 
 Ancien environnement (sandbox cloud du projet Claude, avant le 20 novembre 2026), pour mémoire :
 
@@ -102,6 +103,27 @@ Ancien environnement (sandbox cloud du projet Claude, avant le 20 novembre 2026)
    3. **Ensuite seulement** : discuter de pistes pour **améliorer les graphismes** en ajoutant d'autres modules de rendu avec un autre style graphique. Discussion, pas de code avant d'avoir fini 1 et 2.
 7. **20 novembre 2026, 21 h 49** : « C'est pas du tout assez efficace. On arrête tout. » → passage du projet Claude (sandbox cloud) à **Claude Code sur son PC** (§5) ; le travail non poussé de la branche `chore/audit-modules` du sandbox a été perdu.
 8. **20–21 novembre 2026, Claude Code** : « Je veux que la CI soit plus optimisée et rapide » → PR #62 à #64 (ccache local et en CI, export Windows des PR avec Ninja + ccache, clés de cache) : une PR passe de ~10 min à ~5,5 min. Puis « refait l'audit des modules : le plus générique possible, pouvoir servir à n'importe quel jeu ; un module qui ne sert à aucun jeu mais peut servir un futur jeu, c'est bien aussi » → branche `refactor/audit-modules` (§7).
+9. **23 novembre 2026, objectifs à très long terme** : une grande bibliothèque de modules (jeux faciles à faire et **beaux, dignes des jeux récents**), la 3D ou la 2D isométrique, le multijoueur (à définir). **Sprint en cours : rendre les jeux beaux** → un plateformer 2D façon Ori / Limbo (préférés à Little Nightmares, Hollow Knight, Inside), validé par Martin :
+   - style « silhouettes de Limbo, lumière d'Ori », avec une petite cinématique ;
+   - images générées par numpy + Pillow dans WSL ;
+   - **un seul renderer, l'existant amélioré** (pas un second).
+
+   Plan : **ADR 0015** (étapes B1 à B9).
+10. **24 novembre 2026, « Complete Universe »** : un jeu complet de 5 à 10 heures, décrit par le GDD et les fiches fragments de Martin (`docs/complete_universe/`). Tout se fait sur la **branche longue `complete-universe`**, avec le **minimum de CI et de contrôles** : voir la section suivante. Roadmap globale, roadmap du tutoriel, décisions de Martin et propositions par défaut : `docs/complete_universe/ROADMAP.md`, `TUTORIEL.md`, `DECISIONS.md`. Pour une question de design (le jeu), demander à Martin ; pour la technique, décider seul et noter le choix dans `DECISIONS.md`.
+
+### Travailler sur `complete-universe`
+
+Ces règles remplacent celles du §4 pour cette branche :
+
+- Chaque étape est une PR vers `complete-universe`, pas vers `dev`. Martin la fusionne.
+- La CI ne tourne pas sur ces PR (exclues de `ci.yml`).
+- Avant de pousser :
+  - `gectl generate` et `gectl schema` si un `module.json` change ;
+  - la compilation Windows ;
+  - les tests du module touché ;
+  - `gerun games/complete_universe/game.json --test`.
+- Pas de `check.sh`, ni de clang-tidy, de clang-format, de WSL ou d'export entre deux jalons.
+- **Aux jalons J1 à J7 seulement** : la vérification complète (`check.sh` dans WSL, tous les tests, `gectl list`, export Windows), puis une PR `complete-universe` → `dev` avec la CI normale. Le protocole est dans `docs/complete_universe/ROADMAP.md`.
 
 ## 7. État de l'audit des modules (21 novembre 2026)
 
@@ -121,9 +143,9 @@ Ancien environnement (sandbox cloud du projet Claude, avant le 20 novembre 2026)
 
 ### Reste à faire ensuite
 
-- **Skills** : créer `docs/GAMES.md` (besoin → jeu de référence → doc) et y faire pointer les skills ; corriger les affirmations périmées (le tactile existe, le README dit encore « ni fenêtre, ni rendu ») ; retirer les listes de modules figées de `engine-catalog` ; dans `add-module`, ajouter les leçons de CI (pas de `to_chars/from_chars`, portabilité GCC/Clang/MSVC/iOS/WASM, tests nécessaires pour la couverture ≥ 90 % sur `main`) ; dans `playtest-headless` / `game-from-prompt`, documenter `"screen"`. Garder `scripts/check_skills.py` vert.
+- ~~Skills~~ : fait avec B9 (24 novembre 2026) : `docs/GAMES.md`, skills sans liste figée ni affirmation périmée, leçons de CI dans `add-module` et `docs/MODULES.md` (« Recettes »), `"screen"` documenté.
 - **Rappels à donner à Martin** : promouvoir `dev` → `main` (workflow « Promote dev to main »), activer « Automatically delete head branches », lancer une fois le workflow « Flaky tests ».
-- **Ensuite seulement** : discussion sur les graphismes (modules de rendu alternatifs ; `docs/RENDERING.md`, ADR 0008).
+- Les graphismes (§6, point 9) : ADR 0015 faite de B0 à B9 (24 novembre 2026) ; seul reste, mis de côté, le niveau à shader de B6.
 
 ## 8. Façon de travailler avec Martin
 

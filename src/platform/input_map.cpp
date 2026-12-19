@@ -41,6 +41,42 @@ bool is_pointer_position(std::string_view source) {
            std::all_of(name.begin() + 1, name.end(), [](char c) { return c >= '0' && c <= '9'; });
 }
 
+/// The parts of a source: one, or several joined by '+' for a chord ("key:left_ctrl+key:f1").
+std::vector<std::string_view> parts_of(std::string_view source) {
+    std::vector<std::string_view> parts;
+    while (true) {
+        const std::size_t plus = source.find('+');
+        parts.push_back(source.substr(0, plus));
+        if (plus == std::string_view::npos) {
+            return parts;
+        }
+        source = source.substr(plus + 1);
+    }
+}
+
+bool is_single_source(std::string_view source) {
+    const std::size_t colon = source.find(':');
+    if (colon == std::string_view::npos) {
+        return false;
+    }
+    const std::string_view kind = source.substr(0, colon);
+    const std::string_view name = source.substr(colon + 1);
+    return std::find(source_kinds.begin(), source_kinds.end(), kind) != source_kinds.end() &&
+           !name.empty() && std::all_of(name.begin(), name.end(), is_name_char);
+}
+
+/// The last part of a chord whose other parts are all held, or nothing: the key the chord takes.
+std::string_view chord_taking(std::string_view source, const RawState& raw) {
+    const std::vector<std::string_view> parts = parts_of(source);
+    if (parts.size() < 2) {
+        return {};
+    }
+    const bool held = std::all_of(parts.begin(), parts.end() - 1, [&raw](std::string_view part) {
+        return raw.value(part) != 0.0F;
+    });
+    return held ? parts.back() : std::string_view();
+}
+
 class Reader {
 public:
     Reader(std::string_view file, std::vector<InputProblem>* problems)
@@ -112,7 +148,9 @@ private:
             if (!is_valid_source(source)) {
                 problem(where, "\"" + source +
                                    "\" is not a source; write kind:name in lower case, with a "
-                                   "kind among key, mouse, pad, touch (e.g. \"key:left\")");
+                                   "kind among key, mouse, pad, touch (e.g. \"key:left\"), "
+                                   "or a chord of them joined by + "
+                                   "(\"key:left_ctrl+key:f1\")");
             } else if (!scale.is_number()) {
                 problem(where, "the scale must be a number (1 or -1 for a button)");
             } else {
@@ -152,12 +190,26 @@ void InputMap::apply(const RawState& raw, app::LiveInput& live) const {
     std::map<std::string, float, std::less<>> sums;
     std::set<std::string_view> positions;
     std::vector<const std::string*> order;
+    // A chord whose modifiers are held takes its last key: that key alone drives nothing then
+    // (Ctrl+F1 is not F1 as well).
+    std::set<std::string_view> taken;
+    for (const Binding& binding : bindings_) {
+        const std::string_view key = chord_taking(binding.source, raw);
+        if (!key.empty()) {
+            taken.insert(key);
+        }
+    }
     for (const Binding& binding : bindings_) {
         const auto [slot, inserted] = sums.try_emplace(binding.action, 0.0F);
         if (inserted) {
             order.push_back(&slot->first);
         }
-        slot->second += binding.scale * raw.value(binding.source);
+        if (binding.source.find('+') != std::string::npos) {
+            const std::string_view key = chord_taking(binding.source, raw);
+            slot->second += key.empty() ? 0.0F : binding.scale * raw.value(key);
+        } else if (!taken.contains(binding.source)) {
+            slot->second += binding.scale * raw.value(binding.source);
+        }
         if (is_pointer_position(binding.source)) {
             positions.insert(binding.action);
         }
@@ -169,14 +221,12 @@ void InputMap::apply(const RawState& raw, app::LiveInput& live) const {
 }
 
 bool is_valid_source(std::string_view source) {
-    const std::size_t colon = source.find(':');
-    if (colon == std::string_view::npos) {
-        return false;
-    }
-    const std::string_view kind = source.substr(0, colon);
-    const std::string_view name = source.substr(colon + 1);
-    return std::find(source_kinds.begin(), source_kinds.end(), kind) != source_kinds.end() &&
-           !name.empty() && std::all_of(name.begin(), name.end(), is_name_char);
+    const std::vector<std::string_view> parts = parts_of(source);
+    return std::all_of(parts.begin(), parts.end(),
+                       [](std::string_view part) {
+                           return is_single_source(part) && !is_pointer_position(part);
+                       }) ||
+           (parts.size() == 1 && is_single_source(source));
 }
 
 InputMapResult parse_input_map(std::string_view text, std::string_view file) {
@@ -190,6 +240,82 @@ InputMapResult parse_input_map(std::string_view text, std::string_view file) {
     Reader reader(file, &result.problems);
     reader.read_root(parsed.value, result.map);
     return result;
+}
+
+bool is_choosable_source(std::string_view source) {
+    return is_valid_source(source) && !is_pointer_position(source) &&
+           source.find('+') == std::string_view::npos &&
+           (source.starts_with("key:") || source.starts_with("mouse:"));
+}
+
+namespace {
+
+/// The sources of a choice ("key:j,mouse:left"), split at the commas, the valid ones only.
+std::vector<std::string> chosen_sources(std::string_view text) {
+    std::vector<std::string> sources;
+    while (!text.empty()) {
+        const std::size_t comma = text.find(',');
+        const std::string_view source = text.substr(0, comma);
+        if (is_choosable_source(source)) {
+            sources.emplace_back(source);
+        }
+        text = comma == std::string_view::npos ? std::string_view() : text.substr(comma + 1);
+    }
+    return sources;
+}
+
+/// The controls of a map (action and side), in the order they first appear.
+std::vector<std::pair<std::string, bool>> controls_of(const InputMap& map) {
+    std::vector<std::pair<std::string, bool>> controls;
+    for (const Binding& binding : map.bindings()) {
+        std::pair<std::string, bool> control{binding.action, binding.scale < 0.0F};
+        if (std::find(controls.begin(), controls.end(), control) == controls.end()) {
+            controls.push_back(std::move(control));
+        }
+    }
+    return controls;
+}
+
+} // namespace
+
+InputMap rebound(const InputMap& base, const app::Settings& settings) {
+    InputMap map;
+    const auto chosen_for = [&settings](const std::string& action, bool negative) {
+        return settings.chosen(app::control_key(app::control_name(action, negative)));
+    };
+    for (const Binding& binding : base.bindings()) {
+        const bool negative = binding.scale < 0.0F;
+        if (!(chosen_for(binding.action, negative) && is_choosable_source(binding.source))) {
+            map.bind(binding.action, binding.source, binding.scale);
+        }
+    }
+    for (const auto& [action, negative] : controls_of(base)) {
+        if (!chosen_for(action, negative)) {
+            continue;
+        }
+        const std::string_view text =
+            settings.get(app::control_key(app::control_name(action, negative)));
+        for (std::string& source : chosen_sources(text)) {
+            map.bind(action, std::move(source), negative ? -1.0F : 1.0F);
+        }
+    }
+    return map;
+}
+
+void publish_controls(const InputMap& map, app::Settings& settings) {
+    for (const auto& [action, negative] : controls_of(map)) {
+        std::string sources;
+        for (const Binding& binding : map.bindings()) {
+            if (binding.action == action && (binding.scale < 0.0F) == negative &&
+                is_choosable_source(binding.source)) {
+                if (!sources.empty()) {
+                    sources += ',';
+                }
+                sources += binding.source;
+            }
+        }
+        settings.set_bound(app::control_name(action, negative), sources);
+    }
 }
 
 } // namespace ge::platform

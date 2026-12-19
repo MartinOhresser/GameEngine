@@ -1,0 +1,53 @@
+// The wanderers (fiche Violet, 3). In the corridor, in his plane, beings that come to him and
+// push him back; in the other plane, a wall. They follow the living, even from the other plane,
+// and go through portals. He opens a portal behind him (White and Violet) and is pushed into
+// it: he is in the other plane, they are ghosts there. They come after him through the portal
+// and push him again. He puts the Violet to the left and the Black to the right: both together
+// break the portal; the Violet alone takes him back, alone. They stay in the other plane, ghosts
+// that follow him and touch nothing; he walks on to the heart, and the planes join.
+{
+  "schema_version": 1,
+  "name": "impossible_wanderers",
+  "scene": "impossible_corridor",
+  "ticks": 1800,
+  "long": true,
+  "inputs": [
+    { "tick": 20, "action": "move_x", "value": 1 },
+    { "tick": 200, "action": "move_x", "value": 0 },
+    { "tick": 195, "action": "pointer_x", "value": 705 },
+    { "tick": 195, "action": "pointer_y", "value": 540 },
+    { "tick": 200, "action": "hand_left", "value": 1 },
+    { "tick": 200, "action": "hand_right", "value": 1 },
+    { "tick": 230, "action": "hand_left", "value": 0 },
+    { "tick": 230, "action": "hand_right", "value": 0 },
+    { "tick": 430, "action": "change", "value": 1 },
+    { "tick": 432, "action": "hand_left", "value": 1 },
+    { "tick": 433, "action": "hand_left", "value": 0 },
+    { "tick": 435, "action": "change", "value": 0 },
+    { "tick": 450, "action": "hand_left", "value": 1 },
+    { "tick": 450, "action": "hand_right", "value": 1 },
+    { "tick": 480, "action": "hand_left", "value": 0 },
+    { "tick": 480, "action": "hand_right", "value": 0 },
+    { "tick": 500, "action": "hand_left", "value": 1 },
+    { "tick": 502, "action": "hand_left", "value": 0 },
+    { "tick": 520, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 190, "check": "hero.transform2d.Position.x < 5900" },
+    { "at": 290, "check": "plane.rules.Number.value == 1" },
+    { "at": 290, "check": "wanderer_0_rel.rules.Number.value == 1" },
+    { "at": 440, "check": "wanderer_0_rel.rules.Number.value == 0" },
+    { "at": 440, "check": "wanderer_2_rel.rules.Number.value == 0" },
+    { "at": 445, "check": "hand_left.loadout.Slot.item == 7" },
+    { "at": 445, "check": "hand_right.loadout.Slot.item == 0" },
+    { "at": 490, "check": "portal_break.loadout.Ability.uses == 1" },
+    { "at": 490, "check": "portal.transform2d.Position.y < -10000" },
+    { "at": 515, "check": "plane.rules.Number.value == 0" },
+    { "at": 1200, "check": "hero.transform2d.Position.x > 6200" },
+    { "at": 1200, "check": "wanderer_0_rel.rules.Number.value == 1" },
+    { "at": 1200, "check": "wanderer_1_rel.rules.Number.value == 1" },
+    { "at": 1200, "check": "wanderer_2_rel.rules.Number.value == 1" },
+    "hero.transform2d.Position.x > 8000",
+    "fragments.rules.Number.value == 131",
+  ],
+}

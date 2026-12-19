@@ -36,6 +36,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.flip_x = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "screen") {
             component.screen = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "over_effects") {
+            component.over_effects = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "red") {
             component.red = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "green") {
@@ -44,6 +46,16 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.blue = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "alpha") {
             component.alpha = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "additive") {
+            component.additive = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "multiply") {
+            component.multiply = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "unlit") {
+            component.unlit = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "light") {
+            component.light = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "bend") {
+            component.bend = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -82,6 +94,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     if (field == "screen") {
         return ::ge::app::Scalar{static_cast<bool>(component->screen)};
     }
+    if (field == "over_effects") {
+        return ::ge::app::Scalar{static_cast<bool>(component->over_effects)};
+    }
     if (field == "red") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->red)};
     }
@@ -93,6 +108,21 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "alpha") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->alpha)};
+    }
+    if (field == "additive") {
+        return ::ge::app::Scalar{static_cast<bool>(component->additive)};
+    }
+    if (field == "multiply") {
+        return ::ge::app::Scalar{static_cast<bool>(component->multiply)};
+    }
+    if (field == "unlit") {
+        return ::ge::app::Scalar{static_cast<bool>(component->unlit)};
+    }
+    if (field == "light") {
+        return ::ge::app::Scalar{static_cast<bool>(component->light)};
+    }
+    if (field == "bend") {
+        return ::ge::app::Scalar{static_cast<double>(component->bend)};
     }
     return std::nullopt;
 }
@@ -140,6 +170,10 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->screen = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "over_effects") {
+        component->over_effects = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     if (field == "red") {
         component->red = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
@@ -156,12 +190,134 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->alpha = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "additive") {
+        component->additive = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "multiply") {
+        component->multiply = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "unlit") {
+        component->unlit = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "light") {
+        component->light = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "bend") {
+        component->bend = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 13> component_0_fields{{{"atlas", "u32", "atlas", false}, {"frame", "u32", "", false}, {"width", "f32", "", false}, {"height", "f32", "", false}, {"layer", "i32", "", false}, {"pivot_x", "f32", "", false}, {"pivot_y", "f32", "", false}, {"flip_x", "bool", "", false}, {"screen", "bool", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"alpha", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 19> component_0_fields{{{"atlas", "u32", "atlas", false}, {"frame", "u32", "", false}, {"width", "f32", "", false}, {"height", "f32", "", false}, {"layer", "i32", "", false}, {"pivot_x", "f32", "", false}, {"pivot_y", "f32", "", false}, {"flip_x", "bool", "", false}, {"screen", "bool", "", false}, {"over_effects", "bool", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"alpha", "u32", "", false}, {"additive", "bool", "", false}, {"multiply", "bool", "", false}, {"unlit", "bool", "", false}, {"light", "bool", "", false}, {"bend", "f32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Parallax component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "x") {
+            component.x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "y") {
+            component.y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "repeat_x") {
+            component.repeat_x = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "from_here") {
+            component.from_here = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "from_x") {
+            component.from_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "from_y") {
+            component.from_y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "started") {
+            component.started = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "zoom") {
+            component.zoom = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Parallax* component = world.get<Parallax>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "x") {
+        return ::ge::app::Scalar{static_cast<double>(component->x)};
+    }
+    if (field == "y") {
+        return ::ge::app::Scalar{static_cast<double>(component->y)};
+    }
+    if (field == "repeat_x") {
+        return ::ge::app::Scalar{static_cast<bool>(component->repeat_x)};
+    }
+    if (field == "from_here") {
+        return ::ge::app::Scalar{static_cast<bool>(component->from_here)};
+    }
+    if (field == "from_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->from_x)};
+    }
+    if (field == "from_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->from_y)};
+    }
+    if (field == "started") {
+        return ::ge::app::Scalar{static_cast<bool>(component->started)};
+    }
+    if (field == "zoom") {
+        return ::ge::app::Scalar{static_cast<double>(component->zoom)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Parallax* component = world.get<Parallax>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "x") {
+        component->x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "y") {
+        component->y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "repeat_x") {
+        component->repeat_x = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "from_here") {
+        component->from_here = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "from_x") {
+        component->from_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "from_y") {
+        component->from_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "started") {
+        component->started = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "zoom") {
+        component->zoom = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 8> component_1_fields{{{"x", "f32", "", false}, {"y", "f32", "", false}, {"repeat_x", "bool", "", false}, {"from_here", "bool", "", false}, {"from_x", "f32", "", false}, {"from_y", "f32", "", false}, {"started", "bool", "", false}, {"zoom", "f32", "", false}}};
+
+void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     SpriteAnimation component;
     for (const ::ge::app::FieldValue& field : values) {
@@ -175,12 +331,14 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.looping = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "elapsed") {
             component.elapsed = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "carry") {
+            component.carry = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const SpriteAnimation* component = world.get<SpriteAnimation>(entity);
     if (component == nullptr) {
@@ -201,10 +359,13 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     if (field == "elapsed") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->elapsed)};
     }
+    if (field == "carry") {
+        return ::ge::app::Scalar{static_cast<double>(component->carry)};
+    }
     return std::nullopt;
 }
 
-bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     SpriteAnimation* component = world.get<SpriteAnimation>(entity);
@@ -231,12 +392,16 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->elapsed = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "carry") {
+        component->carry = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 5> component_1_fields{{{"first_frame", "u32", "", false}, {"frame_count", "u32", "", false}, {"ticks_per_frame", "u32", "", false}, {"looping", "bool", "", false}, {"elapsed", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 6> component_2_fields{{{"first_frame", "u32", "", false}, {"frame_count", "u32", "", false}, {"ticks_per_frame", "u32", "", false}, {"looping", "bool", "", false}, {"elapsed", "u32", "", false}, {"carry", "f32", "", false}}};
 
-void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     FrameBind component;
     for (const ::ge::app::FieldValue& field : values) {
@@ -253,7 +418,7 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const FrameBind* component = world.get<FrameBind>(entity);
     if (component == nullptr) {
@@ -274,7 +439,7 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     FrameBind* component = world.get<FrameBind>(entity);
@@ -300,17 +465,329 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 4> component_2_fields{{{"field", "u32", "field", false}, {"first_frame", "u32", "", false}, {"log2", "bool", "", false}, {"frame_count", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 4> component_3_fields{{{"field", "u32", "field", false}, {"first_frame", "u32", "", false}, {"log2", "bool", "", false}, {"frame_count", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Sprite", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"SpriteAnimation", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"FrameBind", false, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Animator component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "set") {
+            component.set = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "finish") {
+            component.finish = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "clip") {
+            component.clip = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "transition") {
+            component.transition = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
 
-constexpr std::array<std::string_view, 0> system_0_reads{};
-constexpr std::array<std::string_view, 2> system_0_writes{"sprite2d.Sprite", "sprite2d.SpriteAnimation"};
-constexpr std::array<std::string_view, 4> system_1_reads{"sprite2d.Sprite", "transform2d.Position", "transform2d.Hidden", "transform2d.Scale"};
-constexpr std::array<std::string_view, 0> system_1_writes{};
-constexpr std::array<std::string_view, 0> system_2_reads{};
+std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Animator* component = world.get<Animator>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "set") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->set)};
+    }
+    if (field == "finish") {
+        return ::ge::app::Scalar{static_cast<bool>(component->finish)};
+    }
+    if (field == "clip") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->clip)};
+    }
+    if (field == "transition") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->transition)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Animator* component = world.get<Animator>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "set") {
+        component->set = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "finish") {
+        component->finish = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "clip") {
+        component->clip = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "transition") {
+        component->transition = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 4> component_4_fields{{{"set", "u32", "animation_set", false}, {"finish", "bool", "", false}, {"clip", "u32", "", false}, {"transition", "u32", "", false}}};
+
+void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    AnimationClip component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "set") {
+            component.set = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "priority") {
+            component.priority = ::ge::app::scalar_as<std::int32_t>(field.value);
+        } else if (field.name == "field") {
+            component.field = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "min") {
+            component.min = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "max") {
+            component.max = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "absolute") {
+            component.absolute = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "first_frame") {
+            component.first_frame = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "frame_count") {
+            component.frame_count = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "ticks_per_frame") {
+            component.ticks_per_frame = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "looping") {
+            component.looping = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "and_field") {
+            component.and_field = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "and_min") {
+            component.and_min = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "and_max") {
+            component.and_max = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "and_absolute") {
+            component.and_absolute = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "id") {
+            component.id = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "from_id") {
+            component.from_id = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "to_id") {
+            component.to_id = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const AnimationClip* component = world.get<AnimationClip>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "set") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->set)};
+    }
+    if (field == "priority") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->priority)};
+    }
+    if (field == "field") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->field)};
+    }
+    if (field == "min") {
+        return ::ge::app::Scalar{static_cast<double>(component->min)};
+    }
+    if (field == "max") {
+        return ::ge::app::Scalar{static_cast<double>(component->max)};
+    }
+    if (field == "absolute") {
+        return ::ge::app::Scalar{static_cast<bool>(component->absolute)};
+    }
+    if (field == "first_frame") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->first_frame)};
+    }
+    if (field == "frame_count") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->frame_count)};
+    }
+    if (field == "ticks_per_frame") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->ticks_per_frame)};
+    }
+    if (field == "looping") {
+        return ::ge::app::Scalar{static_cast<bool>(component->looping)};
+    }
+    if (field == "and_field") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->and_field)};
+    }
+    if (field == "and_min") {
+        return ::ge::app::Scalar{static_cast<double>(component->and_min)};
+    }
+    if (field == "and_max") {
+        return ::ge::app::Scalar{static_cast<double>(component->and_max)};
+    }
+    if (field == "and_absolute") {
+        return ::ge::app::Scalar{static_cast<bool>(component->and_absolute)};
+    }
+    if (field == "id") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->id)};
+    }
+    if (field == "from_id") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->from_id)};
+    }
+    if (field == "to_id") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->to_id)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    AnimationClip* component = world.get<AnimationClip>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "set") {
+        component->set = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "priority") {
+        component->priority = ::ge::app::scalar_as<std::int32_t>(value);
+        return true;
+    }
+    if (field == "field") {
+        component->field = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "min") {
+        component->min = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "max") {
+        component->max = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "absolute") {
+        component->absolute = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "first_frame") {
+        component->first_frame = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "frame_count") {
+        component->frame_count = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "ticks_per_frame") {
+        component->ticks_per_frame = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "looping") {
+        component->looping = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "and_field") {
+        component->and_field = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "and_min") {
+        component->and_min = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "and_max") {
+        component->and_max = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "and_absolute") {
+        component->and_absolute = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "id") {
+        component->id = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "from_id") {
+        component->from_id = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "to_id") {
+        component->to_id = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 17> component_5_fields{{{"set", "u32", "animation_set", false}, {"priority", "i32", "", false}, {"field", "u32", "field", false}, {"min", "f32", "", false}, {"max", "f32", "", false}, {"absolute", "bool", "", false}, {"first_frame", "u32", "", false}, {"frame_count", "u32", "", false}, {"ticks_per_frame", "u32", "", false}, {"looping", "bool", "", false}, {"and_field", "u32", "field", false}, {"and_min", "f32", "", false}, {"and_max", "f32", "", false}, {"and_absolute", "bool", "", false}, {"id", "u32", "", false}, {"from_id", "u32", "", false}, {"to_id", "u32", "", false}}};
+
+void insert_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Facing component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "field") {
+            component.field = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "threshold") {
+            component.threshold = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "drawn_left") {
+            component.drawn_left = ::ge::app::scalar_as<bool>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_6(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Facing* component = world.get<Facing>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "field") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->field)};
+    }
+    if (field == "threshold") {
+        return ::ge::app::Scalar{static_cast<double>(component->threshold)};
+    }
+    if (field == "drawn_left") {
+        return ::ge::app::Scalar{static_cast<bool>(component->drawn_left)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Facing* component = world.get<Facing>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "field") {
+        component->field = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "threshold") {
+        component->threshold = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "drawn_left") {
+        component->drawn_left = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 3> component_6_fields{{{"field", "u32", "field", false}, {"threshold", "f32", "", false}, {"drawn_left", "bool", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 7> components{{{"Sprite", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Parallax", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"SpriteAnimation", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"FrameBind", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Animator", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"AnimationClip", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Facing", false, component_6_fields, insert_component_6, read_component_6, write_component_6}}};
+
+constexpr std::array<std::string_view, 2> system_0_reads{"sprite2d.Animator", "sprite2d.AnimationClip"};
+constexpr std::array<std::string_view, 1> system_0_writes{"sprite2d.SpriteAnimation"};
+constexpr std::array<std::string_view, 1> system_1_reads{"transform2d.WorldSpeed"};
+constexpr std::array<std::string_view, 2> system_1_writes{"sprite2d.Sprite", "sprite2d.SpriteAnimation"};
+constexpr std::array<std::string_view, 2> system_2_reads{"sprite2d.Facing", "transform2d.Velocity"};
 constexpr std::array<std::string_view, 1> system_2_writes{"sprite2d.Sprite"};
-constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"sprite2d.animate", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"sprite2d.draw", ::ge::app::Stage::PostUpdate, system_1_reads, system_1_writes}, {"sprite2d.bind_frame", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}}};
+constexpr std::array<std::string_view, 0> system_3_reads{};
+constexpr std::array<std::string_view, 1> system_3_writes{"sprite2d.Parallax"};
+constexpr std::array<std::string_view, 6> system_4_reads{"sprite2d.Sprite", "sprite2d.Parallax", "transform2d.Position", "transform2d.Hidden", "transform2d.Scale", "transform2d.Rotation"};
+constexpr std::array<std::string_view, 0> system_4_writes{};
+constexpr std::array<std::string_view, 0> system_5_reads{};
+constexpr std::array<std::string_view, 1> system_5_writes{"sprite2d.Sprite"};
+constexpr std::array<::ge::app::SystemInfo, 6> systems{{{"sprite2d.choose_clip", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"sprite2d.animate", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"sprite2d.face", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"sprite2d.start_planes", ::ge::app::Stage::PostUpdate, system_3_reads, system_3_writes}, {"sprite2d.draw", ::ge::app::Stage::PostUpdate, system_4_reads, system_4_writes}, {"sprite2d.bind_frame", ::ge::app::Stage::FixedUpdate, system_5_reads, system_5_writes}}};
 
 constexpr std::array<std::string_view, 1> depends{"transform2d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -324,7 +801,10 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    app.add_system(::ge::app::Stage::FixedUpdate, &choose_clip, "sprite2d.choose_clip", ::ge::app::Order::between({}, {"sprite2d.animate"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &animate, "sprite2d.animate");
+    app.add_system(::ge::app::Stage::FixedUpdate, &face, "sprite2d.face");
+    app.add_system(::ge::app::Stage::PostUpdate, &start_planes, "sprite2d.start_planes", ::ge::app::Order::between({}, {"sprite2d.draw"}));
     app.add_system(::ge::app::Stage::PostUpdate, &draw, "sprite2d.draw");
     app.add_system(::ge::app::Stage::FixedUpdate, &bind_frame, "sprite2d.bind_frame", ::ge::app::Order::between({"sprite2d.animate"}, {}));
 }

@@ -1,0 +1,31 @@
+// A tap of Space jumps a little (a small black hole), twice as high as at first; held half of the 1.2 seconds of a full
+// charge, the jump goes much higher. Either way the hero lands back on the ground.
+{
+  "schema_version": 1,
+  "name": "jumps",
+  "scene": "sandbox",
+  "ticks": 220,
+  "inputs": [
+    { "tick": 10, "action": "jump", "value": 1 },
+    { "tick": 11, "action": "jump", "value": 0 },
+    { "tick": 80, "action": "jump", "value": 1 },
+    { "tick": 116, "action": "jump", "value": 0 },
+  ],
+  "expect": [
+    { "at": 12, "check": "hero.jump.Jumper.jumps == 1" },
+    // A tap: 560 × 0.79 up, about 54 units high (v² / 2g), twice as high as the first jumps
+    // (Martin, 29 November 2026): ten ticks after, about 49 units up.
+    { "at": 20, "check": "hero.transform2d.Position.y < 515" },
+    { "at": 20, "check": "hero.transform2d.Position.y > 500" },
+    { "at": 70, "check": "hero.transform2d.Position.y == 558" },
+    // Held: the charge grows, he has not left the ground yet.
+    { "at": 110, "check": "hero.jump.Jumper.charge > 0.4" },
+    { "at": 110, "check": "hero.transform2d.Position.y == 558" },
+    // Let go at half the charge: 560 × 1.17 up, about 120 units high.
+    { "at": 135, "check": "hero.transform2d.Position.y < 460" },
+    "hero.jump.Jumper.jumps == 2",
+    "hero.collision2d.Blocked.below == true",
+    // A swoosh each jump.,
+    "jump_sound.sound.OnChange.plays == 2",
+  ],
+}

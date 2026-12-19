@@ -2,22 +2,27 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/tween2d/tween2d.gen.hpp"
 
 #include "mini_test.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <string>
+#include <vector>
 
 namespace {
 
+namespace tag = ge::mod::tag;
 namespace transform2d = ge::mod::transform2d;
 namespace tween2d = ge::mod::tween2d;
 
 ge::app::App game() {
     ge::app::App app;
     transform2d::install(app);
+    tag::install(app);
     tween2d::install(app);
     CHECK(app.module_problems().empty());
     CHECK(app.schedule().problems().empty());
@@ -206,4 +211,198 @@ TEST_CASE("tween2d: the Scale of an entity can be animated, which is how a pop i
     CHECK(app.world().get<transform2d::Scale>(tile)->factor == 1.125F);
     app.run_frames(20);
     CHECK(app.world().get<transform2d::Scale>(tile)->factor == 1.0F);
+}
+
+namespace {
+
+/// The track of keys 0 at 10, 100 at 20 and 50 at 40, from 5 ticks in: through its keys, then it
+/// stays.
+void play_three_keys(ge::app::App& app, ge::ecs::Entity camera, ge::ecs::Entity player) {
+    app.run_frames(10); // 15 ticks in: half way from 0 to 100
+    CHECK(std::abs(x_of(app, camera) - 50.0F) < 0.01F);
+    app.run_frames(15); // 30 ticks in: half way from 100 to 50
+    CHECK(std::abs(x_of(app, camera) - 75.0F) < 0.01F);
+    app.run_frames(30);
+    CHECK(x_of(app, camera) == 50.0F);
+    CHECK(app.world().get<tween2d::Track>(player)->done);
+}
+
+} // namespace
+
+TEST_CASE("tween2d: a Track plays a number along its keys, from an action, then stays") {
+    ge::app::App app = game();
+    const ge::ecs::Entity camera = app.world().spawn();
+    CHECK(app.world().insert(camera, transform2d::Position{5.0F, 0.0F}));
+    CHECK(app.world().insert(camera, tag::Tag{7U}));
+    tween2d::Track track;
+    track.field = field_index(app, "transform2d.Position.x");
+    track.onto = 7U;
+    track.start = 0U; // "finished", the only action of these tests
+    track.smooth = false;
+    track.keys = 3U;
+    track.t0 = 10U;
+    track.v0 = 0.0F;
+    track.t1 = 20U;
+    track.v1 = 100.0F;
+    track.t2 = 40U;
+    track.v2 = 50.0F;
+    const ge::ecs::Entity player = app.world().spawn();
+    CHECK(app.world().insert(player, track));
+    app.run_frames(5);
+    CHECK(x_of(app, camera) == 5.0F); // not started
+    app.world().resource<ge::app::ScriptedInput>()->add(5U, "finished", 1.0F);
+    app.world().resource<ge::app::ScriptedInput>()->add(6U, "finished", 0.0F);
+    app.run_frames(6); // started on tick 5: 5 ticks in, before its first key
+    CHECK(x_of(app, camera) == 5.0F);
+    play_three_keys(app, camera, player);
+}
+
+TEST_CASE("tween2d: a Track that lets go writes nothing once played: the number is free") {
+    ge::app::App app = game();
+    tween2d::Track track;
+    track.field = field_index(app, "transform2d.Position.x");
+    track.smooth = false;
+    track.let_go = true;
+    track.keys = 2U;
+    track.t0 = 0U;
+    track.v0 = 30.0F;
+    track.t1 = 1U;
+    track.v1 = 30.0F;
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform2d::Position{}));
+    CHECK(app.world().insert(entity, track));
+    app.run_frames(3);
+    CHECK(x_of(app, entity) == 30.0F); // set as it starts
+    app.world().get<transform2d::Position>(entity)->x = 70.0F;
+    app.run_frames(3);
+    CHECK(x_of(app, entity) == 70.0F); // and left alone (without let_go, it stays at 30)
+}
+
+TEST_CASE("tween2d: a looping Track starts again from its first key, for ever") {
+    ge::app::App app = game();
+    tween2d::Track track;
+    track.field = field_index(app, "transform2d.Position.x");
+    track.smooth = false;
+    track.loop = true;
+    track.keys = 2U;
+    track.t0 = 0U;
+    track.v0 = 0.0F;
+    track.t1 = 10U;
+    track.v1 = 100.0F;
+    const ge::ecs::Entity spinner = app.world().spawn();
+    CHECK(app.world().insert(spinner, transform2d::Position{}));
+    CHECK(app.world().insert(spinner, track));
+    app.run_frames(6); // 5 ticks in
+    CHECK(std::abs(x_of(app, spinner) - 50.0F) < 0.01F);
+    app.run_frames(10); // round again: 5 ticks into the second turn
+    CHECK(std::abs(x_of(app, spinner) - 50.0F) < 0.01F);
+    app.run_frames(100);
+    CHECK(!app.world().get<tween2d::Track>(spinner)->done);
+}
+
+TEST_CASE("tween2d: a curved Track goes through its keys without slowing down at them") {
+    ge::app::App app = game();
+    const ge::ecs::Entity thing = app.world().spawn();
+    CHECK(app.world().insert(thing, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(thing, tag::Tag{7U}));
+    tween2d::Track track;
+    track.field = field_index(app, "transform2d.Position.x");
+    track.onto = 7U;
+    track.curve = true;
+    track.keys = 3U;
+    track.t0 = 0U;
+    track.v0 = 0.0F;
+    track.t1 = 10U;
+    track.v1 = 100.0F;
+    track.t2 = 20U;
+    track.v2 = 200.0F;
+    CHECK(app.world().insert(app.world().spawn(), track));
+    std::vector<float> xs;
+    for (int tick = 0; tick <= 20; ++tick) {
+        app.run_frames(1);
+        xs.push_back(x_of(app, thing));
+    }
+    CHECK(std::abs(xs[5] - 37.5F) < 0.01F);                       // starting slowly
+    CHECK(std::abs(xs[10] - 100.0F) < 0.01F);                     // through the key...
+    CHECK(std::abs((xs[11] - xs[10]) - (xs[10] - xs[9])) < 0.5F); // ... at full speed
+    CHECK(std::abs(xs[15] - 162.5F) < 0.01F);
+    CHECK(std::abs(xs[20] - 200.0F) < 0.01F); // and stopping on the last
+}
+
+TEST_CASE("tween2d: a Track with a clock plays at a number: stopped, sped or turned back with it") {
+    ge::app::App app = game();
+    tween2d::Track track;
+    track.field = field_index(app, "transform2d.Position.x");
+    track.clock = field_index(app, "transform2d.Position.y");
+    track.smooth = false;
+    track.loop = true;
+    track.keys = 3U;
+    track.t0 = 0U;
+    track.v0 = 0.0F;
+    track.t1 = 10U;
+    track.v1 = 100.0F;
+    track.t2 = 20U;
+    track.v2 = 0.0F;
+    const ge::ecs::Entity swing = app.world().spawn();
+    CHECK(app.world().insert(swing, transform2d::Position{0.0F, 5.0F}));
+    CHECK(app.world().insert(swing, track));
+    app.run_frames(10); // the number stands still: so does the track
+    CHECK(std::abs(x_of(app, swing) - 50.0F) < 0.01F);
+    app.world().get<transform2d::Position>(swing)->y = 7.5F; // between two ticks
+    app.run_frames(1);
+    CHECK(std::abs(x_of(app, swing) - 75.0F) < 0.01F);
+    app.world().get<transform2d::Position>(swing)->y = 45.0F; // round twice: 5 into the third
+    app.run_frames(1);
+    CHECK(std::abs(x_of(app, swing) - 50.0F) < 0.01F);
+    app.world().get<transform2d::Position>(swing)->y = -5.0F; // back before its start: looped
+    app.run_frames(1);
+    CHECK(std::abs(x_of(app, swing) - 50.0F) < 0.01F);
+    app.world().get<transform2d::Position>(swing)->y = 12.0F;
+    app.run_frames(1);
+    CHECK(std::abs(x_of(app, swing) - 80.0F) < 0.01F);
+}
+
+TEST_CASE("tween2d: a Track goes on with the keys of the Track its more names, as many as needed") {
+    ge::app::App app = game();
+    const ge::ecs::Entity thing = app.world().spawn();
+    CHECK(app.world().insert(thing, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(thing, tag::Tag{7U}));
+    // Nine keys, 10 ticks apart, x going up by 10 each: six here, three in the next Track.
+    tween2d::Track first;
+    first.field = field_index(app, "transform2d.Position.x");
+    first.onto = 7U;
+    first.smooth = false;
+    first.keys = 6U;
+    first.t1 = 10U;
+    first.v1 = 10.0F;
+    first.t2 = 20U;
+    first.v2 = 20.0F;
+    first.t3 = 30U;
+    first.v3 = 30.0F;
+    first.t4 = 40U;
+    first.v4 = 40.0F;
+    first.t5 = 50U;
+    first.v5 = 50.0F;
+    first.more = 8U;
+    tween2d::Track rest; // only its keys are read
+    rest.keys = 3U;
+    rest.t0 = 60U;
+    rest.v0 = 60.0F;
+    rest.t1 = 70U;
+    rest.v1 = 70.0F;
+    rest.t2 = 80U;
+    rest.v2 = 80.0F;
+    const ge::ecs::Entity player = app.world().spawn();
+    CHECK(app.world().insert(player, first));
+    const ge::ecs::Entity after = app.world().spawn();
+    CHECK(app.world().insert(after, rest));
+    CHECK(app.world().insert(after, tag::Tag{8U}));
+    app.run_frames(56);
+    CHECK(std::abs(x_of(app, thing) - 55.0F) < 0.01F); // between the sixth key and the seventh
+    app.run_frames(20);
+    CHECK(std::abs(x_of(app, thing) - 75.0F) < 0.01F);
+    CHECK(!app.world().get<tween2d::Track>(player)->done);
+    app.run_frames(10);
+    CHECK(std::abs(x_of(app, thing) - 80.0F) < 0.01F);
+    CHECK(app.world().get<tween2d::Track>(player)->done);
 }

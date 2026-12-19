@@ -169,3 +169,56 @@ TEST_CASE("atlas: load_atlases hands every picture to the renderer, and reports 
     CHECK(renderer.atlases()[1].image == "g/art/hero.png");
     CHECK(renderer.atlases()[1].cell_width == 24);
 }
+
+namespace {
+/// The sample game, its hero atlas given this "filter".
+ge::game::LoadedGame with_filter(const char* filter) {
+    const std::string value = std::string(R"("filter": ")") + filter + R"(", "cell_width": 24)";
+    return load_changed("g/art/hero.json", R"("cell_width": 24)", value.c_str());
+}
+} // namespace
+
+TEST_CASE("atlas: \"filter\": \"linear\" smooths an atlas, pixel art stays sharp by default") {
+    const auto smooth = with_filter("linear");
+    REQUIRE(smooth.ok());
+    CHECK(!smooth.game.atlases[0].smooth);
+    CHECK(smooth.game.atlases[1].smooth);
+    ge::app::RecordingRenderer renderer;
+    CHECK(ge::game::load_atlases(smooth.game, renderer).empty());
+    REQUIRE(renderer.atlases().size() == 2U);
+    CHECK(!renderer.atlases()[0].smooth);
+    CHECK(renderer.atlases()[1].smooth);
+}
+
+TEST_CASE("atlas: \"filter\" is nearest or linear, nothing else") {
+    const auto sharp = with_filter("nearest");
+    REQUIRE(sharp.ok());
+    CHECK(!sharp.game.atlases[1].smooth);
+
+    const auto wrong = with_filter("blurry");
+    CHECK(!wrong.ok());
+    CHECK(mentions(wrong, "\"linear\""));
+}
+
+TEST_CASE("atlas: named points of the cells are read, one a cell") {
+    const auto loaded = load_changed("g/art/hero.json", R"("cell_height": 32)",
+                                     R"("cell_height": 32,
+                                        "points": {"hand": [[1, -2], [3.5, 4]]})");
+    REQUIRE(loaded.ok());
+    const auto& points = loaded.game.atlases[1].points;
+    REQUIRE(points.size() == 1U);
+    CHECK(points[0].first == "hand");
+    REQUIRE(points[0].second.size() == 2U);
+    CHECK(points[0].second[1].first == 3.5F);
+    CHECK(points[0].second[0].second == -2.0F);
+}
+
+TEST_CASE("atlas: points that are not [x, y] pairs are refused") {
+    const auto loaded = load_changed("g/art/hero.json", R"("cell_height": 32)",
+                                     R"("cell_height": 32, "points": {"hand": [[1, 2, 3]]})");
+    CHECK(!loaded.ok());
+    CHECK(mentions(loaded, "each point is [x, y]"));
+    const auto wrong = load_changed("g/art/hero.json", R"("cell_height": 32)",
+                                    R"("cell_height": 32, "points": [1, 2])");
+    CHECK(mentions(wrong, "must be an object"));
+}

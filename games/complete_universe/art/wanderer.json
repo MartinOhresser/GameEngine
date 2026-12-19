@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "wanderer",
+  "image": "wanderer.png",
+  "cell_width": 128,
+  "cell_height": 160,
+  "filter": "linear"
+}

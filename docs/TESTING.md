@@ -46,7 +46,9 @@ Les scénarios sont des fichiers de `scenarios/`, listés dans le manifeste (`"s
 - `ticks` : nombre de ticks à jouer (1 à 10 000 000). Les ticks se comptent à partir de 0 ; une entrée du tick N s'applique au début du tick N.
 - `inputs` : changements d'action (`value` vaut 1 si omis).
 - `screen` (facultatif) : `"screen": { "width": 320, "height": 640 }`, la taille en pixels de l'écran sur lequel on joue (un téléphone tenu droit, ici). Un jeu dont la fenêtre suit l'écran (`window.adapt`) prend alors sa forme, comme sur un appareil : la zone de dessin, l'interface ancrée aux bords et les entrées de pointeur (en pixels de cette zone) sont ceux d'un vrai téléphone. C'est ce qui permet de tester en local qu'un bouton reste dans l'écran et qu'un toucher atteint sa cible, sans émulateur. Sans `window.adapt`, la clé est sans effet.
+- `long` (facultatif, `false` par défaut) : un scénario long, laissé de côté par une passe rapide (`gerun --test --quick`, et la CI). Pour un scénario qui joue longtemps un gros jeu (au-delà de quelques secondes de jeu) : il tourne en entier en local et aux jalons, pas sur chaque PR. Nommé par `--scenario`, il tourne quand même.
 - `lists` (facultatif) : listes d'exécution remplies avant le premier tick, comme le ferait un hôte : `"lists": { "games": ["Alpha", "Beta"] }`. Les noms viennent de la liste `runtime_list` du jeu.
+- `save` (facultatif) : ce que la sauvegarde contient avant le premier tick, comme l'aurait laissé une partie précédente : `"save": { "best_score": 120 }` (des nombres entiers).
 - `expect` : une vérification est soit un texte (vérifiée à la fin), soit `{ "at": N, "check": "…" }` (vérifiée après N ticks).
 
 ### Les vérifications
@@ -81,3 +83,5 @@ Un jeu tourne sans écran parce que la logique ne dépend pas du rendu. `ge::app
 ## Dans la CI
 
 Les tests unitaires lancent `--test` sur tous les jeux de `games/` : un jeu de référence dont un scénario échoue fait échouer la CI sur toutes les plateformes où `gerun` est construit.
+
+La CI définit `GE_QUICK_SCENARIOS` : ces tests passent alors `--quick` et laissent de côté les scénarios marqués `long`. Sans cette variable (en local, aux jalons), tout tourne. Complete Universe ne garde ainsi en CI que six scénarios courts (marcher, sauter, écran titre, passer l'ouverture, mains, air des biomes) : les rejouer tous en Debug prend près d'une heure, et même ses scénarios courts coûtent une quinzaine de secondes chacun (une grosse scène chargée deux fois), en plus du chargement du jeu (environ deux minutes et demie en Debug).

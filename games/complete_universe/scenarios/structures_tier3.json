@@ -1,0 +1,20 @@
+// The Green, the Red and the Yellow his (fragments 63): the Orange's and the Violet's structures
+// call him; the Forge and the Temple no longer do (their fragments are his: coming in again would
+// play them again), nor the Pink's (its tier closed).
+{
+  "schema_version": 1,
+  "name": "structures_tier3",
+  "scene": "voyage",
+  "ticks": 40,
+  "long": true,
+  "save": { "fragments": 63, "stock_red": 100, "stock_yellow": 100, "stock_orange": 100,
+            "stock_violet": 100, "stock_pink": 100 },
+  "expect": [
+    "city_door.sprite2d.Sprite.alpha > 200",
+    "impossible_door.collision2d.Collider.width > 400",
+    "forge_door.sprite2d.Sprite.alpha == 0",
+    "temple_door.collision2d.Collider.width == 0",
+    "web_door.sprite2d.Sprite.alpha == 0",
+    "kit.loadout.Kit.offered == 248",
+  ],
+}

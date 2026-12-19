@@ -1,0 +1,32 @@
+// The threshold of the Frozen City (fiche Orange: "user une paroi pour l'ouvrir"). Two old
+// walls bar the street: the Orange (his right hand) makes hours pass on each, they darken,
+// crack and crumble to dust; the way to the bridge is open.
+{
+  "schema_version": 1,
+  "name": "city_falls",
+  "scene": "city_walls",
+  "ticks": 1100,
+  "long": true,
+  "inputs": [
+    { "tick": 10, "action": "move_x", "value": 1 },
+    { "tick": 120, "action": "move_x", "value": 0 },
+    { "tick": 130, "action": "pointer_x", "value": 1100 },
+    { "tick": 130, "action": "pointer_y", "value": 450 },
+    { "tick": 140, "action": "hand_right", "value": 1 },
+    { "tick": 400, "action": "hand_right", "value": 0 },
+    { "tick": 410, "action": "move_x", "value": 1 },
+    { "tick": 560, "action": "move_x", "value": 0 },
+    { "tick": 570, "action": "hand_right", "value": 1 },
+    { "tick": 830, "action": "hand_right", "value": 0 },
+    { "tick": 840, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 119, "check": "hand_right.loadout.Slot.item == 6" },
+    { "at": 119, "check": "hero.transform2d.Position.x < 1210" },
+    { "at": 250, "check": "city_wall_0.spawner2d.Remains.age > 200000" },
+    { "at": 399, "check": "city_wall_0 gone" },
+    { "at": 559, "check": "hero.transform2d.Position.x < 1710" },
+    { "at": 829, "check": "city_wall_1 gone" },
+    "hero.transform2d.Position.x > 2300",
+  ],
+}

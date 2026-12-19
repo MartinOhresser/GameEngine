@@ -1,0 +1,99 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "sound",
+  "version": "0.1.0",
+  "description": "What a game makes heard: sounds played on an action, when a number grows or crosses a value, again and again while numbers stay within bounds (steps while walking), and sounds that loop while they are wanted (a music, an ambience, the hum of a machine), fading in and out, whose volume can follow any number through a bind. Sounds are named by the game's \"sound\" list: each name is a file of the game's sounds/ folder (.wav or .mp3), without its extension. Several sounds are heard at once, the same one several times over too. The player's volumes (options volume_master, volume_music, volume_effects) come on top.",
+  "depends": ["tag", "transform2d"],
+  "components": [
+    {
+      "name": "Sound",
+      "description": "Plays sound once each time the action is pressed (a button of a menu, a key). With variants above 1, one of the sounds from sound to the variants - 1 that follow it in the game's \"sound\" list is chosen each time (step_1 to step_5). volume is 0 to 1 (more is louder still); pitch 1 is as recorded, 2 an octave higher; pitch_spread changes the pitch of each play by up to that much either way, so that a sound heard often never sounds the same. plays counts the plays.",
+      "replicable": false,
+      "fields": [
+        { "name": "sound", "type": "u32", "default": 0, "ref": "sound" },
+        { "name": "variants", "type": "u32", "default": 1 },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "volume", "type": "f32", "default": 1 },
+        { "name": "pitch", "type": "f32", "default": 1 },
+        { "name": "pitch_spread", "type": "f32", "default": 0 },
+        { "name": "plays", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "OnChange",
+      "description": "Plays sound when the number field (\"module.Component.field\") of the entity that answers to source (a tag.Tag; this entity when none) grows by more than at since the tick before (a count of jumps, of barriers raised); with crosses, when it goes from at or below to above at (a radius that leaves 0: something appears); with falls, the other way (it shrinks, it goes down past at). Nothing plays on the first tick, nor while the game is paused. variants, volume, pitch, pitch_spread and plays as for a Sound; last is the number seen last.",
+      "replicable": false,
+      "fields": [
+        { "name": "sound", "type": "u32", "default": 0, "ref": "sound" },
+        { "name": "variants", "type": "u32", "default": 1 },
+        { "name": "source", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "field", "type": "u32", "default": 0, "ref": "field" },
+        { "name": "at", "type": "f32", "default": 0 },
+        { "name": "crosses", "type": "bool", "default": false },
+        { "name": "falls", "type": "bool", "default": false },
+        { "name": "volume", "type": "f32", "default": 1 },
+        { "name": "pitch", "type": "f32", "default": 1 },
+        { "name": "pitch_spread", "type": "f32", "default": 0 },
+        { "name": "plays", "type": "u32", "default": 0 },
+        { "name": "last", "type": "f64", "default": 0 },
+        { "name": "seen", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Repeat",
+      "description": "Plays sound every every seconds while the number field of the entity that answers to source (this entity when none) is between low and high (its size, with absolute: a speed either way) and, when also names a second field of the same entity, that one is between also_low and also_high too: steps while moving on the ground, the ticking of a clock while it runs. The first one comes first seconds after the numbers came within their bounds. Nothing plays while the game is paused. variants, volume, pitch, pitch_spread and plays as for a Sound; clock is the time until the next one.",
+      "replicable": false,
+      "fields": [
+        { "name": "sound", "type": "u32", "default": 0, "ref": "sound" },
+        { "name": "variants", "type": "u32", "default": 1 },
+        { "name": "source", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "field", "type": "u32", "default": 0, "ref": "field" },
+        { "name": "low", "type": "f32", "default": 0 },
+        { "name": "high", "type": "f32", "default": 1000000 },
+        { "name": "absolute", "type": "bool", "default": false },
+        { "name": "also", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "also_low", "type": "f32", "default": 0 },
+        { "name": "also_high", "type": "f32", "default": 1000000 },
+        { "name": "every", "type": "f32", "default": 0.5 },
+        { "name": "first", "type": "f32", "default": 0 },
+        { "name": "volume", "type": "f32", "default": 1 },
+        { "name": "pitch", "type": "f32", "default": 1 },
+        { "name": "pitch_spread", "type": "f32", "default": 0 },
+        { "name": "plays", "type": "u32", "default": 0 },
+        { "name": "clock", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Loop",
+      "description": "A sound that plays round and round while it is wanted: while the entity exists, works (no transform2d.Disabled), is on and its volume is above 0. It starts from its beginning when it comes to be wanted, fades in and out over fade seconds, and follows its volume as it changes (give it a bind.Bind: an ambience that grows with a danger, a layer of music that comes with a number). music puts it with the music (the player's music volume), else with the other sounds. Several Loops of the same sound make one sound, at the loudest of their volumes, and it goes on when a scene ends if the next scene wants it too: a music that runs from one scene to the next. audible is how loud it is heard right now, fades included.",
+      "replicable": false,
+      "fields": [
+        { "name": "sound", "type": "u32", "default": 0, "ref": "sound" },
+        { "name": "music", "type": "bool", "default": false },
+        { "name": "volume", "type": "f32", "default": 1 },
+        { "name": "fade", "type": "f32", "default": 0.5 },
+        { "name": "on", "type": "bool", "default": true },
+        { "name": "audible", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "trigger",
+      "description": "Plays the Sounds whose action is pressed, the OnChanges whose number grew or crossed their value, and the Repeats that are due.",
+      "stage": "FixedUpdate",
+      "while_paused": true,
+      "reads": ["tag.Tag"],
+      "writes": ["Sound", "OnChange", "Repeat"]
+    },
+    {
+      "name": "loops",
+      "description": "Starts the Loops that are wanted, fades them towards their volumes, and fades out and stops the ones no longer wanted.",
+      "stage": "FixedUpdate",
+      "while_paused": true,
+      "reads": ["transform2d.Disabled"],
+      "writes": ["Loop"]
+    }
+  ]
+}

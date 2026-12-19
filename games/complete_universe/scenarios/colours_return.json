@@ -1,0 +1,23 @@
+// The colours come back to the universe (GDD §13). The Blue just his (its wave not seen yet):
+// back in space, once the screen is back, a ring of blue leaves him and crosses the sky, the
+// camera far back; behind it the blue nebulae fade in, and what was shown is saved: the next
+// time, they are there at once.
+{
+  "schema_version": 1,
+  "name": "colours_return",
+  "scene": "voyage",
+  "ticks": 900,
+  "long": true,
+  "save": { "fragments": 7 },
+  "expect": [
+    { "at": 100, "check": "blue_wave_ring_0.sprite2d.Sprite.width < 1" },
+    { "at": 100, "check": "nebula_blue_0.sprite2d.Sprite.alpha < 1" },
+    { "at": 260, "check": "blue_wave_ring_0.sprite2d.Sprite.width > 1500" },
+    { "at": 300, "check": "camera.camera2d.Camera.zoom < 0.8" },
+    { "at": 300, "check": "nebula_green_0.sprite2d.Sprite.alpha < 1" },
+    "camera.camera2d.Camera.zoom > 1.3",
+    "nebula_blue_0.sprite2d.Sprite.alpha > 100",
+    "blue_veil.sprite2d.Sprite.alpha > 150",
+    "blue_shown.transform2d.Position.x > 950",
+  ],
+}

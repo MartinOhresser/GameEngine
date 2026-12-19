@@ -1,16 +1,21 @@
 #include "ge/app/app.hpp"
 #include "ge/mod/gravity2d/gravity2d.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include "mini_test.hpp"
+
+#include <cmath>
 
 namespace {
 
 namespace gravity2d = ge::mod::gravity2d;
 namespace transform2d = ge::mod::transform2d;
+namespace tag = ge::mod::tag;
 
 ge::app::App game() {
     ge::app::App app;
+    tag::install(app);
     transform2d::install(app);
     gravity2d::install(app);
     CHECK(app.module_problems().empty());
@@ -82,4 +87,180 @@ TEST_CASE("gravity2d: gravity may pull sideways") {
     app.run_frames(2);
     CHECK(app.world().get<transform2d::Velocity>(leaf)->x == -8.0F);
     CHECK(app.world().get<transform2d::Velocity>(leaf)->y == 0.0F);
+}
+
+namespace {
+
+/// A Well at (x, y).
+ge::ecs::Entity well_at(ge::app::App& app, float x, float y, gravity2d::Well well) {
+    const auto entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform2d::Position{x, y}));
+    CHECK(app.world().insert(entity, well));
+    return entity;
+}
+
+/// A body at (x, y), at rest, that falls toward Wells (and by gravity x and y when none reaches).
+ge::ecs::Entity faller(ge::app::App& app, float x, float y, gravity2d::Gravity gravity = {}) {
+    gravity.wells = true;
+    const auto entity = spawn(app, 0.0F, gravity);
+    app.world().get<transform2d::Position>(entity)->x = x;
+    app.world().get<transform2d::Position>(entity)->y = y;
+    return entity;
+}
+
+bool near(float a, float b) {
+    return std::abs(a - b) < 0.01F;
+}
+
+} // namespace
+
+TEST_CASE("gravity2d: a body falls toward the nearest Well that reaches it, else by x and y") {
+    auto app = game();
+    static_cast<void>(well_at(app, 0.0F, 0.0F, gravity2d::Well{100.0F, 0.0F}));
+    static_cast<void>(well_at(app, 300.0F, 0.0F, gravity2d::Well{50.0F, 50.0F}));
+    const auto first = faller(app, 100.0F, 0.0F);
+    const auto second = faller(app, 260.0F, 0.0F);             // nearer the other, which reaches it
+    const auto beyond = faller(app, 0.0F, 0.0F);               // on the Well itself: no direction
+    const auto plain = spawn(app, 0.0F, gravity2d::Gravity{}); // without wells: down
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Velocity>(first)->x, -10.0F)); // 100 × 0.1 s
+    CHECK(near(app.world().get<transform2d::Velocity>(second)->x, 5.0F));
+    CHECK(near(speed_y(app, beyond), 90.0F)); // no Well to fall toward: gravity's y
+    CHECK(near(speed_y(app, plain), 90.0F));
+}
+
+TEST_CASE("gravity2d: terminal_speed limits the fall toward a Well, not the speed across it") {
+    auto app = game();
+    static_cast<void>(well_at(app, 0.0F, 0.0F, gravity2d::Well{1000.0F, 0.0F}));
+    gravity2d::Gravity limited;
+    limited.terminal_speed = 50.0F;
+    const auto body = faller(app, 0.0F, -500.0F, limited);
+    app.world().get<transform2d::Velocity>(body)->x = 30.0F; // across the fall
+    app.run_frames(1);
+    CHECK(near(speed_y(app, body), 50.0F));
+    CHECK(near(app.world().get<transform2d::Velocity>(body)->x, 30.0F));
+}
+
+TEST_CASE(
+    "gravity2d: with orient, the body turns its down toward its Well, at most turn a second") {
+    auto app = game();
+    static_cast<void>(well_at(app, 0.0F, 0.0F, gravity2d::Well{100.0F, 0.0F}));
+    gravity2d::Gravity turning;
+    turning.orient = true;
+    const auto at_once = faller(app, 100.0F, 0.0F, turning); // the Well on its left
+    CHECK(app.world().insert(at_once, transform2d::Rotation{0.0F}));
+    turning.turn = 30.0F;                                  // 3 degrees a tick
+    const auto slow = faller(app, 0.0F, -100.0F, turning); // the Well under it: upright
+    CHECK(app.world().insert(slow, transform2d::Rotation{20.0F}));
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Rotation>(at_once)->angle, 90.0F));
+    CHECK(near(app.world().get<transform2d::Rotation>(slow)->angle, 17.0F));
+}
+
+TEST_CASE("gravity2d: a Topple held stands; let go, it falls over faster and faster, lies") {
+    ge::app::App app = game();
+    const auto stump = app.world().spawn();
+    CHECK(app.world().insert(stump, transform2d::Position{}));
+    const auto tree = app.world().spawn();
+    CHECK(app.world().insert(tree, transform2d::Position{}));
+    CHECK(app.world().insert(tree, transform2d::Rotation{}));
+    CHECK(app.world().insert(tree, transform2d::Owner{stump.to_link()}));
+    transform2d::Attach stays; // (it outlives what holds it up)
+    stays.despawn_with_owner = false;
+    CHECK(app.world().insert(tree, stays));
+    gravity2d::Topple falls;
+    falls.side = -1;
+    CHECK(app.world().insert(tree, falls));
+    app.run_frames(5);
+    CHECK(app.world().get<transform2d::Rotation>(tree)->angle == 0.0F); // held up
+    CHECK(app.world().despawn(stump));
+    app.run_frames(2);
+    const float early = app.world().get<transform2d::Rotation>(tree)->angle;
+    app.run_frames(2);
+    const float later = app.world().get<transform2d::Rotation>(tree)->angle;
+    CHECK(early < 0.0F);          // to the left
+    CHECK(later - early < early); // turning faster
+    const auto* fell = app.world().get<gravity2d::Topple>(tree);
+    CHECK(fell->falling);
+    app.run_frames(60);
+    CHECK(fell->lying);
+    CHECK(std::abs(app.world().get<transform2d::Rotation>(tree)->angle + 85.0F) < 0.01F);
+}
+
+TEST_CASE("gravity2d: a Topple of either side picks one, and falls that way") {
+    ge::app::App app = game();
+    const auto thing = app.world().spawn();
+    CHECK(app.world().insert(thing, transform2d::Rotation{}));
+    CHECK(app.world().insert(thing, gravity2d::Topple{}));
+    app.run_frames(1);
+    const int side = app.world().get<gravity2d::Topple>(thing)->side;
+    CHECK(std::abs(side) == 1);
+    CHECK(app.world().get<transform2d::Rotation>(thing)->angle * static_cast<float>(side) > 0.0F);
+}
+
+TEST_CASE("gravity2d: a Disabled Well pulls nothing, and one out of reach neither") {
+    auto app = game();
+    const auto off = well_at(app, 0.0F, 0.0F, gravity2d::Well{100.0F, 0.0F});
+    CHECK(app.world().insert(off, transform2d::Disabled{}));
+    static_cast<void>(well_at(app, 1000.0F, 0.0F, gravity2d::Well{100.0F, 50.0F}));
+    const auto body = faller(app, 100.0F, 0.0F, gravity2d::Gravity{0.0F, 0.0F, 0.0F});
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Velocity>(body)->x, 0.0F));
+    CHECK(near(speed_y(app, body), 0.0F));
+}
+
+TEST_CASE("gravity2d: pulled tells a Well pulls; without one, an oriented body turns upright") {
+    auto app = game();
+    const auto well = well_at(app, 0.0F, 0.0F, gravity2d::Well{100.0F, 150.0F});
+    gravity2d::Gravity turning{0.0F, 0.0F, 0.0F};
+    turning.orient = true;
+    turning.turn = 100.0F; // 10 degrees a tick
+    const auto body = faller(app, 100.0F, 0.0F, turning);
+    CHECK(app.world().insert(body, transform2d::Rotation{0.0F}));
+    app.run_frames(1);
+    CHECK(app.world().get<gravity2d::Gravity>(body)->pulled);
+    CHECK(app.world().insert(well, transform2d::Disabled{}));
+    app.world().get<transform2d::Rotation>(body)->angle = 25.0F;
+    app.run_frames(1);
+    CHECK(!app.world().get<gravity2d::Gravity>(body)->pulled);
+    CHECK(near(app.world().get<transform2d::Rotation>(body)->angle, 15.0F));
+}
+
+TEST_CASE(
+    "gravity2d: inside the body of a Well the pull and the turning lessen toward the middle") {
+    auto app = game();
+    gravity2d::Well world{100.0F, 0.0F};
+    world.body = 200.0F;
+    static_cast<void>(well_at(app, 0.0F, 0.0F, world));
+    gravity2d::Gravity turning{0.0F, 0.0F, 0.0F};
+    turning.orient = true;
+    turning.turn = 100.0F; // 10 degrees a tick, at the edge of the body
+    const auto inside = faller(app, 50.0F, 0.0F, turning); // a quarter of the way out
+    CHECK(app.world().insert(inside, transform2d::Rotation{0.0F}));
+    const auto outside = faller(app, 300.0F, 0.0F);
+    app.run_frames(1);
+    CHECK(near(app.world().get<transform2d::Velocity>(inside)->x, -2.5F)); // 100 / 4 × 0.1 s
+    CHECK(near(app.world().get<transform2d::Velocity>(outside)->x, -10.0F));
+    CHECK(near(app.world().get<transform2d::Rotation>(inside)->angle, 2.5F)); // 10 / 4
+}
+
+TEST_CASE("gravity2d: a Topple falls away from the entity it names, wherever that one stands") {
+    ge::app::App app = game();
+    const auto cutter = app.world().spawn();
+    CHECK(app.world().insert(cutter, transform2d::Position{50.0F, 0.0F}));
+    CHECK(app.world().insert(cutter, tag::Tag{7U}));
+    gravity2d::Topple away;
+    away.away_from = 7U;
+    const auto left = app.world().spawn(); // to the left of it: falls to the left
+    CHECK(app.world().insert(left, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(left, transform2d::Rotation{}));
+    CHECK(app.world().insert(left, away));
+    const auto right = app.world().spawn();
+    CHECK(app.world().insert(right, transform2d::Position{90.0F, 0.0F}));
+    CHECK(app.world().insert(right, transform2d::Rotation{}));
+    CHECK(app.world().insert(right, away));
+    app.run_frames(1);
+    CHECK(app.world().get<gravity2d::Topple>(left)->side == -1);
+    CHECK(app.world().get<gravity2d::Topple>(right)->side == 1);
+    CHECK(app.world().get<transform2d::Rotation>(right)->angle > 0.0F);
 }
