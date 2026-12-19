@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "Toggle",
-      "description": "Flips on each time the action is pressed (and with hold, is on only while the action is held); off (an action, none when left out) only switches it off: the Resume or Close button of a menu. times counts the times it was switched on, for a rule or a test. With pauses, the game is paused while it is on (app Time paused): the simulation stops, except what runs while paused (menus, phases, a change of scene), and while paused only the Toggles that pause react to their actions. A pause menu is then an entity with ShownBy this Toggle. A Toggle whose entity has transform2d.Disabled ignores its actions.",
+      "description": "Flips on each time the action is pressed (and with hold, is on only while the action is held); off (an action, none when left out) only switches it off: the Resume or Close button of a menu; turn_on (none when left out) only switches it on, however often it comes: a victory screen, an alarm. times counts the times it was switched on, for a rule or a test. With pauses, the game is paused while it is on (app Time paused): the simulation stops, except what runs while paused (menus, phases, a change of scene), and while paused only the Toggles that pause react to their actions. A pause menu is then an entity with ShownBy this Toggle. A Toggle whose entity has transform2d.Disabled ignores its actions.",
       "replicable": true,
       "fields": [
         { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
@@ -16,7 +16,8 @@
         { "name": "off", "type": "u32", "default": 4294967295, "ref": "action" },
         { "name": "pauses", "type": "bool", "default": false },
         { "name": "on", "type": "bool", "default": false },
-        { "name": "times", "type": "u32", "default": 0 }
+        { "name": "times", "type": "u32", "default": 0 },
+        { "name": "turn_on", "type": "u32", "default": 4294967295, "ref": "action" }
       ]
     },
     {
