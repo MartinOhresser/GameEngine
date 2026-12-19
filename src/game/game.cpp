@@ -669,8 +669,7 @@ void read_points(Checker& checker, const json::Value& points, AtlasData& atlas) 
 /// The widths of the letters of a font: one number for each of its glyphs.
 void read_advances(Checker& checker, const json::Value& advances, AtlasData& atlas) {
     const char* const wanted = "must be a list of widths in pixels, one for each of the glyphs";
-    if (!advances.is_array() ||
-        advances.items().size() != app::decode_utf8(atlas.glyphs).size()) {
+    if (!advances.is_array() || advances.items().size() != app::decode_utf8(atlas.glyphs).size()) {
         checker.error("advances", wanted);
         return;
     }

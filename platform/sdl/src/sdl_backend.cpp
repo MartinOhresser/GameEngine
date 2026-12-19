@@ -188,9 +188,8 @@ public:
     void end_frame() override {
         open_frame(); // a frame with nothing in it is still a frame: the screen is cleared
         // What covers everything comes last, whatever the order it was asked for in.
-        std::stable_partition(
-            pending_.begin(), pending_.end(),
-            [](const app::DrawCommand& command) { return !command.over_all; });
+        std::stable_partition(pending_.begin(), pending_.end(),
+                              [](const app::DrawCommand& command) { return !command.over_all; });
         if (effects_.any() && make_effect_targets()) {
             // The world goes to a picture of its own, the effects lay it on the screen, then the
             // interface is drawn over them.
