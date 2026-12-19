@@ -10,6 +10,7 @@
   "name": "impossible_transfer",
   "scene": "impossible_hall",
   "ticks": 1000,
+  "long": true,
   "inputs": [
     { "tick": 20, "action": "hand_right", "value": 1 },
     { "tick": 22, "action": "hand_right", "value": 0 },

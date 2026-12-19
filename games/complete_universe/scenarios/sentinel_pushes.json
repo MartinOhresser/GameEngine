@@ -5,6 +5,7 @@
   "name": "sentinel_pushes",
   "scene": "sandbox_sentinel",
   "ticks": 600,
+  "long": true,
   "inputs": [
     { "tick": 30, "action": "move_x", "value": 1 },
   ],

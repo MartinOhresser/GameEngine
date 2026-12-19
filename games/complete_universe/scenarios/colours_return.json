@@ -7,6 +7,7 @@
   "name": "colours_return",
   "scene": "voyage",
   "ticks": 900,
+  "long": true,
   "save": { "fragments": 7 },
   "expect": [
     { "at": 100, "check": "blue_wave_ring_0.sprite2d.Sprite.width < 1" },

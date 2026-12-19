@@ -7,6 +7,7 @@
   "name": "temple_night",
   "scene": "temple_night",
   "ticks": 700,
+  "long": true,
   "inputs": [
     { "tick": 10, "action": "change", "value": 1 },
     { "tick": 12, "action": "hand_right", "value": 1 },

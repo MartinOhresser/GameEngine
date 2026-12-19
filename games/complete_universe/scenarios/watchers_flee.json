@@ -7,6 +7,7 @@
   "name": "watchers_flee",
   "scene": "sandbox_watchers",
   "ticks": 900,
+  "long": true,
   "inputs": [
     { "tick": 30, "action": "move_x", "value": 1 },
     { "tick": 420, "action": "move_x", "value": 0 },

@@ -116,7 +116,8 @@ TEST_CASE("cellbody2d: a carver digs the cells within its reach, and weighs them
                    (static_cast<float>(before - app.world().get<cellbody2d::Body>(thing)->cells) *
                     4.0F * 0.25F)) < 1e-3F);
     app.run_frames(1);
-    CHECK(app.world().get<ge::mod::terrain2d::Digger>(carver)->weight_last == 0.0F); // (nothing left there)
+    CHECK(app.world().get<ge::mod::terrain2d::Digger>(carver)->weight_last ==
+          0.0F); // (nothing left there)
     CHECK(app.world().get<ge::mod::terrain2d::Digger>(carver)->weight_dug == dug->weight_dug);
 }
 
@@ -259,7 +260,8 @@ TEST_CASE("cellbody2d: with crumble, a dig takes what it leaves hanging by a thr
         CHECK(grid.at(25, 5) == Cell::Dense);
         CHECK(grid.at(12, 5) == Cell::Empty);
         // What crumbles is taken with what is dug, and weighed with it.
-        CHECK((app.world().get<ge::mod::terrain2d::Digger>(carver)->weight_last > 4.0F) == (crumble != 0U));
+        CHECK((app.world().get<ge::mod::terrain2d::Digger>(carver)->weight_last > 4.0F) ==
+              (crumble != 0U));
     }
 }
 

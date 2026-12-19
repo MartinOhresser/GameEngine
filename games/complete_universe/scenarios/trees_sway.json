@@ -6,6 +6,7 @@
   "name": "trees_sway",
   "scene": "sandbox_trees",
   "ticks": 320,
+  "long": true,
   "inputs": [
     { "tick": 120, "action": "move_x", "value": 1 },
   ],

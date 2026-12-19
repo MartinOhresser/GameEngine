@@ -6,6 +6,7 @@
   "name": "observatory_well",
   "scene": "observatory",
   "ticks": 1500,
+  "long": true,
   "inputs": [
     { "tick": 320, "action": "move_x", "value": 1 },
     { "tick": 450, "action": "jump", "value": 1 },

@@ -6,6 +6,7 @@
   "name": "skip_tutorial",
   "scene": "tutorial",
   "ticks": 120,
+  "long": true,
   "inputs": [
     { "tick": 30, "action": "skip_tutorial", "value": 1 },
     { "tick": 31, "action": "skip_tutorial", "value": 0 },

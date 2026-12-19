@@ -5,6 +5,7 @@
   "name": "space_music",
   "scene": "tutorial",
   "ticks": 400,
+  "long": true,
   "save": { "progress": 30 },
   "expect": [
     "story.phase.Phase.current == 30",

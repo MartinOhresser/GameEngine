@@ -8,6 +8,7 @@
   "name": "city_gears",
   "scene": "city_gears",
   "ticks": 1000,
+  "long": true,
   "inputs": [
     { "tick": 20, "action": "pointer_x", "value": 1260 },
     { "tick": 20, "action": "pointer_y", "value": 315 },

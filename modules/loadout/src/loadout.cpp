@@ -259,8 +259,8 @@ void break_pairs(Slots& slots, const Input& input) {
             continue;
         }
         Slot* other = slot_linked(slots, slot->partner);
-        const bool kept = other != nullptr && other->joined &&
-                          other->partner == entity.to_link() && both_held(*slot, *other, input);
+        const bool kept = other != nullptr && other->joined && other->partner == entity.to_link() &&
+                          both_held(*slot, *other, input);
         if (!kept) {
             leave(*slot, input);
             if (other != nullptr) {
@@ -280,8 +280,8 @@ bool could_join(ecs::World& world, const Kit& kit, const Slots& slots, const Slo
 
 /// Follows the triggers of the slots: who acts, alone or joined. Adds to joined the abilities
 /// the joined pairs make.
-void use_slots(ecs::World& world, const Kit& kit, bool wheel_open, Slots& slots,
-               const Input& input, float tick, std::vector<std::uint32_t>& joined) {
+void use_slots(ecs::World& world, const Kit& kit, bool wheel_open, Slots& slots, const Input& input,
+               float tick, std::vector<std::uint32_t>& joined) {
     follow_triggers(wheel_open, slots, input, tick);
     join_pairs(world, kit, slots, input);
     break_pairs(slots, input);
@@ -289,16 +289,15 @@ void use_slots(ecs::World& world, const Kit& kit, bool wheel_open, Slots& slots,
         // A slot used alone waits a moment when a Combo could join it to another one.
         const bool may_join =
             !kit.late && slot->since < kit.together && could_join(world, kit, slots, *slot);
-        slot->acting =
-            input.down(slot->trigger) && !slot->waiting && (slot->joined || !may_join);
+        slot->acting = input.down(slot->trigger) && !slot->waiting && (slot->joined || !may_join);
     }
     for (std::size_t i = 0; i < slots.size(); i += 1) {
         const Slot& slot = *slots[i].second;
         const Slot* other = slot_linked(slots, slot.partner);
         const auto later = [&other](const auto& entry) { return entry.second == other; };
         if (slot.joined && other != nullptr &&
-            std::find_if(slots.begin() + static_cast<std::ptrdiff_t>(i) + 1, slots.end(),
-                         later) != slots.end()) {
+            std::find_if(slots.begin() + static_cast<std::ptrdiff_t>(i) + 1, slots.end(), later) !=
+                slots.end()) {
             joined.push_back(combined(world, kit, slot.item, other->item, true));
         }
     }
@@ -310,7 +309,8 @@ bool wanted(const Kit& kit, const Slots& slots, const std::vector<std::uint32_t>
         return true;
     }
     return in(kit.unlocked, ability) && std::ranges::any_of(slots, [ability](const auto& entry) {
-               return entry.second->acting && !entry.second->joined && entry.second->item == ability;
+               return entry.second->acting && !entry.second->joined &&
+                      entry.second->item == ability;
            });
 }
 

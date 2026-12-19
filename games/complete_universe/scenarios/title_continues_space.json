@@ -6,6 +6,7 @@
   "name": "title_continues_space",
   "scene": "title",
   "ticks": 200,
+  "long": true,
   "save": { "progress": 29, "fragments": 7, "stock_blue": 120, "stock_green": 40 },
   "inputs": [
     { "tick": 20, "action": "accept", "value": 1 },

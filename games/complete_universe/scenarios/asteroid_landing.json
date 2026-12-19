@@ -7,6 +7,7 @@
   "name": "asteroid_landing",
   "scene": "space",
   "ticks": 1700,
+  "long": true,
   "inputs": [
     // To the asteroid, then along its ground, then away from it.
     { "tick": 10, "action": "move_x", "value": 1 },

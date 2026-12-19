@@ -6,6 +6,7 @@
   "name": "world_seed_fragment",
   "scene": "world_seed_far",
   "ticks": 1600,
+  "long": true,
   "inputs": [
     { "tick": 30, "action": "move_x", "value": 1 },
     { "tick": 34, "action": "jump", "value": 1 },

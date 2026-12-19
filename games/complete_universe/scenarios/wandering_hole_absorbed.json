@@ -6,6 +6,7 @@
   "name": "wandering_hole_absorbed",
   "scene": "space",
   "ticks": 6400,
+  "long": true,
   "expect": [
     { "at": 4000, "check": "hero.transform2d.Position.x == 0" },  // still
     { "at": 5000, "check": "hero.transform2d.Position.y < -2" },  // drawn toward it

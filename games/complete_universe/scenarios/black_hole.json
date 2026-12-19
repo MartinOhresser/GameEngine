@@ -6,6 +6,7 @@
   "name": "black_hole",
   "scene": "sandbox_low",
   "ticks": 140,
+  "long": true,
   "inputs": [
     { "tick": 0, "action": "change", "value": 1 },
     { "tick": 1, "action": "hand_right", "value": 1 },

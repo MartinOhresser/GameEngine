@@ -9,6 +9,7 @@
   "name": "cave_leads_back",
   "scene": "planet_plain",
   "ticks": 1700,
+  "long": true,
   "inputs": [
     { "tick": 600, "action": "move_x", "value": 1 },
     { "tick": 660, "action": "turning", "value": 1 },

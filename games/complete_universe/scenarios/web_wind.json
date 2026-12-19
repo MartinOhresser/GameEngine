@@ -7,6 +7,7 @@
   "name": "web_wind",
   "scene": "web_wind",
   "ticks": 900,
+  "long": true,
   "inputs": [
     { "tick": 10, "action": "move_x", "value": 1 },
     { "tick": 400, "action": "hand_left", "value": 1 },

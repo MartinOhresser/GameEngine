@@ -6,6 +6,7 @@
   "name": "observatory_wakes_well",
   "scene": "observatory_heart",
   "ticks": 600,
+  "long": true,
   "expect": [
     "sight.transform2d.Position.x < 0",
     "phantom_5.collision2d.Collider.solid == true",

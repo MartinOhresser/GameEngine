@@ -5,6 +5,7 @@
   "name": "edges_turn",
   "scene": "sandbox_low",
   "ticks": 3600,
+  "long": true,
   "expect": [
     // Matter 0.2 full: (0.5 - 0.2) / 0.5 = 0.6 of the way, 0.6^1.5 = 0.465 of the white glow.
     { "at": 1, "check": "camera.postfx.Effects.edge_glow > 0.46" },

@@ -456,6 +456,28 @@ int open_above(int top, int steps, int none, const Field& field_at) {
     return open;
 }
 
+/// What the ground is made of at (u, w) (strata, pebbles, cracks), when it is patterned there.
+float material_where(bool patterned, const Grid& grid, const Look& look, float u, float w,
+                     float pixels, Patterns& patterns) {
+    return patterned ? material(look, (u * grid.cell) + grid.x, (w * grid.cell) + grid.y,
+                                grid.cell / pixels, patterns)
+                     : 0.0F;
+}
+
+/// The colour of a pixel at (u, w), veined when it is inside the ground and its cell cannot be
+/// dug.
+std::uint32_t with_veins(const Grid& grid, const Look& look, bool inside, float u, float w,
+                         float pixels, std::uint32_t colour, Patterns& vein_patterns) {
+    if (!inside || look.veins <= 0.0F || !hard_at(grid, u, w)) {
+        return colour;
+    }
+    const float unit = grid.cell / pixels;
+    return veined(look, colour,
+                  look.veins * crack_at(vein_patterns, (u * grid.cell) + grid.x,
+                                        (w * grid.cell) + grid.y,
+                                        std::max(look.vein_size, unit * 6.0F), unit * 1.5F));
+}
+
 std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_t c0,
                                  std::int64_t r0, std::int64_t above, const PixelBox& box) {
     const auto pixels = static_cast<float>(std::max(look.pixels, 1U));
@@ -512,20 +534,12 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
             // Its speckle where it is in the world: the same across grids side by side.
             const float grain = speckle(
                 column, static_cast<std::int64_t>(std::floor((w + grid.y / grid.cell) * pixels)));
+            const bool inside = value >= 0.5F;
             const float made_of =
-                patterned && value >= 0.5F
-                    ? material(look, (u * grid.cell) + grid.x, (w * grid.cell) + grid.y,
-                               grid.cell / pixels, patterns)
-                    : 0.0F;
-            std::uint32_t colour = ground_colour(look, alpha, depth, grain, made_of);
-            if (look.veins > 0.0F && value >= 0.5F && hard_at(grid, u, w)) {
-                const float unit = grid.cell / pixels;
-                colour = veined(look, colour,
-                                look.veins * crack_at(vein_patterns, (u * grid.cell) + grid.x,
-                                                      (w * grid.cell) + grid.y,
-                                                      std::max(look.vein_size, unit * 6.0F),
-                                                      unit * 1.5F));
-            }
+                material_where(patterned && inside, grid, look, u, w, pixels, patterns);
+            const std::uint32_t colour =
+                with_veins(grid, look, inside, u, w, pixels,
+                           ground_colour(look, alpha, depth, grain, made_of), vein_patterns);
             out[static_cast<std::size_t>(py - box.top) * static_cast<std::size_t>(box.width) +
                 static_cast<std::size_t>(px - box.left)] = colour;
         }

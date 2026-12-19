@@ -7,6 +7,7 @@
   "name": "red_hole",
   "scene": "sandbox_red",
   "ticks": 260,
+  "long": true,
   "save": { "fragments": 19 },
   "inputs": [
     { "tick": 5, "action": "dev_colours", "value": 1 },

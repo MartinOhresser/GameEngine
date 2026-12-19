@@ -6,6 +6,7 @@
   "name": "fragments_kept",
   "scene": "space",
   "ticks": 60,
+  "long": true,
   "save": { "fragments": 7, "shown_blue": 1000 },
   "expect": [
     "fragments.rules.Number.value == 7",

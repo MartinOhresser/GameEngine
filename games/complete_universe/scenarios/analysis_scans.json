@@ -7,6 +7,7 @@
   "name": "analysis_scans",
   "scene": "space",
   "ticks": 600,
+  "long": true,
   "save": { "fragments": 7 },
   "inputs": [
     { "tick": 5, "action": "dev_colours", "value": 1 },

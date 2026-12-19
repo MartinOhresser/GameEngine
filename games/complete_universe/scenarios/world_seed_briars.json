@@ -7,6 +7,7 @@
   "name": "world_seed_briars",
   "scene": "world_seed_corridor",
   "ticks": 1100,
+  "long": true,
   "inputs": [
     { "tick": 100, "action": "pointer_x", "value": 1215 },
     { "tick": 100, "action": "pointer_y", "value": 100 },

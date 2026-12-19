@@ -8,6 +8,7 @@
   "name": "city_ruins",
   "scene": "city_ruins",
   "ticks": 2630,
+  "long": true,
   "inputs": [
     {
       "tick": 30,

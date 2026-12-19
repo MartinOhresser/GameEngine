@@ -6,6 +6,7 @@
   "name": "world_seed_crosses",
   "scene": "world_seed",
   "ticks": 760,
+  "long": true,
   "inputs": [
     { "tick": 60, "action": "move_x", "value": 1 },
     { "tick": 262, "action": "move_x", "value": 0 },

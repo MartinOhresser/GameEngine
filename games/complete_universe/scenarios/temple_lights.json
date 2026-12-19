@@ -6,6 +6,7 @@
   "name": "temple_lights",
   "scene": "temple",
   "ticks": 1100,
+  "long": true,
   "inputs": [
     { "tick": 300, "action": "move_x", "value": 1 },
   ],

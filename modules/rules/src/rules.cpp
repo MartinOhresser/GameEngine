@@ -219,8 +219,8 @@ void follow(ecs::World& world) {
         if (!world.is_alive(sequence)) {
             return;
         }
-        auto found = std::ranges::find(lengths, sequence,
-                                       &std::pair<ecs::Entity, std::uint32_t>::first);
+        auto found =
+            std::ranges::find(lengths, sequence, &std::pair<ecs::Entity, std::uint32_t>::first);
         if (found == lengths.end()) {
             lengths.emplace_back(sequence, step.order + 1U);
         } else {
@@ -236,9 +236,9 @@ void follow(ecs::World& world) {
             (sequence->once && sequence->times > 0U)) {
             continue;
         }
-        const auto length = std::ranges::find(lengths, step.sequence,
-                                              &std::pair<ecs::Entity, std::uint32_t>::first)
-                                ->second;
+        const auto length =
+            std::ranges::find(lengths, step.sequence, &std::pair<ecs::Entity, std::uint32_t>::first)
+                ->second;
         take(*sequence, step.order, length, names, actions);
     }
 }

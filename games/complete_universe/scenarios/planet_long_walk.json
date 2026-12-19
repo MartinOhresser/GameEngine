@@ -7,6 +7,7 @@
   "name": "planet_long_walk",
   "scene": "turn_plain",
   "ticks": 1150,
+  "long": true,
   "inputs": [
     { "tick": 200, "action": "move_x", "value": 1 },
     { "tick": 260, "action": "jump", "value": 1 },

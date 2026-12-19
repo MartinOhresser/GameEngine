@@ -10,6 +10,7 @@
   "name": "impossible_wanderers",
   "scene": "impossible_corridor",
   "ticks": 1800,
+  "long": true,
   "inputs": [
     { "tick": 20, "action": "move_x", "value": 1 },
     { "tick": 200, "action": "move_x", "value": 0 },

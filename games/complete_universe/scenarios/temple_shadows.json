@@ -8,6 +8,7 @@
   "name": "temple_shadows",
   "scene": "temple_shadows",
   "ticks": 700,
+  "long": true,
   "inputs": [
     {
       "tick": 30,

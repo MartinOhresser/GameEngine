@@ -8,6 +8,7 @@
   "name": "red_laser",
   "scene": "sandbox_red",
   "ticks": 300,
+  "long": true,
   "save": { "fragments": 19 },
   "inputs": [
     { "tick": 5, "action": "dev_colours", "value": 1 },

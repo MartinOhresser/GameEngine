@@ -6,6 +6,7 @@
   "name": "harvest_sorts",
   "scene": "sandbox_low",
   "ticks": 100,
+  "long": true,
   "inputs": [
     { "tick": 0, "action": "pointer_x", "value": 495 },
     { "tick": 0, "action": "pointer_y", "value": 884 },

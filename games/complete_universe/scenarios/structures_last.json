@@ -4,6 +4,7 @@
   "name": "structures_last",
   "scene": "voyage",
   "ticks": 40,
+  "long": true,
   "save": { "fragments": 255, "stock_pink": 100 },
   "expect": [
     "web_door.sprite2d.Sprite.alpha > 200",

@@ -126,7 +126,8 @@ TEST_CASE("reserve: a Drain follows a number, a Gain counts what was gathered") 
 namespace {
 
 /// A Reserve on an entity of its own that belongs to owner (a character's mana, its strength).
-ge::ecs::Entity owned_stock(ge::app::App& app, ge::ecs::Entity owner, const reserve::Reserve& made) {
+ge::ecs::Entity owned_stock(ge::app::App& app, ge::ecs::Entity owner,
+                            const reserve::Reserve& made) {
     const ge::ecs::Entity entity = stock(app, made);
     CHECK(app.world().insert(entity, transform2d::Owner{owner.to_link()}));
     return entity;
@@ -141,7 +142,8 @@ TEST_CASE("reserve: each character spends and gathers its own stock, the others 
     const ge::ecs::Entity second = app.world().spawn();
     const ge::ecs::Entity first_water =
         owned_stock(app, first, reserve::Reserve{water, 30.0F, 100.0F});
-    const ge::ecs::Entity first_stone = owned_stock(app, first, reserve::Reserve{stone, 0.0F, 100.0F});
+    const ge::ecs::Entity first_stone =
+        owned_stock(app, first, reserve::Reserve{stone, 0.0F, 100.0F});
     const ge::ecs::Entity second_water = stock(app, reserve::Reserve{water, 20.0F, 100.0F});
     CHECK(app.world().insert(second_water, transform2d::Owner{second.to_link()}));
     // A tool of the first character (owned by it) spends from the first character's water.
@@ -173,7 +175,6 @@ TEST_CASE("reserve: a Reserve on the entity itself serves it, and a loop of owne
     const ge::ecs::Entity pilot = app.world().spawn();
     CHECK(app.world().insert(pilot, transform2d::Owner{ship.to_link()}));
     CHECK(app.world().insert(ship, transform2d::Owner{pilot.to_link()})); // a loop
-    CHECK(reserve::stock_of(app.world(), water, pilot) ==
-          app.world().get<reserve::Reserve>(ship));
+    CHECK(reserve::stock_of(app.world(), water, pilot) == app.world().get<reserve::Reserve>(ship));
     CHECK(reserve::stock_of(app.world(), water, ship) == app.world().get<reserve::Reserve>(ship));
 }

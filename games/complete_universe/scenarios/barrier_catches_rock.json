@@ -5,6 +5,7 @@
   "name": "barrier_catches_rock",
   "scene": "sandbox",
   "ticks": 90,
+  "long": true,
   "inputs": [
     { "tick": 0, "action": "change", "value": 1 },
     { "tick": 1, "action": "hand_left", "value": 1 },

@@ -5,6 +5,7 @@
   "name": "hands_harvest",
   "scene": "sandbox",
   "ticks": 60,
+  "long": true,
   "inputs": [
     { "tick": 0, "action": "change", "value": 1 },
     { "tick": 1, "action": "hand_right", "value": 1 },

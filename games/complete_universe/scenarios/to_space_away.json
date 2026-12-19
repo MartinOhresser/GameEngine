@@ -5,6 +5,7 @@
   "name": "to_space_away",
   "scene": "tutorial",
   "ticks": 3400,
+  "long": true,
   "inputs": [
     { "tick": 30, "action": "skip_tutorial", "value": 1 },
     { "tick": 31, "action": "skip_tutorial", "value": 0 },

@@ -8,6 +8,7 @@
   "name": "powers_in_order",
   "scene": "tutorial",
   "ticks": 1635,
+  "long": true,
   "inputs": [
     { "tick": 0, "action": "pointer_x", "value": 1095 },
     { "tick": 0, "action": "pointer_y", "value": 600 },

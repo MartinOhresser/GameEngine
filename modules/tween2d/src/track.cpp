@@ -132,8 +132,8 @@ bool clock_tick(const ecs::World& world, const app::FieldTable& table, const Tra
     const auto last = static_cast<double>(keys.back().tick);
     tick = app::scalar_as<double>(*number);
     if (track.loop && last > first) {
-        tick = first + std::fmod(std::fmod(tick - first, last - first) + (last - first),
-                                 last - first);
+        tick =
+            first + std::fmod(std::fmod(tick - first, last - first) + (last - first), last - first);
     } else {
         tick = std::clamp(tick, first, last);
     }
@@ -154,6 +154,32 @@ void write_at(ecs::World& world, const app::FieldTable& table, const Track& trac
     }
 }
 
+/// A track with a clock: played at that number, not counted.
+void play_at_clock(ecs::World& world, const app::FieldTable* table, const tag::Tagged& tags,
+                   ecs::Entity entity, Track& track, const std::vector<Key>& keys) {
+    const ecs::Entity target = track.onto == none ? entity : tags.find(track.onto);
+    double tick = 0.0;
+    if (table != nullptr && world.is_alive(target) &&
+        clock_tick(world, *table, track, keys, target, tick)) {
+        track.started = true;
+        track.elapsed = static_cast<std::uint32_t>(tick);
+        write_at(world, *table, track, keys, target, tick);
+    }
+}
+
+/// Starts or counts a track one tick on; false when it has nothing to write this tick.
+bool count_on(const ecs::World& world, Track& track) {
+    if (!track.started) {
+        track.started = track.start == none || pressed(world, track.start);
+        return track.started;
+    }
+    if (!track.done) {
+        track.elapsed += 1U;
+        return true;
+    }
+    return !track.let_go; // played and let go: the number is free again
+}
+
 } // namespace
 
 void play(ecs::World& world) {
@@ -162,26 +188,11 @@ void play(ecs::World& world) {
     world.each<Track>([&](ecs::Entity entity, Track& track) {
         const std::vector<Key> keys = keys_of(world, tags, track);
         if (track.clock != none) {
-            // Played at a number, not counted.
-            const ecs::Entity target = track.onto == none ? entity : tags.find(track.onto);
-            double tick = 0.0;
-            if (table != nullptr && world.is_alive(target) &&
-                clock_tick(world, *table, track, keys, target, tick)) {
-                track.started = true;
-                track.elapsed = static_cast<std::uint32_t>(tick);
-                write_at(world, *table, track, keys, target, tick);
-            }
+            play_at_clock(world, table, tags, entity, track, keys);
             return;
         }
-        if (!track.started) {
-            track.started = track.start == none || pressed(world, track.start);
-            if (!track.started) {
-                return;
-            }
-        } else if (!track.done) {
-            track.elapsed += 1U;
-        } else if (track.let_go) {
-            return; // played: the number is free again
+        if (!count_on(world, track)) {
+            return;
         }
         const ecs::Entity target = track.onto == none ? entity : tags.find(track.onto);
         if (table != nullptr && world.is_alive(target)) {

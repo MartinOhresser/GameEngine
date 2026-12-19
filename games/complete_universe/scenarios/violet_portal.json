@@ -8,6 +8,7 @@
   "name": "violet_portal",
   "scene": "sandbox_violet",
   "ticks": 700,
+  "long": true,
   "save": { "fragments": 131 },
   "inputs": [
     { "tick": 5, "action": "dev_colours", "value": 1 },
