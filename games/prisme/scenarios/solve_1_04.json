@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "solve_1_04",
   "scene": "level_1_04",
-  "ticks": 258,
+  "ticks": 222,
   "inputs": [
     {
       "tick": 60,
@@ -13,7 +13,7 @@
     {
       "tick": 60,
       "action": "pointer_y",
-      "value": 232.8
+      "value": 331.7
     },
     {
       "tick": 61,
@@ -28,12 +28,12 @@
     {
       "tick": 74,
       "action": "pointer_x",
-      "value": 72.3
+      "value": 171.1
     },
     {
       "tick": 74,
       "action": "pointer_y",
-      "value": 232.8
+      "value": 331.7
     },
     {
       "tick": 75,
@@ -48,12 +48,12 @@
     {
       "tick": 88,
       "action": "pointer_x",
-      "value": 467.7
+      "value": 171.1
     },
     {
       "tick": 88,
       "action": "pointer_y",
-      "value": 232.8
+      "value": 727.2
     },
     {
       "tick": 89,
@@ -73,7 +73,7 @@
     {
       "tick": 102,
       "action": "pointer_y",
-      "value": 232.8
+      "value": 727.2
     },
     {
       "tick": 103,
@@ -88,7 +88,7 @@
     {
       "tick": 116,
       "action": "pointer_x",
-      "value": 72.3
+      "value": 467.7
     },
     {
       "tick": 116,
@@ -104,26 +104,6 @@
       "tick": 119,
       "action": "menu_click",
       "value": 0
-    },
-    {
-      "tick": 130,
-      "action": "pointer_x",
-      "value": 368.9
-    },
-    {
-      "tick": 130,
-      "action": "pointer_y",
-      "value": 727.2
-    },
-    {
-      "tick": 131,
-      "action": "menu_click",
-      "value": 1
-    },
-    {
-      "tick": 133,
-      "action": "menu_click",
-      "value": 0
     }
   ],
   "expect": [
@@ -132,7 +112,7 @@
       "check": "level.phase.Phase.current == 0"
     },
     "level.phase.Phase.current == 1",
-    "moves.rules.Number.value == 6",
+    "moves.rules.Number.value == 5",
     "kept_stars_4.records.Record.best == 3",
     "kept_progress.records.Record.best == 4"
   ]

@@ -3,12 +3,12 @@
   "schema_version": 1,
   "name": "solve_1_10",
   "scene": "level_1_10",
-  "ticks": 320,
+  "ticks": 328,
   "inputs": [
     {
       "tick": 60,
       "action": "pointer_x",
-      "value": 228.4
+      "value": 62.1
     },
     {
       "tick": 60,
@@ -28,12 +28,12 @@
     {
       "tick": 74,
       "action": "pointer_x",
-      "value": 477.9
+      "value": 394.8
     },
     {
       "tick": 74,
       "action": "pointer_y",
-      "value": 272.1
+      "value": 355.2
     },
     {
       "tick": 75,
@@ -48,12 +48,12 @@
     {
       "tick": 88,
       "action": "pointer_x",
-      "value": 477.9
+      "value": 394.8
     },
     {
       "tick": 88,
       "action": "pointer_y",
-      "value": 272.1
+      "value": 355.2
     },
     {
       "tick": 89,
@@ -73,7 +73,7 @@
     {
       "tick": 102,
       "action": "pointer_y",
-      "value": 521.6
+      "value": 355.2
     },
     {
       "tick": 103,
@@ -93,7 +93,7 @@
     {
       "tick": 116,
       "action": "pointer_y",
-      "value": 521.6
+      "value": 438.4
     },
     {
       "tick": 117,
@@ -108,7 +108,7 @@
     {
       "tick": 130,
       "action": "pointer_x",
-      "value": 394.8
+      "value": 62.1
     },
     {
       "tick": 130,
@@ -128,7 +128,7 @@
     {
       "tick": 144,
       "action": "pointer_x",
-      "value": 477.9
+      "value": 311.6
     },
     {
       "tick": 144,
@@ -148,7 +148,7 @@
     {
       "tick": 158,
       "action": "pointer_x",
-      "value": 394.8
+      "value": 62.1
     },
     {
       "tick": 158,
@@ -168,12 +168,12 @@
     {
       "tick": 172,
       "action": "pointer_x",
-      "value": 394.8
+      "value": 62.1
     },
     {
       "tick": 172,
       "action": "pointer_y",
-      "value": 604.8
+      "value": 687.9
     },
     {
       "tick": 173,
@@ -188,12 +188,12 @@
     {
       "tick": 186,
       "action": "pointer_x",
-      "value": 394.8
+      "value": 62.1
     },
     {
       "tick": 186,
       "action": "pointer_y",
-      "value": 604.8
+      "value": 687.9
     },
     {
       "tick": 187,
@@ -208,7 +208,7 @@
     {
       "tick": 200,
       "action": "pointer_x",
-      "value": 62.1
+      "value": 394.8
     },
     {
       "tick": 200,
@@ -224,26 +224,6 @@
       "tick": 203,
       "action": "menu_click",
       "value": 0
-    },
-    {
-      "tick": 214,
-      "action": "pointer_x",
-      "value": 145.2
-    },
-    {
-      "tick": 214,
-      "action": "pointer_y",
-      "value": 687.9
-    },
-    {
-      "tick": 215,
-      "action": "menu_click",
-      "value": 1
-    },
-    {
-      "tick": 217,
-      "action": "menu_click",
-      "value": 0
     }
   ],
   "expect": [
@@ -252,7 +232,7 @@
       "check": "level.phase.Phase.current == 0"
     },
     "level.phase.Phase.current == 1",
-    "moves.rules.Number.value == 12",
+    "moves.rules.Number.value == 11",
     "kept_stars_10.records.Record.best == 3",
     "kept_progress.records.Record.best == 10"
   ]

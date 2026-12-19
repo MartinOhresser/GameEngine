@@ -214,6 +214,7 @@ def main():
         KIT.write(f"scenarios/{scenario['name']}.json", scenario)
     manifest = KIT.merge({
         "schema_version": 1, "name": "prisme", "title": "Prisme", "version": "1.0.0",
+        "icon": "art/icon.png",
         "description": "A puzzle of light: turn the mirrors, light every crystal.",
         "modules": [], "simulation": {"tick_rate": 60, "seed": 1},
         "window": {"width": scenes.WIDTH, "height": scenes.HEIGHT, "adapt": True},

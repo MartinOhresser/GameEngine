@@ -9,7 +9,7 @@
         "transform2d.Position": {},
         "camera2d.Camera": {},
         "camera2d.CameraFit": {
-          "width": 530,
+          "width": 630,
           "height": 730,
           "margin_top": 130,
           "margin_bottom": 130,
@@ -82,7 +82,7 @@
         "transform2d.Position": {},
         "grid2d.Grid": {
           "id": "board",
-          "columns": 5,
+          "columns": 6,
           "rows": 7,
           "cell_width": 100,
           "cell_height": 100
@@ -93,7 +93,7 @@
       "name": "edge_left",
       "components": {
         "transform2d.Position": {
-          "x": -260.0,
+          "x": -310.0,
           "y": 0.0
         },
         "collision2d.Collider": {
@@ -109,7 +109,7 @@
       "name": "edge_right",
       "components": {
         "transform2d.Position": {
-          "x": 260.0,
+          "x": 310.0,
           "y": 0.0
         },
         "collision2d.Collider": {
@@ -129,7 +129,7 @@
           "y": -360.0
         },
         "collision2d.Collider": {
-          "width": 540.0,
+          "width": 640.0,
           "height": 20,
           "layer": [
             "solid"
@@ -145,7 +145,7 @@
           "y": 360.0
         },
         "collision2d.Collider": {
-          "width": 540.0,
+          "width": 640.0,
           "height": 20,
           "layer": [
             "solid"
@@ -157,7 +157,7 @@
       "name": "cell_0_0",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
+          "x": -250.0,
           "y": -300.0
         },
         "transform2d.Scale": {
@@ -167,7 +167,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 8,
+          "delay": 9,
           "ticks": 20,
           "easing": 2
         },
@@ -187,7 +187,37 @@
       "name": "cell_1_0",
       "components": {
         "transform2d.Position": {
-          "x": -100.0,
+          "x": -150.0,
+          "y": -300.0
+        },
+        "transform2d.Scale": {
+          "factor": 0
+        },
+        "tween2d.Tween": {
+          "field": "transform2d.Scale.factor",
+          "from": 0,
+          "to": 1,
+          "delay": 7,
+          "ticks": 20,
+          "easing": 2
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 0,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 0,
+          "red": 128,
+          "green": 84,
+          "blue": 206
+        }
+      }
+    },
+    {
+      "name": "cell_2_0",
+      "components": {
+        "transform2d.Position": {
+          "x": -50.0,
           "y": -300.0
         },
         "transform2d.Scale": {
@@ -214,40 +244,10 @@
       }
     },
     {
-      "name": "cell_2_0",
-      "components": {
-        "transform2d.Position": {
-          "x": 0.0,
-          "y": -300.0
-        },
-        "transform2d.Scale": {
-          "factor": 0
-        },
-        "tween2d.Tween": {
-          "field": "transform2d.Scale.factor",
-          "from": 0,
-          "to": 1,
-          "delay": 5,
-          "ticks": 20,
-          "easing": 2
-        },
-        "sprite2d.Sprite": {
-          "atlas": "pieces",
-          "frame": 0,
-          "width": 105.0,
-          "height": 105.0,
-          "layer": 0,
-          "red": 128,
-          "green": 84,
-          "blue": 206
-        }
-      }
-    },
-    {
       "name": "cell_3_0",
       "components": {
         "transform2d.Position": {
-          "x": 100.0,
+          "x": 50.0,
           "y": -300.0
         },
         "transform2d.Scale": {
@@ -277,7 +277,7 @@
       "name": "cell_4_0",
       "components": {
         "transform2d.Position": {
-          "x": 200.0,
+          "x": 150.0,
           "y": -300.0
         },
         "transform2d.Scale": {
@@ -287,7 +287,37 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 8,
+          "delay": 7,
+          "ticks": 20,
+          "easing": 2
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 0,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 0,
+          "red": 128,
+          "green": 84,
+          "blue": 206
+        }
+      }
+    },
+    {
+      "name": "cell_5_0",
+      "components": {
+        "transform2d.Position": {
+          "x": 250.0,
+          "y": -300.0
+        },
+        "transform2d.Scale": {
+          "factor": 0
+        },
+        "tween2d.Tween": {
+          "field": "transform2d.Scale.factor",
+          "from": 0,
+          "to": 1,
+          "delay": 9,
           "ticks": 20,
           "easing": 2
         },
@@ -307,7 +337,7 @@
       "name": "cell_0_1",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
+          "x": -250.0,
           "y": -200.0
         },
         "transform2d.Scale": {
@@ -317,7 +347,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 6,
+          "delay": 7,
           "ticks": 20,
           "easing": 2
         },
@@ -337,97 +367,7 @@
       "name": "cell_1_1",
       "components": {
         "transform2d.Position": {
-          "x": -100.0,
-          "y": -200.0
-        },
-        "transform2d.Scale": {
-          "factor": 0
-        },
-        "tween2d.Tween": {
-          "field": "transform2d.Scale.factor",
-          "from": 0,
-          "to": 1,
-          "delay": 5,
-          "ticks": 20,
-          "easing": 2
-        },
-        "sprite2d.Sprite": {
-          "atlas": "pieces",
-          "frame": 0,
-          "width": 105.0,
-          "height": 105.0,
-          "layer": 0,
-          "red": 128,
-          "green": 84,
-          "blue": 206
-        }
-      }
-    },
-    {
-      "name": "cell_2_1",
-      "components": {
-        "transform2d.Position": {
-          "x": 0.0,
-          "y": -200.0
-        },
-        "transform2d.Scale": {
-          "factor": 0
-        },
-        "tween2d.Tween": {
-          "field": "transform2d.Scale.factor",
-          "from": 0,
-          "to": 1,
-          "delay": 3,
-          "ticks": 20,
-          "easing": 2
-        },
-        "sprite2d.Sprite": {
-          "atlas": "pieces",
-          "frame": 0,
-          "width": 105.0,
-          "height": 105.0,
-          "layer": 0,
-          "red": 128,
-          "green": 84,
-          "blue": 206
-        }
-      }
-    },
-    {
-      "name": "cell_3_1",
-      "components": {
-        "transform2d.Position": {
-          "x": 100.0,
-          "y": -200.0
-        },
-        "transform2d.Scale": {
-          "factor": 0
-        },
-        "tween2d.Tween": {
-          "field": "transform2d.Scale.factor",
-          "from": 0,
-          "to": 1,
-          "delay": 5,
-          "ticks": 20,
-          "easing": 2
-        },
-        "sprite2d.Sprite": {
-          "atlas": "pieces",
-          "frame": 0,
-          "width": 105.0,
-          "height": 105.0,
-          "layer": 0,
-          "red": 128,
-          "green": 84,
-          "blue": 206
-        }
-      }
-    },
-    {
-      "name": "cell_4_1",
-      "components": {
-        "transform2d.Position": {
-          "x": 200.0,
+          "x": -150.0,
           "y": -200.0
         },
         "transform2d.Scale": {
@@ -454,10 +394,130 @@
       }
     },
     {
+      "name": "cell_2_1",
+      "components": {
+        "transform2d.Position": {
+          "x": -50.0,
+          "y": -200.0
+        },
+        "transform2d.Scale": {
+          "factor": 0
+        },
+        "tween2d.Tween": {
+          "field": "transform2d.Scale.factor",
+          "from": 0,
+          "to": 1,
+          "delay": 4,
+          "ticks": 20,
+          "easing": 2
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 0,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 0,
+          "red": 128,
+          "green": 84,
+          "blue": 206
+        }
+      }
+    },
+    {
+      "name": "cell_3_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 50.0,
+          "y": -200.0
+        },
+        "transform2d.Scale": {
+          "factor": 0
+        },
+        "tween2d.Tween": {
+          "field": "transform2d.Scale.factor",
+          "from": 0,
+          "to": 1,
+          "delay": 4,
+          "ticks": 20,
+          "easing": 2
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 0,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 0,
+          "red": 128,
+          "green": 84,
+          "blue": 206
+        }
+      }
+    },
+    {
+      "name": "cell_4_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 150.0,
+          "y": -200.0
+        },
+        "transform2d.Scale": {
+          "factor": 0
+        },
+        "tween2d.Tween": {
+          "field": "transform2d.Scale.factor",
+          "from": 0,
+          "to": 1,
+          "delay": 6,
+          "ticks": 20,
+          "easing": 2
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 0,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 0,
+          "red": 128,
+          "green": 84,
+          "blue": 206
+        }
+      }
+    },
+    {
+      "name": "cell_5_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 250.0,
+          "y": -200.0
+        },
+        "transform2d.Scale": {
+          "factor": 0
+        },
+        "tween2d.Tween": {
+          "field": "transform2d.Scale.factor",
+          "from": 0,
+          "to": 1,
+          "delay": 7,
+          "ticks": 20,
+          "easing": 2
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 0,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 0,
+          "red": 128,
+          "green": 84,
+          "blue": 206
+        }
+      }
+    },
+    {
       "name": "cell_0_2",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
+          "x": -250.0,
           "y": -100.0
         },
         "transform2d.Scale": {
@@ -467,7 +527,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 5,
+          "delay": 6,
           "ticks": 20,
           "easing": 2
         },
@@ -487,7 +547,7 @@
       "name": "cell_1_2",
       "components": {
         "transform2d.Position": {
-          "x": -100.0,
+          "x": -150.0,
           "y": -100.0
         },
         "transform2d.Scale": {
@@ -497,7 +557,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 3,
+          "delay": 4,
           "ticks": 20,
           "easing": 2
         },
@@ -517,7 +577,7 @@
       "name": "cell_2_2",
       "components": {
         "transform2d.Position": {
-          "x": 0.0,
+          "x": -50.0,
           "y": -100.0
         },
         "transform2d.Scale": {
@@ -547,7 +607,7 @@
       "name": "cell_3_2",
       "components": {
         "transform2d.Position": {
-          "x": 100.0,
+          "x": 50.0,
           "y": -100.0
         },
         "transform2d.Scale": {
@@ -557,7 +617,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 3,
+          "delay": 2,
           "ticks": 20,
           "easing": 2
         },
@@ -577,7 +637,7 @@
       "name": "cell_4_2",
       "components": {
         "transform2d.Position": {
-          "x": 200.0,
+          "x": 150.0,
           "y": -100.0
         },
         "transform2d.Scale": {
@@ -587,7 +647,37 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 5,
+          "delay": 4,
+          "ticks": 20,
+          "easing": 2
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 0,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 0,
+          "red": 128,
+          "green": 84,
+          "blue": 206
+        }
+      }
+    },
+    {
+      "name": "cell_5_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 250.0,
+          "y": -100.0
+        },
+        "transform2d.Scale": {
+          "factor": 0
+        },
+        "tween2d.Tween": {
+          "field": "transform2d.Scale.factor",
+          "from": 0,
+          "to": 1,
+          "delay": 6,
           "ticks": 20,
           "easing": 2
         },
@@ -607,7 +697,7 @@
       "name": "cell_0_3",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
+          "x": -250.0,
           "y": 0.0
         },
         "transform2d.Scale": {
@@ -617,7 +707,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 3,
+          "delay": 4,
           "ticks": 20,
           "easing": 2
         },
@@ -637,7 +727,7 @@
       "name": "cell_1_3",
       "components": {
         "transform2d.Position": {
-          "x": -100.0,
+          "x": -150.0,
           "y": 0.0
         },
         "transform2d.Scale": {
@@ -667,7 +757,7 @@
       "name": "cell_2_3",
       "components": {
         "transform2d.Position": {
-          "x": 0.0,
+          "x": -50.0,
           "y": 0.0
         },
         "transform2d.Scale": {
@@ -677,7 +767,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 0,
+          "delay": 1,
           "ticks": 20,
           "easing": 2
         },
@@ -697,7 +787,37 @@
       "name": "cell_3_3",
       "components": {
         "transform2d.Position": {
-          "x": 100.0,
+          "x": 50.0,
+          "y": 0.0
+        },
+        "transform2d.Scale": {
+          "factor": 0
+        },
+        "tween2d.Tween": {
+          "field": "transform2d.Scale.factor",
+          "from": 0,
+          "to": 1,
+          "delay": 1,
+          "ticks": 20,
+          "easing": 2
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 0,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 0,
+          "red": 128,
+          "green": 84,
+          "blue": 206
+        }
+      }
+    },
+    {
+      "name": "cell_4_3",
+      "components": {
+        "transform2d.Position": {
+          "x": 150.0,
           "y": 0.0
         },
         "transform2d.Scale": {
@@ -724,10 +844,10 @@
       }
     },
     {
-      "name": "cell_4_3",
+      "name": "cell_5_3",
       "components": {
         "transform2d.Position": {
-          "x": 200.0,
+          "x": 250.0,
           "y": 0.0
         },
         "transform2d.Scale": {
@@ -737,7 +857,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 3,
+          "delay": 4,
           "ticks": 20,
           "easing": 2
         },
@@ -757,7 +877,7 @@
       "name": "cell_0_4",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
+          "x": -250.0,
           "y": 100.0
         },
         "transform2d.Scale": {
@@ -767,7 +887,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 5,
+          "delay": 6,
           "ticks": 20,
           "easing": 2
         },
@@ -787,7 +907,7 @@
       "name": "cell_1_4",
       "components": {
         "transform2d.Position": {
-          "x": -100.0,
+          "x": -150.0,
           "y": 100.0
         },
         "transform2d.Scale": {
@@ -797,7 +917,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 3,
+          "delay": 4,
           "ticks": 20,
           "easing": 2
         },
@@ -817,7 +937,7 @@
       "name": "cell_2_4",
       "components": {
         "transform2d.Position": {
-          "x": 0.0,
+          "x": -50.0,
           "y": 100.0
         },
         "transform2d.Scale": {
@@ -847,7 +967,7 @@
       "name": "cell_3_4",
       "components": {
         "transform2d.Position": {
-          "x": 100.0,
+          "x": 50.0,
           "y": 100.0
         },
         "transform2d.Scale": {
@@ -857,7 +977,44 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 3,
+          "delay": 2,
+          "ticks": 20,
+          "easing": 4
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 1,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 0,
+          "red": 185,
+          "green": 161,
+          "blue": 228
+        },
+        "collision2d.Collider": {
+          "width": 88,
+          "height": 88,
+          "layer": [
+            "solid"
+          ]
+        }
+      }
+    },
+    {
+      "name": "cell_4_4",
+      "components": {
+        "transform2d.Position": {
+          "x": 150.0,
+          "y": 100.0
+        },
+        "transform2d.Scale": {
+          "factor": 0
+        },
+        "tween2d.Tween": {
+          "field": "transform2d.Scale.factor",
+          "from": 0,
+          "to": 1,
+          "delay": 4,
           "ticks": 20,
           "easing": 2
         },
@@ -874,10 +1031,10 @@
       }
     },
     {
-      "name": "cell_4_4",
+      "name": "cell_5_4",
       "components": {
         "transform2d.Position": {
-          "x": 200.0,
+          "x": 250.0,
           "y": 100.0
         },
         "transform2d.Scale": {
@@ -887,7 +1044,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 5,
+          "delay": 6,
           "ticks": 20,
           "easing": 2
         },
@@ -907,7 +1064,7 @@
       "name": "cell_0_5",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
+          "x": -250.0,
           "y": 200.0
         },
         "transform2d.Scale": {
@@ -917,7 +1074,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 6,
+          "delay": 7,
           "ticks": 20,
           "easing": 2
         },
@@ -937,7 +1094,7 @@
       "name": "cell_1_5",
       "components": {
         "transform2d.Position": {
-          "x": -100.0,
+          "x": -150.0,
           "y": 200.0
         },
         "transform2d.Scale": {
@@ -947,7 +1104,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 5,
+          "delay": 6,
           "ticks": 20,
           "easing": 2
         },
@@ -967,7 +1124,7 @@
       "name": "cell_2_5",
       "components": {
         "transform2d.Position": {
-          "x": 0.0,
+          "x": -50.0,
           "y": 200.0
         },
         "transform2d.Scale": {
@@ -977,7 +1134,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 3,
+          "delay": 4,
           "ticks": 20,
           "easing": 2
         },
@@ -997,7 +1154,7 @@
       "name": "cell_3_5",
       "components": {
         "transform2d.Position": {
-          "x": 100.0,
+          "x": 50.0,
           "y": 200.0
         },
         "transform2d.Scale": {
@@ -1007,7 +1164,44 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 5,
+          "delay": 4,
+          "ticks": 20,
+          "easing": 4
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 1,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 0,
+          "red": 185,
+          "green": 161,
+          "blue": 228
+        },
+        "collision2d.Collider": {
+          "width": 88,
+          "height": 88,
+          "layer": [
+            "solid"
+          ]
+        }
+      }
+    },
+    {
+      "name": "cell_4_5",
+      "components": {
+        "transform2d.Position": {
+          "x": 150.0,
+          "y": 200.0
+        },
+        "transform2d.Scale": {
+          "factor": 0
+        },
+        "tween2d.Tween": {
+          "field": "transform2d.Scale.factor",
+          "from": 0,
+          "to": 1,
+          "delay": 6,
           "ticks": 20,
           "easing": 2
         },
@@ -1024,10 +1218,10 @@
       }
     },
     {
-      "name": "cell_4_5",
+      "name": "cell_5_5",
       "components": {
         "transform2d.Position": {
-          "x": 200.0,
+          "x": 250.0,
           "y": 200.0
         },
         "transform2d.Scale": {
@@ -1037,7 +1231,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 6,
+          "delay": 7,
           "ticks": 20,
           "easing": 2
         },
@@ -1057,7 +1251,7 @@
       "name": "cell_0_6",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
+          "x": -250.0,
           "y": 300.0
         },
         "transform2d.Scale": {
@@ -1067,7 +1261,7 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 8,
+          "delay": 9,
           "ticks": 20,
           "easing": 2
         },
@@ -1087,7 +1281,37 @@
       "name": "cell_1_6",
       "components": {
         "transform2d.Position": {
-          "x": -100.0,
+          "x": -150.0,
+          "y": 300.0
+        },
+        "transform2d.Scale": {
+          "factor": 0
+        },
+        "tween2d.Tween": {
+          "field": "transform2d.Scale.factor",
+          "from": 0,
+          "to": 1,
+          "delay": 7,
+          "ticks": 20,
+          "easing": 2
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 0,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 0,
+          "red": 128,
+          "green": 84,
+          "blue": 206
+        }
+      }
+    },
+    {
+      "name": "cell_2_6",
+      "components": {
+        "transform2d.Position": {
+          "x": -50.0,
           "y": 300.0
         },
         "transform2d.Scale": {
@@ -1114,40 +1338,10 @@
       }
     },
     {
-      "name": "cell_2_6",
-      "components": {
-        "transform2d.Position": {
-          "x": 0.0,
-          "y": 300.0
-        },
-        "transform2d.Scale": {
-          "factor": 0
-        },
-        "tween2d.Tween": {
-          "field": "transform2d.Scale.factor",
-          "from": 0,
-          "to": 1,
-          "delay": 5,
-          "ticks": 20,
-          "easing": 2
-        },
-        "sprite2d.Sprite": {
-          "atlas": "pieces",
-          "frame": 0,
-          "width": 105.0,
-          "height": 105.0,
-          "layer": 0,
-          "red": 128,
-          "green": 84,
-          "blue": 206
-        }
-      }
-    },
-    {
       "name": "cell_3_6",
       "components": {
         "transform2d.Position": {
-          "x": 100.0,
+          "x": 50.0,
           "y": 300.0
         },
         "transform2d.Scale": {
@@ -1177,7 +1371,7 @@
       "name": "cell_4_6",
       "components": {
         "transform2d.Position": {
-          "x": 200.0,
+          "x": 150.0,
           "y": 300.0
         },
         "transform2d.Scale": {
@@ -1187,7 +1381,37 @@
           "field": "transform2d.Scale.factor",
           "from": 0,
           "to": 1,
-          "delay": 8,
+          "delay": 7,
+          "ticks": 20,
+          "easing": 2
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 0,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 0,
+          "red": 128,
+          "green": 84,
+          "blue": 206
+        }
+      }
+    },
+    {
+      "name": "cell_5_6",
+      "components": {
+        "transform2d.Position": {
+          "x": 250.0,
+          "y": 300.0
+        },
+        "transform2d.Scale": {
+          "factor": 0
+        },
+        "tween2d.Tween": {
+          "field": "transform2d.Scale.factor",
+          "from": 0,
+          "to": 1,
+          "delay": 9,
           "ticks": 20,
           "easing": 2
         },
@@ -1211,127 +1435,13 @@
           "tag": "crystal_0"
         },
         "transform2d.Position": {
-          "x": 200.0,
-          "y": -300.0
+          "x": 150.0,
+          "y": 0.0
         },
         "grid2d.GridPos": {
           "grid": "board",
           "col": 4,
-          "row": 0
-        },
-        "sprite2d.Sprite": {
-          "atlas": "pieces",
-          "frame": 10,
-          "width": 105.0,
-          "height": 105.0,
-          "layer": 5,
-          "red": 74,
-          "green": 130,
-          "blue": 255
-        },
-        "beam2d.Heat": {
-          "takes": [
-            "blue"
-          ]
-        },
-        "sound.OnChange": {
-          "pitch": 1
-        }
-      }
-    },
-    {
-      "name": "crystal_0_lit",
-      "prefab": "lit",
-      "components": {
-        "transform2d.Position": {
-          "x": 200.0,
-          "y": -300.0
-        },
-        "sprite2d.Sprite": {
-          "atlas": "pieces",
-          "frame": 11,
-          "width": 105.0,
-          "height": 105.0,
-          "layer": 7,
-          "red": 119,
-          "green": 161,
-          "blue": 255,
-          "unlit": true,
-          "alpha": 0
-        },
-        "bind.Bind": {
-          "from": "crystal_0"
-        }
-      }
-    },
-    {
-      "name": "crystal_0_halo",
-      "prefab": "halo",
-      "components": {
-        "transform2d.Position": {
-          "x": 200.0,
-          "y": -300.0
-        },
-        "light2d.Light": {
-          "radius": 250,
-          "red": 74,
-          "green": 130,
-          "blue": 255,
-          "intensity": 0
-        },
-        "bind.Bind": {
-          "from": "crystal_0"
-        }
-      }
-    },
-    {
-      "name": "crystal_0_motes",
-      "prefab": "motes",
-      "components": {
-        "transform2d.Position": {
-          "x": 200.0,
-          "y": -300.0
-        },
-        "particles2d.Emitter": {
-          "red": 74,
-          "green": 130,
-          "blue": 255
-        },
-        "bind.Bind": {
-          "from": "crystal_0"
-        }
-      }
-    },
-    {
-      "name": "crystal_0_burst",
-      "prefab": "burst",
-      "components": {
-        "transform2d.Position": {
-          "x": 200.0,
-          "y": -300.0
-        },
-        "particles2d.Emitter": {
-          "red": 74,
-          "green": 130,
-          "blue": 255
-        }
-      }
-    },
-    {
-      "name": "crystal_1",
-      "prefab": "crystal",
-      "components": {
-        "tag.Tag": {
-          "tag": "crystal_1"
-        },
-        "transform2d.Position": {
-          "x": -200.0,
-          "y": 200.0
-        },
-        "grid2d.GridPos": {
-          "grid": "board",
-          "col": 0,
-          "row": 5
+          "row": 3
         },
         "sprite2d.Sprite": {
           "atlas": "pieces",
@@ -1349,17 +1459,17 @@
           ]
         },
         "sound.OnChange": {
-          "pitch": 1.125
+          "pitch": 1
         }
       }
     },
     {
-      "name": "crystal_1_lit",
+      "name": "crystal_0_lit",
       "prefab": "lit",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
-          "y": 200.0
+          "x": 150.0,
+          "y": 0.0
         },
         "sprite2d.Sprite": {
           "atlas": "pieces",
@@ -1374,6 +1484,120 @@
           "alpha": 0
         },
         "bind.Bind": {
+          "from": "crystal_0"
+        }
+      }
+    },
+    {
+      "name": "crystal_0_halo",
+      "prefab": "halo",
+      "components": {
+        "transform2d.Position": {
+          "x": 150.0,
+          "y": 0.0
+        },
+        "light2d.Light": {
+          "radius": 250,
+          "red": 84,
+          "green": 255,
+          "blue": 128,
+          "intensity": 0
+        },
+        "bind.Bind": {
+          "from": "crystal_0"
+        }
+      }
+    },
+    {
+      "name": "crystal_0_motes",
+      "prefab": "motes",
+      "components": {
+        "transform2d.Position": {
+          "x": 150.0,
+          "y": 0.0
+        },
+        "particles2d.Emitter": {
+          "red": 84,
+          "green": 255,
+          "blue": 128
+        },
+        "bind.Bind": {
+          "from": "crystal_0"
+        }
+      }
+    },
+    {
+      "name": "crystal_0_burst",
+      "prefab": "burst",
+      "components": {
+        "transform2d.Position": {
+          "x": 150.0,
+          "y": 0.0
+        },
+        "particles2d.Emitter": {
+          "red": 84,
+          "green": 255,
+          "blue": 128
+        }
+      }
+    },
+    {
+      "name": "crystal_1",
+      "prefab": "crystal",
+      "components": {
+        "tag.Tag": {
+          "tag": "crystal_1"
+        },
+        "transform2d.Position": {
+          "x": 250.0,
+          "y": 0.0
+        },
+        "grid2d.GridPos": {
+          "grid": "board",
+          "col": 5,
+          "row": 3
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 10,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 5,
+          "red": 74,
+          "green": 130,
+          "blue": 255
+        },
+        "beam2d.Heat": {
+          "takes": [
+            "blue"
+          ]
+        },
+        "sound.OnChange": {
+          "pitch": 1.125
+        }
+      }
+    },
+    {
+      "name": "crystal_1_lit",
+      "prefab": "lit",
+      "components": {
+        "transform2d.Position": {
+          "x": 250.0,
+          "y": 0.0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 11,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 7,
+          "red": 119,
+          "green": 161,
+          "blue": 255,
+          "unlit": true,
+          "alpha": 0
+        },
+        "bind.Bind": {
           "from": "crystal_1"
         }
       }
@@ -1383,14 +1607,14 @@
       "prefab": "halo",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
-          "y": 200.0
+          "x": 250.0,
+          "y": 0.0
         },
         "light2d.Light": {
           "radius": 250,
-          "red": 84,
-          "green": 255,
-          "blue": 128,
+          "red": 74,
+          "green": 130,
+          "blue": 255,
           "intensity": 0
         },
         "bind.Bind": {
@@ -1403,13 +1627,13 @@
       "prefab": "motes",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
-          "y": 200.0
+          "x": 250.0,
+          "y": 0.0
         },
         "particles2d.Emitter": {
-          "red": 84,
-          "green": 255,
-          "blue": 128
+          "red": 74,
+          "green": 130,
+          "blue": 255
         },
         "bind.Bind": {
           "from": "crystal_1"
@@ -1421,13 +1645,13 @@
       "prefab": "burst",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
-          "y": 200.0
+          "x": 250.0,
+          "y": 0.0
         },
         "particles2d.Emitter": {
-          "red": 84,
-          "green": 255,
-          "blue": 128
+          "red": 74,
+          "green": 130,
+          "blue": 255
         }
       }
     },
@@ -1439,13 +1663,13 @@
           "tag": "crystal_2"
         },
         "transform2d.Position": {
-          "x": -200.0,
-          "y": 300.0
+          "x": -250.0,
+          "y": 200.0
         },
         "grid2d.GridPos": {
           "grid": "board",
           "col": 0,
-          "row": 6
+          "row": 5
         },
         "sprite2d.Sprite": {
           "atlas": "pieces",
@@ -1472,8 +1696,8 @@
       "prefab": "lit",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
-          "y": 300.0
+          "x": -250.0,
+          "y": 200.0
         },
         "sprite2d.Sprite": {
           "atlas": "pieces",
@@ -1497,8 +1721,8 @@
       "prefab": "halo",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
-          "y": 300.0
+          "x": -250.0,
+          "y": 200.0
         },
         "light2d.Light": {
           "radius": 250,
@@ -1517,8 +1741,8 @@
       "prefab": "motes",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
-          "y": 300.0
+          "x": -250.0,
+          "y": 200.0
         },
         "particles2d.Emitter": {
           "red": 255,
@@ -1535,8 +1759,8 @@
       "prefab": "burst",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
-          "y": 300.0
+          "x": -250.0,
+          "y": 200.0
         },
         "particles2d.Emitter": {
           "red": 255,
@@ -1553,16 +1777,16 @@
           "tag": "lamp_0"
         },
         "transform2d.Position": {
-          "x": 0.0,
-          "y": 300.0
+          "x": -250.0,
+          "y": 100.0
         },
         "transform2d.Rotation": {
           "angle": 0
         },
         "grid2d.GridPos": {
           "grid": "board",
-          "col": 2,
-          "row": 6
+          "col": 0,
+          "row": 4
         },
         "sprite2d.Sprite": {
           "atlas": "pieces",
@@ -1659,8 +1883,8 @@
           "tag": "prism_0"
         },
         "transform2d.Position": {
-          "x": -100.0,
-          "y": 0.0
+          "x": -150.0,
+          "y": -100.0
         },
         "transform2d.Rotation": {
           "angle": 180
@@ -1681,8 +1905,8 @@
       "name": "prism_0_red_tip",
       "components": {
         "transform2d.Position": {
-          "x": -100.0,
-          "y": 0.0
+          "x": -150.0,
+          "y": -100.0
         },
         "transform2d.Rotation": {
           "angle": 90
@@ -1708,8 +1932,8 @@
           "tag": "prism_0_red"
         },
         "transform2d.Position": {
-          "x": -100.0,
-          "y": 0.0
+          "x": -150.0,
+          "y": -100.0
         },
         "beam2d.Beam": {
           "on": false,
@@ -1790,8 +2014,8 @@
       "name": "prism_0_green_tip",
       "components": {
         "transform2d.Position": {
-          "x": -100.0,
-          "y": 0.0
+          "x": -150.0,
+          "y": -100.0
         },
         "transform2d.Rotation": {
           "angle": 180
@@ -1817,8 +2041,8 @@
           "tag": "prism_0_green"
         },
         "transform2d.Position": {
-          "x": -100.0,
-          "y": 0.0
+          "x": -150.0,
+          "y": -100.0
         },
         "beam2d.Beam": {
           "on": false,
@@ -1899,8 +2123,8 @@
       "name": "prism_0_blue_tip",
       "components": {
         "transform2d.Position": {
-          "x": -100.0,
-          "y": 0.0
+          "x": -150.0,
+          "y": -100.0
         },
         "transform2d.Rotation": {
           "angle": 270
@@ -1926,8 +2150,8 @@
           "tag": "prism_0_blue"
         },
         "transform2d.Position": {
-          "x": -100.0,
-          "y": 0.0
+          "x": -150.0,
+          "y": -100.0
         },
         "beam2d.Beam": {
           "on": false,
@@ -2009,7 +2233,7 @@
       "prefab": "mirror",
       "components": {
         "transform2d.Position": {
-          "x": -100.0,
+          "x": -150.0,
           "y": -300.0
         },
         "transform2d.Rotation": {
@@ -2036,12 +2260,43 @@
       }
     },
     {
-      "name": "mirror_0_3",
+      "name": "mirror_5_0",
       "prefab": "mirror",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
-          "y": 0.0
+          "x": 250.0,
+          "y": -300.0
+        },
+        "transform2d.Rotation": {
+          "angle": 0
+        },
+        "grid2d.GridPos": {
+          "grid": "board",
+          "col": 5,
+          "row": 0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 2,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 5,
+          "red": 233,
+          "green": 214,
+          "blue": 255
+        },
+        "tween2d.Settle": {
+          "toward": 0
+        }
+      }
+    },
+    {
+      "name": "mirror_0_2",
+      "prefab": "mirror",
+      "components": {
+        "transform2d.Position": {
+          "x": -250.0,
+          "y": -100.0
         },
         "transform2d.Rotation": {
           "angle": 90
@@ -2049,7 +2304,7 @@
         "grid2d.GridPos": {
           "grid": "board",
           "col": 0,
-          "row": 3
+          "row": 2
         },
         "sprite2d.Sprite": {
           "atlas": "pieces",
@@ -2067,11 +2322,42 @@
       }
     },
     {
-      "name": "mirror_4_3",
+      "name": "mirror_2_2",
       "prefab": "mirror",
       "components": {
         "transform2d.Position": {
-          "x": 200.0,
+          "x": -50.0,
+          "y": -100.0
+        },
+        "transform2d.Rotation": {
+          "angle": 0
+        },
+        "grid2d.GridPos": {
+          "grid": "board",
+          "col": 2,
+          "row": 2
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 2,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 5,
+          "red": 233,
+          "green": 214,
+          "blue": 255
+        },
+        "tween2d.Settle": {
+          "toward": 0
+        }
+      }
+    },
+    {
+      "name": "mirror_0_3",
+      "prefab": "mirror",
+      "components": {
+        "transform2d.Position": {
+          "x": -250.0,
           "y": 0.0
         },
         "transform2d.Rotation": {
@@ -2079,8 +2365,70 @@
         },
         "grid2d.GridPos": {
           "grid": "board",
-          "col": 4,
+          "col": 0,
           "row": 3
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 2,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 5,
+          "red": 233,
+          "green": 214,
+          "blue": 255
+        },
+        "tween2d.Settle": {
+          "toward": 0
+        }
+      }
+    },
+    {
+      "name": "mirror_2_4",
+      "prefab": "mirror",
+      "components": {
+        "transform2d.Position": {
+          "x": -50.0,
+          "y": 100.0
+        },
+        "transform2d.Rotation": {
+          "angle": 90
+        },
+        "grid2d.GridPos": {
+          "grid": "board",
+          "col": 2,
+          "row": 4
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 2,
+          "width": 105.0,
+          "height": 105.0,
+          "layer": 5,
+          "red": 233,
+          "green": 214,
+          "blue": 255
+        },
+        "tween2d.Settle": {
+          "toward": 90
+        }
+      }
+    },
+    {
+      "name": "mirror_0_6",
+      "prefab": "mirror",
+      "components": {
+        "transform2d.Position": {
+          "x": -250.0,
+          "y": 300.0
+        },
+        "transform2d.Rotation": {
+          "angle": 0
+        },
+        "grid2d.GridPos": {
+          "grid": "board",
+          "col": 0,
+          "row": 6
         },
         "sprite2d.Sprite": {
           "atlas": "pieces",
@@ -2102,7 +2450,7 @@
       "prefab": "mirror",
       "components": {
         "transform2d.Position": {
-          "x": -100.0,
+          "x": -150.0,
           "y": 300.0
         },
         "transform2d.Rotation": {
@@ -2111,37 +2459,6 @@
         "grid2d.GridPos": {
           "grid": "board",
           "col": 1,
-          "row": 6
-        },
-        "sprite2d.Sprite": {
-          "atlas": "pieces",
-          "frame": 2,
-          "width": 105.0,
-          "height": 105.0,
-          "layer": 5,
-          "red": 233,
-          "green": 214,
-          "blue": 255
-        },
-        "tween2d.Settle": {
-          "toward": 90
-        }
-      }
-    },
-    {
-      "name": "mirror_4_6",
-      "prefab": "mirror",
-      "components": {
-        "transform2d.Position": {
-          "x": 200.0,
-          "y": 300.0
-        },
-        "transform2d.Rotation": {
-          "angle": 90
-        },
-        "grid2d.GridPos": {
-          "grid": "board",
-          "col": 4,
           "row": 6
         },
         "sprite2d.Sprite": {
@@ -2218,7 +2535,7 @@
       "prefab": "ghost",
       "components": {
         "transform2d.Position": {
-          "x": -100.0,
+          "x": -150.0,
           "y": -300.0
         },
         "transform2d.Rotation": {
@@ -2243,11 +2560,11 @@
       "prefab": "ghost",
       "components": {
         "transform2d.Position": {
-          "x": -200.0,
-          "y": 0.0
+          "x": 250.0,
+          "y": -300.0
         },
         "transform2d.Rotation": {
-          "angle": 135
+          "angle": 45
         },
         "sprite2d.Sprite": {
           "atlas": "pieces",
@@ -2268,11 +2585,11 @@
       "prefab": "ghost",
       "components": {
         "transform2d.Position": {
-          "x": 200.0,
-          "y": 0.0
+          "x": -250.0,
+          "y": -100.0
         },
         "transform2d.Rotation": {
-          "angle": 45
+          "angle": 135
         },
         "sprite2d.Sprite": {
           "atlas": "pieces",
@@ -2293,11 +2610,11 @@
       "prefab": "ghost",
       "components": {
         "transform2d.Position": {
-          "x": -100.0,
-          "y": 300.0
+          "x": -50.0,
+          "y": -100.0
         },
         "transform2d.Rotation": {
-          "angle": 135
+          "angle": 45
         },
         "sprite2d.Sprite": {
           "atlas": "pieces",
@@ -2318,7 +2635,82 @@
       "prefab": "ghost",
       "components": {
         "transform2d.Position": {
-          "x": 200.0,
+          "x": -250.0,
+          "y": 0.0
+        },
+        "transform2d.Rotation": {
+          "angle": 45
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 5,
+          "width": 130.2,
+          "height": 130.2,
+          "layer": 10,
+          "red": 206,
+          "green": 164,
+          "blue": 255,
+          "unlit": true,
+          "alpha": 190
+        }
+      }
+    },
+    {
+      "name": "ghost_5",
+      "prefab": "ghost",
+      "components": {
+        "transform2d.Position": {
+          "x": -50.0,
+          "y": 100.0
+        },
+        "transform2d.Rotation": {
+          "angle": 135
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 5,
+          "width": 130.2,
+          "height": 130.2,
+          "layer": 10,
+          "red": 206,
+          "green": 164,
+          "blue": 255,
+          "unlit": true,
+          "alpha": 190
+        }
+      }
+    },
+    {
+      "name": "ghost_6",
+      "prefab": "ghost",
+      "components": {
+        "transform2d.Position": {
+          "x": -250.0,
+          "y": 300.0
+        },
+        "transform2d.Rotation": {
+          "angle": 45
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 5,
+          "width": 130.2,
+          "height": 130.2,
+          "layer": 10,
+          "red": 206,
+          "green": 164,
+          "blue": 255,
+          "unlit": true,
+          "alpha": 190
+        }
+      }
+    },
+    {
+      "name": "ghost_7",
+      "prefab": "ghost",
+      "components": {
+        "transform2d.Position": {
+          "x": -150.0,
           "y": 300.0
         },
         "transform2d.Rotation": {
@@ -2350,7 +2742,7 @@
         },
         "grid2d.Zone": {
           "grid": "board",
-          "columns": 5,
+          "columns": 6,
           "rows": 7,
           "match_field": "beam2d.Heat.hot",
           "match_value": 1
@@ -2442,7 +2834,7 @@
       "prefab": "past",
       "components": {
         "rules.Watch": {
-          "min": 6,
+          "min": 9,
           "action": "lose_3"
         }
       }
@@ -2462,7 +2854,7 @@
       "prefab": "past",
       "components": {
         "rules.Watch": {
-          "min": 9,
+          "min": 13,
           "action": "lose_2"
         }
       }
@@ -2697,7 +3089,7 @@
           "red": 206,
           "green": 164,
           "blue": 255,
-          "value": 5
+          "value": 8
         }
       }
     },

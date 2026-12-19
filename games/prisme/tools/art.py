@@ -426,6 +426,36 @@ def backdrop(seed):
     return width, height, out
 
 
+def badge():
+    """The icon of the game: the prism, white light on one side and the colours on the other."""
+    size, out = 256, []
+    spread = ((255, 70, 70), (255, 190, 60), (110, 255, 120), (80, 210, 255), (170, 100, 255))
+    for j in range(size):
+        row = bytearray()
+        for i in range(size):
+            x, y = (i + 0.5) / size * 2 - 1, (j + 0.5) / size * 2 - 1
+            far = math.hypot(x, y)
+            color = [10 + 22 * (1.4 - far), 18 + 36 * (1.4 - far), 40 + 66 * (1.4 - far)]
+
+            def shine(light, distance, wide, color=color):
+                share = math.exp(-((distance / wide) ** 2))
+                for part in range(3):
+                    color[part] += (light[part] - color[part]) * share
+            if x < 0:
+                shine((255, 255, 255), y - 0.12 + 0.35 * x, 0.035)
+            else:
+                for index, light in enumerate(spread):
+                    shine(light, y - 0.10 - (index * 0.13 - 0.04) * x * 1.3, 0.03 + 0.012 * x)
+            paint = Paint(2.0 / size)
+            prism(paint, -(y - 0.02) / 0.72, x / 0.72)
+            color = [c + (paint.grey * 255 * g - c) * paint.alpha
+                     for c, g in zip(color, (0.86, 0.93, 1.0))]
+            edge = paint.cover(box(x, y, 0.98, 0.98, 0.36))
+            row += bytes([max(0, min(255, round(c))) for c in color] + [round(255 * edge)])
+        out.append(row)
+    return size, size, out
+
+
 def draw_all(folder):
     """Writes every picture; returns the atlases: (name, image, cell width, cell height)."""
     made = []
@@ -439,5 +469,6 @@ def draw_all(folder):
     keep("icons", sheet(ICONS, 5, 128), (128, 128))
     keep("beam", beam_sheet(), (16, 64))
     keep("facets", backdrop(5), (270, 480))
+    write_png(os.path.join(folder, "icon.png"), *badge())
     keep("prism", sheet([prism], 1, 480), (480, 480))
     return made

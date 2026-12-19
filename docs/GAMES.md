@@ -13,6 +13,7 @@ Avant d'écrire un jeu, cherche ici celui qui fait déjà ce dont tu as besoin :
 | Gravité, rebonds, monde généré sans fin, mort, meilleur score sauvegardé | `games/doodle_jump` | [DOODLE_JUMP.md](DOODLE_JUMP.md) |
 | Le même, de côté (défilement horizontal) | `games/sideways_jump` | [SIDEWAYS_JUMP.md](SIDEWAYS_JUMP.md) |
 | Une grille, des tuiles qui glissent, des gestes au doigt | `games/game_2048` | [GAME_2048.md](GAME_2048.md) |
+| **Un puzzle de lumière** : rayons qui rebondissent et ont une couleur, pièces qu'on touche pour les tourner, portes, 60 niveaux écrits en texte et prouvés par un solveur, une page de niveaux par monde | `games/prisme` | [GAME_PRISME.md](GAME_PRISME.md) |
 | Un jeu de plateau à tours : pièces, coups légaux, échec, promotion | `games/chess` | [GAME_CHESS.md](GAME_CHESS.md) |
 | Stratégie : chemins, tourelles, vagues, économie | `games/tower_defense` | [GAME_TOWER_DEFENSE.md](GAME_TOWER_DEFENSE.md) |
 | **Les écrans communs** : titre, options, pause, fin et choix de niveau, sauvegarde, sons, français et anglais | `games/kit_demo` | [GAMEKIT.md](GAMEKIT.md) |

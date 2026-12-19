@@ -28,12 +28,12 @@
     {
       "tick": 74,
       "action": "pointer_x",
-      "value": 477.9
+      "value": 62.1
     },
     {
       "tick": 74,
       "action": "pointer_y",
-      "value": 230.5
+      "value": 396.8
     },
     {
       "tick": 75,
@@ -48,7 +48,7 @@
     {
       "tick": 88,
       "action": "pointer_x",
-      "value": 62.1
+      "value": 394.8
     },
     {
       "tick": 88,
@@ -68,12 +68,12 @@
     {
       "tick": 102,
       "action": "pointer_x",
-      "value": 228.4
+      "value": 145.2
     },
     {
       "tick": 102,
       "action": "pointer_y",
-      "value": 396.8
+      "value": 646.3
     },
     {
       "tick": 103,
@@ -88,12 +88,12 @@
     {
       "tick": 116,
       "action": "pointer_x",
-      "value": 62.1
+      "value": 145.2
     },
     {
       "tick": 116,
       "action": "pointer_y",
-      "value": 480.0
+      "value": 646.3
     },
     {
       "tick": 117,
@@ -108,12 +108,12 @@
     {
       "tick": 130,
       "action": "pointer_x",
-      "value": 228.4
+      "value": 311.6
     },
     {
       "tick": 130,
       "action": "pointer_y",
-      "value": 563.2
+      "value": 646.3
     },
     {
       "tick": 131,
@@ -128,12 +128,12 @@
     {
       "tick": 144,
       "action": "pointer_x",
-      "value": 62.1
+      "value": 477.9
     },
     {
       "tick": 144,
       "action": "pointer_y",
-      "value": 729.5
+      "value": 646.3
     },
     {
       "tick": 145,
@@ -148,12 +148,12 @@
     {
       "tick": 158,
       "action": "pointer_x",
-      "value": 145.2
+      "value": 477.9
     },
     {
       "tick": 158,
       "action": "pointer_y",
-      "value": 729.5
+      "value": 646.3
     },
     {
       "tick": 159,

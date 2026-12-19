@@ -8,7 +8,7 @@
     {
       "tick": 60,
       "action": "pointer_x",
-      "value": 413.6
+      "value": 126.4
     },
     {
       "tick": 60,
@@ -28,7 +28,7 @@
     {
       "tick": 74,
       "action": "pointer_x",
-      "value": 485.3
+      "value": 198.2
     },
     {
       "tick": 74,
@@ -48,12 +48,12 @@
     {
       "tick": 88,
       "action": "pointer_x",
-      "value": 341.8
+      "value": 54.7
     },
     {
       "tick": 88,
       "action": "pointer_y",
-      "value": 336.4
+      "value": 408.2
     },
     {
       "tick": 89,
@@ -73,7 +73,7 @@
     {
       "tick": 102,
       "action": "pointer_y",
-      "value": 480.0
+      "value": 408.2
     },
     {
       "tick": 103,
@@ -93,7 +93,7 @@
     {
       "tick": 116,
       "action": "pointer_y",
-      "value": 551.8
+      "value": 480.0
     },
     {
       "tick": 117,
@@ -108,12 +108,12 @@
     {
       "tick": 130,
       "action": "pointer_x",
-      "value": 341.8
+      "value": 485.3
     },
     {
       "tick": 130,
       "action": "pointer_y",
-      "value": 551.8
+      "value": 480.0
     },
     {
       "tick": 131,
@@ -128,7 +128,7 @@
     {
       "tick": 144,
       "action": "pointer_x",
-      "value": 485.3
+      "value": 126.4
     },
     {
       "tick": 144,
@@ -153,7 +153,7 @@
     {
       "tick": 158,
       "action": "pointer_y",
-      "value": 623.6
+      "value": 551.8
     },
     {
       "tick": 159,
@@ -168,12 +168,12 @@
     {
       "tick": 172,
       "action": "pointer_x",
-      "value": 270.0
+      "value": 198.2
     },
     {
       "tick": 172,
       "action": "pointer_y",
-      "value": 623.6
+      "value": 551.8
     },
     {
       "tick": 173,
@@ -188,7 +188,7 @@
     {
       "tick": 186,
       "action": "pointer_x",
-      "value": 270.0
+      "value": 341.8
     },
     {
       "tick": 186,
@@ -213,7 +213,7 @@
     {
       "tick": 200,
       "action": "pointer_y",
-      "value": 695.3
+      "value": 623.6
     },
     {
       "tick": 201,
@@ -228,12 +228,12 @@
     {
       "tick": 214,
       "action": "pointer_x",
-      "value": 54.7
+      "value": 126.4
     },
     {
       "tick": 214,
       "action": "pointer_y",
-      "value": 767.1
+      "value": 695.3
     },
     {
       "tick": 215,
@@ -248,12 +248,12 @@
     {
       "tick": 228,
       "action": "pointer_x",
-      "value": 413.6
+      "value": 126.4
     },
     {
       "tick": 228,
       "action": "pointer_y",
-      "value": 767.1
+      "value": 695.3
     },
     {
       "tick": 229,

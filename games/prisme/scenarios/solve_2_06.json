@@ -3,17 +3,17 @@
   "schema_version": 1,
   "name": "solve_2_06",
   "scene": "level_2_06",
-  "ticks": 322,
+  "ticks": 344,
   "inputs": [
     {
       "tick": 60,
       "action": "pointer_x",
-      "value": 62.1
+      "value": 311.6
     },
     {
       "tick": 60,
       "action": "pointer_y",
-      "value": 355.2
+      "value": 313.7
     },
     {
       "tick": 61,
@@ -33,7 +33,7 @@
     {
       "tick": 74,
       "action": "pointer_y",
-      "value": 355.2
+      "value": 313.7
     },
     {
       "tick": 75,
@@ -53,7 +53,7 @@
     {
       "tick": 88,
       "action": "pointer_y",
-      "value": 355.2
+      "value": 313.7
     },
     {
       "tick": 89,
@@ -73,7 +73,7 @@
     {
       "tick": 102,
       "action": "pointer_y",
-      "value": 355.2
+      "value": 480.0
     },
     {
       "tick": 103,
@@ -88,12 +88,12 @@
     {
       "tick": 116,
       "action": "pointer_x",
-      "value": 62.1
+      "value": 477.9
     },
     {
       "tick": 116,
       "action": "pointer_y",
-      "value": 438.4
+      "value": 563.2
     },
     {
       "tick": 117,
@@ -108,12 +108,12 @@
     {
       "tick": 130,
       "action": "pointer_x",
-      "value": 311.6
+      "value": 145.2
     },
     {
       "tick": 130,
       "action": "pointer_y",
-      "value": 521.6
+      "value": 729.5
     },
     {
       "tick": 131,
@@ -128,12 +128,12 @@
     {
       "tick": 144,
       "action": "pointer_x",
-      "value": 311.6
+      "value": 228.4
     },
     {
       "tick": 144,
       "action": "pointer_y",
-      "value": 521.6
+      "value": 729.5
     },
     {
       "tick": 145,
@@ -148,12 +148,12 @@
     {
       "tick": 158,
       "action": "pointer_x",
-      "value": 62.1
+      "value": 311.6
     },
     {
       "tick": 158,
       "action": "pointer_y",
-      "value": 604.8
+      "value": 729.5
     },
     {
       "tick": 159,
@@ -168,12 +168,12 @@
     {
       "tick": 172,
       "action": "pointer_x",
-      "value": 311.6
+      "value": 477.9
     },
     {
       "tick": 172,
       "action": "pointer_y",
-      "value": 687.9
+      "value": 729.5
     },
     {
       "tick": 173,

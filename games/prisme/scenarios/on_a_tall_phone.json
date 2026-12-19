@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "on_a_tall_phone",
   "scene": "level_2_06",
-  "ticks": 322,
+  "ticks": 344,
   "screen": {
     "width": 1080,
     "height": 2400
@@ -12,12 +12,12 @@
     {
       "tick": 60,
       "action": "pointer_x",
-      "value": 62.1
+      "value": 311.6
     },
     {
       "tick": 60,
       "action": "pointer_y",
-      "value": 475.2
+      "value": 433.7
     },
     {
       "tick": 61,
@@ -37,7 +37,7 @@
     {
       "tick": 74,
       "action": "pointer_y",
-      "value": 475.2
+      "value": 433.7
     },
     {
       "tick": 75,
@@ -57,7 +57,7 @@
     {
       "tick": 88,
       "action": "pointer_y",
-      "value": 475.2
+      "value": 433.7
     },
     {
       "tick": 89,
@@ -77,7 +77,7 @@
     {
       "tick": 102,
       "action": "pointer_y",
-      "value": 475.2
+      "value": 600.0
     },
     {
       "tick": 103,
@@ -92,12 +92,12 @@
     {
       "tick": 116,
       "action": "pointer_x",
-      "value": 62.1
+      "value": 477.9
     },
     {
       "tick": 116,
       "action": "pointer_y",
-      "value": 558.4
+      "value": 683.2
     },
     {
       "tick": 117,
@@ -112,12 +112,12 @@
     {
       "tick": 130,
       "action": "pointer_x",
-      "value": 311.6
+      "value": 145.2
     },
     {
       "tick": 130,
       "action": "pointer_y",
-      "value": 641.6
+      "value": 849.5
     },
     {
       "tick": 131,
@@ -132,12 +132,12 @@
     {
       "tick": 144,
       "action": "pointer_x",
-      "value": 311.6
+      "value": 228.4
     },
     {
       "tick": 144,
       "action": "pointer_y",
-      "value": 641.6
+      "value": 849.5
     },
     {
       "tick": 145,
@@ -152,12 +152,12 @@
     {
       "tick": 158,
       "action": "pointer_x",
-      "value": 62.1
+      "value": 311.6
     },
     {
       "tick": 158,
       "action": "pointer_y",
-      "value": 724.8
+      "value": 849.5
     },
     {
       "tick": 159,
@@ -172,12 +172,12 @@
     {
       "tick": 172,
       "action": "pointer_x",
-      "value": 311.6
+      "value": 477.9
     },
     {
       "tick": 172,
       "action": "pointer_y",
-      "value": 807.9
+      "value": 849.5
     },
     {
       "tick": 173,
