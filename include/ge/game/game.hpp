@@ -93,8 +93,8 @@ struct ScenarioData {
     /// The scene it starts; empty means the game's `start_scene`.
     std::string scene;
     std::uint64_t ticks = 0;
-    /// A long scenario: left out of a quick run (`gerun --test --quick`), which keeps the short ones
-    /// for a fast check (a continuous integration).
+    /// A long scenario: left out of a quick run (`gerun --test --quick`), which keeps the short
+    /// ones for a fast check (a continuous integration).
     bool long_run = false;
     /// The size in pixels of the screen the game is played on, as a phone would have it (0: the
     /// game's own window). A game that follows the screen (`window.adapt`) takes its shape, and the
