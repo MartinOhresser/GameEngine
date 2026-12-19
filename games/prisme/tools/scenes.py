@@ -17,15 +17,15 @@ KINDS = {1: "red", 2: "green", 4: "blue"}
 # Each world: its backdrop, its white light, the colour of its interface, and of its shadows.
 WORLDS = {
     1: {"back": (70, 118, 190), "light": (196, 232, 255), "accent": (127, 212, 255),
-        "dark": (120, 136, 168)},
+        "dark": (120, 136, 168), "music": "dawn"},
     2: {"back": (190, 88, 58), "light": (255, 222, 170), "accent": (255, 172, 96),
-        "dark": (164, 130, 124)},
+        "dark": (164, 130, 124), "music": "ember"},
     3: {"back": (128, 84, 206), "light": (250, 246, 255), "accent": (206, 164, 255),
-        "dark": (140, 128, 168)},
+        "dark": (140, 128, 168), "music": "deep"},
     4: {"back": (44, 146, 116), "light": (214, 255, 232), "accent": (112, 240, 192),
-        "dark": (118, 154, 144)},
+        "dark": (118, 154, 144), "music": "deep"},
     5: {"back": (196, 74, 124), "light": (255, 228, 238), "accent": (255, 146, 188),
-        "dark": (164, 126, 144)},
+        "dark": (164, 126, 144), "music": "ember"},
 }
 # Each crystal of a level sings its own note when it is lit.
 NOTES = (1, 1.125, 1.25, 1.5, 1.667, 2, 2.25, 2.5)
@@ -95,12 +95,13 @@ class Scene:
                                "pivot_y": 0.5, "screen": True, **rgb(color), **(text or {})},
                  **more)
 
-    def fades(self, *leaving):
-        """The scene comes out of the dark, and goes back to it when one of the GoToScene of
-        these entities is leaving."""
-        self.add("fade_in", "fade_in")
-        for name in leaving:
-            self.add(f"{name}_fade", "fade_out", bind__Bind={"from": name})
+    def take(self, entities):
+        """Adds entities the kit made."""
+        for entity in entities:
+            if entity["name"] in self.names:
+                raise ValueError(f"{self.name}: two entities are named {entity['name']}")
+            self.names.add(entity["name"])
+            self.entities.append(entity)
 
 
 class Board:
@@ -416,19 +417,32 @@ class Board:
         add("hint", "hint")
         add("hint_counts", "counts", rules__OnAction={"action": "hint_used", "value": 3})
         add("touched", "touched")
-        # (What the level gave: 0 until it is won, then the stars, one after the other.)
-        add("result", tag__Tag={"tag": "result"}, rules__Number={})
         for count in (1, 2, 3):
             add(f"won_{count}", "won_star",
                 rules__Watch={"min": count, "action": f"star_{count}"})
-            add(f"won_{count}_counts", "won_counts", rules__OnAction={"action": f"star_{count}"})
-        add("record", records__Record={"key": f"stars_{self.place}",
-                                       "source": "result", "field": "rules.Number.value"})
-        for name, action, scene in (("restart_scene", "restart", self.scene.name),
-                                    ("next_scene", "next", self.after)):
-            add(name, "leave", tag__Tag={"tag": name},
-                scene_switch__GoToScene={"scene": scene, "action": action})
-        self.scene.fades("restart_scene", "next_scene")
+        for action, sound, more in (("turn_mirror", "turn", {"pitch_spread": 0.06}),
+                                    ("turn_lamp", "turn", {"pitch": 0.75}),
+                                    ("slide", "slide", {}), ("hint", "hint", {}),
+                                    ("solved", "success", {}), ("star_1", "star", {}),
+                                    ("star_2", "star", {"pitch": 1.125}),
+                                    ("star_3", "star", {"pitch": 1.25})):
+            add(f"plays_{action}", sound__Sound={"sound": sound, "action": action, **more})
+
+    def kept(self, kit, page):
+        """What the kit gives to a level: the pause, what is saved, the ways out."""
+        place, name = self.place, self.scene.name
+        made = kit.pause(restart=name, levels=page)
+        made.append(kit.thing("ended", {"tag.Tag": {"tag": "ended"},
+                                        "toggle.Toggle": {"turn_on": "solved"}}))
+        made += kit.kept("progress")
+        made[-1]["components"]["rules.OnAction"] = {
+            "action": "solved", "own": True, "field": "rules.Number.value", "value": place}
+        made += kit.kept(f"stars_{place}")
+        made[-1]["components"]["rules.OnAction"] = {
+            "action": "solved", "own": True, "field": "rules.Number.value", "from": "stars",
+            "from_field": "rules.Number.value"}
+        self.scene.take(made + kit.go("won", {"next_level": self.after}) + kit.fade_in()
+                        + kit.music(WORLDS[self.world]["music"]))
 
     # --- the interface -----------------------------------------------------------------------
 
@@ -477,8 +491,8 @@ class Board:
                                 "keys": 4, "t0": 0, "v0": 0, "t1": at, "v1": 0, "t2": at + 9,
                                 "v2": 1.35, "t3": at + 18, "v3": 1})
         for order, (name, x, size, action) in enumerate((("restart", -128, 76, "restart"),
-                                                         ("next", 0, 108, "next"),
-                                                         ("levels", 128, 76, "levels"))):
+                                                         ("next", 0, 108, "next_level"),
+                                                         ("levels", 128, 76, "to_levels"))):
             self.button(f"won_{name}", "won_button", order, anchor(0.5, 0.5, x, 96), size, name,
                         action, "won")
 
@@ -501,8 +515,8 @@ class Board:
             x, y = self.pointer(cell, *(screen or (WIDTH, HEIGHT)))
             inputs += [{"tick": tick, "action": "pointer_x", "value": x},
                        {"tick": tick, "action": "pointer_y", "value": y},
-                       {"tick": tick + 1, "action": "click", "value": 1},
-                       {"tick": tick + 3, "action": "click", "value": 0}]
+                       {"tick": tick + 1, "action": "menu_click", "value": 1},
+                       {"tick": tick + 3, "action": "menu_click", "value": 0}]
             tick += 14
         # A crystal takes a quarter of a second to light, and may wait for another.
         end = tick + 70 + 22 * len(self.level.of("crystal"))
@@ -514,7 +528,8 @@ class Board:
         made["expect"] = [{"at": 58, "check": "level.phase.Phase.current == 0"},
                           "level.phase.Phase.current == 1",
                           f"moves.rules.Number.value == {self.par}",
-                          "result.rules.Number.value == 3"]
+                          f"kept_stars_{self.place}.records.Record.best == 3",
+                          f"kept_progress.records.Record.best == {self.place}"]
         return made
 
     def tapped(self, extra=None):

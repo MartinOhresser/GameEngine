@@ -96,9 +96,9 @@ def extended():
 def rules():
     return {
         "cursor": {"grid2d.GridCursor": {"grid": "board", "pointer_x": "pointer_x",
-                                         "pointer_y": "pointer_y", "click": "click",
-                                         "left": "left", "right": "right", "up": "up",
-                                         "down": "down", "accept": "accept"},
+                                         "pointer_y": "pointer_y", "click": "menu_click",
+                                         "left": "menu_left", "right": "menu_right",
+                                         "up": "menu_up", "down": "menu_down", "accept": "accept"},
                    "phase.ActiveIn": {"phases": ["playing"]}},
         "focus": {**CENTRE, "grid2d.GridPos": {"grid": "board", "glide": 0.5},
                   "bind.Bind": {"source": "grid2d.GridCursor.keyed", "from": "cursor",
@@ -149,8 +149,6 @@ def rules():
         "won_star": {"rules.Watch": {"own": False, "source": "stars",
                                      "field": "rules.Number.value", "once": True},
                      "phase.ActiveIn": {"phases": ["won"]}, "transform2d.Disabled": {}},
-        "won_counts": {"rules.OnAction": {"source": "result", "field": "rules.Number.value",
-                                          "value": 1, "add": True}},
     }
 
 
@@ -174,19 +172,11 @@ def interface():
                                        "v2": 205}},
         "play_menu": {"ui.Menu": {"group": "play_menu", "use_pointer": True,
                                   "pointer_x": "pointer_x", "pointer_y": "pointer_y",
-                                  "click": "click"}},
-        "won_menu": {"ui.Menu": {"group": "won_menu", "focused": 1, "left": "left",
-                                 "right": "right", "accept": "accept", "use_pointer": True,
+                                  "click": "menu_click"}},
+        "won_menu": {"ui.Menu": {"group": "won_menu", "focused": 1, "left": "menu_left",
+                                 "right": "menu_right", "accept": "accept", "use_pointer": True,
                                  "pointer_x": "pointer_x", "pointer_y": "pointer_y",
-                                 "click": "click"}},
-        "leave": {"scene_switch.GoToScene": {"use_action": True, "delay": 18}},
-        "fade_in": {**FILL, "sprite2d.Sprite": {**NIGHT, "layer": 90},
-                    "tween2d.Tween": {"field": "sprite2d.Sprite.alpha", "from": 255, "to": 0,
-                                      "ticks": 22, "despawn_when_done": True}},
-        "fade_out": {**FILL, "sprite2d.Sprite": {**NIGHT, "layer": 91, "alpha": 0},
-                     "bind.Bind": {"source": "scene_switch.GoToScene.waited",
-                                   "target": "sprite2d.Sprite.alpha", "high": 18,
-                                   "out_high": 255}},
+                                 "click": "menu_click"}},
     }
 
 

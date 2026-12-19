@@ -346,7 +346,8 @@ class Kit:
             places = [order.index(scene) for scene in scenes]
             if places != list(range(places[0], places[0] + len(scenes))):
                 raise ValueError("the scenes of resume must follow each other in the manifest")
-            rule.update({"out_low": places[0], "out_high": places[-1]})
+            # (What is cut off to a whole number must not be just under it.)
+            rule.update({"out_low": places[0] + 0.01, "out_high": places[-1] + 0.01})
         self._later.append(resolve)
         for item in self._made:
             if item["name"] == "title_load_game_way":
@@ -585,9 +586,10 @@ class Kit:
         return made
 
     def level_select(self, scenes, columns=5, title="title", words="kit.levels", opened=1,
-                     stars=True):
+                     stars=True, first=1):
         """The choice of a level: a box each, in their order, with its stars. The first opened
-        ones are open, each of the others once the one before it is won."""
+        ones are open, each of the others once the one before it is won. first is the number of
+        the first of these levels: a game of many levels has a page for each of its worlds."""
         theme = self.theme
         width, height = theme.level
         rows = math.ceil(len(scenes) / columns)
@@ -598,7 +600,7 @@ class Kit:
                              top - height / 2 - theme.heading_size, {}),
                 self._saved("progress")]
         for index, _ in enumerate(scenes):
-            n = index + 1
+            n = index + first
             row, column = divmod(index, columns)
             x = (column - (min(columns, len(scenes) - row * columns) - 1) / 2) * step_x
             y = top + row * step_y
@@ -608,7 +610,7 @@ class Kit:
                                       rows * step_y + theme.button[1] / 2 - height / 2 + 14)
         made += self.button("levels", len(scenes), "kit.back", "back", (0.5, 0.5), 0,
                             self.places["levels_back"][1] - theme.screen[1] / 2)
-        ways = {f"play_level_{i + 1}": scene for i, scene in enumerate(scenes)}
+        ways = {f"play_level_{i + first}": scene for i, scene in enumerate(scenes)}
         made += self.go("levels", {**ways, "back": title})
         made += self._click_sounds("levels", ways)
         return made + self.fade_in()

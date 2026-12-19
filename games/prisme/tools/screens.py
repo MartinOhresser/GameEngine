@@ -2,12 +2,15 @@
 import math
 
 import art
-from scenes import GOLD, LAYER, LIGHT, WHITE, WORLDS, Scene, anchor, icon, mixed, packed, piece
+from scenes import GOLD, HEIGHT, LAYER, LIGHT, WHITE, WORLDS, Scene, anchor, icon, mixed, packed, piece
 from scenes import rgb, sprite
 
 # The colours white is made of, as a prism spreads them.
 SPREAD = ((255, 70, 70), (255, 150, 60), (255, 226, 80), (90, 255, 130), (80, 220, 255),
           (90, 120, 255), (190, 100, 255))
+
+
+PAGE = 12        # how many levels a page shows
 
 
 def ray(color, angle, **more):
@@ -41,7 +44,7 @@ def great_prism(scene, x, y, size):
               sprite2d__Sprite=sprite("prism", 0, size, LAYER["glow"], (214, 226, 255)))
 
 
-def title():
+def title(kit, levels):
     """White light goes into a prism, and comes out as every colour, swaying slowly."""
     scene = Scene("title")
     stage(scene, WORLDS[1]["back"])
@@ -58,10 +61,27 @@ def title():
     scene.add("glow", transform2d__Position={"x": x, "y": y},
               light2d__Light={"radius": 420, "red": 220, "green": 232, "blue": 255,
                               "intensity": 0.6})
+    scene.take(kit.title(levels[0], resume=levels, name="game.name",
+                         more=[("kit.levels", "to_levels")])
+               + kit.go("pages", {"to_levels": "world_1"}) + kit.music("dawn"))
+    # The page of levels is that of the world where the player is.
+    scene.entities[-3 if kit.theme.fade else -2]["components"]["tag.Tag"] = {"tag": "pages_way"}
+    scene.take([kit.thing("pages_where", {"bind.Bind": {
+        "source": "records.Record.best", "from": "saved_progress", "onto": "pages_way",
+        "target": "scene_switch.GoToScene.scene", "low": 0, "high": len(levels) - 1,
+        **pages(len(levels))}})])
     return scene
 
 
-def ending(levels):
+def pages(levels):
+    """The numbers of the first and of the last page of levels, for a Bind. (The place of a scene
+    in the manifest is its number; a little more than the number itself, so that what is cut off
+    to a whole number is never just under it.)"""
+    first = levels  # (the pages follow the levels in the manifest)
+    return {"out_low": first + 0.01, "out_high": first + 0.01 + (levels - 1) / PAGE}
+
+
+def ending(kit, levels):
     """The three lights meet in the prism, which gives white back; around it, a crystal for each
     level, as bright as its stars."""
     scene = Scene("ending")
@@ -83,7 +103,7 @@ def ending(levels):
                             "t1": start + 1, "v1": 1, "smooth": False})
         start += 34
     whole = start + 20
-    add("white", transform2d__Position={"x": x, "y": y},
+    add("white", tag__Tag={"tag": "white"}, transform2d__Position={"x": x, "y": y},
         beam2d__Beam=ray((255, 252, 244), -90, on=False, thickness=86, light=420),
         tween2d__Track={"field": "beam2d.Beam.on", "keys": 2, "t0": whole, "v0": 0,
                         "t1": whole + 1, "v1": 1, "smooth": False})
@@ -129,16 +149,38 @@ def ending(levels):
                    {"alpha": 0}, bind__Bind=bound if "perfect" in words else None,
                    tween2d__Track={"field": "text2d.Text.alpha", "keys": 2, "t0": at, "v0": 0,
                                    "t1": at + 40, "v1": 255})
+    way_out(scene, "leave", "to_title", anchor(0.5, 0.5, 0, 378))
+    add("won_menu", "won_menu")
+    add("plays_whole", sound__Sound={"sound": "whole", "action": "whole"})
+    add("says_whole", rules__Watch={"own": False, "source": "white", "field": "beam2d.Beam.on",
+                                    "min": 1, "action": "whole", "once": True})
+    scene.take(kit.go("ending", {"to_title": "title"}) + kit.fade_in() + kit.music("dawn"))
     return scene
 
 
-def ending_button(scene, action, x=0, y=380):
-    """The way out of the ending."""
-    add, place = scene.add, anchor(0.5, 0.5, x, y)
-    add("leave", transform2d__Position={}, transform2d__Anchor=place,
-        sprite2d__Sprite=icon("button", 92, 43, (190, 206, 255)),
-        ui__Button={"menu": "won_menu", "action": action, "width": 92, "height": 92,
-                    "normal_frame": art.ICON["button"], "focus_frame": art.ICON["button_focus"]})
-    add("leave_icon", transform2d__Position={}, transform2d__Anchor=place,
-        sprite2d__Sprite=icon("next", 78, 44))
-    add("won_menu", "won_menu")
+def way_out(scene, name, action, place, size=92, menu="won_menu", order=0, back=False):
+    """A round button with an arrow, to the right, or to the left with back."""
+    scene.add(name, transform2d__Position={}, transform2d__Anchor=place,
+              sprite2d__Sprite=icon("button", size, 43, (190, 206, 255)),
+              ui__Button={"menu": menu, "order": order, "action": action, "width": size,
+                          "height": size, "normal_frame": art.ICON["button"],
+                          "focus_frame": art.ICON["button_focus"]})
+    scene.add(f"{name}_icon", transform2d__Position={}, transform2d__Anchor=place,
+              transform2d__Rotation={"angle": 180 if back else 0},
+              sprite2d__Sprite=icon("next", round(size * 0.84), 44))
+
+
+def world_page(kit, world, worlds, levels, first):
+    """The levels of a world; arrows go to its neighbours."""
+    scene = Scene(f"world_{world}")
+    stage(scene, WORLDS[world]["back"])
+    scene.take(kit.level_select(levels, columns=3, words=f"world.{world}", first=first))
+    ways = {}
+    for name, other, x, order in (("previous_world", world - 1, 0.1, 60),
+                                  ("following_world", world + 1, 0.9, 61)):
+        if 1 <= other <= worlds:
+            place = anchor(x, 0.5, 0, kit.places[f"level_{first}"][1] - HEIGHT / 2 - 112)
+            way_out(scene, name, name, place, 64, "levels", order, back=other < world)
+            ways[name] = f"world_{other}"
+    scene.take(kit.go("pages", ways) + kit.music(WORLDS[world]["music"]))
+    return scene

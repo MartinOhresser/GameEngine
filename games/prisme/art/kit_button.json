@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "kit_button",
+  "image": "kit_button.png",
+  "cell_width": 492,
+  "cell_height": 120,
+  "filter": "linear"
+}
