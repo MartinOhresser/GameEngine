@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "row",
+  "image": "row.png",
+  "cell_width": 400,
+  "cell_height": 40,
+  "filter": "linear"
+}

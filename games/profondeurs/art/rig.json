@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "rig",
+  "image": "rig.png",
+  "cell_width": 128,
+  "cell_height": 112,
+  "filter": "linear"
+}

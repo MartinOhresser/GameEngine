@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "button",
+  "image": "button.png",
+  "cell_width": 260,
+  "cell_height": 60,
+  "filter": "linear"
+}
