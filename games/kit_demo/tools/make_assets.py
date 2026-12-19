@@ -12,7 +12,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.join(HERE, "..")
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools"))
-from gamekit import Kit, Play, Theme, fonts, pictures, sounds  # noqa: E402
+from gamekit import Kit, Play, Theme, active, fonts, pictures, sounds  # noqa: E402
 
 WIDTH, HEIGHT = 1280, 720
 LEVELS = ["level_1", "level_2", "level_3"]
@@ -88,9 +88,9 @@ def scenery():
             at("night", WIDTH / 2, HEIGHT / 2, {"sprite2d.Sprite": {
                 "atlas": "night", "width": 1800, "height": 1013, "layer": -10}}),
             at("motes", WIDTH / 2, HEIGHT / 2, {"particles2d.Emitter": {
-                "rate": 5, "lifetime": 6, "speed": 10, "size": 5, "end_size": 1, "red": 150,
+                "rate": 7, "lifetime": 6, "speed": 10, "size": 8, "end_size": 3, "red": 150,
                 "green": 230, "blue": 210, "alpha": 110, "area_width": WIDTH,
-                "area_height": HEIGHT, "wander": 14, "max": 40}}),
+                "area_height": HEIGHT, "wander": 14, "max": 60}}),
             *kit.music("calm", 0.7)]
 
 
@@ -126,6 +126,7 @@ def level(number, sparks, shadows, door):
             # Touched by a shadow: the game is lost.
             "area2d.Area": {"radius": 32, "holds": ["shadow"]},
             "rules.Watch": {"field": "area2d.Area.inside", "min": 1, "action": "lose"},
+            **active("ended", True),  # (won or lost, it stops)
             **shape(0, 34, (255, 236, 180)),
             "particles2d.Emitter": {"rate": 26, "lifetime": 0.7, "speed": 12, "size": 12,
                                     "end_size": 2, "red": 255, "green": 206, "blue": 110,
@@ -138,7 +139,7 @@ def level(number, sparks, shadows, door):
                                                     "mask": ["hero"]},
                            "collision2d.Contacts": {}, **shape(2, 70, (130, 235, 215)),
                            "rules.Watch": {"field": "collision2d.Contacts.count", "min": 1,
-                                           "action": "win"}}),
+                                           "action": "win"}, **active("ended", True)}),
         wall("wall_top", WIDTH / 2, -20, WIDTH + 80, 40),
         wall("wall_bottom", WIDTH / 2, HEIGHT + 20, WIDTH + 80, 40),
         wall("wall_left", -20, HEIGHT / 2, 40, HEIGHT + 80),

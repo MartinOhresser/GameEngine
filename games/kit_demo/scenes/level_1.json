@@ -36,11 +36,11 @@
           "y": 360.0
         },
         "particles2d.Emitter": {
-          "rate": 5,
+          "rate": 7,
           "lifetime": 6,
           "speed": 10,
-          "size": 5,
-          "end_size": 1,
+          "size": 8,
+          "end_size": 3,
           "red": 150,
           "green": 230,
           "blue": 210,
@@ -48,7 +48,7 @@
           "area_width": 1280,
           "area_height": 720,
           "wander": 14,
-          "max": 40
+          "max": 60
         }
       }
     },
@@ -104,6 +104,10 @@
           "field": "area2d.Area.inside",
           "min": 1,
           "action": "lose"
+        },
+        "toggle.ActiveBy": {
+          "toggle": "ended",
+          "inverse": true
         },
         "sprite2d.Sprite": {
           "atlas": "shapes",
@@ -185,6 +189,10 @@
           "field": "collision2d.Contacts.count",
           "min": 1,
           "action": "win"
+        },
+        "toggle.ActiveBy": {
+          "toggle": "ended",
+          "inverse": true
         }
       }
     },

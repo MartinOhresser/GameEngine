@@ -36,11 +36,11 @@
           "y": 360.0
         },
         "particles2d.Emitter": {
-          "rate": 5,
+          "rate": 7,
           "lifetime": 6,
           "speed": 10,
-          "size": 5,
-          "end_size": 1,
+          "size": 8,
+          "end_size": 3,
           "red": 150,
           "green": 230,
           "blue": 210,
@@ -48,7 +48,7 @@
           "area_width": 1280,
           "area_height": 720,
           "wander": 14,
-          "max": 40
+          "max": 60
         }
       }
     },
@@ -579,7 +579,7 @@
         },
         "sprite2d.Sprite": {
           "atlas": "kit_panel_confirm",
-          "width": 528,
+          "width": 733.5999999999999,
           "height": 330,
           "screen": true,
           "unlit": true,
@@ -607,7 +607,7 @@
         "text2d.Text": {
           "string": "kit.erase",
           "font": "title",
-          "size": 44,
+          "size": 42,
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,

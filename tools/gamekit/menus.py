@@ -315,6 +315,7 @@ class Kit:
         page = shown("confirm")
         theme = self.theme
         step = theme.button[1] + theme.button_gap
+        asked = int(theme.heading_size * 0.75)
         return [
             self.thing("has_save", {"tag.Tag": {"tag": "has_save"},
                                     "toggle.Toggle": {"turn_on": "save_found"}}),
@@ -328,9 +329,9 @@ class Kit:
             self.thing("confirm", {"tag.Tag": {"tag": "confirm"}, "toggle.Toggle": {
                 "action": "ask_new_game", "off": "back"}, **active("has_save")}),
             self._curtain("confirm_shade", theme.shade, 0, page),
-            *self._panel("confirm", theme.button[0] + 160, 2 * step + 150, 0, page),
-            self.heading("confirm_title", "kit.erase", (0.5, 0.5), -step - 20, page,
-                         int(theme.heading_size * 0.8)),
+            *self._panel("confirm", max(theme.button[0] + 160, asked * len(COMMON["kit.erase"][0]) *
+                                        0.7), 2 * step + 150, 0, page),
+            self.heading("confirm_title", "kit.erase", (0.5, 0.5), -step - 20, page, asked),
             self._controller("confirm"),
             *self.column("confirm", [("kit.no", "back"), ("kit.yes", "new_game")], (0.5, 0.5),
                          step / 2, page)]
