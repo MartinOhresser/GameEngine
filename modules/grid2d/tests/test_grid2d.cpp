@@ -97,6 +97,13 @@ void script(Scene& scene, std::uint64_t tick, const char* action, float value) {
     scene.app.world().resource<ge::app::ScriptedInput>()->add(tick, action, value);
 }
 
+/// The layout of a board that is there.
+grid2d::Layout layout_now(Scene& scene, std::uint32_t id) {
+    const auto layout = grid2d::layout_of(scene.app.world(), id);
+    CHECK(layout.has_value());
+    return layout.value_or(grid2d::Layout{});
+}
+
 } // namespace
 
 TEST_CASE("grid2d: an entity on a cell is put at the centre of that cell") {
@@ -142,13 +149,12 @@ TEST_CASE("grid2d: from_position takes the cell an entity is on, once") {
 TEST_CASE("grid2d: the layout of a board says where its cells are") {
     Scene scene;
     scene.app.run_frames(1);
-    const auto layout = grid2d::layout_of(scene.app.world(), 0);
-    REQUIRE(layout.has_value());
-    CHECK(layout->columns == 4);
-    CHECK(layout->contains(3, 2));
-    CHECK(!layout->contains(4, 0));
-    CHECK(layout->col_at(105.0F) == 2);
-    CHECK(layout->row_at(40.0F) == 0);
+    const grid2d::Layout layout = layout_now(scene, 0);
+    CHECK(layout.columns == 4);
+    CHECK(layout.contains(3, 2));
+    CHECK(!layout.contains(4, 0));
+    CHECK(layout.col_at(105.0F) == 2);
+    CHECK(layout.row_at(40.0F) == 0);
     CHECK(!grid2d::layout_of(scene.app.world(), 5).has_value());
 }
 
@@ -158,12 +164,11 @@ TEST_CASE("grid2d: who sits on each cell is known, and a Disabled entity does no
     const auto gone = scene.piece(2, 2);
     CHECK(scene.app.world().insert(gone, transform2d::Disabled{}));
     scene.app.run_frames(1);
-    const auto layout = grid2d::layout_of(scene.app.world(), 0);
-    REQUIRE(layout.has_value());
-    const auto cells = grid2d::occupancy(scene.app.world(), *layout);
+    const grid2d::Layout layout = layout_now(scene, 0);
+    const auto cells = grid2d::occupancy(scene.app.world(), layout);
     REQUIRE(cells.size() == 12U);
-    CHECK(cells[layout->index(1, 1)] == a);
-    CHECK(cells[layout->index(2, 2)].is_null());
+    CHECK(cells[layout.index(1, 1)] == a);
+    CHECK(cells[layout.index(2, 2)].is_null());
 }
 
 namespace {
@@ -469,12 +474,11 @@ TEST_CASE("grid2d: in a pause a board on the screen is laid out, a board of the 
 TEST_CASE("grid2d: the space between two cells is on no cell") {
     Scene scene;
     add_spaced_row(scene);
-    const auto layout = grid2d::layout_of(scene.app.world(), 1);
-    REQUIRE(layout.has_value());
-    CHECK(layout->col_at(-14.0F) == 0);
-    CHECK(layout->col_at(-8.0F) == -1); // between the first and the second cell
-    CHECK(layout->col_at(0.0F) == 1);
-    CHECK(layout->col_at(18.0F) == 2);
+    const grid2d::Layout layout = layout_now(scene, 1);
+    CHECK(layout.col_at(-14.0F) == 0);
+    CHECK(layout.col_at(-8.0F) == -1); // between the first and the second cell
+    CHECK(layout.col_at(0.0F) == 1);
+    CHECK(layout.col_at(18.0F) == 2);
 }
 
 TEST_CASE("grid2d: the pointer over a screen board is not seen through the camera") {
