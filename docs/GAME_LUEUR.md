@@ -1,16 +1,23 @@
 # Lueur : un plateformer d'ombres et de lumière, fait de données
 
-`games/lueur` est le jeu de l'[ADR 0015](adr/0015-rendu-atmospherique.md) : un petit plateformer au style « silhouettes de Limbo, lumière d'Ori ». Un enfant traverse une forêt au crépuscule, suivi d'un petit esprit de lumière bleue. Comme les autres jeux du dépôt, il n'a **pas une ligne de C++ qui lui soit propre** : tout est fait de modules génériques et de données.
+`games/lueur` est le jeu de l'[ADR 0015](adr/0015-rendu-atmospherique.md) : une aventure de quatre chapitres au style « silhouettes de Limbo, lumière d'Ori ». Un enfant traverse une longue nuit, suivi d'une petite lueur bleue qui apprend, à chaque chapitre, une nouvelle façon de l'aider. Comme les autres jeux du dépôt, il n'a **pas une ligne de C++ qui lui soit propre** : tout est fait de modules génériques et de données.
 
 ```
 geplay games/lueur/game.json
 ```
 
-Gauche et droite (ou A et D) : marcher. Espace, Haut ou W : sauter, plus haut si on tient la touche.
+| Touche | Effet |
+| --- | --- |
+| Gauche et droite, ou A et D | marcher |
+| Espace, Haut ou W | sauter, plus haut si on tient ; une seconde fois en l'air (chapitre II) ; tenu en retombant, planer (chapitre IV) |
+| E ou Maj, tenu | la lueur brille (dès le sous-bois) |
+| Bas, S ou F | la lueur se pose là où elle est, ou revient (chapitre III) |
+
+Chaque touche est montrée une fois, dessinée en lumière dans le décor, là où elle sert.
 
 ## L'histoire
 
-Le jeu s'ouvre sur la forêt avec des bandes noires de cinéma : le héros ne bouge pas encore, et l'esprit descend des arbres jusqu'à lui. Les bandes s'effacent, et la partie commence. À la sortie du sous-bois, la forêt s'ouvre sur le soleil bas : le héros marche seul vers la lumière, les bandes reviennent, l'image s'éteint, et le jeu recommence à l'ouverture.
+Le jeu s'ouvre sur la forêt avec des bandes noires de cinéma : le héros ne bouge pas encore, et la lueur descend des arbres jusqu'à lui. Les bandes s'effacent, et la partie commence. Tout au bout, au sommet de la montagne, les bandes reviennent et la lueur remonte.
 
 ## L'aventure : quatre chapitres
 
@@ -23,7 +30,7 @@ La lueur **n'est pas une arme**. C'est une compagne qui apprend, un chapitre apr
 | **I. La forêt** | Bleu nuit, brume gris-vert, soleil bas orange | **L'éclat** : la lueur brille tant qu'on tient la touche. Les corolles s'ouvrent et portent l'enfant ; les ombres se dissipent. Il marche plus lentement tant qu'elle brille. | **La poursuite** : la Nuit se lève et avale la forêt derrière l'enfant. |
 | **II. Le marais** | Vert profond et lune voilée, eau noire qui luit | **L'élan** : la lueur soulève l'enfant, un second saut en l'air. | **La crue** : l'eau monte dans une gorge où dort un vieux moulin ; il faut grimper plus vite qu'elle. |
 | **III. Les ruines** | Violet froid, rais d'or tombés des voûtes | **La halte** : la lueur se pose et reste briller là où on la laisse. Les cristaux éclairés ouvrent les portes et lèvent les dalles. | **La traversée sans elle** : séparé de la lueur, l'enfant avance dans le noir, d'une luciole à l'autre. |
-| **IV. La montagne** | Gris perle, neige, puis le rose de l'aube | **Le voile** : tenir le saut en retombant fait planer, la lueur déployée au-dessus de lui ; le vent porte. | **La tempête** : monter de courant en courant, la Nuit sous les pieds. |
+| **IV. La montagne** | Gris perle, neige, puis le rose de l'aube | **Le voile** : tenir le saut en retombant fait planer, la lueur déployée au-dessus de lui ; le vent porte. | **La tempête** : fuir de courant en courant, la Nuit sur les talons. |
 
 ### Les niveaux
 
@@ -45,7 +52,7 @@ La lueur **n'est pas une arme**. C'est une compagne qui apprend, un chapitre apr
 | IV.1 `spur` | L'éperon | Corniches qui cèdent ; rafales. |
 | IV.2 `drafts` | Les courants | La lueur apprend le voile ; colonnes de vent. |
 | IV.3 `crest` | La crête | Les quatre pouvoirs ensemble. |
-| IV.4 `storm` | La tempête | La Nuit monte. |
+| IV.4 `storm` | La tempête | De courant en courant, la Nuit derrière. |
 | IV.5 `summit` | Le sommet | Les derniers pas, puis l'adieu (`ending`) et le retour (`homeward`). |
 
 ### La fin répond à l'ouverture
@@ -60,50 +67,66 @@ Chaque niveau cache des **éclats perdus**, de petites lumières hors du chemin.
 
 Une seule touche des ronces, d'une ombre ou de l'eau suffit. L'écran s'assombrit, et l'enfant reprend à la dernière **fleur-lanterne** allumée, jamais à plus d'une minute de là. Tout ce qui bouge (caisses, ombres, eau, Nuit) reprend la place qu'il avait quand la fleur s'est allumée.
 
-## Les deux premiers niveaux (état actuel)
+## Ce que l'enfant sait faire
 
-| Niveau | Ce qu'il faut faire |
-| --- | --- |
-| **La forêt** (`forest`) | Sauter une fosse d'épines, puis une pierre. Pousser la caisse contre le rocher, trop haut pour un saut ; monter sur la caisse, puis sur le rocher. Sauter une seconde fosse. La lumière au bout mène au sous-bois. |
-| **Le sous-bois** (`hollow`), plus sombre | Attendre qu'une cosse épineuse remonte sur son fil pour passer dessous. Pousser la caisse dans une fosse trop large pour un saut : elle la comble à ras du sol, et il reste un saut court. Attendre une autre cosse, sauter une dernière fosse. La sortie ramène à la forêt. |
+| | Un saut | Avec l'élan (deux sauts) |
+| --- | --- | --- |
+| Plus haut | 144 unités | 288 unités |
+| Plus loin, sol au même niveau | 204 unités | 399 unités |
+| Plus loin, sol 100 unités plus haut | 156 unités | 364 unités |
 
-Une seule touche d'épines ou d'une cosse suffit : l'écran s'assombrit, et le niveau recommence (sans l'ouverture). Un saut monte d'environ 144 unités et porte d'environ 200 unités à pleine vitesse : une fosse plus large ou un rocher plus haut demande la caisse.
+Ces nombres ne sont pas mesurés, mais calculés par `tools/reach.py` à partir de sa vitesse, de son saut et de la gravité (`python3 games/lueur/tools/reach.py` les affiche). Aucun saut demandé n'en dépasse 90 % : le script qui écrit les niveaux vérifie chaque fosse et chaque corniche, et s'arrête sinon.
 
 ## Ce qui le réalise
 
 | Dans le jeu | Dans les fichiers |
 | --- | --- |
 | Marcher en prenant de l'élan, s'arrêter vite | `action_control.Controlled` (`acceleration`, `braking`) |
-| Sauter plus haut en tenant la touche, avec un peu de tolérance au bord | `jump.Jumper` (`cut`, `coyote_time`, `buffer_time`), `gravity2d.Gravity` |
-| Le sol, les fosses, les rochers | `collision2d.Collider` `solid`, `Body`, `Blocked` |
-| La caisse qu'on pousse, plus lentement qu'on ne court ; elle tombe dans une fosse | `collision2d.Pushable` (`speed`), avec `Body` et `gravity2d.Gravity` |
-| Les épines et les cosses tuent | `combat2d.ContactDamage` sur le héros, qui a `health.Health` (1) ; `on_zero` lève `died` |
-| Mourir assombrit l'écran, puis fait recommencer le niveau | `spawner2d.Shooter` sur la caméra (action `died`) fait apparaître le préfab `fade_<niveau>` : une image noire en écran (`sprite2d.Sprite` `screen`) dont un `tween2d.Tween` monte l'opacité, et un `scene_switch.GoToScene` (`after_ticks`) qui recharge le niveau |
-| L'ouverture : bandes noires, héros immobile, esprit qui descend | scène `prologue` : `phase.Phase` (`opening`, puis `play`), `phase.ActiveIn` sur le héros (désactivé, il n'écoute plus les touches : `action_control` et `jump` ignorent une entité `Disabled`), `tween2d.Tween` sur `postfx.Effects.letterbox` qui lève l'action `opening_done` à la fin, `phase.Transition` |
-| La fin : il marche seul, l'image s'éteint, le jeu recommence | scène `ending` : un héros sans commandes avec une vitesse, un `Tween` qui fait entrer les bandes, une image noire qui s'opacifie, `GoToScene` (`after_ticks`) vers `prologue` |
-| Les cosses montent et descendent | `patrol2d.Patrol` sur l'axe y |
-| La sortie mène au niveau suivant | `scene_switch.GoToScene` (`touch_layers` `exit`) sur le héros, qui a `collision2d.Contacts` |
-| Le héros reste debout, marche, court, monte, retombe, se retourne | `sprite2d.Animator`, cinq `AnimationClip`, `Facing` |
-| L'esprit le suit en flottant, et éclaire | `follow2d.Follow` (`turn`, `wave_*`), `light2d.Light`, `particles2d.Emitter` |
-| La caméra le suit sans à-coups et ne sort pas du niveau | `camera2d.CameraFollow` (zone morte, anticipation, limites) |
-| Le crépuscule, la brume, les lucioles, les feuilles | `sprite2d.Parallax`, `light2d.Ambient`, `particles2d`, `postfx.Effects` |
+| Sauter, sauter encore en l'air, planer | `jump.Jumper` (`cut`, `coyote_time`, `air_jumps`, `glide_speed`), `gravity2d.Gravity` |
+| Le sol, ses bosses, ses creux, son liseré de lumière | `terrain2d.Terrain` et `Look`, une `Shape` par morceau |
+| **L'éclat** | un `toggle.Toggle` (`hold`) dont un `bind.Bind` fait le rayon d'une `area2d.Area` portée par la lueur ; la zone fait monter le `rules.Number` de ce qu'elle éclaire (couches `lit` et `shade`), et deux grandes zones le font redescendre |
+| Une corolle porte l'enfant tant qu'elle est ouverte | son `rules.Number` règle, par des `Bind`, `Collider.solid`, l'image et la lumière |
+| Une ombre se dissipe | son `Number` lui retire la couche `hazard` |
+| **L'élan**, **le voile** | `rules.OnAction` sur `air_jumps` et `glide_speed` quand la lueur les apprend |
+| **La halte** | un `Toggle` qui met `follow2d.Follow.stiffness` à 0, et une seconde `Area` qui éclaire autour d'elle |
+| Un cristal ouvre une porte ou lève une dalle, une caisse pèse sur une plaque | `tag.Tag` sur le cristal ou la plaque, `Bind` (`from`) de son `Number` vers la position de la dalle |
+| Dalles, troncs et corniches emportent l'enfant | `collision2d.Carries` |
+| Un nénuphar s'enfonce sous son poids | `area2d.Area` (`holds`, `held`) et `tween2d.Settle` |
+| Le vent qui monte ne porte que le voile ouvert | une `Area` (`push_y`) sur la couche `veil`, que l'enfant n'a qu'en planant |
+| Les rafales | une `Area` qui déplace l'enfant, réglée par un `tween2d.Track` en boucle |
+| La Nuit qui avance, l'eau qui monte | un `Track` sur leur position, lancé par une zone (`rules.Watch`) |
+| Être pris : le noir, puis la dernière fleur-lanterne | un `Bind` avec masque sur `Contacts.layers`, un `Watch` qui lève `died` ; `checkpoint.Checkpoint` et `Saved` remettent à sa place tout ce qui bouge |
+| L'ouverture, l'apprentissage d'un pouvoir, la fin | `phase.Phase`, `ActiveIn`, `Transition`, des `Track` sur les bandes noires, la caméra, la lumière |
+| Les éclats perdus restent trouvés et deviennent des étoiles | `records.Record` |
+| Les plans derrière, la brume, les lucioles, la neige | `sprite2d.Parallax`, `light2d`, `particles2d`, `postfx.Effects` |
 
-## Les images et les scènes sont générées
+## Tout est généré
 
 ```
-python3 games/lueur/tools/make_assets.py      (numpy et Pillow)
+python3 games/lueur/tools/make_assets.py            # images, scènes, préfabs, manifeste (numpy et Pillow)
+python3 games/lueur/tools/make_assets.py --scenes   # sans les images : rien d'autre que Python
+python3 games/lueur/tools/routes.py [niveau…]       # joue les niveaux et écrit leurs scénarios (gerun)
 ```
 
-dessine toutes les images (ciel, plans de forêt, brume, sol, rochers, caisse, épines, cosses, héros, esprit, feuilles) et écrit les quatre scènes (`prologue`, `forest`, `hollow`, `ending`) et les préfabs du voile noir. Les niveaux sont décrits en haut du script (`LEVELS`) : segments de sol, fosses et leur profondeur, rochers, caisses, cosses. Changer un niveau, c'est changer ces lignes et relancer le script.
+| Fichier de `tools/` | Ce qu'on y trouve |
+| --- | --- |
+| `chapter_1.py` à `chapter_4.py`, `epilogue.py` | les niveaux, écrits de gauche à droite : `walk(500)`, `gap(160)`, `blooms(3)`, `stay_gate(1400)`… |
+| `path.py` | ces mots : chacun pose un morceau du niveau **et** ce qu'un joueur y fait |
+| `world.py`, `scenes.py` | ce que chaque chose devient en entités ; l'enfant, la lueur, ses pouvoirs, la caméra |
+| `reach.py` | la portée de ses sauts |
+| `routes.py`, `trials.py` | les parcours joués dans le moteur, et les essais des dangers |
+| `art_places.py`, `art_things.py`, `art_life.py` | les images |
+| `game_files.py` | l'écriture des fichiers |
+
+Pour ajouter un passage, on ajoute une ligne à un chapitre, on écrit les scènes, puis `routes.py` rejoue le niveau : il trouve lui-même à quel instant appuyer, ou dit où l'enfant reste bloqué.
 
 ## Les scénarios
 
-`gerun games/lueur/game.json --test` joue onze scénarios :
-- les mouvements : marcher, sauter, la caméra qui reste dans le niveau ;
-- l'animation et l'esprit ;
-- les deux niveaux traversés de bout en bout, avec les entrées d'un joueur ;
-- une chute dans les épines et une cosse qui tue, suivies du niveau qui recommence ;
-- l'ouverture (les touches ne font rien, puis le héros part) et la fin (qui ramène à l'ouverture).
+`gerun games/lueur/game.json --test` les joue tous ; avec `--quick`, seulement les courts. Ceux qui sont marqués `long` sont écrits par `routes.py` :
+- `<niveau>_through` : chacun des dix-huit niveaux traversé de bout en bout, sans être pris une seule fois ;
+- un essai par danger (épines, cosse, ombre, eau, nénuphar, crue, pierre, Nuit, vide, rafale), par reprise et par chose qui s'ouvre.
+
+Les autres sont écrits à la main : les mouvements, l'animation, la caméra, l'ouverture, l'adieu, les étoiles, le retour.
 
 ## L'exporter
 

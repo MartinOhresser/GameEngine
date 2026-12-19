@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "shade_down",
+  "image": "shade_down.png",
+  "cell_width": 8,
+  "cell_height": 128,
+  "filter": "linear"
+}

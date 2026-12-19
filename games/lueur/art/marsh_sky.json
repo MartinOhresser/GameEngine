@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "marsh_sky",
+  "image": "marsh_sky.png",
+  "cell_width": 64,
+  "cell_height": 720,
+  "filter": "linear"
+}

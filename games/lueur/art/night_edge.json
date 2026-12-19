@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "night_edge",
+  "image": "night_edge.png",
+  "cell_width": 420,
+  "cell_height": 840,
+  "filter": "linear"
+}

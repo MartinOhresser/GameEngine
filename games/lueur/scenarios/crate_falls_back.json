@@ -1,0 +1,35 @@
+// The crate pushed into the pit, then a death: the crate is back where it was.
+// Written by tools/routes.py from a route: edit the route, not this file.
+{
+  "schema_version": 1,
+  "name": "crate_falls_back",
+  "scene": "hollow",
+  "long": true,
+  "ticks": 1551,
+  "inputs": [
+    {"tick": 0, "action": "move_x", "value": 1},
+    {"tick": 121, "action": "move_x", "value": 0},
+    {"tick": 176, "action": "move_x", "value": 1},
+    {"tick": 352, "action": "move_x", "value": 0},
+    {"tick": 379, "action": "move_x", "value": 1},
+    {"tick": 457, "action": "move_x", "value": 0},
+    {"tick": 459, "action": "move_x", "value": 1},
+    {"tick": 551, "action": "jump", "value": 1},
+    {"tick": 583, "action": "jump", "value": 0},
+    {"tick": 648, "action": "jump", "value": 1},
+    {"tick": 680, "action": "jump", "value": 0},
+    {"tick": 737, "action": "jump", "value": 1},
+    {"tick": 767, "action": "jump", "value": 0},
+    {"tick": 1297, "action": "jump", "value": 1},
+    {"tick": 1327, "action": "jump", "value": 0},
+    {"tick": 1497, "action": "move_x", "value": 0}
+  ],
+  "expect": [
+    {"at": 1340, "check": "crate_0.transform2d.Position.y > 455"},
+    {"at": 1499, "check": "story.phase.Phase.current == 2"},
+    {"at": 1551, "check": "keeper.checkpoint.Checkpoint.loads == 1"},
+    {"at": 1551, "check": "story.phase.Phase.current == 1"},
+    {"at": 1551, "check": "crate_0.transform2d.Position.x == 4090"},
+    {"at": 1551, "check": "crate_0.transform2d.Position.y < 427"}
+  ]
+}

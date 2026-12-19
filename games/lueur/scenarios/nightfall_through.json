@@ -1,0 +1,39 @@
+// The whole of nightfall, from end to end, without being caught.
+// Written by tools/routes.py from a route: edit the route, not this file.
+{
+  "schema_version": 1,
+  "name": "nightfall_through",
+  "scene": "nightfall",
+  "long": true,
+  "ticks": 2195,
+  "inputs": [
+    {"tick": 0, "action": "move_x", "value": 1},
+    {"tick": 539, "action": "jump", "value": 1},
+    {"tick": 553, "action": "jump", "value": 0},
+    {"tick": 675, "action": "jump", "value": 1},
+    {"tick": 707, "action": "jump", "value": 0},
+    {"tick": 744, "action": "jump", "value": 1},
+    {"tick": 758, "action": "jump", "value": 0},
+    {"tick": 839, "action": "jump", "value": 1},
+    {"tick": 871, "action": "jump", "value": 0},
+    {"tick": 978, "action": "jump", "value": 1},
+    {"tick": 1010, "action": "jump", "value": 0},
+    {"tick": 1061, "action": "jump", "value": 1},
+    {"tick": 1093, "action": "jump", "value": 0},
+    {"tick": 1201, "action": "jump", "value": 1},
+    {"tick": 1233, "action": "jump", "value": 0},
+    {"tick": 1384, "action": "jump", "value": 1},
+    {"tick": 1416, "action": "jump", "value": 0},
+    {"tick": 1479, "action": "jump", "value": 1},
+    {"tick": 1511, "action": "jump", "value": 0},
+    {"tick": 1641, "action": "jump", "value": 1},
+    {"tick": 1673, "action": "jump", "value": 0},
+    {"tick": 1743, "action": "jump", "value": 1},
+    {"tick": 1775, "action": "jump", "value": 0},
+    {"tick": 1815, "action": "jump", "value": 1},
+    {"tick": 1847, "action": "jump", "value": 0}
+  ],
+  "expect": [
+    {"at": 2195, "check": "scene is still_water"}
+  ]
+}

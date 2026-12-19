@@ -1,0 +1,23 @@
+// The end: at the top of the mountain the child stops at the edge, the black bars in; the spirit
+// leaves him and rises to the sky, the Night comes undone, then the scene of the way home follows.
+{
+  "schema_version": 1,
+  "name": "farewell",
+  "scene": "ending",
+  "ticks": 1640,
+  "inputs": [
+    { "tick": 100, "action": "jump", "value": 1 },
+    { "tick": 110, "action": "jump", "value": 0 },
+  ],
+  "expect": [
+    { "at": 200, "check": "camera.postfx.Effects.letterbox > 0.12" },
+    { "at": 200, "check": "night_body.sprite2d.Sprite.alpha == 255" },
+    { "at": 560, "check": "hero.transform2d.Velocity.x == 0" },
+    { "at": 700, "check": "spirit.transform2d.Position.y > 250" },
+    { "at": 1450, "check": "hero.transform2d.Velocity.x == 0" },
+    { "at": 1450, "check": "spirit.transform2d.Position.y < -300" },
+    { "at": 1450, "check": "night_body.sprite2d.Sprite.alpha == 0" },
+    { "at": 1450, "check": "star_0.sprite2d.Sprite.alpha == 0" },
+    { "at": 1640, "check": "scene is homeward" },
+  ],
+}

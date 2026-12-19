@@ -1,0 +1,17 @@
+// The way home, by day: he walks back alone, stops, a light answers him between the trees, and he
+// goes on; then the game comes back to its first picture.
+{
+  "schema_version": 1,
+  "name": "homeward",
+  "scene": "homeward",
+  "ticks": 1420,
+  "inputs": [],
+  "expect": [
+    { "at": 300, "check": "hero.transform2d.Velocity.x == -80" },
+    { "at": 300, "check": "answer.sprite2d.Sprite.alpha == 0" },
+    { "at": 780, "check": "hero.transform2d.Velocity.x == 0" },
+    { "at": 780, "check": "answer.sprite2d.Sprite.alpha == 255" },
+    { "at": 1100, "check": "hero.transform2d.Velocity.x == -80" },
+    { "at": 1420, "check": "scene is prologue" },
+  ],
+}

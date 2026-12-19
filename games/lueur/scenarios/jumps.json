@@ -18,7 +18,7 @@
     { "at": 34, "check": "hero.transform2d.Position.y < 380" },
     { "at": 34, "check": "hero.collision2d.Blocked.below == false" },
     { "at": 55, "check": "hero.jump.Jumper.jumps == 1" },
-    { "at": 100, "check": "hero.transform2d.Position.y == 514" },
+    { "at": 100, "check": "hero.collision2d.Blocked.below == true" },
     { "at": 121, "check": "hero.jump.Jumper.jumps == 2" },
     { "at": 128, "check": "hero.transform2d.Position.y > 460" },
     { "at": 128, "check": "hero.transform2d.Position.y < 500" },

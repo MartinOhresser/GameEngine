@@ -1,0 +1,22 @@
+// Caught by the Night after a lantern flower, he starts again from the flower; the Night is back where it was, asleep.
+// Written by tools/routes.py from a route: edit the route, not this file.
+{
+  "schema_version": 1,
+  "name": "flower_keeps",
+  "scene": "nightfall",
+  "long": true,
+  "ticks": 919,
+  "inputs": [
+    {"tick": 0, "action": "move_x", "value": 1},
+    {"tick": 466, "action": "move_x", "value": 0}
+  ],
+  "expect": [
+    {"at": 357, "check": "keeper.checkpoint.Checkpoint.saves == 2"},
+    {"at": 867, "check": "story.phase.Phase.current == 2"},
+    {"at": 919, "check": "keeper.checkpoint.Checkpoint.loads == 1"},
+    {"at": 919, "check": "story.phase.Phase.current == 1"},
+    {"at": 919, "check": "hero.transform2d.Position.x > 1690"},
+    {"at": 919, "check": "hero.transform2d.Position.x < 1860"},
+    {"at": 919, "check": "night.transform2d.Position.x == -900"}
+  ]
+}

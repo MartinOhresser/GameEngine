@@ -1,0 +1,19 @@
+// The dark water is not for swimming.
+// Written by tools/routes.py from a route: edit the route, not this file.
+{
+  "schema_version": 1,
+  "name": "water_catches",
+  "scene": "still_water",
+  "long": true,
+  "ticks": 195,
+  "inputs": [
+    {"tick": 0, "action": "move_x", "value": 1},
+    {"tick": 141, "action": "move_x", "value": 0}
+  ],
+  "expect": [
+    {"at": 143, "check": "story.phase.Phase.current == 2"},
+    {"at": 195, "check": "keeper.checkpoint.Checkpoint.loads == 1"},
+    {"at": 195, "check": "story.phase.Phase.current == 1"},
+    {"at": 195, "check": "hero.transform2d.Position.x < 320"}
+  ]
+}

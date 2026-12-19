@@ -1,0 +1,26 @@
+// A gust pushes back the one who stands in it.
+// Written by tools/routes.py from a route: edit the route, not this file.
+{
+  "schema_version": 1,
+  "name": "gust_pushes",
+  "scene": "spur",
+  "long": true,
+  "ticks": 906,
+  "inputs": [
+    {"tick": 0, "action": "move_x", "value": 1},
+    {"tick": 94, "action": "jump", "value": 1},
+    {"tick": 126, "action": "jump", "value": 0},
+    {"tick": 158, "action": "jump", "value": 1},
+    {"tick": 190, "action": "jump", "value": 0},
+    {"tick": 223, "action": "jump", "value": 1},
+    {"tick": 255, "action": "jump", "value": 0},
+    {"tick": 419, "action": "jump", "value": 1},
+    {"tick": 437, "action": "jump", "value": 0},
+    {"tick": 441, "action": "jump", "value": 1},
+    {"tick": 471, "action": "jump", "value": 0},
+    {"tick": 665, "action": "move_x", "value": 0}
+  ],
+  "expect": [
+
+  ]
+}

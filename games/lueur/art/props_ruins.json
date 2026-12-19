@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "props_ruins",
+  "image": "props_ruins.png",
+  "cell_width": 256,
+  "cell_height": 320,
+  "filter": "linear"
+}

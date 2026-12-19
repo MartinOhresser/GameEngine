@@ -1,0 +1,33 @@
+// The whole of summit, from end to end, without being caught.
+// Written by tools/routes.py from a route: edit the route, not this file.
+{
+  "schema_version": 1,
+  "name": "summit_through",
+  "scene": "summit",
+  "long": true,
+  "ticks": 1839,
+  "inputs": [
+    {"tick": 0, "action": "move_x", "value": 1},
+    {"tick": 341, "action": "move_x", "value": 0},
+    {"tick": 341, "action": "shine", "value": 1},
+    {"tick": 392, "action": "shine", "value": 0},
+    {"tick": 392, "action": "move_x", "value": 1},
+    {"tick": 407, "action": "jump", "value": 1},
+    {"tick": 438, "action": "move_x", "value": 0},
+    {"tick": 438, "action": "shine", "value": 1},
+    {"tick": 439, "action": "jump", "value": 0},
+    {"tick": 460, "action": "move_x", "value": 1},
+    {"tick": 460, "action": "shine", "value": 0},
+    {"tick": 487, "action": "jump", "value": 1},
+    {"tick": 519, "action": "jump", "value": 0},
+    {"tick": 585, "action": "jump", "value": 1},
+    {"tick": 615, "action": "jump", "value": 0},
+    {"tick": 667, "action": "jump", "value": 1},
+    {"tick": 689, "action": "jump", "value": 0},
+    {"tick": 691, "action": "jump", "value": 1},
+    {"tick": 803, "action": "jump", "value": 0}
+  ],
+  "expect": [
+    {"at": 1839, "check": "scene is ending"}
+  ]
+}

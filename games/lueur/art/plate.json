@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "plate",
+  "image": "plate.png",
+  "cell_width": 144,
+  "cell_height": 24,
+  "filter": "linear"
+}
