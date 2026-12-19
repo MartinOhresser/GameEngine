@@ -558,3 +558,31 @@ TEST_CASE("grid2d: after the keys, a click where the pointer stands acts on the 
     CHECK(cursor_of(scene, cursor).col == 1);
     CHECK(cursor_of(scene, cursor).row == 0);
 }
+
+TEST_CASE("grid2d: a click presses the Press on the cell, and points to it") {
+    Scene scene;
+    const auto cursor = add_cursor(scene);
+    const auto lever = scene.piece(2, 1);
+    const auto off = scene.piece(0, 1);
+    static_cast<void>(scene.piece(3, 1)); // (nothing to press there)
+    CHECK(scene.app.world().insert(lever, grid2d::Press{4U, 0U}));
+    CHECK(scene.app.world().insert(off, grid2d::Press{4U, 0U}));
+    CHECK(scene.app.world().insert(off, transform2d::Disabled{}));
+    const auto click_at = [&scene](std::uint64_t tick, float x) {
+        script(scene, tick, "pointer_x", x);
+        script(scene, tick, "pointer_y", 50.0F);
+        script(scene, tick, "click", 1.0F);
+        script(scene, tick + 1U, "click", 0.0F);
+    };
+    click_at(1, 105.0F);
+    scene.app.run_frames(3);
+    CHECK(scene.app.world().get<grid2d::Press>(lever)->times == 1U);
+    CHECK(scene.app.world().get<grid2d::GridCursor>(cursor)->pressed_on == lever.to_link());
+    CHECK(scene.app.world().resource<ge::app::Actions>()->pressed("grow"));
+    click_at(5, 85.0F);
+    click_at(8, 115.0F);
+    scene.app.run_frames(8);
+    CHECK(scene.app.world().get<grid2d::Press>(lever)->times == 1U);
+    CHECK(scene.app.world().get<grid2d::Press>(off)->times == 0U);
+    CHECK(scene.app.world().get<grid2d::GridCursor>(cursor)->pressed_on == lever.to_link());
+}

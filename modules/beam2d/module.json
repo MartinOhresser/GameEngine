@@ -3,12 +3,12 @@
   "schema_version": 1,
   "name": "beam2d",
   "version": "0.1.0",
-  "description": "Rays that go straight until something stops them: they bounce off some surfaces, vanish into others, stop on the ground or on a thing and heat it, until it melts or blows up (and a blast heats what is around it: chain reactions). A laser, a mining beam, the gun of a turret, a ray of light between mirrors.",
+  "description": "Rays that go straight until something stops them: they bounce off some surfaces, go through coloured glass that keeps part of them, vanish into others, stop on the ground or on a thing and heat it, until it melts or blows up (and a blast heats what is around it: chain reactions). A laser, a mining beam, the gun of a turret, a ray of light between mirrors, rays of several colours that only heat what takes theirs.",
   "depends": ["transform2d", "collision2d", "terrain2d", "sprite2d", "tag"],
   "components": [
     {
       "name": "Beam",
-      "description": "While the entity is not transform2d.Disabled, a ray leaves its Position toward the entity that answers to toward (a tag.Tag; none: along angle, in degrees, 0 to the right, 90 down) and goes up to range units in all, whatever it bounces off. It bounces off the collision2d.Shape that are on and whose layer meets mirrors (a disc, from outside or from inside; a segment), at most bounces times (the last one it would make stops it there). It vanishes into the first collision2d.Collider whose layer meets voids, and stops on the first one whose layer meets stops, and on the solid cells of the terrain2d.Terrain whose layer meets ground. What it stops on is heated by heat a second, if it has a Heat. The module keeps angle (the way it leaves), end_x and end_y (where it ends), length (its length in all, bounces included), bounced (how many times it bounced), hit (it ended on the ground or on a thing: something there can dig or burn, by following end_x and end_y) and vanished (it ended in a void). Drawn, while it works, along each of its stretches: the cell frame of atlas (none: not drawn) stretched along it, thickness wide, tinted color (0xRRGGBBAA), on layer, with additive adding its light; with flare above 0, a glow of that radius where it ends.",
+      "description": "While on (a switch for rules and binds) and the entity is not transform2d.Disabled, a ray leaves its Position toward the entity that answers to toward (a tag.Tag; none: along angle, in degrees, 0 to the right, 90 down) and goes up to range units in all, whatever it bounces off. It bounces off the collision2d.Shape that are on and whose layer meets mirrors (a disc, from outside or from inside; a segment), at most bounces times (the last one it would make stops it there). It vanishes into the first collision2d.Collider whose layer meets voids, and stops on the first one whose layer meets stops, and on the solid cells of the terrain2d.Terrain whose layer meets ground. Its own entity lets it out, and stops it when it bounces back to it, without being heated. What it stops on is heated by heat a second, if it has a Heat that takes one of its kinds (names of the game's beam_kind list: colours, elements; all of them when left out). It goes through a Filter among what stops it, which keeps part of its kinds. The module keeps angle (the way it leaves), end_x and end_y (where it ends), length (its length in all, bounces included), bounced (how many times it bounced), hit (it ended on the ground or on a thing: something there can dig or burn, by following end_x and end_y) and vanished (it ended in a void). Drawn, while it works, along each of its stretches: the cell frame of atlas (none: not drawn) stretched along it, thickness wide, tinted color (0xRRGGBBAA), on layer, with additive adding its light; with white_core above 0, a white line that share of thickness wide runs in its middle; with flare above 0, a glow of that radius where it ends, and with glint above 0, one of that radius at each bounce; with light above 0, it lights what it passes (module light2d), that many units wide.",
       "replicable": true,
       "fields": [
         { "name": "toward", "type": "u32", "default": 4294967295, "ref": "tag" },
@@ -32,18 +32,39 @@
         { "name": "length", "type": "f32", "default": 0 },
         { "name": "bounced", "type": "u32", "default": 0 },
         { "name": "hit", "type": "bool", "default": false },
-        { "name": "vanished", "type": "bool", "default": false }
+        { "name": "vanished", "type": "bool", "default": false },
+        { "name": "on", "type": "bool", "default": true },
+        { "name": "kinds", "type": "u32", "default": 4294967295, "ref_set": "beam_kind" },
+        { "name": "white_core", "type": "f32", "default": 0 },
+        { "name": "glint", "type": "f32", "default": 0 },
+        { "name": "light", "type": "f32", "default": 0 }
       ]
     },
     {
       "name": "Heat",
-      "description": "The entity can be heated (by a Beam that stops on it, by a Blast near it): amount is how hot it is, and it cools by cool a second. Once amount reaches melts (0: never), the entity goes and prefab (none: nothing) comes in its place, at its Position: a wall melted through, a crate burnt, unstable rock that blows up (its prefab a Blast, that heats what is near: a chain reaction).",
+      "description": "The entity can be heated (by a Beam that stops on it, by a Blast near it): amount is how hot it is, and it cools by cool a second, and never gets hotter than max (0: no limit). Once amount reaches melts (0: never), the entity goes and prefab (none: nothing) comes in its place, at its Position: a wall melted through, a crate burnt, unstable rock that blows up (its prefab a Blast, that heats what is near: a chain reaction). Only the Beams that carry one of the kinds in takes heat it (every one by default); with all, only while together they carry every kind in takes (two colours that make a third, a lock with two keys), and with only, only while none carries a kind that is not in takes (no other colour spoils it). The module keeps kinds, all the kinds of the Beams that stopped on it on the last tick, whether they heat it or not, and hot: amount has reached hot_at (0: never hot), what a rule, a door or another Beam's on can follow (a crystal that shines once lit).",
       "replicable": true,
       "fields": [
         { "name": "amount", "type": "f32", "default": 0 },
         { "name": "melts", "type": "f32", "default": 1 },
         { "name": "cool", "type": "f32", "default": 0 },
-        { "name": "prefab", "type": "u32", "default": 4294967295, "ref": "prefab" }
+        { "name": "prefab", "type": "u32", "default": 4294967295, "ref": "prefab" },
+        { "name": "max", "type": "f32", "default": 0 },
+        { "name": "takes", "type": "u32", "default": 4294967295, "ref_set": "beam_kind" },
+        { "name": "all", "type": "bool", "default": false },
+        { "name": "only", "type": "bool", "default": false },
+        { "name": "hot_at", "type": "f32", "default": 0 },
+        { "name": "kinds", "type": "u32", "default": 0, "ref_set": "beam_kind" },
+        { "name": "hot", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Filter",
+      "description": "Glass: a Beam that this entity's collision2d.Collider would stop goes through it instead, and from there carries only its kinds that are in lets; when none is left, it stops there as on any thing. Its colour is multiplied by tint (0xRRGGBBAA; white changes nothing): a red glass lets the red of a white ray through. A Disabled one is not there at all.",
+      "replicable": true,
+      "fields": [
+        { "name": "lets", "type": "u32", "default": 4294967295, "ref_set": "beam_kind" },
+        { "name": "tint", "type": "u32", "default": 4294967295 }
       ]
     },
     {
@@ -62,13 +83,13 @@
       "name": "shine",
       "description": "Casts every working Beam: its path, where it ends, and the heat it gives to what it stops on.",
       "stage": "FixedUpdate",
-      "reads": ["transform2d.Position", "transform2d.Disabled", "collision2d.Collider", "collision2d.Shape"],
+      "reads": ["Filter", "transform2d.Position", "transform2d.Rotation", "transform2d.Disabled", "collision2d.Collider", "collision2d.Shape"],
       "writes": ["Beam", "Heat"],
       "after": ["collision2d.shapes"]
     },
     {
       "name": "melt",
-      "description": "Gives the heat of new Blasts, cools every Heat, and replaces what has melted by its prefab.",
+      "description": "Gives the heat of new Blasts, cools every Heat and says whether it is hot, and replaces what has melted by its prefab.",
       "stage": "FixedUpdate",
       "reads": ["transform2d.Position"],
       "writes": ["Heat", "Blast"],
@@ -78,7 +99,7 @@
       "name": "draw",
       "description": "Puts the stretches of every working Beam among the sprites. Presentation only.",
       "stage": "Update",
-      "reads": ["Beam", "transform2d.Position", "transform2d.Disabled", "collision2d.Collider", "collision2d.Shape"]
+      "reads": ["Beam", "Filter", "transform2d.Position", "transform2d.Rotation", "transform2d.Disabled", "collision2d.Collider", "collision2d.Shape"]
     }
   ]
 }

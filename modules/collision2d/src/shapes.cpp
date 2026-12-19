@@ -1,5 +1,6 @@
 #include "ge/app/time.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
+#include "ge/mod/collision2d/segment.hpp"
 #include "ge/mod/collision2d/sides.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
@@ -27,11 +28,12 @@ void closest_on_segment(float ax, float ay, float bx, float by, float px, float 
     qy = ay + dy * t;
 }
 
-/// A Shape that is on, and where it is.
+/// A Shape that is on, and where it is (its ends, for a segment).
 struct Placed {
     float x = 0.0F;
     float y = 0.0F;
     const Shape* shape = nullptr;
+    Segment ends{};
 };
 
 /// A box: its middle, where its middle was a tick ago, and its half sizes.
@@ -79,8 +81,8 @@ bool push_of(const Placed& at, const Box& box, float& push_x, float& push_y) {
             return pushed;
         }
     } else {
-        closest_on_segment(at.x + shape.start_x, at.y + shape.start_y, shape.end_x, shape.end_y,
-                           box.x, box.y, qx, qy);
+        closest_on_segment(at.ends.start_x, at.ends.start_y, at.ends.end_x, at.ends.end_y, box.x,
+                           box.y, qx, qy);
         reach = shape.thickness / 2.0F;
     }
     // The point of the box nearest to that point.
@@ -153,9 +155,9 @@ bool step_up(const Placed& at, const Box& box, float climb, transform2d::Positio
 std::vector<Placed> shapes_on(ecs::World& world) {
     std::vector<Placed> on;
     world.each<const Shape, const transform2d::Position>(
-        [&on](ecs::Entity, const Shape& shape, const transform2d::Position& at) {
+        [&](ecs::Entity entity, const Shape& shape, const transform2d::Position& at) {
             if (shape.on) {
-                on.push_back(Placed{at.x, at.y, &shape});
+                on.push_back(Placed{at.x, at.y, &shape, segment_of(world, entity, shape, at)});
             }
         });
     return on;

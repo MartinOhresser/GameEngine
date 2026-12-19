@@ -393,3 +393,19 @@ TEST_CASE("collision2d: a local body names the sides of its own frame, on a Shap
     CHECK(!sides.left);
     CHECK(!sides.right);
 }
+
+TEST_CASE("collision2d: a local segment goes and turns with its entity") {
+    ge::app::App app = with_gravity();
+    collision2d::Shape bar = segment(40.0F, 0.0F, 10.0F);
+    bar.start_x = -40.0F;
+    bar.local = true;
+    const ge::ecs::Entity held = shape_at(app, 200.0F, 100.0F, bar);
+    const ge::ecs::Entity body = falling_body(app, 230.0F, 60.0F);
+    app.run_frames(60);
+    // Level: the body stands on it, half the bar (5) and half the body (5) above its middle.
+    CHECK(std::abs(app.world().get<transform2d::Position>(body)->y - 90.0F) < 0.5F);
+    // Upright, it is no longer under the body.
+    CHECK(app.world().insert(held, transform2d::Rotation{90.0F}));
+    app.run_frames(60);
+    CHECK(app.world().get<transform2d::Position>(body)->y > 120.0F);
+}
