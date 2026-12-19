@@ -1,0 +1,98 @@
+// The options with a mouse or a finger: an arrow for the music, a line pressed for the language, Back.
+{
+  "schema_version": 1,
+  "name": "options_with_a_pointer",
+  "scene": "title",
+  "ticks": 100,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 513.2
+    },
+    {
+      "tick": 21,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "pointer_x",
+      "value": 682.2
+    },
+    {
+      "tick": 40,
+      "action": "pointer_y",
+      "value": 390.8
+    },
+    {
+      "tick": 41,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 42,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 60,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 60,
+      "action": "pointer_y",
+      "value": 494.8
+    },
+    {
+      "tick": 61,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 62,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 80,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 80,
+      "action": "pointer_y",
+      "value": 598.8
+    },
+    {
+      "tick": 81,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 82,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 30,
+      "check": "options.toggle.Toggle.on == true"
+    },
+    "setting_volume_music.settings.Setting.value == 70",
+    "setting_language.settings.Setting.value == 1",
+    "options.toggle.Toggle.on == false"
+  ]
+}

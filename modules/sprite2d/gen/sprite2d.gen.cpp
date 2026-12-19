@@ -56,6 +56,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.light = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "bend") {
             component.bend = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "over_texts") {
+            component.over_texts = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -123,6 +125,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "bend") {
         return ::ge::app::Scalar{static_cast<double>(component->bend)};
+    }
+    if (field == "over_texts") {
+        return ::ge::app::Scalar{static_cast<bool>(component->over_texts)};
     }
     return std::nullopt;
 }
@@ -210,10 +215,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->bend = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "over_texts") {
+        component->over_texts = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 19> component_0_fields{{{"atlas", "u32", "atlas", false}, {"frame", "u32", "", false}, {"width", "f32", "", false}, {"height", "f32", "", false}, {"layer", "i32", "", false}, {"pivot_x", "f32", "", false}, {"pivot_y", "f32", "", false}, {"flip_x", "bool", "", false}, {"screen", "bool", "", false}, {"over_effects", "bool", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"alpha", "u32", "", false}, {"additive", "bool", "", false}, {"multiply", "bool", "", false}, {"unlit", "bool", "", false}, {"light", "bool", "", false}, {"bend", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 20> component_0_fields{{{"atlas", "u32", "atlas", false}, {"frame", "u32", "", false}, {"width", "f32", "", false}, {"height", "f32", "", false}, {"layer", "i32", "", false}, {"pivot_x", "f32", "", false}, {"pivot_y", "f32", "", false}, {"flip_x", "bool", "", false}, {"screen", "bool", "", false}, {"over_effects", "bool", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"alpha", "u32", "", false}, {"additive", "bool", "", false}, {"multiply", "bool", "", false}, {"unlit", "bool", "", false}, {"light", "bool", "", false}, {"bend", "f32", "", false}, {"over_texts", "bool", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
