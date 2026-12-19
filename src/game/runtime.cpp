@@ -420,8 +420,8 @@ app::TextTable text_table_of(const Game& game) {
         table.locales.push_back(words.locale);
     }
     for (const AtlasData& atlas : game.atlases) {
-        table.fonts.push_back(
-            app::FontInfo{app::decode_utf8(atlas.glyphs), atlas.cell_width, atlas.cell_height});
+        table.fonts.push_back(app::FontInfo{app::decode_utf8(atlas.glyphs), atlas.cell_width,
+                                            atlas.cell_height, atlas.advances});
     }
     return table;
 }

@@ -15,8 +15,8 @@ namespace {
 
 constexpr std::uint32_t none = 4294967295U;
 
-/// A toggle follows its action (held, or flipped by a press) and its off action. While the game is
-/// paused, only what pauses listens: the rest of the game is stopped.
+/// A toggle follows its action (held, or flipped by a press), its turn_on and its off actions.
+/// While the game is paused, only what pauses listens: the rest of the game is stopped.
 void listen(ecs::World& world, const app::Actions& actions, const app::ActionNames& names,
             bool was_paused) {
     const auto pressed = [&](std::uint32_t action) {
@@ -27,17 +27,18 @@ void listen(ecs::World& world, const app::Actions& actions, const app::ActionNam
             return; // switched off (ActiveBy): it does not listen
         }
         const bool listens = toggle.pauses || !was_paused;
+        const bool was_on = toggle.on;
         if (toggle.action < names.names.size() && listens) {
             const std::string_view action = names.names[toggle.action];
-            const bool was = toggle.on;
             if (toggle.hold) {
                 toggle.on = actions.down(action);
             } else if (actions.pressed(action)) {
                 toggle.on = !toggle.on;
             }
-            if (toggle.on && !was) {
-                toggle.times += 1U;
-            }
+        }
+        toggle.on = toggle.on || (listens && pressed(toggle.turn_on));
+        if (toggle.on && !was_on) {
+            toggle.times += 1U;
         }
         if (listens && pressed(toggle.off)) {
             toggle.on = false;
