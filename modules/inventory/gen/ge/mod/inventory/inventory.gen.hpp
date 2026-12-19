@@ -85,58 +85,30 @@ struct Transfer {
     [[nodiscard]] friend bool operator==(const Transfer&, const Transfer&) = default;
 };
 
-/// The cursor of a player over one container: left, right, up and down (actions of the game) move it over the slots, columns slots to a row; select picks up the item under it, then puts it down on the next slot it is pressed on (the Transfer rules apply: it merges, swaps or is refused); cancel lets go. With use_pointer the pointer (the actions pointer_x and pointer_y, in pixels) moves it to the slot it is over, in slots slot_width by slot_height big, and click acts as select. An action left out is none: it does nothing. The Hand's own Position follows the slot under it (give it a Sprite as a frame) and its Sprite shows cell cursor_frame, or holding_frame while an item is held.
+/// Picks items up and puts them down on the cells of a board. Give the same entity a grid2d.GridCursor (the pointer, the keys or a pad move it) and give each Slot a grid2d.GridPos on that board: the slot under the Hand is the one on the cursor's cell. A click (or accept) of the cursor, or the action select, picks up the item under it, then puts it down on the next slot it is pressed on (the Transfer rules apply: it merges, swaps or is refused); select acts on the cursor's last cell even when the pointer has left the board. On a cell without a slot nothing happens. cancel lets go. The slots of one board may belong to several containers (a hotbar above a backpack, a bag beside a chest): the Hand moves items between them. An action left out is none: it does nothing. The Hand's own Position is put at the centre of the cell (give it a Sprite as a frame) and its Sprite shows cell cursor_frame, or holding_frame while an item is held, the one of held_container and held_slot. A Disabled Hand does nothing.
 struct Hand {
-    std::uint32_t container = 0U;
-    std::uint32_t columns = 1U;
-    std::uint32_t left = 4294967295U;
-    std::uint32_t right = 4294967295U;
-    std::uint32_t up = 4294967295U;
-    std::uint32_t down = 4294967295U;
     std::uint32_t select = 4294967295U;
     std::uint32_t cancel = 4294967295U;
-    bool use_pointer = false;
-    std::uint32_t pointer_x = 4294967295U;
-    std::uint32_t pointer_y = 4294967295U;
-    std::uint32_t click = 4294967295U;
-    float slot_width = 32.0F;
-    float slot_height = 32.0F;
     std::uint32_t cursor_frame = 0U;
     std::uint32_t holding_frame = 0U;
-    std::uint32_t cursor = 0U;
     bool holding = false;
+    std::uint32_t held_container = 0U;
     std::uint32_t held_slot = 0U;
-    float last_x = 0.0F;
-    float last_y = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
-        hasher.add(container);
-        hasher.add(columns);
-        hasher.add(left);
-        hasher.add(right);
-        hasher.add(up);
-        hasher.add(down);
         hasher.add(select);
         hasher.add(cancel);
-        hasher.add(use_pointer);
-        hasher.add(pointer_x);
-        hasher.add(pointer_y);
-        hasher.add(click);
-        hasher.add(slot_width);
-        hasher.add(slot_height);
         hasher.add(cursor_frame);
         hasher.add(holding_frame);
-        hasher.add(cursor);
         hasher.add(holding);
+        hasher.add(held_container);
         hasher.add(held_slot);
-        hasher.add(last_x);
-        hasher.add(last_y);
     }
 
     [[nodiscard]] friend bool operator==(const Hand&, const Hand&) = default;
 };
 
-/// Moves every Hand, and picks up or puts down the item under it.
+/// Picks up or puts down the item under the cursor of every Hand, and puts the Hand on the cell.
 /// Runs in FixedUpdate.
 void hand(::ge::ecs::World& world);
 

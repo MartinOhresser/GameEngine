@@ -157,8 +157,8 @@ struct Zone {
     [[nodiscard]] friend bool operator==(const Zone&, const Zone&) = default;
 };
 
-/// Gives each GridPos entity the cell it sits on (once, with from_position) and moves it to that cell's centre, at once or gliding.
-/// Runs in FixedUpdate.
+/// Gives each GridPos entity the cell it sits on (once, with from_position) and moves it to that cell's centre, at once or gliding. While the game is paused only the boards on the screen are laid out (the buttons of a pause menu); those of the world wait.
+/// Runs in FixedUpdate, even while paused.
 void place(::ge::ecs::World& world);
 
 /// Updates every GridCursor from the pointer (through the camera for a board in the world), the keys and the board, and raises the action of a click or an accept on a cell.

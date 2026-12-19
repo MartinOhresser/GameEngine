@@ -3,6 +3,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/spawn.hpp"
+#include "ge/app/time.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/core/random.hpp"
 #include "ge/mod/camera2d/camera2d.gen.hpp"
@@ -441,6 +442,28 @@ TEST_CASE("grid2d: spacing puts space between the cells") {
     scene.app.run_frames(1);
     CHECK(scene.where(last).x == 14.0F);
     CHECK(scene.where(last).y == 0.0F);
+}
+
+TEST_CASE("grid2d: in a pause a board on the screen is laid out, a board of the world waits") {
+    Scene scene;
+    const auto board = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(board, transform2d::Position{200.0F, 20.0F}));
+    grid2d::Grid buttons;
+    buttons.id = 1;
+    buttons.columns = 1;
+    buttons.rows = 1;
+    buttons.screen = true;
+    CHECK(scene.app.world().insert(board, buttons));
+    scene.app.world().resource<ge::app::Time>()->paused = true;
+    const auto button = scene.piece(0, 0);
+    scene.app.world().get<grid2d::GridPos>(button)->grid = 1;
+    const auto piece = scene.piece(0, 0);
+    scene.app.run_frames(1);
+    CHECK(scene.where(button).x == 200.0F);
+    CHECK(scene.where(piece).x == 0.0F);
+    scene.app.world().resource<ge::app::Time>()->paused = false;
+    scene.app.run_frames(1);
+    CHECK(scene.where(piece).x == 85.0F);
 }
 
 TEST_CASE("grid2d: the space between two cells is on no cell") {

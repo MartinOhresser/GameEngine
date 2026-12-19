@@ -11,8 +11,8 @@
       "screen": true,
       "layer": 10
     },
-    "ui.Cell": {
-      "group": "hotbar"
+    "grid2d.GridPos": {
+      "grid": "hotbar"
     },
     "inventory.Slot": {
       "container": "backpack"

@@ -174,22 +174,23 @@ def paper():
                             "screen": True, "layer": -10, "red": 250, "green": 247, "blue": 225}}}
 
 
-def menu_of(group_menu, group_cells, buttons, offset_y):
-    """The controller of a menu, the grid that places its buttons, and the buttons."""
+def menu_of(group_menu, grid, buttons, offset_y):
+    """The controller of a menu, the grid that places its buttons (its middle offset_y below the
+    middle of the window), and the buttons."""
     out = [
         {"name": group_menu + "_input", "components": {"ui.Menu": {
             "group": group_menu, "up": "menu_up", "down": "menu_down", "accept": "menu_accept",
             "use_pointer": True, "pointer_x": "pointer_x", "pointer_y": "pointer_y",
             "click": "click"}}},
-        {"name": group_cells + "_grid", "components": {
+        {"name": grid + "_grid", "components": {
             "transform2d.Position": {},
             "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 0.5, "offset_y": offset_y},
-            "ui.Grid": {"group": group_cells, "columns": 1, "cell_width": 240,
-                        "cell_height": 48, "spacing_y": 14}}},
+            "grid2d.Grid": {"id": grid, "columns": 1, "rows": len(buttons), "cell_width": 240,
+                            "cell_height": 48, "spacing_y": 14, "screen": True}}},
     ]
     for index, (name, label, action) in enumerate(buttons):
         out.append({"name": "button_" + name, "prefab": "button", "components": {
-            "ui.Cell": {"group": group_cells, "index": index},
+            "grid2d.GridPos": {"grid": grid, "row": index},
             "ui.Button": {"menu": group_menu, "order": index, "action": action},
             "text2d.Text": {"string": label}}})
     return out
@@ -227,7 +228,7 @@ def menu_scene():
            {"name": "menu_help2", "components": text("menu.help2", 16, 0, 146, 0.5, 0.5, 0.5, 0.5,
                                                       red=90, green=90, blue=90)}]
     out += menu_of("main_menu", "menu_buttons",
-                   [("play", "menu.play", "start_game"), ("quit", "menu.quit", "quit_game")], -40)
+                   [("play", "menu.play", "start_game"), ("quit", "menu.quit", "quit_game")], -9)
     out.append(go("go_play", "game", use_action=True, action="start_game"))
     # The "Quit" button raises quit_game; the host (launcher, player) then closes the game.
     out.append({"name": "quit_game", "components": {"host.Quit": {"action": "quit_game"}}})
@@ -247,7 +248,7 @@ def gameover_scene():
                "scoreboard", "records.Record.best")}]
     out += menu_of("gameover_menu", "gameover_buttons",
                    [("again", "over.again", "restart_game"), ("menu", "over.menu", "show_menu")],
-                   40)
+                   71)
     out.append(go("go_again", "game", use_action=True, action="restart_game"))
     out.append(go("go_again_key", "game", use_action=True, action="again"))
     out.append(go("go_menu", "menu", use_action=True, action="show_menu"))

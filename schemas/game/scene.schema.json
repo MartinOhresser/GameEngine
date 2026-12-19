@@ -2200,36 +2200,6 @@
               "inventory.Hand": {
                 "type": "object",
                 "properties": {
-                  "container": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "columns": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "left": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "right": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "up": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "down": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
                   "select": {
                     "type": "integer",
                     "minimum": 0,
@@ -2239,30 +2209,6 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
-                  },
-                  "use_pointer": {
-                    "type": "boolean"
-                  },
-                  "pointer_x": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "pointer_y": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "click": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "slot_width": {
-                    "type": "number"
-                  },
-                  "slot_height": {
-                    "type": "number"
                   },
                   "cursor_frame": {
                     "type": "integer",
@@ -2274,24 +2220,18 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
-                  "cursor": {
+                  "holding": {
+                    "type": "boolean"
+                  },
+                  "held_container": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
-                  },
-                  "holding": {
-                    "type": "boolean"
                   },
                   "held_slot": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
-                  },
-                  "last_x": {
-                    "type": "number"
-                  },
-                  "last_y": {
-                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -6306,50 +6246,6 @@
                     "type": "boolean"
                   },
                   "more": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  }
-                },
-                "additionalProperties": false
-              },
-              "ui.Grid": {
-                "type": "object",
-                "properties": {
-                  "group": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "columns": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "cell_width": {
-                    "type": "number"
-                  },
-                  "cell_height": {
-                    "type": "number"
-                  },
-                  "spacing_x": {
-                    "type": "number"
-                  },
-                  "spacing_y": {
-                    "type": "number"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "ui.Cell": {
-                "type": "object",
-                "properties": {
-                  "group": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 4294967295
-                  },
-                  "index": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295

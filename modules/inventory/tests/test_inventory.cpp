@@ -1,6 +1,8 @@
 #include "ge/app/app.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/mod/camera2d/camera2d.gen.hpp"
+#include "ge/mod/grid2d/grid2d.gen.hpp"
 #include "ge/mod/inventory/inventory.gen.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/text2d/text2d.gen.hpp"
@@ -13,6 +15,8 @@
 
 namespace {
 
+namespace camera2d = ge::mod::camera2d;
+namespace grid2d = ge::mod::grid2d;
 namespace inventory = ge::mod::inventory;
 namespace sprite2d = ge::mod::sprite2d;
 namespace text2d = ge::mod::text2d;
@@ -35,6 +39,8 @@ struct World {
         transform2d::install(app);
         sprite2d::install(app);
         text2d::install(app);
+        camera2d::install(app);
+        grid2d::install(app);
         inventory::install(app);
         CHECK(app.module_problems().empty());
         CHECK(app.schedule().problems().empty());
@@ -275,8 +281,9 @@ TEST_CASE("inventory: a stored item is shown on its slot, as part of the interfa
           w.app.world().get<transform2d::Position>(slot_two)->x);
 }
 
-/// A hotbar of four slots, two to a row, with a potion in slot 0 and a Hand over it.
-/// Slot 2 takes weapons only.
+/// A board on the screen, two columns of 10 by 10 cells centred on (100, 50), with a Hand over it:
+/// the four slots of the backpack (a potion in slot 0, slot 2 for weapons only), then a row with
+/// the slot of a chest and a cell without a slot.
 struct HandWorld {
     World w;
     ge::ecs::Entity flask;
@@ -284,26 +291,57 @@ struct HandWorld {
     std::uint64_t at = 0;
 
     HandWorld() {
-        w.slot(backpack, 0);
-        w.slot(backpack, 1);
-        w.slot(backpack, 2, weapon);
-        w.slot(backpack, 3);
+        const auto board = w.app.world().spawn();
+        grid2d::Grid grid;
+        grid.columns = 2;
+        grid.rows = 3;
+        grid.cell_width = 10.0F;
+        grid.cell_height = 10.0F;
+        grid.screen = true;
+        CHECK(w.app.world().insert(board, grid));
+        CHECK(w.app.world().insert(board, transform2d::Position{100.0F, 50.0F}));
+        put(w.slot(backpack, 0), 0, 0);
+        put(w.slot(backpack, 1), 1, 0);
+        put(w.slot(backpack, 2, weapon), 0, 1);
+        put(w.slot(backpack, 3), 1, 1);
+        put(w.slot(chest, 0), 0, 2);
         w.gatherer(backpack);
         flask = w.item(potion, consumable);
         w.app.run_frames(1);
         cursor = w.app.world().spawn();
+        grid2d::GridCursor moves;
+        moves.left = 0;
+        moves.right = 1;
+        moves.up = 2;
+        moves.down = 3;
+        moves.pointer_x = 6;
+        moves.pointer_y = 7;
+        moves.click = 8;
+        CHECK(w.app.world().insert(cursor, moves));
         inventory::Hand hand;
-        hand.container = backpack;
-        hand.columns = 2; // two slots to a row
-        hand.left = 0;
-        hand.right = 1;
-        hand.up = 2;
-        hand.down = 3;
         hand.select = 4;
         hand.cancel = 5;
+        hand.cursor_frame = 2;
+        hand.holding_frame = 3;
         CHECK(w.app.world().insert(cursor, hand));
         CHECK(w.app.world().insert(cursor, transform2d::Position{}));
+        CHECK(w.app.world().insert(cursor, sprite2d::Sprite{}));
         at = w.app.tick_count();
+    }
+
+    void put(ge::ecs::Entity slot, std::int32_t col, std::int32_t row) {
+        grid2d::GridPos on;
+        on.col = col;
+        on.row = row;
+        CHECK(w.app.world().insert(slot, on));
+    }
+
+    /// Clicks with the pointer at a place of the window.
+    void click(float x, float y) {
+        auto* script = w.app.world().resource<ge::app::ScriptedInput>();
+        script->add(at, "pointer_x", x);
+        script->add(at, "pointer_y", y);
+        press("click");
     }
 
     /// Presses an action for one tick, then lets a tick of rest follow.
@@ -331,7 +369,9 @@ TEST_CASE("inventory: a hand picks an item up and puts it down") {
     h.w.app.run_frames(2);
     CHECK(!h.hand().holding);
     CHECK(in_slot(h.w.get(h.flask), backpack, 3U));
-    CHECK(h.w.app.world().get<transform2d::Position>(h.cursor)->x == 30.0F); // sits on slot 3
+    // The frame sits on the cell of slot 3.
+    CHECK(h.w.app.world().get<transform2d::Position>(h.cursor)->x == 105.0F);
+    CHECK(h.w.app.world().get<transform2d::Position>(h.cursor)->y == 50.0F);
 }
 
 TEST_CASE("inventory: a hand obeys the slots' rules, and can let go") {
@@ -347,4 +387,46 @@ TEST_CASE("inventory: a hand obeys the slots' rules, and can let go") {
     h.w.app.run_frames(4);
     CHECK(!h.hand().holding);
     CHECK(in_slot(h.w.get(h.flask), backpack, 0U));
+}
+
+TEST_CASE("inventory: a hand moves an item with the pointer, from one container to another") {
+    HandWorld h;
+    h.click(95.0F, 40.0F); // the potion, in slot 0 of the backpack
+    h.w.app.run_frames(2);
+    CHECK(h.hand().holding);
+    CHECK(h.w.app.world().get<sprite2d::Sprite>(h.cursor)->frame == 3U);
+    h.click(95.0F, 60.0F); // the slot of the chest, on the same board
+    h.w.app.run_frames(2);
+    CHECK(!h.hand().holding);
+    CHECK(in_slot(h.w.get(h.flask), chest, 0U));
+    CHECK(h.w.app.world().get<sprite2d::Sprite>(h.cursor)->frame == 2U);
+}
+
+TEST_CASE("inventory: a hand does nothing on a cell without a slot, nor off the board") {
+    HandWorld h;
+    h.click(95.0F, 40.0F);
+    h.click(105.0F, 60.0F); // a cell of the board, but no slot sits there
+    h.click(500.0F, 500.0F);
+    h.w.app.run_frames(6);
+    CHECK(h.hand().holding); // still in hand
+    CHECK(in_slot(h.w.get(h.flask), backpack, 0U));
+}
+
+TEST_CASE("inventory: select acts on the last cell when the pointer has left the board") {
+    HandWorld h;
+    h.click(95.0F, 40.0F);
+    h.click(105.0F, 40.0F); // put down on slot 1
+    h.click(500.0F, 500.0F);
+    h.press("select"); // picks it up again
+    h.w.app.run_frames(8);
+    CHECK(h.hand().holding);
+    CHECK(h.hand().held_slot == 1U);
+}
+
+TEST_CASE("inventory: a Disabled hand does nothing") {
+    HandWorld h;
+    CHECK(h.w.app.world().insert(h.cursor, transform2d::Disabled{}));
+    h.press("select");
+    h.w.app.run_frames(2);
+    CHECK(!h.hand().holding);
 }

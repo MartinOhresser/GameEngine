@@ -3,6 +3,7 @@
 #include "ge/app/render.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/spawn.hpp"
+#include "ge/app/time.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/core/random.hpp"
 #include "ge/mod/camera2d/camera2d.gen.hpp"
@@ -170,11 +171,13 @@ void follow_pointer(GridCursor& cursor, const Layout& layout, const View& view, 
 } // namespace
 
 void place(ecs::World& world) {
+    const auto* time = world.resource<app::Time>();
+    const bool paused = time != nullptr && time->paused;
     const Boards boards(world);
     world.each<GridPos, transform2d::Position>(
         [&](ecs::Entity, GridPos& at, transform2d::Position& position) {
             const Layout* layout = boards.find(at.grid);
-            if (layout == nullptr) {
+            if (layout == nullptr || (paused && !layout->screen)) {
                 return;
             }
             if (at.from_position) {

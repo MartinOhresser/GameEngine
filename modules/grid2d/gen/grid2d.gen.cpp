@@ -638,7 +638,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
-    app.add_system(::ge::app::Stage::FixedUpdate, &place, "grid2d.place", ::ge::app::Order::between({"transform2d.anchor"}, {}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &place, "grid2d.place", ::ge::app::Order::between({"transform2d.anchor"}, {}).while_paused());
     app.add_system(::ge::app::Stage::FixedUpdate, &point, "grid2d.point", ::ge::app::Order::between({"transform2d.anchor"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &spawn, "grid2d.spawn", ::ge::app::Order::between({"grid2d.place"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &watch_zones, "grid2d.watch_zones", ::ge::app::Order::between({"grid2d.place"}, {}));

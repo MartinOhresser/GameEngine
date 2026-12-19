@@ -1,12 +1,13 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/mod/grid2d/cells.hpp"
+#include "ge/mod/grid2d/grid2d.gen.hpp"
 #include "ge/mod/inventory/inventory.gen.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/text2d/text2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -168,93 +169,52 @@ std::uint32_t move_item(ecs::World& world, const Transfer& request) {
     return done;
 }
 
-std::uint32_t pressed_count(const app::Actions& actions, const app::ActionNames* names,
-                            std::uint32_t action) {
-    return names != nullptr && action < names->names.size() && actions.pressed(names->names[action])
-               ? 1U
-               : 0U;
+bool pressed(const app::Actions& actions, const app::ActionNames* names, std::uint32_t action) {
+    return names != nullptr && action < names->names.size() &&
+           actions.pressed(names->names[action]);
 }
 
-float value_of(const app::Actions& actions, const app::ActionNames* names, std::uint32_t action) {
-    return names != nullptr && action < names->names.size() ? actions.value(names->names[action])
-                                                            : 0.0F;
-}
-
-/// The slot (by index) of a container that the pointer is over.
-std::optional<std::uint32_t> slot_under(ecs::World& world, const Hand& hand, float x, float y) {
-    std::optional<std::uint32_t> found;
-    world.each<const Slot, const transform2d::Position>(
-        [&](ecs::Entity, const Slot& slot, const transform2d::Position& position) {
-            if (!found && slot.container == hand.container &&
-                std::fabs(x - position.x) <= hand.slot_width / 2.0F &&
-                std::fabs(y - position.y) <= hand.slot_height / 2.0F) {
-                found = slot.index;
+/// The slot that sits on the cell a cursor is on, if any.
+std::optional<Slot> slot_at(ecs::World& world, const grid2d::GridCursor& cursor) {
+    std::optional<Slot> found;
+    world.each<const Slot, const grid2d::GridPos>(
+        [&](ecs::Entity entity, const Slot& slot, const grid2d::GridPos& at) {
+            if (!found && at.grid == cursor.grid && at.col == cursor.col && at.row == cursor.row &&
+                !world.has<transform2d::Disabled>(entity)) {
+                found = slot;
             }
         });
     return found;
 }
 
-/// Moves the cursor with the direction actions: columns slots to a row.
-std::uint32_t moved_cursor(const Hand& hand, const app::Actions& actions,
-                           const app::ActionNames* names, std::uint32_t count) {
-    const std::uint32_t columns = std::max<std::uint32_t>(hand.columns, 1U);
-    std::uint32_t cursor = std::min(hand.cursor, count - 1U);
-    if (pressed_count(actions, names, hand.left) != 0U && cursor % columns != 0U) {
-        --cursor;
-    }
-    if (pressed_count(actions, names, hand.right) != 0U && cursor % columns != columns - 1U &&
-        cursor + 1U < count) {
-        ++cursor;
-    }
-    if (pressed_count(actions, names, hand.up) != 0U && cursor >= columns) {
-        cursor -= columns;
-    }
-    if (pressed_count(actions, names, hand.down) != 0U && cursor + columns < count) {
-        cursor += columns;
-    }
-    return cursor;
-}
-
-void run_hand(ecs::World& world, Hand& hand, const app::Actions& actions,
-              const app::ActionNames* names) {
-    const auto slots = slots_of(world, hand.container);
-    if (slots.empty()) {
+/// Picks up the item of a slot, or puts the held one down there.
+void use_slot(ecs::World& world, Hand& hand, const Slot& slot) {
+    if (!hand.holding) {
+        hand.holding = !slot.locked && item_in(world, slot.container, slot.index).has_value();
+        hand.held_container = slot.container;
+        hand.held_slot = slot.index;
         return;
     }
-    const auto count = static_cast<std::uint32_t>(slots.size());
-    hand.cursor = moved_cursor(hand, actions, names, count);
-    bool clicked = false;
-    if (hand.use_pointer) {
-        const float x = value_of(actions, names, hand.pointer_x);
-        const float y = value_of(actions, names, hand.pointer_y);
-        const auto over = slot_under(world, hand, x, y);
-        if (over && (x != hand.last_x || y != hand.last_y ||
-                     pressed_count(actions, names, hand.click) != 0U)) {
-            hand.cursor = *over;
-        }
-        clicked = over && pressed_count(actions, names, hand.click) != 0U;
-        hand.last_x = x;
-        hand.last_y = y;
+    Transfer request;
+    request.from_container = hand.held_container;
+    request.from_slot = hand.held_slot;
+    request.to_container = slot.container;
+    request.to_slot = slot.index;
+    static_cast<void>(move_item(world, request));
+    hand.holding = false;
+}
+
+/// Puts the frame on the cell under the cursor and shows whether an item is held.
+void show_hand(ecs::World& world, ecs::Entity entity, const Hand& hand,
+               const grid2d::GridCursor& cursor) {
+    const auto layout = grid2d::layout_of(world, cursor.grid);
+    auto* position = world.get<transform2d::Position>(entity);
+    if (layout && position != nullptr && layout->contains(cursor.col, cursor.row)) {
+        position->x = layout->x_of(cursor.col);
+        position->y = layout->y_of(cursor.row);
     }
-    if (pressed_count(actions, names, hand.cancel) != 0U) {
-        hand.holding = false;
-    }
-    if (clicked || pressed_count(actions, names, hand.select) != 0U) {
-        if (!hand.holding) {
-            const auto item = item_in(world, hand.container, hand.cursor);
-            const auto slot = find_slot(world, hand.container, hand.cursor);
-            const Slot* at = slot ? world.get<Slot>(*slot) : nullptr;
-            hand.holding = item.has_value() && at != nullptr && !at->locked;
-            hand.held_slot = hand.cursor;
-        } else {
-            Transfer request;
-            request.from_container = hand.container;
-            request.from_slot = hand.held_slot;
-            request.to_container = hand.container;
-            request.to_slot = hand.cursor;
-            static_cast<void>(move_item(world, request));
-            hand.holding = false;
-        }
+    if (auto* sprite = world.get<sprite2d::Sprite>(entity); sprite != nullptr) {
+        sprite->frame = hand.holding ? hand.holding_frame : hand.cursor_frame;
     }
 }
 
@@ -266,20 +226,33 @@ void hand(ecs::World& world) {
     if (actions == nullptr) {
         return;
     }
-    world.each<Hand>([&](ecs::Entity entity, Hand& cursor) {
-        run_hand(world, cursor, *actions, names);
-        // The frame sits on the slot under the cursor and shows whether an item is held.
-        if (const auto slot = find_slot(world, cursor.container, cursor.cursor); slot) {
-            const auto* target = world.get<transform2d::Position>(*slot);
-            auto* mine = world.get<transform2d::Position>(entity);
-            if (target != nullptr && mine != nullptr) {
-                *mine = *target;
+    // Listed first: putting an item down on its like removes an entity.
+    std::vector<ecs::Entity> hands;
+    world.each<const Hand, const grid2d::GridCursor>(
+        [&hands](ecs::Entity entity, const Hand&, const grid2d::GridCursor&) {
+            hands.push_back(entity);
+        });
+    for (const ecs::Entity entity : hands) {
+        auto* mine = world.get<Hand>(entity);
+        const auto* on = world.get<grid2d::GridCursor>(entity);
+        if (mine == nullptr || on == nullptr || world.has<transform2d::Disabled>(entity)) {
+            continue;
+        }
+        Hand state = *mine;
+        const grid2d::GridCursor cursor = *on;
+        if (pressed(*actions, names, state.cancel)) {
+            state.holding = false;
+        }
+        if (cursor.clicked || pressed(*actions, names, state.select)) {
+            if (const auto slot = slot_at(world, cursor); slot) {
+                use_slot(world, state, *slot);
             }
         }
-        if (auto* sprite = world.get<sprite2d::Sprite>(entity); sprite != nullptr) {
-            sprite->frame = cursor.holding ? cursor.holding_frame : cursor.cursor_frame;
+        if (auto* kept = world.get<Hand>(entity); kept != nullptr) {
+            *kept = state;
         }
-    });
+        show_hand(world, entity, state, cursor);
+    }
 }
 
 void transfer(ecs::World& world) {

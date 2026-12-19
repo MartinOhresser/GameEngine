@@ -223,35 +223,6 @@ std::optional<std::uint32_t> run_menu(ecs::World& world, Menu& menu, app::Action
 
 } // namespace
 
-void layout(ecs::World& world) {
-    struct Placed {
-        Grid grid;
-        transform2d::Position origin;
-    };
-    std::vector<Placed> grids;
-    world.each<const Grid, const transform2d::Position>(
-        [&grids](ecs::Entity, const Grid& grid, const transform2d::Position& position) {
-            grids.push_back(Placed{grid, position});
-        });
-    if (grids.empty()) {
-        return;
-    }
-    world.each<const Cell, transform2d::Position>(
-        [&grids](ecs::Entity, const Cell& cell, transform2d::Position& position) {
-            const auto grid = std::find_if(grids.begin(), grids.end(), [&cell](const Placed& p) {
-                return p.grid.group == cell.group;
-            });
-            if (grid == grids.end()) {
-                return;
-            }
-            const std::uint32_t columns = std::max<std::uint32_t>(grid->grid.columns, 1U);
-            const auto column = static_cast<float>(cell.index % columns);
-            const auto row = static_cast<float>(static_cast<std::uint32_t>(cell.index / columns));
-            position.x = grid->origin.x + column * (grid->grid.cell_width + grid->grid.spacing_x);
-            position.y = grid->origin.y + row * (grid->grid.cell_height + grid->grid.spacing_y);
-        });
-}
-
 void fill(ecs::World& world) {
     world.each<const Bar, sprite2d::Sprite>(
         [](ecs::Entity, const Bar& bar, sprite2d::Sprite& sprite) {

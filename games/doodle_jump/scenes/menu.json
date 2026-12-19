@@ -143,14 +143,16 @@
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
-          "offset_y": -40
+          "offset_y": -9
         },
-        "ui.Grid": {
-          "group": "menu_buttons",
+        "grid2d.Grid": {
+          "id": "menu_buttons",
           "columns": 1,
+          "rows": 2,
           "cell_width": 240,
           "cell_height": 48,
-          "spacing_y": 14
+          "spacing_y": 14,
+          "screen": true
         }
       }
     },
@@ -158,9 +160,9 @@
       "name": "button_play",
       "prefab": "button",
       "components": {
-        "ui.Cell": {
-          "group": "menu_buttons",
-          "index": 0
+        "grid2d.GridPos": {
+          "grid": "menu_buttons",
+          "row": 0
         },
         "ui.Button": {
           "menu": "main_menu",
@@ -176,9 +178,9 @@
       "name": "button_quit",
       "prefab": "button",
       "components": {
-        "ui.Cell": {
-          "group": "menu_buttons",
-          "index": 1
+        "grid2d.GridPos": {
+          "grid": "menu_buttons",
+          "row": 1
         },
         "ui.Button": {
           "menu": "main_menu",

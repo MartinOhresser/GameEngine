@@ -98,8 +98,9 @@
   "systems": [
     {
       "name": "place",
-      "description": "Gives each GridPos entity the cell it sits on (once, with from_position) and moves it to that cell's centre, at once or gliding.",
+      "description": "Gives each GridPos entity the cell it sits on (once, with from_position) and moves it to that cell's centre, at once or gliding. While the game is paused only the boards on the screen are laid out (the buttons of a pause menu); those of the world wait.",
       "stage": "FixedUpdate",
+      "while_paused": true,
       "reads": ["Grid", "transform2d.Disabled"],
       "writes": ["GridPos", "transform2d.Position"],
       "after": ["transform2d.anchor"]

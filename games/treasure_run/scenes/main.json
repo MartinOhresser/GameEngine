@@ -7202,15 +7202,16 @@
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 1,
-          "offset_x": -88,
           "offset_y": -34
         },
-        "ui.Grid": {
-          "group": "hotbar",
+        "grid2d.Grid": {
+          "id": "hotbar",
           "columns": 5,
+          "rows": 1,
           "cell_width": 40,
           "cell_height": 40,
-          "spacing_x": 4
+          "spacing_x": 4,
+          "screen": true
         }
       }
     },
@@ -7224,8 +7225,8 @@
             "tool"
           ]
         },
-        "ui.Cell": {
-          "index": 0
+        "grid2d.GridPos": {
+          "col": 0
         }
       }
     },
@@ -7239,8 +7240,8 @@
             "weapon"
           ]
         },
-        "ui.Cell": {
-          "index": 1
+        "grid2d.GridPos": {
+          "col": 1
         }
       }
     },
@@ -7251,8 +7252,8 @@
         "inventory.Slot": {
           "index": 2
         },
-        "ui.Cell": {
-          "index": 2
+        "grid2d.GridPos": {
+          "col": 2
         }
       }
     },
@@ -7263,8 +7264,8 @@
         "inventory.Slot": {
           "index": 3
         },
-        "ui.Cell": {
-          "index": 3
+        "grid2d.GridPos": {
+          "col": 3
         }
       }
     },
@@ -7276,8 +7277,8 @@
           "index": 4,
           "max_stack": 2
         },
-        "ui.Cell": {
-          "index": 4
+        "grid2d.GridPos": {
+          "col": 4
         }
       }
     },
@@ -7293,19 +7294,17 @@
           "screen": true,
           "layer": 30
         },
-        "inventory.Hand": {
-          "container": "backpack",
-          "columns": 5,
+        "grid2d.GridCursor": {
+          "grid": "hotbar",
           "left": "slot_prev",
           "right": "slot_next",
-          "select": "slot_select",
-          "cancel": "slot_cancel",
-          "use_pointer": true,
           "pointer_x": "pointer_x",
           "pointer_y": "pointer_y",
-          "click": "click",
-          "slot_width": 40,
-          "slot_height": 40,
+          "click": "click"
+        },
+        "inventory.Hand": {
+          "select": "slot_select",
+          "cancel": "slot_cancel",
           "cursor_frame": 2,
           "holding_frame": 3
         }

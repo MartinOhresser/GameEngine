@@ -138,6 +138,6 @@
     },
     "potion_1.inventory.Item.slot == 4",
     "hand.inventory.Hand.holding == false",
-    "hand.inventory.Hand.cursor == 1"
+    "hand.grid2d.GridCursor.col == 1"
   ]
 }
