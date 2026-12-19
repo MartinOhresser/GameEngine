@@ -1144,7 +1144,7 @@ TEST_CASE("assets: a file is read whole, and a missing one is nothing") {
     }
     const std::optional<std::string> text = sdl::read_file(path.string());
     REQUIRE(text.has_value());
-    CHECK(*text == "one\r\ntwo");
+    CHECK(text.value_or("") == "one\r\ntwo");
     CHECK(
         !sdl::read_file((fs::temp_directory_path() / "ge_no_such_file.txt").string()).has_value());
 }
