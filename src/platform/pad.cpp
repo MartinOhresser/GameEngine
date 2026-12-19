@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <iterator>
 
 namespace ge::platform {
 
@@ -86,12 +85,13 @@ bool Pads::plug(std::uint32_t id) {
     if (slot_of(id) < max_pads) {
         return true;
     }
-    const auto free = std::ranges::find_if(pads_, [](const Pad& pad) { return !pad.id; });
-    if (free == pads_.end()) {
-        return false;
+    for (Pad& pad : pads_) {
+        if (!pad.id) {
+            pad.id = id;
+            return true;
+        }
     }
-    free->id = id;
-    return true;
+    return false;
 }
 
 void Pads::unplug(std::uint32_t id, std::vector<RawEvent>& events) {
@@ -130,8 +130,11 @@ void Pads::axes(std::uint32_t id, const PadAxes& state, std::vector<RawEvent>& e
 }
 
 std::size_t Pads::slot_of(std::uint32_t id) const {
-    const auto found = std::ranges::find_if(pads_, [id](const Pad& pad) { return pad.id == id; });
-    return static_cast<std::size_t>(std::distance(pads_.begin(), found));
+    std::size_t slot = 0;
+    while (slot < max_pads && pads_.at(slot).id != id) {
+        ++slot;
+    }
+    return slot;
 }
 
 void Pads::set(std::size_t slot, std::string_view name, float value,

@@ -97,6 +97,17 @@ constexpr std::array<std::pair<SDL_GamepadAxis, std::string_view>, 6> pad_axes =
     {SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, "right_trigger"},
 }};
 
+/// SDL's number for a name of one of these tables, or -1.
+template <typename Table>
+int number_of(const Table& table, std::string_view name) {
+    for (const auto& [number, known] : table) {
+        if (known == name) {
+            return static_cast<int>(number);
+        }
+    }
+    return -1;
+}
+
 struct CloseGamepad {
     void operator()(SDL_Gamepad* pad) const { SDL_CloseGamepad(pad); }
 };
@@ -2163,24 +2174,22 @@ bool SdlBackend::inject_pad(int number, bool plugged) {
 
 bool SdlBackend::inject_pad_button(int number, std::string_view name, bool down) {
     const auto pad = impl_->test_pads.find(number);
-    const auto known = std::ranges::find_if(
-        pad_buttons, [name](const auto& button) { return button.second == name; });
-    return pad != impl_->test_pads.end() && known != pad_buttons.end() &&
-           SDL_SetJoystickVirtualButton(pad->second.joystick.get(), known->first, down);
+    const int button = number_of(pad_buttons, name);
+    return pad != impl_->test_pads.end() && button >= 0 &&
+           SDL_SetJoystickVirtualButton(pad->second.joystick.get(), button, down);
 }
 
 bool SdlBackend::inject_pad_axis(int number, std::string_view name, float value) {
     const auto pad = impl_->test_pads.find(number);
-    const auto known =
-        std::ranges::find_if(pad_axes, [name](const auto& axis) { return axis.second == name; });
-    if (pad == impl_->test_pads.end() || known == pad_axes.end()) {
+    const int axis = number_of(pad_axes, name);
+    if (pad == impl_->test_pads.end() || axis < 0) {
         return false;
     }
     // A trigger at rest is at the bottom of its axis, a stick in the middle.
     const bool trigger = name.ends_with("trigger");
     const float at = std::clamp(trigger ? value * 2.0F - 1.0F : value, -1.0F, 1.0F);
     return SDL_SetJoystickVirtualAxis(
-        pad->second.joystick.get(), known->first,
+        pad->second.joystick.get(), axis,
         static_cast<Sint16>(std::lround(at * static_cast<float>(SDL_MAX_SINT16))));
 }
 

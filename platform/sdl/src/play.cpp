@@ -102,6 +102,17 @@ void keep_save_data(app::App& app, const std::string& path, const std::string& s
     };
 }
 
+/// A scenario starts from what it says was saved (as gerun --test plays it).
+void fill_save(app::App& app, const game::ScenarioData* scenario) {
+    auto* save = app.world().resource<app::SaveData>();
+    if (save == nullptr || scenario == nullptr) {
+        return;
+    }
+    for (const auto& [key, value] : scenario->save) {
+        save->set(key, value);
+    }
+}
+
 } // namespace
 
 std::pair<int, int> window_size_of(const game::LoadedGame& loaded, const PlayOptions& options) {
@@ -186,13 +197,7 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
     loop.apply_display = options.width <= 0 && options.height <= 0 && options.window_width <= 0 &&
                          options.window_height <= 0;
     keep_save_data(app, options.save_path, options.settings_path, loop, err);
-    // A scenario starts from what it says was saved (as gerun --test plays it).
-    if (auto* save = app.world().resource<app::SaveData>();
-        save != nullptr && scenario != nullptr) {
-        for (const auto& [key, value] : scenario->save) {
-            save->set(key, value);
-        }
-    }
+    fill_save(app, scenario);
     if (options.after_frame) {
         loop.after_frame = [kept = std::move(loop.after_frame),
                             extra = options.after_frame](app::App& running) {
