@@ -48,7 +48,10 @@ std::optional<Zone> zone_of(ecs::World& world, ecs::Entity entity, Area& area,
     if (!area.on || world.has<transform2d::Disabled>(entity)) {
         return std::nullopt;
     }
-    Zone zone{entity, at.x, at.y};
+    Zone zone;
+    zone.entity = entity;
+    zone.x = at.x;
+    zone.y = at.y;
     zone.area = &area;
     if (area.width > 0.0F && area.height > 0.0F) {
         zone.half_width = area.width * 0.5F;
