@@ -23,26 +23,11 @@
         "sprite2d.Parallax": {
           "x": 0,
           "y": 0,
-          "from_here": true
+          "from_here": true,
+          "zoom": 1.5
         },
         "transform2d.Scale": {
           "factor": 1
-        }
-      }
-    },
-    {
-      "name": "sky_covers",
-      "components": {
-        "bind.Bind": {
-          "source": "camera2d.Camera.zoom",
-          "from": "camera",
-          "target": "transform2d.Scale.factor",
-          "onto": "sky",
-          "low": 0.9,
-          "high": 1.5,
-          "out_low": 1.6666666666666665,
-          "out_high": 1.0,
-          "power": 1
         }
       }
     },
@@ -66,7 +51,8 @@
         },
         "sprite2d.Parallax": {
           "x": 0.06,
-          "y": 0.06
+          "y": 0.06,
+          "zoom": 1.5
         }
       }
     },
@@ -278,6 +264,22 @@
           "field": "rules.Number.value",
           "restore": true,
           "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "continue_where",
+      "components": {
+        "bind.Bind": {
+          "source": "phase.Keep.stored",
+          "from": "keeper",
+          "target": "scene_switch.GoToScene.scene",
+          "onto": "to_continue",
+          "low": 28,
+          "high": 29,
+          "out_low": 3,
+          "out_high": 4,
+          "power": 1
         }
       }
     },
@@ -3554,6 +3556,125 @@
           "toggle": "controls"
         },
         "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "stock_blue_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_blue",
+          "source": "blue",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_green_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_green",
+          "source": "green",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_red_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_red",
+          "source": "red",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_yellow_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_yellow",
+          "source": "yellow",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_orange_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_orange",
+          "source": "orange",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_violet_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_violet",
+          "source": "violet",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_pink_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_pink",
+          "source": "pink",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
       }
     },
     {

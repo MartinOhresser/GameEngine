@@ -14,6 +14,7 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <numbers>
 #include <optional>
 #include <stb_image.h>
 #include <string>
@@ -377,11 +378,10 @@ private:
         float dx = world_x - camera_->x * command.parallax_x;
         float dy = world_y - camera_->y * command.parallax_y;
         if (turned_with_view(command)) {
-            camera_->world_to_screen(dx, dy);
-        } else {
-            dx *= camera_->zoom;
-            dy *= camera_->zoom;
+            app::CameraView::turn(dx, dy, -camera_->angle);
         }
+        dx *= zoom(command);
+        dy *= zoom(command);
         screen_x = dx + half_width_;
         screen_y = dy + half_height_;
     }
@@ -433,7 +433,10 @@ private:
     }
 
     [[nodiscard]] float zoom(const app::DrawCommand& command) const {
-        return camera_ && !command.screen ? camera_->zoom : 1.0F;
+        if (!camera_ || command.screen) {
+            return 1.0F;
+        }
+        return command.zoom > 0.0F ? command.zoom : camera_->zoom;
     }
 
     void set_color(const app::DrawCommand& command) {
@@ -655,7 +658,7 @@ private:
         const auto texture_height = static_cast<float>(std::max(1, atlas.height));
         const float middle_x = target.x + (target.w / 2.0F);
         const float middle_y = target.y + (target.h / 2.0F);
-        const float radians = angle * 3.14159265F / 180.0F;
+        const float radians = angle * std::numbers::pi_v<float> / 180.0F;
         const float cos = std::cos(radians);
         const float sin = std::sin(radians);
         const SDL_FColor tint{static_cast<float>((colour >> 24U) & 0xFFU) / 255.0F,

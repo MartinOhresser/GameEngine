@@ -11,15 +11,23 @@
 
 namespace ge::mod::area2d {
 
-/// A disc of radius around the entity's Position, while on; with shape, the disc of the collision2d.Shape of the same entity instead, while that one is on and round (a segment has no inside). Every entity with a transform2d.Velocity and a collision2d.Collider whose layer meets layers, and whose middle is inside, goes at speed times its speed (a transform2d.SpeedScale, renewed each tick and gone a tick after it leaves): 0 freezes it, 0.5 halves it, 1 leaves it alone. push_x and push_y are added to the speed of each of them, every second (units a second, every second): a wind, a current, a geyser's jet; switched on and off (on), it blows in gusts. held counts the seconds a Collider whose layer meets holds has stayed inside, its middle within the disc, without a break (back to 0 when none is, or when the zone goes); inside is how many of them are there now.
+/// A zone around the entity's Position, while on and not transform2d.Disabled: the width by height box centred on it when both are above 0; otherwise the disc of radius; with shape, the disc of the collision2d.Shape of the same entity instead, while that one is on and round (a segment has no inside). What is inside is every other entity with a collision2d.Collider whose layer meets layers and whose middle is in the zone; with shields (layers of collision2d.Shape discs: see collision2d/shields.hpp), what is inside such a disc that does not hold the zone's middle too is left out: a bubble keeps out what comes from outside it. What is inside and has a transform2d.Velocity goes at speed times its speed (a transform2d.SpeedScale, renewed each tick and gone a tick after it leaves): 0 freezes it, 0.5 halves it, 1 leaves it alone; push_x and push_y are added to its speed every second (units a second, every second): a wind, a current, a geyser's jet; switched on and off (on), it blows in gusts. With field (written "module.Component.field", as for a Bind), the number field of what is inside changes by rate a second (a negative rate lowers it), kept between min and max (a number already past them is left alone on that side); touched is how many it changed on the last tick (a sound, a glow that shows it works). held counts the seconds a Collider whose layer meets holds has stayed inside, its middle within the zone, without a break (back to 0 when none is, or when the zone goes); inside is how many of them are there now.
 struct Area {
     bool on = true;
     float radius = 32.0F;
     bool shape = false;
+    float width = 0.0F;
+    float height = 0.0F;
     std::uint32_t layers = 0U;
+    std::uint32_t shields = 0U;
     float speed = 1.0F;
     float push_x = 0.0F;
     float push_y = 0.0F;
+    std::uint32_t field = 4294967295U;
+    float rate = 1.0F;
+    float min = 0.0F;
+    float max = 1.0F;
+    std::uint32_t touched = 0U;
     std::uint32_t holds = 0U;
     float held = 0.0F;
     std::uint32_t inside = 0U;
@@ -28,10 +36,18 @@ struct Area {
         hasher.add(on);
         hasher.add(radius);
         hasher.add(shape);
+        hasher.add(width);
+        hasher.add(height);
         hasher.add(layers);
+        hasher.add(shields);
         hasher.add(speed);
         hasher.add(push_x);
         hasher.add(push_y);
+        hasher.add(field);
+        hasher.add(rate);
+        hasher.add(min);
+        hasher.add(max);
+        hasher.add(touched);
         hasher.add(holds);
         hasher.add(held);
         hasher.add(inside);
@@ -39,6 +55,10 @@ struct Area {
 
     [[nodiscard]] friend bool operator==(const Area&, const Area&) = default;
 };
+
+/// Changes the number of what is inside every Area that has a field, one tick's worth: at its place among the game's modules, before what moves things (a zone of a collision2d.Shape is the one of the last tick).
+/// Runs in FixedUpdate.
+void change(::ge::ecs::World& world);
 
 /// Slows, freezes or pushes what is inside every Area, and counts how long what it holds has stayed in it.
 /// Runs in FixedUpdate.

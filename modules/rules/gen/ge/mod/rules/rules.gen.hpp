@@ -114,6 +114,40 @@ struct Chance {
     [[nodiscard]] friend bool operator==(const Chance&, const Chance&) = default;
 };
 
+/// An order to follow: the Steps that name it (by a tag of this entity) must be pressed one after the other, in the order of their order fields (0 first). Each right step moves progress on; the last one raises done (a code, a melody, levers pulled in the right order, a combo). A step pressed out of turn raises wrong and starts again (from 1 if that step is the first). With once, the sequence stops listening once done. times counts the times it was done. A Disabled sequence, or Disabled steps, do not count.
+struct Sequence {
+    std::uint32_t done = 0U;
+    std::uint32_t wrong = 0U;
+    bool once = false;
+    std::uint32_t progress = 0U;
+    std::uint32_t times = 0U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(done);
+        hasher.add(wrong);
+        hasher.add(once);
+        hasher.add(progress);
+        hasher.add(times);
+    }
+
+    [[nodiscard]] friend bool operator==(const Sequence&, const Sequence&) = default;
+};
+
+/// One step of a Sequence (the entity with the tag sequence): it is taken when action is pressed. order is its place in the sequence, from 0; the sequence is as long as its highest order plus one.
+struct Step {
+    std::uint32_t sequence = 0U;
+    std::uint32_t order = 0U;
+    std::uint32_t action = 0U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(sequence);
+        hasher.add(order);
+        hasher.add(action);
+    }
+
+    [[nodiscard]] friend bool operator==(const Step&, const Step&) = default;
+};
+
 /// Checks every Watch against its number and raises the action of the ones that just came into their range.
 /// Runs in FixedUpdate.
 void watch(::ge::ecs::World& world);
@@ -129,6 +163,10 @@ void draw(::ge::ecs::World& world);
 /// Starts every Press whose start is pressed this tick: its action is held from the next tick on (after its delay), then let go.
 /// Runs in FixedUpdate.
 void press(::ge::ecs::World& world);
+
+/// Moves every Sequence on with the Steps pressed this tick, in turn or out of turn, and raises its done or wrong action.
+/// Runs in FixedUpdate.
+void follow(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

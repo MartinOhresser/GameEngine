@@ -1,0 +1,39 @@
+// The hall of the echoes in the Observatory: as he comes in, the four crystals in the vaults
+// sing, one after the other (third, first, fourth, second). He jumps into the vault of the
+// first: a wrong one, a low note, and they sing again. Then they are answered in the song's
+// order: the crystal that shuts the hall fades.
+{
+  "schema_version": 1,
+  "name": "observatory_echoes",
+  "scene": "observatory_echoes",
+  "ticks": 900,
+  "long": true,
+  "inputs": [
+    { "tick": 300, "action": "move_x", "value": 1 },
+    { "tick": 355, "action": "move_x", "value": 0 },
+    { "tick": 380, "action": "jump", "value": 1 },
+    { "tick": 400, "action": "jump", "value": 0 },
+    { "tick": 700, "action": "echo_2", "value": 1 },
+    { "tick": 702, "action": "echo_2", "value": 0 },
+    { "tick": 720, "action": "echo_0", "value": 1 },
+    { "tick": 722, "action": "echo_0", "value": 0 },
+    { "tick": 740, "action": "echo_3", "value": 1 },
+    { "tick": 742, "action": "echo_3", "value": 0 },
+    { "tick": 760, "action": "echo_1", "value": 1 },
+    { "tick": 762, "action": "echo_1", "value": 0 },
+  ],
+  "expect": [
+    { "at": 60, "check": "echo_hint.text2d.Text.alpha > 200" },
+    { "at": 250, "check": "echo_2.sound.Sound.plays == 1" },
+    { "at": 250, "check": "echo_1.sound.Sound.plays == 1" },
+    { "at": 250, "check": "echoes_wrong_note.sound.Sound.plays == 0" },
+    { "at": 360, "check": "hero.transform2d.Position.x > 8370" },
+    { "at": 360, "check": "hero.transform2d.Position.x < 8470" },
+    { "at": 450, "check": "echoes_wrong_note.sound.Sound.plays == 1" },
+    { "at": 650, "check": "echo_2.sound.Sound.plays == 2" },
+    { "at": 650, "check": "echo_door.collision2d.Collider.solid == true" },
+    "echo_door.collision2d.Collider.solid == false",
+    "echo_door.sprite2d.Sprite.alpha < 10",
+    "echoes.rules.Sequence.times == 1",
+  ],
+}

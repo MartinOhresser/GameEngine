@@ -50,6 +50,7 @@ Les entités citées sont **nommées** (`"name"`) dans la scène du scénario ; 
 Deux clés facultatives de plus :
 
 - `"screen": { "width": 360, "height": 800 }` joue le scénario sur un écran de téléphone : un jeu dont la fenêtre suit l'écran (`window.adapt`) en prend la forme, et les touchers sont en pixels de cette zone. On vérifie ainsi en local, sans émulateur, qu'un bouton reste dans l'écran et qu'un doigt l'atteint.
+- `"long": true` marque un scénario long (au-delà de quelques secondes de jeu d'un gros jeu) : la CI le laisse de côté (`gerun --test --quick`), il tourne en local et aux jalons. À mettre sur tout scénario qui dépasse 300 ticks dans un jeu lourd, pour garder la CI rapide.
 - `"lists"` remplit des listes d'exécution avant le premier tick, comme le ferait un hôte.
 
 Détails : `docs/TESTING.md`.

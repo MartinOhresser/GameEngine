@@ -225,7 +225,7 @@ std::size_t drawn_over_ground(float tufts) {
 
 /// How many shades the body of a ground 20 cells deep is drawn in, deep under its top, with
 /// this look (one when it has no pattern; grain off).
-std::size_t shades_deep(const terrain2d::Look& made) {
+std::size_t shades_deep(const terrain2d::Look& made, bool hard = false) {
     auto renderer = std::make_shared<ge::app::RecordingRenderer>();
     ge::app::App app = game();
     app.world().insert_resource(ge::app::RenderBackend{renderer});
@@ -233,6 +233,7 @@ std::size_t shades_deep(const terrain2d::Look& made) {
     terrain.columns = 64U;
     terrain.rows = 64U;
     terrain.surface = 4.0F;
+    terrain.hard = hard;
     const ge::ecs::Entity land = app.world().spawn();
     CHECK(app.world().insert(land, transform2d::Position{0.0F, 0.0F}));
     CHECK(app.world().insert(land, terrain));
@@ -463,6 +464,26 @@ TEST_CASE("terrain2d: strata, pebbles and cracks pattern the body of the ground"
     terrain2d::Look cracks;
     cracks.cracks = 1.0F;
     CHECK(shades_deep(cracks) > 3U);
+}
+
+TEST_CASE("terrain2d: veins show only in the ground that cannot be dug") {
+    terrain2d::Look veins;
+    veins.veins = 1.0F;
+    CHECK(shades_deep(veins) == 1U);      // soft ground: no veins
+    CHECK(shades_deep(veins, true) > 3U); // a hard terrain shows them
+}
+
+TEST_CASE("terrain2d: a hard terrain cannot be dug") {
+    ge::app::App app = game();
+    terrain2d::Terrain made;
+    made.hard = true;
+    ground(app, made);
+    app.run_frames(1);
+    const ge::ecs::Entity drill = app.world().spawn();
+    CHECK(app.world().insert(drill, transform2d::Position{100.0F, 160.0F}));
+    CHECK(app.world().insert(drill, terrain2d::Digger{24.0F}));
+    app.run_frames(2);
+    CHECK(app.world().get<terrain2d::Digger>(drill)->removed == 0U);
 }
 
 TEST_CASE("terrain2d: the cells of a hard shape cannot be dug") {
@@ -1154,6 +1175,24 @@ TEST_CASE("terrain2d: a terrain whose layer changes stops what its new layer sto
     app.run_frames(40);
     CHECK(app.world().resource<terrain2d::Cells>()->grids.begin()->second.layer == 4U);
     CHECK(app.world().get<transform2d::Position>(hero)->y > 200.0F); // fell through it
+}
+
+TEST_CASE("terrain2d: a layer changed after the ground was built counts in the same tick") {
+    ge::app::App app = game();
+    terrain2d::Terrain made;
+    made.layer = 2U;
+    const ge::ecs::Entity land = ground(app, made);
+    const ge::ecs::Entity hero = body(app, 100.0F, 100.0F);
+    app.world().get<collision2d::Collider>(hero)->mask = 4U;
+    app.run_frames(1);
+    // The ground and the body change their layers together, after the ground was built this
+    // tick (as another module would): the body now stands in a ground of its layer, and is
+    // put out of it at once, not a tick later.
+    app.world().get<terrain2d::Terrain>(land)->layer = 4U;
+    app.world().get<transform2d::Position>(hero)->y = 140.0F; // its middle in the ground
+    terrain2d::collide(app.world());
+    CHECK(app.world().resource<terrain2d::Cells>()->grids.begin()->second.layer == 4U);
+    CHECK(app.world().get<transform2d::Position>(hero)->y <= 118.5F); // on top of it
 }
 
 TEST_CASE("terrain2d: a digger does not carve what a shield covers") {

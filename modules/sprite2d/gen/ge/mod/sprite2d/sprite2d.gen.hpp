@@ -58,7 +58,7 @@ struct Sprite {
     [[nodiscard]] friend bool operator==(const Sprite&, const Sprite&) = default;
 };
 
-/// Makes the entity's Sprite a plane at a distance: x and y say how much of the camera's movement it follows (1 moves with the world, 0.5 half as much, as a far plane does; 0 stays put on the screen, as the sky does; above 1 moves faster, as a plane nearer than the action does). The zoom applies to it as to the rest. With repeat_x the picture is drawn again side by side, every width, across the whole view: one picture makes an endless band (hills, clouds, a ground). Put the farthest planes on the lowest layers. With from_here, its movement counts from where the camera is the first time it is drawn (from_x, from_y, then started is set): it shows where its Position puts it on the screen whatever the camera's place then (a backdrop that comes in while the camera is far from the start of the world). Clear started (with a new x or y) to count again from there, without a jump.
+/// Makes the entity's Sprite a plane at a distance: x and y say how much of the camera's movement it follows (1 moves with the world, 0.5 half as much, as a far plane does; 0 stays put on the screen, as the sky does; above 1 moves faster, as a plane nearer than the action does). The camera's zoom applies to it as to the rest, unless zoom is above 0: it is then always drawn at that zoom, and keeps its size and its place on the screen whatever the camera's (a sky of stars infinitely far, that the camera going back never shrinks: give it the zoom the camera has at rest). With repeat_x the picture is drawn again side by side, every width, across the whole view: one picture makes an endless band (hills, clouds, a ground). Put the farthest planes on the lowest layers. With from_here, its movement counts from where the camera is the first time it is drawn (from_x, from_y, then started is set): it shows where its Position puts it on the screen whatever the camera's place then (a backdrop that comes in while the camera is far from the start of the world). Clear started (with a new x or y) to count again from there, without a jump.
 struct Parallax {
     float x = 1.0F;
     float y = 1.0F;
@@ -67,6 +67,7 @@ struct Parallax {
     float from_x = 0.0F;
     float from_y = 0.0F;
     bool started = false;
+    float zoom = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(x);
@@ -76,6 +77,7 @@ struct Parallax {
         hasher.add(from_x);
         hasher.add(from_y);
         hasher.add(started);
+        hasher.add(zoom);
     }
 
     [[nodiscard]] friend bool operator==(const Parallax&, const Parallax&) = default;

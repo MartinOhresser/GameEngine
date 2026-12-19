@@ -683,6 +683,180 @@
           "amount": 12
         }
       }
+    },
+    {
+      "components": {
+        "transform2d.Position": {
+          "x": 673.3,
+          "y": 0
+        },
+        "terrain2d.Settle": {
+          "layers": [
+            "ground"
+          ],
+          "reach": 3000,
+          "offset_y": 272
+        },
+        "tag.Tag": {
+          "tag": "seek_pink"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "clouds",
+          "frame": 0,
+          "width": 150,
+          "height": 150,
+          "layer": 8,
+          "unlit": true,
+          "additive": true,
+          "alpha": 190,
+          "red": 240,
+          "green": 130,
+          "blue": 190
+        },
+        "light2d.Light": {
+          "radius": 140,
+          "red": 240,
+          "green": 130,
+          "blue": 190,
+          "intensity": 0.5,
+          "flicker": 0.15,
+          "flicker_speed": 0.8
+        },
+        "pickup.Pickup": {
+          "kind": "pink",
+          "value": 12,
+          "radius": 60,
+          "rate": 4
+        },
+        "transform2d.Scale": {
+          "factor": 1
+        },
+        "bind.Bind": {
+          "source": "pickup.Pickup.value",
+          "target": "transform2d.Scale.factor",
+          "low": 0,
+          "high": 12,
+          "out_low": 0.1,
+          "out_high": 1,
+          "power": 0.7
+        }
+      }
+    },
+    {
+      "components": {
+        "transform2d.Position": {
+          "x": 800.0,
+          "y": 0
+        },
+        "terrain2d.Settle": {
+          "layers": [
+            "ground"
+          ],
+          "reach": 3000,
+          "offset_y": 232
+        },
+        "tag.Tag": {
+          "tag": "seek_pink"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "clouds",
+          "frame": 1,
+          "width": 150,
+          "height": 150,
+          "layer": 8,
+          "unlit": true,
+          "additive": true,
+          "alpha": 190,
+          "red": 240,
+          "green": 130,
+          "blue": 190
+        },
+        "light2d.Light": {
+          "radius": 140,
+          "red": 240,
+          "green": 130,
+          "blue": 190,
+          "intensity": 0.5,
+          "flicker": 0.15,
+          "flicker_speed": 0.8
+        },
+        "pickup.Pickup": {
+          "kind": "pink",
+          "value": 12,
+          "radius": 60,
+          "rate": 4
+        },
+        "transform2d.Scale": {
+          "factor": 1
+        },
+        "bind.Bind": {
+          "source": "pickup.Pickup.value",
+          "target": "transform2d.Scale.factor",
+          "low": 0,
+          "high": 12,
+          "out_low": 0.1,
+          "out_high": 1,
+          "power": 0.7
+        }
+      }
+    },
+    {
+      "components": {
+        "transform2d.Position": {
+          "x": 926.7,
+          "y": 0
+        },
+        "terrain2d.Settle": {
+          "layers": [
+            "ground"
+          ],
+          "reach": 3000,
+          "offset_y": 272
+        },
+        "tag.Tag": {
+          "tag": "seek_pink"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "clouds",
+          "frame": 2,
+          "width": 150,
+          "height": 150,
+          "layer": 8,
+          "unlit": true,
+          "additive": true,
+          "alpha": 190,
+          "red": 240,
+          "green": 130,
+          "blue": 190
+        },
+        "light2d.Light": {
+          "radius": 140,
+          "red": 240,
+          "green": 130,
+          "blue": 190,
+          "intensity": 0.5,
+          "flicker": 0.15,
+          "flicker_speed": 0.8
+        },
+        "pickup.Pickup": {
+          "kind": "pink",
+          "value": 12,
+          "radius": 60,
+          "rate": 4
+        },
+        "transform2d.Scale": {
+          "factor": 1
+        },
+        "bind.Bind": {
+          "source": "pickup.Pickup.value",
+          "target": "transform2d.Scale.factor",
+          "low": 0,
+          "high": 12,
+          "out_low": 0.1,
+          "out_high": 1,
+          "power": 0.7
+        }
+      }
     }
   ]
 }

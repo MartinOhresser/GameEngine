@@ -6,6 +6,7 @@
   "name": "rocks_crash",
   "scene": "space",
   "ticks": 520,
+  "long": true,
   "expect": [
     { "at": 100, "check": "crash_near_rock_a alive" },
     { "at": 100, "check": "crash_near_rock_b alive" },

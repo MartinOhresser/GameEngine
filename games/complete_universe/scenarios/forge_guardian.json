@@ -1,0 +1,138 @@
+// The guardian of the Forge (fiche Rouge, 3): its fire pushes him back and his own ray does
+// not warm it (it
+// cools faster). He walks up against the fire and raises a wall of the White before its gun:
+// its fire comes back to it, it overheats and blows up; the corridor is open. A bubble
+// raised behind him takes the place of his wall (he has one barrier), and he walks on.
+{
+  "schema_version": 1,
+  "name": "forge_guardian",
+  "scene": "forge_guardian",
+  "ticks": 800,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 60,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 140,
+      "action": "pointer_x",
+      "value": 1500
+    },
+    {
+      "tick": 140,
+      "action": "pointer_y",
+      "value": 530
+    },
+    {
+      "tick": 150,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 330,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 345,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 350,
+      "action": "pointer_x",
+      "value": 1080
+    },
+    {
+      "tick": 350,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 352,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 356,
+      "action": "pointer_y",
+      "value": 520
+    },
+    {
+      "tick": 360,
+      "action": "pointer_y",
+      "value": 610
+    },
+    {
+      "tick": 366,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 610,
+      "action": "pointer_x",
+      "value": 600
+    },
+    {
+      "tick": 610,
+      "action": "pointer_y",
+      "value": 560
+    },
+    {
+      "tick": 615,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 618,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 630,
+      "action": "move_x",
+      "value": 1
+    }
+  ],
+  "expect": [
+    {
+      "at": 58,
+      "check": "forge_guard_gun.beam2d.Beam.end_x < 4800"
+    },
+    {
+      "at": 340,
+      "check": "hero.transform2d.Position.x > 5400"
+    },
+    {
+      "at": 370,
+      "check": "barrier_1.collision2d.Shape.round == false"
+    },
+    {
+      "at": 380,
+      "check": "forge_guard_gun.beam2d.Beam.bounced == 1"
+    },
+    {
+      "at": 380,
+      "check": "forge_guard.beam2d.Heat.amount > 0.3"
+    },
+    {
+      "at": 600,
+      "check": "forge_guard gone"
+    },
+    {
+      "at": 625,
+      "check": "barrier_1.collision2d.Shape.round == true"
+    },
+    "hero.transform2d.Position.x > 5700",
+    {
+      "at": 320,
+      "check": "red_beam.beam2d.Beam.end_x > 5930"
+    },
+    {
+      "at": 320,
+      "check": "forge_guard.beam2d.Heat.amount < 0.01"
+    }
+  ]
+}

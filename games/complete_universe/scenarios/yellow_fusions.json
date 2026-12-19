@@ -8,6 +8,7 @@
   "name": "yellow_fusions",
   "scene": "sandbox_yellow",
   "ticks": 260,
+  "long": true,
   "save": { "fragments": 35 },
   "inputs": [
     { "tick": 5, "action": "dev_colours", "value": 1 },

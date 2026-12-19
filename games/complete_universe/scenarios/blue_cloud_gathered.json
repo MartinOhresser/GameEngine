@@ -7,6 +7,7 @@
   "name": "blue_cloud_gathered",
   "scene": "space",
   "ticks": 1000,
+  "long": true,
   "inputs": [
     { "tick": 10, "action": "move_y", "value": -1 },
     { "tick": 10, "action": "move_x", "value": -0.07 },

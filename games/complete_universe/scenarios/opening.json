@@ -12,6 +12,7 @@
   "name": "opening",
   "scene": "opening",
   "ticks": 2700,
+  "long": true,
   "expect": [
     // Black, then the point comes slowly, stays still, then trembles.
     { "at": 20, "check": "seed.sprite2d.Sprite.alpha == 0" },

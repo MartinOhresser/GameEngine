@@ -133,7 +133,7 @@ else:
         "space_field alive",
     ]
 
-scenario = {"schema_version": 1, "name": "tutorial_through", "scene": "tutorial", "ticks": end,
+scenario = {"schema_version": 1, "name": "tutorial_through", "scene": "tutorial", "ticks": end, "long": True,
             "inputs": inputs, "expect": expect}
 lines = json.dumps(scenario, indent=2, ensure_ascii=False).split("\n")
 out = ["// The whole tutorial (D31), played by a script: the steps are numbered in",

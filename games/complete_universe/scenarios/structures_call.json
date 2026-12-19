@@ -1,22 +1,24 @@
-// In space, the five structures are unseen until what he gathered of their colour calls him;
-// then each is a great gem of its colour, far off, a door into it (F11 makes them all call him).
+// In space, a structure is unseen until he holds 100 of its colour, its tier is open and its
+// fragment is not his yet (fiches, "Ordre semi-libre"). The Blue his (tier 2 open): the Temple
+// (100 photons) calls him, not the Forge (99), nor the Orange's, the Violet's or the Pink's
+// (their tiers closed, however much he holds), nor the World-Seed (no biomass).
 {
   "schema_version": 1,
   "name": "structures_call",
   "scene": "voyage",
-  "ticks": 60,
-  "inputs": [
-    { "tick": 20, "action": "dev_colours", "value": 1 },
-    { "tick": 21, "action": "dev_colours", "value": 0 },
-  ],
+  "ticks": 40,
+  "long": true,
+  "save": { "fragments": 7, "stock_red": 99, "stock_yellow": 100, "stock_orange": 100,
+            "stock_violet": 100, "stock_pink": 100 },
   "expect": [
-    { "at": 15, "check": "forge_door.sprite2d.Sprite.alpha == 0" },
-    { "at": 15, "check": "web_door_gem.sprite2d.Sprite.alpha == 0" },
-    { "at": 15, "check": "temple_door.collision2d.Collider.width == 0" },
-    "forge_door.sprite2d.Sprite.alpha > 200",
+    "temple_door.sprite2d.Sprite.alpha > 200",
     "temple_door_gem.sprite2d.Sprite.alpha > 200",
-    "city_door.collision2d.Collider.width > 400",
-    "impossible_door.light2d.Light.radius > 1000",
-    "web_door_gem.sprite2d.Sprite.alpha > 200",
+    "temple_door.collision2d.Collider.width > 400",
+    "forge_door.sprite2d.Sprite.alpha == 0",
+    "forge_door.collision2d.Collider.width == 0",
+    "city_door.sprite2d.Sprite.alpha == 0",
+    "impossible_door.light2d.Light.radius == 0",
+    "web_door_gem.sprite2d.Sprite.alpha == 0",
+    "world_seed.sprite2d.Sprite.alpha == 0",
   ],
 }

@@ -6,7 +6,8 @@
   "name": "panorama",
   "scene": "space",
   "ticks": 400,
-  "save": { "fragments": 7 },
+  "long": true,
+  "save": { "fragments": 7, "shown_blue": 1000 },
   "inputs": [
     { "tick": 5, "action": "dev_colours", "value": 1 },
     { "tick": 6, "action": "dev_colours", "value": 0 },

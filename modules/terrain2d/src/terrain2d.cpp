@@ -874,6 +874,9 @@ Grid generated(const Terrain& terrain, const transform2d::Position& at) {
     } else {
         generate_flat(terrain, grid);
     }
+    if (terrain.hard) {
+        std::ranges::replace(grid.solid, std::uint8_t{1}, sealed_cell);
+    }
     harden_bottom(terrain, grid);
     return grid;
 }
@@ -958,7 +961,7 @@ void dig(ecs::World& world) {
     world.each<Digger, const transform2d::Position>(
         [&](ecs::Entity entity, Digger& digger, const transform2d::Position& at) {
             digger.last = 0U;
-            if (world.has<transform2d::Disabled>(entity)) {
+            if (digger.radius <= 0.0F || world.has<transform2d::Disabled>(entity)) {
                 return;
             }
             const std::vector<collision2d::Shield> shields =
@@ -1404,10 +1407,22 @@ void bounce_off(const Stops& stops, transform2d::Velocity& velocity, float bounc
     }
 }
 
+/// The layer of every grid as its Terrain has it now: a ground whose layer changed this tick,
+/// after it was built (a ground that becomes a ghost of another world), stops what its new
+/// layer stops at once, as the bodies whose masks changed with it see it.
+void take_layers(ecs::World& world, Cells& cells) {
+    world.each<const Terrain>([&](ecs::Entity entity, const Terrain& terrain) {
+        if (const auto found = cells.grids.find(entity.to_link()); found != cells.grids.end()) {
+            found->second.layer = terrain.layer;
+        }
+    });
+}
+
 } // namespace
 
 void collide(ecs::World& world) {
-    const Cells& cells = cells_of(world);
+    Cells& cells = cells_of(world);
+    take_layers(world, cells);
     std::map<std::uint64_t, std::pair<float, float>> remembered;
     if (cells.grids.empty()) {
         return;

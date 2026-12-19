@@ -1,0 +1,15 @@
+// The Orange and the Violet his too (fragments 255): the Pink's structure, the Web, calls him.
+{
+  "schema_version": 1,
+  "name": "structures_last",
+  "scene": "voyage",
+  "ticks": 40,
+  "long": true,
+  "save": { "fragments": 255, "stock_pink": 100 },
+  "expect": [
+    "web_door.sprite2d.Sprite.alpha > 200",
+    "web_door.collision2d.Collider.width > 400",
+    "city_door.sprite2d.Sprite.alpha == 0",
+    "kit.loadout.Kit.offered == 504",
+  ],
+}

@@ -1,0 +1,31 @@
+// The grille (fiche Jaune, Blanc + Jaune): bars across the way, and behind them, out of reach of
+// the light of his hand, a dead mechanism. White and Yellow held together: a lamp in a bubble
+// follows the pointer, through the bars; let go, it stays by the mechanism, which wakes in its
+// light. The grille rises.
+{
+  "schema_version": 1,
+  "name": "temple_grille",
+  "scene": "temple_grille",
+  "ticks": 700,
+  "long": true,
+  "inputs": [
+    { "tick": 30, "action": "move_x", "value": 1 },
+    { "tick": 120, "action": "move_x", "value": 0 },
+    { "tick": 130, "action": "pointer_x", "value": 1450 },
+    { "tick": 130, "action": "pointer_y", "value": 560 },
+    { "tick": 140, "action": "hand_left", "value": 1 },
+    { "tick": 140, "action": "hand_right", "value": 1 },
+    { "tick": 220, "action": "hand_left", "value": 0 },
+    { "tick": 220, "action": "hand_right", "value": 0 },
+    { "tick": 450, "action": "move_x", "value": 1 },
+  ],
+  "expect": [
+    { "at": 125, "check": "hero.transform2d.Position.x < 2550" },
+    { "at": 125, "check": "temple_receiver_1.follow2d.Follow.distance > 300" },
+    { "at": 125, "check": "temple_receiver_1.light2d.Light.radius < 1" },
+    { "at": 200, "check": "yellow_lamp.loadout.Ability.active == true" },
+    { "at": 300, "check": "temple_receiver_1.light2d.Light.radius > 200" },
+    { "at": 440, "check": "temple_door_1.transform2d.Position.y < 1000" },
+    "hero.transform2d.Position.x > 3250",
+  ],
+}

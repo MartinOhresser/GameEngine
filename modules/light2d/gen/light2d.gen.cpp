@@ -184,7 +184,7 @@ constexpr std::array<::ge::app::FieldInfo, 9> component_1_fields{{{"radius", "f3
 
 constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Ambient", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Light", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
 
-constexpr std::array<std::string_view, 3> system_0_reads{"light2d.Ambient", "light2d.Light", "transform2d.Position"};
+constexpr std::array<std::string_view, 4> system_0_reads{"light2d.Ambient", "light2d.Light", "transform2d.Position", "transform2d.Hidden"};
 constexpr std::array<std::string_view, 0> system_0_writes{};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"light2d.shine", ::ge::app::Stage::Update, system_0_reads, system_0_writes}}};
 

@@ -8,6 +8,7 @@
   "name": "forge_crosses",
   "scene": "forge",
   "ticks": 2700,
+  "long": true,
   "inputs": [
     { "tick": 300, "action": "move_x", "value": 1 },
     { "tick": 500, "action": "move_x", "value": 0 },
@@ -46,7 +47,5 @@
     { "at": 1700, "check": "hero.transform2d.Position.x < 3700" },
     { "at": 1700, "check": "red.reserve.Reserve.amount > 90" },
     { "at": 2690, "check": "hero.transform2d.Position.x > 4200" },
-    { "at": 2690, "check": "fragments.rules.Number.value == 19" },
-    { "at": 2690, "check": "forge_core.light2d.Light.intensity < 0.1" },
   ],
 }

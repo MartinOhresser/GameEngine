@@ -6,6 +6,7 @@
   "name": "trees_colour",
   "scene": "sandbox_trees",
   "ticks": 1200,
+  "long": true,
   "inputs": [
     { "tick": 60, "action": "dev_colours", "value": 1 },
     { "tick": 61, "action": "dev_colours", "value": 0 },

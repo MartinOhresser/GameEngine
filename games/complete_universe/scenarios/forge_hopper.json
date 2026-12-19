@@ -1,0 +1,414 @@
+// The hopper of the Forge (Blanc + Rouge): unstable stones on a plate high over the floor. The
+// ray only heats the plate, and the heat sets the stones off there, far from the gate (the
+// Forge refills its hopper). White and Red together cut the plate cold: the stones fall at
+// the foot of the low gate; his ray sets them off there, and the gate melts.
+{
+  "schema_version": 1,
+  "name": "forge_hopper",
+  "scene": "forge_hopper",
+  "ticks": 1043,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 40,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 80,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 120,
+      "action": "pointer_x",
+      "value": 1179
+    },
+    {
+      "tick": 120,
+      "action": "pointer_y",
+      "value": 174
+    },
+    {
+      "tick": 130,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 190,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 320,
+      "action": "pointer_x",
+      "value": 1130
+    },
+    {
+      "tick": 330,
+      "action": "hand_left",
+      "value": 1
+    },
+    {
+      "tick": 330,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 335,
+      "action": "pointer_x",
+      "value": 1130
+    },
+    {
+      "tick": 341,
+      "action": "pointer_x",
+      "value": 1140
+    },
+    {
+      "tick": 347,
+      "action": "pointer_x",
+      "value": 1740
+    },
+    {
+      "tick": 353,
+      "action": "pointer_x",
+      "value": 1160
+    },
+    {
+      "tick": 359,
+      "action": "pointer_x",
+      "value": 1170
+    },
+    {
+      "tick": 365,
+      "action": "pointer_x",
+      "value": 1180
+    },
+    {
+      "tick": 371,
+      "action": "pointer_x",
+      "value": 1190
+    },
+    {
+      "tick": 377,
+      "action": "pointer_x",
+      "value": 1200
+    },
+    {
+      "tick": 383,
+      "action": "pointer_x",
+      "value": 1210
+    },
+    {
+      "tick": 389,
+      "action": "pointer_x",
+      "value": 1220
+    },
+    {
+      "tick": 395,
+      "action": "pointer_x",
+      "value": 1230
+    },
+    {
+      "tick": 401,
+      "action": "pointer_x",
+      "value": 1230
+    },
+    {
+      "tick": 407,
+      "action": "pointer_x",
+      "value": 1220
+    },
+    {
+      "tick": 413,
+      "action": "pointer_x",
+      "value": 1210
+    },
+    {
+      "tick": 419,
+      "action": "pointer_x",
+      "value": 1200
+    },
+    {
+      "tick": 425,
+      "action": "pointer_x",
+      "value": 1190
+    },
+    {
+      "tick": 431,
+      "action": "pointer_x",
+      "value": 1180
+    },
+    {
+      "tick": 437,
+      "action": "pointer_x",
+      "value": 1170
+    },
+    {
+      "tick": 443,
+      "action": "pointer_x",
+      "value": 1160
+    },
+    {
+      "tick": 449,
+      "action": "pointer_x",
+      "value": 1740
+    },
+    {
+      "tick": 455,
+      "action": "pointer_x",
+      "value": 1140
+    },
+    {
+      "tick": 461,
+      "action": "pointer_x",
+      "value": 1130
+    },
+    {
+      "tick": 467,
+      "action": "pointer_x",
+      "value": 1130
+    },
+    {
+      "tick": 473,
+      "action": "pointer_x",
+      "value": 1140
+    },
+    {
+      "tick": 479,
+      "action": "pointer_x",
+      "value": 1740
+    },
+    {
+      "tick": 485,
+      "action": "pointer_x",
+      "value": 1160
+    },
+    {
+      "tick": 491,
+      "action": "pointer_x",
+      "value": 1170
+    },
+    {
+      "tick": 497,
+      "action": "pointer_x",
+      "value": 1180
+    },
+    {
+      "tick": 503,
+      "action": "pointer_x",
+      "value": 1190
+    },
+    {
+      "tick": 509,
+      "action": "pointer_x",
+      "value": 1200
+    },
+    {
+      "tick": 515,
+      "action": "pointer_x",
+      "value": 1210
+    },
+    {
+      "tick": 521,
+      "action": "pointer_x",
+      "value": 1220
+    },
+    {
+      "tick": 527,
+      "action": "pointer_x",
+      "value": 1230
+    },
+    {
+      "tick": 533,
+      "action": "pointer_x",
+      "value": 1230
+    },
+    {
+      "tick": 539,
+      "action": "pointer_x",
+      "value": 1220
+    },
+    {
+      "tick": 545,
+      "action": "pointer_x",
+      "value": 1210
+    },
+    {
+      "tick": 551,
+      "action": "pointer_x",
+      "value": 1200
+    },
+    {
+      "tick": 557,
+      "action": "pointer_x",
+      "value": 1190
+    },
+    {
+      "tick": 563,
+      "action": "hand_left",
+      "value": 0
+    },
+    {
+      "tick": 563,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 623,
+      "action": "pointer_y",
+      "value": 600
+    },
+    {
+      "tick": 623,
+      "action": "pointer_x",
+      "value": 1100
+    },
+    {
+      "tick": 628,
+      "action": "hand_right",
+      "value": 1
+    },
+    {
+      "tick": 631,
+      "action": "pointer_x",
+      "value": 1100
+    },
+    {
+      "tick": 635,
+      "action": "pointer_x",
+      "value": 1112
+    },
+    {
+      "tick": 639,
+      "action": "pointer_x",
+      "value": 1124
+    },
+    {
+      "tick": 643,
+      "action": "pointer_x",
+      "value": 1136
+    },
+    {
+      "tick": 647,
+      "action": "pointer_x",
+      "value": 1148
+    },
+    {
+      "tick": 651,
+      "action": "pointer_x",
+      "value": 1160
+    },
+    {
+      "tick": 655,
+      "action": "pointer_x",
+      "value": 1172
+    },
+    {
+      "tick": 659,
+      "action": "pointer_x",
+      "value": 1184
+    },
+    {
+      "tick": 663,
+      "action": "pointer_x",
+      "value": 1196
+    },
+    {
+      "tick": 667,
+      "action": "pointer_x",
+      "value": 1208
+    },
+    {
+      "tick": 671,
+      "action": "pointer_x",
+      "value": 1220
+    },
+    {
+      "tick": 675,
+      "action": "pointer_x",
+      "value": 1232
+    },
+    {
+      "tick": 679,
+      "action": "pointer_x",
+      "value": 1244
+    },
+    {
+      "tick": 683,
+      "action": "pointer_x",
+      "value": 1256
+    },
+    {
+      "tick": 687,
+      "action": "pointer_x",
+      "value": 1268
+    },
+    {
+      "tick": 691,
+      "action": "pointer_x",
+      "value": 1280
+    },
+    {
+      "tick": 695,
+      "action": "pointer_x",
+      "value": 1292
+    },
+    {
+      "tick": 699,
+      "action": "pointer_x",
+      "value": 1304
+    },
+    {
+      "tick": 703,
+      "action": "pointer_x",
+      "value": 1316
+    },
+    {
+      "tick": 707,
+      "action": "pointer_x",
+      "value": 1328
+    },
+    {
+      "tick": 723,
+      "action": "hand_right",
+      "value": 0
+    },
+    {
+      "tick": 823,
+      "action": "move_x",
+      "value": 1
+    }
+  ],
+  "expect": [
+    {
+      "at": 118,
+      "check": "hopper_holds.collision2d.Contacts.count == 3"
+    },
+    {
+      "at": 195,
+      "check": "hopper_holds.collision2d.Contacts.count == 0"
+    },
+    {
+      "at": 195,
+      "check": "forge_gate_2.beam2d.Heat.amount < 0.1"
+    },
+    {
+      "at": 310,
+      "check": "hopper_holds.collision2d.Contacts.count == 3"
+    },
+    {
+      "at": 623,
+      "check": "hopper_fuel_zone.collision2d.Contacts.count > 0"
+    },
+    {
+      "at": 623,
+      "check": "forge_gate_2 alive"
+    },
+    {
+      "at": 803,
+      "check": "forge_gate_2 gone"
+    },
+    "hero.transform2d.Position.x > 7500"
+  ]
+}

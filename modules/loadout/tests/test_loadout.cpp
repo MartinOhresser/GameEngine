@@ -47,8 +47,8 @@ struct Table {
         loadout::install(app);
         CHECK(app.module_problems().empty());
         CHECK(app.schedule().problems().empty());
-        app.world().insert_resource(
-            ge::app::ActionNames{{"left", "right", "change", "pointer_x", "pointer_y"}});
+        app.world().insert_resource(ge::app::ActionNames{
+            {"left", "right", "change", "pointer_x", "pointer_y", "third", "fourth"}});
         loadout::Kit rules;
         rules.unlocked = unlocked;
         rules.offered = offered;
@@ -218,6 +218,24 @@ TEST_CASE("loadout: an ability works while its slot is held, and pays for it") {
     run_out_then_refused(table, stock, flame);
 }
 
+TEST_CASE("loadout: with hide, an ability is hidden while it does not work") {
+    Table table;
+    table.hand_of(table.left).item = fire;
+    const ge::ecs::Entity glow = table.ability(fire);
+    const ge::ecs::Entity seen = table.ability(wind);
+    table.app.world().get<loadout::Ability>(glow)->hide = true;
+    table.run(1);
+    CHECK(table.app.world().has<transform2d::Hidden>(glow));
+    CHECK(!table.app.world().has<transform2d::Hidden>(seen)); // without hide: shown off too
+    table.set("left", 1.0F);
+    table.run(1);
+    CHECK(table.working(glow));
+    CHECK(!table.app.world().has<transform2d::Hidden>(glow));
+    table.set("left", 0.0F);
+    table.run(1);
+    CHECK(table.app.world().has<transform2d::Hidden>(glow));
+}
+
 TEST_CASE("loadout: an ability held but not unlocked does nothing") {
     Table table(0b0001U, 0b0010U);
     table.hand_of(table.left).item = ice;
@@ -287,10 +305,10 @@ TEST_CASE("loadout: a held shortcut uses two abilities together, then gives the 
     let_go_of_shortcut(table, cloud);
 }
 
-TEST_CASE("loadout: a combo without by_hands is made by its shortcut only") {
+TEST_CASE("loadout: a combo without by_triggers is made by its shortcut only") {
     Table table;
     loadout::Combo mix{fire, ice, steam};
-    mix.by_hands = false;
+    mix.by_triggers = false;
     const ge::ecs::Entity combo = table.app.world().spawn();
     CHECK(table.app.world().insert(combo, mix));
     table.app.world().insert_resource(ge::app::ActionNames{{"left", "right", "change", "gather"}});
@@ -391,4 +409,118 @@ TEST_CASE("loadout: a toggled ability is switched on by a press and off by the n
     table.hand_of(table.left).item = fire; // held again: off until pressed
     table.run(2);
     CHECK(!table.working(lamp));
+}
+
+namespace {
+
+constexpr std::uint32_t third_button = 5U;
+constexpr std::uint32_t fourth_button = 6U;
+
+} // namespace
+
+TEST_CASE("loadout: any two slots make a Combo, and the others still act on their own") {
+    Table table(0b1111U);
+    const ge::ecs::Entity third = table.hand(2U, third_button);
+    const ge::ecs::Entity fourth = table.hand(3U, fourth_button);
+    const ge::ecs::Entity mix = table.app.world().spawn();
+    CHECK(table.app.world().insert(mix, loadout::Combo{fire, ice, wind}));
+    table.hand_of(table.left).item = steam;
+    table.hand_of(third).item = fire;
+    table.hand_of(fourth).item = ice;
+    const ge::ecs::Entity cloud = table.ability(steam);
+    const ge::ecs::Entity flame = table.ability(fire);
+    const ge::ecs::Entity gust = table.ability(wind);
+    table.set("left", 1.0F);
+    table.set("third", 1.0F);
+    table.set("fourth", 1.0F, 2);
+    table.run(6);
+    CHECK(table.working(gust));
+    CHECK(!table.working(flame));
+    CHECK(table.working(cloud)); // the first slot, alone, beside the joined pair
+    CHECK(table.hand_of(third).joined);
+    CHECK(table.hand_of(third).partner == fourth.to_link());
+    CHECK(!table.hand_of(table.left).joined);
+    table.set("fourth", 0.0F);
+    table.run(2);
+    CHECK(!table.working(gust));
+    CHECK(!table.working(flame)); // the third waits to be let go
+    CHECK(table.hand_of(third).waiting);
+}
+
+TEST_CASE("loadout: a Shortcut fills the slots it names") {
+    Table table(0b1111U);
+    const ge::ecs::Entity third = table.hand(2U, third_button);
+    const ge::ecs::Entity fourth = table.hand(3U, fourth_button);
+    const ge::ecs::Entity mix = table.app.world().spawn();
+    CHECK(table.app.world().insert(mix, loadout::Combo{fire, ice, steam}));
+    loadout::Shortcut cut{3U, fire, ice};
+    cut.first_slot = 2U;
+    cut.second_slot = 3U;
+    const ge::ecs::Entity key = table.app.world().spawn();
+    CHECK(table.app.world().insert(key, cut));
+    table.hand_of(table.left).item = wind;
+    const ge::ecs::Entity cloud = table.ability(steam);
+    const ge::ecs::Entity gust = table.ability(wind);
+    table.set("pointer_x", 1.0F);
+    table.set("left", 1.0F);
+    table.run(4);
+    CHECK(table.working(cloud));
+    CHECK(table.working(gust)); // the first slot is not the Shortcut's
+    CHECK(table.hand_of(third).item == fire);
+    CHECK(table.hand_of(fourth).item == ice);
+    CHECK(table.hand_of(table.left).item == wind);
+    table.set("pointer_x", 0.0F);
+    table.run(2);
+    CHECK(!table.working(cloud));
+    CHECK(table.hand_of(third).item == none);
+}
+
+TEST_CASE("loadout: a slot's mate tells an ability what to go with") {
+    Table table(0b1111U);
+    const ge::ecs::Entity third = table.hand(2U, third_button);
+    table.hand_of(third).mate = 0U; // the third slot goes with the first
+    table.hand_of(table.left).item = ice;
+    table.hand_of(table.right).item = wind;
+    table.hand_of(third).item = fire;
+    const ge::ecs::Entity flame = table.ability(fire);
+    const ge::ecs::Entity gust = table.ability(wind);
+    table.run(1);
+    CHECK(table.app.world().get<loadout::Ability>(flame)->with == ice);
+    CHECK(table.app.world().get<loadout::Ability>(gust)->with == ice); // the two first: each other
+}
+
+TEST_CASE("loadout: two characters, each with its Kit, its slots, its effects and its mana") {
+    Table table;
+    const ge::ecs::Entity shared = table.app.world().spawn();
+    CHECK(table.app.world().insert(shared, reserve::Reserve{mana, 100.0F, 100.0F}));
+    // A second character: its Kit, a slot and an effect that belong to it, and its own mana.
+    const ge::ecs::Entity other = table.app.world().spawn();
+    loadout::Kit rules;
+    rules.unlocked = 0b0001U; // fire only
+    CHECK(table.app.world().insert(other, rules));
+    const ge::ecs::Entity its_slot = table.hand(0U, third_button);
+    CHECK(table.app.world().insert(its_slot, transform2d::Owner{other.to_link()}));
+    table.hand_of(its_slot).item = fire;
+    const ge::ecs::Entity its_flame = table.ability(fire, 5.0F);
+    CHECK(table.app.world().insert(its_flame, transform2d::Owner{other.to_link()}));
+    const ge::ecs::Entity its_mana = table.app.world().spawn();
+    CHECK(table.app.world().insert(its_mana, reserve::Reserve{mana, 20.0F, 20.0F}));
+    CHECK(table.app.world().insert(its_mana, transform2d::Owner{other.to_link()}));
+    // The first character's fire, in its left slot (its Kit is the oldest: it owns what no one
+    // else does).
+    table.hand_of(table.left).item = fire;
+    const ge::ecs::Entity flame = table.ability(fire, 5.0F);
+    table.set("third", 1.0F);
+    table.run(2);
+    CHECK(table.working(its_flame));
+    CHECK(!table.working(flame)); // the first character did nothing
+    CHECK(table.app.world().get<reserve::Reserve>(its_mana)->amount == 15.0F);
+    CHECK(table.app.world().get<reserve::Reserve>(shared)->amount == 100.0F);
+    CHECK(table.app.world().get<loadout::Kit>(other)->held == 0b0001U);
+    // The second slot is the first character's: the second Kit's order 0 does not swap with it.
+    CHECK(table.hand_of(table.left).item == fire);
+    table.set("left", 1.0F);
+    table.run(2);
+    CHECK(table.working(flame));
+    CHECK(table.app.world().get<reserve::Reserve>(shared)->amount == 95.0F);
 }

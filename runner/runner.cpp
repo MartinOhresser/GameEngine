@@ -23,11 +23,12 @@ constexpr const char* usage_text =
     "gerun - run a game described by JSON files, without a window\n"
     "\n"
     "Usage: gerun GAME.json [--ticks N]\n"
-    "       gerun GAME.json --test [--scenario NAME]\n"
+    "       gerun GAME.json --test [--scenario NAME] [--quick]\n"
     "\n"
     "Without --test, runs N ticks (default 60) and prints the number of\n"
     "entities and a fingerprint of the final state. With --test, runs the\n"
     "game's scenarios (scripted inputs and expectations) and reports each.\n"
+    "With --quick, the scenarios marked long are left out (and counted).\n"
     "Exit codes: 0 success, 1 invalid game or failed scenario, 2 usage.\n";
 
 struct Arguments {
@@ -35,6 +36,7 @@ struct Arguments {
     std::uint32_t ticks = 60;
     bool test = false;
     std::string scenario; ///< With --test: only this one.
+    bool quick = false;   ///< With --test: leave out the long scenarios.
 };
 
 /// Returns an error message, or empty.
@@ -52,6 +54,9 @@ std::string parse(const std::vector<std::string>& args, Arguments& out) {
                 return "--ticks needs a whole number, not \"" + text + "\"";
             }
         } else if (arg == "--test") {
+            out.test = true;
+        } else if (arg == "--quick") {
+            out.quick = true;
             out.test = true;
         } else if (arg == "--scenario") {
             if (i + 1 >= args.size()) {
@@ -82,17 +87,28 @@ std::optional<std::string> read_file(const std::string& path) {
 int run_tests(const game::Game& game, const Arguments& arguments,
               std::span<const game::ModuleEntry> modules, std::ostream& out, std::ostream& err) {
     std::vector<const game::ScenarioData*> selected;
+    std::size_t left_out = 0;
     for (const game::ScenarioData& scenario : game.scenarios) {
-        if (arguments.scenario.empty() || scenario.name == arguments.scenario) {
-            selected.push_back(&scenario);
+        if (!arguments.scenario.empty() && scenario.name != arguments.scenario) {
+            continue;
         }
+        // A scenario asked for by name runs, long or not.
+        if (arguments.quick && scenario.long_run && arguments.scenario.empty()) {
+            left_out += 1U;
+            continue;
+        }
+        selected.push_back(&scenario);
     }
     if (selected.empty()) {
         if (!arguments.scenario.empty()) {
             err << arguments.game_path << ": no scenario named \"" << arguments.scenario << "\"\n";
             return exit_invalid;
         }
-        out << game.manifest.name << ": no scenarios\n";
+        out << game.manifest.name << ": no scenarios";
+        if (left_out > 0U) {
+            out << " (" << left_out << " long left out)";
+        }
+        out << "\n";
         return exit_ok;
     }
     std::size_t failed = 0;
@@ -105,7 +121,11 @@ int run_tests(const game::Game& game, const Arguments& arguments,
         }
         failed += report.passed() ? 0U : 1U;
     }
-    out << selected.size() - failed << " passed, " << failed << " failed\n";
+    out << selected.size() - failed << " passed, " << failed << " failed";
+    if (left_out > 0U) {
+        out << ", " << left_out << " long left out";
+    }
+    out << "\n";
     return failed == 0 ? exit_ok : exit_invalid;
 }
 

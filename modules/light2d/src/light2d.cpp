@@ -63,6 +63,9 @@ void shine(ecs::World& world) {
     }
     world.each<const Light, const transform2d::Position>([&](ecs::Entity entity, const Light& light,
                                                              const transform2d::Position& now) {
+        if (world.has<transform2d::Hidden>(entity)) {
+            return; // (not shown: it gives no light either)
+        }
         const transform2d::Position position = transform2d::drawn_position(world, entity, now);
         const float phase = static_cast<float>(entity.index()) * 0.618F;
         const float strength =

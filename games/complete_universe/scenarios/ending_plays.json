@@ -6,6 +6,7 @@
   "name": "ending_plays",
   "scene": "ending",
   "ticks": 2120,
+  "long": true,
   "inputs": [
   ],
   "expect": [

@@ -7,6 +7,7 @@
   "name": "violet_crosses",
   "scene": "sandbox_violet",
   "ticks": 420,
+  "long": true,
   "save": { "fragments": 131 },
   "inputs": [
     { "tick": 5, "action": "dev_colours", "value": 1 },

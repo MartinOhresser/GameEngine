@@ -1,0 +1,23 @@
+// The root of sap (World-Seed): the Green alone makes it swell, and the branch it feeds reaches
+// over the chasm; let go, the sap withdraws and the branch with it. (A source, White and Green
+// together, is what keeps it: world_seed_briars.)
+{
+  "schema_version": 1,
+  "name": "world_seed_sap_drains",
+  "scene": "world_seed_corridor",
+  "ticks": 520,
+  "long": true,
+  "inputs": [
+    { "tick": 100, "action": "pointer_x", "value": 1215 },
+    { "tick": 100, "action": "pointer_y", "value": 100 },
+    { "tick": 110, "action": "hand_right", "value": 1 },
+    { "tick": 290, "action": "hand_right", "value": 0 },
+  ],
+  "expect": [
+    { "at": 280, "check": "sap_root.rules.Number.value > 10" },
+    { "at": 280, "check": "branch_1_body.collision2d.Collider.width > 400" },
+    { "at": 500, "check": "sap_root.rules.Number.value < 1" },
+    { "at": 500, "check": "branch_1_body.collision2d.Collider.width < 20" },
+    { "at": 500, "check": "briar_0_body.collision2d.Collider.solid == true" },
+  ],
+}

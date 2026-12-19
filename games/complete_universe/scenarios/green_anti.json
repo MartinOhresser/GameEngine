@@ -6,6 +6,7 @@
   "name": "green_anti",
   "scene": "sandbox_green",
   "ticks": 300,
+  "long": true,
   "save": { "fragments": 11 },
   "inputs": [
     { "tick": 5, "action": "dev_colours", "value": 1 },

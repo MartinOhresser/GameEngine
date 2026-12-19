@@ -23,28 +23,13 @@
         "sprite2d.Parallax": {
           "x": 0,
           "y": 0,
-          "from_here": true
+          "from_here": true,
+          "zoom": 1.5
         },
         "transform2d.Scale": {
           "factor": 1
         },
         "scene_switch.Persistent": {}
-      }
-    },
-    {
-      "name": "sky_covers",
-      "components": {
-        "bind.Bind": {
-          "source": "camera2d.Camera.zoom",
-          "from": "camera",
-          "target": "transform2d.Scale.factor",
-          "onto": "sky",
-          "low": 0.9,
-          "high": 1.5,
-          "out_low": 1.6666666666666665,
-          "out_high": 1.0,
-          "power": 1
-        }
       }
     },
     {
@@ -67,7 +52,8 @@
         },
         "sprite2d.Parallax": {
           "x": 0.06,
-          "y": 0.06
+          "y": 0.06,
+          "zoom": 1.5
         },
         "scene_switch.Persistent": {}
       }
@@ -1160,6 +1146,20 @@
       }
     },
     {
+      "name": "buried_violet",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_buried",
+          "prefab": "exotic_ore",
+          "weight": 0.8,
+          "room": 20,
+          "field": "terrain2d.Settle.offset_y",
+          "low": 600,
+          "high": 1700
+        }
+      }
+    },
+    {
       "name": "planet_buried_deep",
       "components": {
         "transform2d.Position": {
@@ -1205,6 +1205,20 @@
           "scatter": "planet_buried_deep",
           "prefab": "crystal_buried",
           "weight": 1,
+          "room": 20,
+          "field": "terrain2d.Settle.offset_y",
+          "low": 1700,
+          "high": 2300
+        }
+      }
+    },
+    {
+      "name": "buried_violet_deep",
+      "components": {
+        "scatter2d.Choice": {
+          "scatter": "planet_buried_deep",
+          "prefab": "exotic_ore",
+          "weight": 0.8,
           "room": 20,
           "field": "terrain2d.Settle.offset_y",
           "low": 1700,
@@ -5011,7 +5025,7 @@
           "a": "black",
           "b": "white",
           "result": "harvest",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -5409,7 +5423,8 @@
           "from": "hero",
           "range": 240
         },
-        "cellbody2d.Carver": {
+        "terrain2d.Digger": {
+          "radius": 0,
           "layers": [
             "wood",
             "wood_back"
@@ -5421,7 +5436,7 @@
         },
         "reserve.Gain": {
           "kind": "green",
-          "field": "cellbody2d.Carver.last",
+          "field": "terrain2d.Digger.weight_last",
           "per_unit": 0.0004
         },
         "particles2d.Emitter": {
@@ -5448,7 +5463,7 @@
           "pool": 1
         },
         "bind.Bind": {
-          "source": "cellbody2d.Carver.last",
+          "source": "terrain2d.Digger.weight_last",
           "target": "particles2d.Emitter.rate",
           "low": 0,
           "high": 80,
@@ -5479,7 +5494,7 @@
         "bind.Bind": {
           "source": "attractor2d.Attractor.heart",
           "from": "harvest_bubble",
-          "target": "cellbody2d.Carver.radius",
+          "target": "terrain2d.Digger.radius",
           "onto": "harvest_wood",
           "low": 0,
           "high": 1000,
@@ -5552,15 +5567,7 @@
         "terrain2d.Digger": {
           "radius": 0,
           "layers": [
-            "ground"
-          ],
-          "shields": [
-            "barrier",
-            "shield"
-          ]
-        },
-        "cellbody2d.Carver": {
-          "layers": [
+            "ground",
             "wood",
             "wood_back"
           ],
@@ -5632,22 +5639,6 @@
           "source": "attractor2d.Attractor.heart",
           "from": "black_hole",
           "target": "terrain2d.Digger.radius",
-          "onto": "black_hole",
-          "low": 0,
-          "high": 1000,
-          "out_low": 0,
-          "out_high": 1000,
-          "power": 1
-        }
-      }
-    },
-    {
-      "name": "black_hole_cuts",
-      "components": {
-        "bind.Bind": {
-          "source": "attractor2d.Attractor.heart",
-          "from": "black_hole",
-          "target": "cellbody2d.Carver.radius",
           "onto": "black_hole",
           "low": 0,
           "high": 1000,
@@ -7076,7 +7067,8 @@
           "amount": 0,
           "max": 100,
           "drain": 0
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -7095,7 +7087,8 @@
           "amount": 0,
           "max": 100,
           "drain": 0
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -7114,7 +7107,8 @@
           "amount": 0,
           "max": 100,
           "drain": 0
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -7133,7 +7127,8 @@
           "amount": 0,
           "max": 100,
           "drain": 0
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -7152,7 +7147,8 @@
           "amount": 0,
           "max": 100,
           "drain": 0
-        }
+        },
+        "scene_switch.Persistent": {}
       }
     },
     {
@@ -11569,6 +11565,104 @@
       }
     },
     {
+      "name": "dev_to_observatory",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "observatory",
+          "use_action": true,
+          "action": "dev_observatory"
+        }
+      }
+    },
+    {
+      "name": "dev_to_world_seed",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "world_seed",
+          "use_action": true,
+          "action": "dev_world_seed"
+        }
+      }
+    },
+    {
+      "name": "dev_to_forge",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "forge",
+          "use_action": true,
+          "action": "dev_forge"
+        }
+      }
+    },
+    {
+      "name": "dev_to_temple",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "temple",
+          "use_action": true,
+          "action": "dev_temple"
+        }
+      }
+    },
+    {
+      "name": "dev_to_frozen_city",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "frozen_city",
+          "use_action": true,
+          "action": "dev_city"
+        }
+      }
+    },
+    {
+      "name": "dev_to_impossible",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "impossible",
+          "use_action": true,
+          "action": "dev_impossible"
+        }
+      }
+    },
+    {
+      "name": "dev_to_web",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "scene_switch.GoToScene": {
+          "scene": "web",
+          "use_action": true,
+          "action": "dev_web"
+        }
+      }
+    },
+    {
       "name": "fragments",
       "components": {
         "transform2d.Position": {
@@ -11609,6 +11703,81 @@
           "target": "loadout.Kit.unlocked",
           "onto": "kit",
           "copy": true
+        }
+      }
+    },
+    {
+      "name": "tier_2_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "fragments",
+          "own": false,
+          "field": "rules.Number.value",
+          "min": 7,
+          "max": 1000000000.0,
+          "action": "tier_2_opens",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "tier_2_offered",
+      "components": {
+        "rules.OnAction": {
+          "action": "tier_2_opens",
+          "source": "kit",
+          "field": "loadout.Kit.offered",
+          "value": 56
+        }
+      }
+    },
+    {
+      "name": "tier_3_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "fragments",
+          "own": false,
+          "field": "rules.Number.value",
+          "min": 63,
+          "max": 1000000000.0,
+          "action": "tier_3_opens",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "tier_3_offered",
+      "components": {
+        "rules.OnAction": {
+          "action": "tier_3_opens",
+          "source": "kit",
+          "field": "loadout.Kit.offered",
+          "value": 248
+        }
+      }
+    },
+    {
+      "name": "tier_4_watch",
+      "components": {
+        "rules.Watch": {
+          "source": "fragments",
+          "own": false,
+          "field": "rules.Number.value",
+          "min": 255,
+          "max": 1000000000.0,
+          "action": "tier_4_opens",
+          "once": false
+        }
+      }
+    },
+    {
+      "name": "tier_4_offered",
+      "components": {
+        "rules.OnAction": {
+          "action": "tier_4_opens",
+          "source": "kit",
+          "field": "loadout.Kit.offered",
+          "value": 504
         }
       }
     },
@@ -11823,7 +11992,7 @@
           "action": "seek_black",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 327
+          "value": 332
         }
       }
     },
@@ -11834,7 +12003,7 @@
           "action": "seek_black",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 327
+          "value": 332
         }
       }
     },
@@ -11859,7 +12028,7 @@
           "action": "seek_white",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 328
+          "value": 333
         }
       }
     },
@@ -11870,7 +12039,7 @@
           "action": "seek_white",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 328
+          "value": 333
         }
       }
     },
@@ -11895,7 +12064,7 @@
           "action": "seek_blue",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 329
+          "value": 334
         }
       }
     },
@@ -11906,7 +12075,7 @@
           "action": "seek_blue",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 329
+          "value": 334
         }
       }
     },
@@ -11931,7 +12100,7 @@
           "action": "seek_green",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 330
+          "value": 335
         }
       }
     },
@@ -11942,7 +12111,7 @@
           "action": "seek_green",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 330
+          "value": 335
         }
       }
     },
@@ -11967,7 +12136,7 @@
           "action": "seek_red",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 331
+          "value": 336
         }
       }
     },
@@ -11978,7 +12147,7 @@
           "action": "seek_red",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 331
+          "value": 336
         }
       }
     },
@@ -12003,7 +12172,7 @@
           "action": "seek_yellow",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 332
+          "value": 337
         }
       }
     },
@@ -12014,7 +12183,7 @@
           "action": "seek_yellow",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 332
+          "value": 337
         }
       }
     },
@@ -12039,7 +12208,7 @@
           "action": "seek_orange",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 333
+          "value": 338
         }
       }
     },
@@ -12050,7 +12219,7 @@
           "action": "seek_orange",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 333
+          "value": 338
         }
       }
     },
@@ -12075,7 +12244,7 @@
           "action": "seek_violet",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 334
+          "value": 339
         }
       }
     },
@@ -12086,7 +12255,7 @@
           "action": "seek_violet",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 334
+          "value": 339
         }
       }
     },
@@ -12111,7 +12280,7 @@
           "action": "seek_pink",
           "source": "blue_needle",
           "field": "follow2d.Follow.toward",
-          "value": 335
+          "value": 340
         }
       }
     },
@@ -12122,7 +12291,7 @@
           "action": "seek_pink",
           "source": "blue_needle_light",
           "field": "follow2d.Follow.toward",
-          "value": 335
+          "value": 340
         }
       }
     },
@@ -12133,7 +12302,7 @@
           "a": "black",
           "b": "blue",
           "result": "panorama",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -12242,7 +12411,7 @@
           "a": "white",
           "b": "blue",
           "result": "analysis",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -12260,7 +12429,8 @@
         "loadout.Ability": {
           "item": "analysis",
           "kind": "blue",
-          "per_second": 0.3
+          "per_second": 0.3,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -12345,6 +12515,22 @@
           "v1": 70,
           "start": "analysis_ping",
           "let_go": true
+        }
+      }
+    },
+    {
+      "name": "analysis_scans",
+      "components": {
+        "bind.Bind": {
+          "source": "loadout.Ability.active",
+          "from": "analysis",
+          "target": "collision2d.Collider.layer",
+          "onto": "analysis",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1048576,
+          "power": 1
         }
       }
     },
@@ -12727,7 +12913,7 @@
         "tag.Tag": {
           "tag": "green_growth"
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -12764,7 +12950,7 @@
         "tag.Tag": {
           "tag": "green_growth_tall"
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -12786,7 +12972,7 @@
         "bind.Bind": {
           "source": "loadout.Ability.active",
           "from": "green_growth",
-          "target": "area_effect.AreaEffect.rate",
+          "target": "area2d.Area.rate",
           "low": 0,
           "high": 1,
           "out_low": 0,
@@ -12804,7 +12990,7 @@
         "tag.Tag": {
           "tag": "green_growth_worth"
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -12826,7 +13012,7 @@
         "bind.Bind": {
           "source": "loadout.Ability.active",
           "from": "green_growth",
-          "target": "area_effect.AreaEffect.rate",
+          "target": "area2d.Area.rate",
           "low": 0,
           "high": 1,
           "out_low": 0,
@@ -12890,7 +13076,7 @@
           "a": "white",
           "b": "green",
           "result": "green_source",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -13001,7 +13187,7 @@
           "target": "green_source_bubble",
           "stiffness": 1
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -13032,7 +13218,7 @@
           "target": "green_source_bubble",
           "stiffness": 1
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -13063,7 +13249,7 @@
           "target": "green_source_bubble",
           "stiffness": 1
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -13087,7 +13273,7 @@
           "a": "black",
           "b": "green",
           "result": "anti_green",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -13105,13 +13291,14 @@
         "loadout.Ability": {
           "item": "anti_green",
           "kind": "green",
-          "per_second": 0.6
+          "per_second": 0.6,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
           "range": 300
         },
-        "cellbody2d.Carver": {
+        "terrain2d.Digger": {
           "radius": 70,
           "layers": [
             "wood",
@@ -13152,7 +13339,7 @@
           "max": 80
         },
         "bind.Bind": {
-          "source": "cellbody2d.Carver.last",
+          "source": "terrain2d.Digger.weight_last",
           "target": "particles2d.Emitter.rate",
           "low": 0,
           "high": 80,
@@ -13212,10 +13399,12 @@
             "rock",
             "debris",
             "sentinel",
-            "watcher"
+            "watcher",
+            "guardian"
           ],
           "ground": [
-            "ground"
+            "ground",
+            "seam"
           ],
           "heat": 2.0,
           "atlas": "laser",
@@ -13274,6 +13463,17 @@
           "unlit": true,
           "layer": 14,
           "max": 80
+        },
+        "area2d.Area": {
+          "width": 160,
+          "height": 160,
+          "layers": [
+            "rock"
+          ],
+          "field": "beam2d.Heat.amount",
+          "rate": 0,
+          "min": 0,
+          "max": 100
         }
       }
     },
@@ -13353,6 +13553,22 @@
           "high": 1,
           "out_low": 0,
           "out_high": 160,
+          "power": 1
+        }
+      }
+    },
+    {
+      "name": "red_tip_heats",
+      "components": {
+        "bind.Bind": {
+          "source": "beam2d.Beam.hit",
+          "from": "red_beam",
+          "target": "area2d.Area.rate",
+          "onto": "red_tip",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 1.6,
           "power": 1
         }
       }
@@ -13569,13 +13785,14 @@
         "loadout.Ability": {
           "item": "orange",
           "kind": "orange",
-          "per_second": 1.5
+          "per_second": 1.5,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
           "range": 360
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -13683,7 +13900,8 @@
         "loadout.Ability": {
           "item": "pink",
           "kind": "pink",
-          "per_use": 5
+          "per_use": 5,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -13737,7 +13955,7 @@
         "tether2d.Tether": {
           "stiffness": 0.35,
           "breaks": 400,
-          "atlas": "laser",
+          "atlas": "filament",
           "thickness": 12,
           "color": 4035100415,
           "additive": true,
@@ -13792,7 +14010,7 @@
           "a": "black",
           "b": "red",
           "result": "red_hole",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -13811,7 +14029,8 @@
           "item": "red_hole",
           "kind": "red",
           "per_use": 30,
-          "per_second": 8.0
+          "per_second": 8.0,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -13839,15 +14058,7 @@
         "terrain2d.Digger": {
           "radius": 0,
           "layers": [
-            "ground"
-          ],
-          "shields": [
-            "barrier",
-            "shield"
-          ]
-        },
-        "cellbody2d.Carver": {
-          "layers": [
+            "ground",
             "wood",
             "wood_back"
           ],
@@ -13929,22 +14140,6 @@
           "source": "attractor2d.Attractor.heart",
           "from": "red_hole",
           "target": "terrain2d.Digger.radius",
-          "onto": "red_hole",
-          "low": 0,
-          "high": 1000,
-          "out_low": 0,
-          "out_high": 1000,
-          "power": 1
-        }
-      }
-    },
-    {
-      "name": "red_hole_cuts",
-      "components": {
-        "bind.Bind": {
-          "source": "attractor2d.Attractor.heart",
-          "from": "red_hole",
-          "target": "cellbody2d.Carver.radius",
           "onto": "red_hole",
           "low": 0,
           "high": 1000,
@@ -14077,7 +14272,7 @@
           "a": "white",
           "b": "red",
           "result": "red_precise",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -14117,10 +14312,12 @@
             "rock",
             "debris",
             "sentinel",
-            "watcher"
+            "watcher",
+            "guardian"
           ],
           "ground": [
-            "ground"
+            "ground",
+            "seam"
           ],
           "heat": 0,
           "atlas": "laser",
@@ -14150,7 +14347,8 @@
         "terrain2d.Digger": {
           "radius": 0,
           "layers": [
-            "ground"
+            "ground",
+            "seam"
           ]
         },
         "particles2d.Emitter": {
@@ -14244,7 +14442,7 @@
           "a": "black",
           "b": "yellow",
           "result": "black_light",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -14263,7 +14461,8 @@
           "item": "black_light",
           "kind": "yellow",
           "per_use": 0,
-          "per_second": 0.8
+          "per_second": 0.8,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
@@ -14308,7 +14507,7 @@
           "a": "white",
           "b": "yellow",
           "result": "yellow_lamp",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -14453,7 +14652,7 @@
           "a": "black",
           "b": "orange",
           "result": "rewind",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -14472,13 +14671,14 @@
           "item": "rewind",
           "kind": "orange",
           "per_use": 0,
-          "per_second": 2.0
+          "per_second": 2.0,
+          "hide": true
         },
         "aim2d.Aim": {
           "from": "hero",
           "range": 360
         },
-        "area_effect.AreaEffect": {
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -14558,7 +14758,7 @@
           "a": "white",
           "b": "orange",
           "result": "time_clock",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -14620,7 +14820,14 @@
           "green": 200,
           "blue": 110
         },
-        "area_effect.AreaEffect": {
+        "collision2d.Shape": {
+          "on": true,
+          "radius": 110.0,
+          "layer": [
+            "shield"
+          ]
+        },
+        "area2d.Area": {
           "shields": [
             "barrier",
             "shield"
@@ -14693,7 +14900,7 @@
           "a": "black",
           "b": "pink",
           "result": "grapple",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -14734,7 +14941,7 @@
             "ground"
           ],
           "heat": 0,
-          "atlas": "laser",
+          "atlas": "filament",
           "thickness": 12,
           "color": 4035100415,
           "additive": true,
@@ -14760,7 +14967,8 @@
         },
         "transform2d.Disabled": {},
         "loadout.Ability": {
-          "item": "grapple"
+          "item": "grapple",
+          "hide": true
         },
         "attractor2d.Attractor": {
           "start_radius": 520,
@@ -14837,7 +15045,7 @@
           "a": "white",
           "b": "pink",
           "result": "guard",
-          "by_hands": true
+          "by_triggers": true
         }
       }
     },
@@ -14856,7 +15064,8 @@
           "item": "guard",
           "kind": "pink",
           "per_use": 0,
-          "per_second": 0.8
+          "per_second": 0.8,
+          "hide": true
         },
         "follow2d.Follow": {
           "target": "hero",
@@ -15716,6 +15925,125 @@
       }
     },
     {
+      "name": "stock_blue_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_blue",
+          "source": "blue",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_green_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_green",
+          "source": "green",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_red_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_red",
+          "source": "red",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_yellow_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_yellow",
+          "source": "yellow",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_orange_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_orange",
+          "source": "orange",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_violet_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_violet",
+          "source": "violet",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
+      "name": "stock_pink_saved",
+      "components": {
+        "transform2d.Position": {
+          "x": 0,
+          "y": 0
+        },
+        "records.Record": {
+          "key": "stock_pink",
+          "source": "pink",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true,
+          "forget": "new_game"
+        }
+      }
+    },
+    {
       "name": "space_music",
       "components": {
         "tag.Tag": {
@@ -15974,6 +16302,20 @@
       }
     },
     {
+      "name": "time_clock_bubble_rises",
+      "components": {
+        "sound.OnChange": {
+          "sound": "barrier_spawn",
+          "source": "time_clock_bubble",
+          "field": "collision2d.Shape.on",
+          "crosses": true,
+          "at": 0.5,
+          "volume": 0.6,
+          "pitch_spread": 0.06
+        }
+      }
+    },
+    {
       "name": "hero_let_go",
       "components": {
         "rules.OnAction": {
@@ -16056,6 +16398,61 @@
         "rules.OnAction": {
           "action": "to_title",
           "source": "green",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "red_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "red",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "yellow_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "yellow",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "orange_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "orange",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "violet_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "violet",
+          "field": "scene_switch.Persistent.keep",
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "pink_let_go",
+      "components": {
+        "rules.OnAction": {
+          "action": "to_title",
+          "source": "pink",
           "field": "scene_switch.Persistent.keep",
           "value": 0
         }

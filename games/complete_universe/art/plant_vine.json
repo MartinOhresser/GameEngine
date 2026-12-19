@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "plant_vine",
+  "image": "plant_vine.png",
+  "cell_width": 640,
+  "cell_height": 600,
+  "filter": "linear"
+}

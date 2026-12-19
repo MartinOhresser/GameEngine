@@ -1,0 +1,26 @@
+// The wind (fiche Rose, fusions: White + Pink). At the end of the high corridor, a vent of
+// resonance blows him back, harder the nearer he is: walking, he stops far from the drop into
+// the dome. With the White and the Pink held together, the protective link takes the wind for
+// him: he walks to the drop and falls into the dome.
+{
+  "schema_version": 1,
+  "name": "web_wind",
+  "scene": "web_wind",
+  "ticks": 900,
+  "long": true,
+  "inputs": [
+    { "tick": 10, "action": "move_x", "value": 1 },
+    { "tick": 400, "action": "hand_left", "value": 1 },
+    { "tick": 400, "action": "hand_right", "value": 1 },
+  ],
+  "expect": [
+    { "at": 30, "check": "web_wind_hint.text2d.Text.alpha > 100" },
+    { "at": 390, "check": "hero.transform2d.Position.x < 6700" },
+    { "at": 390, "check": "hero.transform2d.Position.x > 6500" },
+    { "at": 450, "check": "guard_used.rules.Number.value == 1" },
+    { "at": 450, "check": "web_vent.attractor2d.Attractor.pull == 0" },
+    { "at": 560, "check": "hero.transform2d.Position.x > 7150" },
+    { "at": 700, "check": "hero.transform2d.Position.y > 1800" },
+    { "at": 700, "check": "pink.reserve.Reserve.amount > 50" },
+  ],
+}

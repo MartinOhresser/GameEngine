@@ -5,6 +5,7 @@
   "name": "life_drains",
   "scene": "sandbox",
   "ticks": 600,
+  "long": true,
   "expect": [
     // 10 seconds at 1/3 a second.
     "matter.reserve.Reserve.amount > 98.5",

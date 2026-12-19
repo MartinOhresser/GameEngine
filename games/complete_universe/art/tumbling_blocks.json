@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "tumbling_blocks",
+  "image": "tumbling_blocks.png",
+  "cell_width": 499,
+  "cell_height": 576,
+  "filter": "linear"
+}

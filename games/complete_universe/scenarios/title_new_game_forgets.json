@@ -5,6 +5,7 @@
   "name": "title_new_game_forgets",
   "scene": "title",
   "ticks": 200,
+  "long": true,
   "save": { "progress": 20, "fragments": 7 },
   "inputs": [
     { "tick": 10, "action": "menu_down", "value": 1 },

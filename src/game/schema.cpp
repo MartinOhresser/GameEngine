@@ -261,6 +261,8 @@ Value scenario_schema() {
     properties.set("description", type_only("string"));
     properties.set("scene", name_schema());
     properties.set("ticks", integer_between(1, 10'000'000));
+    // A long scenario, left out of a quick run (gerun --test --quick).
+    properties.set("long", type_only("boolean"));
     // The screen it is played on (a phone's, say): a game that follows the screen takes its shape.
     Value screen = Value::object();
     screen.set("width", integer_between(1, 16384));
@@ -286,7 +288,9 @@ Value scenario_schema() {
 /// Sources are "kind:name" in lower case; the scale of each is a number.
 Value input_schema() {
     Value source_names = type_only("string");
-    source_names.set("pattern", Value::string("^(key|mouse|pad|touch):[a-z0-9_]+$"));
+    // One source, or a chord of them joined by '+' ("key:left_ctrl+key:f1").
+    source_names.set("pattern", Value::string("^(key|mouse|pad|touch):[a-z0-9_]+"
+                                              "(\\+(key|mouse|pad|touch):[a-z0-9_]+)*$"));
     Value sources = type_only("object");
     sources.set("propertyNames", std::move(source_names));
     sources.set("additionalProperties", type_only("number"));

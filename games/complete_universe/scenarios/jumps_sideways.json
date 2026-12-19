@@ -4,6 +4,7 @@
   "name": "jumps_sideways",
   "scene": "sandbox",
   "ticks": 180,
+  "long": true,
   "inputs": [
     { "tick": 20, "action": "move_x", "value": 1 },
     { "tick": 50, "action": "jump", "value": 1 },

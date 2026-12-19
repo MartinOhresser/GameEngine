@@ -2771,7 +2771,7 @@ def hands(fixed=True, harvest_by_hands=True):
             {"name": "harvest_combo", "components": {
                 "tag.Tag": {"tag": "harvest_combo"},
                 "loadout.Combo": {"a": "black", "b": "white", "result": "harvest",
-                                  "by_hands": harvest_by_hands}}}]
+                                  "by_triggers": harvest_by_hands}}}]
     # The White is always in his left hand, the Black in his right (Martin, 11 December 2026);
     # the other colours go in either.
     for name, slot, side, item in (("hand_left", 0, -1, "white"), ("hand_right", 1, 1, "black")):
@@ -2837,8 +2837,8 @@ def powers(harvest_locked=False):
         # Matter a second for each unit of radius: about a unit a second at full size.
         "reserve.Drain": {"kind": "matter", "field": "attractor2d.Attractor.radius",
                           "per_unit": 0.012},
-        "terrain2d.Digger": {"radius": 0, "layers": ["ground"], "shields": SHIELDS},
-        "cellbody2d.Carver": {"layers": ["wood", "wood_back"], "shields": SHIELDS},
+        "terrain2d.Digger": {"radius": 0, "layers": ["ground", "wood", "wood_back"],
+                             "shields": SHIELDS},
         # (What the ray of the Red vanishes into: as wide as its heart.)
         "collision2d.Collider": {"width": 0, "height": 0, "layer": ["hole"], "mask": []},
         "sprite2d.Sprite": {"atlas": "black_hole", "width": 2, "height": 2,
@@ -2894,8 +2894,8 @@ def powers(harvest_locked=False):
     wood = entity("harvest_wood", 0, 0, {
         "tag.Tag": {"tag": "harvest_wood"},
         "aim2d.Aim": {"from": "hero", "range": 240},
-        "cellbody2d.Carver": {"layers": ["wood", "wood_back"], "shields": SHIELDS},
-        "reserve.Gain": {"kind": "green", "field": "cellbody2d.Carver.last",
+        "terrain2d.Digger": {"radius": 0, "layers": ["wood", "wood_back"], "shields": SHIELDS},
+        "reserve.Gain": {"kind": "green", "field": "terrain2d.Digger.weight_last",
                          "per_unit": TREE_GREEN_PER},
         # Chips fly where it takes wood (ARBRES.md A4), as many as it takes.
         "particles2d.Emitter": {
@@ -2904,7 +2904,7 @@ def powers(harvest_locked=False):
             "end_size": 3, "red": 46, "green": 50, "blue": 48, "fade": True, "additive": False,
             "unlit": True, "area_width": 30, "area_height": 30, "layer": LAYERS["hero"] - 1,
             "max": 60, "pool": DEBRIS_POOL},
-        "bind.Bind": {"source": "cellbody2d.Carver.last", "target": "particles2d.Emitter.rate",
+        "bind.Bind": {"source": "terrain2d.Digger.weight_last", "target": "particles2d.Emitter.rate",
                       "low": 0, "high": 80, "out_low": 0, "out_high": 240}})
     shortcut = {"name": "harvest_key", "components": {
         "tag.Tag": {"tag": "harvest_key"},
@@ -2928,14 +2928,12 @@ def powers(harvest_locked=False):
         bind("harvest_digs", "harvest_bubble", "attractor2d.Attractor.heart",
              "terrain2d.Digger.radius", 0, 1000, 0, 700, 1, onto="harvest_bubble"),
         bind("harvest_cuts", "harvest_bubble", "attractor2d.Attractor.heart",
-             "cellbody2d.Carver.radius", 0, 1000, 0, 700, 1, onto="harvest_wood"),
+             "terrain2d.Digger.radius", 0, 1000, 0, 700, 1, onto="harvest_wood"),
         bind("harvest_shows", "harvest_bubble", "attractor2d.Attractor.radius",
              "transform2d.Scale.factor", 0, 1000, 0, 1000, 1, onto="harvest_bubble"),
         hole,
         bind("black_hole_digs", "black_hole", "attractor2d.Attractor.heart",
              "terrain2d.Digger.radius", 0, 1000, 0, 1000, 1, onto="black_hole"),
-        bind("black_hole_cuts", "black_hole", "attractor2d.Attractor.heart",
-             "cellbody2d.Carver.radius", 0, 1000, 0, 1000, 1, onto="black_hole"),
         bind("black_hole_shows", "black_hole", "attractor2d.Attractor.radius",
              "transform2d.Scale.factor", 0, 1000, 0, 1000, 1, onto="black_hole"),
         spin("black_hole_turns", "black_hole", 180),
@@ -3232,17 +3230,16 @@ def sky_entity(coloured=False):
             "tag.Tag": {"tag": "sky"},
             "sprite2d.Sprite": {"atlas": "sky_colour" if coloured else "sky", "width": VIEW_W,
                                 "height": VIEW_H, "layer": LAYERS["sky"], "unlit": True},
-            "sprite2d.Parallax": {"x": 0, "y": 0, "from_here": True},
+            # Stars infinitely far (Martin, 17 December 2026): drawn at the zoom of the camera at
+            # rest, whatever the camera's; going back (the panorama, space) never shrinks it.
+            "sprite2d.Parallax": {"x": 0, "y": 0, "from_here": True, "zoom": ZOOM},
             "transform2d.Scale": {"factor": 1}}),
-        # The camera going back (the voyage), the sky grows with it: it always covers the screen.
-        bind("sky_covers", "camera", "camera2d.Camera.zoom", "transform2d.Scale.factor",
-             0.9, ZOOM, ZOOM / 0.9, 1.0, 1, onto="sky"),
         entity("veil", 0, 0, {
             "tag.Tag": {"tag": "veil"},
             "sprite2d.Sprite": {"atlas": "veil_colour" if coloured else "veil",
                                 "width": 1600 * 1.6, "height": 900 * 1.6,
                                 "layer": LAYERS["sky"] + 5, "unlit": True, "alpha": 200},
-            "sprite2d.Parallax": {"x": 0.06, "y": 0.06}}),
+            "sprite2d.Parallax": {"x": 0.06, "y": 0.06, "zoom": ZOOM}}),
     ]
 
 
@@ -4918,6 +4915,11 @@ def title():
         entity("keeper", 0, 0, {"tag.Tag": {"tag": "keeper"}, "phase.Keep": {
             "key": "progress", "forget": "new_game"}}),
         *fragments_saved(),
+        # Continue goes back to the step of the tutorial reached; past it (the departure saved),
+        # to space (Q3), with what was saved.
+        bind("continue_where", "keeper", "phase.Keep.stored", "scene_switch.GoToScene.scene",
+             STEPS.index("departure") - 1, STEPS.index("departure"),
+             SCENE_NAMES.index("tutorial"), SCENE_NAMES.index("space"), 1, onto="to_continue"),
         bind("load_enabled", "keeper", "phase.Keep.saved", "ui.Button.enabled", 0, 1, 0, 1, 1,
              onto="title_load_game"),
         bind("load_dimmed", "keeper", "phase.Keep.saved", "text2d.Text.alpha", 0, 1, 90, 240,
@@ -4962,7 +4964,7 @@ def sandbox_green():
     """The test ground where the Green may be used (its fragment saved): rock_1 grows."""
     # (A tree past the stones: the anti-biomass eats it.)
     middle = {"plant2d.Plant": {"big_chance": 0, "small_chance": 0}}
-    return sandbox_scene() + fragments_holder() + colours_unlocked() + green_power() + [wind_entity(), {"name": "test_tree", "prefab": "tree_canopy",
+    return sandbox_scene() + fragments_holder() + colours_unlocked(offer=False) + green_power() + [wind_entity(), {"name": "test_tree", "prefab": "tree_canopy",
                                       "components": {
                                           "transform2d.Position": {"x": 680, "y": GROUND_Y - 50},
                                           **middle}}]
@@ -5732,7 +5734,7 @@ def story(fall=0):
         on("gives_harvest", "harvest_show_done", "harvest_key", "loadout.Shortcut.action",
            ACTIONS.index("harvest")),
         on("gives_harvest_hands", "harvest_show_done", "harvest_combo",
-           "loadout.Combo.by_hands", 1),
+           "loadout.Combo.by_triggers", 1),
         # A fossil harvested whole (its carbon comes in as the harvest ends); none for a while: a
         # new one comes.
         watch("harvest_watch", "harvest", "carbon", "reserve.Reserve.gained", "harvest_ok",
@@ -6185,7 +6187,8 @@ SPACE_PIVOT_Y = 0.5 + (HERO_H / 2 - SPACE_BOX / 2) / CELL
 # planet is left behind for good. What he is and has comes with him (scene_switch.Persistent):
 # a scene's entity named like one kept is not made, the kept one stands in for it; played on its
 # own (the scenarios), the scene has its own.
-KEPT = ["hero", "camera", "sky", "veil", "matter", "carbon", "blue", "green", "space_music",
+KEPT = ["hero", "camera", "sky", "veil", "matter", "carbon", "blue", "green", "red", "yellow",
+        "orange", "violet", "pink", "space_music",
         "space_field", "planet_field", "first_blue_watch", "blue_calls_watch", "dust",
         "planet_seed", "planet_rich", "planet_air", "planet_look", "planet_way",
         "planet_before", "fragments"]
@@ -6313,25 +6316,43 @@ def asteroid_prefab(name, radius, crystals, seed=1):
         "parts": parts + crystal_parts(radius, crystals, seed + 7)}
 
 
-def blue_cloud_prefab():
+def blue_cloud_prefab(name="blue_cloud", kind="blue", tint=None, amount=BLUE_CLOUD_AMOUNT,
+                      size=420):
     """A cloud of blue matter in the void: he gathers it flying through (pickup), and it is
-    gone."""
-    return {"schema_version": 1, "name": "blue_cloud", "components": {
-        "sprite2d.Sprite": {"atlas": "clouds", "frame": 0, "width": 420, "height": 420,
+    gone. The same for the other colours found in the void (COLOUR_CLOUDS)."""
+    tint = tint or BLUE
+    made = {"schema_version": 1, "name": name, "components": {
+        "sprite2d.Sprite": {"atlas": "clouds", "frame": 0, "width": size, "height": size,
                             "layer": LAYERS["hero"] - 4, "unlit": True, "additive": True,
-                            "alpha": 170, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
+                            "alpha": 170, "red": tint[0], "green": tint[1], "blue": tint[2]},
         "transform2d.Rotation": {},
-        "light2d.Light": {"radius": 260, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2],
-                          "intensity": 0.45},
+        "light2d.Light": {"radius": round(size * 0.62), "red": tint[0], "green": tint[1],
+                          "blue": tint[2], "intensity": 0.45},
         # Drained little by little as he goes through it (Martin, 1 December 2026): it shrinks with
         # what is left.
-        "pickup.Pickup": {"kind": "blue", "value": BLUE_CLOUD_AMOUNT, "radius": 150,
+        "pickup.Pickup": {"kind": kind, "value": amount, "radius": round(size * 5 / 14),
                           "rate": BLUE_CLOUD_RATE},
         "transform2d.Scale": {"factor": 1},
         "bind.Bind": {"source": "pickup.Pickup.value", "target": "transform2d.Scale.factor",
-                      "low": 0, "high": BLUE_CLOUD_AMOUNT, "out_low": 0.1, "out_high": 1,
+                      "low": 0, "high": amount, "out_low": 0.1, "out_high": 1,
                       "power": 0.7},
         "scatter2d.Placed": {"room": 260}}}
+    if kind != "blue":
+        made["components"]["tag.Tag"] = {"tag": f"seek_{kind}"}
+    return made
+
+
+# The resources of the other colours that are found in the void (fiches, "Où la trouver"): the
+# photons of the Yellow and the chronocrystals of the Orange there only, the unstable matter of
+# the Red (remains of supernovae) and the exotic matter of the Violet (anomalies) rarer, as both
+# are found on the planets too (COLOUR_ORES). (name, kind, amount, weight in the field, size.)
+COLOUR_CLOUDS = [("photon_cloud", "yellow", 10, 3, 380), ("chrono_cloud", "orange", 12, 2, 300),
+                 ("unstable_cloud", "red", 12, 1, 320), ("exotic_cloud", "violet", 12, 1, 340)]
+
+
+def colour_cloud_prefabs():
+    return [blue_cloud_prefab(name, kind, POWER_COLOURS[kind], amount, size)
+            for name, kind, amount, _, size in COLOUR_CLOUDS]
 
 
 
@@ -6430,7 +6451,7 @@ PLANET_AIR_COLOUR = (196, 202, 214)  # the air of the planets, lit: their edge's
 
 
 SPACE_PREFABS = ([asteroid_prefab(name, radius, crystals) for name, radius, crystals, _ in
-                  ASTEROID_KINDS] + [blue_cloud_prefab()] +
+                  ASTEROID_KINDS] + [blue_cloud_prefab()] + colour_cloud_prefabs() +
                  [planet_far_prefab(*kind[:3]) for kind in PLANET_KINDS])
 PREFAB_LIST += SPACE_PREFABS
 
@@ -6470,6 +6491,10 @@ def space_field(first=True):
     made.append({"name": "field_blue_cloud", "components": {"scatter2d.Choice": {
         "scatter": SPACE_FIELD_TAG, "prefab": "blue_cloud", "weight": BLUE_CLOUD_WEIGHT,
         "room": 260, "field": "sprite2d.Sprite.frame", "low": 0, "high": 3}}})
+    for name, _, _, weight, _ in COLOUR_CLOUDS:
+        made.append({"name": f"field_{name}", "components": {"scatter2d.Choice": {
+            "scatter": SPACE_FIELD_TAG, "prefab": name, "weight": weight,
+            "room": 260, "field": "sprite2d.Sprite.frame", "low": 0, "high": 3}}})
     for name, _, _, weight in PLANET_KINDS:
         made.append({"name": f"field_{name}", "components": {"scatter2d.Choice": {
             "scatter": PLANET_FIELD_TAG, "prefab": name, "weight": weight,
@@ -6789,7 +6814,7 @@ def space(first=True):
     made = (space_kit() + space_drifts() + space_pull() + space_field(first) + flies_again(first) +
             (wandering_holes() + blue_call() + first_planet() if first else blue_called()) +
             observatory_door() + world_seed_door() + structure_doors() + fragments_holder() + colours_unlocked() + blue_power(zoom=SPACE_ZOOM) + green_power() + red_power() + yellow_power() + orange_power() + pink_power() + fusions() +
-            blue_universe() +
+            colour_universe() +
             debris(first) + crashes(first) +
             asteroid_rules() + planet_entry())
     # On a round world, a point to start again from: each time he lands.
@@ -7349,13 +7374,41 @@ def fragments_saved():
         "restore": True, "forget": "new_game"}})]
 
 
-def colours_unlocked():
+# The stocks of the colours other than the Black and the White are saved (Q3, T6): played again,
+# the game gives them back as they were. (The Black and the White are his life: not saved.)
+SAVED_STOCKS = ["blue", "green", "red", "yellow", "orange", "violet", "pink"]
+
+
+def stocks_saved():
+    """Each stock of SAVED_STOCKS is saved as it is (records current) and given back when the game
+    is played again; New game forgets them (on the title, where they are not)."""
+    return [entity(f"stock_{kind}_saved", 0, 0, {"records.Record": {
+        "key": f"stock_{kind}", "source": kind, "field": "reserve.Reserve.amount",
+        "restore": True, "current": True, "forget": "new_game"}}) for kind in SAVED_STOCKS]
+
+
+def colours_unlocked(offer=True):
     """His hands hold what his fragments give (the kit follows the fragments). Once he has more
-    than the Black and the White, the colours can be changed (Shift and a button, the wheel)."""
+    than the Black and the White, the colours can be changed (Shift and a button, the wheel).
+    Without offer (the test grounds of each power, whose saves give a power on its own), the
+    colours of the open tiers are not held grey."""
     follow = {"name": "kit_follows_fragments", "components": {"bind.Bind": {
         "source": "rules.Number.value", "from": FRAGMENTS_TAG, "target": "loadout.Kit.unlocked",
         "onto": "kit", "copy": True}}}
-    return [follow,
+    # The colours of an open tier are held before they are his, grey, without effect (D3): the
+    # Blue with one of them in the other hand finds its resource (fiches, "cycle d'un fragment").
+    # The tiers open in their order, so each sets all the colours open so far.
+    offered = []
+    tiers = (("green", "red", "yellow"), ("orange", "violet"), ("pink",)) if offer else ()
+    for tier, colours in enumerate(tiers):
+        opens = TIER_OPENS[colours[0]]
+        shown = power_bits(*[colour for colour in POWERS[3:9]
+                             if TIER_OPENS[colour] <= opens])
+        offered += [raw_watch(f"tier_{tier + 2}_watch", FRAGMENTS_TAG, "rules.Number.value",
+                              f"tier_{tier + 2}_opens", low=opens),
+                    on(f"tier_{tier + 2}_offered", f"tier_{tier + 2}_opens", "kit",
+                       "loadout.Kit.offered", shown)]
+    return [follow, *offered,
             raw_watch("colours_open_watch", FRAGMENTS_TAG, "rules.Number.value", "colours_open",
                       low=START_POWERS + 1),
             on("colours_change", "colours_open", "kit", "loadout.Kit.change",
@@ -7405,35 +7458,155 @@ BLUE_SKY = 170  # the alpha of the blue veil of space, once the Blue is his
 COLD_STARS = (196, 220, 255)  # the sky's tint then: cold stars
 
 
-def blue_universe():
-    """The Blue comes back to space (fiche Bleu: "étoiles froides et nébuleuses bleutées"): once
-    its fragment is his, a blue veil over the sky and colder stars fade in (at once in a scene
-    that begins with it his)."""
-    ease = 0.01
-    made = [entity("goal_blue", 0, 0, {
-                "tag.Tag": {"tag": "goal_blue"},
+# The colours come back to the universe (GDD §13: "chaque fragment ajoute sa couleur à
+# l'univers, petit à petit"; Martin, 17 December 2026: the transitions must be seen). Each colour
+# has its nebulae in the sky (fiches, "Couleurs ajoutées": nébuleuses bleutées, aurores vertes,
+# tempêtes pourpres, halos dorés, crépuscules, nébuleuses violettes, le rose); the Blue colder
+# stars too. Once its fragment is his, the first time he is back in space a wave of its colour
+# leaves him: a ring that crosses the sky, its sparks, a flash, the camera far back, and its
+# nebulae fade in behind it. What was shown is saved (shown_{colour}): the wave plays once.
+UNIVERSE_COLOURS = {"blue": (90, 150, 255), "green": (70, 230, 150), "red": (230, 50, 90),
+                    "yellow": (255, 200, 90), "orange": (255, 140, 60),
+                    "violet": (160, 90, 245), "pink": (255, 120, 200)}
+# Its nebulae: (x, y from the middle of the view, size, alpha, a picture of the clouds).
+UNIVERSE_NEBULAE = {
+    "blue": [(-430, -170, 950, 120, 0), (470, 230, 760, 100, 1)],
+    "green": [(400, -250, 820, 110, 2), (-520, 270, 680, 100, 3)],
+    "red": [(80, 310, 780, 110, 1), (-160, -320, 640, 95, 0)],
+    "yellow": [(580, -40, 680, 105, 3), (-610, -30, 720, 100, 2)],
+    "orange": [(-260, 120, 620, 90, 0), (260, -120, 580, 90, 1)],
+    "violet": [(0, -60, 1150, 85, 2), (630, 330, 520, 100, 3)],
+    "pink": [(-630, -330, 520, 100, 1), (150, 80, 920, 85, 0)]}
+UNIVERSE_EASE = 0.007  # how fast its colour comes (a share a tick): 95 % in about 7 seconds
+UNIVERSE_WAITS = 130  # ticks before it begins: the screen is back from black, the camera back
+WAVE_RING = 5600  # how wide the ring of a wave grows, in world units
+WAVE_TICKS = 300
+
+
+def colour_universe():
+    """For each colour after the Black and the White: a goal (whether its fragment is his), what
+    is shown of it (eased toward the goal, saved), its nebulae and its wave."""
+    made = []
+    for colour, tint in UNIVERSE_COLOURS.items():
+        goal, shown, wave = f"goal_{colour}", f"{colour}_shown", f"{colour}_wave"
+        made += [
+            entity(goal, 0, 0, {
+                "tag.Tag": {"tag": goal},
                 "bind.Bind": {"source": "rules.Number.value", "from": FRAGMENTS_TAG,
-                              "target": "transform2d.Position.x", "mask": power_bits("blue"),
+                              "target": "transform2d.Position.x", "mask": power_bits(colour),
                               "low": 0, "high": 1, "out_low": 0, "out_high": COLOUR_SCALE}}),
-            entity("blue_shown", 0, 0, {
-                "tag.Tag": {"tag": "blue_shown"},
-                "follow2d.Follow": {"target": "goal_blue", "stiffness": ease}}),
-            track("blue_shown_at_once", "blue_shown", "follow2d.Follow.stiffness",
-                  [(0, 1), (3, 1), (4, ease)], smooth=False, let_go=True),
-            entity("blue_veil", 0, 0, {
-                "tag.Tag": {"tag": "blue_veil"},
-                "sprite2d.Sprite": {"atlas": "veil_colour", "width": 1600 * 1.7,
-                                    "height": 900 * 1.7, "layer": LAYERS["sky"] + 6,
-                                    "unlit": True, "alpha": 0, "red": 120, "green": 170,
-                                    "blue": 255, "additive": True},
-                "sprite2d.Parallax": {"x": 0.05, "y": 0.05},
-                "bind.Bind": {"source": "transform2d.Position.x", "from": "blue_shown",
-                              "target": "sprite2d.Sprite.alpha", "low": 0,
-                              "high": COLOUR_SCALE, "out_low": 0, "out_high": BLUE_SKY}})]
+            entity(shown, 0, 0, {
+                "tag.Tag": {"tag": shown},
+                "follow2d.Follow": {"target": goal, "stiffness": 0}}),
+            track(f"{shown}_waits", shown, "follow2d.Follow.stiffness",
+                  [(0, 0), (UNIVERSE_WAITS, 0), (UNIVERSE_WAITS + 1, UNIVERSE_EASE)],
+                  smooth=False, let_go=True),
+            entity(f"{shown}_saved", 0, 0, {"records.Record": {
+                "key": f"shown_{colour}", "source": shown, "field": "transform2d.Position.x",
+                "restore": True, "current": True, "forget": "new_game"}}),
+            raw_watch(f"{wave}_watch", shown, "transform2d.Position.x", wave, low=1,
+                      high=COLOUR_SCALE * 0.8, once=True)]
+        for index, (x, y, size, alpha, frame) in enumerate(UNIVERSE_NEBULAE[colour]):
+            nebula = f"nebula_{colour}_{index}"
+            made += [
+                entity(nebula, x, y, {
+                    "tag.Tag": {"tag": nebula},
+                    "sprite2d.Sprite": {"atlas": "clouds", "frame": frame, "width": size,
+                                        "height": size, "layer": LAYERS["sky"] + 3,
+                                        "unlit": True, "additive": True, "alpha": 0,
+                                        "red": tint[0], "green": tint[1], "blue": tint[2]},
+                    "sprite2d.Parallax": {"x": 0.01, "y": 0.01, "from_here": True,
+                                          "zoom": ZOOM},
+                    "transform2d.Rotation": {"angle": index * 70},
+                    "bind.Bind": {"source": "transform2d.Position.x", "from": shown,
+                                  "target": "sprite2d.Sprite.alpha", "low": 0,
+                                  "high": COLOUR_SCALE, "out_low": 0, "out_high": alpha}}),
+                # (It turns, very slowly: a gas alive.)
+                track(f"{nebula}_turns", nebula, "transform2d.Rotation.angle",
+                      [(0, index * 70), (20000 + 3000 * index, index * 70 + 360)],
+                      smooth=False, loop=True)]
+        made += colour_wave(colour, tint)
+    made.append(entity("blue_veil", 0, 0, {
+        "tag.Tag": {"tag": "blue_veil"},
+        "sprite2d.Sprite": {"atlas": "veil_colour", "width": 1600 * 1.7, "height": 900 * 1.7,
+                            "layer": LAYERS["sky"] + 6, "unlit": True, "alpha": 0,
+                            "red": 120, "green": 170, "blue": 255, "additive": True},
+        "sprite2d.Parallax": {"x": 0.05, "y": 0.05, "zoom": ZOOM},
+        "bind.Bind": {"source": "transform2d.Position.x", "from": "blue_shown",
+                      "target": "sprite2d.Sprite.alpha", "low": 0, "high": COLOUR_SCALE,
+                      "out_low": 0, "out_high": BLUE_SKY}}))
     for channel, cold in zip(("red", "green"), COLD_STARS):
         made.append(bind(f"stars_cold_{channel}", "blue_shown", "transform2d.Position.x",
                          f"sprite2d.Sprite.{channel}", 0, COLOUR_SCALE, 255, cold, 1, onto="sky"))
     return made
+
+
+def colour_wave(colour, tint):
+    """The wave of a colour (its fragment just his): two rings of it that leave him and cross
+    the sky, its sparks thrown all round, a flash, a chord, and the camera far back while it
+    goes, then back to him."""
+    wave = f"{colour}_wave"
+    light = tuple(min(255, c + 70) for c in tint)
+    made = []
+    for index, (late, wide, strong) in enumerate(((0, WAVE_RING, 255), (40, WAVE_RING * 0.7, 150))):
+        ring = f"{wave}_ring_{index}"
+        made += [
+            entity(ring, 0, 0, {
+                "tag.Tag": {"tag": ring},
+                "follow2d.Follow": {"target": "hero", "stiffness": 1},
+                "sprite2d.Sprite": {"atlas": "colour_ring", "width": 0, "height": 0,
+                                    "layer": LAYERS["hero"] - 3, "unlit": True,
+                                    "additive": True, "alpha": 0, "red": light[0],
+                                    "green": light[1], "blue": light[2]}}),
+            track(f"{ring}_grows", ring, "sprite2d.Sprite.width",
+                  [(late, 40), (late + WAVE_TICKS, wide)], start=wave, let_go=True),
+            track(f"{ring}_grows_high", ring, "sprite2d.Sprite.height",
+                  [(late, 40), (late + WAVE_TICKS, wide)], start=wave, let_go=True),
+            track(f"{ring}_fades", ring, "sprite2d.Sprite.alpha",
+                  [(late, 0), (late + 12, strong), (late + WAVE_TICKS * 11 // 20, round(strong * 0.7)),
+                   (late + WAVE_TICKS, 0)], start=wave, let_go=True)]
+    sparks = f"{wave}_sparks"
+    made += [
+        entity(sparks, 0, 0, {
+            "tag.Tag": {"tag": sparks},
+            "follow2d.Follow": {"target": "hero", "stiffness": 1},
+            "particles2d.Emitter": {
+                "rate": 0, "lifetime": 2.6, "lifetime_spread": 0.8, "speed": 420,
+                "speed_spread": 300, "spread": 360, "drag": 0.8, "size": 9, "end_size": 1,
+                "red": light[0], "green": light[1], "blue": light[2], "alpha": 255,
+                "fade": True, "additive": True, "unlit": True, "layer": LAYERS["hero"] + 4,
+                "max": 500}}),
+        track(f"{sparks}_burst", sparks, "particles2d.Emitter.rate",
+              [(0, 0), (2, 1400), (40, 0)], start=wave, let_go=True),
+        cover(f"{wave}_flash", 0, light),
+        track(f"{wave}_flashes", f"{wave}_flash", "sprite2d.Sprite.alpha",
+              [(0, 0), (6, 70), (90, 0)], start=wave, let_go=True),
+        track(f"{wave}_far", "camera", "camera2d.Camera.zoom",
+              [(0, SPACE_ZOOM), (140, SPACE_ZOOM * 0.42), (430, SPACE_ZOOM * 0.42),
+               (600, SPACE_ZOOM)], start=wave, let_go=True),
+        entity(f"{wave}_chord", 0, 0, {"sound.Sound": {"sound": "barrier_spawn",
+                                                       "action": wave, "volume": 1.0,
+                                                       "pitch": 0.3}}),
+        entity(f"{wave}_chord_high", 0, 0, {"sound.Sound": {"sound": "barrier_spawn",
+                                                            "action": wave, "volume": 0.6,
+                                                            "pitch": 0.6}})]
+    return made
+
+
+def colour_ring():
+    """The ring of a wave of colour: a bright soft line, frayed by wisps, a faint glow inside it;
+    white, to be tinted."""
+    n = 512
+    y, x = np.mgrid[0:n, 0:n].astype(np.float64)
+    u, v = (x - n / 2 + 0.5) / (n / 2), (y - n / 2 + 0.5) / (n / 2)
+    r = np.hypot(u, v)
+    wisps = ridged(n, n, 312, 60, 5, 0.6, warp=30)
+    line = np.exp(-((r - 0.88) / 0.012) ** 2)
+    blur = np.exp(-((r - 0.86) / 0.06) ** 2) * (0.1 + 0.45 * wisps ** 2)
+    inside = np.clip(r / 0.88, 0, 1) ** 6 * 0.1 * (r < 0.88)
+    alpha = np.clip(line * (0.75 + 0.4 * wisps) + blur + inside, 0, 1) * np.clip((1 - r) * 12, 0, 1)
+    white = np.full((n, n), 255.0)
+    return to_image(np.dstack([white, white, white]), alpha)
 
 
 # The colours of each kind of tree (ARBRES.md: Ori): wood, leaves, what glows.
@@ -7489,6 +7662,8 @@ WATCHER_FEAR = 320  # they keep this far from him
 WATCHER_ECHO = 12  # what one gives to the harvest
 WATCHER_SIZE = (44, 60)
 WATCHER_LIGHT = (176, 200, 255)
+RESONANCE_MOTES = 3  # the motes of resonance (the Pink) in the hall of an outpost
+RESONANCE_MOTE = 12  # what one holds
 
 
 def watcher_picture():
@@ -7632,6 +7807,26 @@ def outpost_prefab(index):
                                      "mask": []},
             "attractor2d.Absorbable": {"mass": 4},
             "reserve.Yield": {"kind": "blue", "amount": WATCHER_ECHO}}})
+    # The resonance of the Pink (fiche Rose: "autour des êtres conscients et des civilisations"):
+    # a few motes floating in the hall, gathered flying through them, as the clouds of space.
+    pink = POWER_COLOURS["pink"]
+    for number in range(RESONANCE_MOTES):
+        x = start + 60 + (number + 0.5) * (hall - 120) / RESONANCE_MOTES
+        parts.append(settled(round(x, 1), floor - 70 - 40 * (number % 2), {
+            "tag.Tag": {"tag": "seek_pink"},
+            "sprite2d.Sprite": {"atlas": "clouds", "frame": number % 4, "width": 150,
+                                "height": 150, "layer": LAYERS["hero"] - 2, "unlit": True,
+                                "additive": True, "alpha": 190, "red": pink[0],
+                                "green": pink[1], "blue": pink[2]},
+            "light2d.Light": {"radius": 140, "red": pink[0], "green": pink[1],
+                              "blue": pink[2], "intensity": 0.5, "flicker": 0.15,
+                              "flicker_speed": 0.8},
+            "pickup.Pickup": {"kind": "pink", "value": RESONANCE_MOTE, "radius": 60,
+                              "rate": BLUE_CLOUD_RATE},
+            "transform2d.Scale": {"factor": 1},
+            "bind.Bind": {"source": "pickup.Pickup.value", "target": "transform2d.Scale.factor",
+                          "low": 0, "high": RESONANCE_MOTE, "out_low": 0.1, "out_high": 1,
+                          "power": 0.7}}))
     return {"schema_version": 1, "name": f"outpost_{index}", "components": {
         "sprite2d.Sprite": {"atlas": "prop_ruin", "width": 150, "height": 190,
                             "layer": LAYERS["ground"] - 2, "pivot_y": 1.0, "red": 150,
@@ -7849,19 +8044,19 @@ PANORAMA_TICKS = 45  # ... in this long
 PANORAMA_COST = 0.4  # its Echo a second
 
 
-def panorama(zoom):
+def panorama(zoom, cost=PANORAMA_COST):
     """A fusion of the Blue (fiche Bleu: Noir + Bleu, "vue panoramique"): both hands, the Black
     and the Blue, used together, and the camera goes far back (the view of a lens) while they
     are held. It costs Echo."""
     wide = round(zoom * PANORAMA, 3)
     return [
         {"name": "panorama_combo", "components": {"loadout.Combo": {
-            "a": "black", "b": "blue", "result": "panorama", "by_hands": True}}},
+            "a": "black", "b": "blue", "result": "panorama", "by_triggers": True}}},
         entity("panorama", 0, 0, {
             "tag.Tag": {"tag": "panorama"},
             "transform2d.Disabled": {},
             "loadout.Ability": {"item": "panorama", "kind": "blue",
-                                "per_second": PANORAMA_COST}}),
+                                "per_second": cost}}),
         # (Whether it is used, on an entity never Disabled: the ability's own is, at rest.)
         entity("panorama_used", 0, 0, {
             "tag.Tag": {"tag": "panorama_used"}, "rules.Number": {},
@@ -7883,7 +8078,7 @@ ANALYSIS = 300  # the side of the zone of analysis
 ANALYSIS_COST = 0.3  # its Echo a second
 
 
-def analysis():
+def analysis(cost=ANALYSIS_COST):
     """The other fusion of the Blue (fiche Blanc: Blanc + Bleu, "zone d'analyse"): both hands, the
     White and the Blue, used together, raise a zone where the pointer is (it follows the pointer
     while they are held): whatever comes into it (debris, a sentinel, a Watcher, a stone) is scanned,
@@ -7891,12 +8086,12 @@ def analysis():
     things = ["debris", "sentinel", "watcher", "rock"]
     return [
         {"name": "analysis_combo", "components": {"loadout.Combo": {
-            "a": "white", "b": "blue", "result": "analysis", "by_hands": True}}},
+            "a": "white", "b": "blue", "result": "analysis", "by_triggers": True}}},
         entity("analysis", 0, 0, {
             "tag.Tag": {"tag": "analysis"},
             "transform2d.Disabled": {},
             "loadout.Ability": {"item": "analysis", "kind": "blue",
-                                "per_second": ANALYSIS_COST},
+                                "per_second": cost},
             "aim2d.Aim": {"from": "hero", "range": 320},
             "collision2d.Collider": {"width": ANALYSIS, "height": ANALYSIS, "layer": [],
                                      "mask": things},
@@ -7920,7 +8115,12 @@ def analysis():
             "sound.Sound": {"sound": "barrier_spawn", "action": "analysis_ping", "volume": 0.7,
                             "pitch": 1.8, "pitch_spread": 0.1}}),
         track("analysis_flash", "analysis", "sprite2d.Sprite.alpha",
-              [(0, 255), (24, 70)], start="analysis_ping", let_go=True)]
+              [(0, 255), (24, 70)], start="analysis_ping", let_go=True),
+        # While it is used, it is a scan: what hides from sight may feel it (layer scan).
+        {"name": "analysis_scans", "components": {"bind.Bind": {
+            "source": "loadout.Ability.active", "from": "analysis",
+            "target": "collision2d.Collider.layer", "onto": "analysis", "low": 0, "high": 1,
+            "out_low": 0, "out_high": 2 ** LAYER_NAMES.index("scan"), "power": 1}}}]
 
 
 GREEN_ZONE = 260  # the side of the zone the Green makes grow
@@ -7932,22 +8132,26 @@ GREEN_YIELD = 40  # ... and gives up to this much
 def green_power(lent=False):
     """The Green, a first sketch (fiche Vert: "accélère le développement géologique d'une zone",
     ROADMAP phase 5): while a hand uses it, what lies in a zone at the pointer (crystals, stones)
-    grows, bigger and worth more (module area_effect). It costs biomass (the green the harvest
+    grows, bigger and worth more (module area2d). It costs biomass (the green the harvest
     takes from the trees). Its hands hold it once its fragment is his (F11 gives it, to try)."""
-    def grows(name, field, rate, high, follows=True):
+    def grows(name, field, rate, high, follows=True, layers=("rock",)):
         made = {"tag.Tag": {"tag": name},
-                "area_effect.AreaEffect": {"shields": SHIELDS, "width": GREEN_ZONE, "height": GREEN_ZONE,
-                                           "layers": ["rock"], "field": field,
+                "area2d.Area": {"shields": SHIELDS, "width": GREEN_ZONE, "height": GREEN_ZONE,
+                                           "layers": list(layers), "field": field,
                                            "rate": 0 if follows else rate, "min": 0,
                                            "max": high}}
         if follows:
             made["follow2d.Follow"] = {"target": "green_growth", "stiffness": 1}
             made["bind.Bind"] = {"source": "loadout.Ability.active", "from": "green_growth",
-                                 "target": "area_effect.AreaEffect.rate", "low": 0, "high": 1,
+                                 "target": "area2d.Area.rate", "low": 0, "high": 1,
                                  "out_low": 0, "out_high": rate}
         return made
-    wide, wide_rate = (WS_BRIDGE_W, 320) if lent else (GREEN_SIZE, GREEN_SIZE * 0.4)
-    growth = grows("green_growth", "sprite2d.Sprite.width", wide_rate, wide, follows=False)
+    if lent:  # (the plants of the World-Seed: their growth)
+        growth = grows("green_growth", "rules.Number.value", PLANT_GROW, PLANT_TOP,
+                       follows=False, layers=("plant",))
+    else:
+        growth = grows("green_growth", "sprite2d.Sprite.width", GREEN_SIZE * 0.4, GREEN_SIZE,
+                       follows=False)
     growth.update({
         "transform2d.Disabled": {},
         "loadout.Ability": {"item": "green", "kind": "green",
@@ -7964,12 +8168,9 @@ def green_power(lent=False):
             "bind.Bind": {"source": "loadout.Ability.active", "from": "green_growth",
                           "target": "sprite2d.Sprite.alpha", "low": 0, "high": 1,
                           "out_low": 0, "out_high": 120}}
-    if lent:  # (the bridges: their body grows with their picture)
-        return [entity("green_growth", 0, 0, growth),
-                entity("green_growth_body", 0, 0, grows("green_growth_body",
-                                                        "collision2d.Collider.width", wide_rate,
-                                                        wide)),
-                entity("green_glow", 0, 0, glow)]
+    if lent:
+        return ([entity("green_growth", 0, 0, growth), entity("green_glow", 0, 0, glow)] +
+                green_source(lent=True) + anti_green(lent=True))
     return [entity("green_growth", 0, 0, growth),
             entity("green_growth_tall", 0, 0, grows("green_growth_tall", "sprite2d.Sprite.height",
                                                     GREEN_SIZE * 0.4, GREEN_SIZE)),
@@ -7989,6 +8190,8 @@ RED_HEAT = 2.0  # the heat it gives a second to what it stops on
 UNSTABLE_MELTS = 0.6  # unstable rock blows up past this one
 BLAST_RADIUS = 240  # what a blast reaches (and sets off: a chain)
 BLAST_HEAT = 2.0  # the heat it gives at its middle
+RED_AURA = 1.6  # the heat a second its cut gives to the stones around it (fiche Rouge, Blanc +
+RED_AURA_SIDE = 160  # Rouge "découpe sans faire exploser la matière instable autour")
 
 
 def laser_picture():
@@ -8004,6 +8207,51 @@ def laser_picture():
     light = np.clip((core + glow * ripple) * ends, 0, 1)
     rgb = np.dstack([255 * np.ones_like(light), 70 + 185 * core, 50 + 190 * core])
     return to_image(rgb, light)
+
+
+def filament_picture():
+    """A filament of light (fiche Rose): the strip of the ray, but white through and through (the
+    sprite tints it), its core brighter, beads of light along it, as dew on a thread."""
+    w, h = 256, 64
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    across = np.abs(y - h / 2 + 0.5) / (h / 2)
+    core = np.exp(-(across / 0.1) ** 2)
+    glow = np.exp(-(across / 0.5) ** 2) * 0.6
+    ends = np.clip(np.minimum(x, w - 1 - x) / 10.0, 0, 1)
+    beads = 0.8 + 0.2 * np.cos(x / w * math.pi * 16) ** 8
+    light = np.clip((core + glow * beads) * ends, 0, 1)
+    rgb = np.dstack([200 + 55 * core] * 3)
+    return to_image(rgb, light)
+
+
+def sunbeam_picture():
+    """A ray of sun (the Temple, fiche Jaune): a white core in a wide soft gold, motes of dust
+    caught in it; stretched along the ray."""
+    w, h = 256, 64
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    across = np.abs(y - h / 2 + 0.5) / (h / 2)
+    core = np.exp(-(across / 0.1) ** 2)
+    glow = np.exp(-(across / 0.5) ** 2) * 0.6
+    ends = np.clip(np.minimum(x, w - 1 - x) / 10.0, 0, 1)
+    motes = (noise(w, h, 515, ((6, 1.0), (3, 0.5))) > 0.78) * glow * 0.8
+    light = np.clip((core + glow + motes) * ends, 0, 1)
+    rgb = np.dstack([255 * np.ones_like(light), 214 + 41 * core, 130 + 125 * core])
+    return to_image(rgb, light)
+
+
+def grille_picture():
+    """The grille of the Temple: bars of old bronze in a frame, the dark seen between them."""
+    w, h = 100, 350
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    bars = np.zeros((h, w))
+    for bx in (12, 37, 62, 87):
+        bars = np.maximum(bars, np.clip(1 - np.abs(x - bx) / 5, 0, 1))
+    rails = np.maximum(np.clip(1 - np.abs(y - 14) / 9, 0, 1), np.clip(1 - np.abs(y - h + 14) / 9, 0, 1))
+    rails = np.maximum(rails, np.clip(1 - np.abs(y - h / 2) / 5, 0, 1))
+    metal = np.clip(np.maximum(bars, rails), 0, 1)
+    shade = 0.6 + 0.4 * np.clip(1 - np.abs(x % 25 - 10) / 6, 0, 1)
+    rgb = np.dstack([150 * shade, 120 * shade, 70 * shade])
+    return to_image(rgb, metal)
 
 
 def unstable_picture():
@@ -8111,6 +8359,7 @@ def gem_picture(n=256, seed=5):
 
 
 NEW_ART = {"gem": lambda: gem_picture(), "laser": laser_picture, "unstable": unstable_picture,
+           "filament": filament_picture,
            "mechanism": lambda: mechanism_picture(), "clock": lambda: clock_picture(),
            "old_wall": lambda: old_wall_picture()}
 # The atlases of NEW_ART made of several cells (the others are one picture).
@@ -8156,7 +8405,11 @@ def red_prefabs():
         "sound.Repeat": {"sound": "earth_1", "variants": 3, "field": "beam2d.Blast.done",
                          "low": 1, "high": 1, "every": 30, "first": 0, "volume": 1.0,
                          "pitch": 0.7, "pitch_spread": 0.1}}}
-    return [puff, blast]
+    still = json.loads(json.dumps(blast))
+    still["name"] = "red_blast_still"  # (a blast in a forge's hopper: its metal holds it, it
+    del still["components"]["terrain2d.Digger"]  # digs nothing and throws nothing out)
+    del still["components"]["attractor2d.Attractor"]
+    return [puff, blast, still]
 
 
 PREFAB_LIST += red_prefabs()
@@ -8179,8 +8432,8 @@ def red_power():
             "follow2d.Follow": {"target": "hero", "offset_y": -8, "stiffness": 1},
             "beam2d.Beam": {"toward": "red_aim", "range": RED_RANGE, "bounces": 6,
                             "mirrors": ["barrier"], "voids": ["hole"],
-                            "stops": ["rock", "debris", "sentinel", "watcher"],
-                            "ground": ["ground"], "heat": RED_HEAT, "atlas": "laser",
+                            "stops": ["rock", "debris", "sentinel", "watcher", "guardian"],
+                            "ground": ["ground", "seam"], "heat": RED_HEAT, "atlas": "laser",
                             "thickness": 22, "color": 0xFFFFFFFF, "additive": True,
                             "layer": LAYERS["hero"] + 4, "flare": 60},
             "sound.Loop": {"sound": "blackhole_idle", "volume": 0.5, "fade": 0.1}}),
@@ -8195,7 +8448,11 @@ def red_power():
                 "speed_spread": 140, "spread": 360, "gravity_y": 600, "size": 6,
                 "end_size": 1, "red": 255, "green": 190, "blue": 120, "alpha": 255,
                 "fade": True, "additive": True, "unlit": True, "layer": LAYERS["hero"] + 4,
-                "max": 80}}),
+                "max": 80},
+            # Its cut heats the stones around it: unstable matter near it blows up.
+            "area2d.Area": {"width": RED_AURA_SIDE, "height": RED_AURA_SIDE,
+                                       "layers": ["rock"], "field": "beam2d.Heat.amount",
+                                       "rate": 0, "min": 0, "max": 100}}),
         bind("red_tip_x", "red_beam", "beam2d.Beam.end_x", "transform2d.Position.x",
              -1e6, 1e6, -1e6, 1e6, 1, onto="red_tip"),
         bind("red_tip_y", "red_beam", "beam2d.Beam.end_y", "transform2d.Position.y",
@@ -8206,6 +8463,8 @@ def red_power():
              0, 1, 0, 120, 1, onto="red_tip"),
         bind("red_tip_lights", "red_beam", "beam2d.Beam.length", "light2d.Light.radius",
              0, 1, 0, 160, 1, onto="red_tip"),
+        bind("red_tip_heats", "red_beam", "beam2d.Beam.hit", "area2d.Area.rate",
+             0, 1, 0, RED_AURA, 1, onto="red_tip"),
         # (A test: F11 gives unstable matter too.)
         on("dev_red_given", "dev_colours", "red", "reserve.Reserve.amount", 100, add=True)]
 
@@ -8213,7 +8472,7 @@ def red_power():
 def sandbox_red():
     """The test ground of the Red (its fragment saved): stones, a wall of rock and a heap of
     unstable matter ahead of him."""
-    return sandbox_scene() + fragments_holder() + colours_unlocked() + red_power() + fusions() + [
+    return sandbox_scene() + fragments_holder() + colours_unlocked(offer=False) + red_power() + fusions() + [
         unstable_entity("unstable_1", 900, GROUND_Y - 11),
         unstable_entity("unstable_2", 960, GROUND_Y - 11),
         unstable_entity("unstable_3", 1020, GROUND_Y - 11),
@@ -8334,7 +8593,7 @@ def mechanism_picture():
 def sandbox_yellow():
     """The test ground of the Yellow (its fragment saved), in the dark: an ancient mechanism
     ahead of him wakes when his light comes near."""
-    made = sandbox_scene() + fragments_holder() + colours_unlocked() + yellow_power() + fusions() + [
+    made = sandbox_scene() + fragments_holder() + colours_unlocked(offer=False) + yellow_power() + fusions() + [
         mechanism("test_mechanism", 760, GROUND_Y - 120, "test_mechanism_wakes")]
     made += mechanism_wakes("test_mechanism", "test_mechanism_wakes")
     for one in made:  # (the dark: what only the Yellow lights)
@@ -8352,7 +8611,7 @@ WALL_AGE = 3600 * 60 * 3  # a wall that the Orange wears down falls at this age 
 
 def orange_power():
     """The Orange (fiche Orange, Temps): while a hand uses it, the time of what is in a zone at
-    the pointer runs an hour a second (module area_effect on the age of spawner2d.Remains):
+    the pointer runs an hour a second (module area2d on the age of spawner2d.Remains):
     a wall wears down and falls, whatever ages comes to its end. Not him, not the universe. It
     costs chronocrystals. Its hands hold it once its fragment is his (F11 gives it)."""
     return [
@@ -8362,7 +8621,7 @@ def orange_power():
             "loadout.Ability": {"item": "orange", "kind": "orange",
                                 "per_second": ORANGE_COST},
             "aim2d.Aim": {"from": "hero", "range": 360},
-            "area_effect.AreaEffect": {"shields": SHIELDS, "width": ORANGE_ZONE, "height": ORANGE_ZONE,
+            "area2d.Area": {"shields": SHIELDS, "width": ORANGE_ZONE, "height": ORANGE_ZONE,
                                        "layers": ["old"], "field": "spawner2d.Remains.age",
                                        "rate": ORANGE_SPEED, "min": 0, "max": 4e9},
             "sprite2d.Sprite": {"atlas": "clock", "width": ORANGE_ZONE * 1.2,
@@ -8483,7 +8742,7 @@ def old_wall_picture():
 
 def sandbox_orange():
     """The test ground of the Orange (its fragment saved): an old wall stands in his way."""
-    return sandbox_scene() + fragments_holder() + colours_unlocked() + orange_power() + fusions() + [
+    return sandbox_scene() + fragments_holder() + colours_unlocked(offer=False) + orange_power() + fusions() + [
         old_wall("test_wall", 700, GROUND_Y - 110)]
 
 
@@ -8529,10 +8788,11 @@ def violet_power():
            add=True)]
 
 
-def two_planes(first, other):
+def two_planes(first, other, shown="plane", joins=None):
     """Two grounds in one place, the planes of a planet (fiche Violet): first is the plane he is
     in, other the ghost of the other one; as the plane changes they swap their layers (what
-    stops him), their looks and their depth."""
+    stops him), their looks and their depth. Their looks follow shown (the plane, or a number
+    eased towards it); with joins (an action), both take the looks of his plane then."""
     made = []
     for name, start, end in ((first, "ground", "ghost"), (other, "ghost", "ground")):
         made.append({"name": f"{name}_is", "components": {"bind.Bind": {
@@ -8543,20 +8803,28 @@ def two_planes(first, other):
         depths = ((LAYERS["ground"], LAYERS["near"] + 10) if start == "ground"
                   else (LAYERS["near"] + 10, LAYERS["ground"]))
         made.append({"name": f"{name}_depth", "components": {"bind.Bind": {
-            "source": "rules.Number.value", "from": "plane", "target": "terrain2d.Look.layer",
+            "source": "rules.Number.value", "from": shown, "target": "terrain2d.Look.layer",
             "onto": name, "low": 0, "high": 1, "out_low": depths[0], "out_high": depths[1]}}})
         for field in ("red", "green", "blue", "top_red", "top_green", "top_blue"):
             made.append({"name": f"{name}_{field}", "components": {"bind.Bind": {
-                "source": "rules.Number.value", "from": "plane",
+                "source": "rules.Number.value", "from": shown,
                 "target": f"terrain2d.Look.{field}", "onto": name, "low": 0, "high": 1,
                 "out_low": looks[0][field], "out_high": looks[1][field]}}})
+            if joins:
+                made[-1]["components"]["tag.Tag"] = {"tag": f"{name}_{field}"}
+                for bound, value in (("out_low", looks[0][field]),
+                                     ("out_high", looks[1][field])):
+                    made.append(track(f"{name}_{field}_{bound}_joins", f"{name}_{field}",
+                                      f"bind.Bind.{bound}",
+                                      [(0, value), (150, PLANE_LOOK[field])], start=joins,
+                                      let_go=True))
     return made
 
 
 def sandbox_violet():
     """The test ground of the Violet (its fragment saved): two planes; in the first, a high wall
     of rock bars his way; in the other there is none."""
-    made = sandbox_scene() + fragments_holder() + colours_unlocked() + violet_power() + \
+    made = sandbox_scene() + fragments_holder() + colours_unlocked(offer=False) + violet_power() + \
         violet_fusions()
     for one in made:
         if one.get("name") == "ground":
@@ -8604,7 +8872,7 @@ def pink_power():
                                "at": 0, "volume": 0.8, "pitch": 1.5}}),
         entity("pink_bond", 0, 0, {
             "tag.Tag": {"tag": "pink_bond"},
-            "tether2d.Tether": {"stiffness": 0.35, "breaks": PINK_BREAKS, "atlas": "laser",
+            "tether2d.Tether": {"stiffness": 0.35, "breaks": PINK_BREAKS, "atlas": "filament",
                                 "thickness": 12, "color": (PINK[0] << 24) | (PINK[1] << 16)
                                 | (PINK[2] << 8) | 255, "additive": True,
                                 "layer": LAYERS["hero"] + 4},
@@ -8625,7 +8893,7 @@ def sandbox_pink():
         "collision2d.Collider": {"width": 30, "height": 30, "layer": ["rock"], "mask": []}})
     deposits = [deposit_entity(f"deposit_{colour}", 1400 + 160 * index, GROUND_Y - 14, colour)
                 for index, colour in enumerate(("red", "yellow", "orange", "violet", "pink"))]
-    return sandbox_scene() + fragments_holder() + colours_unlocked() + pink_power() + \
+    return sandbox_scene() + fragments_holder() + colours_unlocked(offer=False) + pink_power() + \
         blue_power() + fusions() + [anchor_stone] + deposits
 
 
@@ -8665,7 +8933,7 @@ POWERS += [name for name, _, _ in FUSIONS]
 def combo(result):
     _, a, b = next(item for item in FUSIONS if item[0] == result)
     return {"name": f"{result}_combo", "components": {"loadout.Combo": {
-        "a": a, "b": b, "result": result, "by_hands": True}}}
+        "a": a, "b": b, "result": result, "by_triggers": True}}}
 
 
 def ability(name, kind, per_use=0, per_second=0, **more):
@@ -8715,8 +8983,8 @@ def red_fusions():
                                   "shrink": 600, "pull": 4200,
                                   "pulls": ["rock", "debris", "watcher", "sentinel"],
                                   "inner": 0.5, "wastes": True, "shields": SHIELDS},
-        "terrain2d.Digger": {"radius": 0, "layers": ["ground"], "shields": SHIELDS},
-        "cellbody2d.Carver": {"layers": ["wood", "wood_back"], "shields": SHIELDS},
+        "terrain2d.Digger": {"radius": 0, "layers": ["ground", "wood", "wood_back"],
+                             "shields": SHIELDS},
         "collision2d.Collider": {"width": 0, "height": 0, "layer": ["hole"], "mask": []},
         "sprite2d.Sprite": {"atlas": "black_hole", "width": 2, "height": 2,
                             "layer": LAYERS["hero"] + 5, "unlit": True, "red": 255,
@@ -8733,14 +9001,15 @@ def red_fusions():
         "follow2d.Follow": {"target": "hero", "offset_y": -8, "stiffness": 1},
         "beam2d.Beam": {"toward": "fusion_aim", "range": RED_RANGE, "bounces": 6,
                         "mirrors": ["barrier"], "voids": ["hole"],
-                        "stops": ["rock", "debris", "sentinel", "watcher"],
-                        "ground": ["ground"], "heat": 0, "atlas": "laser", "thickness": 9,
+                        "stops": ["rock", "debris", "sentinel", "watcher", "guardian"],
+                        "ground": ["ground", "seam"], "heat": 0, "atlas": "laser", "thickness": 9,
                         "color": 0xFFE8E0FF, "additive": True, "layer": LAYERS["hero"] + 4,
                         "flare": 26},
         "sound.Loop": {"sound": "blackhole_idle", "volume": 0.35, "fade": 0.1}})
     tip = entity("red_precise_tip", 0, 0, {
         "tag.Tag": {"tag": "red_precise_tip"},
-        "terrain2d.Digger": {"radius": 0, "layers": ["ground"]},
+        # (It alone cuts a seam: a plate the ray only heats.)
+        "terrain2d.Digger": {"radius": 0, "layers": ["ground", "seam"]},
         "particles2d.Emitter": {
             "rate": 0, "lifetime": 0.3, "speed": 160, "speed_spread": 80, "spread": 360,
             "size": 3, "end_size": 1, "red": 255, "green": 230, "blue": 220, "alpha": 255,
@@ -8749,8 +9018,6 @@ def red_fusions():
     return [combo("red_hole"), big,
             bind("red_hole_digs", "red_hole", "attractor2d.Attractor.heart",
                  "terrain2d.Digger.radius", 0, 1000, 0, 1000, 1, onto="red_hole"),
-            bind("red_hole_cuts", "red_hole", "attractor2d.Attractor.heart",
-                 "cellbody2d.Carver.radius", 0, 1000, 0, 1000, 1, onto="red_hole"),
             bind("red_hole_shows", "red_hole", "attractor2d.Attractor.radius",
                  "transform2d.Scale.factor", 0, 1000, 0, 1000, 1, onto="red_hole"),
             bind("red_hole_wide", "red_hole", "attractor2d.Attractor.heart",
@@ -8822,7 +9089,7 @@ def orange_fusions():
     zone = ORANGE_ZONE
     back = ability("rewind", "orange", 0, REWIND_COST, **{
         "aim2d.Aim": {"from": "hero", "range": 360},
-        "area_effect.AreaEffect": {"shields": SHIELDS, "width": zone, "height": zone, "layers": ["old"],
+        "area2d.Area": {"shields": SHIELDS, "width": zone, "height": zone, "layers": ["old"],
                                    "field": "spawner2d.Remains.age", "rate": -ORANGE_SPEED,
                                    "min": 0, "max": 4e9},
         "sprite2d.Sprite": {"atlas": "clock", "width": zone * 1.2, "height": zone * 1.2,
@@ -8839,7 +9106,9 @@ def orange_fusions():
             "layer": LAYERS["hero"] + 3, "area_width": zone, "area_height": zone, "max": 80}})
     clock = placed("time_clock_bubble", "time_clock", {
         "sprite2d.Sprite": bubble_sprite(ORANGE, zone),
-        "area_effect.AreaEffect": {"shields": SHIELDS, "width": zone, "height": zone, "layers": ["old"],
+        # A bubble of the White: nothing from outside reaches what is in it, time neither.
+        "collision2d.Shape": {"on": True, "radius": zone / 2, "layer": ["shield"]},
+        "area2d.Area": {"shields": SHIELDS, "width": zone, "height": zone, "layers": ["old"],
                                    "field": "spawner2d.Remains.age",
                                    "rate": ORANGE_SPEED * CLOCK_SHARE, "min": 0, "max": 4e9},
         "light2d.Light": {"radius": zone * 0.8, "red": ORANGE[0], "green": ORANGE[1],
@@ -8912,7 +9181,7 @@ def pink_fusions():
         "follow2d.Follow": {"target": "hero", "offset_y": -8, "stiffness": 1},
         "beam2d.Beam": {"toward": "fusion_aim", "range": GRAPPLE_RANGE, "bounces": 0,
                         "stops": ["rock", "debris", "sentinel", "watcher", "structure"],
-                        "ground": ["ground"], "heat": 0, "atlas": "laser", "thickness": 12,
+                        "ground": ["ground"], "heat": 0, "atlas": "filament", "thickness": 12,
                         "color": (PINK[0] << 24) | (PINK[1] << 16) | (PINK[2] << 8) | 255,
                         "additive": True, "layer": LAYERS["hero"] + 4, "flare": 30},
         "sound.Loop": {"sound": "blackhole_idle", "volume": 0.4, "fade": 0.1}})
@@ -8994,7 +9263,7 @@ GREEN_SOURCE_COST = 1.5  # its biomass a second while it is held (moved)
 GREEN_SOURCE_AWAY = -100000  # where it waits until it is first placed: nothing grows there
 
 
-def green_source():
+def green_source(lent=False):
     """A fusion of the Green (fiche Vert: Blanc + Vert, "bulle-source de Vert, qui peut être
     déplacée"): both hands, the White and the Green, held together, and a bubble of the White,
     full of the Green, follows the pointer; let go, it stays where it is and goes on making what
@@ -9003,21 +9272,31 @@ def green_source():
     side = GREEN_ZONE
     colour = POWER_COLOURS["green"]
 
-    def grows(name, field, rate, high):
+    def grows(name, field, rate, high, layers=("rock",)):
         return entity(name, 0, GREEN_SOURCE_AWAY, {
             "tag.Tag": {"tag": name},
             "follow2d.Follow": {"target": "green_source_bubble", "stiffness": 1},
-            "area_effect.AreaEffect": {"shields": SHIELDS, "width": side, "height": side, "layers": ["rock"],
-                                       "field": field, "rate": rate * GREEN_SOURCE_SHARE,
-                                       "min": 0, "max": high}})
+            "area2d.Area": {"shields": SHIELDS, "width": side, "height": side,
+                                       "layers": list(layers), "field": field,
+                                       "rate": rate * GREEN_SOURCE_SHARE, "min": 0,
+                                       "max": high}})
+    if lent:  # (in the World-Seed: the growth of its plants, for nothing)
+        growing = [grows("green_source_grows", "rules.Number.value",
+                         PLANT_SOURCE / GREEN_SOURCE_SHARE, PLANT_TOP, layers=("plant",))]
+    else:
+        growing = [grows("green_source_wide", "sprite2d.Sprite.width", GREEN_SIZE * 0.4,
+                         GREEN_SIZE),
+                   grows("green_source_tall", "sprite2d.Sprite.height", GREEN_SIZE * 0.4,
+                         GREEN_SIZE),
+                   grows("green_source_worth", "reserve.Yield.amount", 6, GREEN_YIELD)]
     return [
         {"name": "green_source_combo", "components": {"loadout.Combo": {
-            "a": "white", "b": "green", "result": "green_source", "by_hands": True}}},
+            "a": "white", "b": "green", "result": "green_source", "by_triggers": True}}},
         entity("green_source", 0, 0, {
             "tag.Tag": {"tag": "green_source"},
             "transform2d.Disabled": {},
             "loadout.Ability": {"item": "green_source", "kind": "green",
-                                "per_second": GREEN_SOURCE_COST},
+                                "per_second": 0 if lent else GREEN_SOURCE_COST},
             "aim2d.Aim": {"from": "hero", "range": 300}}),
         # The bubble: it follows the pointer only while both hands hold it (stiffness 0 stays).
         entity("green_source_bubble", 0, GREEN_SOURCE_AWAY, {
@@ -9039,17 +9318,14 @@ def green_source():
                 "size": 5, "end_size": 2, "red": colour[0], "green": colour[1],
                 "blue": colour[2], "alpha": 200, "fade": True, "additive": True, "unlit": True,
                 "layer": LAYERS["hero"] + 3, "area_width": side * 0.6,
-                "area_height": side * 0.6, "max": 40}}),
-        grows("green_source_wide", "sprite2d.Sprite.width", GREEN_SIZE * 0.4, GREEN_SIZE),
-        grows("green_source_tall", "sprite2d.Sprite.height", GREEN_SIZE * 0.4, GREEN_SIZE),
-        grows("green_source_worth", "reserve.Yield.amount", 6, GREEN_YIELD)]
+                "area_height": side * 0.6, "max": 40}})] + growing
 
 
 ANTI_GREEN_RADIUS = 70  # how wide the anti-biomass eats
 ANTI_GREEN_COST = 0.6  # its biomass a second
 
 
-def anti_green():
+def anti_green(lent=False):
     """The other fusion of the Green (fiche Vert: Noir + Vert, "anti-biomasse"): both hands, the
     Black and the Green, held together, and what lives withers where the pointer is (the wood and
     the leaves of the trees, of both planes), and only that: unlike the black hole, it leaves the
@@ -9058,14 +9334,14 @@ def anti_green():
     ash = (70, 78, 60)
     return [
         {"name": "anti_green_combo", "components": {"loadout.Combo": {
-            "a": "black", "b": "green", "result": "anti_green", "by_hands": True}}},
+            "a": "black", "b": "green", "result": "anti_green", "by_triggers": True}}},
         entity("anti_green", 0, 0, {
             "tag.Tag": {"tag": "anti_green"},
             "transform2d.Disabled": {},
             "loadout.Ability": {"item": "anti_green", "kind": "green",
-                                "per_second": ANTI_GREEN_COST},
+                                "per_second": 0 if lent else ANTI_GREEN_COST},
             "aim2d.Aim": {"from": "hero", "range": 300},
-            "cellbody2d.Carver": {"radius": ANTI_GREEN_RADIUS, "layers": ["wood", "wood_back"]},
+            "terrain2d.Digger": {"radius": ANTI_GREEN_RADIUS, "layers": ["wood", "wood_back"]},
             "sprite2d.Sprite": {"atlas": "glow", "width": ANTI_GREEN_RADIUS * 3,
                                 "height": ANTI_GREEN_RADIUS * 3, "layer": LAYERS["hero"] + 3,
                                 "alpha": 90, "unlit": True, "red": 40, "green": 60,
@@ -9078,9 +9354,20 @@ def anti_green():
                 "fade": True, "unlit": True, "area_width": ANTI_GREEN_RADIUS * 1.4,
                 "area_height": ANTI_GREEN_RADIUS * 1.4, "layer": LAYERS["hero"] - 1,
                 "max": 80},
-            "bind.Bind": {"source": "cellbody2d.Carver.last",
+            "bind.Bind": {"source": "terrain2d.Digger.weight_last",
                           "target": "particles2d.Emitter.rate", "low": 0, "high": 80,
-                          "out_low": 0, "out_high": 200}})]
+                          "out_low": 0, "out_high": 200}})] + ([
+        # (In the World-Seed: what grows there withers, its growth taken.)
+        entity("anti_green_withers", 0, 0, {
+            "tag.Tag": {"tag": "anti_green_withers"},
+            "follow2d.Follow": {"target": "anti_green", "stiffness": 1},
+            "area2d.Area": {"width": ANTI_GREEN_RADIUS * 3,
+                                       "height": ANTI_GREEN_RADIUS * 3, "layers": ["plant"],
+                                       "field": "rules.Number.value", "rate": 0, "min": 0,
+                                       "max": PLANT_TOP},
+            "bind.Bind": {"source": "loadout.Ability.active", "from": "anti_green",
+                          "target": "area2d.Area.rate", "low": 0, "high": 1,
+                          "out_low": 0, "out_high": -PLANT_WITHER}})] if lent else [])
 
 
 def blue_power(lent=False, zoom=ZOOM):
@@ -9174,55 +9461,95 @@ def tag_seekable(prefab):
 # phantom platforms, there only while perceived, (3) the three shards hidden along the way,
 # brought to its heart, (4) the fragment comes into his hand. One cannot die in it: the Black and
 # the White do not wear away, and a fall brings him back to the last ledge.
-OBS_W, OBS_H = 9400, 2600
+# Its three trials (Martin, 17 December 2026: too simple, too few steps; the fusions of the Blue
+# shown and needed), put in between the hall of the floating crystals and the gallery of the
+# veils: everything after them is OBS_DX further right.
+OBS_DX = 5500
+OBS_W, OBS_H = 9400 + OBS_DX, 2600
 OBS_ENTRY = (420, 300)  # where he comes in: high in its shaft, falling
+OBS_SHAFTS = [5250, 5550, 5850, 6150, 6450]  # the shafts in the floor of the map of the sky (x)
+OBS_SHAFT_W = 110
+OBS_SHAFT_RIGHT = 6150  # ... the one that goes on, down to the low way; the others end in a fall
+OBS_LOW = 1900  # the floor of the low way of the guardians and of the hall of the echoes
+OBS_GUARDS = [6900, 7350, 7800]  # the invisible guardians of the low way (x)
+OBS_ECHOES = [8350, 8600, 8850, 9100]  # the vaults of the echoes, over the hall (left x)
+OBS_ECHO_SONG = [2, 0, 3, 1]  # the order they sing in
+OBS_ECHO_PITCH = [1.0, 1.26, 1.5, 1.68]  # ... each its note
+OBS_ECHO_DOOR = 9300  # the crystal that shuts the hall of the echoes until they are sung back
+# The steps up from the hall of the echoes to the gallery of the veils: (left x, floor).
+OBS_STAIRS = [(9400 + 100 * step, OBS_LOW - 70 * (step + 1)) for step in range(10)]
 # The hollows carved in its crystal: (x, y, width, height) from their top left corner.
 OBS_ROOMS = [
     (300, 0, 260, 1150),      # the shaft he falls down
     (200, 1100, 1100, 400),   # the hall (floor 1500)
     (1300, 1280, 700, 220),   # the blind corridor (floor 1500)
     (1880, 1500, 120, 180),   # ... a well down to a lower way
-    (1380, 1500, 620, 180),   # ... the lower way (floor 1680): a shard at its end
+    (1380, 1500, 620, 180),   # ... the lower way (floor 1680)
     (2000, 1220, 600, 240),   # ... up a step (floor 1460)
     (2600, 1180, 800, 240),   # ... up again (floor 1420), over a pit
     (2620, 1420, 120, 1100),  # ... the pit: a fall brings him back
-    (3000, 1060, 160, 140),   # ... a niche over the corridor: a shard
-    (3400, 600, 1500, 1900),  # the hall of the phantom platforms, a chasm under them
-    (4900, 960, 2000, 240),   # the gallery of the veils (floor 1200)
-    (6900, 300, 700, 1100),   # the well of the reflections (floor 1400), climbed
-    (7600, 360, 400, 200),    # ... out at its top (floor 560)
-    (8000, 100, 1200, 600),   # the heart (floor 700)
+    (3000, 1060, 160, 140),   # ... a niche over the corridor
+    (3400, 600, 1500, 1900),  # the hall of the floating crystals, a chasm under them
+    # The map of the sky (Noir + Bleu): a high hall (floor 1200), stars engraved under its vault
+    # that only a view from afar reads; five shafts in its floor, one goes on.
+    (4900, 500, 1800, 700),
+    *[(x, 1200, OBS_SHAFT_W, 300) for x in OBS_SHAFTS],
+    (OBS_SHAFT_RIGHT, 1200, OBS_SHAFT_W, OBS_LOW - 1380),
+    # The low way of the invisible guardians (Blanc + Bleu, then the Black).
+    (6050, OBS_LOW - 200, 2100, 200),
+    # The hall of the echoes: four crystals hang in vaults over it; sung back, they open it.
+    (8150, OBS_LOW - 180, 1250, 180),
+    *[(x, OBS_LOW - 340, 140, 170) for x in OBS_ECHOES],
+    *[(x, floor - 300, 100, 300) for x, floor in OBS_STAIRS],
+    (4900 + OBS_DX, 960, 2000, 240),   # the gallery of the veils (floor 1200)
+    (6900 + OBS_DX, 300, 700, 1100),   # the well of the reflections (floor 1400), climbed
+    (7600 + OBS_DX, 360, 400, 200),    # ... out at its top (floor 560)
+    (8000 + OBS_DX, 100, 1200, 600),   # the heart (floor 700)
 ]
 OBS_FLOOR_IN = 1420  # the ledge he comes into the hall of platforms on (x 3400 to 3560)
 # The ledges left standing in the hall of the platforms: (x, top, width).
-OBS_LEDGES = [(3400, OBS_FLOOR_IN, 160), (4740, 1200, 160)]
-# The phantom platforms: (middle x, top), 120 wide; and the third shard over the highest.
+OBS_LEDGES = [(3400, OBS_FLOOR_IN, 160), (4740, 1200, 160),
+              # Steps up the well out of the lower way (Martin, 17 December 2026: walking on,
+              # one falls in, and only a jump charged almost full got him out): small jumps.
+              (1880, 1625, 60), (1940, 1550, 60)]
+# The floating crystals: (middle x, top), 120 wide.
 OBS_PLATFORMS = [(3700, 1400), (3950, 1340), (4210, 1290), (4470, 1240), (4620, 1080),
                  # ... and those of the well of the reflections, up to its way out
-                 (7060, 1270), (7300, 1140), (7480, 1000), (7250, 860), (7040, 720),
-                 (7300, 590)]
+                 *[(x + OBS_DX, top) for x, top in ((7060, 1270), (7300, 1140), (7480, 1000),
+                                                    (7250, 860), (7040, 720), (7300, 590))]]
 # The veils of the gallery: walls of crystal that let him through only while perceived (x).
-OBS_VEILS = [5400, 5900, 6400]
+OBS_VEILS = [x + OBS_DX for x in (5400, 5900, 6400)]
 OBS_VEIL_TOP, OBS_VEIL_H = 960, 240
 # The crystals that grow from its walls, lit a little more by each shard found: (x, y, size,
 # angle).
 OBS_CRYSTALS = [(250, 1450, 110, -20), (1240, 1460, 90, 25), (980, 1130, 70, 160),
                 (1960, 1650, 60, -10), (2400, 1420, 80, 15), (3180, 1390, 70, -25),
                 (3420, 1380, 100, -15), (3700, 2460, 160, 5), (4300, 2470, 200, -8),
-                (4850, 1160, 90, 20), (5150, 1170, 60, -12), (6150, 1170, 70, 10),
-                (6650, 1165, 80, -18), (6930, 1360, 110, 18), (7570, 1350, 130, -22),
-                (7570, 420, 90, -150), (8050, 650, 120, 12), (9150, 640, 140, -14),
-                (8300, 160, 100, 175), (8900, 150, 90, 185)]
+                (4850, 1160, 90, 20),
+                *[(x + OBS_DX, y, size, angle) for x, y, size, angle in (
+                    (5150, 1170, 60, -12), (6150, 1170, 70, 10), (6650, 1165, 80, -18),
+                    (6930, 1360, 110, 18), (7570, 1350, 130, -22), (7570, 420, 90, -150),
+                    (8050, 650, 120, 12), (9150, 640, 140, -14), (8300, 160, 100, 175),
+                    (8900, 150, 90, 185))],
+                # (the trials)
+                (5000, 1160, 80, 15), (6660, 1150, 90, -20), (6090, 1860, 70, 10),
+                (8120, 1865, 80, -15), (8180, 1870, 60, 20), (9980, 1150, 70, -10)]
 # The blue dust that drifts in its great halls: (x, y, width, height).
-OBS_DUST = [(750, 1300, 1100, 400), (4150, 1500, 1500, 1800), (7250, 850, 700, 1100),
-            (8600, 400, 1200, 600)]
+OBS_DUST = [(750, 1300, 1100, 400), (4150, 1500, 1500, 1800), (7250 + OBS_DX, 850, 700, 1100),
+            (8600 + OBS_DX, 400, 1200, 600), (5800, 850, 1800, 700), (7100, 1800, 2100, 200),
+            (8775, 1810, 1250, 180)]
 OBS_PLATFORM_W = 120
-OBS_SHARDS = [(1440, 1640), (3080, 1150), (4620, 960)]
-OBS_HEART = (8650, 520)
+# The three shards: one at the end of each trial.
+OBS_SHARDS = [(OBS_SHAFT_RIGHT + OBS_SHAFT_W / 2, OBS_LOW - 40), (8080, OBS_LOW - 40),
+              (9360, OBS_LOW - 40)]
+OBS_HEART = (8650 + OBS_DX, 520)
+OBS_SKY_BACK = (5000, 1200 - HERO_H / 2 - 2)  # where a wrong shaft puts him back
 OBS_FALLS = [  # (zone x, y, width, height, where he is put back)
     (2680, 2300, 300, 300, (2560, 1380)),
-    (4150, 2420, 1500, 160, (3480, OBS_FLOOR_IN - HERO_H / 2 - 2))]
-PERCEIVED = 4.0  # seconds a perception shows the phantom platforms
+    (4150, 2420, 1500, 160, (3480, OBS_FLOOR_IN - HERO_H / 2 - 2)),
+    *[(x + OBS_SHAFT_W / 2, 1460, OBS_SHAFT_W, 80, OBS_SKY_BACK) for x in OBS_SHAFTS
+      if x != OBS_SHAFT_RIGHT]]
+PERCEIVED = 4.0  # seconds a perception shows the floating crystals
 OBS_TAKEN = 760  # the ticks from the fragment taken to his leaving (back to space)
 
 
@@ -9232,20 +9559,73 @@ def observatory_ground():
     of a deeper blue (inside, not the stars but its crystal)."""
     made = structure_ground("observatory", OBS_W, OBS_H,
                             {"red": 8, "green": 12, "blue": 26, "top_red": 70, "top_green": 120,
-                             "top_blue": 220, "lip": 6, "grain": 0.12}, [], back=(10, 16, 34))
+                             "top_blue": 220, "lip": 6, "grain": 0.12}, OBS_ROOMS,
+                            back=(10, 16, 34))
+    # (Its rooms carved in its crystal only, not in its back wall: inside, never the stars of
+    # space; the map of the sky has its own, under its vault.)
     made[0]["name"] = "observatory_ground"
-    for index, (x, y, width, height) in enumerate(OBS_ROOMS):
-        made.append(shape(f"obs_room_{index}", x + width / 2, y + height / 2, width, height,
-                          False))
     for index, (x, top, width) in enumerate(OBS_LEDGES):
         made.append(shape(f"obs_ledge_{index}", x + width / 2, top + 40, width, 80, True,
                           hard=True))
     return made
 
 
+LEDGE_PX = (264, 154)  # the picture of a floating crystal
+LEDGE_W, LEDGE_H = 132, 77  # ... drawn this big (its flat face 120 wide)
+LEDGE_TOP = 0.2  # ... its flat face this far down the picture
+LEDGE_PIVOT = (12 + LEDGE_TOP * LEDGE_H) / LEDGE_H  # (its flat face on the top of the box)
+
+
+def soft_rect():
+    """A white rectangle whose edges fade out (a fifth of each side): a backdrop without a
+    hard edge, to be tinted."""
+    size = 256
+    ramp = np.clip(np.minimum(np.arange(size), size - 1 - np.arange(size)) / (size * 0.2), 0, 1)
+    ramp = ramp * ramp * (3 - 2 * ramp)
+    return to_image(np.full((size, size, 3), 255.0), np.outer(ramp, ramp))
+
+
+def crystal_ledge(seed=5):
+    """A shard of crystal floating in the dark: a flat face on top, lit, to stand on; facets
+    that narrow under it to a few points; white, to be tinted."""
+    rng = np.random.default_rng(seed)
+    w, h = LEDGE_PX[0] * SUPER, LEDGE_PX[1] * SUPER
+    picture = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(picture)
+    top = h * LEDGE_TOP
+    left, right = w * 0.06, w * 0.94
+    # Its underside: points and notches, from left to right.
+    under = [(left, top)]
+    for index, x in enumerate(np.linspace(0.14, 0.86, 7)):
+        deep = rng.uniform(0.72, 0.96) if index % 2 == 1 else rng.uniform(0.42, 0.58)
+        under.append((w * (x + rng.uniform(-0.025, 0.025)), h * deep))
+    under.append((right, top))
+    draw.polygon(under, fill=(190, 200, 222, 255))
+    # Facets: from the edge of the face down to each point, lit on the left, dark on the right.
+    for index in range(1, len(under) - 1):
+        x, y = under[index]
+        face_x = left + (right - left) * (index / (len(under) - 1))
+        shade = 236 if index % 2 == 1 else 160
+        draw.polygon([(face_x, top), under[index - 1], (x, y)],
+                     fill=(shade, shade + 6, min(255, shade + 26), 255))
+        draw.line([(face_x, top), (x, y)], fill=(255, 255, 255, 200), width=SUPER)
+    # The flat face, lit: a band of light along its top.
+    draw.polygon([(left - w * 0.01, top - h * 0.05), (right + w * 0.01, top - h * 0.05),
+                  (right, top), (left, top)], fill=(255, 255, 255, 255))
+    draw.line([(left, top), (right, top)], fill=(255, 255, 255, 255), width=SUPER * 2)
+    alpha = np.asarray(picture, dtype=np.float64)[..., 3] / 255.0
+    rgb = np.asarray(picture, dtype=np.float64)[..., :3]
+    halo = blur(alpha, 8 * SUPER) * 0.6
+    out_alpha = alpha + halo * (1 - alpha)
+    out_rgb = (rgb * alpha[..., None] + 235 * (halo * (1 - alpha))[..., None]) / np.maximum(
+        out_alpha[..., None], 1e-4)
+    return shrink(out_rgb, out_alpha, *LEDGE_PX)
+
+
 def phantom_platforms():
-    """The platforms that are there only while perceived (fiche Bleu, 2): a perception (a hand
-    that starts to perceive) shows them for PERCEIVED seconds, solid; they fade, then are gone:
+    """The floating crystals, there only while perceived (fiche Bleu, 2): shards of the crystal
+    that float in the dark, so dark they are not there until the light of a perception (a hand
+    that starts to perceive) shows them, solid, for PERCEIVED seconds; they fade, then are gone:
     reveal them, then jump before they go. One clock for all (sight: its x falls a unit a
     second)."""
     made = [entity("sight", 0, 0, {"tag.Tag": {"tag": "sight"},
@@ -9259,9 +9639,11 @@ def phantom_platforms():
         made += [
             entity(tag, x, top + 12, {
                 "tag.Tag": {"tag": tag},
-                "sprite2d.Sprite": {"atlas": "plain", "width": OBS_PLATFORM_W, "height": 24,
-                                    "layer": LAYERS["hero"] - 2, "unlit": True, "alpha": 0,
-                                    "red": 120, "green": 175, "blue": 255},
+                # A shard of the crystal, floating: its flat face is where he stands.
+                "sprite2d.Sprite": {"atlas": "crystal_ledge", "width": LEDGE_W, "height": LEDGE_H,
+                                    "pivot_y": LEDGE_PIVOT, "layer": LAYERS["hero"] - 2,
+                                    "unlit": True, "alpha": 0, "red": 130, "green": 185,
+                                    "blue": 255},
                 "light2d.Light": {"radius": 0, "red": BLUE[0], "green": BLUE[1],
                                   "blue": BLUE[2], "intensity": 0.7},
                 "collision2d.Collider": {"width": OBS_PLATFORM_W, "height": 24,
@@ -9273,7 +9655,19 @@ def phantom_platforms():
             bind(f"{tag}_holds", "sight", "transform2d.Position.x", "collision2d.Collider.solid",
                  0, 0.02, 0, 1, 1, onto=tag),
         ]
+        if index >= OBS_WELL_FIRST:
+            # The three shards found, the Observatory wakes: the reflections of its well stay,
+            # solid and lit, the way up to its heart (Martin, 17 December 2026: he was stuck
+            # at its foot). Each bind then gives, unperceived, what it gives perceived.
+            binds = made[-3:]
+            for item, (name, out) in zip(binds, (("shows", 230), ("glows", 180), ("holds", 1))):
+                item["components"]["tag.Tag"] = {"tag": f"{tag}_{name}"}
+                made.append(on(f"{tag}_{name}_stays", "shards_found", f"{tag}_{name}",
+                               "bind.Bind.out_low", out))
     return made
+
+
+OBS_WELL_FIRST = 5  # the first phantom platform of the well of the reflections (OBS_PLATFORMS)
 
 
 def observatory_veils():
@@ -9360,8 +9754,8 @@ def observatory_shards(found=0):
                                      "reserve.Reserve": {"kind": "shard", "amount": found, "max": 3,
                                                          "drain": 0}})]
     for index, (x, y) in enumerate(OBS_SHARDS):
+        # (The reward of a trial, in sight once it is passed: the Blue lent seeks the heart.)
         made.append(entity(f"shard_{index}", x, y, {
-            "tag.Tag": {"tag": "sought"},
             "sprite2d.Sprite": {"atlas": "crystal", "width": 46, "height": 46,
                                 "layer": LAYERS["hero"] - 3, "unlit": True,
                                 "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2]},
@@ -9381,6 +9775,28 @@ def observatory_shards(found=0):
                       index, index + 1, 60, 255, 1, onto=mark)]
     return made + [raw_watch("shards_found_watch", "shards", "reserve.Reserve.amount",
                              "shards_found", low=3, once=True)]
+
+
+# Glints along the way through its first halls, that the Blue lent seeks: (x, y).
+OBS_GLINTS = [(900, 1450), (1700, 1450), (2300, 1410), (3250, 1370), (4820, 1150)]
+
+
+def observatory_glints():
+    """Glints of light along the way (sought: the Blue lent seeks the nearest): taken as he
+    passes, it seeks the next. None in the trials, where it would tell the answer: there it
+    seeks the heart, far off."""
+    return [entity(f"glint_{index}", x, y, {
+                "tag.Tag": {"tag": "sought"},
+                "sprite2d.Sprite": {"atlas": "glow", "width": 40, "height": 40,
+                                    "layer": LAYERS["hero"] - 3, "unlit": True,
+                                    "additive": True, "red": BLUE[0], "green": BLUE[1],
+                                    "blue": BLUE[2]},
+                "light2d.Light": {"radius": 50, "red": BLUE[0], "green": BLUE[1],
+                                  "blue": BLUE[2], "intensity": 0.4, "flicker": 0.3,
+                                  "flicker_speed": 2},
+                # (Nothing to count: taken, it is only gone.)
+                "pickup.Pickup": {"kind": "shard", "value": 0, "radius": 40}})
+            for index, (x, y) in enumerate(OBS_GLINTS)]
 
 
 def observatory_heart():
@@ -9423,7 +9839,7 @@ def observatory_heart():
             raw_watch("heart_reached_watch", "heart", "collision2d.Contacts.count", taken,
                       low=1, once=True),
             # He stops; the fragment glides into his hand, then onto his chest.
-            on("taken_stops", taken, "hero", "action_control.Controlled.horizontal", 0),
+            *heart_stops("taken_stops", taken, "heart"),
             on("taken_no_jump", taken, "hero", "jump.Jumper.action", ACTIONS.index("locked")),
             track("fragment_comes", "fragment_blue", "follow2d.Follow.stiffness",
                   [(0, 0), (60, 0.02), (150, 0.2), (160, 1)], start=taken),
@@ -9445,9 +9861,11 @@ def observatory_heart():
             on("echo_calls_no_more", "blue_owned", "blue", "reserve.Reserve.gained", -1e6),
             # The flash, the name of the power, the camera far back.
             track("taken_flash", "flash", "sprite2d.Sprite.alpha",
-                  [(160, 0), (175, 230), (260, 0)], start=taken),
+                  [(160, 0), (168, 150), (215, 0)], start=taken),
             track("taken_zoom", "camera", "camera2d.Camera.zoom",
-                  [(160, ZOOM), (520, ZOOM * 0.4)], start=taken),
+                  [(0, ZOOM), (130, ZOOM * 1.3), (165, ZOOM * 1.3), (520, ZOOM * 0.4)],
+                  start=taken),
+            *fragment_burst("blue", taken, 160),
             track("taken_title", "blue_name", "text2d.Text.alpha",
                   [(200, 0), (260, 255), (560, 255), (640, 0)], start=taken),
             track("taken_line", "blue_line", "text2d.Text.alpha",
@@ -9468,6 +9886,207 @@ def observatory_heart():
                 "text2d.Text": {"string": "blue.line", "font": "font", "size": 30,
                                 "pivot_x": 0.5, "pivot_y": 0.5, "screen": True, "alpha": 0}}),
             ]
+
+
+def room_hint(name, string, zone):
+    """A line that tells, the first time he comes into the zone (x, y, width, height from its
+    top left corner), what a room asks: it names the gesture, never the answer."""
+    x, y, width, height = zone
+    shows = f"{name}_shows"
+    return [
+        entity(f"{name}_zone", x + width / 2, y + height / 2, {
+            "tag.Tag": {"tag": f"{name}_zone"},
+            "collision2d.Collider": {"width": width, "height": height, "layer": ["structure"],
+                                     "mask": ["hero"]},
+            "collision2d.Contacts": {}}),
+        raw_watch(f"{name}_watch", f"{name}_zone", "collision2d.Contacts.count", shows, low=1,
+                  once=True),
+        entity(name, SCREEN_W / 2, 272, {
+            "tag.Tag": {"tag": name},
+            "text2d.Text": {"string": string, "font": "font", "size": 28, "pivot_x": 0.5,
+                            "pivot_y": 0.5, "screen": True, "alpha": 0, "red": 170,
+                            "green": 205, "blue": 255}}),
+        track(f"{name}_track", name, "text2d.Text.alpha",
+              [(0, 0), (40, 255), (480, 255), (560, 0)], start=shows)]
+
+
+def zone_watch(name, action, middle, size, once=False):
+    """A zone that raises action each time he comes into it."""
+    return [entity(name, middle[0], middle[1], {
+                "tag.Tag": {"tag": name},
+                "collision2d.Collider": {"width": size[0], "height": size[1],
+                                         "layer": ["structure"], "mask": ["hero"]},
+                "collision2d.Contacts": {}}),
+            raw_watch(f"{name}_watch", name, "collision2d.Contacts.count", action, low=1,
+                      once=once)]
+
+
+# The stars engraved under the vault of the map of the sky: an arrow down to the shaft that goes
+# on; and others, scattered, that point nowhere. (x, y.)
+OBS_SKY_X = OBS_SHAFT_RIGHT + OBS_SHAFT_W / 2
+OBS_SKY_ARROW = [(OBS_SKY_X, 560), (OBS_SKY_X, 680), (OBS_SKY_X, 830), (OBS_SKY_X - 85, 735),
+                 (OBS_SKY_X + 85, 735)]
+OBS_SKY_LINES = [(0, 1), (1, 2), (2, 3), (2, 4)]
+OBS_SKY_SCATTERED = [(5020, 610), (5180, 700), (5330, 560), (5470, 760), (5640, 620),
+                     (5760, 700), (5910, 580), (6020, 760), (6390, 600), (6480, 720),
+                     (6600, 580), (5560, 540)]
+
+
+def observatory_sky_map():
+    """The map of the sky (fiche Bleu: Noir + Bleu, vue panoramique): stars engraved under the
+    vault of a high hall, too close to be read; seen from afar (the panorama) they light, and
+    an arrow among them shows which of the five shafts in the floor goes on. The others end in
+    a fall that puts him back at the door of the hall."""
+    low, high = round(ZOOM * PANORAMA + 0.05, 3), round(ZOOM * 0.85, 3)
+    made = room_hint("sky_hint", "observatory.sky", (4900, 500, 260, 700))
+    # Its vault: dark crystal, not the stars of space (the stars on it are engraved).
+    made.append(entity("sky_vault", 5800, 850, {"sprite2d.Sprite": {
+        "atlas": "soft_rect", "width": 2400, "height": 1000, "layer": LAYERS["ground"] - 3,
+        "red": 12, "green": 18, "blue": 38}}))
+
+    def star(name, x, y, size, alpha):
+        return [entity(name, x, y, {
+                    "tag.Tag": {"tag": name},
+                    "sprite2d.Sprite": {"atlas": "glow", "width": size, "height": size,
+                                        "layer": LAYERS["ground"] - 1, "unlit": True,
+                                        "additive": True, "alpha": 0, "red": 170,
+                                        "green": 210, "blue": 255}}),
+                bind(f"{name}_read", "camera", "camera2d.Camera.zoom", "sprite2d.Sprite.alpha",
+                     low, high, alpha, 0, 1, onto=name)]
+    for index, (x, y) in enumerate(OBS_SKY_ARROW):
+        made += star(f"sky_star_{index}", x, y, 170, 255)
+    for index, (x, y) in enumerate(OBS_SKY_SCATTERED):
+        made += star(f"sky_dust_{index}", x, y, 90 + 20 * (index % 3), 190)
+    for index, (a, b) in enumerate(OBS_SKY_LINES):
+        (ax, ay), (bx, by) = OBS_SKY_ARROW[a], OBS_SKY_ARROW[b]
+        name = f"sky_line_{index}"
+        made += [entity(name, (ax + bx) / 2, (ay + by) / 2, {
+                     "tag.Tag": {"tag": name},
+                     "sprite2d.Sprite": {"atlas": "plain", "width": math.hypot(bx - ax, by - ay),
+                                         "height": 8, "layer": LAYERS["ground"] - 1,
+                                         "unlit": True, "additive": True, "alpha": 0,
+                                         "red": 140, "green": 190, "blue": 255},
+                     "transform2d.Rotation": {"angle": math.degrees(math.atan2(by - ay,
+                                                                               bx - ax))}}),
+                 bind(f"{name}_read", "camera", "camera2d.Camera.zoom", "sprite2d.Sprite.alpha",
+                      low, high, 210, 0, 1, onto=name)]
+    return made
+
+
+GUARD_REACH = 260  # the invisible guardians push him back within this far
+
+
+def observatory_guardians():
+    """The low way (fiche Blanc: Blanc + Bleu, zone d'analyse): guardians stand in it, unseen;
+    they push him back, he cannot tell from where. The zone of analysis scans them: seen, they
+    stay seen, and only then can the black hole swallow them (unseen, nothing takes them)."""
+    made = room_hint("guard_hint", "observatory.guards", (6050, OBS_LOW - 200, 400, 200))
+    for index, x in enumerate(OBS_GUARDS):
+        tag, seen = f"guard_{index}", f"guard_{index}_seen"
+        made += [
+            entity(tag, x, OBS_LOW - SENTINEL_HEIGHT, {
+                "tag.Tag": {"tag": tag},
+                "sprite2d.Sprite": {"atlas": "sentinel", "width": SENTINEL_SIZE[0],
+                                    "height": SENTINEL_SIZE[1], "layer": LAYERS["hero"] - 1,
+                                    "alpha": 0},
+                "light2d.Light": {"radius": 0, "red": WATCHER_LIGHT[0],
+                                  "green": WATCHER_LIGHT[1], "blue": WATCHER_LIGHT[2],
+                                  "intensity": 0.45, "flicker": 0.2, "flicker_speed": 2.5},
+                "attractor2d.Attractor": {"start_radius": GUARD_REACH,
+                                          "max_radius": GUARD_REACH, "pull": -SENTINEL_PUSH,
+                                          "pulls": ["hero"], "inner": 0},
+                "particles2d.Emitter": {
+                    "rate": 0, "lifetime": 1.6, "speed": GUARD_REACH / 1.8, "spread": 360,
+                    "size": 14, "end_size": 4, "red": WATCHER_LIGHT[0],
+                    "green": WATCHER_LIGHT[1], "blue": WATCHER_LIGHT[2], "alpha": 115,
+                    "fade": True, "additive": True, "unlit": True,
+                    "layer": LAYERS["hero"] - 2, "max": 40},
+                "collision2d.Collider": {"width": 50, "height": 80, "layer": ["sentinel"],
+                                         "mask": ["scan"]},
+                "collision2d.Contacts": {},
+                # (Unseen, too heavy for any well.)
+                "attractor2d.Absorbable": {"mass": 1e6}}),
+            raw_watch(f"{tag}_watch", tag, "collision2d.Contacts.count", seen, low=1, once=True),
+            track(f"{tag}_shows", tag, "sprite2d.Sprite.alpha", [(0, 0), (30, 255)],
+                  start=seen),
+            on(f"{tag}_glows", seen, tag, "light2d.Light.radius", 220),
+            on(f"{tag}_rings", seen, tag, "particles2d.Emitter.rate", 9),
+            on(f"{tag}_can_go", seen, tag, "attractor2d.Absorbable.mass", 6)]
+    return made
+
+
+def observatory_echoes():
+    """The hall of the echoes: four crystals hang in vaults over it; as he comes in they sing,
+    one after the other, each its note. He makes them sing back in the same order, jumping into
+    their vaults; a wrong one and they sing it all again. Sung back, the crystal that shuts the
+    hall fades: the last shard is behind it."""
+    made = room_hint("echo_hint", "observatory.echoes", (8150, OBS_LOW - 180, 300, 180))
+    made += zone_watch("echo_listen", "echoes_sing", (8200, OBS_LOW - 90), (100, 180))
+    made += [
+        entity("echoes", 0, 0, {"tag.Tag": {"tag": "echoes"}, "rules.Sequence": {
+            "done": "echoes_open", "wrong": "echoes_wrong", "once": True}}),
+        # A wrong one: a low note, then the song again.
+        entity("echoes_wrong_note", 8775, OBS_LOW - 90, {"sound.Sound": {
+            "sound": "barrier_spawn", "action": "echoes_wrong", "volume": 0.8, "pitch": 0.5}}),
+        {"name": "echoes_again", "components": {"rules.Press": {
+            "start": "echoes_wrong", "action": "echoes_sing", "delay": 60, "ticks": 1}}},
+        # The crystal that shuts the hall.
+        entity("echo_door", OBS_ECHO_DOOR, OBS_LOW - 90, {
+            "tag.Tag": {"tag": "echo_door"},
+            "sprite2d.Sprite": {"atlas": "crystal", "width": 150, "height": 210,
+                                "layer": LAYERS["hero"] + 2, "unlit": True, "alpha": 255,
+                                "red": 70, "green": 115, "blue": 210},
+            "light2d.Light": {"radius": 140, "red": BLUE[0], "green": BLUE[1],
+                              "blue": BLUE[2], "intensity": 0.4},
+            "collision2d.Collider": {"width": 40, "height": 180, "layer": ["ground"],
+                                     "mask": [], "solid": True}}),
+        on("echo_door_opens", "echoes_open", "echo_door", "collision2d.Collider.solid", 0),
+        track("echo_door_fades", "echo_door", "sprite2d.Sprite.alpha", [(0, 255), (90, 0)],
+              start="echoes_open"),
+        track("echo_door_dims", "echo_door", "light2d.Light.radius", [(0, 140), (90, 0)],
+              start="echoes_open")]
+    for index, x in enumerate(OBS_ECHOES):
+        tag, glow = f"echo_{index}", f"echo_glow_{index}"
+        middle = x + 70
+        made += [
+            # Hung in its vault, pointing down.
+            entity(tag, middle, OBS_LOW - 270, {
+                "tag.Tag": {"tag": tag},
+                "sprite2d.Sprite": {"atlas": "crystal", "width": 90, "height": 120,
+                                    "layer": LAYERS["ground"] - 2, "unlit": True, "alpha": 130,
+                                    "red": 120, "green": 170, "blue": 255},
+                "transform2d.Rotation": {"angle": 180},
+                "light2d.Light": {"radius": 60, "red": BLUE[0], "green": BLUE[1],
+                                  "blue": BLUE[2], "intensity": 0.5},
+                "sound.Sound": {"sound": "barrier_spawn", "action": glow, "volume": 0.9,
+                                "pitch": OBS_ECHO_PITCH[index]}}),
+            # Struck (he jumps into its vault): a step; it sings.
+            *zone_watch(f"echo_touch_{index}", tag, (middle, OBS_LOW - 205), (120, 70)),
+            {"name": f"{tag}_sings", "components": {"rules.Press": {
+                "start": tag, "action": glow, "ticks": 1}}},
+            {"name": f"{tag}_step", "components": {"rules.Step": {
+                "sequence": "echoes", "order": OBS_ECHO_SONG.index(index), "action": tag}}},
+            track(f"{tag}_flash", tag, "sprite2d.Sprite.alpha", [(0, 255), (50, 130)],
+                  start=glow),
+            track(f"{tag}_flash_light", tag, "light2d.Light.radius", [(0, 320), (50, 60)],
+                  start=glow),
+            # Sung back: all at once, a chord.
+            {"name": f"{tag}_chord", "components": {"rules.Press": {
+                "start": "echoes_open", "action": glow, "ticks": 1}}}]
+    # The song, as he comes in and after a wrong one.
+    for order, index in enumerate(OBS_ECHO_SONG):
+        made.append({"name": f"echo_song_{order}", "components": {"rules.Press": {
+            "start": "echoes_sing", "action": f"echo_glow_{index}", "delay": 30 + 55 * order,
+            "ticks": 1}}})
+    return made
+
+
+OBS_ACTIONS = (["echoes_sing", "echoes_wrong", "echoes_open", "sky_hint_shows",
+                "guard_hint_shows", "echo_hint_shows"] +
+               [f"echo_{index}" for index in range(len(OBS_ECHOES))] +
+               [f"echo_glow_{index}" for index in range(len(OBS_ECHOES))] +
+               [f"guard_{index}_seen" for index in range(len(OBS_GUARDS))] +
+               [f"falls_back_{index}" for index in range(2, 6)])
 
 
 def observatory_falls():
@@ -9512,8 +10131,6 @@ def observatory(entry=OBS_ENTRY, found=0, intro=True):
             components["loadout.Slot"]["item"] = "blue"  # the Blue lent (GDD §10)
         if item["name"] == "hand_right":
             components["loadout.Slot"]["item"] = "black"
-        # The structure cannot be dug (fiche Noir: never the structures of the fragments).
-        components.pop("terrain2d.Digger", None)
     stays = [at_start(f"obs_{index}", "hero", field, value) for index, (field, value) in
              enumerate([("transform2d.Position.x", entry[0]),
                         ("transform2d.Position.y", entry[1]),
@@ -9545,10 +10162,13 @@ def observatory(entry=OBS_ENTRY, found=0, intro=True):
              for kind in ("matter", "carbon")]
     film = structure_intro("observatory", "blue", (OBS_W, OBS_H), entry, 1500, intro)
     return (sky_entity() + [hero, camera_made] + observatory_ground() + hero_clips() +
-            hero_trail() + kit + blue_power(lent=True) + inventory() + jump_hole() + life +
+            hero_trail() + kit + blue_power(lent=True) + panorama(ZOOM, cost=0) +
+            analysis(cost=0) + inventory() + jump_hole() + life +
             fragments_holder() + pause_menu() + stays + phantom_platforms() +
             observatory_veils() + observatory_light() +
             observatory_shards(found) + observatory_heart() + observatory_falls() + film +
+            observatory_sky_map() + observatory_guardians() + observatory_echoes() +
+            observatory_glints() +
             [entity("obs_glow", 760, 1300, {"light2d.Light": {
                 "radius": 600, "red": 60, "green": 90, "blue": 170, "intensity": 0.35}})])
 
@@ -9596,52 +10216,552 @@ def observatory_door():
 # seed of a bridge in the middle of each: the Green lent makes it grow from side to side, and he
 # crosses; at its heart, the fragment.
 GREEN = POWER_COLOURS["green"]
-WS_W, WS_H = 4200, 2100
+# Its halls (Martin, 17 December 2026: plants, not bars; the fusions of the Green shown and
+# needed, and the Blue of before): a branch to grow over a chasm, a vine up a wall, briars to
+# wither (Noir + Vert), a root of sap that withdraws as soon as it is let go (Blanc + Vert: the
+# source keeps it), roots in the dark (the Blue finds the seed that splits their wall), and the
+# world-tree that lifts him to the fragment.
+WS_W, WS_H = 6920, 2200
 WS_ENTRY = (420, 300)
 WS_FLOOR = 1200
+WS_HIGH = 700  # the floor of the corridor of the briars and of the upper way of the roots
+WS_LOW = 1300  # the floor of the lower way of the roots and of the heart
 WS_ROOMS = [  # (x, y, width, height) from their top left corner
     (300, 0, 240, 900),       # the shaft he falls down
-    (200, 850, 3600, 350),    # the long hall (floor WS_FLOOR)
-    (1300, 1150, 600, 950),   # the first chasm
-    (2300, 1150, 520, 950),   # the second chasm
-    (2900, 600, 900, 300),    # the heart, high
+    (200, 850, 1100, 350),    # the first hall (floor WS_FLOOR)
+    (1300, 850, 600, 1300),   # the first chasm: a branch to grow over it
+    (1900, 850, 400, 350),    # the second hall
+    (2300, 450, 620, 750),    # the slope of the vine
+    (2920, 450, 1100, 250),   # the corridor of the briars (floor WS_HIGH)
+    (3080, 300, 180, 160),    # ... a niche in its vault: the root of sap
+    (4020, 450, 420, 1500),   # the second chasm: the branch of the root
+    (4440, 450, 1300, 250),   # the upper way of the roots (floor WS_HIGH), the seed at its end
+    (4620, 690, 100, 430),    # ... a shaft down (jumped over, or dropped into)
+    (4440, 1100, 1300, 200),  # the lower way (floor WS_LOW), shut by a wall at its end
+    (5740, 1100, 300, 200),   # ... past the wall
+    (6040, 200, 760, 1100),   # the heart: the world-tree
 ]
-WS_BRIDGES = [1600, 2560]  # the middle of each chasm
-WS_BRIDGE_W = 640  # the width a bridge grows to
-WS_FALLS = [(1600, 2000, 600, 160, (1240, WS_FLOOR - HERO_H / 2 - 2)),
-            (2560, 2000, 520, 160, (2240, WS_FLOOR - HERO_H / 2 - 2))]
-WS_HEART = (3400, 1040)
+# (No way back up the shaft: the lower way opens on the second chasm, and a fall there brings
+# him back before its branch.)
+WS_BRANCH = (1300, WS_FLOOR)  # the foot of the first branch (on the wall of the chasm)
+WS_BRANCH_LONG = 630
+WS_VINE = (2340, WS_FLOOR)  # the foot of the vine, that climbs the slope to the right
+# Its broad leaves (world x of their middle, top): steps up to the corridor of the briars, each
+# a charged jump above the last and clear of it (nothing over his head).
+WS_VINE_STEPS = [(2400 + 100 * step, WS_FLOOR - 70 * (step + 1)) for step in range(6)]
+VINE_PX = (640, 600)  # its picture: its left edge 40 left of its foot, its bottom on the floor
+WS_VINE_PX = [(x - WS_VINE[0] + 40, top - (WS_FLOOR - VINE_PX[1])) for x, top in WS_VINE_STEPS]
+VINE_BORN = [0.12 + 0.13 * step for step in range(6)]  # (shares of its growth) each leaf opens
+WS_BRIAR = 3570  # the briars across the corridor (x)
+WS_ROOT = (3170, 300)  # the root of sap: it hangs from here
+WS_BRIDGE = (4020, WS_HIGH)  # the foot of the branch the root feeds
+WS_BRIDGE_LONG = 440
+WS_SEED = (5450, WS_HIGH)  # the seed whose root splits the wall under it
+WS_HUSKS = [4950, 5200, 5700]  # dry seeds like it along the dark way: the Blue tells them apart
+WS_WALL = 5450  # the wall it splits (x), in the lower way
+WS_TREE = (6420, WS_LOW)  # the foot of the world-tree
+PLANT_GROW = 12  # what the Green lent adds to a growth a second
+PLANT_SOURCE = 9  # ... the source
+PLANT_WITHER = 10  # what the anti-biomass takes a second
+PLANT_DRAIN = 6  # what the root of sap loses a second, left to itself
+WS_FALLS = [(1600, 2080, 600, 120, (1240, WS_FLOOR - HERO_H / 2 - 2)),
+            (4230, 1880, 420, 120, (3960, WS_HIGH - HERO_H / 2 - 2))]
+WS_HEART = (6420, 330)
 WORLD_SEED_AT = (-2600, 2000)  # in space, from where he comes in
 GREEN_CALL = 100  # the biomass gathered that opens it
 
 
+# --- What grows in the World-Seed (Martin, 17 December 2026: "on veut de la biomasse, des
+# branches, des vignes, quelque chose de végétal"): each plant a sheet of PLANT_FRAMES pictures,
+# from nothing (or a bud) to grown; its growth (rules.Number) chooses the picture
+# (sprite2d.FrameBind) and its solid parts follow it (bind).
+PLANT_FRAMES = 12
+PLANT_TOP = PLANT_FRAMES - 1  # the growth of a plant fully grown
+PLANT_WOOD = {"wood": (66, 48, 34), "light": (128, 98, 66), "dark": (28, 20, 14)}
+BRIAR_WOOD = {"wood": (54, 62, 34), "light": (98, 112, 58), "dark": (22, 26, 12)}
+ROOT_WOOD = {"wood": (92, 72, 50), "light": (160, 128, 86), "dark": (40, 30, 20)}
+PLANT_LEAF = {"leaf": (62, 150, 70), "light": (110, 200, 100), "vein": (36, 96, 44)}
+
+
+def stroke(points, w0, w1, born, takes, look=None, thorns=False):
+    """A stem, a branch, a root: a line through points, w0 wide at its start and w1 at its end,
+    that grows along itself from born to born + takes (shares of the whole growth)."""
+    return {"points": points, "w0": w0, "w1": w1, "born": born, "takes": takes,
+            "look": look or PLANT_WOOD, "thorns": thorns}
+
+
+def leaf(x, y, angle, length, width, born, flat=False):
+    """A leaf from (x, y), pointing angle degrees (0: right, 90: down), length long; it opens
+    from born on. flat: a broad leaf held level, its top flat (a step)."""
+    return {"x": x, "y": y, "angle": angle, "length": length, "width": width, "born": born,
+            "flat": flat}
+
+
+def bent(start, end, wiggle=0.0, waves=1.0, steps=40, phase=0.0):
+    """Points from start to end, waving across by wiggle."""
+    (ax, ay), (bx, by) = start, end
+    dx, dy = bx - ax, by - ay
+    long = math.hypot(dx, dy) or 1.0
+    nx, ny = -dy / long, dx / long
+    return [(ax + dx * u + nx * wiggle * math.sin(u * waves * 2 * math.pi + phase),
+             ay + dy * u + ny * wiggle * math.sin(u * waves * 2 * math.pi + phase))
+            for u in np.linspace(0, 1, steps)]
+
+
+def along(points, share):
+    """The point share of the way along points, and the direction there (radians)."""
+    lengths = [math.dist(a, b) for a, b in zip(points, points[1:])]
+    goal, walked = share * sum(lengths), 0.0
+    for (a, b), length in zip(zip(points, points[1:]), lengths):
+        if walked + length >= goal or length == lengths[-1] and b == points[-1]:
+            u = (goal - walked) / length if length else 0.0
+            return ((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u),
+                    math.atan2(b[1] - a[1], b[0] - a[0]))
+        walked += length
+    return points[-1], 0.0
+
+
+def draw_stroke(draw, item, grown, scale):
+    """Draws the part of a stroke grown so far (grown: its share, 0 to 1), its tip tapered."""
+    if grown <= 0:
+        return
+    look, points = item["look"], item["points"]
+    count = max(2, int(len(points) * grown))
+    shown = points[:count]
+    tip, _ = along(points, grown)
+    shown = shown + [tip]
+    for layer, colour, shrink_by, dx in (("dark", look["dark"], 1.0, 0.0),
+                                         ("wood", look["wood"], 0.78, 0.0),
+                                         ("light", look["light"], 0.32, -0.22)):
+        for index, (a, b) in enumerate(zip(shown, shown[1:])):
+            u = index / max(1, len(points) - 1)
+            taper = min(1.0, max(0.3, (grown - u) * 7 + 0.3))
+            width = (item["w0"] + (item["w1"] - item["w0"]) * u) * taper * shrink_by * scale
+            off = dx * width
+            a2 = (a[0] * scale + off, a[1] * scale + off)
+            b2 = (b[0] * scale + off, b[1] * scale + off)
+            draw.line([a2, b2], fill=colour + (255,), width=max(1, int(width)))
+            r = width / 2
+            draw.ellipse([b2[0] - r, b2[1] - r, b2[0] + r, b2[1] + r], fill=colour + (255,))
+    if item["thorns"]:
+        for index in range(2, count, 3):
+            (x, y), angle = along(points, index / (len(points) - 1))
+            side = 1 if index % 2 else -1
+            u = index / max(1, len(points) - 1)
+            width = (item["w0"] + (item["w1"] - item["w0"]) * u) * scale
+            nx, ny = -math.sin(angle) * side, math.cos(angle) * side
+            base = (x * scale + nx * width * 0.4, y * scale + ny * width * 0.4)
+            tip_at = (base[0] + nx * 9 * scale + math.cos(angle) * 4 * scale,
+                      base[1] + ny * 9 * scale + math.sin(angle) * 4 * scale)
+            draw.polygon([(base[0] - math.cos(angle) * 3 * scale,
+                           base[1] - math.sin(angle) * 3 * scale),
+                          (base[0] + math.cos(angle) * 3 * scale,
+                           base[1] + math.sin(angle) * 3 * scale), tip_at],
+                         fill=(150, 60, 50, 255))
+
+
+def draw_leaf(draw, item, opened, scale):
+    """Draws a leaf opened by its share (0 to 1)."""
+    if opened <= 0:
+        return
+    length, width = item["length"] * opened * scale, item["width"] * opened * scale
+    x, y = item["x"] * scale, item["y"] * scale
+    if item["flat"]:  # level, its top flat: a step
+        top = y
+        outline = [(x - length / 2, top), (x + length / 2, top)]
+        for u in np.linspace(1, 0, 16):
+            outline.append((x - length / 2 + length * u,
+                            top + width * math.sin(math.pi * u) ** 0.7))
+        draw.polygon(outline, fill=PLANT_LEAF["leaf"] + (255,))
+        draw.polygon(outline[:2] + [(x + length * 0.4, top + width * 0.35),
+                                    (x - length * 0.4, top + width * 0.35)],
+                     fill=PLANT_LEAF["light"] + (255,))
+        draw.line([(x - length * 0.45, top + width * 0.4), (x + length * 0.45, top + width * 0.4)],
+                  fill=PLANT_LEAF["vein"] + (255,), width=max(1, int(2 * scale)))
+        return
+    angle = math.radians(item["angle"])
+    ux, uy = math.cos(angle), math.sin(angle)
+    nx, ny = -uy, ux
+    left, right = [], []
+    for u in np.linspace(0, 1, 14):
+        half = width / 2 * math.sin(math.pi * u) ** 0.8
+        cx, cy = x + ux * length * u, y + uy * length * u
+        left.append((cx + nx * half, cy + ny * half))
+        right.append((cx - nx * half, cy - ny * half))
+    draw.polygon(left + right[::-1], fill=PLANT_LEAF["leaf"] + (255,))
+    draw.polygon(left + [(x + ux * length, y + uy * length)][:0] + [
+        (x + ux * length * u, y + uy * length * u) for u in np.linspace(1, 0, 14)],
+        fill=PLANT_LEAF["light"] + (255,))
+    draw.line([(x, y), (x + ux * length, y + uy * length)], fill=PLANT_LEAF["vein"] + (255,),
+              width=max(1, int(1.5 * scale)))
+
+
+def plant_frames(size, strokes, leaves, buds=(), glow=(120, 230, 130)):
+    """The PLANT_FRAMES pictures of a plant growing (size in world units: a pixel a unit): its
+    strokes grow, its leaves open; buds (x, y, size) are there from the first; a faint glow of
+    life around it all."""
+    w, h = size
+    scale = SUPER
+    frames = []
+    for frame in range(PLANT_FRAMES):
+        t = frame / PLANT_TOP
+        picture = Image.new("RGBA", (w * scale, h * scale), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(picture)
+        for item in strokes:
+            draw_stroke(draw, item, min(1.0, max(0.0, (t - item["born"]) / item["takes"])),
+                        scale)
+        for item in leaves:
+            draw_leaf(draw, item, min(1.0, max(0.0, (t - item["born"]) / 0.12)), scale)
+        for x, y, side in buds:
+            r = side / 2 * scale
+            draw.ellipse([x * scale - r, y * scale - r * 1.3, x * scale + r, y * scale + r * 0.7],
+                         fill=PLANT_LEAF["light"] + (255,))
+        alpha = np.asarray(picture, dtype=np.float64)[..., 3] / 255.0
+        rgb = np.asarray(picture, dtype=np.float64)[..., :3]
+        halo = blur(alpha, 6 * scale) * 0.45
+        out_alpha = alpha + halo * (1 - alpha)
+        out_rgb = (rgb * alpha[..., None] + np.array(glow) * (halo * (1 - alpha))[..., None]) / \
+            np.maximum(out_alpha[..., None], 1e-4)
+        frames.append(shrink(out_rgb, out_alpha, w, h))
+    return frames
+
+
+BRANCH_PX = (660, 220)  # the branch that bridges a chasm: its foot at (0, BRANCH_Y)
+BRANCH_Y = 80
+BRANCH_GROWS = 0.85  # the share of the growth its length takes
+
+
+def branch_frames(length=630, seed=11):
+    """A branch that grows level from a wall across a chasm: thick at its foot, twigs up and
+    down along it, leaves; its top is where he walks."""
+    rng = np.random.default_rng(seed)
+    main = [(x, BRANCH_Y + 5 * math.sin(x / 110) + x * 0.012) for x in np.linspace(0, length, 60)]
+    strokes = [stroke(main, 34, 12, 0, BRANCH_GROWS)]
+    leaves = []
+    for index, share in enumerate((0.16, 0.3, 0.45, 0.6, 0.74, 0.88)):
+        (x, y), _ = along(main, share)
+        up = index % 2 == 0
+        angle = math.radians(-55 if up else 40) + rng.uniform(-0.2, 0.2)
+        reach = rng.uniform(60, 100)
+        end = (x + math.cos(angle) * reach, y + math.sin(angle) * reach)
+        born = BRANCH_GROWS * share
+        strokes.append(stroke(bent((x, y), end, 6, 1, 12), 11, 3, born, 0.18))
+        for k in range(3):
+            at_share = 0.5 + 0.25 * k
+            (lx, ly), a = along(bent((x, y), end, 6, 1, 12), at_share)
+            leaves.append(leaf(lx, ly, math.degrees(a) + (k - 1) * 40, rng.uniform(26, 38),
+                               rng.uniform(12, 16), born + 0.12 + 0.03 * k))
+        leaves.append(leaf(x, y + 14, 100 + rng.uniform(-20, 20), rng.uniform(24, 34), 12,
+                           born + 0.1))
+    return plant_frames(BRANCH_PX, strokes, leaves, buds=[(6, BRANCH_Y - 4, 26)])
+
+
+def vine_frames(steps, seed=12):
+    """A vine that climbs a slope from its foot (40 from the left of its picture, on its bottom):
+    a waving stem that reaches each broad level leaf (steps: x of its middle, top, in the
+    picture) as it grows (VINE_BORN), small leaves along it."""
+    rng = np.random.default_rng(seed)
+    w, h = VINE_PX
+    knots = [(40, h - 4)] + [(x - 34, top + 16) for x, top in steps] + \
+        [(steps[-1][0] + 40, steps[-1][1] - 30)]
+    strokes, leaves = [], []
+    for index, (start, end) in enumerate(zip(knots, knots[1:])):
+        born = 0 if index == 0 else VINE_BORN[index - 1]
+        takes = (VINE_BORN[index] if index < len(VINE_BORN) else 0.95) - born
+        strokes.append(stroke(bent(start, end, 10, 0.5, 14, index), 16 - index, 14 - index,
+                              born, max(0.05, takes)))
+        for k in range(2):
+            (lx, ly), angle = along(bent(start, end, 10, 0.5, 14, index), 0.35 + 0.35 * k)
+            side = 1 if k else -1
+            leaves.append(leaf(lx, ly, math.degrees(angle) + side * rng.uniform(50, 80),
+                               rng.uniform(22, 32), 12, born + takes * (0.4 + 0.3 * k)))
+    for (x, top), born in zip(steps, VINE_BORN):
+        leaves.append(leaf(x, top, 0, 86, 22, born - 0.02, flat=True))
+    return plant_frames(VINE_PX, strokes, leaves, buds=[(40, h - 10, 22)])
+
+
+BRIAR_PX = (240, 280)
+
+
+def briar_frames(seed=13):
+    """Briars: thorny stems that tangle, from the ground up and across (grown, they bar the
+    way; withered, nothing is left of them but their foot)."""
+    rng = np.random.default_rng(seed)
+    w, h = BRIAR_PX
+    strokes = []
+    for index in range(11):
+        foot = (rng.uniform(30, w - 30), h - 4)
+        end = (rng.uniform(10, w - 10), rng.uniform(16, h * 0.55))
+        strokes.append(stroke(bent(foot, end, rng.uniform(20, 45), rng.uniform(0.6, 1.4), 30,
+                                    rng.uniform(0, 6)), rng.uniform(8, 11), 3,
+                              rng.uniform(0, 0.3), 0.6, BRIAR_WOOD, thorns=True))
+    leaves = [leaf(rng.uniform(30, w - 30), rng.uniform(40, h - 40), rng.uniform(0, 360),
+                   rng.uniform(16, 24), 9, rng.uniform(0.5, 0.85)) for _ in range(10)]
+    return plant_frames(BRIAR_PX, strokes, leaves, glow=(140, 170, 90))
+
+
+ROOT_PX = (220, 320)  # the root of sap that hangs from a vault
+
+
+def sap_root_frames(seed=14):
+    """A root that hangs from a vault and swells with sap: roots that reach down, pods of sap
+    that glow along them."""
+    rng = np.random.default_rng(seed)
+    w, h = ROOT_PX
+    main = bent((w / 2, 0), (w / 2 + 10, h - 30), 14, 1.5, 40)
+    strokes = [stroke(main, 26, 6, 0, 0.7, ROOT_WOOD)]
+    leaves = []
+    for index, share in enumerate((0.2, 0.35, 0.5, 0.65, 0.8)):
+        (x, y), _ = along(main, share)
+        side = 1 if index % 2 else -1
+        end = (x + side * rng.uniform(50, 90), y + rng.uniform(40, 80))
+        strokes.append(stroke(bent((x, y), end, 8, 1, 14), 11, 3, 0.7 * share, 0.25,
+                              ROOT_WOOD))
+    return plant_frames(ROOT_PX, strokes, leaves, buds=[(w / 2, 8, 30)], glow=(200, 230, 120))
+
+
+SPLIT_PX = (220, 660)  # the root that splits a wall: from its seed at the top, down
+
+
+def split_root_frames(seed=15):
+    """A root that grows down from a seed through the rock and splits it: thick, knotted,
+    rootlets spreading out of it."""
+    rng = np.random.default_rng(seed)
+    w, h = SPLIT_PX
+    main = bent((w / 2, 10), (w / 2 + 20, h - 10), 18, 2, 60)
+    strokes = [stroke(main, 34, 14, 0, 0.9, ROOT_WOOD)]
+    for index, share in enumerate(np.linspace(0.12, 0.92, 9)):
+        (x, y), _ = along(main, share)
+        side = 1 if index % 2 else -1
+        end = (x + side * rng.uniform(50, 100), y + rng.uniform(20, 70))
+        strokes.append(stroke(bent((x, y), end, 6, 1, 12), 10, 2, 0.9 * share, 0.15,
+                              ROOT_WOOD))
+    return plant_frames(SPLIT_PX, strokes, [], buds=[(w / 2, 14, 34)], glow=(200, 230, 120))
+
+
+TREE_PX = (560, 980)  # the world-tree of the heart: its foot at the bottom middle
+TREE_LOW, TREE_HIGH = 40, 900  # how tall it is, a sapling, then grown
+TREE_GROWS = 0.9
+
+
+def tree_height(t):
+    return TREE_LOW + (TREE_HIGH - TREE_LOW) * min(1.0, t / TREE_GROWS)
+
+
+def tree_frames(seed=16):
+    """The world-tree: a trunk that rises, branches spreading from it, leaves; at its top, a
+    broad crown of leaves (the hero stands on it and is lifted up)."""
+    rng = np.random.default_rng(seed)
+    w, h = TREE_PX
+    foot = (w / 2, h - 6)
+    trunk = bent(foot, (w / 2, h - 6 - TREE_HIGH), 16, 1.2, 80)
+    strokes = [stroke(trunk, 64, 22, 0, TREE_GROWS)]
+    leaves = []
+    for index, share in enumerate(np.linspace(0.18, 0.86, 9)):
+        (x, y), _ = along(trunk, share)
+        side = 1 if index % 2 else -1
+        end = (x + side * rng.uniform(120, 220), y - rng.uniform(40, 120))
+        born = TREE_GROWS * share
+        branch = bent((x, y), end, 12, 1, 20)
+        strokes.append(stroke(branch, 20, 5, born, 0.2))
+        for k in range(5):
+            (lx, ly), a = along(branch, 0.4 + 0.15 * k)
+            leaves.append(leaf(lx, ly, math.degrees(a) + rng.uniform(-70, 70),
+                               rng.uniform(28, 42), rng.uniform(13, 18), born + 0.1 + 0.02 * k))
+    frames = plant_frames(TREE_PX, strokes, leaves, buds=[(w / 2, h - 10, 30)])
+    # Its crown, where its trunk has reached: a broad pad of leaves, level on top.
+    for frame, picture in enumerate(frames):
+        top = h - 6 - tree_height(frame / PLANT_TOP)
+        draw = ImageDraw.Draw(picture)
+        for k in range(9):
+            dx = (k - 4) * 22
+            draw.ellipse([w / 2 + dx - 30, top - 4 + abs(k - 4) * 2, w / 2 + dx + 30,
+                          top + 26 + abs(k - 4) * 2], fill=PLANT_LEAF["leaf"] + (255,))
+        draw.rectangle([w / 2 - 100, top - 2, w / 2 + 100, top + 4], fill=PLANT_LEAF["light"] + (255,))
+    return frames
+
+
+PLANT_SHEETS = {"plant_branch": (branch_frames, BRANCH_PX), "plant_briar": (briar_frames, BRIAR_PX),
+                "plant_root": (sap_root_frames, ROOT_PX), "plant_split": (split_root_frames, SPLIT_PX),
+                "plant_tree": (tree_frames, TREE_PX)}
+
+
+def save_plants():
+    """The sheets of the plants of the World-Seed."""
+    for name, (make, (w, h)) in PLANT_SHEETS.items():
+        save(sheet_of(make(), 4, w, h), name, cell=(w, h))
+    save(sheet_of(vine_frames(WS_VINE_PX), 4, *VINE_PX), "plant_vine", cell=VINE_PX)
+
+
 def world_seed_ground():
-    made = [terrain_entity("world_seed_ground", 0, 0, WS_W, WS_H, 0, {"crumble": 0})]
-    made[0]["components"]["terrain2d.Look"].update({
-        "red": 8, "green": 22, "blue": 12, "top_red": 90, "top_green": 200, "top_blue": 120,
-        "lip": 6, "grain": 0.14})
-    for index, (x, y, width, height) in enumerate(WS_ROOMS):
-        made.append(shape(f"ws_room_{index}", x + width / 2, y + height / 2, width, height,
-                          False))
+    """The wood of the World-Seed, its rooms carved in it; behind, its back wall of a darker
+    wood (inside a seed, not the stars)."""
+    made = structure_ground("world_seed", WS_W, WS_H,
+                            {"red": 8, "green": 22, "blue": 12, "top_red": 90, "top_green": 200,
+                             "top_blue": 120, "lip": 6, "grain": 0.14}, WS_ROOMS,
+                            back=(20, 24, 13))
+    made[0]["name"] = "world_seed_ground"
     return made
 
 
-def world_seed_bridges():
-    """A seed of a bridge in the middle of each chasm (ROADMAP: "pousser des ponts"): a short
-    stem, solid, that the Green makes grow wide (its picture and its body, area_effect)."""
+def plant(name, at, atlas, size, foot, grown=0, sought=False):
+    """A plant of the World-Seed: what the Green touches (at: its bud, its seed, its root; on the
+    layer plant) holds its growth (rules.Number, 0 to PLANT_TOP); its picture (atlas, size,
+    the point foot of the picture on at) shows that growth."""
+    tag = f"{name}_look"
+    # (Sought: the Blue lent seeks it; its growth is read by that tag, the only one sought.)
+    sensor = {"tag.Tag": {"tag": "sought" if sought else name}, "rules.Number": {"value": grown},
+              "collision2d.Collider": {"width": 40, "height": 40, "layer": ["plant"],
+                                       "mask": []}}
+    made = [entity(name, at[0], at[1], sensor)]
+    look = entity(tag, at[0] - foot[0] + size[0] / 2, at[1] - foot[1] + size[1] / 2, {
+        "tag.Tag": {"tag": tag},
+        "rules.Number": {"value": grown},
+        "sprite2d.Sprite": {"atlas": atlas, "width": size[0], "height": size[1],
+                            "layer": LAYERS["hero"] - 2, "unlit": True},
+        "sprite2d.FrameBind": {"field": "rules.Number.value", "frame_count": PLANT_FRAMES}})
+    made.append(look)
+    return made
+
+
+def follows_growth(name, source, target, onto, low, high, out_low, out_high):
+    """A number of onto that follows the growth of the plant source."""
+    return {"name": name, "components": {"bind.Bind": {
+        "source": "rules.Number.value", "from": source, "target": target, "onto": onto,
+        "low": low, "high": high, "out_low": out_low, "out_high": out_high, "power": 1}}}
+
+
+def copies_growth(name, source, onto):
+    return {"name": name, "components": {"bind.Bind": {
+        "source": "rules.Number.value", "from": source, "target": "rules.Number.value",
+        "onto": onto, "copy": True}}}
+
+
+def branch_body(name, foot, long, growth):
+    """The body of a branch growing level from foot: as long as it has grown (its top where he
+    walks)."""
+    x, y = foot
+    full = PLANT_TOP * BRANCH_GROWS * min(1.0, long / WS_BRANCH_LONG)
+    # (Its top a little under the floor it grows from: the ground lies a few units lower than
+    # its rooms say, and he steps onto it without a jump.)
+    return [entity(name, x, y + 17, {
+                "tag.Tag": {"tag": name},
+                "collision2d.Collider": {"width": 0, "height": 24, "layer": ["ground"],
+                                         "mask": [], "solid": True}}),
+            follows_growth(f"{name}_long", growth, "collision2d.Collider.width", name, 0, full,
+                           0, long),
+            follows_growth(f"{name}_middle", growth, "transform2d.Position.x", name, 0, full,
+                           x, x + long / 2)]
+
+
+def world_seed_plants():
+    """What grows in the World-Seed (fiche Vert): the Green lent makes a plant grow where it is
+    held (its bud, its seed); each shows its growth and gives what it has grown a body."""
+    branch_foot = (0, BRANCH_Y - 17)  # (the top of the branch at its foot)
     made = []
-    for index, x in enumerate(WS_BRIDGES):
-        made.append(entity(f"bridge_{index}", x, WS_FLOOR + 11, {
-            "tag.Tag": {"tag": f"bridge_{index}"},
-            "sprite2d.Sprite": {"atlas": "plain", "width": 24, "height": 22,
-                                "layer": LAYERS["hero"] - 2, "unlit": True,
-                                "red": GREEN[0], "green": GREEN[1], "blue": GREEN[2]},
-            "light2d.Light": {"radius": 140, "red": GREEN[0], "green": GREEN[1],
-                              "blue": GREEN[2], "intensity": 0.6, "flicker": 0.15,
-                              "flicker_speed": 1.0},
-            "collision2d.Collider": {"width": 24, "height": 22, "layer": ["ground", "rock"],
-                                     "mask": [], "solid": True}}))
+    # The branch over the first chasm.
+    made += plant("branch_0", (WS_BRANCH[0] + 20, WS_BRANCH[1] - 10), "plant_branch",
+                  BRANCH_PX, (branch_foot[0] - 20, branch_foot[1] - 10))
+    made += branch_body("branch_0_body", WS_BRANCH, WS_BRANCH_LONG, "branch_0")
+    # The vine up the wall: its broad leaves are steps, there once they have opened.
+    made += plant("vine_0", (WS_VINE[0], WS_VINE[1] - 12), "plant_vine", VINE_PX,
+                  (40, VINE_PX[1] - 12))
+    for index, (x, top) in enumerate(WS_VINE_STEPS):
+        opened = PLANT_TOP * min(1.0, VINE_BORN[index] + 0.1)
+        step = f"vine_step_{index}"
+        made += [entity(step, x, top + 6, {
+                     "tag.Tag": {"tag": step},
+                     "collision2d.Collider": {"width": 80, "height": 12, "layer": ["ground"],
+                                              "mask": [], "solid": False}}),
+                 follows_growth(f"{step}_holds", "vine_0", "collision2d.Collider.solid", step,
+                                opened - 0.02, opened, 0, 1)]
+    # The briars across the corridor: grown, they bar it.
+    made += plant("briar_0", (WS_BRIAR, WS_HIGH - 125), "plant_briar", BRIAR_PX,
+                  (BRIAR_PX[0] / 2, BRIAR_PX[1] - 125), grown=PLANT_TOP)
+    made += [entity("briar_0_body", WS_BRIAR, WS_HIGH - 125, {
+                 "tag.Tag": {"tag": "briar_0_body"},
+                 "collision2d.Collider": {"width": 130, "height": 250, "layer": ["ground"],
+                                          "mask": [], "solid": True}}),
+             follows_growth("briar_0_bars", "briar_0", "collision2d.Collider.solid",
+                            "briar_0_body", 2, 2.02, 0, 1)]
+    # The root of sap in its niche: it withdraws when left to itself; it feeds the branch over
+    # the second chasm, far from it.
+    made += plant("sap_root", (WS_ROOT[0], WS_ROOT[1] + 60), "plant_root", ROOT_PX,
+                  (ROOT_PX[0] / 2, 60))
+    made += [entity("sap_root_drains", WS_ROOT[0], WS_ROOT[1] + 60, {
+                 "area2d.Area": {"width": 120, "height": 120, "layers": ["plant"],
+                                            "field": "rules.Number.value", "rate": -PLANT_DRAIN,
+                                            "min": 0, "max": PLANT_TOP}}),
+             entity("sap_glow", WS_ROOT[0], WS_ROOT[1] + 140, {
+                 "tag.Tag": {"tag": "sap_glow"},
+                 "light2d.Light": {"radius": 0, "red": 200, "green": 230, "blue": 120,
+                                   "intensity": 0.6}}),
+             follows_growth("sap_glows", "sap_root", "light2d.Light.radius", "sap_glow", 0,
+                            PLANT_TOP, 40, 260)]
+    made.append(entity("branch_1", 0, 0, {"tag.Tag": {"tag": "branch_1"},
+                                          "rules.Number": {}}))
+    made.append(copies_growth("branch_1_fed", "sap_root", "branch_1"))
+    look = plant("branch_1_seen", (WS_BRIDGE[0] + 20, WS_BRIDGE[1] - 10), "plant_branch",
+                 BRANCH_PX, (branch_foot[0] - 20, branch_foot[1] - 10))[1]
+    made += [look, copies_growth("branch_1_shows", "sap_root", "branch_1_seen_look")]
+    made += branch_body("branch_1_body", WS_BRIDGE, WS_BRIDGE_LONG, "sap_root")
+    # The seed at the end of the upper way of the roots (the Blue seeks it): its root grows
+    # down through the rock and splits the wall that shuts the lower way.
+    made += plant("seed_0", (WS_SEED[0], WS_SEED[1] - 14), "plant_split", SPLIT_PX,
+                  (SPLIT_PX[0] / 2 - 20, 14), sought=True)
+    made.append(copies_growth("seed_0_shows", "sought", "seed_0_look"))
+    made += [entity(f"husk_{index}", x + 20,
+                    WS_SEED[1] - 14 - 14 + SPLIT_PX[1] / 2, {
+                        "sprite2d.Sprite": {"atlas": "plant_split", "frame": 0,
+                                            "width": SPLIT_PX[0], "height": SPLIT_PX[1],
+                                            "layer": LAYERS["hero"] - 2, "unlit": True}})
+             for index, x in enumerate(WS_HUSKS)]
+    made += [entity("seed_growth", 0, 0, {"tag.Tag": {"tag": "seed_growth"},
+                                          "rules.Number": {}}),
+             {"name": "seed_growth_read", "components": {"bind.Bind": {
+                 "source": "rules.Number.value", "from": "seed_0_look",
+                 "target": "rules.Number.value", "onto": "seed_growth", "copy": True}}},
+             entity("ws_wall", WS_WALL, WS_LOW - 100, {
+                 "tag.Tag": {"tag": "ws_wall"},
+                 "sprite2d.Sprite": {"atlas": "rock", "frame": 0, "width": 90, "height": 220,
+                                     "layer": LAYERS["hero"] - 3, "red": 70, "green": 90,
+                                     "blue": 60},
+                 "collision2d.Collider": {"width": 40, "height": 200, "layer": ["ground"],
+                                          "mask": [], "solid": True}}),
+             follows_growth("ws_wall_splits", "seed_growth", "collision2d.Collider.solid",
+                            "ws_wall", PLANT_TOP - 0.6, PLANT_TOP - 0.5, 1, 0),
+             follows_growth("ws_wall_falls", "seed_growth", "sprite2d.Sprite.alpha", "ws_wall",
+                            PLANT_TOP - 1, PLANT_TOP - 0.5, 255, 0)]
+    # The world-tree: its crown is what the Green touches (it lifts him); its picture follows.
+    x, y = WS_TREE
+    made += [entity("world_tree", x, y - TREE_LOW + 12, {
+                 "tag.Tag": {"tag": "world_tree"}, "rules.Number": {},
+                 "collision2d.Collider": {"width": 200, "height": 24,
+                                          "layer": ["ground", "plant"], "mask": [],
+                                          "solid": True}}),
+             follows_growth("world_tree_rises", "world_tree", "transform2d.Position.y",
+                            "world_tree", 0, PLANT_TOP * TREE_GROWS, y - TREE_LOW + 12,
+                            y - TREE_HIGH + 12),
+             entity("world_tree_look", x, y - TREE_PX[1] / 2 + 6, {
+                 "tag.Tag": {"tag": "world_tree_look"}, "rules.Number": {},
+                 "sprite2d.Sprite": {"atlas": "plant_tree", "width": TREE_PX[0],
+                                     "height": TREE_PX[1], "layer": LAYERS["hero"] - 2,
+                                     "unlit": True},
+                 "sprite2d.FrameBind": {"field": "rules.Number.value",
+                                        "frame_count": PLANT_FRAMES}}),
+             copies_growth("world_tree_shows", "world_tree", "world_tree_look")]
+    # Each plant's picture follows its growth.
+    for name in ("branch_0", "vine_0", "briar_0", "sap_root"):
+        made.append(copies_growth(f"{name}_shows", name, f"{name}_look"))
     return made
+
+
+def world_seed_hints():
+    """What its halls ask, named once (the gesture, never the answer)."""
+    return (room_hint("ws_briar_hint", "world_seed.briars", (2920, 450, 300, 250)) +
+            room_hint("ws_root_hint", "world_seed.root", (3720, 450, 300, 250)) +
+            room_hint("ws_dark_hint", "world_seed.dark", (4440, 450, 200, 250)) +
+            room_hint("ws_tree_hint", "world_seed.tree", (6040, 1000, 200, 300)))
 
 
 def world_seed_falls():
@@ -9699,7 +10819,7 @@ def world_seed_heart():
                 "area_height": 60, "max": 80}}),
         raw_watch("ws_heart_reached_watch", "ws_heart", "collision2d.Contacts.count", taken,
                   low=1, once=True),
-        on("green_taken_stops", taken, "hero", "action_control.Controlled.horizontal", 0),
+        *heart_stops("green_taken_stops", taken, "ws_heart"),
         on("green_taken_no_jump", taken, "hero", "jump.Jumper.action", ACTIONS.index("locked")),
         track("green_fragment_comes", "fragment_green", "follow2d.Follow.stiffness",
               [(0, 0), (60, 0.02), (150, 0.2), (160, 1)], start=taken),
@@ -9716,9 +10836,11 @@ def world_seed_heart():
            power_bits("green"), add=True),
         on("green_calls_no_more", "green_owned", "green", "reserve.Reserve.gained", -1e6),
         track("green_taken_flash", "ws_flash", "sprite2d.Sprite.alpha",
-              [(160, 0), (175, 230), (260, 0)], start=taken),
+              [(160, 0), (168, 150), (215, 0)], start=taken),
         track("green_taken_zoom", "camera", "camera2d.Camera.zoom",
-              [(160, ZOOM), (520, ZOOM * 0.4)], start=taken),
+              [(0, ZOOM), (130, ZOOM * 1.3), (165, ZOOM * 1.3), (520, ZOOM * 0.4)],
+              start=taken),
+        *fragment_burst("green", taken, 160),
         track("green_taken_title", "green_name", "text2d.Text.alpha",
               [(200, 0), (260, 255), (560, 255), (640, 0)], start=taken),
         track("green_taken_line", "green_line", "text2d.Text.alpha",
@@ -9764,14 +10886,13 @@ def world_seed(entry=WS_ENTRY):
     for item in kit:
         components = item["components"]
         if item["name"] == "kit":
-            components["loadout.Kit"].update({"unlocked": ["black", "white", "green"],
+            components["loadout.Kit"].update({"unlocked": ["black", "white", "blue", "green"],
                                               "change": "change"})
             components["ui.Wheel"]["action"] = "change"
         if item["name"] == "hand_left":
             components["loadout.Slot"]["item"] = "white"
         if item["name"] == "hand_right":
             components["loadout.Slot"]["item"] = "green"  # the Green lent
-        components.pop("terrain2d.Digger", None)
     # (As in the Observatory: what he was in space or on a planet is set back as it starts.)
     stays = [at_start(f"ws_{index}", "hero", field, value) for index, (field, value) in
              enumerate([("transform2d.Position.x", entry[0]),
@@ -9803,11 +10924,15 @@ def world_seed(entry=WS_ENTRY):
     life += [at_start(f"{kind}_kept_in_seed", kind, "reserve.Reserve.drain", 0)
              for kind in ("matter", "carbon")]
     return (sky_entity() + [hero, camera_made] + world_seed_ground() + hero_clips() +
-            hero_trail() + kit + green_power(lent=True) + inventory() + jump_hole() + life +
-            fragments_holder() + pause_menu() + stays + world_seed_bridges() +
-            world_seed_falls() + world_seed_heart() +
-            [entity("ws_glow", 760, 1000, {"light2d.Light": {
-                "radius": 700, "red": 60, "green": 150, "blue": 80, "intensity": 0.4}})])
+            hero_trail() + kit + green_power(lent=True) + blue_power(lent=True) +
+            panorama(ZOOM, cost=0) + inventory() + jump_hole() + life +
+            fragments_holder() + pause_menu() + stays + world_seed_plants() +
+            world_seed_hints() + world_seed_falls() + world_seed_heart() +
+            [entity(f"ws_glow_{index}", x, y, {"light2d.Light": {
+                "radius": radius, "red": 60, "green": 150, "blue": 80, "intensity": 0.4}})
+             for index, (x, y, radius) in enumerate(((760, 1000, 700), (2100, 1000, 500),
+                                                      (2610, 900, 500), (3520, 560, 600),
+                                                      (4220, 600, 450), (6420, 800, 800)))])
 
 
 def world_seed_door():
@@ -9825,16 +10950,13 @@ def world_seed_door():
             "collision2d.Collider": {"width": 0, "height": 0, "layer": ["structure"],
                                      "mask": ["hero"]},
             "collision2d.Contacts": {}}),
-        bind("world_seed_shows", "green", "reserve.Reserve.gained", "sprite2d.Sprite.alpha",
-             GREEN_CALL - 1, GREEN_CALL, 0, 220, 1, onto="world_seed"),
-        bind("world_seed_shines", "green", "reserve.Reserve.gained", "light2d.Light.radius",
-             GREEN_CALL - 1, GREEN_CALL, 0, 1400, 1, onto="world_seed"),
-        bind("world_seed_opens", "green", "reserve.Reserve.gained",
-             "collision2d.Collider.width", GREEN_CALL - 1, GREEN_CALL, 0, 500, 1,
-             onto="world_seed"),
-        bind("world_seed_opens_tall", "green", "reserve.Reserve.gained",
-             "collision2d.Collider.height", GREEN_CALL - 1, GREEN_CALL, 0, 500, 1,
-             onto="world_seed"),
+        *door_call("world_seed", "green", GREEN_CALL, TIER_OPENS["green"]),
+        *[bind(f"world_seed_{name}", "world_seed_call", "rules.Number.value", target, 0, 1, 0,
+               out, 1, onto="world_seed")
+          for name, target, out in (("shows", "sprite2d.Sprite.alpha", 220),
+                                    ("shines", "light2d.Light.radius", 1400),
+                                    ("opens", "collision2d.Collider.width", 500),
+                                    ("opens_tall", "collision2d.Collider.height", 500))],
         raw_watch("world_seed_near_watch", "world_seed", "collision2d.Contacts.count",
                   "world_seed_nears", low=1, once=True),
         entity("to_world_seed", 0, 0, {"tag.Tag": {"tag": "to_world_seed"},
@@ -9843,8 +10965,7 @@ def world_seed_door():
             "delay": LEAVE_TICKS * 2}}),
         *leaving_cover("to_world_seed", (210, 255, 220)),
         # (A test: F11 makes it call him, as if he had gathered its biomass.)
-        on("dev_green_calls", "dev_colours", "green", "reserve.Reserve.gained", GREEN_CALL,
-           add=True),
+        on("dev_green_calls", "dev_colours", "green", "reserve.Reserve.amount", GREEN_CALL),
     ]
 
 
@@ -9859,12 +10980,20 @@ STRUCTURE_INTRO = 300  # the ticks of the film as he comes in (he cannot move)
 LENT_REFILL = 40  # what the reserve of the power lent gets back a second, in its structure
 
 
+ALLOY_LOOK = {"veins": 0.8, "vein_size": 70, "vein_red": 235, "vein_green": 240,
+              "vein_blue": 255}
+
+
 def structure_ground(code, width, height, look, rooms, fills=(), layers=None, back=None):
     """The rock a structure is carved in: a ground that cannot be crumbled, of its own colours;
     its rooms carved (x, y, width, height from their top left corner), then fills put back.
     Behind, its back wall (back: its colour), never carved: inside, not the sky but its walls."""
     layers = layers or ["ground"]
-    ground = terrain_entity(f"{code}_ground", 0, 0, width, height, 0, {"crumble": 0})
+    # Its rock is an alloy with the White (T108, Martin, 17 December 2026: only what holds the
+    # White resists the Black): it cannot be dug, and its white veins show it.
+    ground = terrain_entity(f"{code}_ground", 0, 0, width, height, 0, {"crumble": 0,
+                                                                       "hard": True})
+    ground["components"]["terrain2d.Look"].update(ALLOY_LOOK)
     ground["components"]["terrain2d.Look"].update(look)
     ground["components"]["terrain2d.Terrain"]["layer"] = layers
     made = [ground]
@@ -9881,6 +11010,8 @@ def structure_ground(code, width, height, look, rooms, fills=(), layers=None, ba
         room["components"]["terrain2d.Shape"]["layers"] = layers
         made.append(room)
     for index, (x, y, w, h) in enumerate(fills):
+        # (A fill is plain rock, without the White: a block to cut through, a tower to bring
+        # down. Only the walls are an alloy.)
         fill = shape(f"{code}_fill_{index}", x + w / 2, y + h / 2, w, h, True)
         fill["components"]["terrain2d.Shape"]["layers"] = layers
         made.append(fill)
@@ -9914,7 +11045,8 @@ def structure_stays(code, entry, light=None):
 
 def structure_kit(colour, left="white"):
     """His hands in a structure: the power lent in the right one, the White (or what is given)
-    in the left; the Black, the White and that power only; nothing dug."""
+    in the left; the Black, the White and that power only. The Black digs as anywhere: the
+    walls, an alloy with the White, resist it."""
     kit = hands(fixed=False) + powers()
     for item in kit:
         components = item["components"]
@@ -9926,7 +11058,6 @@ def structure_kit(colour, left="white"):
             components["loadout.Slot"]["item"] = left
         if item["name"] == "hand_right":
             components["loadout.Slot"]["item"] = colour
-        components.pop("terrain2d.Digger", None)
     return kit
 
 
@@ -10063,6 +11194,51 @@ def fragment_gem(name, colour, x, y, size=110, layer_shift=6):
               [(0, -12), (150, 12), (300, -12)], loop=True)]
 
 
+def fragment_burst(colour, taken, at):
+    """As a fragment is his (at ticks after taken): a ring of its colour leaves him, with its
+    sparks: the wave it will be in space."""
+    tint = POWER_COLOURS[colour]
+    light = tuple(min(255, c + 80) for c in tint)
+    ring = f"{colour}_taken_ring"
+    return [
+        entity(ring, 0, 0, {
+            "tag.Tag": {"tag": ring},
+            "follow2d.Follow": {"target": "hero", "stiffness": 1},
+            "sprite2d.Sprite": {"atlas": "colour_ring", "width": 0, "height": 0,
+                                "layer": LAYERS["hero"] + 7, "unlit": True,
+                                "additive": True, "alpha": 0, "red": light[0],
+                                "green": light[1], "blue": light[2]},
+            "particles2d.Emitter": {
+                "rate": 0, "lifetime": 2.2, "lifetime_spread": 0.6, "speed": 260,
+                "speed_spread": 200, "spread": 360, "drag": 0.9, "size": 7, "end_size": 1,
+                "red": light[0], "green": light[1], "blue": light[2], "alpha": 255,
+                "fade": True, "additive": True, "unlit": True, "layer": LAYERS["hero"] + 7,
+                "max": 400}}),
+        track(f"{ring}_grows", ring, "sprite2d.Sprite.width",
+              [(at, 20), (at + 180, 2600)], start=taken),
+        track(f"{ring}_grows_high", ring, "sprite2d.Sprite.height",
+              [(at, 20), (at + 180, 2600)], start=taken),
+        track(f"{ring}_fades", ring, "sprite2d.Sprite.alpha",
+              [(at, 0), (at + 10, 255), (at + 180, 0)], start=taken),
+        track(f"{ring}_sparks", ring, "particles2d.Emitter.rate",
+              [(at, 0), (at + 2, 900), (at + 40, 0)], start=taken)]
+
+
+def heart_stops(name, taken, heart):
+    """He comes into a heart: he brakes (his walking speed to 0, the steering on: it slows him
+    down in a few ticks), then stands, his steering off and his speed given back: he is kept
+    from one scene to the next, and goes on in the next one as he was. (The steering off alone
+    would leave his speed as it was: walking in, he would glide on past the heart.) The heart
+    is taken out of his contacts: still touching it as he goes back to space, he would be
+    seen there touching a structure, and be taken into it again."""
+    return [on(f"{name}_heart_off", taken, heart, "collision2d.Collider.width", 0),
+            on(f"{name}_heart_off_high", taken, heart, "collision2d.Collider.height", 0),
+            track(name, "hero", "action_control.Controlled.speed",
+                  [(0, 0), (20, 0), (21, 240)], start=taken, smooth=False, let_go=True),
+            track(f"{name}_steering", "hero", "action_control.Controlled.horizontal",
+                  [(0, 1), (20, 1), (21, 0)], start=taken, smooth=False, let_go=True)]
+
+
 def structure_heart(code, colour, at, opens=None, ending=(), size=130):
     """Its heart: the gem of the fragment, in a zone (open from the start, or once `opens` is
     raised). Come into it: he stops, what the structure does at its end plays (ending: more
@@ -10085,7 +11261,7 @@ def structure_heart(code, colour, at, opens=None, ending=(), size=130):
     made += [
         raw_watch(f"{heart}_reached_watch", heart, "collision2d.Contacts.count", taken, low=1,
                   once=True),
-        on(f"{colour}_taken_stops", taken, "hero", "action_control.Controlled.horizontal", 0),
+        *heart_stops(f"{colour}_taken_stops", taken, heart),
         on(f"{colour}_taken_no_jump", taken, "hero", "jump.Jumper.action",
            ACTIONS.index("locked")),
         track(f"{gem}_comes", gem, "follow2d.Follow.stiffness",
@@ -10105,9 +11281,12 @@ def structure_heart(code, colour, at, opens=None, ending=(), size=130):
            add=True),
         on(f"{colour}_calls_no_more", owned, colour, "reserve.Reserve.gained", -1e6),
         track(f"{colour}_taken_flash", f"{code}_flash", "sprite2d.Sprite.alpha",
-              [(240, 0), (255, 230), (340, 0)], start=taken),
+              [(240, 0), (248, 150), (300, 0)], start=taken),
+        # The camera comes close as the gem comes to him, then far back as it is his.
         track(f"{colour}_taken_zoom", "camera", "camera2d.Camera.zoom",
-              [(240, ZOOM), (600, ZOOM * 0.35)], start=taken),
+              [(0, ZOOM), (200, ZOOM * 1.3), (245, ZOOM * 1.3), (600, ZOOM * 0.35)],
+              start=taken),
+        *fragment_burst(colour, taken, 240),
         track(f"{colour}_taken_title", f"{colour}_name", "text2d.Text.alpha",
               [(280, 0), (340, 255), (640, 255), (720, 0)], start=taken),
         track(f"{colour}_taken_line", f"{colour}_line", "text2d.Text.alpha",
@@ -10183,9 +11362,9 @@ def structure_door(code, colour, at, size=900):
                               ("collision2d.Collider.width", 500, door),
                               ("collision2d.Collider.height", 500, door),
                               ("sprite2d.Sprite.alpha", 255, f"{door}_gem")):
-        made.append(bind(f"{onto}_{target.split('.')[-1]}_calls", colour,
-                         "reserve.Reserve.gained", target, STRUCTURE_CALL - 1, STRUCTURE_CALL,
-                         0, out, 1, onto=onto))
+        made.append(bind(f"{onto}_{target.split('.')[-1]}_calls", f"{code}_call",
+                         "rules.Number.value", target, 0, 1, 0, out, 1, onto=onto))
+    made += door_call(code, colour, STRUCTURE_CALL, TIER_OPENS[colour])
     made += [
         raw_watch(f"{door}_near_watch", door, "collision2d.Contacts.count", nears, low=1,
                   once=True),
@@ -10193,9 +11372,42 @@ def structure_door(code, colour, at, size=900):
             "scene": STRUCTURE_SCENES[code], "use_action": True, "action": nears,
             "delay": LEAVE_TICKS * 2}}),
         *leaving_cover(f"to_{code}", tuple(min(255, c + 120) for c in tint)),
-        on(f"dev_{code}_calls", "dev_colours", colour, "reserve.Reserve.gained", STRUCTURE_CALL,
-           add=True)]
+        on(f"dev_{code}_calls", "dev_colours", colour, "reserve.Reserve.amount", STRUCTURE_CALL)]
     return made
+
+
+# The tiers (fiches, "Ordre semi-libre"): the Green, the Red and the Yellow once the Blue is his;
+# the Orange and the Violet once those three are; the Pink once those two are. Each a set of
+# fragments; got in that order, the number of the fragments reaches it only once all are his.
+TIER_OPENS = {"green": power_bits("black", "white", "blue"),
+              "red": power_bits("black", "white", "blue"),
+              "yellow": power_bits("black", "white", "blue")}
+TIER_OPENS["orange"] = TIER_OPENS["violet"] = power_bits(*POWERS[:6])
+TIER_OPENS["pink"] = power_bits(*POWERS[:8])
+
+
+def door_call(code, colour, call, opens):
+    """Whether the door of a structure calls him ({code}_call, 0 or 1): what he holds of its
+    colour has reached call (the reserve, not what was ever gathered: kept by the save), its tier
+    is open (the fragments reach opens), and its fragment is not his yet (else coming in again
+    would play it again). Three binds in a row: each sets how far the next one goes."""
+    gathered, called = f"{code}_gathered", f"{code}_call"
+    return [
+        entity(gathered, 0, 0, {"tag.Tag": {"tag": gathered}, "rules.Number": {"value": 0},
+                                "bind.Bind": {"source": "reserve.Reserve.amount",
+                                              "from": colour, "target": "rules.Number.value",
+                                              "low": call - 1, "high": call, "out_low": 0,
+                                              "out_high": 0}}),
+        bind(f"{code}_tier_open", FRAGMENTS_TAG, "rules.Number.value", "bind.Bind.out_high",
+             opens - 1, opens, 0, 1, 1, onto=gathered),
+        entity(called, 0, 0, {"tag.Tag": {"tag": called}, "rules.Number": {"value": 0},
+                              "bind.Bind": {"source": "rules.Number.value", "from": gathered,
+                                            "target": "rules.Number.value", "low": 0,
+                                            "high": 1, "out_low": 0, "out_high": 1}}),
+        {"name": f"{code}_owned", "components": {"bind.Bind": {
+            "source": "rules.Number.value", "from": FRAGMENTS_TAG,
+            "target": "bind.Bind.out_high", "onto": called, "mask": power_bits(colour),
+            "low": 0, "high": 1, "out_low": 1, "out_high": 0}}}]
 
 
 STRUCTURE_CALL = 100  # what is gathered of a colour that opens its structure
@@ -10226,7 +11438,8 @@ def structure_actions():
 
 
 # --- The Forge (fiche Rouge): a sealed reactor, built by a people of forges -----------------
-FORGE_W, FORGE_H = 6200, 2400
+FORGE_DX = 3200  # (the trials of its fusions, before the reactor: Martin, 17 December 2026)
+FORGE_W, FORGE_H = 6200 + FORGE_DX, 2400
 FORGE_FLOOR = 1300
 FORGE_ENTRY = (420, 300)
 FORGE_LOOK = {"red": 22, "green": 8, "blue": 6, "top_red": 230, "top_green": 96,
@@ -10234,13 +11447,35 @@ FORGE_LOOK = {"red": 22, "green": 8, "blue": 6, "top_red": 230, "top_green": 96,
 FORGE_ROOMS = [(300, 0, 260, 1300),      # the shaft he falls down
                (200, 950, 3000, 350),    # the hall of the seals (floor FORGE_FLOOR)
                (3200, 650, 1500, 650),   # the hall of the cut: a block of rock in the middle
-               (4700, 600, 1300, 700)]   # the reactor
+               (4700, 1000, 1400, 300),  # the corridor of the guardian (floor FORGE_FLOOR)
+               (6100, 850, 800, 450),    # the hall of the ingot
+               (6900, 500, 500, 800),    # the hall of the hopper
+               (7400, 1050, 500, 250),   # ... a low doorway, the second gate in it
+               (4700 + FORGE_DX, 600, 1300, 700)]   # the reactor
 FORGE_BLOCK = (3700, 880, 420, 420)  # the block he cuts a way through (too high to jump)
 FORGE_SEALS = [1500, 1900]  # walls of rock the ray vaporises, one after the other
 FORGE_GATE = 2900  # the gate: the ray goes through it; only a chain of blasts melts it
 FORGE_UNSTABLE = [1289, 1266, 1243, 1220, 1197, 1174, 1151]  # the unstable matter heaped before it (its y)
-FORGE_CORE = (5450, 1000)
+FORGE_CORE = (5450 + FORGE_DX, 1000)
+GUARD_AT = (6020, FORGE_FLOOR - 150)  # the guardian (fiche Rouge, 3), at the end of its corridor
+GUARD_BARREL = (5920, FORGE_FLOOR - HERO_H / 2)  # where its fire leaves (his height)
+GUARD_HEAT = 6.0  # the heat its fire gives a second (its own: far hotter than his ray)
+GUARD_COOL = 2.5  # ... how fast it cools (his ray, 2 a second, never warms it)
+GUARD_MELTS = 3.0
+GUARD_PUSH = 1500  # how hard its fire pushes him back (he walks on against it, slowly; standing,
+GUARD_BACK = 150  # he slides back up to this a second)
+GUARD_RANGE = 2600  # (there and back, after his wall)
+INGOT = (6500, FORGE_FLOOR - 160, 240, 320)  # the ingot (middle, size): forged metal
+INGOT_MASS = 200  # (the black hole reaches 90; the unstable one, Noir + Rouge, 300)
+HOPPER = (7280, 990)  # the middle of the top of the floor of the hopper (rock), in view
+HOPPER_THICK = 24
+HOPPER_IN = 100  # inside it, from wall to wall
+HOPPER_STONES = [(7255, 978), (7305, 978), (7280, 945)]
+HOPPER_GATE = 7440  # the second gate, in the doorway: the stones fallen from the hopper melt it
+HOPPER_GATE_H = 250  # (low: the blasts in the hopper do not reach it, those at its foot do)
+HOPPER_GATE_MELTS = 0.5
 FORGE_CUT = 50  # how wide the ray cuts the rock of the Forge
+FORGE_COLD_CUT = 16  # ... and the cold cut (Blanc + Rouge)
 GATE_MELTS = 0.7  # (its middle is high: the blasts at its foot heat it less)
 
 
@@ -10289,6 +11524,196 @@ def forge_trials():
     return made
 
 
+def forge_guardian():
+    """The guardian (fiche Rouge, 3): a construction at the end of a corridor, its fire on him
+    (it pushes him back). His ray does not warm it; its own fire, sent back by a wall of the
+    White, does: it overheats and blows up."""
+    body, gun, tip = "forge_guard", "forge_guard_gun", "forge_guard_tip"
+    falls = "forge_guard_falls"
+    x, y = GUARD_AT
+    return [
+        entity(body, x, y, {
+            "tag.Tag": {"tag": body},
+            "sprite2d.Sprite": {"atlas": "mechanism", "frame": 0, "width": 170, "height": 300,
+                                "layer": LAYERS["ground"] - 1, "red": 255, "green": 120,
+                                "blue": 100, "unlit": True},
+            "collision2d.Collider": {"width": 160, "height": 300, "layer": ["guardian"],
+                                     "mask": [], "solid": True},
+            "beam2d.Heat": {"melts": GUARD_MELTS, "cool": GUARD_COOL, "prefab": "red_blast"},
+            "rules.Watch": {"own": True, "field": "beam2d.Heat.amount", "min": GUARD_MELTS - 0.05,
+                            "action": falls, "once": True},
+            "light2d.Light": {"radius": 200, "red": 255, "green": 80, "blue": 50,
+                              "intensity": 0.5}}),
+        bind("forge_guard_reddens", body, "beam2d.Heat.amount", "sprite2d.Sprite.green", 0,
+             GUARD_MELTS, 120, 30, 1, onto=body),
+        bind("forge_guard_glows", body, "beam2d.Heat.amount", "light2d.Light.intensity", 0,
+             GUARD_MELTS, 0.5, 2.5, 1, onto=body),
+        entity(gun, *GUARD_BARREL, {
+            "tag.Tag": {"tag": gun},
+            "beam2d.Beam": {"toward": "hero", "range": GUARD_RANGE, "bounces": 4,
+                            "mirrors": ["barrier"], "voids": ["hole"],
+                            "stops": ["hero", "guardian"], "ground": ["ground"],
+                            "heat": GUARD_HEAT, "atlas": "laser", "thickness": 16,
+                            "color": 0xFF7050FF, "additive": True,
+                            "layer": LAYERS["hero"] + 4, "flare": 40},
+            "sound.Loop": {"sound": "blackhole_idle", "volume": 0.4, "fade": 0.2}}),
+        # Where its fire ends, it pushes him back.
+        entity(tip, 0, 0, {
+            "tag.Tag": {"tag": tip},
+            "area2d.Area": {"width": 70, "height": 100, "layers": ["hero"],
+                                       "field": "transform2d.Velocity.x", "rate": -GUARD_PUSH,
+                                       "min": -GUARD_BACK, "max": 1000}}),
+        bind("forge_guard_tip_x", gun, "beam2d.Beam.end_x", "transform2d.Position.x",
+             -1e6, 1e6, -1e6, 1e6, 1, onto=tip),
+        bind("forge_guard_tip_y", gun, "beam2d.Beam.end_y", "transform2d.Position.y",
+             -1e6, 1e6, -1e6, 1e6, 1, onto=tip),
+        on("forge_guard_quiet", falls, gun, "beam2d.Beam.range", 0),
+        on("forge_guard_silent", falls, gun, "sound.Loop.volume", 0),
+        on("forge_guard_lets_go", falls, tip, "area2d.Area.rate", 0),
+        track("forge_guard_shakes", "camera", "camera2d.CameraShake.strength",
+              [(0, 16), (60, 0)], start=falls, let_go=True)]
+
+
+def forge_ingot():
+    """The ingot: a block of forged metal across the hall, twice his height. His ray only warms
+    its face; the black hole is too small for it; the unstable hole (Noir + Rouge) swallows it."""
+    x, y, width, height = INGOT
+    return [entity("forge_ingot", x, y, {
+        "tag.Tag": {"tag": "forge_ingot"},
+        "sprite2d.Sprite": {"atlas": "ingot", "width": width, "height": height,
+                            "layer": LAYERS["ground"] - 1},
+        "collision2d.Collider": {"width": width - 20, "height": height,
+                                 "layer": ["ground", "rock"], "mask": [], "solid": True},
+        "attractor2d.Absorbable": {"mass": INGOT_MASS},
+        "light2d.Light": {"radius": 260, "red": 255, "green": 120, "blue": 60,
+                          "intensity": 0.35}})]
+
+
+def hopper_stone(name, x, y):
+    """A stone of unstable matter of the hopper: its blast does not dig the hopper's floor."""
+    stone = unstable_entity(name, x, y)
+    stone["components"]["beam2d.Heat"]["prefab"] = "red_blast_still"
+    stone["components"]["collision2d.Collider"]["mask"].append("seam")  # (it lies on the plate)
+    return stone
+
+
+def forge_hopper():
+    """The hopper (Blanc + Rouge): high over the second gate, unstable stones lie on a thin floor
+    of rock between two walls of metal. Cut with the ray, the floor heats them: they blow up
+    there, far from the gate (the Forge refills its hopper as soon as it is empty). The precise
+    laser cuts it cold: they fall at the foot of the gate, and his ray sets them off there."""
+    x, y = HOPPER
+    floor = terrain_entity("hopper_floor", x - HOPPER_IN / 2 - 8, y, HOPPER_IN + 16,
+                           HOPPER_THICK, y, {"crumble": 0, "stick": False, "smooth": 0})
+    floor["components"]["terrain2d.Terrain"]["layer"] = ["seam"]
+    floor["components"]["terrain2d.Look"].update({
+        "layer": LAYERS["ground"] - 1, "pixels": 3, "red": 90, "green": 30, "blue": 24,
+        "top_red": 255, "top_green": 150, "top_blue": 90, "lip": 4, "grain": 0.2,
+        "smooth": 0})
+    made = [floor]
+    for index, side in enumerate((-1, 1)):
+        made.append(entity(f"hopper_wall_{index}", x + side * (HOPPER_IN / 2 + 10), y - 45, {
+            "sprite2d.Sprite": {"atlas": "old_wall", "width": 20, "height": 110,
+                                "layer": LAYERS["ground"] - 1, "red": 150, "green": 110,
+                                "blue": 100},
+            "collision2d.Collider": {"width": 20, "height": 110, "layer": ["ground"],
+                                     "mask": [], "solid": True}}))
+    # Its feeders, over it: three stones each time it is found empty (and as it starts).
+    made.append(entity("hopper_holds", x, y - 40, {
+        "tag.Tag": {"tag": "hopper_holds"},
+        "collision2d.Collider": {"width": HOPPER_IN, "height": 70, "layer": ["structure"],
+                                 "mask": ["rock"]},
+        "collision2d.Contacts": {}}))
+    made.append(raw_watch("hopper_empty_watch", "hopper_holds", "collision2d.Contacts.count",
+                          "hopper_empty", low=0, high=0))
+    made.append({"name": "hopper_refills", "components": {"rules.Press": {
+        "start": "hopper_empty", "action": "hopper_feed", "delay": 60, "ticks": 1}}})
+    for index, (sx, _) in enumerate(HOPPER_STONES):
+        feeder = f"hopper_feeder_{index}"
+        made += [entity(feeder, sx, y - 200 - 30 * index, {
+                     "tag.Tag": {"tag": feeder},
+                     "spawner2d.Shooter": {"prefab": "hopper_stone", "action": "hopper_feed",
+                                           "cooldown": 60, "speed": 0, "dir_x": 0,
+                                           "dir_y": 1}}),
+                 on(f"{feeder}_stops", "hopper_fuel", feeder, "spawner2d.Shooter.action",
+                    ACTIONS.index("locked"))]
+    # The pipe they come down.
+    made.append(entity("hopper_pipe", x, y - 330, {
+        "sprite2d.Sprite": {"atlas": "old_wall", "width": 60, "height": 300,
+                            "layer": LAYERS["ground"] - 2, "red": 110, "green": 80,
+                            "blue": 70}}))
+    # The second gate: as the first, only a chain of blasts at its foot melts it. Once stones
+    # lie there, the feeders stop.
+    gate = "forge_gate_2"
+    made += [
+        entity("hopper_fuel_zone", HOPPER[0], FORGE_FLOOR - 40, {
+            "tag.Tag": {"tag": "hopper_fuel_zone"},
+            "collision2d.Collider": {"width": 160, "height": 80, "layer": ["structure"],
+                                     "mask": ["rock"]},
+            "collision2d.Contacts": {}}),
+        raw_watch("hopper_fuel_watch", "hopper_fuel_zone", "collision2d.Contacts.count",
+                  "hopper_fuel", low=1, once=True),
+        entity(gate, HOPPER_GATE, FORGE_FLOOR - HOPPER_GATE_H / 2, {
+            "tag.Tag": {"tag": gate},
+            "sprite2d.Sprite": {"atlas": "mechanism", "frame": 0, "width": 140,
+                                "height": HOPPER_GATE_H, "layer": LAYERS["ground"] - 1,
+                                "red": 200, "green": 160, "blue": 140},
+            "collision2d.Collider": {"width": 120, "height": HOPPER_GATE_H, "layer": ["ground"],
+                                     "mask": [], "solid": True},
+            # (It cools a little: the far blasts of the hopper never add up to melt it.)
+            "beam2d.Heat": {"melts": HOPPER_GATE_MELTS, "cool": 0.05, "prefab": "red_blast"},
+            "rules.Watch": {"own": True, "field": "beam2d.Heat.amount",
+                            "min": HOPPER_GATE_MELTS - 0.01, "action": "forge_gate_2_falls",
+                            "once": True}}),
+        bind("forge_gate_2_glows", gate, "beam2d.Heat.amount", "sprite2d.Sprite.blue",
+             0, HOPPER_GATE_MELTS, 140, 40, 1, onto=gate),
+        track("forge_gate_2_shakes", "camera", "camera2d.CameraShake.strength",
+              [(0, 18), (60, 0)], start="forge_gate_2_falls", let_go=True)]
+    return made
+
+
+def forge_hints():
+    return (room_hint("forge_guard_hint", "forge.guardian", (4700, 1000, 300, 300)) +
+            room_hint("forge_ingot_hint", "forge.ingot", (6100, 850, 200, 450)) +
+            room_hint("forge_hopper_hint", "forge.hopper", (6900, 900, 200, 400)))
+
+
+def hopper_stone_prefab():
+    stone = hopper_stone("hopper_stone", 0, 0)
+    components = dict(stone["components"])
+    components.pop("transform2d.Position", None)
+    return {"schema_version": 1, "name": "hopper_stone", "components": components}
+
+
+PREFAB_LIST.append(hopper_stone_prefab())
+FORGE_ACTIONS = ["forge_guard_falls", "hopper_empty", "hopper_feed", "hopper_fuel",
+                 "forge_gate_2_falls", "forge_guard_hint_shows", "forge_ingot_hint_shows",
+                 "forge_hopper_hint_shows"]
+
+
+def ingot_picture():
+    """A block of forged metal: dark, its edges bevelled and lit, seams of heat across it."""
+    w, h = 240, 320
+    scale = SUPER
+    y, x = np.mgrid[0:h * scale, 0:w * scale].astype(np.float64) / scale
+    edge = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y))
+    bevel = np.clip(1 - edge / 14, 0, 1)
+    top_light = np.clip(1 - y / h, 0, 1) * 0.25
+    base = 0.18 + top_light + bevel * 0.35 * (y < h / 2)
+    rgb = np.dstack([base * 140 + 20, base * 110 + 16, base * 100 + 14])
+    rng = np.random.default_rng(21)
+    seams = np.zeros_like(x)
+    for _ in range(5):
+        y0 = rng.uniform(40, h - 40)
+        wave = y0 + 10 * np.sin(x / rng.uniform(20, 40) + rng.uniform(0, 6))
+        seams = np.maximum(seams, np.exp(-((y - wave) / 2.2) ** 2) * (edge > 10))
+    glow = blur(seams, 4 * scale)
+    heat = np.clip(seams + glow * 0.8, 0, 1)
+    rgb = rgb * (1 - heat[..., None]) + np.array([255, 130, 60]) * heat[..., None]
+    alpha = np.clip(edge * 2, 0, 1)
+    return shrink(rgb, alpha, w, h)
+
+
 def forge_reactor():
     """The reactor (fiche Rouge, 4): a core of red fire that roars, sparks rising from it, the
     whole hall red and trembling a little. When the fragment is taken from it, it goes out."""
@@ -10330,57 +11755,362 @@ def forge(intro=True, entry=FORGE_ENTRY):
     """The Forge (fiche Rouge), the structure of the Red: he falls into it from space."""
     ground = structure_ground("forge", FORGE_W, FORGE_H, FORGE_LOOK, FORGE_ROOMS,
                               fills=[FORGE_BLOCK], back=(46, 16, 11))
-    rest = (forge_trials() + forge_reactor() +
+    rest = (forge_trials() + forge_guardian() + forge_ingot() + forge_hopper() + forge_hints() +
+            forge_reactor() +
             structure_heart("forge", "red", (FORGE_CORE[0], FORGE_FLOOR - 120)) +
             [entity("forge_glow", 1400, 1100, {"light2d.Light": {
                 "radius": 900, "red": 200, "green": 70, "blue": 40, "intensity": 0.35}})])
-    power = red_power()
+    power = red_power() + [entity("fusion_aim", 0, 0, {
+        "tag.Tag": {"tag": "fusion_aim"}, "aim2d.Aim": {"from": "hero", "range": 0}})] + \
+        red_fusions()
     for item in power:  # (its rock is soft: the ray cuts a way wide enough for him)
         if item["name"] == "red_tip_digs":
             item["components"]["bind.Bind"]["out_high"] = FORGE_CUT
+        if item["name"] == "red_precise_digs":  # (and the cold cut, a hole a stone falls by)
+            item["components"]["bind.Bind"]["out_high"] = FORGE_COLD_CUT
     return structure_scene("forge", "red", (FORGE_W, FORGE_H), entry, (60, 20, 14), ground,
                            power, rest, FORGE_FLOOR, intro)
 
 
 # --- The Extinguished Temple (fiche Jaune): a solar temple without energy -------------------
-TEMPLE_W, TEMPLE_H = 6600, 2600
+# Its rooms (STRUCTURES.md): the black nave (his light shows its walls, wakes a mechanism, and
+# draws the shades), the grille (a mechanism too high for his light: the lamp, White + Yellow),
+# the solid shadows (an idol's shadow is a step, cast where the lamp puts it), the night door (an
+# eye dazzled by a sun crystal: the black light, Black + Yellow), the lens (it sends the light
+# away from where it comes, by the temple's mirrors, to three receivers), the sanctuary.
+TEMPLE_W, TEMPLE_H = 9000, 2600
 TEMPLE_FLOOR = 1400
+TEMPLE_HIGH = 1000  # the floor of the high corridor (the night door)
 TEMPLE_ENTRY = (420, 300)
 TEMPLE_LOOK = {"red": 16, "green": 13, "blue": 8, "top_red": 150, "top_green": 128,
                "top_blue": 80, "lip": 6, "grain": 0.1}
-TEMPLE_ROOMS = [(300, 0, 260, 1400),     # the shaft
-                (200, 1050, 5000, 350),  # the long nave (floor TEMPLE_FLOOR)
-                (5200, 700, 1200, 700)]  # the sanctuary
-TEMPLE_DOORS = [1800, 3000, 4200]  # three doors of stone, each opened by its receiver
-TEMPLE_SANCTUARY = (5800, TEMPLE_FLOOR - 160)
-TEMPLE_PILLARS = [900, 1400, 2400, 3600, 4800]  # its pillars (lamps lit at the end)
+TEMPLE_PIT_ROOM = (6320, 1400, 320, 240)  # the pit of the third receiver, under a grate
+TEMPLE_ROOMS = [(300, 0, 260, 1400),      # the shaft
+                (200, 1050, 1900, 350),   # the nave
+                (2100, 1050, 1100, 350),  # the grille
+                (3200, 650, 1200, 750),   # the solid shadows
+                (4400, 750, 1400, 250),   # the high corridor, the night door
+                (5800, 300, 2000, 1100),  # the hall of the lens
+                TEMPLE_PIT_ROOM,          # ... the pit of its third receiver
+                (7800, 700, 1200, 700)]   # the sanctuary
+TEMPLE_NAVE_DOOR = 2000  # its doors: each rises once its mechanism is awake
+TEMPLE_GRILLE_DOOR = 2600  # a grille across the way: its mechanism is behind it
+TEMPLE_GRILLE_MECHANISM = (2930, TEMPLE_FLOOR - 120)  # too far behind it for his light
+TEMPLE_IDOL = (4100, 1140)  # the idol of the solid shadows (hanging, a disc of stone)
+TEMPLE_SHADOW_REACH = 240  # its shadow lies this far from it, away from the nearest light
+TEMPLE_SHADOW = (200, 24)  # (its picture is bigger: a soft dark around it)
+TEMPLE_NIGHT_GATE = 5300
+TEMPLE_EYE = (5170, 830)
+TEMPLE_SUN_CRYSTAL = (5020, TEMPLE_HIGH - 50)
+TEMPLE_NIGHT_SLEEPS = 150  # the black light this near the eye: it is night for it
+TEMPLE_LENS = (6800, 1150)
+TEMPLE_LENS_LIT = 300  # a light of the Yellow this near the lens: it sends a ray
+TEMPLE_RAY = 3000
+TEMPLE_RAY_HEAT = 2.0
+TEMPLE_RECEIVERS = [(5930, 560), (7720, 640), (6450, 1570)]
+TEMPLE_PILLAR = (6300, 700, 120, 400)  # it hides the first receiver from the lens
+TEMPLE_MIRROR = ((6440, 386), (6680, 534))  # the mirror under the vault, toward the first
+TEMPLE_PIT = TEMPLE_PIT_ROOM
+TEMPLE_SANCTUARY_GATE = 7850
+TEMPLE_SANCTUARY = (8500, TEMPLE_FLOOR - 160)
+TEMPLE_SUN = (8500, 980)  # the great sun of the sanctuary, on its back wall
+# Its lamps, lit one after the other at the end: (x, y).
+TEMPLE_LAMPS = [(900, 1100), (1500, 1100), (2400, 1100), (3500, 1100), (4700, 820),
+                (5400, 820), (6100, 900), (7000, 760), (7600, 900), (8100, 1100),
+                (8900, 1100)]
+
+
+def shade_picture():
+    """A shade of the temple (fiche Jaune: ombres vivantes): smoke of black, thicker at its heart,
+    frayed at its edges, two pale eyes."""
+    n = 192
+    y, x = np.mgrid[0:n, 0:n].astype(np.float64)
+    u, v = (x - n / 2 + 0.5) / (n / 2), (y - n / 2 + 0.5) / (n / 2)
+    wisps = ridged(n, n, 401, 40, 5, 0.6, warp=24)
+    soft = noise(n, n, 402, ((48, 1.0), (24, 0.5), (12, 0.25)))
+    r = np.hypot(u * 1.1, v * 0.9) * (0.8 + 0.4 * soft)
+    body = np.clip((1 - r) * 1.6, 0, 1) ** 1.2 * (0.7 + 0.5 * wisps)
+    eyes = sum(np.exp(-(((u - ex) / 0.07) ** 2 + ((v + 0.12) / 0.045) ** 2)) for ex in (-0.17, 0.17))
+    alpha = np.clip(body + eyes, 0, 1)
+    value = np.clip(eyes * 230, 0, 230) + 8
+    return to_image(np.dstack([value, value * 0.97, value * 0.9 + 6]), alpha)
+
+
+def solid_shadow_picture():
+    """A solid shadow: a slab of black, soft and smoking at its edges, a faint violet sheen on
+    its top where one stands."""
+    w, h = 256, 64
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    u, v = (x - w / 2 + 0.5) / (w / 2), (y - h / 2 + 0.5) / (h / 2)
+    wisps = ridged(w, h, 410, 30, 5, 0.6, warp=16)
+    edge = np.clip((1 - np.abs(u)) * 5 * (0.7 + 0.6 * wisps), 0, 1) * \
+        np.clip((1 - np.abs(v)) * 3 * (0.7 + 0.6 * wisps), 0, 1)
+    sheen = np.exp(-((v + 0.35) / 0.12) ** 2) * 0.5
+    rgb = np.dstack([10 + 50 * sheen, 6 + 30 * sheen, 16 + 70 * sheen])
+    return to_image(rgb, np.clip(edge, 0, 1) * 0.95)
+
+
+def temple_mirror_picture():
+    """A mirror of the temple: a bar of polished gold in a dark frame, a bright line on it."""
+    w, h = 256, 48
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    v = (y - h / 2 + 0.5) / (h / 2)
+    u = (x - w / 2 + 0.5) / (w / 2)
+    frame = np.clip((1 - np.abs(u)) * 30, 0, 1) * np.clip((1 - np.abs(v)) * 8, 0, 1)
+    face = np.clip((0.55 - np.abs(v)) * 10, 0, 1) * np.clip((0.97 - np.abs(u)) * 30, 0, 1)
+    shine = np.exp(-((v + 0.15) / 0.12) ** 2) * face
+    gold = np.array([255, 205, 110], dtype=np.float64)
+    rgb = (np.array([60, 44, 26]) * (1 - face[..., None]) + gold * face[..., None] * 0.8 +
+           255 * shine[..., None] * 0.6)
+    return to_image(np.clip(rgb, 0, 255), frame)
+
+
+def temple_eye_picture():
+    """The eye over the night door: an almond of gold, wide open and burning (frame 0), shut, a
+    dark lid and a line of gold (frame 1)."""
+    w, h = 208, 128
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    u, v = (x - w / 2 + 0.5) / (w / 2 * 0.9), (y - h / 2 + 0.5) / (h / 2 * 0.9)
+    frames = []
+    for open_ in (1.0, 0.06):
+        lid = np.abs(v) - open_ * 0.8 * (1 - u ** 2)
+        almond = np.clip(-lid * 14, 0, 1) * (np.abs(u) < 1)
+        rim = np.exp(-(lid / 0.06) ** 2) * (np.abs(u) < 1)
+        pupil = np.exp(-((u / 0.22) ** 2 + (v / 0.5) ** 2)) * almond * open_
+        rgb = (np.array([255, 200, 90]) * almond[..., None] * (1 - pupil[..., None]) +
+               np.array([40, 20, 6]) * pupil[..., None] + np.array([255, 230, 150]) * rim[..., None])
+        alpha = np.clip(almond + rim, 0, 1)
+        frames.append(to_image(np.clip(rgb, 0, 255), alpha))
+    return sheet_of(frames, 2, w, h)
+
+
+def temple_shades():
+    """The black nave (fiche Jaune, 1): shades, eyes in the dark, drawn to his light; they keep at
+    its edge while it shines, and come close as soon as it goes out."""
+    made = []
+    for index, (dx, dy) in enumerate(((-320, -120), (280, -160), (-180, -70), (360, -90),
+                                      (60, -220))):
+        shade = f"temple_shade_{index}"
+        made += [entity(shade, 900 + 250 * index, TEMPLE_FLOOR - 200, {
+            "tag.Tag": {"tag": shade},
+            "sprite2d.Sprite": {"atlas": "shade", "width": 120, "height": 120,
+                                "layer": LAYERS["hero"] - 2, "unlit": True, "alpha": 230},
+            "follow2d.Follow": {"target": "hero", "offset_x": dx, "offset_y": dy,
+                                "stiffness": 0.012 + 0.003 * index, "wave_x": 70,
+                                "wave_y": 40, "wave_period": 4 + index,
+                                "away": "yellow_reach", "away_reach": 330,
+                                "away_level": True}}),
+                 # The temple lit, they melt away.
+                 track(f"{shade}_melts", shade, "sprite2d.Sprite.alpha",
+                       [(index * 20, 230), (index * 20 + 90, 0)], start="temple_lit",
+                       let_go=True)]
+    return made
+
+
+def temple_frescoes():
+    """The walls of the nave tell of the temple (its people, its sun): seen only in light."""
+    return [entity(f"temple_fresco_{index}", x, TEMPLE_FLOOR - 230, {
+        "sprite2d.Sprite": {"atlas": "fresco", "width": 440, "height": 206,
+                            "layer": LAYERS["ground"] - 3, "red": 230, "green": 200,
+                            "blue": 150}})
+        for index, x in enumerate((1100, 1700, 2500))]
+
+
+def temple_door(name, x, floor, wakes, height=350, look="old_wall"):
+    """A door of stone (or a grille: look) across a room: it rises into the ceiling once wakes
+    is raised."""
+    tint = (190, 170, 130) if look == "old_wall" else (255, 255, 255)
+    return [
+        entity(name, x, floor - height / 2, {
+            "tag.Tag": {"tag": name},
+            "sprite2d.Sprite": {"atlas": look, "width": 100, "height": height,
+                                "layer": LAYERS["ground"] + (1 if look == "grille" else -1),
+                                "red": tint[0], "green": tint[1], "blue": tint[2]},
+            "collision2d.Collider": {"width": 100, "height": height, "layer": ["ground"],
+                                     "mask": [], "solid": True}}),
+        track(f"{name}_rises", name, "transform2d.Position.y",
+              [(0, floor - height / 2), (30, floor - height / 2 - 10),
+               (150, floor - height * 1.5)], start=wakes, let_go=True),
+        track(f"{name}_shakes", "camera", "camera2d.CameraShake.strength",
+              [(0, 6), (150, 0)], start=wakes, let_go=True),
+        # Dust falls from the ceiling as it goes.
+        entity(f"{name}_dust", x, floor - height - 10, {
+            "tag.Tag": {"tag": f"{name}_dust"},
+            "particles2d.Emitter": {
+                "rate": 0, "lifetime": 1.6, "speed": 40, "angle": 90, "spread": 30,
+                "gravity_y": 220, "size": 5, "end_size": 2, "red": 120, "green": 104,
+                "blue": 80, "alpha": 200, "fade": True, "layer": LAYERS["hero"] + 2,
+                "area_width": 100, "area_height": 10, "max": 120}}),
+        track(f"{name}_dust_falls", f"{name}_dust", "particles2d.Emitter.rate",
+              [(0, 0), (5, 80), (150, 0)], start=wakes, let_go=True)]
 
 
 def temple_trials():
-    """The receivers (fiche Jaune, 3): before each door, an ancient mechanism dead in the
-    dark; the light of the Yellow wakes it, the door rises. All three awake: the temple lights
-    up (4). (The solid shadows, 2, are not there yet.)"""
+    """The nave and the grille: a mechanism wakes each door (fiche Jaune, 1)."""
     made = [entity("temple_awake", 0, 0, {"tag.Tag": {"tag": "temple_awake"},
                                           "rules.Number": {}})]
-    for index, x in enumerate(TEMPLE_DOORS):
-        wakes, door = f"temple_wakes_{index}", f"temple_door_{index}"
-        receiver = f"temple_receiver_{index}"
+    for receiver, at, door, x, wakes, look in (
+            ("temple_receiver_0", (TEMPLE_NAVE_DOOR - 160, TEMPLE_FLOOR - 200), "temple_door_0",
+             TEMPLE_NAVE_DOOR, "temple_wakes_0", "old_wall"),
+            ("temple_receiver_1", TEMPLE_GRILLE_MECHANISM, "temple_door_1",
+             TEMPLE_GRILLE_DOOR, "temple_wakes_1", "grille")):
+        made += [mechanism(receiver, *at, wakes), *mechanism_wakes(receiver, wakes),
+                 *temple_door(door, x, TEMPLE_FLOOR, wakes, look=look)]
+    return made
+
+
+def temple_shadows():
+    """The solid shadows (fiche Jaune, 2): an idol of stone hangs in the room; its shadow lies on
+    the far side of it from the nearest light of the Yellow, and it is solid: a step. His own
+    light swings it round as he walks; the lamp, set down near the idol, keeps it where it is."""
+    x, y = TEMPLE_IDOL
+    width, height = TEMPLE_SHADOW
+    return [
+        entity("temple_idol_chain", x, (650 + y) / 2, {
+            "sprite2d.Sprite": {"atlas": "plain", "width": 6, "height": y - 650,
+                                "layer": LAYERS["ground"] - 2, "red": 70, "green": 60,
+                                "blue": 44}}),
+        entity("temple_idol", x, y, {
+            "tag.Tag": {"tag": "temple_idol"},
+            "sprite2d.Sprite": {"atlas": "mechanism", "frame": 0, "width": 120,
+                                "height": 120, "layer": LAYERS["ground"] - 1}}),
+        entity("temple_shadow", x + TEMPLE_SHADOW_REACH, y, {
+            "tag.Tag": {"tag": "temple_shadow"},
+            "follow2d.Follow": {"target": "temple_idol", "toward": "yellow_reach",
+                                "nearest": True, "ahead": -TEMPLE_SHADOW_REACH,
+                                "stiffness": 0.2},
+            "sprite2d.Sprite": {"atlas": "solid_shadow", "width": width + 90,
+                                "height": height + 70, "layer": LAYERS["ground"] - 1,
+                                "unlit": True, "alpha": 235},
+            "collision2d.Collider": {"width": width, "height": height, "layer": ["ground"],
+                                     "mask": [], "solid": True},
+            # Smoke of shadow that clings to it.
+            "particles2d.Emitter": {
+                "rate": 14, "lifetime": 1.4, "speed": 12, "angle": 90, "spread": 60,
+                "size": 10, "end_size": 3, "red": 10, "green": 6, "blue": 16, "alpha": 200,
+                "fade": True, "unlit": True, "layer": LAYERS["ground"] - 1,
+                "area_width": width, "area_height": 10, "max": 40}})]
+
+
+def temple_night():
+    """The night door (Black + Yellow): an eye over the gate, dazzled by a sun crystal that
+    burns beside it, keeps the gate shut; the black light on it makes it night: it closes, and
+    the gate rises."""
+    ex, ey = TEMPLE_EYE
+    cx, cy = TEMPLE_SUN_CRYSTAL
+    sleeps = "temple_night"
+    return [
+        entity("temple_sun_crystal", cx, cy, {
+            "sprite2d.Sprite": {"atlas": "crystal", "width": 90, "height": 100,
+                                "layer": LAYERS["ground"] - 1, "unlit": True,
+                                "red": 255, "green": 214, "blue": 120},
+            "light2d.Light": {"radius": 520, "red": 255, "green": 210, "blue": 120,
+                              "intensity": 1.2, "flicker": 0.12, "flicker_speed": 4},
+            "particles2d.Emitter": {
+                "rate": 30, "lifetime": 1.2, "speed": 30, "angle": -90, "spread": 90,
+                "size": 5, "end_size": 1, "red": 255, "green": 220, "blue": 140,
+                "alpha": 230, "fade": True, "additive": True, "unlit": True,
+                "layer": LAYERS["hero"] + 2, "area_width": 60, "area_height": 60, "max": 60}}),
+        entity("black_light_reach", 0, FUSION_AWAY, {
+            "tag.Tag": {"tag": "black_light_reach"},
+            "follow2d.Follow": {"target": "black_light", "stiffness": 1,
+                                "offset_y": -FUSION_AWAY}}),
+        {"name": "black_light_reach_on", "components": {"bind.Bind": {
+            "source": "loadout.Ability.active", "from": "black_light",
+            "target": "follow2d.Follow.offset_y", "onto": "black_light_reach", "low": 0,
+            "high": 1, "out_low": -FUSION_AWAY, "out_high": 0}}},
+        entity("temple_eye", ex, ey, {
+            "tag.Tag": {"tag": "temple_eye"},
+            "sprite2d.Sprite": {"atlas": "temple_eye", "frame": 0, "width": 130,
+                                "height": 80, "layer": LAYERS["ground"] - 1, "unlit": True},
+            "follow2d.Follow": {"target": "temple_eye", "stiffness": 0,
+                                "toward": "black_light_reach", "nearest": True},
+            "rules.Watch": {"own": True, "field": "follow2d.Follow.distance", "min": 0,
+                            "max": TEMPLE_NIGHT_SLEEPS, "action": sleeps, "once": True},
+            "light2d.Light": {"radius": 160, "red": 255, "green": 200, "blue": 110,
+                              "intensity": 0.8}}),
+        track("temple_eye_closes", "temple_eye", "sprite2d.Sprite.frame", [(0, 1), (1, 1)],
+              start=sleeps, smooth=False, let_go=True),
+        track("temple_eye_dims", "temple_eye", "light2d.Light.radius", [(0, 160), (40, 0)],
+              start=sleeps, let_go=True),
+        entity("temple_night_sound", 0, 0, {"sound.Sound": {"sound": "blackhole_despawn",
+                                                             "action": sleeps, "volume": 0.8,
+                                                             "pitch": 0.6}}),
+        *temple_door("temple_door_2", TEMPLE_NIGHT_GATE, TEMPLE_HIGH, sleeps, height=250)]
+
+
+def temple_lens():
+    """The hall of the lens (fiche Jaune, 3): a lens hangs in it; a light of the Yellow near it
+    (his, or the lamp's), and it sends a ray of sun the other way, as far as the hall goes,
+    off the mirrors of the temple. Three receivers: one straight ahead, one hidden behind a
+    pillar (the mirror under the vault), one down in a pit under a grate (a light above the
+    lens: the lamp alone gets there). Each one hit long enough wakes; all three: the temple
+    lights up."""
+    lx, ly = TEMPLE_LENS
+    made = [
+        entity("temple_lens_chain", lx, (300 + ly) / 2, {
+            "sprite2d.Sprite": {"atlas": "plain", "width": 6, "height": ly - 300,
+                                "layer": LAYERS["ground"] - 2, "red": 70, "green": 60,
+                                "blue": 44}}),
+        entity("temple_lens", lx, ly, {
+            "tag.Tag": {"tag": "temple_lens"},
+            "sprite2d.Sprite": {"atlas": "gem", "width": 90, "height": 90,
+                                "layer": LAYERS["ground"] + 1, "unlit": True, "red": 255,
+                                "green": 236, "blue": 180, "alpha": 230},
+            "follow2d.Follow": {"target": "temple_lens", "stiffness": 0,
+                                "toward": "yellow_reach", "nearest": True}}),
+        # Where the ray goes: the other side of the lens from the nearest light.
+        entity("temple_lens_aim", lx, ly, {
+            "tag.Tag": {"tag": "temple_lens_aim"},
+            "follow2d.Follow": {"target": "temple_lens", "toward": "yellow_reach",
+                                "nearest": True, "ahead": -200, "stiffness": 1}}),
+        entity("temple_ray", lx, ly, {
+            "tag.Tag": {"tag": "temple_ray"},
+            "beam2d.Beam": {"toward": "temple_lens_aim", "range": 0, "bounces": 4,
+                            "mirrors": ["temple_mirror"], "stops": ["receiver"],
+                            "ground": ["ground"], "heat": TEMPLE_RAY_HEAT, "atlas": "sunbeam",
+                            "thickness": 30, "color": 0xFFFFFFFF, "additive": True,
+                            "layer": LAYERS["hero"] + 4, "flare": 70},
+            "light2d.Light": {"radius": 0, "red": 255, "green": 220, "blue": 140,
+                              "intensity": 0.9}}),
+        bind("temple_ray_on", "temple_lens", "follow2d.Follow.distance", "beam2d.Beam.range",
+             TEMPLE_LENS_LIT - 40, TEMPLE_LENS_LIT, TEMPLE_RAY, 0, 1, onto="temple_ray"),
+        bind("temple_lens_glows", "temple_lens", "follow2d.Follow.distance",
+             "light2d.Light.radius", TEMPLE_LENS_LIT - 40, TEMPLE_LENS_LIT, 260, 0, 1,
+             onto="temple_ray"),
+        # The pillar, the grate over the pit, the mirror under the vault.
+        entity("temple_grate", TEMPLE_PIT[0] + TEMPLE_PIT[2] / 2, TEMPLE_FLOOR + 6, {
+            "sprite2d.Sprite": {"atlas": "plain", "width": TEMPLE_PIT[2], "height": 12,
+                                "layer": LAYERS["ground"] + 1, "red": 90, "green": 76,
+                                "blue": 52, "alpha": 200},
+            "collision2d.Collider": {"width": TEMPLE_PIT[2], "height": 12,
+                                     "layer": ["ground"], "mask": [], "solid": True}})]
+    (ax, ay), (bx, by) = TEMPLE_MIRROR
+    mid_x, mid_y = (ax + bx) / 2, (ay + by) / 2
+    made.append(entity("temple_mirror", ax, ay, {
+        "collision2d.Shape": {"on": True, "round": False, "end_x": bx, "end_y": by, "thickness": 10,
+                              "layer": ["temple_mirror"]}}))
+    made.append(entity("temple_mirror_picture", mid_x, mid_y, {
+        "sprite2d.Sprite": {"atlas": "temple_mirror", "width": math.hypot(bx - ax, by - ay) + 20,
+                            "height": 34, "layer": LAYERS["ground"] + 1, "unlit": True},
+        "transform2d.Rotation": {"angle": math.degrees(math.atan2(by - ay, bx - ax))}}))
+    for index, (x, y) in enumerate(TEMPLE_RECEIVERS):
+        receiver, wakes = f"temple_sun_{index}", f"temple_sun_wakes_{index}"
         made += [
-            mechanism(receiver, x - 160, TEMPLE_FLOOR - 200, wakes),
+            entity(receiver, x, y, {
+                "tag.Tag": {"tag": receiver},
+                "sprite2d.Sprite": {"atlas": "mechanism", "width": 140, "height": 140,
+                                    "layer": LAYERS["ground"] - 1},
+                "collision2d.Collider": {"width": 140, "height": 140, "layer": ["receiver"],
+                                         "mask": []},
+                "beam2d.Heat": {"melts": 0, "cool": 0.4},
+                "rules.Watch": {"own": True, "field": "beam2d.Heat.amount", "min": 1,
+                                "max": 1e9, "action": wakes, "once": True},
+                "light2d.Light": {"radius": 0, "red": YELLOW[0], "green": YELLOW[1],
+                                  "blue": 120, "intensity": 0.9},
+                "sound.Sound": {"sound": "barrier_spawn", "action": wakes, "volume": 0.9,
+                                "pitch": 0.45 + 0.1 * index}}),
             *mechanism_wakes(receiver, wakes),
-            entity(door, x, TEMPLE_FLOOR - 175, {
-                "tag.Tag": {"tag": door},
-                "sprite2d.Sprite": {"atlas": "old_wall", "width": 100, "height": 350,
-                                    "layer": LAYERS["ground"] - 1, "red": 190, "green": 170,
-                                    "blue": 130},
-                "collision2d.Collider": {"width": 100, "height": 350, "layer": ["ground"],
-                                         "mask": [], "solid": True}}),
-            # The door rises into the ceiling, slowly, with the sound of stone.
-            track(f"{door}_rises", door, "transform2d.Position.y",
-                  [(0, TEMPLE_FLOOR - 175), (30, TEMPLE_FLOOR - 185), (150, TEMPLE_FLOOR - 520)],
-                  start=wakes, let_go=True),
-            track(f"{door}_shakes", "camera", "camera2d.CameraShake.strength",
-                  [(0, 6), (150, 0)], start=wakes, let_go=True),
             on(f"{receiver}_counts", wakes, "temple_awake", "rules.Number.value", 1, add=True)]
     made.append(raw_watch("temple_lit_watch", "temple_awake", "rules.Number.value",
                           "temple_lit", low=3, once=True))
@@ -10388,13 +12118,17 @@ def temple_trials():
 
 
 def temple_lights_up():
-    """The temple lights up (fiche Jaune, 4): a lamp on each pillar, one after the other, then
-    the warm light of the whole nave; the sanctuary opens."""
+    """The temple lights up (fiche Jaune, 4): from the receivers, rays of sun run to the great
+    sun of the sanctuary, which turns and burns; the lamps of the whole temple light one after
+    the other, its dark warms to gold, motes of light rise everywhere; the sanctuary opens."""
+    lit = "temple_lit"
+    sx, sy = TEMPLE_SUN
     made = []
-    for index, x in enumerate(TEMPLE_PILLARS + [TEMPLE_SANCTUARY[0]]):
+    for index, (x, y) in enumerate(TEMPLE_LAMPS):
         lamp = f"temple_lamp_{index}"
+        at = 60 + index * 18
         made += [
-            entity(lamp, x, TEMPLE_FLOOR - 300, {
+            entity(lamp, x, y, {
                 "tag.Tag": {"tag": lamp},
                 "sprite2d.Sprite": {"atlas": "glow", "width": 200, "height": 200,
                                     "layer": LAYERS["hero"] - 2, "unlit": True,
@@ -10402,66 +12136,333 @@ def temple_lights_up():
                                     "green": YELLOW[1], "blue": 120},
                 "light2d.Light": {"radius": 0, "red": YELLOW[0], "green": YELLOW[1],
                                   "blue": 120, "intensity": 0.9, "flicker": 0.15,
-                                  "flicker_speed": 2}}),
+                                  "flicker_speed": 2},
+                "particles2d.Emitter": {
+                    "rate": 0, "lifetime": 3, "lifetime_spread": 1, "speed": 14,
+                    "angle": -90, "spread": 160, "wander": 18, "size": 4, "end_size": 1,
+                    "red": 255, "green": 226, "blue": 150, "alpha": 220, "fade": True,
+                    "additive": True, "unlit": True, "layer": LAYERS["hero"] + 3,
+                    "area_width": 500, "area_height": 300, "max": 60}}),
             track(f"{lamp}_lit", lamp, "light2d.Light.radius",
-                  [(index * 25, 0), (index * 25 + 40, 620)], start="temple_lit", let_go=True),
+                  [(at, 0), (at + 50, 640)], start=lit, let_go=True),
             track(f"{lamp}_shows", lamp, "sprite2d.Sprite.alpha",
-                  [(index * 25, 0), (index * 25 + 40, 255)], start="temple_lit", let_go=True)]
-    for channel, value in zip(("red", "green", "blue"), (70, 56, 34)):
+                  [(at, 0), (at + 8, 255), (at + 50, 200)], start=lit, let_go=True),
+            track(f"{lamp}_motes", lamp, "particles2d.Emitter.rate",
+                  [(at, 0), (at + 50, 12)], start=lit, let_go=True)]
+    # The rays from the receivers to the sun.
+    for index, (x, y) in enumerate(TEMPLE_RECEIVERS):
+        ray = f"temple_sun_ray_{index}"
+        made += [
+            entity(ray, x, y, {
+                "tag.Tag": {"tag": ray},
+                "beam2d.Beam": {"toward": "temple_sun", "range": 0, "atlas": "sunbeam",
+                                "thickness": 18, "color": 0xFFFFFFC0, "additive": True,
+                                "layer": LAYERS["ground"] - 1, "flare": 40}}),
+            track(f"{ray}_runs", ray, "beam2d.Beam.range",
+                  [(0, 0), (90, 4000)], start=lit, let_go=True)]
+    made += [
+        entity("temple_sun", sx, sy, {
+            "tag.Tag": {"tag": "temple_sun"},
+            "sprite2d.Sprite": {"atlas": "mechanism", "frame": 0, "width": 520,
+                                "height": 520, "layer": LAYERS["ground"] - 2},
+            "transform2d.Rotation": {},
+            "light2d.Light": {"radius": 0, "red": 255, "green": 210, "blue": 120,
+                              "intensity": 1.0, "flicker": 0.05, "flicker_speed": 1}}),
+        entity("temple_sun_glow", sx, sy, {
+            "tag.Tag": {"tag": "temple_sun_glow"},
+            "sprite2d.Sprite": {"atlas": "glow", "width": 1100, "height": 1100,
+                                "layer": LAYERS["ground"] - 3, "unlit": True,
+                                "additive": True, "alpha": 0, "red": 255, "green": 200,
+                                "blue": 110}}),
+        spin("temple_sun_turns", "temple_sun", 3600),
+        track("temple_sun_wakes", "temple_sun", "sprite2d.Sprite.frame", [(0, 0), (90, 1)],
+              start=lit, smooth=False, let_go=True),
+        track("temple_sun_burns", "temple_sun", "light2d.Light.radius",
+              [(80, 0), (200, 1500)], start=lit, let_go=True),
+        track("temple_sun_glows", "temple_sun_glow", "sprite2d.Sprite.alpha",
+              [(80, 0), (100, 255), (300, 170)], start=lit, let_go=True),
+        *temple_door("temple_door_3", TEMPLE_SANCTUARY_GATE, TEMPLE_FLOOR, lit)]
+    for channel, value in zip(("red", "green", "blue"), (82, 64, 38)):
         made.append(track(f"temple_warms_{channel}", "camera", f"light2d.Ambient.{channel}",
-                          [(0, 4), (180, 4), (360, value)], start="temple_lit", let_go=True))
+                          [(0, 4), (120, 4), (360, value)], start=lit, let_go=True))
     made += [track("temple_lit_zoom", "camera", "camera2d.Camera.zoom",
-                   [(0, ZOOM), (120, ZOOM * 0.45), (300, ZOOM * 0.45), (400, ZOOM)],
-                   start="temple_lit", let_go=True),
+                   [(0, ZOOM), (140, ZOOM * 0.4), (380, ZOOM * 0.4), (500, ZOOM)],
+                   start=lit, let_go=True),
              entity("temple_hymn", 0, 0, {"sound.Sound": {"sound": "barrier_spawn",
-                                                          "action": "temple_lit",
-                                                          "volume": 1.0, "pitch": 0.35}})]
+                                                          "action": lit, "volume": 1.0,
+                                                          "pitch": 0.35}}),
+             entity("temple_hymn_high", 0, 0, {"sound.Sound": {"sound": "barrier_spawn",
+                                                               "action": lit, "volume": 0.6,
+                                                               "pitch": 0.7}})]
     return made
 
 
+def temple_hints():
+    return (room_hint("temple_grille_hint", "temple.grille", (2150, 1050, 300, 350)) +
+            room_hint("temple_shadow_hint", "temple.shadows", (3250, 900, 300, 500)) +
+            room_hint("temple_night_hint", "temple.night", (4500, 750, 200, 250)) +
+            room_hint("temple_lens_hint", "temple.lens", (6000, 1000, 400, 400)))
+
+
+TEMPLE_ACTIONS = ["temple_night", "temple_sun_wakes_0", "temple_sun_wakes_1",
+                  "temple_sun_wakes_2", "temple_grille_hint_shows", "temple_shadow_hint_shows",
+                  "temple_night_hint_shows", "temple_lens_hint_shows"]
+
+
 def temple(intro=True, entry=TEMPLE_ENTRY, awake=0):
-    """The Extinguished Temple (fiche Jaune), the structure of the Yellow: black, until its
-    three receivers are woken by his light. (awake: receivers already woken, for the tests.)"""
+    """The Extinguished Temple (fiche Jaune), the structure of the Yellow. (awake: receivers
+    already woken, for the tests: 3, it lights up at once.)"""
     ground = structure_ground("temple", TEMPLE_W, TEMPLE_H, TEMPLE_LOOK, TEMPLE_ROOMS,
-                              back=(30, 26, 18))
-    rest = (temple_trials() + temple_lights_up() +
+                              fills=[TEMPLE_PILLAR], back=(30, 26, 18))
+    rest = (temple_shades() + temple_frescoes() + temple_trials() + temple_shadows() +
+            temple_night() + temple_lens() + temple_lights_up() + temple_hints() +
             structure_heart("temple", "yellow", TEMPLE_SANCTUARY, opens="temple_lit"))
     if awake:
         rest.append(at_start("temple_awake_already", "temple_awake", "rules.Number.value",
                              awake))
+    power = yellow_power() + [entity("fusion_aim", 0, 0, {
+        "tag.Tag": {"tag": "fusion_aim"}, "aim2d.Aim": {"from": "hero", "range": 0}})] + \
+        yellow_fusions()
     return structure_scene("temple", "yellow", (TEMPLE_W, TEMPLE_H), entry, (4, 4, 6), ground,
-                           yellow_power(), rest, TEMPLE_FLOOR, intro, light=110)
+                           power, rest, TEMPLE_FLOOR, intro, light=110)
 
 
 # --- The Frozen City (fiche Orange): a city stopped at the instant of its fall ---------------
-CITY_W, CITY_H = 7200, 2800
+CITY_W, CITY_H = 8400, 2800
 CITY_FLOOR = 1600
 CITY_ENTRY = (420, 300)
 CITY_LOOK = {"red": 26, "green": 16, "blue": 12, "top_red": 220, "top_green": 150,
              "top_blue": 90, "lip": 6, "grain": 0.14}
+CITY_CHASM = (2500, 3520)  # the street fallen away under the bridge
 CITY_ROOMS = [(300, 0, 260, 1600),       # the shaft
-              (200, 500, 6800, 1100),    # the city, open (floor CITY_FLOOR)
-              (4300, 1600, 900, 1200)]   # a street fallen away: a chasm
-CITY_TOWER = (2100, 1000, 300, 600)  # a tower fallen across the way (too high to jump)
-# Pieces of buildings stopped in their fall, that he climbs on: (middle x, top, width, angle).
-CITY_FROZEN = [(1620, 1470, 180, -6), (1820, 1330, 160, 8), (1990, 1190, 150, -4),
-               (4400, 1600, 200, 4), (4620, 1600, 200, -3), (4840, 1600, 200, 5),
-               (5060, 1600, 200, -4),
-               (2900, 800, 220, 20), (3600, 700, 260, -14), (5600, 820, 240, 12),
-               (6300, 760, 200, -18)]  # (the last four, high: only to be seen)
-CITY_WALLS = [3200, 3700]  # old walls across the way, that the Orange brings down
-CITY_HEART = (6400, CITY_FLOOR - 140)
-CITY_FALLS = [(4750, 2700, 900, 160, (4220, CITY_FLOOR - HERO_H / 2 - 2))]
+              (200, 1100, 2300, 500),    # the threshold, its old walls
+              (2500, 900, 1020, 1900),   # the chasm (to the bottom)
+              (2400, 900, 1820, 700),    # over it, and past it
+              (4220, 800, 2280, 800),    # the hall of the gears
+              (6500, 700, 1900, 900)]    # the hall of the great clock
+CITY_WALLS = [1250, 1750]  # old walls across the way, that the Orange brings down
+# The bridge (fiche Orange, 1: "remonter le temps de bâtiments effondrés"): its stones, stopped
+# in their fall (depth under the deck, angle); Black + Orange brings each back to its place.
+CITY_BRIDGE = [(260, -14), (330, 10), (220, -6), (380, 18), (300, -10), (250, 8)]
+CITY_STONE = (CITY_CHASM[1] - CITY_CHASM[0]) / len(CITY_BRIDGE)
+CITY_FELL = 3600 * 60 * 3  # the age of a stone of the bridge: it began to fall three hours ago
+# The hall of the gears (fiche Orange, 2).
+CITY_WINCH = (4470, 1390)  # the gear that winds the gate
+CITY_GATE = 6320
+CITY_GATE_H = 400
+CITY_GATE_OPEN = ORANGE_SPEED * 1.5  # the age of the gear at which the gate is all open
+CITY_WEIGHT = ORANGE_SPEED * 0.5  # the counterweight: it turns the gear back this fast
+CITY_PIVOT = (5300, 820)  # the pendulum hangs here
+CITY_ROD = 700
+CITY_SWING = 40  # degrees either way
+CITY_PERIOD = 270  # ticks
+CITY_BOB = 130
+# The hall of the great clock (fiche Orange, 3).
+CITY_CLOCK = (7330, 1240)  # behind him: he stands before its dial
+CITY_CLOCK_SIZE = 380
+CITY_GUARDIAN = (7320, CITY_FLOOR - 130)
+CITY_GUARD_AGE = 3600 * 60 * 2  # he crumbles at two hours old
+CITY_GUARD_REACH = 300
+CITY_HEART = (8050, CITY_FLOOR - 140)
+CITY_FALLS = [((CITY_CHASM[0] + CITY_CHASM[1]) / 2, 2700, CITY_CHASM[1] - CITY_CHASM[0], 160,
+               (CITY_CHASM[0] - 40, CITY_FLOOR - HERO_H / 2 - 2))]
+# Pieces of buildings stopped in the air, high over the streets: (x, y, width, angle).
+CITY_FROZEN = [(900, 760, 200, 20), (1500, 620, 260, -14), (2050, 820, 180, 30),
+               (2900, 640, 240, 12), (3350, 720, 200, -24), (4700, 560, 260, -8),
+               (5900, 600, 220, 16), (6900, 520, 260, -18), (7800, 600, 200, 22)]
+# The towers of the city behind, leaning as they were when time stopped: (x, height, angle).
+CITY_TOWERS = [(700, 900, -4), (1300, 1150, 6), (1900, 800, -9), (2600, 1250, 3),
+               (3300, 950, -6), (4000, 1200, 8), (4700, 1000, -3), (5400, 1300, 5),
+               (6100, 900, -7), (6800, 1250, 4), (7500, 1100, -5), (8150, 950, 7)]
 
 
-def city_frozen():
-    """The city in its fall (fiche Orange): pieces of buildings stopped in the air, dust stopped
-    around them; he climbs them. At the end, time takes them again: they fall."""
+def city_tower_picture():
+    """A tower of the city, as a silhouette at dusk: a tall body, stepped at its top, broken at
+    one corner; rows of windows, a few still lit orange; a warm rim on its left side."""
+    w, h = 192, 640
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    rng = np.random.default_rng(77)
+    frames = []
+    for variant in range(2):
+        half = w * (0.36 if variant else 0.42)
+        body = (np.abs(x - w / 2) < half).astype(np.float64)
+        step = (y > 60) | (np.abs(x - w / 2) < w * 0.22)
+        spire = (y > 20) | (np.abs(x - w / 2) < 6)
+        broken = ~((x > w * (0.62 - 0.1 * variant)) & (y < 140 - 0.6 * (x - w * 0.6)))
+        shape = body * step * spire * broken
+        windows = ((x % 24 > 10) & (x % 24 < 18) & (y % 40 > 14) & (y % 40 < 30) & (y > 90))
+        lit = rng.random((h // 40 + 1, w // 24 + 1)) > 0.82
+        lit = lit[(y // 40).astype(int), (x // 24).astype(int)] & windows
+        rim = np.clip(1 - (x - (w / 2 - half)) / 10, 0, 1) * body
+        grain = noise(w, h, 300 + variant, ((32, 1.0), (8, 0.5))) * 0.25
+        dark = 18 + 14 * grain
+        rgb = np.dstack([dark + 150 * lit + 90 * rim, dark * 0.75 + 80 * lit + 50 * rim,
+                         dark * 0.6 + 30 * lit + 24 * rim])
+        frames.append(to_image(np.clip(rgb, 0, 255), np.clip(shape, 0, 1)))
+    return sheet_of(frames, 2, w, h)
+
+
+def dusk_picture():
+    """The sky of the Frozen City, stopped at dusk: deep violet high up, a band of orange low
+    down where the sun went, darker under it; a little haze."""
+    w, h = 64, 512
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    t = y / (h - 1)
+    band = np.exp(-((t - 0.72) / 0.12) ** 2)
+    haze = noise(w, h, 4242, ((32, 1.0), (8, 0.4))) * 0.08
+    rgb = np.dstack([40 + 50 * t + 135 * band, 22 + 28 * t + 72 * band, 52 + 10 * t + 6 * band])
+    rgb = rgb * (1 + haze[..., None]) * (1 - 0.5 * np.clip((t - 0.85) / 0.15, 0, 1))[..., None]
+    return to_image(np.clip(rgb, 0, 255), np.ones((h, w)))
+
+
+def gear_picture():
+    """A gear of old bronze: teeth all round, a rim, six spokes, a hub; lit from the top left."""
+    n = 256
+    y, x = np.mgrid[0:n, 0:n].astype(np.float64)
+    nx, ny = (x - n / 2 + 0.5) / (n / 2), (y - n / 2 + 0.5) / (n / 2)
+    r = np.hypot(nx, ny)
+    a = np.arctan2(ny, nx)
+    teeth = 0.86 + 0.08 * np.clip(np.sin(a * 18) * 3, -1, 1)
+    outer = np.clip((teeth - r) * n * 0.4, 0, 1)
+    rim = (r > 0.62).astype(np.float64)
+    spokes = (np.abs(np.sin(a * 3)) < 0.16).astype(np.float64) * (r < 0.64)
+    hub = (r < 0.2).astype(np.float64)
+    hole = r < 0.07
+    metal = np.clip(np.maximum.reduce([rim, spokes, hub]) * outer, 0, 1) * ~hole
+    shade = 0.55 + 0.45 * np.clip(-(nx + ny) * 0.5 + 0.5, 0, 1)
+    edge = np.exp(-((r - 0.62) / 0.02) ** 2) + np.exp(-((r - 0.2) / 0.02) ** 2)
+    rgb = np.dstack([150 * shade + 60 * edge, 108 * shade + 40 * edge, 60 * shade + 20 * edge])
+    return to_image(np.clip(rgb, 0, 255), metal)
+
+
+def pendulum_picture():
+    """The pendulum of the hall: a rod of dark iron from the cell's top, ending in a heavy disc of
+    bronze, a sun engraved on it, its edge a blade (drawn hanging down from its top)."""
+    w, h = 160, 820
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    cx, cy = w / 2, h - 80
+    nx, ny = (x - cx) / 78, (y - cy) / 78
+    r = np.hypot(nx, ny)
+    disc = np.clip((1 - r) * 40, 0, 1)
+    rod = ((np.abs(x - w / 2) < 11) & (y < cy)).astype(np.float64)
+    rod_shade = np.clip(1 - np.abs(x - w / 2 + 4) / 9, 0, 1)
+    a = np.arctan2(ny, nx)
+    sun = (np.exp(-((r - 0.45) / 0.05) ** 2) + np.exp(-(r / 0.18) ** 2) +
+           (np.abs(np.sin(a * 8)) > 0.9) * (r > 0.5) * (r < 0.8) * 0.6)
+    blade = np.exp(-((r - 0.96) / 0.03) ** 2)
+    shade = 0.5 + 0.5 * np.clip(-(nx + ny) * 0.5 + 0.5, 0, 1)
+    alpha = np.clip(np.maximum(rod, disc), 0, 1)
+    metal = disc > 0.5
+    rgb = np.dstack([np.where(metal, 150 * shade + 70 * sun + 90 * blade, 70 + 90 * rod_shade),
+                     np.where(metal, 110 * shade + 50 * sun + 90 * blade, 58 + 70 * rod_shade),
+                     np.where(metal, 60 * shade + 20 * sun + 90 * blade, 50 + 45 * rod_shade)])
+    return to_image(np.clip(rgb, 0, 255), alpha)
+
+
+def great_clock_picture():
+    """The great clock of the city: a dial of pale stone, twelve marks and a ring of runes that
+    glow blue (its time runs back), a dark centre; no hands (they are apart)."""
+    n = 512
+    y, x = np.mgrid[0:n, 0:n].astype(np.float64)
+    nx, ny = (x - n / 2 + 0.5) / (n / 2), (y - n / 2 + 0.5) / (n / 2)
+    r = np.hypot(nx, ny)
+    a = np.arctan2(ny, nx)
+    face = np.clip((0.95 - r) * n * 0.3, 0, 1)
+    rims = np.exp(-((r - 0.9) / 0.015) ** 2) + np.exp(-((r - 0.62) / 0.01) ** 2)
+    marks = (np.abs(np.sin(a * 6)) < 0.06) * (r > 0.72) * (r < 0.86)
+    runes = (np.exp(-((r - 0.78) / 0.035) ** 2) * (np.abs(np.sin(a * 30)) > 0.6) *
+             (np.abs(np.sin(a * 6)) > 0.2))
+    grain = noise(n, n, 909, ((64, 1.0), (16, 0.5), (4, 0.3))) * 0.2
+    stone = 0.55 + 0.25 * np.clip(-(nx + ny) * 0.5 + 0.5, 0, 1) + grain
+    glow = runes * 0.9 + marks * 0.7
+    rgb = np.dstack([96 * stone + 40 * rims + 80 * glow, 86 * stone + 40 * rims + 170 * glow,
+                     76 * stone + 40 * rims + 255 * glow])
+    centre = np.exp(-(r / 0.08) ** 2)
+    rgb = rgb * (1 - centre[..., None] * 0.7)
+    return to_image(np.clip(rgb, 0, 255), face)
+
+
+def city_guardian_picture():
+    """The guardian of the city: a tall robed figure of bronze and stone, a ring of time behind
+    its head, an hourglass in its chest that glows blue, two pale eyes. Four frames as it ages:
+    whole; cracked; crumbling, pieces gone; ruined, its light out."""
+    w, h = 160, 256
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    nx, ny = (x - w / 2) / (w / 2), (y - h / 2) / (h / 2)
+    robe = ((np.abs(nx) < 0.34 + 0.32 * np.clip((ny + 0.45) / 1.4, 0, 1)) &
+            (ny > -0.5) & (ny < 0.97)).astype(np.float64)
+    head = (np.hypot(nx / 0.2, (ny + 0.68) / 0.15) < 1).astype(np.float64)
+    arms = ((np.abs(np.abs(nx) - 0.48) < 0.09) & (ny > -0.42) & (ny < 0.35)).astype(np.float64)
+    shape = np.clip(robe + head + arms, 0, 1)
+    ring_r = np.hypot(nx / 0.42, (ny + 0.68) / 0.26)
+    ring = np.exp(-((ring_r - 1) / 0.06) ** 2) * (1 - head)
+    folds = 0.5 + 0.5 * np.sin(nx * 26 + ny * 3)
+    glass = np.exp(-((nx / 0.09) ** 2 + ((np.abs(ny + 0.02) - 0.1) / 0.09) ** 2))
+    eyes = np.exp(-(((np.abs(nx) - 0.07) / 0.035) ** 2 + ((ny + 0.7) / 0.025) ** 2))
+    grain = noise(w, h, 515, ((24, 1.0), (6, 0.5)))
+    cracks_all = (np.abs(noise(w, h, 616, ((40, 1.0), (12, 0.4))) - 0.5) < 0.025)
+    rim = np.clip(1 - np.abs(nx + 0.3) / 0.25, 0, 1) * 0.5
+    shade = 0.45 + 0.35 * folds * (ny > -0.5) + rim
+    frames = []
+    for age in range(4):
+        crack = cracks_all * (age >= 1) * shape
+        gone = (grain > 0.8 - 0.12 * age) * (age >= 2)
+        alpha = np.clip(np.maximum(shape * (1 - gone), ring * (1 - age / 3.0)) *
+                        (1 - 0.3 * (age == 3)), 0, 1)
+        life = 1.0 - age / 3.0
+        grey = 1 - 0.3 * age / 3
+        rgb = np.dstack([
+            (120 * shade + 30 * grain) * grey - 70 * crack + 110 * (glass + ring) * life +
+            170 * eyes * life,
+            (92 * shade + 24 * grain) * grey - 70 * crack + 180 * (glass + ring) * life +
+            210 * eyes * life,
+            (64 * shade + 18 * grain) * grey - 55 * crack + 255 * (glass + ring) * life +
+            255 * eyes * life])
+        frames.append(to_image(np.clip(rgb, 0, 255), alpha))
+    return sheet_of(frames, 4, w, h)
+
+
+def city_back():
+    """The city behind, at dusk: its towers, leaning as time stopped them; pieces of them stopped
+    in the air over the streets; dust hanging still. At the end, time takes them again."""
     made = []
-    for index, (x, top, width, angle) in enumerate(CITY_FROZEN):
+    for index, (x, height, angle) in enumerate(CITY_TOWERS):
+        name = f"city_tower_{index}"
+        y = CITY_FLOOR + 100 - height / 2
+        made += [
+            entity(name, x, y, {
+                "tag.Tag": {"tag": name},
+                "sprite2d.Sprite": {"atlas": "city_tower", "frame": index % 2,
+                                    "width": height * 0.24, "height": height,
+                                    "layer": LAYERS["ground"] - 5, "unlit": True, "red": 190,
+                                    "green": 160, "blue": 150},
+                "transform2d.Rotation": {"angle": angle}}),
+            # The end: they lean further, and fall, one after the other.
+            track(f"{name}_leans", name, "transform2d.Rotation.angle",
+                  [(index * 14, angle), (index * 14 + 160, angle * 6)], start="orange_taken",
+                  let_go=True),
+            track(f"{name}_falls", name, "transform2d.Position.y",
+                  [(index * 14 + 40, y), (index * 14 + 220, y + 2400)], start="orange_taken",
+                  let_go=True)]
+    # Farther, paler in the haze of the dusk, smaller: the rest of the city.
+    for index in range(16):
+        x = 300 + index * 530 + (index % 3) * 70
+        height = 520 + 230 * ((index * 7) % 5) / 4
+        name = f"city_far_tower_{index}"
+        y = CITY_FLOOR - 60 - height / 2
+        made += [
+            entity(name, x, y, {
+                "tag.Tag": {"tag": name},
+                "sprite2d.Sprite": {"atlas": "city_tower", "frame": (index + 1) % 2,
+                                    "width": height * 0.3, "height": height,
+                                    "layer": LAYERS["ground"] - 6, "unlit": True, "red": 255,
+                                    "green": 190, "blue": 170, "alpha": 120},
+                "transform2d.Rotation": {"angle": ((index * 5) % 9) - 4}}),
+            track(f"{name}_falls", name, "transform2d.Position.y",
+                  [(index * 9 + 60, y), (index * 9 + 260, y + 2000)], start="orange_taken",
+                  let_go=True)]
+    for index, (x, y, width, angle) in enumerate(CITY_FROZEN):
         name = f"city_frozen_{index}"
-        high = index >= 7
-        y = top + 20
         made += [
             entity(name, x, y, {
                 "tag.Tag": {"tag": name},
@@ -10469,19 +12470,15 @@ def city_frozen():
                                     "width": 46, "height": width, "layer": LAYERS["ground"] - 1,
                                     "red": 200, "green": 160, "blue": 130},
                 "transform2d.Rotation": {"angle": 90 + angle},
-                "collision2d.Collider": {"width": width, "height": 40, "layer": ["ground"],
-                                         "mask": [], "solid": not high},
                 "particles2d.Emitter": {
                     "rate": 0, "lifetime": 1.6, "speed": 40, "speed_spread": 30,
                     "angle": -90, "spread": 120, "gravity_y": 300, "size": 6, "end_size": 2,
                     "red": 180, "green": 150, "blue": 120, "alpha": 200, "fade": True,
                     "layer": LAYERS["hero"] + 2, "area_width": width, "area_height": 30,
                     "max": 60}}),
-            # The end: it falls, faster and faster, raising dust, and is gone.
             track(f"{name}_falls", name, "transform2d.Position.y",
                   [(index * 8, y), (index * 8 + 30, y + 40), (index * 8 + 90, y + 2600)],
                   start="orange_taken", let_go=True),
-            on(f"{name}_lets_go", "orange_taken", name, "collision2d.Collider.solid", 0),
             on(f"{name}_dusts", "orange_taken", name, "particles2d.Emitter.rate", 40)]
     return made + [
         track("city_falls_shakes", "camera", "camera2d.CameraShake.strength",
@@ -10489,53 +12486,562 @@ def city_frozen():
         entity("city_falls_sound", 0, 0, {"sound.Sound": {"sound": "earth_1",
                                                           "action": "orange_taken",
                                                           "volume": 1.0, "pitch": 0.5}}),
-        # Dust hanging in the air, unmoving (time stopped).
-        entity("city_dust", 3400, 1000, {"particles2d.Emitter": {
-            "rate": 0, "burst": 220, "lifetime": 1e6, "speed": 0, "spread": 360, "size": 5,
-            "end_size": 5, "red": 210, "green": 170, "blue": 130, "alpha": 120,
-            "layer": LAYERS["hero"] - 3, "area_width": 6000, "area_height": 1000,
-            "max": 220}})]
+        # Dust hanging in the air, unmoving (time stopped); the end lets it fall.
+        entity("city_dust", CITY_W / 2, 1100, {
+            "tag.Tag": {"tag": "city_dust"},
+            "particles2d.Emitter": {
+                "rate": 0, "burst": 320, "lifetime": 1e6, "speed": 0, "spread": 360, "size": 5,
+                "end_size": 5, "red": 210, "green": 170, "blue": 130, "alpha": 120,
+                "layer": LAYERS["hero"] - 3, "area_width": CITY_W - 400, "area_height": 1000,
+                "max": 320}}),
+        on("city_dust_falls", "orange_taken", "city_dust", "particles2d.Emitter.gravity_y", 400),
+        # The sky, stopped at dusk, behind the towers.
+        entity("city_sky", CITY_W / 2, 1050, {"sprite2d.Sprite": {
+            "atlas": "dusk", "width": CITY_W, "height": 1500, "layer": LAYERS["ground"] - 7,
+            "unlit": True}}),
+        # Under the streets, the dark of the chasm, warm at its top.
+        entity("city_abyss", CITY_W / 2, CITY_FLOOR + 750, {"sprite2d.Sprite": {
+            "atlas": "plain", "width": CITY_W, "height": 1500, "layer": LAYERS["ground"] - 7,
+            "unlit": True, "red": 26, "green": 14, "blue": 14}}),
+        # The dusk over the city.
+        entity("city_glow", CITY_W / 2, 700, {"light2d.Light": {
+            "radius": 5200, "red": 255, "green": 140, "blue": 70, "intensity": 0.28}})]
 
 
-def city_trials():
-    """The fallen tower (climbed on the pieces stopped in the air) and the old walls (fiche
-    Orange: what time brings down). (The mechanisms, 2, and the guardian, 3, not yet.)"""
-    return [old_wall(f"city_wall_{index}", x, CITY_FLOOR - 176, width=90, height=352)
-            for index, x in enumerate(CITY_WALLS)]
+def city_threshold():
+    """The threshold: two old walls across the street; the Orange wears them down."""
+    return ([old_wall(f"city_wall_{index}", x, CITY_FLOOR - 176, width=90, height=352)
+             for index, x in enumerate(CITY_WALLS)] +
+            room_hint("city_hint_room", "city.hint", (700, 1150, 300, 450)))
+
+
+def city_bridge():
+    """The bridge (fiche Orange, 1): its stones hang under the chasm where they were falling when
+    time stopped. Black + Orange turns each one's time back (spawner2d.Remains.age, by area
+    rewind): it rises, turns back, and stands in its place; only there is it solid. The Orange
+    alone would let it fall on: it is as low as it goes already."""
+    made = room_hint("city_ruins_hint", "city.ruins", (2150, 1000, 300, 600))
+    for index, (depth, angle) in enumerate(CITY_BRIDGE):
+        name = f"city_stone_{index}"
+        x = CITY_CHASM[0] + CITY_STONE * (index + 0.5)
+        deck = CITY_FLOOR + 20
+        made += [
+            entity(name, x, deck + depth, {
+                "tag.Tag": {"tag": name},
+                "sprite2d.Sprite": {"atlas": "old_wall", "frame": index % 2,
+                                    "width": 44, "height": CITY_STONE + 6,
+                                    "layer": LAYERS["ground"] + 1, "red": 210, "green": 170,
+                                    "blue": 130},
+                "transform2d.Rotation": {"angle": 90 + angle},
+                "collision2d.Collider": {"width": CITY_STONE, "height": 40,
+                                         "layer": ["ground", "old"], "mask": [],
+                                         "solid": False},
+                "spawner2d.Remains": {"after": 0, "age": CITY_FELL},
+                # Dust that rises with it as it comes back.
+                "particles2d.Emitter": {
+                    "rate": 0, "lifetime": 0.8, "speed": 30, "angle": -90, "spread": 60,
+                    "gravity_y": -200, "size": 5, "end_size": 2, "red": 200, "green": 170,
+                    "blue": 130, "alpha": 200, "fade": True, "layer": LAYERS["hero"] + 2,
+                    "area_width": CITY_STONE, "area_height": 30, "max": 40}}),
+            # (It is in its place a little before its time is all undone: no step between two.)
+            bind(f"{name}_rises", name, "spawner2d.Remains.age", "transform2d.Position.y",
+                 CITY_FELL * 0.05, CITY_FELL, deck, deck + depth, 1, onto=name),
+            bind(f"{name}_turns", name, "spawner2d.Remains.age", "transform2d.Rotation.angle",
+                 CITY_FELL * 0.05, CITY_FELL, 90, 90 + angle, 1, onto=name),
+            # It lands in its place: a knock of stone.
+            raw_watch(f"{name}_set_watch", name, "spawner2d.Remains.age", f"{name}_set",
+                      high=CITY_FELL * 0.05),
+            entity(f"{name}_knock", x, deck - 20, {
+                "tag.Tag": {"tag": f"{name}_knock"},
+                "sound.Sound": {"sound": "earth_1", "action": f"{name}_set", "volume": 0.6,
+                                "pitch": 0.9 + 0.05 * index},
+                "particles2d.Emitter": {
+                    "rate": 0, "lifetime": 0.9, "speed": 90, "speed_spread": 50, "angle": -90,
+                    "spread": 150, "gravity_y": 260, "drag": 1.2, "size": 7, "end_size": 2,
+                    "red": 200, "green": 170, "blue": 130, "alpha": 220, "fade": True,
+                    "layer": LAYERS["hero"] + 2, "area_width": CITY_STONE, "area_height": 10,
+                    "max": 60}}),
+            track(f"{name}_puffs", f"{name}_knock", "particles2d.Emitter.rate",
+                  [(0, 400), (8, 0)], start=f"{name}_set", smooth=False),
+            # Solid only back in its place (any number but 0 is true).
+            bind(f"{name}_holds", name, "spawner2d.Remains.age", "collision2d.Collider.solid",
+                 0, CITY_FELL * 0.06, 1, 0, 1, onto=name),
+            bind(f"{name}_dusts", name, "spawner2d.Remains.age", "particles2d.Emitter.rate",
+                 CITY_FELL * 0.05, CITY_FELL * 0.95, 0, 30, 0.3, onto=name),
+            # The end: the bridge falls again, with the rest.
+            on(f"{name}_lets_go", "orange_taken", name, "collision2d.Collider.solid", 0),
+            track(f"{name}_falls", name, "transform2d.Position.y",
+                  [(30 + index * 10, deck), (130 + index * 10, deck + 2600)],
+                  start="orange_taken", let_go=True)]
+    # The two ends of the bridge, still standing.
+    for index, x in enumerate((CITY_CHASM[0] - 30, CITY_CHASM[1] + 30)):
+        made.append(entity(f"city_bridge_end_{index}", x, CITY_FLOOR + 80, {
+            "sprite2d.Sprite": {"atlas": "old_wall", "frame": 0, "width": 70, "height": 160,
+                                "layer": LAYERS["ground"] + 1, "red": 180, "green": 140,
+                                "blue": 110}}))
+    return made
+
+
+def city_gears():
+    """The hall of the gears (fiche Orange, 2). A gate that its gear winds up; a counterweight
+    turns the gear back as soon as nothing speeds it (an area2d.Area on its age): held by the
+    hand, the gate rises and falls again before he is there. White + Orange: the clock in its
+    bubble, set by the gear, works it alone, and its bubble keeps the counterweight out.
+    Between them a great pendulum swings over the way, its own time running (rules.Number,
+    by an area2d.Area, played by a tween2d.Track with a clock): a bubble of the White at the
+    top of its swing, and the time of the pendulum stops in it; it stays up there."""
+    wx, wy = CITY_WINCH
+    gate_y = CITY_FLOOR - CITY_GATE_H / 2
+    px, py = CITY_PIVOT
+    reach_x = CITY_ROD * math.sin(math.radians(CITY_SWING))
+    low_y = py + CITY_ROD
+    high_y = py + CITY_ROD * math.cos(math.radians(CITY_SWING))
+    made = room_hint("city_gears_hint", "city.gears", (4250, 1100, 300, 500))
+    pendulum_hint = room_hint("city_pendulum_hint", "city.pendulum", (4700, 1100, 200, 500))
+    for item in pendulum_hint:
+        if item["name"] == "city_pendulum_hint":
+            item["components"]["transform2d.Position"]["y"] = 322
+    made += pendulum_hint
+    made += [
+        # The gear: its age is how far it has wound the gate.
+        entity("city_winch", wx, wy, {
+            "tag.Tag": {"tag": "city_winch"},
+            "sprite2d.Sprite": {"atlas": "gear", "width": 220, "height": 220,
+                                "layer": LAYERS["ground"] - 1},
+            "transform2d.Rotation": {},
+            "collision2d.Collider": {"width": 200, "height": 200, "layer": ["old"],
+                                     "mask": [], "solid": False},
+            "spawner2d.Remains": {"after": 0, "age": 0}}),
+        bind("city_winch_turns", "city_winch", "spawner2d.Remains.age",
+             "transform2d.Rotation.angle", 0, CITY_GATE_OPEN, 0, 540, 1, onto="city_winch"),
+        entity("city_winch_small", wx + 150, wy - 110, {
+            "tag.Tag": {"tag": "city_winch_small"},
+            "sprite2d.Sprite": {"atlas": "gear", "width": 110, "height": 110,
+                                "layer": LAYERS["ground"] - 1},
+            "transform2d.Rotation": {}}),
+        bind("city_winch_small_turns", "city_winch", "spawner2d.Remains.age",
+             "transform2d.Rotation.angle", 0, CITY_GATE_OPEN, 0, -1080, 1,
+             onto="city_winch_small"),
+        # The counterweight: it turns the gear back (its middle is high: a bubble set on the
+        # gear does not hold it, and keeps it out).
+        entity("city_weight", wx, wy - 500, {"area2d.Area": {
+            "width": 400, "height": 1300, "layers": ["old"], "field": "spawner2d.Remains.age",
+            "rate": -CITY_WEIGHT, "min": 0, "max": 4e9, "shields": SHIELDS}}),
+        # The chain from the gear to the gate, along the ceiling.
+        entity("city_chain", (wx + CITY_GATE) / 2, 862, {
+            "sprite2d.Sprite": {"atlas": "plain", "width": CITY_GATE - wx, "height": 6,
+                                "layer": LAYERS["ground"] - 1, "red": 70, "green": 56,
+                                "blue": 44}}),
+        entity("city_gate", CITY_GATE, gate_y, {
+            "tag.Tag": {"tag": "city_gate"},
+            "sprite2d.Sprite": {"atlas": "grille", "width": 110, "height": CITY_GATE_H,
+                                "layer": LAYERS["ground"] + 1},
+            "collision2d.Collider": {"width": 100, "height": CITY_GATE_H, "layer": ["ground"],
+                                     "mask": [], "solid": True}}),
+        bind("city_gate_rises", "city_winch", "spawner2d.Remains.age", "transform2d.Position.y",
+             0, CITY_GATE_OPEN, gate_y, gate_y - CITY_GATE_H + 30, 1, onto="city_gate"),
+        # The pendulum's own time runs, a tick a tick, except in a bubble.
+        entity("city_clockwork", px, 1200, {"area2d.Area": {
+            "width": 2000, "height": 900, "layers": ["clockwork"], "field": "rules.Number.value",
+            "rate": 60, "min": -1e9, "max": 1e12, "shields": SHIELDS}}),
+        entity("city_bob", px, low_y, {
+            "tag.Tag": {"tag": "city_bob"},
+            "transform2d.Rotation": {},
+            "rules.Number": {"value": CITY_PERIOD / 4},
+            "collision2d.Collider": {"width": CITY_BOB * 0.8, "height": CITY_BOB * 0.8,
+                                     "layer": ["clockwork"], "mask": [], "solid": False},
+            # It throws him back if he is in its way.
+            "attractor2d.Attractor": {"start_radius": CITY_BOB * 0.85,
+                                      "max_radius": CITY_BOB * 0.85, "pull": -SENTINEL_PUSH * 2,
+                                      "pulls": ["hero"], "inner": 0}}),
+        {"name": "city_bob_swings", "components": {"tween2d.Track": {
+            "field": "transform2d.Rotation.angle", "onto": "city_bob",
+            "clock": "rules.Number.value", "loop": True, "smooth": True, "keys": 3, "t0": 0,
+            "v0": CITY_SWING, "t1": CITY_PERIOD // 2, "v1": -CITY_SWING, "t2": CITY_PERIOD,
+            "v2": CITY_SWING}}},
+        # Where its angle puts it on its arc (x straight from the angle; y as its square).
+        bind("city_bob_x", "city_bob", "transform2d.Rotation.angle", "transform2d.Position.x",
+             -CITY_SWING, CITY_SWING, px + reach_x, px - reach_x, 1, onto="city_bob"),
+        {"name": "city_bob_y", "components": {"bind.Bind": {
+            "source": "transform2d.Rotation.angle", "from": "city_bob",
+            "target": "transform2d.Position.y", "onto": "city_bob", "low": 0,
+            "high": CITY_SWING, "out_low": low_y, "out_high": high_y, "power": 2,
+            "absolute": True}}},
+        entity("city_pendulum", px, py, {
+            "tag.Tag": {"tag": "city_pendulum"},
+            "sprite2d.Sprite": {"atlas": "pendulum", "width": 160 * (CITY_ROD + 80) / 820,
+                                "height": CITY_ROD + 80, "pivot_y": 0,
+                                "layer": LAYERS["ground"] + 1},
+            "transform2d.Rotation": {}}),
+        {"name": "city_pendulum_turns", "components": {"bind.Bind": {
+            "source": "transform2d.Rotation.angle", "from": "city_bob",
+            "target": "transform2d.Rotation.angle", "onto": "city_pendulum", "copy": True}}},
+        entity("city_pivot", px, py, {
+            "sprite2d.Sprite": {"atlas": "gear", "width": 70, "height": 70,
+                                "layer": LAYERS["ground"] + 2}}),
+        entity("city_bob_sound", 0, 0, {"sound.Sound": {
+            "sound": "swoosh", "action": "city_gears_hint_shows", "volume": 0.6,
+            "pitch": 0.5}}),
+    ]
+    return made
+
+
+def city_guardian():
+    """The guardian (fiche Orange, 3): "un être qui remonte le temps pour effacer ses
+    blessures". The great clock of the city turns his time back, always (a stream of blue runs
+    from it to him): what the Orange does to him is undone as it is done. In a bubble, nothing
+    from outside reaches him, the clock's stream neither: the clock of White + Orange set on
+    him, his time runs on, he ages, cracks, and falls to dust."""
+    gx, gy = CITY_GUARDIAN
+    cx, cy = CITY_CLOCK
+    made = room_hint("city_guardian_hint", "city.guardian", (6550, 1100, 500, 500))
+    made += [track("city_hall_frames", "camera", "camera2d.Camera.zoom",
+                   [(0, ZOOM), (120, ZOOM * 0.72)], start="city_guardian_hint_shows",
+                   let_go=True),
+             track("city_hall_lets_go", "camera", "camera2d.Camera.zoom",
+                   [(0, ZOOM * 0.72), (160, ZOOM)], start="city_guardian_falls", let_go=True)]
+    made += [
+        entity("city_great_clock", cx, cy, {
+            "tag.Tag": {"tag": "city_great_clock"},
+            "sprite2d.Sprite": {"atlas": "great_clock", "width": CITY_CLOCK_SIZE,
+                                "height": CITY_CLOCK_SIZE, "layer": LAYERS["ground"] - 1},
+            "light2d.Light": {"radius": 420, "red": 120, "green": 170, "blue": 255,
+                              "intensity": 0.6},
+            # It turns his time back.
+            "area2d.Area": {"width": 2200, "height": 1600, "layers": ["ancient"],
+                                       "field": "spawner2d.Remains.age",
+                                       "rate": -ORANGE_SPEED * 1.2, "min": 0, "max": 4e9,
+                                       "shields": SHIELDS},
+            "beam2d.Beam": {"toward": "city_guardian", "range": 0, "atlas": "sunbeam",
+                            "thickness": 22, "color": 0x8CC0FFC0, "additive": True,
+                            "stops": ["ancient"], "layer": LAYERS["ground"], "flare": 30}}),
+        bind("city_stream", "city_great_clock", "area2d.Area.touched",
+             "beam2d.Beam.range", 0, 1, 0, 3000, 1, onto="city_great_clock"),
+        # Its hands run backwards (their own time, by an area2d.Area): stopped when he falls,
+        # rushing forwards when time takes the city again.
+        entity("city_clock_runs", cx, cy, {
+            "tag.Tag": {"tag": "city_clock_runs"},
+            "area2d.Area": {"width": 100, "height": 100, "layers": ["clock_hand"],
+                                       "field": "rules.Number.value", "rate": -40,
+                                       "min": -1e12, "max": 1e12}}),
+        on("city_clock_stops", "city_guardian_falls", "city_clock_runs",
+           "area2d.Area.rate", 0),
+        on("city_clock_rushes", "orange_taken", "city_clock_runs",
+           "area2d.Area.rate", 2400)]
+    for name, length, width, turn in (("city_hand_hours", 105, 14, 4320),
+                                      ("city_hand_minutes", 155, 9, 360)):
+        made += [
+            entity(name, cx, cy, {
+                "tag.Tag": {"tag": name},
+                "sprite2d.Sprite": {"atlas": "plain", "width": width, "height": length,
+                                    "pivot_y": 1, "layer": LAYERS["ground"],
+                                    "red": 40, "green": 50, "blue": 70},
+                "transform2d.Rotation": {},
+                "rules.Number": {},
+                "collision2d.Collider": {"width": 4, "height": 4, "layer": ["clock_hand"],
+                                         "mask": [], "solid": False}}),
+            {"name": f"{name}_turns", "components": {"tween2d.Track": {
+                "field": "transform2d.Rotation.angle", "onto": name,
+                "clock": "rules.Number.value", "loop": True, "smooth": False, "keys": 2,
+                "t0": 0, "v0": 0, "t1": turn, "v1": 360}}}]
+    made += [
+        entity("city_guardian", gx, gy, {
+            "tag.Tag": {"tag": "city_guardian"},
+            # (Over the clock in its bubble when it is set on him: he is seen to age.)
+            "sprite2d.Sprite": {"atlas": "city_guardian", "width": 160, "height": 256,
+                                "layer": LAYERS["hero"] + 4},
+            "collision2d.Collider": {"width": 120, "height": 200, "layer": ["ancient", "old"],
+                                     "mask": [], "solid": False},
+            "spawner2d.Remains": {"prefab": "city_guardian_dust", "after": CITY_GUARD_AGE,
+                                  "age": 0},
+            "attractor2d.Attractor": {"start_radius": CITY_GUARD_REACH,
+                                      "max_radius": CITY_GUARD_REACH, "pull": -SENTINEL_PUSH,
+                                      "pulls": ["hero"], "inner": 0},
+            "light2d.Light": {"radius": 260, "red": 130, "green": 180, "blue": 255,
+                              "intensity": 0.7, "flicker": 0.1, "flicker_speed": 2},
+            # Its rings of time, flowing in (backwards).
+            "particles2d.Emitter": {
+                "rate": 14, "lifetime": 1.4, "speed": 0, "pull": 150, "swirl": -120,
+                "size": 6, "end_size": 1, "red": 150, "green": 190, "blue": 255,
+                "alpha": 200, "fade": True, "additive": True, "unlit": True,
+                "layer": LAYERS["hero"] - 1, "area_width": 260, "area_height": 300,
+                "max": 40}}),
+        bind("city_guardian_ages", "city_guardian", "spawner2d.Remains.age",
+             "sprite2d.Sprite.frame", 0, CITY_GUARD_AGE, 0, 3.99, 1, onto="city_guardian"),
+        bind("city_guardian_weakens", "city_guardian", "spawner2d.Remains.age",
+             "attractor2d.Attractor.pull", 0, CITY_GUARD_AGE, -SENTINEL_PUSH,
+             -SENTINEL_PUSH * 0.3, 1, onto="city_guardian"),
+        bind("city_guardian_dims", "city_guardian", "spawner2d.Remains.age",
+             "light2d.Light.intensity", 0, CITY_GUARD_AGE, 0.7, 0.1, 1, onto="city_guardian"),
+        raw_watch("city_guardian_watch", "city_guardian", "spawner2d.Remains.age",
+                  "city_guardian_falls", low=CITY_GUARD_AGE * 0.97, once=True),
+        track("city_guardian_shakes", "camera", "camera2d.CameraShake.strength",
+              [(0, 10), (90, 0)], start="city_guardian_falls"),
+        entity("city_guardian_sound", gx, gy, {"sound.Sound": {
+            "sound": "earth_1", "action": "city_guardian_falls", "volume": 1.0, "pitch": 0.7}})]
+    return made
+
+
+def city_prefabs():
+    """What is left of the guardian: stone and bronze falling as dust."""
+    return [{"schema_version": 1, "name": "city_guardian_dust", "components": {
+        "lifetime.Lifetime": {"ticks": 160},
+        "particles2d.Emitter": {
+            "rate": 0, "burst": 260, "lifetime": 2.0, "lifetime_spread": 0.6, "speed": 70,
+            "speed_spread": 60, "spread": 360, "gravity_y": 380, "size": 9, "end_size": 3,
+            "red": 160, "green": 140, "blue": 120, "alpha": 240, "fade": True,
+            "layer": LAYERS["hero"] + 2, "area_width": 120, "area_height": 240, "max": 260}}}]
+
+
+PREFAB_LIST += city_prefabs()
 
 
 def frozen_city(intro=True, entry=CITY_ENTRY):
     """The Frozen City (fiche Orange), the structure of the Orange."""
-    ground = structure_ground("city", CITY_W, CITY_H, CITY_LOOK, CITY_ROOMS, fills=[CITY_TOWER],
-                              back=(44, 30, 22))
-    rest = (city_frozen() + city_trials() + structure_falls("city", CITY_FALLS) +
-            structure_heart("city", "orange", CITY_HEART) +
-            [entity("city_glow", 3000, 900, {"light2d.Light": {
-                "radius": 2400, "red": 255, "green": 150, "blue": 80, "intensity": 0.3}})])
+    ground = structure_ground("city", CITY_W, CITY_H, CITY_LOOK, CITY_ROOMS)
+    rest = (city_back() + city_threshold() + city_bridge() + city_gears() + city_guardian() +
+            structure_falls("city", CITY_FALLS) +
+            structure_heart("city", "orange", CITY_HEART, opens="city_guardian_falls"))
+    power = orange_power() + [entity("fusion_aim", 0, 0, {
+        "tag.Tag": {"tag": "fusion_aim"}, "aim2d.Aim": {"from": "hero", "range": 0}})] + \
+        orange_fusions()
     return structure_scene("city", "orange", (CITY_W, CITY_H), entry, (40, 26, 18), ground,
-                           orange_power(), rest, CITY_FLOOR, intro)
+                           power, rest, CITY_FLOOR, intro)
+
+
+CITY_ACTIONS = [f"city_stone_{index}_set" for index in range(len(CITY_BRIDGE))] + [
+                "city_guardian_falls", "city_hint_room_shows", "city_ruins_hint_shows",
+                "city_gears_hint_shows", "city_pendulum_hint_shows", "city_guardian_hint_shows"]
 
 
 # --- The Impossible Object (fiche Violet): rooms in two planes ------------------------------
-IMPOSSIBLE_W, IMPOSSIBLE_H = 5800, 2400
+# (Martin, 17 December 2026: the fusions shown and needed, the powers of before at times.) Four
+# rooms, as the fiche has them: the two planes (the Violet alone), the transfer (a portal, White
+# and Violet together, takes a block from one plane to the other), the wanderers (drawn through a
+# portal into the other plane, left there by breaking it: Black and Violet), the end (the planes
+# join). Things too are in one plane or the other (plane_thing): seen through, violet and dim,
+# in the other; only a portal takes them across.
+IMPOSSIBLE_W, IMPOSSIBLE_H = 8800, 2400
 IMPOSSIBLE_FLOOR = 1300
 IMPOSSIBLE_ENTRY = (420, 300)
-IMPOSSIBLE_ROOMS = [(300, 0, 260, 1300), (200, 950, 5400, 350)]
+IMPOSSIBLE_ROOMS = [(300, 0, 260, 1300),      # the shaft he falls in by
+                    (200, 950, 2950, 350),    # the threshold of the two planes
+                    (3150, 450, 2150, 850),   # the hall of the transfer
+                    (5300, 900, 2450, 400),   # the corridor of the wanderers
+                    (7750, 650, 850, 650)]    # the heart
+IMPOSSIBLE_PIT = (4380, 280, 140)  # x, width, depth: in the first plane only, the plate in it
 # What only one plane has: (x, y, width, height, fill, plane: 0 the first, 1 the other).
-IMPOSSIBLE_PARTS = [(1500, 950, 120, 350, True, 0),     # a wall in the first
-                    (2600, 950, 120, 350, True, 1),     # a wall in the other
-                    (3400, 1300, 520, 1100, False, 0),  # a chasm in the first
-                    (4500, 950, 120, 350, True, 1)]     # a wall in the other
-IMPOSSIBLE_HEART = (5250, IMPOSSIBLE_FLOOR - 140)
-IMPOSSIBLE_FALLS = [(3660, 2300, 520, 160, (3300, IMPOSSIBLE_FLOOR - HERO_H / 2 - 2))]
+IMPOSSIBLE_PARTS = [(1300, 950, 120, 350, True, 0),     # a wall in the first
+                    (1900, 950, 120, 350, True, 1),     # a wall in the other
+                    (2350, 1300, 520, 1100, False, 0),  # a chasm in the first
+                    (IMPOSSIBLE_PIT[0], IMPOSSIBLE_FLOOR, IMPOSSIBLE_PIT[1],
+                     IMPOSSIBLE_PIT[2], False, 0),       # the pit of the plate, in the first
+                    (6050, 900, 120, 400, True, 1)]     # the corridor walled in the other
+IMPOSSIBLE_HEART = (8250, IMPOSSIBLE_FLOOR - 140)
+IMPOSSIBLE_FALLS = [(2610, 2300, 520, 160, (2200, IMPOSSIBLE_FLOOR - HERO_H / 2 - 2))]
+IMPOSSIBLE_BLOCK = (3750, 100)     # the block, x and side: in the other plane, on the floor
+IMPOSSIBLE_GATE = (5150, 400)      # the gate, x and height: in both planes
+IMPOSSIBLE_WANDERERS = [(6450, 1150, 3.1), (6750, 1070, 3.7), (7050, 1160, 4.3)]  # x, y, sway
+IMPOSSIBLE_WAKE = 5450             # they come once he is this far
+WANDER_REACH = 210                 # how far they push him back
+GHOST_TINT = (175, 130, 255)       # what is in the other plane, seen through
+
+
+def tumbling_blocks_picture():
+    """The walls of the Impossible Object: cubes seen from above that are also seen from below
+    (tumbling blocks), dark violet stone, their edges a thin violet light, a few faces aglow.
+    It repeats side by side and one above the other."""
+    side = 48
+    w_cell = side * math.sqrt(3)
+    width, height = int(round(w_cell * 6)), side * 3 * 4
+    scale = 2
+    picture = Image.new("RGB", (width * scale, height * scale), (0, 0, 0))
+    draw = ImageDraw.Draw(picture)
+    glow = Image.new("L", picture.size, 0)
+    glow_draw = ImageDraw.Draw(glow)
+    rng = np.random.default_rng(777)
+    rows = int(height / (1.5 * side)) + 3
+    columns = 9
+    for row in range(-1, rows):
+        for column in range(-2, columns):
+            cx = (column * w_cell + (row % 2) * w_cell / 2) * scale
+            cy = row * 1.5 * side * scale
+            s, hw = side * scale, w_cell * scale / 2
+            top = [(cx, cy - s), (cx + hw, cy - s / 2), (cx, cy), (cx - hw, cy - s / 2)]
+            left = [(cx - hw, cy - s / 2), (cx, cy), (cx, cy + s), (cx - hw, cy + s / 2)]
+            right = [(cx, cy), (cx + hw, cy - s / 2), (cx + hw, cy + s / 2), (cx, cy + s)]
+            shade = rng.uniform(0.85, 1.15)
+            for face, colour in ((top, (52, 34, 76)), (left, (32, 20, 50)),
+                                 (right, (20, 13, 34))):
+                draw.polygon(face, fill=tuple(int(c * shade) for c in colour))
+                draw.line(face + [face[0]], fill=(96, 64, 150), width=2)
+                glow_draw.line(face + [face[0]], fill=110, width=3)
+            if rng.uniform() < 0.07:
+                glow_draw.polygon(top if rng.uniform() < 0.5 else left, fill=90)
+    rgb = np.asarray(picture, dtype=np.float64)
+    light = blur(np.asarray(glow, dtype=np.float64) / 255.0, 6 * scale)
+    grain = noise(width * scale, height * scale, 4040, ((64, 1.0), (16, 0.5), (4, 0.3)))
+    rgb = rgb * (0.8 + 0.4 * grain[..., None]) + light[..., None] * np.array([120, 70, 210])
+    return shrink(np.clip(rgb, 0, 255), np.ones((height * scale, width * scale)), width, height)
+
+
+def impossible_block_picture():
+    """The block of the transfer: a cube of violet crystal and stone, its three faces seen at
+    once, a rune of two diamonds on its top, its edges glowing."""
+    n = 256
+    picture = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(picture)
+    cx, cy, s = n / 2, n / 2 + 6, n * 0.46
+    hw = s * math.sqrt(3) / 2
+    top = [(cx, cy - s), (cx + hw, cy - s / 2), (cx, cy), (cx - hw, cy - s / 2)]
+    left = [(cx - hw, cy - s / 2), (cx, cy), (cx, cy + s), (cx - hw, cy + s / 2)]
+    right = [(cx, cy), (cx + hw, cy - s / 2), (cx + hw, cy + s / 2), (cx, cy + s)]
+    for face, colour in ((top, (150, 110, 215)), (left, (96, 62, 150)),
+                         (right, (62, 38, 104))):
+        draw.polygon(face, fill=colour + (255,))
+    for face in (top, left, right):
+        draw.line(face + [face[0]], fill=(225, 200, 255, 255), width=5)
+    rune = [(cx, cy - s * 0.82), (cx + hw * 0.34, cy - s * 0.5), (cx, cy - s * 0.18),
+            (cx - hw * 0.34, cy - s * 0.5)]
+    draw.polygon(rune, outline=(245, 230, 255, 255), width=4)
+    small = [(x + (x - cx) * -0.45, y + (y - (cy - s * 0.5)) * -0.45) for x, y in rune]
+    draw.polygon(small, outline=(245, 230, 255, 255), width=3)
+    rgba = np.asarray(picture, dtype=np.float64)
+    grain = noise(n, n, 5151, ((32, 1.0), (8, 0.5)))
+    rgb = rgba[..., :3] * (0.82 + 0.3 * grain[..., None])
+    return shrink(rgb, rgba[..., 3] / 255.0, 128, 128)
+
+
+def impossible_plate_picture():
+    """The plate at the bottom of the pit: a slab of dark stone, two diamonds cut in it; the
+    second frame lit, the cuts glowing violet, as something lies on it."""
+    w, h = 220, 48
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    slab = ((np.abs(x - w / 2) < w / 2 - 4) & (y > 10)).astype(np.float64)
+    cuts = np.zeros((h, w))
+    for middle in (w * 0.33, w * 0.67):
+        d = np.abs(x - middle) / 30 + np.abs(y - 28) / 12
+        cuts = np.maximum(cuts, np.exp(-((d - 1) / 0.12) ** 2))
+    grain = noise(w, h, 6262, ((16, 1.0), (4, 0.5)))
+    shade = 0.6 + 0.4 * (1 - y / h) + 0.2 * grain
+    frames = []
+    for lit in (0, 1):
+        rgb = np.dstack([60 * shade + (40 + 200 * lit) * cuts, 48 * shade + (30 + 140 * lit) * cuts,
+                         70 * shade + (60 + 195 * lit) * cuts])
+        frames.append(to_image(np.clip(rgb, 0, 255), slab))
+    return sheet_of(frames, 2, w, h)
+
+
+def wanderer_picture():
+    """A wanderer between the planes: two diamonds of pale light that turn through one another
+    (the motif of the Violet), a bright core, two pale eyes. Four frames as they turn."""
+    w, h = 128, 160
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    nx, ny = (x - w / 2) / (w / 2), (y - h / 2) / (h / 2)
+    frames = []
+    for step in range(4):
+        turn = step * math.pi / 8
+        shapes = np.zeros((h, w))
+        for sign in (1, -1):
+            a = sign * turn
+            rx = nx * math.cos(a) - ny * math.sin(a)
+            ry = nx * math.sin(a) + ny * math.cos(a)
+            d = np.abs(rx) / 0.62 + np.abs(ry) / 0.88
+            shapes = np.maximum(shapes, np.exp(-((d - 1) / 0.07) ** 2))
+            shapes = np.maximum(shapes, 0.35 * np.clip(1 - d, 0, 1))
+        core = np.exp(-(nx ** 2 + ny ** 2) / 0.05)
+        eyes = np.exp(-(((np.abs(nx) - 0.13) / 0.05) ** 2 + ((ny + 0.12) / 0.035) ** 2))
+        alpha = np.clip(shapes + core * 0.9, 0, 1) * (1 - eyes * 0.0)
+        rgb = np.dstack([190 + 60 * core, 160 + 80 * core, 255 + 0 * core])
+        rgb = rgb * (1 - eyes[..., None]) + np.array([20, 10, 40]) * eyes[..., None]
+        frames.append(to_image(np.clip(rgb, 0, 255), np.clip(alpha + eyes, 0, 1)))
+    return sheet_of(frames, 4, w, h)
+
+
+def linked_diamonds_picture():
+    """The motif of the Violet, great, behind the rooms: two diamonds of light linked one in the
+    other, each passing over and under the other in turn."""
+    n = 512
+    y, x = np.mgrid[0:n, 0:n].astype(np.float64)
+    nx, ny = (x - n / 2) / (n / 2), (y - n / 2) / (n / 2)
+    first = np.abs(nx + 0.24) / 0.5 + np.abs(ny) / 0.85
+    second = np.abs(nx - 0.24) / 0.5 + np.abs(ny) / 0.85
+    line_a = np.exp(-((first - 1) / 0.025) ** 2)
+    line_b = np.exp(-((second - 1) / 0.025) ** 2)
+    # Over and under: the first is over the second in the top half, under it below.
+    over_a = ny < 0
+    cut_b = np.exp(-((first - 1) / 0.06) ** 2) * over_a
+    cut_a = np.exp(-((second - 1) / 0.06) ** 2) * (~over_a)
+    a = np.clip(line_a * (1 - cut_a), 0, 1)
+    b = np.clip(line_b * (1 - cut_b), 0, 1)
+    lines = np.maximum(a, b)
+    halo = blur(lines, 10)
+    alpha = np.clip(lines + halo * 1.4, 0, 1)
+    rgb = np.dstack([200 + 55 * lines, 160 + 60 * lines, 255 + 0 * lines])
+    return to_image(rgb, alpha)
+
+
+def plane_thing(name, home, physics=(), looks=()):
+    """Something that is in one of the two planes (fiche Violet): home 0 the first, 1 the other.
+    Where it is is counted from the plane he is in: in his, it is solid and seen as it is; in
+    the other, a ghost nothing of his plane touches, seen through, dim and violet. Only a portal
+    takes it across: its action {name}_crosses (raised by a Watch of its own, or of what senses
+    for it) turns its plane round. physics: (field of it, in his plane, in the other) set at
+    once; looks: the same, eased as he crosses (so are the planes' grounds); a fourth value,
+    when given, is the one it takes as the planes join, at the end."""
+    side, rel, look = f"{name}_side", f"{name}_rel", f"{name}_look"
+    made = [
+        # (home + the plane he is in + its own crossings): odd, the other plane. Its crossings
+        # are added to the bounds of the Bind, the plane is its source, the parity is the next.
+        entity(side, 0, 0, {"tag.Tag": {"tag": side}, "rules.Number": {"value": home},
+                            "bind.Bind": {"source": "rules.Number.value", "from": "plane",
+                                          "target": "rules.Number.value", "low": 0, "high": 1,
+                                          "out_low": home, "out_high": home + 1}}),
+        entity(rel, 0, 0, {"tag.Tag": {"tag": rel}, "rules.Number": {"value": home},
+                           "bind.Bind": {"source": "rules.Number.value", "from": side,
+                                         "target": "rules.Number.value", "low": 0, "high": 1,
+                                         "out_low": 0, "out_high": 1, "mask": 1}}),
+        on(f"{name}_crosses_low", f"{name}_crosses", side, "bind.Bind.out_low", 1, add=True),
+        on(f"{name}_crosses_high", f"{name}_crosses", side, "bind.Bind.out_high", 1, add=True),
+        entity(look, 0, 0, {"tag.Tag": {"tag": look}, "rules.Number": {"value": home},
+                            "tween2d.Settle": {"field": "rules.Number.value", "toward": home,
+                                               "rate": 0.12}}),
+        bind(f"{look}_eases", rel, "rules.Number.value", "tween2d.Settle.toward", 0, 1, 0, 1, 1,
+             onto=look)]
+    for index, (target, here, there) in enumerate(physics):
+        made.append(bind(f"{name}_is_{index}", rel, "rules.Number.value", target, 0, 1, here,
+                         there, 1, onto=name))
+    for index, (target, here, there, *end) in enumerate(looks):
+        made.append(bind(f"{name}_looks_{index}", look, "rules.Number.value", target, 0, 1,
+                         here, there, 1, onto=name))
+        if end:
+            made[-1]["components"]["tag.Tag"] = {"tag": f"{name}_looks_{index}"}
+            for bound, start in (("out_low", here), ("out_high", there)):
+                made.append(track(f"{name}_looks_{index}_{bound}_joins",
+                                  f"{name}_looks_{index}", f"bind.Bind.{bound}",
+                                  [(0, start), (150, end[0])], start="violet_taken",
+                                  let_go=True))
+    return made
+
+
+def ghost_looks(colour=(255, 255, 255), alpha=255, ghost_alpha=110, end_alpha=None,
+                layer=None, ghost_layer=None):
+    """The looks of a thing of a plane: as it is in his; through, violet and dim, in the other."""
+    end = () if end_alpha is None else (end_alpha,)
+    looks = [("sprite2d.Sprite.alpha", alpha, ghost_alpha, *end)]
+    for channel, value, ghost in zip(("red", "green", "blue"), colour, GHOST_TINT):
+        looks.append((f"sprite2d.Sprite.{channel}", value, ghost * value / 255,
+                      *((value,) if end else ())))
+    if layer is not None:
+        looks.append(("sprite2d.Sprite.layer", layer, ghost_layer))
+    return looks
 
 
 def impossible_ground():
     """Its two planes: the same rooms in both, but each has walls and chasms the other has not
     (fiche Violet, 1): he crosses from one to the other to go round them."""
     look = {"lip": 6, "grain": 0.1}
-    first = structure_ground("impossible", IMPOSSIBLE_W, IMPOSSIBLE_H, look, IMPOSSIBLE_ROOMS,
-                             back=(22, 14, 32))
+    first = structure_ground("impossible", IMPOSSIBLE_W, IMPOSSIBLE_H, look, IMPOSSIBLE_ROOMS)
     for item in first:  # (its rooms are in both planes)
         if item["name"].startswith("impossible_room_"):
             item["components"]["terrain2d.Shape"]["layers"] = ["ground", "ghost"]
@@ -10546,31 +13052,250 @@ def impossible_ground():
     other[0]["components"]["tag.Tag"] = {"tag": "impossible_other"}
     other[0]["components"]["terrain2d.Look"].update(GHOST_LOOK)
     other[0]["components"]["terrain2d.Look"]["layer"] = LAYERS["near"] + 10
-    # (Rooms carved in both: a shape with no layers carves every ground.)
-    made = first[:2] + other[:1] + first[2:]
+    made = first[:1] + other[:1] + first[1:]
     for index, (x, y, w, h, fill, plane) in enumerate(IMPOSSIBLE_PARTS):
-        part = shape(f"impossible_part_{index}", x + w / 2, y + h / 2, w, h, fill)
+        part = shape(f"impossible_part_{index}", x + w / 2, y + h / 2, w, h, fill, hard=fill)
         part["components"]["terrain2d.Shape"]["layers"] = ["ground" if plane == 0 else "ghost"]
         made.append(part)
-    return made + two_planes("impossible_ground", "impossible_other")
+    return made
+
+
+def impossible_back():
+    """Behind the rooms, its walls: tumbling blocks of violet stone, never still to the eye, and
+    great linked diamonds of light, the motif of the Violet, that breathe."""
+    made = []
+    tile_w, tile_h = 998, 1152
+    for column in range(IMPOSSIBLE_W // tile_w + 1):
+        for row in range(2):
+            made.append(entity(f"impossible_wall_{column}_{row}", column * tile_w + tile_w / 2,
+                               row * tile_h + tile_h / 2 - 60, {"sprite2d.Sprite": {
+                                   "atlas": "tumbling_blocks", "width": tile_w + 2,
+                                   "height": tile_h + 2, "layer": LAYERS["near"] - 4}}))
+    for index, (x, y, size) in enumerate(((1100, 760, 900), (3900, 640, 1200),
+                                          (6400, 700, 1000), (8200, 600, 1100))):
+        name = f"impossible_diamonds_{index}"
+        made += [entity(name, x, y, {"tag.Tag": {"tag": name}, "sprite2d.Sprite": {
+                     "atlas": "linked_diamonds", "width": size, "height": size,
+                     "layer": LAYERS["near"] - 2, "additive": True, "unlit": True,
+                     "alpha": 60, "red": VIOLET[0], "green": VIOLET[1], "blue": VIOLET[2]}}),
+                 track(f"{name}_breathes", name, "sprite2d.Sprite.alpha",
+                       [(0, 40), (150 + 40 * index, 95), (300 + 80 * index, 40)], loop=True)]
+    return made + [entity("impossible_glow", 4400, 1000, {"light2d.Light": {
+        "radius": 4800, "red": VIOLET[0], "green": VIOLET[1], "blue": VIOLET[2],
+        "intensity": 0.28}})]
+
+
+def impossible_crossing():
+    """Each change of plane, a ring of violet goes out from him, the planes trade their places
+    as it passes (they ease: plane_look), and a reversed echo sounds."""
+    ring = "plane_ripple"
+    made = [entity("plane_look", 0, 0, {"tag.Tag": {"tag": "plane_look"}, "rules.Number": {},
+                                        "tween2d.Settle": {"field": "rules.Number.value",
+                                                           "toward": 0, "rate": 0.1}}),
+            bind("plane_look_eases", "plane", "rules.Number.value", "tween2d.Settle.toward",
+                 0, 1, 0, 1, 1, onto="plane_look"),
+            entity(ring, 0, 0, {"tag.Tag": {"tag": ring},
+                                "follow2d.Follow": {"target": "hero", "stiffness": 1},
+                                "sprite2d.Sprite": {"atlas": "colour_ring", "width": 0,
+                                                    "height": 0, "layer": LAYERS["hero"] + 4,
+                                                    "additive": True, "unlit": True,
+                                                    "alpha": 0, "red": VIOLET[0],
+                                                    "green": VIOLET[1], "blue": VIOLET[2]}})]
+    for action in ("violet_crosses", "portal_crosses"):
+        for field in ("width", "height"):
+            made.append(track(f"{ring}_{action}_{field}", ring, f"sprite2d.Sprite.{field}",
+                              [(0, 40), (40, 1400)], start=action, let_go=True))
+        made.append(track(f"{ring}_{action}_alpha", ring, "sprite2d.Sprite.alpha",
+                          [(0, 230), (40, 0)], start=action, let_go=True))
+    return made
+
+
+def impossible_threshold():
+    return room_hint("impossible_hint_room", "impossible.hint", (700, 950, 300, 350))
+
+
+def impossible_transfer(placed=False):
+    """The transfer (fiche Violet, 2). In the hall, a gate in both planes; before it, in the first
+    plane only, a pit, a plate at its bottom: what lies on it holds the gate up. The block that
+    weighs on it is in the other plane, on its floor, over the pit there is not. He pushes it
+    there; a portal (White and Violet) opened in its way takes it into the first plane: it falls
+    into the pit, onto the plate. (placed: it is there already, for the tests.)"""
+    bx, side = IMPOSSIBLE_BLOCK
+    px, pw, pd = IMPOSSIBLE_PIT
+    gx, gh = IMPOSSIBLE_GATE
+    floor = IMPOSSIBLE_FLOOR
+    home = 0 if placed else 1
+    at = (px + pw / 2, floor + pd - side / 2) if placed else (bx, floor - side / 2)
+    ground, ghost = layer_bit("ground"), layer_bit("ghost")
+    made = room_hint("impossible_transfer_hint", "impossible.transfer", (3250, 900, 300, 400))
+    made += [
+        entity("imp_block", *at, {
+            "tag.Tag": {"tag": "imp_block"},
+            "transform2d.Velocity": {},
+            "sprite2d.Sprite": {"atlas": "impossible_block", "width": side * 1.12,
+                                "height": side * 1.12, "layer": LAYERS["ground"] + 2},
+            "collision2d.Collider": {"width": side, "height": side,
+                                     "layer": ["ground" if home == 0 else "ghost"],
+                                     "mask": ["ground" if home == 0 else "ghost"],
+                                     "solid": True},
+            "collision2d.Body": {}, "collision2d.Blocked": {},
+            "collision2d.Pushable": {"speed": 150},
+            # (Heavy: through a portal it drops at once, under his feet before he follows it.)
+            "gravity2d.Gravity": {"y": 3600, "terminal_speed": 1400},
+            "light2d.Light": {"radius": 160, "red": VIOLET[0], "green": VIOLET[1],
+                              "blue": VIOLET[2], "intensity": 0.5}}),
+        # What feels the portal for it: small, ahead of its middle (it crosses as that does).
+        entity("imp_block_sense", *at, {
+            "tag.Tag": {"tag": "imp_block_sense"},
+            "follow2d.Follow": {"target": "imp_block", "stiffness": 1, "offset_x": side * 0.3},
+            "collision2d.Collider": {"width": 20, "height": 20, "layer": [],
+                                     "mask": ["portal"]},
+            "collision2d.Contacts": {},
+            "rules.Watch": {"own": True, "field": "collision2d.Contacts.count", "min": 1,
+                            "action": "imp_block_crosses"}}),
+        entity("imp_block_sound", 0, 0, {"sound.Sound": {"sound": "swoosh",
+                                                         "action": "imp_block_crosses",
+                                                         "volume": 0.8, "pitch": 1.1}})]
+    made += plane_thing("imp_block", home,
+                        physics=[("collision2d.Collider.layer", ground, ghost),
+                                 ("collision2d.Collider.mask", ground, ghost),
+                                 ("light2d.Light.intensity", 0.5, 0.15)],
+                        # (In front of the ground in both: seen through it, a ghost, from the
+                        # other plane, so that he sees where it fell.)
+                        looks=ghost_looks(ghost_alpha=130, end_alpha=255))
+    plate_y = floor + pd - 14
+    made += [
+        entity("imp_plate", px + pw / 2, plate_y, {
+            "tag.Tag": {"tag": "imp_plate"},
+            "sprite2d.Sprite": {"atlas": "impossible_plate", "width": pw - 20, "height": 44,
+                                "layer": LAYERS["ground"] + 1},
+            "collision2d.Collider": {"width": pw - 40, "height": 30, "layer": [],
+                                     "mask": ["ground"]},
+            "collision2d.Contacts": {},
+            "light2d.Light": {"radius": 0, "red": VIOLET[0], "green": VIOLET[1],
+                              "blue": VIOLET[2], "intensity": 0.9}}),
+        bind("imp_plate_lit", "imp_plate", "collision2d.Contacts.count",
+             "sprite2d.Sprite.frame", 0, 1, 0, 1, 1, onto="imp_plate"),
+        bind("imp_plate_glows", "imp_plate", "collision2d.Contacts.count",
+             "light2d.Light.radius", 0, 1, 0, 300, 1, onto="imp_plate"),
+        entity("imp_plate_sound", 0, 0, {"sound.Sound": {"sound": "earth_1",
+                                                         "action": "imp_plate_pressed",
+                                                         "volume": 0.7, "pitch": 0.8}}),
+        raw_watch("imp_plate_watch", "imp_plate", "collision2d.Contacts.count",
+                  "imp_plate_pressed", low=1)]
+    made += plane_thing("imp_plate", 0, physics=[("collision2d.Collider.mask", ground, ghost)],
+                        looks=ghost_looks(ghost_alpha=90, end_alpha=255))
+    gate_y = floor - gh / 2
+    made += [
+        entity("imp_gate", gx, gate_y, {
+            "tag.Tag": {"tag": "imp_gate"},
+            "sprite2d.Sprite": {"atlas": "grille", "width": 110, "height": gh,
+                                "layer": LAYERS["ground"] + 1, "red": 200, "green": 170,
+                                "blue": 255},
+            "collision2d.Collider": {"width": 100, "height": gh, "layer": ["ground"],
+                                     "mask": [], "solid": True}}),
+        # (It rises as the plate is weighed on, eased; it falls again if the weight goes.)
+        entity("imp_gate_open", 0, 0, {"tag.Tag": {"tag": "imp_gate_open"},
+                                       "rules.Number": {"value": 1 if placed else 0},
+                                       "tween2d.Settle": {"field": "rules.Number.value",
+                                                          "toward": 0, "rate": 0.04}}),
+        bind("imp_gate_wants", "imp_plate", "collision2d.Contacts.count",
+             "tween2d.Settle.toward", 0, 1, 0, 1, 1, onto="imp_gate_open"),
+        bind("imp_gate_rises", "imp_gate_open", "rules.Number.value", "transform2d.Position.y",
+             0, 1, gate_y, gate_y - gh + 40, 1, onto="imp_gate"),
+        entity("imp_gate_sound", 0, 0, {"sound.Sound": {"sound": "earth_1",
+                                                        "action": "imp_plate_pressed",
+                                                        "volume": 0.5, "pitch": 0.6}})]
+    return made
+
+
+def impossible_wanderers():
+    """The wanderers (fiche Violet, 3): beings of the planes in the corridor, in the first plane;
+    in the other, a wall. They come to him once he is near and push him back. They follow the
+    living, even from the other plane, and go through portals as he does: a portal opened
+    behind him, he goes into the other plane, they come after him through it; the portal broken
+    (Black and Violet), he crosses back alone with the Violet, and they stay there, ghosts."""
+    made = room_hint("impossible_wanderers_hint", "impossible.wanderers",
+                     (5350, 900, 300, 400))
+    made.append(raw_watch("wanderers_wake_watch", "hero", "transform2d.Position.x",
+                          "wanderers_wake", low=IMPOSSIBLE_WAKE, once=True))
+    for index, (x, y, sway) in enumerate(IMPOSSIBLE_WANDERERS):
+        name = f"wanderer_{index}"
+        made += [
+            entity(name, x, y, {
+                "tag.Tag": {"tag": name},
+                "sprite2d.Sprite": {"atlas": "wanderer", "width": 96, "height": 120,
+                                    "layer": LAYERS["hero"] + 2, "additive": True,
+                                    "unlit": True},
+                "follow2d.Follow": {"target": "hero", "stiffness": 0, "offset_y": -30,
+                                    "wave_x": 30, "wave_y": 24, "wave_period": sway},
+                "collision2d.Collider": {"width": 50, "height": 70, "layer": [],
+                                         "mask": ["portal"]},
+                "collision2d.Contacts": {},
+                "rules.Watch": {"own": True, "field": "collision2d.Contacts.count", "min": 1,
+                                "action": f"{name}_crosses"},
+                "attractor2d.Attractor": {"start_radius": WANDER_REACH,
+                                          "max_radius": WANDER_REACH, "pull": -SENTINEL_PUSH,
+                                          "pulls": ["hero"], "inner": 0},
+                "light2d.Light": {"radius": 220, "red": 200, "green": 160, "blue": 255,
+                                  "intensity": 0.6, "flicker": 0.15, "flicker_speed": 3},
+                "particles2d.Emitter": {
+                    "rate": 10, "lifetime": 1.2, "speed": 20, "speed_spread": 15,
+                    "spread": 360, "size": 5, "end_size": 1, "red": 210, "green": 180,
+                    "blue": 255, "alpha": 180, "fade": True, "additive": True, "unlit": True,
+                    "layer": LAYERS["hero"] + 1, "area_width": 60, "area_height": 80,
+                    "max": 24}}),
+            track(f"{name}_shimmers", name, "sprite2d.Sprite.frame",
+                  [(0, 0), (24 + 4 * index, 3.99)], loop=True, smooth=False),
+            on(f"{name}_wakes", "wanderers_wake", name, "follow2d.Follow.stiffness", 0.014),
+            entity(f"{name}_sound", 0, 0, {"sound.Sound": {"sound": "swoosh",
+                                                           "action": f"{name}_crosses",
+                                                           "volume": 0.6,
+                                                           "pitch": 0.5 + 0.1 * index}})]
+        made += plane_thing(name, 0,
+                            physics=[("attractor2d.Attractor.pull", -SENTINEL_PUSH, 0),
+                                     ("light2d.Light.intensity", 0.6, 0.12)],
+                            looks=ghost_looks(ghost_alpha=70, end_alpha=0))
+    return made
 
 
 def impossible_power():
     """The Violet in its structure: each use takes him to the other plane, back and forth (the
-    structure is the fragment's own: it lets him come back). The plane follows the count of its
-    uses (odd: the other one); each change of plane flashes (as he comes in, too)."""
+    structure is the fragment's own: it lets him come back), and so does each portal he goes
+    into: the plane is the parity of both, counted together. Its fusions are lent: the portal
+    (White and Violet), and its breaking (Black and Violet)."""
     made = [item for item in violet_power() if item["name"] != "violet_into_other"]
     for item in made:
         if item["name"] == "violet_shift":
             item["components"].pop("rules.Watch")
-    return made + [
+    fusions = [item for item in violet_fusions()
+               if item["name"] not in ("portal_turns_plane", "plane_turns_round")]
+    for item in fusions:
+        if item["name"] == "portal":
+            item["components"]["collision2d.Collider"]["layer"] = ["portal"]
+    return made + fusions + [
+        entity("fusion_aim", 0, 0, {"tag.Tag": {"tag": "fusion_aim"},
+                                    "aim2d.Aim": {"from": "hero", "range": 0}}),
         entity("crossings", 0, 0, {"tag.Tag": {"tag": "crossings"}, "rules.Number": {}}),
         {"name": "crossings_counted", "components": {"bind.Bind": {
             "source": "loadout.Ability.uses", "from": "violet_shift",
             "target": "rules.Number.value", "onto": "crossings", "copy": True}}},
-        {"name": "plane_follows_crossings", "components": {"bind.Bind": {
-            "source": "rules.Number.value", "from": "crossings", "target": "rules.Number.value",
-            "onto": "plane", "low": 0, "high": 1, "out_low": 0, "out_high": 1, "mask": 1}}},
+        # (The portals he went into add to its bounds: see plane_thing.)
+        entity("plane_raw", 0, 0, {"tag.Tag": {"tag": "plane_raw"}, "rules.Number": {},
+                                   "bind.Bind": {"source": "rules.Number.value",
+                                                 "from": "crossings",
+                                                 "target": "rules.Number.value", "low": 0,
+                                                 "high": 1, "out_low": 0, "out_high": 1,
+                                                 "mask": 1}}),
+        on("portal_turns_plane_low", "portal_crosses", "plane_raw", "bind.Bind.out_low", 1,
+           add=True),
+        on("portal_turns_plane_high", "portal_crosses", "plane_raw", "bind.Bind.out_high", 1,
+           add=True),
+        entity("plane_follows", 0, 0, {"tag.Tag": {"tag": "plane_follows"}, "bind.Bind": {
+            "source": "rules.Number.value", "from": "plane_raw", "target": "rules.Number.value",
+            "onto": "plane", "low": 0, "high": 1, "out_low": 0, "out_high": 1, "mask": 1}}),
+        # The planes joined, he is in the first for good.
+        on("planes_join_first", "violet_taken", "plane_follows", "bind.Bind.out_high", 0),
         raw_watch("plane_other_watch", "plane", "rules.Number.value", "violet_crosses", low=1,
                   high=1),
         raw_watch("plane_first_watch", "plane", "rules.Number.value", "violet_crosses", low=0,
@@ -10578,8 +13303,8 @@ def impossible_power():
 
 
 def impossible_end():
-    """The planes join (fiche Violet, 4): violet rings, the camera thrown, and the other plane
-    fades into the first."""
+    """The planes join (fiche Violet, 4): the other plane comes into the first (its ground, its
+    things take the looks of his), violet rings, the camera thrown; the wanderers fade."""
     return [
         track("impossible_joins_shakes", "camera", "camera2d.CameraShake.strength",
               [(0, 0), (60, 16), (240, 0)], start="violet_taken"),
@@ -10597,36 +13322,80 @@ def impossible_end():
               [(0, 240), (120, 240), (121, 0)], start="violet_taken", smooth=False)]
 
 
-def impossible(intro=True, entry=IMPOSSIBLE_ENTRY):
+def impossible(intro=True, entry=IMPOSSIBLE_ENTRY, placed=False):
     """The Impossible Object (fiche Violet), the structure of the Violet: a shape that has no
     meaning in two dimensions; its rooms are in two planes."""
-    rest = (structure_falls("impossible", IMPOSSIBLE_FALLS) + impossible_end() +
-            structure_heart("impossible", "violet", IMPOSSIBLE_HEART) +
-            [entity("impossible_glow", 2800, 1100, {"light2d.Light": {
-                "radius": 2600, "red": VIOLET[0], "green": VIOLET[1], "blue": VIOLET[2],
-                "intensity": 0.35}})])
+    # (The grounds trade their layers after the plane is set, in the same tick as the things of
+    # the planes do: a thing never meets for a tick the ground of the plane it has just left.)
+    rest = (two_planes("impossible_ground", "impossible_other", shown="plane_look",
+                       joins="violet_taken") +
+            impossible_back() + impossible_crossing() + impossible_threshold() +
+            impossible_transfer(placed) + impossible_wanderers() +
+            structure_falls("impossible", IMPOSSIBLE_FALLS) + impossible_end() +
+            structure_heart("impossible", "violet", IMPOSSIBLE_HEART))
     return structure_scene("impossible", "violet", (IMPOSSIBLE_W, IMPOSSIBLE_H), entry,
                            (20, 12, 30), impossible_ground(), impossible_power(), rest,
                            IMPOSSIBLE_FLOOR, intro)
 
 
+IMPOSSIBLE_ACTIONS = (["imp_block_crosses", "imp_plate_crosses", "imp_plate_pressed", "wanderers_wake",
+                       "impossible_hint_room_shows", "impossible_transfer_hint_shows",
+                       "impossible_wanderers_hint_shows"] +
+                      [f"wanderer_{index}_crosses" for index in range(len(IMPOSSIBLE_WANDERERS))])
+
+
 # --- The Web (fiche Rose): filaments of light, the cosmic web -------------------------------
-WEB_W, WEB_H = 6400, 2600
-WEB_FLOOR = 1300
+# Islands in the void, the Web behind: knots of light linked by filaments. Five rooms, each a
+# gesture of the Pink (Martin, 17 December 2026: its fusions shown, then needed; a power of
+# before, the Blue, comes back):
+#   1. the filaments: the Pink links the two knots of a chasm, a bridge of light; one link at
+#      a time, but a bridge stays (the second chasm has a knot in its middle);
+#   2. the grapple (Black + Pink): a cliff too high to jump, a knot of light above it;
+#   3. the counterweight (fiche, 2): a warden over a chasm keeps him off its bridge; linked to
+#      a heavy stone pushed into a hole, it is dragged down into the void;
+#   4. the wind (White + Pink): a vent of resonance blows him back; the link takes it for him;
+#   5. the network (fiche, 3): knots in the dark of a dome; the Blue with the Pink shows the
+#      way to them, the Pink links each to him: their filaments all come to him, and the heart
+#      opens.
+WEB_W, WEB_H = 10000, 2600
+WEB_FLOOR = 1300  # the islands, in the void
+WEB_HIGH = 940  # above the cliff: the warden, the wind
+WEB_DEEP = 1900  # the floor of the dome of the network
 WEB_ENTRY = (420, 300)
 WEB_LOOK = {"red": 18, "green": 10, "blue": 22, "top_red": 230, "top_green": 140,
             "top_blue": 200, "lip": 6, "grain": 0.1}
-# Islands of rock in the void (x from, x to), all at WEB_FLOOR; between them, chasms of
-# different widths (the way the Web knows which one a filament crosses).
-WEB_ISLANDS = [(200, 1300), (1600, 2600), (2960, 4100), (4430, 6200)]
-WEB_HEART = (5600, WEB_FLOOR - 140)
+WEB_CHASMS = [(1300, 1600), (2400, 3100)]  # under the islands: the void
+WEB_MIDDLE = 2760  # a knot in the middle of the second chasm (too wide for one link)
+WEB_CLIFF = 4300  # the cliff: from WEB_FLOOR up to WEB_HIGH
+WEB_HOLE = (5040, 120)  # a hole into the void, before the warden's chasm (x, width)
+WEB_GAP = (5300, 5680)  # the chasm the warden keeps
+WEB_DROP = (7240, 7400)  # where he drops into the dome
+WEB_DOME = (7000, 9800)
+# The bridges: (knot a x, knot b x, y); each its own length (the way the Web knows which one
+# a link makes).
+WEB_BRIDGES = [(1280, 1620, WEB_FLOOR), (2380, WEB_MIDDLE, WEB_FLOOR),
+               (WEB_MIDDLE, 3120, WEB_FLOOR), (5280, 5700, WEB_HIGH)]
+WEB_ANCHOR = (4240, 900)  # the knot the grapple holds, above the cliff's edge
+WEB_GRAPPLE = 800  # how far the grapple reaches in the Web
+WEB_STONE = (4900, WEB_HIGH - 50)
+WEB_WARDEN = (5480, WEB_HIGH - 110)
+WEB_WARDEN_REACH = 300
+WEB_VENT = (7380, WEB_HIGH - 120)
+WEB_WIND = 9000  # the vent pushes him back this hard at its mouth ...
+WEB_WIND_REACH = 1000  # ... within this far
+WEB_NET = [(7600, 1600), (8050, 1530), (8500, 1680), (8950, 1560), (9380, 1640)]
+WEB_HEART = (9550, WEB_DEEP - 140)
+WEB_LINK_RANGE = 700  # how far the Pink reaches in the Web
 
 
 def web_ground():
-    rooms = [(300, 0, 260, 1300), (200, 600, 6000, WEB_FLOOR - 600)]
-    # Under the floor, between the islands: the void.
-    for (_, end), (start, _) in zip(WEB_ISLANDS, WEB_ISLANDS[1:]):
-        rooms.append((end, WEB_FLOOR, start - end, WEB_H - WEB_FLOOR))
+    rooms = [(300, 0, 260, 1300), (200, 500, WEB_CLIFF - 200, WEB_FLOOR - 500)]
+    rooms += [(a, WEB_FLOOR, b - a, WEB_H - WEB_FLOOR) for a, b in WEB_CHASMS]
+    rooms += [(WEB_CLIFF, 150, WEB_DROP[1] - WEB_CLIFF, WEB_HIGH - 150),
+              (WEB_HOLE[0], WEB_HIGH, WEB_HOLE[1], WEB_H - WEB_HIGH),
+              (WEB_GAP[0], WEB_HIGH, WEB_GAP[1] - WEB_GAP[0], WEB_H - WEB_HIGH),
+              (WEB_DROP[0], WEB_HIGH, WEB_DROP[1] - WEB_DROP[0], 1110 - WEB_HIGH),
+              (WEB_DOME[0], 1100, WEB_DOME[1] - WEB_DOME[0], WEB_DEEP - 1100)]
     return structure_ground("web", WEB_W, WEB_H, WEB_LOOK, rooms)  # (no wall: the Web behind)
 
 
@@ -10635,7 +13404,7 @@ def web_filament(name, a, b, alpha=60, thickness=5, layer=None):
     (x1, y1), (x2, y2) = a, b
     return entity(name, (x1 + x2) / 2, (y1 + y2) / 2, {
         "tag.Tag": {"tag": name},
-        "sprite2d.Sprite": {"atlas": "laser", "width": math.hypot(x2 - x1, y2 - y1),
+        "sprite2d.Sprite": {"atlas": "filament", "width": math.hypot(x2 - x1, y2 - y1),
                             "height": thickness,
                             "layer": LAYERS["far"] + 5 if layer is None else layer,
                             "unlit": True, "additive": True, "alpha": alpha,
@@ -10648,7 +13417,7 @@ def web_back():
     largest scale. They brighten at the end (the network, fiche Rose 3-4)."""
     rng = np.random.default_rng(41)
     knots = [(float(rng.uniform(100, WEB_W - 100)), float(rng.uniform(100, WEB_H - 300)))
-             for _ in range(46)]
+             for _ in range(70)]
     made = []
     for index, (x, y) in enumerate(knots):
         knot = f"web_knot_{index}"
@@ -10657,7 +13426,10 @@ def web_back():
             "sprite2d.Sprite": {"atlas": "glow", "width": 70, "height": 70,
                                 "layer": LAYERS["far"] + 6, "unlit": True, "additive": True,
                                 "alpha": 120, "red": PINK[0], "green": PINK[1],
-                                "blue": PINK[2]}})]
+                                "blue": PINK[2]}}),
+                 track(f"{knot}_breathes", knot, "sprite2d.Sprite.alpha",
+                       [(0, 90), (160 + 7 * (index % 9), 150), (320 + 14 * (index % 9), 90)],
+                       loop=True)]
     pairs = sorted({tuple(sorted((index, other))) for index, a in enumerate(knots)
                     for other in sorted(range(len(knots)),
                                         key=lambda k: math.dist(a, knots[k]))[1:3]})
@@ -10667,76 +13439,354 @@ def web_back():
                  track(f"{name}_brightens", name, "sprite2d.Sprite.alpha",
                        [(count * 2, 60), (count * 2 + 60, 230)], start="pink_taken",
                        let_go=True)]
+    # A few lights along the way: the Web is dark, its knots glow.
+    for index, (x, y, radius) in enumerate(((700, 1100, 600), (2000, 1100, 600),
+                                            (3600, 1100, 600), (4700, 650, 600),
+                                            (6400, 650, 700), (8400, 1600, 900))):
+        made.append(entity(f"web_glow_{index}", x, y, {"light2d.Light": {
+            "radius": radius, "red": 120, "green": 60, "blue": 110, "intensity": 0.35}}))
     return made
 
 
-def web_trials():
+def web_knot(name, x, y, size=80, layers=("rock",)):
+    """A knot of light the Pink can link (its collider on the layers the Pink takes)."""
+    return entity(name, x, y, {
+        "tag.Tag": {"tag": name},
+        "sprite2d.Sprite": {"atlas": "glow", "width": size, "height": size,
+                            "layer": LAYERS["hero"] - 2, "unlit": True, "additive": True,
+                            "red": PINK[0], "green": PINK[1], "blue": PINK[2]},
+        "light2d.Light": {"radius": 160, "red": PINK[0], "green": PINK[1], "blue": PINK[2],
+                          "intensity": 0.6, "flicker": 0.2, "flicker_speed": 1.2},
+        "collision2d.Collider": {"width": 40, "height": 40, "layer": list(layers),
+                                 "mask": []},
+        "particles2d.Emitter": {
+            "rate": 6, "lifetime": 1.6, "speed": 14, "speed_spread": 10, "spread": 360,
+            "size": 4, "end_size": 1, "red": PINK[0], "green": PINK[1], "blue": PINK[2],
+            "alpha": 200, "fade": True, "additive": True, "unlit": True,
+            "layer": LAYERS["hero"] - 2, "area_width": 30, "area_height": 30, "max": 16}})
+
+
+def web_bridges():
     """The filaments (fiche Rose, 1): at the edges of each chasm a knot of light; linked by the
     Pink, the two knots of a chasm make a bridge of light he walks on (collision2d.Shape: a
-    segment), and it stays. (The counterweights, 2, are not there yet.)"""
-    made = []
-    for index, ((_, end), (start, _)) in enumerate(zip(WEB_ISLANDS, WEB_ISLANDS[1:])):
-        left, right = (end - 20, WEB_FLOOR - 30), (start + 20, WEB_FLOOR - 30)
-        width = right[0] - left[0]
-        bridge, crossed = f"web_bridge_{index}", f"web_bridge_{index}"
-        for side, (x, y) in (("a", left), ("b", right)):
-            node = f"web_node_{index}_{side}"
-            made.append(entity(node, x, y, {
-                "tag.Tag": {"tag": node},
-                "sprite2d.Sprite": {"atlas": "glow", "width": 80, "height": 80,
-                                    "layer": LAYERS["hero"] - 2, "unlit": True,
-                                    "additive": True, "red": PINK[0], "green": PINK[1],
-                                    "blue": PINK[2]},
-                "light2d.Light": {"radius": 160, "red": PINK[0], "green": PINK[1],
-                                  "blue": PINK[2], "intensity": 0.6, "flicker": 0.2,
-                                  "flicker_speed": 1.2},
-                "collision2d.Collider": {"width": 40, "height": 40, "layer": ["rock"],
-                                         "mask": []}}))
+    segment), and it stays. One link at a time: the second chasm, too wide for one, has a knot
+    in its middle; the first bridge stays as the second is made."""
+    made = room_hint("web_middle_hint", "web.middle", (2050, 900, 250, 400))
+    knots = sorted({(x, y) for a, b, y in WEB_BRIDGES for x in (a, b)})
+    for index, (x, y) in enumerate(knots):
+        made.append(web_knot(f"web_node_{index}", x, y - 30))
+    for index, (a, b, y) in enumerate(WEB_BRIDGES):
+        width = b - a
+        bridge = f"web_bridge_{index}"
+        light = f"{bridge}_light"
         made += [
-            # A filament the length of this chasm: its two knots are linked.
+            # A link made the length of this chasm: its two knots are linked. (Its length,
+            # set as it is made, not how far apart its ends are: a stone linked to the warden
+            # and pushed along passes through every distance.)
             {"name": f"{bridge}_watch", "components": {"rules.Watch": {
-                "source": "pink_bond", "own": False, "field": "tether2d.Tether.distance",
-                "min": width - 6, "max": width + 6, "action": crossed, "once": True}}},
-            entity(f"{bridge}_light", (left[0] + right[0]) / 2, WEB_FLOOR + 6, {
-                "tag.Tag": {"tag": f"{bridge}_light"},
-                "sprite2d.Sprite": {"atlas": "laser", "width": width, "height": 14,
+                "source": "pink_bond", "own": False, "field": "tether2d.Tether.length",
+                "min": width - 6, "max": width + 6, "action": bridge, "once": True}}},
+            entity(light, (a + b) / 2, y + 6, {
+                "tag.Tag": {"tag": light},
+                "sprite2d.Sprite": {"atlas": "filament", "width": width, "height": 14,
                                     "layer": LAYERS["hero"] - 1, "unlit": True,
                                     "additive": True, "alpha": 0, "red": PINK[0],
                                     "green": PINK[1], "blue": PINK[2]},
+                "light2d.Light": {"radius": 0, "red": PINK[0], "green": PINK[1],
+                                  "blue": PINK[2], "intensity": 0.5},
                 # (Its start from its middle, its end where it is: flush with the islands.)
                 "collision2d.Shape": {"on": False, "round": False, "start_x": -width / 2,
-                                      "end_x": right[0],
-                                      "end_y": WEB_FLOOR + 6, "thickness": 12,
+                                      "end_x": b, "end_y": y + 6, "thickness": 12,
                                       "layer": ["ground"]}}),
-            on(f"{bridge}_holds", crossed, f"{bridge}_light", "collision2d.Shape.on", 1),
-            track(f"{bridge}_shows", f"{bridge}_light", "sprite2d.Sprite.alpha",
-                  [(0, 0), (40, 255)], start=crossed, let_go=True)]
+            on(f"{bridge}_holds", bridge, light, "collision2d.Shape.on", 1),
+            # It is drawn from one knot to the other, then thickens and glows.
+            track(f"{bridge}_shows", light, "sprite2d.Sprite.alpha",
+                  [(0, 0), (12, 255), (60, 200)], start=bridge, let_go=True),
+            track(f"{bridge}_thickens", light, "sprite2d.Sprite.height",
+                  [(0, 3), (18, 22), (60, 14)], start=bridge, let_go=True),
+            track(f"{bridge}_glows", light, "light2d.Light.radius",
+                  [(0, 0), (20, width * 0.7), (60, width * 0.5)], start=bridge, let_go=True),
+            entity(f"{bridge}_sound", 0, 0, {"sound.Sound": {
+                "sound": "barrier_spawn", "action": bridge, "volume": 0.7,
+                "pitch": 1.2 + 0.1 * index}})]
     return made
 
 
-def web(intro=True, entry=WEB_ENTRY):
-    """The Web (fiche Rose), the structure of the Pink."""
-    falls = [((end + start) / 2, WEB_H - 100, start - end, 160,
-              (end - 60, WEB_FLOOR - HERO_H / 2 - 2))
-             for (_, end), (start, _) in zip(WEB_ISLANDS, WEB_ISLANDS[1:])]
-    rest = (web_back() + web_trials() + structure_falls("web", falls) +
-            structure_heart("web", "pink", WEB_HEART) +
-            [track("web_end_zoom", "camera", "camera2d.Camera.zoom",
-                   [(0, ZOOM), (240, ZOOM * 0.3)], start="pink_taken")])
-    power = pink_power()
-    for item in power:  # (in the Web, the Pink reaches further: from one edge to the other)
+def web_grapple():
+    """The grapple (Black + Pink): a cliff too high for a jump; above its edge, a knot of light.
+    The link that pulls holds on it and takes him up; let go, he lands on the cliff."""
+    return (room_hint("web_grapple_hint", "web.grapple", (3700, 900, 300, 400)) +
+            [web_knot("web_anchor", *WEB_ANCHOR, size=110),
+             track("web_anchor_breathes", "web_anchor", "sprite2d.Sprite.width",
+                   [(0, 100), (90, 125), (180, 100)], loop=True),
+             track("web_anchor_breathes_high", "web_anchor", "sprite2d.Sprite.height",
+                   [(0, 100), (90, 125), (180, 100)], loop=True)])
+
+
+def web_counterweight():
+    """The counterweight (fiche Rose, 2): over the chasm after the cliff, a warden of the Web
+    keeps him off (he cannot walk into its reach, nor onto the bridge). Before it, a heavy
+    stone and a hole into the void. The Pink links the warden to the stone; pushed into the
+    hole, the stone falls and drags it down after it: it goes, its light out. (A stone pushed
+    in alone comes back.)"""
+    x, y = WEB_STONE
+    falls = "web_warden_falls"
+    made = room_hint("web_weight_hint", "web.weight", (4450, 500, 300, WEB_HIGH - 500))
+    made += [
+        entity("web_stone", x, y, {
+            "tag.Tag": {"tag": "web_stone"},
+            "transform2d.Velocity": {},
+            "sprite2d.Sprite": {"atlas": "rock", "width": 104, "height": 100,
+                                "layer": LAYERS["ground"] + 2, "red": 200, "green": 170,
+                                "blue": 200},
+            "collision2d.Collider": {"width": 96, "height": 96, "layer": ["ground", "rock"],
+                                     "mask": ["ground"], "solid": True},
+            "collision2d.Body": {}, "collision2d.Blocked": {},
+            "collision2d.Pushable": {"speed": 120},
+            "gravity2d.Gravity": {"y": 3600, "terminal_speed": 1400}}),
+        raw_watch("web_stone_lost_watch", "web_stone", "transform2d.Position.y",
+                  "web_stone_lost", low=WEB_H + 400),
+        on("web_stone_back_x", "web_stone_lost", "web_stone", "transform2d.Position.x", x),
+        on("web_stone_back_y", "web_stone_lost", "web_stone", "transform2d.Position.y", y),
+        on("web_stone_back_still", "web_stone_lost", "web_stone", "transform2d.Velocity.y", 0),
+        entity("web_warden_post", *WEB_WARDEN, {"tag.Tag": {"tag": "web_warden_post"}}),
+        entity("web_warden", *WEB_WARDEN, {
+            "tag.Tag": {"tag": "web_warden"},
+            "transform2d.Velocity": {},
+            "sprite2d.Sprite": {"atlas": "sentinel", "width": SENTINEL_SIZE[0] * 1.3,
+                                "height": SENTINEL_SIZE[1] * 1.3, "layer": LAYERS["hero"] - 1,
+                                "red": 255, "green": 190, "blue": 230},
+            "light2d.Light": {"radius": 260, "red": PINK[0], "green": PINK[1],
+                              "blue": PINK[2], "intensity": 0.6, "flicker": 0.2,
+                              "flicker_speed": 2.5},
+            "follow2d.Follow": {"target": "web_warden_post", "stiffness": 0.05,
+                                "wave_x": 20, "wave_y": 14, "wave_period": 5},
+            "attractor2d.Attractor": {"start_radius": WEB_WARDEN_REACH,
+                                      "max_radius": WEB_WARDEN_REACH, "pull": -SENTINEL_PUSH,
+                                      "pulls": ["hero"], "inner": 0},
+            "particles2d.Emitter": {
+                "rate": 9, "lifetime": 1.9, "speed": WEB_WARDEN_REACH / 2.1, "spread": 360,
+                "size": 16, "end_size": 4, "red": PINK[0], "green": PINK[1],
+                "blue": PINK[2], "alpha": 115, "fade": True, "additive": True,
+                "unlit": True, "layer": LAYERS["hero"] - 2, "max": 40},
+            "collision2d.Collider": {"width": 60, "height": 100, "layer": ["sentinel"],
+                                     "mask": []},
+            "gravity2d.Gravity": {"y": 0, "terminal_speed": 1400}}),
+        # Only a link can move it: dragged down, it lets go of its post and falls.
+        raw_watch("web_warden_falls_watch", "web_warden", "transform2d.Velocity.y", falls,
+                  low=60, once=True),
+        on("web_warden_lets_go", falls, "web_warden", "follow2d.Follow.stiffness", 0),
+        on("web_warden_heavy", falls, "web_warden", "gravity2d.Gravity.y", 1800),
+        on("web_warden_still", falls, "web_warden", "attractor2d.Attractor.pull", 0),
+        on("web_warden_quiet", falls, "web_warden", "particles2d.Emitter.rate", 0),
+        track("web_warden_fades", "web_warden", "sprite2d.Sprite.alpha",
+              [(0, 255), (30, 255), (110, 0)], start=falls),
+        track("web_warden_dims", "web_warden", "light2d.Light.intensity",
+              [(0, 1.2), (110, 0)], start=falls),
+        entity("web_warden_sound", 0, 0, {"sound.Sound": {
+            "sound": "blackhole_despawn", "action": falls, "volume": 0.8, "pitch": 0.7}})]
+    return made
+
+
+def web_wind():
+    """The wind (White + Pink): at the end of the high corridor, a vent of resonance blows him
+    back, harder the nearer he is: he cannot walk to the drop into the dome. The protective
+    link takes it for him: while it holds, the wind does not touch him."""
+    made = room_hint("web_wind_hint", "web.wind", (5850, 500, 300, WEB_HIGH - 500))
+    made += [
+        used("guard"),
+        entity("web_vent", *WEB_VENT, {
+            "tag.Tag": {"tag": "web_vent"},
+            "sprite2d.Sprite": {"atlas": "glow", "width": 220, "height": 260,
+                                "layer": LAYERS["hero"] - 3, "unlit": True, "additive": True,
+                                "alpha": 200, "red": PINK[0], "green": PINK[1],
+                                "blue": PINK[2]},
+            "light2d.Light": {"radius": 500, "red": PINK[0], "green": PINK[1],
+                              "blue": PINK[2], "intensity": 0.7, "flicker": 0.25,
+                              "flicker_speed": 4},
+            "attractor2d.Attractor": {"start_radius": WEB_WIND_REACH,
+                                      "max_radius": WEB_WIND_REACH, "pull": -WEB_WIND,
+                                      "pulls": ["hero"], "inner": 0},
+            # The wind: shards of resonance blown along the corridor.
+            "particles2d.Emitter": {
+                "rate": 150, "lifetime": 1.9, "lifetime_spread": 0.4, "speed": 700,
+                "speed_spread": 180, "angle": 180, "spread": 6, "drag": 0.1, "wander": 30,
+                "size": 10, "end_size": 3, "red": 255, "green": 170, "blue": 220,
+                "alpha": 240, "fade": True, "additive": True, "unlit": True,
+                "layer": LAYERS["hero"] + 2, "area_width": 20, "area_height": 300,
+                "max": 420}}),
+        # Gusts: broad, soft, slow lights carried along the corridor.
+        entity("web_gusts", WEB_VENT[0], WEB_VENT[1], {
+            "tag.Tag": {"tag": "web_gusts"},
+            "particles2d.Emitter": {
+                "rate": 9, "lifetime": 2.6, "lifetime_spread": 0.5, "speed": 480,
+                "speed_spread": 120, "angle": 180, "spread": 4, "size": 150, "end_size": 260,
+                "red": PINK[0], "green": PINK[1], "blue": PINK[2], "alpha": 45, "fade": True,
+                "additive": True, "unlit": True, "layer": LAYERS["hero"] - 3,
+                "area_width": 20, "area_height": 260, "max": 40}}),
+        track("web_vent_breathes", "web_vent", "sprite2d.Sprite.alpha",
+              [(0, 160), (40, 230), (80, 160)], loop=True),
+        # The link takes the wind: while it holds, it does not push him.
+        bind("web_wind_taken", "guard_used", "rules.Number.value",
+             "attractor2d.Attractor.pull", 0, 1, -WEB_WIND, 0, 1, onto="web_vent")]
+    return made
+
+
+def web_network(whole=False):
+    """The network (fiche Rose, 3): in the dark of a dome, five knots of the Web, faint. The
+    Blue with the Pink shows the way to the nearest (they are resonance); the Pink used on one
+    links it to him: a filament leaves it for him and follows him. All five his, the network
+    lights and the heart opens: a small image of the end, all things linked to him."""
+    count, whole_action = "web_net", "web_net_whole"
+    made = room_hint("web_net_hint", "web.net", (WEB_DOME[0] + 100, 1100, 400, 800))
+    made += [entity(count, 0, 0, {"tag.Tag": {"tag": count}, "rules.Number": {}}),
+             raw_watch("web_net_whole_watch", count, "rules.Number.value", whole_action,
+                       low=len(WEB_NET), once=True),
+             entity("web_net_light", 8500, 1500, {
+                 "tag.Tag": {"tag": "web_net_light"},
+                 "light2d.Light": {"radius": 0, "red": PINK[0], "green": PINK[1],
+                                   "blue": PINK[2], "intensity": 0.7}}),
+             track("web_net_lights", "web_net_light", "light2d.Light.radius",
+                   [(0, 0), (120, 1600)], start=whole_action, let_go=True),
+             entity("web_net_sound", 0, 0, {"sound.Sound": {
+                 "sound": "barrier_spawn", "action": whole_action, "volume": 0.9,
+                 "pitch": 0.8}})]
+    for index, (x, y) in enumerate(WEB_NET):
+        knot, joins = f"web_net_{index}", f"web_net_{index}_joins"
+        made += [
+            entity(knot, x, y, {
+                "tag.Tag": {"tag": knot},
+                "sprite2d.Sprite": {"atlas": "glow", "width": 90, "height": 90,
+                                    "layer": LAYERS["hero"] - 2, "unlit": True,
+                                    "additive": True, "alpha": 40, "red": PINK[0],
+                                    "green": PINK[1], "blue": PINK[2]},
+                "light2d.Light": {"radius": 0, "red": PINK[0], "green": PINK[1],
+                                  "blue": PINK[2], "intensity": 0.7, "flicker": 0.15,
+                                  "flicker_speed": 1.5},
+                # What feels the Pink used on it.
+                "collision2d.Collider": {"width": 70, "height": 70, "layer": [],
+                                         "mask": ["link"]},
+                "collision2d.Contacts": {},
+                # Its filament to him: drawn once it is his, to wherever he is.
+                "beam2d.Beam": {"toward": "hero", "range": 0, "bounces": 0, "stops": ["hero"],
+                                "heat": 0, "atlas": "filament", "thickness": 6,
+                                "color": (PINK[0] << 24) | (PINK[1] << 16) | (PINK[2] << 8)
+                                | 200, "additive": True, "layer": LAYERS["hero"] - 1,
+                                "flare": 16}}),
+            # The Blue finds it (resonance) until it is his: then it goes (far away, as its
+            # filament reaches out).
+            entity(f"{knot}_resonance", x, y, {
+                "tag.Tag": {"tag": "seek_pink"},
+                "bind.Bind": {"source": "beam2d.Beam.range", "from": knot,
+                              "target": "transform2d.Position.y", "low": 0, "high": 1,
+                              "out_low": y, "out_high": FUSION_AWAY}}),
+            raw_watch(f"{knot}_watch", knot, "collision2d.Contacts.count", joins, low=1,
+                      once=True),
+            on(f"{knot}_count", joins, count, "rules.Number.value", 1, add=True),
+            on(f"{knot}_reaches", joins, knot, "beam2d.Beam.range", 4000),
+            track(f"{knot}_lights", knot, "sprite2d.Sprite.alpha",
+                  [(0, 40), (10, 255), (50, 220)], start=joins, let_go=True),
+            track(f"{knot}_grows", knot, "sprite2d.Sprite.width",
+                  [(0, 90), (10, 170), (50, 120)], start=joins, let_go=True),
+            track(f"{knot}_grows_high", knot, "sprite2d.Sprite.height",
+                  [(0, 90), (10, 170), (50, 120)], start=joins, let_go=True),
+            track(f"{knot}_glows", knot, "light2d.Light.radius",
+                  [(0, 0), (20, 300), (60, 220)], start=joins, let_go=True),
+            entity(f"{knot}_sound", 0, 0, {"sound.Sound": {
+                "sound": "barrier_spawn", "action": joins, "volume": 0.6,
+                "pitch": 1.0 + 0.12 * index}})]
+        if whole:
+            made.append(at_start(f"{knot}_joined", count, "rules.Number.value", len(WEB_NET)))
+    return made
+
+
+def web_end():
+    """The end (fiche Rose, 4): the fragment his, the Web lights, and every guidance of the
+    Blue points to one place: streams of the seven colours leave him for the same point, far
+    up, where the universe began."""
+    made = []
+    for index, colour in enumerate(POWERS[2:9]):
+        tint = POWER_COLOURS[colour]
+        name = f"web_guidance_{colour}"
+        made += [entity(name, 0, 0, {
+                     "tag.Tag": {"tag": name},
+                     "follow2d.Follow": {"target": "hero", "stiffness": 1,
+                                         "offset_x": (index - 3) * 6, "offset_y": -20},
+                     "particles2d.Emitter": {
+                         "rate": 0, "lifetime": 2.4, "lifetime_spread": 0.4, "speed": 520,
+                         "speed_spread": 80, "angle": -62 + (index - 3) * 1.5, "spread": 5,
+                         "drag": 0.05, "wander": 12, "size": 8, "end_size": 2,
+                         "red": tint[0], "green": tint[1], "blue": tint[2], "alpha": 240,
+                         "fade": True, "additive": True, "unlit": True,
+                         "layer": LAYERS["hero"] + 5, "area_width": 10, "area_height": 10,
+                         "max": 260}}),
+                 track(f"{name}_flows", name, "particles2d.Emitter.rate",
+                       [(260 + index * 12, 0), (300 + index * 12, 90), (560, 90), (640, 0)],
+                       start="pink_taken")]
+    return made
+
+
+WEB_ACTIONS = ([f"web_bridge_{index}" for index in range(len(WEB_BRIDGES))] +
+               ["web_warden_falls", "web_stone_lost", "web_net_whole"] +
+               [f"web_net_{index}_joins" for index in range(len(WEB_NET))] +
+               [f"{name}_shows" for name in ("web_middle_hint", "web_grapple_hint",
+                                             "web_weight_hint", "web_wind_hint", "web_net_hint")])
+
+
+def web_power():
+    """The Pink in its structure, with its fusions (the grapple, the protective link) and the
+    Blue (a power of before: with the Pink, it shows the way to resonance). The Pink reaches
+    further there; used, it is felt where it points (the knots of the network)."""
+    made = pink_power() + pink_fusions() + blue_power() + [
+        entity("fusion_aim", 0, 0, {"tag.Tag": {"tag": "fusion_aim"},
+                                    "aim2d.Aim": {"from": "hero", "range": 0}})]
+    for item in made:
+        components = item["components"]
         if item["name"] == "pink_linker":
-            item["components"]["aim2d.Aim"]["range"] = 560
-            item["components"]["tether2d.Linker"]["reach"] = 90
-    return structure_scene("web", "pink", (WEB_W, WEB_H), entry, (16, 10, 22), web_ground(),
-                           power, rest, WEB_FLOOR, intro)
+            components["aim2d.Aim"]["range"] = WEB_LINK_RANGE
+            components["tether2d.Linker"]["reach"] = 90
+            components["collision2d.Collider"] = {"width": 0, "height": 0, "layer": ["link"],
+                                                  "mask": []}
+        if item["name"] == "grapple":
+            components["beam2d.Beam"]["range"] = WEB_GRAPPLE
+        if item["name"] == "grapple_hook":
+            attractor = components["attractor2d.Attractor"]
+            attractor.update(start_radius=WEB_GRAPPLE + 60, max_radius=WEB_GRAPPLE + 60)
+    made += [bind(f"pink_felt_{side}", "pink_linker", "loadout.Ability.active",
+                  f"collision2d.Collider.{side}", 0, 1, 0, 60, 1, onto="pink_linker")
+             for side in ("width", "height")]
+    # The Blue is his: full, and it fills back (one cannot run out in a structure).
+    made += [at_start("blue_full_in_web", "blue", "reserve.Reserve.amount", 100),
+             at_start("blue_lent_in_web", "blue", "reserve.Reserve.drain", -LENT_REFILL)]
+    return made
+
+
+def web(intro=True, entry=WEB_ENTRY, whole=False):
+    """The Web (fiche Rose), the structure of the Pink. (whole: the network already his, its
+    heart open: a test that starts at the end.)"""
+    falls = [((a + b) / 2, WEB_H - 100, b - a, 160, (a - 60, WEB_FLOOR - HERO_H / 2 - 2))
+             for a, b in WEB_CHASMS]
+    falls += [(WEB_HOLE[0] + WEB_HOLE[1] / 2, WEB_H - 100, WEB_HOLE[1], 160,
+               (WEB_HOLE[0] - 90, WEB_HIGH - HERO_H / 2 - 2)),
+              ((WEB_GAP[0] + WEB_GAP[1]) / 2, WEB_H - 100, WEB_GAP[1] - WEB_GAP[0], 160,
+               (WEB_GAP[0] - 70, WEB_HIGH - HERO_H / 2 - 2))]
+    rest = (web_back() + web_bridges() + web_grapple() + web_counterweight() + web_wind() +
+            web_network(whole) + web_end() + structure_falls("web", falls) +
+            structure_heart("web", "pink", WEB_HEART,
+                            opens=None if whole else "web_net_whole"))
+    made = structure_scene("web", "pink", (WEB_W, WEB_H), entry, (16, 10, 22), web_ground(),
+                           web_power(), rest, WEB_FLOOR, intro)
+    for item in made:  # (the Blue comes back: a power of before)
+        if item["name"] == "kit":
+            item["components"]["loadout.Kit"]["unlocked"] = ["black", "white", "blue", "pink"]
+    return made
 
 
 def structure_tags():
     """The tags of the structures' entities (and of their doors in space)."""
     made = []
     for scene in (forge(), temple(), frozen_city(), impossible(), web(), structure_doors(),
-                  observatory(), ending()):
+                  observatory(), world_seed(), ending(), colour_universe()):
         for item in scene:
             tag = item["components"].get("tag.Tag", {}).get("tag")
             if tag is not None and tag not in made:
@@ -10925,7 +13975,7 @@ def ends_the_game():
 
 LAYER_NAMES = ["hero", "ground", "rock", "barrier", "back", "planet", "planet_blue", "turn_near",
                "turn", "planet_bare", "wood", "wood_back", "structure", "debris", "watcher", "sentinel",
-               "hole", "old", "ghost", "shield"]
+               "hole", "old", "ghost", "shield", "scan", "plant", "guardian", "seam", "receiver", "temple_mirror", "clockwork", "ancient", "clock_hand", "portal", "link"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -11146,24 +14196,24 @@ TAGS += ([f"cloud_{index}" for index in range(CLOUD_COUNT)] +
          [f"burst_{name}" for name, _ in FRAGMENT_COLOURS + [("grey", None)]])
 ATLASES = ["sky", "sky_colour", "sky_big", "stars_1", "stars_2", "stars_3", "stars_4", "gas", "gas_colour", "veil", "veil_colour", "hills_far", "hills_near", "cave", "mountains", "mist", "ground_far", "front", "hero",
            "hero_curled", "orb", "black_hole", "rock", "fossil", "barrier", "harvest",
-           "inventory", "plain", "font", "glow", "planet", "planet_blue", "planet_bare", "button", "crystal", "cave_glints",
-           "cave_far", "ore", "planet_near", "planet_near_blue", "planet_near_bare", "bang_rays", "bang_core", "flares", "clouds", "row", "cave_back", "cave_front"]
+           "inventory", "plain", "font", "glow", "planet", "planet_blue", "planet_bare", "button", "crystal", "crystal_ledge", "ingot", "soft_rect", "plant_branch", "plant_vine", "plant_briar", "plant_root", "plant_split", "plant_tree", "cave_glints",
+           "cave_far", "ore", "planet_near", "planet_near_blue", "planet_near_bare", "bang_rays", "bang_core", "flares", "clouds", "colour_ring", "shade", "solid_shadow", "temple_mirror", "temple_eye", "sunbeam", "grille", "city_tower", "gear", "pendulum", "great_clock", "city_guardian", "dusk", "tumbling_blocks", "impossible_block", "impossible_plate", "wanderer", "linked_diamonds", "row", "cave_back", "cave_front"]
 ATLASES += sorted({f"far_{bands[0]}" for bands in BIOME_BANDS.values()})
 ATLASES += [f"hills_{plane}_{biome}" for biome in sorted(BIOME_BANDS) for plane in ("far", "near")]
 ATLASES += sorted(NEW_ART)
 ATLASES += [f"prop_{kind}" for kind in PROP_KINDS] + ["waterfall", "geyser", "beam",
                                                      "tree_tall", "watcher", "fresco", "sentinel"]
 # The Blue, its Observatory and its fragment.
-ACTIONS += ["colours_open", "seek_black", "seek_white", "seek_blue", "seek_green", "perceives",
+ACTIONS += ["colours_open", "tier_2_opens", "tier_3_opens", "tier_4_opens", "seek_black", "seek_white", "seek_blue", "seek_green", "perceives",
             "shards_found", "fragment_taken", "blue_owned", "observatory_nears",
-            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours", "panorama_on", "panorama_off", "analysis_ping", "dev_world_seed", "world_seed_nears", "green_taken", "green_owned", "ws_falls_back_0", "ws_falls_back_1", "test_mechanism_wakes", "violet_crosses"]
+            "to_observatory", "dev_observatory", "falls_back_0", "falls_back_1", "debris_hits", "dev_colours", "panorama_on", "panorama_off", "analysis_ping", "dev_world_seed", "dev_forge", "dev_temple", "dev_city", "dev_impossible", "dev_web", "world_seed_nears", "green_taken", "green_owned", "ws_falls_back_0", "ws_falls_back_1", "test_mechanism_wakes", "violet_crosses"]
 TAGS += ["blue_sense", "blue_needle", "blue_needle_light", *[f"chest_{colour}" for colour in POWERS[2:9]], *SEEK_TAGS,
          "sight", *[f"phantom_{index}" for index in range(len(OBS_PLATFORMS))], "shards",
-         *[f"shard_mark_{index}" for index in range(len(OBS_SHARDS))], "heart",
+         *[f"shard_mark_{index}" for index in range(len(OBS_SHARDS))], "heart", *[f"phantom_{index}_{name}" for index in range(OBS_WELL_FIRST, len(OBS_PLATFORMS)) for name in ("shows", "glows", "holds")],
          "fragment_blue", "blue_name", "blue_line", "fall_dark",
          *[f"fall_{index}" for index in range(len(OBS_FALLS))], "observatory_name",
          "observatory_hint", "observatory_light", "observatory_crystal", "his_pull", "blue_music", "debris_near", "debris_field",
-         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow", "green_growth_body", "bridge_0", "bridge_1", "ws_fall_dark", "ws_fall_0", "ws_fall_1", "ws_heart", "fragment_green", "ws_flash", "green_name", "green_line", "green_source", "green_source_bubble", "green_source_wide", "green_source_tall", "green_source_worth", "anti_green", "red", "red_aim", "red_beam", "red_tip", "yellow", "yellow_halo", "yellow_reach", "test_mechanism", "orange", "orange_time", "test_wall", "violet", "violet_shift", "plane", "violet_flash", "other_plane", "pink", "pink_linker", "pink_bond", "world_seed_name", "world_seed_hint", "world_seed", "to_world_seed", "ws_dark_out", "voyage_dark_in"]
+         "goal_green", "goal_yellow", "palette_leaf", "palette_wood", "palette_glow", "planet_outposts", "goal_blue", "blue_shown", "blue_veil", "panorama", "panorama_used", "planet_sentinels", "to_opening", "to_continue", "to_observatory", "watcher", "watcher_ear", "watcher_voices", "analysis", "crash_near", "crash_field", "green_growth", "green_growth_tall", "green_growth_worth", "green_glow", "green_growth_body", "bridge_0", "bridge_1", "ws_fall_dark", "ws_fall_0", "ws_fall_1", "ws_heart", "fragment_green", "ws_flash", "green_name", "green_line", "green_source", "green_source_bubble", "green_source_wide", "green_source_tall", "green_source_worth", "anti_green", "red", "red_aim", "red_beam", "red_tip", "yellow", "yellow_halo", "yellow_reach", "test_mechanism", "orange", "orange_time", "test_wall", "violet", "violet_shift", "plane", "violet_flash", "other_plane", "pink", "pink_linker", "pink_bond", "world_seed_name", "world_seed_hint", "world_seed", "world_seed_gathered", "world_seed_call", "to_world_seed", "ws_dark_out", "voyage_dark_in"]
 TAGS += ["look_sky", "look_sun", "look_haze", "look_sunlight", "look_ray_0", "look_ray_1",
          "look_ray_2", "look_foreground", "look_mist_far", "look_mist_mid", "look_mist_near"]
 TAGS += sorted({f"look_{plane['name']}{end}" for look in BIOME_LOOKS.values()
@@ -11179,8 +14229,9 @@ SCENARIOS = ["walks", "jumps", "terrain", "life_drains", "edges_turn", "assigns_
              "inventory_opens", "charged_jump", "dies_and_restarts",
              "tutorial_through", "cannot_walk_early", "powers_in_order",
              "opening", "opening_skips", "pause_stops_everything", "pause_resumes",
-             "title_starts", "jumps_sideways", "title_continues", "title_new_game_forgets",
-             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls",
+             "title_starts", "jumps_sideways", "title_continues", "title_continues_space",
+             "stocks_kept", "title_new_game_forgets",
+             "options_change", "controls_page", "pause_options", "space_music", "skip_tutorial", "asteroid_landing", "wandering_hole_absorbed", "blue_cloud_gathered", "to_space", "planet_landing", "planet_long_walk", "to_space_away", "back_to_title", "tree_taken", "trees_sway", "observatory_perceives", "observatory_well", "observatory_fragment", "debris_hits", "trees_colour", "watchers_flee", "fragments_kept", "panorama", "sentinel_pushes", "analysis_scans", "rocks_crash", "green_grows", "green_source", "green_anti", "red_laser", "yellow_light", "orange_wears", "violet_crosses", "pink_links", "forge_crosses", "temple_lights", "city_falls", "impossible_crosses", "web_links", "structures_call", "red_precise", "red_hole", "yellow_fusions", "orange_rewind", "orange_clock", "violet_portal", "pink_fusions", "blue_seeks_colours", "white_keeps", "observatory_veils", "ending_plays", "game_ends", "world_seed_crosses", "world_seed_fragment", "world_seed_calls", "world_seed_briars", "world_seed_vine", "world_seed_roots", "world_seed_sap_drains", "forge_guardian", "forge_ingot", "forge_hopper", "forge_fragment", "colours_return", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "temple_fragment", "city_ruins", "city_gears", "city_guardian", "impossible_transfer", "impossible_wanderers", "web_grapple", "web_weight", "web_wind", "web_network", "structures_tier3", "structures_last", "blue_seeks_red_ore", "observatory_wakes_well", "observatory_sky_map", "observatory_guardians", "observatory_echoes",
              "planet_turn", "cave_leads_back", "dies_on_planet", "biomes_of_its_air"]
 
 
@@ -11548,26 +14599,45 @@ def buried_prefabs():
     for name in ("collision2d.Body", "collision2d.Blocked", "gravity2d.Gravity",
                  "transform2d.Velocity"):
         fossil["components"].pop(name, None)  # in the rock, it stays (dug out: harvested)
-    blue = entity("blue_ore", 0, 0, {
+    ores = [glowing_ore("blue_ore", "blue", BLUE, BLUE_CRYSTAL_AMOUNT, (150, 200, 255))] + [
+        glowing_ore(name, kind, POWER_COLOURS[kind], amount)
+        for name, kind, amount, _ in COLOUR_ORES]
+    return [buried_settled(lying_prefab("ore_buried", matter, None)),
+            buried_settled(lying_prefab("crystal_buried", carbon, None)),
+            buried_settled(lying_prefab("fossil_buried", fossil, None), cling=False)] + [
+        buried_settled(lying_prefab(ore["name"], ore, None)) for ore in ores]
+
+
+# The ores of the other colours in the ground of the planets (fiches, "Où la trouver"): the
+# unstable matter of the Red in the volcanoes, the exotic matter of the Violet in the rifts of the
+# caverns and of the mines. (name, kind, amount of one, the biomes that have it and its weight.)
+COLOUR_ORES = [("unstable_ore", "red", 8, {"volcanic": 1.4}),
+               ("exotic_ore", "violet", 8, {"caverns": 0.8, "mines": 0.8})]
+
+
+def glowing_ore(name, kind, tint, amount, spark=None):
+    """An ore of a colour in the ground: a crystal of its colour, glowing, sparkling; the harvest
+    or a black hole takes it (the Blue with that colour finds it)."""
+    spark = spark or tuple(min(255, round(c * 0.6 + 110)) for c in tint)
+    made = entity(name, 0, 0, {
         "sprite2d.Sprite": {"atlas": "crystal", "width": BLUE_ORE_SIZE,
                             "height": BLUE_ORE_SIZE, "layer": LAYERS["hero"] - 3,
-                            "unlit": True, "red": BLUE[0], "green": BLUE[1],
-                            "blue": BLUE[2]},
+                            "unlit": True, "red": tint[0], "green": tint[1],
+                            "blue": tint[2]},
         "collision2d.Collider": {"width": 26, "height": 26, "layer": ["rock"], "mask": []},
         "attractor2d.Absorbable": {"mass": 10},
-        "reserve.Yield": {"kind": "blue", "amount": BLUE_CRYSTAL_AMOUNT},
-        "light2d.Light": {"radius": 150, "red": BLUE[0], "green": BLUE[1], "blue": BLUE[2],
+        "reserve.Yield": {"kind": kind, "amount": amount},
+        "light2d.Light": {"radius": 150, "red": tint[0], "green": tint[1], "blue": tint[2],
                           "intensity": 0.8, "flicker": 0.2, "flicker_speed": 1.4},
         "particles2d.Emitter": {"rate": 3, "lifetime": 1.4, "lifetime_spread": 0.4,
                                 "speed": 14, "speed_spread": 8, "spread": 360, "size": 4,
-                                "end_size": 1, "red": 150, "green": 200, "blue": 255,
-                                "alpha": 230, "fade": True, "additive": True, "unlit": True,
-                                "layer": LAYERS["hero"] - 2, "area_width": 30,
+                                "end_size": 1, "red": spark[0], "green": spark[1],
+                                "blue": spark[2], "alpha": 230, "fade": True, "additive": True,
+                                "unlit": True, "layer": LAYERS["hero"] - 2, "area_width": 30,
                                 "area_height": 30, "max": 8}})
-    return [buried_settled(lying_prefab("ore_buried", matter, None)),
-            buried_settled(lying_prefab("crystal_buried", carbon, None)),
-            buried_settled(lying_prefab("fossil_buried", fossil, None), cling=False),
-            buried_settled(lying_prefab("blue_ore", blue, None))]
+    if kind != "blue":
+        made["components"]["tag.Tag"] = {"tag": f"seek_{kind}"}
+    return made
 
 
 PLANET_PREFABS = ([cave_prefab(1), cave_prefab(-1)] +
@@ -11669,6 +14739,9 @@ def planet_ground(biome):
     if BIOMES[biome].get("rare"):
         # The blue ore (D41, D42): plenty, here only.
         buried_kinds.append(("buried_blue", "blue_ore", 1.4, DEEP_LOW, DEEP_HIGH))
+    # The ores of the other colours, in their biomes (COLOUR_ORES).
+    buried_kinds += [(f"buried_{kind}", name, biomes[biome], DEEP_LOW, DEEP_HIGH)
+                     for name, kind, _, biomes in COLOUR_ORES if biome in biomes]
     made += [choice(name, BURIED_FIELD, prefab, weight, room=20,
                     field="terrain2d.Settle.offset_y", low=low, high=high)
              for name, prefab, weight, low, high in buried_kinds]
@@ -12059,7 +15132,7 @@ def planet_scene(biome, landing, side=1):
             walks_again(landing, LANDING_X if landing else
                                          LANDING_X - side * CAVE_EXIT_GAP +
                                          side * (VIEW_W / 2 - CAVE_EDGE)) +
-            leaves_planet() + blue_points_up() + look_light(biome) +
+            leaves_planet() + blue_points_up() + look_light(biome) + dev_structures() +
             fragments_holder() + colours_unlocked() + blue_power() + green_power() + red_power() + yellow_power() + orange_power() + pink_power() + fusions() + palettes() +
             look_leaves(biome) +
             (look_settles(biome) + look_near_things(biome) if biome in BIOME_LOOKS else []))
@@ -12104,13 +15177,22 @@ def burns(biome):
 ACTIONS += [name for name in structure_actions() if name not in ACTIONS]
 TAGS += [name for name in structure_tags() if name not in TAGS]
 ACTIONS += [name for name in FUSION_ACTIONS if name not in ACTIONS]
+ACTIONS += [name for name in OBS_ACTIONS if name not in ACTIONS]
+ACTIONS += [name for name in FORGE_ACTIONS if name not in ACTIONS]
+ACTIONS += [name for name in TEMPLE_ACTIONS if name not in ACTIONS]
+ACTIONS += [name for name in CITY_ACTIONS if name not in ACTIONS]
+ACTIONS += [name for name in IMPOSSIBLE_ACTIONS if name not in ACTIONS]
+ACTIONS += [name for name in WEB_ACTIONS if name not in ACTIONS]
+ACTIONS += [f"{colour}_wave" for colour in UNIVERSE_COLOURS if f"{colour}_wave" not in ACTIONS]
+ACTIONS += [f"{name}_shows" for name in ("ws_briar_hint", "ws_root_hint", "ws_dark_hint",
+                                         "ws_tree_hint")]
 ACTIONS += ["all_colours"]
 TAGS += [name for name in fusion_tags() if name not in TAGS]
 
 PLANET_SCENES = ([f"planet_{biome}" for biome in COMMON_BIOMES] +
                  [f"turn_{biome}{suffix}" for biome in BIOMES for suffix in ("", "_left")])
 SCENE_NAMES = (["title", "opening", "arrival", "tutorial", "space", "voyage", "observatory",
-                "observatory_heart", "observatory_far", "world_seed", "world_seed_far", "ending"] +
+                "observatory_heart", "observatory_far", "observatory_sky", "observatory_low", "observatory_echoes", "world_seed_vine", "world_seed_corridor", "world_seed_roots", "forge_guardian", "forge_ingot", "forge_hopper", "temple_grille", "temple_shadows", "temple_night", "temple_lens", "city_walls", "city_ruins", "city_gears", "impossible_hall", "impossible_corridor", "web_cliff", "web_weight", "web_wind", "web_net", "world_seed", "world_seed_far", "ending"] +
                PLANET_SCENES +
                ["sandbox", "sandbox_low", "sandbox_trees", "sandbox_watchers", "sandbox_sentinel", "sandbox_green", "sandbox_red", "sandbox_yellow", "sandbox_orange", "sandbox_violet", "sandbox_pink"] +
                [name for _, _, scene, _ in STRUCTURES for name in (scene, f"{scene}_far")])
@@ -12131,11 +15213,11 @@ def write_manifest():
             "follow2d", "attractor2d", "sketch2d", "area2d", "toggle", "rules", "checkpoint",
             "spawner2d", "bounds2d", "tween2d", "phase", "text2d", "particles2d",
             "scene_switch", "ui", "host", "settings", "sound", "pickup", "scatter2d", "cellbody2d",
-            "plant2d", "rigid2d", "wind2d", "records", "lifetime", "area_effect", "beam2d", "tether2d"],
+            "plant2d", "rigid2d", "wind2d", "records", "lifetime", "beam2d", "tether2d"],
         "lists": {
             "action": ACTIONS,
             "layer": LAYER_NAMES,
-            "tag": TAGS,
+            "tag": list(dict.fromkeys(TAGS)),
             "resource": ["matter", "carbon", "blue", "green", "shard", "red", "yellow", "orange", "violet", "pink"],
             "point": ["hand_white", "hand_black"],
             "phase": STEPS,
@@ -12144,7 +15226,8 @@ def write_manifest():
             "menu": ["title", "pause", "options", "controls"],
             "setting": [key for key, *_ in OPTIONS],
             "runtime_list": ["display_sizes", "keys"],
-            "record": ["progress", "fragments"],
+            "record": ["progress", "fragments"] + [f"stock_{kind}" for kind in SAVED_STOCKS] +
+                      [f"shown_{colour}" for colour in UNIVERSE_COLOURS],
             "sound": SOUNDS,
         },
         "simulation": {"tick_rate": 60, "seed": 11},
@@ -12252,10 +15335,22 @@ MENU_WORDS = {
     "input.waiting": ("Appuie sur une touche… (Échap : annuler)", "Press a key… (Esc: cancel)"),
     # The Blue and its Observatory (fiche Bleu).
     "observatory.name": ("L'Observatoire", "The Observatory"),
-    "observatory.hint": ("Clic gauche : percevoir. Ce que tu perçois se montre, les voiles "
-                         "s'effacent. Trois éclats se cachent dans le noir.",
-                         "Left click: perceive. What you perceive appears, the veils fade. "
-                         "Three shards hide in the dark."),
+    "observatory.hint": ("Clic gauche : percevoir. La lumière montre ce que le noir cache. "
+                         "Trois épreuves gardent trois éclats.",
+                         "Left click: perceive. The light shows what the dark hides. "
+                         "Three trials keep three shards."),
+    "observatory.sky": ("Des étoiles gravées sous la voûte, trop proches pour être lues. "
+                        "Noir et Bleu ensemble : voir de loin.",
+                        "Stars engraved under the vault, too close to be read. "
+                        "Black and Blue together: see from afar."),
+    "observatory.guards": ("Quelque chose te repousse sans se montrer. Blanc et Bleu ensemble : "
+                           "analyser.",
+                           "Something pushes you back, unseen. White and Blue together: "
+                           "analyse."),
+    "observatory.echoes": ("Les cristaux chantent. Saute dans leurs voûtes pour leur répondre, "
+                           "dans le même ordre.",
+                           "The crystals sing. Jump into their vaults to answer them, "
+                           "in the same order."),
     "observatory.wakes": ("Les trois éclats brillent : le cœur de l'Observatoire s'éveille.",
                           "The three shards shine: the heart of the Observatory wakes."),
     "blue.name": ("LE BLEU", "THE BLUE"),
@@ -12263,13 +15358,40 @@ MENU_WORDS = {
                   "Perception: the blue hand shows what the other hand seeks."),
     # The Green and its World-Seed (fiche Vert, a first sketch).
     "world_seed.name": ("La Graine-monde", "The World-Seed"),
-    "world_seed.hint": ("Clic droit : le Vert. Faites pousser les graines des ponts.",
-                        "Right click: the Green. Make the seeds of the bridges grow."),
+    "world_seed.hint": ("Clic droit : le Vert. Ce qui vit pousse sous ta main.",
+                        "Right click: the Green. What lives grows under your hand."),
+    "world_seed.briars": ("Des ronces. Noir et Vert ensemble : faner ce qui vit.",
+                          "Briars. Black and Green together: wither what lives."),
+    "world_seed.root": ("La sève se retire dès qu'on la lâche. Blanc et Vert ensemble : une "
+                        "bulle-source, qui reste.",
+                        "The sap withdraws as soon as it is let go. White and Green together: "
+                        "a source, that stays."),
+    "world_seed.dark": ("Le noir des racines. Le Bleu cherche la graine.",
+                        "The dark of the roots. The Blue seeks the seed."),
+    "world_seed.tree": ("L'arbre-monde, encore une pousse.",
+                        "The world-tree, still a shoot."),
     "green.name": ("LE VERT", "THE GREEN"),
     "green.line": ("Croissance : la main verte fait pousser ce qu'elle touche.",
                    "Growth: the green hand makes what it touches grow."),
     # The structures of the five other fragments.
     "forge.name": ("La Forge", "The Forge"),
+    "forge.guardian": ("Son tir rebondit sur le Blanc.", "Its fire bounces off the White."),
+    "temple.grille": ("Trop loin pour votre lumière. Blanc et Jaune ensemble : une lampe dans "
+                      "une bulle.",
+                      "Too far for your light. White and Yellow together: a lamp in a bubble."),
+    "temple.shadows": ("Les ombres de ce temple sont solides.",
+                       "The shadows of this temple are solid."),
+    "temple.night": ("Ébloui, l'œil garde la porte. Noir et Jaune ensemble : une lumière noire.",
+                     "Dazzled, the eye keeps the gate. Black and Yellow together: a black "
+                     "light."),
+    "temple.lens": ("La lentille renvoie la lumière loin de sa source.",
+                    "The lens sends the light away from where it comes."),
+    "forge.ingot": ("Trop lourd pour un trou noir. Noir et Rouge ensemble : un trou instable.",
+                    "Too heavy for a black hole. Black and Red together: an unstable hole."),
+    "forge.hopper": ("Le rayon chauffe la plaque sans l'entamer. Blanc et Rouge ensemble : une "
+                     "coupe froide.",
+                     "The ray heats the plate without cutting it. White and Red together: a "
+                     "cold cut."),
     "forge.hint": ("Clic droit : le Rouge. Vaporisez les sceaux ; la matière instable fait "
                    "fondre la porte.", "Right click: the Red. Vaporise the seals; unstable "
                    "matter melts the gate."),
@@ -12277,12 +15399,24 @@ MENU_WORDS = {
     "red.line": ("Laser : la main rouge détruit, et rebondit sur les barrières.",
                  "Laser: the red hand destroys, and bounces off barriers."),
     "temple.name": ("Le Temple éteint", "The Extinguished Temple"),
-    "temple.hint": ("Votre main jaune éclaire. Réveillez les trois récepteurs.",
-                    "Your yellow hand gives light. Wake the three receivers."),
+    "temple.hint": ("Votre main jaune éclaire. Rallumez le temple.",
+                    "Your yellow hand gives light. Light the temple again."),
     "yellow.name": ("LE JAUNE", "THE YELLOW"),
     "yellow.line": ("Lumière : la main jaune éclaire et réveille les mécanismes anciens.",
                     "Light: the yellow hand lights the dark and wakes ancient mechanisms."),
     "city.name": ("La Cité figée", "The Frozen City"),
+    "city.ruins": ("Ce pont tombe depuis trois heures. Noir et Orange ensemble : le temps "
+                   "remonte.",
+                   "This bridge has been falling for three hours. Black and Orange together: time "
+                   "runs back."),
+    "city.gears": ("La grille retombe dès que son engrenage s'arrête. Blanc et Orange ensemble : "
+                   "une horloge qui travaille seule.",
+                   "The gate falls as soon as its gear stops. White and Orange together: a clock "
+                   "that works alone."),
+    "city.pendulum": ("Dans une bulle du Blanc, le temps ne passe plus.",
+                      "In a bubble of the White, time does not pass."),
+    "city.guardian": ("Le gardien remonte son temps : ce que vous lui faites s'efface.",
+                      "The guardian turns his time back: what you do to him is undone."),
     "city.hint": ("Clic droit : l'Orange. Le temps abat les vieux murs.",
                   "Right click: the Orange. Time brings down the old walls."),
     "orange.name": ("L'ORANGE", "THE ORANGE"),
@@ -12292,12 +15426,27 @@ MENU_WORDS = {
     "impossible.hint": ("Clic droit : le Violet. Passez d'un plan à l'autre pour contourner "
                         "les murs.", "Right click: the Violet. Cross from one plane to the "
                         "other to go round the walls."),
+    "impossible.transfer": ("Seul un portail fait passer les choses d'un plan à l'autre : "
+                            "Blanc et Violet ensemble.", "Only a portal takes things from one "
+                            "plane to the other: White and Violet together."),
+    "impossible.wanderers": ("Les errants suivent les vivants, jusque par les portails. Noir et "
+                             "Violet : le portail se brise.", "The wanderers follow the living, "
+                             "even through portals. Black and Violet: the portal breaks."),
     "violet.name": ("LE VIOLET", "THE VIOLET"),
     "violet.line": ("Plans : la main violette fait passer dans l'autre plan.",
                     "Planes: the violet hand takes you into the other plane."),
     "web.name": ("La Toile", "The Web"),
     "web.hint": ("Clic droit : le Rose. Liez les deux nœuds d'un gouffre : un pont de lumière.",
                  "Right click: the Pink. Link the two knots of a chasm: a bridge of light."),
+    "web.middle": ("Un seul lien à la fois, mais un pont de lumière reste.",
+                   "One link at a time, but a bridge of light stays."),
+    "web.grapple": ("Noir et Rose : un lien qui attire.", "Black and Pink: a link that pulls."),
+    "web.weight": ("Le gardien repousse les vivants. Liez-le à ce qui est lourd.",
+                   "The warden pushes the living back. Link it to something heavy."),
+    "web.wind": ("Blanc et Rose : le lien encaisse à votre place.",
+                 "White and Pink: the link takes it for you."),
+    "web.net": ("Bleu et Rose : la résonance des filaments. Reliez-les tous à vous.",
+                "Blue and Pink: the resonance of the filaments. Link them all to you."),
     "pink.name": ("LE ROSE", "THE PINK"),
     "pink.line": ("Lien : la main rose relie deux choses.",
                   "Link: the pink hand links two things."),
@@ -12491,8 +15640,32 @@ def opening_sounds():
     ]
 
 
+def hidden_when_off(entities):
+    """An effect switched off keeps its picture and its light (transform2d.Disabled): those
+    that would show while off are hidden then (loadout.Ability.hide; Martin, 17 December 2026:
+    a pink shield and the dials of the Orange were always there, as if every power were used).
+    Those whose picture its size makes (a hole: scale 0 off) show nothing anyway."""
+    for item in entities:
+        components = item.get("components", {})
+        if "loadout.Ability" not in components or "transform2d.Disabled" not in components:
+            continue
+        sprite = components.get("sprite2d.Sprite")
+        light = components.get("light2d.Light")
+        drawn = (sprite is not None and sprite.get("alpha", 255) > 0 and
+                 "transform2d.Scale" not in components and
+                 max(sprite.get("width", 0), sprite.get("height", 0)) > 2)
+        lit = light is not None and light.get("radius", 0) > 0 and light.get("intensity", 1) > 0
+        if drawn or lit:
+            components["loadout.Ability"]["hide"] = True
+
+
 def write_scene(name, entities):
     smoothed(entities)
+    hidden_when_off(entities)
+    # After the tutorial, where the fragments are saved, so are the stocks.
+    if (name not in ("tutorial", "arrival") and not name.startswith("sandbox") and
+            any(item.get("name") == "fragments_saved" for item in entities)):
+        entities = entities + stocks_saved()
     entities = entities + scene_sounds(name, entities)
     if name in ("arrival", "tutorial", "space", "voyage", "observatory", "observatory_heart",
                 "observatory_far") or name in PLANET_SCENES:
@@ -12507,12 +15680,27 @@ def write_scene(name, entities):
         out.write("\n")
 
 
+# For the developers: straight into each structure, Ctrl+F1 to Ctrl+F7 (input.json), in the
+# order the fragments come (the scene, the action).
+DEV_STRUCTURES = [("observatory", "dev_observatory"), ("world_seed", "dev_world_seed"),
+                  ("forge", "dev_forge"), ("temple", "dev_temple"),
+                  ("frozen_city", "dev_city"), ("impossible", "dev_impossible"),
+                  ("web", "dev_web")]
+
+
+def dev_structures():
+    """Ctrl+F1 to Ctrl+F7 (developers): straight into each structure, from anywhere in the
+    game."""
+    return [entity(f"dev_to_{scene}", 0, 0, {"scene_switch.GoToScene": {
+        "scene": scene, "use_action": True, "action": action}})
+            for scene, action in DEV_STRUCTURES]
+
+
 def dev_jumps():
-    """For the developers (input.json: F1 to F8, in the order of BIOMES): straight to a scene of
-    each biome, as after a cave. On a planet, its caves' own GoToScene do it (turn_out). F10: the Observatory."""
-    return [entity("dev_to_world_seed", 0, 0, {"scene_switch.GoToScene": {
-        "scene": "world_seed", "use_action": True, "action": "dev_world_seed"}}), entity("dev_to_observatory", 0, 0, {"scene_switch.GoToScene": {
-        "scene": "observatory", "use_action": True, "action": "dev_observatory"}})] + [entity(f"to_turn_{biome}", 0, 0, {"scene_switch.GoToScene": {
+    """For the developers (input.json): F1 to F8, in the order of BIOMES, straight to a scene of
+    each biome, as after a cave (on a planet, its caves' own GoToScene do it: turn_out); Ctrl+F1
+    to Ctrl+F7, into each structure."""
+    return dev_structures() + [entity(f"to_turn_{biome}", 0, 0, {"scene_switch.GoToScene": {
         "scene": f"turn_{biome}", "use_action": True, "action": f"to_turn_{biome}"}})
             for biome in BIOMES]
 
@@ -12535,22 +15723,51 @@ def write_scenes():
     write_scene("observatory", observatory() + dev_jumps())
     write_scene("world_seed", world_seed() + dev_jumps())
     # (For the tests: before the second chasm.)
-    write_scene("world_seed_far", world_seed(entry=(2150, 1150)))
+    write_scene("world_seed_far", world_seed(entry=(6220, WS_LOW - HERO_H / 2 - 2)))
+    write_scene("world_seed_vine", world_seed(entry=(2150, WS_FLOOR - HERO_H / 2 - 2)))
+    write_scene("world_seed_corridor", world_seed(entry=(3000, WS_HIGH - HERO_H / 2 - 2)))
+    write_scene("world_seed_roots", world_seed(entry=(4500, WS_HIGH - HERO_H / 2 - 2)))
     write_scene("forge", forge() + dev_jumps())
-    write_scene("forge_far", forge(intro=False, entry=(5000, FORGE_FLOOR - 60)))
+    write_scene("forge_far", forge(intro=False, entry=(5000 + FORGE_DX, FORGE_FLOOR - 60)))
+    write_scene("forge_guardian", forge(intro=False, entry=(4800, FORGE_FLOOR - 60)))
+    write_scene("forge_ingot", forge(intro=False, entry=(6200, FORGE_FLOOR - 60)))
+    write_scene("forge_hopper", forge(intro=False, entry=(6980, FORGE_FLOOR - 60)))
     write_scene("temple", temple() + dev_jumps())
-    write_scene("temple_far", temple(intro=False, entry=(5000, TEMPLE_FLOOR - 60), awake=2))
+    write_scene("temple_far", temple(intro=False, entry=(7500, TEMPLE_FLOOR - 60), awake=3))
+    for name, at in (("temple_grille", (2300, TEMPLE_FLOOR - 60)),
+                     ("temple_shadows", (3400, TEMPLE_FLOOR - 60)),
+                     ("temple_night", (4500, TEMPLE_HIGH - 60)),
+                     ("temple_lens", (5700, TEMPLE_HIGH - 60))):
+        write_scene(name, temple(intro=False, entry=at))
     write_scene("frozen_city", frozen_city() + dev_jumps())
-    write_scene("frozen_city_far", frozen_city(intro=False, entry=(2800, CITY_FLOOR - 60)))
+    for name, at in (("frozen_city_far", (7000, CITY_FLOOR - 60)),
+                     ("city_walls", (950, CITY_FLOOR - 60)),
+                     ("city_ruins", (2200, CITY_FLOOR - 60)),
+                     ("city_gears", (4300, CITY_FLOOR - 60))):
+        write_scene(name, frozen_city(intro=False, entry=at))
     write_scene("impossible", impossible() + dev_jumps())
-    write_scene("impossible_far", impossible(intro=False, entry=(4700, IMPOSSIBLE_FLOOR - 60)))
+    write_scene("impossible_far", impossible(intro=False, entry=(7850, IMPOSSIBLE_FLOOR - 60),
+                                             placed=True))
+    write_scene("impossible_hall", impossible(intro=False, entry=(3300, IMPOSSIBLE_FLOOR - 60)))
+    write_scene("impossible_corridor", impossible(intro=False,
+                                                  entry=(5250, IMPOSSIBLE_FLOOR - 60),
+                                                  placed=True))
     write_scene("web", web() + dev_jumps())
-    write_scene("web_far", web(intro=False, entry=(5000, WEB_FLOOR - 60)))
+    write_scene("web_far", web(intro=False, entry=(9150, WEB_DEEP - 60), whole=True))
+    write_scene("web_cliff", web(intro=False, entry=(3900, WEB_FLOOR - 60)))
+    write_scene("web_weight", web(intro=False, entry=(4500, WEB_HIGH - 60)))
+    write_scene("web_wind", web(intro=False, entry=(6000, WEB_HIGH - 60)))
+    write_scene("web_net", web(intro=False, entry=(7150, WEB_DEEP - 60)))
     # (For the tests: at the way to its heart, the three shards found.)
     write_scene("observatory_heart", observatory(entry=(OBS_HEART[0] - 550, 650), found=3,
                                                  intro=False))
     # (For the tests: in the gallery of the veils, its first shards found.)
-    write_scene("observatory_far", observatory(entry=(5100, 1150), found=2, intro=False))
+    write_scene("observatory_far", observatory(entry=(5100 + OBS_DX, 1150), found=2, intro=False))
+    write_scene("observatory_sky", observatory(entry=OBS_SKY_BACK, intro=False))
+    write_scene("observatory_low", observatory(entry=(OBS_SHARDS[0][0], OBS_LOW - HERO_H / 2 - 2),
+                                               found=1, intro=False))
+    write_scene("observatory_echoes", observatory(entry=(8200, OBS_LOW - HERO_H / 2 - 2),
+                                                  found=2, intro=False))
     for biome in COMMON_BIOMES:
         write_scene(f"planet_{biome}", planet_scene(biome, landing=True))
     for biome in BIOMES:
@@ -12607,6 +15824,10 @@ def write_pictures():
     save(Image.new("RGBA", (4, 4), (255, 255, 255, 255)), "plain")
     save(glow(), "glow")
     save(crystal(), "crystal")
+    save(crystal_ledge(), "crystal_ledge")
+    save(ingot_picture(), "ingot")
+    save_plants()
+    save(soft_rect(), "soft_rect")
     save(planet(), "planet")
     save(planet_near(), "planet_near")
     save(planet(blue=True), "planet_blue")
@@ -12621,6 +15842,24 @@ def write_pictures():
     save(bang_core(), "bang_core")
     save(flares(), "flares", cell=(512, 128))
     save(clouds(), "clouds", cell=(CLOUD, CLOUD))
+    save(colour_ring(), "colour_ring")
+    save(shade_picture(), "shade")
+    save(solid_shadow_picture(), "solid_shadow")
+    save(temple_mirror_picture(), "temple_mirror")
+    save(temple_eye_picture(), "temple_eye", cell=(208, 128))
+    save(sunbeam_picture(), "sunbeam")
+    save(city_tower_picture(), "city_tower", cell=(192, 640))
+    save(gear_picture(), "gear")
+    save(dusk_picture(), "dusk")
+    save(pendulum_picture(), "pendulum")
+    save(great_clock_picture(), "great_clock")
+    save(city_guardian_picture(), "city_guardian", cell=(160, 256))
+    save(tumbling_blocks_picture(), "tumbling_blocks")
+    save(impossible_block_picture(), "impossible_block")
+    save(impossible_plate_picture(), "impossible_plate", cell=(220, 48))
+    save(wanderer_picture(), "wanderer", cell=(128, 160))
+    save(linked_diamonds_picture(), "linked_diamonds")
+    save(grille_picture(), "grille")
     save_font()
 
 

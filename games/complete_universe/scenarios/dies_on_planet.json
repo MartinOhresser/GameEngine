@@ -7,6 +7,7 @@
   "name": "dies_on_planet",
   "scene": "planet_plain",
   "ticks": 1200,
+  "long": true,
   "inputs": [
     { "tick": 800, "action": "move_x", "value": 1 },
     { "tick": 860, "action": "move_x", "value": 0 },

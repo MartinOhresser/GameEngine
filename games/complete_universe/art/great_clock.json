@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "great_clock",
+  "image": "great_clock.png",
+  "cell_width": 512,
+  "cell_height": 512,
+  "filter": "linear"
+}

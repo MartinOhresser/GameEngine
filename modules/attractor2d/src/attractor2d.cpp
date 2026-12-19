@@ -105,7 +105,7 @@ void swallow(ecs::World& world, const Well& well, std::set<std::uint64_t>& gone,
                 kept.wells[well.entity.to_link()][kind] += held->amount;
                 attractor.pending += held->amount;
             } else {
-                reserve::give(world, kind, held->amount);
+                reserve::give(world, kind, held->amount, well.entity);
             }
         });
 }
@@ -117,7 +117,7 @@ void release(ecs::World& world, const Well& well, Kept& kept) {
         return;
     }
     for (const auto& [kind, amount] : found->second) {
-        reserve::give(world, kind, amount);
+        reserve::give(world, kind, amount, well.entity);
     }
     kept.wells.erase(found);
     well.attractor->pending = 0.0F;

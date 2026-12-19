@@ -5,6 +5,7 @@
   "name": "charged_jump",
   "scene": "sandbox",
   "ticks": 120,
+  "long": true,
   "inputs": [
     { "tick": 5, "action": "jump", "value": 1 },
     { "tick": 90, "action": "jump", "value": 0 },

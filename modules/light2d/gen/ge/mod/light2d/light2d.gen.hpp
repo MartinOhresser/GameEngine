@@ -26,7 +26,7 @@ struct Ambient {
     [[nodiscard]] friend bool operator==(const Ambient&, const Ambient&) = default;
 };
 
-/// A soft round light on the entity, offset_x and offset_y away from its Position (a lantern held above a head): brightest in the middle and fading to nothing at radius. red, green and blue (0 to 255) are its colour, intensity (0 to 1) how much it brightens. flicker (0 to 1) makes it waver like a flame, its intensity going down by up to that share, flicker_speed times a second; two lights never waver together.
+/// A soft round light on the entity, offset_x and offset_y away from its Position (a lantern held above a head): brightest in the middle and fading to nothing at radius. red, green and blue (0 to 255) are its colour, intensity (0 to 1) how much it brightens. A hidden entity (transform2d.Hidden) gives no light. flicker (0 to 1) makes it waver like a flame, its intensity going down by up to that share, flicker_speed times a second; two lights never waver together.
 struct Light {
     float radius = 150.0F;
     std::uint32_t red = 255U;
