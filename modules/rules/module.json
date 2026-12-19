@@ -23,6 +23,22 @@
       ]
     },
     {
+      "name": "Change",
+      "description": "Raises the action when the number field of the watched entity has gone up (with falls, down) by at least by since the tick before: a blow that takes life at once while a slow drain does not count, a coin gathered, a jump in a speed. The watched entity is this one with own, otherwise the oldest entity with the tag source. times counts how often it did; last and seen are its own state (nothing is raised on the first tick it sees the number). A Disabled entity is not watched.",
+      "replicable": false,
+      "fields": [
+        { "name": "source", "type": "u32", "default": 0, "ref": "tag" },
+        { "name": "own", "type": "bool", "default": true },
+        { "name": "field", "type": "u32", "default": 0, "ref": "field" },
+        { "name": "by", "type": "f32", "default": 1 },
+        { "name": "falls", "type": "bool", "default": false },
+        { "name": "action", "type": "u32", "default": 0, "ref": "action" },
+        { "name": "times", "type": "u32", "default": 0 },
+        { "name": "last", "type": "f32", "default": 0 },
+        { "name": "seen", "type": "bool", "default": false }
+      ]
+    },
+    {
       "name": "OnAction",
       "description": "When the action is pressed, sets the number field of the target to value, or with add adds value to it. The target is this entity with own, otherwise the oldest entity with the tag source. Choose what a shop button places (the Placer's prefab), double the speed, empty a score, count something up. Raise the action from a button, a key, a Watch or another module. With link (a field holding an entity link, such as grid2d.Zone.entered), the target is instead the entity that this entity (or the tagged one) points to with that field: the piece a zone has just seen, the enemy a tower aims at. A missing target or component is ignored. With random, the number is drawn at random between value and high instead (whole when both are): a new seed, a place, a surprise.",
       "replicable": false,
@@ -96,10 +112,10 @@
   "systems": [
     {
       "name": "watch",
-      "description": "Checks every Watch against its number and raises the action of the ones that just came into their range.",
+      "description": "Checks every Watch against its number and raises the action of the ones that just came into their range, then every Change against its number of the tick before.",
       "stage": "FixedUpdate",
       "reads": ["Watch", "tag.Tag", "transform2d.Disabled"],
-      "writes": ["Watch"]
+      "writes": ["Watch", "Change"]
     },
     {
       "name": "on_action",

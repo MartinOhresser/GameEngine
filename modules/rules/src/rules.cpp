@@ -71,6 +71,20 @@ void watch(ecs::World& world) {
         }
         rule.inside = inside;
     });
+    world.each<Change>([&](ecs::Entity entity, Change& rule) {
+        if (world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
+        const ecs::Entity watched = rule.own ? entity : tagged.find(rule.source);
+        const float now = number(world, watched, field_of(table, rule.field));
+        const float gone = rule.falls ? rule.last - now : now - rule.last;
+        if (rule.seen && gone >= std::max(rule.by, 0.000001F)) {
+            rule.times += 1U;
+            raise(names, actions, rule.action);
+        }
+        rule.last = now;
+        rule.seen = world.is_alive(watched);
+    });
 }
 
 void on_action(ecs::World& world) {

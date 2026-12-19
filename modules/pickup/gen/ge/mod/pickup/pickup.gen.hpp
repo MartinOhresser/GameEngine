@@ -24,18 +24,22 @@ struct Collector {
     [[nodiscard]] friend bool operator==(const Collector&, const Collector&) = default;
 };
 
-/// Can be collected: value goes to the Reserve of kind of the Collector that takes it (its own, or the one of what it belongs to: see reserve.Reserve; two players, two scores) (nothing when the game keeps none of that kind: the Pickup only disappears). Touching means the distance between the two Positions is at most the sum of both radii. With rate above 0, it is taken little by little: rate a second while it is touched, its value going down (a cloud drained, a fountain that refills a flask), until nothing is left; then it is counted and disappears.
+/// Can be collected: value goes to the Reserve of kind of the Collector that takes it (its own, or the one of what it belongs to: see reserve.Reserve; two players, two scores) (nothing when the game keeps none of that kind: the Pickup only disappears). Touching means the distance between the two Positions is at most the sum of both radii. With rate above 0, it is taken little by little: rate a second while it is touched, its value going down (a cloud drained, a fountain that refills a flask), until nothing is left; then it is counted and disappears. With needs_room, it stays where it is while that Reserve has no room for all its value (a full hold, a full bag); refused is then on while a Collector touches it. A reserve.Yield on the same entity is given along with it when it is taken (an ore that fills the hold and is worth money).
 struct Pickup {
     std::uint32_t kind = 0U;
     float value = 1.0F;
     float radius = 8.0F;
     float rate = 0.0F;
+    bool needs_room = false;
+    bool refused = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(kind);
         hasher.add(value);
         hasher.add(radius);
         hasher.add(rate);
+        hasher.add(needs_room);
+        hasher.add(refused);
     }
 
     [[nodiscard]] friend bool operator==(const Pickup&, const Pickup&) = default;

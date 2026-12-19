@@ -2934,6 +2934,12 @@
             },
             "rate": {
               "type": "number"
+            },
+            "needs_room": {
+              "type": "boolean"
+            },
+            "refused": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -3503,6 +3509,85 @@
           },
           "additionalProperties": false
         },
+        "reserve.Transfer": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "to": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "per_second": {
+              "type": "number"
+            },
+            "ratio": {
+              "type": "number"
+            },
+            "moved": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "reserve.Purchase": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "kind": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "price": {
+              "type": "number"
+            },
+            "growth": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "done_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "refused_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "cost": {
+              "type": "number"
+            },
+            "affordable": {
+              "type": "boolean"
+            },
+            "sold_out": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "reserve.Yield": {
           "type": "object",
           "properties": {
@@ -3609,6 +3694,47 @@
               "type": "boolean"
             },
             "fired": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "rules.Change": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "own": {
+              "type": "boolean"
+            },
+            "field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "by": {
+              "type": "number"
+            },
+            "falls": {
+              "type": "boolean"
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "times": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "last": {
+              "type": "number"
+            },
+            "seen": {
               "type": "boolean"
             }
           },
@@ -5165,6 +5291,12 @@
               "minimum": 0,
               "maximum": 4294967295
             },
+            "toughness": {
+              "type": "number"
+            },
+            "stacked": {
+              "type": "boolean"
+            },
             "generated": {
               "type": "boolean"
             },
@@ -5305,6 +5437,9 @@
             "unlit": {
               "type": "boolean"
             },
+            "harm": {
+              "type": "number"
+            },
             "cells": {
               "type": "integer",
               "minimum": 0,
@@ -5320,6 +5455,9 @@
               "type": "boolean"
             },
             "depth": {
+              "type": "number"
+            },
+            "harm": {
               "type": "number"
             }
           },
@@ -5377,6 +5515,33 @@
           },
           "additionalProperties": false
         },
+        "terrain2d.Embedded": {
+          "type": "object",
+          "properties": {
+            "layers": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "needs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "opened": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "checked": {
+              "type": "boolean"
+            },
+            "open": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "terrain2d.Digger": {
           "type": "object",
           "properties": {
@@ -5408,6 +5573,15 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "rate": {
+              "type": "number"
+            },
+            "worn": {
+              "type": "number"
+            },
+            "effort": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -5510,6 +5684,24 @@
               "maximum": 4294967295
             },
             "vein_blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "blend": {
+              "type": "number"
+            },
+            "low_red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "low_green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "low_blue": {
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
@@ -9619,6 +9811,12 @@
                   },
                   "rate": {
                     "type": "number"
+                  },
+                  "needs_room": {
+                    "type": "boolean"
+                  },
+                  "refused": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -10188,6 +10386,85 @@
                 },
                 "additionalProperties": false
               },
+              "reserve.Transfer": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "to": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "per_second": {
+                    "type": "number"
+                  },
+                  "ratio": {
+                    "type": "number"
+                  },
+                  "moved": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "reserve.Purchase": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "kind": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "price": {
+                    "type": "number"
+                  },
+                  "growth": {
+                    "type": "number"
+                  },
+                  "step": {
+                    "type": "number"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "done_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "refused_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "cost": {
+                    "type": "number"
+                  },
+                  "affordable": {
+                    "type": "boolean"
+                  },
+                  "sold_out": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
               "reserve.Yield": {
                 "type": "object",
                 "properties": {
@@ -10294,6 +10571,47 @@
                     "type": "boolean"
                   },
                   "fired": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "rules.Change": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "own": {
+                    "type": "boolean"
+                  },
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "by": {
+                    "type": "number"
+                  },
+                  "falls": {
+                    "type": "boolean"
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "last": {
+                    "type": "number"
+                  },
+                  "seen": {
                     "type": "boolean"
                   }
                 },
@@ -11850,6 +12168,12 @@
                     "minimum": 0,
                     "maximum": 4294967295
                   },
+                  "toughness": {
+                    "type": "number"
+                  },
+                  "stacked": {
+                    "type": "boolean"
+                  },
                   "generated": {
                     "type": "boolean"
                   },
@@ -11990,6 +12314,9 @@
                   "unlit": {
                     "type": "boolean"
                   },
+                  "harm": {
+                    "type": "number"
+                  },
                   "cells": {
                     "type": "integer",
                     "minimum": 0,
@@ -12005,6 +12332,9 @@
                     "type": "boolean"
                   },
                   "depth": {
+                    "type": "number"
+                  },
+                  "harm": {
                     "type": "number"
                   }
                 },
@@ -12062,6 +12392,33 @@
                 },
                 "additionalProperties": false
               },
+              "terrain2d.Embedded": {
+                "type": "object",
+                "properties": {
+                  "layers": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "needs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "opened": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "checked": {
+                    "type": "boolean"
+                  },
+                  "open": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
               "terrain2d.Digger": {
                 "type": "object",
                 "properties": {
@@ -12093,6 +12450,15 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "rate": {
+                    "type": "number"
+                  },
+                  "worn": {
+                    "type": "number"
+                  },
+                  "effort": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -12195,6 +12561,24 @@
                     "maximum": 4294967295
                   },
                   "vein_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blend": {
+                    "type": "number"
+                  },
+                  "low_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "low_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "low_blue": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295

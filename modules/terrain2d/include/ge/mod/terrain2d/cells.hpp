@@ -48,6 +48,9 @@ struct Grid {
     /// Whether the ground goes on past the left and right edges (a piece of a wider ground, laid
     /// beside others): for smoothing and drawing, a cell beyond them is the edge cell of its row.
     bool edges_continue = false;
+    /// Whether the ground goes on past the top and bottom edges too (grids laid one above the
+    /// other): for smoothing and drawing, a cell beyond them is the edge cell of its column.
+    bool rows_continue = false;
     /// The columns this grid stands for, from the left (all when -1): past them, a grid of the
     /// same layer laid further right overlaps it and stands for the ground there (drawn,
     /// stopping bodies, holding liquid), so that two never disagree where they overlap.
@@ -197,10 +200,20 @@ struct Grid {
         return std::clamp<std::int64_t>(column, 0, last);
     }
 
-    /// Whether the cell is solid as smoothing sees it: past the left and right edges of a ground
-    /// that goes on, the edge cell of its row.
+    /// The row, brought inside the grid the same way when the ground goes on above and below.
+    [[nodiscard]] std::int64_t continued_row(std::int64_t row) const noexcept {
+        const auto last = static_cast<std::int64_t>(rows) - 1;
+        if (!rows_continue || rows == 0U || row < -continued_cells ||
+            row > last + continued_cells) {
+            return row;
+        }
+        return std::clamp<std::int64_t>(row, 0, last);
+    }
+
+    /// Whether the cell is solid as smoothing sees it: past the edges of a ground that goes on,
+    /// the edge cell of its row (of its column).
     [[nodiscard]] bool around(std::int64_t column, std::int64_t row) const noexcept {
-        return at(continued(column), row);
+        return at(continued(column), continued_row(row));
     }
 
     /// The column, or row, of a world coordinate (it may be outside the grid).
@@ -220,7 +233,12 @@ struct Grid {
         // (right is narrowed below to the columns it stands for.)
         // Past the columns it stands for, the grid beside stops what is there.
         right = std::min(right, x + static_cast<float>(owned_columns()) * cell);
-        if (right <= left) {
+        if (rows_continue) {
+            // So do the grids above and below for the rows past its own.
+            top = std::max(top, y);
+            bottom = std::min(bottom, y + static_cast<float>(rows) * cell);
+        }
+        if (right <= left || bottom <= top) {
             return false;
         }
         if (blur == 0U || field.size() != solid.size()) {
@@ -266,7 +284,8 @@ struct Grid {
     /// The average of the cells within blur of a cell (0 outside the grid).
     [[nodiscard]] float averaged(std::int64_t column, std::int64_t row) const noexcept {
         const std::int64_t kept = continued(column);
-        return inside(kept, row) ? field[index(kept, row)] : 0.0F;
+        const std::int64_t kept_row = continued_row(row);
+        return inside(kept, kept_row) ? field[index(kept, kept_row)] : 0.0F;
     }
 
     /// Recomputes the averages of the cells within blur of the columns and rows given (all the
@@ -381,6 +400,57 @@ struct Grid {
         }
         if (carved > 0U) {
             refresh(first_column, first_row, last_column, last_row);
+        }
+        return carved;
+    }
+
+    /// The plain solid cells whose middle is within radius of (cx, cy), nearest first (then by
+    /// their place in the grid).
+    [[nodiscard]] std::vector<std::size_t> diggable_near(float cx, float cy, float radius) const {
+        std::vector<std::pair<float, std::size_t>> found;
+        const std::int64_t first_column = std::max<std::int64_t>(column_of(cx - radius), 0);
+        const std::int64_t last_column =
+            std::min<std::int64_t>(column_of(cx + radius), static_cast<std::int64_t>(columns) - 1);
+        const std::int64_t first_row = std::max<std::int64_t>(row_of(cy - radius), 0);
+        const std::int64_t last_row =
+            std::min<std::int64_t>(row_of(cy + radius), static_cast<std::int64_t>(rows) - 1);
+        for (std::int64_t row = first_row; row <= last_row; row += 1) {
+            for (std::int64_t column = first_column; column <= last_column; column += 1) {
+                const float mx = x + (static_cast<float>(column) + 0.5F) * cell - cx;
+                const float my = y + (static_cast<float>(row) + 0.5F) * cell - cy;
+                const float far = mx * mx + my * my;
+                if (solid[index(column, row)] == 1U && far <= radius * radius) {
+                    found.emplace_back(far, index(column, row));
+                }
+            }
+        }
+        std::ranges::sort(found);
+        std::vector<std::size_t> cells;
+        cells.reserve(found.size());
+        for (const auto& [far, cell_index] : found) {
+            cells.push_back(cell_index);
+        }
+        return cells;
+    }
+
+    /// Wears the cells carve would empty away, nearest first, each for toughness taken from
+    /// budget, until it cannot pay for the next one: more is then set (there is something left to
+    /// put the rest of the budget into). Returns how many it emptied.
+    std::uint32_t wear(float cx, float cy, float radius, float toughness, float& budget,
+                       bool& more) {
+        std::uint32_t carved = 0U;
+        for (const std::size_t cell_index : diggable_near(cx, cy, radius)) {
+            if (budget < toughness) {
+                more = true;
+                break;
+            }
+            budget -= toughness;
+            solid[cell_index] = 0U;
+            carved += 1U;
+        }
+        if (carved > 0U) {
+            refresh(column_of(cx - radius), row_of(cy - radius), column_of(cx + radius),
+                    row_of(cy + radius));
         }
         return carved;
     }

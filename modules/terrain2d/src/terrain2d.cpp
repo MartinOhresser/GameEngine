@@ -1,4 +1,6 @@
+#include "ge/app/spawn.hpp"
 #include "ge/app/time.hpp"
+#include "ge/ecs/commands.hpp"
 #include "ge/mod/collision2d/bounce.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/collision2d/shields.hpp"
@@ -865,6 +867,7 @@ Grid generated(const Terrain& terrain, const transform2d::Position& at) {
     grid.layer = terrain.layer;
     grid.blur = terrain.smooth;
     grid.edges_continue = terrain.world;
+    grid.rows_continue = terrain.stacked;
     grid.seed = terrain.seed;
     grid.solid.assign(static_cast<std::size_t>(grid.columns) * grid.rows, 0U);
     if (terrain.filled) {
@@ -956,14 +959,43 @@ void build(ecs::World& world) {
     });
 }
 
+namespace {
+
+/// What a Digger with a rate has to spend this tick, and whether it left a cell not through.
+struct Wear {
+    float budget = 0.0F;
+    bool more = false;
+};
+
+/// One Digger in one grid, this tick: what it carves at once, or wears away when it has a rate;
+/// returns how many cells went, crumbs included.
+std::uint32_t dig_grid(Grid& grid, const Terrain* terrain, const Digger& digger,
+                       const transform2d::Position& at, Wear& wear) {
+    const float toughness = terrain != nullptr ? std::max(terrain->toughness, 0.001F) : 1.0F;
+    std::uint32_t carved = digger.rate > 0.0F ? grid.wear(at.x, at.y, digger.radius, toughness,
+                                                          wear.budget, wear.more)
+                                              : grid.carve(at.x, at.y, digger.radius);
+    if (carved > 0U && terrain != nullptr) {
+        carved += grid.crumble(at.x, at.y, digger.radius, terrain->crumble);
+    }
+    return carved;
+}
+
+} // namespace
+
 void dig(ecs::World& world) {
     Cells& cells = cells_of(world);
+    const float tick = world.resource<app::Time>()->fixed_delta *
+                       world.resource<transform2d::Params>()->speed_scale;
     world.each<Digger, const transform2d::Position>(
         [&](ecs::Entity entity, Digger& digger, const transform2d::Position& at) {
             digger.last = 0U;
+            digger.effort = 0.0F;
             if (digger.radius <= 0.0F || world.has<transform2d::Disabled>(entity)) {
+                digger.worn = 0.0F;
                 return;
             }
+            Wear wear{digger.worn + (digger.rate * tick), false};
             const std::vector<collision2d::Shield> shields =
                 collision2d::shields_of(world, digger.shields);
             for (auto& [link, grid] : cells.grids) {
@@ -974,11 +1006,8 @@ void dig(ecs::World& world) {
                 for (const collision2d::Shield& shield : shields) {
                     grid.shelter(shield.x, shield.y, shield.radius, true);
                 }
-                std::uint32_t carved = grid.carve(at.x, at.y, digger.radius);
                 auto* terrain = world.get<Terrain>(ecs::Entity::from_link(link));
-                if (carved > 0U && terrain != nullptr) {
-                    carved += grid.crumble(at.x, at.y, digger.radius, terrain->crumble);
-                }
+                const std::uint32_t carved = dig_grid(grid, terrain, digger, at, wear);
                 for (const collision2d::Shield& shield : shields) {
                     grid.shelter(shield.x, shield.y, shield.radius, false);
                 }
@@ -986,12 +1015,69 @@ void dig(ecs::World& world) {
                     continue;
                 }
                 digger.last += carved;
+                digger.effort +=
+                    static_cast<float>(carved) * (terrain != nullptr ? terrain->toughness : 1.0F);
                 if (terrain != nullptr) {
                     terrain->solid_cells -= std::min(terrain->solid_cells, carved);
                     terrain->revision += 1U;
                 }
             }
+            digger.worn = wear.more ? wear.budget : 0.0F;
             digger.removed += digger.last;
+        });
+}
+
+namespace {
+
+/// What the ground is at a point: nothing (no terrain of these layers holds it), open, or rock
+/// that can be dug, or hard.
+enum class Around : std::uint8_t { Nowhere, Open, Rock, Hard };
+
+Around around_point(const Cells& cells, std::uint32_t layers, const transform2d::Position& at) {
+    Around found = Around::Nowhere;
+    for (const auto& [link, grid] : cells.grids) {
+        const std::int64_t column = grid.column_of(at.x);
+        const std::int64_t row = grid.row_of(at.y);
+        if ((grid.layer & layers) == 0U || !grid.inside(column, row)) {
+            continue;
+        }
+        const std::uint8_t value = grid.solid[grid.index(column, row)];
+        if (value != 0U) {
+            return value == 1U ? Around::Rock : Around::Hard;
+        }
+        found = Around::Open;
+    }
+    return found;
+}
+
+} // namespace
+
+void embed(ecs::World& world) {
+    const Cells& cells = cells_of(world);
+    if (cells.grids.empty()) {
+        return;
+    }
+    auto* commands = world.resource<ecs::Commands>();
+    auto* requests = world.resource<app::SpawnRequests>();
+    world.each<Embedded, const transform2d::Position>(
+        [&](ecs::Entity entity, Embedded& embedded, const transform2d::Position& at) {
+            const Around around = around_point(cells, embedded.layers, at);
+            const bool open = around == Around::Open || around == Around::Nowhere;
+            if (!embedded.checked) {
+                embedded.checked = true;
+                embedded.open = open;
+                if ((embedded.needs == 1U && around != Around::Rock) ||
+                    (embedded.needs == 2U && around != Around::Open)) {
+                    commands->despawn(entity);
+                    return;
+                }
+            }
+            const bool just_opened = open && !embedded.open;
+            embedded.open = open;
+            if (just_opened && embedded.opened != 4294967295U && requests != nullptr) {
+                requests->spawn(embedded.opened, at.x, at.y);
+                commands->despawn(entity);
+            }
         });
 }
 
@@ -1115,6 +1201,32 @@ float spread_to(Flow& f, std::size_t here, std::int64_t side, std::int64_t row, 
     return even;
 }
 
+/// Liquid at the bottom of a grid stacked on another runs on into the open cell under it (gone,
+/// when that ground holds another liquid). Returns how much went.
+float run_under(Flow& f, std::int64_t column, std::int64_t row, float& left_over) {
+    Grid& grid = *f.grid;
+    const auto [other, cell] =
+        standing_for(*f.cells, grid, grid.x + (static_cast<float>(column) + 0.5F) * grid.cell,
+                     grid.y + (static_cast<float>(row) + 1.5F) * grid.cell);
+    if (other == nullptr || other == &grid || other->solid[cell] != 0U) {
+        return 0.0F;
+    }
+    if (other->water.empty() && grid.liquid != 0U) {
+        other->water.assign(other->solid.size(), 0.0F);
+        other->liquid = grid.liquid;
+    }
+    float fall = std::min(left_over, f.flow);
+    if (other->liquid == grid.liquid) {
+        fall = std::min(fall, std::max(1.0F - other->water[cell], 0.0F));
+        other->water[cell] += fall;
+        other->still = false;
+        other->quiet = 0U;
+    }
+    (*f.next)[grid.index(column, row)] -= fall;
+    left_over -= fall;
+    return fall;
+}
+
 /// The water of one cell falls into the open cell under it, then, lying on something, spreads to
 /// the cells beside. Returns how much moved.
 float flow_cell(Flow& f, std::int64_t column, std::int64_t row) {
@@ -1134,6 +1246,8 @@ float flow_cell(Flow& f, std::int64_t column, std::int64_t row) {
         next[below] += fall;
         left_over -= fall;
         moved += fall;
+    } else if (grid.rows_continue && row + 1 == static_cast<std::int64_t>(grid.rows)) {
+        moved += run_under(f, column, row, left_over);
     }
     const bool lies = !open_below || grid.water[grid.index(column, row + 1)] >= 0.95F;
     if (!lies || !grid.inside(0, row)) {
@@ -1351,6 +1465,7 @@ void soak(ecs::World& world) {
             if (immersed != nullptr) {
                 immersed->inside = in != nullptr;
                 immersed->depth = depth;
+                immersed->harm = in != nullptr ? in->harm : 0.0F;
             }
             if (in == nullptr) {
                 return;

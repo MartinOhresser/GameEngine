@@ -74,6 +74,10 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.radius = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "rate") {
             component.rate = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "needs_room") {
+            component.needs_room = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "refused") {
+            component.refused = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -96,6 +100,12 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "rate") {
         return ::ge::app::Scalar{static_cast<double>(component->rate)};
+    }
+    if (field == "needs_room") {
+        return ::ge::app::Scalar{static_cast<bool>(component->needs_room)};
+    }
+    if (field == "refused") {
+        return ::ge::app::Scalar{static_cast<bool>(component->refused)};
     }
     return std::nullopt;
 }
@@ -123,14 +133,22 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->rate = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "needs_room") {
+        component->needs_room = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "refused") {
+        component->refused = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 4> component_1_fields{{{"kind", "u32", "resource", false}, {"value", "f32", "", false}, {"radius", "f32", "", false}, {"rate", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 6> component_1_fields{{{"kind", "u32", "resource", false}, {"value", "f32", "", false}, {"radius", "f32", "", false}, {"rate", "f32", "", false}, {"needs_room", "bool", "", false}, {"refused", "bool", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Collector", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Pickup", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
 
-constexpr std::array<std::string_view, 2> system_0_reads{"pickup.Pickup", "transform2d.Position"};
+constexpr std::array<std::string_view, 2> system_0_reads{"reserve.Yield", "transform2d.Position"};
 constexpr std::array<std::string_view, 3> system_0_writes{"pickup.Collector", "pickup.Pickup", "reserve.Reserve"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"pickup.collect", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 
