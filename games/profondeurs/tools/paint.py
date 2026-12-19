@@ -3,16 +3,17 @@ reviewed), with the drawing tools of tools/gamekit."""
 import math
 import random
 
+from gamekit.fonts import save_font
 from gamekit.pictures import Picture, box, clamp, disc, mix, polygon, save_atlas
 
 # The colours of the five layers: the rock at the top of the layer and at its bottom, its lit rims,
 # the wall behind it, and the light of the place (the dark is never quite black).
 LAYER_LOOKS = [
-    dict(rock=(70, 50, 38), low=(62, 52, 50), top=(142, 104, 70), back=(38, 28, 24), dark=(30, 25, 33)),
-    dict(rock=(84, 78, 72), low=(70, 52, 50), top=(168, 156, 138), back=(40, 38, 40), dark=(24, 25, 34)),
-    dict(rock=(56, 36, 36), low=(48, 34, 50), top=(172, 84, 48), back=(36, 18, 18), dark=(40, 20, 18)),
-    dict(rock=(54, 40, 72), low=(32, 42, 62), top=(128, 152, 96), back=(26, 22, 42), dark=(24, 22, 42)),
-    dict(rock=(22, 40, 54), low=(16, 24, 38), top=(62, 156, 160), back=(10, 22, 32), dark=(12, 20, 34)),
+    dict(rock=(70, 50, 38), low=(62, 52, 50), top=(142, 104, 70), back=(38, 28, 24), dark=(52, 43, 54)),
+    dict(rock=(84, 78, 72), low=(70, 52, 50), top=(168, 156, 138), back=(40, 38, 40), dark=(44, 44, 58)),
+    dict(rock=(56, 36, 36), low=(48, 34, 50), top=(172, 84, 48), back=(36, 18, 18), dark=(66, 36, 32)),
+    dict(rock=(54, 40, 72), low=(32, 42, 62), top=(128, 152, 96), back=(26, 22, 42), dark=(44, 40, 70)),
+    dict(rock=(22, 40, 54), low=(16, 24, 38), top=(62, 156, 160), back=(10, 22, 32), dark=(26, 40, 62)),
 ]
 
 ORE_COLOURS = dict(coal=(96, 104, 124), copper=(232, 128, 72), iron=(204, 120, 100),
@@ -406,6 +407,11 @@ def interface(art):
         save_atlas(art, name, cells, columns=1)
 
 
+def letters(art):
+    save_font(art, "font", "Ubuntu[wdth,wght]", 48)
+    save_font(art, "title", "UbuntuSans[wdth,wght]", 96)
+
+
 def everything(art):
-    for draw in (ores, rig, things, relics, decor, surface, heart, interface):
+    for draw in (ores, rig, things, relics, decor, surface, heart, interface, letters):
         draw(art)

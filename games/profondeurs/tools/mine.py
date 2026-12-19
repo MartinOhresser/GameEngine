@@ -7,6 +7,8 @@ expedition, which is saved: each expedition has its own mine, and always the sam
 import balance
 from balance import (BOTTOM_Y, CELL, COLUMNS, LAYERS, LAYER_HEIGHT, LAYER_ROWS, METRE, ORES,
                      STATS, MAX_LEVEL, SURFACE_ROWS, SURFACE_Y, WIDTH)
+from front import pause
+from noises import heard, of_the_mine
 from paint import LAYER_LOOKS, ORE_COLOURS
 from parts import (EMBER, FOREVER, INK, LEAVING, MINING, OVER, PALE, RED, RELICS, SEA, VIOLET, Scene, at,
                    bind, centred, comes_and_goes, copy, leave, levels, light, panel, rgb, saved,
@@ -116,7 +118,7 @@ def gas():
                 "sprite2d.Sprite": {**look, "layer": 11, "alpha": 235},
                 **light(130, green, 0.5, flicker=0.4, flicker_speed=0.9)},
         "gas_fuse": {
-            "transform2d.Position": {}, "tag.Tag": {"tag": "fuse"}, "transform2d.Scale": {},
+            "transform2d.Position": {}, **heard("gas_hiss"), "tag.Tag": {"tag": "fuse"}, "transform2d.Scale": {},
             "spawner2d.Remains": {"prefab": "gas_blast", "after": 78},
             "sprite2d.Sprite": {**look, "layer": 16, "unlit": True},
             "tween2d.Tween": {"field": "transform2d.Scale.factor", "from": 1, "to": 1.5, "ticks": 78,
@@ -126,7 +128,7 @@ def gas():
                 "rate": 70, "lifetime": 0.8, "speed": 120, "spread": 360, "drag": 0.7, "size": 12,
                 "end_size": 26, **rgb(green), "alpha": 90, "unlit": True, "layer": 17}},
         "gas_blast": {
-            "transform2d.Position": {}, "tag.Tag": {"tag": "blast"},
+            "transform2d.Position": {}, **heard("blast"), "tag.Tag": {"tag": "blast"},
             "lifetime.Lifetime": {"ticks": 20},
             "terrain2d.Digger": {"radius": 84, "layers": GROUND},
             "area2d.Area": {"radius": 135, "rate": -balance.BLAST_HARM, **HURTS},
@@ -432,7 +434,7 @@ def the_stocks(scene):
                    deepest, step=1, from_="rig"))
     for name in ("deepest", "run_depth"):
         scene.add(name, {"records.Record": {"key": name, "source": "depth",
-                                            "field": "rules.Number.value", "forget": "kit_erase"}})
+                                            "field": "rules.Number.value"}})
 
 
 # --- the rules -------------------------------------------------------------------------------------------
@@ -548,14 +550,17 @@ def warning(scene, row, name, key, tag, low, high, colour):
                    *((0, 255) if low < high else (0, 255)), from_=tag))
 
 
+UNPAUSED = {"toggle.ShownBy": {"toggle": "pause", "inverse": True}}  # the pause writes over it
+
+
 def the_board(scene):
     gauge(scene, 0, "fuel", 1, (255, 190, 90), "fuel", (0.2, 0.35))
     gauge(scene, 1, "hull", 3, (150, 206, 190), "rig", (0.25, 0.45))
     gauge(scene, 2, "heat", 6, (255, 120, 70), "heat")
     gauge(scene, 3, "hold", 2, VIOLET, "cargo")
-    scene.add("depth_text", text("hud.depth", (1, 0, -28, 40), 40, pivot=(1, 0.5)),
+    scene.add("depth_text", text("hud.depth", (1, 0, -78, 38), 40, pivot=(1, 0.5)),
               copy("rules.Number.value", "text2d.Text.value", from_="depth"))
-    scene.add("haul_text", text("hud.credits", (1, 0, -28, 80), 27, EMBER, (1, 0.5)),
+    scene.add("haul_text", text("hud.credits", (1, 0, -78, 78), 27, EMBER, (1, 0.5)),
               copy("reserve.Reserve.amount", "text2d.Text.value", from_="haul"))
     warning(scene, 0, "fuel", "hud.fuel_low", "fuel", 0.31, 0.29, RED)
     warning(scene, 1, "heat", "hud.too_hot", "heat", 0.8, 0.85, EMBER)
@@ -566,20 +571,20 @@ def the_board(scene):
         name, action = layer["name"], f"enter_{layer['name']}"
         top = max(number * LAYER_HEIGHT - SURFACE_Y, 60) / METRE
         scene.watch(f"enters_{name}", "depth", "rules.Number.value", action, top, once=True)
-        scene.add(f"name_{name}", centred(f"layer.{name}", 0.3, 58, alpha=0),
+        scene.add(f"name_{name}", centred(f"layer.{name}", 0.3, 58, alpha=0), UNPAUSED,
                   comes_and_goes(1, 230, start=action))
-        scene.add(f"hint_{name}", centred(f"hint.{name}", 0.385, 25, PALE, alpha=0),
+        scene.add(f"hint_{name}", centred(f"hint.{name}", 0.385, 25, PALE, alpha=0), UNPAUSED,
                   comes_and_goes(50, 340, start=action))
     for name in RELICS:
         found = f"found_{name}"
         scene.add(f"finds_{name}", {"rules.Change": {
             "source": f"kept_{name}", "own": False, "field": "reserve.Reserve.gained", "by": 1,
             "action": found}})
-        scene.add(f"{found}_text", centred(f"relic.{name}", 0.62, 44, EMBER, alpha=0),
+        scene.add(f"{found}_text", centred(f"relic.{name}", 0.62, 44, EMBER, alpha=0), UNPAUSED,
                   comes_and_goes(1, 320, start=found))
         scene.add(f"{found}_any", {"rules.Press": {"start": found, "action": "relic_found",
                                                    "ticks": 2}})
-    scene.add("found_read", centred("found.read", 0.68, 23, alpha=0),
+    scene.add("found_read", centred("found.read", 0.68, 23, alpha=0), UNPAUSED,
               comes_and_goes(40, 320, start="relic_found"))
     # A needle turns towards a relic when one is near (the one that is nowhere keeps it hidden).
     scene.add("nowhere", {"transform2d.Position": at(-FOREVER, 0), "tag.Tag": {"tag": "relic"}})
@@ -593,11 +598,12 @@ def the_board(scene):
 
 
 def the_surface(scene):
-    scene.add("sky", sprite("sky", MIDDLE, SURFACE_Y - 260, 1400, 640, -50, unlit=True),
+    # The far planes are placed from the middle of the first view.
+    scene.add("sky", sprite("sky", 0, -260, 1400, 640, -50, unlit=True),
               {"sprite2d.Parallax": {"x": 0, "y": 0.8, "from_here": True}})
-    for name, height, y, share, layer in (("hills_far", 240, SURFACE_Y - 70, 0.2, -40),
-                                          ("hills_near", 170, SURFACE_Y - 45, 0.45, -30)):
-        scene.add(name, sprite(name, MIDDLE, y, 900, height, layer, unlit=True),
+    for name, height, y, share, layer in (("hills_far", 240, -70, 0.2, -40),
+                                          ("hills_near", 170, -45, 0.45, -30)):
+        scene.add(name, sprite(name, 0, y, 900, height, layer, unlit=True),
                   {"sprite2d.Parallax": {"x": share, "y": 0.8, "repeat_x": True, "from_here": True}})
     scene.add("camp", sprite("camp", MIDDLE - 30, SURFACE_Y + 4, 520, 341, 4, pivot_y=1.0, unlit=True))
     for x, radius in ((MIDDLE + 130, 190), (PAD_X, 240)):
@@ -616,6 +622,8 @@ def expedition(name, world):
     the_rules(scene)
     the_view(scene)
     the_board(scene)
+    of_the_mine(scene)
+    pause(scene)
     veil(scene)
     return scene
 

@@ -93,6 +93,7 @@ app::DrawCommand sprite_command(const ecs::World& world, ecs::Entity entity, con
     command.flip_x = sprite.flip_x;
     command.screen = sprite.screen;
     command.over_effects = sprite.over_effects;
+    command.over_all = sprite.over_texts;
     command.lit = !sprite.unlit;
     command.light = sprite.light;
     if (const auto* scale = world.get<transform2d::Scale>(entity); scale != nullptr) {

@@ -156,6 +156,33 @@ trial("creatures_lose_the_dark", "test_creatures", 240, [press(2, "lamp")],
       "lamp_key.toggle.Toggle.on == false", "creature.transform2d.Position.x > 1640",
       "rig.reserve.Reserve.amount == 60")
 
+# --- the title, the pause, what is saved
+
+trial("starts_a_new_game", "title", 200, [press(30, "accept"), press(120, "accept")],
+      check(20, "title_load_game.ui.Button.enabled == false"), check(100, "scene is opening"),
+      "scene is base", "credits.reserve.Reserve.amount == 0")
+trial("continues_a_saved_game", "title", 120, [press(30, "accept")],
+      check(20, "title_load_game.ui.Button.enabled == true"), "scene is base",
+      "credits.reserve.Reserve.amount == 640", "shop_drill.reserve.Purchase.count == 2",
+      "kept_seals.reserve.Reserve.amount == 1", save={
+          "credits": 640, "level_drill": 2, "expeditions": 7, "seals": 1, "seal_1": 1})
+trial("forgets_a_saved_game", "title", 320,
+      [press(20, "menu_down"), press(40, "accept"), press(60, "menu_down"), press(80, "accept"),
+       press(180, "accept")],
+      check(55, "confirm.toggle.Toggle.on == true"), "scene is base",
+      "credits.reserve.Reserve.amount == 0", "shop_drill.reserve.Purchase.count == 0",
+      "kept_seals.reserve.Reserve.amount == 0",
+      save={"credits": 640, "level_drill": 2, "expeditions": 7, "seals": 1, "seal_1": 1})
+trial("pauses", "test_ores", 300, [*down(10, 60), press(60, "pause"), *down(70, 160),
+                                   press(170, "pause")],
+      check(160, "pause.toggle.Toggle.on == true"), check(160, "rig.transform2d.Position.y < 360"),
+      "pause.toggle.Toggle.on == false")
+trial("gives_up", "test_ores", 700,
+      [*down(10, 98), *right(105, 260), press(280, "pause"), press(300, "menu_down"),
+       press(320, "menu_down"), press(340, "accept")],
+      check(270, "haul.reserve.Reserve.amount > 4"), "scene is base",
+      "credits.reserve.Reserve.amount == 40", save={"credits": 40})
+
 # --- the story, the end
 
 trial("finds_relics", "test_relic", 420, down(10, 300),
@@ -171,6 +198,8 @@ trial("gate_stays_shut", "test_gate", 300, [(10, 168, "move_x", 1)],
 trial("gate_opens_and_ends", "test_gate", 3600, [(10, 168, "move_x", 1), press(3450, "accept")],
       check(600, "scene is ending"), check(3400, "finished.rules.Number.value == 1"),
       check(3400, "over.toggle.Toggle.on == true"), "scene is base", save=SEALS)
+trial("digs_to_the_bottom", "mine", 4200, [(10, 66, "move_x", 1), *down(70, 4200)],
+      "depth.rules.Number.value > 1150", save={"expeditions": 1, **BEST})
 
 
 def write_all():

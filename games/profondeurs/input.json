@@ -9,7 +9,10 @@
         "key:d": 1,
         "key:left": -1,
         "key:q": -1,
-        "key:a": -1
+        "key:a": -1,
+        "pad:left_x": 1,
+        "pad:dpad_right": 1,
+        "pad:dpad_left": -1
       }
     },
     {
@@ -19,7 +22,10 @@
         "key:s": 1,
         "key:up": -1,
         "key:z": -1,
-        "key:w": -1
+        "key:w": -1,
+        "pad:left_y": 1,
+        "pad:dpad_down": 1,
+        "pad:dpad_up": -1
       }
     },
     {
@@ -27,21 +33,90 @@
       "sources": {
         "key:up": 1,
         "key:z": 1,
-        "key:w": 1
+        "key:w": 1,
+        "pad:south": 1,
+        "pad:left_stick_up": 1,
+        "pad:dpad_up": 1
       }
     },
     {
       "action": "drill",
       "sources": {
         "key:space": 1,
-        "mouse:left": 1
+        "mouse:left": 1,
+        "pad:right_trigger": 1,
+        "pad:west": 1
       }
     },
     {
       "action": "lamp",
       "sources": {
         "key:f": 1,
-        "mouse:right": 1
+        "mouse:right": 1,
+        "pad:north": 1
+      }
+    },
+    {
+      "action": "menu_up",
+      "sources": {
+        "key:up": 1,
+        "key:w": 1,
+        "key:z": 1,
+        "pad:dpad_up": 1,
+        "pad:left_stick_up": 1
+      }
+    },
+    {
+      "action": "menu_down",
+      "sources": {
+        "key:down": 1,
+        "key:s": 1,
+        "pad:dpad_down": 1,
+        "pad:left_stick_down": 1
+      }
+    },
+    {
+      "action": "menu_left",
+      "sources": {
+        "key:left": 1,
+        "key:a": 1,
+        "key:q": 1,
+        "pad:dpad_left": 1,
+        "pad:left_stick_left": 1
+      }
+    },
+    {
+      "action": "menu_right",
+      "sources": {
+        "key:right": 1,
+        "key:d": 1,
+        "pad:dpad_right": 1,
+        "pad:left_stick_right": 1
+      }
+    },
+    {
+      "action": "accept",
+      "sources": {
+        "key:return": 1,
+        "key:space": 1,
+        "pad:south": 1
+      }
+    },
+    {
+      "action": "back",
+      "sources": {
+        "key:escape": 1,
+        "key:ac_back": 1,
+        "pad:east": 1
+      }
+    },
+    {
+      "action": "pause",
+      "sources": {
+        "key:escape": 1,
+        "key:p": 1,
+        "key:ac_back": 1,
+        "pad:start": 1
       }
     },
     {
@@ -54,43 +129,6 @@
       "action": "pointer_y",
       "sources": {
         "mouse:y": 1
-      }
-    },
-    {
-      "action": "menu_left",
-      "sources": {
-        "key:left": 1,
-        "key:q": 1,
-        "key:a": 1
-      }
-    },
-    {
-      "action": "menu_right",
-      "sources": {
-        "key:right": 1,
-        "key:d": 1
-      }
-    },
-    {
-      "action": "menu_up",
-      "sources": {
-        "key:up": 1,
-        "key:z": 1,
-        "key:w": 1
-      }
-    },
-    {
-      "action": "menu_down",
-      "sources": {
-        "key:down": 1,
-        "key:s": 1
-      }
-    },
-    {
-      "action": "accept",
-      "sources": {
-        "key:return": 1,
-        "key:space": 1
       }
     },
     {

@@ -4,6 +4,14 @@
   "name": "gas_fuse",
   "components": {
     "transform2d.Position": {},
+    "sound.Repeat": {
+      "sound": "gas_hiss",
+      "field": "transform2d.Position.y",
+      "low": 1,
+      "high": 1000000,
+      "every": 1000,
+      "volume": 0.8
+    },
     "tag.Tag": {
       "tag": "fuse"
     },

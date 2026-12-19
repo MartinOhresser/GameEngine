@@ -225,8 +225,7 @@
           "source": "credits",
           "field": "reserve.Reserve.amount",
           "restore": true,
-          "current": true,
-          "forget": "kit_erase"
+          "current": true
         }
       }
     },
@@ -242,8 +241,7 @@
           "source": "expeditions",
           "field": "rules.Number.value",
           "restore": true,
-          "current": true,
-          "forget": "kit_erase"
+          "current": true
         }
       }
     },
@@ -259,8 +257,7 @@
           "source": "finished",
           "field": "rules.Number.value",
           "restore": true,
-          "current": true,
-          "forget": "kit_erase"
+          "current": true
         }
       }
     },
@@ -280,8 +277,7 @@
           "source": "kept_seals",
           "field": "reserve.Reserve.amount",
           "restore": true,
-          "current": true,
-          "forget": "kit_erase"
+          "current": true
         }
       }
     },
@@ -301,8 +297,7 @@
           "source": "kept_seal_1",
           "field": "reserve.Reserve.amount",
           "restore": true,
-          "current": true,
-          "forget": "kit_erase"
+          "current": true
         }
       }
     },
@@ -322,8 +317,7 @@
           "source": "kept_page_1",
           "field": "reserve.Reserve.amount",
           "restore": true,
-          "current": true,
-          "forget": "kit_erase"
+          "current": true
         }
       }
     },
@@ -343,8 +337,7 @@
           "source": "kept_seal_2",
           "field": "reserve.Reserve.amount",
           "restore": true,
-          "current": true,
-          "forget": "kit_erase"
+          "current": true
         }
       }
     },
@@ -364,8 +357,7 @@
           "source": "kept_page_2",
           "field": "reserve.Reserve.amount",
           "restore": true,
-          "current": true,
-          "forget": "kit_erase"
+          "current": true
         }
       }
     },
@@ -385,8 +377,7 @@
           "source": "kept_seal_3",
           "field": "reserve.Reserve.amount",
           "restore": true,
-          "current": true,
-          "forget": "kit_erase"
+          "current": true
         }
       }
     },
@@ -406,8 +397,7 @@
           "source": "kept_page_3",
           "field": "reserve.Reserve.amount",
           "restore": true,
-          "current": true,
-          "forget": "kit_erase"
+          "current": true
         }
       }
     },
@@ -427,8 +417,7 @@
           "source": "kept_seal_4",
           "field": "reserve.Reserve.amount",
           "restore": true,
-          "current": true,
-          "forget": "kit_erase"
+          "current": true
         }
       }
     },
@@ -448,8 +437,7 @@
           "source": "kept_page_4",
           "field": "reserve.Reserve.amount",
           "restore": true,
-          "current": true,
-          "forget": "kit_erase"
+          "current": true
         }
       }
     },
@@ -469,8 +457,7 @@
           "source": "kept_seal_5",
           "field": "reserve.Reserve.amount",
           "restore": true,
-          "current": true,
-          "forget": "kit_erase"
+          "current": true
         }
       }
     },
@@ -490,8 +477,7 @@
           "source": "kept_page_5",
           "field": "reserve.Reserve.amount",
           "restore": true,
-          "current": true,
-          "forget": "kit_erase"
+          "current": true
         }
       }
     },
@@ -3314,6 +3300,116 @@
           "from": 255,
           "to": 0,
           "ticks": 36
+        }
+      }
+    },
+    {
+      "name": "music_camp",
+      "components": {
+        "sound.Loop": {
+          "sound": "camp",
+          "music": true,
+          "volume": 0.8,
+          "fade": 2
+        }
+      }
+    },
+    {
+      "name": "hear_move",
+      "components": {
+        "sound.Sound": {
+          "sound": "ui_move",
+          "action": "menu_up"
+        }
+      }
+    },
+    {
+      "name": "hear_move_2",
+      "components": {
+        "sound.Sound": {
+          "sound": "ui_move",
+          "action": "menu_down"
+        }
+      }
+    },
+    {
+      "name": "hear_move_3",
+      "components": {
+        "sound.Sound": {
+          "sound": "ui_move",
+          "action": "menu_left"
+        }
+      }
+    },
+    {
+      "name": "hear_move_4",
+      "components": {
+        "sound.Sound": {
+          "sound": "ui_move",
+          "action": "menu_right"
+        }
+      }
+    },
+    {
+      "name": "hear_descend",
+      "components": {
+        "sound.Sound": {
+          "sound": "ui_accept",
+          "action": "descend"
+        }
+      }
+    },
+    {
+      "name": "hear_open_journal",
+      "components": {
+        "sound.Sound": {
+          "sound": "ui_accept",
+          "action": "open_journal"
+        }
+      }
+    },
+    {
+      "name": "hear_go_on",
+      "components": {
+        "sound.Sound": {
+          "sound": "ui_accept",
+          "action": "go_on"
+        }
+      }
+    },
+    {
+      "name": "hear_close_journal",
+      "components": {
+        "sound.Sound": {
+          "sound": "ui_back",
+          "action": "close_journal"
+        }
+      }
+    },
+    {
+      "name": "hear_back",
+      "components": {
+        "sound.Sound": {
+          "sound": "ui_back",
+          "action": "back"
+        }
+      }
+    },
+    {
+      "name": "hear_bought",
+      "components": {
+        "sound.Sound": {
+          "sound": "bought",
+          "action": "bought"
+        }
+      }
+    },
+    {
+      "name": "hear_refused",
+      "components": {
+        "sound.Sound": {
+          "sound": "ui_deny",
+          "action": "refused"
         }
       }
     }

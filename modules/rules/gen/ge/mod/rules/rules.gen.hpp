@@ -65,7 +65,7 @@ struct Change {
     [[nodiscard]] friend bool operator==(const Change&, const Change&) = default;
 };
 
-/// When the action is pressed, sets the number field of the target to value, or with add adds value to it. The target is this entity with own, otherwise the oldest entity with the tag source. Choose what a shop button places (the Placer's prefab), double the speed, empty a score, count something up. Raise the action from a button, a key, a Watch or another module. With link (a field holding an entity link, such as grid2d.Zone.entered), the target is instead the entity that this entity (or the tagged one) points to with that field: the piece a zone has just seen, the enemy a tower aims at. A missing target or component is ignored. With random, the number is drawn at random between value and high instead (whole when both are): a new seed, a place, a surprise.
+/// When the action is pressed, sets the number field of the target to value, or with add adds value to it. The target is this entity with own, otherwise the oldest entity with the tag source. Choose what a shop button places (the Placer's prefab), double the speed, empty a score, count something up. Raise the action from a button, a key, a Watch or another module. With link (a field holding an entity link, such as grid2d.Zone.entered), the target is instead the entity that this entity (or the tagged one) points to with that field: the piece a zone has just seen, the enemy a tower aims at. A missing target or component is ignored. With random, the number is drawn at random between value and high instead (whole when both are): a new seed, a place, a surprise. With from_field, the number is the one that field of the entity tagged from holds as the action comes (of this entity when from is none), instead of value: the stars of a level kept as it is won, a price paid, a place remembered. Nothing is done while that entity or number is missing.
 struct OnAction {
     std::uint32_t action = 0U;
     std::uint32_t source = 0U;
@@ -76,6 +76,8 @@ struct OnAction {
     std::uint32_t link = 4294967295U;
     bool random = false;
     float high = 0.0F;
+    std::uint32_t from = 4294967295U;
+    std::uint32_t from_field = 4294967295U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(action);
@@ -87,6 +89,8 @@ struct OnAction {
         hasher.add(link);
         hasher.add(random);
         hasher.add(high);
+        hasher.add(from);
+        hasher.add(from_field);
     }
 
     [[nodiscard]] friend bool operator==(const OnAction&, const OnAction&) = default;

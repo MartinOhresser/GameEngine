@@ -1,6 +1,7 @@
 """The scenes around the mine: the camp and its upgrades, the notebook, what comes after an
 expedition, the end."""
 from balance import MAX_LEVEL, UPGRADES
+from noises import of_the_camp
 from parts import (EMBER, INK, PALE, RED, RELICS, SEA, Scene, anchored, at, bind, button, centred,
                    comes_and_goes, copy, leave, light, menu, panel, rgb, saved, shop, sprite, text,
                    track, veil)
@@ -45,7 +46,7 @@ def card(scene, number, name):
            size=(372, 190))
     scene.add(f"icon_{name}", panel("icon", 44, 44, 901, place(-146, -56), ICONS[name], EMBER))
     scene.add(f"name_{name}", text(f"shop.{name}", place(-112, -56), 34))
-    scene.add(f"about_{name}", text(f"shop.{name}.text", place(-166, 2), 19, PALE))
+    scene.add(f"about_{name}", text(f"shop.{name}.text", place(-166, 4), 22, PALE))
     scene.add(f"shop_{name}", shop(name))
     for level in range(MAX_LEVEL):
         scene.add(f"pip_{name}", panel("pip", 30, 15, 901, place(-150 + 32 * level, 62), 0, EMBER),
@@ -72,7 +73,7 @@ def base():
     scene = Scene("base")
     evening(scene, 70)
     saved(scene)
-    scene.add("deepest", best_of("deepest", forget="kit_erase"))
+    scene.add("deepest", best_of("deepest"))
     scene.add("run_depth", {"records.Record": {"key": "run_depth", "source": "nothing",
                                                "field": "rules.Number.value", "forget": "descend"}})
     scene.add("title", text("base.title", (0, 0, 46, 58), 62))
@@ -88,8 +89,10 @@ def base():
     menu(scene, "camp", 6)
     for number, name in enumerate(UPGRADES):
         card(scene, number, name)
-    button(scene, "descend", "camp", 6, "descend", (0.5, 1, 150, -64), "base.descend", colour=EMBER)
-    button(scene, "open_journal", "camp", 7, "open_journal", (0.5, 1, -150, -64), "base.journal")
+    button(scene, "descend", "camp", 6, "descend", (0.5, 1, 0, -64), "base.descend", colour=EMBER)
+    button(scene, "open_journal", "camp", 7, "open_journal", (0.5, 1, -290, -64), "base.journal")
+    button(scene, "leave_camp", "camp", 8, "back", (0.5, 1, 290, -64), "kit.to_title")
+    leave(scene, "back", "title", 24)
     scene.when("next_expedition", "descend", "expeditions", "rules.Number.value", 1, add=True)
     leave(scene, "descend", "mine", 34)
     leave(scene, "open_journal", "journal", 24)
@@ -286,7 +289,10 @@ def the_cavern(scene):
 
 
 def scenes():
-    return [base(), sold(), lost("wrecked"), lost("stranded"), journal(), ending()]
+    made = [base(), sold(), lost("wrecked"), lost("stranded"), journal(), ending()]
+    for scene in made:
+        of_the_camp(scene, "silence" if scene.name == "ending" else "camp")
+    return made
 
 
 __all__ = ["scenes", "anchored"]

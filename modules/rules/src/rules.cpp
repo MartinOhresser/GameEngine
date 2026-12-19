@@ -19,6 +19,8 @@ namespace ge::mod::rules {
 
 namespace {
 
+constexpr std::uint32_t none = 4294967295U;
+
 const app::FieldEntry* field_of(const app::FieldTable* table, std::uint32_t index) {
     if (table == nullptr || index >= table->entries.size()) {
         return nullptr;
@@ -87,6 +89,31 @@ void watch(ecs::World& world) {
     });
 }
 
+namespace {
+
+/// The number a rule writes or adds: its own value, one drawn at random, or the one another
+/// field holds now (none while that entity or field is missing).
+std::optional<float> number_of(ecs::World& world, ecs::Entity entity, const OnAction& rule,
+                               const app::FieldTable* table, const tag::Tagged& tagged) {
+    if (const app::FieldEntry* source = field_of(table, rule.from_field)) {
+        const ecs::Entity holder = rule.from == none ? entity : tagged.find(rule.from);
+        if (source->component->read == nullptr || !world.is_alive(holder)) {
+            return std::nullopt;
+        }
+        const auto held = source->component->read(world, holder, source->field);
+        return held ? std::optional(app::scalar_as<float>(*held)) : std::nullopt;
+    }
+    auto* random = world.resource<Random>();
+    if (!rule.random || random == nullptr) {
+        return rule.value;
+    }
+    const float drawn = rule.value + (random->unit_float() * (rule.high - rule.value));
+    const bool whole = std::floor(rule.value) == rule.value && std::floor(rule.high) == rule.high;
+    return whole ? std::floor(drawn) : drawn;
+}
+
+} // namespace
+
 void on_action(ecs::World& world) {
     const auto* table = world.resource<app::FieldTable>();
     const auto* names = world.resource<app::ActionNames>();
@@ -108,14 +135,11 @@ void on_action(ecs::World& world) {
         if (field == nullptr || field->component->write == nullptr || !world.is_alive(target)) {
             return;
         }
-        float value = rule.value;
-        if (auto* random = world.resource<Random>(); rule.random && random != nullptr) {
-            value = rule.value + (random->unit_float() * (rule.high - rule.value));
-            if (std::floor(rule.value) == rule.value && std::floor(rule.high) == rule.high) {
-                value = std::floor(value);
-            }
+        const std::optional<float> value = number_of(world, entity, rule, table, tagged);
+        if (!value) {
+            return;
         }
-        const float next = rule.add ? number(world, target, field) + value : value;
+        const float next = rule.add ? number(world, target, field) + *value : *value;
         static_cast<void>(field->component->write(world, target, field->field,
                                                   app::Scalar{static_cast<double>(next)}));
     });

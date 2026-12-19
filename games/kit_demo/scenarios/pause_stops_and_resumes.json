@@ -1,0 +1,122 @@
+// Escape pauses, the options open over the pause and Escape closes them alone; nothing moves meanwhile.
+{
+  "schema_version": 1,
+  "name": "pause_stops_and_resumes",
+  "scene": "level_1",
+  "ticks": 160,
+  "inputs": [
+    {
+      "tick": 30,
+      "action": "pause",
+      "value": 1
+    },
+    {
+      "tick": 31,
+      "action": "pause",
+      "value": 0
+    },
+    {
+      "tick": 50,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 51,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 60,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 61,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 70,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 71,
+      "action": "accept",
+      "value": 0
+    },
+    {
+      "tick": 90,
+      "action": "pause",
+      "value": 1
+    },
+    {
+      "tick": 90,
+      "action": "back",
+      "value": 1
+    },
+    {
+      "tick": 91,
+      "action": "pause",
+      "value": 0
+    },
+    {
+      "tick": 91,
+      "action": "back",
+      "value": 0
+    },
+    {
+      "tick": 110,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 130,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 140,
+      "action": "pause",
+      "value": 1
+    },
+    {
+      "tick": 140,
+      "action": "back",
+      "value": 1
+    },
+    {
+      "tick": 141,
+      "action": "pause",
+      "value": 0
+    },
+    {
+      "tick": 141,
+      "action": "back",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 40,
+      "check": "pause.toggle.Toggle.on == true"
+    },
+    {
+      "at": 80,
+      "check": "options.toggle.Toggle.on == true"
+    },
+    {
+      "at": 100,
+      "check": "options.toggle.Toggle.on == false"
+    },
+    {
+      "at": 100,
+      "check": "pause.toggle.Toggle.on == true"
+    },
+    {
+      "at": 130,
+      "check": "hero.transform2d.Position.x == 120"
+    },
+    "pause.toggle.Toggle.on == false"
+  ]
+}

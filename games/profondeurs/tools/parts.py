@@ -21,7 +21,6 @@ LEAVING, MINING, OVER = "leaving", "mining", "over"
 RELICS = ["seal_1", "page_1", "seal_2", "page_2", "seal_3", "page_3", "seal_4", "page_4", "seal_5",
           "page_5"]
 FOREVER = 1000000
-ERASE = "kit_erase"  # the action of "New game": what was saved is forgotten
 
 # Order matters: what is saved is read, then the numbers that follow it are set, then the world is
 # made from them, all on the first tick.
@@ -139,7 +138,7 @@ def lists_of(scenes, prefabs, actions):
 
 def kept(key, tag, field, **more):
     return {"records.Record": {"key": key, "source": tag, "field": field, "restore": True,
-                               "current": True, "forget": ERASE, **more}}
+                               "current": True, **more}}
 
 
 def saved(scene):

@@ -30,10 +30,20 @@ TEXTS = {
     "hud.lamp_off": ("phare éteint", "lamp off"),
     "hud.seals": ("Cinq sceaux ferment ce passage. Vous en avez {value}.",
                   "Five seals close this passage. You have {value}."),
-    "hud.start": ("Flèches ou ZQSD : piloter    Espace : forer    F : phare",
-                  "Arrows or WASD: fly    Space: drill    F: lamp"),
+    "hud.start": ("Flèches ou ZQSD : piloter    Espace : forer    F : phare    Échap : pause",
+                  "Arrows or WASD: fly    Space: drill    F: lamp    Esc: pause"),
     "hud.dock": ("Revenez à la plateforme pour vendre", "Come back to the platform to sell"),
     "found.read": ("À lire dans le carnet, au camp", "Read it in the notebook, at the camp"),
+
+    # --- the title, the pause ---
+    "title.subtitle": ("La mine se referme chaque nuit.", "The mine closes every night."),
+    "kit.levels": ("Rentrer bredouille", "Go home empty-handed"),
+    "opening.1": ("Chaque nuit, la mine se referme.\nChaque matin, tout est à recreuser.",
+                  "Every night, the mine closes again.\nEvery morning, it is all to be dug anew."),
+    "opening.2": ("Il y a quatre-vingts ans, Ada Vern est descendue.\nElle n'est jamais remontée.",
+                  "Eighty years ago, Ada Vern went down.\nShe never came back up."),
+    "opening.3": ("Sa foreuse est toujours au fond.\nLa vôtre est neuve. Enfin, presque.",
+                  "Her rig is still at the bottom.\nYours is new. Well, nearly."),
 
     # --- the camp ---
     "base.title": ("LE CAMP", "THE CAMP"),
