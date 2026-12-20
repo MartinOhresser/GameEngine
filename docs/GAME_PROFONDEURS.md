@@ -75,4 +75,10 @@ Python 3 seul. `balance.py` les nombres, `texts.py` les textes (français, angla
 
 ## Le temps de calcul
 
-TIMING
+Mesuré le 20 décembre 2026 sur un Ryzen 7 3700X (compilation optimisée, sans fenêtre, pendant que d'autres compilations tournaient) : la vraie mine, 360 000 cases, se charge en 0,4 s environ, puis coûte **6 à 7 ms par tick** en forant sans arrêt du camp au fond, pour un budget de 16,7 ms. Seules les formes proches de ce qu'on creuse sont refaites, et les liquides sautent les rangées sèches.
+
+## L'exporter
+
+```
+scripts\export.cmd games\profondeurs\game.json
+```
