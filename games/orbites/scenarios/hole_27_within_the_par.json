@@ -1,0 +1,84 @@
+// The dark heart: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_27_within_the_par",
+  "scene": "hole_27",
+  "ticks": 581,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 612.065
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 505.976
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 309,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 309,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 310,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 315,
+      "action": "pointer_x",
+      "value": 536.793
+    },
+    {
+      "tick": 315,
+      "action": "pointer_y",
+      "value": 534.623
+    },
+    {
+      "tick": 320,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 576,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 576,
+      "check": "comet.launch2d.Thrown.throws == 2"
+    },
+    {
+      "at": 576,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}

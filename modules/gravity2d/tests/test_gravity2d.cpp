@@ -264,3 +264,114 @@ TEST_CASE("gravity2d: a Topple falls away from the entity it names, wherever tha
     CHECK(app.world().get<gravity2d::Topple>(right)->side == 1);
     CHECK(app.world().get<transform2d::Rotation>(right)->angle > 0.0F);
 }
+
+namespace {
+
+ge::ecs::Entity well(ge::app::App& app, float x, float y, gravity2d::Well made) {
+    const auto entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform2d::Position{x, y}));
+    CHECK(app.world().insert(entity, made));
+    return entity;
+}
+
+gravity2d::Gravity pulled_by_all() {
+    gravity2d::Gravity gravity{0.0F, 0.0F};
+    gravity.wells = true;
+    gravity.all = true;
+    return gravity;
+}
+
+bool close(float a, float b) {
+    return std::abs(a - b) < 0.01F;
+}
+
+} // namespace
+
+TEST_CASE("gravity2d: with all, every well that reaches pulls at once") {
+    auto app = game();
+    well(app, 100.0F, 0.0F, gravity2d::Well{100.0F, 0.0F, 0.0F});
+    well(app, 0.0F, 200.0F, gravity2d::Well{50.0F, 0.0F, 0.0F});
+    well(app, -300.0F, 0.0F, gravity2d::Well{900.0F, 250.0F, 0.0F}); // out of reach
+    const auto ball = spawn(app, 0.0F, pulled_by_all());
+    app.run_frames(1);
+    CHECK(close(app.world().get<transform2d::Velocity>(ball)->x, 10.0F));
+    CHECK(close(app.world().get<transform2d::Velocity>(ball)->y, 5.0F));
+    CHECK(app.world().get<gravity2d::Gravity>(ball)->pulled);
+}
+
+TEST_CASE("gravity2d: between two equal wells, with all, nothing moves") {
+    auto app = game();
+    well(app, 100.0F, 0.0F, gravity2d::Well{100.0F, 0.0F, 0.0F});
+    well(app, -100.0F, 0.0F, gravity2d::Well{100.0F, 0.0F, 0.0F});
+    const auto ball = spawn(app, 0.0F, pulled_by_all());
+    app.run_frames(3);
+    CHECK(app.world().get<transform2d::Velocity>(ball)->x == 0.0F);
+    CHECK(app.world().get<gravity2d::Gravity>(ball)->pulled);
+}
+
+TEST_CASE("gravity2d: a well with fade pulls less from further away") {
+    auto app = game();
+    well(app, 200.0F, 0.0F, gravity2d::Well{100.0F, 0.0F, 50.0F, 2.0F});
+    const auto ball = spawn(app, 0.0F, pulled_by_all());
+    app.run_frames(1);
+    // (50 / 200) squared of 100, for a tenth of a second.
+    CHECK(close(app.world().get<transform2d::Velocity>(ball)->x, 0.625F));
+}
+
+TEST_CASE("gravity2d: an orbit goes round its center, once every period") {
+    auto app = game();
+    gravity2d::Orbit round;
+    round.center_x = 100.0F;
+    round.radius = 50.0F;
+    round.period = 4.0F;
+    const auto moon = app.world().spawn();
+    CHECK(app.world().insert(moon, transform2d::Position{}));
+    CHECK(app.world().insert(moon, round));
+    app.run_frames(10); // a quarter: below, as it goes clockwise
+    CHECK(close(app.world().get<transform2d::Position>(moon)->x, 100.0F));
+    CHECK(close(app.world().get<transform2d::Position>(moon)->y, 50.0F));
+    app.run_frames(10);
+    CHECK(close(app.world().get<transform2d::Position>(moon)->x, 50.0F));
+    CHECK(app.world().insert(moon, transform2d::Disabled{}));
+    app.run_frames(5);
+    CHECK(close(app.world().get<transform2d::Position>(moon)->x, 50.0F));
+}
+
+TEST_CASE("gravity2d: an orbit follows what it goes round, which may orbit too") {
+    auto app = game();
+    const auto planet = app.world().spawn();
+    CHECK(app.world().insert(planet, tag::Tag{7U}));
+    CHECK(app.world().insert(planet, transform2d::Position{}));
+    gravity2d::Orbit still;
+    still.radius = 100.0F;
+    still.period = 0.0F; // stays at its angle
+    still.angle = 90.0F;
+    CHECK(app.world().insert(planet, still));
+    gravity2d::Orbit around;
+    around.around = 7U;
+    around.radius = 10.0F;
+    around.period = 0.0F;
+    const auto moon = app.world().spawn();
+    CHECK(app.world().insert(moon, transform2d::Position{}));
+    CHECK(app.world().insert(moon, around));
+    app.run_frames(1);
+    CHECK(close(app.world().get<transform2d::Position>(moon)->x, 10.0F));
+    CHECK(close(app.world().get<transform2d::Position>(moon)->y, 100.0F));
+}
+
+TEST_CASE("gravity2d: a flat orbit goes back and forth along its tilt") {
+    auto app = game();
+    gravity2d::Orbit line;
+    line.radius = 100.0F;
+    line.period = 4.0F;
+    line.flat = 0.0F;
+    line.tilt = 90.0F;
+    const auto rock = app.world().spawn();
+    CHECK(app.world().insert(rock, transform2d::Position{}));
+    CHECK(app.world().insert(rock, line));
+    app.run_frames(5);
+    CHECK(close(app.world().get<transform2d::Position>(rock)->x, 0.0F));
+    CHECK(close(app.world().get<transform2d::Position>(rock)->y, 70.711F));
+    app.run_frames(15);
+    CHECK(close(app.world().get<transform2d::Position>(rock)->y, -100.0F));
+}

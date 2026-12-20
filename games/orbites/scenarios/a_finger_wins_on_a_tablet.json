@@ -1,0 +1,50 @@
+// The same drag makes the same throw, whatever the shape of the screen.
+{
+  "schema_version": 1,
+  "name": "a_finger_wins_on_a_tablet",
+  "scene": "hole_01",
+  "ticks": 233,
+  "screen": {
+    "width": 2048,
+    "height": 1536
+  },
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 780
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 520
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 548.841
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 483.388
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 138,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    "won.toggle.Toggle.on == true"
+  ]
+}

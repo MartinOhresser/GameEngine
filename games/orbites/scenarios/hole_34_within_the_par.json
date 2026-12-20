@@ -1,0 +1,84 @@
+// Off the cushion: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_34_within_the_par",
+  "scene": "hole_34",
+  "ticks": 451,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 612.472
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 522.736
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 347,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 347,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 348,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 353,
+      "action": "pointer_x",
+      "value": 436.405
+    },
+    {
+      "tick": 353,
+      "action": "pointer_y",
+      "value": 498.153
+    },
+    {
+      "tick": 358,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 446,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 446,
+      "check": "comet.launch2d.Thrown.throws == 2"
+    },
+    {
+      "at": 446,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}

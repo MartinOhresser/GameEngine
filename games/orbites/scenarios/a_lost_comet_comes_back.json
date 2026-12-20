@@ -1,0 +1,57 @@
+// Lost, the comet is back where it was thrown from, and the stroke counts.
+{
+  "schema_version": 1,
+  "name": "a_lost_comet_comes_back",
+  "scene": "hole_01",
+  "ticks": 309,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 438.987
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 398.873
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 252,
+      "check": "comet.launch2d.Thrown.away == true"
+    },
+    {
+      "at": 309,
+      "check": "comet.launch2d.Thrown.losses == 1"
+    },
+    {
+      "at": 309,
+      "check": "comet.launch2d.Thrown.resting == true"
+    },
+    {
+      "at": 309,
+      "check": "comet.launch2d.Thrown.throws == 1"
+    }
+  ]
+}

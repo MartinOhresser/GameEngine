@@ -123,6 +123,7 @@ Ce que les modules du dépôt ont appris, pour ne pas le réinventer.
 ### Simulation et dessin
 
 - **La simulation** (`FixedUpdate`) ne lit que `Time`, `Random` et les actions. **Le dessin** (`Update`, `PostUpdate`) peut garder ses propres ressources ; il les exclut de l'empreinte du monde par un `hash` vide (`particles2d`, `transform2d::Trail`). Ainsi la vérification du déterminisme ne dépend pas de ce qui est dessiné.
+- **Prévoir sans mentir.** Un module qui montre l'avenir (le tracé d'un tir, `launch2d.Forecast`) rejoue les pas mêmes de la simulation, pas une formule à côté : ces pas vivent dans des en-têtes sans effet de bord (`gravity2d/fall.hpp`, `gravity2d/orbits.hpp`, `area2d/zone.hpp`) que le système et la prévision appellent tous deux. Un test exige l'égalité au bit près, tick par tick.
 - **Le renderer** reçoit des `DrawCommand` ; un module de dessin n'appelle jamais SDL. Lumière, effets d'écran, couches : voir [RENDERING.md](RENDERING.md).
 
 ### Ce qui fait échouer la CI (à vérifier en local)

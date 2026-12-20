@@ -1,0 +1,54 @@
+// Crossing paths: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_13_within_the_par",
+  "scene": "hole_13",
+  "ticks": 374,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 218,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 218,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 219,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 224,
+      "action": "pointer_x",
+      "value": 555.604
+    },
+    {
+      "tick": 224,
+      "action": "pointer_y",
+      "value": 452.396
+    },
+    {
+      "tick": 229,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 369,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 369,
+      "check": "comet.launch2d.Thrown.throws == 1"
+    },
+    {
+      "at": 369,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "aim2d",
   "version": "0.1.0",
-  "description": "Aiming with a pointer: the point of the world under the mouse or the finger, seen through the camera, kept within reach of whoever aims. A spell cast where one clicks, a gun that turns towards the cursor, a grappling hook, a cursor that shows where a jump would land.",
+  "description": "Aiming with a pointer: the point of the world under the mouse or the finger, seen through the camera, kept within reach of whoever aims. A spell cast where one clicks, a gun that turns towards the cursor, a grappling hook, a cursor that shows where a jump would land. And pulling back then letting go (Pull): a slingshot, a billiard cue, a throw.",
   "depends": ["transform2d", "camera2d", "tag"],
   "components": [
     {
@@ -25,6 +25,30 @@
         { "name": "dir_y", "type": "f32", "default": 0 },
         { "name": "working", "type": "bool", "default": false }
       ]
+    },
+    {
+      "name": "Pull",
+      "description": "Pulling back and letting go, anywhere on the screen: while the action press is held, the pointer (the actions pointer_x and pointer_y, in pixels; none: the actions of these names) is compared with where it was pressed. dir_x and dir_y (a length of 1, in the world: seen through a turned camera) point the other way from where it was pulled, as a slingshot throws; with forward, the same way, as one flicks. power is how far it was pulled, from 0 within dead pixels to 1 at full pixels or more, raised to curve (1: straight; 2: finer at low power). on is on while it is held past dead. Letting go past dead raises the action released (none: nothing) on the next tick, and pulls counts them; dir_x, dir_y and power keep their values until the next press, for whatever throws to read (a bind.Bind). Letting go within dead, or pressing the action cancel while pulling, raises nothing: a change of mind, a tap on a button. A transform2d.Disabled Pull does nothing and forgets a pull in progress. start_x and start_y (where it was pressed, in pixels) and held are its own state.",
+      "replicable": true,
+      "fields": [
+        { "name": "pointer_x", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "pointer_y", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "press", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "cancel", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "released", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "dead", "type": "f32", "default": 20 },
+        { "name": "full", "type": "f32", "default": 240 },
+        { "name": "curve", "type": "f32", "default": 1 },
+        { "name": "forward", "type": "bool", "default": false },
+        { "name": "on", "type": "bool", "default": false },
+        { "name": "dir_x", "type": "f32", "default": 1 },
+        { "name": "dir_y", "type": "f32", "default": 0 },
+        { "name": "power", "type": "f32", "default": 0 },
+        { "name": "pulls", "type": "u32", "default": 0 },
+        { "name": "held", "type": "bool", "default": false },
+        { "name": "start_x", "type": "f32", "default": 0 },
+        { "name": "start_y", "type": "f32", "default": 0 }
+      ]
     }
   ],
   "systems": [
@@ -34,6 +58,14 @@
       "stage": "FixedUpdate",
       "reads": ["camera2d.Camera", "tag.Tag", "transform2d.Disabled"],
       "writes": ["Aim", "transform2d.Position"],
+      "after": ["camera2d.follow"]
+    },
+    {
+      "name": "pull",
+      "description": "Follows the pointer of every Pull from its press to its release, and raises the action of the ones let go.",
+      "stage": "FixedUpdate",
+      "reads": ["camera2d.Camera", "transform2d.Position", "transform2d.Disabled"],
+      "writes": ["Pull"],
       "after": ["camera2d.follow"]
     }
   ]

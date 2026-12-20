@@ -1,0 +1,38 @@
+// The button Holes.
+{
+  "schema_version": 1,
+  "name": "the_title_opens_the_holes",
+  "scene": "title",
+  "ticks": 90,
+  "save": {
+    "progress": 2,
+    "stars_1": 2,
+    "par_1": 1,
+    "stars_2": 1
+  },
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 543.2
+    },
+    {
+      "tick": 21,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "scene is levels"
+  ]
+}

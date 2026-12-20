@@ -1,0 +1,105 @@
+// Too many strokes: the hole is won, not its par.
+{
+  "schema_version": 1,
+  "name": "over_the_par_is_not_gold",
+  "scene": "hole_01",
+  "ticks": 731,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 438.987
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 398.873
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 297,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 297,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 298,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 303,
+      "action": "pointer_x",
+      "value": 438.987
+    },
+    {
+      "tick": 303,
+      "action": "pointer_y",
+      "value": 398.873
+    },
+    {
+      "tick": 308,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 546,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 546,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 547,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 552,
+      "action": "pointer_x",
+      "value": 408.841
+    },
+    {
+      "tick": 552,
+      "action": "pointer_y",
+      "value": 383.388
+    },
+    {
+      "tick": 557,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "won.toggle.Toggle.on == true",
+    "comet.launch2d.Thrown.throws == 3",
+    "kept_progress.records.Record.best == 1",
+    "kept_par_1.records.Record.best == 0"
+  ]
+}

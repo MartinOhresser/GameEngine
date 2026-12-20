@@ -1,0 +1,54 @@
+// No return: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_24_within_the_par",
+  "scene": "hole_24",
+  "ticks": 289,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 669.24
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 470.645
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 284,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 284,
+      "check": "comet.launch2d.Thrown.throws == 1"
+    },
+    {
+      "at": 284,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}

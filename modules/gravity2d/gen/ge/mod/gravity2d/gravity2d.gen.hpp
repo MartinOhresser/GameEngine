@@ -11,7 +11,7 @@
 
 namespace ge::mod::gravity2d {
 
-/// Adds x and y (world units per second, per second) to the entity's Velocity every tick. terminal_speed, when it is not 0, is the fastest the entity may fall along each axis that gravity pulls on, in units per second: a falling body stops speeding up there (the speed in the other direction, a jump upwards, is not limited). With wells, the entity falls toward the nearest Well that reaches it instead (at that Well's strength, terminal_speed then limiting the speed toward it), and by x and y when none does. With orient, its transform2d.Rotation turns so that its own down points the way it falls (toward the Well, or along x and y), by at most turn degrees a second (0: at once), and back upright when nothing pulls it: a body that walks around a round world stands on it everywhere (see action_control.Controlled.local, jump.Jumper.local and collision2d.Body.local). pulled is on while a Well pulls it (for a rule: it lands on a round world, it leaves it).
+/// Adds x and y (world units per second, per second) to the entity's Velocity every tick. terminal_speed, when it is not 0, is the fastest the entity may fall along each axis that gravity pulls on, in units per second: a falling body stops speeding up there (the speed in the other direction, a jump upwards, is not limited). With wells, the entity falls toward the nearest Well that reaches it instead (at that Well's strength, terminal_speed then limiting the speed toward it), and by x and y when none does; with all as well, every Well that reaches it pulls it at once, their pulls added up (a path bent by several planets, an equilibrium between two magnets). With orient, its transform2d.Rotation turns so that its own down points the way it falls (toward the Well, or along x and y), by at most turn degrees a second (0: at once), and back upright when nothing pulls it: a body that walks around a round world stands on it everywhere (see action_control.Controlled.local, jump.Jumper.local and collision2d.Body.local). pulled is on while a Well pulls it (for a rule: it lands on a round world, it leaves it).
 struct Gravity {
     float x = 0.0F;
     float y = 900.0F;
@@ -20,6 +20,7 @@ struct Gravity {
     bool orient = false;
     float turn = 0.0F;
     bool pulled = false;
+    bool all = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(x);
@@ -29,24 +30,52 @@ struct Gravity {
         hasher.add(orient);
         hasher.add(turn);
         hasher.add(pulled);
+        hasher.add(all);
     }
 
     [[nodiscard]] friend bool operator==(const Gravity&, const Gravity&) = default;
 };
 
-/// Pulls the entities whose Gravity has wells toward its Position, by strength (world units per second, per second), when they are no further than reach from it (0: at any distance). Of several Wells, an entity falls toward the nearest one that reaches it (the oldest one on a tie). A transform2d.Disabled Well, or one whose strength is 0 or less, pulls nothing (bind its strength to what is left of a world, so that a world dug away stops pulling). With body (the radius of the world it is the middle of), inside it the pull lessens to nothing at the middle (strength times distance over body), as inside a world dug into: and a body there turns as much slower (Gravity.turn), so that it does not spin round near the middle.
+/// Pulls the entities whose Gravity has wells toward its Position, by strength (world units per second, per second), when they are no further than reach from it (0: at any distance). Of several Wells, an entity falls toward the nearest one that reaches it (the oldest one on a tie). A transform2d.Disabled Well, or one whose strength is 0 or less, pulls nothing (bind its strength to what is left of a world, so that a world dug away stops pulling). With body (the radius of the world it is the middle of), inside it the pull lessens to nothing at the middle (strength times distance over body), as inside a world dug into (and, with fade above 0, outside it the pull lessens with distance: strength times body over distance, to the power fade; 1 lessens slowly, 2 is the gravity of a planet; 0, the default, keeps it whole up to reach): and a body there turns as much slower (Gravity.turn), so that it does not spin round near the middle.
 struct Well {
     float strength = 900.0F;
     float reach = 0.0F;
     float body = 0.0F;
+    float fade = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(strength);
         hasher.add(reach);
         hasher.add(body);
+        hasher.add(fade);
     }
 
     [[nodiscard]] friend bool operator==(const Well&, const Well&) = default;
+};
+
+/// Goes round at a steady pace: each tick the entity's Position is put on a circle of radius around the entity that answers to around (a tag.Tag, which may move or go round itself; make it before what goes round it), or around (center_x, center_y) when around is none. It goes round once every period seconds, clockwise on the screen (a negative period: the other way; 0: it stays at its angle). angle is where it is on the circle, in degrees (0 to the right, 90 below), from 0 to 180 either way; the module moves it on. flat squashes the circle along one side: 1 is a circle, 0.5 an ellipse, 0 a line it goes back and forth along (slower at both ends, as a pendulum); tilt turns that whole path by that many degrees. A moon, a guard that circles, a wheel of platforms, a drifting rock. A transform2d.Disabled one stays where it is. Other modules read the same movement ahead of time (ge/mod/gravity2d/orbits.hpp).
+struct Orbit {
+    std::uint32_t around = 4294967295U;
+    float center_x = 0.0F;
+    float center_y = 0.0F;
+    float radius = 100.0F;
+    float period = 10.0F;
+    float angle = 0.0F;
+    float flat = 1.0F;
+    float tilt = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(around);
+        hasher.add(center_x);
+        hasher.add(center_y);
+        hasher.add(radius);
+        hasher.add(period);
+        hasher.add(angle);
+        hasher.add(flat);
+        hasher.add(tilt);
+    }
+
+    [[nodiscard]] friend bool operator==(const Orbit&, const Orbit&) = default;
 };
 
 /// Falls over once nothing holds it: as soon as it is free (no transform2d.Attach, or the Owner its Attach follows is gone), its transform2d.Rotation turns toward side (1: clockwise, its top to the right; -1: to the left; 0: away from the entity that answers to away_from, a tag.Tag, when it is set and found: a tree falls away from whoever cut it; else either, by chance), slowly at first and faster and faster as it leans, accel degrees a second each second at the start and more as it leans further (a felled tree, a statue knocked over, a domino); it turns around its Position (give its picture a pivot at its foot). At rest degrees it lands: it is thrown back up a little, bounce of its speed, falls again, and lies there once a bounce is too slow (lying). It needs a Rotation. The module keeps turning (degrees a second), falling and lying, and writes the side it chose.
@@ -73,6 +102,10 @@ struct Topple {
 
     [[nodiscard]] friend bool operator==(const Topple&, const Topple&) = default;
 };
+
+/// Moves everything that has an Orbit on along it, the oldest first, before anything falls.
+/// Runs in FixedUpdate.
+void orbit(::ge::ecs::World& world);
 
 /// Speeds up the Velocity of every Gravity entity by its gravity (or the pull of its Well) times the tick duration (and the transform2d speed_scale and WorldSpeed, and the entity's own transform2d.SpeedScale), then applies the terminal speed, and turns the Rotation of those that orient. Runs before transform2d.integrate, so a body that was thrown moves the very tick it is thrown.
 /// Runs in FixedUpdate.

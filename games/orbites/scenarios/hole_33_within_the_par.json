@@ -1,0 +1,114 @@
+// Rockfall: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_33_within_the_par",
+  "scene": "hole_33",
+  "ticks": 697,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 128,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 128,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 129,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 134,
+      "action": "pointer_x",
+      "value": 591.714
+    },
+    {
+      "tick": 134,
+      "action": "pointer_y",
+      "value": 514.767
+    },
+    {
+      "tick": 139,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 322,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 322,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 323,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 328,
+      "action": "pointer_x",
+      "value": 497.258
+    },
+    {
+      "tick": 328,
+      "action": "pointer_y",
+      "value": 512.698
+    },
+    {
+      "tick": 333,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 517,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 517,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 518,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 523,
+      "action": "pointer_x",
+      "value": 547.473
+    },
+    {
+      "tick": 523,
+      "action": "pointer_y",
+      "value": 522.762
+    },
+    {
+      "tick": 528,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 692,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 692,
+      "check": "comet.launch2d.Thrown.throws == 3"
+    },
+    {
+      "at": 692,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}

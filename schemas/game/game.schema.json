@@ -57,6 +57,7 @@
           "host",
           "inventory",
           "jump",
+          "launch2d",
           "lifetime",
           "light2d",
           "loadout",
@@ -286,6 +287,11 @@
           "additionalProperties": false
         },
         "jump": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "launch2d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

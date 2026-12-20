@@ -1,0 +1,114 @@
+// The thread: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_25_within_the_par",
+  "scene": "hole_25",
+  "ticks": 586,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 625.858
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 509.287
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 251,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 251,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 252,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 257,
+      "action": "pointer_x",
+      "value": 519.65
+    },
+    {
+      "tick": 257,
+      "action": "pointer_y",
+      "value": 540.35
+    },
+    {
+      "tick": 262,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 521,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 521,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 522,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 527,
+      "action": "pointer_x",
+      "value": 485.794
+    },
+    {
+      "tick": 527,
+      "action": "pointer_y",
+      "value": 574.206
+    },
+    {
+      "tick": 532,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 581,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 581,
+      "check": "comet.launch2d.Thrown.throws == 3"
+    },
+    {
+      "at": 581,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "rocks",
+  "image": "rocks.png",
+  "cell_width": 180,
+  "cell_height": 180,
+  "filter": "linear"
+}

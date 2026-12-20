@@ -1,0 +1,52 @@
+// The right button forgets the pull under way.
+{
+  "schema_version": 1,
+  "name": "a_throw_can_be_given_up",
+  "scene": "hole_01",
+  "ticks": 80,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 408.841
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 383.388
+    },
+    {
+      "tick": 57,
+      "action": "cancel",
+      "value": 1
+    },
+    {
+      "tick": 58,
+      "action": "cancel",
+      "value": 0
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "comet.launch2d.Thrown.throws == 0"
+  ]
+}

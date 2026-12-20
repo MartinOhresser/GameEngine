@@ -1,0 +1,57 @@
+// R starts the hole again, strokes forgotten.
+{
+  "schema_version": 1,
+  "name": "again_at_once",
+  "scene": "hole_01",
+  "ticks": 100,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 408.841
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 383.388
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 75,
+      "action": "restart",
+      "value": 1
+    },
+    {
+      "tick": 76,
+      "action": "restart",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 70,
+      "check": "comet.launch2d.Thrown.throws == 1"
+    },
+    "comet.launch2d.Thrown.throws == 0",
+    "comet.launch2d.Thrown.resting == true"
+  ]
+}
