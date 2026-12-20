@@ -1,0 +1,43 @@
+// The chasm: the throws found by solve.py reach the ring within the par.
+{
+  "schema_version": 1,
+  "name": "holed_03",
+  "scene": "hole_03",
+  "ticks": 560,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 360
+    },
+    {
+      "tick": 49,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 516.792
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 422.778
+    },
+    {
+      "tick": 59,
+      "action": "click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "comet.launch2d.Thrown.caught == true",
+    "comet.launch2d.Thrown.throws == 1"
+  ]
+}

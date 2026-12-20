@@ -1,0 +1,52 @@
+// A tap, or a pull too short, throws nothing.
+{
+  "schema_version": 1,
+  "name": "a_tap_is_no_stroke",
+  "scene": "hole_01",
+  "ticks": 80,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 21,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 41,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 45,
+      "action": "pointer_x",
+      "value": 650
+    },
+    {
+      "tick": 50,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "comet.launch2d.Thrown.throws == 0"
+  ]
+}

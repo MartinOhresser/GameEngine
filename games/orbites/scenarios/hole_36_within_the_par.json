@@ -1,0 +1,83 @@
+// The long carom: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_36_within_the_par",
+  "scene": "hole_36",
+  "ticks": 689,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 593.153
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 477.851
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 348,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 348,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 349,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 354,
+      "action": "pointer_x",
+      "value": 756.333
+    },
+    {
+      "tick": 354,
+      "action": "pointer_y",
+      "value": 457.799
+    },
+    {
+      "tick": 359,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 684,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 684,
+      "check": "comet.launch2d.Thrown.throws == 2"
+    },
+    {
+      "at": 684,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}

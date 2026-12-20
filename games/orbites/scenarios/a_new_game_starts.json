@@ -1,0 +1,32 @@
+// Nothing saved: Enter starts the first hole.
+{
+  "schema_version": 1,
+  "name": "a_new_game_starts",
+  "scene": "title",
+  "ticks": 100,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 21,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 30,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 31,
+      "action": "accept",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "scene is hole_01"
+  ]
+}

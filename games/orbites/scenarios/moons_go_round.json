@@ -1,0 +1,11 @@
+// A moon is not where it was.
+{
+  "schema_version": 1,
+  "name": "moons_go_round",
+  "scene": "hole_10",
+  "ticks": 60,
+  "inputs": [],
+  "expect": [
+    "moon_1.transform2d.Position.y < -21"
+  ]
+}

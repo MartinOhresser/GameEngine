@@ -1,0 +1,83 @@
+// The updraft: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_38_within_the_par",
+  "scene": "hole_38",
+  "ticks": 311,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 517.68
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 420.0
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 257,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 257,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 258,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 263,
+      "action": "pointer_x",
+      "value": 529.918
+    },
+    {
+      "tick": 263,
+      "action": "pointer_y",
+      "value": 250.488
+    },
+    {
+      "tick": 268,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 306,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 306,
+      "check": "comet.launch2d.Thrown.throws == 2"
+    },
+    {
+      "at": 306,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}

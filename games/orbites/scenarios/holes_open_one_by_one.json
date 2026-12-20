@@ -1,0 +1,22 @@
+// Two holes won: the third is open, not the fourth. Gold for the par, stars gathered.
+{
+  "schema_version": 1,
+  "name": "holes_open_one_by_one",
+  "scene": "levels",
+  "ticks": 30,
+  "save": {
+    "progress": 2,
+    "stars_1": 2,
+    "par_1": 1,
+    "stars_2": 1
+  },
+  "inputs": [],
+  "expect": [
+    "level_3.ui.Button.enabled == true",
+    "level_4.ui.Button.enabled == false",
+    "level_1_star_1.sprite2d.Sprite.frame == 1",
+    "level_1_star_2.sprite2d.Sprite.frame == 0",
+    "level_1_number.text2d.Text.blue == 70",
+    "level_2_number.text2d.Text.blue > 200"
+  ]
+}

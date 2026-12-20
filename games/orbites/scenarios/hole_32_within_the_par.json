@@ -1,0 +1,53 @@
+// The needle's eye: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_32_within_the_par",
+  "scene": "hole_32",
+  "ticks": 229,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 538.846
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 452.867
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 224,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 224,
+      "check": "comet.launch2d.Thrown.throws == 1"
+    },
+    {
+      "at": 224,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}

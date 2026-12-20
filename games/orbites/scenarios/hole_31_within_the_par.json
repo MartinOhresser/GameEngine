@@ -1,0 +1,53 @@
+// Drift: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_31_within_the_par",
+  "scene": "hole_31",
+  "ticks": 267,
+  "inputs": [
+    {
+      "tick": 128,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 128,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 129,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 134,
+      "action": "pointer_x",
+      "value": 791.649
+    },
+    {
+      "tick": 134,
+      "action": "pointer_y",
+      "value": 497.269
+    },
+    {
+      "tick": 139,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 262,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 262,
+      "check": "comet.launch2d.Thrown.throws == 1"
+    },
+    {
+      "at": 262,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}

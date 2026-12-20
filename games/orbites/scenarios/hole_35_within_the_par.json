@@ -1,0 +1,83 @@
+// The sieve: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_35_within_the_par",
+  "scene": "hole_35",
+  "ticks": 542,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 689.81
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 364.68
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 374,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 374,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 375,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 380,
+      "action": "pointer_x",
+      "value": 795.485
+    },
+    {
+      "tick": 380,
+      "action": "pointer_y",
+      "value": 350.773
+    },
+    {
+      "tick": 385,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 537,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 537,
+      "check": "comet.launch2d.Thrown.throws == 2"
+    },
+    {
+      "at": 537,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}

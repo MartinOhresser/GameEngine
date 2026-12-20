@@ -1,0 +1,70 @@
+// Nothing moves during a pause, and the flight goes on after.
+{
+  "schema_version": 1,
+  "name": "a_pause_stops_the_flight",
+  "scene": "hole_01",
+  "ticks": 190,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 408.841
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 383.388
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 70,
+      "action": "pause",
+      "value": 1
+    },
+    {
+      "tick": 71,
+      "action": "pause",
+      "value": 0
+    },
+    {
+      "tick": 145,
+      "action": "pause",
+      "value": 1
+    },
+    {
+      "tick": 146,
+      "action": "pause",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 80,
+      "check": "pause.toggle.Toggle.on == true"
+    },
+    {
+      "at": 140,
+      "check": "comet.launch2d.Thrown.flown < 0.3"
+    },
+    "comet.launch2d.Thrown.flown > 0.3"
+  ]
+}

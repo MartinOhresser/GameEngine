@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "sky_2",
+  "image": "sky_2.png",
+  "cell_width": 900,
+  "cell_height": 450,
+  "filter": "linear"
+}

@@ -1,0 +1,92 @@
+// The option of the aiming path, changed in a pause, is followed at once.
+{
+  "schema_version": 1,
+  "name": "aiming_help_can_be_cut",
+  "scene": "hole_01",
+  "ticks": 90,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "pause",
+      "value": 1
+    },
+    {
+      "tick": 21,
+      "action": "pause",
+      "value": 0
+    },
+    {
+      "tick": 30,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 30,
+      "action": "pointer_y",
+      "value": 390.0
+    },
+    {
+      "tick": 31,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 32,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 45,
+      "action": "pointer_x",
+      "value": 995.0
+    },
+    {
+      "tick": 45,
+      "action": "pointer_y",
+      "value": 479.5
+    },
+    {
+      "tick": 46,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 47,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 60,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 60,
+      "action": "pointer_y",
+      "value": 571.5
+    },
+    {
+      "tick": 61,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 62,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 75,
+      "action": "pause",
+      "value": 1
+    },
+    {
+      "tick": 76,
+      "action": "pause",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "comet.launch2d.Forecast.ticks == 96"
+  ]
+}

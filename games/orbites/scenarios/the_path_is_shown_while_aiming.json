@@ -1,0 +1,54 @@
+// The path is there only while the hand pulls.
+{
+  "schema_version": 1,
+  "name": "the_path_is_shown_while_aiming",
+  "scene": "hole_01",
+  "ticks": 65,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 408.841
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 383.388
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 40,
+      "check": "comet.launch2d.Forecast.ahead == 0"
+    },
+    {
+      "at": 57,
+      "check": "comet.launch2d.Forecast.ahead > 10"
+    },
+    {
+      "at": 57,
+      "check": "halo.sprite2d.Sprite.alpha > 100"
+    },
+    "comet.launch2d.Forecast.ahead == 0"
+  ]
+}

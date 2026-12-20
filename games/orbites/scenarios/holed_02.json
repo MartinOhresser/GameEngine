@@ -1,0 +1,43 @@
+// The round: the throws found by solve.py reach the ring within the par.
+{
+  "schema_version": 1,
+  "name": "holed_02",
+  "scene": "hole_02",
+  "ticks": 560,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 360
+    },
+    {
+      "tick": 49,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 431.469
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 466.252
+    },
+    {
+      "tick": 59,
+      "action": "click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "comet.launch2d.Thrown.caught == true",
+    "comet.launch2d.Thrown.throws == 1"
+  ]
+}

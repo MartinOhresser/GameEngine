@@ -1,0 +1,53 @@
+// Trade winds: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_41_within_the_par",
+  "scene": "hole_41",
+  "ticks": 270,
+  "inputs": [
+    {
+      "tick": 128,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 128,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 129,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 134,
+      "action": "pointer_x",
+      "value": 466.205
+    },
+    {
+      "tick": 134,
+      "action": "pointer_y",
+      "value": 486.714
+    },
+    {
+      "tick": 139,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 265,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 265,
+      "check": "comet.launch2d.Thrown.throws == 1"
+    },
+    {
+      "at": 265,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}
