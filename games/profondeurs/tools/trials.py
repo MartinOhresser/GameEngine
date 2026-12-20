@@ -198,10 +198,10 @@ trial("gate_stays_shut", "test_gate", 300, [(10, 168, "move_x", 1)],
 trial("gate_opens_and_ends", "test_gate", 3600, [(10, 168, "move_x", 1), press(3450, "accept")],
       check(600, "scene is ending"), check(3400, "finished.rules.Number.value == 1"),
       check(3400, "over.toggle.Toggle.on == true"), "scene is base", save=SEALS)
-# The whole way, in the real mine: expedition 2 is one that a straight shaft gets through.
+# The whole way, in the real mine: expedition 13 is one that a straight shaft gets through.
 trial("digs_to_the_gate", "mine", 3600, [(10, 66, "move_x", 1), *down(70, 2500), (2560, 2612, "move_x", -1)],
       check(2500, "depth.rules.Number.value > 1150"), "scene is ending",
-      save={**BEST, **SEALS, "expeditions": 2}, long=True)
+      save={**BEST, **SEALS, "expeditions": 13}, long=True)
 
 
 def write_all():

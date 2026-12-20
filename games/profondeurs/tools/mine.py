@@ -268,13 +268,15 @@ def the_world(scene):
     scene.add("pad", shape(PAD_X, SURFACE_Y + 15, width=300, height=30, hard=True))
     for number, layer in enumerate(LAYERS):
         strip = f"strip_{layer['name']}"
+        # (Deep enough under the camp for no water to come out there.)
+        top = number * LAYER_HEIGHT + (layer["cell"] * 0.5 if number else SURFACE_Y + 70)
         scene.add(strip, {
             "tag.Tag": {"tag": strip}, "transform2d.Position": at(MIDDLE, SURFACE_Y),
             "scatter2d.Scatter": {
                 "target": "rig", "cell": layer["cell"], "reach": WIDTH + 400, "forget": FOREVER,
                 "chance": layer["chance"], "clear": 170,
-                "rows": round(LAYER_HEIGHT / layer["cell"]),
-                "top": number * LAYER_HEIGHT + layer["cell"] * 0.5}})
+                "rows": int(((number + 1) * LAYER_HEIGHT - top) / layer["cell"]),
+                "top": top}})
         seeded(scene, "scatter2d.Scatter.seed", strip, 100 + number)
         for name, weight in layer["finds"].items():
             prefab = f"ore_{name}" if name in ORES else name
