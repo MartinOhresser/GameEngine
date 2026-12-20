@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "hole_36_within_the_par",
   "scene": "hole_36",
-  "ticks": 689,
+  "ticks": 811,
   "inputs": [
     {
       "tick": 48,
@@ -23,12 +23,12 @@
     {
       "tick": 54,
       "action": "pointer_x",
-      "value": 593.153
+      "value": 581.52
     },
     {
       "tick": 54,
       "action": "pointer_y",
-      "value": 477.851
+      "value": 420.0
     },
     {
       "tick": 59,
@@ -36,47 +36,77 @@
       "value": 0
     },
     {
-      "tick": 348,
+      "tick": 313,
       "action": "pointer_x",
       "value": 640
     },
     {
-      "tick": 348,
+      "tick": 313,
       "action": "pointer_y",
       "value": 420
     },
     {
-      "tick": 349,
+      "tick": 314,
       "action": "menu_click",
       "value": 1
     },
     {
-      "tick": 354,
+      "tick": 319,
       "action": "pointer_x",
-      "value": 756.333
+      "value": 499.095
     },
     {
-      "tick": 354,
+      "tick": 319,
       "action": "pointer_y",
-      "value": 457.799
+      "value": 482.735
     },
     {
-      "tick": 359,
+      "tick": 324,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 568,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 568,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 569,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 574,
+      "action": "pointer_x",
+      "value": 577.265
+    },
+    {
+      "tick": 574,
+      "action": "pointer_y",
+      "value": 560.905
+    },
+    {
+      "tick": 579,
       "action": "menu_click",
       "value": 0
     }
   ],
   "expect": [
     {
-      "at": 684,
+      "at": 806,
       "check": "comet.launch2d.Thrown.caught == true"
     },
     {
-      "at": 684,
-      "check": "comet.launch2d.Thrown.throws == 2"
+      "at": 806,
+      "check": "comet.launch2d.Thrown.throws == 3"
     },
     {
-      "at": 684,
+      "at": 806,
       "check": "in_par.rules.Number.value == 1"
     }
   ]

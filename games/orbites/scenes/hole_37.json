@@ -83,13 +83,13 @@
       "name": "veil_1",
       "components": {
         "transform2d.Position": {
-          "x": -207,
-          "y": -134
+          "x": 18,
+          "y": 35
         },
         "sprite2d.Sprite": {
           "atlas": "breeze",
           "frame": 0,
-          "width": 220,
+          "width": 300,
           "height": 240,
           "layer": -20,
           "alpha": 120,
@@ -107,27 +107,27 @@
       "name": "wind_1",
       "components": {
         "transform2d.Position": {
-          "x": -207,
-          "y": -134
+          "x": 18,
+          "y": 35
         },
         "area2d.Area": {
-          "width": 220,
+          "width": 300,
           "height": 240,
           "layers": [
             "comet"
           ],
-          "push_x": 266,
-          "push_y": 266
+          "push_x": 0,
+          "push_y": 260
         },
         "particles2d.Emitter": {
-          "rate": 26,
+          "rate": 36,
           "lifetime": 1.1,
           "lifetime_spread": 0.3,
-          "speed": 207,
+          "speed": 143,
           "speed_spread": 40,
-          "angle": 45.0,
+          "angle": 90.0,
           "spread": 6,
-          "area_width": 198,
+          "area_width": 270,
           "area_height": 216,
           "size": 5,
           "end_size": 2,
@@ -143,8 +143,8 @@
       "name": "wind_1_mark_1",
       "components": {
         "transform2d.Position": {
-          "x": -254.1,
-          "y": -181.1
+          "x": 18.0,
+          "y": -31.7
         },
         "sprite2d.Sprite": {
           "atlas": "chevron",
@@ -159,7 +159,7 @@
           "blue": 190
         },
         "transform2d.Rotation": {
-          "angle": 45.0
+          "angle": 90.0
         },
         "tween2d.Track": {
           "field": "sprite2d.Sprite.alpha",
@@ -182,8 +182,8 @@
       "name": "wind_1_mark_2",
       "components": {
         "transform2d.Position": {
-          "x": -207.0,
-          "y": -134.0
+          "x": 18.0,
+          "y": 35.0
         },
         "sprite2d.Sprite": {
           "atlas": "chevron",
@@ -198,7 +198,7 @@
           "blue": 190
         },
         "transform2d.Rotation": {
-          "angle": 45.0
+          "angle": 90.0
         },
         "tween2d.Track": {
           "field": "sprite2d.Sprite.alpha",
@@ -221,8 +221,8 @@
       "name": "wind_1_mark_3",
       "components": {
         "transform2d.Position": {
-          "x": -159.9,
-          "y": -86.9
+          "x": 18.0,
+          "y": 101.7
         },
         "sprite2d.Sprite": {
           "atlas": "chevron",
@@ -237,184 +237,7 @@
           "blue": 190
         },
         "transform2d.Rotation": {
-          "angle": 45.0
-        },
-        "tween2d.Track": {
-          "field": "sprite2d.Sprite.alpha",
-          "keys": 5,
-          "t0": 0,
-          "v0": 40,
-          "t1": 36,
-          "v1": 40,
-          "t2": 48,
-          "v2": 190,
-          "t3": 76,
-          "v3": 40,
-          "t4": 100,
-          "v4": 40,
-          "loop": true
-        }
-      }
-    },
-    {
-      "name": "veil_2",
-      "components": {
-        "transform2d.Position": {
-          "x": 141,
-          "y": 209
-        },
-        "sprite2d.Sprite": {
-          "atlas": "breeze",
-          "frame": 0,
-          "width": 220,
-          "height": 340,
-          "layer": -20,
-          "alpha": 120,
-          "additive": true,
-          "red": 90,
-          "green": 240,
-          "blue": 190
-        },
-        "transform2d.Rotation": {
-          "angle": 0
-        }
-      }
-    },
-    {
-      "name": "wind_2",
-      "components": {
-        "transform2d.Position": {
-          "x": 141,
-          "y": 209
-        },
-        "area2d.Area": {
-          "width": 220,
-          "height": 340,
-          "layers": [
-            "comet"
-          ],
-          "push_x": 266,
-          "push_y": 266
-        },
-        "particles2d.Emitter": {
-          "rate": 37,
-          "lifetime": 1.1,
-          "lifetime_spread": 0.3,
-          "speed": 207,
-          "speed_spread": 40,
-          "angle": 45.0,
-          "spread": 6,
-          "area_width": 198,
-          "area_height": 306,
-          "size": 5,
-          "end_size": 2,
-          "red": 90,
-          "green": 240,
-          "blue": 190,
-          "alpha": 190,
-          "layer": -19
-        }
-      }
-    },
-    {
-      "name": "wind_2_mark_1",
-      "components": {
-        "transform2d.Position": {
-          "x": 74.2,
-          "y": 142.2
-        },
-        "sprite2d.Sprite": {
-          "atlas": "chevron",
-          "frame": 0,
-          "width": 70,
-          "height": 70,
-          "layer": -18,
-          "alpha": 40,
-          "additive": true,
-          "red": 90,
-          "green": 240,
-          "blue": 190
-        },
-        "transform2d.Rotation": {
-          "angle": 45.0
-        },
-        "tween2d.Track": {
-          "field": "sprite2d.Sprite.alpha",
-          "keys": 5,
-          "t0": 0,
-          "v0": 40,
-          "t1": 8,
-          "v1": 40,
-          "t2": 20,
-          "v2": 190,
-          "t3": 48,
-          "v3": 40,
-          "t4": 100,
-          "v4": 40,
-          "loop": true
-        }
-      }
-    },
-    {
-      "name": "wind_2_mark_2",
-      "components": {
-        "transform2d.Position": {
-          "x": 141.0,
-          "y": 209.0
-        },
-        "sprite2d.Sprite": {
-          "atlas": "chevron",
-          "frame": 0,
-          "width": 70,
-          "height": 70,
-          "layer": -18,
-          "alpha": 40,
-          "additive": true,
-          "red": 90,
-          "green": 240,
-          "blue": 190
-        },
-        "transform2d.Rotation": {
-          "angle": 45.0
-        },
-        "tween2d.Track": {
-          "field": "sprite2d.Sprite.alpha",
-          "keys": 5,
-          "t0": 0,
-          "v0": 40,
-          "t1": 22,
-          "v1": 40,
-          "t2": 34,
-          "v2": 190,
-          "t3": 62,
-          "v3": 40,
-          "t4": 100,
-          "v4": 40,
-          "loop": true
-        }
-      }
-    },
-    {
-      "name": "wind_2_mark_3",
-      "components": {
-        "transform2d.Position": {
-          "x": 207.8,
-          "y": 275.8
-        },
-        "sprite2d.Sprite": {
-          "atlas": "chevron",
-          "frame": 0,
-          "width": 70,
-          "height": 70,
-          "layer": -18,
-          "alpha": 40,
-          "additive": true,
-          "red": 90,
-          "green": 240,
-          "blue": 190
-        },
-        "transform2d.Rotation": {
-          "angle": 45.0
+          "angle": 90.0
         },
         "tween2d.Track": {
           "field": "sprite2d.Sprite.alpha",
@@ -437,8 +260,8 @@
       "name": "home",
       "components": {
         "transform2d.Position": {
-          "x": -565,
-          "y": -43
+          "x": -90,
+          "y": 236
         },
         "collision2d.Shape": {
           "on": true,
@@ -466,86 +289,86 @@
       "name": "planet_1",
       "components": {
         "transform2d.Position": {
-          "x": -208,
-          "y": 15
+          "x": 443,
+          "y": -63
         },
         "collision2d.Shape": {
           "on": true,
-          "radius": 120,
+          "radius": 100,
           "layer": [
             "world"
           ]
         },
         "gravity2d.Well": {
-          "strength": 1020.0,
-          "body": 120,
+          "strength": 850.0,
+          "body": 100,
           "fade": 2,
           "reach": 0
         },
         "sprite2d.Sprite": {
           "atlas": "worlds",
           "frame": 13,
-          "width": 360.0,
-          "height": 360.0,
+          "width": 300.0,
+          "height": 300.0,
           "layer": 0
         }
       }
     },
     {
-      "name": "planet_2",
+      "name": "void_1",
       "components": {
         "transform2d.Position": {
-          "x": 282,
-          "y": -180
+          "x": -527,
+          "y": 293
         },
         "collision2d.Shape": {
           "on": true,
-          "radius": 120,
+          "radius": 28,
           "layer": [
-            "world"
+            "void"
           ]
         },
         "gravity2d.Well": {
-          "strength": 1020.0,
-          "body": 120,
+          "strength": 672.0,
+          "body": 28,
           "fade": 2,
           "reach": 0
         },
         "sprite2d.Sprite": {
-          "atlas": "worlds",
-          "frame": 14,
-          "width": 360.0,
-          "height": 360.0,
-          "layer": 0
-        }
-      }
-    },
-    {
-      "name": "planet_3",
-      "components": {
-        "transform2d.Position": {
-          "x": 540,
-          "y": -60
+          "atlas": "void",
+          "frame": 0,
+          "width": 280.0,
+          "height": 280.0,
+          "layer": 2
         },
-        "collision2d.Shape": {
-          "on": true,
-          "radius": 70,
-          "layer": [
-            "world"
-          ]
+        "transform2d.Rotation": {},
+        "tween2d.Track": {
+          "field": "transform2d.Rotation.angle",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 0,
+          "t1": 900,
+          "v1": 360,
+          "loop": true
         },
-        "gravity2d.Well": {
-          "strength": 595.0,
-          "body": 70,
-          "fade": 2,
-          "reach": 0
-        },
-        "sprite2d.Sprite": {
-          "atlas": "worlds",
-          "frame": 12,
-          "width": 210.0,
-          "height": 210.0,
-          "layer": 0
+        "particles2d.Emitter": {
+          "rate": 22,
+          "lifetime": 1.5,
+          "lifetime_spread": 0.4,
+          "speed": 0,
+          "speed_spread": 0,
+          "area_width": 224,
+          "area_height": 224,
+          "pull": 130,
+          "swirl": 190,
+          "size": 5,
+          "end_size": 1.5,
+          "red": 255,
+          "green": 150,
+          "blue": 90,
+          "alpha": 200,
+          "layer": 3
         }
       }
     },
@@ -553,8 +376,8 @@
       "name": "ring",
       "components": {
         "transform2d.Position": {
-          "x": 219,
-          "y": 295
+          "x": 635,
+          "y": -115
         },
         "tag.Tag": {
           "tag": "ring"
@@ -616,8 +439,8 @@
       "prefab": "star",
       "components": {
         "transform2d.Position": {
-          "x": -190,
-          "y": 182
+          "x": 158,
+          "y": 201
         }
       }
     },
@@ -626,8 +449,8 @@
       "prefab": "star",
       "components": {
         "transform2d.Position": {
-          "x": -44,
-          "y": 222
+          "x": 404,
+          "y": 138
         }
       }
     },
@@ -636,8 +459,8 @@
       "prefab": "star",
       "components": {
         "transform2d.Position": {
-          "x": -351,
-          "y": -77
+          "x": -72,
+          "y": -22
         }
       }
     },
@@ -645,8 +468,8 @@
       "name": "comet",
       "components": {
         "transform2d.Position": {
-          "x": -535.589,
-          "y": 2.288
+          "x": -37.18,
+          "y": 224.773
         },
         "tag.Tag": {
           "tag": "comet"
@@ -763,8 +586,8 @@
       "name": "halo",
       "components": {
         "transform2d.Position": {
-          "x": -535.589,
-          "y": 2.288
+          "x": -37.18,
+          "y": 224.773
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -902,8 +725,8 @@
       "name": "sparks_throw",
       "components": {
         "transform2d.Position": {
-          "x": -535.589,
-          "y": 2.288
+          "x": -37.18,
+          "y": 224.773
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -921,8 +744,8 @@
       "name": "sparks_land",
       "components": {
         "transform2d.Position": {
-          "x": -535.589,
-          "y": 2.288
+          "x": -37.18,
+          "y": 224.773
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -940,8 +763,8 @@
       "name": "sparks_bounce",
       "components": {
         "transform2d.Position": {
-          "x": -535.589,
-          "y": 2.288
+          "x": -37.18,
+          "y": 224.773
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -959,8 +782,8 @@
       "name": "sparks_lost",
       "components": {
         "transform2d.Position": {
-          "x": -535.589,
-          "y": 2.288
+          "x": -37.18,
+          "y": 224.773
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -978,8 +801,8 @@
       "name": "sparks_star",
       "components": {
         "transform2d.Position": {
-          "x": -535.589,
-          "y": 2.288
+          "x": -37.18,
+          "y": 224.773
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -997,8 +820,8 @@
       "name": "sparks_win",
       "components": {
         "transform2d.Position": {
-          "x": -535.589,
-          "y": 2.288
+          "x": -37.18,
+          "y": 224.773
         },
         "follow2d.Follow": {
           "target": "comet",

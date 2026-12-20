@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "hole_09_within_the_par",
   "scene": "hole_09",
-  "ticks": 606,
+  "ticks": 474,
   "inputs": [
     {
       "tick": 48,
@@ -23,12 +23,12 @@
     {
       "tick": 54,
       "action": "pointer_x",
-      "value": 557.415
+      "value": 534.068
     },
     {
       "tick": 54,
       "action": "pointer_y",
-      "value": 456.769
+      "value": 481.16
     },
     {
       "tick": 59,
@@ -36,77 +36,47 @@
       "value": 0
     },
     {
-      "tick": 286,
+      "tick": 225,
       "action": "pointer_x",
       "value": 640
     },
     {
-      "tick": 286,
+      "tick": 225,
       "action": "pointer_y",
       "value": 420
     },
     {
-      "tick": 287,
+      "tick": 226,
       "action": "menu_click",
       "value": 1
     },
     {
-      "tick": 292,
+      "tick": 231,
       "action": "pointer_x",
-      "value": 790.869
+      "value": 577.265
     },
     {
-      "tick": 292,
+      "tick": 231,
       "action": "pointer_y",
-      "value": 452.068
+      "value": 560.905
     },
     {
-      "tick": 297,
-      "action": "menu_click",
-      "value": 0
-    },
-    {
-      "tick": 484,
-      "action": "pointer_x",
-      "value": 640
-    },
-    {
-      "tick": 484,
-      "action": "pointer_y",
-      "value": 420
-    },
-    {
-      "tick": 485,
-      "action": "menu_click",
-      "value": 1
-    },
-    {
-      "tick": 490,
-      "action": "pointer_x",
-      "value": 395.463
-    },
-    {
-      "tick": 490,
-      "action": "pointer_y",
-      "value": 368.022
-    },
-    {
-      "tick": 495,
+      "tick": 236,
       "action": "menu_click",
       "value": 0
     }
   ],
   "expect": [
     {
-      "at": 601,
+      "at": 469,
       "check": "comet.launch2d.Thrown.caught == true"
     },
     {
-      "at": 601,
-      "check": "comet.launch2d.Thrown.throws == 3"
+      "at": 469,
+      "check": "comet.launch2d.Thrown.throws == 2"
     },
     {
-      "at": 601,
+      "at": 469,
       "check": "in_par.rules.Number.value == 1"
     }
   ]

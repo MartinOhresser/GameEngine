@@ -1783,7 +1783,7 @@
         },
         "sprite2d.Sprite": {
           "atlas": "kit_panel_confirm",
-          "width": 518,
+          "width": 649.5999999999999,
           "height": 314,
           "screen": true,
           "unlit": true,
@@ -1811,7 +1811,7 @@
         "text2d.Text": {
           "string": "kit.erase",
           "font": "title",
-          "size": 40,
+          "size": 37,
           "pivot_x": 0.5,
           "pivot_y": 0.5,
           "screen": true,

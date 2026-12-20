@@ -83,27 +83,27 @@
       "name": "home",
       "components": {
         "transform2d.Position": {
-          "x": -1,
-          "y": -236
+          "x": 108,
+          "y": -223
         },
         "collision2d.Shape": {
           "on": true,
-          "radius": 46,
+          "radius": 52,
           "layer": [
             "world"
           ]
         },
         "gravity2d.Well": {
-          "strength": 391.0,
-          "body": 46,
+          "strength": 442.0,
+          "body": 52,
           "fade": 2,
           "reach": 0
         },
         "sprite2d.Sprite": {
           "atlas": "homes",
           "frame": 3,
-          "width": 138.0,
-          "height": 138.0,
+          "width": 156.0,
+          "height": 156.0,
           "layer": 0
         }
       }
@@ -112,27 +112,56 @@
       "name": "planet_1",
       "components": {
         "transform2d.Position": {
-          "x": -371,
-          "y": 2
+          "x": 121,
+          "y": 59
         },
         "collision2d.Shape": {
           "on": true,
-          "radius": 100,
+          "radius": 70,
           "layer": [
             "world"
           ]
         },
         "gravity2d.Well": {
-          "strength": 850.0,
-          "body": 100,
+          "strength": 595.0,
+          "body": 70,
           "fade": 2,
           "reach": 0
         },
         "sprite2d.Sprite": {
           "atlas": "worlds",
           "frame": 9,
-          "width": 300.0,
-          "height": 300.0,
+          "width": 210.0,
+          "height": 210.0,
+          "layer": 0
+        }
+      }
+    },
+    {
+      "name": "planet_2",
+      "components": {
+        "transform2d.Position": {
+          "x": -405,
+          "y": -123
+        },
+        "collision2d.Shape": {
+          "on": true,
+          "radius": 120,
+          "layer": [
+            "world"
+          ]
+        },
+        "gravity2d.Well": {
+          "strength": 1020.0,
+          "body": 120,
+          "fade": 2,
+          "reach": 0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "worlds",
+          "frame": 10,
+          "width": 360.0,
+          "height": 360.0,
           "layer": 0
         }
       }
@@ -141,8 +170,142 @@
       "name": "rock_1",
       "components": {
         "transform2d.Position": {
-          "x": 473,
-          "y": -96
+          "x": 406,
+          "y": 173
+        },
+        "collision2d.Shape": {
+          "on": true,
+          "radius": 32,
+          "layer": [
+            "rock"
+          ]
+        },
+        "sprite2d.Sprite": {
+          "atlas": "rocks",
+          "frame": 3,
+          "width": 80.0,
+          "height": 80.0,
+          "layer": 1
+        },
+        "transform2d.Rotation": {
+          "angle": 0
+        }
+      }
+    },
+    {
+      "name": "rock_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 8,
+          "y": 268
+        },
+        "collision2d.Shape": {
+          "on": true,
+          "radius": 20,
+          "layer": [
+            "rock"
+          ]
+        },
+        "sprite2d.Sprite": {
+          "atlas": "rocks",
+          "frame": 0,
+          "width": 50.0,
+          "height": 50.0,
+          "layer": 1
+        },
+        "transform2d.Rotation": {
+          "angle": 0
+        }
+      }
+    },
+    {
+      "name": "rock_3",
+      "components": {
+        "transform2d.Position": {
+          "x": -203,
+          "y": 185
+        },
+        "collision2d.Shape": {
+          "on": true,
+          "radius": 40,
+          "layer": [
+            "rock"
+          ]
+        },
+        "sprite2d.Sprite": {
+          "atlas": "rocks",
+          "frame": 1,
+          "width": 100.0,
+          "height": 100.0,
+          "layer": 1
+        },
+        "transform2d.Rotation": {
+          "angle": 0
+        }
+      }
+    },
+    {
+      "name": "drift_4",
+      "components": {
+        "transform2d.Position": {
+          "x": 520,
+          "y": -12
+        },
+        "sprite2d.Sprite": {
+          "atlas": "dot",
+          "frame": 0,
+          "width": 244,
+          "height": 2.5,
+          "layer": -5,
+          "alpha": 60,
+          "additive": true
+        },
+        "transform2d.Rotation": {
+          "angle": 90
+        }
+      }
+    },
+    {
+      "name": "rock_4",
+      "components": {
+        "transform2d.Position": {
+          "x": 520.0,
+          "y": 72.853
+        },
+        "gravity2d.Orbit": {
+          "center_x": 520,
+          "center_y": -12,
+          "radius": 120,
+          "period": 5,
+          "angle": 45,
+          "flat": 0.0,
+          "tilt": 90
+        },
+        "collision2d.Shape": {
+          "on": true,
+          "radius": 26,
+          "layer": [
+            "rock"
+          ]
+        },
+        "sprite2d.Sprite": {
+          "atlas": "rocks",
+          "frame": 2,
+          "width": 65.0,
+          "height": 65.0,
+          "layer": 1
+        },
+        "transform2d.Rotation": {
+          "angle": 0
+        }
+      }
+    },
+    {
+      "name": "rock_5",
+      "components": {
+        "transform2d.Position": {
+          "x": 599,
+          "y": -282
         },
         "collision2d.Shape": {
           "on": true,
@@ -164,149 +327,15 @@
       }
     },
     {
-      "name": "rock_2",
-      "components": {
-        "transform2d.Position": {
-          "x": 353,
-          "y": -210
-        },
-        "collision2d.Shape": {
-          "on": true,
-          "radius": 26,
-          "layer": [
-            "rock"
-          ]
-        },
-        "sprite2d.Sprite": {
-          "atlas": "rocks",
-          "frame": 0,
-          "width": 65.0,
-          "height": 65.0,
-          "layer": 1
-        },
-        "transform2d.Rotation": {
-          "angle": 0
-        }
-      }
-    },
-    {
-      "name": "rock_3",
-      "components": {
-        "transform2d.Position": {
-          "x": -484,
-          "y": -220
-        },
-        "collision2d.Shape": {
-          "on": true,
-          "radius": 26,
-          "layer": [
-            "rock"
-          ]
-        },
-        "sprite2d.Sprite": {
-          "atlas": "rocks",
-          "frame": 1,
-          "width": 65.0,
-          "height": 65.0,
-          "layer": 1
-        },
-        "transform2d.Rotation": {
-          "angle": 0
-        }
-      }
-    },
-    {
-      "name": "drift_4",
-      "components": {
-        "transform2d.Position": {
-          "x": 97,
-          "y": -31
-        },
-        "sprite2d.Sprite": {
-          "atlas": "dot",
-          "frame": 0,
-          "width": 184,
-          "height": 2.5,
-          "layer": -5,
-          "alpha": 60,
-          "additive": true
-        },
-        "transform2d.Rotation": {
-          "angle": 0
-        }
-      }
-    },
-    {
-      "name": "rock_4",
-      "components": {
-        "transform2d.Position": {
-          "x": 160.64,
-          "y": -31.0
-        },
-        "gravity2d.Orbit": {
-          "center_x": 97,
-          "center_y": -31,
-          "radius": 90,
-          "period": 5,
-          "angle": 315,
-          "flat": 0.0,
-          "tilt": 0
-        },
-        "collision2d.Shape": {
-          "on": true,
-          "radius": 20,
-          "layer": [
-            "rock"
-          ]
-        },
-        "sprite2d.Sprite": {
-          "atlas": "rocks",
-          "frame": 2,
-          "width": 50.0,
-          "height": 50.0,
-          "layer": 1
-        },
-        "transform2d.Rotation": {
-          "angle": 0
-        }
-      }
-    },
-    {
-      "name": "rock_5",
-      "components": {
-        "transform2d.Position": {
-          "x": 474,
-          "y": 289
-        },
-        "collision2d.Shape": {
-          "on": true,
-          "radius": 26,
-          "layer": [
-            "rock"
-          ]
-        },
-        "sprite2d.Sprite": {
-          "atlas": "rocks",
-          "frame": 3,
-          "width": 65.0,
-          "height": 65.0,
-          "layer": 1
-        },
-        "transform2d.Rotation": {
-          "angle": 0
-        }
-      }
-    },
-    {
       "name": "rock_6",
       "components": {
         "transform2d.Position": {
-          "x": 625,
-          "y": -76
+          "x": 288,
+          "y": -109
         },
         "collision2d.Shape": {
           "on": true,
-          "radius": 20,
+          "radius": 40,
           "layer": [
             "rock"
           ]
@@ -314,60 +343,8 @@
         "sprite2d.Sprite": {
           "atlas": "rocks",
           "frame": 0,
-          "width": 50.0,
-          "height": 50.0,
-          "layer": 1
-        },
-        "transform2d.Rotation": {
-          "angle": 0
-        }
-      }
-    },
-    {
-      "name": "rock_7",
-      "components": {
-        "transform2d.Position": {
-          "x": -93,
-          "y": 129
-        },
-        "collision2d.Shape": {
-          "on": true,
-          "radius": 32,
-          "layer": [
-            "rock"
-          ]
-        },
-        "sprite2d.Sprite": {
-          "atlas": "rocks",
-          "frame": 1,
-          "width": 80.0,
-          "height": 80.0,
-          "layer": 1
-        },
-        "transform2d.Rotation": {
-          "angle": 0
-        }
-      }
-    },
-    {
-      "name": "rock_8",
-      "components": {
-        "transform2d.Position": {
-          "x": 630,
-          "y": 127
-        },
-        "collision2d.Shape": {
-          "on": true,
-          "radius": 20,
-          "layer": [
-            "rock"
-          ]
-        },
-        "sprite2d.Sprite": {
-          "atlas": "rocks",
-          "frame": 2,
-          "width": 50.0,
-          "height": 50.0,
+          "width": 100.0,
+          "height": 100.0,
           "layer": 1
         },
         "transform2d.Rotation": {
@@ -379,8 +356,8 @@
       "name": "ring",
       "components": {
         "transform2d.Position": {
-          "x": -665,
-          "y": 206
+          "x": -670,
+          "y": -141
         },
         "tag.Tag": {
           "tag": "ring"
@@ -442,8 +419,8 @@
       "prefab": "star",
       "components": {
         "transform2d.Position": {
-          "x": -151,
-          "y": -14
+          "x": -144,
+          "y": -275
         }
       }
     },
@@ -452,8 +429,8 @@
       "prefab": "star",
       "components": {
         "transform2d.Position": {
-          "x": -378,
-          "y": 149
+          "x": -514,
+          "y": -250
         }
       }
     },
@@ -462,8 +439,8 @@
       "prefab": "star",
       "components": {
         "transform2d.Position": {
-          "x": 386,
-          "y": -102
+          "x": -130,
+          "y": 129
         }
       }
     },
@@ -471,8 +448,8 @@
       "name": "comet",
       "components": {
         "transform2d.Position": {
-          "x": -8.312,
-          "y": -176.447
+          "x": 42.642,
+          "y": -232.185
         },
         "tag.Tag": {
           "tag": "comet"
@@ -589,8 +566,8 @@
       "name": "halo",
       "components": {
         "transform2d.Position": {
-          "x": -8.312,
-          "y": -176.447
+          "x": 42.642,
+          "y": -232.185
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -728,8 +705,8 @@
       "name": "sparks_throw",
       "components": {
         "transform2d.Position": {
-          "x": -8.312,
-          "y": -176.447
+          "x": 42.642,
+          "y": -232.185
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -747,8 +724,8 @@
       "name": "sparks_land",
       "components": {
         "transform2d.Position": {
-          "x": -8.312,
-          "y": -176.447
+          "x": 42.642,
+          "y": -232.185
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -766,8 +743,8 @@
       "name": "sparks_bounce",
       "components": {
         "transform2d.Position": {
-          "x": -8.312,
-          "y": -176.447
+          "x": 42.642,
+          "y": -232.185
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -785,8 +762,8 @@
       "name": "sparks_lost",
       "components": {
         "transform2d.Position": {
-          "x": -8.312,
-          "y": -176.447
+          "x": 42.642,
+          "y": -232.185
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -804,8 +781,8 @@
       "name": "sparks_star",
       "components": {
         "transform2d.Position": {
-          "x": -8.312,
-          "y": -176.447
+          "x": 42.642,
+          "y": -232.185
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -823,8 +800,8 @@
       "name": "sparks_win",
       "components": {
         "transform2d.Position": {
-          "x": -8.312,
-          "y": -176.447
+          "x": 42.642,
+          "y": -232.185
         },
         "follow2d.Follow": {
           "target": "comet",

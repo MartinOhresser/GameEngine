@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "hole_07_within_the_par",
   "scene": "hole_07",
-  "ticks": 622,
+  "ticks": 421,
   "inputs": [
     {
       "tick": 48,
@@ -23,12 +23,12 @@
     {
       "tick": 54,
       "action": "pointer_x",
-      "value": 654.454
+      "value": 549.724
     },
     {
       "tick": 54,
       "action": "pointer_y",
-      "value": 557.522
+      "value": 415.269
     },
     {
       "tick": 59,
@@ -36,47 +36,47 @@
       "value": 0
     },
     {
-      "tick": 357,
+      "tick": 265,
       "action": "pointer_x",
       "value": 640
     },
     {
-      "tick": 357,
+      "tick": 265,
       "action": "pointer_y",
       "value": 420
     },
     {
-      "tick": 358,
+      "tick": 266,
       "action": "menu_click",
       "value": 1
     },
     {
-      "tick": 363,
+      "tick": 271,
       "action": "pointer_x",
-      "value": 537.238
+      "value": 702.778
     },
     {
-      "tick": 363,
+      "tick": 271,
       "action": "pointer_y",
-      "value": 512.527
+      "value": 543.208
     },
     {
-      "tick": 368,
+      "tick": 276,
       "action": "menu_click",
       "value": 0
     }
   ],
   "expect": [
     {
-      "at": 617,
+      "at": 416,
       "check": "comet.launch2d.Thrown.caught == true"
     },
     {
-      "at": 617,
+      "at": 416,
       "check": "comet.launch2d.Thrown.throws == 2"
     },
     {
-      "at": 617,
+      "at": 416,
       "check": "in_par.rules.Number.value == 1"
     }
   ]

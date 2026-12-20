@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "hole_15_within_the_par",
   "scene": "hole_15",
-  "ticks": 145,
+  "ticks": 154,
   "inputs": [
     {
       "tick": 48,
@@ -23,12 +23,12 @@
     {
       "tick": 54,
       "action": "pointer_x",
-      "value": 406.605
+      "value": 501.72
     },
     {
       "tick": 54,
       "action": "pointer_y",
-      "value": 509.592
+      "value": 420.0
     },
     {
       "tick": 59,
@@ -38,15 +38,15 @@
   ],
   "expect": [
     {
-      "at": 140,
+      "at": 149,
       "check": "comet.launch2d.Thrown.caught == true"
     },
     {
-      "at": 140,
+      "at": 149,
       "check": "comet.launch2d.Thrown.throws == 1"
     },
     {
-      "at": 140,
+      "at": 149,
       "check": "in_par.rules.Number.value == 1"
     }
   ]

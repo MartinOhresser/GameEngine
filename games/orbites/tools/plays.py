@@ -124,7 +124,7 @@ def of_the_game(kit, names, holes):
     won = {"progress": 2, "stars_1": 2, "par_1": 1, "stars_2": 1}
     made = [
         Play("a_new_game_starts", "title", "Nothing saved: Enter starts the first hole.")
-        .press("menu_down", 20).press("accept", 30).expect(f"scene is {names[0]}").lasts(100),
+        .press("accept", 30).expect(f"scene is {names[0]}").lasts(100),
         Play("continue_goes_on", "title", "Two holes won: Continue opens the third.", save=won)
         .press("accept", 30).expect(f"scene is {names[2]}").lasts(100),
         Play("the_title_opens_the_holes", "title", "The button Holes.", save=won)

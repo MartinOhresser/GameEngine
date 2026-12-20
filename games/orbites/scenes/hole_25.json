@@ -83,8 +83,8 @@
       "name": "home",
       "components": {
         "transform2d.Position": {
-          "x": -112,
-          "y": -272
+          "x": -668,
+          "y": -92
         },
         "collision2d.Shape": {
           "on": true,
@@ -112,27 +112,27 @@
       "name": "planet_1",
       "components": {
         "transform2d.Position": {
-          "x": -153,
-          "y": 241
+          "x": -394,
+          "y": -73
         },
         "collision2d.Shape": {
           "on": true,
-          "radius": 120,
+          "radius": 100,
           "layer": [
             "world"
           ]
         },
         "gravity2d.Well": {
-          "strength": 1020.0,
-          "body": 120,
+          "strength": 850.0,
+          "body": 100,
           "fade": 2,
           "reach": 0
         },
         "sprite2d.Sprite": {
           "atlas": "worlds",
           "frame": 7,
-          "width": 360.0,
-          "height": 360.0,
+          "width": 300.0,
+          "height": 300.0,
           "layer": 0
         }
       }
@@ -141,8 +141,37 @@
       "name": "planet_2",
       "components": {
         "transform2d.Position": {
-          "x": -300,
-          "y": -99
+          "x": 180,
+          "y": 161
+        },
+        "collision2d.Shape": {
+          "on": true,
+          "radius": 58,
+          "layer": [
+            "world"
+          ]
+        },
+        "gravity2d.Well": {
+          "strength": 493.0,
+          "body": 58,
+          "fade": 2,
+          "reach": 0
+        },
+        "sprite2d.Sprite": {
+          "atlas": "worlds",
+          "frame": 8,
+          "width": 174.0,
+          "height": 174.0,
+          "layer": 0
+        }
+      }
+    },
+    {
+      "name": "planet_3",
+      "components": {
+        "transform2d.Position": {
+          "x": -122,
+          "y": 21
         },
         "collision2d.Shape": {
           "on": true,
@@ -159,7 +188,7 @@
         },
         "sprite2d.Sprite": {
           "atlas": "worlds",
-          "frame": 8,
+          "frame": 6,
           "width": 360.0,
           "height": 360.0,
           "layer": 0
@@ -170,27 +199,27 @@
       "name": "void_1",
       "components": {
         "transform2d.Position": {
-          "x": -575,
-          "y": 82
+          "x": -174,
+          "y": -228
         },
         "collision2d.Shape": {
           "on": true,
-          "radius": 24,
+          "radius": 20,
           "layer": [
             "void"
           ]
         },
         "gravity2d.Well": {
-          "strength": 576.0,
-          "body": 24,
+          "strength": 480.0,
+          "body": 20,
           "fade": 2,
           "reach": 0
         },
         "sprite2d.Sprite": {
           "atlas": "void",
           "frame": 0,
-          "width": 240.0,
-          "height": 240.0,
+          "width": 200.0,
+          "height": 200.0,
           "layer": 2
         },
         "transform2d.Rotation": {},
@@ -210,8 +239,8 @@
           "lifetime_spread": 0.4,
           "speed": 0,
           "speed_spread": 0,
-          "area_width": 192,
-          "area_height": 192,
+          "area_width": 160,
+          "area_height": 160,
           "pull": 130,
           "swirl": 190,
           "size": 5,
@@ -228,27 +257,27 @@
       "name": "void_2",
       "components": {
         "transform2d.Position": {
-          "x": 41,
-          "y": -173
+          "x": 24,
+          "y": -255
         },
         "collision2d.Shape": {
           "on": true,
-          "radius": 24,
+          "radius": 20,
           "layer": [
             "void"
           ]
         },
         "gravity2d.Well": {
-          "strength": 576.0,
-          "body": 24,
+          "strength": 480.0,
+          "body": 20,
           "fade": 2,
           "reach": 0
         },
         "sprite2d.Sprite": {
           "atlas": "void",
           "frame": 0,
-          "width": 240.0,
-          "height": 240.0,
+          "width": 200.0,
+          "height": 200.0,
           "layer": 2
         },
         "transform2d.Rotation": {},
@@ -268,8 +297,8 @@
           "lifetime_spread": 0.4,
           "speed": 0,
           "speed_spread": 0,
-          "area_width": 192,
-          "area_height": 192,
+          "area_width": 160,
+          "area_height": 160,
           "pull": 130,
           "swirl": 190,
           "size": 5,
@@ -286,8 +315,8 @@
       "name": "void_3",
       "components": {
         "transform2d.Position": {
-          "x": 428,
-          "y": -178
+          "x": 588,
+          "y": 104
         },
         "collision2d.Shape": {
           "on": true,
@@ -344,8 +373,8 @@
       "name": "ring",
       "components": {
         "transform2d.Position": {
-          "x": 453,
-          "y": 296
+          "x": 535,
+          "y": -197
         },
         "tag.Tag": {
           "tag": "ring"
@@ -407,8 +436,8 @@
       "prefab": "star",
       "components": {
         "transform2d.Position": {
-          "x": -102,
-          "y": -179
+          "x": -312,
+          "y": -226
         }
       }
     },
@@ -417,8 +446,8 @@
       "prefab": "star",
       "components": {
         "transform2d.Position": {
-          "x": 49,
-          "y": -30
+          "x": 234,
+          "y": -137
         }
       }
     },
@@ -427,8 +456,8 @@
       "prefab": "star",
       "components": {
         "transform2d.Position": {
-          "x": 260,
-          "y": -93
+          "x": -83,
+          "y": -344
         }
       }
     },
@@ -436,8 +465,8 @@
       "name": "comet",
       "components": {
         "transform2d.Position": {
-          "x": -60.038,
-          "y": -242.0
+          "x": -631.891,
+          "y": -139.918
         },
         "tag.Tag": {
           "tag": "comet"
@@ -554,8 +583,8 @@
       "name": "halo",
       "components": {
         "transform2d.Position": {
-          "x": -60.038,
-          "y": -242.0
+          "x": -631.891,
+          "y": -139.918
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -693,8 +722,8 @@
       "name": "sparks_throw",
       "components": {
         "transform2d.Position": {
-          "x": -60.038,
-          "y": -242.0
+          "x": -631.891,
+          "y": -139.918
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -712,8 +741,8 @@
       "name": "sparks_land",
       "components": {
         "transform2d.Position": {
-          "x": -60.038,
-          "y": -242.0
+          "x": -631.891,
+          "y": -139.918
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -731,8 +760,8 @@
       "name": "sparks_bounce",
       "components": {
         "transform2d.Position": {
-          "x": -60.038,
-          "y": -242.0
+          "x": -631.891,
+          "y": -139.918
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -750,8 +779,8 @@
       "name": "sparks_lost",
       "components": {
         "transform2d.Position": {
-          "x": -60.038,
-          "y": -242.0
+          "x": -631.891,
+          "y": -139.918
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -769,8 +798,8 @@
       "name": "sparks_star",
       "components": {
         "transform2d.Position": {
-          "x": -60.038,
-          "y": -242.0
+          "x": -631.891,
+          "y": -139.918
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -788,8 +817,8 @@
       "name": "sparks_win",
       "components": {
         "transform2d.Position": {
-          "x": -60.038,
-          "y": -242.0
+          "x": -631.891,
+          "y": -139.918
         },
         "follow2d.Follow": {
           "target": "comet",
@@ -923,7 +952,7 @@
           "red": 226,
           "green": 234,
           "blue": 250,
-          "value": 3,
+          "value": 4,
           "alpha": 150
         }
       }
@@ -3733,8 +3762,8 @@
           "source": "launch2d.Thrown.throws",
           "target": "text2d.Text.string",
           "from": "comet",
-          "low": 1,
-          "high": 6,
+          "low": 2,
+          "high": 7,
           "out_low": 105.25,
           "out_high": 110.25
         }
@@ -4255,8 +4284,8 @@
           "source": "launch2d.Thrown.throws",
           "target": "rules.Number.value",
           "from": "comet",
-          "low": 3,
-          "high": 4,
+          "low": 4,
+          "high": 5,
           "out_low": 1,
           "out_high": 0
         }

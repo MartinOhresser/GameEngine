@@ -2,7 +2,7 @@
   "schema_version": 1,
   "name": "kit_panel_confirm",
   "image": "kit_panel_confirm.png",
-  "cell_width": 777,
+  "cell_width": 973,
   "cell_height": 471,
   "filter": "linear"
 }

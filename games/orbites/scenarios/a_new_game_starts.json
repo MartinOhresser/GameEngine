@@ -6,16 +6,6 @@
   "ticks": 100,
   "inputs": [
     {
-      "tick": 20,
-      "action": "menu_down",
-      "value": 1
-    },
-    {
-      "tick": 21,
-      "action": "menu_down",
-      "value": 0
-    },
-    {
       "tick": 30,
       "action": "accept",
       "value": 1

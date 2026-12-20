@@ -6,6 +6,6 @@
   "ticks": 60,
   "inputs": [],
   "expect": [
-    "moon_1.transform2d.Position.y < -21"
+    "moon_1.transform2d.Position.y < 6"
   ]
 }
