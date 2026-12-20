@@ -6,6 +6,9 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ### Added
 
+- **Dernière lueur** (`games/derniere_lueur`, [doc](docs/GAME_DERNIERE_LUEUR.md)) : un jeu de hordes complet. Une nuit de quinze minutes, huit armes et leurs transformations, dix créatures et trois géants, quatre lumières, trois lieux, un atelier. `tools/balance.py` joue des nuits entières sans fenêtre pour vérifier l'équilibrage.
+  - Nouveaux modules : **`crowd2d`** (des foules qui s'écartent, un marcheur qui évite), **`stats`** (niveaux, bonus, nombres calculés), **`offer`** (un tirage parmi des choix conditionnels).
+  - Étendus : `follow2d` (`Chase`, `Orbit`), `waves` (paquets, arcs, anneau autour d'une entité, nombre maximal), `autofire` (visées, salves, `Give`), `combat2d` (zones rondes, recul, `Drop`), `health` (`armor`, `grace`, `Mend`), `pickup` (attirance), `reserve` (`Ladder`), `text2d` (`{clock}`).
 - **Complete Universe** (`games/complete_universe`, GDD et fiches dans `docs/complete_universe/`) : le grand jeu, du tutoriel à la fin. Ouverture, tutoriel, espace et voyage, sept types de planètes à tours, neuf pouvoirs (Blanc, Noir, Rouge, Jaune, Orange, Vert, Bleu, Violet, Rose) seuls et en fusions, les structures des fragments avec leurs cinématiques, l'Observatoire, et la cinématique de fin. 83 scénarios.
   - 21 nouveaux modules génériques : `aim2d`, `area2d`, `area_effect`, `attractor2d`, `beam2d`, `bind`, `cellbody2d`, `checkpoint`, `loadout`, `plant2d`, `reserve`, `rigid2d`, `scatter2d`, `settings`, `sketch2d`, `sound`, `starfield2d`, `terrain2d`, `tether2d`, `toggle`, `wind2d`.
   - Moteur : réglages persistants (`ge/app/settings.hpp`), musique et sons (`dr_mp3`), rendu enrichi, entrées remappables, scénarios plus riches ; décisions techniques dans `docs/complete_universe/DECISIONS.md`, revue de modularité dans `docs/complete_universe/AUDIT_MODULES.md`.

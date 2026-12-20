@@ -32,8 +32,8 @@ WEAPONS = {
               "with": "haste", "becomes": {"damage": 34, "count": 3, "cooldown": 17, "pierce": 3}},
     "halo": {"damage": (3, 1), "size": (1, 0.13), "with": "vigor",
              "becomes": {"damage": 15, "size": 2.0}},
-    "flies": {"damage": (9, 3.5), "count": (2, 0.75), "with": "mend",
-              "becomes": {"damage": 34, "count": 8}},
+    "flies": {"damage": (10, 4), "count": (3, 0.75), "with": "mend",
+              "becomes": {"damage": 40, "count": 10}},
     "beam": {"damage": (4, 1.2), "cooldown": (6, -0.4), "pierce": (2, 0.5), "with": "duration",
              "becomes": {"damage": 12, "cooldown": 4, "pierce": 6, "count": 2}},
     "embers": {"damage": (4, 1.2), "count": (1, 0.5), "cooldown": (125, -8), "size": (1, 0.11),
@@ -50,7 +50,7 @@ WEAPONS = {
 }
 HALO_RADIUS, POOL_RADIUS, STRIKE_RADIUS = 92, 44, 50
 HALO_EVERY, POOL_EVERY, FLY_EVERY = 24, 18, 16   # ticks between two wounds
-FLY_RING, FLY_SPEED = 112, 175
+FLY_RING, FLY_SPEED = 82, 185
 
 # --- the strengths: what one level gives, as a share or as points --------------------------------------
 STRENGTHS = {"haste": {"share": 0.10}, "vigor": {"add": 20}, "mend": {"add": 0.4},

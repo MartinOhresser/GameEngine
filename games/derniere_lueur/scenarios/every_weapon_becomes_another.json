@@ -160,9 +160,9 @@
     "w_spark.stats.Level.level == 0",
     "w_spark_best.stats.Level.level == 1",
     "w_moths.stats.Level.level == 0",
-    "w_halo_best.combat2d.ContactDamage.amount == 12",
-    "w_flies_best.rules.Number.value == 8",
-    "w_shards_best.autofire.AutoFire.count == 18",
+    "w_halo_best.combat2d.ContactDamage.amount == 16",
+    "w_flies_best.rules.Number.value == 10",
+    "w_shards_best.autofire.AutoFire.count == 16",
     "weapons_carried.rules.Number.value == 8"
   ]
 }

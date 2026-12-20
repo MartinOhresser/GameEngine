@@ -35,7 +35,7 @@
       "components": {
         "stats.Modifier": {
           "stat": "flies_best_count",
-          "add": 8,
+          "add": 10,
           "flat": true
         }
       }
@@ -47,8 +47,8 @@
         "transform2d.Disabled": {},
         "follow2d.Orbit": {
           "target": "hero",
-          "radius": 156.79999999999998,
-          "speed": 175,
+          "radius": 114.8,
+          "speed": 185,
           "rank": 0,
           "count": 0
         },
@@ -75,7 +75,7 @@
         },
         "stats.Value": {
           "field": "combat2d.ContactDamage.amount",
-          "base": 34,
+          "base": 40,
           "whole": true,
           "stat": "power"
         },
@@ -113,8 +113,8 @@
         "transform2d.Disabled": {},
         "follow2d.Orbit": {
           "target": "hero",
-          "radius": 156.79999999999998,
-          "speed": 175,
+          "radius": 114.8,
+          "speed": 185,
           "rank": 1,
           "count": 0
         },
@@ -141,7 +141,7 @@
         },
         "stats.Value": {
           "field": "combat2d.ContactDamage.amount",
-          "base": 34,
+          "base": 40,
           "whole": true,
           "stat": "power"
         },
@@ -179,8 +179,8 @@
         "transform2d.Disabled": {},
         "follow2d.Orbit": {
           "target": "hero",
-          "radius": 156.79999999999998,
-          "speed": 175,
+          "radius": 114.8,
+          "speed": 185,
           "rank": 2,
           "count": 0
         },
@@ -207,7 +207,7 @@
         },
         "stats.Value": {
           "field": "combat2d.ContactDamage.amount",
-          "base": 34,
+          "base": 40,
           "whole": true,
           "stat": "power"
         },
@@ -245,8 +245,8 @@
         "transform2d.Disabled": {},
         "follow2d.Orbit": {
           "target": "hero",
-          "radius": 156.79999999999998,
-          "speed": 175,
+          "radius": 114.8,
+          "speed": 185,
           "rank": 3,
           "count": 0
         },
@@ -273,7 +273,7 @@
         },
         "stats.Value": {
           "field": "combat2d.ContactDamage.amount",
-          "base": 34,
+          "base": 40,
           "whole": true,
           "stat": "power"
         },
@@ -311,8 +311,8 @@
         "transform2d.Disabled": {},
         "follow2d.Orbit": {
           "target": "hero",
-          "radius": 156.79999999999998,
-          "speed": 175,
+          "radius": 114.8,
+          "speed": 185,
           "rank": 4,
           "count": 0
         },
@@ -339,7 +339,7 @@
         },
         "stats.Value": {
           "field": "combat2d.ContactDamage.amount",
-          "base": 34,
+          "base": 40,
           "whole": true,
           "stat": "power"
         },
@@ -377,8 +377,8 @@
         "transform2d.Disabled": {},
         "follow2d.Orbit": {
           "target": "hero",
-          "radius": 156.79999999999998,
-          "speed": 175,
+          "radius": 114.8,
+          "speed": 185,
           "rank": 5,
           "count": 0
         },
@@ -405,7 +405,7 @@
         },
         "stats.Value": {
           "field": "combat2d.ContactDamage.amount",
-          "base": 34,
+          "base": 40,
           "whole": true,
           "stat": "power"
         },
@@ -443,8 +443,8 @@
         "transform2d.Disabled": {},
         "follow2d.Orbit": {
           "target": "hero",
-          "radius": 156.79999999999998,
-          "speed": 175,
+          "radius": 114.8,
+          "speed": 185,
           "rank": 6,
           "count": 0
         },
@@ -471,7 +471,7 @@
         },
         "stats.Value": {
           "field": "combat2d.ContactDamage.amount",
-          "base": 34,
+          "base": 40,
           "whole": true,
           "stat": "power"
         },
@@ -509,8 +509,8 @@
         "transform2d.Disabled": {},
         "follow2d.Orbit": {
           "target": "hero",
-          "radius": 156.79999999999998,
-          "speed": 175,
+          "radius": 114.8,
+          "speed": 185,
           "rank": 7,
           "count": 0
         },
@@ -537,7 +537,139 @@
         },
         "stats.Value": {
           "field": "combat2d.ContactDamage.amount",
-          "base": 34,
+          "base": 40,
+          "whole": true,
+          "stat": "power"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 1,
+          "width": 46,
+          "height": 46,
+          "layer": 31,
+          "unlit": true,
+          "additive": true,
+          "red": 190,
+          "blue": 130
+        },
+        "particles2d.Emitter": {
+          "rate": 22,
+          "lifetime": 0.4,
+          "speed": 6,
+          "size": 12,
+          "end_size": 2,
+          "red": 170,
+          "green": 255,
+          "blue": 110,
+          "alpha": 130,
+          "unlit": true,
+          "layer": 29,
+          "max": 12
+        }
+      }
+    },
+    {
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "follow2d.Orbit": {
+          "target": "hero",
+          "radius": 114.8,
+          "speed": 185,
+          "rank": 8,
+          "count": 0
+        },
+        "collision2d.Collider": {
+          "width": 26,
+          "height": 26,
+          "layer": [
+            "light"
+          ],
+          "mask": []
+        },
+        "combat2d.ContactDamage": {
+          "layers": [
+            "enemy"
+          ],
+          "cooldown": 16,
+          "knock": 80
+        },
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "target": "follow2d.Orbit.count",
+          "copy": true,
+          "from_owner": true
+        },
+        "stats.Value": {
+          "field": "combat2d.ContactDamage.amount",
+          "base": 40,
+          "whole": true,
+          "stat": "power"
+        },
+        "sprite2d.Sprite": {
+          "atlas": "pieces",
+          "frame": 1,
+          "width": 46,
+          "height": 46,
+          "layer": 31,
+          "unlit": true,
+          "additive": true,
+          "red": 190,
+          "blue": 130
+        },
+        "particles2d.Emitter": {
+          "rate": 22,
+          "lifetime": 0.4,
+          "speed": 6,
+          "size": 12,
+          "end_size": 2,
+          "red": 170,
+          "green": 255,
+          "blue": 110,
+          "alpha": 130,
+          "unlit": true,
+          "layer": 29,
+          "max": 12
+        }
+      }
+    },
+    {
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {},
+        "follow2d.Orbit": {
+          "target": "hero",
+          "radius": 114.8,
+          "speed": 185,
+          "rank": 9,
+          "count": 0
+        },
+        "collision2d.Collider": {
+          "width": 26,
+          "height": 26,
+          "layer": [
+            "light"
+          ],
+          "mask": []
+        },
+        "combat2d.ContactDamage": {
+          "layers": [
+            "enemy"
+          ],
+          "cooldown": 16,
+          "knock": 80
+        },
+        "bind.Bind": {
+          "source": "rules.Number.value",
+          "target": "follow2d.Orbit.count",
+          "copy": true,
+          "from_owner": true
+        },
+        "stats.Value": {
+          "field": "combat2d.ContactDamage.amount",
+          "base": 40,
           "whole": true,
           "stat": "power"
         },

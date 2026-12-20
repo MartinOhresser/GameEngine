@@ -23,7 +23,7 @@ geplay games/derniere_lueur/game.json
   | --- | --- | --- | --- |
   | Étincelle | vole vers le plus proche | Souffle | Étoile filante : des étoiles qui éclatent |
   | Halo | brûle et repousse ce qui approche | Cire épaisse | Soleil intérieur : deux fois plus large, ralentit |
-  | Lucioles | tournent autour de soi | Regain | Constellation : huit d'un coup |
+  | Lucioles | tournent autour de soi | Regain | Constellation : dix d'un coup |
   | Phare | un rayon qui balaie | Longue mèche | Grand phare : deux rayons opposés |
   | Braises | des flaques de feu | Prisme | Brasier : quatre grandes flaques |
   | Éclair | frappe le plus robuste | Ardeur | Orage : six éclairs |
@@ -82,7 +82,25 @@ python3 games/derniere_lueur/tools/balance.py --gerun build/release/runner/gerun
 
 [`balance.py`](../games/derniere_lueur/tools/balance.py) joue des nuits entières sans fenêtre. Le joueur est simple (`crowd2d.Weave`) : il fuit ce qui est à moins de 150 pixels, va vers l'expérience et prend toujours la première carte. Une nuit se joue en une vingtaine de secondes.
 
-@@MESURES@@
+**Des nuits ordinaires**, sans rien acheter à l'atelier (Mèche, clairière, huit graines) : quatre voient l'aube, les quatre autres tombent entre 13 min 45 et 14 min 20, dans la ruée finale. Niveau 8 à 12 à deux minutes, 18 à 24 à cinq minutes, 50 à 56 à la fin ; 7 000 à 8 500 ombres tombées ; 300 à 600 morceaux de cire.
+
+| Autres nuits (quatre graines) | Aubes | Les autres tombent à |
+| --- | --- | --- |
+| Falot, clairière | 2 sur 4 | 13:52 et 14:48 |
+| Nuée, clairière | 1 sur 4 | 14:42 à 15:00 |
+| Vigie, clairière | 2 sur 4 | 14:26 |
+| Mèche, chaussée, atelier à 3 partout | 2 sur 4 | 8:27 et 14:03 |
+| Mèche, ruines, atelier à 3 partout | 0 sur 4 | 13:36 à 14:43 |
+
+**Une arme à la fois** (`--weapon`) : elle seule, à côté de l'Étincelle de départ au niveau 1. Ses niveaux arrivent aux mêmes heures pour toutes, sa transformation à 5 minutes ; les cartes n'offrent que des forces. Durée moyenne de la veille, quatre graines (six pour les lucioles) :
+
+| Étincelle | Phare | Braises | Phalènes | Halo | Éclair | Éclats | Lucioles |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 13:34 | 12:00 | 12:05 | 11:55 | 11:46 | 11:45 | 11:45 | 9:37 |
+
+Les nuits ordinaires, celles de la Nuée et les lucioles sont mesurées avec les nombres définitifs ; les autres lignes l'ont été juste avant les dernières retouches des lucioles (renforcées) et, pour le Phare, les Braises, l'Éclair et les Phalènes, des éclats.
+
+Aucune n'écrase les autres. Les lucioles paraissent plus courtes parce que ce joueur garde ses distances, alors qu'elles demandent d'aller au contact.
 
 Ce joueur esquive mieux qu'un débutant et choisit moins bien qu'un habitué : ces chiffres comparent des réglages, ils ne prédisent pas la réussite d'une personne.
 
@@ -90,7 +108,20 @@ Ce joueur esquive mieux qu'un débutant et choisit moins bien qu'un habitué : c
 
 En Release sur un PC portable (Core Ultra 7 255U), image de 1280 × 720, lumières et halo compris. Le budget est de 16 ms par image.
 
-@@PERF@@
+| Dans le jeu (fenêtre, sans attendre l'écran) | Simulation | Dessin |
+| --- | --- | --- |
+| À 7 minutes | 0,15 à 0,2 ms | 0,3 à 0,4 ms |
+| Horde finale, dernier géant, quatre armes transformées | 0,25 à 0,3 ms | 0,4 à 0,5 ms |
+
+À 144 images par seconde (écran suivi), la simulation prend 0,6 ms par image dans la horde finale.
+
+Avant le contenu, un monde d'essai a servi à fixer les limites (huit armes à trois tirs chacune) :
+
+| Ennemis | Simulation | Dessin | Images par seconde |
+| --- | --- | --- | --- |
+| 300 | 0,46 ms | 1,1 ms | 670 |
+| 600 | 0,67 ms | 1,05 ms | 570 |
+| 1 000 | 1,5 ms | 1,9 ms | 300 |
 
 La recherche des voisins (`crowd2d`) trie puis balaie : elle n'est pas quadratique, et son résultat ne dépend pas de la machine. Le jeu se limite à 330 créatures à la fois (`CROWD`) pour rester lisible, pas pour tenir le budget. **Rien n'a été mesuré sur un téléphone.**
 

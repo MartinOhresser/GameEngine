@@ -78,7 +78,7 @@
   ],
   "expect": [
     "w_halo.combat2d.ContactDamage.amount == 3",
-    "w_flies.rules.Number.value == 2",
+    "w_flies.rules.Number.value == 3",
     "w_beam.autofire.AutoFire.cooldown == 6",
     "w_embers.autofire.AutoFire.count == 1",
     "w_bolt.autofire.AutoFire.count == 1",

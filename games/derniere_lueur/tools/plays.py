@@ -55,10 +55,10 @@ def plays(kit):
         .hold("move_y", 10, 290).expect("hero.transform2d.Position.y > 470").expect("hero.transform2d.Position.y < 500")
         .lasts(300),
         Play("the_light_is_its_life", "glade", "Wounds take life, and the light shrinks with it.",
-             save={"hero": 2})
-        .expect("hero.health.Health.amount == 85", 60).expect("hero.light2d.Light.radius == 400", 60)
-        .press("card_3", *range(200, 2200, 60))
-        .expect("hero.health.Health.hurts > 0").expect("hero.light2d.Light.radius < 400").lasts(2300),
+             long=True)
+        .expect("hero.health.Health.amount == 100", 60).expect("hero.light2d.Light.radius == 400", 60)
+        .press("card_3", *range(200, 4800, 30))
+        .expect("hero.health.Health.hurts > 0").expect("hero.light2d.Light.radius < 400").lasts(4800),
         # --- the night ---
         Play("shadows_come_and_fall", "glade", "The weapon strikes by itself; what falls leaves experience, and "
              "a full bar offers a card.")
@@ -87,15 +87,15 @@ def plays(kit):
         .expect("w_spark.autofire.AutoFire.cooldown == 22").lasts(70),
         up(Play("every_weapon_wakes", "glade", "The first card of each weapon sets it to work."), 20,
            *[f"up_{name}" for name in WEAPONS[1:]])
-        .expect("w_halo.combat2d.ContactDamage.amount == 3").expect("w_flies.rules.Number.value == 2")
+        .expect("w_halo.combat2d.ContactDamage.amount == 3").expect("w_flies.rules.Number.value == 3")
         .expect("w_beam.autofire.AutoFire.cooldown == 6").expect("w_embers.autofire.AutoFire.count == 1")
         .expect("w_bolt.autofire.AutoFire.count == 1").expect("w_shards.autofire.AutoFire.count == 4")
         .expect("w_moths.autofire.AutoFire.count == 2").expect("weapons_carried.rules.Number.value == 8").lasts(80),
         up(Play("every_weapon_becomes_another", "glade", "Transformed, a weapon leaves its place to the new one."),
            20, *[f"up_{name}" for name in WEAPONS[1:]], *[f"best_{name}" for name in WEAPONS])
         .expect(level("w_spark", 0)).expect(level("w_spark_best", 1)).expect(level("w_moths", 0))
-        .expect("w_halo_best.combat2d.ContactDamage.amount == 12").expect("w_flies_best.rules.Number.value == 8")
-        .expect("w_shards_best.autofire.AutoFire.count == 18")
+        .expect("w_halo_best.combat2d.ContactDamage.amount == 16").expect("w_flies_best.rules.Number.value == 10")
+        .expect("w_shards_best.autofire.AutoFire.count == 16")
         .expect("weapons_carried.rules.Number.value == 8").lasts(120),
         up(Play("a_transformation_is_offered", "glade", "A weapon at level five and its strength: the card comes."),
            20, *["up_spark"] * 4)
@@ -115,10 +115,10 @@ def plays(kit):
         .press("level_up", *range(60, 1260, 40)).press("card_1", *range(80, 1280, 40))
         .expect("weapons_carried.rules.Number.value == 4").expect("offer.offer.Offer.taken == 30").lasts(1290),
         Play("heals_and_gathers", "glade", "A flame gives life back; a lodestone calls all that lies there.",
-             save={"hero": 2})
-        .press("card_3", *range(200, 2200, 60)).expect("hero.health.Health.amount < 85", 2300)
-        .expect("hero.pickup.Collector.count < 20", 2300).press("healed", 2305).press("pulls_all", 2305)
-        .expect("hero.health.Health.amount == 85", 2307).expect("hero.pickup.Collector.count > 20").lasts(2400),
+             long=True)
+        .press("card_3", *range(200, 4800, 30)).expect("hero.health.Health.amount < 90", 4804)
+        .expect("hero.pickup.Collector.count < 30", 4804).press("healed", 4805).press("pulls_all", 4805)
+        .expect("hero.health.Health.amount > 110", 4807).expect("hero.pickup.Collector.count > 35").lasts(4900),
         # --- who watches ---
         Play("the_lantern_watches", "glade", "The lantern: its halo, more life, slower.", save={"hero": 1})
         .expect(level("w_halo", 1)).expect(level("w_spark", 0)).expect("hero.health.Health.max == 130")
