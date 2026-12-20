@@ -143,6 +143,17 @@ TEST_CASE("text2d: {value} is replaced by the number, without useless decimals")
     CHECK(decimals.drawn().size() == 4U); // 2 . 5 0
 }
 
+TEST_CASE("text2d: {grouped} writes a very big number whole, its thousands set apart") {
+    Scene scene({"{grouped}"});
+    text2d::Text text = text_of(0);
+    text.value = 100000000000.0;
+    scene.show(0.0F, 0.0F, text);
+    CHECK(scene.drawn().size() == 15U); // 12 digits and 3 spaces
+    text.value = 999.9;
+    scene.show(0.0F, 0.0F, text);
+    CHECK(scene.drawn().size() == 18U); // 3 more digits, no space
+}
+
 TEST_CASE("text2d: letters the font lacks leave a gap, and bad references draw nothing") {
     Scene scene({"a?b"});
     scene.show(0.0F, 0.0F, text_of(0));

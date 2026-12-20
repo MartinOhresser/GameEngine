@@ -349,7 +349,7 @@ void show(ecs::World& world) {
                 dynamic->list = setting->list;
                 dynamic->index = static_cast<std::uint32_t>(std::max(setting->value, 0));
             } else {
-                text.value = static_cast<float>(setting->value);
+                text.value = static_cast<double>(setting->value);
             }
         });
     show_controls(world, *settings, *lists);

@@ -96,6 +96,31 @@ struct OnAction {
     [[nodiscard]] friend bool operator==(const OnAction&, const OnAction&) = default;
 };
 
+/// Changes a number a single time, after ticks after the entity appeared (1: the tick after, once whatever works value out has run): the number field of the entity that answers to source becomes value, or with add gets value more. A thing that counts as it comes into the world (a star lit, a coin paid, a monster that raises an alarm): put it in the prefab, and every copy made gives its own value, however many come in the same tick. With also (a tag) and also_field, a second number gets the same (a score and a purse). done says it has. A Disabled entity waits. A missing target is ignored.
+struct Once {
+    std::uint32_t source = 0U;
+    std::uint32_t field = 0U;
+    double value = 1.0;
+    bool add = false;
+    std::uint32_t also = 4294967295U;
+    std::uint32_t also_field = 4294967295U;
+    std::uint32_t after = 1U;
+    bool done = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(source);
+        hasher.add(field);
+        hasher.add(value);
+        hasher.add(add);
+        hasher.add(also);
+        hasher.add(also_field);
+        hasher.add(after);
+        hasher.add(done);
+    }
+
+    [[nodiscard]] friend bool operator==(const Once&, const Once&) = default;
+};
+
 /// When start is pressed, the game holds action at value for ticks ticks, delay ticks later, as a player would: a demonstration (the character walks or jumps by itself to show how), an attract mode, a cut scene. Several Presses on the same start make a sequence. times counts the presses made. A Disabled entity does not press.
 struct Press {
     std::uint32_t start = 0U;
@@ -186,6 +211,10 @@ void watch(::ge::ecs::World& world);
 /// Applies every OnAction whose action is pressed this tick.
 /// Runs in FixedUpdate.
 void on_action(::ge::ecs::World& world);
+
+/// Makes the change of every Once whose time has come.
+/// Runs in FixedUpdate.
+void once(::ge::ecs::World& world);
 
 /// For every start pressed this tick, chooses one of its Chances by weight and raises its action.
 /// Runs in FixedUpdate.

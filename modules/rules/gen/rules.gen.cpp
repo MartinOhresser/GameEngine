@@ -367,6 +367,108 @@ constexpr std::array<::ge::app::FieldInfo, 11> component_2_fields{{{"action", "u
 
 void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Once component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "source") {
+            component.source = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "field") {
+            component.field = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "value") {
+            component.value = ::ge::app::scalar_as<double>(field.value);
+        } else if (field.name == "add") {
+            component.add = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "also") {
+            component.also = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "also_field") {
+            component.also_field = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "after") {
+            component.after = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "done") {
+            component.done = ::ge::app::scalar_as<bool>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Once* component = world.get<Once>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "source") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->source)};
+    }
+    if (field == "field") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->field)};
+    }
+    if (field == "value") {
+        return ::ge::app::Scalar{static_cast<double>(component->value)};
+    }
+    if (field == "add") {
+        return ::ge::app::Scalar{static_cast<bool>(component->add)};
+    }
+    if (field == "also") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->also)};
+    }
+    if (field == "also_field") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->also_field)};
+    }
+    if (field == "after") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->after)};
+    }
+    if (field == "done") {
+        return ::ge::app::Scalar{static_cast<bool>(component->done)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Once* component = world.get<Once>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "source") {
+        component->source = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "field") {
+        component->field = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "value") {
+        component->value = ::ge::app::scalar_as<double>(value);
+        return true;
+    }
+    if (field == "add") {
+        component->add = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "also") {
+        component->also = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "also_field") {
+        component->also_field = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "after") {
+        component->after = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "done") {
+        component->done = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 8> component_3_fields{{{"source", "u32", "tag", false}, {"field", "u32", "field", false}, {"value", "f64", "", false}, {"add", "bool", "", false}, {"also", "u32", "tag", false}, {"also_field", "u32", "field", false}, {"after", "u32", "", false}, {"done", "bool", "", false}}};
+
+void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Press component;
     for (const ::ge::app::FieldValue& field : values) {
         if (field.name == "start") {
@@ -386,7 +488,7 @@ void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Press* component = world.get<Press>(entity);
     if (component == nullptr) {
@@ -413,7 +515,7 @@ std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Press* component = world.get<Press>(entity);
@@ -447,9 +549,9 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 6> component_3_fields{{{"start", "u32", "action", false}, {"action", "u32", "action", false}, {"value", "f32", "", false}, {"delay", "u32", "", false}, {"ticks", "u32", "", false}, {"times", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 6> component_4_fields{{{"start", "u32", "action", false}, {"action", "u32", "action", false}, {"value", "f32", "", false}, {"delay", "u32", "", false}, {"ticks", "u32", "", false}, {"times", "u32", "", false}}};
 
-void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Number component;
     for (const ::ge::app::FieldValue& field : values) {
@@ -460,7 +562,7 @@ void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Number* component = world.get<Number>(entity);
     if (component == nullptr) {
@@ -472,7 +574,7 @@ std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Number* component = world.get<Number>(entity);
@@ -486,9 +588,9 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 1> component_4_fields{{{"value", "f64", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 1> component_5_fields{{{"value", "f64", "", false}}};
 
-void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+void insert_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Chance component;
     for (const ::ge::app::FieldValue& field : values) {
@@ -505,7 +607,7 @@ void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_6(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Chance* component = world.get<Chance>(entity);
     if (component == nullptr) {
@@ -526,7 +628,7 @@ std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Chance* component = world.get<Chance>(entity);
@@ -552,9 +654,9 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 4> component_5_fields{{{"start", "u32", "action", false}, {"action", "u32", "action", false}, {"weight", "f32", "", false}, {"times", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 4> component_6_fields{{{"start", "u32", "action", false}, {"action", "u32", "action", false}, {"weight", "f32", "", false}, {"times", "u32", "", false}}};
 
-void insert_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+void insert_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Sequence component;
     for (const ::ge::app::FieldValue& field : values) {
@@ -573,7 +675,7 @@ void insert_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_6(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_7(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Sequence* component = world.get<Sequence>(entity);
     if (component == nullptr) {
@@ -597,7 +699,7 @@ std::optional<::ge::app::Scalar> read_component_6(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Sequence* component = world.get<Sequence>(entity);
@@ -627,9 +729,9 @@ bool write_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 5> component_6_fields{{{"done", "u32", "action", false}, {"wrong", "u32", "action", false}, {"once", "bool", "", false}, {"progress", "u32", "", false}, {"times", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 5> component_7_fields{{{"done", "u32", "action", false}, {"wrong", "u32", "action", false}, {"once", "bool", "", false}, {"progress", "u32", "", false}, {"times", "u32", "", false}}};
 
-void insert_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+void insert_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Step component;
     for (const ::ge::app::FieldValue& field : values) {
@@ -644,7 +746,7 @@ void insert_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_7(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_8(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Step* component = world.get<Step>(entity);
     if (component == nullptr) {
@@ -662,7 +764,7 @@ std::optional<::ge::app::Scalar> read_component_7(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_8(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Step* component = world.get<Step>(entity);
@@ -684,21 +786,23 @@ bool write_component_7(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 3> component_7_fields{{{"sequence", "u32", "tag", false}, {"order", "u32", "", false}, {"action", "u32", "action", false}}};
+constexpr std::array<::ge::app::FieldInfo, 3> component_8_fields{{{"sequence", "u32", "tag", false}, {"order", "u32", "", false}, {"action", "u32", "action", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 8> components{{{"Watch", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Change", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"OnAction", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Press", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Number", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Chance", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Sequence", false, component_6_fields, insert_component_6, read_component_6, write_component_6}, {"Step", false, component_7_fields, insert_component_7, read_component_7, write_component_7}}};
+constexpr std::array<::ge::app::ComponentInfo, 9> components{{{"Watch", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Change", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"OnAction", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Once", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Press", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Number", true, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Chance", false, component_6_fields, insert_component_6, read_component_6, write_component_6}, {"Sequence", false, component_7_fields, insert_component_7, read_component_7, write_component_7}, {"Step", false, component_8_fields, insert_component_8, read_component_8, write_component_8}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"rules.Watch", "tag.Tag", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 2> system_0_writes{"rules.Watch", "rules.Change"};
 constexpr std::array<std::string_view, 3> system_1_reads{"rules.OnAction", "tag.Tag", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 0> system_1_writes{};
-constexpr std::array<std::string_view, 1> system_2_reads{"transform2d.Disabled"};
-constexpr std::array<std::string_view, 1> system_2_writes{"rules.Chance"};
+constexpr std::array<std::string_view, 2> system_2_reads{"tag.Tag", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 1> system_2_writes{"rules.Once"};
 constexpr std::array<std::string_view, 1> system_3_reads{"transform2d.Disabled"};
-constexpr std::array<std::string_view, 1> system_3_writes{"rules.Press"};
-constexpr std::array<std::string_view, 3> system_4_reads{"rules.Step", "tag.Tag", "transform2d.Disabled"};
-constexpr std::array<std::string_view, 1> system_4_writes{"rules.Sequence"};
-constexpr std::array<::ge::app::SystemInfo, 5> systems{{{"rules.watch", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"rules.on_action", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"rules.draw", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"rules.press", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}, {"rules.follow", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}}};
+constexpr std::array<std::string_view, 1> system_3_writes{"rules.Chance"};
+constexpr std::array<std::string_view, 1> system_4_reads{"transform2d.Disabled"};
+constexpr std::array<std::string_view, 1> system_4_writes{"rules.Press"};
+constexpr std::array<std::string_view, 3> system_5_reads{"rules.Step", "tag.Tag", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 1> system_5_writes{"rules.Sequence"};
+constexpr std::array<::ge::app::SystemInfo, 6> systems{{{"rules.watch", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"rules.on_action", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"rules.once", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"rules.draw", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}, {"rules.press", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}, {"rules.follow", ::ge::app::Stage::FixedUpdate, system_5_reads, system_5_writes}}};
 
 constexpr std::array<std::string_view, 2> depends{"tag", "transform2d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -714,6 +818,7 @@ void install(::ge::app::App& app) {
     app.add_module(info());
     app.add_system(::ge::app::Stage::FixedUpdate, &watch, "rules.watch");
     app.add_system(::ge::app::Stage::FixedUpdate, &on_action, "rules.on_action");
+    app.add_system(::ge::app::Stage::FixedUpdate, &once, "rules.once", ::ge::app::Order::between({"rules.on_action"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &draw, "rules.draw", ::ge::app::Order::between({}, {"rules.watch", "rules.on_action", "rules.press"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &press, "rules.press");
     app.add_system(::ge::app::Stage::FixedUpdate, &follow, "rules.follow");

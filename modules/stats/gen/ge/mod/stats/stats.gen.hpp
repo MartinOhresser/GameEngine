@@ -44,11 +44,12 @@ struct Level {
     [[nodiscard]] friend bool operator==(const Level&, const Level&) = default;
 };
 
-/// What something gives to a characteristic (stat, an item of the game's stat list): add is added to it, and share is a part of it more (0.1: 10 % more; a negative share takes away). The shares of all the modifiers of a stat are added together, not multiplied. Both count as many times as the Level that rules it (the one of this entity, else of the one it belongs to, transform2d.Owner, and so on; without one, once), or with flat once as soon as that level is above 0. A transform2d.Disabled Modifier counts for nothing. With own, it only serves the Values of the same owner (the two have the same last owner): the strength of one player among several; else the Values of the whole game.
+/// What something gives to a characteristic (stat, an item of the game's stat list): add is added to it, and share is a part of it more (0.1: 10 % more; a negative share takes away). The shares of all the modifiers of a stat are added together, not multiplied; times (1: nothing) multiplies the whole instead, after the shares, once more for each level (2: doubled at every level, for numbers that get very big). All three count as many times as the Level that rules it (the one of this entity, else of the one it belongs to, transform2d.Owner, and so on; without one, once), or with flat once as soon as that level is above 0. A transform2d.Disabled Modifier counts for nothing. With own, it only serves the Values of the same owner (the two have the same last owner): the strength of one player among several; else the Values of the whole game.
 struct Modifier {
     std::uint32_t stat = 0U;
     float add = 0.0F;
     float share = 0.0F;
+    float times = 1.0F;
     bool flat = false;
     bool own = false;
 
@@ -56,6 +57,7 @@ struct Modifier {
         hasher.add(stat);
         hasher.add(add);
         hasher.add(share);
+        hasher.add(times);
         hasher.add(flat);
         hasher.add(own);
     }
@@ -63,7 +65,7 @@ struct Modifier {
     [[nodiscard]] friend bool operator==(const Modifier&, const Modifier&) = default;
 };
 
-/// A number of the game worked out every tick: the field ("module.Component.field") of this entity, or with on_owner of the one it belongs to (transform2d.Owner), becomes (base + per_level × (level - 1) + what the Modifiers of stat add) × (1 + their shares), kept between low and high. level is that of the Level that rules it (see Modifier; without one, or at 0, base alone). With inverse it is divided by (1 + shares) instead: a delay that haste shortens. With whole, it is rounded down. stat left out (none): no modifier counts. result is the number written.
+/// A number of the game worked out every tick: the field ("module.Component.field") of this entity, or with on_owner of the one it belongs to (transform2d.Owner), becomes (base + per_level × (level - 1) + what the Modifiers of stat add) × (1 + their shares) × their times, kept between low and high. level is that of the Level that rules it (see Modifier; without one, or at 0, base alone). With inverse it is divided by (1 + shares) × times instead: a delay that haste shortens. With whole, it is rounded down. stat left out (none): no modifier counts. result is the number written.
 struct Value {
     std::uint32_t field = 4294967295U;
     bool on_owner = false;

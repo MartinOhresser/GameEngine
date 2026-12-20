@@ -407,3 +407,32 @@ TEST_CASE("rules: OnAction with from_field copies the number another entity hold
     scene.app.run_frames(2);
     CHECK(scene.x(kept) == 3.0F); // a copy, not a link
 }
+
+TEST_CASE("rules: a Once gives its value a single time, to two numbers, whatever their size") {
+    Scene scene;
+    auto& world = scene.app.world();
+    const auto score = world.spawn();
+    CHECK(world.insert(score, tag::Tag{1U}));
+    CHECK(world.insert(score, rules::Number{8.0e10}));
+    const auto purse = world.spawn();
+    CHECK(world.insert(purse, tag::Tag{2U}));
+    CHECK(world.insert(purse, transform2d::Position{}));
+    rules::Once gift;
+    gift.source = 1U;
+    gift.field = scene.field("rules.Number.value");
+    gift.also = 2U;
+    gift.also_field = scene.field("transform2d.Position.x");
+    gift.value = 1.0;
+    gift.add = true;
+    for (int i = 0; i < 3; ++i) { // three in the same tick: each counts
+        CHECK(world.insert(world.spawn(), gift));
+    }
+    const auto waiting = world.spawn();
+    CHECK(world.insert(waiting, gift));
+    CHECK(world.insert(waiting, transform2d::Disabled{}));
+    scene.app.run_frames(1);
+    CHECK(world.get<rules::Number>(score)->value == 8.0e10); // not yet
+    scene.app.run_frames(5);
+    CHECK(world.get<rules::Number>(score)->value == 80000000003.0);
+    CHECK(scene.x(purse) == 3.0F);
+}

@@ -145,6 +145,41 @@ void on_action(ecs::World& world) {
     });
 }
 
+namespace {
+
+/// Sets a number of an entity, or adds to it (in double: a small gain to a very big stock counts).
+void change(ecs::World& world, ecs::Entity target, const app::FieldEntry* field, double value,
+            bool add) {
+    if (field == nullptr || field->component->write == nullptr || !world.is_alive(target)) {
+        return;
+    }
+    if (add) {
+        const auto held = field->component->read(world, target, field->field);
+        value += held ? app::scalar_as<double>(*held) : 0.0;
+    }
+    static_cast<void>(field->component->write(world, target, field->field, app::Scalar{value}));
+}
+
+} // namespace
+
+void once(ecs::World& world) {
+    const auto* table = world.resource<app::FieldTable>();
+    const tag::Tagged tagged = tag::tagged(world);
+    world.each<Once>([&](ecs::Entity entity, Once& rule) {
+        if (rule.done || world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
+        if (rule.after > 0U) {
+            --rule.after;
+            return;
+        }
+        rule.done = true;
+        change(world, tagged.find(rule.source), field_of(table, rule.field), rule.value, rule.add);
+        change(world, tagged.find(rule.also), field_of(table, rule.also_field), rule.value,
+               rule.add);
+    });
+}
+
 void draw(ecs::World& world) {
     const auto* names = world.resource<app::ActionNames>();
     auto* actions = world.resource<app::Actions>();

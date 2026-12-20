@@ -4412,14 +4412,10 @@
               "maximum": 4294967295
             },
             "best": {
-              "type": "integer",
-              "minimum": -2147483648,
-              "maximum": 2147483647
+              "type": "integer"
             },
             "last": {
-              "type": "integer",
-              "minimum": -2147483648,
-              "maximum": 2147483647
+              "type": "integer"
             },
             "loaded": {
               "type": "boolean"
@@ -4831,6 +4827,46 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "rules.Once": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "value": {
+              "type": "number"
+            },
+            "add": {
+              "type": "boolean"
+            },
+            "also": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "also_field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "after": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "done": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -6304,6 +6340,9 @@
               "type": "number"
             },
             "share": {
+              "type": "number"
+            },
+            "times": {
               "type": "number"
             },
             "flat": {
@@ -12503,14 +12542,10 @@
                     "maximum": 4294967295
                   },
                   "best": {
-                    "type": "integer",
-                    "minimum": -2147483648,
-                    "maximum": 2147483647
+                    "type": "integer"
                   },
                   "last": {
-                    "type": "integer",
-                    "minimum": -2147483648,
-                    "maximum": 2147483647
+                    "type": "integer"
                   },
                   "loaded": {
                     "type": "boolean"
@@ -12922,6 +12957,46 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "rules.Once": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "add": {
+                    "type": "boolean"
+                  },
+                  "also": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "also_field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "after": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "done": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -14395,6 +14470,9 @@
                     "type": "number"
                   },
                   "share": {
+                    "type": "number"
+                  },
+                  "times": {
                     "type": "number"
                   },
                   "flat": {
