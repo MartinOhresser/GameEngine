@@ -38,7 +38,7 @@ python3 games/profondeurs/tools/balance.py
 
 Il compte aujourd'hui 35 expéditions et 3,1 heures pour tout acheter, avec la dernière couche à partir de la 19e. `make_assets.py` **refuse d'écrire le jeu** si ce calcul trouve un mur (plus de deux expéditions sans achat), un raccourci (la dernière couche rentable avant la moitié de la partie, la troisième avec l'engin de départ), une expédition de plus de 11 minutes ou une couche qui ne sert pas. C'est un modèle d'un joueur moyen, pas une partie jouée : il dit que les pentes sont bonnes, pas que le jeu est amusant.
 
-`tools/scan.py` joue pour de vrai, sans fenêtre, des dizaines de mines différentes : aucune ne doit être bloquée au départ.
+`tools/scan.py` joue pour de vrai, sans fenêtre, des dizaines de mines différentes : aucune ne doit être bloquée au départ. Il finit par la descente complète, du camp à la porte et à la fin.
 
 ```
 python3 games/profondeurs/tools/scan.py build/dev/runner/gerun 1 40
@@ -71,7 +71,7 @@ Python 3 seul. `balance.py` les nombres, `texts.py` les textes (français, angla
 
 ## Les scénarios
 
-`gerun games/profondeurs/game.json --test` joue un scénario par règle : forer (droit, et dans les quatre diagonales, là où la coque passe le plus juste), chauffer et refroidir, remonter, tomber en panne, remplir la soute, vendre, perdre sa cargaison, acheter, garder ses améliorations ; l'eau, les rochers, la lave, le gaz, les créatures avec et sans phare ; les reliques et le carnet ; la porte fermée puis ouverte, jusqu'au bout de la fin ; nouvelle partie, continuer, effacer, pause, abandon. La plupart se jouent dans de petites scènes d'essai (`test_*`, un bloc de roche et une seule chose dessous). `digs_to_the_gate` (marqué `long`) traverse la vraie mine jusqu'à la fin.
+`gerun games/profondeurs/game.json --test` joue un scénario par règle : forer (droit, et dans les quatre diagonales, là où la coque passe le plus juste), chauffer et refroidir, remonter, tomber en panne, remplir la soute, vendre, perdre sa cargaison, acheter, garder ses améliorations ; l'eau, les rochers, la lave, le gaz, les créatures avec et sans phare ; les reliques et le carnet ; la porte fermée puis ouverte, jusqu'au bout de la fin ; nouvelle partie, continuer, effacer, pause, abandon. La plupart se jouent dans de petites scènes d'essai (`test_*`, un bloc de roche et une seule chose dessous). La grande descente, du camp à la porte dans la vraie mine puis jusqu'à la fin, est trop longue pour un scénario (chaque contrôle du dépôt les rejoue tous) : c'est `scan.py` qui la joue.
 
 ## Le temps de calcul
 

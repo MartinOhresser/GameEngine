@@ -6,7 +6,9 @@ mine is never blocked from the start, whatever its number.
 
 A beginner's rig, driven blind, leaves the pad on either side, digs down, then goes to and fro; a
 full rig dives. Each must get away from the camp, and the beginner stay in one piece. What a blind
-rig picks up is luck, a couple of ores: it is printed, not judged."""
+rig picks up is luck, a couple of ores: it is printed, not judged. Last, a full rig with the five
+seals goes the whole way, from the camp to the gate and the end (too long for a scenario, which every
+check of the repository plays)."""
 import json
 import os
 import re
@@ -18,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "..", "..", "tools")]
 
 from parts import GAME  # noqa: E402
-from trials import BEST, down, holds  # noqa: E402
+from trials import BEST, SEALS, down, holds  # noqa: E402
 
 WORK = os.path.join(GAME, "..", "..", "build", "scan")
 
@@ -50,6 +52,13 @@ def runs(number):
                    {"at": 1500, "check": "rig.reserve.Reserve.amount" + never}]}
 
 
+# Expedition 13 is one that a straight shaft gets through.
+WHOLE_WAY = {"ticks": 3600, "save": {**BEST, **SEALS, "expeditions": 13},
+             "inputs": [(10, 66, "move_x", 1), *down(70, 2500), (2560, 2612, "move_x", -1)],
+             "expect": [{"at": 2500, "check": "depth.rules.Number.value > 1150"},
+                        "scene is ending"]}
+
+
 def main():
     gerun = os.path.abspath(sys.argv[1])
     first, last = (int(value) for value in sys.argv[2:4]) if len(sys.argv) > 3 else (1, 60)
@@ -57,6 +66,7 @@ def main():
     with open(os.path.join(WORK, "game.json"), encoding="utf-8") as file:
         game = json.loads("\n".join(line for line in file if not line.startswith("//")))
     plays = dict(play for number in range(first, last + 1) for play in runs(number))
+    plays["whole_way"] = WHOLE_WAY
     game["scenarios"] = [f"scenarios/{name}.json" for name in plays]
     for name, fields in plays.items():
         fields = {**fields, "inputs": [item for item in holds(*fields["inputs"])
@@ -76,6 +86,9 @@ def main():
         elif name and "no longer exists" in line:
             found.setdefault(name, []).append(-1)
     problems, hauls = [], []
+    if "PASS profondeurs/whole_way" not in said:
+        problems.append("a full rig does not get from the camp to the end")
+    del plays["whole_way"]
     for name in plays:
         values = found.get(name, [])
         print(name, *(f"{value:.0f}" for value in values))

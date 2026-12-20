@@ -511,7 +511,6 @@
     "scenarios/creatures_come_to_the_lamp.json",
     "scenarios/creatures_lose_the_dark.json",
     "scenarios/digs_down.json",
-    "scenarios/digs_to_the_gate.json",
     "scenarios/drills_down_left.json",
     "scenarios/drills_down_right.json",
     "scenarios/drills_up_left.json",
