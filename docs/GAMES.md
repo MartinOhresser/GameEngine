@@ -18,6 +18,7 @@ Avant d'écrire un jeu, cherche ici celui qui fait déjà ce dont tu as besoin :
 | **Les écrans communs** : titre, options, pause, fin et choix de niveau, sauvegarde, sons, français et anglais | `games/kit_demo` | [GAMEKIT.md](GAMEKIT.md) |
 | **Un jeu beau** : plans en parallaxe, lumière, particules, effets d'écran, animation selon l'état | `games/lueur` | [GAME_LUEUR.md](GAME_LUEUR.md), [RENDERING.md](RENDERING.md) |
 | Un plateformer : saut réglable, caisse à pousser, pièges, niveaux qui recommencent | `games/lueur` | [GAME_LUEUR.md](GAME_LUEUR.md) |
+| **Une aventure complète** : 18 niveaux décrits par un script, pouvoirs qui s'ajoutent, points de reprise, secrets, menus et sauvegarde, niveaux traversés par des scénarios | `games/lueur` | [GAME_LUEUR.md](GAME_LUEUR.md) |
 | Une cinématique : bandes noires, personnage figé, phases, enchaînement de scènes | `games/lueur` (scènes `prologue`, `ending`) | [GAME_LUEUR.md](GAME_LUEUR.md) |
 | Jouer au doigt sur un téléphone : boutons et joystick à l'écran, ou un geste de glisser | `games/doodle_jump`, `games/treasure_run` (boutons, joystick), `games/game_2048` (glisser) | [UI.md](UI.md), [TESTING.md](TESTING.md) (`"screen"`) |
 | Exporter un jeu (Windows, Android) | n'importe lequel | [EXPORT.md](EXPORT.md), [EXPORT_ANDROID.md](EXPORT_ANDROID.md) |
