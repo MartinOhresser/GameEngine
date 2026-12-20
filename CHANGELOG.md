@@ -14,7 +14,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
   - `collision2d` : `Shape.local` (un segment tourne avec son entité : un miroir, une aile) et l'en-tête `ge/mod/collision2d/segment.hpp`.
   - `grid2d` : `Press` (une entité d'une case lève une action quand on clique dessus) et `GridCursor.pressed_on` (laquelle).
   - `tools/gamekit` : `level_select(first=)`, pour une page de niveaux par monde.
-
+- **`tools/gamekit`** ([docs/GAMEKIT.md](docs/GAMEKIT.md)) : les écrans communs à tous les jeux, écrits par script (titre, options, pause, fin, choix de niveau, sauvegarde, police, sons, français et anglais). `games/kit_demo` les montre.
+- **`games/orbites`** ([doc](docs/GAME_ORBITES.md)) : un golf spatial de 45 trous, chacun prouvé faisable dans le moteur. Nouveau module **`launch2d`** (des corps lancés, et le tracé de leur vol) ; `gravity2d` et `aim2d` étendus.
+- **`games/profondeurs`** ([doc](docs/GAME_PROFONDEURS.md)) : des expéditions minières : creuser, remonter, vendre, améliorer sa foreuse. `terrain2d`, `scatter2d`, `reserve` (`Transfer`, `Purchase`, `Yield`), `pickup` (`needs_room`) et `rules` étendus.
+- **`games/lueur`** ([doc](docs/GAME_LUEUR.md)) devient une aventure complète : quatre chapitres, dix-huit niveaux. `jump` gagne le vol plané, `collision2d` les plateformes qui emportent (`Carries`).
 - **Dernière lueur** (`games/derniere_lueur`, [doc](docs/GAME_DERNIERE_LUEUR.md)) : un jeu de hordes complet. Une nuit de quinze minutes, huit armes et leurs transformations, dix créatures et trois géants, quatre lumières, trois lieux, un atelier. `tools/balance.py` joue des nuits entières sans fenêtre pour vérifier l'équilibrage.
   - Nouveaux modules : **`crowd2d`** (des foules qui s'écartent, un marcheur qui évite), **`stats`** (niveaux, bonus, nombres calculés), **`offer`** (un tirage parmi des choix conditionnels).
   - Étendus : `follow2d` (`Chase`, `Orbit`), `waves` (paquets, arcs, anneau autour d'une entité, nombre maximal), `autofire` (visées, salves, `Give`), `combat2d` (zones rondes, recul, `Drop`), `health` (`armor`, `grace`, `Mend`), `pickup` (attirance), `reserve` (`Ladder`), `text2d` (`{clock}`).
