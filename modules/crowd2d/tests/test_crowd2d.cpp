@@ -50,9 +50,7 @@ struct Scene {
         return *app.world().get<transform2d::Velocity>(entity);
     }
 
-    float apart(Entity a, Entity b) {
-        return std::hypot(at(a).x - at(b).x, at(a).y - at(b).y);
-    }
+    float apart(Entity a, Entity b) { return std::hypot(at(a).x - at(b).x, at(a).y - at(b).y); }
 };
 
 crowd2d::Apart body(float radius, float weight = 1.0F) {
@@ -138,8 +136,7 @@ TEST_CASE("crowd2d: a Weave goes to the nearest thing it wants, around what is i
     crowd2d::Weave weave = runner();
     weave.toward = goal_tag;
     weave.away_reach = 80.0F;
-    const Entity self =
-        scene.spawn(0.0F, 0.0F, transform2d::Velocity{}, weave, tag::Tag{home_tag});
+    const Entity self = scene.spawn(0.0F, 0.0F, transform2d::Velocity{}, weave, tag::Tag{home_tag});
     const Entity goal = scene.spawn(300.0F, 0.0F, tag::Tag{goal_tag});
     const Entity rock = scene.spawn(150.0F, 5.0F, threat());
     float closest = 1000.0F;

@@ -87,8 +87,8 @@ Way nearest(const std::vector<Thing>& goals, const Weave& weave, const transform
     return best;
 }
 
-void go_home(Scores& scores, const ecs::World& world, const tag::Tagged& tagged,
-             const Weave& weave, const transform2d::Position& at) {
+void go_home(Scores& scores, const ecs::World& world, const tag::Tagged& tagged, const Weave& weave,
+             const transform2d::Position& at) {
     const ecs::Entity home = tagged.find(weave.home);
     const auto* place = home.is_null() ? nullptr : world.get<transform2d::Position>(home);
     if (place == nullptr) {

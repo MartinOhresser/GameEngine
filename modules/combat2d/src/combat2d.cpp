@@ -234,8 +234,8 @@ void strike(ecs::World& world, const Box& shot, const Box& primary, const Projec
          reached(shot, primary, projectile, projectile.splash_radius * scale, targets)) {
         hits.add(victim->entity, projectile.damage);
         if (projectile.on_hit_speed_factor < 1.0F) {
-            hits.slows.push_back({victim->entity, projectile.on_hit_speed_factor,
-                                  projectile.on_hit_speed_ticks});
+            hits.slows.push_back(
+                {victim->entity, projectile.on_hit_speed_factor, projectile.on_hit_speed_ticks});
         }
         if (projectile.knock == 0.0F) {
             continue;

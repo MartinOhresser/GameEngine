@@ -193,9 +193,8 @@ void work_out(ecs::World& world) {
         }
         const app::FieldEntry& field = table->entries[value.field];
         if (field.component != nullptr && field.component->write != nullptr) {
-            static_cast<void>(
-                field.component->write(world, target, field.field,
-                                       app::Scalar{static_cast<double>(value.result)}));
+            static_cast<void>(field.component->write(
+                world, target, field.field, app::Scalar{static_cast<double>(value.result)}));
         }
     });
 }
