@@ -131,9 +131,9 @@ std::vector<Gift> gifts_of(ecs::World& world) {
 
 /// One shooter that fires this tick, and what it needs for it.
 struct Shot {
-    app::SpawnRequests* requests;
-    Random* random;
-    const std::vector<Gift>* gifts;
+    app::SpawnRequests* requests = nullptr;
+    Random* random = nullptr;
+    const std::vector<Gift>* gifts = nullptr;
     ecs::Entity shooter;
     transform2d::Position from;
 
