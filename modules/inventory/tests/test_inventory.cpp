@@ -273,7 +273,7 @@ TEST_CASE("inventory: a stored item is shown on its slot, as part of the interfa
     const auto* sprite = w.app.world().get<sprite2d::Sprite>(flask);
     CHECK(sprite->screen); // stored: drawn over the window, not in the world
     CHECK(w.app.world().get<text2d::Text>(flask)->screen);
-    CHECK(w.app.world().get<text2d::Text>(flask)->value == 3.0F);      // the quantity
+    CHECK(w.app.world().get<text2d::Text>(flask)->value == 3.0);       // the quantity
     CHECK(w.app.world().get<transform2d::Position>(flask)->x == 0.0F); // slot 0
     w.request(backpack, 0, backpack, 1);
     w.app.run_frames(1);

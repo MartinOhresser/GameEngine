@@ -131,14 +131,14 @@ TEST_CASE("text2d: a newline starts a new line, and lines share the pivot") {
 TEST_CASE("text2d: {value} is replaced by the number, without useless decimals") {
     Scene whole({"n={value}"});
     text2d::Text text = text_of(0);
-    text.value = 12.0F;
+    text.value = 12.0;
     whole.show(0.0F, 0.0F, text);
     REQUIRE(whole.drawn().size() == 4U); // n = 1 2
     CHECK(whole.drawn()[2].frame == 4U); // '1' is the fifth glyph of the font
     CHECK(whole.drawn()[3].frame == 5U); // '2'
 
     Scene decimals({"{value}"});
-    text.value = 2.5F;
+    text.value = 2.5;
     decimals.show(0.0F, 0.0F, text);
     CHECK(decimals.drawn().size() == 4U); // 2 . 5 0
 }
@@ -293,7 +293,7 @@ TEST_CASE("text2d: without in_pause, a text is not drawn while the game is pause
 TEST_CASE("text2d: {clock} writes a number of seconds as minutes and seconds") {
     Scene scene({"{clock}"});
     text2d::Text text = text_of(0);
-    text.value = 65.9F; // 1:05
+    text.value = 65.9; // 1:05
     scene.show(0.0F, 0.0F, text);
     REQUIRE(scene.drawn().size() == 4U);
     CHECK(scene.drawn()[0].frame == 4U);  // '1'

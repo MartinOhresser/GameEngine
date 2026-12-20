@@ -250,5 +250,5 @@ TEST_CASE("offer: Shows write the item of their place, and hide while it is empt
     CHECK(scene.app.world().get<text2d::Text>(title)->string == 4U);
     CHECK(scene.app.world().get<text2d::Text>(text)->string == 5U);
     CHECK(scene.app.world().get<sprite2d::Sprite>(picture)->frame == 6U);
-    CHECK(scene.app.world().get<text2d::Text>(value)->value == 7.0F);
+    CHECK(scene.app.world().get<text2d::Text>(value)->value == 7.0);
 }

@@ -338,9 +338,9 @@ def headland(folder, rng):
     # An edge is lit on the side it turns to the lamp.
     gy, gx = np.gradient(blur(both, 1.4))
     facing = np.clip((gx * dx + gy * dy) / (reach + 1), 0, 1) * 2.6
-    edge = facing * both * np.exp(-reach / 170)
+    edge = facing * both * np.exp(-reach / 260) * 1.5
     edge = edge * mix(1.0, .42, trees * (1 - who))
-    edge += who * np.exp(-reach / 120) * .10
+    edge += who * np.exp(-reach / 260) * .26
     save(folder, "near_lit", np.clip(edge, 0, 1)[..., None] * c3(1.0, .56, .22))
 
 
