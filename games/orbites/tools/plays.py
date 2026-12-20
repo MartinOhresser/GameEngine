@@ -56,10 +56,12 @@ def search(holes, wanted):
 
 
 def in_every_hole(names, holes):
+    """Every hole within its par. A quick run (`gerun --quick`, the CI) plays the first of each system."""
     made = []
-    for name, hole, (_, title) in zip(names, holes, words.HOLES):
+    by_system = len(holes) // len(words.SYSTEMS)
+    for index, (name, hole, (_, title)) in enumerate(zip(names, holes, words.HOLES)):
         play = Play(f"{name}_within_the_par", name,
-                    f"{title}: the throws found by solve.py reach the ring.")
+                    f"{title}: the throws found by solve.py reach the ring.", long=index % by_system != 0)
         end = played(play, hole)
         play.expect("comet.launch2d.Thrown.caught == true", end + 5)
         play.expect(f"comet.launch2d.Thrown.throws == {len(hole['way'])}", end + 5)

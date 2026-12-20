@@ -63,3 +63,5 @@ Les nombres de la physique (`flight.py` : vitesse, attraction, rebond) servent �
 ## Les scénarios
 
 `gerun games/orbites/game.json --test` joue **chaque trou** dans le vrai moteur avec les tirs du chercheur, en glissant un pointeur comme un joueur : l'anneau doit attraper la comète, dans le par. C'est la preuve que le simulateur et le moteur disent la même chose, y compris pour les lunes, les rebonds et les vents. D'autres scénarios couvrent une règle chacun : comète perdue, escale, rebond, tracé, tir trop faible ou abandonné, nouvel essai, pause, option du tracé, trous verrouillés, par dépassé, fin du voyage. Cinq se jouent sur un écran de téléphone ou de tablette.
+
+Quarante trous sont marqués `long` : une passe rapide (`--quick`, la CI) ne joue que le premier de chaque système et toutes les règles. Après un changement de `gravity2d`, `launch2d` ou `area2d`, tout rejouer.

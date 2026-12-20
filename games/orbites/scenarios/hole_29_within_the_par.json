@@ -4,6 +4,7 @@
   "name": "hole_29_within_the_par",
   "scene": "hole_29",
   "ticks": 229,
+  "long": true,
   "inputs": [
     {
       "tick": 48,
