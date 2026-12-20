@@ -22,7 +22,7 @@ namespace transform2d = ge::mod::transform2d;
 ge::app::TextTable table(std::vector<std::string> texts) {
     ge::app::TextTable result;
     result.texts = std::move(texts);
-    result.fonts.push_back(ge::app::FontInfo{U"ab 0123456789.=n", 8, 8});
+    result.fonts.push_back(ge::app::FontInfo{U"ab 0123456789.=n", 8, 8, {}});
     return result;
 }
 
