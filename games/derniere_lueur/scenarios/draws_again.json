@@ -1,0 +1,67 @@
+// The dice of the workshop draw other cards, so many times a night.
+{
+  "schema_version": 1,
+  "name": "draws_again",
+  "scene": "glade",
+  "ticks": 140,
+  "save": {
+    "dice": 1
+  },
+  "inputs": [
+    {
+      "tick": 60,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 61,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 80,
+      "action": "reroll",
+      "value": 1
+    },
+    {
+      "tick": 81,
+      "action": "reroll",
+      "value": 0
+    },
+    {
+      "tick": 100,
+      "action": "reroll",
+      "value": 1
+    },
+    {
+      "tick": 101,
+      "action": "reroll",
+      "value": 0
+    },
+    {
+      "tick": 120,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 121,
+      "action": "card_1",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 30,
+      "check": "offer.offer.Offer.rerolls == 1"
+    },
+    {
+      "at": 90,
+      "check": "offer.offer.Offer.rerolls == 0"
+    },
+    {
+      "at": 90,
+      "check": "offer.offer.Offer.open == true"
+    },
+    "offer.offer.Offer.taken == 1"
+  ]
+}

@@ -1,0 +1,50 @@
+// A new watch: the camp, then the night in the first place.
+{
+  "schema_version": 1,
+  "name": "title_to_the_night",
+  "scene": "title",
+  "ticks": 190,
+  "inputs": [
+    {
+      "tick": 30,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 31,
+      "action": "accept",
+      "value": 0
+    },
+    {
+      "tick": 100,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 100,
+      "action": "pointer_y",
+      "value": 658
+    },
+    {
+      "tick": 101,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 102,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 80,
+      "check": "scene is camp"
+    },
+    {
+      "at": 150,
+      "check": "scene is glade"
+    },
+    "w_spark.stats.Level.level == 1"
+  ]
+}

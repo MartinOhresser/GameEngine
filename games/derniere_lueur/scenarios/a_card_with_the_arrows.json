@@ -1,0 +1,52 @@
+// The arrows and Enter choose too.
+{
+  "schema_version": 1,
+  "name": "a_card_with_the_arrows",
+  "scene": "glade",
+  "ticks": 130,
+  "inputs": [
+    {
+      "tick": 60,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 61,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 80,
+      "action": "menu_right",
+      "value": 1
+    },
+    {
+      "tick": 81,
+      "action": "menu_right",
+      "value": 0
+    },
+    {
+      "tick": 90,
+      "action": "menu_right",
+      "value": 1
+    },
+    {
+      "tick": 91,
+      "action": "menu_right",
+      "value": 0
+    },
+    {
+      "tick": 100,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 101,
+      "action": "accept",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "offer.offer.Offer.taken == 1"
+  ]
+}

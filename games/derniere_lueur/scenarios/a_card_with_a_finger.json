@@ -1,0 +1,46 @@
+// On a phone.
+{
+  "schema_version": 1,
+  "name": "a_card_with_a_finger",
+  "scene": "glade",
+  "ticks": 110,
+  "screen": {
+    "width": 2400,
+    "height": 1080
+  },
+  "inputs": [
+    {
+      "tick": 60,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 61,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 80,
+      "action": "pointer_x",
+      "value": 1144.0
+    },
+    {
+      "tick": 80,
+      "action": "pointer_y",
+      "value": 350.0
+    },
+    {
+      "tick": 81,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 82,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "offer.offer.Offer.taken == 1"
+  ]
+}

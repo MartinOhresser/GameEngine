@@ -1,0 +1,364 @@
+// Wounds take life, and the light shrinks with it.
+{
+  "schema_version": 1,
+  "name": "the_light_is_its_life",
+  "scene": "glade",
+  "ticks": 2300,
+  "save": {
+    "hero": 2
+  },
+  "inputs": [
+    {
+      "tick": 200,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 201,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 260,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 261,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 320,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 321,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 380,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 381,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 440,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 441,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 500,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 501,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 560,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 561,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 620,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 621,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 680,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 681,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 740,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 741,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 800,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 801,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 860,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 861,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 920,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 921,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 980,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 981,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1040,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1041,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1100,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1101,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1160,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1161,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1220,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1221,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1280,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1281,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1340,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1341,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1400,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1401,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1460,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1461,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1520,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1521,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1580,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1581,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1640,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1641,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1700,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1701,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1760,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1761,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1820,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1821,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1880,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1881,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1940,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1941,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2000,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2001,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2060,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2061,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2120,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2121,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2180,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2181,
+      "action": "card_3",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 60,
+      "check": "hero.health.Health.amount == 85"
+    },
+    {
+      "at": 60,
+      "check": "hero.light2d.Light.radius == 400"
+    },
+    "hero.health.Health.hurts > 0",
+    "hero.light2d.Light.radius < 400"
+  ]
+}

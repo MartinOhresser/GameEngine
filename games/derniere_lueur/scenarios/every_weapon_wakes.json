@@ -1,0 +1,89 @@
+// The first card of each weapon sets it to work.
+{
+  "schema_version": 1,
+  "name": "every_weapon_wakes",
+  "scene": "glade",
+  "ticks": 80,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "up_halo",
+      "value": 1
+    },
+    {
+      "tick": 21,
+      "action": "up_halo",
+      "value": 0
+    },
+    {
+      "tick": 24,
+      "action": "up_flies",
+      "value": 1
+    },
+    {
+      "tick": 25,
+      "action": "up_flies",
+      "value": 0
+    },
+    {
+      "tick": 28,
+      "action": "up_beam",
+      "value": 1
+    },
+    {
+      "tick": 29,
+      "action": "up_beam",
+      "value": 0
+    },
+    {
+      "tick": 32,
+      "action": "up_embers",
+      "value": 1
+    },
+    {
+      "tick": 33,
+      "action": "up_embers",
+      "value": 0
+    },
+    {
+      "tick": 36,
+      "action": "up_bolt",
+      "value": 1
+    },
+    {
+      "tick": 37,
+      "action": "up_bolt",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "up_shards",
+      "value": 1
+    },
+    {
+      "tick": 41,
+      "action": "up_shards",
+      "value": 0
+    },
+    {
+      "tick": 44,
+      "action": "up_moths",
+      "value": 1
+    },
+    {
+      "tick": 45,
+      "action": "up_moths",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "w_halo.combat2d.ContactDamage.amount == 3",
+    "w_flies.rules.Number.value == 2",
+    "w_beam.autofire.AutoFire.cooldown == 6",
+    "w_embers.autofire.AutoFire.count == 1",
+    "w_bolt.autofire.AutoFire.count == 1",
+    "w_shards.autofire.AutoFire.count == 4",
+    "w_moths.autofire.AutoFire.count == 2",
+    "weapons_carried.rules.Number.value == 8"
+  ]
+}

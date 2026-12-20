@@ -1,0 +1,89 @@
+// Wax buys a level, which costs more each time, while there is enough.
+{
+  "schema_version": 1,
+  "name": "workshop_sells",
+  "scene": "workshop",
+  "ticks": 90,
+  "save": {
+    "wax": 60
+  },
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 211.0
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 250
+    },
+    {
+      "tick": 21,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 50,
+      "action": "pointer_x",
+      "value": 211.0
+    },
+    {
+      "tick": 50,
+      "action": "pointer_y",
+      "value": 250
+    },
+    {
+      "tick": 51,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 52,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 70,
+      "action": "pointer_x",
+      "value": 211.0
+    },
+    {
+      "tick": 70,
+      "action": "pointer_y",
+      "value": 250
+    },
+    {
+      "tick": 71,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 72,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 40,
+      "check": "kept_oil.stats.Level.level == 1"
+    },
+    {
+      "at": 40,
+      "check": "kept_wax.records.Record.best == 40"
+    },
+    {
+      "at": 40,
+      "check": "kept_oil.stats.Level.price == 35"
+    },
+    "kept_oil.stats.Level.level == 2",
+    "kept_wax.records.Record.best == 5",
+    "kept_oil.records.Record.best == 2"
+  ]
+}

@@ -1,0 +1,21 @@
+// What was bought counts from the start of the night.
+{
+  "schema_version": 1,
+  "name": "the_workshop_helps",
+  "scene": "glade",
+  "ticks": 40,
+  "save": {
+    "oil": 3,
+    "wool": 2,
+    "bellows": 5,
+    "boots": 5
+  },
+  "inputs": [],
+  "expect": [
+    "hero.health.Health.max == 130",
+    "hero.health.Health.amount == 130",
+    "hero.health.Health.armor == 2",
+    "w_spark.autofire.AutoFire.cooldown == 25",
+    "hero.action_control.Controlled.speed > 200"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "name": "zz_work",
+  "scene": "workshop",
+  "ticks": 60,
+  "save": {
+    "wax": 90,
+    "oil": 2
+  },
+  "inputs": [],
+  "expect": []
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "ground_glade",
+  "image": "ground_glade.png",
+  "cell_width": 320,
+  "cell_height": 320,
+  "filter": "linear"
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "name": "zz_camp",
+  "scene": "camp",
+  "ticks": 60,
+  "save": {
+    "best_time": 620,
+    "dawns": 1
+  },
+  "inputs": [],
+  "expect": []
+}

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "name": "zz_pause",
+  "scene": "ruins",
+  "ticks": 160,
+  "inputs": [
+    {
+      "tick": 60,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 61,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 90,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 91,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 130,
+      "action": "pause",
+      "value": 1
+    },
+    {
+      "tick": 131,
+      "action": "pause",
+      "value": 0
+    }
+  ],
+  "expect": []
+}
