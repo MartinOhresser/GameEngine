@@ -198,13 +198,13 @@ def prefabs():
     made["crystal"] = {"components": clean({
         "rules.Number": {"value": 0},
         "collision2d.Collider": {"width": 40, "height": 80, "layer": ["lit"], "mask": []},
-        "sprite2d.Sprite": sprite("crystal", 96, 128, LAYERS["hero"] - 3),
+        "sprite2d.Sprite": sprite("crystal", 96, 206, LAYERS["hero"] - 3, pivot_y=0.31),
         "sound.OnChange": {"sound": "lights", "field": "rules.Number.value", "at": 0.5,
                            "crosses": True, "volume": 0.45, "pitch_spread": 0.05},
         "checkpoint.Saved": {},
     }), "parts": [part({
-        "sprite2d.Sprite": sprite("crystal", 96, 128, LAYERS["hero"] - 2, frame=1, alpha=0,
-                                  unlit=True),
+        "sprite2d.Sprite": sprite("crystal", 96, 206, LAYERS["hero"] - 2, pivot_y=0.31, frame=1,
+                                  alpha=0, unlit=True),
         **bind("rules.Number.value", "sprite2d.Sprite.alpha", out_low=26, out_high=255,
                from_owner=True)}),
         part({**light(260, (140, 200, 255), 0.1),

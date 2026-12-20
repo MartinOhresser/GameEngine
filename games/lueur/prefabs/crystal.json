@@ -17,8 +17,9 @@
     "sprite2d.Sprite": {
       "atlas": "crystal",
       "width": 96,
-      "height": 128,
-      "layer": 7
+      "height": 206,
+      "layer": 7,
+      "pivot_y": 0.31
     },
     "sound.OnChange": {
       "sound": "lights",
@@ -44,8 +45,9 @@
         "sprite2d.Sprite": {
           "atlas": "crystal",
           "width": 96,
-          "height": 128,
+          "height": 206,
           "layer": 8,
+          "pivot_y": 0.31,
           "frame": 1,
           "alpha": 0,
           "unlit": true

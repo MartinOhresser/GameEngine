@@ -89,22 +89,30 @@ def willow(draw, rng, x, ground, height, width):
         tapered_segment(draw, x + side * width * 0.5, ground - height * 0.16, foot, ground + 6,
                         width * 0.42, width * 0.2)
     tapered_segment(draw, x, ground - height * 0.12, x + lean, top, width * 1.1, width * 0.7)
-    for _ in range(int(rng.integers(6, 9))):
-        angle = -math.pi / 2 + rng.uniform(-1.15, 1.15)
-        reach = height * rng.uniform(0.2, 0.4)
-        ex, ey = x + lean + math.cos(angle) * reach, top + math.sin(angle) * reach * 0.75
-        tapered_segment(draw, x + lean, top, ex, ey, width * 0.5, width * 0.2)
-        for _ in range(int(rng.integers(7, 13))):
-            t = rng.uniform(0.35, 1.05)
-            hx, hy = x + lean + (ex - x - lean) * t, top + (ey - top) * t
-            fall = height * rng.uniform(0.15, 0.5)
-            sway = rng.normal(0, fall * 0.07)
-            tapered_segment(draw, hx, hy, hx + sway, hy + fall, max(2, width * 0.12), 1.5)
-            leaves = max(1, int(fall / max(6, width * 0.5)))
-            for leaf in range(leaves):
-                u = leaf / leaves
-                draw.ellipse((hx + sway * u - width * 0.16, hy + fall * u - width * 0.06,
-                              hx + sway * u + width * 0.16, hy + fall * u + width * 0.2), fill=255)
+    for index in range(int(rng.integers(6, 9))):
+        # A bough goes up, bends over and comes down: the threads hang from its outer half.
+        side = 1 if index % 2 else -1
+        reach, rise = height * rng.uniform(0.1, 0.3) * side, height * rng.uniform(0.12, 0.3)
+        sx, sy = x + lean, top
+        points = []
+        for step in range(13):
+            u = step / 12
+            points.append((sx + reach * (u ** 0.8), sy - rise * math.sin(u * 2.3)))
+        for step in range(12):
+            thick = width * (0.5 - 0.4 * step / 12)
+            tapered_segment(draw, *points[step], *points[step + 1], thick, thick * 0.9)
+        for _ in range(int(rng.integers(9, 15))):
+            hx, hy = points[min(12, int(rng.uniform(0.3, 1.05) * 12))]
+            hx += rng.normal(0, width * 0.3)
+            fall = height * rng.uniform(0.12, 0.46)
+            sway = rng.normal(0, fall * 0.06)
+            tapered_segment(draw, hx, hy, hx + sway, hy + fall, max(2, width * 0.1), 1.5)
+            leaves = max(2, int(fall / max(5, width * 0.3)))
+            for leaf in range(1, leaves):
+                u, way = leaf / leaves, 1 if leaf % 2 else -1
+                lx, ly = hx + sway * u, hy + fall * u
+                size = width * 0.34 * (1 - 0.5 * u)
+                tapered_segment(draw, lx, ly, lx + way * size * 0.55, ly + size, size * 0.34, 1)
 
 
 GROWERS.update({"column": column, "arch": arch, "tower": tower, "willow": willow})
@@ -117,7 +125,7 @@ SKIES = {
     "day_": ((96, 148, 178), (168, 204, 206), (250, 240, 206)),
     "marsh_": ((6, 18, 24), (24, 62, 62), (126, 176, 140)),
     "ruins_": ((16, 12, 30), (62, 50, 88), (198, 160, 138)),
-    "peak_": ((58, 74, 108), (146, 160, 188), (246, 214, 206)),
+    "peak_": ((44, 58, 92), (122, 138, 172), (226, 192, 188)),
 }
 # prefix -> plane: seed, ground on the screen, hills, how sharp, (what stands on it, how many, how
 # tall, how wide), grass, colour, blur.
@@ -135,7 +143,7 @@ PLACES = {
         "mid_trees": (63, 520, 12, 0, [("willow", 8, 470, 19), ("reeds", 22, 120, 80)], 22,
                       (42, 66, 62), 1.2),
         "near_trees": (64, 560, 10, 0, [("bare", 5, 600, 20), ("willow", 2, 600, 24),
-                                        ("reeds", 18, 190, 110)], 34, (15, 27, 28), 0.5),
+                                        ("reeds", 18, 190, 110)], 34, (21, 38, 38), 0.5),
     },
     "ruins_": {
         "ridge": (71, 420, 30, 0, [("tower", 7, 190, 70), ("arch", 5, 150, 150)], 0,
@@ -145,13 +153,13 @@ PLACES = {
         "mid_trees": (73, 520, 10, 0, [("arch", 4, 500, 380), ("column", 9, 420, 52)], 5,
                       (62, 54, 80), 1.2),
         "near_trees": (74, 560, 8, 0, [("column", 6, 640, 78), ("boulder", 7, 70, 130)], 8,
-                       (26, 22, 36), 0.5),
+                       (40, 33, 56), 0.5),
     },
     "peak_": {
-        "ridge": (81, 380, 130, 0.85, [], 0, (190, 198, 218), 3.0),
-        "far_trees": (82, 470, 100, 0.8, [("conifer", 26, 70, 5)], 0, (150, 162, 188), 2.2),
+        "ridge": (81, 380, 130, 0.85, [], 0, (160, 172, 200), 3.0),
+        "far_trees": (82, 470, 100, 0.8, [("conifer", 26, 70, 5)], 0, (124, 138, 170), 2.2),
         "mid_trees": (83, 530, 60, 0.6, [("conifer", 24, 190, 9), ("spire", 4, 260, 90)], 0,
-                      (94, 106, 134), 1.2),
+                      (80, 92, 122), 1.2),
         "near_trees": (84, 580, 24, 0.2, [("conifer", 9, 420, 15), ("spire", 3, 330, 110)], 0,
                        (44, 52, 72), 0.5),
     },
@@ -187,7 +195,7 @@ def planes():
             if blur:
                 mask = mask.filter(ImageFilter.GaussianBlur(blur))
             if prefix == "peak_":
-                made = snow_on(mask, color, mix(color, (244, 246, 252), 0.75),
+                made = snow_on(mask, color, mix(color, (236, 240, 250), 0.55),
                                16 if name == "ridge" else 9)
             else:
                 made = tinted(mask, color)
@@ -212,8 +220,10 @@ def foregrounds():
                 for _ in range(6):
                     hx = x + rng.normal(0, 70)
                     made.stem(hx, -10, hx, rng.uniform(30, 120), rng.uniform(10, 22), 1)
+            if prefix == "peak_":
+                continue  # nothing at the foot: up there he is often in the open sky
             x = rng.uniform(200, PLANE_W - 200)
-            made.disc(x, VIEW_H + 30, rng.uniform(90, 190), rng.uniform(60, 110))
+            made.disc(x, VIEW_H + 30, rng.uniform(90, 190), rng.uniform(44, 74))
         save(made.done(INK if prefix == "ruins_" else (20, 25, 36), blur=3), prefix + "foreground")
 
 

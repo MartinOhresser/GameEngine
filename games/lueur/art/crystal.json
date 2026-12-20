@@ -3,6 +3,6 @@
   "name": "crystal",
   "image": "crystal.png",
   "cell_width": 96,
-  "cell_height": 128,
+  "cell_height": 206,
   "filter": "linear"
 }

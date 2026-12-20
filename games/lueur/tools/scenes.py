@@ -33,12 +33,18 @@ def at_screen(level, screen_x, screen_y, depth):
 
 
 def behind(level, name, atlas, depth, screen_x, screen_y, width, height, repeat=False,
-           **numbers):
+           rise=None, **numbers):
+    """rise: the share of the camera's way up and down it follows (the level's when not given; 0: it
+    keeps its place on the screen, so that its cut edges never show)."""
     made = sprite(atlas, width, height, LAYERS[name], **numbers)
     if name in UNLIT:
         made["unlit"] = True
     x, y = at_screen(level, screen_x, screen_y, depth)
-    planes = {"x": depth, "y": depth * level.rise}
+    if rise is None:
+        rise = depth * level.rise
+    else:
+        y = screen_y - VIEW_H / 2 + camera_start(level)[1] * rise
+    planes = {"x": depth, "y": rise}
     if repeat:
         planes["repeat_x"] = True
     return {"sprite2d.Sprite": made, "sprite2d.Parallax": planes}, x, y
@@ -98,7 +104,7 @@ def backdrop(level):
             **tint(look.get("planes", {}).get(name, (255, 255, 255))))
     if look.get("foreground", True):
         put("foreground", "foreground", prefix + "foreground", 1.35, VIEW_W / 2, VIEW_H / 2,
-            PLANE_W, VIEW_H, True)
+            PLANE_W, VIEW_H, True, rise=0)
     return entities
 
 

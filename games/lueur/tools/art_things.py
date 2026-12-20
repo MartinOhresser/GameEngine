@@ -150,14 +150,15 @@ def water():
                     + 0.8 * np.sin(along * 47 + turn))
             under = np.clip((y - wave) / 1.5, 0, 1)
             deep = np.clip((y - wave) / 150, 0, 1)
-            made = field(under * (0.68 + 0.3 * deep), (5, 12, 14))
-            line = np.exp(-((y - wave - 1) / 1.3) ** 2) * (0.6 + 0.4 * np.sin(along * 13 + turn))
+            made = stack(field(under * (0.72 + 0.26 * deep), (5, 13, 15)),
+                         field(under * np.exp(-(y - wave) / 34) * 0.34, (96, 168, 150)))
+            line = np.exp(-((y - wave - 1) / 1.3) ** 2) * (0.75 + 0.25 * np.sin(along * 13 + turn))
             threads = np.zeros_like(y)
             for row in range(9):
                 at = 24 + row * row * 1.5 + row * 8
                 lit = np.clip(np.sin(along * (11 + row * 3) + row * 2.1 + turn) - 0.45, 0, 1)
                 threads += np.exp(-((y - at) / (1 + row * 0.16)) ** 2) * lit * (0.42 - row * 0.04)
-            frames.append(stack(made, field(np.clip(line * 0.85 + threads, 0, 1) * under,
+            frames.append(stack(made, field(np.clip(line + threads * 1.5, 0, 1) * under,
                                             (176, 222, 204))))
     save(frames, "water")
 
@@ -295,10 +296,16 @@ def trunk():
 
 
 def crystal():
-    """Three shards, dark, then full of light."""
+    """Three shards on a stand of stone, dark, then full of light."""
+    stand, marks = Sketch(96, 206), Sketch(96, 206)
+    stand.shape([(14, 118), (82, 118), (78, 130), (66, 136), (62, 180), (74, 206), (22, 206),
+                 (34, 180), (30, 136), (18, 130)])
+    marks.line([(17, 119), (79, 119)], 1.6)
+    marks.line([(48, 148), (54, 158), (48, 168), (42, 158), (48, 148)], 1.6)
+    stone = stack(stand.done((15, 14, 24)), marks.done((118, 112, 158), opacity=0.7))
     frames = []
     for lit in (False, True):
-        made, edges = Sketch(96, 128), Sketch(96, 128)
+        made, edges = Sketch(96, 206), Sketch(96, 206)
         for x, top, half, lean in ((48, 8, 15, 0), (28, 46, 10, -8), (70, 40, 11, 8)):
             points = [(x - half * 0.6, 122), (x - half + lean, top + 26), (x + lean, top),
                       (x + half + lean, top + 24), (x + half * 0.6, 122)]
@@ -306,10 +313,12 @@ def crystal():
             edges.line(points, 1.6)
             edges.line([(x + lean, top), (x, 122)], 1.2)
         if lit:
-            frames.append(stack(made.done((100, 170, 255), blur=7), made.done((104, 172, 255)),
+            frames.append(stack(stone, made.done((100, 170, 255), blur=7),
+                                made.done((104, 172, 255)),
                                 edges.done((232, 244, 255))))
         else:
-            frames.append(stack(made.done((16, 20, 32)), edges.done((96, 108, 142), opacity=0.8)))
+            frames.append(stack(stone, made.done((16, 20, 32)),
+                                edges.done((96, 108, 142), opacity=0.8)))
     save(frames, "crystal")
 
 
@@ -489,9 +498,9 @@ def props():
     grown("big_forest", [("leafy", 41, 850, 34), ("bare", 42, 860, 38), ("bare", 43, 780, 30)],
           (8, 11, 14))
     grown("big_marsh", [("willow", 44, 860, 34), ("bare", 45, 800, 34), ("willow", 46, 780, 30)],
-          (6, 13, 14))
+          (13, 27, 28))
     grown("big_ruins", [("column", 47, 840, 90), ("arch", 48, 800, 480), ("column", 52, 700, 100),
-                        ("arch", 50, 720, 430)], (13, 11, 20))
+                        ("arch", 50, 720, 430)], (28, 23, 40))
     grown("big_peak", [("conifer", 51, 860, 30), ("conifer", 52, 760, 26), ("spire", 53, 600, 210)],
           (24, 29, 42), snow=True)
 
