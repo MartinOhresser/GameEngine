@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "figure_lantern",
+  "image": "figure_lantern.png",
+  "cell_width": 780,
+  "cell_height": 405,
+  "filter": "linear"
+}

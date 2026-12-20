@@ -1,0 +1,41 @@
+// The map is the same on a long screen.
+{
+  "schema_version": 1,
+  "name": "map_on_a_phone",
+  "scene": "map",
+  "ticks": 60,
+  "screen": {
+    "width": 2400,
+    "height": 1080
+  },
+  "save": {
+    "stars": 500,
+    "dust": 60,
+    "nights": 2
+  },
+  "inputs": [
+    {
+      "tick": 30,
+      "action": "pointer_x",
+      "value": 337.72
+    },
+    {
+      "tick": 30,
+      "action": "pointer_y",
+      "value": 171.34
+    },
+    {
+      "tick": 31,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 32,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "kept_reach.reserve.Purchase.count == 1"
+  ]
+}

@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "Aim",
-      "description": "Puts the entity's Position on the point of the world under the pointer, whose place on the screen (in pixels of the game's window) the actions pointer_x and pointer_y give (none: the actions named pointer_x and pointer_y), seen through the oldest camera2d.Camera. With from, the entity that answers to that tag (a tag.Tag) is the one who aims: the point is kept within range units of it (0: no limit). With lock, the Position follows the pointer only while the entity is transform2d.Disabled: it is placed where it is when it starts working, and stays there (a wall raised where one clicked); on the tick it stops working it is still there, so that what it leaves behind is placed where it was locked (working is kept for that). The module keeps x and y, the point under the pointer itself; reach_x and reach_y, that point brought within range (where the Position goes, locked or not: the other end of a wall being drawn); distance, how far it is from the one who aims; and dir_x and dir_y, the direction from the one who aims to it (a length of 1; 1, 0 when they are at the same place).",
+      "description": "Puts the entity's Position on the point of the world under the pointer, whose place on the screen (in pixels of the game's window) the actions pointer_x and pointer_y give (none: the actions named pointer_x and pointer_y), seen through the oldest camera2d.Camera. With from, the entity that answers to that tag (a tag.Tag) is the one who aims: the point is kept within range units of it (0: no limit). With lock, the Position follows the pointer only while the entity is transform2d.Disabled: it is placed where it is when it starts working, and stays there (a wall raised where one clicked); on the tick it stops working it is still there, so that what it leaves behind is placed where it was locked (working is kept for that). The module keeps x and y, the point under the pointer itself; reach_x and reach_y, that point brought within range (where the Position goes, locked or not: the other end of a wall being drawn); distance, how far it is from the one who aims; and dir_x and dir_y, the direction from the one who aims to it (a length of 1; 1, 0 when they are at the same place). With stick_x and stick_y (two actions, from -1 to 1), a stick or keys move that point too, stick_speed pixels a second at full push, from where the pointer was (from the middle of the window when it was never seen) and no further than the edges of the window; as soon as the pointer moves, it is the one followed again. The module keeps steered (the stick is the one followed), stick_at_x and stick_at_y (its point, in pixels) and seen_x and seen_y (the last place of the pointer).",
       "replicable": true,
       "fields": [
         { "name": "pointer_x", "type": "u32", "default": 4294967295, "ref": "action" },
@@ -16,6 +16,9 @@
         { "name": "from", "type": "u32", "default": 4294967295, "ref": "tag" },
         { "name": "range", "type": "f32", "default": 0 },
         { "name": "lock", "type": "bool", "default": false },
+        { "name": "stick_x", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "stick_y", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "stick_speed", "type": "f32", "default": 800 },
         { "name": "x", "type": "f32", "default": 0 },
         { "name": "y", "type": "f32", "default": 0 },
         { "name": "reach_x", "type": "f32", "default": 0 },
@@ -23,7 +26,12 @@
         { "name": "distance", "type": "f32", "default": 0 },
         { "name": "dir_x", "type": "f32", "default": 1 },
         { "name": "dir_y", "type": "f32", "default": 0 },
-        { "name": "working", "type": "bool", "default": false }
+        { "name": "working", "type": "bool", "default": false },
+        { "name": "steered", "type": "bool", "default": false },
+        { "name": "stick_at_x", "type": "f32", "default": 0 },
+        { "name": "stick_at_y", "type": "f32", "default": 0 },
+        { "name": "seen_x", "type": "f32", "default": 0 },
+        { "name": "seen_y", "type": "f32", "default": 0 }
       ]
     },
     {

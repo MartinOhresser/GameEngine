@@ -1,0 +1,30 @@
+// The map after some nights.
+{
+  "schema_version": 1,
+  "name": "map_middle",
+  "scene": "map",
+  "ticks": 120,
+  "save": {
+    "stars": 4000000,
+    "dust": 300000,
+    "nights": 41,
+    "reach": 4,
+    "heat": 4,
+    "oil": 2,
+    "wisps": 2,
+    "chain": 4,
+    "blaze": 4,
+    "density": 3,
+    "gold": 3,
+    "giant": 1,
+    "lanterns": 3,
+    "lantern_reach": 2,
+    "lantern_heat": 2,
+    "nova": 1,
+    "depth": 4,
+    "gold_worth": 2,
+    "abyss": 1
+  },
+  "inputs": [],
+  "expect": []
+}

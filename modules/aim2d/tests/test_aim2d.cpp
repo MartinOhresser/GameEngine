@@ -238,3 +238,35 @@ TEST_CASE("aim2d: a pull is seen through a turned camera, and a switched off one
     app.run_frames(1);
     CHECK(!app.world().get<aim2d::Pull>(entity)->held);
 }
+
+TEST_CASE("aim2d: a stick moves the aim from where it was, until the pointer moves again") {
+    ge::app::App app = game();
+    app.world().insert_resource(ge::app::ActionNames{{"look_x", "look_y"}});
+    const ge::ecs::Entity camera = app.world().spawn();
+    CHECK(app.world().insert(camera, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(camera, camera2d::Camera{1.0F}));
+    const ge::ecs::Entity mark = app.world().spawn();
+    CHECK(app.world().insert(mark, transform2d::Position{}));
+    aim2d::Aim aim;
+    aim.stick_x = 0U;
+    aim.stick_y = 1U;
+    aim.stick_speed = 600.0F;
+    CHECK(app.world().insert(mark, aim));
+    auto* actions = app.world().resource<ge::app::Actions>();
+    actions->set("look_x", 1.0F);
+    app.run_frames(10); // from the middle of the window, where the pointer was never seen
+    const auto* at = app.world().get<transform2d::Position>(mark);
+    CHECK(near(at->x, 100.0F));
+    CHECK(near(at->y, 0.0F));
+    actions->set("look_x", 0.0F);
+    app.run_frames(5);
+    CHECK(near(at->x, 100.0F)); // let go, it stays
+    actions->set("look_y", -1.0F);
+    app.run_frames(200);
+    CHECK(near(at->y, -300.0F)); // not past the edge of the window
+    actions->set("look_y", 0.0F);
+    point(app, 500.0F, 300.0F);
+    app.run_frames(1);
+    CHECK(near(at->x, 100.0F));
+    CHECK(near(at->y, 0.0F));
+}

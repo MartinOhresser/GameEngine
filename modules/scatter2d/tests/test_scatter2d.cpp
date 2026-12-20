@@ -290,3 +290,27 @@ TEST_CASE("scatter2d: flat things stand on the line y = top, spread across") {
     }
     CHECK(highest - lowest > 200.0F);
 }
+
+TEST_CASE("scatter2d: with again, what is taken grows back after a while") {
+    World world;
+    auto* scatter = world.app.world().get<scatter2d::Scatter>(world.sower);
+    scatter->chance = 1.0F;
+    world.app.run_frames(3);
+    const std::size_t whole = world.things().size();
+    const auto take = [&world] {
+        std::vector<Entity> taken;
+        world.app.world().each<const scatter2d::Placed>(
+            [&taken](Entity entity, const scatter2d::Placed&) { taken.push_back(entity); });
+        for (const Entity entity : taken) {
+            CHECK(world.app.world().despawn(entity));
+        }
+    };
+    take();
+    world.app.run_frames(90);
+    CHECK(world.things().empty()); // never, without again
+    world.app.world().get<scatter2d::Scatter>(world.sower)->again = 0.5F;
+    world.app.run_frames(20);
+    CHECK(world.things().empty());
+    world.app.run_frames(20);
+    CHECK(world.things().size() > whole / 2U);
+}

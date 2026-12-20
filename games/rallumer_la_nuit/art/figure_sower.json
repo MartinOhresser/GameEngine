@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "figure_sower",
+  "image": "figure_sower.png",
+  "cell_width": 780,
+  "cell_height": 405,
+  "filter": "linear"
+}

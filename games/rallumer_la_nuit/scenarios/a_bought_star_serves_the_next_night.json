@@ -1,0 +1,68 @@
+// What is bought makes the next night stronger.
+{
+  "schema_version": 1,
+  "name": "a_bought_star_serves_the_next_night",
+  "scene": "map",
+  "ticks": 170,
+  "save": {
+    "stars": 500,
+    "dust": 60,
+    "nights": 2
+  },
+  "inputs": [
+    {
+      "tick": 30,
+      "action": "pointer_x",
+      "value": 177.72
+    },
+    {
+      "tick": 30,
+      "action": "pointer_y",
+      "value": 171.34
+    },
+    {
+      "tick": 31,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 32,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 60,
+      "action": "pointer_x",
+      "value": 1110
+    },
+    {
+      "tick": 60,
+      "action": "pointer_y",
+      "value": 674
+    },
+    {
+      "tick": 61,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 62,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 130,
+      "check": "scene is night"
+    },
+    {
+      "at": 160,
+      "check": "flame.area2d.Area.radius > 42"
+    },
+    {
+      "at": 160,
+      "check": "kept_nights.rules.Number.value == 3"
+    }
+  ]
+}

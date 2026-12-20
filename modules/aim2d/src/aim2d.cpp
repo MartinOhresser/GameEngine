@@ -1,6 +1,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/render.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/time.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/mod/aim2d/aim2d.gen.hpp"
 #include "ge/mod/camera2d/camera2d.gen.hpp"
@@ -71,6 +72,40 @@ float pointer(const app::Actions& actions, const app::ActionNames* names, std::u
 std::string_view name_of(const app::ActionNames* names, std::uint32_t action) {
     return names != nullptr && action < names->names.size() ? std::string_view{names->names[action]}
                                                             : std::string_view{};
+}
+
+/// The point of the window that is aimed at: the pointer, or the point a stick moves once it is
+/// pushed, until the pointer moves again.
+void steer(Aim& aimed, const app::Actions& actions, const app::ActionNames* names, const View& view,
+           float tick, float& px, float& py) {
+    if (px != aimed.seen_x || py != aimed.seen_y) {
+        aimed.seen_x = px;
+        aimed.seen_y = py;
+        aimed.steered = false;
+    }
+    const std::string_view across = name_of(names, aimed.stick_x);
+    const std::string_view down = name_of(names, aimed.stick_y);
+    float push_x = across.empty() ? 0.0F : actions.value(across);
+    float push_y = down.empty() ? 0.0F : actions.value(down);
+    const float push = std::hypot(push_x, push_y);
+    if (push > 1.0F) { // two keys at once are no faster than one
+        push_x /= push;
+        push_y /= push;
+    }
+    if (push > 0.0F && !aimed.steered) {
+        const bool seen = px != 0.0F || py != 0.0F;
+        aimed.steered = true;
+        aimed.stick_at_x = seen ? px : view.width / 2.0F;
+        aimed.stick_at_y = seen ? py : view.height / 2.0F;
+    }
+    if (!aimed.steered) {
+        return;
+    }
+    const float step = aimed.stick_speed * tick;
+    aimed.stick_at_x = std::clamp(aimed.stick_at_x + push_x * step, 0.0F, view.width);
+    aimed.stick_at_y = std::clamp(aimed.stick_at_y + push_y * step, 0.0F, view.height);
+    px = aimed.stick_at_x;
+    py = aimed.stick_at_y;
 }
 
 /// Where the pointer is compared with where it was pressed: the direction of the throw in the
@@ -163,10 +198,12 @@ void aim(ecs::World& world) {
     const auto* names = world.resource<app::ActionNames>();
     const View view(world);
     const tag::Tagged tags(world);
+    const float tick = world.resource<app::Time>()->fixed_delta;
     world.each<Aim, transform2d::Position>([&](ecs::Entity entity, Aim& aimed,
                                                transform2d::Position& position) {
         float px = pointer(*actions, names, aimed.pointer_x, "pointer_x");
         float py = pointer(*actions, names, aimed.pointer_y, "pointer_y");
+        steer(aimed, *actions, names, view, tick, px, py);
         view.to_world(px, py);
         aimed.x = px;
         aimed.y = py;

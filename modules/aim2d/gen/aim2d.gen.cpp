@@ -28,6 +28,12 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.range = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "lock") {
             component.lock = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "stick_x") {
+            component.stick_x = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "stick_y") {
+            component.stick_y = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "stick_speed") {
+            component.stick_speed = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "x") {
             component.x = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "y") {
@@ -44,6 +50,16 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.dir_y = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "working") {
             component.working = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "steered") {
+            component.steered = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "stick_at_x") {
+            component.stick_at_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "stick_at_y") {
+            component.stick_at_y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "seen_x") {
+            component.seen_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "seen_y") {
+            component.seen_y = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -70,6 +86,15 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     if (field == "lock") {
         return ::ge::app::Scalar{static_cast<bool>(component->lock)};
     }
+    if (field == "stick_x") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->stick_x)};
+    }
+    if (field == "stick_y") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->stick_y)};
+    }
+    if (field == "stick_speed") {
+        return ::ge::app::Scalar{static_cast<double>(component->stick_speed)};
+    }
     if (field == "x") {
         return ::ge::app::Scalar{static_cast<double>(component->x)};
     }
@@ -93,6 +118,21 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "working") {
         return ::ge::app::Scalar{static_cast<bool>(component->working)};
+    }
+    if (field == "steered") {
+        return ::ge::app::Scalar{static_cast<bool>(component->steered)};
+    }
+    if (field == "stick_at_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->stick_at_x)};
+    }
+    if (field == "stick_at_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->stick_at_y)};
+    }
+    if (field == "seen_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->seen_x)};
+    }
+    if (field == "seen_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->seen_y)};
     }
     return std::nullopt;
 }
@@ -122,6 +162,18 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     }
     if (field == "lock") {
         component->lock = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "stick_x") {
+        component->stick_x = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "stick_y") {
+        component->stick_y = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "stick_speed") {
+        component->stick_speed = ::ge::app::scalar_as<float>(value);
         return true;
     }
     if (field == "x") {
@@ -156,10 +208,30 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->working = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "steered") {
+        component->steered = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "stick_at_x") {
+        component->stick_at_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "stick_at_y") {
+        component->stick_at_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "seen_x") {
+        component->seen_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "seen_y") {
+        component->seen_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 13> component_0_fields{{{"pointer_x", "u32", "action", false}, {"pointer_y", "u32", "action", false}, {"from", "u32", "tag", false}, {"range", "f32", "", false}, {"lock", "bool", "", false}, {"x", "f32", "", false}, {"y", "f32", "", false}, {"reach_x", "f32", "", false}, {"reach_y", "f32", "", false}, {"distance", "f32", "", false}, {"dir_x", "f32", "", false}, {"dir_y", "f32", "", false}, {"working", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 21> component_0_fields{{{"pointer_x", "u32", "action", false}, {"pointer_y", "u32", "action", false}, {"from", "u32", "tag", false}, {"range", "f32", "", false}, {"lock", "bool", "", false}, {"stick_x", "u32", "action", false}, {"stick_y", "u32", "action", false}, {"stick_speed", "f32", "", false}, {"x", "f32", "", false}, {"y", "f32", "", false}, {"reach_x", "f32", "", false}, {"reach_y", "f32", "", false}, {"distance", "f32", "", false}, {"dir_x", "f32", "", false}, {"dir_y", "f32", "", false}, {"working", "bool", "", false}, {"steered", "bool", "", false}, {"stick_at_x", "f32", "", false}, {"stick_at_y", "f32", "", false}, {"seen_x", "f32", "", false}, {"seen_y", "f32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

@@ -149,9 +149,10 @@ TEST_CASE("text2d: {grouped} writes a very big number whole, its thousands set a
     text.value = 100000000000.0;
     scene.show(0.0F, 0.0F, text);
     CHECK(scene.drawn().size() == 15U); // 12 digits and 3 spaces
-    text.value = 999.9;
-    scene.show(0.0F, 0.0F, text);
-    CHECK(scene.drawn().size() == 18U); // 3 more digits, no space
+    Scene small({"{grouped}"});
+    text.value = 999.4;
+    small.show(0.0F, 0.0F, text);
+    CHECK(small.drawn().size() == 3U); // no space, no decimals
 }
 
 TEST_CASE("text2d: letters the font lacks leave a gap, and bad references draw nothing") {

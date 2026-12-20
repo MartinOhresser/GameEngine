@@ -46,6 +46,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.flat = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "parallax") {
             component.parallax = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "again") {
+            component.again = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "laid") {
             component.laid = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "sown") {
@@ -102,6 +104,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "parallax") {
         return ::ge::app::Scalar{static_cast<double>(component->parallax)};
+    }
+    if (field == "again") {
+        return ::ge::app::Scalar{static_cast<double>(component->again)};
     }
     if (field == "laid") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->laid)};
@@ -175,6 +180,10 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->parallax = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "again") {
+        component->again = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "laid") {
         component->laid = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
@@ -186,7 +195,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 16> component_0_fields{{{"target", "u32", "tag", false}, {"cell", "f32", "", false}, {"reach", "f32", "", false}, {"forget", "f32", "", false}, {"chance", "f32", "", false}, {"clear", "f32", "", false}, {"at_target", "bool", "", false}, {"seed", "u32", "", false}, {"stable", "bool", "", false}, {"exact", "bool", "", false}, {"rows", "u32", "", false}, {"top", "f32", "", false}, {"flat", "bool", "", false}, {"parallax", "f32", "", false}, {"laid", "u32", "", false}, {"sown", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 17> component_0_fields{{{"target", "u32", "tag", false}, {"cell", "f32", "", false}, {"reach", "f32", "", false}, {"forget", "f32", "", false}, {"chance", "f32", "", false}, {"clear", "f32", "", false}, {"at_target", "bool", "", false}, {"seed", "u32", "", false}, {"stable", "bool", "", false}, {"exact", "bool", "", false}, {"rows", "u32", "", false}, {"top", "f32", "", false}, {"flat", "bool", "", false}, {"parallax", "f32", "", false}, {"again", "f32", "", false}, {"laid", "u32", "", false}, {"sown", "u32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -366,6 +375,8 @@ void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.x = ::ge::app::scalar_as<std::int64_t>(field.value);
         } else if (field.name == "y") {
             component.y = ::ge::app::scalar_as<std::int64_t>(field.value);
+        } else if (field.name == "bare") {
+            component.bare = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -385,6 +396,9 @@ std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world,
     }
     if (field == "y") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->y)};
+    }
+    if (field == "bare") {
+        return ::ge::app::Scalar{static_cast<double>(component->bare)};
     }
     return std::nullopt;
 }
@@ -408,10 +422,14 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->y = ::ge::app::scalar_as<std::int64_t>(value);
         return true;
     }
+    if (field == "bare") {
+        component->bare = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 3> component_3_fields{{{"scatter", "u32", "tag", false}, {"x", "i64", "", false}, {"y", "i64", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 4> component_3_fields{{{"scatter", "u32", "tag", false}, {"x", "i64", "", false}, {"y", "i64", "", false}, {"bare", "f32", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Scatter", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Choice", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Placed", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Square", false, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
 

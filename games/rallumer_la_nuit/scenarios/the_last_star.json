@@ -1,0 +1,741 @@
+// The hundred billionth star: the night ends on the ending.
+{
+  "schema_version": 1,
+  "name": "the_last_star",
+  "scene": "night",
+  "ticks": 560,
+  "save": {
+    "stars": 99999000000,
+    "dust": 4000000000,
+    "nights": 60,
+    "reach": 7,
+    "heat": 7,
+    "oil": 5,
+    "wisps": 5,
+    "wisp_heat": 4,
+    "refill": 3,
+    "chain": 7,
+    "blaze": 7,
+    "density": 6,
+    "gold": 5,
+    "giant": 4,
+    "speed": 3,
+    "lanterns": 7,
+    "lantern_reach": 5,
+    "lantern_heat": 6,
+    "comets": 2,
+    "comet_reach": 2,
+    "nova": 4,
+    "depth": 6,
+    "gold_worth": 5,
+    "abyss": 4,
+    "giant_worth": 4,
+    "galaxy": 3,
+    "infinite": 1
+  },
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 326.9
+    },
+    {
+      "tick": 24,
+      "action": "pointer_x",
+      "value": 676.8
+    },
+    {
+      "tick": 24,
+      "action": "pointer_y",
+      "value": 351.7
+    },
+    {
+      "tick": 28,
+      "action": "pointer_x",
+      "value": 713.3
+    },
+    {
+      "tick": 28,
+      "action": "pointer_y",
+      "value": 372.1
+    },
+    {
+      "tick": 32,
+      "action": "pointer_x",
+      "value": 749.4
+    },
+    {
+      "tick": 32,
+      "action": "pointer_y",
+      "value": 387.3
+    },
+    {
+      "tick": 36,
+      "action": "pointer_x",
+      "value": 784.9
+    },
+    {
+      "tick": 36,
+      "action": "pointer_y",
+      "value": 396.7
+    },
+    {
+      "tick": 40,
+      "action": "pointer_x",
+      "value": 819.5
+    },
+    {
+      "tick": 40,
+      "action": "pointer_y",
+      "value": 400.0
+    },
+    {
+      "tick": 44,
+      "action": "pointer_x",
+      "value": 853.1
+    },
+    {
+      "tick": 44,
+      "action": "pointer_y",
+      "value": 397.0
+    },
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 885.4
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 387.9
+    },
+    {
+      "tick": 52,
+      "action": "pointer_x",
+      "value": 916.3
+    },
+    {
+      "tick": 52,
+      "action": "pointer_y",
+      "value": 372.9
+    },
+    {
+      "tick": 56,
+      "action": "pointer_x",
+      "value": 945.5
+    },
+    {
+      "tick": 56,
+      "action": "pointer_y",
+      "value": 352.7
+    },
+    {
+      "tick": 60,
+      "action": "pointer_x",
+      "value": 973.0
+    },
+    {
+      "tick": 60,
+      "action": "pointer_y",
+      "value": 328.0
+    },
+    {
+      "tick": 64,
+      "action": "pointer_x",
+      "value": 998.5
+    },
+    {
+      "tick": 64,
+      "action": "pointer_y",
+      "value": 299.7
+    },
+    {
+      "tick": 68,
+      "action": "pointer_x",
+      "value": 1021.9
+    },
+    {
+      "tick": 68,
+      "action": "pointer_y",
+      "value": 268.9
+    },
+    {
+      "tick": 72,
+      "action": "pointer_x",
+      "value": 1043.0
+    },
+    {
+      "tick": 72,
+      "action": "pointer_y",
+      "value": 236.7
+    },
+    {
+      "tick": 76,
+      "action": "pointer_x",
+      "value": 1061.8
+    },
+    {
+      "tick": 76,
+      "action": "pointer_y",
+      "value": 204.4
+    },
+    {
+      "tick": 80,
+      "action": "pointer_x",
+      "value": 1078.1
+    },
+    {
+      "tick": 80,
+      "action": "pointer_y",
+      "value": 173.1
+    },
+    {
+      "tick": 84,
+      "action": "pointer_x",
+      "value": 1091.9
+    },
+    {
+      "tick": 84,
+      "action": "pointer_y",
+      "value": 143.9
+    },
+    {
+      "tick": 88,
+      "action": "pointer_x",
+      "value": 1102.9
+    },
+    {
+      "tick": 88,
+      "action": "pointer_y",
+      "value": 118.1
+    },
+    {
+      "tick": 92,
+      "action": "pointer_x",
+      "value": 1111.3
+    },
+    {
+      "tick": 92,
+      "action": "pointer_y",
+      "value": 96.5
+    },
+    {
+      "tick": 96,
+      "action": "pointer_x",
+      "value": 1116.9
+    },
+    {
+      "tick": 96,
+      "action": "pointer_y",
+      "value": 79.9
+    },
+    {
+      "tick": 100,
+      "action": "pointer_x",
+      "value": 1119.7
+    },
+    {
+      "tick": 100,
+      "action": "pointer_y",
+      "value": 69.0
+    },
+    {
+      "tick": 104,
+      "action": "pointer_x",
+      "value": 1119.6
+    },
+    {
+      "tick": 104,
+      "action": "pointer_y",
+      "value": 64.2
+    },
+    {
+      "tick": 108,
+      "action": "pointer_x",
+      "value": 1116.8
+    },
+    {
+      "tick": 108,
+      "action": "pointer_y",
+      "value": 65.7
+    },
+    {
+      "tick": 112,
+      "action": "pointer_x",
+      "value": 1111.1
+    },
+    {
+      "tick": 112,
+      "action": "pointer_y",
+      "value": 73.3
+    },
+    {
+      "tick": 116,
+      "action": "pointer_x",
+      "value": 1102.7
+    },
+    {
+      "tick": 116,
+      "action": "pointer_y",
+      "value": 86.8
+    },
+    {
+      "tick": 120,
+      "action": "pointer_x",
+      "value": 1091.6
+    },
+    {
+      "tick": 120,
+      "action": "pointer_y",
+      "value": 105.8
+    },
+    {
+      "tick": 124,
+      "action": "pointer_x",
+      "value": 1077.8
+    },
+    {
+      "tick": 124,
+      "action": "pointer_y",
+      "value": 129.5
+    },
+    {
+      "tick": 128,
+      "action": "pointer_x",
+      "value": 1061.4
+    },
+    {
+      "tick": 128,
+      "action": "pointer_y",
+      "value": 156.9
+    },
+    {
+      "tick": 132,
+      "action": "pointer_x",
+      "value": 1042.6
+    },
+    {
+      "tick": 132,
+      "action": "pointer_y",
+      "value": 187.2
+    },
+    {
+      "tick": 136,
+      "action": "pointer_x",
+      "value": 1021.4
+    },
+    {
+      "tick": 136,
+      "action": "pointer_y",
+      "value": 219.2
+    },
+    {
+      "tick": 140,
+      "action": "pointer_x",
+      "value": 997.9
+    },
+    {
+      "tick": 140,
+      "action": "pointer_y",
+      "value": 251.6
+    },
+    {
+      "tick": 144,
+      "action": "pointer_x",
+      "value": 972.4
+    },
+    {
+      "tick": 144,
+      "action": "pointer_y",
+      "value": 283.3
+    },
+    {
+      "tick": 148,
+      "action": "pointer_x",
+      "value": 944.9
+    },
+    {
+      "tick": 148,
+      "action": "pointer_y",
+      "value": 313.1
+    },
+    {
+      "tick": 152,
+      "action": "pointer_x",
+      "value": 915.6
+    },
+    {
+      "tick": 152,
+      "action": "pointer_y",
+      "value": 339.8
+    },
+    {
+      "tick": 156,
+      "action": "pointer_x",
+      "value": 884.7
+    },
+    {
+      "tick": 156,
+      "action": "pointer_y",
+      "value": 362.6
+    },
+    {
+      "tick": 160,
+      "action": "pointer_x",
+      "value": 852.3
+    },
+    {
+      "tick": 160,
+      "action": "pointer_y",
+      "value": 380.4
+    },
+    {
+      "tick": 164,
+      "action": "pointer_x",
+      "value": 818.8
+    },
+    {
+      "tick": 164,
+      "action": "pointer_y",
+      "value": 392.8
+    },
+    {
+      "tick": 168,
+      "action": "pointer_x",
+      "value": 784.1
+    },
+    {
+      "tick": 168,
+      "action": "pointer_y",
+      "value": 399.1
+    },
+    {
+      "tick": 172,
+      "action": "pointer_x",
+      "value": 748.6
+    },
+    {
+      "tick": 172,
+      "action": "pointer_y",
+      "value": 399.3
+    },
+    {
+      "tick": 176,
+      "action": "pointer_x",
+      "value": 712.5
+    },
+    {
+      "tick": 176,
+      "action": "pointer_y",
+      "value": 393.2
+    },
+    {
+      "tick": 180,
+      "action": "pointer_x",
+      "value": 675.9
+    },
+    {
+      "tick": 180,
+      "action": "pointer_y",
+      "value": 381.1
+    },
+    {
+      "tick": 184,
+      "action": "pointer_x",
+      "value": 639.2
+    },
+    {
+      "tick": 184,
+      "action": "pointer_y",
+      "value": 363.4
+    },
+    {
+      "tick": 188,
+      "action": "pointer_x",
+      "value": 602.4
+    },
+    {
+      "tick": 188,
+      "action": "pointer_y",
+      "value": 340.8
+    },
+    {
+      "tick": 192,
+      "action": "pointer_x",
+      "value": 565.9
+    },
+    {
+      "tick": 192,
+      "action": "pointer_y",
+      "value": 314.2
+    },
+    {
+      "tick": 196,
+      "action": "pointer_x",
+      "value": 529.8
+    },
+    {
+      "tick": 196,
+      "action": "pointer_y",
+      "value": 284.5
+    },
+    {
+      "tick": 200,
+      "action": "pointer_x",
+      "value": 494.3
+    },
+    {
+      "tick": 200,
+      "action": "pointer_y",
+      "value": 252.9
+    },
+    {
+      "tick": 204,
+      "action": "pointer_x",
+      "value": 459.7
+    },
+    {
+      "tick": 204,
+      "action": "pointer_y",
+      "value": 220.5
+    },
+    {
+      "tick": 208,
+      "action": "pointer_x",
+      "value": 426.2
+    },
+    {
+      "tick": 208,
+      "action": "pointer_y",
+      "value": 188.5
+    },
+    {
+      "tick": 212,
+      "action": "pointer_x",
+      "value": 393.9
+    },
+    {
+      "tick": 212,
+      "action": "pointer_y",
+      "value": 158.1
+    },
+    {
+      "tick": 216,
+      "action": "pointer_x",
+      "value": 363.0
+    },
+    {
+      "tick": 216,
+      "action": "pointer_y",
+      "value": 130.5
+    },
+    {
+      "tick": 220,
+      "action": "pointer_x",
+      "value": 333.8
+    },
+    {
+      "tick": 220,
+      "action": "pointer_y",
+      "value": 106.7
+    },
+    {
+      "tick": 224,
+      "action": "pointer_x",
+      "value": 306.4
+    },
+    {
+      "tick": 224,
+      "action": "pointer_y",
+      "value": 87.5
+    },
+    {
+      "tick": 228,
+      "action": "pointer_x",
+      "value": 281.0
+    },
+    {
+      "tick": 228,
+      "action": "pointer_y",
+      "value": 73.7
+    },
+    {
+      "tick": 232,
+      "action": "pointer_x",
+      "value": 257.6
+    },
+    {
+      "tick": 232,
+      "action": "pointer_y",
+      "value": 65.9
+    },
+    {
+      "tick": 236,
+      "action": "pointer_x",
+      "value": 236.5
+    },
+    {
+      "tick": 236,
+      "action": "pointer_y",
+      "value": 64.2
+    },
+    {
+      "tick": 240,
+      "action": "pointer_x",
+      "value": 217.8
+    },
+    {
+      "tick": 240,
+      "action": "pointer_y",
+      "value": 68.7
+    },
+    {
+      "tick": 244,
+      "action": "pointer_x",
+      "value": 201.5
+    },
+    {
+      "tick": 244,
+      "action": "pointer_y",
+      "value": 79.4
+    },
+    {
+      "tick": 248,
+      "action": "pointer_x",
+      "value": 187.9
+    },
+    {
+      "tick": 248,
+      "action": "pointer_y",
+      "value": 95.7
+    },
+    {
+      "tick": 252,
+      "action": "pointer_x",
+      "value": 176.8
+    },
+    {
+      "tick": 252,
+      "action": "pointer_y",
+      "value": 117.1
+    },
+    {
+      "tick": 256,
+      "action": "pointer_x",
+      "value": 168.6
+    },
+    {
+      "tick": 256,
+      "action": "pointer_y",
+      "value": 142.8
+    },
+    {
+      "tick": 260,
+      "action": "pointer_x",
+      "value": 163.0
+    },
+    {
+      "tick": 260,
+      "action": "pointer_y",
+      "value": 171.8
+    },
+    {
+      "tick": 264,
+      "action": "pointer_x",
+      "value": 160.3
+    },
+    {
+      "tick": 264,
+      "action": "pointer_y",
+      "value": 203.1
+    },
+    {
+      "tick": 268,
+      "action": "pointer_x",
+      "value": 160.4
+    },
+    {
+      "tick": 268,
+      "action": "pointer_y",
+      "value": 235.4
+    },
+    {
+      "tick": 272,
+      "action": "pointer_x",
+      "value": 163.3
+    },
+    {
+      "tick": 272,
+      "action": "pointer_y",
+      "value": 267.6
+    },
+    {
+      "tick": 276,
+      "action": "pointer_x",
+      "value": 169.0
+    },
+    {
+      "tick": 276,
+      "action": "pointer_y",
+      "value": 298.5
+    },
+    {
+      "tick": 280,
+      "action": "pointer_x",
+      "value": 177.5
+    },
+    {
+      "tick": 280,
+      "action": "pointer_y",
+      "value": 326.9
+    },
+    {
+      "tick": 284,
+      "action": "pointer_x",
+      "value": 188.7
+    },
+    {
+      "tick": 284,
+      "action": "pointer_y",
+      "value": 351.8
+    },
+    {
+      "tick": 288,
+      "action": "pointer_x",
+      "value": 202.6
+    },
+    {
+      "tick": 288,
+      "action": "pointer_y",
+      "value": 372.2
+    },
+    {
+      "tick": 292,
+      "action": "pointer_x",
+      "value": 219.0
+    },
+    {
+      "tick": 292,
+      "action": "pointer_y",
+      "value": 387.4
+    },
+    {
+      "tick": 296,
+      "action": "pointer_x",
+      "value": 237.9
+    },
+    {
+      "tick": 296,
+      "action": "pointer_y",
+      "value": 396.7
+    }
+  ],
+  "expect": [
+    "scene is ending"
+  ]
+}

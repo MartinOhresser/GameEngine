@@ -1,5 +1,6 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/spawn.hpp"
+#include "ge/app/time.hpp"
 #include "ge/ecs/commands.hpp"
 #include "ge/mod/scatter2d/scatter2d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
@@ -122,7 +123,7 @@ void lay_square(ecs::World& world, Sower& sower, std::int64_t column, std::int64
                           static_cast<std::uint64_t>(row)))};
     scatter.laid += 1U;
     const ecs::Entity square = world.spawn();
-    static_cast<void>(world.insert(square, Square{sower.tag, column, row}));
+    static_cast<void>(world.insert(square, Square{sower.tag, column, row, 0.0F}));
     auto* requests = world.resource<app::SpawnRequests>();
     if (requests == nullptr || dice.next() >= scatter.chance) {
         return;
@@ -207,6 +208,31 @@ void forget_far(ecs::World& world, const Sower& sower, float x, float y) {
         }
     });
     forget_parts(world, things);
+}
+
+/// Forgets the squares that have held nothing for `again` seconds: they are laid once more.
+void clear_bare(ecs::World& world, const Sower& sower, float tick) {
+    if (sower.scatter->again <= 0.0F) {
+        return;
+    }
+    std::vector<std::pair<std::int64_t, std::int64_t>> held;
+    world.each<const Placed>([&](ecs::Entity, const Placed& placed) {
+        if (placed.scatter == sower.tag) {
+            held.emplace_back(placed.x, placed.y);
+        }
+    });
+    std::sort(held.begin(), held.end());
+    auto* commands = world.resource<ecs::Commands>();
+    world.each<Square>([&](ecs::Entity entity, Square& square) {
+        if (square.scatter != sower.tag) {
+            return;
+        }
+        const auto at = std::make_pair(square.x, square.y);
+        square.bare = std::binary_search(held.begin(), held.end(), at) ? 0.0F : square.bare + tick;
+        if (square.bare >= sower.scatter->again) {
+            commands->despawn(entity);
+        }
+    });
 }
 
 /// Forgets everything a Scatter has laid (its seed changed), and what it asked for that is not
@@ -362,6 +388,7 @@ void lay(ecs::World& world) {
             start_at(world, sower, x, y);
         }
         forget_far(world, sower, x, y);
+        clear_bare(world, sower, world.resource<app::Time>()->fixed_delta);
         lay_near(world, sower, x, y, fields);
     }
 }

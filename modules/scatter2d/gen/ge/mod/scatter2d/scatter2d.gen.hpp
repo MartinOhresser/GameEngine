@@ -11,7 +11,7 @@
 
 namespace ge::mod::scatter2d {
 
-/// Lays out squares of cell world units around the entity that answers to target, as long as the middle of a square is within reach of it; each square holds one thing (a Choice of this Scatter, by its tag) with chance, placed at random inside it where it has room. Squares further than forget are forgotten, with what they hold (and the parts of it), and so is every thing of this Scatter further than forget (one put there by hand too). Nothing is laid within clear of the Scatter's own Position (where the traveller arrives); with at_target, the Scatter first moves to where its target is whenever it has no square (it starts, or it was kept from a scene to the next while its squares were not: the traveller comes from elsewhere). seed makes the world; laid counts the squares laid so far (each draws its own numbers from it, so a square laid again is another). With stable, a square draws its numbers from the seed and its place only: found again, it is laid the same (a world one can come back to). With exact, a thing is put at the top-left corner of its square, whatever room it keeps (pieces of a ground or a wall that join edge to edge). With rows more than 0, only that many rows of squares are laid, from the one that holds top downwards (a strip of world: a ground, a sea, a band of sky), and reach and forget are then measured across only; with flat, its things all stand on the line y = top, spread across only (trees along a horizon, things on the ground of a plane at a distance). parallax is the share of the target's movement the squares follow (sprite2d.Parallax): below 1, they are laid around the target's Position times parallax, where a plane at that distance is seen (things scattered on a far plane); 1 lays them in the world. sown is the seed what is there was laid from: when seed changes, everything laid is forgotten and laid again from the new seed (another world, another region).
+/// Lays out squares of cell world units around the entity that answers to target, as long as the middle of a square is within reach of it; each square holds one thing (a Choice of this Scatter, by its tag) with chance, placed at random inside it where it has room. Squares further than forget are forgotten, with what they hold (and the parts of it), and so is every thing of this Scatter further than forget (one put there by hand too). Nothing is laid within clear of the Scatter's own Position (where the traveller arrives); with at_target, the Scatter first moves to where its target is whenever it has no square (it starts, or it was kept from a scene to the next while its squares were not: the traveller comes from elsewhere). seed makes the world; laid counts the squares laid so far (each draws its own numbers from it, so a square laid again is another). With stable, a square draws its numbers from the seed and its place only: found again, it is laid the same (a world one can come back to). With exact, a thing is put at the top-left corner of its square, whatever room it keeps (pieces of a ground or a wall that join edge to edge). With rows more than 0, only that many rows of squares are laid, from the one that holds top downwards (a strip of world: a ground, a sea, a band of sky), and reach and forget are then measured across only; with flat, its things all stand on the line y = top, spread across only (trees along a horizon, things on the ground of a plane at a distance). parallax is the share of the target's movement the squares follow (sprite2d.Parallax): below 1, they are laid around the target's Position times parallax, where a plane at that distance is seen (things scattered on a far plane); 1 lays them in the world. sown is the seed what is there was laid from: when seed changes, everything laid is forgotten and laid again from the new seed (another world, another region). With again above 0, a square that has held nothing for that many seconds (its thing was taken, or it never had one) is laid once more, as another: things that grow back.
 struct Scatter {
     std::uint32_t target = 0U;
     float cell = 2000.0F;
@@ -27,6 +27,7 @@ struct Scatter {
     float top = 0.0F;
     bool flat = false;
     float parallax = 1.0F;
+    float again = 0.0F;
     std::uint32_t laid = 0U;
     std::uint32_t sown = 0U;
 
@@ -45,6 +46,7 @@ struct Scatter {
         hasher.add(top);
         hasher.add(flat);
         hasher.add(parallax);
+        hasher.add(again);
         hasher.add(laid);
         hasher.add(sown);
     }
@@ -94,16 +96,18 @@ struct Placed {
     [[nodiscard]] friend bool operator==(const Placed&, const Placed&) = default;
 };
 
-/// A square a Scatter has laid (whatever it holds): made and removed by the Scatter.
+/// A square a Scatter has laid (whatever it holds): made and removed by the Scatter. bare is for how many seconds it has held nothing (counted for a Scatter with again).
 struct Square {
     std::uint32_t scatter = 0U;
     std::int64_t x = 0LL;
     std::int64_t y = 0LL;
+    float bare = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(scatter);
         hasher.add(x);
         hasher.add(y);
+        hasher.add(bare);
     }
 
     [[nodiscard]] friend bool operator==(const Square&, const Square&) = default;

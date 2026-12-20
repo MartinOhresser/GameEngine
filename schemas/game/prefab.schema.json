@@ -74,6 +74,19 @@
             "lock": {
               "type": "boolean"
             },
+            "stick_x": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "stick_y": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "stick_speed": {
+              "type": "number"
+            },
             "x": {
               "type": "number"
             },
@@ -97,6 +110,21 @@
             },
             "working": {
               "type": "boolean"
+            },
+            "steered": {
+              "type": "boolean"
+            },
+            "stick_at_x": {
+              "type": "number"
+            },
+            "stick_at_y": {
+              "type": "number"
+            },
+            "seen_x": {
+              "type": "number"
+            },
+            "seen_y": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -5039,6 +5067,9 @@
             "parallax": {
               "type": "number"
             },
+            "again": {
+              "type": "number"
+            },
             "laid": {
               "type": "integer",
               "minimum": 0,
@@ -5123,6 +5154,9 @@
             },
             "y": {
               "type": "integer"
+            },
+            "bare": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -8204,6 +8238,19 @@
                   "lock": {
                     "type": "boolean"
                   },
+                  "stick_x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "stick_y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "stick_speed": {
+                    "type": "number"
+                  },
                   "x": {
                     "type": "number"
                   },
@@ -8227,6 +8274,21 @@
                   },
                   "working": {
                     "type": "boolean"
+                  },
+                  "steered": {
+                    "type": "boolean"
+                  },
+                  "stick_at_x": {
+                    "type": "number"
+                  },
+                  "stick_at_y": {
+                    "type": "number"
+                  },
+                  "seen_x": {
+                    "type": "number"
+                  },
+                  "seen_y": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -13169,6 +13231,9 @@
                   "parallax": {
                     "type": "number"
                   },
+                  "again": {
+                    "type": "number"
+                  },
                   "laid": {
                     "type": "integer",
                     "minimum": 0,
@@ -13253,6 +13318,9 @@
                   },
                   "y": {
                     "type": "integer"
+                  },
+                  "bare": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

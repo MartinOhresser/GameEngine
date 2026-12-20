@@ -1,0 +1,78 @@
+// Dust buys a star, which opens the next one; the price goes up.
+{
+  "schema_version": 1,
+  "name": "a_star_of_the_map_is_bought",
+  "scene": "map",
+  "ticks": 90,
+  "save": {
+    "stars": 500,
+    "dust": 60,
+    "nights": 2
+  },
+  "inputs": [
+    {
+      "tick": 30,
+      "action": "pointer_x",
+      "value": 177.72
+    },
+    {
+      "tick": 30,
+      "action": "pointer_y",
+      "value": 171.34
+    },
+    {
+      "tick": 31,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 32,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 60,
+      "action": "pointer_x",
+      "value": 177.72
+    },
+    {
+      "tick": 60,
+      "action": "pointer_y",
+      "value": 171.34
+    },
+    {
+      "tick": 61,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 62,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 20,
+      "check": "star_heat.ui.Button.enabled == false"
+    },
+    {
+      "at": 50,
+      "check": "kept_reach.reserve.Purchase.count == 1"
+    },
+    {
+      "at": 50,
+      "check": "kept_dust.reserve.Reserve.amount == 45"
+    },
+    {
+      "at": 50,
+      "check": "kept_reach.reserve.Purchase.cost > 100"
+    },
+    {
+      "at": 50,
+      "check": "star_heat.ui.Button.enabled == true"
+    },
+    "kept_reach.reserve.Purchase.count == 1",
+    "kept_dust.reserve.Reserve.amount == 45"
+  ]
+}

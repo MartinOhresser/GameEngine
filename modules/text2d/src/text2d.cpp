@@ -56,7 +56,7 @@ std::string format_number(double value) {
 /// A whole number with its thousands set apart: 12 345 678.
 std::string format_grouped(double value) {
     constexpr double limit = 1.0e18;
-    const auto whole = static_cast<std::int64_t>(std::floor(std::clamp(value, -limit, limit)));
+    const auto whole = static_cast<std::int64_t>(std::round(std::clamp(value, -limit, limit)));
     const std::string digits = std::to_string(whole < 0 ? -whole : whole);
     std::string out = whole < 0 ? "-" : "";
     for (std::size_t i = 0; i < digits.size(); ++i) {

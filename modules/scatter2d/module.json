@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "Scatter",
-      "description": "Lays out squares of cell world units around the entity that answers to target, as long as the middle of a square is within reach of it; each square holds one thing (a Choice of this Scatter, by its tag) with chance, placed at random inside it where it has room. Squares further than forget are forgotten, with what they hold (and the parts of it), and so is every thing of this Scatter further than forget (one put there by hand too). Nothing is laid within clear of the Scatter's own Position (where the traveller arrives); with at_target, the Scatter first moves to where its target is whenever it has no square (it starts, or it was kept from a scene to the next while its squares were not: the traveller comes from elsewhere). seed makes the world; laid counts the squares laid so far (each draws its own numbers from it, so a square laid again is another). With stable, a square draws its numbers from the seed and its place only: found again, it is laid the same (a world one can come back to). With exact, a thing is put at the top-left corner of its square, whatever room it keeps (pieces of a ground or a wall that join edge to edge). With rows more than 0, only that many rows of squares are laid, from the one that holds top downwards (a strip of world: a ground, a sea, a band of sky), and reach and forget are then measured across only; with flat, its things all stand on the line y = top, spread across only (trees along a horizon, things on the ground of a plane at a distance). parallax is the share of the target's movement the squares follow (sprite2d.Parallax): below 1, they are laid around the target's Position times parallax, where a plane at that distance is seen (things scattered on a far plane); 1 lays them in the world. sown is the seed what is there was laid from: when seed changes, everything laid is forgotten and laid again from the new seed (another world, another region).",
+      "description": "Lays out squares of cell world units around the entity that answers to target, as long as the middle of a square is within reach of it; each square holds one thing (a Choice of this Scatter, by its tag) with chance, placed at random inside it where it has room. Squares further than forget are forgotten, with what they hold (and the parts of it), and so is every thing of this Scatter further than forget (one put there by hand too). Nothing is laid within clear of the Scatter's own Position (where the traveller arrives); with at_target, the Scatter first moves to where its target is whenever it has no square (it starts, or it was kept from a scene to the next while its squares were not: the traveller comes from elsewhere). seed makes the world; laid counts the squares laid so far (each draws its own numbers from it, so a square laid again is another). With stable, a square draws its numbers from the seed and its place only: found again, it is laid the same (a world one can come back to). With exact, a thing is put at the top-left corner of its square, whatever room it keeps (pieces of a ground or a wall that join edge to edge). With rows more than 0, only that many rows of squares are laid, from the one that holds top downwards (a strip of world: a ground, a sea, a band of sky), and reach and forget are then measured across only; with flat, its things all stand on the line y = top, spread across only (trees along a horizon, things on the ground of a plane at a distance). parallax is the share of the target's movement the squares follow (sprite2d.Parallax): below 1, they are laid around the target's Position times parallax, where a plane at that distance is seen (things scattered on a far plane); 1 lays them in the world. sown is the seed what is there was laid from: when seed changes, everything laid is forgotten and laid again from the new seed (another world, another region). With again above 0, a square that has held nothing for that many seconds (its thing was taken, or it never had one) is laid once more, as another: things that grow back.",
       "replicable": false,
       "fields": [
         { "name": "target", "type": "u32", "default": 0, "ref": "tag" },
@@ -25,6 +25,7 @@
         { "name": "top", "type": "f32", "default": 0 },
         { "name": "flat", "type": "bool", "default": false },
         { "name": "parallax", "type": "f32", "default": 1 },
+        { "name": "again", "type": "f32", "default": 0 },
         { "name": "laid", "type": "u32", "default": 0 },
         { "name": "sown", "type": "u32", "default": 0 }
       ]
@@ -57,12 +58,13 @@
     },
     {
       "name": "Square",
-      "description": "A square a Scatter has laid (whatever it holds): made and removed by the Scatter.",
+      "description": "A square a Scatter has laid (whatever it holds): made and removed by the Scatter. bare is for how many seconds it has held nothing (counted for a Scatter with again).",
       "replicable": false,
       "fields": [
         { "name": "scatter", "type": "u32", "default": 0, "ref": "tag" },
         { "name": "x", "type": "i64", "default": 0 },
-        { "name": "y", "type": "i64", "default": 0 }
+        { "name": "y", "type": "i64", "default": 0 },
+        { "name": "bare", "type": "f32", "default": 0 }
       ]
     }
   ],

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "far",
+  "image": "far.png",
+  "cell_width": 2400,
+  "cell_height": 285,
+  "filter": "linear"
+}
