@@ -10,7 +10,7 @@
       "speed": 64,
       "accel": 420,
       "sway": 14,
-      "stop": 280
+      "stop": 290
     },
     "crowd2d.Apart": {
       "radius": 18.0,
@@ -55,14 +55,16 @@
       "ticks_per_frame": 9
     },
     "autofire.AutoFire": {
-      "range": 430,
+      "range": 440,
       "cooldown": 150,
       "wait": 75,
       "prefab": "dark_shot",
       "projectile_speed": 165,
       "target_layer": [
         "hero"
-      ]
+      ],
+      "count": 1,
+      "spread": 15
     }
   }
 }

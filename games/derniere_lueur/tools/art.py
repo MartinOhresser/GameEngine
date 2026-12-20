@@ -310,8 +310,13 @@ def bolt(seed):
     shape = union(*[limb(*a, *b, 2.6, 2.2) for a, b in zip(points, points[1:])])
     fork = union(*[limb(*points[k], points[k][0] + side * 30, points[k][1] + 40, 1.6, 0.4)
                    for k, side in ((3, 1), (5, -1))])
-    return made.glow(shape, (150, 190, 255), 22, 0.55).fill(fork, (190, 214, 255), 0.8).fill(
+    made.glow(shape, (150, 190, 255), 22, 0.55).fill(fork, (190, 214, 255), 0.8).fill(
         shape, (255, 255, 255))
+    # It comes out of the dark: its top fades, instead of being cut by the edge of the picture.
+    for y in range(fades := 110):
+        for at in range((y * made.width) * 4 + 3, ((y + 1) * made.width) * 4, 4):
+            made.data[at] = round(made.data[at] * (y / fades) ** 1.5)
+    return made
 
 
 def shard():

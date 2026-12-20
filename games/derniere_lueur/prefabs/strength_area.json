@@ -24,6 +24,21 @@
           "flat": true
         }
       }
+    },
+    {
+      "components": {
+        "tag.Tag": {
+          "tag": "m_area"
+        },
+        "stats.Level": {
+          "max": 9999,
+          "action": "more_area"
+        },
+        "stats.Modifier": {
+          "stat": "area",
+          "share": 0.05
+        }
+      }
     }
   ]
 }

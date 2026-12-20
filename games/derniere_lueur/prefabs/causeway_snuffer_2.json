@@ -7,7 +7,7 @@
     "transform2d.Velocity": {},
     "follow2d.Chase": {
       "target": "hero",
-      "speed": 75.2,
+      "speed": 72.6,
       "accel": 420,
       "sway": 14
     },
@@ -24,11 +24,11 @@
       "mask": []
     },
     "health.Health": {
-      "amount": 290,
-      "max": 290
+      "amount": 249,
+      "max": 249
     },
     "combat2d.ContactDamage": {
-      "amount": 18,
+      "amount": 17,
       "layers": [
         "hero"
       ],
@@ -54,6 +54,20 @@
       "first_frame": 28,
       "frame_count": 4,
       "ticks_per_frame": 9
+    },
+    "autofire.AutoFire": {
+      "range": 340,
+      "cooldown": 230,
+      "wait": 115,
+      "prefab": "dark_shot",
+      "projectile_speed": 135,
+      "target_layer": [
+        "hero"
+      ],
+      "aim": 3,
+      "turn": 16.363636363636363,
+      "count": 11,
+      "spread": 32.727
     }
   }
 }

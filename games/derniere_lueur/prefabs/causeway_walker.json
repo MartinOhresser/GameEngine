@@ -10,7 +10,7 @@
     "transform2d.Velocity": {},
     "follow2d.Chase": {
       "target": "hero",
-      "speed": 48,
+      "speed": 50,
       "accel": 260,
       "sway": 10
     },
@@ -27,12 +27,12 @@
       "mask": []
     },
     "health.Health": {
-      "amount": 8450,
-      "max": 8450,
+      "amount": 11550,
+      "max": 11550,
       "on_zero": "giant_1_falls"
     },
     "combat2d.ContactDamage": {
-      "amount": 22,
+      "amount": 24,
       "layers": [
         "hero"
       ],
@@ -50,8 +50,8 @@
       "turn": 11.25,
       "count": 16,
       "spread": 22.5,
-      "cooldown": 120,
-      "wait": 120,
+      "cooldown": 130,
+      "wait": 130,
       "prefab": "dark_ring_1",
       "projectile_speed": 160,
       "target_layer": [
@@ -81,5 +81,24 @@
       "blue": 110,
       "intensity": 0.7
     }
-  }
+  },
+  "parts": [
+    {
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Attach": {},
+        "autofire.AutoFire": {
+          "range": 900,
+          "cooldown": 170,
+          "wait": 85,
+          "prefab": "roots",
+          "projectile_speed": 0,
+          "target_layer": [
+            "hero"
+          ],
+          "place": true
+        }
+      }
+    }
+  ]
 }

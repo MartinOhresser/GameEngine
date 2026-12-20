@@ -1,0 +1,3013 @@
+// With every place full and every level reached, cards are still offered.
+{
+  "schema_version": 1,
+  "name": "cards_without_end",
+  "scene": "glade",
+  "ticks": 6100,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 60,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 61,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 80,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 81,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 100,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 101,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 120,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 121,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 140,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 141,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 160,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 161,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 180,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 181,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 200,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 201,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 220,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 221,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 240,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 241,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 260,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 261,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 280,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 281,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 300,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 301,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 320,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 321,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 340,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 341,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 360,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 361,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 380,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 381,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 400,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 401,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 420,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 421,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 440,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 441,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 460,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 461,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 480,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 481,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 500,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 501,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 520,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 521,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 540,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 541,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 560,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 561,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 580,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 581,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 600,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 601,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 620,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 621,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 640,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 641,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 660,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 661,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 680,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 681,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 700,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 701,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 720,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 721,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 740,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 741,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 760,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 761,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 780,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 781,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 800,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 801,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 820,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 821,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 840,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 841,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 860,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 861,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 880,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 881,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 900,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 901,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 920,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 921,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 940,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 941,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 960,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 961,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 980,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 981,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1000,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1001,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1020,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1021,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1040,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1041,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1060,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1061,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1080,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1081,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1100,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1101,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1120,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1121,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1140,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1141,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1160,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1161,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1180,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1181,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1200,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1201,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1220,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1221,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1240,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1241,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1260,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1261,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1280,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1281,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1300,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1301,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1320,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1321,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1340,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1341,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1360,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1361,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1380,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1381,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1400,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1401,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1420,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1421,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1440,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1441,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1460,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1461,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1480,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1481,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1500,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1501,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1520,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1521,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1540,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1541,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1560,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1561,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1580,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1581,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1600,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1601,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1620,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1621,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1640,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1641,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1660,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1661,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1680,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1681,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1700,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1701,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1720,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1721,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1740,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1741,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1760,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1761,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1780,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1781,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1800,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1801,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1820,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1821,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1840,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1841,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1860,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1861,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1880,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1881,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1900,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1901,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1920,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1921,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1940,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1941,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1960,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1961,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1980,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1981,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2000,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2001,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2020,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2021,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2040,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2041,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2060,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2061,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2080,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2081,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2100,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2101,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2120,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2121,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2140,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2141,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2160,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2161,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2180,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2181,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2200,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2201,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2220,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2221,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2240,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2241,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2260,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2261,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2280,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2281,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2300,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2301,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2320,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2321,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2340,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2341,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2360,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2361,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2380,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2381,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2400,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2401,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2420,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2421,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2440,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2441,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2460,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2461,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2480,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2481,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2500,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2501,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2520,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2521,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2540,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2541,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2560,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2561,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2580,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2581,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2600,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2601,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2620,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2621,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2640,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2641,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2660,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2661,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2680,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2681,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2700,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2701,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2720,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2721,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2740,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2741,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2760,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2761,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2780,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2781,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2800,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2801,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2820,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2821,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2840,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2841,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2860,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2861,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2880,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2881,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2900,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2901,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2920,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2921,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2940,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2941,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 2960,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2961,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2980,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 2981,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3000,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3001,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3020,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3021,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3040,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3041,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3060,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3061,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3080,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3081,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3100,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3101,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3120,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3121,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3140,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3141,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3160,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3161,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3180,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3181,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3200,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3201,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3220,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3221,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3240,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3241,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3260,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3261,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3280,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3281,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3300,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3301,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3320,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3321,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3340,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3341,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3360,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3361,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3380,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3381,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3400,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3401,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3420,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3421,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3440,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3441,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3460,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3461,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3480,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3481,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3500,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3501,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3520,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3521,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3540,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3541,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3560,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3561,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3580,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3581,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3600,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3601,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3620,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3621,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3640,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3641,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3660,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3661,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3680,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3681,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3700,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3701,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3720,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3721,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3740,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3741,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3760,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3761,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3780,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3781,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3800,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3801,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3820,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3821,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3840,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3841,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3860,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3861,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3880,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3881,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3900,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3901,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3920,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3921,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3940,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3941,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 3960,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 3961,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 3980,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 3981,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4000,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4001,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4020,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4021,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4040,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4041,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4060,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4061,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4080,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4081,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4100,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4101,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4120,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4121,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4140,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4141,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4160,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4161,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4180,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4181,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4200,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4201,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4220,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4221,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4240,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4241,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4260,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4261,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4280,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4281,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4300,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4301,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4320,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4321,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4340,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4341,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4360,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4361,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4380,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4381,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4400,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4401,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4420,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4421,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4440,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4441,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4460,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4461,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4480,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4481,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4500,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4501,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4520,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4521,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4540,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4541,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4560,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4561,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4580,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4581,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4600,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4601,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4620,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4621,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4640,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4641,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4660,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4661,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4680,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4681,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4700,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4701,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4720,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4721,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4740,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4741,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4760,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4761,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4780,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4781,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4800,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4801,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4820,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4821,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4840,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4841,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4860,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4861,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4880,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4881,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4900,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4901,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4920,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4921,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4940,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4941,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 4960,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 4961,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 4980,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 4981,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5000,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5001,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5020,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5021,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5040,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5041,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5060,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5061,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5080,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5081,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5100,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5101,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5120,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5121,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5140,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5141,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5160,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5161,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5180,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5181,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5200,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5201,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5220,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5221,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5240,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5241,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5260,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5261,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5280,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5281,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5300,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5301,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5320,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5321,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5340,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5341,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5360,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5361,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5380,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5381,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5400,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5401,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5420,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5421,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5440,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5441,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5460,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5461,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5480,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5481,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5500,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5501,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5520,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5521,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5540,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5541,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5560,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5561,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5580,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5581,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5600,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5601,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5620,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5621,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5640,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5641,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5660,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5661,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5680,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5681,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5700,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5701,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5720,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5721,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5740,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5741,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5760,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5761,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5780,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5781,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5800,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5801,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5820,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5821,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5840,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5841,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5860,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5861,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5880,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5881,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5900,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5901,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5920,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5921,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5940,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5941,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 5960,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 5961,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 5980,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 5981,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 6000,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 6001,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 6020,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 6021,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 6040,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 6041,
+      "action": "card_1",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "offer.offer.Offer.taken == 150"
+  ]
+}

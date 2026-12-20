@@ -229,6 +229,21 @@ TEST_CASE("spawn: a prefab's parts come with it, placed from it and owned by it"
     CHECK(world.get<transform2d::Owner>(entities[2])->entity == root.to_link());
 }
 
+TEST_CASE("spawn: a request can multiply the numbers of a prefab and of its parts") {
+    const auto loaded = load(with_parts());
+    REQUIRE(loaded.ok());
+    ge::app::App app;
+    REQUIRE(ge::game::setup_game(app, loaded.game, linked).ok());
+    auto* requests = app.world().resource<ge::app::SpawnRequests>();
+    requests->spawn_with(1, 0.0F, 0.0F, {});
+    requests->queue.back().factors = {{field_index(app, "transform2d.Velocity.x"), 2.5}};
+    app.run_frames(1);
+    const auto entities = app.world().entities();
+    REQUIRE(entities.size() == 3U);
+    CHECK(app.world().get<transform2d::Velocity>(entities[1])->x == 5.0F); // 2 in the prefab
+    CHECK(!app.world().has<transform2d::Velocity>(entities[2]));
+}
+
 TEST_CASE("spawn: parts must be objects with components") {
     Files files = with_parts();
     files["g/prefabs/pair.json"] = R"({"schema_version": 1, "name": "pair",

@@ -18,7 +18,8 @@ import art  # noqa: E402
 
 # --- the hero -------------------------------------------------------------------------------------
 BOT_REACH = 150       # how near tools/balance.py lets a shadow come
-NIGHT = 900           # seconds until dawn
+NIGHT = 900           # seconds until dawn passes; the night then goes on, darker, without end
+LONGEST = 3600        # seconds the endless night is written for (nobody gets there)
 HERO = {"life": 100, "speed": 178, "light": 400, "light_dying": 130, "grace": 24, "pull": 92}
 SLOTS = 4             # weapons, and as many strengths, carried at once
 XP = {"first": 5, "add": 5.0, "grow": 0.042}  # experience of the first level, and how it goes up
@@ -57,6 +58,12 @@ STRENGTHS = {"haste": {"share": 0.10}, "vigor": {"add": 20}, "mend": {"add": 0.4
              "duration": {"share": 0.15}, "area": {"share": 0.10}, "power": {"share": 0.10},
              "speed": {"share": 0.07}, "pull": {"add": 42}}
 
+# Once a weapon or a strength is at its last level, its cards go on without end: what each gives.
+MORE_DAMAGE = 0.12    # of a weapon, transformed or not
+MORE = {"haste": {"share": 0.05}, "vigor": {"add": 10}, "mend": {"add": 0.2}, "duration": {"share": 0.06},
+        "area": {"share": 0.05}, "power": {"share": 0.07}, "speed": {"share": 0.02}, "pull": {"add": 20}}
+ENDLESS = 9999
+
 # --- what is bought between two nights: (strength, one level, levels, price, more each level) -----------
 WORKSHOP = {
     "oil": ("vigor", {"add": 10}, 5, 20, 15), "wool": ("armor", {"add": 1}, 2, 80, 120),
@@ -67,33 +74,65 @@ WORKSHOP = {
 DAWN_WAX = 150        # wax for a night survived
 
 # --- the creatures: life, speed, wound, what they leave, size, weight ---------------------------------
+# rush: every so many seconds it stands (how long), then leaps (how long, how fast).
+# attack: what it does from afar, see ATTACKS.
 CREATURES = {
-    "shade": {"life": 7, "speed": 62, "wound": 6, "leaves": "small", "size": 46, "weight": 1},
-    "moth": {"life": 4, "speed": 96, "wound": 4, "leaves": "small", "size": 40, "weight": 0.6,
+    "shade": {"life": 12, "speed": 60, "wound": 6, "leaves": "small", "size": 46, "weight": 1},
+    "moth": {"life": 7, "speed": 96, "wound": 4, "leaves": "small", "size": 40, "weight": 0.6,
              "sway": 38},
-    "crawler": {"life": 20, "speed": 46, "wound": 8, "leaves": "small", "size": 54, "weight": 2},
-    "crow": {"life": 11, "speed": 134, "wound": 6, "leaves": "small", "size": 50, "weight": 0.8,
-             "sway": 22},
-    "wolf": {"life": 30, "speed": 74, "wound": 10, "leaves": "medium", "size": 66, "weight": 2,
-             "rush": (3.2, 0.5, 0.6, 330)},
-    "stump": {"life": 90, "speed": 34, "wound": 14, "leaves": "medium", "size": 78, "weight": 6},
-    "watcher": {"life": 34, "speed": 64, "wound": 6, "leaves": "medium", "size": 60, "weight": 1.5,
-                "stop": 280, "shoots": (150, 165, 9)},
-    "snuffer": {"life": 62, "speed": 66, "wound": 13, "leaves": "medium", "size": 68, "weight": 3},
-    "brood": {"life": 75, "speed": 50, "wound": 10, "leaves": "brood", "size": 74, "weight": 4},
-    "wraith": {"life": 120, "speed": 82, "wound": 16, "leaves": "large", "size": 74, "weight": 3},
+    "crawler": {"life": 32, "speed": 46, "wound": 8, "leaves": "small", "size": 54, "weight": 2,
+                "rush": (4.2, 0.6, 0.35, 270)},
+    "crow": {"life": 17, "speed": 120, "wound": 7, "leaves": "small", "size": 50, "weight": 0.8,
+             "sway": 22, "rush": (2.8, 0.4, 0.55, 370)},
+    "wolf": {"life": 48, "speed": 76, "wound": 11, "leaves": "medium", "size": 66, "weight": 2,
+             "rush": (3.2, 0.5, 0.6, 345)},
+    "stump": {"life": 140, "speed": 34, "wound": 14, "leaves": "medium", "size": 78, "weight": 6,
+              "attack": "roots"},
+    "watcher": {"life": 42, "speed": 64, "wound": 6, "leaves": "medium", "size": 60, "weight": 1.5,
+                "stop": 290, "attack": "fan"},
+    "snuffer": {"life": 95, "speed": 66, "wound": 13, "leaves": "medium", "size": 68, "weight": 3,
+                "attack": "ring"},
+    "brood": {"life": 115, "speed": 50, "wound": 10, "leaves": "brood", "size": 74, "weight": 4,
+              "attack": "spit"},
+    "wraith": {"life": 190, "speed": 82, "wound": 16, "leaves": "large", "size": 74, "weight": 3,
+               "attack": "hunters"},
 }
+# From afar: ticks between two, reach, what is thrown, how fast, how many (more for each tier), how
+# far apart. A ring goes all around; roots come out of the ground under the light, after a warning.
+ATTACKS = {
+    "fan": {"every": 150, "reach": 440, "throws": "dark_shot", "speed": 165, "count": (1, 2), "spread": 15},
+    "spit": {"every": 210, "reach": 360, "throws": "dark_shot", "speed": 150, "count": (3, 1), "spread": 18},
+    "ring": {"every": 230, "reach": 340, "throws": "dark_shot", "speed": 135, "count": (8, 3), "spread": 0},
+    "hunters": {"every": 220, "reach": 520, "throws": "dark_hunter", "speed": 150, "count": (1, 1), "spread": 50},
+    "roots": {"every": 240, "reach": 430, "throws": "roots", "speed": 0, "count": (1, 0), "spread": 0},
+}
+SHOTS = {"dark_shot": 6, "dark_hunter": 8, "roots": 12}   # the wound of each
+ROOTS = {"radius": 62, "warning": 55, "lasts": 14}         # ticks between the mark and the blow
 # A later night sends the same ones, stronger: (life, speed, wound) times this, and other eyes.
-TIERS = {1: (1, 1, 1), 2: (3.6, 1.14, 1.4), 3: (12, 1.28, 2.0)}
+TIERS = {1: (1, 1, 1), 2: (2.5, 1.1, 1.3), 3: (7, 1.2, 1.7)}
 ELITE = (14, 0.9, 1.5, 1.7)   # life, speed, wound, size of the one that carries a gift
 GIANTS = {
-    "great_moth": {"life": 1400, "speed": 92, "wound": 16, "size": 190, "at": 300,
-                   "rush": (4.0, 0.7, 0.8, 400), "ring": (170, 10, 150, 9)},
-    "walker": {"life": 6500, "speed": 48, "wound": 22, "size": 230, "at": 600,
-               "ring": (120, 16, 160, 11)},
-    "eclipse": {"life": 19000, "speed": 72, "wound": 28, "size": 260, "at": 840,
-                "rush": (5.0, 0.8, 0.9, 420), "ring": (100, 22, 185, 13)},
+    "great_moth": {"life": 2600, "speed": 92, "wound": 18, "size": 190, "at": 300,
+                   "rush": (4.0, 0.7, 0.8, 400), "ring": (170, 10, 150, 9), "also": ["hunters"]},
+    "walker": {"life": 11000, "speed": 50, "wound": 24, "size": 230, "at": 600,
+               "ring": (130, 16, 160, 11), "also": ["roots"]},
+    "eclipse": {"life": 28000, "speed": 74, "wound": 30, "size": 260, "at": 840,
+                "rush": (5.0, 0.8, 0.9, 420), "ring": (110, 20, 185, 13), "also": ["roots", "hunters"]},
 }
+GIANTS_AGAIN = (1080, 180)    # after dawn, one of them in turn: the first second, and how often
+# What comes is stronger as time goes, whatever the hour it was written for: (field, share of it a
+# minute, compound, from which second, at most). The hero gains by steps that cost more and more;
+# the life of the dark is compound: slowly ahead of the hero in the night, far ahead after dawn.
+# Its limits are only there for life to remain a number the engine can hold: nobody lasts that long.
+GROWTH = [
+    ("health.Health", 0.075, True, 0, 50), ("health.Health", 0.22, True, NIGHT, 500),
+    ("combat2d.ContactDamage.amount", 0.06, False, 0, 0), ("combat2d.ContactDamage.amount", 0.12, False, NIGHT, 0),
+    ("follow2d.Chase.speed", 0.012, False, 0, 1.6),
+]
+SHOTS_GROW = 0.06             # and the wound of what they throw, a minute
+# After dawn the light burns down by itself, from this second: life a second lost, more each minute.
+# Whatever the hero has become, the night ends.
+BURNS_DOWN = (960, 1.0)
 LEAVES = {  # table: (what, chance, how many, around)
     "small": [("gem_1", 0.6, 1, 0), ("heal", 0.004, 1, 0), ("wax", 0.016, 1, 6), ("magnet", 0.0012, 1, 0)],
     "medium": [("gem_2", 1, 1, 0), ("heal", 0.012, 1, 0), ("wax", 0.05, 1, 6), ("magnet", 0.003, 1, 0)],
@@ -102,37 +141,45 @@ LEAVES = {  # table: (what, chance, how many, around)
     "elite": [("gem_3", 1, 2, 20), ("gift", 1, 1, 0), ("wax", 1, 3, 30)],
     "giant": [("gem_3", 1, 14, 90), ("gift", 1, 1, 0), ("wax", 1, 14, 80), ("heal", 1, 1, 40)],
 }
-GEMS = {"gem_1": 2, "gem_2": 4, "gem_3": 12}
+GEMS = {"gem_1": 4, "gem_2": 8, "gem_3": 20}
 HEAL = 25
 
 # --- the night: (from, to, creature, how many at once, seconds between, arc, scatter) ------------------
 # A name that ends with _2 or _3 is of that tier. An arc of 360 closes a ring around the hero.
-CROWD = 330           # alive at once, at most
+CROWD = 260           # alive at once, at most
 RING = (900, 980)     # how far they appear: out of sight on the longest phone
 WAVES = [
-    (0, 70, "shade", 2, 1.7, 60, 40), (25, 150, "moth", 5, 6, 0, 60),
-    (60, 190, "shade", 5, 1.7, 90, 50), (100, 250, "crawler", 4, 2.4, 120, 50),
-    (160, 330, "shade_2", 6, 1.8, 120, 50), (185, 340, "crow", 7, 4, 20, 60),
-    (205, 370, "wolf", 3, 3.2, 180, 40), (240, 241, "shade_2", 46, 1, 360, 20),
-    (300, 460, "stump", 2, 4.6, 360, 40), (310, 450, "moth_2", 8, 3.6, 0, 80),
-    (350, 560, "shade_2", 8, 1.7, 360, 50), (370, 560, "watcher", 3, 6, 360, 30),
-    (420, 600, "wolf_2", 4, 3.6, 120, 50), (430, 610, "crawler_2", 8, 2.6, 360, 50),
-    (480, 481, "moth_2", 75, 1, 360, 30), (540, 730, "snuffer", 4, 2.8, 180, 50),
-    (560, 740, "brood", 3, 5, 360, 40), (600, 780, "shade_3", 9, 1.6, 360, 60),
-    (610, 780, "crow_2", 13, 3.4, 40, 70), (690, 850, "wraith", 4, 2.6, 360, 50),
-    (700, 850, "stump_2", 4, 4.4, 360, 50), (720, 721, "shade_3", 70, 1, 360, 30),
-    (780, 900, "wolf_3", 5, 2.6, 360, 60), (780, 900, "watcher_2", 4, 4.4, 360, 40),
-    (800, 900, "snuffer_2", 7, 2.4, 360, 60), (840, 900, "wraith_2", 7, 1.8, 360, 60),
-    (850, 900, "moth_3", 21, 2, 90, 90),
+    (0, 70, "shade", 2, 2.0, 60, 40), (25, 150, "moth", 4, 7, 0, 60),
+    (60, 190, "shade", 4, 2.2, 90, 50), (80, 250, "watcher", 1, 11, 360, 0),
+    (100, 250, "crawler", 2, 2.8, 120, 50), (140, 300, "stump", 1, 14, 360, 0),
+    (180, 330, "shade_2", 3, 2.3, 120, 50), (195, 340, "crow", 4, 5, 20, 60),
+    (215, 370, "wolf", 2, 4.4, 180, 40), (240, 241, "shade_2", 26, 1, 360, 20),
+    (250, 440, "watcher", 2, 10, 360, 30), (290, 460, "snuffer", 1, 9, 360, 0),
+    (300, 460, "stump", 2, 6, 360, 40), (310, 450, "moth_2", 6, 4.4, 0, 80),
+    (350, 560, "shade_2", 5, 2.2, 360, 50), (400, 560, "brood", 1, 7, 360, 0),
+    (420, 600, "wolf_2", 3, 4.4, 120, 50), (430, 610, "crawler_2", 4, 3.2, 360, 50),
+    (440, 620, "watcher_2", 2, 8, 360, 30), (480, 481, "moth_2", 50, 1, 360, 30),
+    (540, 730, "snuffer", 3, 4.4, 180, 50), (560, 740, "brood", 2, 6, 360, 40),
+    (600, 780, "shade_3", 5, 2.2, 360, 60), (610, 780, "crow_2", 8, 4.4, 40, 70),
+    (690, 850, "wraith", 2, 3.6, 360, 50), (700, 850, "stump_2", 2, 5, 360, 50),
+    (720, 721, "shade_3", 46, 1, 360, 30), (780, 900, "wolf_3", 3, 3.4, 360, 60),
+    (780, 900, "watcher_2", 3, 5, 360, 40), (800, 900, "snuffer_2", 3, 3.4, 360, 60),
+    (840, 900, "wraith_2", 3, 3.4, 360, 60), (850, 900, "moth_3", 12, 3, 90, 90),
+    # ... and after dawn, until the light goes out.
+    (900, LONGEST, "wraith_2", 2, 4, 360, 60), (903, LONGEST, "snuffer_2", 3, 5, 360, 60),
+    (906, LONGEST, "watcher_2", 3, 7, 360, 40), (909, LONGEST, "stump_2", 2, 7, 360, 50),
+    (912, LONGEST, "wolf_3", 3, 4, 360, 60), (915, LONGEST, "crow_2", 8, 7, 40, 70),
+    (918, LONGEST, "moth_3", 10, 7, 90, 90), (900, LONGEST, "shade_3", 5, 2.2, 360, 60),
 ]
 ELITES = [(80, "shade"), (165, "crawler"), (270, "wolf"), (390, "stump"), (510, "wolf_2"),
           (660, "snuffer"), (750, "wraith")]
+ELITES_AGAIN = (960, 120)     # after dawn, the last two in turn
 
 # --- the places: how their creatures compare, and what opens them ----------------------------------------
 PLACES = {
     "glade": {"life": 1.0, "opens": None},
-    "causeway": {"life": 1.3, "opens": ("best_time", 600), "width": 1000},
-    "ruins": {"life": 1.7, "opens": ("dawns", 1)},
+    "causeway": {"life": 1.05, "opens": ("best_time", 540), "width": 1000},
+    "ruins": {"life": 1.5, "opens": ("best_time", 720)},
 }
 HEROES = {
     "wick": {"weapon": "spark", "opens": None, "gives": [("power", {"share": 0.10})]},
@@ -140,7 +187,7 @@ HEROES = {
                 "gives": [("vigor", {"add": 30}), ("speed", {"share": -0.06})]},
     "swarm": {"weapon": "flies", "opens": ("best_time", 480),
               "gives": [("speed", {"share": 0.12}), ("vigor", {"add": -15})]},
-    "vigil": {"weapon": "beam", "opens": ("dawns", 2),
+    "vigil": {"weapon": "beam", "opens": ("dawns", 1),
               "gives": [("area", {"share": 0.12}), ("duration", {"share": 0.12})]},
 }
 
@@ -309,12 +356,20 @@ def number(spec, name, default=0):
 def carried(name, action, levels, parts, body=None, start=0):
     """A weapon as an entity of the scene: it follows the hero, works from its first level on, and
     takes one of the places for weapons."""
+    base = name.removesuffix("_best")
     return {"components": {
         "tag.Tag": {"tag": f"w_{name}"}, "transform2d.Position": {},
         "follow2d.Follow": {"target": "hero", "stiffness": 1},
         "stats.Level": {"max": levels, "action": action, "gate": True, "level": start},
         "stats.Modifier": {"stat": "weapons", "add": 1, "flat": True}, **(body or {})},
-        "parts": [{"components": part} for part in parts]}
+        "parts": [{"components": part} for part in [*parts, beyond(
+            base, {"stat": "power", "share": MORE_DAMAGE, "own": True}, f"m_{base}" if base == name else None)]]}
+
+
+def beyond(name, gain, tag=None):
+    """What goes on without end once the last level is reached: its own level, and what it gives."""
+    return {**({"tag.Tag": {"tag": tag}} if tag else {}),
+            "stats.Level": {"max": ENDLESS, "action": f"more_{name}"}, "stats.Modifier": gain}
 
 
 def gun_parts(spec, life=None):
@@ -460,14 +515,26 @@ def creature(kind, tier=1, elite=False, hard=1.0):
                      (255, 176, 250) if elite else EYES[tier], unlit=True),
             "sprite2d.SpriteAnimation": {"first_frame": list(CREATURES).index(kind) * art.FRAMES,
                                          "frame_count": art.FRAMES, "ticks_per_frame": 9}}
-    if "shoots" in spec:
-        every, fast, hurt = spec["shoots"]
-        made["autofire.AutoFire"] = {"range": 430, "cooldown": every, "wait": every // 2,
-                                     "prefab": "dark_shot", "projectile_speed": fast,
-                                     "target_layer": ["hero"]}
+    if "attack" in spec:
+        made["autofire.AutoFire"] = attack(spec["attack"], tier + elite)
     if elite:
         made["light2d.Light"] = {"radius": 130, "red": 255, "green": 120, "blue": 240, "intensity": 0.8}
+        # The one that carries a gift defends it, whatever it is.
+        made.setdefault("autofire.AutoFire", attack("ring", tier))
     return made
+
+
+def attack(name, tier=1, every=None):
+    """What a creature does from afar, as an autofire.AutoFire: nothing while the light is too far."""
+    spec = ATTACKS[name]
+    count = spec["count"][0] + spec["count"][1] * (tier - 1)
+    made = {"range": spec["reach"], "cooldown": every or spec["every"], "wait": (every or spec["every"]) // 2,
+            "prefab": spec["throws"], "projectile_speed": spec["speed"], "target_layer": ["hero"]}
+    if name == "roots":
+        return {**made, "place": True}
+    if name == "ring":
+        return {**made, "aim": 3, "turn": 180 / count, "count": count, "spread": round(360 / count, 3)}
+    return {**made, "count": count, "spread": spec["spread"]}
 
 
 def giant(index, kind, hard=1.0):
@@ -497,11 +564,60 @@ def giant(index, kind, hard=1.0):
             "light2d.Light": {"radius": 260, "red": 255, "green": 90, "blue": 110, "intensity": 0.7}}
 
 
+def giant_parts(kind):
+    """The other attacks of a giant: each shoots on its own, from where the giant is."""
+    return [{"components": {"transform2d.Position": {}, "transform2d.Attach": {}, "autofire.AutoFire": {
+        **attack(name, 3, 170 + 60 * i), "range": 900}}} for i, name in enumerate(GIANTS[kind]["also"])]
+
+
+def wounds(field, amount):
+    """The wound of what is thrown: more and more as the night goes."""
+    return value(field, amount, 0, "dread", whole=True)
+
+
 def dark_shot(wound, size=30, life=330):
     return {"transform2d.Position": {}, "transform2d.Velocity": {}, "lifetime.Lifetime": {"ticks": life},
             "collision2d.Collider": {"width": 13, "height": 13, "layer": ["dark"], "mask": []},
             "combat2d.Projectile": {"layers": ["hero"], "damage": wound},
+            **wounds("combat2d.Projectile.damage", wound),
             **sprite("pieces", art.PIECES["dark"], size, None, 32, unlit=True)}
+
+
+def dark_hunter(wound):
+    """It turns after the light, slowly: to be outrun, or led astray."""
+    made = dark_shot(wound, 36, 300)
+    made["combat2d.Projectile"]["homing"] = 0.022
+    made["sprite2d.Sprite"].update({"green": 150, "blue": 255, "red": 210})
+    made["particles2d.Emitter"] = {"rate": 24, "lifetime": 0.45, "speed": 8, "size": 13, "end_size": 2,
+                                   "red": 170, "green": 70, "blue": 220, "alpha": 150, "unlit": True,
+                                   "layer": 31, "max": 14}
+    return made
+
+
+def roots(wound):
+    """A mark on the ground that fills, then the blow: what still stands there is hurt, once."""
+    wide, warning, lasts = 2 * ROOTS["radius"], ROOTS["warning"], ROOTS["lasts"]
+    return {"transform2d.Position": {}, "transform2d.Scale": {"factor": 0.3},
+            "lifetime.Lifetime": {"ticks": warning + lasts},
+            "collision2d.Collider": {"width": wide, "height": wide, "layer": ["dark"], "mask": []},
+            "combat2d.ContactDamage": {"amount": wound, "layers": ["hero"], "round": True, "wait": warning,
+                                       "cooldown": 600},
+            **wounds("combat2d.ContactDamage.amount", wound),
+            **shine("", wide * 1.15, -2, (255, 60, 90), "aura", alpha=150),
+            "tween2d.Tween": {"field": "transform2d.Scale.factor", "from": 0.3, "to": 1, "ticks": warning,
+                              "easing": 2}}
+
+
+ROOTS_PARTS = [
+    # The edge of the danger is there from the start; the blow is a flash.
+    {"components": {"transform2d.Position": {}, "transform2d.Attach": {},
+                    **shine("", 2 * ROOTS["radius"] * 1.15, -3, (200, 40, 80), "aura", alpha=70)}},
+    {"components": {"transform2d.Position": {}, "transform2d.Attach": {},
+                    **shine("", 2 * ROOTS["radius"] * 1.5, 33, (255, 120, 130), "glow", alpha=0),
+                    "tween2d.Track": {"field": "sprite2d.Sprite.alpha", "keys": 4, "t0": 0, "v0": 0,
+                                      "t1": ROOTS["warning"] - 1, "v1": 0, "t2": ROOTS["warning"] + 2, "v2": 255,
+                                      "t3": ROOTS["warning"] + ROOTS["lasts"], "v3": 0}}},
+]
 
 
 # --- every prefab ------------------------------------------------------------------------------------------
@@ -584,7 +700,8 @@ def prefabs(bot):
         "magnet": pickup_prefab("magnet", 40, 14, value=0, action="pulls_all"),
         "gift": {**pickup_prefab("gift", 54, 18, value=0, action="takes_gift"),
                  "light2d.Light": {"radius": 130, "red": 255, "green": 200, "blue": 110}},
-        "dark_shot": dark_shot(CREATURES["watcher"]["shoots"][2]),
+        "dark_shot": dark_shot(SHOTS["dark_shot"]), "dark_hunter": dark_hunter(SHOTS["dark_hunter"]),
+        "roots": roots(SHOTS["roots"]),
         **{f"dark_ring_{i}": dark_shot(spec["ring"][3], 34, 420) for i, spec in enumerate(GIANTS.values())},
     }
     simple["wax"]["pickup.Pickup"]["kind"] = "wax"
@@ -605,6 +722,10 @@ def prefabs(bot):
             "transform2d.Position": {}, "scatter2d.Placed": {"scatter": "scenery"},
             **sprite("scenery", 0, 84, None, -5)}
     made.update({name: {"components": parts} for name, parts in simple.items()})
+    made["roots"]["parts"] = ROOTS_PARTS
+    for place in PLACES:
+        for kind in GIANTS:
+            made[f"{place}_{kind}"]["parts"] = giant_parts(kind)
     return made
 
 
@@ -716,6 +837,11 @@ def cards(only=None):
               f"Transformation\n\n{NAMES[name][i]} and {NAMES[pair][i]}\nbecome one." for i in (0, 1)],
              f"{name}_best", f"best_{name}", allowed * 6, left=1, **when(f"w_{name}", LEVELS),
              and_field="stats.Level.level", and_source=f"s_{pair}", and_min=1)
+        # Then without end, what it is or what it has become.
+        gain = round(MORE_DAMAGE * 100)
+        for key, tag, level in ((name, f"w_{name}", LEVELS), (f"{name}_best", f"w_{name}_best", 1)):
+            card(f"{key}_more", key, (f"Toujours plus vive\n\nDégâts +{gain} %", f"Ever brighter\n\nDamage +{gain}%"),
+                 key, f"more_{name}", allowed * 0.9, **when(tag, level))
     for name, gain in STRENGTHS.items():
         for level in range(1, LEVELS + 1):
             texts = [("Force" if i == 0 else "Strength") + f" {level}/{LEVELS}\n\n"
@@ -726,6 +852,9 @@ def cards(only=None):
                          NAMES[weapon_of][i] for i, text in enumerate(texts)]
             card(f"{name}_{level}", name, texts, name, f"up_{name}", 0.9 if level == 1 else 1.0, left=1,
                  **when(f"s_{name}", level - 1), **(room("strengths") if level == 1 else {}))
+        card(f"{name}_more", name, [("Sans limite" if i == 0 else "Without end") +
+                                    f"\n\n{wrapped(TELLS[name][i], 25)}\n{gain_text(MORE[name], i)}" for i in (0, 1)],
+             name, f"more_{name}", 0.8, **when(f"s_{name}", LEVELS))
     NAMES.setdefault("heal", ("Flamme vive", "Bright flame"))
     NAMES.setdefault("wax", ("Cire", "Wax"))
     card("heal", "heal", (f"Rend {HEAL} points de vie.", f"Gives {HEAL} life back."), "heal", "healed", 0.01)
@@ -792,6 +921,13 @@ def carried_row(kit, toggle, dy):
                                     x + (level - 2) * 8, dy + 30, 5, 5, 22, {
                 **shown(toggle), **follows("stats.Level.level", "sprite2d.Sprite.alpha", level, level + 1, 0,
                                            255, tag)}, red=255, green=206, blue=110, alpha=0))
+        # How far past the last level.
+        more = f"{toggle}_more_{name}"
+        made.append(kit.label(more, say("hud.more", "+{value}", "+{value}"), (0.5, 0.5), x + 2, dy - 32, 15,
+                              colour=(*WARM, 0), extra={**shown(toggle), "tag.Tag": {"tag": more},
+                                                        **copies("stats.Level.level", "text2d.Text.value", f"m_{name}")}))
+        made.append(named(f"{more}_shown", follows("stats.Level.level", "text2d.Text.alpha", 0, 1, 0, 255,
+                                                   f"m_{name}", more)))
     return made
 
 
@@ -803,34 +939,58 @@ def horde(place):
         "tag.Tag": {"tag": "night"}, "transform2d.Position": {},
         "waves.WaveController": {"auto_next": True, "rest_ticks": 1, "rest": 1, "around": "hero",
                                  "ring_min": RING[0], "ring_max": RING[1], "most": CROWD,
-                                 "recall": RING[1] + 320, "spawn_y": -RING[0]}, **active("dawning", True)})]
+                                 "recall": RING[1] + 320, "spawn_y": -RING[0]}})]
 
     def group(name, prefab, start, count, batch=1, every=1.0, arc=0, scatter=0):
         made.append(named(name, {"waves.WaveGroup": {
             "wave": 1, "prefab": f"{place}_{prefab}", "count": count, "batch": batch,
             "interval_ticks": max(round(every * 60), 1), "delay_ticks": round(start * 60), "arc": arc,
             "scatter": scatter}}))
-    for kind, spec in GIANTS.items():
-        group(f"wave_{kind}", kind, spec["at"], 1)
+    for kind, hours in giants_come().items():
+        for hour in hours:
+            group(f"wave_{kind}_{hour}", kind, hour, 1)
     for start, kind in ELITES:
         group(f"wave_elite_{start}", f"elite_{kind}", start, 1)
+    first, often = ELITES_AGAIN
+    for i, (_, kind) in enumerate(ELITES[-2:]):
+        group(f"wave_elite_again_{i}", f"elite_{kind}", first + i * often,
+              (LONGEST - first) // (2 * often), 1, 2 * often)
     for i, (start, end, kind, batch, every, arc, scatter) in enumerate(WAVES):
         group(f"wave_{i}_{kind}", kind, start, batch * max(round((end - start) / every), 1), batch, every,
               arc, scatter)
+    for i, (field, share, compound, start, most) in enumerate(GROWTH):
+        for j, name in enumerate([f"{field}.amount", f"{field}.max"] if field == "health.Health" else [field]):
+            made.append(named(f"growth_{i}_{j}", {"waves.Growth": {
+                "field": name, "share": share, "compound": compound, "every_ticks": 3600,
+                "from_ticks": start * 60, "most": most}}))
+    made.append(named("dread", {"stats.Modifier": {"stat": "dread"}, **follows(
+        "waves.WaveController.elapsed", "stats.Modifier.share", 0, LONGEST * 60, 0, SHOTS_GROW * LONGEST / 60,
+        "night")}))
+    start, loses = BURNS_DOWN
+    made.append(named("burns_down", {"stats.Modifier": {"stat": "mend", "flat": True}, **follows(
+        "waves.WaveController.elapsed", "stats.Modifier.add", start * 60, LONGEST * 60, 0,
+        -loses * (LONGEST - start) / 60, "night")}))
     return made
 
 
+def giants_come():
+    """The hours of each giant: its own, then each in turn after dawn."""
+    first, often = GIANTS_AGAIN
+    later = range(first, LONGEST, often)
+    return {kind: [spec["at"], *later[i::len(GIANTS)]] for i, (kind, spec) in enumerate(GIANTS.items())}
+
+
 def sky():
-    """Dusk, then the darkest hour, then dawn: the colour of the dark follows the night."""
+    """Dusk, the darkest hour, a dawn that does not last: the colour of the dark follows the night."""
     end = NIGHT * 60
     made = [named("ambient", {"tag.Tag": {"tag": "ambient"},
                               "light2d.Ambient": {"red": 84, "green": 98, "blue": 150}})]
-    for name, (dusk, deep, last, dawn) in {"red": (84, 46, 62, 255), "green": (98, 56, 62, 226),
-                                           "blue": (150, 104, 96, 190)}.items():
+    for name, (dusk, deep, last, dawn, after) in {
+            "red": (84, 46, 62, 255, 40), "green": (98, 56, 62, 226, 40), "blue": (150, 104, 96, 190, 84)}.items():
         made.append(named(f"night_{name}", {"tween2d.Track": {
-            "field": f"light2d.Ambient.{name}", "onto": "ambient", "keys": 5, "t0": 0, "v0": dusk,
+            "field": f"light2d.Ambient.{name}", "onto": "ambient", "keys": 6, "t0": 0, "v0": dusk,
             "t1": 9000, "v1": (dusk + deep) / 2, "t2": 36000, "v2": deep, "t3": end - 300, "v3": last,
-            "t4": end + 200, "v4": dawn}}))
+            "t4": end + 170, "v4": dawn, "t5": end + 600, "v5": after}}))
     return made
 
 
@@ -880,7 +1040,7 @@ def counts(kit, place):
                   extra=copies("reserve.Ladder.step", "text2d.Text.value", "ladder"), **hud),
         kit.label("clock", say("hud.clock", "{clock}", "{clock}"), (0.5, 0), 0, 54, 38, colour=WARM,
                   font="title", extra={"tag.Tag": {"tag": "clock"}, **follows(
-                      "waves.WaveController.elapsed", "text2d.Text.value", 0, NIGHT * 60, 0, NIGHT, "night")},
+                      "waves.WaveController.elapsed", "text2d.Text.value", 0, LONGEST * 60, 0, LONGEST, "night")},
                   **hud),
         kit.picture("wax_icon", "pieces", (0, 0), 34, 34, 36, 36, -20, shown("draft", True, "pause", True),
                     frame=art.PIECES["wax"]),
@@ -890,8 +1050,8 @@ def counts(kit, place):
                   (0, 0.5), colour=DIM, extra=copies("rules.Number.value", "text2d.Text.value", "fallen"), **hud),
     ]
     # What to do, said once as the night falls.
-    made.append(kit.label("hint", say("hud.hint", "Marchez\u00a0: vos feux frappent seuls.\nTenez jusqu'\u00e0 l'aube.",
-                                      "Walk: your fires strike by themselves.\nHold until dawn."),
+    made.append(kit.label("hint", say("hud.hint", "Marchez\u00a0: vos feux frappent seuls.\nÉvitez les orbes et les cercles rouges.",
+                                      "Walk: your fires strike by themselves.\nKeep clear of the orbs and the red circles."),
                           (0.5, 0.5), 0, 190, 24, line_spacing=6, extra={"tween2d.Track": {
                               "field": "text2d.Text.alpha", "keys": 4, "t0": 0, "v0": 0, "t1": 50, "v1": 255,
                               "t2": 330, "v2": 255, "t3": 420, "v3": 0}}, **hud))
@@ -901,9 +1061,9 @@ def counts(kit, place):
         made += [
             named(f"giant_{i}_here", {"tag.Tag": {"tag": f"giant_{i}_here"}, "toggle.Toggle": {
                 "turn_on": f"giant_{i}_comes", "off": f"giant_{i}_falls"}}),
-            named(f"giant_{i}_time", {"rules.Watch": {
+            *[named(f"giant_{i}_time_{hour}", {"rules.Watch": {
                 "own": False, "source": "night", "field": "waves.WaveController.elapsed",
-                "min": spec["at"] * 60, "action": f"giant_{i}_comes", "once": True}}),
+                "min": hour * 60, "action": f"giant_{i}_comes", "once": True}}) for hour in giants_come()[kind]],
             named(f"giant_{i}_quake", on(f"giant_{i}_comes", "camera", "camera2d.CameraShake.strength", 14)),
             named(f"giant_{i}_crash", on(f"giant_{i}_falls", "camera", "camera2d.CameraShake.strength", 22)),
             kit.label(f"giant_{i}_name", say(f"name.{kind}", *NAMES[kind]), (0.5, 1), 0, dy - 18, 22,
@@ -916,25 +1076,30 @@ def counts(kit, place):
     return made
 
 
-def dawn():
-    """The end of the night: light comes from the hero and nothing of the dark stands it."""
+def dawn(kit):
+    """A dawn that does not last: light comes from the hero, nothing of the dark stands it, then the
+    night is back, darker, for as long as the hero holds."""
     return [
         named("dawn_comes", {"rules.Watch": {"own": False, "source": "night", "once": True,
                                              "field": "waves.WaveController.elapsed", "min": NIGHT * 60,
                                              "action": "dawn"}}),
-        named("dawning", {"tag.Tag": {"tag": "dawning"}, "toggle.Toggle": {"turn_on": "dawn"}}),
         named("dawn_light", {
             "tag.Tag": {"tag": "dawn_light"}, "transform2d.Position": {}, "transform2d.Scale": {"factor": 0},
             "follow2d.Follow": {"target": "hero", "stiffness": 1},
             "collision2d.Collider": {"width": 100, "height": 100, "layer": ["light"], "mask": []},
             "combat2d.ContactDamage": {"amount": 1000000, "layers": ["enemy"], "round": True, "scaled": True},
-            **shine("", 130, 45, (255, 226, 170), "glow", alpha=200),
-            "tween2d.Track": {"field": "transform2d.Scale.factor", "start": "dawn", "keys": 2, "t0": 0, "v0": 0.1,
-                              "t1": 170, "v1": 34}}),
-        named("dawn_saves", {**on("dawn", "hero", "health.Health.grace", 100000)}),
-        named("dawn_shields", {**on("dawn", "hero", "health.Health.safe", 100000)}),
-        named("dawn_wins", {"rules.Press": {"start": "dawn", "action": "win", "delay": 210, "ticks": 1}}),
-        named("dawn_pays", on("win", "kept_wax", "reserve.Reserve.amount", DAWN_WAX, add=True)),
+            **shine("", 130, 45, (255, 226, 170), "glow", alpha=110),
+            "tween2d.Track": {"field": "transform2d.Scale.factor", "start": "dawn", "keys": 4, "t0": 0, "v0": 0.1,
+                              "t1": 170, "v1": 34, "t2": 230, "v2": 34, "t3": 300, "v3": 0}}),
+        named("dawn_shields", on("dawn", "hero", "health.Health.safe", 360)),
+        named("dawn_heals", on("dawn", "hero", "health.Mend.carry", 1000, add=True)),
+        named("dawn_pays", on("dawn", "kept_wax", "reserve.Reserve.amount", DAWN_WAX, add=True)),
+        kit.label("dawn_words", say("hud.dawn", "L'aube n'a fait que passer.\nLa nuit revient, et votre lumière se consume.",
+                                    "Dawn only passed by.\nThe night is back, and your light burns down."),
+                  (0.5, 0.5), 0, -190, 34, colour=(*WARM, 0), font="title", line_spacing=8, in_pause=False,
+                  extra={"tween2d.Track": {"field": "text2d.Text.alpha", "start": "dawn", "keys": 5, "t0": 0, "v0": 0,
+                                           "t1": 120, "v1": 0, "t2": 190, "v2": 255, "t3": 480, "v3": 255,
+                                           "t4": 560, "v4": 0}}),
     ]
 
 
@@ -1068,21 +1233,20 @@ def night(kit, place, only=None):
         made.append(named(f"{name}_becomes", on(f"best_{name}", f"w_{name}", "stats.Level.level", 0)))
     for name, gain in STRENGTHS.items():
         made.append({"name": f"s_{name}", "prefab": f"strength_{name}", "components": {}})
-    made += cards(only) + draft(kit) + horde(place) + leavings(place) + counts(kit, place) + dawn()
+    made += cards(only) + draft(kit) + horde(place) + leavings(place) + counts(kit, place) + dawn(kit)
     made += heard() + stick() + kit.music("night", 0.55)
     made += kit.pause(restart=place, levels="camp") + carried_row(kit, "pause", 306)
-    made += kit.level_end(restart=place, levels="camp")
+    made += kit.level_end(restart=place, levels="camp", win=None)
     made += kit.kept("dawns", stock=True)
-    made[-1]["components"]["rules.OnAction"] = {"action": "win", "own": True, "field": "rules.Number.value",
+    made[-1]["components"]["rules.OnAction"] = {"action": "dawn", "own": True, "field": "rules.Number.value",
                                                 "value": 1, "add": True}
     made.append(named("kept_best_time", {"records.Record": {
         "key": "best_time", "source": "clock", "field": "text2d.Text.value"}}))
-    for end in ("won", "lost"):
-        for i, (words, source, tag) in enumerate((("end.time", "text2d.Text.value", "clock"),
-                                                  ("end.fallen", "rules.Number.value", "fallen"),
-                                                  ("end.level", "reserve.Ladder.step", "ladder"))):
-            made.append(kit.label(f"{end}_{words[4:]}", words, (0.5, 0.5), (i - 1) * 230, 200, 24, colour=WARM,
-                                  extra={**shown(end), **copies(source, "text2d.Text.value", tag)}))
+    for i, (words, source, tag) in enumerate((("end.time", "text2d.Text.value", "clock"),
+                                              ("end.fallen", "rules.Number.value", "fallen"),
+                                              ("end.level", "reserve.Ladder.step", "ladder"))):
+        made.append(kit.label(f"lost_{words[4:]}", words, (0.5, 0.5), (i - 1) * 230, 200, 24, colour=WARM,
+                              extra={**shown("lost"), **copies(source, "text2d.Text.value", tag)}))
     return made + kit.fade_in()
 
 
@@ -1248,7 +1412,8 @@ def strength_prefabs():
         made[f"strength_{name}"] = {
             "components": {"tag.Tag": {"tag": f"s_{name}"}, "stats.Level": {"max": LEVELS, "action": f"up_{name}"},
                            "stats.Modifier": {"stat": name, **gain}},
-            "parts": [{"components": {"stats.Modifier": {"stat": "strengths", "add": 1, "flat": True}}}]}
+            "parts": [{"components": {"stats.Modifier": {"stat": "strengths", "add": 1, "flat": True}}},
+                      {"components": beyond(name, {"stat": name, **MORE[name]}, f"m_{name}")}]}
     return made
 
 
@@ -1295,8 +1460,7 @@ def build(directory=GAME, bot=False, only=None, seed=9, scenarios=None, hero=Non
               controls=[("options.controls.left", "move_x", True), ("options.controls.right", "move_x", False),
                         ("options.controls.up", "move_y", True), ("options.controls.down", "move_y", False)])
     say("game.name", "Dernière lueur", "Last Glow")
-    say("game.tells", "Tenir jusqu'à l'aube.", "Hold until dawn.")
-    say("kit.won", "L'aube se lève", "Dawn breaks")
+    say("game.tells", "Une nuit sans fin, et rien que toi.", "A night without end, and only you.")
     say("kit.lost", "La nuit t'a soufflé", "The night blew you out")
     say("kit.levels", "Le camp", "The camp")
     say("kit.new_game", "Nouvelle veille", "New watch")
@@ -1321,7 +1485,7 @@ def build(directory=GAME, bot=False, only=None, seed=9, scenarios=None, hero=Non
         "schema_version": 1, "name": "derniere_lueur", "title": "Dernière lueur",
         "version": "1.0.0", "icon": "art/icon.png",
         "description": "You are the last light of the night. Walk; your fires strike by themselves. Gather what "
-                       "the shadows leave, choose one of three cards at each level, and hold until dawn.",
+                       "the shadows leave, choose one of three cards at each level, and hold as long as you can.",
         "window": {"width": WIDTH, "height": HEIGHT, "adapt": True},
         "simulation": {"tick_rate": 60, "seed": seed},
         "prefabs": [f"prefabs/{name}.json" for name in made]}

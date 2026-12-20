@@ -22,6 +22,12 @@
       ],
       "damage": 11
     },
+    "stats.Value": {
+      "field": "combat2d.Projectile.damage",
+      "base": 11,
+      "whole": true,
+      "stat": "dread"
+    },
     "sprite2d.Sprite": {
       "atlas": "pieces",
       "frame": 13,

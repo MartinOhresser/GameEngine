@@ -24,6 +24,21 @@
           "flat": true
         }
       }
+    },
+    {
+      "components": {
+        "tag.Tag": {
+          "tag": "m_pull"
+        },
+        "stats.Level": {
+          "max": 9999,
+          "action": "more_pull"
+        },
+        "stats.Modifier": {
+          "stat": "pull",
+          "add": 20
+        }
+      }
     }
   ]
 }

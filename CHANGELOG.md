@@ -18,9 +18,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 - **`games/orbites`** ([doc](docs/GAME_ORBITES.md)) : un golf spatial de 45 trous, chacun prouvé faisable dans le moteur. Nouveau module **`launch2d`** (des corps lancés, et le tracé de leur vol) ; `gravity2d` et `aim2d` étendus.
 - **`games/profondeurs`** ([doc](docs/GAME_PROFONDEURS.md)) : des expéditions minières : creuser, remonter, vendre, améliorer sa foreuse. `terrain2d`, `scatter2d`, `reserve` (`Transfer`, `Purchase`, `Yield`), `pickup` (`needs_room`) et `rules` étendus.
 - **`games/lueur`** ([doc](docs/GAME_LUEUR.md)) devient une aventure complète : quatre chapitres, dix-huit niveaux. `jump` gagne le vol plané, `collision2d` les plateformes qui emportent (`Carries`).
-- **Dernière lueur** (`games/derniere_lueur`, [doc](docs/GAME_DERNIERE_LUEUR.md)) : un jeu de hordes complet. Une nuit de quinze minutes, huit armes et leurs transformations, dix créatures et trois géants, quatre lumières, trois lieux, un atelier. `tools/balance.py` joue des nuits entières sans fenêtre pour vérifier l'équilibrage.
+- **Dernière lueur** (`games/derniere_lueur`, [doc](docs/GAME_DERNIERE_LUEUR.md)) : un jeu de hordes complet. Une nuit sans fin, où l'aube ne fait que passer, huit armes et leurs transformations, dix créatures et trois géants, quatre lumières, trois lieux, un atelier. `tools/balance.py` joue des nuits entières sans fenêtre pour vérifier l'équilibrage.
   - Nouveaux modules : **`crowd2d`** (des foules qui s'écartent, un marcheur qui évite), **`stats`** (niveaux, bonus, nombres calculés), **`offer`** (un tirage parmi des choix conditionnels).
   - Étendus : `follow2d` (`Chase`, `Orbit`), `waves` (paquets, arcs, anneau autour d'une entité, nombre maximal), `autofire` (visées, salves, `Give`), `combat2d` (zones rondes, recul, `Drop`), `health` (`armor`, `grace`, `Mend`), `pickup` (attirance), `reserve` (`Ladder`), `text2d` (`{clock}`).
+  - Les bonus et les créatures y grandissent sans limite, les créatures un peu plus vite ; elles attaquent de loin (gerbes, couronnes, racines, orbes qui suivent). Pour cela, **`waves.Growth`** (ce que les vagues créent est plus fort avec l'heure ou la vague) et `SpawnRequest::factors` (`ge/app/spawn.hpp` : multiplier des champs d'un préfab à sa création).
 - **Complete Universe** (`games/complete_universe`, GDD et fiches dans `docs/complete_universe/`) : le grand jeu, du tutoriel à la fin. Ouverture, tutoriel, espace et voyage, sept types de planètes à tours, neuf pouvoirs (Blanc, Noir, Rouge, Jaune, Orange, Vert, Bleu, Violet, Rose) seuls et en fusions, les structures des fragments avec leurs cinématiques, l'Observatoire, et la cinématique de fin. 83 scénarios.
   - 21 nouveaux modules génériques : `aim2d`, `area2d`, `area_effect`, `attractor2d`, `beam2d`, `bind`, `cellbody2d`, `checkpoint`, `loadout`, `plant2d`, `reserve`, `rigid2d`, `scatter2d`, `settings`, `sketch2d`, `sound`, `starfield2d`, `terrain2d`, `tether2d`, `toggle`, `wind2d`.
   - Moteur : réglages persistants (`ge/app/settings.hpp`), musique et sons (`dr_mp3`), rendu enrichi, entrées remappables, scénarios plus riches ; décisions techniques dans `docs/complete_universe/DECISIONS.md`, revue de modularité dans `docs/complete_universe/AUDIT_MODULES.md`.
@@ -124,6 +125,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 - Lanceur : un petit bouton à l'icône d'export à droite de chaque jeu ouvre l'écran d'export de ce jeu (le bouton « Export » du bas disparaît). Nouveau composant `ui.RowButton`, un second bouton pour la rangée d'une liste paginée.
 
 - Jeux adaptatifs : `"window": {"adapt": true}` fait suivre à la zone de dessin la forme de l'écran (le petit côté garde sa taille, le grand s'étire dans des limites), pour remplir tous les téléphones sans bandes ; `doodle_jump` s'adapte de 9:16 à 9:21. `Backend::adapt_view`/`view_size`/`set_window_size`, `Viewport` mise à jour à chaque image, `geplay --window LxH` pour essayer une forme d'écran sur un ordinateur.
+
+### Fixed
+
+- `scatter2d` : un sol de carreaux (`exact`) gardait des **trous** quand on s'éloignait un peu puis qu'on revenait. Un carreau et sa case sont maintenant oubliés ensemble.
 
 ### Changed
 

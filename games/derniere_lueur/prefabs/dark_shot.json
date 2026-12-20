@@ -20,7 +20,13 @@
       "layers": [
         "hero"
       ],
-      "damage": 9
+      "damage": 6
+    },
+    "stats.Value": {
+      "field": "combat2d.Projectile.damage",
+      "base": 6,
+      "whole": true,
+      "stat": "dread"
     },
     "sprite2d.Sprite": {
       "atlas": "pieces",
