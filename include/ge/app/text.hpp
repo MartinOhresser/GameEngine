@@ -13,6 +13,9 @@ struct FontInfo {
     std::u32string glyphs;
     int cell_width = 0;
     int cell_height = 0;
+    /// How far each letter moves the pen, in pixels of the cells, in cell order: letters of their
+    /// own widths, each drawn in the middle of its cell. Empty: every letter is a cell wide.
+    std::vector<float> advances;
 };
 
 /// What a game shows as words, as a resource of the world: the texts of the

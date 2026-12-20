@@ -1,0 +1,94 @@
+// The same with the keys; Escape closes the page.
+{
+  "schema_version": 1,
+  "name": "options_with_keys",
+  "scene": "title",
+  "ticks": 120,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 21,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 30,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 31,
+      "action": "accept",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 41,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 50,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 51,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 60,
+      "action": "menu_left",
+      "value": 1
+    },
+    {
+      "tick": 61,
+      "action": "menu_left",
+      "value": 0
+    },
+    {
+      "tick": 70,
+      "action": "menu_down",
+      "value": 1
+    },
+    {
+      "tick": 71,
+      "action": "menu_down",
+      "value": 0
+    },
+    {
+      "tick": 80,
+      "action": "menu_left",
+      "value": 1
+    },
+    {
+      "tick": 81,
+      "action": "menu_left",
+      "value": 0
+    },
+    {
+      "tick": 100,
+      "action": "back",
+      "value": 1
+    },
+    {
+      "tick": 101,
+      "action": "back",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "setting_vsync.settings.Setting.value == 0",
+    "setting_volume_master.settings.Setting.value == 90",
+    "options.toggle.Toggle.on == false"
+  ]
+}

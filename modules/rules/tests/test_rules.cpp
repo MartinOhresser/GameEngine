@@ -351,3 +351,28 @@ TEST_CASE("rules: a Sequence is done by its Steps in order, and starts again on 
     CHECK(state().progress == 0U);
     CHECK(scene.x(counter) == 2.0F);
 }
+
+TEST_CASE("rules: OnAction with from_field copies the number another entity holds then") {
+    Scene scene;
+    const auto counter = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(counter, transform2d::Position{3.0F, 0.0F}));
+    const auto kept = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(kept, transform2d::Position{1.0F, 0.0F}));
+    rules::OnAction copy;
+    copy.action = 1; // set_x
+    copy.own = true;
+    copy.field = scene.field("transform2d.Position.x");
+    copy.from = 2U;
+    copy.from_field = copy.field;
+    CHECK(scene.app.world().insert(kept, copy));
+    scene.app.world().resource<ge::app::Actions>()->raise("set_x");
+    scene.app.run_frames(2);
+    CHECK(scene.x(kept) == 1.0F); // nothing answers to the tag yet: nothing is done
+    CHECK(scene.app.world().insert(counter, tag::Tag{2}));
+    scene.app.world().resource<ge::app::Actions>()->raise("set_x");
+    scene.app.run_frames(2);
+    CHECK(scene.x(kept) == 3.0F);
+    scene.app.world().get<transform2d::Position>(counter)->x = 8.0F;
+    scene.app.run_frames(2);
+    CHECK(scene.x(kept) == 3.0F); // a copy, not a link
+}

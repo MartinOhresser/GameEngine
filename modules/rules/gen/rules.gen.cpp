@@ -147,6 +147,10 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.random = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "high") {
             component.high = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "from") {
+            component.from = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "from_field") {
+            component.from_field = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -184,6 +188,12 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "high") {
         return ::ge::app::Scalar{static_cast<double>(component->high)};
+    }
+    if (field == "from") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->from)};
+    }
+    if (field == "from_field") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->from_field)};
     }
     return std::nullopt;
 }
@@ -231,10 +241,18 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->high = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "from") {
+        component->from = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "from_field") {
+        component->from_field = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 9> component_1_fields{{{"action", "u32", "action", false}, {"source", "u32", "tag", false}, {"own", "bool", "", false}, {"field", "u32", "field", false}, {"value", "f32", "", false}, {"add", "bool", "", false}, {"link", "u32", "field", false}, {"random", "bool", "", false}, {"high", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 11> component_1_fields{{{"action", "u32", "action", false}, {"source", "u32", "tag", false}, {"own", "bool", "", false}, {"field", "u32", "field", false}, {"value", "f32", "", false}, {"add", "bool", "", false}, {"link", "u32", "field", false}, {"random", "bool", "", false}, {"high", "f32", "", false}, {"from", "u32", "tag", false}, {"from_field", "u32", "field", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

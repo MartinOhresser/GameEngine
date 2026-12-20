@@ -1,0 +1,35 @@
+// Something saved: Continue goes to the levels.
+{
+  "schema_version": 1,
+  "name": "title_continues",
+  "scene": "title",
+  "ticks": 90,
+  "save": {
+    "progress": 1,
+    "stars_1": 2,
+    "sparks": 4
+  },
+  "inputs": [
+    {
+      "tick": 30,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 31,
+      "action": "accept",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 20,
+      "check": "title_load_game.ui.Button.enabled == true"
+    },
+    "scene is levels",
+    "level_2.ui.Button.enabled == true",
+    "level_3.ui.Button.enabled == false",
+    "level_1_star_1.sprite2d.Sprite.frame == 1",
+    "level_1_star_2.sprite2d.Sprite.frame == 0"
+  ]
+}

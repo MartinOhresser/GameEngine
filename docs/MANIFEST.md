@@ -101,7 +101,7 @@ Un texte n'est pas un champ chaîne : c'est une **clé** d'un fichier de langue,
 { "schema_version": 1, "locale": "fr", "entries": { "title": "La chasse au trésor" } }
 ```
 
-Toutes les langues doivent avoir **les mêmes clés** (la validation le vérifie) ; `locale` choisit celle qui est jouée, donc changer de langue ne change aucune scène. Les clés sont en minuscules, chiffres, `_` et `.`. Une police est un atlas qui a un `glyphs` (les lettres, dans l'ordre des cellules) ; `scripts/make_font.py` en fabrique une à partir d'une police TrueType. Voir le module `text2d`.
+Toutes les langues doivent avoir **les mêmes clés** (la validation le vérifie) ; `locale` choisit celle qui est jouée, donc changer de langue ne change aucune scène. Les clés sont en minuscules, chiffres, `_` et `.`. Une police est un atlas qui a un `glyphs` (les lettres, dans l'ordre des cellules) ; `advances`, facultatif, donne la largeur de chaque lettre en pixels de la cellule (sans lui, toutes ont celle de la cellule) ; `scripts/make_font.py` ou `tools/gamekit` ([GAMEKIT.md](GAMEKIT.md)) en fabriquent une à partir d'une police TrueType. Voir le module `text2d`.
 
 ## Changer de scène en cours de partie
 
