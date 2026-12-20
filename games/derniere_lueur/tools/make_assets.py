@@ -1319,6 +1319,7 @@ def build(directory=GAME, bot=False, only=None, seed=9, scenarios=None, hero=Non
     made = {**prefabs(bot), **strength_prefabs()}
     manifest = {
         "schema_version": 1, "name": "derniere_lueur", "title": "Dernière lueur",
+        "version": "1.0.0", "icon": "art/icon.png",
         "description": "You are the last light of the night. Walk; your fires strike by themselves. Gather what "
                        "the shadows leave, choose one of three cards at each level, and hold until dawn.",
         "window": {"width": WIDTH, "height": HEIGHT, "adapt": True},

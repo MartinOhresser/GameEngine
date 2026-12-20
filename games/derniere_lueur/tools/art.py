@@ -1,6 +1,7 @@
 """The pictures of derniere_lueur, drawn point by point: shapes are distances to an edge (negative
 inside), put together. Nothing here changes how the game plays."""
 import math
+import os
 import random
 
 from gamekit import pictures
@@ -556,6 +557,26 @@ def plate(width, height, colours):
     return made
 
 
+def app_icon(size=256):
+    """The light in the night, for the program."""
+    made, half = Picture(size, size), size / 2
+    made.fill(box(half, half, size - 8, size - 8, 52), (14, 18, 36))
+    made.paint(lambda x, y: (120, 92, 70, clamp(1 - math.hypot(x - half, y - half) / 118) ** 1.4))
+    light, zoom = spirit(*wick(0.0)), size / 2 / 46
+
+    def lay(x, y):
+        # Between the four points around: the drawing is small, its edges stay smooth.
+        u, v = clamp(x / zoom + 1.5, 0, 94), clamp(y / zoom + 1.5, 0, 94)
+        left, top, seen = int(u), int(v), [0.0] * 4
+        for column, row in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            share = abs(1 - column - (u - left)) * abs(1 - row - (v - top))
+            at = ((top + row) * light.width + left + column) * 4
+            solid = light.data[at + 3] / 255 * share
+            seen = [a + b for a, b in zip(seen, (*(c * solid for c in light.data[at:at + 3]), solid))]
+        return None if seen[3] < 0.004 else (*(c / seen[3] for c in seen[:3]), seen[3])
+    return made.paint(lay)
+
+
 def draw(directory):
     """Every picture of the game but those of the kit."""
     cells = [creature(*make(i / FRAMES), 96) for make in CREATURES.values() for i in range(FRAMES)]
@@ -578,6 +599,7 @@ def draw(directory):
     save_atlas(directory, "places", [view(floor, plants[4 * i:4 * i + 4])
                                      for i, floor in enumerate(grounds.values())], 3)
     save_atlas(directory, "icons", icons(), 8)
+    app_icon().save(os.path.join(directory, "icon.png"))
     night, pale = (18, 22, 40), (96, 110, 160)
     chosen = ((44, 46, 72), (255, 214, 130), 0.7)
     off = ((12, 14, 24), (50, 56, 80), 0)
