@@ -131,11 +131,11 @@ std::vector<Gift> gifts_of(ecs::World& world) {
 
 /// One shooter that fires this tick, and what it needs for it.
 struct Shot {
-    app::SpawnRequests& requests;
-    Random& random;
-    const std::vector<Gift>& gifts;
+    app::SpawnRequests* requests;
+    Random* random;
+    const std::vector<Gift>* gifts;
     ecs::Entity shooter;
-    const transform2d::Position& from;
+    transform2d::Position from;
 
     void make(const AutoFire& gun, float x, float y, float way) const {
         app::SpawnRequest request;
@@ -146,12 +146,12 @@ struct Shot {
         request.vx = std::cos(way / degrees) * gun.projectile_speed;
         request.vy = std::sin(way / degrees) * gun.projectile_speed;
         request.owner = gun.owned ? shooter.to_link() : 0U;
-        for (const Gift& gift : gifts) {
+        for (const Gift& gift : *gifts) {
             if (gift.shooter == shooter) {
                 request.fields.emplace_back(gift.field, static_cast<double>(gift.value));
             }
         }
-        requests.queue.push_back(std::move(request));
+        requests->queue.push_back(std::move(request));
     }
 };
 
@@ -173,14 +173,14 @@ bool fire(const ecs::World& world, AutoFire& gun, const Shot& shot,
     }
     if (gun.place) {
         for (std::uint32_t i = 0; i < gun.count; ++i) {
-            if (const auto target = choose(near, gun, shot.random); target) {
+            if (const auto target = choose(near, gun, *shot.random); target) {
                 shot.make(gun, target->x, target->y, gun.angle);
             }
         }
         return true;
     }
     if (gun.aim == aim_target) {
-        const auto target = choose(near, gun, shot.random);
+        const auto target = choose(near, gun, *shot.random);
         if (!target || target->distance <= 0.0F) {
             return false;
         }
@@ -188,7 +188,7 @@ bool fire(const ecs::World& world, AutoFire& gun, const Shot& shot,
     } else if (gun.aim == aim_way) {
         gun.angle = way_of(world, shot.shooter, gun.angle);
     } else if (gun.aim == aim_random) {
-        gun.angle = shot.random.unit_float() * 360.0F - 180.0F;
+        gun.angle = shot.random->unit_float() * 360.0F - 180.0F;
     } else {
         gun.angle = std::remainder(gun.angle + gun.turn, 360.0F);
     }
@@ -230,7 +230,7 @@ void aim_and_fire(ecs::World& world) {
                 --gun.wait;
                 return;
             }
-            if (!fire(world, gun, Shot{*requests, *random, gifts, entity, position}, list)) {
+            if (!fire(world, gun, Shot{requests, random, &gifts, entity, position}, list)) {
                 return;
             }
             ++gun.shots;

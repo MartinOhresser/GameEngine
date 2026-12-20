@@ -85,6 +85,7 @@ TEST_CASE("crowd2d: two bodies that overlap end up side by side") {
 TEST_CASE("crowd2d: a heap in a single point spreads out") {
     Scene scene;
     std::vector<Entity> heap;
+    heap.reserve(12);
     for (int i = 0; i < 12; ++i) {
         heap.push_back(scene.spawn(100.0F, 100.0F, body(10.0F)));
     }
