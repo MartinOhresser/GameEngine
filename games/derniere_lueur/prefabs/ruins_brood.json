@@ -24,8 +24,8 @@
       "mask": []
     },
     "health.Health": {
-      "amount": 128,
-      "max": 128
+      "amount": 172,
+      "max": 172
     },
     "combat2d.ContactDamage": {
       "amount": 10,
@@ -52,6 +52,18 @@
       "first_frame": 32,
       "frame_count": 4,
       "ticks_per_frame": 9
+    },
+    "autofire.AutoFire": {
+      "range": 360,
+      "cooldown": 210,
+      "wait": 105,
+      "prefab": "dark_shot",
+      "projectile_speed": 150,
+      "target_layer": [
+        "hero"
+      ],
+      "count": 3,
+      "spread": 18
     }
   }
 }

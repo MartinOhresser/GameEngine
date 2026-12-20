@@ -90,6 +90,22 @@
           "per_level": 0.34
         }
       }
+    },
+    {
+      "components": {
+        "tag.Tag": {
+          "tag": "m_spark"
+        },
+        "stats.Level": {
+          "max": 9999,
+          "action": "more_spark"
+        },
+        "stats.Modifier": {
+          "stat": "power",
+          "share": 0.12,
+          "own": true
+        }
+      }
     }
   ]
 }

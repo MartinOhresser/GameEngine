@@ -1,12 +1,12 @@
-# Dernière lueur : tenir jusqu'à l'aube
+# Dernière lueur : une nuit sans fin
 
-`games/derniere_lueur` est un jeu de hordes complet, **sans une ligne de C++ propre au jeu**. On est la seule lumière dans la nuit. On ne fait que marcher : les armes frappent seules, ce qui tombe laisse de l'expérience, et chaque niveau propose trois cartes. Une nuit dure quinze minutes ; à l'aube, la lumière balaie tout ce qui reste.
+`games/derniere_lueur` est un jeu de hordes complet, **sans une ligne de C++ propre au jeu**. On est la seule lumière dans la nuit. On ne fait que marcher : les armes frappent seules, ce qui tombe laisse de l'expérience, et chaque niveau propose trois cartes. La nuit n'a pas de fin : à quinze minutes, l'aube balaie tout ce qui reste, puis l'obscurité revient, plus noire, et la lumière se consume. On ne gagne pas, on tient le plus longtemps possible.
 
 ```
 geplay games/derniere_lueur/game.json
 ```
 
-![Le dernier géant, à 14 minutes](img/derniere_lueur.png)
+![La Grande Phalène, à 5 minutes, et ses orbes](img/derniere_lueur.png)
 
 | | Clavier et souris | Manette | Doigt |
 | --- | --- | --- | --- |
@@ -31,8 +31,21 @@ geplay games/derniere_lueur/game.json
   | Phalènes | cherchent leur proie | Aimant | Nuée de soie : six phalènes |
 
 - **8 forces** à 5 niveaux, 4 au plus : cadence, vie, soin, durée, taille, dégâts, vitesse, ramassage.
-- **10 créatures**, dont certaines reviennent plus fortes, les yeux ambre puis rouges ; des **porteuses de cadeau** ; **3 géants** à 5, 10 et 14 minutes.
-- **4 lumières** (Mèche, Falot, Nuée, Vigie), chacune son arme de départ et ses dons ; **3 lieux** (la clairière, la chaussée étroite, les ruines). Elles s'ouvrent en tenant plus longtemps, puis en voyant l'aube.
+- **Des cartes sans fin** : une arme ou une force à son dernier niveau continue de monter, carte après carte (« +3 » sous son icône).
+- **10 créatures**, dont certaines reviennent plus fortes, les yeux ambre puis rouges ; des **porteuses de cadeau** ; **3 géants** à 5, 10 et 14 minutes, qui reviennent à tour de rôle après l'aube.
+- **Des attaques à esquiver** :
+
+  | Qui | Ce qu'il fait |
+  | --- | --- |
+  | Guetteur | une gerbe d'orbes, de plus en plus large |
+  | Souche | des racines sous la lumière : un cercle rouge se remplit, puis frappe |
+  | Éteigneur | une couronne d'orbes |
+  | Couvée | trois orbes en éventail |
+  | Spectre | des orbes qui suivent la lumière, lentement |
+  | Loup, corbeau, rampant | s'arrêtent, puis bondissent |
+  | Porteuse de cadeau | une couronne d'orbes, quelle que soit la créature |
+  | Géants | une couronne, plus des racines, des orbes qui suivent, ou les deux |
+- **4 lumières** (Mèche, Falot, Nuée, Vigie), chacune son arme de départ et ses dons ; **3 lieux** (la clairière, la chaussée étroite, les ruines). Elles s'ouvrent en tenant plus longtemps (5, 8, 9 et 12 minutes) ; la Vigie, en voyant une aube.
 - **L'atelier** : la cire ramassée achète huit améliorations qui restent d'une nuit à l'autre.
 - Titre, options, pause, sauvegarde, sons, français et anglais : le [kit commun](GAMEKIT.md).
 
@@ -56,15 +69,19 @@ geplay games/derniere_lueur/game.json
 | L'attirance des éclats, l'aimant, le soin, le cadeau | `pickup.Collector` (`pull_radius`, `pull_all`), `pickup.Pickup.action` |
 | Un court répit après une blessure, le manteau de laine | `health.Health` (`grace`, `armor`), `health.Mend` |
 | La lumière qui rétrécit, les barres, les compteurs | `bind.Bind` |
-| Du crépuscule à l'heure la plus noire, puis l'aube | un `tween2d.Track` par couleur de `light2d.Ambient` |
-| L'aube qui consume tout | `rules.Watch` sur l'heure, un `ContactDamage` rond dont un `Track` fait grandir la taille |
+| Tout ce que la nuit envoie grandit avec l'heure : vie, coups, vitesse | `waves.Growth` (un champ, une part par minute, composée ou non, à partir d'une heure, plafonnée) |
+| Les cartes sans fin | `stats.Level` sans plafond utile sur une partie de l'arme, et un `stats.Modifier` qui ne sert qu'elle (`own`) |
+| Les orbes, les couronnes, les orbes qui suivent | `autofire.AutoFire` de la créature (`count`, `spread`, `aim`), `combat2d.Projectile.homing` |
+| Les racines : un cercle qui prévient, puis le coup | `AutoFire.place` pose une marque ; son `ContactDamage` attend (`wait`) avant de frapper une fois |
+| Du crépuscule à l'heure la plus noire, une aube qui passe | un `tween2d.Track` par couleur de `light2d.Ambient` |
+| L'aube qui consume tout | `rules.Watch` sur l'heure, un `ContactDamage` rond dont un `Track` fait grandir puis rentrer la taille |
 | Un sol et des plantes sans fin | `scatter2d.Scatter` (`stable` : on les retrouve en revenant) |
 | L'atelier | `stats.Level` (prix) sur la même entité que `records.Record` (le niveau gardé) |
 
 ### Les modules ajoutés pour lui, tous génériques
 
 - Nouveaux : **`crowd2d`** (des foules qui s'écartent ; un marcheur qui évite et qui rejoint), **`stats`** (niveaux, bonus, nombres calculés), **`offer`** (un tirage parmi des choix conditionnels).
-- Étendus : `follow2d` (`Chase`, `Orbit`), `waves`, `autofire`, `combat2d`, `health`, `pickup`, `reserve` (`Ladder`), `text2d` (`{clock}`).
+- Étendus : `follow2d` (`Chase`, `Orbit`), `waves` (dont `Growth`), `autofire`, `combat2d`, `health`, `pickup`, `reserve` (`Ladder`), `text2d` (`{clock}`).
 
 ## Refaire les fichiers
 
@@ -80,38 +97,48 @@ Python seul suffit (ni numpy, ni Pillow). **Tous les nombres d'équilibrage sont
 python3 games/derniere_lueur/tools/balance.py --gerun build/release/runner/gerun --seeds 1 2 3 4
 ```
 
-[`balance.py`](../games/derniere_lueur/tools/balance.py) joue des nuits entières sans fenêtre. Le joueur est simple (`crowd2d.Weave`) : il fuit ce qui est à moins de 150 pixels, va vers l'expérience et prend toujours la première carte. Une nuit se joue en une vingtaine de secondes.
+[`balance.py`](../games/derniere_lueur/tools/balance.py) joue des nuits entières sans fenêtre. Le joueur est simple (`crowd2d.Weave`) : il fuit ce qui est à moins de 150 pixels, va vers l'expérience et prend toujours la première carte. Une nuit se joue en quelques secondes.
 
-**Des nuits ordinaires**, sans rien acheter à l'atelier (Mèche, clairière, huit graines) : quatre voient l'aube, les quatre autres tombent entre 13 min 45 et 14 min 20, dans la ruée finale. Niveau 8 à 12 à deux minutes, 18 à 24 à cinq minutes, 50 à 56 à la fin ; 7 000 à 8 500 ombres tombées ; 300 à 600 morceaux de cire.
+**Le but** : une partie ordinaire dure de 5 à 12 minutes, une très bonne dépasse l'aube, et aucune ne dure des heures. Trois règles y veillent, en tête de `make_assets.py` :
 
-| Autres nuits (quatre graines) | Aubes | Les autres tombent à |
-| --- | --- | --- |
-| Falot, clairière | 2 sur 4 | 13:52 et 14:48 |
-| Nuée, clairière | 1 sur 4 | 14:42 à 15:00 |
-| Vigie, clairière | 2 sur 4 | 14:26 |
-| Mèche, chaussée, atelier à 3 partout | 2 sur 4 | 8:27 et 14:03 |
-| Mèche, ruines, atelier à 3 partout | 0 sur 4 | 13:36 à 14:43 |
+- `GROWTH` : la vie de ce qui arrive gagne 7,5 % par minute, composés, et 22 % de plus par minute après l'aube ; ses coups et sa vitesse montent aussi ;
+- `MORE` : les cartes sans fin ajoutent une part fixe, et chaque niveau demande plus d'expérience que le précédent ;
+- `BURNS_DOWN` : une minute après l'aube, la lumière se consume d'elle-même, de plus en plus vite. C'est la garantie : sans elle, un Halo transformé repoussait tout pendant plus de 30 minutes.
 
-**Une arme à la fois** (`--weapon`) : elle seule, à côté de l'Étincelle de départ au niveau 1. Ses niveaux arrivent aux mêmes heures pour toutes, sa transformation à 5 minutes ; les cartes n'offrent que des forces. Durée moyenne de la veille, quatre graines (six pour les lucioles) :
+Durée des nuits, huit graines par ligne :
 
-| Étincelle | Phare | Braises | Phalènes | Halo | Éclair | Éclats | Lucioles |
+| Nuit | La plus courte | La moitié dépasse | La plus longue |
+| --- | --- | --- | --- |
+| Mèche, clairière, rien à l'atelier | 3:30 | 7:17 | 10:07 |
+| Mèche, clairière, atelier à 5 | 5:34 | 11:04 | 14:41 |
+| Mèche, chaussée, atelier à 5 | 3:18 | 5:42 | 14:17 |
+| Mèche, ruines, atelier à 5 | 7:22 | 11:40 | 14:15 |
+| Falot, clairière, atelier à 5 | 4:02 | 11:12 | 14:21 |
+| Nuée, clairière, atelier à 5 | 4:46 | 10:24 | 12:15 |
+| Vigie, clairière, atelier à 5 | 4:38 | 11:09 | 13:18 |
+
+La chaussée est dure pour ce joueur, qui ne sait que fuir et s'y retrouve coincé contre l'eau. Niveau 12 à deux minutes, 21 à quatre, 29 à six.
+
+**Une arme à la fois** (`--weapon`, atelier à 3) : elle seule, à côté de l'Étincelle de départ au niveau 1. Ses niveaux arrivent aux mêmes heures pour toutes, sa transformation à 5 minutes ; les cartes n'offrent que des forces. La moitié des huit nuits dépasse :
+
+| Phalènes | Étincelle | Braises | Éclair | Phare | Éclats | Halo | Lucioles |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 13:34 | 12:00 | 12:05 | 11:55 | 11:46 | 11:45 | 11:45 | 9:37 |
+| 10:54 | 9:50 | 9:35 | 8:48 | 8:02 | 8:00 | 7:00 | 5:17 |
 
-Les nuits ordinaires, celles de la Nuée et les lucioles sont mesurées avec les nombres définitifs ; les autres lignes l'ont été juste avant les dernières retouches des lucioles (renforcées) et, pour le Phare, les Braises, l'Éclair et les Phalènes, des éclats.
+Le Halo et les lucioles demandent d'aller au contact, alors que ce joueur garde ses distances.
 
-Aucune n'écrase les autres. Les lucioles paraissent plus courtes parce que ce joueur garde ses distances, alors qu'elles demandent d'aller au contact.
+**La plus longue nuit possible** : sur 24 nuits au Halo seul, atelier à 5, la plus longue s'arrête à 24:46. Un héros qui reçoit dès la première seconde toutes les armes transformées, toutes les forces et 120 cartes sans fin tombe entre 22 et 24 minutes.
 
 Ce joueur esquive mieux qu'un débutant et choisit moins bien qu'un habitué : ces chiffres comparent des réglages, ils ne prédisent pas la réussite d'une personne.
 
 ## Les performances
 
-En Release sur un PC portable (Core Ultra 7 255U), image de 1280 × 720, lumières et halo compris. Le budget est de 16 ms par image.
+En Release sur un PC portable (Core Ultra 7 255U), image de 1280 × 720, lumières et halo compris. Le budget est de 16 ms par image. Mesuré avant la nuit sans fin, quand le jeu admettait 330 créatures à la fois au lieu de 260.
 
 | Dans le jeu (fenêtre, sans attendre l'écran) | Simulation | Dessin |
 | --- | --- | --- |
 | À 7 minutes | 0,15 à 0,2 ms | 0,3 à 0,4 ms |
-| Horde finale, dernier géant, quatre armes transformées | 0,25 à 0,3 ms | 0,4 à 0,5 ms |
+| Horde de la quatorzième minute, dernier géant, quatre armes transformées | 0,25 à 0,3 ms | 0,4 à 0,5 ms |
 
 À 144 images par seconde (écran suivi), la simulation prend 0,6 ms par image dans la horde finale.
 
@@ -123,8 +150,8 @@ Avant le contenu, un monde d'essai a servi à fixer les limites (huit armes à t
 | 600 | 0,67 ms | 1,05 ms | 570 |
 | 1 000 | 1,5 ms | 1,9 ms | 300 |
 
-La recherche des voisins (`crowd2d`) trie puis balaie : elle n'est pas quadratique, et son résultat ne dépend pas de la machine. Le jeu se limite à 330 créatures à la fois (`CROWD`) pour rester lisible, pas pour tenir le budget. **Rien n'a été mesuré sur un téléphone.**
+La recherche des voisins (`crowd2d`) trie puis balaie : elle n'est pas quadratique, et son résultat ne dépend pas de la machine. Le jeu se limite à 260 créatures à la fois (`CROWD`) pour rester lisible, pas pour tenir le budget. **Rien n'a été mesuré sur un téléphone.**
 
 ## Les scénarios
 
-`gerun games/derniere_lueur/game.json --test` joue vingt-huit scénarios : les menus, les déblocages et l'atelier ; marcher au clavier et au doigt ; la lumière qui suit la vie ; les cartes au clavier, au pointeur et au doigt ; la relance ; chaque arme, chaque transformation, les quatre places ; chaque lumière ; la défaite, et une nuit entière jusqu'à l'aube avec ses trois géants (marqués `long`).
+`gerun games/derniere_lueur/game.json --test` joue trente scénarios : les menus, les déblocages et l'atelier ; marcher au clavier et au doigt ; la lumière qui suit la vie ; les cartes au clavier, au pointeur et au doigt ; la relance ; chaque arme, chaque transformation, les quatre places ; les cartes sans fin ; chaque lumière ; la défaite, et une nuit entière avec ses trois géants, son aube, et la nuit qui reprend (marqués `long`).

@@ -24,6 +24,21 @@
           "flat": true
         }
       }
+    },
+    {
+      "components": {
+        "tag.Tag": {
+          "tag": "m_speed"
+        },
+        "stats.Level": {
+          "max": 9999,
+          "action": "more_speed"
+        },
+        "stats.Modifier": {
+          "stat": "speed",
+          "share": 0.02
+        }
+      }
     }
   ]
 }

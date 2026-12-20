@@ -442,6 +442,22 @@
           "max": 12
         }
       }
+    },
+    {
+      "components": {
+        "tag.Tag": {
+          "tag": "m_flies"
+        },
+        "stats.Level": {
+          "max": 9999,
+          "action": "more_flies"
+        },
+        "stats.Modifier": {
+          "stat": "power",
+          "share": 0.12,
+          "own": true
+        }
+      }
     }
   ]
 }

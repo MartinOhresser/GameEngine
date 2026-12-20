@@ -3980,7 +3980,6 @@
   "expect": [
     "ended.toggle.Toggle.on == true",
     "lost.toggle.Toggle.on == true",
-    "won.toggle.Toggle.on == false",
     "kept_best_time.records.Record.best > 45",
     "kept_dawns.rules.Number.value == 0"
   ]

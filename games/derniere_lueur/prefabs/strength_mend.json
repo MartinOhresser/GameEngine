@@ -24,6 +24,21 @@
           "flat": true
         }
       }
+    },
+    {
+      "components": {
+        "tag.Tag": {
+          "tag": "m_mend"
+        },
+        "stats.Level": {
+          "max": 9999,
+          "action": "more_mend"
+        },
+        "stats.Modifier": {
+          "stat": "mend",
+          "add": 0.2
+        }
+      }
     }
   ]
 }

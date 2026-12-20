@@ -7,7 +7,7 @@
     "pickup.Pickup": {
       "radius": 10,
       "kind": "xp",
-      "value": 4
+      "value": 8
     },
     "sprite2d.Sprite": {
       "atlas": "pieces",

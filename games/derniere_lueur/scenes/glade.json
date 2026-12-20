@@ -68,7 +68,7 @@
         "tween2d.Track": {
           "field": "light2d.Ambient.red",
           "onto": "ambient",
-          "keys": 5,
+          "keys": 6,
           "t0": 0,
           "v0": 84,
           "t1": 9000,
@@ -77,8 +77,10 @@
           "v2": 46,
           "t3": 53700,
           "v3": 62,
-          "t4": 54200,
-          "v4": 255
+          "t4": 54170,
+          "v4": 255,
+          "t5": 54600,
+          "v5": 40
         }
       }
     },
@@ -88,7 +90,7 @@
         "tween2d.Track": {
           "field": "light2d.Ambient.green",
           "onto": "ambient",
-          "keys": 5,
+          "keys": 6,
           "t0": 0,
           "v0": 98,
           "t1": 9000,
@@ -97,8 +99,10 @@
           "v2": 56,
           "t3": 53700,
           "v3": 62,
-          "t4": 54200,
-          "v4": 226
+          "t4": 54170,
+          "v4": 226,
+          "t5": 54600,
+          "v5": 40
         }
       }
     },
@@ -108,7 +112,7 @@
         "tween2d.Track": {
           "field": "light2d.Ambient.blue",
           "onto": "ambient",
-          "keys": 5,
+          "keys": 6,
           "t0": 0,
           "v0": 150,
           "t1": 9000,
@@ -117,8 +121,10 @@
           "v2": 104,
           "t3": 53700,
           "v3": 96,
-          "t4": 54200,
-          "v4": 190
+          "t4": 54170,
+          "v4": 190,
+          "t5": 54600,
+          "v5": 84
         }
       }
     },
@@ -1298,6 +1304,40 @@
       }
     },
     {
+      "name": "card_spark_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_spark",
+          "title": "name.spark",
+          "text": "card.spark_more",
+          "frame": 0,
+          "field": "stats.Level.level",
+          "source": "w_spark",
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    {
+      "name": "card_spark_best_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_spark",
+          "title": "name.spark_best",
+          "text": "card.spark_best_more",
+          "frame": 8,
+          "field": "stats.Level.level",
+          "source": "w_spark_best",
+          "min": 1,
+          "max": 1
+        }
+      }
+    },
+    {
       "name": "card_halo_1",
       "components": {
         "offer.Item": {
@@ -1414,6 +1454,40 @@
           "and_field": "stats.Level.level",
           "and_source": "s_vigor",
           "and_min": 1
+        }
+      }
+    },
+    {
+      "name": "card_halo_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_halo",
+          "title": "name.halo",
+          "text": "card.halo_more",
+          "frame": 1,
+          "field": "stats.Level.level",
+          "source": "w_halo",
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    {
+      "name": "card_halo_best_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_halo",
+          "title": "name.halo_best",
+          "text": "card.halo_best_more",
+          "frame": 9,
+          "field": "stats.Level.level",
+          "source": "w_halo_best",
+          "min": 1,
+          "max": 1
         }
       }
     },
@@ -1538,6 +1612,40 @@
       }
     },
     {
+      "name": "card_flies_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_flies",
+          "title": "name.flies",
+          "text": "card.flies_more",
+          "frame": 2,
+          "field": "stats.Level.level",
+          "source": "w_flies",
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    {
+      "name": "card_flies_best_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_flies",
+          "title": "name.flies_best",
+          "text": "card.flies_best_more",
+          "frame": 10,
+          "field": "stats.Level.level",
+          "source": "w_flies_best",
+          "min": 1,
+          "max": 1
+        }
+      }
+    },
+    {
       "name": "card_beam_1",
       "components": {
         "offer.Item": {
@@ -1654,6 +1762,40 @@
           "and_field": "stats.Level.level",
           "and_source": "s_duration",
           "and_min": 1
+        }
+      }
+    },
+    {
+      "name": "card_beam_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_beam",
+          "title": "name.beam",
+          "text": "card.beam_more",
+          "frame": 3,
+          "field": "stats.Level.level",
+          "source": "w_beam",
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    {
+      "name": "card_beam_best_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_beam",
+          "title": "name.beam_best",
+          "text": "card.beam_best_more",
+          "frame": 11,
+          "field": "stats.Level.level",
+          "source": "w_beam_best",
+          "min": 1,
+          "max": 1
         }
       }
     },
@@ -1778,6 +1920,40 @@
       }
     },
     {
+      "name": "card_embers_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_embers",
+          "title": "name.embers",
+          "text": "card.embers_more",
+          "frame": 4,
+          "field": "stats.Level.level",
+          "source": "w_embers",
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    {
+      "name": "card_embers_best_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_embers",
+          "title": "name.embers_best",
+          "text": "card.embers_best_more",
+          "frame": 12,
+          "field": "stats.Level.level",
+          "source": "w_embers_best",
+          "min": 1,
+          "max": 1
+        }
+      }
+    },
+    {
       "name": "card_bolt_1",
       "components": {
         "offer.Item": {
@@ -1894,6 +2070,40 @@
           "and_field": "stats.Level.level",
           "and_source": "s_power",
           "and_min": 1
+        }
+      }
+    },
+    {
+      "name": "card_bolt_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_bolt",
+          "title": "name.bolt",
+          "text": "card.bolt_more",
+          "frame": 5,
+          "field": "stats.Level.level",
+          "source": "w_bolt",
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    {
+      "name": "card_bolt_best_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_bolt",
+          "title": "name.bolt_best",
+          "text": "card.bolt_best_more",
+          "frame": 13,
+          "field": "stats.Level.level",
+          "source": "w_bolt_best",
+          "min": 1,
+          "max": 1
         }
       }
     },
@@ -2018,6 +2228,40 @@
       }
     },
     {
+      "name": "card_shards_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_shards",
+          "title": "name.shards",
+          "text": "card.shards_more",
+          "frame": 6,
+          "field": "stats.Level.level",
+          "source": "w_shards",
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    {
+      "name": "card_shards_best_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_shards",
+          "title": "name.shards_best",
+          "text": "card.shards_best_more",
+          "frame": 14,
+          "field": "stats.Level.level",
+          "source": "w_shards_best",
+          "min": 1,
+          "max": 1
+        }
+      }
+    },
+    {
       "name": "card_moths_1",
       "components": {
         "offer.Item": {
@@ -2138,6 +2382,40 @@
       }
     },
     {
+      "name": "card_moths_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_moths",
+          "title": "name.moths",
+          "text": "card.moths_more",
+          "frame": 7,
+          "field": "stats.Level.level",
+          "source": "w_moths",
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    {
+      "name": "card_moths_best_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.9,
+          "action": "more_moths",
+          "title": "name.moths_best",
+          "text": "card.moths_best_more",
+          "frame": 15,
+          "field": "stats.Level.level",
+          "source": "w_moths_best",
+          "min": 1,
+          "max": 1
+        }
+      }
+    },
+    {
       "name": "card_haste_1",
       "components": {
         "offer.Item": {
@@ -2227,6 +2505,23 @@
           "source": "s_haste",
           "min": 4,
           "max": 4
+        }
+      }
+    },
+    {
+      "name": "card_haste_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.8,
+          "action": "more_haste",
+          "title": "name.haste",
+          "text": "card.haste_more",
+          "frame": 16,
+          "field": "stats.Level.level",
+          "source": "s_haste",
+          "min": 5,
+          "max": 5
         }
       }
     },
@@ -2324,6 +2619,23 @@
       }
     },
     {
+      "name": "card_vigor_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.8,
+          "action": "more_vigor",
+          "title": "name.vigor",
+          "text": "card.vigor_more",
+          "frame": 17,
+          "field": "stats.Level.level",
+          "source": "s_vigor",
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    {
       "name": "card_mend_1",
       "components": {
         "offer.Item": {
@@ -2413,6 +2725,23 @@
           "source": "s_mend",
           "min": 4,
           "max": 4
+        }
+      }
+    },
+    {
+      "name": "card_mend_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.8,
+          "action": "more_mend",
+          "title": "name.mend",
+          "text": "card.mend_more",
+          "frame": 18,
+          "field": "stats.Level.level",
+          "source": "s_mend",
+          "min": 5,
+          "max": 5
         }
       }
     },
@@ -2510,6 +2839,23 @@
       }
     },
     {
+      "name": "card_duration_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.8,
+          "action": "more_duration",
+          "title": "name.duration",
+          "text": "card.duration_more",
+          "frame": 19,
+          "field": "stats.Level.level",
+          "source": "s_duration",
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    {
       "name": "card_area_1",
       "components": {
         "offer.Item": {
@@ -2599,6 +2945,23 @@
           "source": "s_area",
           "min": 4,
           "max": 4
+        }
+      }
+    },
+    {
+      "name": "card_area_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.8,
+          "action": "more_area",
+          "title": "name.area",
+          "text": "card.area_more",
+          "frame": 20,
+          "field": "stats.Level.level",
+          "source": "s_area",
+          "min": 5,
+          "max": 5
         }
       }
     },
@@ -2696,6 +3059,23 @@
       }
     },
     {
+      "name": "card_power_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.8,
+          "action": "more_power",
+          "title": "name.power",
+          "text": "card.power_more",
+          "frame": 21,
+          "field": "stats.Level.level",
+          "source": "s_power",
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    {
       "name": "card_speed_1",
       "components": {
         "offer.Item": {
@@ -2789,6 +3169,23 @@
       }
     },
     {
+      "name": "card_speed_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.8,
+          "action": "more_speed",
+          "title": "name.speed",
+          "text": "card.speed_more",
+          "frame": 22,
+          "field": "stats.Level.level",
+          "source": "s_speed",
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    {
       "name": "card_pull_1",
       "components": {
         "offer.Item": {
@@ -2878,6 +3275,23 @@
           "source": "s_pull",
           "min": 4,
           "max": 4
+        }
+      }
+    },
+    {
+      "name": "card_pull_more",
+      "components": {
+        "offer.Item": {
+          "set": "cards",
+          "weight": 0.8,
+          "action": "more_pull",
+          "title": "name.pull",
+          "text": "card.pull_more",
+          "frame": 23,
+          "field": "stats.Level.level",
+          "source": "s_pull",
+          "min": 5,
+          "max": 5
         }
       }
     },
@@ -3811,6 +4225,61 @@
       }
     },
     {
+      "name": "draft_more_spark",
+      "components": {
+        "transform2d.Position": {
+          "x": 207.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -433.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_spark"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_spark"
+        }
+      }
+    },
+    {
+      "name": "draft_more_spark_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_spark",
+          "onto": "draft_more_spark"
+        }
+      }
+    },
+    {
       "name": "draft_has_halo",
       "components": {
         "transform2d.Position": {
@@ -4083,6 +4552,61 @@
           "out_low": 0,
           "out_high": 255,
           "from": "w_halo"
+        }
+      }
+    },
+    {
+      "name": "draft_more_halo",
+      "components": {
+        "transform2d.Position": {
+          "x": 265.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -375.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_halo"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_halo"
+        }
+      }
+    },
+    {
+      "name": "draft_more_halo_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_halo",
+          "onto": "draft_more_halo"
         }
       }
     },
@@ -4363,6 +4887,61 @@
       }
     },
     {
+      "name": "draft_more_flies",
+      "components": {
+        "transform2d.Position": {
+          "x": 323.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -317.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_flies"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_flies"
+        }
+      }
+    },
+    {
+      "name": "draft_more_flies_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_flies",
+          "onto": "draft_more_flies"
+        }
+      }
+    },
+    {
       "name": "draft_has_beam",
       "components": {
         "transform2d.Position": {
@@ -4635,6 +5214,61 @@
           "out_low": 0,
           "out_high": 255,
           "from": "w_beam"
+        }
+      }
+    },
+    {
+      "name": "draft_more_beam",
+      "components": {
+        "transform2d.Position": {
+          "x": 381.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -259.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_beam"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_beam"
+        }
+      }
+    },
+    {
+      "name": "draft_more_beam_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_beam",
+          "onto": "draft_more_beam"
         }
       }
     },
@@ -4915,6 +5549,61 @@
       }
     },
     {
+      "name": "draft_more_embers",
+      "components": {
+        "transform2d.Position": {
+          "x": 439.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -201.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_embers"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_embers"
+        }
+      }
+    },
+    {
+      "name": "draft_more_embers_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_embers",
+          "onto": "draft_more_embers"
+        }
+      }
+    },
+    {
       "name": "draft_has_bolt",
       "components": {
         "transform2d.Position": {
@@ -5187,6 +5876,61 @@
           "out_low": 0,
           "out_high": 255,
           "from": "w_bolt"
+        }
+      }
+    },
+    {
+      "name": "draft_more_bolt",
+      "components": {
+        "transform2d.Position": {
+          "x": 497.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -143.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_bolt"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_bolt"
+        }
+      }
+    },
+    {
+      "name": "draft_more_bolt_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_bolt",
+          "onto": "draft_more_bolt"
         }
       }
     },
@@ -5467,6 +6211,61 @@
       }
     },
     {
+      "name": "draft_more_shards",
+      "components": {
+        "transform2d.Position": {
+          "x": 555.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -85.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_shards"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_shards"
+        }
+      }
+    },
+    {
+      "name": "draft_more_shards_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_shards",
+          "onto": "draft_more_shards"
+        }
+      }
+    },
+    {
       "name": "draft_has_moths",
       "components": {
         "transform2d.Position": {
@@ -5743,6 +6542,61 @@
       }
     },
     {
+      "name": "draft_more_moths",
+      "components": {
+        "transform2d.Position": {
+          "x": 613.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -27.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_moths"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_moths"
+        }
+      }
+    },
+    {
+      "name": "draft_more_moths_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_moths",
+          "onto": "draft_more_moths"
+        }
+      }
+    },
+    {
       "name": "draft_has_haste",
       "components": {
         "transform2d.Position": {
@@ -5977,6 +6831,61 @@
           "out_low": 0,
           "out_high": 255,
           "from": "s_haste"
+        }
+      }
+    },
+    {
+      "name": "draft_more_haste",
+      "components": {
+        "transform2d.Position": {
+          "x": 671.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 31.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_haste"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_haste"
+        }
+      }
+    },
+    {
+      "name": "draft_more_haste_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_haste",
+          "onto": "draft_more_haste"
         }
       }
     },
@@ -6219,6 +7128,61 @@
       }
     },
     {
+      "name": "draft_more_vigor",
+      "components": {
+        "transform2d.Position": {
+          "x": 729.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 89.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_vigor"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_vigor"
+        }
+      }
+    },
+    {
+      "name": "draft_more_vigor_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_vigor",
+          "onto": "draft_more_vigor"
+        }
+      }
+    },
+    {
       "name": "draft_has_mend",
       "components": {
         "transform2d.Position": {
@@ -6453,6 +7417,61 @@
           "out_low": 0,
           "out_high": 255,
           "from": "s_mend"
+        }
+      }
+    },
+    {
+      "name": "draft_more_mend",
+      "components": {
+        "transform2d.Position": {
+          "x": 787.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 147.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_mend"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_mend"
+        }
+      }
+    },
+    {
+      "name": "draft_more_mend_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_mend",
+          "onto": "draft_more_mend"
         }
       }
     },
@@ -6695,6 +7714,61 @@
       }
     },
     {
+      "name": "draft_more_duration",
+      "components": {
+        "transform2d.Position": {
+          "x": 845.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 205.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_duration"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_duration"
+        }
+      }
+    },
+    {
+      "name": "draft_more_duration_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_duration",
+          "onto": "draft_more_duration"
+        }
+      }
+    },
+    {
       "name": "draft_has_area",
       "components": {
         "transform2d.Position": {
@@ -6929,6 +8003,61 @@
           "out_low": 0,
           "out_high": 255,
           "from": "s_area"
+        }
+      }
+    },
+    {
+      "name": "draft_more_area",
+      "components": {
+        "transform2d.Position": {
+          "x": 903.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 263.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_area"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_area"
+        }
+      }
+    },
+    {
+      "name": "draft_more_area_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_area",
+          "onto": "draft_more_area"
         }
       }
     },
@@ -7171,6 +8300,61 @@
       }
     },
     {
+      "name": "draft_more_power",
+      "components": {
+        "transform2d.Position": {
+          "x": 961.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 321.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_power"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_power"
+        }
+      }
+    },
+    {
+      "name": "draft_more_power_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_power",
+          "onto": "draft_more_power"
+        }
+      }
+    },
+    {
       "name": "draft_has_speed",
       "components": {
         "transform2d.Position": {
@@ -7405,6 +8589,61 @@
           "out_low": 0,
           "out_high": 255,
           "from": "s_speed"
+        }
+      }
+    },
+    {
+      "name": "draft_more_speed",
+      "components": {
+        "transform2d.Position": {
+          "x": 1019.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 379.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_speed"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_speed"
+        }
+      }
+    },
+    {
+      "name": "draft_more_speed_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_speed",
+          "onto": "draft_more_speed"
         }
       }
     },
@@ -7647,6 +8886,61 @@
       }
     },
     {
+      "name": "draft_more_pull",
+      "components": {
+        "transform2d.Position": {
+          "x": 1077.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 437.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "draft"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "draft_more_pull"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_pull"
+        }
+      }
+    },
+    {
+      "name": "draft_more_pull_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_pull",
+          "onto": "draft_more_pull"
+        }
+      }
+    },
+    {
       "name": "night",
       "components": {
         "tag.Tag": {
@@ -7660,18 +8954,14 @@
           "around": "hero",
           "ring_min": 900,
           "ring_max": 980,
-          "most": 330,
+          "most": 260,
           "recall": 1300,
           "spawn_y": -900
-        },
-        "toggle.ActiveBy": {
-          "toggle": "dawning",
-          "inverse": true
         }
       }
     },
     {
-      "name": "wave_great_moth",
+      "name": "wave_great_moth_300",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
@@ -7686,7 +8976,82 @@
       }
     },
     {
-      "name": "wave_walker",
+      "name": "wave_great_moth_1080",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_great_moth",
+          "count": 1,
+          "batch": 1,
+          "interval_ticks": 60,
+          "delay_ticks": 64800,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_great_moth_1620",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_great_moth",
+          "count": 1,
+          "batch": 1,
+          "interval_ticks": 60,
+          "delay_ticks": 97200,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_great_moth_2160",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_great_moth",
+          "count": 1,
+          "batch": 1,
+          "interval_ticks": 60,
+          "delay_ticks": 129600,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_great_moth_2700",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_great_moth",
+          "count": 1,
+          "batch": 1,
+          "interval_ticks": 60,
+          "delay_ticks": 162000,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_great_moth_3240",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_great_moth",
+          "count": 1,
+          "batch": 1,
+          "interval_ticks": 60,
+          "delay_ticks": 194400,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_walker_600",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
@@ -7701,7 +9066,82 @@
       }
     },
     {
-      "name": "wave_eclipse",
+      "name": "wave_walker_1260",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_walker",
+          "count": 1,
+          "batch": 1,
+          "interval_ticks": 60,
+          "delay_ticks": 75600,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_walker_1800",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_walker",
+          "count": 1,
+          "batch": 1,
+          "interval_ticks": 60,
+          "delay_ticks": 108000,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_walker_2340",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_walker",
+          "count": 1,
+          "batch": 1,
+          "interval_ticks": 60,
+          "delay_ticks": 140400,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_walker_2880",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_walker",
+          "count": 1,
+          "batch": 1,
+          "interval_ticks": 60,
+          "delay_ticks": 172800,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_walker_3420",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_walker",
+          "count": 1,
+          "batch": 1,
+          "interval_ticks": 60,
+          "delay_ticks": 205200,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_eclipse_840",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
@@ -7710,6 +9150,66 @@
           "batch": 1,
           "interval_ticks": 60,
           "delay_ticks": 50400,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_eclipse_1440",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_eclipse",
+          "count": 1,
+          "batch": 1,
+          "interval_ticks": 60,
+          "delay_ticks": 86400,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_eclipse_1980",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_eclipse",
+          "count": 1,
+          "batch": 1,
+          "interval_ticks": 60,
+          "delay_ticks": 118800,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_eclipse_2520",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_eclipse",
+          "count": 1,
+          "batch": 1,
+          "interval_ticks": 60,
+          "delay_ticks": 151200,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_eclipse_3060",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_eclipse",
+          "count": 1,
+          "batch": 1,
+          "interval_ticks": 60,
+          "delay_ticks": 183600,
           "arc": 0,
           "scatter": 0
         }
@@ -7821,14 +9321,44 @@
       }
     },
     {
+      "name": "wave_elite_again_0",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_elite_snuffer",
+          "count": 11,
+          "batch": 1,
+          "interval_ticks": 14400,
+          "delay_ticks": 57600,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_elite_again_1",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_elite_wraith",
+          "count": 11,
+          "batch": 1,
+          "interval_ticks": 14400,
+          "delay_ticks": 64800,
+          "arc": 0,
+          "scatter": 0
+        }
+      }
+    },
+    {
       "name": "wave_0_shade",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_shade",
-          "count": 82,
+          "count": 70,
           "batch": 2,
-          "interval_ticks": 102,
+          "interval_ticks": 120,
           "delay_ticks": 0,
           "arc": 60,
           "scatter": 40
@@ -7841,9 +9371,9 @@
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_moth",
-          "count": 105,
-          "batch": 5,
-          "interval_ticks": 360,
+          "count": 72,
+          "batch": 4,
+          "interval_ticks": 420,
           "delay_ticks": 1500,
           "arc": 0,
           "scatter": 60
@@ -7856,9 +9386,9 @@
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_shade",
-          "count": 380,
-          "batch": 5,
-          "interval_ticks": 102,
+          "count": 236,
+          "batch": 4,
+          "interval_ticks": 132,
           "delay_ticks": 3600,
           "arc": 90,
           "scatter": 50
@@ -7866,14 +9396,29 @@
       }
     },
     {
-      "name": "wave_3_crawler",
+      "name": "wave_3_watcher",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_watcher",
+          "count": 15,
+          "batch": 1,
+          "interval_ticks": 660,
+          "delay_ticks": 4800,
+          "arc": 360,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_4_crawler",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_crawler",
-          "count": 248,
-          "batch": 4,
-          "interval_ticks": 144,
+          "count": 108,
+          "batch": 2,
+          "interval_ticks": 168,
           "delay_ticks": 6000,
           "arc": 120,
           "scatter": 50
@@ -7881,58 +9426,73 @@
       }
     },
     {
-      "name": "wave_4_shade_2",
+      "name": "wave_5_stump",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_stump",
+          "count": 11,
+          "batch": 1,
+          "interval_ticks": 840,
+          "delay_ticks": 8400,
+          "arc": 360,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_6_shade_2",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_shade_2",
-          "count": 564,
-          "batch": 6,
-          "interval_ticks": 108,
-          "delay_ticks": 9600,
+          "count": 195,
+          "batch": 3,
+          "interval_ticks": 138,
+          "delay_ticks": 10800,
           "arc": 120,
           "scatter": 50
         }
       }
     },
     {
-      "name": "wave_5_crow",
+      "name": "wave_7_crow",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_crow",
-          "count": 273,
-          "batch": 7,
-          "interval_ticks": 240,
-          "delay_ticks": 11100,
+          "count": 116,
+          "batch": 4,
+          "interval_ticks": 300,
+          "delay_ticks": 11700,
           "arc": 20,
           "scatter": 60
         }
       }
     },
     {
-      "name": "wave_6_wolf",
+      "name": "wave_8_wolf",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_wolf",
-          "count": 156,
-          "batch": 3,
-          "interval_ticks": 192,
-          "delay_ticks": 12300,
+          "count": 70,
+          "batch": 2,
+          "interval_ticks": 264,
+          "delay_ticks": 12900,
           "arc": 180,
           "scatter": 40
         }
       }
     },
     {
-      "name": "wave_7_shade_2",
+      "name": "wave_9_shade_2",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_shade_2",
-          "count": 46,
-          "batch": 46,
+          "count": 26,
+          "batch": 26,
           "interval_ticks": 60,
           "delay_ticks": 14400,
           "arc": 360,
@@ -7941,14 +9501,44 @@
       }
     },
     {
-      "name": "wave_8_stump",
+      "name": "wave_10_watcher",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_watcher",
+          "count": 38,
+          "batch": 2,
+          "interval_ticks": 600,
+          "delay_ticks": 15000,
+          "arc": 360,
+          "scatter": 30
+        }
+      }
+    },
+    {
+      "name": "wave_11_snuffer",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_snuffer",
+          "count": 19,
+          "batch": 1,
+          "interval_ticks": 540,
+          "delay_ticks": 17400,
+          "arc": 360,
+          "scatter": 0
+        }
+      }
+    },
+    {
+      "name": "wave_12_stump",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_stump",
-          "count": 70,
+          "count": 54,
           "batch": 2,
-          "interval_ticks": 276,
+          "interval_ticks": 360,
           "delay_ticks": 18000,
           "arc": 360,
           "scatter": 40
@@ -7956,14 +9546,14 @@
       }
     },
     {
-      "name": "wave_9_moth_2",
+      "name": "wave_13_moth_2",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_moth_2",
-          "count": 312,
-          "batch": 8,
-          "interval_ticks": 216,
+          "count": 192,
+          "batch": 6,
+          "interval_ticks": 264,
           "delay_ticks": 18600,
           "arc": 0,
           "scatter": 80
@@ -7971,14 +9561,14 @@
       }
     },
     {
-      "name": "wave_10_shade_2",
+      "name": "wave_14_shade_2",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_shade_2",
-          "count": 992,
-          "batch": 8,
-          "interval_ticks": 102,
+          "count": 475,
+          "batch": 5,
+          "interval_ticks": 132,
           "delay_ticks": 21000,
           "arc": 360,
           "scatter": 50
@@ -7986,29 +9576,29 @@
       }
     },
     {
-      "name": "wave_11_watcher",
+      "name": "wave_15_brood",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
-          "prefab": "glade_watcher",
-          "count": 96,
-          "batch": 3,
-          "interval_ticks": 360,
-          "delay_ticks": 22200,
+          "prefab": "glade_brood",
+          "count": 23,
+          "batch": 1,
+          "interval_ticks": 420,
+          "delay_ticks": 24000,
           "arc": 360,
-          "scatter": 30
+          "scatter": 0
         }
       }
     },
     {
-      "name": "wave_12_wolf_2",
+      "name": "wave_16_wolf_2",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_wolf_2",
-          "count": 200,
-          "batch": 4,
-          "interval_ticks": 216,
+          "count": 123,
+          "batch": 3,
+          "interval_ticks": 264,
           "delay_ticks": 25200,
           "arc": 120,
           "scatter": 50
@@ -8016,14 +9606,14 @@
       }
     },
     {
-      "name": "wave_13_crawler_2",
+      "name": "wave_17_crawler_2",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_crawler_2",
-          "count": 552,
-          "batch": 8,
-          "interval_ticks": 156,
+          "count": 224,
+          "batch": 4,
+          "interval_ticks": 192,
           "delay_ticks": 25800,
           "arc": 360,
           "scatter": 50
@@ -8031,13 +9621,28 @@
       }
     },
     {
-      "name": "wave_14_moth_2",
+      "name": "wave_18_watcher_2",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_watcher_2",
+          "count": 44,
+          "batch": 2,
+          "interval_ticks": 480,
+          "delay_ticks": 26400,
+          "arc": 360,
+          "scatter": 30
+        }
+      }
+    },
+    {
+      "name": "wave_19_moth_2",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_moth_2",
-          "count": 75,
-          "batch": 75,
+          "count": 50,
+          "batch": 50,
           "interval_ticks": 60,
           "delay_ticks": 28800,
           "arc": 360,
@@ -8046,14 +9651,14 @@
       }
     },
     {
-      "name": "wave_15_snuffer",
+      "name": "wave_20_snuffer",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_snuffer",
-          "count": 272,
-          "batch": 4,
-          "interval_ticks": 168,
+          "count": 129,
+          "batch": 3,
+          "interval_ticks": 264,
           "delay_ticks": 32400,
           "arc": 180,
           "scatter": 50
@@ -8061,14 +9666,14 @@
       }
     },
     {
-      "name": "wave_16_brood",
+      "name": "wave_21_brood",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_brood",
-          "count": 108,
-          "batch": 3,
-          "interval_ticks": 300,
+          "count": 60,
+          "batch": 2,
+          "interval_ticks": 360,
           "delay_ticks": 33600,
           "arc": 360,
           "scatter": 40
@@ -8076,14 +9681,14 @@
       }
     },
     {
-      "name": "wave_17_shade_3",
+      "name": "wave_22_shade_3",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_shade_3",
-          "count": 1008,
-          "batch": 9,
-          "interval_ticks": 96,
+          "count": 410,
+          "batch": 5,
+          "interval_ticks": 132,
           "delay_ticks": 36000,
           "arc": 360,
           "scatter": 60
@@ -8091,14 +9696,14 @@
       }
     },
     {
-      "name": "wave_18_crow_2",
+      "name": "wave_23_crow_2",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_crow_2",
-          "count": 650,
-          "batch": 13,
-          "interval_ticks": 204,
+          "count": 312,
+          "batch": 8,
+          "interval_ticks": 264,
           "delay_ticks": 36600,
           "arc": 40,
           "scatter": 70
@@ -8106,14 +9711,14 @@
       }
     },
     {
-      "name": "wave_19_wraith",
+      "name": "wave_24_wraith",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_wraith",
-          "count": 248,
-          "batch": 4,
-          "interval_ticks": 156,
+          "count": 88,
+          "batch": 2,
+          "interval_ticks": 216,
           "delay_ticks": 41400,
           "arc": 360,
           "scatter": 50
@@ -8121,14 +9726,14 @@
       }
     },
     {
-      "name": "wave_20_stump_2",
+      "name": "wave_25_stump_2",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_stump_2",
-          "count": 136,
-          "batch": 4,
-          "interval_ticks": 264,
+          "count": 60,
+          "batch": 2,
+          "interval_ticks": 300,
           "delay_ticks": 42000,
           "arc": 360,
           "scatter": 50
@@ -8136,13 +9741,13 @@
       }
     },
     {
-      "name": "wave_21_shade_3",
+      "name": "wave_26_shade_3",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_shade_3",
-          "count": 70,
-          "batch": 70,
+          "count": 46,
+          "batch": 46,
           "interval_ticks": 60,
           "delay_ticks": 43200,
           "arc": 360,
@@ -8151,14 +9756,14 @@
       }
     },
     {
-      "name": "wave_22_wolf_3",
+      "name": "wave_27_wolf_3",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_wolf_3",
-          "count": 230,
-          "batch": 5,
-          "interval_ticks": 156,
+          "count": 105,
+          "batch": 3,
+          "interval_ticks": 204,
           "delay_ticks": 46800,
           "arc": 360,
           "scatter": 60
@@ -8166,14 +9771,14 @@
       }
     },
     {
-      "name": "wave_23_watcher_2",
+      "name": "wave_28_watcher_2",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_watcher_2",
-          "count": 108,
-          "batch": 4,
-          "interval_ticks": 264,
+          "count": 72,
+          "batch": 3,
+          "interval_ticks": 300,
           "delay_ticks": 46800,
           "arc": 360,
           "scatter": 40
@@ -8181,14 +9786,14 @@
       }
     },
     {
-      "name": "wave_24_snuffer_2",
+      "name": "wave_29_snuffer_2",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_snuffer_2",
-          "count": 294,
-          "batch": 7,
-          "interval_ticks": 144,
+          "count": 87,
+          "batch": 3,
+          "interval_ticks": 204,
           "delay_ticks": 48000,
           "arc": 360,
           "scatter": 60
@@ -8196,14 +9801,14 @@
       }
     },
     {
-      "name": "wave_25_wraith_2",
+      "name": "wave_30_wraith_2",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_wraith_2",
-          "count": 231,
-          "batch": 7,
-          "interval_ticks": 108,
+          "count": 54,
+          "batch": 3,
+          "interval_ticks": 204,
           "delay_ticks": 50400,
           "arc": 360,
           "scatter": 60
@@ -8211,17 +9816,263 @@
       }
     },
     {
-      "name": "wave_26_moth_3",
+      "name": "wave_31_moth_3",
       "components": {
         "waves.WaveGroup": {
           "wave": 1,
           "prefab": "glade_moth_3",
-          "count": 525,
-          "batch": 21,
-          "interval_ticks": 120,
+          "count": 204,
+          "batch": 12,
+          "interval_ticks": 180,
           "delay_ticks": 51000,
           "arc": 90,
           "scatter": 90
+        }
+      }
+    },
+    {
+      "name": "wave_32_wraith_2",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_wraith_2",
+          "count": 1350,
+          "batch": 2,
+          "interval_ticks": 240,
+          "delay_ticks": 54000,
+          "arc": 360,
+          "scatter": 60
+        }
+      }
+    },
+    {
+      "name": "wave_33_snuffer_2",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_snuffer_2",
+          "count": 1617,
+          "batch": 3,
+          "interval_ticks": 300,
+          "delay_ticks": 54180,
+          "arc": 360,
+          "scatter": 60
+        }
+      }
+    },
+    {
+      "name": "wave_34_watcher_2",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_watcher_2",
+          "count": 1155,
+          "batch": 3,
+          "interval_ticks": 420,
+          "delay_ticks": 54360,
+          "arc": 360,
+          "scatter": 40
+        }
+      }
+    },
+    {
+      "name": "wave_35_stump_2",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_stump_2",
+          "count": 768,
+          "batch": 2,
+          "interval_ticks": 420,
+          "delay_ticks": 54540,
+          "arc": 360,
+          "scatter": 50
+        }
+      }
+    },
+    {
+      "name": "wave_36_wolf_3",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_wolf_3",
+          "count": 2016,
+          "batch": 3,
+          "interval_ticks": 240,
+          "delay_ticks": 54720,
+          "arc": 360,
+          "scatter": 60
+        }
+      }
+    },
+    {
+      "name": "wave_37_crow_2",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_crow_2",
+          "count": 3072,
+          "batch": 8,
+          "interval_ticks": 420,
+          "delay_ticks": 54900,
+          "arc": 40,
+          "scatter": 70
+        }
+      }
+    },
+    {
+      "name": "wave_38_moth_3",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_moth_3",
+          "count": 3830,
+          "batch": 10,
+          "interval_ticks": 420,
+          "delay_ticks": 55080,
+          "arc": 90,
+          "scatter": 90
+        }
+      }
+    },
+    {
+      "name": "wave_39_shade_3",
+      "components": {
+        "waves.WaveGroup": {
+          "wave": 1,
+          "prefab": "glade_shade_3",
+          "count": 6135,
+          "batch": 5,
+          "interval_ticks": 132,
+          "delay_ticks": 54000,
+          "arc": 360,
+          "scatter": 60
+        }
+      }
+    },
+    {
+      "name": "growth_0_0",
+      "components": {
+        "waves.Growth": {
+          "field": "health.Health.amount",
+          "share": 0.075,
+          "compound": true,
+          "every_ticks": 3600,
+          "from_ticks": 0,
+          "most": 50
+        }
+      }
+    },
+    {
+      "name": "growth_0_1",
+      "components": {
+        "waves.Growth": {
+          "field": "health.Health.max",
+          "share": 0.075,
+          "compound": true,
+          "every_ticks": 3600,
+          "from_ticks": 0,
+          "most": 50
+        }
+      }
+    },
+    {
+      "name": "growth_1_0",
+      "components": {
+        "waves.Growth": {
+          "field": "health.Health.amount",
+          "share": 0.22,
+          "compound": true,
+          "every_ticks": 3600,
+          "from_ticks": 54000,
+          "most": 500
+        }
+      }
+    },
+    {
+      "name": "growth_1_1",
+      "components": {
+        "waves.Growth": {
+          "field": "health.Health.max",
+          "share": 0.22,
+          "compound": true,
+          "every_ticks": 3600,
+          "from_ticks": 54000,
+          "most": 500
+        }
+      }
+    },
+    {
+      "name": "growth_2_0",
+      "components": {
+        "waves.Growth": {
+          "field": "combat2d.ContactDamage.amount",
+          "share": 0.06,
+          "compound": false,
+          "every_ticks": 3600,
+          "from_ticks": 0,
+          "most": 0
+        }
+      }
+    },
+    {
+      "name": "growth_3_0",
+      "components": {
+        "waves.Growth": {
+          "field": "combat2d.ContactDamage.amount",
+          "share": 0.12,
+          "compound": false,
+          "every_ticks": 3600,
+          "from_ticks": 54000,
+          "most": 0
+        }
+      }
+    },
+    {
+      "name": "growth_4_0",
+      "components": {
+        "waves.Growth": {
+          "field": "follow2d.Chase.speed",
+          "share": 0.012,
+          "compound": false,
+          "every_ticks": 3600,
+          "from_ticks": 0,
+          "most": 1.6
+        }
+      }
+    },
+    {
+      "name": "dread",
+      "components": {
+        "stats.Modifier": {
+          "stat": "dread"
+        },
+        "bind.Bind": {
+          "source": "waves.WaveController.elapsed",
+          "target": "stats.Modifier.share",
+          "low": 0,
+          "high": 216000,
+          "out_low": 0,
+          "out_high": 3.6,
+          "from": "night"
+        }
+      }
+    },
+    {
+      "name": "burns_down",
+      "components": {
+        "stats.Modifier": {
+          "stat": "mend",
+          "flat": true
+        },
+        "bind.Bind": {
+          "source": "waves.WaveController.elapsed",
+          "target": "stats.Modifier.add",
+          "low": 57600,
+          "high": 216000,
+          "out_low": 0,
+          "out_high": -44.0,
+          "from": "night"
         }
       }
     },
@@ -8829,9 +10680,9 @@
           "source": "waves.WaveController.elapsed",
           "target": "text2d.Text.value",
           "low": 0,
-          "high": 54000,
+          "high": 216000,
           "out_low": 0,
-          "out_high": 900,
+          "out_high": 3600,
           "from": "night"
         }
       }
@@ -8985,13 +10836,78 @@
       }
     },
     {
-      "name": "giant_0_time",
+      "name": "giant_0_time_300",
       "components": {
         "rules.Watch": {
           "own": false,
           "source": "night",
           "field": "waves.WaveController.elapsed",
           "min": 18000,
+          "action": "giant_0_comes",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "giant_0_time_1080",
+      "components": {
+        "rules.Watch": {
+          "own": false,
+          "source": "night",
+          "field": "waves.WaveController.elapsed",
+          "min": 64800,
+          "action": "giant_0_comes",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "giant_0_time_1620",
+      "components": {
+        "rules.Watch": {
+          "own": false,
+          "source": "night",
+          "field": "waves.WaveController.elapsed",
+          "min": 97200,
+          "action": "giant_0_comes",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "giant_0_time_2160",
+      "components": {
+        "rules.Watch": {
+          "own": false,
+          "source": "night",
+          "field": "waves.WaveController.elapsed",
+          "min": 129600,
+          "action": "giant_0_comes",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "giant_0_time_2700",
+      "components": {
+        "rules.Watch": {
+          "own": false,
+          "source": "night",
+          "field": "waves.WaveController.elapsed",
+          "min": 162000,
+          "action": "giant_0_comes",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "giant_0_time_3240",
+      "components": {
+        "rules.Watch": {
+          "own": false,
+          "source": "night",
+          "field": "waves.WaveController.elapsed",
+          "min": 194400,
           "action": "giant_0_comes",
           "once": true
         }
@@ -9137,13 +11053,78 @@
       }
     },
     {
-      "name": "giant_1_time",
+      "name": "giant_1_time_600",
       "components": {
         "rules.Watch": {
           "own": false,
           "source": "night",
           "field": "waves.WaveController.elapsed",
           "min": 36000,
+          "action": "giant_1_comes",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "giant_1_time_1260",
+      "components": {
+        "rules.Watch": {
+          "own": false,
+          "source": "night",
+          "field": "waves.WaveController.elapsed",
+          "min": 75600,
+          "action": "giant_1_comes",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "giant_1_time_1800",
+      "components": {
+        "rules.Watch": {
+          "own": false,
+          "source": "night",
+          "field": "waves.WaveController.elapsed",
+          "min": 108000,
+          "action": "giant_1_comes",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "giant_1_time_2340",
+      "components": {
+        "rules.Watch": {
+          "own": false,
+          "source": "night",
+          "field": "waves.WaveController.elapsed",
+          "min": 140400,
+          "action": "giant_1_comes",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "giant_1_time_2880",
+      "components": {
+        "rules.Watch": {
+          "own": false,
+          "source": "night",
+          "field": "waves.WaveController.elapsed",
+          "min": 172800,
+          "action": "giant_1_comes",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "giant_1_time_3420",
+      "components": {
+        "rules.Watch": {
+          "own": false,
+          "source": "night",
+          "field": "waves.WaveController.elapsed",
+          "min": 205200,
           "action": "giant_1_comes",
           "once": true
         }
@@ -9289,13 +11270,65 @@
       }
     },
     {
-      "name": "giant_2_time",
+      "name": "giant_2_time_840",
       "components": {
         "rules.Watch": {
           "own": false,
           "source": "night",
           "field": "waves.WaveController.elapsed",
           "min": 50400,
+          "action": "giant_2_comes",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "giant_2_time_1440",
+      "components": {
+        "rules.Watch": {
+          "own": false,
+          "source": "night",
+          "field": "waves.WaveController.elapsed",
+          "min": 86400,
+          "action": "giant_2_comes",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "giant_2_time_1980",
+      "components": {
+        "rules.Watch": {
+          "own": false,
+          "source": "night",
+          "field": "waves.WaveController.elapsed",
+          "min": 118800,
+          "action": "giant_2_comes",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "giant_2_time_2520",
+      "components": {
+        "rules.Watch": {
+          "own": false,
+          "source": "night",
+          "field": "waves.WaveController.elapsed",
+          "min": 151200,
+          "action": "giant_2_comes",
+          "once": true
+        }
+      }
+    },
+    {
+      "name": "giant_2_time_3060",
+      "components": {
+        "rules.Watch": {
+          "own": false,
+          "source": "night",
+          "field": "waves.WaveController.elapsed",
+          "min": 183600,
           "action": "giant_2_comes",
           "once": true
         }
@@ -9442,17 +11475,6 @@
       }
     },
     {
-      "name": "dawning",
-      "components": {
-        "tag.Tag": {
-          "tag": "dawning"
-        },
-        "toggle.Toggle": {
-          "turn_on": "dawn"
-        }
-      }
-    },
-    {
       "name": "dawn_light",
       "components": {
         "tag.Tag": {
@@ -9490,29 +11512,22 @@
           "layer": 45,
           "unlit": true,
           "additive": true,
-          "alpha": 200,
+          "alpha": 110,
           "green": 226,
           "blue": 170
         },
         "tween2d.Track": {
           "field": "transform2d.Scale.factor",
           "start": "dawn",
-          "keys": 2,
+          "keys": 4,
           "t0": 0,
           "v0": 0.1,
           "t1": 170,
-          "v1": 34
-        }
-      }
-    },
-    {
-      "name": "dawn_saves",
-      "components": {
-        "rules.OnAction": {
-          "action": "dawn",
-          "source": "hero",
-          "field": "health.Health.grace",
-          "value": 100000
+          "v1": 34,
+          "t2": 230,
+          "v2": 34,
+          "t3": 300,
+          "v3": 0
         }
       }
     },
@@ -9523,18 +11538,19 @@
           "action": "dawn",
           "source": "hero",
           "field": "health.Health.safe",
-          "value": 100000
+          "value": 360
         }
       }
     },
     {
-      "name": "dawn_wins",
+      "name": "dawn_heals",
       "components": {
-        "rules.Press": {
-          "start": "dawn",
-          "action": "win",
-          "delay": 210,
-          "ticks": 1
+        "rules.OnAction": {
+          "action": "dawn",
+          "source": "hero",
+          "field": "health.Mend.carry",
+          "value": 1000,
+          "add": true
         }
       }
     },
@@ -9542,11 +11558,55 @@
       "name": "dawn_pays",
       "components": {
         "rules.OnAction": {
-          "action": "win",
+          "action": "dawn",
           "source": "kept_wax",
           "field": "reserve.Reserve.amount",
           "value": 150,
           "add": true
+        }
+      }
+    },
+    {
+      "name": "dawn_words",
+      "components": {
+        "transform2d.Position": {
+          "x": 640.0,
+          "y": 170.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 0,
+          "offset_y": -190
+        },
+        "text2d.Text": {
+          "string": "hud.dawn",
+          "font": "title",
+          "size": 34,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "line_spacing": 8,
+          "in_pause": false,
+          "alpha": 0
+        },
+        "tween2d.Track": {
+          "field": "text2d.Text.alpha",
+          "start": "dawn",
+          "keys": 5,
+          "t0": 0,
+          "v0": 0,
+          "t1": 120,
+          "v1": 0,
+          "t2": 190,
+          "v2": 255,
+          "t3": 480,
+          "v3": 255,
+          "t4": 560,
+          "v4": 0
         }
       }
     },
@@ -13153,6 +15213,61 @@
       }
     },
     {
+      "name": "pause_more_spark",
+      "components": {
+        "transform2d.Position": {
+          "x": 207.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -433.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_spark"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_spark"
+        }
+      }
+    },
+    {
+      "name": "pause_more_spark_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_spark",
+          "onto": "pause_more_spark"
+        }
+      }
+    },
+    {
       "name": "pause_has_halo",
       "components": {
         "transform2d.Position": {
@@ -13425,6 +15540,61 @@
           "out_low": 0,
           "out_high": 255,
           "from": "w_halo"
+        }
+      }
+    },
+    {
+      "name": "pause_more_halo",
+      "components": {
+        "transform2d.Position": {
+          "x": 265.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -375.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_halo"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_halo"
+        }
+      }
+    },
+    {
+      "name": "pause_more_halo_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_halo",
+          "onto": "pause_more_halo"
         }
       }
     },
@@ -13705,6 +15875,61 @@
       }
     },
     {
+      "name": "pause_more_flies",
+      "components": {
+        "transform2d.Position": {
+          "x": 323.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -317.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_flies"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_flies"
+        }
+      }
+    },
+    {
+      "name": "pause_more_flies_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_flies",
+          "onto": "pause_more_flies"
+        }
+      }
+    },
+    {
       "name": "pause_has_beam",
       "components": {
         "transform2d.Position": {
@@ -13977,6 +16202,61 @@
           "out_low": 0,
           "out_high": 255,
           "from": "w_beam"
+        }
+      }
+    },
+    {
+      "name": "pause_more_beam",
+      "components": {
+        "transform2d.Position": {
+          "x": 381.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -259.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_beam"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_beam"
+        }
+      }
+    },
+    {
+      "name": "pause_more_beam_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_beam",
+          "onto": "pause_more_beam"
         }
       }
     },
@@ -14257,6 +16537,61 @@
       }
     },
     {
+      "name": "pause_more_embers",
+      "components": {
+        "transform2d.Position": {
+          "x": 439.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -201.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_embers"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_embers"
+        }
+      }
+    },
+    {
+      "name": "pause_more_embers_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_embers",
+          "onto": "pause_more_embers"
+        }
+      }
+    },
+    {
       "name": "pause_has_bolt",
       "components": {
         "transform2d.Position": {
@@ -14529,6 +16864,61 @@
           "out_low": 0,
           "out_high": 255,
           "from": "w_bolt"
+        }
+      }
+    },
+    {
+      "name": "pause_more_bolt",
+      "components": {
+        "transform2d.Position": {
+          "x": 497.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -143.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_bolt"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_bolt"
+        }
+      }
+    },
+    {
+      "name": "pause_more_bolt_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_bolt",
+          "onto": "pause_more_bolt"
         }
       }
     },
@@ -14809,6 +17199,61 @@
       }
     },
     {
+      "name": "pause_more_shards",
+      "components": {
+        "transform2d.Position": {
+          "x": 555.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -85.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_shards"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_shards"
+        }
+      }
+    },
+    {
+      "name": "pause_more_shards_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_shards",
+          "onto": "pause_more_shards"
+        }
+      }
+    },
+    {
       "name": "pause_has_moths",
       "components": {
         "transform2d.Position": {
@@ -15085,6 +17530,61 @@
       }
     },
     {
+      "name": "pause_more_moths",
+      "components": {
+        "transform2d.Position": {
+          "x": 613.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -27.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_moths"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_moths"
+        }
+      }
+    },
+    {
+      "name": "pause_more_moths_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_moths",
+          "onto": "pause_more_moths"
+        }
+      }
+    },
+    {
       "name": "pause_has_haste",
       "components": {
         "transform2d.Position": {
@@ -15319,6 +17819,61 @@
           "out_low": 0,
           "out_high": 255,
           "from": "s_haste"
+        }
+      }
+    },
+    {
+      "name": "pause_more_haste",
+      "components": {
+        "transform2d.Position": {
+          "x": 671.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 31.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_haste"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_haste"
+        }
+      }
+    },
+    {
+      "name": "pause_more_haste_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_haste",
+          "onto": "pause_more_haste"
         }
       }
     },
@@ -15561,6 +18116,61 @@
       }
     },
     {
+      "name": "pause_more_vigor",
+      "components": {
+        "transform2d.Position": {
+          "x": 729.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 89.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_vigor"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_vigor"
+        }
+      }
+    },
+    {
+      "name": "pause_more_vigor_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_vigor",
+          "onto": "pause_more_vigor"
+        }
+      }
+    },
+    {
       "name": "pause_has_mend",
       "components": {
         "transform2d.Position": {
@@ -15795,6 +18405,61 @@
           "out_low": 0,
           "out_high": 255,
           "from": "s_mend"
+        }
+      }
+    },
+    {
+      "name": "pause_more_mend",
+      "components": {
+        "transform2d.Position": {
+          "x": 787.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 147.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_mend"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_mend"
+        }
+      }
+    },
+    {
+      "name": "pause_more_mend_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_mend",
+          "onto": "pause_more_mend"
         }
       }
     },
@@ -16037,6 +18702,61 @@
       }
     },
     {
+      "name": "pause_more_duration",
+      "components": {
+        "transform2d.Position": {
+          "x": 845.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 205.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_duration"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_duration"
+        }
+      }
+    },
+    {
+      "name": "pause_more_duration_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_duration",
+          "onto": "pause_more_duration"
+        }
+      }
+    },
+    {
       "name": "pause_has_area",
       "components": {
         "transform2d.Position": {
@@ -16271,6 +18991,61 @@
           "out_low": 0,
           "out_high": 255,
           "from": "s_area"
+        }
+      }
+    },
+    {
+      "name": "pause_more_area",
+      "components": {
+        "transform2d.Position": {
+          "x": 903.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 263.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_area"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_area"
+        }
+      }
+    },
+    {
+      "name": "pause_more_area_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_area",
+          "onto": "pause_more_area"
         }
       }
     },
@@ -16513,6 +19288,61 @@
       }
     },
     {
+      "name": "pause_more_power",
+      "components": {
+        "transform2d.Position": {
+          "x": 961.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 321.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_power"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_power"
+        }
+      }
+    },
+    {
+      "name": "pause_more_power_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_power",
+          "onto": "pause_more_power"
+        }
+      }
+    },
+    {
       "name": "pause_has_speed",
       "components": {
         "transform2d.Position": {
@@ -16747,6 +19577,61 @@
           "out_low": 0,
           "out_high": 255,
           "from": "s_speed"
+        }
+      }
+    },
+    {
+      "name": "pause_more_speed",
+      "components": {
+        "transform2d.Position": {
+          "x": 1019.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 379.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_speed"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_speed"
+        }
+      }
+    },
+    {
+      "name": "pause_more_speed_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_speed",
+          "onto": "pause_more_speed"
         }
       }
     },
@@ -16989,6 +19874,61 @@
       }
     },
     {
+      "name": "pause_more_pull",
+      "components": {
+        "transform2d.Position": {
+          "x": 1077.0,
+          "y": 634.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 437.0,
+          "offset_y": 274
+        },
+        "text2d.Text": {
+          "string": "hud.more",
+          "font": "font",
+          "size": 15,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 255,
+          "green": 222,
+          "blue": 150,
+          "alpha": 0
+        },
+        "toggle.ShownBy": {
+          "toggle": "pause"
+        },
+        "transform2d.Hidden": {},
+        "tag.Tag": {
+          "tag": "pause_more_pull"
+        },
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.value",
+          "copy": true,
+          "from": "m_pull"
+        }
+      }
+    },
+    {
+      "name": "pause_more_pull_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "stats.Level.level",
+          "target": "text2d.Text.alpha",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 255,
+          "from": "m_pull",
+          "onto": "pause_more_pull"
+        }
+      }
+    },
+    {
       "name": "ended",
       "components": {
         "tag.Tag": {
@@ -16996,27 +19936,6 @@
         },
         "toggle.Toggle": {
           "turn_on": "game_ended"
-        }
-      }
-    },
-    {
-      "name": "won_ends",
-      "components": {
-        "rules.Press": {
-          "start": "win",
-          "action": "game_ended",
-          "ticks": 1
-        }
-      }
-    },
-    {
-      "name": "won_opens",
-      "components": {
-        "rules.Press": {
-          "start": "win",
-          "action": "won_shown",
-          "delay": 40,
-          "ticks": 1
         }
       }
     },
@@ -17039,232 +19958,6 @@
           "delay": 40,
           "ticks": 1
         }
-      }
-    },
-    {
-      "name": "won",
-      "components": {
-        "tag.Tag": {
-          "tag": "won"
-        },
-        "toggle.Toggle": {
-          "turn_on": "won_shown",
-          "pauses": true
-        }
-      }
-    },
-    {
-      "name": "won_shade",
-      "components": {
-        "transform2d.Position": {
-          "x": 640.0,
-          "y": 360.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 0,
-          "offset_y": 0
-        },
-        "sprite2d.Sprite": {
-          "atlas": "kit_plain",
-          "width": 2560,
-          "height": 2560,
-          "screen": true,
-          "unlit": true,
-          "layer": 900,
-          "red": 3,
-          "green": 4,
-          "blue": 12,
-          "alpha": 196
-        },
-        "toggle.ShownBy": {
-          "toggle": "won"
-        },
-        "transform2d.Hidden": {}
-      }
-    },
-    {
-      "name": "won_title",
-      "components": {
-        "transform2d.Position": {
-          "x": 640.0,
-          "y": 287.9
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 0,
-          "offset_y": -72.1
-        },
-        "text2d.Text": {
-          "string": "kit.won",
-          "font": "title",
-          "size": 54,
-          "pivot_x": 0.5,
-          "pivot_y": 0.5,
-          "screen": true,
-          "red": 255,
-          "green": 222,
-          "blue": 150,
-          "spacing": 0
-        },
-        "toggle.ShownBy": {
-          "toggle": "won"
-        },
-        "transform2d.Hidden": {}
-      }
-    },
-    {
-      "name": "won_menu",
-      "components": {
-        "ui.Menu": {
-          "group": "won",
-          "up": "menu_up",
-          "down": "menu_down",
-          "accept": "accept",
-          "use_pointer": true,
-          "pointer_x": "pointer_x",
-          "pointer_y": "pointer_y",
-          "click": "menu_click",
-          "focused": 0,
-          "left": "menu_left",
-          "right": "menu_right"
-        }
-      }
-    },
-    {
-      "name": "won_restart",
-      "components": {
-        "transform2d.Position": {
-          "x": 640.0,
-          "y": 360.4
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 0,
-          "offset_y": 0.4
-        },
-        "sprite2d.Sprite": {
-          "atlas": "kit_button",
-          "width": 368,
-          "height": 84,
-          "screen": true,
-          "unlit": true,
-          "layer": 920
-        },
-        "ui.Button": {
-          "menu": "won",
-          "order": 0,
-          "action": "restart",
-          "width": 340,
-          "height": 56,
-          "normal_frame": 0,
-          "focus_frame": 1,
-          "disabled_frame": 2
-        },
-        "toggle.ShownBy": {
-          "toggle": "won"
-        },
-        "transform2d.Hidden": {}
-      }
-    },
-    {
-      "name": "won_restart_label",
-      "components": {
-        "transform2d.Position": {
-          "x": 640.0,
-          "y": 360.4
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 0,
-          "offset_y": 0.4
-        },
-        "text2d.Text": {
-          "string": "kit.retry",
-          "font": "font",
-          "size": 32,
-          "pivot_x": 0.5,
-          "pivot_y": 0.5,
-          "screen": true,
-          "red": 226,
-          "green": 230,
-          "blue": 244
-        },
-        "toggle.ShownBy": {
-          "toggle": "won"
-        },
-        "transform2d.Hidden": {}
-      }
-    },
-    {
-      "name": "won_to_levels",
-      "components": {
-        "transform2d.Position": {
-          "x": 640.0,
-          "y": 424.4
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 0,
-          "offset_y": 64.4
-        },
-        "sprite2d.Sprite": {
-          "atlas": "kit_button",
-          "width": 368,
-          "height": 84,
-          "screen": true,
-          "unlit": true,
-          "layer": 920
-        },
-        "ui.Button": {
-          "menu": "won",
-          "order": 1,
-          "action": "to_levels",
-          "width": 340,
-          "height": 56,
-          "normal_frame": 0,
-          "focus_frame": 1,
-          "disabled_frame": 2
-        },
-        "toggle.ShownBy": {
-          "toggle": "won"
-        },
-        "transform2d.Hidden": {}
-      }
-    },
-    {
-      "name": "won_to_levels_label",
-      "components": {
-        "transform2d.Position": {
-          "x": 640.0,
-          "y": 424.4
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 0,
-          "offset_y": 64.4
-        },
-        "text2d.Text": {
-          "string": "kit.levels",
-          "font": "font",
-          "size": 32,
-          "pivot_x": 0.5,
-          "pivot_y": 0.5,
-          "screen": true,
-          "red": 226,
-          "green": 230,
-          "blue": 244
-        },
-        "toggle.ShownBy": {
-          "toggle": "won"
-        },
-        "transform2d.Hidden": {}
       }
     },
     {
@@ -17647,7 +20340,7 @@
           "current": true
         },
         "rules.OnAction": {
-          "action": "win",
+          "action": "dawn",
           "own": true,
           "field": "rules.Number.value",
           "value": 1,
@@ -17662,114 +20355,6 @@
           "key": "best_time",
           "source": "clock",
           "field": "text2d.Text.value"
-        }
-      }
-    },
-    {
-      "name": "won_time",
-      "components": {
-        "transform2d.Position": {
-          "x": 410.0,
-          "y": 560.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": -230,
-          "offset_y": 200
-        },
-        "text2d.Text": {
-          "string": "end.time",
-          "font": "font",
-          "size": 24,
-          "pivot_x": 0.5,
-          "pivot_y": 0.5,
-          "screen": true,
-          "red": 255,
-          "green": 222,
-          "blue": 150
-        },
-        "toggle.ShownBy": {
-          "toggle": "won"
-        },
-        "transform2d.Hidden": {},
-        "bind.Bind": {
-          "source": "text2d.Text.value",
-          "target": "text2d.Text.value",
-          "copy": true,
-          "from": "clock"
-        }
-      }
-    },
-    {
-      "name": "won_fallen",
-      "components": {
-        "transform2d.Position": {
-          "x": 640.0,
-          "y": 560.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 0,
-          "offset_y": 200
-        },
-        "text2d.Text": {
-          "string": "end.fallen",
-          "font": "font",
-          "size": 24,
-          "pivot_x": 0.5,
-          "pivot_y": 0.5,
-          "screen": true,
-          "red": 255,
-          "green": 222,
-          "blue": 150
-        },
-        "toggle.ShownBy": {
-          "toggle": "won"
-        },
-        "transform2d.Hidden": {},
-        "bind.Bind": {
-          "source": "rules.Number.value",
-          "target": "text2d.Text.value",
-          "copy": true,
-          "from": "fallen"
-        }
-      }
-    },
-    {
-      "name": "won_level",
-      "components": {
-        "transform2d.Position": {
-          "x": 870.0,
-          "y": 560.0
-        },
-        "transform2d.Anchor": {
-          "anchor_x": 0.5,
-          "anchor_y": 0.5,
-          "offset_x": 230,
-          "offset_y": 200
-        },
-        "text2d.Text": {
-          "string": "end.level",
-          "font": "font",
-          "size": 24,
-          "pivot_x": 0.5,
-          "pivot_y": 0.5,
-          "screen": true,
-          "red": 255,
-          "green": 222,
-          "blue": 150
-        },
-        "toggle.ShownBy": {
-          "toggle": "won"
-        },
-        "transform2d.Hidden": {},
-        "bind.Bind": {
-          "source": "reserve.Ladder.step",
-          "target": "text2d.Text.value",
-          "copy": true,
-          "from": "ladder"
         }
       }
     },
