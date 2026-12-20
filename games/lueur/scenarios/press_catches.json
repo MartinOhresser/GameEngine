@@ -1,0 +1,24 @@
+// A block of stone falls on the one who stays under it.
+// Written by tools/routes.py from a route: edit the route, not this file.
+{
+  "schema_version": 1,
+  "name": "press_catches",
+  "scene": "threshold",
+  "long": true,
+  "ticks": 597,
+  "inputs": [
+    {"tick": 0, "action": "move_x", "value": 1},
+    {"tick": 117, "action": "jump", "value": 1},
+    {"tick": 135, "action": "jump", "value": 0},
+    {"tick": 139, "action": "jump", "value": 1},
+    {"tick": 169, "action": "jump", "value": 0},
+    {"tick": 295, "action": "move_x", "value": 0},
+    {"tick": 407, "action": "move_x", "value": 1},
+    {"tick": 434, "action": "move_x", "value": 0}
+  ],
+  "expect": [
+    {"at": 545, "check": "story.phase.Phase.current == 2"},
+    {"at": 597, "check": "keeper.checkpoint.Checkpoint.loads == 1"},
+    {"at": 597, "check": "story.phase.Phase.current == 1"}
+  ]
+}

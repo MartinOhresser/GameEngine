@@ -82,6 +82,19 @@ void charged(ecs::World& world, Jumper& jumper, transform2d::Velocity& velocity,
     }
 }
 
+/// Gliding (glide_speed more than 0): the action held while falling slows the fall, from then
+/// until it is let go or the ground is touched.
+void glide(Jumper& jumper, transform2d::Velocity& velocity, bool on_ground, bool held) {
+    if (jumper.glide_speed <= 0.0F || on_ground || !held) {
+        jumper.gliding = false;
+        return;
+    }
+    jumper.gliding = jumper.gliding || velocity.y >= 0.0F;
+    if (jumper.gliding) {
+        velocity.y = std::min(velocity.y, jumper.glide_speed);
+    }
+}
+
 /// One jumper's tick, on its velocity (in its own frame when local).
 void jump_one(ecs::World& world, ecs::Entity entity, Jumper& jumper,
               transform2d::Velocity& velocity, const app::Actions& actions,
@@ -113,7 +126,9 @@ void jump_one(ecs::World& world, ecs::Entity entity, Jumper& jumper,
     }
     if (jumper.since_press <= jumper.buffer_time && allowed(jumper)) {
         launch_one(jumper, velocity, held);
+        jumper.gliding = false;
     }
+    glide(jumper, velocity, blocked != nullptr && blocked->below, held);
 }
 
 } // namespace

@@ -1,0 +1,52 @@
+// Only the levels reached can be chosen, and the lights found are shown.
+{
+  "schema_version": 1,
+  "name": "chooses_a_level",
+  "scene": "levels",
+  "ticks": 130,
+  "save": {
+    "progress": 5,
+    "light_hollow_1": 1
+  },
+  "inputs": [
+    {
+      "tick": 60,
+      "action": "pointer_x",
+      "value": 576.0
+    },
+    {
+      "tick": 60,
+      "action": "pointer_y",
+      "value": 242.0
+    },
+    {
+      "tick": 61,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 62,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 40,
+      "check": "level_6.ui.Button.enabled == true"
+    },
+    {
+      "at": 40,
+      "check": "level_7.ui.Button.enabled == false"
+    },
+    {
+      "at": 40,
+      "check": "light_hollow_1_badge.sprite2d.Sprite.frame == 1"
+    },
+    {
+      "at": 40,
+      "check": "light_brambles_1_badge.sprite2d.Sprite.frame == 0"
+    },
+    "scene is brambles"
+  ]
+}

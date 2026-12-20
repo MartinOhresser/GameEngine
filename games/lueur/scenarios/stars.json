@@ -1,0 +1,13 @@
+// The lights found on the way (kept in the save) are stars in the farewell; the others are not.
+{
+  "schema_version": 1,
+  "name": "stars",
+  "scene": "ending",
+  "save": { "light_forest_1": 1 },
+  "ticks": 30,
+  "inputs": [],
+  "expect": [
+    { "at": 30, "check": "star_0.sprite2d.Sprite.alpha == 255" },
+    { "at": 30, "check": "star_1.sprite2d.Sprite.alpha == 0" },
+  ],
+}

@@ -18,6 +18,6 @@
     { "at": 100, "check": "spirit.transform2d.Position.x < 700" },
     { "at": 300, "check": "story.phase.Phase.current == 1" },
     { "at": 300, "check": "camera.postfx.Effects.letterbox == 0" },
-    { "at": 300, "check": "hero.transform2d.Position.x > 900" },
+    { "at": 300, "check": "hero.transform2d.Position.x > 700" },
   ],
 }

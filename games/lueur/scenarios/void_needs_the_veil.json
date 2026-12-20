@@ -1,0 +1,30 @@
+// The void the veil crosses: a leap alone falls in it.
+// Written by tools/routes.py from a route: edit the route, not this file.
+{
+  "schema_version": 1,
+  "name": "void_needs_the_veil",
+  "scene": "drafts",
+  "long": true,
+  "ticks": 872,
+  "inputs": [
+    {"tick": 0, "action": "move_x", "value": 1},
+    {"tick": 48, "action": "jump", "value": 1},
+    {"tick": 66, "action": "jump", "value": 0},
+    {"tick": 70, "action": "jump", "value": 1},
+    {"tick": 100, "action": "jump", "value": 0},
+    {"tick": 156, "action": "jump", "value": 1},
+    {"tick": 188, "action": "jump", "value": 0},
+    {"tick": 221, "action": "jump", "value": 1},
+    {"tick": 253, "action": "jump", "value": 0},
+    {"tick": 285, "action": "jump", "value": 1},
+    {"tick": 317, "action": "jump", "value": 0},
+    {"tick": 693, "action": "move_x", "value": 0},
+    {"tick": 694, "action": "move_x", "value": 1},
+    {"tick": 818, "action": "move_x", "value": 0}
+  ],
+  "expect": [
+    {"at": 820, "check": "story.phase.Phase.current == 2"},
+    {"at": 872, "check": "keeper.checkpoint.Checkpoint.loads == 1"},
+    {"at": 872, "check": "story.phase.Phase.current == 1"}
+  ]
+}

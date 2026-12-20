@@ -68,6 +68,58 @@ struct Gain {
     [[nodiscard]] friend bool operator==(const Gain&, const Gain&) = default;
 };
 
+/// While the entity is not transform2d.Disabled, takes from its Reserve of kind from (the one of this entity, see Reserve) up to per_second a second (0: all of it at once) and gives ratio for each unit taken to its Reserve of kind to, no more than that one has room for: cargo sold, ore smelted, a tank filled from another, a score counted up coin by coin. What is under the floor of from stays. moved is all it took so far.
+struct Transfer {
+    std::uint32_t from = 0U;
+    std::uint32_t to = 0U;
+    float per_second = 0.0F;
+    float ratio = 1.0F;
+    float moved = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(from);
+        hasher.add(to);
+        hasher.add(per_second);
+        hasher.add(ratio);
+        hasher.add(moved);
+    }
+
+    [[nodiscard]] friend bool operator==(const Transfer&, const Transfer&) = default;
+};
+
+/// Something bought with a Reserve, as many times as limit (0: without end): when action is pressed, its Reserve of kind (the one of this entity, see Reserve) pays cost if it can without going below its floor, count goes up by one and done_action is pressed; otherwise (too dear, or all bought) refused_action is. An upgrade with levels, a building, a ticket, a spell learnt. The first one costs price, each next one growth times more than the one before, rounded to step (0: not rounded). The module keeps cost (what the next one costs, 0 once all are bought), affordable (it can be bought now: a button can follow it) and sold_out. count may be set (a level kept from one game to the next): cost follows it. Actions left out are none. A transform2d.Disabled entity sells nothing.
+struct Purchase {
+    std::uint32_t action = 4294967295U;
+    std::uint32_t kind = 0U;
+    float price = 10.0F;
+    float growth = 1.0F;
+    float step = 0.0F;
+    std::uint32_t limit = 0U;
+    std::uint32_t count = 0U;
+    std::uint32_t done_action = 4294967295U;
+    std::uint32_t refused_action = 4294967295U;
+    float cost = 0.0F;
+    bool affordable = false;
+    bool sold_out = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(action);
+        hasher.add(kind);
+        hasher.add(price);
+        hasher.add(growth);
+        hasher.add(step);
+        hasher.add(limit);
+        hasher.add(count);
+        hasher.add(done_action);
+        hasher.add(refused_action);
+        hasher.add(cost);
+        hasher.add(affordable);
+        hasher.add(sold_out);
+    }
+
+    [[nodiscard]] friend bool operator==(const Purchase&, const Purchase&) = default;
+};
+
 /// What the entity holds, for whatever gathers it (another module): amount of the resource kind. A tree holds wood, a rock stone, a body its strength.
 struct Yield {
     std::uint32_t kind = 0U;
@@ -113,6 +165,10 @@ void flow(::ge::ecs::World& world);
 /// Moves every Ladder whose stock is full to its next step.
 /// Runs in FixedUpdate.
 void climb(::ge::ecs::World& world);
+
+/// Moves what every Transfer moves, makes the Purchases whose action is pressed, and keeps what each one costs.
+/// Runs in FixedUpdate.
+void trade(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

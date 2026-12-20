@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "big_peak",
+  "image": "big_peak.png",
+  "cell_width": 640,
+  "cell_height": 900,
+  "filter": "linear"
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "pad",
+  "image": "pad.png",
+  "cell_width": 192,
+  "cell_height": 64,
+  "filter": "linear"
+}

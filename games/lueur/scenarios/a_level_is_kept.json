@@ -1,0 +1,11 @@
+// Coming to a level is enough to go back to it.
+{
+  "schema_version": 1,
+  "name": "a_level_is_kept",
+  "scene": "reeds",
+  "ticks": 30,
+  "inputs": [],
+  "expect": [
+    "kept_progress.records.Record.best == 5"
+  ]
+}

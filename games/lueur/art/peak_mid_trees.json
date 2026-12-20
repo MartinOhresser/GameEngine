@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "peak_mid_trees",
+  "image": "peak_mid_trees.png",
+  "cell_width": 2048,
+  "cell_height": 1000,
+  "filter": "linear"
+}

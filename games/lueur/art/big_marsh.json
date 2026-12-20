@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "big_marsh",
+  "image": "big_marsh.png",
+  "cell_width": 640,
+  "cell_height": 900,
+  "filter": "linear"
+}

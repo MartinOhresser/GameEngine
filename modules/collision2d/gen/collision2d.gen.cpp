@@ -410,15 +410,83 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 10> component_5_fields{{{"on", "bool", "", false}, {"round", "bool", "", false}, {"radius", "f32", "", false}, {"end_x", "f32", "", false}, {"end_y", "f32", "", false}, {"start_x", "f32", "", false}, {"start_y", "f32", "", false}, {"thickness", "f32", "", false}, {"layer", "u32", "layer", true}, {"local", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Collider", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Body", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Contacts", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Blocked", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Pushable", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Shape", true, component_5_fields, insert_component_5, read_component_5, write_component_5}}};
+void insert_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Carries component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "most") {
+            component.most = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "last_x") {
+            component.last_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "last_y") {
+            component.last_y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "known") {
+            component.known = ::ge::app::scalar_as<bool>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
 
-constexpr std::array<std::string_view, 2> system_0_reads{"collision2d.Collider", "collision2d.Pushable"};
-constexpr std::array<std::string_view, 3> system_0_writes{"transform2d.Position", "transform2d.Velocity", "collision2d.Blocked"};
-constexpr std::array<std::string_view, 2> system_1_reads{"collision2d.Collider", "transform2d.Position"};
-constexpr std::array<std::string_view, 1> system_1_writes{"collision2d.Contacts"};
-constexpr std::array<std::string_view, 4> system_2_reads{"collision2d.Shape", "collision2d.Collider", "collision2d.Body", "transform2d.Rotation"};
-constexpr std::array<std::string_view, 3> system_2_writes{"transform2d.Position", "transform2d.Velocity", "collision2d.Blocked"};
-constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"collision2d.block", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"collision2d.detect", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"collision2d.shapes", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}}};
+std::optional<::ge::app::Scalar> read_component_6(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Carries* component = world.get<Carries>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "most") {
+        return ::ge::app::Scalar{static_cast<double>(component->most)};
+    }
+    if (field == "last_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->last_x)};
+    }
+    if (field == "last_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->last_y)};
+    }
+    if (field == "known") {
+        return ::ge::app::Scalar{static_cast<bool>(component->known)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Carries* component = world.get<Carries>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "most") {
+        component->most = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "last_x") {
+        component->last_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "last_y") {
+        component->last_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "known") {
+        component->known = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 4> component_6_fields{{{"most", "f32", "", false}, {"last_x", "f32", "", false}, {"last_y", "f32", "", false}, {"known", "bool", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 7> components{{{"Collider", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Body", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Contacts", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Blocked", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Pushable", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Shape", true, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Carries", true, component_6_fields, insert_component_6, read_component_6, write_component_6}}};
+
+constexpr std::array<std::string_view, 3> system_0_reads{"collision2d.Collider", "collision2d.Body", "transform2d.Velocity"};
+constexpr std::array<std::string_view, 2> system_0_writes{"collision2d.Carries", "transform2d.Position"};
+constexpr std::array<std::string_view, 2> system_1_reads{"collision2d.Collider", "collision2d.Pushable"};
+constexpr std::array<std::string_view, 3> system_1_writes{"transform2d.Position", "transform2d.Velocity", "collision2d.Blocked"};
+constexpr std::array<std::string_view, 2> system_2_reads{"collision2d.Collider", "transform2d.Position"};
+constexpr std::array<std::string_view, 1> system_2_writes{"collision2d.Contacts"};
+constexpr std::array<std::string_view, 4> system_3_reads{"collision2d.Shape", "collision2d.Collider", "collision2d.Body", "transform2d.Rotation"};
+constexpr std::array<std::string_view, 3> system_3_writes{"transform2d.Position", "transform2d.Velocity", "collision2d.Blocked"};
+constexpr std::array<::ge::app::SystemInfo, 4> systems{{{"collision2d.carry", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"collision2d.block", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"collision2d.detect", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"collision2d.shapes", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}}};
 
 constexpr std::array<std::string_view, 1> depends{"transform2d"};
 constexpr std::array<::ge::app::ParamInfo, 1> params{{{"climb", "f32", 0.0, 1000.0}}};
@@ -445,6 +513,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 void install(::ge::app::App& app) {
     app.add_module(info());
     app.world().insert_resource(Params{});
+    app.add_system(::ge::app::Stage::FixedUpdate, &carry, "collision2d.carry", ::ge::app::Order::between({"transform2d.integrate"}, {"collision2d.block"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &block, "collision2d.block", ::ge::app::Order::between({"transform2d.integrate"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &detect, "collision2d.detect", ::ge::app::Order::between({"collision2d.block"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &shapes, "collision2d.shapes", ::ge::app::Order::between({"collision2d.block"}, {}));
