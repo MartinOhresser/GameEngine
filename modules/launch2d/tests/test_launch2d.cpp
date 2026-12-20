@@ -302,10 +302,10 @@ TEST_CASE("launch2d: the path foreseen is the path flown, to the last bit") {
         const launch2d::Forecast seen = *app.world().get<launch2d::Forecast>(thrown);
         CHECK(seen.ahead > 0U);
         app.world().resource<ge::app::Actions>()->raise("throw");
-        app.run_frames(static_cast<std::uint32_t>(seen.ahead));
+        app.run_frames(seen.ahead);
         CHECK(place(app, thrown).x == seen.end_x);
         CHECK(place(app, thrown).y == seen.end_y);
-        CHECK(seen.stops == !(seen.ahead == ticks && !state(app, thrown).resting));
+        CHECK(seen.stops == (seen.ahead != ticks || state(app, thrown).resting));
     }
 }
 
