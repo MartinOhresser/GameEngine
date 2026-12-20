@@ -1,0 +1,19 @@
+// The lantern: its halo, more life, slower.
+{
+  "schema_version": 1,
+  "name": "the_lantern_watches",
+  "scene": "glade",
+  "ticks": 40,
+  "save": {
+    "hero": 1
+  },
+  "inputs": [],
+  "expect": [
+    "w_halo.stats.Level.level == 1",
+    "w_spark.stats.Level.level == 0",
+    "hero.health.Health.max == 130",
+    "hero.health.Health.amount == 130",
+    "hero.action_control.Controlled.speed < 170",
+    "hero.sprite2d.SpriteAnimation.first_frame == 4"
+  ]
+}

@@ -1,0 +1,42 @@
+// A rock does not stop the comet: it bounces.
+{
+  "schema_version": 1,
+  "name": "rocks_send_the_comet_back",
+  "scene": "hole_28",
+  "ticks": 316,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 478.13
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 367.405
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "comet.launch2d.Thrown.bounces >= 1"
+  ]
+}

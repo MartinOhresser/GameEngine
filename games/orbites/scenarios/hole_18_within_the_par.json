@@ -1,0 +1,84 @@
+// The great waltz: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_18_within_the_par",
+  "scene": "hole_18",
+  "ticks": 439,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 581.52
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 420.0
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 204,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 204,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 205,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 210,
+      "action": "pointer_x",
+      "value": 584.725
+    },
+    {
+      "tick": 210,
+      "action": "pointer_y",
+      "value": 563.995
+    },
+    {
+      "tick": 215,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 434,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 434,
+      "check": "comet.launch2d.Thrown.throws == 2"
+    },
+    {
+      "at": 434,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}

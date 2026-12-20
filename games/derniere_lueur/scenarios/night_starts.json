@@ -1,0 +1,11 @@
+// The night begins with the first weapon.
+{
+  "schema_version": 1,
+  "name": "night_starts",
+  "scene": "glade",
+  "ticks": 60,
+  "inputs": [],
+  "expect": [
+    "w_spark.stats.Level.level == 1"
+  ]
+}

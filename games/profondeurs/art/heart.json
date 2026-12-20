@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "heart",
+  "image": "heart.png",
+  "cell_width": 600,
+  "cell_height": 600,
+  "filter": "linear"
+}

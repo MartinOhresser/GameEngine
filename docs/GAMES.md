@@ -13,12 +13,18 @@ Avant d'écrire un jeu, cherche ici celui qui fait déjà ce dont tu as besoin :
 | Gravité, rebonds, monde généré sans fin, mort, meilleur score sauvegardé | `games/doodle_jump` | [DOODLE_JUMP.md](DOODLE_JUMP.md) |
 | Le même, de côté (défilement horizontal) | `games/sideways_jump` | [SIDEWAYS_JUMP.md](SIDEWAYS_JUMP.md) |
 | Une grille, des tuiles qui glissent, des gestes au doigt | `games/game_2048` | [GAME_2048.md](GAME_2048.md) |
+| **Un puzzle de lumière** : rayons qui rebondissent et ont une couleur, pièces qu'on touche pour les tourner, portes, 60 niveaux écrits en texte et prouvés par un solveur, une page de niveaux par monde | `games/prisme` | [GAME_PRISME.md](GAME_PRISME.md) |
 | Un jeu de plateau à tours : pièces, coups légaux, échec, promotion | `games/chess` | [GAME_CHESS.md](GAME_CHESS.md) |
 | Stratégie : chemins, tourelles, vagues, économie | `games/tower_defense` | [GAME_TOWER_DEFENSE.md](GAME_TOWER_DEFENSE.md) |
+| Des hordes, des armes qui tirent seules, des cartes à chaque niveau, des améliorations gardées entre les parties | `games/derniere_lueur` | [GAME_DERNIERE_LUEUR.md](GAME_DERNIERE_LUEUR.md) |
+| Lancer, viser : une fronde au doigt, le tracé du tir, la gravité de plusieurs mondes, des niveaux prouvés faisables par un script | `games/orbites` | [GAME_ORBITES.md](GAME_ORBITES.md) |
+| **Les écrans communs** : titre, options, pause, fin et choix de niveau, sauvegarde, sons, français et anglais | `games/kit_demo` | [GAMEKIT.md](GAMEKIT.md) |
 | **Un jeu beau** : plans en parallaxe, lumière, particules, effets d'écran, animation selon l'état | `games/lueur` | [GAME_LUEUR.md](GAME_LUEUR.md), [RENDERING.md](RENDERING.md) |
 | Un plateformer : saut réglable, caisse à pousser, pièges, niveaux qui recommencent | `games/lueur` | [GAME_LUEUR.md](GAME_LUEUR.md) |
+| **Une aventure complète** : 18 niveaux décrits par un script, pouvoirs qui s'ajoutent, points de reprise, secrets, menus et sauvegarde, niveaux traversés par des scénarios | `games/lueur` | [GAME_LUEUR.md](GAME_LUEUR.md) |
 | Une cinématique : bandes noires, personnage figé, phases, enchaînement de scènes | `games/lueur` (scènes `prologue`, `ending`) | [GAME_LUEUR.md](GAME_LUEUR.md) |
 | Jouer au doigt sur un téléphone : boutons et joystick à l'écran, ou un geste de glisser | `games/doodle_jump`, `games/treasure_run` (boutons, joystick), `games/game_2048` (glisser) | [UI.md](UI.md), [TESTING.md](TESTING.md) (`"screen"`) |
+| Creuser un grand terrain : roches dures, liquides, minerais enfouis, expéditions, améliorations à acheter, simulateur d'économie | `games/profondeurs` | [GAME_PROFONDEURS.md](GAME_PROFONDEURS.md) |
 | Exporter un jeu (Windows, Android) | n'importe lequel | [EXPORT.md](EXPORT.md), [EXPORT_ANDROID.md](EXPORT_ANDROID.md) |
 
 ## Les images

@@ -1,0 +1,40 @@
+// The arrows, the keys of letters and the pad walk; nothing pushes the light.
+{
+  "schema_version": 1,
+  "name": "walks",
+  "scene": "glade",
+  "ticks": 160,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 80,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 90,
+      "action": "move_y",
+      "value": -1
+    },
+    {
+      "tick": 150,
+      "action": "move_y",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 20,
+      "check": "hero.transform2d.Position.x == 0"
+    },
+    {
+      "at": 80,
+      "check": "hero.transform2d.Position.x > 150"
+    },
+    "hero.transform2d.Position.y < -150"
+  ]
+}

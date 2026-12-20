@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "card",
+  "image": "card.png",
+  "cell_width": 344,
+  "cell_height": 424,
+  "filter": "linear"
+}

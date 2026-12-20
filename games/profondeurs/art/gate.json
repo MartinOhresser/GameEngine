@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "gate",
+  "image": "gate.png",
+  "cell_width": 320,
+  "cell_height": 320,
+  "filter": "linear"
+}

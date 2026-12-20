@@ -3,23 +3,29 @@
   "schema_version": 1,
   "name": "combat2d",
   "version": "0.1.0",
-  "description": "Where damage comes from in 2D: what hurts by touching (ContactDamage) and what flies and hits (Projectile, with an area of effect, homing, piercing and a slowing effect). The damage itself is an ordinary Damage request, applied by the health module to whatever has Health: this module knows nothing about monsters, players or towers, only about colliders and layers.",
+  "description": "Where damage comes from in 2D: what hurts by touching (ContactDamage) and what flies and hits (Projectile, with an area of effect, homing, piercing and a slowing effect). Also what is left where something dies (Drop). The damage itself is an ordinary Damage request, applied by the health module to whatever has Health: this module knows nothing about monsters, players or towers, only about colliders and layers.",
   "depends": ["transform2d", "collision2d", "health"],
   "components": [
     {
       "name": "ContactDamage",
-      "description": "The entity hurts what it touches: every entity that has a Health and a Collider on one of the layers (a set of names or bits of the game's layer list, all by default) and overlaps this entity's Collider gets a Damage of amount. It needs a Collider and a Position. With cooldown the entity hurts at most once every that many ticks (wait is what is left); without it, it hurts at each tick it touches. A monster that bites, a spike, fire, a body that kills the player that runs into it.",
+      "description": "The entity hurts what it touches: every entity that has a Health and a Collider on one of the layers (a set of names or bits of the game's layer list, all by default) and overlaps this entity's Collider gets a Damage of amount. It needs a Collider and a Position. With cooldown the entity hurts at most once every that many ticks (wait is what is left); without it, it hurts at each tick it touches. A monster that bites, a spike, fire, a body that kills the player that runs into it. With round, it hurts in the disc of the Collider's width instead of its box (an aura, a blast). With scaled, its size is multiplied by the entity's transform2d.Scale. With knock above 0 what it hurts and has a Velocity is thrown away from it, that many units a second. With speed_factor under 1, what it hurts is slowed to that share of its speed for speed_ticks ticks. hits counts the entities hurt so far.",
       "replicable": false,
       "fields": [
         { "name": "amount", "type": "i32", "default": 1 },
         { "name": "layers", "type": "u32", "default": 4294967295, "ref_set": "layer" },
         { "name": "cooldown", "type": "u32", "default": 0 },
-        { "name": "wait", "type": "u32", "default": 0 }
+        { "name": "wait", "type": "u32", "default": 0 },
+        { "name": "round", "type": "bool", "default": false },
+        { "name": "scaled", "type": "bool", "default": false },
+        { "name": "knock", "type": "f32", "default": 0 },
+        { "name": "speed_factor", "type": "f32", "default": 1 },
+        { "name": "speed_ticks", "type": "u32", "default": 0 },
+        { "name": "hits", "type": "u32", "default": 0 }
       ]
     },
     {
       "name": "Projectile",
-      "description": "The entity flies and hurts the first entity with a Health whose Collider (on one of the layers, all by default) it overlaps: damage points, and it is destroyed by the hit. It needs a Collider and moves by its own Velocity (a Lifetime lets it end by itself). With splash_radius above 0 everything with a Health within that many units of the hit is hurt as well (an explosion). With pierce above 0 it goes through that many targets before it is destroyed (it never hits the same one twice in a row). With homing above 0 (0 to 1, the share of the turn made each tick) it steers towards the nearest entity it could hit, keeping its speed. With on_hit_speed_factor under 1 the entities it hurts are slowed to that share of their speed for on_hit_speed_ticks ticks (transform2d.SpeedScale).",
+      "description": "The entity flies and hurts the first entity with a Health whose Collider (on one of the layers, all by default) it overlaps: damage points, and it is destroyed by the hit. It needs a Collider and moves by its own Velocity (a Lifetime lets it end by itself). With splash_radius above 0 everything with a Health within that many units of the hit is hurt as well (an explosion). With pierce above 0 it goes through that many targets before it is destroyed (it never hits the same one twice in a row). With homing above 0 (0 to 1, the share of the turn made each tick) it steers towards the nearest entity it could hit, keeping its speed. With on_hit_speed_factor under 1 the entities it hurts are slowed to that share of their speed for on_hit_speed_ticks ticks (transform2d.SpeedScale). With scaled, its Collider and its splash_radius are multiplied by its transform2d.Scale. With knock above 0 what it hits and has a Velocity is pushed along the way it flies, that many units a second (away from it when it does not move, and for those a splash reaches). hit_prefab (none by default) is created where it hits: sparks, a puff, a pool left behind.",
       "replicable": false,
       "fields": [
         { "name": "damage", "type": "i32", "default": 1 },
@@ -29,7 +35,32 @@
         { "name": "homing", "type": "f32", "default": 0 },
         { "name": "on_hit_speed_factor", "type": "f32", "default": 1 },
         { "name": "on_hit_speed_ticks", "type": "u32", "default": 0 },
-        { "name": "last_hit", "type": "u64", "default": 0 }
+        { "name": "last_hit", "type": "u64", "default": 0 },
+        { "name": "scaled", "type": "bool", "default": false },
+        { "name": "knock", "type": "f32", "default": 0 },
+        { "name": "hit_prefab", "type": "u32", "default": 4294967295, "ref": "prefab" }
+      ]
+    },
+    {
+      "name": "Drop",
+      "description": "What the entity leaves where it dies (when it gets a health.Dead): the DropItems of its table (an item of the game's drop_table list), each by its own chance. Every entity of a kind names the same table. done says it has.",
+      "replicable": false,
+      "fields": [
+        { "name": "table", "type": "u32", "default": 0, "ref": "drop_table" },
+        { "name": "done", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "DropItem",
+      "description": "One thing a Drop of the same table may leave, an entity of its own: with chance (0 to 1), prefab (none: nothing) is created where the entity died, count times, each moved by up to scatter units in a random direction. times counts the deaths that left it: with a chance of 1 and no prefab, it counts the dead of its table (a score, a goal). A coin, a spark, a puff of smoke, smaller monsters. A transform2d.Disabled DropItem is left out.",
+      "replicable": false,
+      "fields": [
+        { "name": "table", "type": "u32", "default": 0, "ref": "drop_table" },
+        { "name": "prefab", "type": "u32", "default": 4294967295, "ref": "prefab" },
+        { "name": "chance", "type": "f32", "default": 1 },
+        { "name": "count", "type": "u32", "default": 1 },
+        { "name": "scatter", "type": "f32", "default": 0 },
+        { "name": "times", "type": "u32", "default": 0 }
       ]
     }
   ],
@@ -48,7 +79,7 @@
       "description": "Lets every Projectile hit the entity it overlaps (and those around it, with a splash): they get a Damage, and a slow if the projectile has one; the projectile is destroyed unless it pierces.",
       "stage": "FixedUpdate",
       "reads": ["health.Health", "collision2d.Collider", "transform2d.Position"],
-      "writes": ["Projectile", "health.Damage", "transform2d.SpeedScale"],
+      "writes": ["Projectile", "health.Damage", "transform2d.SpeedScale", "transform2d.Velocity"],
       "after": ["transform2d.integrate"],
       "before": ["collision2d.detect", "health.apply_damage"]
     },
@@ -57,9 +88,18 @@
       "description": "Gives a Damage to every entity with a Health that a ContactDamage entity overlaps.",
       "stage": "FixedUpdate",
       "reads": ["collision2d.Collider", "transform2d.Position", "health.Health"],
-      "writes": ["ContactDamage", "health.Damage"],
+      "writes": ["ContactDamage", "health.Damage", "transform2d.Velocity", "transform2d.SpeedScale"],
       "after": ["collision2d.detect"],
       "before": ["health.apply_damage"]
+    },
+    {
+      "name": "leave",
+      "description": "Creates what the DropItems of the table of a Drop say where its entity has just died.",
+      "stage": "FixedUpdate",
+      "reads": ["health.Dead", "transform2d.Position"],
+      "writes": ["Drop", "DropItem"],
+      "after": ["health.apply_damage"],
+      "before": ["health.reap"]
     }
   ]
 }

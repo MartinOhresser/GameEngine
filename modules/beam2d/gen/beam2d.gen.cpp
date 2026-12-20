@@ -62,6 +62,16 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.hit = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "vanished") {
             component.vanished = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "on") {
+            component.on = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "kinds") {
+            component.kinds = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "white_core") {
+            component.white_core = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "glint") {
+            component.glint = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "light") {
+            component.light = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -138,6 +148,21 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "vanished") {
         return ::ge::app::Scalar{static_cast<bool>(component->vanished)};
+    }
+    if (field == "on") {
+        return ::ge::app::Scalar{static_cast<bool>(component->on)};
+    }
+    if (field == "kinds") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->kinds)};
+    }
+    if (field == "white_core") {
+        return ::ge::app::Scalar{static_cast<double>(component->white_core)};
+    }
+    if (field == "glint") {
+        return ::ge::app::Scalar{static_cast<double>(component->glint)};
+    }
+    if (field == "light") {
+        return ::ge::app::Scalar{static_cast<double>(component->light)};
     }
     return std::nullopt;
 }
@@ -237,10 +262,30 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->vanished = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "on") {
+        component->on = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "kinds") {
+        component->kinds = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "white_core") {
+        component->white_core = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "glint") {
+        component->glint = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "light") {
+        component->light = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 22> component_0_fields{{{"toward", "u32", "tag", false}, {"angle", "f32", "", false}, {"range", "f32", "", false}, {"bounces", "u32", "", false}, {"mirrors", "u32", "layer", true}, {"voids", "u32", "layer", true}, {"stops", "u32", "layer", true}, {"ground", "u32", "layer", true}, {"heat", "f32", "", false}, {"atlas", "u32", "atlas", false}, {"frame", "u32", "", false}, {"thickness", "f32", "", false}, {"color", "u32", "", false}, {"layer", "i32", "", false}, {"additive", "bool", "", false}, {"flare", "f32", "", false}, {"end_x", "f32", "", false}, {"end_y", "f32", "", false}, {"length", "f32", "", false}, {"bounced", "u32", "", false}, {"hit", "bool", "", false}, {"vanished", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 27> component_0_fields{{{"toward", "u32", "tag", false}, {"angle", "f32", "", false}, {"range", "f32", "", false}, {"bounces", "u32", "", false}, {"mirrors", "u32", "layer", true}, {"voids", "u32", "layer", true}, {"stops", "u32", "layer", true}, {"ground", "u32", "layer", true}, {"heat", "f32", "", false}, {"atlas", "u32", "atlas", false}, {"frame", "u32", "", false}, {"thickness", "f32", "", false}, {"color", "u32", "", false}, {"layer", "i32", "", false}, {"additive", "bool", "", false}, {"flare", "f32", "", false}, {"end_x", "f32", "", false}, {"end_y", "f32", "", false}, {"length", "f32", "", false}, {"bounced", "u32", "", false}, {"hit", "bool", "", false}, {"vanished", "bool", "", false}, {"on", "bool", "", false}, {"kinds", "u32", "beam_kind", true}, {"white_core", "f32", "", false}, {"glint", "f32", "", false}, {"light", "f32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -254,6 +299,20 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.cool = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "prefab") {
             component.prefab = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "max") {
+            component.max = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "takes") {
+            component.takes = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "all") {
+            component.all = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "only") {
+            component.only = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "hot_at") {
+            component.hot_at = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "kinds") {
+            component.kinds = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "hot") {
+            component.hot = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -276,6 +335,27 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "prefab") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->prefab)};
+    }
+    if (field == "max") {
+        return ::ge::app::Scalar{static_cast<double>(component->max)};
+    }
+    if (field == "takes") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->takes)};
+    }
+    if (field == "all") {
+        return ::ge::app::Scalar{static_cast<bool>(component->all)};
+    }
+    if (field == "only") {
+        return ::ge::app::Scalar{static_cast<bool>(component->only)};
+    }
+    if (field == "hot_at") {
+        return ::ge::app::Scalar{static_cast<double>(component->hot_at)};
+    }
+    if (field == "kinds") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->kinds)};
+    }
+    if (field == "hot") {
+        return ::ge::app::Scalar{static_cast<bool>(component->hot)};
     }
     return std::nullopt;
 }
@@ -303,12 +383,88 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->prefab = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "max") {
+        component->max = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "takes") {
+        component->takes = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "all") {
+        component->all = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "only") {
+        component->only = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "hot_at") {
+        component->hot_at = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "kinds") {
+        component->kinds = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "hot") {
+        component->hot = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 4> component_1_fields{{{"amount", "f32", "", false}, {"melts", "f32", "", false}, {"cool", "f32", "", false}, {"prefab", "u32", "prefab", false}}};
+constexpr std::array<::ge::app::FieldInfo, 11> component_1_fields{{{"amount", "f32", "", false}, {"melts", "f32", "", false}, {"cool", "f32", "", false}, {"prefab", "u32", "prefab", false}, {"max", "f32", "", false}, {"takes", "u32", "beam_kind", true}, {"all", "bool", "", false}, {"only", "bool", "", false}, {"hot_at", "f32", "", false}, {"kinds", "u32", "beam_kind", true}, {"hot", "bool", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Filter component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "lets") {
+            component.lets = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "tint") {
+            component.tint = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Filter* component = world.get<Filter>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "lets") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->lets)};
+    }
+    if (field == "tint") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->tint)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Filter* component = world.get<Filter>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "lets") {
+        component->lets = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "tint") {
+        component->tint = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 2> component_2_fields{{{"lets", "u32", "beam_kind", true}, {"tint", "u32", "", false}}};
+
+void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Blast component;
     for (const ::ge::app::FieldValue& field : values) {
@@ -323,7 +479,7 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Blast* component = world.get<Blast>(entity);
     if (component == nullptr) {
@@ -341,7 +497,7 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Blast* component = world.get<Blast>(entity);
@@ -363,15 +519,15 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 3> component_2_fields{{{"radius", "f32", "", false}, {"heat", "f32", "", false}, {"done", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 3> component_3_fields{{{"radius", "f32", "", false}, {"heat", "f32", "", false}, {"done", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Beam", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Heat", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Blast", true, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Beam", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Heat", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Filter", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Blast", true, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
 
-constexpr std::array<std::string_view, 4> system_0_reads{"transform2d.Position", "transform2d.Disabled", "collision2d.Collider", "collision2d.Shape"};
+constexpr std::array<std::string_view, 6> system_0_reads{"beam2d.Filter", "transform2d.Position", "transform2d.Rotation", "transform2d.Disabled", "collision2d.Collider", "collision2d.Shape"};
 constexpr std::array<std::string_view, 2> system_0_writes{"beam2d.Beam", "beam2d.Heat"};
 constexpr std::array<std::string_view, 1> system_1_reads{"transform2d.Position"};
 constexpr std::array<std::string_view, 2> system_1_writes{"beam2d.Heat", "beam2d.Blast"};
-constexpr std::array<std::string_view, 5> system_2_reads{"beam2d.Beam", "transform2d.Position", "transform2d.Disabled", "collision2d.Collider", "collision2d.Shape"};
+constexpr std::array<std::string_view, 7> system_2_reads{"beam2d.Beam", "beam2d.Filter", "transform2d.Position", "transform2d.Rotation", "transform2d.Disabled", "collision2d.Collider", "collision2d.Shape"};
 constexpr std::array<std::string_view, 0> system_2_writes{};
 constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"beam2d.shine", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"beam2d.melt", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"beam2d.draw", ::ge::app::Stage::Update, system_2_reads, system_2_writes}}};
 

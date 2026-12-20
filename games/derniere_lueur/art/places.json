@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "places",
+  "image": "places.png",
+  "cell_width": 240,
+  "cell_height": 104,
+  "filter": "linear"
+}

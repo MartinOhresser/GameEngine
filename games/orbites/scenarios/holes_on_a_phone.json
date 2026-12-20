@@ -1,0 +1,39 @@
+// The boxes of the holes answer to a finger.
+{
+  "schema_version": 1,
+  "name": "holes_on_a_phone",
+  "scene": "levels",
+  "ticks": 90,
+  "screen": {
+    "width": 2400,
+    "height": 1080
+  },
+  "save": {
+    "progress": 1
+  },
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 446.0
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 182.0
+    },
+    {
+      "tick": 21,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "scene is hole_02"
+  ]
+}

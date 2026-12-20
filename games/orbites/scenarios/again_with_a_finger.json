@@ -1,0 +1,70 @@
+// The round arrow of the corner, on a long phone.
+{
+  "schema_version": 1,
+  "name": "again_with_a_finger",
+  "scene": "hole_01",
+  "ticks": 105,
+  "screen": {
+    "width": 2400,
+    "height": 1080
+  },
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 408.841
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 383.388
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 75,
+      "action": "pointer_x",
+      "value": 1498
+    },
+    {
+      "tick": 75,
+      "action": "pointer_y",
+      "value": 38
+    },
+    {
+      "tick": 76,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 77,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 70,
+      "check": "comet.launch2d.Thrown.throws == 1"
+    },
+    "comet.launch2d.Thrown.throws == 0"
+  ]
+}

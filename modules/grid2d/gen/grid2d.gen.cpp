@@ -258,6 +258,8 @@ void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.last_x = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "last_y") {
             component.last_y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "pressed_on") {
+            component.pressed_on = ::ge::app::scalar_as<std::uint64_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -322,6 +324,9 @@ std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world,
     }
     if (field == "last_y") {
         return ::ge::app::Scalar{static_cast<double>(component->last_y)};
+    }
+    if (field == "pressed_on") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->pressed_on)};
     }
     return std::nullopt;
 }
@@ -405,12 +410,64 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->last_y = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "pressed_on") {
+        component->pressed_on = ::ge::app::scalar_as<std::uint64_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 18> component_3_fields{{{"grid", "u32", "grid", false}, {"pointer_x", "u32", "action", false}, {"pointer_y", "u32", "action", false}, {"click", "u32", "action", false}, {"action", "u32", "action", false}, {"over", "bool", "", false}, {"col", "i32", "", false}, {"row", "i32", "", false}, {"clicked", "bool", "", false}, {"left", "u32", "action", false}, {"right", "u32", "action", false}, {"up", "u32", "action", false}, {"down", "u32", "action", false}, {"accept", "u32", "action", false}, {"wrap", "bool", "", false}, {"keyed", "bool", "", false}, {"last_x", "f32", "", false}, {"last_y", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 19> component_3_fields{{{"grid", "u32", "grid", false}, {"pointer_x", "u32", "action", false}, {"pointer_y", "u32", "action", false}, {"click", "u32", "action", false}, {"action", "u32", "action", false}, {"over", "bool", "", false}, {"col", "i32", "", false}, {"row", "i32", "", false}, {"clicked", "bool", "", false}, {"left", "u32", "action", false}, {"right", "u32", "action", false}, {"up", "u32", "action", false}, {"down", "u32", "action", false}, {"accept", "u32", "action", false}, {"wrap", "bool", "", false}, {"keyed", "bool", "", false}, {"last_x", "f32", "", false}, {"last_y", "f32", "", false}, {"pressed_on", "u64", "", false}}};
 
 void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Press component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "action") {
+            component.action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "times") {
+            component.times = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Press* component = world.get<Press>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->action)};
+    }
+    if (field == "times") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->times)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Press* component = world.get<Press>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "action") {
+        component->action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "times") {
+        component->times = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 2> component_4_fields{{{"action", "u32", "action", false}, {"times", "u32", "", false}}};
+
+void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     SpawnOnEmpty component;
     for (const ::ge::app::FieldValue& field : values) {
@@ -431,7 +488,7 @@ void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const SpawnOnEmpty* component = world.get<SpawnOnEmpty>(entity);
     if (component == nullptr) {
@@ -458,7 +515,7 @@ std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     SpawnOnEmpty* component = world.get<SpawnOnEmpty>(entity);
@@ -492,9 +549,9 @@ bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 6> component_4_fields{{{"grid", "u32", "grid", false}, {"trigger", "u32", "action", false}, {"prefab", "u32", "prefab", false}, {"alt_prefab", "u32", "prefab", false}, {"alt_percent", "u32", "", false}, {"count", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 6> component_5_fields{{{"grid", "u32", "grid", false}, {"trigger", "u32", "action", false}, {"prefab", "u32", "prefab", false}, {"alt_prefab", "u32", "prefab", false}, {"alt_percent", "u32", "", false}, {"count", "u32", "", false}}};
 
-void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+void insert_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Zone component;
     for (const ::ge::app::FieldValue& field : values) {
@@ -523,7 +580,7 @@ void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_6(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Zone* component = world.get<Zone>(entity);
     if (component == nullptr) {
@@ -562,7 +619,7 @@ std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Zone* component = world.get<Zone>(entity);
@@ -612,14 +669,14 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 10> component_5_fields{{{"grid", "u32", "grid", false}, {"col", "i32", "", false}, {"row", "i32", "", false}, {"columns", "u32", "", false}, {"rows", "u32", "", false}, {"match_field", "u32", "field", false}, {"match_value", "f32", "", false}, {"action", "u32", "action", false}, {"entered", "u64", "", false}, {"count", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 10> component_6_fields{{{"grid", "u32", "grid", false}, {"col", "i32", "", false}, {"row", "i32", "", false}, {"columns", "u32", "", false}, {"rows", "u32", "", false}, {"match_field", "u32", "field", false}, {"match_value", "f32", "", false}, {"action", "u32", "action", false}, {"entered", "u64", "", false}, {"count", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Grid", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"GridPos", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Blocked", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"GridCursor", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"SpawnOnEmpty", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Zone", false, component_5_fields, insert_component_5, read_component_5, write_component_5}}};
+constexpr std::array<::ge::app::ComponentInfo, 7> components{{{"Grid", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"GridPos", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Blocked", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"GridCursor", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Press", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"SpawnOnEmpty", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Zone", false, component_6_fields, insert_component_6, read_component_6, write_component_6}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"grid2d.Grid", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 2> system_0_writes{"grid2d.GridPos", "transform2d.Position"};
-constexpr std::array<std::string_view, 4> system_1_reads{"grid2d.Grid", "camera2d.Camera", "transform2d.Position", "transform2d.Disabled"};
-constexpr std::array<std::string_view, 1> system_1_writes{"grid2d.GridCursor"};
+constexpr std::array<std::string_view, 5> system_1_reads{"grid2d.Grid", "grid2d.GridPos", "camera2d.Camera", "transform2d.Position", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 2> system_1_writes{"grid2d.GridCursor", "grid2d.Press"};
 constexpr std::array<std::string_view, 4> system_2_reads{"grid2d.SpawnOnEmpty", "grid2d.Grid", "grid2d.GridPos", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 0> system_2_writes{};
 constexpr std::array<std::string_view, 3> system_3_reads{"grid2d.GridPos", "grid2d.Grid", "transform2d.Disabled"};

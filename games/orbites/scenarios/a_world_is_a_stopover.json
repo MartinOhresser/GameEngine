@@ -1,0 +1,50 @@
+// Landed on a world, the comet rests there and can be thrown again.
+{
+  "schema_version": 1,
+  "name": "a_world_is_a_stopover",
+  "scene": "hole_01",
+  "ticks": 255,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 581.52
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 420.0
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 248,
+      "check": "comet.launch2d.Thrown.landings == 1"
+    },
+    {
+      "at": 248,
+      "check": "comet.launch2d.Thrown.resting == true"
+    },
+    "comet.launch2d.Thrown.losses == 0"
+  ]
+}

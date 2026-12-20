@@ -101,6 +101,75 @@
           },
           "additionalProperties": false
         },
+        "aim2d.Pull": {
+          "type": "object",
+          "properties": {
+            "pointer_x": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "pointer_y": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "press": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "cancel": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "released": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "dead": {
+              "type": "number"
+            },
+            "full": {
+              "type": "number"
+            },
+            "curve": {
+              "type": "number"
+            },
+            "forward": {
+              "type": "boolean"
+            },
+            "on": {
+              "type": "boolean"
+            },
+            "dir_x": {
+              "type": "number"
+            },
+            "dir_y": {
+              "type": "number"
+            },
+            "power": {
+              "type": "number"
+            },
+            "pulls": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "held": {
+              "type": "boolean"
+            },
+            "start_x": {
+              "type": "number"
+            },
+            "start_y": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "area2d.Area": {
           "type": "object",
           "properties": {
@@ -285,6 +354,65 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "aim": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "turn": {
+              "type": "number"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "spread": {
+              "type": "number"
+            },
+            "burst": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "burst_ticks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "place": {
+              "type": "boolean"
+            },
+            "owned": {
+              "type": "boolean"
+            },
+            "angle": {
+              "type": "number"
+            },
+            "left": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "shots": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "autofire.Give": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "value": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -379,6 +507,23 @@
             },
             "vanished": {
               "type": "boolean"
+            },
+            "on": {
+              "type": "boolean"
+            },
+            "kinds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "white_core": {
+              "type": "number"
+            },
+            "glint": {
+              "type": "number"
+            },
+            "light": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -396,6 +541,47 @@
               "type": "number"
             },
             "prefab": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "max": {
+              "type": "number"
+            },
+            "takes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "all": {
+              "type": "boolean"
+            },
+            "only": {
+              "type": "boolean"
+            },
+            "hot_at": {
+              "type": "number"
+            },
+            "kinds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "hot": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "beam2d.Filter": {
+          "type": "object",
+          "properties": {
+            "lets": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "tint": {
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
@@ -472,6 +658,9 @@
             },
             "onto_owner": {
               "type": "boolean"
+            },
+            "step": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -913,6 +1102,27 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "local": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "collision2d.Carries": {
+          "type": "object",
+          "properties": {
+            "most": {
+              "type": "number"
+            },
+            "last_x": {
+              "type": "number"
+            },
+            "last_y": {
+              "type": "number"
+            },
+            "known": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -936,6 +1146,28 @@
               "maximum": 4294967295
             },
             "wait": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "round": {
+              "type": "boolean"
+            },
+            "scaled": {
+              "type": "boolean"
+            },
+            "knock": {
+              "type": "number"
+            },
+            "speed_factor": {
+              "type": "number"
+            },
+            "speed_ticks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "hits": {
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
@@ -978,6 +1210,125 @@
             "last_hit": {
               "type": "integer",
               "minimum": 0
+            },
+            "scaled": {
+              "type": "boolean"
+            },
+            "knock": {
+              "type": "number"
+            },
+            "hit_prefab": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "combat2d.Drop": {
+          "type": "object",
+          "properties": {
+            "table": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "done": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "combat2d.DropItem": {
+          "type": "object",
+          "properties": {
+            "table": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "prefab": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "chance": {
+              "type": "number"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "scatter": {
+              "type": "number"
+            },
+            "times": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "crowd2d.Apart": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "type": "number"
+            },
+            "push": {
+              "type": "number"
+            },
+            "weight": {
+              "type": "number"
+            },
+            "group": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "crowd2d.Weave": {
+          "type": "object",
+          "properties": {
+            "speed": {
+              "type": "number"
+            },
+            "away": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "away_reach": {
+              "type": "number"
+            },
+            "toward": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "toward_reach": {
+              "type": "number"
+            },
+            "pull": {
+              "type": "number"
+            },
+            "home": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "leash": {
+              "type": "number"
+            },
+            "turn": {
+              "type": "number"
+            },
+            "danger": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -1354,6 +1705,92 @@
           },
           "additionalProperties": false
         },
+        "follow2d.Chase": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "speed": {
+              "type": "number"
+            },
+            "accel": {
+              "type": "number"
+            },
+            "stop": {
+              "type": "number"
+            },
+            "reach": {
+              "type": "number"
+            },
+            "sway": {
+              "type": "number"
+            },
+            "sway_period": {
+              "type": "number"
+            },
+            "rush_every": {
+              "type": "number"
+            },
+            "rush_pause": {
+              "type": "number"
+            },
+            "rush_time": {
+              "type": "number"
+            },
+            "rush_speed": {
+              "type": "number"
+            },
+            "clock": {
+              "type": "number"
+            },
+            "rushing": {
+              "type": "boolean"
+            },
+            "dir_x": {
+              "type": "number"
+            },
+            "dir_y": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "follow2d.Orbit": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "owner": {
+              "type": "boolean"
+            },
+            "radius": {
+              "type": "number"
+            },
+            "speed": {
+              "type": "number"
+            },
+            "angle": {
+              "type": "number"
+            },
+            "rank": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
         "gesture.Swipe": {
           "type": "object",
           "properties": {
@@ -1440,6 +1877,9 @@
             },
             "pulled": {
               "type": "boolean"
+            },
+            "all": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -1454,6 +1894,41 @@
               "type": "number"
             },
             "body": {
+              "type": "number"
+            },
+            "fade": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "gravity2d.Orbit": {
+          "type": "object",
+          "properties": {
+            "around": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "center_x": {
+              "type": "number"
+            },
+            "center_y": {
+              "type": "number"
+            },
+            "radius": {
+              "type": "number"
+            },
+            "period": {
+              "type": "number"
+            },
+            "angle": {
+              "type": "number"
+            },
+            "flat": {
+              "type": "number"
+            },
+            "tilt": {
               "type": "number"
             }
           },
@@ -1641,6 +2116,26 @@
             },
             "last_y": {
               "type": "number"
+            },
+            "pressed_on": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "grid2d.Press": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "times": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -2015,6 +2510,29 @@
             },
             "despawn_on_zero": {
               "type": "boolean"
+            },
+            "armor": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "grace": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "safe": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "share": {
+              "type": "number"
+            },
+            "hurts": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -2033,6 +2551,18 @@
         "health.Dead": {
           "type": "object",
           "properties": {},
+          "additionalProperties": false
+        },
+        "health.Mend": {
+          "type": "object",
+          "properties": {
+            "per_second": {
+              "type": "number"
+            },
+            "carry": {
+              "type": "number"
+            }
+          },
           "additionalProperties": false
         },
         "host.Quit": {
@@ -2297,6 +2827,269 @@
               "maximum": 4294967295
             },
             "local": {
+              "type": "boolean"
+            },
+            "glide_speed": {
+              "type": "number"
+            },
+            "gliding": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "launch2d.Thrown": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "dir_x": {
+              "type": "number"
+            },
+            "dir_y": {
+              "type": "number"
+            },
+            "power": {
+              "type": "number"
+            },
+            "min_power": {
+              "type": "number"
+            },
+            "speed": {
+              "type": "number"
+            },
+            "radius": {
+              "type": "number"
+            },
+            "lands_on": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "bounces_on": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "lost_on": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "caught_by": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "bounce": {
+              "type": "number"
+            },
+            "share": {
+              "type": "number"
+            },
+            "left": {
+              "type": "number"
+            },
+            "top": {
+              "type": "number"
+            },
+            "right": {
+              "type": "number"
+            },
+            "bottom": {
+              "type": "number"
+            },
+            "flight_max": {
+              "type": "number"
+            },
+            "back_ticks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "thrown_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "landed_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "bounced_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "lost_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "caught_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "resting": {
+              "type": "boolean"
+            },
+            "away": {
+              "type": "boolean"
+            },
+            "caught": {
+              "type": "boolean"
+            },
+            "throws": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "landings": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "bounces": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "losses": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "flown": {
+              "type": "number"
+            },
+            "on": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rest_x": {
+              "type": "number"
+            },
+            "rest_y": {
+              "type": "number"
+            },
+            "wait": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "settled": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "launch2d.Forecast": {
+          "type": "object",
+          "properties": {
+            "shown": {
+              "type": "boolean"
+            },
+            "ticks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "every": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "atlas": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "frame": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "size": {
+              "type": "number"
+            },
+            "end_size": {
+              "type": "number"
+            },
+            "color": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "end_alpha": {
+              "type": "number"
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "additive": {
+              "type": "boolean"
+            },
+            "end_x": {
+              "type": "number"
+            },
+            "end_y": {
+              "type": "number"
+            },
+            "ahead": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "stops": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "launch2d.Trace": {
+          "type": "object",
+          "properties": {
+            "every": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "atlas": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "frame": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "size": {
+              "type": "number"
+            },
+            "color": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "additive": {
               "type": "boolean"
             }
           },
@@ -2574,6 +3367,199 @@
             },
             "hide": {
               "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "offer.Item": {
+          "type": "object",
+          "properties": {
+            "set": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "weight": {
+              "type": "number"
+            },
+            "left": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "title": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "text": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "frame": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "value": {
+              "type": "number"
+            },
+            "field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "and_field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "and_source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "and_min": {
+              "type": "number"
+            },
+            "and_max": {
+              "type": "number"
+            },
+            "times": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "offer.Offer": {
+          "type": "object",
+          "properties": {
+            "set": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "opened": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "empty": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "picked": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "skip": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "reroll": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "rerolls": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "open": {
+              "type": "boolean"
+            },
+            "shown": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "taken": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "pending": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "offer.Slot": {
+          "type": "object",
+          "properties": {
+            "set": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "item": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "offer.Show": {
+          "type": "object",
+          "properties": {
+            "set": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "what": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -2914,6 +3900,15 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "pull_radius": {
+              "type": "number"
+            },
+            "pull_speed": {
+              "type": "number"
+            },
+            "pull_all": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -2934,6 +3929,21 @@
             },
             "rate": {
               "type": "number"
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "pulled": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "needs_room": {
+              "type": "boolean"
+            },
+            "refused": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -3503,6 +4513,85 @@
           },
           "additionalProperties": false
         },
+        "reserve.Transfer": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "to": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "per_second": {
+              "type": "number"
+            },
+            "ratio": {
+              "type": "number"
+            },
+            "moved": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "reserve.Purchase": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "kind": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "price": {
+              "type": "number"
+            },
+            "growth": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "done_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "refused_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "cost": {
+              "type": "number"
+            },
+            "affordable": {
+              "type": "boolean"
+            },
+            "sold_out": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "reserve.Yield": {
           "type": "object",
           "properties": {
@@ -3513,6 +4602,46 @@
             },
             "amount": {
               "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "reserve.Ladder": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "add": {
+              "type": "number"
+            },
+            "grow": {
+              "type": "number"
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "wait": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "paid": {
+              "type": "number"
+            },
+            "rest": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -3614,6 +4743,47 @@
           },
           "additionalProperties": false
         },
+        "rules.Change": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "own": {
+              "type": "boolean"
+            },
+            "field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "by": {
+              "type": "number"
+            },
+            "falls": {
+              "type": "boolean"
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "times": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "last": {
+              "type": "number"
+            },
+            "seen": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "rules.OnAction": {
           "type": "object",
           "properties": {
@@ -3651,6 +4821,16 @@
             },
             "high": {
               "type": "number"
+            },
+            "from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "from_field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -4784,6 +5964,9 @@
             },
             "bend": {
               "type": "number"
+            },
+            "over_texts": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -5055,6 +6238,123 @@
           },
           "additionalProperties": false
         },
+        "stats.Level": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "kind": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "cost": {
+              "type": "number"
+            },
+            "cost_add": {
+              "type": "number"
+            },
+            "price": {
+              "type": "number"
+            },
+            "raised": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "refused": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "gate": {
+              "type": "boolean"
+            },
+            "full": {
+              "type": "boolean"
+            },
+            "ready": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "stats.Modifier": {
+          "type": "object",
+          "properties": {
+            "stat": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "add": {
+              "type": "number"
+            },
+            "share": {
+              "type": "number"
+            },
+            "flat": {
+              "type": "boolean"
+            },
+            "own": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "stats.Value": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "on_owner": {
+              "type": "boolean"
+            },
+            "base": {
+              "type": "number"
+            },
+            "per_level": {
+              "type": "number"
+            },
+            "stat": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "inverse": {
+              "type": "boolean"
+            },
+            "whole": {
+              "type": "boolean"
+            },
+            "low": {
+              "type": "number"
+            },
+            "high": {
+              "type": "number"
+            },
+            "result": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "tag.Tag": {
           "type": "object",
           "properties": {
@@ -5164,6 +6464,12 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "toughness": {
+              "type": "number"
+            },
+            "stacked": {
+              "type": "boolean"
             },
             "generated": {
               "type": "boolean"
@@ -5305,6 +6611,9 @@
             "unlit": {
               "type": "boolean"
             },
+            "harm": {
+              "type": "number"
+            },
             "cells": {
               "type": "integer",
               "minimum": 0,
@@ -5320,6 +6629,9 @@
               "type": "boolean"
             },
             "depth": {
+              "type": "number"
+            },
+            "harm": {
               "type": "number"
             }
           },
@@ -5377,6 +6689,33 @@
           },
           "additionalProperties": false
         },
+        "terrain2d.Embedded": {
+          "type": "object",
+          "properties": {
+            "layers": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "needs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "opened": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "checked": {
+              "type": "boolean"
+            },
+            "open": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "terrain2d.Digger": {
           "type": "object",
           "properties": {
@@ -5408,6 +6747,15 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "rate": {
+              "type": "number"
+            },
+            "worn": {
+              "type": "number"
+            },
+            "effort": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -5510,6 +6858,24 @@
               "maximum": 4294967295
             },
             "vein_blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "blend": {
+              "type": "number"
+            },
+            "low_red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "low_green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "low_blue": {
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
@@ -5720,6 +7086,11 @@
               "type": "boolean"
             },
             "times": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "turn_on": {
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
@@ -6557,6 +7928,17 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "batch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "scatter": {
+              "type": "number"
+            },
+            "arc": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -6628,6 +8010,30 @@
             },
             "finished": {
               "type": "boolean"
+            },
+            "around": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "ring_min": {
+              "type": "number"
+            },
+            "ring_max": {
+              "type": "number"
+            },
+            "most": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "recall": {
+              "type": "number"
+            },
+            "alive": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -6782,6 +8188,75 @@
                   },
                   "working": {
                     "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "aim2d.Pull": {
+                "type": "object",
+                "properties": {
+                  "pointer_x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "pointer_y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "press": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "cancel": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "released": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "dead": {
+                    "type": "number"
+                  },
+                  "full": {
+                    "type": "number"
+                  },
+                  "curve": {
+                    "type": "number"
+                  },
+                  "forward": {
+                    "type": "boolean"
+                  },
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "dir_x": {
+                    "type": "number"
+                  },
+                  "dir_y": {
+                    "type": "number"
+                  },
+                  "power": {
+                    "type": "number"
+                  },
+                  "pulls": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "held": {
+                    "type": "boolean"
+                  },
+                  "start_x": {
+                    "type": "number"
+                  },
+                  "start_y": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -6970,6 +8445,65 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "aim": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "turn": {
+                    "type": "number"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "spread": {
+                    "type": "number"
+                  },
+                  "burst": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "burst_ticks": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "place": {
+                    "type": "boolean"
+                  },
+                  "owned": {
+                    "type": "boolean"
+                  },
+                  "angle": {
+                    "type": "number"
+                  },
+                  "left": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "shots": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "autofire.Give": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "value": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -7064,6 +8598,23 @@
                   },
                   "vanished": {
                     "type": "boolean"
+                  },
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "kinds": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "white_core": {
+                    "type": "number"
+                  },
+                  "glint": {
+                    "type": "number"
+                  },
+                  "light": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -7081,6 +8632,47 @@
                     "type": "number"
                   },
                   "prefab": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "takes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "all": {
+                    "type": "boolean"
+                  },
+                  "only": {
+                    "type": "boolean"
+                  },
+                  "hot_at": {
+                    "type": "number"
+                  },
+                  "kinds": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "hot": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "beam2d.Filter": {
+                "type": "object",
+                "properties": {
+                  "lets": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "tint": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
@@ -7157,6 +8749,9 @@
                   },
                   "onto_owner": {
                     "type": "boolean"
+                  },
+                  "step": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -7598,6 +9193,27 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "local": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "collision2d.Carries": {
+                "type": "object",
+                "properties": {
+                  "most": {
+                    "type": "number"
+                  },
+                  "last_x": {
+                    "type": "number"
+                  },
+                  "last_y": {
+                    "type": "number"
+                  },
+                  "known": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -7621,6 +9237,28 @@
                     "maximum": 4294967295
                   },
                   "wait": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "round": {
+                    "type": "boolean"
+                  },
+                  "scaled": {
+                    "type": "boolean"
+                  },
+                  "knock": {
+                    "type": "number"
+                  },
+                  "speed_factor": {
+                    "type": "number"
+                  },
+                  "speed_ticks": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "hits": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
@@ -7663,6 +9301,125 @@
                   "last_hit": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "scaled": {
+                    "type": "boolean"
+                  },
+                  "knock": {
+                    "type": "number"
+                  },
+                  "hit_prefab": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "combat2d.Drop": {
+                "type": "object",
+                "properties": {
+                  "table": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "done": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "combat2d.DropItem": {
+                "type": "object",
+                "properties": {
+                  "table": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "prefab": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "chance": {
+                    "type": "number"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "scatter": {
+                    "type": "number"
+                  },
+                  "times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "crowd2d.Apart": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number"
+                  },
+                  "push": {
+                    "type": "number"
+                  },
+                  "weight": {
+                    "type": "number"
+                  },
+                  "group": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "crowd2d.Weave": {
+                "type": "object",
+                "properties": {
+                  "speed": {
+                    "type": "number"
+                  },
+                  "away": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "away_reach": {
+                    "type": "number"
+                  },
+                  "toward": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "toward_reach": {
+                    "type": "number"
+                  },
+                  "pull": {
+                    "type": "number"
+                  },
+                  "home": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "leash": {
+                    "type": "number"
+                  },
+                  "turn": {
+                    "type": "number"
+                  },
+                  "danger": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -8039,6 +9796,92 @@
                 },
                 "additionalProperties": false
               },
+              "follow2d.Chase": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "speed": {
+                    "type": "number"
+                  },
+                  "accel": {
+                    "type": "number"
+                  },
+                  "stop": {
+                    "type": "number"
+                  },
+                  "reach": {
+                    "type": "number"
+                  },
+                  "sway": {
+                    "type": "number"
+                  },
+                  "sway_period": {
+                    "type": "number"
+                  },
+                  "rush_every": {
+                    "type": "number"
+                  },
+                  "rush_pause": {
+                    "type": "number"
+                  },
+                  "rush_time": {
+                    "type": "number"
+                  },
+                  "rush_speed": {
+                    "type": "number"
+                  },
+                  "clock": {
+                    "type": "number"
+                  },
+                  "rushing": {
+                    "type": "boolean"
+                  },
+                  "dir_x": {
+                    "type": "number"
+                  },
+                  "dir_y": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "follow2d.Orbit": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "owner": {
+                    "type": "boolean"
+                  },
+                  "radius": {
+                    "type": "number"
+                  },
+                  "speed": {
+                    "type": "number"
+                  },
+                  "angle": {
+                    "type": "number"
+                  },
+                  "rank": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
               "gesture.Swipe": {
                 "type": "object",
                 "properties": {
@@ -8125,6 +9968,9 @@
                   },
                   "pulled": {
                     "type": "boolean"
+                  },
+                  "all": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -8139,6 +9985,41 @@
                     "type": "number"
                   },
                   "body": {
+                    "type": "number"
+                  },
+                  "fade": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "gravity2d.Orbit": {
+                "type": "object",
+                "properties": {
+                  "around": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "center_x": {
+                    "type": "number"
+                  },
+                  "center_y": {
+                    "type": "number"
+                  },
+                  "radius": {
+                    "type": "number"
+                  },
+                  "period": {
+                    "type": "number"
+                  },
+                  "angle": {
+                    "type": "number"
+                  },
+                  "flat": {
+                    "type": "number"
+                  },
+                  "tilt": {
                     "type": "number"
                   }
                 },
@@ -8326,6 +10207,26 @@
                   },
                   "last_y": {
                     "type": "number"
+                  },
+                  "pressed_on": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "grid2d.Press": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -8700,6 +10601,29 @@
                   },
                   "despawn_on_zero": {
                     "type": "boolean"
+                  },
+                  "armor": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "grace": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "safe": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "share": {
+                    "type": "number"
+                  },
+                  "hurts": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -8718,6 +10642,18 @@
               "health.Dead": {
                 "type": "object",
                 "properties": {},
+                "additionalProperties": false
+              },
+              "health.Mend": {
+                "type": "object",
+                "properties": {
+                  "per_second": {
+                    "type": "number"
+                  },
+                  "carry": {
+                    "type": "number"
+                  }
+                },
                 "additionalProperties": false
               },
               "host.Quit": {
@@ -8982,6 +10918,269 @@
                     "maximum": 4294967295
                   },
                   "local": {
+                    "type": "boolean"
+                  },
+                  "glide_speed": {
+                    "type": "number"
+                  },
+                  "gliding": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "launch2d.Thrown": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "dir_x": {
+                    "type": "number"
+                  },
+                  "dir_y": {
+                    "type": "number"
+                  },
+                  "power": {
+                    "type": "number"
+                  },
+                  "min_power": {
+                    "type": "number"
+                  },
+                  "speed": {
+                    "type": "number"
+                  },
+                  "radius": {
+                    "type": "number"
+                  },
+                  "lands_on": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "bounces_on": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "lost_on": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "caught_by": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "bounce": {
+                    "type": "number"
+                  },
+                  "share": {
+                    "type": "number"
+                  },
+                  "left": {
+                    "type": "number"
+                  },
+                  "top": {
+                    "type": "number"
+                  },
+                  "right": {
+                    "type": "number"
+                  },
+                  "bottom": {
+                    "type": "number"
+                  },
+                  "flight_max": {
+                    "type": "number"
+                  },
+                  "back_ticks": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "thrown_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "landed_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "bounced_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "lost_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "caught_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "resting": {
+                    "type": "boolean"
+                  },
+                  "away": {
+                    "type": "boolean"
+                  },
+                  "caught": {
+                    "type": "boolean"
+                  },
+                  "throws": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "landings": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "bounces": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "losses": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "flown": {
+                    "type": "number"
+                  },
+                  "on": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "rest_x": {
+                    "type": "number"
+                  },
+                  "rest_y": {
+                    "type": "number"
+                  },
+                  "wait": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "settled": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "launch2d.Forecast": {
+                "type": "object",
+                "properties": {
+                  "shown": {
+                    "type": "boolean"
+                  },
+                  "ticks": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "every": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "atlas": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "frame": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "size": {
+                    "type": "number"
+                  },
+                  "end_size": {
+                    "type": "number"
+                  },
+                  "color": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "end_alpha": {
+                    "type": "number"
+                  },
+                  "layer": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "additive": {
+                    "type": "boolean"
+                  },
+                  "end_x": {
+                    "type": "number"
+                  },
+                  "end_y": {
+                    "type": "number"
+                  },
+                  "ahead": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "stops": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "launch2d.Trace": {
+                "type": "object",
+                "properties": {
+                  "every": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "atlas": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "frame": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "size": {
+                    "type": "number"
+                  },
+                  "color": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "layer": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "additive": {
                     "type": "boolean"
                   }
                 },
@@ -9259,6 +11458,199 @@
                   },
                   "hide": {
                     "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "offer.Item": {
+                "type": "object",
+                "properties": {
+                  "set": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "weight": {
+                    "type": "number"
+                  },
+                  "left": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "title": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "text": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "frame": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "and_field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "and_source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "and_min": {
+                    "type": "number"
+                  },
+                  "and_max": {
+                    "type": "number"
+                  },
+                  "times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "offer.Offer": {
+                "type": "object",
+                "properties": {
+                  "set": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "opened": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "empty": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "picked": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "skip": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "reroll": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "rerolls": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "open": {
+                    "type": "boolean"
+                  },
+                  "shown": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "taken": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "pending": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "offer.Slot": {
+                "type": "object",
+                "properties": {
+                  "set": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "item": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "offer.Show": {
+                "type": "object",
+                "properties": {
+                  "set": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "what": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -9599,6 +11991,15 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "pull_radius": {
+                    "type": "number"
+                  },
+                  "pull_speed": {
+                    "type": "number"
+                  },
+                  "pull_all": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -9619,6 +12020,21 @@
                   },
                   "rate": {
                     "type": "number"
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "pulled": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "needs_room": {
+                    "type": "boolean"
+                  },
+                  "refused": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -10188,6 +12604,85 @@
                 },
                 "additionalProperties": false
               },
+              "reserve.Transfer": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "to": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "per_second": {
+                    "type": "number"
+                  },
+                  "ratio": {
+                    "type": "number"
+                  },
+                  "moved": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "reserve.Purchase": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "kind": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "price": {
+                    "type": "number"
+                  },
+                  "growth": {
+                    "type": "number"
+                  },
+                  "step": {
+                    "type": "number"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "done_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "refused_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "cost": {
+                    "type": "number"
+                  },
+                  "affordable": {
+                    "type": "boolean"
+                  },
+                  "sold_out": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
               "reserve.Yield": {
                 "type": "object",
                 "properties": {
@@ -10198,6 +12693,46 @@
                   },
                   "amount": {
                     "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "reserve.Ladder": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "step": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "add": {
+                    "type": "number"
+                  },
+                  "grow": {
+                    "type": "number"
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "wait": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "paid": {
+                    "type": "number"
+                  },
+                  "rest": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -10299,6 +12834,47 @@
                 },
                 "additionalProperties": false
               },
+              "rules.Change": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "own": {
+                    "type": "boolean"
+                  },
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "by": {
+                    "type": "number"
+                  },
+                  "falls": {
+                    "type": "boolean"
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "last": {
+                    "type": "number"
+                  },
+                  "seen": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
               "rules.OnAction": {
                 "type": "object",
                 "properties": {
@@ -10336,6 +12912,16 @@
                   },
                   "high": {
                     "type": "number"
+                  },
+                  "from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "from_field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -11469,6 +14055,9 @@
                   },
                   "bend": {
                     "type": "number"
+                  },
+                  "over_texts": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -11740,6 +14329,123 @@
                 },
                 "additionalProperties": false
               },
+              "stats.Level": {
+                "type": "object",
+                "properties": {
+                  "level": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "kind": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "cost": {
+                    "type": "number"
+                  },
+                  "cost_add": {
+                    "type": "number"
+                  },
+                  "price": {
+                    "type": "number"
+                  },
+                  "raised": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "refused": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "gate": {
+                    "type": "boolean"
+                  },
+                  "full": {
+                    "type": "boolean"
+                  },
+                  "ready": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "stats.Modifier": {
+                "type": "object",
+                "properties": {
+                  "stat": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "add": {
+                    "type": "number"
+                  },
+                  "share": {
+                    "type": "number"
+                  },
+                  "flat": {
+                    "type": "boolean"
+                  },
+                  "own": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "stats.Value": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "on_owner": {
+                    "type": "boolean"
+                  },
+                  "base": {
+                    "type": "number"
+                  },
+                  "per_level": {
+                    "type": "number"
+                  },
+                  "stat": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "inverse": {
+                    "type": "boolean"
+                  },
+                  "whole": {
+                    "type": "boolean"
+                  },
+                  "low": {
+                    "type": "number"
+                  },
+                  "high": {
+                    "type": "number"
+                  },
+                  "result": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "tag.Tag": {
                 "type": "object",
                 "properties": {
@@ -11849,6 +14555,12 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "toughness": {
+                    "type": "number"
+                  },
+                  "stacked": {
+                    "type": "boolean"
                   },
                   "generated": {
                     "type": "boolean"
@@ -11990,6 +14702,9 @@
                   "unlit": {
                     "type": "boolean"
                   },
+                  "harm": {
+                    "type": "number"
+                  },
                   "cells": {
                     "type": "integer",
                     "minimum": 0,
@@ -12005,6 +14720,9 @@
                     "type": "boolean"
                   },
                   "depth": {
+                    "type": "number"
+                  },
+                  "harm": {
                     "type": "number"
                   }
                 },
@@ -12062,6 +14780,33 @@
                 },
                 "additionalProperties": false
               },
+              "terrain2d.Embedded": {
+                "type": "object",
+                "properties": {
+                  "layers": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "needs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "opened": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "checked": {
+                    "type": "boolean"
+                  },
+                  "open": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
               "terrain2d.Digger": {
                 "type": "object",
                 "properties": {
@@ -12093,6 +14838,15 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "rate": {
+                    "type": "number"
+                  },
+                  "worn": {
+                    "type": "number"
+                  },
+                  "effort": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -12195,6 +14949,24 @@
                     "maximum": 4294967295
                   },
                   "vein_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blend": {
+                    "type": "number"
+                  },
+                  "low_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "low_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "low_blue": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
@@ -12405,6 +15177,11 @@
                     "type": "boolean"
                   },
                   "times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "turn_on": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
@@ -13242,6 +16019,17 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "batch": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "scatter": {
+                    "type": "number"
+                  },
+                  "arc": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -13313,6 +16101,30 @@
                   },
                   "finished": {
                     "type": "boolean"
+                  },
+                  "around": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "ring_min": {
+                    "type": "number"
+                  },
+                  "ring_max": {
+                    "type": "number"
+                  },
+                  "most": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "recall": {
+                    "type": "number"
+                  },
+                  "alive": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false

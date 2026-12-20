@@ -1,4 +1,6 @@
 #include "ge/app/app.hpp"
+#include "ge/app/input.hpp"
+#include "ge/app/scene.hpp"
 #include "ge/mod/pickup/pickup.gen.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -174,4 +176,65 @@ TEST_CASE("pickup: one with a rate is taken little by little while touched, then
     CHECK(stock(app) == 6);
     CHECK(count(app, ship) == 1U);
     CHECK(!app.world().is_alive(cloud));
+}
+
+TEST_CASE("pickup: a Collector with a pull draws what comes near until it has it") {
+    ge::app::App app = game();
+    const Entity hero = spawn_collector(app, 0.0F, 0.0F, 10.0F);
+    app.world().get<pickup::Collector>(hero)->pull_radius = 100.0F;
+    app.world().get<pickup::Collector>(hero)->pull_speed = 300.0F; // 5 units a tick
+    const Entity caught = spawn_pickup(app, 90.0F, 0.0F, 3);
+    const Entity far = spawn_pickup(app, 150.0F, 0.0F, 3);
+    app.run_frames(2);
+    CHECK(std::abs(app.world().get<transform2d::Position>(caught)->x - 80.0F) < 0.01F);
+    app.world().get<transform2d::Position>(hero)->x = -200.0F; // too far, but it is caught
+    app.run_frames(60);
+    CHECK(!app.world().is_alive(caught));
+    CHECK(stock(app) == 3);
+    CHECK(app.world().get<transform2d::Position>(far)->x == 150.0F);
+}
+
+TEST_CASE("pickup: pull_all draws everything there is, once") {
+    ge::app::App app = game();
+    const Entity hero = spawn_collector(app, 0.0F, 0.0F, 10.0F);
+    app.world().get<pickup::Collector>(hero)->pull_all = true;
+    const Entity far = spawn_pickup(app, 0.0F, 900.0F, 1);
+    app.run_frames(2);
+    CHECK(app.world().get<transform2d::Position>(far)->y < 900.0F);
+    CHECK(!app.world().get<pickup::Collector>(hero)->pull_all);
+    const Entity later = spawn_pickup(app, 0.0F, 900.0F, 1);
+    app.run_frames(5);
+    CHECK(app.world().get<transform2d::Position>(later)->y == 900.0F);
+}
+
+TEST_CASE("pickup: a taken Pickup raises its action") {
+    ge::app::App app = game();
+    app.world().insert_resource(ge::app::ActionNames{{"healed"}});
+    static_cast<void>(spawn_collector(app, 0.0F, 0.0F, 10.0F));
+    const Entity remedy = spawn_pickup(app, 5.0F, 0.0F, 0);
+    app.world().get<pickup::Pickup>(remedy)->action = 0;
+    app.run_frames(2);
+    CHECK(app.world().resource<ge::app::Actions>()->pressed("healed"));
+}
+
+TEST_CASE("pickup: one that needs room stays while its reserve is too full, and gives its Yield") {
+    ge::app::App app = game();
+    const Entity hold = spawn_stock(app, 1);
+    app.world().get<reserve::Reserve>(hold)->max = 5.0F;
+    app.world().get<reserve::Reserve>(hold)->amount = 3.0F;
+    const Entity collector = spawn_collector(app, 0.0F, 0.0F, 10.0F);
+    const Entity ore = spawn_pickup(app, 5.0F, 0.0F, 3, 1);
+    app.world().get<pickup::Pickup>(ore)->needs_room = true;
+    CHECK(app.world().insert(ore, reserve::Yield{0U, 40.0F}));
+    app.run_frames(2);
+    CHECK(app.world().is_alive(ore));
+    CHECK(app.world().get<pickup::Pickup>(ore)->refused);
+    CHECK(stock(app, 1) == 3);
+    CHECK(stock(app) == 0);
+    app.world().get<reserve::Reserve>(hold)->amount = 2.0F;
+    app.run_frames(1);
+    CHECK(!app.world().is_alive(ore));
+    CHECK(stock(app, 1) == 5);
+    CHECK(stock(app) == 40);
+    CHECK(count(app, collector) == 1U);
 }

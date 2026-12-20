@@ -7,6 +7,7 @@
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <string_view>
@@ -66,7 +67,93 @@ float pointer(const app::Actions& actions, const app::ActionNames* names, std::u
     return actions.value(fallback);
 }
 
+/// The name of an action of the game, empty when the field holds none.
+std::string_view name_of(const app::ActionNames* names, std::uint32_t action) {
+    return names != nullptr && action < names->names.size() ? std::string_view{names->names[action]}
+                                                            : std::string_view{};
+}
+
+/// Where the pointer is compared with where it was pressed: the direction of the throw in the
+/// world, and its power.
+void measure(Pull& pull, const View& view, float px, float py) {
+    const float length = std::hypot(px - pull.start_x, py - pull.start_y);
+    pull.on = length > pull.dead;
+    if (!pull.on) {
+        pull.power = 0.0F;
+        return;
+    }
+    float from_x = pull.start_x;
+    float from_y = pull.start_y;
+    view.to_world(from_x, from_y);
+    view.to_world(px, py);
+    const float dx = pull.forward ? px - from_x : from_x - px;
+    const float dy = pull.forward ? py - from_y : from_y - py;
+    const float far = std::hypot(dx, dy);
+    pull.dir_x = far > 0.0F ? dx / far : 1.0F;
+    pull.dir_y = far > 0.0F ? dy / far : 0.0F;
+    const float span = pull.full - pull.dead;
+    const float share = span > 0.0F ? std::min((length - pull.dead) / span, 1.0F) : 1.0F;
+    pull.power = pull.curve == 1.0F ? share : std::pow(share, std::max(pull.curve, 0.0F));
+}
+
+/// One tick of a Pull; whether it was let go past its dead zone.
+bool follow_pull(Pull& pull, const app::Actions& actions, const app::ActionNames* names,
+                 const View& view) {
+    const std::string_view press = name_of(names, pull.press);
+    const std::string_view cancel = name_of(names, pull.cancel);
+    if (press.empty()) {
+        return false;
+    }
+    const float px = pointer(actions, names, pull.pointer_x, "pointer_x");
+    const float py = pointer(actions, names, pull.pointer_y, "pointer_y");
+    if (actions.pressed(press)) {
+        pull.held = true;
+        pull.start_x = px;
+        pull.start_y = py;
+    }
+    if (!pull.held) {
+        return false;
+    }
+    if (!cancel.empty() && actions.pressed(cancel)) {
+        pull.held = false;
+        pull.on = false;
+        return false;
+    }
+    if (actions.down(press)) {
+        measure(pull, view, px, py);
+        return false;
+    }
+    // Let go: at the last place it was held (a finger lifted has no place any more).
+    const bool thrown = pull.on;
+    pull.held = false;
+    pull.on = false;
+    return thrown;
+}
+
 } // namespace
+
+void pull(ecs::World& world) {
+    auto* actions = world.resource<app::Actions>();
+    if (actions == nullptr) {
+        return;
+    }
+    const auto* names = world.resource<app::ActionNames>();
+    const View view(world);
+    world.each<Pull>([&](ecs::Entity entity, Pull& pulled) {
+        if (world.has<transform2d::Disabled>(entity)) {
+            pulled.held = false;
+            pulled.on = false;
+            return;
+        }
+        if (follow_pull(pulled, *actions, names, view)) {
+            pulled.pulls += 1U;
+            if (const std::string_view released = name_of(names, pulled.released);
+                !released.empty()) {
+                actions->raise(released);
+            }
+        }
+    });
+}
 
 void aim(ecs::World& world) {
     const auto* actions = world.resource<app::Actions>();

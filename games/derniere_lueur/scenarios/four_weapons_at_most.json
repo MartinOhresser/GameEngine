@@ -1,0 +1,643 @@
+// Four weapons carried: a card never offers a fifth one.
+{
+  "schema_version": 1,
+  "name": "four_weapons_at_most",
+  "scene": "glade",
+  "ticks": 1290,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "up_halo",
+      "value": 1
+    },
+    {
+      "tick": 21,
+      "action": "up_halo",
+      "value": 0
+    },
+    {
+      "tick": 24,
+      "action": "up_beam",
+      "value": 1
+    },
+    {
+      "tick": 25,
+      "action": "up_beam",
+      "value": 0
+    },
+    {
+      "tick": 28,
+      "action": "up_bolt",
+      "value": 1
+    },
+    {
+      "tick": 29,
+      "action": "up_bolt",
+      "value": 0
+    },
+    {
+      "tick": 60,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 61,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 80,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 81,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 100,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 101,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 120,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 121,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 140,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 141,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 160,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 161,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 180,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 181,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 200,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 201,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 220,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 221,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 240,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 241,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 260,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 261,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 280,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 281,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 300,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 301,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 320,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 321,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 340,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 341,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 360,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 361,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 380,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 381,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 400,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 401,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 420,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 421,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 440,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 441,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 460,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 461,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 480,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 481,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 500,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 501,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 520,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 521,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 540,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 541,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 560,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 561,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 580,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 581,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 600,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 601,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 620,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 621,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 640,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 641,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 660,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 661,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 680,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 681,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 700,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 701,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 720,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 721,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 740,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 741,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 760,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 761,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 780,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 781,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 800,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 801,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 820,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 821,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 840,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 841,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 860,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 861,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 880,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 881,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 900,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 901,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 920,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 921,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 940,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 941,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 960,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 961,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 980,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 981,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1000,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1001,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1020,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1021,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1040,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1041,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1060,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1061,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1080,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1081,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1100,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1101,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1120,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1121,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1140,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1141,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1160,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1161,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1180,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1181,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1200,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1201,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1220,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 1221,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 1240,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1241,
+      "action": "card_1",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "weapons_carried.rules.Number.value == 4",
+    "offer.offer.Offer.taken == 30"
+  ]
+}

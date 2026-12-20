@@ -1,0 +1,93 @@
+# Le kit commun aux jeux (`tools/gamekit`)
+
+Écran titre, options, pause, fin de niveau, choix du niveau, sauvegarde, textes français et anglais, police accentuée et sons : tout jeu en a besoin, et ils se ressemblent. `tools/gamekit` est un paquet Python qui les fabrique, depuis le `tools/make_assets.py` du jeu. Il n'écrit que du JSON, des PNG et des WAV : le jeu reste sans C++, et rien du kit n'est nécessaire pour y jouer.
+
+Il ne demande que Python 3 (ni numpy, ni Pillow). `games/kit_demo` est un jeu complet, le plus petit possible, qui l'utilise en entier : [`games/kit_demo/tools/make_assets.py`](../games/kit_demo/tools/make_assets.py) est le modèle à copier.
+
+```python
+import os, sys
+GAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, os.path.join(GAME, "..", "..", "tools"))
+from gamekit import Kit, Play, Theme, fonts, sounds
+
+theme = Theme(style="pill", accent=(120, 220, 255), title_colour=(220, 245, 255))
+kit = Kit(GAME, theme, levels=3)
+
+fonts.save_font(os.path.join(GAME, "art"), "font", "DejaVuSans", 48)
+bank = sounds.Bank(os.path.join(GAME, "sounds"), seed=7, key="E", scale="minor", timbre="soft")
+bank.effects()
+bank.ambience("calm", seconds=24)
+
+niveaux = ["level_1", "level_2", "level_3"]
+scenes = {"title": kit.title("level_1", resume=niveaux, name="game.name") + kit.music("calm"),
+          "levels": kit.level_select(niveaux)}
+for n, nom in enumerate(niveaux, 1):
+    scenes[nom] = mon_niveau(n) + kit.pause(restart=nom, levels="levels") + kit.level_end(
+        n, restart=nom, following=niveaux[n] if n < 3 else None, levels="levels",
+        stars=("hero", "pickup.Collector.count"))
+
+kit.save_game({"schema_version": 1, "name": "mon_jeu", "simulation": {"tick_rate": 60, "seed": 1}},
+              scenes, {"fr": {"game.name": "Mon jeu"}, "en": {"game.name": "My game"}},
+              bindings={"move_x": {"key:right": 1, "key:left": -1}},
+              scenarios=[Play("starts", "title").press("accept", 30).expect("scene is level_1").lasts(90)])
+```
+
+`save_game` écrit tout : `game.json`, scènes, préfabs, textes, `input.json`, scénarios, images des menus. Il **complète** le manifeste d'après ce que les entités utilisent (modules et leurs dépendances, listes d'actions, de tags et de menus, atlas, réglages). Ce que le jeu y a déjà mis reste. Un jeu qui écrit ses fichiers lui-même appelle `kit.merge(manifeste, entités)`, `kit.bindings(...)`, `kit.texts(...)` et `kit.save_art()`.
+
+## Les écrans
+
+Chaque méthode rend une liste d'entités à ajouter à une scène. Le clavier, la souris, le doigt et la manette fonctionnent partout.
+
+| Méthode | Ce qu'elle fait |
+| --- | --- |
+| `title(start, resume, name, more)` | Continuer (grisé sans sauvegarde), Nouvelle partie (demande avant d'effacer), Options, Quitter. `resume` : une scène, ou la liste des niveaux (il reprend après le dernier gagné). Sans `resume` : un seul bouton « Jouer ». |
+| `pause(restart, levels, title)` | Pause sur Échap, P, Start ou le bouton du coin ; les options s'ouvrent par-dessus. |
+| `level_end(level, restart, following, levels, stars)` | Le jeu déclenche l'action `win` ou `lose` ; l'écran vient `delay` ticks plus tard, et la progression est gardée. `stars` : le tag et le champ qui comptent les étoiles (0 à 3). |
+| `level_select(scenes, columns, first)` | Une case par niveau, cadenas et étoiles. `first` : le numéro du premier, pour un jeu qui a une page par monde (voir `games/prisme`). |
+| `options(pauses)` | Déjà dans `title` et `pause` : affichage, taille, vsync, volumes, langue, et les touches si `Kit(controls=...)`. |
+| `music`, `fade_in`, `go`, `button`, `column`, `label`, `picture` | Les pièces, pour les écrans propres au jeu. |
+
+À savoir :
+
+- Le jeu dessine ce qu'il y a derrière les menus. Au-dessus du titre, une entité du jeu prend `kit.on_title()` si une page doit la cacher.
+- Les actions `win`, `lose`, `pause`, `resume`, `back`, `restart`, `new_game`... appartiennent au kit. Le jeu les déclenche (`rules.Watch`, `rules.Press`) ou les écoute (`sound.Sound`, `rules.OnAction`).
+- Le tag `ended` a un `toggle.Toggle` allumé dès `win` ou `lose` : une règle qui doit s'arrêter à ce moment prend `active("ended", inverse=True)`.
+- `kit.places["title_open_options"]` donne le milieu d'un bouton, pour cliquer dessus dans un scénario.
+
+## L'apparence
+
+`Theme` (voir [`theme.py`](../tools/gamekit/theme.py)) regroupe couleurs, polices, tailles et places. Pour que deux jeux ne se ressemblent pas, changer d'abord :
+
+- `style` : `round`, `pill`, `sharp`, `cut` (coins coupés), `line` (un filet sous les mots), `mark` (une barre à côté du choix) ; `row_style` et `level_style` pour les options et les niveaux ;
+- `badge` : `star`, `disc`, `diamond`, `hexagon`, `spark` ;
+- `title_at`, `menu_at`, `align`, `button`, `panel`, `font` et `title_font`.
+
+## Les textes et la police
+
+Les mots des menus existent en français et en anglais ([`texts.py`](../tools/gamekit/texts.py)). Le jeu donne les siens ; une même clé remplace celle du kit. `fonts.save_font(dossier, nom, police, taille)` dessine une police TrueType (libre : DejaVu, Ubuntu, OFL) en atlas, accents français compris, avec la largeur de chaque lettre (`advances`, voir [MANIFEST.md](MANIFEST.md)).
+
+## La sauvegarde
+
+Tout passe par `records.Record`. `level_end` garde `progress` (le plus haut niveau gagné) et `stars_1`, `stars_2`... Pour un autre nombre :
+
+```python
+kit = Kit(GAME, theme, levels=3, kept=["coins", "speed"])   # « Nouvelle partie » les oublie aussi
+
+pieces = kit.kept("coins", stock=True)        # stock : monte et descend ; sinon, garde le plus haut
+pieces[0]["components"]["rules.OnAction"] = {  # gagner ajoute les pièces ramassées
+    "action": "win", "own": True, "field": "rules.Number.value", "add": True,
+    "from": "hero", "from_field": "pickup.Collector.count"}
+```
+
+L'entité répond au tag `kept_coins`, et son nombre est `rules.Number.value` : un `bind.Bind` le montre ou s'en sert (vitesse, dégâts), un `rules.OnAction` le change. La même ligne dans deux scènes donne le même nombre. La boutique de `kit_demo` (fonction `shop`) achète ainsi une amélioration. Une partie en cours (position, monstres) se garde avec `phase.Keep`, pas avec le kit : voir [MODULES.md](MODULES.md).
+
+## Les sons
+
+```python
+bank = sounds.Bank(dossier, seed=7, key="E", scale="minor", timbre="soft")
+bank.interface()      # ui_move, ui_click, ui_accept, ui_back, ui_deny (demandés par les menus)
+bank.effects()        # les mêmes, et pickup, hit, explosion, success, failure, whoosh
+bank.ambience("cave", seconds=24, chords=((0, 2, 4), (3, 5, 7)), air=0.4, bells=0.3)
+```
+
+Tout est calculé : mêmes paramètres et même graine, mêmes fichiers à l'octet près. Une nappe boucle sans clic. Elle demande environ une seconde de calcul par seconde de son : garder une option `--no-sounds` dans le script.

@@ -83,8 +83,10 @@ std::uint64_t colours_of(const Look& look) {
         };
         return (byte(r) << 16U) | (byte(g) << 8U) | byte(b);
     };
-    return (pack(look.red, look.green, look.blue) << 24U) |
-           pack(look.top_red, look.top_green, look.top_blue);
+    const std::uint64_t low = pack(look.low_red, look.low_green, look.low_blue);
+    return ((pack(look.red, look.green, look.blue) << 24U) |
+            pack(look.top_red, look.top_green, look.top_blue)) ^
+           (look.blend > 0.0F ? low * 0x9E3779B97F4A7C15ULL : 0U);
 }
 
 /// A Look whose colours changed (a ground that freezes, burns, or takes its colours back): every
@@ -220,13 +222,14 @@ std::vector<std::uint8_t> cells_seen(const Grid& grid, std::int64_t c0, std::int
     return seen;
 }
 
-/// Whether u (in cells) is past the left or right edge of a ground that goes on: the grid beside
-/// draws it (drawn here, its rounded end would show over that one's).
-bool beyond(const Grid& grid, float u, float pixels) {
+/// Whether (u, w) (in cells) is past the edges of a ground that goes on: the grid beside (above,
+/// below) draws it (drawn here, its rounded end would show over that one's).
+bool beyond(const Grid& grid, float u, float w, float pixels) {
     // (One pixel more each side: the edge of its picture is not left see-through.)
     const float margin = 1.5F / pixels;
-    return grid.edges_continue &&
-           (u < -margin || u >= static_cast<float>(grid.owned_columns()) + margin);
+    return (grid.edges_continue &&
+            (u < -margin || u >= static_cast<float>(grid.owned_columns()) + margin)) ||
+           (grid.rows_continue && (w < -margin || w >= static_cast<float>(grid.rows) + margin));
 }
 
 /// A fixed number in [0, 1] for a point of a lattice (and a seed telling uses apart).
@@ -389,20 +392,33 @@ std::uint32_t veined(const Look& look, std::uint32_t colour, float share) {
     return (red << 24U) | (green << 16U) | (blue << 8U) | (colour & 0xFFU);
 }
 
-/// The colour of one pixel of the ground, from how deep under an open sky it is.
-std::uint32_t ground_colour(const Look& look, float alpha, float depth, float grain,
-                            float made_of = 0.0F) {
+/// How far the ground at row w (in cells) is on its way to its lower colour (Look.blend): 0 above
+/// the last blend units of its grid, 1 at its bottom edge.
+float lowness(const Grid& grid, const Look& look, float w) {
+    if (look.blend <= 0.0F) {
+        return 0.0F;
+    }
+    const float above = (static_cast<float>(grid.rows) - w) * grid.cell;
+    const float t = std::clamp(1.0F - (above / look.blend), 0.0F, 1.0F);
+    return t * t * (3.0F - (2.0F * t));
+}
+
+/// The colour of one pixel of the ground, from how deep under an open sky it is, and how far on
+/// its way to its lower colour (low).
+std::uint32_t ground_colour(const Look& look, float alpha, float depth, float grain, float made_of,
+                            float low) {
     const float top = depth < 1.0F ? std::pow(1.0F - depth, 1.6F) : 0.0F;
-    const auto mixed = [&](std::uint32_t body, std::uint32_t lit) {
-        const float value =
-            static_cast<float>(channel(body)) +
-            (static_cast<float>(channel(lit)) - static_cast<float>(channel(body))) * top +
-            grain * 40.0F * look.grain + made_of * (1.0F - top);
+    const auto mixed = [&](std::uint32_t own, std::uint32_t lower, std::uint32_t lit) {
+        const float body =
+            static_cast<float>(channel(own)) +
+            (static_cast<float>(channel(lower)) - static_cast<float>(channel(own))) * low;
+        const float value = body + (static_cast<float>(channel(lit)) - body) * top +
+                            grain * 40.0F * look.grain + made_of * (1.0F - top);
         return static_cast<std::uint32_t>(std::clamp(value, 0.0F, 255.0F));
     };
-    const std::uint32_t red = mixed(look.red, look.top_red);
-    const std::uint32_t green = mixed(look.green, look.top_green);
-    const std::uint32_t blue = mixed(look.blue, look.top_blue);
+    const std::uint32_t red = mixed(look.red, look.low_red, look.top_red);
+    const std::uint32_t green = mixed(look.green, look.low_green, look.top_green);
+    const std::uint32_t blue = mixed(look.blue, look.low_blue, look.top_blue);
     const auto a = static_cast<std::uint32_t>(std::lround(std::clamp(alpha, 0.0F, 1.0F) * 255.0F));
     return (red << 24U) | (green << 16U) | (blue << 8U) | a;
 }
@@ -510,7 +526,7 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
         const float w = w_of(py);
         for (int px = box.left; px < box.left + box.width; px += 1) {
             const float u = u_of(px);
-            if (beyond(grid, u, pixels)) {
+            if (beyond(grid, u, w, pixels)) {
                 continue;
             }
             const float value = field(solid, u, w);
@@ -537,9 +553,10 @@ std::vector<std::uint32_t> paint(const Grid& grid, const Look& look, std::int64_
             const bool inside = value >= 0.5F;
             const float made_of =
                 material_where(patterned && inside, grid, look, u, w, pixels, patterns);
-            const std::uint32_t colour =
-                with_veins(grid, look, inside, u, w, pixels,
-                           ground_colour(look, alpha, depth, grain, made_of), vein_patterns);
+            const std::uint32_t colour = with_veins(
+                grid, look, inside, u, w, pixels,
+                ground_colour(look, alpha, depth, grain, made_of, lowness(grid, look, w)),
+                vein_patterns);
             out[static_cast<std::size_t>(py - box.top) * static_cast<std::size_t>(box.width) +
                 static_cast<std::size_t>(px - box.left)] = colour;
         }
@@ -822,7 +839,7 @@ std::vector<std::uint32_t> paint_liquid(const Cells& cells, const Grid& grid, co
         const float w = static_cast<float>(r0) + (static_cast<float>(py) - 0.5F) / pixels;
         for (int px = 0; px < side; px += 1) {
             const float u = static_cast<float>(c0) + (static_cast<float>(px) - 0.5F) / pixels;
-            if (beyond(grid, u, pixels)) {
+            if (beyond(grid, u, w, pixels)) {
                 continue;
             }
             const float here = liquid_field(view, u, w);

@@ -62,7 +62,7 @@ struct Blocked {
     [[nodiscard]] friend bool operator==(const Blocked&, const Blocked&) = default;
 };
 
-/// A cursor over the cells of the board grid, moved by the pointer or the finger and by keys or a pad. pointer_x and pointer_y are the actions that carry the pointer's position in pixels of the window (as for a menu), converted through the camera unless the board is on the screen. left, right, up and down move the cursor to the next cell (wrap makes it go round at the edges, otherwise it stops there); after a key, the cursor stays where the keys put it until the pointer moves or clicks. over says whether it is on a cell, col and row which one. When the click action is pressed with the pointer over a cell, or accept with the cursor on a cell, clicked is true for that tick and the action named by action is raised (none: nothing is raised). An action left out is none: it does nothing. A Disabled cursor does nothing. The click of a touch screen is the same action as the mouse's. keyed, last_x and last_y are kept by the module.
+/// A cursor over the cells of the board grid, moved by the pointer or the finger and by keys or a pad. pointer_x and pointer_y are the actions that carry the pointer's position in pixels of the window (as for a menu), converted through the camera unless the board is on the screen. left, right, up and down move the cursor to the next cell (wrap makes it go round at the edges, otherwise it stops there); after a key, the cursor stays where the keys put it until the pointer moves or clicks. over says whether it is on a cell, col and row which one. When the click action is pressed with the pointer over a cell, or accept with the cursor on a cell, clicked is true for that tick and the action named by action is raised (none: nothing is raised). An action left out is none: it does nothing. With the click, the oldest Press on the cell (Disabled ones aside) is pressed too, and pressed_on keeps a link to its entity (0 before the first one), so that a rule can change what was just clicked (rules.OnAction.link). A Disabled cursor does nothing. The click of a touch screen is the same action as the mouse's. keyed, last_x and last_y are kept by the module.
 struct GridCursor {
     std::uint32_t grid = 0U;
     std::uint32_t pointer_x = 4294967295U;
@@ -82,6 +82,7 @@ struct GridCursor {
     bool keyed = false;
     float last_x = 0.0F;
     float last_y = 0.0F;
+    std::uint64_t pressed_on = 0ULL;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(grid);
@@ -102,9 +103,23 @@ struct GridCursor {
         hasher.add(keyed);
         hasher.add(last_x);
         hasher.add(last_y);
+        hasher.add(pressed_on);
     }
 
     [[nodiscard]] friend bool operator==(const GridCursor&, const GridCursor&) = default;
+};
+
+/// The entity answers when the cell it sits on (its GridPos) is clicked by a GridCursor of the same board: the action is raised (none: nothing is), times counts the presses, and the cursor's pressed_on points to it. A lever, a piece that turns, a chest, a tile to flip; what is not meant to be clicked has none, and a Disabled one does not answer.
+struct Press {
+    std::uint32_t action = 4294967295U;
+    std::uint32_t times = 0U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(action);
+        hasher.add(times);
+    }
+
+    [[nodiscard]] friend bool operator==(const Press&, const Press&) = default;
 };
 
 /// When the action named by trigger is pressed, creates count entities from prefab on cells of the board grid that nothing sits on (no GridPos of that board there, Disabled ones aside), chosen at random: with alt_percent percent of the chances a different prefab, alt_prefab, is made instead (a 2 or a 4, a common or a rare monster, a coin or a bomb). It creates fewer when the board has not enough empty cells. The prefab should carry a GridPos with the same grid and from_position on, so that it takes its cell. A Disabled spawner does nothing.
@@ -161,7 +176,7 @@ struct Zone {
 /// Runs in FixedUpdate, even while paused.
 void place(::ge::ecs::World& world);
 
-/// Updates every GridCursor from the pointer (through the camera for a board in the world), the keys and the board, and raises the action of a click or an accept on a cell.
+/// Updates every GridCursor from the pointer (through the camera for a board in the world), the keys and the board, raises the action of a click or an accept on a cell, and presses the Press on that cell.
 /// Runs in FixedUpdate.
 void point(::ge::ecs::World& world);
 

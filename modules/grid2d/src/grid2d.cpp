@@ -168,6 +168,23 @@ void follow_pointer(GridCursor& cursor, const Layout& layout, const View& view, 
     }
 }
 
+/// Presses the oldest Press on the cell of the cursor, if there is one.
+void press(ecs::World& world, GridCursor& cursor, app::Actions* actions,
+           const app::ActionNames* names) {
+    Press* found = nullptr;
+    world.each<Press, const GridPos>([&](ecs::Entity entity, Press& one, const GridPos& at) {
+        if (found == nullptr && at.grid == cursor.grid && at.col == cursor.col &&
+            at.row == cursor.row && !world.has<transform2d::Disabled>(entity)) {
+            found = &one;
+            cursor.pressed_on = entity.to_link();
+        }
+    });
+    if (found != nullptr) {
+        found->times += 1U;
+        raise(actions, names, found->action);
+    }
+}
+
 } // namespace
 
 void place(ecs::World& world) {
@@ -238,6 +255,7 @@ void point(ecs::World& world) {
         if (cursor.over && clicked) {
             cursor.clicked = true;
             raise(raising, names, cursor.action);
+            press(world, cursor, raising, names);
         }
     });
 }

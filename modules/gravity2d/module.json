@@ -3,12 +3,12 @@
   "schema_version": 1,
   "name": "gravity2d",
   "version": "0.1.0",
-  "description": "Gravity: entities that have a Gravity are pulled in a direction, or toward the nearest Well (a round world, a planet, an asteroid), so that their Velocity grows each tick. Jumps, falls, thrown objects and arrows all come from it. The y axis points down, as on screen, so a gravity of 900 pulls downwards.",
+  "description": "Gravity: entities that have a Gravity are pulled in a direction, or toward the nearest Well (a round world, a planet, an asteroid), so that their Velocity grows each tick. Jumps, falls, thrown objects and arrows all come from it; and what goes round something at a steady pace (a moon, a satellite, a wheel of platforms). The y axis points down, as on screen, so a gravity of 900 pulls downwards.",
   "depends": ["tag", "transform2d"],
   "components": [
     {
       "name": "Gravity",
-      "description": "Adds x and y (world units per second, per second) to the entity's Velocity every tick. terminal_speed, when it is not 0, is the fastest the entity may fall along each axis that gravity pulls on, in units per second: a falling body stops speeding up there (the speed in the other direction, a jump upwards, is not limited). With wells, the entity falls toward the nearest Well that reaches it instead (at that Well's strength, terminal_speed then limiting the speed toward it), and by x and y when none does. With orient, its transform2d.Rotation turns so that its own down points the way it falls (toward the Well, or along x and y), by at most turn degrees a second (0: at once), and back upright when nothing pulls it: a body that walks around a round world stands on it everywhere (see action_control.Controlled.local, jump.Jumper.local and collision2d.Body.local). pulled is on while a Well pulls it (for a rule: it lands on a round world, it leaves it).",
+      "description": "Adds x and y (world units per second, per second) to the entity's Velocity every tick. terminal_speed, when it is not 0, is the fastest the entity may fall along each axis that gravity pulls on, in units per second: a falling body stops speeding up there (the speed in the other direction, a jump upwards, is not limited). With wells, the entity falls toward the nearest Well that reaches it instead (at that Well's strength, terminal_speed then limiting the speed toward it), and by x and y when none does; with all as well, every Well that reaches it pulls it at once, their pulls added up (a path bent by several planets, an equilibrium between two magnets). With orient, its transform2d.Rotation turns so that its own down points the way it falls (toward the Well, or along x and y), by at most turn degrees a second (0: at once), and back upright when nothing pulls it: a body that walks around a round world stands on it everywhere (see action_control.Controlled.local, jump.Jumper.local and collision2d.Body.local). pulled is on while a Well pulls it (for a rule: it lands on a round world, it leaves it).",
       "replicable": true,
       "fields": [
         { "name": "x", "type": "f32", "default": 0 },
@@ -17,17 +17,34 @@
         { "name": "wells", "type": "bool", "default": false },
         { "name": "orient", "type": "bool", "default": false },
         { "name": "turn", "type": "f32", "default": 0 },
-        { "name": "pulled", "type": "bool", "default": false }
+        { "name": "pulled", "type": "bool", "default": false },
+        { "name": "all", "type": "bool", "default": false }
       ]
     },
     {
       "name": "Well",
-      "description": "Pulls the entities whose Gravity has wells toward its Position, by strength (world units per second, per second), when they are no further than reach from it (0: at any distance). Of several Wells, an entity falls toward the nearest one that reaches it (the oldest one on a tie). A transform2d.Disabled Well, or one whose strength is 0 or less, pulls nothing (bind its strength to what is left of a world, so that a world dug away stops pulling). With body (the radius of the world it is the middle of), inside it the pull lessens to nothing at the middle (strength times distance over body), as inside a world dug into: and a body there turns as much slower (Gravity.turn), so that it does not spin round near the middle.",
+      "description": "Pulls the entities whose Gravity has wells toward its Position, by strength (world units per second, per second), when they are no further than reach from it (0: at any distance). Of several Wells, an entity falls toward the nearest one that reaches it (the oldest one on a tie). A transform2d.Disabled Well, or one whose strength is 0 or less, pulls nothing (bind its strength to what is left of a world, so that a world dug away stops pulling). With body (the radius of the world it is the middle of), inside it the pull lessens to nothing at the middle (strength times distance over body), as inside a world dug into (and, with fade above 0, outside it the pull lessens with distance: strength times body over distance, to the power fade; 1 lessens slowly, 2 is the gravity of a planet; 0, the default, keeps it whole up to reach): and a body there turns as much slower (Gravity.turn), so that it does not spin round near the middle.",
       "replicable": true,
       "fields": [
         { "name": "strength", "type": "f32", "default": 900 },
         { "name": "reach", "type": "f32", "default": 0 },
-        { "name": "body", "type": "f32", "default": 0 }
+        { "name": "body", "type": "f32", "default": 0 },
+        { "name": "fade", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Orbit",
+      "description": "Goes round at a steady pace: each tick the entity's Position is put on a circle of radius around the entity that answers to around (a tag.Tag, which may move or go round itself; make it before what goes round it), or around (center_x, center_y) when around is none. It goes round once every period seconds, clockwise on the screen (a negative period: the other way; 0: it stays at its angle). angle is where it is on the circle, in degrees (0 to the right, 90 below), from 0 to 180 either way; the module moves it on. flat squashes the circle along one side: 1 is a circle, 0.5 an ellipse, 0 a line it goes back and forth along (slower at both ends, as a pendulum); tilt turns that whole path by that many degrees. A moon, a guard that circles, a wheel of platforms, a drifting rock. A transform2d.Disabled one stays where it is. Other modules read the same movement ahead of time (ge/mod/gravity2d/orbits.hpp).",
+      "replicable": true,
+      "fields": [
+        { "name": "around", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "center_x", "type": "f32", "default": 0 },
+        { "name": "center_y", "type": "f32", "default": 0 },
+        { "name": "radius", "type": "f32", "default": 100 },
+        { "name": "period", "type": "f32", "default": 10 },
+        { "name": "angle", "type": "f32", "default": 0 },
+        { "name": "flat", "type": "f32", "default": 1 },
+        { "name": "tilt", "type": "f32", "default": 0 }
       ]
     },
     {
@@ -47,6 +64,14 @@
     }
   ],
   "systems": [
+    {
+      "name": "orbit",
+      "description": "Moves everything that has an Orbit on along it, the oldest first, before anything falls.",
+      "stage": "FixedUpdate",
+      "reads": ["tag.Tag", "transform2d.Disabled", "transform2d.WorldSpeed"],
+      "writes": ["Orbit", "transform2d.Position"],
+      "before": ["pull", "transform2d.integrate"]
+    },
     {
       "name": "pull",
       "description": "Speeds up the Velocity of every Gravity entity by its gravity (or the pull of its Well) times the tick duration (and the transform2d speed_scale and WorldSpeed, and the entity's own transform2d.SpeedScale), then applies the terminal speed, and turns the Rotation of those that orient. Runs before transform2d.integrate, so a body that was thrown moves the very tick it is thrown.",

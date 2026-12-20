@@ -88,6 +88,9 @@ struct DrawCommand {
     /// Not drawn in the world but added to the light map: it lights the `lit` drawings under it
     /// (a lamp, a shaft of sunlight). Ignored without lighting.
     bool light = false;
+    /// Drawn after everything else of the frame, texts included: a curtain that falls on the
+    /// screen between two scenes.
+    bool over_all = false;
 
     friend bool operator==(const DrawCommand&, const DrawCommand&) = default;
 };

@@ -1,0 +1,114 @@
+// Homecoming: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_45_within_the_par",
+  "scene": "hole_45",
+  "ticks": 570,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 581.52
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 420.0
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 180,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 180,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 181,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 186,
+      "action": "pointer_x",
+      "value": 501.72
+    },
+    {
+      "tick": 186,
+      "action": "pointer_y",
+      "value": 420.0
+    },
+    {
+      "tick": 191,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 358,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 358,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 359,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 364,
+      "action": "pointer_x",
+      "value": 510.643
+    },
+    {
+      "tick": 364,
+      "action": "pointer_y",
+      "value": 335.995
+    },
+    {
+      "tick": 369,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 565,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 565,
+      "check": "comet.launch2d.Thrown.throws == 3"
+    },
+    {
+      "at": 565,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}

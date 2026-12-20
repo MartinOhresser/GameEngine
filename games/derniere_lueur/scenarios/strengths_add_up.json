@@ -1,0 +1,97 @@
+// Strengths change the numbers of the light and of its weapons.
+{
+  "schema_version": 1,
+  "name": "strengths_add_up",
+  "scene": "glade",
+  "ticks": 80,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "up_vigor",
+      "value": 1
+    },
+    {
+      "tick": 21,
+      "action": "up_vigor",
+      "value": 0
+    },
+    {
+      "tick": 24,
+      "action": "up_vigor",
+      "value": 1
+    },
+    {
+      "tick": 25,
+      "action": "up_vigor",
+      "value": 0
+    },
+    {
+      "tick": 28,
+      "action": "up_speed",
+      "value": 1
+    },
+    {
+      "tick": 29,
+      "action": "up_speed",
+      "value": 0
+    },
+    {
+      "tick": 32,
+      "action": "up_pull",
+      "value": 1
+    },
+    {
+      "tick": 33,
+      "action": "up_pull",
+      "value": 0
+    },
+    {
+      "tick": 36,
+      "action": "up_haste",
+      "value": 1
+    },
+    {
+      "tick": 37,
+      "action": "up_haste",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "up_haste",
+      "value": 1
+    },
+    {
+      "tick": 41,
+      "action": "up_haste",
+      "value": 0
+    },
+    {
+      "tick": 44,
+      "action": "up_area",
+      "value": 1
+    },
+    {
+      "tick": 45,
+      "action": "up_area",
+      "value": 0
+    },
+    {
+      "tick": 48,
+      "action": "up_halo",
+      "value": 1
+    },
+    {
+      "tick": 49,
+      "action": "up_halo",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "hero.health.Health.max == 140",
+    "hero.action_control.Controlled.speed > 190",
+    "hero.pickup.Collector.pull_radius == 134",
+    "w_spark.autofire.AutoFire.cooldown == 25",
+    "w_halo.transform2d.Scale.factor > 1.09",
+    "strengths_carried.rules.Number.value == 5"
+  ]
+}

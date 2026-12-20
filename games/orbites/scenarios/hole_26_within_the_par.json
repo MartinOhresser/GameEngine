@@ -1,0 +1,84 @@
+// Midnight: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_26_within_the_par",
+  "scene": "hole_26",
+  "ticks": 354,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 552.978
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 527.464
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 233,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 233,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 234,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 239,
+      "action": "pointer_x",
+      "value": 668.75
+    },
+    {
+      "tick": 239,
+      "action": "pointer_y",
+      "value": 284.742
+    },
+    {
+      "tick": 244,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 349,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 349,
+      "check": "comet.launch2d.Thrown.throws == 2"
+    },
+    {
+      "at": 349,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}

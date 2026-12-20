@@ -1,0 +1,1562 @@
+// Wounds take life, and the light shrinks with it.
+{
+  "schema_version": 1,
+  "name": "the_light_is_its_life",
+  "scene": "glade",
+  "ticks": 4800,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 200,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 201,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 230,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 231,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 260,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 261,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 290,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 291,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 320,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 321,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 350,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 351,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 380,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 381,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 410,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 411,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 440,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 441,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 470,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 471,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 500,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 501,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 530,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 531,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 560,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 561,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 590,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 591,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 620,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 621,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 650,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 651,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 680,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 681,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 710,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 711,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 740,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 741,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 770,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 771,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 800,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 801,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 830,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 831,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 860,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 861,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 890,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 891,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 920,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 921,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 950,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 951,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 980,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 981,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1010,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1011,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1040,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1041,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1070,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1071,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1100,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1101,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1130,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1131,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1160,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1161,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1190,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1191,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1220,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1221,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1250,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1251,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1280,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1281,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1310,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1311,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1340,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1341,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1370,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1371,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1400,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1401,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1430,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1431,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1460,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1461,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1490,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1491,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1520,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1521,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1550,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1551,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1580,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1581,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1610,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1611,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1640,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1641,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1670,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1671,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1700,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1701,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1730,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1731,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1760,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1761,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1790,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1791,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1820,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1821,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1850,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1851,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1880,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1881,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1910,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1911,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1940,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1941,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 1970,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 1971,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2000,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2001,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2030,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2031,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2060,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2061,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2090,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2091,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2120,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2121,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2150,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2151,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2180,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2181,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2210,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2211,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2240,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2241,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2270,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2271,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2300,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2301,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2330,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2331,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2360,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2361,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2390,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2391,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2420,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2421,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2450,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2451,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2480,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2481,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2510,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2511,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2540,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2541,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2570,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2571,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2600,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2601,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2630,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2631,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2660,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2661,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2690,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2691,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2720,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2721,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2750,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2751,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2780,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2781,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2810,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2811,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2840,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2841,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2870,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2871,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2900,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2901,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2930,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2931,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2960,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2961,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 2990,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 2991,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3020,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3021,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3050,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3051,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3080,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3081,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3110,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3111,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3140,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3141,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3170,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3171,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3200,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3201,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3230,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3231,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3260,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3261,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3290,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3291,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3320,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3321,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3350,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3351,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3380,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3381,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3410,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3411,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3440,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3441,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3470,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3471,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3500,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3501,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3530,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3531,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3560,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3561,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3590,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3591,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3620,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3621,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3650,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3651,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3680,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3681,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3710,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3711,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3740,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3741,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3770,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3771,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3800,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3801,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3830,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3831,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3860,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3861,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3890,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3891,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3920,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3921,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3950,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3951,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 3980,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 3981,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4010,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4011,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4040,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4041,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4070,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4071,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4100,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4101,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4130,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4131,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4160,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4161,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4190,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4191,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4220,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4221,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4250,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4251,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4280,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4281,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4310,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4311,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4340,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4341,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4370,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4371,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4400,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4401,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4430,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4431,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4460,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4461,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4490,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4491,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4520,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4521,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4550,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4551,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4580,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4581,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4610,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4611,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4640,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4641,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4670,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4671,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4700,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4701,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4730,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4731,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4760,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4761,
+      "action": "card_3",
+      "value": 0
+    },
+    {
+      "tick": 4790,
+      "action": "card_3",
+      "value": 1
+    },
+    {
+      "tick": 4791,
+      "action": "card_3",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 60,
+      "check": "hero.health.Health.amount == 100"
+    },
+    {
+      "at": 60,
+      "check": "hero.light2d.Light.radius == 400"
+    },
+    "hero.health.Health.hurts > 0",
+    "hero.light2d.Light.radius < 400"
+  ]
+}

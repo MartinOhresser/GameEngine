@@ -1,0 +1,59 @@
+// No (or Escape) changes nothing.
+{
+  "schema_version": 1,
+  "name": "new_game_refused",
+  "scene": "title",
+  "ticks": 80,
+  "save": {
+    "progress": 1,
+    "stars_1": 2,
+    "sparks": 4
+  },
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 437.2
+    },
+    {
+      "tick": 21,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 40,
+      "action": "pointer_y",
+      "value": 360.0
+    },
+    {
+      "tick": 41,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 42,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "confirm.toggle.Toggle.on == false",
+    "scene is title",
+    "saved_progress.records.Record.best == 1"
+  ]
+}

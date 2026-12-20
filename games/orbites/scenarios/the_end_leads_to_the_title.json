@@ -1,0 +1,30 @@
+// The words of the end come one after the other; Enter leaves.
+{
+  "schema_version": 1,
+  "name": "the_end_leads_to_the_title",
+  "scene": "ending",
+  "ticks": 560,
+  "inputs": [
+    {
+      "tick": 510,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 511,
+      "action": "accept",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 150,
+      "check": "end_title.text2d.Text.alpha == 255"
+    },
+    {
+      "at": 500,
+      "check": "end_thanks.text2d.Text.alpha == 255"
+    },
+    "scene is title"
+  ]
+}

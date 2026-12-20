@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "flower",
+  "image": "flower.png",
+  "cell_width": 96,
+  "cell_height": 192,
+  "filter": "linear"
+}

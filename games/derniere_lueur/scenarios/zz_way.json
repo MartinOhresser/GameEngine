@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "name": "zz_way",
+  "scene": "causeway",
+  "ticks": 310,
+  "inputs": [
+    {
+      "tick": 10,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 10,
+      "action": "move_y",
+      "value": 1
+    },
+    {
+      "tick": 290,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 290,
+      "action": "move_y",
+      "value": 0
+    }
+  ],
+  "expect": []
+}

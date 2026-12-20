@@ -2,6 +2,7 @@
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/spawn.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/waves/waves.gen.hpp"
 
@@ -33,6 +34,7 @@ struct Scene {
 
     Scene() {
         transform2d::install(app);
+        ge::mod::tag::install(app);
         waves::install(app);
         CHECK(app.module_problems().empty());
         CHECK(app.schedule().problems().empty());

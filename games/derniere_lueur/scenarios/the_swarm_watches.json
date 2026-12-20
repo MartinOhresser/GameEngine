@@ -1,0 +1,16 @@
+// The swarm: fireflies, quick and frail.
+{
+  "schema_version": 1,
+  "name": "the_swarm_watches",
+  "scene": "glade",
+  "ticks": 40,
+  "save": {
+    "hero": 2
+  },
+  "inputs": [],
+  "expect": [
+    "w_flies.stats.Level.level == 1",
+    "hero.health.Health.max == 85",
+    "hero.action_control.Controlled.speed > 198"
+  ]
+}

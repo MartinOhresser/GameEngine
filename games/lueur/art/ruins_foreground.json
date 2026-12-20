@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "ruins_foreground",
+  "image": "ruins_foreground.png",
+  "cell_width": 2048,
+  "cell_height": 720,
+  "filter": "linear"
+}

@@ -1,0 +1,36 @@
+// A shade met without light catches him.
+// Written by tools/routes.py from a route: edit the route, not this file.
+{
+  "schema_version": 1,
+  "name": "shade_catches",
+  "scene": "brambles",
+  "long": true,
+  "ticks": 702,
+  "inputs": [
+    {"tick": 0, "action": "move_x", "value": 1},
+    {"tick": 37, "action": "move_x", "value": 0},
+    {"tick": 37, "action": "shine", "value": 1},
+    {"tick": 87, "action": "shine", "value": 0},
+    {"tick": 87, "action": "move_x", "value": 1},
+    {"tick": 101, "action": "jump", "value": 1},
+    {"tick": 132, "action": "move_x", "value": 0},
+    {"tick": 132, "action": "shine", "value": 1},
+    {"tick": 133, "action": "jump", "value": 0},
+    {"tick": 361, "action": "shine", "value": 0},
+    {"tick": 361, "action": "move_x", "value": 1},
+    {"tick": 375, "action": "jump", "value": 1},
+    {"tick": 407, "action": "jump", "value": 0},
+    {"tick": 422, "action": "move_x", "value": 0},
+    {"tick": 422, "action": "shine", "value": 1},
+    {"tick": 425, "action": "move_x", "value": 1},
+    {"tick": 425, "action": "shine", "value": 0},
+    {"tick": 449, "action": "jump", "value": 1},
+    {"tick": 481, "action": "jump", "value": 0},
+    {"tick": 648, "action": "move_x", "value": 0}
+  ],
+  "expect": [
+    {"at": 650, "check": "story.phase.Phase.current == 2"},
+    {"at": 702, "check": "keeper.checkpoint.Checkpoint.loads == 1"},
+    {"at": 702, "check": "story.phase.Phase.current == 1"}
+  ]
+}

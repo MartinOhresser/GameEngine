@@ -1,0 +1,53 @@
+// Nothing reached: one light, one place.
+{
+  "schema_version": 1,
+  "name": "camp_is_shut_at_first",
+  "scene": "camp",
+  "ticks": 60,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 497.0
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 190
+    },
+    {
+      "tick": 21,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 40,
+      "action": "pointer_y",
+      "value": 412
+    },
+    {
+      "tick": 41,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 42,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "kept_hero.rules.Number.value == 0",
+    "kept_place.rules.Number.value == 0"
+  ]
+}

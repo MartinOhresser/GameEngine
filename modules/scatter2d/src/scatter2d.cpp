@@ -273,6 +273,7 @@ void lay_near(ecs::World& world, Sower& sower, float x, float y, const Fields& f
             laid.emplace_back(square.x, square.y);
         }
     });
+    std::sort(laid.begin(), laid.end());
     std::vector<std::pair<float, std::pair<std::int64_t, std::int64_t>>> wanted;
     for (std::int64_t row = first_row; row <= last_row; row += 1) {
         for (std::int64_t column = first_column; column <= last_column; column += 1) {
@@ -280,7 +281,7 @@ void lay_near(ecs::World& world, Sower& sower, float x, float y, const Fields& f
                 apart(scatter, ((static_cast<float>(column) + 0.5F) * scatter.cell) - x,
                       ((static_cast<float>(row) + 0.5F) * scatter.cell) - y);
             const auto at = std::make_pair(column, row);
-            if (far <= scatter.reach && std::find(laid.begin(), laid.end(), at) == laid.end()) {
+            if (far <= scatter.reach && !std::binary_search(laid.begin(), laid.end(), at)) {
                 wanted.emplace_back(far, at);
             }
         }

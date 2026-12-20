@@ -26,6 +26,16 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.on_zero = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "despawn_on_zero") {
             component.despawn_on_zero = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "armor") {
+            component.armor = ::ge::app::scalar_as<std::int32_t>(field.value);
+        } else if (field.name == "grace") {
+            component.grace = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "safe") {
+            component.safe = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "share") {
+            component.share = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "hurts") {
+            component.hurts = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -48,6 +58,21 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "despawn_on_zero") {
         return ::ge::app::Scalar{static_cast<bool>(component->despawn_on_zero)};
+    }
+    if (field == "armor") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->armor)};
+    }
+    if (field == "grace") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->grace)};
+    }
+    if (field == "safe") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->safe)};
+    }
+    if (field == "share") {
+        return ::ge::app::Scalar{static_cast<double>(component->share)};
+    }
+    if (field == "hurts") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->hurts)};
     }
     return std::nullopt;
 }
@@ -75,10 +100,30 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->despawn_on_zero = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "armor") {
+        component->armor = ::ge::app::scalar_as<std::int32_t>(value);
+        return true;
+    }
+    if (field == "grace") {
+        component->grace = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "safe") {
+        component->safe = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "share") {
+        component->share = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "hurts") {
+        component->hurts = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 4> component_0_fields{{{"amount", "i32", "", false}, {"max", "i32", "", false}, {"on_zero", "u32", "action", false}, {"despawn_on_zero", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 9> component_0_fields{{{"amount", "i32", "", false}, {"max", "i32", "", false}, {"on_zero", "u32", "action", false}, {"despawn_on_zero", "bool", "", false}, {"armor", "i32", "", false}, {"grace", "u32", "", false}, {"safe", "u32", "", false}, {"share", "f32", "", false}, {"hurts", "u32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -146,13 +191,63 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 0> component_2_fields{};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Health", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Damage", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Dead", true, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Mend component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "per_second") {
+            component.per_second = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "carry") {
+            component.carry = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
 
-constexpr std::array<std::string_view, 1> system_0_reads{"health.Damage"};
-constexpr std::array<std::string_view, 2> system_0_writes{"health.Health", "health.Dead"};
-constexpr std::array<std::string_view, 2> system_1_reads{"health.Health", "health.Dead"};
-constexpr std::array<std::string_view, 0> system_1_writes{};
-constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"health.apply_damage", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"health.reap", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}}};
+std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Mend* component = world.get<Mend>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "per_second") {
+        return ::ge::app::Scalar{static_cast<double>(component->per_second)};
+    }
+    if (field == "carry") {
+        return ::ge::app::Scalar{static_cast<double>(component->carry)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Mend* component = world.get<Mend>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "per_second") {
+        component->per_second = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "carry") {
+        component->carry = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 2> component_3_fields{{{"per_second", "f32", "", false}, {"carry", "f32", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Health", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Damage", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Dead", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Mend", true, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
+
+constexpr std::array<std::string_view, 1> system_0_reads{"health.Dead"};
+constexpr std::array<std::string_view, 2> system_0_writes{"health.Mend", "health.Health"};
+constexpr std::array<std::string_view, 1> system_1_reads{"health.Damage"};
+constexpr std::array<std::string_view, 2> system_1_writes{"health.Health", "health.Dead"};
+constexpr std::array<std::string_view, 2> system_2_reads{"health.Health", "health.Dead"};
+constexpr std::array<std::string_view, 0> system_2_writes{};
+constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"health.mend", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"health.apply_damage", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"health.reap", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}}};
 
 constexpr std::array<std::string_view, 0> depends{};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -166,6 +261,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
+    app.add_system(::ge::app::Stage::FixedUpdate, &mend, "health.mend", ::ge::app::Order::between({}, {"health.apply_damage"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &apply_damage, "health.apply_damage");
     app.add_system(::ge::app::Stage::FixedUpdate, &reap, "health.reap", ::ge::app::Order::between({"health.apply_damage"}, {}));
 }

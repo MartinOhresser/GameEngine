@@ -1,0 +1,54 @@
+// The whirlpool: the throws found by solve.py reach the ring.
+{
+  "schema_version": 1,
+  "name": "hole_20_within_the_par",
+  "scene": "hole_20",
+  "ticks": 237,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 540.704
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 458.116
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 232,
+      "check": "comet.launch2d.Thrown.caught == true"
+    },
+    {
+      "at": 232,
+      "check": "comet.launch2d.Thrown.throws == 1"
+    },
+    {
+      "at": 232,
+      "check": "in_par.rules.Number.value == 1"
+    }
+  ]
+}

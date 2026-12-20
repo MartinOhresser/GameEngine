@@ -44,6 +44,16 @@ float share(const Bind& bind, float value) {
 
 } // namespace
 
+namespace {
+
+/// The number in whole steps, when the Bind has one.
+double rounded(const Bind& bind, double value) {
+    const auto step = static_cast<double>(bind.step);
+    return step > 0.0 ? std::round(value / step) * step : value;
+}
+
+} // namespace
+
 void follow(ecs::World& world) {
     const auto* table = world.resource<app::FieldTable>();
     const tag::Tagged tags(world);
@@ -67,16 +77,16 @@ void follow(ecs::World& world) {
             number = (bits & bind.mask) != 0U ? 1.0 : 0.0;
         }
         if (bind.copy) {
-            const double as_is = number;
-            static_cast<void>(target->component->write(
-                world, onto, target->field, app::Scalar{bind.absolute ? std::abs(as_is) : as_is}));
+            const double as_is = rounded(bind, bind.absolute ? std::abs(number) : number);
+            static_cast<void>(
+                target->component->write(world, onto, target->field, app::Scalar{as_is}));
             return;
         }
         const auto raw = static_cast<float>(number);
         const float t = share(bind, bind.absolute ? std::abs(raw) : raw);
         const float out = bind.out_low + (bind.out_high - bind.out_low) * t;
-        static_cast<void>(target->component->write(world, onto, target->field,
-                                                   app::Scalar{static_cast<double>(out)}));
+        static_cast<void>(target->component->write(
+            world, onto, target->field, app::Scalar{rounded(bind, static_cast<double>(out))}));
     });
 }
 

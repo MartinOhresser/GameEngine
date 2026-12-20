@@ -1,0 +1,19 @@
+// The water rises over the one who waits.
+// Written by tools/routes.py from a route: edit the route, not this file.
+{
+  "schema_version": 1,
+  "name": "flood_catches",
+  "scene": "flood",
+  "long": true,
+  "ticks": 546,
+  "inputs": [
+    {"tick": 0, "action": "move_x", "value": 1},
+    {"tick": 237, "action": "move_x", "value": 0}
+  ],
+  "expect": [
+    {"at": 494, "check": "story.phase.Phase.current == 2"},
+    {"at": 546, "check": "keeper.checkpoint.Checkpoint.loads == 1"},
+    {"at": 546, "check": "story.phase.Phase.current == 1"},
+    {"at": 546, "check": "water_0.transform2d.Position.y > 680"}
+  ]
+}

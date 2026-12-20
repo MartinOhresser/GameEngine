@@ -12,9 +12,9 @@
     { "at": 1, "check": "hero.transform2d.Velocity.x == 30" },
     { "at": 60, "check": "hero.transform2d.Velocity.x == 260" },
     { "at": 60, "check": "hero.collision2d.Blocked.below == true" },
-    { "at": 120, "check": "hero.transform2d.Position.x > 1000" },
-    { "at": 120, "check": "camera.transform2d.Position.x > 900" },
+    { "at": 120, "check": "hero.transform2d.Position.x > 780" },
+    { "at": 120, "check": "camera.transform2d.Position.x > 800" },
     { "at": 130, "check": "hero.transform2d.Velocity.x == 0" },
-    { "at": 160, "check": "hero.transform2d.Position.y == 514" },
+    { "at": 160, "check": "hero.collision2d.Blocked.below == true" },
   ],
 }

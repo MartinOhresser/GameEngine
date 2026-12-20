@@ -1,0 +1,102 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "offer",
+  "version": "0.1.0",
+  "description": "Choosing one thing among a few drawn at random: the things that could be offered are entities, each with its weight and its conditions; when an offer opens, some of them are drawn, all different, and shown; the one taken raises its action. A level gained, a chest, a merchant's stall, an event with three answers, a draft of cards.",
+  "depends": ["transform2d", "sprite2d", "text2d", "tag", "ui"],
+  "components": [
+    {
+      "name": "Item",
+      "description": "Something that may be offered by the Offer of the same set (an item of the game's offer list). It is drawn as often as weight against the others. left is how many times it may still be taken (4294967295, the default: without end; 0: never offered any more), times how many times it was. It is only offered while its condition holds: the number field (\"module.Component.field\") of the entity that answers to source (a tag.Tag; this entity when none) is between min and max; and_field, and_source, and_min and and_max are a second condition that must hold too (none: no condition). Taken, it raises action. title and text (the game's texts), frame and value are what a Show writes for it: its name, what it does, its picture, a number. A transform2d.Disabled Item is not offered.",
+      "replicable": false,
+      "fields": [
+        { "name": "set", "type": "u32", "default": 0, "ref": "offer" },
+        { "name": "weight", "type": "f32", "default": 1 },
+        { "name": "left", "type": "u32", "default": 4294967295 },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "title", "type": "u32", "default": 0, "ref": "string" },
+        { "name": "text", "type": "u32", "default": 0, "ref": "string" },
+        { "name": "frame", "type": "u32", "default": 0 },
+        { "name": "value", "type": "f32", "default": 0 },
+        { "name": "field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "source", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "min", "type": "f32", "default": -1000000000 },
+        { "name": "max", "type": "f32", "default": 1000000000 },
+        { "name": "and_field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "and_source", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "and_min", "type": "f32", "default": -1000000000 },
+        { "name": "and_max", "type": "f32", "default": 1000000000 },
+        { "name": "times", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Offer",
+      "description": "An offer of a set: when start is pressed, up to count of its Items are drawn at random, all different, and it is open; opened is raised, or empty when no Item can be offered (it then stays closed; none: nothing). While it is open a Slot takes one of them: it closes, and picked is raised; skip (an action) closes it with nothing taken, raising picked too. reroll (an action) draws again, rerolls times at most (it goes down by one each time). The action of the Item taken is raised once the game is not paused any more, so that every rule hears it: an offer may be shown while a toggle.Toggle pauses the game. shown is how many Items were drawn, pending the Item (its link) whose action is still to be raised, taken how many were taken so far.",
+      "replicable": false,
+      "fields": [
+        { "name": "set", "type": "u32", "default": 0, "ref": "offer" },
+        { "name": "count", "type": "u32", "default": 3 },
+        { "name": "start", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "opened", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "empty", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "picked", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "skip", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "reroll", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "rerolls", "type": "u32", "default": 0 },
+        { "name": "open", "type": "bool", "default": false },
+        { "name": "shown", "type": "u32", "default": 0 },
+        { "name": "taken", "type": "u32", "default": 0 },
+        { "name": "pending", "type": "u64", "default": 0 }
+      ]
+    },
+    {
+      "name": "Slot",
+      "description": "The place number index (0 the first) of the open Offer of set: item is the link of the Item drawn for it (0: none). The Item is taken when action is pressed (a key), or when the ui.Button of the entity is. Its button is enabled only while it holds an Item.",
+      "replicable": false,
+      "fields": [
+        { "name": "set", "type": "u32", "default": 0, "ref": "offer" },
+        { "name": "index", "type": "u32", "default": 0 },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "item", "type": "u64", "default": 0 }
+      ]
+    },
+    {
+      "name": "Show",
+      "description": "Shows something of the Item drawn for the place index of set, on this entity: what 0 its title and 1 its text (as the string of the entity's text2d.Text), 2 its picture (the frame of its sprite2d.Sprite), 3 its value (the {value} of its Text), 4 nothing of its own (the panel behind). The entity is transform2d.Hidden while the place holds no Item.",
+      "replicable": false,
+      "fields": [
+        { "name": "set", "type": "u32", "default": 0, "ref": "offer" },
+        { "name": "index", "type": "u32", "default": 0 },
+        { "name": "what", "type": "u32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "draw",
+      "description": "Opens and closes the offers, draws their Items, and lets a Slot take one.",
+      "stage": "FixedUpdate",
+      "reads": ["tag.Tag", "ui.Button"],
+      "writes": ["Offer", "Item", "Slot"],
+      "after": ["ui.menu"],
+      "while_paused": true
+    },
+    {
+      "name": "show",
+      "description": "Writes what the Shows show, hides those of an empty place, and enables the buttons of the Slots.",
+      "stage": "FixedUpdate",
+      "reads": ["Item", "Slot", "Show"],
+      "writes": ["text2d.Text", "sprite2d.Sprite", "ui.Button", "transform2d.Hidden"],
+      "after": ["draw"],
+      "while_paused": true
+    },
+    {
+      "name": "deliver",
+      "description": "Raises the action of the Item that was taken, once the game is not paused.",
+      "stage": "FixedUpdate",
+      "writes": ["Offer"],
+      "after": ["draw"]
+    }
+  ]
+}

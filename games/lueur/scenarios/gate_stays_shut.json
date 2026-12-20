@@ -1,0 +1,15 @@
+// A plate with nothing on it: its gate does not open.
+// Written by tools/routes.py from a route: edit the route, not this file.
+{
+  "schema_version": 1,
+  "name": "gate_stays_shut",
+  "scene": "threshold",
+  "long": true,
+  "ticks": 60,
+  "inputs": [
+    {"tick": 0, "action": "move_x", "value": 1}
+  ],
+  "expect": [
+    {"at": 60, "check": "gate_0.transform2d.Position.y == 445"}
+  ]
+}

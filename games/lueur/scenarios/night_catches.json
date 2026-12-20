@@ -1,0 +1,18 @@
+// He stops when the Night rises: it catches him.
+// Written by tools/routes.py from a route: edit the route, not this file.
+{
+  "schema_version": 1,
+  "name": "night_catches",
+  "scene": "nightfall",
+  "long": true,
+  "ticks": 919,
+  "inputs": [
+    {"tick": 0, "action": "move_x", "value": 1},
+    {"tick": 466, "action": "move_x", "value": 0}
+  ],
+  "expect": [
+    {"at": 867, "check": "story.phase.Phase.current == 2"},
+    {"at": 919, "check": "keeper.checkpoint.Checkpoint.loads == 1"},
+    {"at": 919, "check": "story.phase.Phase.current == 1"}
+  ]
+}

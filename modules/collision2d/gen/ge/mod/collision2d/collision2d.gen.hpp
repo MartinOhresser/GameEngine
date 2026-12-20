@@ -96,7 +96,7 @@ struct Pushable {
     [[nodiscard]] friend bool operator==(const Pushable&, const Pushable&) = default;
 };
 
-/// A solid that is not a box: while on, a disc of radius around the entity's Position (round), or a segment from the Position (moved by start_x, start_y) to (end_x, end_y), thickness thick. It stops every Body whose Collider mask meets layer, from outside only: pushed out, the body loses the speed that went into it and its Blocked notes the side (a body stands on top of it); a body whose middle was already inside a disc stays inside (a bubble closed on something keeps it). A force field, a shield, an ice wall, a bridge of light, a round platform. Anything may set its fields while the game runs (sketch2d places shapes drawn by a player).
+/// A solid that is not a box: while on, a disc of radius around the entity's Position (round), or a segment from the Position (moved by start_x, start_y) to (end_x, end_y), thickness thick. It stops every Body whose Collider mask meets layer, from outside only: pushed out, the body loses the speed that went into it and its Blocked notes the side (a body stands on top of it); a body whose middle was already inside a disc stays inside (a bubble closed on something keeps it). With local, both ends of a segment are offsets from the Position, turned by the entity's transform2d.Rotation: it goes and turns with the entity (a lever, a paddle, a swing door, a mirror that turns). A force field, a shield, an ice wall, a bridge of light, a round platform. Anything may set its fields while the game runs (sketch2d places shapes drawn by a player).
 struct Shape {
     bool on = false;
     bool round = true;
@@ -107,6 +107,7 @@ struct Shape {
     float start_y = 0.0F;
     float thickness = 12.0F;
     std::uint32_t layer = 1U;
+    bool local = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(on);
@@ -118,10 +119,32 @@ struct Shape {
         hasher.add(start_y);
         hasher.add(thickness);
         hasher.add(layer);
+        hasher.add(local);
     }
 
     [[nodiscard]] friend bool operator==(const Shape&, const Shape&) = default;
 };
+
+/// Takes along the Bodies that stand on it: when this solid Collider has moved since the last tick, whatever moved it (its Velocity, a tween, a bind), every Body whose mask includes its layer and whose feet rest on its top moves as much, along x and y. A moving platform, a lift, a raft, the back of a big creature. A move longer than most units in one tick carries nothing (a platform put back to its start). last_x, last_y and known are the module's own state: where it was the tick before.
+struct Carries {
+    float most = 64.0F;
+    float last_x = 0.0F;
+    float last_y = 0.0F;
+    bool known = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(most);
+        hasher.add(last_x);
+        hasher.add(last_y);
+        hasher.add(known);
+    }
+
+    [[nodiscard]] friend bool operator==(const Carries&, const Carries&) = default;
+};
+
+/// Moves the Bodies that stand on a Carries as much as it has moved since the last tick, before they are pushed out of the walls.
+/// Runs in FixedUpdate.
+void carry(::ge::ecs::World& world);
 
 /// Pushes every Body out of the solid colliders it overlaps, along the shortest way out, cancels its Velocity towards the wall, and notes in its Blocked (when it has one) the sides that stopped it; a Pushable it walks into is moved along instead, as far as it can go. Entities are handled from left to right (then in creation order), so the result is the same on every run.
 /// Runs in FixedUpdate.

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "marsh_ridge",
+  "image": "marsh_ridge.png",
+  "cell_width": 2048,
+  "cell_height": 1000,
+  "filter": "linear"
+}

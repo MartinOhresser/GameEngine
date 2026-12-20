@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "void",
+  "image": "void.png",
+  "cell_width": 420,
+  "cell_height": 420,
+  "filter": "linear"
+}

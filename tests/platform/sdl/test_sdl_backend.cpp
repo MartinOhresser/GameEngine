@@ -776,6 +776,18 @@ TEST_CASE("sdl: with lighting, drawings keep their order, lit and unlit") {
     CHECK(((frame.at(100, 100) >> 8U) & 0xFFU) >= 0x7FU); // its blue, darkened
 }
 
+TEST_CASE("sdl: a drawing over all covers what is asked for after it") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    auto renderer = backend->renderer();
+    ge::app::DrawCommand curtain = flat(100.0F, 100.0F, 40.0F, 0xFF0000FFU);
+    curtain.over_all = true;
+    renderer->draw(curtain);
+    renderer->draw(flat(100.0F, 100.0F, 20.0F, 0x00FF00FFU));
+    renderer->end_frame();
+    CHECK(backend->last_frame().at(100, 100) == 0xFF0000FFU);
+}
+
 TEST_CASE("sdl: without lighting, lights draw nothing and nothing is darkened") {
     auto backend = open(true);
     REQUIRE(backend != nullptr);
@@ -1209,6 +1221,7 @@ TEST_CASE("assets: a file is read whole, and a missing one is nothing") {
         file << "one\r\ntwo";
     }
     const std::optional<std::string> text = sdl::read_file(path.string());
+    REQUIRE(text.has_value());
     CHECK(text.value_or("") == "one\r\ntwo");
     CHECK(
         !sdl::read_file((fs::temp_directory_path() / "ge_no_such_file.txt").string()).has_value());

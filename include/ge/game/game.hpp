@@ -126,6 +126,9 @@ struct AtlasData {
     int cell_height = 0;
     /// For a font: the characters the cells show, in cell order (UTF-8).
     std::string glyphs;
+    /// For a font whose letters have their own widths: how far each letter moves the pen, in
+    /// pixels, in cell order (each is drawn in the middle of its cell). Empty: a cell each.
+    std::vector<float> advances;
     /// `"filter": "linear"`: smoothed when scaled or turned; `"nearest"` (the default) keeps
     /// pixel art sharp.
     bool smooth = false;

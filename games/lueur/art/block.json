@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "block",
+  "image": "block.png",
+  "cell_width": 160,
+  "cell_height": 240,
+  "filter": "linear"
+}

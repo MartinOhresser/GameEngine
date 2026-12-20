@@ -11,7 +11,7 @@
 
 namespace ge::mod::beam2d {
 
-/// While the entity is not transform2d.Disabled, a ray leaves its Position toward the entity that answers to toward (a tag.Tag; none: along angle, in degrees, 0 to the right, 90 down) and goes up to range units in all, whatever it bounces off. It bounces off the collision2d.Shape that are on and whose layer meets mirrors (a disc, from outside or from inside; a segment), at most bounces times (the last one it would make stops it there). It vanishes into the first collision2d.Collider whose layer meets voids, and stops on the first one whose layer meets stops, and on the solid cells of the terrain2d.Terrain whose layer meets ground. What it stops on is heated by heat a second, if it has a Heat. The module keeps angle (the way it leaves), end_x and end_y (where it ends), length (its length in all, bounces included), bounced (how many times it bounced), hit (it ended on the ground or on a thing: something there can dig or burn, by following end_x and end_y) and vanished (it ended in a void). Drawn, while it works, along each of its stretches: the cell frame of atlas (none: not drawn) stretched along it, thickness wide, tinted color (0xRRGGBBAA), on layer, with additive adding its light; with flare above 0, a glow of that radius where it ends.
+/// While on (a switch for rules and binds) and the entity is not transform2d.Disabled, a ray leaves its Position toward the entity that answers to toward (a tag.Tag; none: along angle, in degrees, 0 to the right, 90 down) and goes up to range units in all, whatever it bounces off. It bounces off the collision2d.Shape that are on and whose layer meets mirrors (a disc, from outside or from inside; a segment), at most bounces times (the last one it would make stops it there). It vanishes into the first collision2d.Collider whose layer meets voids, and stops on the first one whose layer meets stops, and on the solid cells of the terrain2d.Terrain whose layer meets ground. Its own entity lets it out, and stops it when it bounces back to it, without being heated. What it stops on is heated by heat a second, if it has a Heat that takes one of its kinds (names of the game's beam_kind list: colours, elements; all of them when left out). It goes through a Filter among what stops it, which keeps part of its kinds. The module keeps angle (the way it leaves), end_x and end_y (where it ends), length (its length in all, bounces included), bounced (how many times it bounced), hit (it ended on the ground or on a thing: something there can dig or burn, by following end_x and end_y) and vanished (it ended in a void). Drawn, while it works, along each of its stretches: the cell frame of atlas (none: not drawn) stretched along it, thickness wide, tinted color (0xRRGGBBAA), on layer, with additive adding its light; with white_core above 0, a white line that share of thickness wide runs in its middle; with flare above 0, a glow of that radius where it ends, and with glint above 0, one of that radius at each bounce; with light above 0, it lights what it passes (module light2d), that many units wide.
 struct Beam {
     std::uint32_t toward = 4294967295U;
     float angle = 0.0F;
@@ -35,6 +35,11 @@ struct Beam {
     std::uint32_t bounced = 0U;
     bool hit = false;
     bool vanished = false;
+    bool on = true;
+    std::uint32_t kinds = 4294967295U;
+    float white_core = 0.0F;
+    float glint = 0.0F;
+    float light = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(toward);
@@ -59,26 +64,58 @@ struct Beam {
         hasher.add(bounced);
         hasher.add(hit);
         hasher.add(vanished);
+        hasher.add(on);
+        hasher.add(kinds);
+        hasher.add(white_core);
+        hasher.add(glint);
+        hasher.add(light);
     }
 
     [[nodiscard]] friend bool operator==(const Beam&, const Beam&) = default;
 };
 
-/// The entity can be heated (by a Beam that stops on it, by a Blast near it): amount is how hot it is, and it cools by cool a second. Once amount reaches melts (0: never), the entity goes and prefab (none: nothing) comes in its place, at its Position: a wall melted through, a crate burnt, unstable rock that blows up (its prefab a Blast, that heats what is near: a chain reaction).
+/// The entity can be heated (by a Beam that stops on it, by a Blast near it): amount is how hot it is, and it cools by cool a second, and never gets hotter than max (0: no limit). Once amount reaches melts (0: never), the entity goes and prefab (none: nothing) comes in its place, at its Position: a wall melted through, a crate burnt, unstable rock that blows up (its prefab a Blast, that heats what is near: a chain reaction). Only the Beams that carry one of the kinds in takes heat it (every one by default); with all, only while together they carry every kind in takes (two colours that make a third, a lock with two keys), and with only, only while none carries a kind that is not in takes (no other colour spoils it). The module keeps kinds, all the kinds of the Beams that stopped on it on the last tick, whether they heat it or not, and hot: amount has reached hot_at (0: never hot), what a rule, a door or another Beam's on can follow (a crystal that shines once lit).
 struct Heat {
     float amount = 0.0F;
     float melts = 1.0F;
     float cool = 0.0F;
     std::uint32_t prefab = 4294967295U;
+    float max = 0.0F;
+    std::uint32_t takes = 4294967295U;
+    bool all = false;
+    bool only = false;
+    float hot_at = 0.0F;
+    std::uint32_t kinds = 0U;
+    bool hot = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(amount);
         hasher.add(melts);
         hasher.add(cool);
         hasher.add(prefab);
+        hasher.add(max);
+        hasher.add(takes);
+        hasher.add(all);
+        hasher.add(only);
+        hasher.add(hot_at);
+        hasher.add(kinds);
+        hasher.add(hot);
     }
 
     [[nodiscard]] friend bool operator==(const Heat&, const Heat&) = default;
+};
+
+/// Glass: a Beam that this entity's collision2d.Collider would stop goes through it instead, and from there carries only its kinds that are in lets; when none is left, it stops there as on any thing. Its colour is multiplied by tint (0xRRGGBBAA; white changes nothing): a red glass lets the red of a white ray through. A Disabled one is not there at all.
+struct Filter {
+    std::uint32_t lets = 4294967295U;
+    std::uint32_t tint = 4294967295U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(lets);
+        hasher.add(tint);
+    }
+
+    [[nodiscard]] friend bool operator==(const Filter&, const Filter&) = default;
 };
 
 /// On its first tick, gives heat to the Heat of every entity whose Position is within radius of its own (the more, the nearer: all of it at its middle, nothing at the edge): an explosion that sets off what is near it. done says it has.
@@ -100,7 +137,7 @@ struct Blast {
 /// Runs in FixedUpdate.
 void shine(::ge::ecs::World& world);
 
-/// Gives the heat of new Blasts, cools every Heat, and replaces what has melted by its prefab.
+/// Gives the heat of new Blasts, cools every Heat and says whether it is hot, and replaces what has melted by its prefab.
 /// Runs in FixedUpdate.
 void melt(::ge::ecs::World& world);
 

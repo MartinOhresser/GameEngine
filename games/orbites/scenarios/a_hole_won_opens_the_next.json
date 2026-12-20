@@ -1,0 +1,64 @@
+// Within the par: kept, with its stars, and Enter goes on.
+{
+  "schema_version": 1,
+  "name": "a_hole_won_opens_the_next",
+  "scene": "hole_01",
+  "ticks": 253,
+  "inputs": [
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 420
+    },
+    {
+      "tick": 49,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 54,
+      "action": "pointer_x",
+      "value": 408.841
+    },
+    {
+      "tick": 54,
+      "action": "pointer_y",
+      "value": 383.388
+    },
+    {
+      "tick": 59,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 233,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 234,
+      "action": "accept",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 223,
+      "check": "won.toggle.Toggle.on == true"
+    },
+    {
+      "at": 223,
+      "check": "kept_progress.records.Record.best == 1"
+    },
+    {
+      "at": 223,
+      "check": "kept_par_1.records.Record.best == 1"
+    },
+    "scene is hole_02"
+  ]
+}

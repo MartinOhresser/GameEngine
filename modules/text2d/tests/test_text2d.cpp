@@ -18,11 +18,11 @@ namespace {
 namespace text2d = ge::mod::text2d;
 namespace transform2d = ge::mod::transform2d;
 
-/// An 8x8 font showing "ab 0123456789.=n" in that order, and a few texts.
+/// An 8x8 font showing "ab 0123456789.=n:" in that order, and a few texts.
 ge::app::TextTable table(std::vector<std::string> texts) {
     ge::app::TextTable result;
     result.texts = std::move(texts);
-    result.fonts.push_back(ge::app::FontInfo{U"ab 0123456789.=n", 8, 8});
+    result.fonts.push_back(ge::app::FontInfo{U"ab 0123456789.=n:", 8, 8, {}});
     return result;
 }
 
@@ -276,4 +276,29 @@ TEST_CASE("text2d: without in_pause, a text is not drawn while the game is pause
     CHECK(scene.drawn().empty());
     scene.show(0.0F, 0.0F, text_of(0)); // a text that stays in the pause is drawn
     CHECK(scene.drawn().size() == 2U);
+}
+
+TEST_CASE("text2d: {clock} writes a number of seconds as minutes and seconds") {
+    Scene scene({"{clock}"});
+    text2d::Text text = text_of(0);
+    text.value = 65.9F; // 1:05
+    scene.show(0.0F, 0.0F, text);
+    REQUIRE(scene.drawn().size() == 4U);
+    CHECK(scene.drawn()[0].frame == 4U);  // '1'
+    CHECK(scene.drawn()[1].frame == 16U); // ':'
+    CHECK(scene.drawn()[2].frame == 3U);  // '0'
+    CHECK(scene.drawn()[3].frame == 8U);  // '5'
+}
+
+TEST_CASE("text2d: a font with advances gives each letter its own width") {
+    Scene scene({"ab"});
+    scene.app.world().resource<ge::app::TextTable>()->fonts[0].advances = {4.0F, 6.0F};
+    text2d::Text text = text_of(0);
+    text.spacing = 1.0F;
+    text.pivot_x = 1.0F; // the text is 4 + 1 + 6 wide: it starts 11 to the left
+    scene.show(100.0F, 0.0F, text);
+    REQUIRE(scene.drawn().size() == 2U);
+    CHECK(scene.drawn()[0].width == 8.0F); // the whole cell is drawn, around the letter's room
+    CHECK(scene.drawn()[0].x == 91.0F);    // 89 + 4 / 2
+    CHECK(scene.drawn()[1].x == 97.0F);    // 89 + 5 + 6 / 2
 }

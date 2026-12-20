@@ -1,0 +1,26 @@
+// Nothing saved: Continue is off, and a new game starts at once.
+{
+  "schema_version": 1,
+  "name": "title_starts",
+  "scene": "title",
+  "ticks": 150,
+  "inputs": [
+    {
+      "tick": 80,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 81,
+      "action": "accept",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 60,
+      "check": "title_load_game.ui.Button.enabled == false"
+    },
+    "scene is prologue"
+  ]
+}

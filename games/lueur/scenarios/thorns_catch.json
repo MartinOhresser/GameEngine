@@ -1,0 +1,20 @@
+// He runs into the first pit: the brambles catch him, and he starts again from the start.
+// Written by tools/routes.py from a route: edit the route, not this file.
+{
+  "schema_version": 1,
+  "name": "thorns_catch",
+  "scene": "forest",
+  "long": true,
+  "ticks": 385,
+  "inputs": [
+    {"tick": 0, "action": "move_x", "value": 1},
+    {"tick": 331, "action": "move_x", "value": 0}
+  ],
+  "expect": [
+    {"at": 333, "check": "story.phase.Phase.current == 2"},
+    {"at": 385, "check": "keeper.checkpoint.Checkpoint.loads == 1"},
+    {"at": 385, "check": "story.phase.Phase.current == 1"},
+    {"at": 385, "check": "hero.transform2d.Position.x < 320"},
+    {"at": 385, "check": "hero.collision2d.Blocked.below == true"}
+  ]
+}

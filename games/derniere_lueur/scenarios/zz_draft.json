@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "name": "zz_draft",
+  "scene": "glade",
+  "ticks": 130,
+  "inputs": [
+    {
+      "tick": 60,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 61,
+      "action": "level_up",
+      "value": 0
+    }
+  ],
+  "expect": []
+}

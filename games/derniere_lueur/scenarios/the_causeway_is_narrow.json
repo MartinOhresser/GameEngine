@@ -1,0 +1,23 @@
+// The water stops the light.
+{
+  "schema_version": 1,
+  "name": "the_causeway_is_narrow",
+  "scene": "causeway",
+  "ticks": 300,
+  "inputs": [
+    {
+      "tick": 10,
+      "action": "move_y",
+      "value": 1
+    },
+    {
+      "tick": 290,
+      "action": "move_y",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "hero.transform2d.Position.y > 470",
+    "hero.transform2d.Position.y < 500"
+  ]
+}

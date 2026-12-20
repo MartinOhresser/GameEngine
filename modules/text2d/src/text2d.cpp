@@ -15,6 +15,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace ge::mod::text2d {
@@ -52,9 +53,20 @@ std::string format_number(float value) {
     return out;
 }
 
-/// The text with its {value} replaced by the number.
-std::string with_value(const std::string& source, float value) {
-    constexpr std::string_view marker = "{value}";
+/// A time in seconds as minutes and seconds: 95 is 1:35.
+std::string format_clock(float value) {
+    constexpr double limit = 1.0e9;
+    const auto seconds =
+        static_cast<std::int64_t>(std::floor(std::clamp(static_cast<double>(value), 0.0, limit)));
+    const std::int64_t rest = seconds % 60;
+    std::string out = std::to_string(seconds / 60);
+    out += rest < 10 ? ":0" : ":";
+    out += std::to_string(rest);
+    return out;
+}
+
+/// The text with each `marker` replaced by `words`.
+std::string replaced(const std::string& source, std::string_view marker, const std::string& words) {
     std::string out;
     std::size_t from = 0;
     while (true) {
@@ -64,9 +76,15 @@ std::string with_value(const std::string& source, float value) {
             return out;
         }
         out.append(source, from, at - from);
-        out += format_number(value);
+        out += words;
         from = at + marker.size();
     }
+}
+
+/// The text with its {value} replaced by the number, and its {clock} by the time it makes.
+std::string with_value(const std::string& source, float value) {
+    return replaced(replaced(source, "{value}", format_number(value)), "{clock}",
+                    format_clock(value));
 }
 
 /// The lines of a text, split at newlines, as characters.
@@ -86,6 +104,39 @@ std::vector<std::u32string> lines_of(const std::u32string& characters) {
 int glyph_index(const app::FontInfo& font, char32_t character) {
     const std::size_t at = font.glyphs.find(character);
     return at == std::u32string::npos ? -1 : static_cast<int>(at);
+}
+
+/// How far a character moves the pen: its own width in a font that gives them, else a cell.
+float advance_of(const app::FontInfo& font, int glyph) {
+    const auto at = static_cast<std::size_t>(glyph);
+    return glyph >= 0 && at < font.advances.size() ? font.advances[at]
+                                                   : static_cast<float>(font.cell_width);
+}
+
+/// The letters of a text laid out on their lines: the cell of each (-1: the font lacks it) and
+/// how far it moves the pen, and the width of each line.
+struct Line {
+    std::vector<int> glyphs;
+    std::vector<float> advances;
+    float width = 0.0F;
+};
+
+std::vector<Line> layout(const app::FontInfo& font, const std::string& words, float scale,
+                         float spacing) {
+    std::vector<Line> lines;
+    for (const std::u32string& characters : lines_of(app::decode_utf8(words))) {
+        Line line;
+        line.width = -spacing;
+        for (const char32_t character : characters) {
+            const int glyph = glyph_index(font, character);
+            const float advance = (advance_of(font, glyph) * scale) + spacing;
+            line.glyphs.push_back(glyph);
+            line.advances.push_back(advance);
+            line.width += advance;
+        }
+        lines.push_back(std::move(line));
+    }
+    return lines;
 }
 
 /// The words to write: an item of a list filled at run time when the entity has a
@@ -125,15 +176,13 @@ void draw_text(app::Renderer& renderer, const app::TextTable& table, const Text&
     const float glyph_width = static_cast<float>(font.cell_width) * scale;
     const float glyph_height = static_cast<float>(font.cell_height) * scale;
     const float spacing = text.spacing * grow;
-    const float advance = glyph_width + spacing;
     const float line_spacing = text.line_spacing * grow;
     const float line_height = glyph_height + line_spacing;
 
-    const std::vector<std::u32string> lines =
-        lines_of(app::decode_utf8(with_value(words, text.value)));
+    const std::vector<Line> lines = layout(font, with_value(words, text.value), scale, spacing);
     float widest = 0.0F;
-    for (const std::u32string& line : lines) {
-        widest = std::max(widest, static_cast<float>(line.size()) * advance - spacing);
+    for (const Line& line : lines) {
+        widest = std::max(widest, line.width);
     }
     const float height = static_cast<float>(lines.size()) * line_height - line_spacing;
     const float left = position.x - text.pivot_x * widest;
@@ -144,21 +193,24 @@ void draw_text(app::Renderer& renderer, const app::TextTable& table, const Text&
     auto left_to_draw = all ? std::size_t{0} : static_cast<std::size_t>(std::floor(text.letters));
     for (std::size_t row = 0; row < lines.size(); ++row) {
         // Each line is placed by the same pivot, so a centred text has centred lines.
-        const float line_width = static_cast<float>(lines[row].size()) * advance - spacing;
-        const float x0 = left + text.pivot_x * (widest - line_width);
+        const Line& line = lines[row];
+        float pen = left + text.pivot_x * (widest - line.width);
         const float y = top + static_cast<float>(row) * line_height + glyph_height / 2.0F;
-        for (std::size_t column = 0; column < lines[row].size(); ++column) {
+        for (std::size_t column = 0; column < line.glyphs.size(); ++column) {
             if (!all) {
                 if (left_to_draw == 0) {
                     return;
                 }
                 left_to_draw -= 1;
             }
-            const int glyph = glyph_index(font, lines[row][column]);
+            const int glyph = line.glyphs[column];
+            const float from = pen;
+            pen += line.advances[column];
             if (glyph < 0) {
                 continue; // a letter the font lacks leaves a gap
             }
-            const float x = x0 + static_cast<float>(column) * advance + glyph_width / 2.0F;
+            // Its cell is drawn around the middle of the room the letter takes.
+            const float x = from + (line.advances[column] - spacing) / 2.0F;
             app::DrawCommand command{"sprite", x, y, 0.0F, pack(text)};
             command.atlas = static_cast<int>(text.font);
             command.frame = static_cast<std::uint32_t>(glyph);

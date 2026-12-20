@@ -45,6 +45,7 @@
           "checkpoint",
           "collision2d",
           "combat2d",
+          "crowd2d",
           "debug_draw",
           "economy",
           "follow2d",
@@ -56,9 +57,11 @@
           "host",
           "inventory",
           "jump",
+          "launch2d",
           "lifetime",
           "light2d",
           "loadout",
+          "offer",
           "particles2d",
           "path2d",
           "patrol2d",
@@ -81,6 +84,7 @@
           "spawner2d",
           "sprite2d",
           "starfield2d",
+          "stats",
           "tag",
           "terrain2d",
           "tether2d",
@@ -227,6 +231,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "crowd2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "debug_draw": {
           "type": "object",
           "properties": {},
@@ -282,6 +291,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "launch2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "lifetime": {
           "type": "object",
           "properties": {},
@@ -293,6 +307,11 @@
           "additionalProperties": false
         },
         "loadout": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "offer": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -403,6 +422,11 @@
           "additionalProperties": false
         },
         "starfield2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "stats": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

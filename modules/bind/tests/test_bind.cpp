@@ -180,3 +180,29 @@ TEST_CASE("bind: with a mask, the source counts as 1 when it has one of its bits
     app.run_frames(1);
     CHECK(near(app.world().get<transform2d::Velocity>(self)->x, 100.0F));
 }
+
+TEST_CASE("bind: with a step, what is written is a whole number of steps") {
+    ge::app::App app = game();
+    const ge::ecs::Entity self = app.world().spawn();
+    CHECK(app.world().insert(self, transform2d::Position{12.4F, 0.0F}));
+    CHECK(app.world().insert(self, transform2d::Velocity{}));
+    bind::Bind shown;
+    shown.source = field_index(app, "transform2d.Position.x");
+    shown.target = field_index(app, "transform2d.Velocity.x");
+    shown.copy = true;
+    shown.step = 1.0F;
+    CHECK(app.world().insert(self, shown));
+    bind::Bind scaled = shown;
+    scaled.target = field_index(app, "transform2d.Velocity.y");
+    scaled.copy = false;
+    scaled.high = 100.0F;
+    scaled.out_high = 1000.0F; // 124
+    scaled.step = 50.0F;
+    const ge::ecs::Entity other = app.world().spawn();
+    CHECK(app.world().insert(other, transform2d::Position{12.4F, 0.0F}));
+    CHECK(app.world().insert(other, transform2d::Velocity{}));
+    CHECK(app.world().insert(other, scaled));
+    app.run_frames(1);
+    CHECK(app.world().get<transform2d::Velocity>(self)->x == 12.0F);
+    CHECK(app.world().get<transform2d::Velocity>(other)->y == 100.0F);
+}

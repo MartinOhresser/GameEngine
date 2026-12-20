@@ -46,9 +46,56 @@ struct Aim {
     [[nodiscard]] friend bool operator==(const Aim&, const Aim&) = default;
 };
 
+/// Pulling back and letting go, anywhere on the screen: while the action press is held, the pointer (the actions pointer_x and pointer_y, in pixels; none: the actions of these names) is compared with where it was pressed. dir_x and dir_y (a length of 1, in the world: seen through a turned camera) point the other way from where it was pulled, as a slingshot throws; with forward, the same way, as one flicks. power is how far it was pulled, from 0 within dead pixels to 1 at full pixels or more, raised to curve (1: straight; 2: finer at low power). on is on while it is held past dead. Letting go past dead raises the action released (none: nothing) on the next tick, and pulls counts them; dir_x, dir_y and power keep their values until the next press, for whatever throws to read (a bind.Bind). Letting go within dead, or pressing the action cancel while pulling, raises nothing: a change of mind, a tap on a button. A transform2d.Disabled Pull does nothing and forgets a pull in progress. start_x and start_y (where it was pressed, in pixels) and held are its own state.
+struct Pull {
+    std::uint32_t pointer_x = 4294967295U;
+    std::uint32_t pointer_y = 4294967295U;
+    std::uint32_t press = 4294967295U;
+    std::uint32_t cancel = 4294967295U;
+    std::uint32_t released = 4294967295U;
+    float dead = 20.0F;
+    float full = 240.0F;
+    float curve = 1.0F;
+    bool forward = false;
+    bool on = false;
+    float dir_x = 1.0F;
+    float dir_y = 0.0F;
+    float power = 0.0F;
+    std::uint32_t pulls = 0U;
+    bool held = false;
+    float start_x = 0.0F;
+    float start_y = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(pointer_x);
+        hasher.add(pointer_y);
+        hasher.add(press);
+        hasher.add(cancel);
+        hasher.add(released);
+        hasher.add(dead);
+        hasher.add(full);
+        hasher.add(curve);
+        hasher.add(forward);
+        hasher.add(on);
+        hasher.add(dir_x);
+        hasher.add(dir_y);
+        hasher.add(power);
+        hasher.add(pulls);
+        hasher.add(held);
+        hasher.add(start_x);
+        hasher.add(start_y);
+    }
+
+    [[nodiscard]] friend bool operator==(const Pull&, const Pull&) = default;
+};
+
 /// Places every Aim entity under the pointer, within its range, after the camera has moved.
 /// Runs in FixedUpdate.
 void aim(::ge::ecs::World& world);
+
+/// Follows the pointer of every Pull from its press to its release, and raises the action of the ones let go.
+/// Runs in FixedUpdate.
+void pull(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;
