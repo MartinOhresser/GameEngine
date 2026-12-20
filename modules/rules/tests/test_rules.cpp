@@ -352,6 +352,37 @@ TEST_CASE("rules: a Sequence is done by its Steps in order, and starts again on 
     CHECK(scene.x(counter) == 2.0F);
 }
 
+TEST_CASE("rules: a Change raises its action when the number jumps, not when it creeps") {
+    Scene scene;
+    const auto entity = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(entity, transform2d::Position{50.0F, 0.0F}));
+    rules::Change change;
+    change.field = scene.field("transform2d.Position.x");
+    change.by = 5.0F;
+    change.falls = true;
+    change.action = 0U;
+    CHECK(scene.app.world().insert(entity, change));
+    scene.app.run_frames(1);
+    CHECK(!scene.pressed("reached")); // seen for the first time
+    scene.app.world().get<transform2d::Position>(entity)->x = 48.0F;
+    scene.app.run_frames(2);
+    CHECK(!scene.pressed("reached")); // it creeps
+    scene.app.world().get<transform2d::Position>(entity)->x = 40.0F;
+    scene.app.run_frames(2); // raised on a tick, pressed on the next
+    CHECK(scene.pressed("reached"));
+    scene.app.world().get<transform2d::Position>(entity)->x = 90.0F;
+    scene.app.run_frames(1);
+    CHECK(scene.app.world().get<rules::Change>(entity)->times == 1U); // the other way
+    scene.app.world().get<rules::Change>(entity)->falls = false;
+    scene.app.world().get<transform2d::Position>(entity)->x = 96.0F;
+    scene.app.run_frames(1);
+    CHECK(scene.app.world().get<rules::Change>(entity)->times == 2U);
+    CHECK(scene.app.world().insert(entity, transform2d::Disabled{}));
+    scene.app.world().get<transform2d::Position>(entity)->x = 200.0F;
+    scene.app.run_frames(1);
+    CHECK(scene.app.world().get<rules::Change>(entity)->times == 2U);
+}
+
 TEST_CASE("rules: OnAction with from_field copies the number another entity holds then") {
     Scene scene;
     const auto counter = scene.app.world().spawn();

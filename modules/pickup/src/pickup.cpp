@@ -107,6 +107,16 @@ void draw_in(ecs::World& world, float step) {
         });
 }
 
+/// Whether the Reserve of the one who touches it has no room for a Pickup that needs some (noted on
+/// the Pickup).
+bool refused(ecs::World& world, const Candidate& pickup) {
+    auto* own = world.get<Pickup>(pickup.entity);
+    const reserve::Reserve* stock =
+        own->needs_room ? reserve::stock_of(world, pickup.kind, pickup.by) : nullptr;
+    own->refused = stock != nullptr && stock->max - stock->amount < pickup.value;
+    return own->refused;
+}
+
 } // namespace
 
 void collect(ecs::World& world) {
@@ -137,11 +147,18 @@ void collect(ecs::World& world) {
     auto* commands = world.resource<ecs::Commands>();
     for (const Candidate& pickup : pickups) {
         if (pickup.by.is_null()) {
+            world.get<Pickup>(pickup.entity)->refused = false;
+            continue;
+        }
+        if (refused(world, pickup)) {
             continue;
         }
         const Taken taken = take(world, pickup, step);
         reserve::give(world, pickup.kind, taken.given, pickup.by);
         if (taken.emptied) {
+            if (const auto* more = world.get<reserve::Yield>(pickup.entity); more != nullptr) {
+                reserve::give(world, more->kind, more->amount, pickup.by);
+            }
             world.get<Collector>(pickup.by)->count += 1U;
             commands->despawn(pickup.entity);
             raise(world, pickup.action);

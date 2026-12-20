@@ -1,5 +1,7 @@
 #include "ge/app/app.hpp"
 #include "ge/app/render.hpp"
+#include "ge/app/scene.hpp"
+#include "ge/app/spawn.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/gravity2d/gravity2d.gen.hpp"
@@ -1220,4 +1222,156 @@ TEST_CASE("terrain2d: a digger does not carve what a shield covers") {
     app.world().get<collision2d::Shape>(bubble)->on = false;
     app.run_frames(1);
     CHECK(app.world().get<terrain2d::Digger>(drill)->removed > 10U);
+}
+
+namespace {
+
+/// Digs at (x, y), 16 units around, rate units of toughness a second.
+ge::ecs::Entity digger(ge::app::App& app, float x, float y, float rate) {
+    const ge::ecs::Entity entity = app.world().spawn();
+    terrain2d::Digger made;
+    made.radius = 16.0F;
+    made.rate = rate;
+    CHECK(app.world().insert(entity, transform2d::Position{x, y}));
+    CHECK(app.world().insert(entity, made));
+    return entity;
+}
+
+/// A second grid of the same ground, 16 rows tall, right under the one `ground` makes.
+ge::ecs::Entity under(ge::app::App& app, terrain2d::Terrain terrain) {
+    terrain.columns = 64U;
+    terrain.rows = 16U;
+    terrain.cell = 8.0F;
+    terrain.surface = 16.0F; // of the world: all of this grid is under it
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform2d::Position{0.0F, 256.0F}));
+    CHECK(app.world().insert(entity, terrain));
+    return entity;
+}
+
+const terrain2d::Grid& grid_of(const ge::app::App& app, ge::ecs::Entity land) {
+    return app.world().resource<terrain2d::Cells>()->grids.at(land.to_link());
+}
+
+} // namespace
+
+TEST_CASE("terrain2d: a Digger with a rate wears the ground away, longer in a tougher one") {
+    ge::app::App app = game();
+    terrain2d::Terrain tough;
+    tough.toughness = 3.0F;
+    const ge::ecs::Entity land = ground(app, tough); // solid from y 128
+    const ge::ecs::Entity drill = digger(app, 200.0F, 180.0F, 90.0F);
+    app.run_frames(1); // 1.5 a tick: the first cell goes with the second
+    CHECK(app.world().get<terrain2d::Digger>(drill)->last == 0U);
+    CHECK(near(app.world().get<terrain2d::Digger>(drill)->worn, 1.5F));
+    app.run_frames(1);
+    CHECK(app.world().get<terrain2d::Digger>(drill)->last == 1U);
+    CHECK(near(app.world().get<terrain2d::Digger>(drill)->effort, 3.0F));
+    // The one nearest its middle first.
+    const terrain2d::Grid& grid = grid_of(app, land);
+    CHECK(!grid.at(grid.column_of(200.0F), grid.row_of(180.0F)) ||
+          !grid.at(grid.column_of(199.0F), grid.row_of(180.0F)));
+    app.run_frames(100);
+    const auto* dug = app.world().get<terrain2d::Digger>(drill);
+    CHECK(dug->removed >= 10U); // every cell it reaches, and then nothing more
+    CHECK(dug->last == 0U);
+    CHECK(dug->worn == 0.0F);
+    CHECK(dug->effort == 0.0F);
+    CHECK(!grid.any_in(190.0F, 170.0F, 210.0F, 190.0F));
+}
+
+TEST_CASE("terrain2d: grids stacked join into one ground, with no seam to walk or dig through") {
+    ge::app::App app = game();
+    terrain2d::Terrain layer;
+    layer.world = true;
+    layer.stacked = true;
+    layer.smooth = 2U;
+    const ge::ecs::Entity upper = ground(app, layer); // y 0 to 256, solid from 128
+    const ge::ecs::Entity lower = under(app, layer);  // y 256 to 384
+    app.run_frames(1);
+    const terrain2d::Grid& over = grid_of(app, upper);
+    const terrain2d::Grid& below = grid_of(app, lower);
+    // Smoothed, the rock is whole at the seam, on both sides of it.
+    CHECK(over.averaged(20, 31) == 1.0F);
+    CHECK(below.averaged(20, 0) == 1.0F);
+    CHECK(below.blocks(150.0F, 250.0F, 160.0F, 270.0F));
+    CHECK(!below.blocks(150.0F, 100.0F, 160.0F, 120.0F)); // not past the rows it stands for
+    // A shaft through both: a body falls down it to its bottom, in the lower one.
+    terrain2d::Shape shaft;
+    shaft.width = 48.0F;
+    shaft.height = 220.0F;
+    shaft.fill = false;
+    static_cast<void>(shape(app, 200.0F, 230.0F, shaft)); // y 120 to 340
+    const ge::ecs::Entity hero = body(app, 200.0F, 100.0F);
+    app.run_frames(120);
+    const float y = app.world().get<transform2d::Position>(hero)->y;
+    CHECK(y > 315.0F);
+    CHECK(y < 335.0F);
+    CHECK(app.world().get<collision2d::Blocked>(hero)->below);
+}
+
+TEST_CASE("terrain2d: a liquid runs from a grid into the one stacked under it") {
+    ge::app::App app = game();
+    terrain2d::Terrain layer;
+    layer.world = true;
+    layer.stacked = true;
+    const ge::ecs::Entity upper = ground(app, layer);
+    const ge::ecs::Entity lower = under(app, layer);
+    terrain2d::Shape shaft;
+    shaft.width = 32.0F;
+    shaft.height = 180.0F;
+    shaft.fill = false;
+    static_cast<void>(shape(app, 200.0F, 230.0F, shaft)); // y 140 to 320
+    const ge::ecs::Entity pond = app.world().spawn();
+    CHECK(app.world().insert(pond, transform2d::Position{200.0F, 200.0F}));
+    terrain2d::Liquid water;
+    water.volume = 12U;
+    water.harm = 4.0F;
+    CHECK(app.world().insert(pond, water));
+    app.run_frames(400);
+    const terrain2d::Grid& below = grid_of(app, lower);
+    CHECK(below.wet_at(below.column_of(200.0F), below.row_of(316.0F))); // the shaft's bottom
+    const terrain2d::Grid& over = grid_of(app, upper);
+    CHECK(!over.wet_at(over.column_of(200.0F), over.row_of(252.0F)));
+    // What is in it knows how much it harms, there too.
+    const ge::ecs::Entity swimmer = body(app, 200.0F, 305.0F);
+    CHECK(app.world().insert(swimmer, terrain2d::Immersed{}));
+    app.run_frames(30);
+    CHECK(app.world().get<terrain2d::Immersed>(swimmer)->harm == 4.0F);
+}
+
+TEST_CASE("terrain2d: an Embedded keeps to where it belongs, and gives way once opened") {
+    ge::app::App app = game();
+    const auto asked = std::make_shared<std::vector<std::uint32_t>>();
+    app.set_prefab_spawner([asked](ge::app::App&, const ge::app::SpawnRequest& request) {
+        asked->push_back(request.prefab);
+    });
+    static_cast<void>(ground(app)); // solid from y 128
+    const auto put = [&app](float y, std::uint32_t needs) {
+        const ge::ecs::Entity entity = app.world().spawn();
+        terrain2d::Embedded embedded;
+        embedded.needs = needs;
+        embedded.opened = 5U;
+        CHECK(app.world().insert(entity, transform2d::Position{200.0F, y}));
+        CHECK(app.world().insert(entity, embedded));
+        return entity;
+    };
+    const ge::ecs::Entity ore = put(180.0F, 1U);
+    const ge::ecs::Entity ore_in_the_air = put(60.0F, 1U);
+    const ge::ecs::Entity bat = put(60.0F, 2U);
+    const ge::ecs::Entity bat_in_rock = put(180.0F, 2U);
+    const ge::ecs::Entity anywhere = put(60.0F, 0U);
+    app.run_frames(2);
+    CHECK(app.world().is_alive(ore));
+    CHECK(!app.world().is_alive(ore_in_the_air));
+    CHECK(app.world().is_alive(bat));
+    CHECK(!app.world().is_alive(bat_in_rock));
+    CHECK(app.world().is_alive(anywhere)); // open from the start: not opened
+    CHECK(app.world().get<terrain2d::Embedded>(bat)->open);
+    CHECK(!app.world().get<terrain2d::Embedded>(ore)->open);
+    static_cast<void>(digger(app, 200.0F, 180.0F, 0.0F));
+    app.run_frames(1);
+    CHECK(!app.world().is_alive(ore));
+    CHECK(asked->size() == 1U);
+    CHECK(asked->front() == 5U);
 }

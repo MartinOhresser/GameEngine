@@ -43,6 +43,37 @@
       ]
     },
     {
+      "name": "Transfer",
+      "description": "While the entity is not transform2d.Disabled, takes from its Reserve of kind from (the one of this entity, see Reserve) up to per_second a second (0: all of it at once) and gives ratio for each unit taken to its Reserve of kind to, no more than that one has room for: cargo sold, ore smelted, a tank filled from another, a score counted up coin by coin. What is under the floor of from stays. moved is all it took so far.",
+      "replicable": true,
+      "fields": [
+        { "name": "from", "type": "u32", "default": 0, "ref": "resource" },
+        { "name": "to", "type": "u32", "default": 0, "ref": "resource" },
+        { "name": "per_second", "type": "f32", "default": 0 },
+        { "name": "ratio", "type": "f32", "default": 1 },
+        { "name": "moved", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Purchase",
+      "description": "Something bought with a Reserve, as many times as limit (0: without end): when action is pressed, its Reserve of kind (the one of this entity, see Reserve) pays cost if it can without going below its floor, count goes up by one and done_action is pressed; otherwise (too dear, or all bought) refused_action is. An upgrade with levels, a building, a ticket, a spell learnt. The first one costs price, each next one growth times more than the one before, rounded to step (0: not rounded). The module keeps cost (what the next one costs, 0 once all are bought), affordable (it can be bought now: a button can follow it) and sold_out. count may be set (a level kept from one game to the next): cost follows it. Actions left out are none. A transform2d.Disabled entity sells nothing.",
+      "replicable": true,
+      "fields": [
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "kind", "type": "u32", "default": 0, "ref": "resource" },
+        { "name": "price", "type": "f32", "default": 10 },
+        { "name": "growth", "type": "f32", "default": 1 },
+        { "name": "step", "type": "f32", "default": 0 },
+        { "name": "limit", "type": "u32", "default": 0 },
+        { "name": "count", "type": "u32", "default": 0 },
+        { "name": "done_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "refused_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "cost", "type": "f32", "default": 0 },
+        { "name": "affordable", "type": "bool", "default": false },
+        { "name": "sold_out", "type": "bool", "default": false }
+      ]
+    },
+    {
       "name": "Yield",
       "description": "What the entity holds, for whatever gathers it (another module): amount of the resource kind. A tree holds wood, a rock stone, a body its strength.",
       "replicable": true,
@@ -81,6 +112,14 @@
       "stage": "FixedUpdate",
       "writes": ["Ladder", "Reserve"],
       "after": ["flow"]
+    },
+    {
+      "name": "trade",
+      "description": "Moves what every Transfer moves, makes the Purchases whose action is pressed, and keeps what each one costs.",
+      "stage": "FixedUpdate",
+      "reads": ["transform2d.Disabled", "transform2d.Owner"],
+      "writes": ["Reserve", "Transfer", "Purchase"],
+      "before": ["flow"]
     }
   ]
 }

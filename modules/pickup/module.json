@@ -20,7 +20,7 @@
     },
     {
       "name": "Pickup",
-      "description": "Can be collected: value goes to the Reserve of kind of the Collector that takes it (its own, or the one of what it belongs to: see reserve.Reserve; two players, two scores) (nothing when the game keeps none of that kind: the Pickup only disappears). Touching means the distance between the two Positions is at most the sum of both radii. With rate above 0, it is taken little by little: rate a second while it is touched, its value going down (a cloud drained, a fountain that refills a flask), until nothing is left; then it is counted and disappears. When it is taken, action is raised (none: nothing): a remedy, a bomb, a key that opens something. pulled is the link of the Collector that draws it to itself (0: none).",
+      "description": "Can be collected: value goes to the Reserve of kind of the Collector that takes it (its own, or the one of what it belongs to: see reserve.Reserve; two players, two scores) (nothing when the game keeps none of that kind: the Pickup only disappears). Touching means the distance between the two Positions is at most the sum of both radii. With rate above 0, it is taken little by little: rate a second while it is touched, its value going down (a cloud drained, a fountain that refills a flask), until nothing is left; then it is counted and disappears. When it is taken, action is raised (none: nothing): a remedy, a bomb, a key that opens something. pulled is the link of the Collector that draws it to itself (0: none). With needs_room, it stays where it is while that Reserve has no room for all its value (a full hold, a full bag); refused is then on while a Collector touches it. A reserve.Yield on the same entity is given along with it when it is taken (an ore that fills the hold and is worth money).",
       "replicable": true,
       "fields": [
         { "name": "kind", "type": "u32", "default": 0, "ref": "resource" },
@@ -28,7 +28,9 @@
         { "name": "radius", "type": "f32", "default": 8 },
         { "name": "rate", "type": "f32", "default": 0 },
         { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
-        { "name": "pulled", "type": "u64", "default": 0 }
+        { "name": "pulled", "type": "u64", "default": 0 },
+        { "name": "needs_room", "type": "bool", "default": false },
+        { "name": "refused", "type": "bool", "default": false }
       ]
     }
   ],
@@ -37,7 +39,7 @@
       "name": "collect",
       "description": "Gives the value of every touched Pickup to the Reserve of its kind (rate a second for one taken little by little), counts it on the Collector and removes the Pickup once it is all taken. A Pickup touched by several Collectors goes to the first one.",
       "stage": "FixedUpdate",
-      "reads": ["Pickup", "transform2d.Position"],
+      "reads": ["reserve.Yield", "transform2d.Position"],
       "writes": ["Collector", "Pickup", "reserve.Reserve", "transform2d.Position"],
       "after": ["transform2d.integrate"]
     }

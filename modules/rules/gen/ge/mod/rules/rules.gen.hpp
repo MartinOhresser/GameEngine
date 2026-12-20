@@ -38,6 +38,33 @@ struct Watch {
     [[nodiscard]] friend bool operator==(const Watch&, const Watch&) = default;
 };
 
+/// Raises the action when the number field of the watched entity has gone up (with falls, down) by at least by since the tick before: a blow that takes life at once while a slow drain does not count, a coin gathered, a jump in a speed. The watched entity is this one with own, otherwise the oldest entity with the tag source. times counts how often it did; last and seen are its own state (nothing is raised on the first tick it sees the number). A Disabled entity is not watched.
+struct Change {
+    std::uint32_t source = 0U;
+    bool own = true;
+    std::uint32_t field = 0U;
+    float by = 1.0F;
+    bool falls = false;
+    std::uint32_t action = 0U;
+    std::uint32_t times = 0U;
+    float last = 0.0F;
+    bool seen = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(source);
+        hasher.add(own);
+        hasher.add(field);
+        hasher.add(by);
+        hasher.add(falls);
+        hasher.add(action);
+        hasher.add(times);
+        hasher.add(last);
+        hasher.add(seen);
+    }
+
+    [[nodiscard]] friend bool operator==(const Change&, const Change&) = default;
+};
+
 /// When the action is pressed, sets the number field of the target to value, or with add adds value to it. The target is this entity with own, otherwise the oldest entity with the tag source. Choose what a shop button places (the Placer's prefab), double the speed, empty a score, count something up. Raise the action from a button, a key, a Watch or another module. With link (a field holding an entity link, such as grid2d.Zone.entered), the target is instead the entity that this entity (or the tagged one) points to with that field: the piece a zone has just seen, the enemy a tower aims at. A missing target or component is ignored. With random, the number is drawn at random between value and high instead (whole when both are): a new seed, a place, a surprise. With from_field, the number is the one that field of the entity tagged from holds as the action comes (of this entity when from is none), instead of value: the stars of a level kept as it is won, a price paid, a place remembered. Nothing is done while that entity or number is missing.
 struct OnAction {
     std::uint32_t action = 0U;
@@ -152,7 +179,7 @@ struct Step {
     [[nodiscard]] friend bool operator==(const Step&, const Step&) = default;
 };
 
-/// Checks every Watch against its number and raises the action of the ones that just came into their range.
+/// Checks every Watch against its number and raises the action of the ones that just came into their range, then every Change against its number of the tick before.
 /// Runs in FixedUpdate.
 void watch(::ge::ecs::World& world);
 

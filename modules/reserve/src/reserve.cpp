@@ -38,7 +38,69 @@ void press(ecs::World& world, std::uint32_t action) {
     }
 }
 
+bool pressed(const ecs::World& world, std::uint32_t action) {
+    const auto* actions = world.resource<app::Actions>();
+    const auto* names = world.resource<app::ActionNames>();
+    return actions != nullptr && names != nullptr && action < names->names.size() &&
+           actions->pressed(names->names[action]);
+}
+
+/// What one more costs, once count are bought: growth times more each time, in whole steps.
+float cost_of(const Purchase& offer) {
+    const float raw = offer.price * std::pow(offer.growth, static_cast<float>(offer.count));
+    return offer.step > 0.0F ? std::round(raw / offer.step) * offer.step : raw;
+}
+
+/// What a Purchase shows: its cost, and whether it can be made now.
+void show(ecs::World& world, ecs::Entity entity, Purchase& offer) {
+    offer.sold_out = offer.limit > 0U && offer.count >= offer.limit;
+    offer.cost = offer.sold_out ? 0.0F : cost_of(offer);
+    offer.affordable = !offer.sold_out && can_spend(world, offer.kind, offer.cost, entity);
+}
+
+/// Moves one tick of a Transfer: no more than there is, nor than there is room for.
+void transfer(ecs::World& world, ecs::Entity entity, Transfer& move, float tick) {
+    const Reserve* from = stock_of(world, move.from, entity);
+    const Reserve* to = stock_of(world, move.to, entity);
+    if (from == nullptr || to == nullptr) {
+        return;
+    }
+    float amount = std::max(from->amount - from->floor, 0.0F);
+    if (move.per_second > 0.0F) {
+        amount = std::min(amount, move.per_second * tick);
+    }
+    if (move.ratio > 0.0F) {
+        amount = std::min(amount, std::max(to->max - to->amount, 0.0F) / move.ratio);
+    }
+    const float taken = drain(world, move.from, amount, entity);
+    give(world, move.to, taken * move.ratio, entity);
+    move.moved += taken;
+}
+
 } // namespace
+
+void trade(ecs::World& world) {
+    const float tick = world.resource<app::Time>()->fixed_delta *
+                       world.resource<transform2d::Params>()->speed_scale;
+    world.each<Transfer>([&](ecs::Entity entity, Transfer& move) {
+        if (!world.has<transform2d::Disabled>(entity)) {
+            transfer(world, entity, move, tick);
+        }
+    });
+    world.each<Purchase>([&](ecs::Entity entity, Purchase& offer) {
+        show(world, entity, offer);
+        if (!pressed(world, offer.action) || world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
+        if (!offer.affordable || !spend(world, offer.kind, offer.cost, entity)) {
+            press(world, offer.refused_action);
+            return;
+        }
+        offer.count += 1U;
+        press(world, offer.done_action);
+        show(world, entity, offer);
+    });
+}
 
 void flow(ecs::World& world) {
     const float tick = world.resource<app::Time>()->fixed_delta *

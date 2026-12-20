@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "boulder",
+  "image": "boulder.png",
+  "cell_width": 120,
+  "cell_height": 120,
+  "filter": "linear"
+}

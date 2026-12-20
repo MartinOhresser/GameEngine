@@ -216,3 +216,25 @@ TEST_CASE("pickup: a taken Pickup raises its action") {
     app.run_frames(2);
     CHECK(app.world().resource<ge::app::Actions>()->pressed("healed"));
 }
+
+TEST_CASE("pickup: one that needs room stays while its reserve is too full, and gives its Yield") {
+    ge::app::App app = game();
+    const Entity hold = spawn_stock(app, 1);
+    app.world().get<reserve::Reserve>(hold)->max = 5.0F;
+    app.world().get<reserve::Reserve>(hold)->amount = 3.0F;
+    const Entity collector = spawn_collector(app, 0.0F, 0.0F, 10.0F);
+    const Entity ore = spawn_pickup(app, 5.0F, 0.0F, 3, 1);
+    app.world().get<pickup::Pickup>(ore)->needs_room = true;
+    CHECK(app.world().insert(ore, reserve::Yield{0U, 40.0F}));
+    app.run_frames(2);
+    CHECK(app.world().is_alive(ore));
+    CHECK(app.world().get<pickup::Pickup>(ore)->refused);
+    CHECK(stock(app, 1) == 3);
+    CHECK(stock(app) == 0);
+    app.world().get<reserve::Reserve>(hold)->amount = 2.0F;
+    app.run_frames(1);
+    CHECK(!app.world().is_alive(ore));
+    CHECK(stock(app, 1) == 5);
+    CHECK(stock(app) == 40);
+    CHECK(count(app, collector) == 1U);
+}

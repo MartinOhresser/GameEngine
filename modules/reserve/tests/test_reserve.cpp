@@ -220,3 +220,85 @@ TEST_CASE("reserve: a big gift climbs several steps, one at a time") {
     CHECK(app.world().get<reserve::Ladder>(steps)->step == 3U);
     CHECK(near(app.world().get<reserve::Reserve>(xp)->amount, 5.0F));
 }
+
+TEST_CASE("reserve: a Transfer turns one kind into another, as far as there is and there is room") {
+    ge::app::App app = game();
+    const ge::ecs::Entity cargo = stock(app, reserve::Reserve{water, 10.0F, 40.0F});
+    const ge::ecs::Entity money = stock(app, reserve::Reserve{stone, 0.0F, 100.0F});
+    const ge::ecs::Entity sale = app.world().spawn();
+    reserve::Transfer move;
+    move.from = water;
+    move.to = stone;
+    move.per_second = 60.0F; // 1 a tick
+    move.ratio = 3.0F;
+    CHECK(app.world().insert(sale, move));
+    app.run_frames(4);
+    CHECK(near(app.world().get<reserve::Reserve>(cargo)->amount, 6.0F));
+    CHECK(near(app.world().get<reserve::Reserve>(money)->amount, 12.0F));
+    app.run_frames(20);
+    CHECK(near(app.world().get<reserve::Reserve>(money)->amount, 30.0F));
+    CHECK(near(app.world().get<reserve::Transfer>(sale)->moved, 10.0F));
+    // At once, and no more than there is room for.
+    app.world().get<reserve::Reserve>(cargo)->amount = 40.0F;
+    app.world().get<reserve::Transfer>(sale)->per_second = 0.0F;
+    app.run_frames(1);
+    CHECK(near(app.world().get<reserve::Reserve>(money)->amount, 100.0F));
+    CHECK(app.world().get<reserve::Reserve>(cargo)->amount > 16.0F); // 70 / 3 were taken
+    // Switched off, or with nowhere to go, it moves nothing.
+    app.world().get<reserve::Reserve>(money)->amount = 0.0F;
+    CHECK(app.world().insert(sale, transform2d::Disabled{}));
+    app.run_frames(1);
+    CHECK(app.world().get<reserve::Reserve>(money)->amount == 0.0F);
+    app.world().remove<transform2d::Disabled>(sale);
+    app.world().get<reserve::Transfer>(sale)->to = 7U;
+    app.run_frames(1);
+    CHECK(app.world().get<reserve::Reserve>(cargo)->amount > 16.0F);
+}
+
+namespace {
+
+/// Presses the action "buy" for one tick.
+void buy(ge::app::App& app) {
+    auto* actions = app.world().resource<ge::app::Actions>();
+    actions->raise("buy");
+    app.run_frames(2); // pressed, then let go
+}
+
+} // namespace
+
+TEST_CASE("reserve: a Purchase is paid for, costs more each time, and ends at its limit") {
+    ge::app::App app = game();
+    app.world().insert_resource(ge::app::ActionNames{{"dry", "buy", "done", "refused"}});
+    const ge::ecs::Entity money = stock(app, reserve::Reserve{stone, 100.0F, 1000.0F});
+    const ge::ecs::Entity shop = app.world().spawn();
+    reserve::Purchase offer;
+    offer.action = 1U;
+    offer.kind = stone;
+    offer.price = 33.0F;
+    offer.growth = 1.5F;
+    offer.step = 10.0F;
+    offer.limit = 2U;
+    offer.done_action = 2U;
+    offer.refused_action = 3U;
+    CHECK(app.world().insert(shop, offer));
+    app.run_frames(1);
+    const auto* bought = app.world().get<reserve::Purchase>(shop);
+    CHECK(bought->cost == 30.0F); // in whole steps
+    CHECK(bought->affordable);
+    buy(app);
+    CHECK(bought->count == 1U);
+    CHECK(near(app.world().get<reserve::Reserve>(money)->amount, 70.0F));
+    CHECK(bought->cost == 50.0F); // 49.5
+    app.world().get<reserve::Reserve>(money)->amount = 20.0F;
+    buy(app);
+    CHECK(bought->count == 1U); // too dear
+    CHECK(!bought->affordable);
+    CHECK(app.world().get<reserve::Reserve>(money)->amount == 20.0F);
+    app.world().get<reserve::Reserve>(money)->amount = 500.0F;
+    buy(app);
+    buy(app);
+    CHECK(bought->count == 2U);
+    CHECK(bought->sold_out);
+    CHECK(bought->cost == 0.0F);
+    CHECK(near(app.world().get<reserve::Reserve>(money)->amount, 450.0F));
+}
