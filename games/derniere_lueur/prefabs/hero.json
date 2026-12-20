@@ -28,7 +28,7 @@
       "amount": 100,
       "max": 100,
       "despawn_on_zero": false,
-      "grace": 16,
+      "grace": 24,
       "on_zero": "lose"
     },
     "health.Mend": {

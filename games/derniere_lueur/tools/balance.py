@@ -24,7 +24,7 @@ from gamekit import Play  # noqa: E402
 
 SEEN = {"life": "hero.health.Health.amount", "level": "ladder.reserve.Ladder.step",
         "fallen": "fallen.rules.Number.value", "alive": "night.waves.WaveController.alive",
-        "wax": "kept_wax.reserve.Reserve.amount", "time": "clock.text2d.Text.value",
+        "wax": "kept_wax.reserve.Reserve.amount", "time": "clock.text2d.Text.value", "dawn": "kept_dawns.rules.Number.value",
         **{f"w_{w}": f"w_{w}.stats.Level.level" for w in game.WEAPONS},
         **{f"b_{w}": f"w_{w}_best.stats.Level.level" for w in game.WEAPONS}}
 
@@ -73,7 +73,7 @@ def tell(name, rows, args):
         arms = " ".join(f"{w}{int(row[f'w_{w}']) or ''}{'*' if row[f'b_{w}'] else ''}" for w in game.WEAPONS
                         if row[f"w_{w}"] or row[f"b_{w}"])
         print(f"  {tick / 3600:5.1f} min  life {row['life']:4.0f}  level {row['level']:3.0f}  fallen "
-              f"{row['fallen']:5.0f}  alive {row['alive']:4.0f}  wax {row['wax']:4.0f}  watch {row['time']:4.0f} s  {arms}")
+              f"{row['fallen']:5.0f}  alive {row['alive']:4.0f}  wax {row['wax']:4.0f}  watch {row['time']:4.0f} s  {'DAWN ' if row['dawn'] else ''}{arms}")
 
 
 def main():

@@ -25,8 +25,8 @@
       "mask": []
     },
     "health.Health": {
-      "amount": 49,
-      "max": 49
+      "amount": 58,
+      "max": 58
     },
     "combat2d.ContactDamage": {
       "amount": 6,

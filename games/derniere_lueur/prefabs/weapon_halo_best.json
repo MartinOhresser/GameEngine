@@ -68,7 +68,7 @@
       "components": {
         "stats.Value": {
           "field": "combat2d.ContactDamage.amount",
-          "base": 11,
+          "base": 15,
           "on_owner": true,
           "whole": true,
           "stat": "power"
@@ -79,7 +79,7 @@
       "components": {
         "stats.Value": {
           "field": "transform2d.Scale.factor",
-          "base": 1.8,
+          "base": 2.0,
           "on_owner": true,
           "stat": "area"
         }

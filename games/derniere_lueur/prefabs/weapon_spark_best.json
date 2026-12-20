@@ -28,7 +28,7 @@
       ],
       "prefab": "shot_spark_best",
       "cooldown": 17,
-      "count": 2,
+      "count": 3,
       "action": "fires_spark",
       "range": 520,
       "projectile_speed": 470,
@@ -53,11 +53,11 @@
       "components": {
         "autofire.Give": {
           "field": "combat2d.Projectile.damage",
-          "value": 27
+          "value": 34
         },
         "stats.Value": {
           "field": "autofire.Give.value",
-          "base": 27,
+          "base": 34,
           "whole": true,
           "stat": "power"
         }
@@ -67,7 +67,7 @@
       "components": {
         "stats.Value": {
           "field": "autofire.AutoFire.count",
-          "base": 2,
+          "base": 3,
           "on_owner": true,
           "whole": true,
           "low": 1
@@ -78,11 +78,11 @@
       "components": {
         "autofire.Give": {
           "field": "combat2d.Projectile.pierce",
-          "value": 2
+          "value": 3
         },
         "stats.Value": {
           "field": "autofire.Give.value",
-          "base": 2,
+          "base": 3,
           "whole": true
         }
       }

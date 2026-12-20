@@ -19,21 +19,21 @@ import art  # noqa: E402
 # --- the hero -------------------------------------------------------------------------------------
 BOT_REACH = 150       # how near tools/balance.py lets a shadow come
 NIGHT = 900           # seconds until dawn
-HERO = {"life": 100, "speed": 178, "light": 400, "light_dying": 130, "grace": 16, "pull": 92}
+HERO = {"life": 100, "speed": 178, "light": 400, "light_dying": 130, "grace": 24, "pull": 92}
 SLOTS = 4             # weapons, and as many strengths, carried at once
-XP = {"first": 5, "add": 5.0, "grow": 0.03}  # experience of the first level, and how it goes up
+XP = {"first": 5, "add": 5.0, "grow": 0.042}  # experience of the first level, and how it goes up
 
 # --- the weapons ------------------------------------------------------------------------------------
 # (at level 1, more at each level); count and pierce are rounded down. cooldown and life in ticks,
 # size a factor. "becomes" is what it turns into at level 5, with the strength "with".
 LEVELS = 5
 WEAPONS = {
-    "spark": {"damage": (8, 3), "count": (1, 0.5), "cooldown": (30, -2), "pierce": (0, 0.34),
-              "with": "haste", "becomes": {"damage": 27, "count": 2, "cooldown": 17, "pierce": 2}},
+    "spark": {"damage": (9, 3.5), "count": (1, 0.5), "cooldown": (30, -2), "pierce": (0, 0.34),
+              "with": "haste", "becomes": {"damage": 34, "count": 3, "cooldown": 17, "pierce": 3}},
     "halo": {"damage": (3, 1), "size": (1, 0.13), "with": "vigor",
-             "becomes": {"damage": 11, "size": 1.8}},
-    "flies": {"damage": (7, 2.5), "count": (2, 0.75), "with": "mend",
-              "becomes": {"damage": 24, "count": 8}},
+             "becomes": {"damage": 15, "size": 2.0}},
+    "flies": {"damage": (9, 3.5), "count": (2, 0.75), "with": "mend",
+              "becomes": {"damage": 34, "count": 8}},
     "beam": {"damage": (4, 1.2), "cooldown": (6, -0.4), "pierce": (2, 0.5), "with": "duration",
              "becomes": {"damage": 12, "cooldown": 4, "pierce": 6, "count": 2}},
     "embers": {"damage": (4, 1.2), "count": (1, 0.5), "cooldown": (125, -8), "size": (1, 0.11),
@@ -43,14 +43,14 @@ WEAPONS = {
              "with": "power", "becomes": {"damage": 54, "count": 6, "cooldown": 50, "size": 1.7}},
     "shards": {"damage": (8, 2.2), "count": (4, 1), "cooldown": (66, -4), "pierce": (1, 0.34),
                "life": (22, 2), "with": "speed",
-               "becomes": {"damage": 24, "count": 18, "cooldown": 44, "pierce": 3, "life": 34}},
+               "becomes": {"damage": 18, "count": 16, "cooldown": 50, "pierce": 2, "life": 32}},
     "moths": {"damage": (11, 4), "count": (2, 0.75), "cooldown": (74, -4), "pierce": (1, 0.5),
               "life": (190, 12), "with": "pull",
-              "becomes": {"damage": 30, "count": 7, "cooldown": 56, "pierce": 5, "life": 260}},
+              "becomes": {"damage": 26, "count": 6, "cooldown": 58, "pierce": 3, "life": 250}},
 }
 HALO_RADIUS, POOL_RADIUS, STRIKE_RADIUS = 92, 44, 50
 HALO_EVERY, POOL_EVERY, FLY_EVERY = 24, 18, 16   # ticks between two wounds
-FLY_RING, FLY_SPEED = 92, 165
+FLY_RING, FLY_SPEED = 112, 175
 
 # --- the strengths: what one level gives, as a share or as points --------------------------------------
 STRENGTHS = {"haste": {"share": 0.10}, "vigor": {"add": 20}, "mend": {"add": 0.4},
@@ -84,14 +84,14 @@ CREATURES = {
     "wraith": {"life": 120, "speed": 82, "wound": 16, "leaves": "large", "size": 74, "weight": 3},
 }
 # A later night sends the same ones, stronger: (life, speed, wound) times this, and other eyes.
-TIERS = {1: (1, 1, 1), 2: (2.6, 1.06, 1.3), 3: (6.5, 1.12, 1.6)}
+TIERS = {1: (1, 1, 1), 2: (3.6, 1.14, 1.4), 3: (12, 1.28, 2.0)}
 ELITE = (14, 0.9, 1.5, 1.7)   # life, speed, wound, size of the one that carries a gift
 GIANTS = {
-    "great_moth": {"life": 1100, "speed": 92, "wound": 16, "size": 190, "at": 300,
+    "great_moth": {"life": 1400, "speed": 92, "wound": 16, "size": 190, "at": 300,
                    "rush": (4.0, 0.7, 0.8, 400), "ring": (170, 10, 150, 9)},
-    "walker": {"life": 4200, "speed": 48, "wound": 22, "size": 230, "at": 600,
+    "walker": {"life": 6500, "speed": 48, "wound": 22, "size": 230, "at": 600,
                "ring": (120, 16, 160, 11)},
-    "eclipse": {"life": 11000, "speed": 72, "wound": 28, "size": 260, "at": 840,
+    "eclipse": {"life": 19000, "speed": 72, "wound": 28, "size": 260, "at": 840,
                 "rush": (5.0, 0.8, 0.9, 420), "ring": (100, 22, 185, 13)},
 }
 LEAVES = {  # table: (what, chance, how many, around)
@@ -115,15 +115,15 @@ WAVES = [
     (160, 330, "shade_2", 6, 1.8, 120, 50), (185, 340, "crow", 7, 4, 20, 60),
     (205, 370, "wolf", 3, 3.2, 180, 40), (240, 241, "shade_2", 46, 1, 360, 20),
     (300, 460, "stump", 2, 4.6, 360, 40), (310, 450, "moth_2", 8, 3.6, 0, 80),
-    (350, 560, "shade_2", 6, 1.7, 360, 50), (370, 560, "watcher", 2, 6, 360, 30),
-    (420, 600, "wolf_2", 3, 3.6, 120, 50), (430, 610, "crawler_2", 6, 2.6, 360, 50),
-    (480, 481, "moth_2", 60, 1, 360, 30), (540, 730, "snuffer", 3, 2.8, 180, 50),
-    (560, 740, "brood", 2, 5, 360, 40), (600, 780, "shade_3", 7, 1.6, 360, 60),
-    (610, 780, "crow_2", 10, 3.4, 40, 70), (690, 850, "wraith", 3, 2.6, 360, 50),
-    (700, 850, "stump_2", 3, 4.4, 360, 50), (720, 721, "shade_3", 56, 1, 360, 30),
-    (780, 900, "wolf_3", 4, 2.6, 360, 60), (780, 900, "watcher_2", 3, 4.4, 360, 40),
-    (800, 900, "snuffer_2", 5, 2.4, 360, 60), (840, 900, "wraith_2", 5, 1.8, 360, 60),
-    (850, 900, "moth_3", 16, 2, 90, 90),
+    (350, 560, "shade_2", 8, 1.7, 360, 50), (370, 560, "watcher", 3, 6, 360, 30),
+    (420, 600, "wolf_2", 4, 3.6, 120, 50), (430, 610, "crawler_2", 8, 2.6, 360, 50),
+    (480, 481, "moth_2", 75, 1, 360, 30), (540, 730, "snuffer", 4, 2.8, 180, 50),
+    (560, 740, "brood", 3, 5, 360, 40), (600, 780, "shade_3", 9, 1.6, 360, 60),
+    (610, 780, "crow_2", 13, 3.4, 40, 70), (690, 850, "wraith", 4, 2.6, 360, 50),
+    (700, 850, "stump_2", 4, 4.4, 360, 50), (720, 721, "shade_3", 70, 1, 360, 30),
+    (780, 900, "wolf_3", 5, 2.6, 360, 60), (780, 900, "watcher_2", 4, 4.4, 360, 40),
+    (800, 900, "snuffer_2", 7, 2.4, 360, 60), (840, 900, "wraith_2", 7, 1.8, 360, 60),
+    (850, 900, "moth_3", 21, 2, 90, 90),
 ]
 ELITES = [(80, "shade"), (165, "crawler"), (270, "wolf"), (390, "stump"), (510, "wolf_2"),
           (660, "snuffer"), (750, "wraith")]
@@ -131,8 +131,8 @@ ELITES = [(80, "shade"), (165, "crawler"), (270, "wolf"), (390, "stump"), (510, 
 # --- the places: how their creatures compare, and what opens them ----------------------------------------
 PLACES = {
     "glade": {"life": 1.0, "opens": None},
-    "causeway": {"life": 1.2, "opens": ("best_time", 600), "width": 1000},
-    "ruins": {"life": 1.45, "opens": ("dawns", 1)},
+    "causeway": {"life": 1.3, "opens": ("best_time", 600), "width": 1000},
+    "ruins": {"life": 1.7, "opens": ("dawns", 1)},
 }
 HEROES = {
     "wick": {"weapon": "spark", "opens": None, "gives": [("power", {"share": 0.10})]},
@@ -416,7 +416,7 @@ def weapon(name, spec, evolved):
         for rank in range(int(number(spec, "count")[0] + number(spec, "count")[1] * (levels - 1))):
             parts.append({
                 "transform2d.Position": {}, "transform2d.Hidden": {}, "transform2d.Disabled": {},
-                "follow2d.Orbit": {"target": "hero", "radius": FLY_RING * (1.35 if evolved else 1),
+                "follow2d.Orbit": {"target": "hero", "radius": FLY_RING * (1.4 if evolved else 1),
                                    "speed": FLY_SPEED, "rank": rank, "count": 0},
                 "collision2d.Collider": {"width": 26, "height": 26, "layer": ["light"], "mask": []},
                 "combat2d.ContactDamage": {"layers": ["enemy"], "cooldown": FLY_EVERY, "knock": 80},
@@ -889,6 +889,12 @@ def counts(kit, place):
         kit.label("fallen_count", say("hud.fallen", "Ombres\u00a0: {value}", "Shadows: {value}"), (0, 0), 20, 66, 18,
                   (0, 0.5), colour=DIM, extra=copies("rules.Number.value", "text2d.Text.value", "fallen"), **hud),
     ]
+    # What to do, said once as the night falls.
+    made.append(kit.label("hint", say("hud.hint", "Marchez\u00a0: vos feux frappent seuls.\nTenez jusqu'\u00e0 l'aube.",
+                                      "Walk: your fires strike by themselves.\nHold until dawn."),
+                          (0.5, 0.5), 0, 190, 24, line_spacing=6, extra={"tween2d.Track": {
+                              "field": "text2d.Text.alpha", "keys": 4, "t0": 0, "v0": 0, "t1": 50, "v1": 255,
+                              "t2": 330, "v2": 255, "t3": 420, "v3": 0}}, **hud))
     for i, (kind, spec) in enumerate(GIANTS.items()):
         tag = f"giant_{i}"
         page, dy = shown(f"giant_{i}_here"), -44 - i * 44

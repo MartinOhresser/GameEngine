@@ -7,7 +7,7 @@
     "transform2d.Velocity": {},
     "follow2d.Chase": {
       "target": "hero",
-      "speed": 69.4,
+      "speed": 79.4,
       "accel": 420,
       "sway": 14
     },
@@ -24,11 +24,11 @@
       "mask": []
     },
     "health.Health": {
-      "amount": 55,
-      "max": 55
+      "amount": 109,
+      "max": 109
     },
     "combat2d.ContactDamage": {
-      "amount": 10,
+      "amount": 12,
       "layers": [
         "hero"
       ],

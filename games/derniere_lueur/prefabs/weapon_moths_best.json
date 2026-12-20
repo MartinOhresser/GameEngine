@@ -27,8 +27,8 @@
         "enemy"
       ],
       "prefab": "shot_moths_best",
-      "cooldown": 56,
-      "count": 7,
+      "cooldown": 58,
+      "count": 6,
       "action": "fires_moths",
       "range": 0,
       "aim": 2,
@@ -41,7 +41,7 @@
       "components": {
         "stats.Value": {
           "field": "autofire.AutoFire.cooldown",
-          "base": 56,
+          "base": 58,
           "on_owner": true,
           "inverse": true,
           "whole": true,
@@ -54,11 +54,11 @@
       "components": {
         "autofire.Give": {
           "field": "combat2d.Projectile.damage",
-          "value": 30
+          "value": 26
         },
         "stats.Value": {
           "field": "autofire.Give.value",
-          "base": 30,
+          "base": 26,
           "whole": true,
           "stat": "power"
         }
@@ -68,7 +68,7 @@
       "components": {
         "stats.Value": {
           "field": "autofire.AutoFire.count",
-          "base": 7,
+          "base": 6,
           "on_owner": true,
           "whole": true,
           "low": 1
@@ -79,11 +79,11 @@
       "components": {
         "autofire.Give": {
           "field": "combat2d.Projectile.pierce",
-          "value": 5
+          "value": 3
         },
         "stats.Value": {
           "field": "autofire.Give.value",
-          "base": 5,
+          "base": 3,
           "whole": true
         }
       }
@@ -92,11 +92,11 @@
       "components": {
         "autofire.Give": {
           "field": "lifetime.Lifetime.ticks",
-          "value": 260
+          "value": 250
         },
         "stats.Value": {
           "field": "autofire.Give.value",
-          "base": 260,
+          "base": 250,
           "whole": true,
           "stat": "duration"
         }

@@ -27,8 +27,8 @@
       "mask": []
     },
     "health.Health": {
-      "amount": 4200,
-      "max": 4200,
+      "amount": 6500,
+      "max": 6500,
       "on_zero": "giant_1_falls"
     },
     "combat2d.ContactDamage": {

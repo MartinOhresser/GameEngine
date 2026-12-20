@@ -27,8 +27,8 @@
         "enemy"
       ],
       "prefab": "shot_shards_best",
-      "cooldown": 44,
-      "count": 18,
+      "cooldown": 50,
+      "count": 16,
       "action": "fires_shards",
       "range": 0,
       "aim": 3,
@@ -42,7 +42,7 @@
       "components": {
         "stats.Value": {
           "field": "autofire.AutoFire.cooldown",
-          "base": 44,
+          "base": 50,
           "on_owner": true,
           "inverse": true,
           "whole": true,
@@ -55,11 +55,11 @@
       "components": {
         "autofire.Give": {
           "field": "combat2d.Projectile.damage",
-          "value": 24
+          "value": 18
         },
         "stats.Value": {
           "field": "autofire.Give.value",
-          "base": 24,
+          "base": 18,
           "whole": true,
           "stat": "power"
         }
@@ -69,7 +69,7 @@
       "components": {
         "stats.Value": {
           "field": "autofire.AutoFire.count",
-          "base": 18,
+          "base": 16,
           "on_owner": true,
           "whole": true,
           "low": 1
@@ -80,11 +80,11 @@
       "components": {
         "autofire.Give": {
           "field": "combat2d.Projectile.pierce",
-          "value": 3
+          "value": 2
         },
         "stats.Value": {
           "field": "autofire.Give.value",
-          "base": 3,
+          "base": 2,
           "whole": true
         }
       }
@@ -93,11 +93,11 @@
       "components": {
         "autofire.Give": {
           "field": "lifetime.Lifetime.ticks",
-          "value": 34
+          "value": 32
         },
         "stats.Value": {
           "field": "autofire.Give.value",
-          "base": 34,
+          "base": 32,
           "whole": true,
           "stat": "duration"
         }
