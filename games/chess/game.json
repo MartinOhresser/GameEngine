@@ -18,13 +18,14 @@
     "grid2d",
     "turns",
     "grid_moves",
-    "tag",
     "rules",
     "phase",
     "sprite2d",
     "text2d",
     "scene_switch",
-    "ui"
+    "ui",
+    "tag",
+    "bind"
   ],
   "simulation": {
     "tick_rate": 60,
@@ -70,7 +71,12 @@
       "promote_knight",
       "resign_white",
       "resign_black",
-      "new_game"
+      "new_game",
+      "cursor_left",
+      "cursor_right",
+      "cursor_up",
+      "cursor_down",
+      "accept"
     ],
     "menu": [
       "game_menu",
@@ -81,7 +87,9 @@
       "side_black",
       "check_text",
       "promotion_top",
-      "promotion_bottom"
+      "promotion_bottom",
+      "cursor",
+      "cursor_mark"
     ]
   },
   "atlases": [
@@ -132,6 +140,7 @@
     "scenarios/promotion_can_mate.json",
     "scenarios/new_game_with_the_button.json",
     "scenarios/new_game_with_r.json",
+    "scenarios/played_with_a_gamepad.json",
     "scenarios/resigning_loses.json"
   ],
   "start_scene": "game"

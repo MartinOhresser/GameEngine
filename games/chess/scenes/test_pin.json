@@ -5157,10 +5157,18 @@
           "grid": "board",
           "pointer_x": "pointer_x",
           "pointer_y": "pointer_y",
-          "click": "click"
+          "click": "click",
+          "left": "cursor_left",
+          "right": "cursor_right",
+          "up": "cursor_up",
+          "down": "cursor_down",
+          "accept": "accept"
         },
         "phase.ActiveIn": {
           "phases": 1
+        },
+        "tag.Tag": {
+          "tag": "cursor"
         }
       }
     },
@@ -6102,6 +6110,71 @@
       }
     },
     {
+      "name": "cursor_mark",
+      "components": {
+        "transform2d.Position": {},
+        "sprite2d.Sprite": {
+          "atlas": "ui",
+          "frame": 0,
+          "width": 64,
+          "height": 64,
+          "layer": 1,
+          "red": 70,
+          "green": 130,
+          "blue": 220,
+          "alpha": 0
+        },
+        "phase.ShowIn": {
+          "phases": 1
+        },
+        "tag.Tag": {
+          "tag": "cursor_mark"
+        }
+      }
+    },
+    {
+      "name": "cursor_mark_col",
+      "components": {
+        "bind.Bind": {
+          "source": "grid2d.GridCursor.col",
+          "from": "cursor",
+          "target": "transform2d.Position.x",
+          "onto": "cursor_mark",
+          "high": 7,
+          "out_low": -224.0,
+          "out_high": 224.0
+        }
+      }
+    },
+    {
+      "name": "cursor_mark_row",
+      "components": {
+        "bind.Bind": {
+          "source": "grid2d.GridCursor.row",
+          "from": "cursor",
+          "target": "transform2d.Position.y",
+          "onto": "cursor_mark",
+          "high": 7,
+          "out_low": -224.0,
+          "out_high": 224.0
+        }
+      }
+    },
+    {
+      "name": "cursor_mark_shown",
+      "components": {
+        "bind.Bind": {
+          "source": "grid2d.GridCursor.keyed",
+          "from": "cursor",
+          "target": "sprite2d.Sprite.alpha",
+          "onto": "cursor_mark",
+          "high": 1,
+          "out_low": 0,
+          "out_high": 130
+        }
+      }
+    },
+    {
       "name": "title",
       "components": {
         "transform2d.Position": {},
@@ -6346,7 +6419,10 @@
           "use_pointer": true,
           "pointer_x": "pointer_x",
           "pointer_y": "pointer_y",
-          "click": "click"
+          "click": "click",
+          "left": "cursor_left",
+          "right": "cursor_right",
+          "accept": "accept"
         }
       }
     },

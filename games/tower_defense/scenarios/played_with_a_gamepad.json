@@ -1,0 +1,94 @@
+// Without a pointer: the cursor goes from cell to cell (a gamepad or the arrows), shows where it is, and accept builds there.
+{
+  "schema_version": 1,
+  "name": "played_with_a_gamepad",
+  "ticks": 50,
+  "inputs": [
+    {
+      "tick": 10,
+      "action": "cursor_right",
+      "value": 1
+    },
+    {
+      "tick": 11,
+      "action": "cursor_right",
+      "value": 0
+    },
+    {
+      "tick": 14,
+      "action": "cursor_right",
+      "value": 1
+    },
+    {
+      "tick": 15,
+      "action": "cursor_right",
+      "value": 0
+    },
+    {
+      "tick": 18,
+      "action": "cursor_right",
+      "value": 1
+    },
+    {
+      "tick": 19,
+      "action": "cursor_right",
+      "value": 0
+    },
+    {
+      "tick": 22,
+      "action": "cursor_down",
+      "value": 1
+    },
+    {
+      "tick": 23,
+      "action": "cursor_down",
+      "value": 0
+    },
+    {
+      "tick": 26,
+      "action": "cursor_down",
+      "value": 1
+    },
+    {
+      "tick": 27,
+      "action": "cursor_down",
+      "value": 0
+    },
+    {
+      "tick": 30,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 31,
+      "action": "accept",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 9,
+      "check": "cursor_mark.sprite2d.Sprite.alpha == 0"
+    },
+    {
+      "at": 50,
+      "check": "wallet.reserve.Reserve.amount == 100"
+    },
+    {
+      "at": 50,
+      "check": "entities == 149"
+    },
+    {
+      "at": 50,
+      "check": "cursor_mark.sprite2d.Sprite.alpha == 130"
+    },
+    {
+      "at": 50,
+      "check": "cursor_mark.transform2d.Position.x == -168"
+    },
+    {
+      "at": 50,
+      "check": "cursor_mark.transform2d.Position.y == -96"
+    }
+  ]
+}

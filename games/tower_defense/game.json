@@ -80,7 +80,12 @@
       "pick_cannon",
       "pick_mortar",
       "pick_ice",
-      "pick_sniper"
+      "pick_sniper",
+      "cursor_left",
+      "cursor_right",
+      "cursor_up",
+      "cursor_down",
+      "accept"
     ],
     "menu": [
       "game_menu"
@@ -90,6 +95,7 @@
       "wallet",
       "hand",
       "waves",
+      "cursor_mark",
       "button_cannon",
       "button_mortar",
       "button_ice",
@@ -151,6 +157,7 @@
   "scenarios": [
     "scenarios/start_state.json",
     "scenarios/buying_takes_the_price.json",
+    "scenarios/played_with_a_gamepad.json",
     "scenarios/not_enough_gold.json",
     "scenarios/no_building_on_the_road.json",
     "scenarios/the_shop_chooses_what_is_bought.json",

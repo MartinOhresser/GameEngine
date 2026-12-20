@@ -17,6 +17,7 @@ gelauncher --headless --frames 20 --screenshot launcher.bmp
 | Entrée, Espace ou un clic | jouer le jeu choisi |
 | Page haut / bas, ou les boutons `<` et `>` | tourner les pages de la liste |
 | Échap, ou le bouton « Quitter » | quitter le lanceur |
+| manette : croix ou stick gauche, bouton du bas, boutons du haut (L1, R1) | choisir, jouer, changer de page ; le bouton « back » (Select, Share) fait comme Échap |
 
 Dans un jeu, **Échap** revient au lanceur (le jeu ne le voit pas : la touche appartient à l'hôte), et le bouton « Quitter » du menu d'un jeu fait de même. La fenêtre prend la taille que le jeu demande (`window` de son manifeste), puis retrouve celle du lanceur, avec la sélection là où on l'avait laissée.
 

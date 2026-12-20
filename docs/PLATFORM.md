@@ -1,6 +1,6 @@
 # Plateforme : fenêtre, entrées, son
 
-Le moteur ne connaît ni clavier, ni fenêtre, ni carte son. Il parle à une **interface** (`ge::platform::Backend`) que plusieurs choses peuvent remplir : une fenêtre SDL3, un script de test, plus tard une manette ou un écran tactile. Le jeu, lui, ne voit que des **actions** (`move_x`, `fire`) : il se comporte de la même façon quel que soit le backend.
+Le moteur ne connaît ni clavier, ni fenêtre, ni carte son. Il parle à une **interface** (`ge::platform::Backend`) que plusieurs choses peuvent remplir : une fenêtre SDL3 (clavier, souris, doigts, manettes), un script de test. Le jeu, lui, ne voit que des **actions** (`move_x`, `fire`) : il se comporte de la même façon quel que soit le backend.
 
 ```
 touche / bouton ──► Backend ──► RawEvent ──► InputMap (input.json) ──► LiveInput ──► Actions ──► le jeu
@@ -21,7 +21,7 @@ Un jeu déclare dans `game.json` : `"input": "input.json"`. Le fichier associe d
 }
 ```
 
-- Une source s'écrit `genre:nom` en minuscules. Genres : `key`, `mouse`, `touch` ; `pad` est déjà accepté et réservé à un futur backend.
+- Une source s'écrit `genre:nom` en minuscules. Genres : `key`, `mouse`, `touch`, `pad` ([manette](#la-manette)).
 - Les noms de touches sont ceux de SDL en minuscules, espaces remplacés par `_` : `key:left`, `key:space`, `key:a`, `key:left_shift`, `key:return`. Souris : `mouse:left`, `mouse:middle`, `mouse:right`, et la position du pointeur en pixels de la fenêtre, `mouse:x` et `mouse:y` (liées à une action, par exemple `pointer_x`, elles ne sont pas limitées à [-1, 1]). Les positions de la souris et des doigts sont en pixels **du jeu** (la taille de `window`), même si la fenêtre est redimensionnée ou entourée de bandes. **Tactile** : jusqu'à cinq doigts, dans l'ordre où ils se posent ; le premier donne `touch:down`, `touch:x`, `touch:y`, le deuxième `touch:down2`, `touch:x2`, `touch:y2`, etc. jusqu'à `touch:down5`. Le premier doigt est aussi une souris (`mouse:left`, `mouse:x`, `mouse:y`) : un jeu fait pour la souris se joue au doigt sans rien changer, et le toucher n'est compté qu'une fois (les événements souris de SDL pour le tactile sont coupés). **Combinaisons** : des sources jointes par `+`, par exemple `"key:left_ctrl+key:f1"`, commandent leur action avec la valeur de leur dernière touche tant que les autres sont tenues ; cette dernière touche ne commande alors rien d'autre (Ctrl+F1 n'est pas aussi F1). Une combinaison n'est pas proposée au choix des touches du joueur. Le bouton Retour d'Android est la touche `key:ac_back` et quitte le jeu comme Échap. Un hôte mobile ne fait rien d'un bouton « Quitter » (module `host`). La taille de la fenêtre est la clé `window` de `game.json` (`{"width": 800, "height": 600}` par défaut) ; `--size` la remplace. Avec `"adapt": true` la zone de dessin suit la forme de l'écran ([UI.md](UI.md#la-fenêtre)) ; `Backend::adapt_view` la demande, `view_size` la donne et la boucle de jeu la recopie dans `Viewport` à chaque image.
 - Une action vaut la somme `valeur × échelle` de ses sources, bornée à [-1, 1] : deux touches de même sens ne dépassent pas 1, deux touches opposées se compensent.
 - Une action ne figure qu'une fois dans le fichier ; toutes ses sources vont dans la même entrée.
@@ -113,6 +113,34 @@ SDL3 (3.4) est pris sur le système s'il est installé, et compilé depuis les s
 
 Une seule règle de dépendance, vérifiée en CI par `scripts/check_modules.py` : **aucun fichier hors de `platform/sdl/` n'inclut un en-tête SDL**. Le moteur, les modules et les jeux ne savent pas que SDL existe, et les en-têtes publics du backend n'en exposent aucun type.
 
-## Ajouter un backend (manette, tactile, autre)
+## La manette
 
-Implémenter `ge::platform::Backend` : `poll` produit des `RawEvent` (`pad:south`, `touch:tap`…), `now` donne l'heure, `renderer` et `audio` fournissent les périphériques. Aucun changement dans le moteur, les modules ni les jeux : il suffit que `input.json` cite les nouvelles sources.
+Une manette se lit comme le reste : des sources dans `input.json`, à côté des touches. Aucun module ni aucun jeu ne sait qu'elle existe.
+
+```jsonc
+{ "action": "move_x", "sources": { "key:right": 1, "key:left": -1, "pad:left_x": 1, "pad:dpad_right": 1, "pad:dpad_left": -1 } },
+{ "action": "jump",   "sources": { "key:space": 1, "pad:south": 1 } },
+{ "action": "menu_up", "sources": { "key:up": 1, "pad:dpad_up": 1, "pad:left_stick_up": 1 } },
+```
+
+| Sources | Valeur |
+| --- | --- |
+| `pad:south`, `east`, `west`, `north` : les quatre boutons de droite, nommés par leur **place** (`south` est A sur une manette Xbox, la croix sur une PlayStation) | 0 ou 1 |
+| `pad:dpad_up`, `dpad_down`, `dpad_left`, `dpad_right` ; `left_shoulder`, `right_shoulder` ; `start`, `back`, `guide` ; `left_stick`, `right_stick` (le stick enfoncé) ; `misc1`, `touchpad`, `left_paddle1`, `left_paddle2`, `right_paddle1`, `right_paddle2` | 0 ou 1 |
+| `pad:left_x`, `left_y`, `right_x`, `right_y` : les sticks | -1 à 1, `y` vers le bas |
+| `pad:left_trigger`, `right_trigger` : les gâchettes | 0 à 1 |
+| `pad:left_stick_up`, `_down`, `_left`, `_right` (et `right_stick_…`) : le stick comme une croix, une direction à la fois | 0 ou 1 |
+
+- Pour **marcher ou viser**, prendre les axes (`pad:left_x`) ; pour **un menu ou un plateau**, où une poussée vaut un pas, prendre le stick comme une croix (`pad:left_stick_up`).
+- Les noms sont vérifiés par `gectl validate` et le schéma : `pad:a` est refusé, avec la liste des noms.
+- `pad:` est n'importe quelle manette ; `pad1:` à `pad4:` sont celles de chaque joueur (`pad2:south`), dans l'ordre où elles arrivent. Une manette se branche et se débranche en cours de partie : débranchée, elle relâche tout, et son numéro est redonné à la suivante.
+- Les sticks et les gâchettes ont une zone morte, réglée dans `src/platform/pad.cpp` : au repos ils valent exactement 0, et grandissent à partir de là.
+- `pad:back` quitte un jeu pour le lanceur comme Échap, sauf si le jeu s'en sert. Dans un menu d'options qui attend une touche, un bouton de manette annule : les boutons de la manette ne se choisissent pas encore.
+- Un plateau de cases se joue avec un curseur visible : donner à son `grid2d.GridCursor` les actions `left`, `right`, `up`, `down`, `accept`, et faire suivre une image au curseur avec trois `bind.Bind` (`cursor_mark` dans `games/chess/tools/make_assets.py`).
+- Tester : un scénario joue des **actions**, il n'a pas besoin de manette. Le chemin de la manette à la source est testé avec des manettes virtuelles de SDL (`inject_pad`, `tests/platform/sdl/`).
+
+La logique (zones mortes, numéros, sources) est dans `ge/platform/pad.hpp`, sans SDL ; `platform/sdl` ne fait que lire les manettes.
+
+## Ajouter un backend
+
+Implémenter `ge::platform::Backend` : `poll` produit des `RawEvent` (`key:space`, `pad:south`…), `now` donne l'heure, `renderer` et `audio` fournissent les périphériques. Aucun changement dans le moteur, les modules ni les jeux : il suffit que `input.json` cite les nouvelles sources.

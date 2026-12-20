@@ -1,18 +1,20 @@
 // Arrow keys or WASD walk the hero; a touch screen drives the stick drawn on it
-// (module touch_controls); a gamepad will add sources here without touching the game. The menu and the hotbar have their
-// own actions, so any of them can be rebound on its own.
+// (module touch_controls); a gamepad walks with its left stick or its cross, its shoulders
+// change slot, its bottom button uses it. The menu and the hotbar have their own actions, so any of them can be rebound on its own.
 {
   "schema_version": 1,
   "bindings": [
-    { "action": "move_x", "sources": { "key:right": 1, "key:d": 1, "key:left": -1, "key:a": -1 } },
-    { "action": "move_y", "sources": { "key:down": 1, "key:s": 1, "key:up": -1, "key:w": -1 } },
-    { "action": "menu_up", "sources": { "key:up": 1, "key:w": 1 } },
-    { "action": "menu_down", "sources": { "key:down": 1, "key:s": 1 } },
-    { "action": "menu_accept", "sources": { "key:return": 1, "key:space": 1 } },
-    { "action": "slot_prev", "sources": { "key:q": 1 } },
-    { "action": "slot_next", "sources": { "key:e": 1 } },
-    { "action": "slot_select", "sources": { "key:space": 1 } },
-    { "action": "slot_cancel", "sources": { "key:x": 1 } },
+    { "action": "move_x", "sources": { "key:right": 1, "key:d": 1, "key:left": -1, "key:a": -1,
+                   "pad:left_x": 1, "pad:dpad_right": 1, "pad:dpad_left": -1 } },
+    { "action": "move_y", "sources": { "key:down": 1, "key:s": 1, "key:up": -1, "key:w": -1,
+                   "pad:left_y": 1, "pad:dpad_down": 1, "pad:dpad_up": -1 } },
+    { "action": "menu_up", "sources": { "key:up": 1, "key:w": 1, "pad:dpad_up": 1, "pad:left_stick_up": 1 } },
+    { "action": "menu_down", "sources": { "key:down": 1, "key:s": 1, "pad:dpad_down": 1, "pad:left_stick_down": 1 } },
+    { "action": "menu_accept", "sources": { "key:return": 1, "key:space": 1, "pad:south": 1 } },
+    { "action": "slot_prev", "sources": { "key:q": 1, "pad:left_shoulder": 1 } },
+    { "action": "slot_next", "sources": { "key:e": 1, "pad:right_shoulder": 1 } },
+    { "action": "slot_select", "sources": { "key:space": 1, "pad:south": 1 } },
+    { "action": "slot_cancel", "sources": { "key:x": 1, "pad:east": 1 } },
     { "action": "pointer_x", "sources": { "mouse:x": 1 } },
     { "action": "pointer_y", "sources": { "mouse:y": 1 } },
     { "action": "click", "sources": { "mouse:left": 1 } },

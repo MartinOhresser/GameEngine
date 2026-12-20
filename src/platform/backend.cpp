@@ -195,7 +195,7 @@ void apply_events(RawState& raw, const std::vector<RawEvent>& events, std::vecto
 }
 
 /// While the game waits for a key (`Settings::capture`), the first key or mouse button pressed
-/// becomes the key of the control, Escape gives up; no press reaches the game meanwhile.
+/// becomes the key of the control, Escape or a pad gives up; no press reaches the game meanwhile.
 void take_capture(app::Settings& settings, std::vector<RawEvent>& events, const RawState& raw) {
     if (settings.capture().empty()) {
         return;
@@ -211,7 +211,7 @@ void take_capture(app::Settings& settings, std::vector<RawEvent>& events, const 
         if (settings.capture().empty()) {
             continue; // the rest of the frame's presses go too: they were meant for the capture
         }
-        if (event.source == "key:escape") {
+        if (event.source == "key:escape" || event.source.starts_with("pad")) {
             settings.clear_capture();
         } else if (is_choosable_source(event.source)) {
             settings.set(app::control_key(settings.capture()), event.source);

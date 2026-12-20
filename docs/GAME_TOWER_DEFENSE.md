@@ -8,6 +8,8 @@ geplay games/tower_defense/game.json
 
 On touche (ou on clique) une case libre pour y construire la tour choisie (le canon au départ), une tour pour la sélectionner (améliorer, vendre). Les boutons du bas choisissent la tour (les touches 1 à 4 aussi), appellent la vague suivante (espace) ou rejouent (R).
 
+À la manette : le stick gauche promène un curseur de case en case (les flèches aussi), le bouton du bas construit ou sélectionne, la croix choisit la tour, le bouton du haut améliore, celui de gauche vend, R1 appelle la vague, Start recommence.
+
 ## Les règles, et ce qui les réalise
 
 | Dans le jeu | Dans les fichiers |
@@ -36,7 +38,7 @@ python3 games/tower_defense/tools/make_assets.py
 
 ## Les scénarios
 
-`gerun games/tower_defense/game.json --test` joue vingt-deux scénarios, la plupart par des touches à l'écran : l'état de départ, l'achat (le prix est pris, refusé faute d'or, impossible sur la route ou un rocher), le choix de la tour par touche et par bouton, une tour qui tue et dont la prime est payée, la sélection, l'amélioration (prix, remplacement, refus faute d'or), la vente, la tour de dernier niveau, un tir de mortier qui blesse tout un groupe, un ralentissement, une vague finie, la dernière vague qui fait gagner, le chef contre quatre snipers, la base qui tombe, rien n'est construit après la défaite, et la nouvelle partie (touche et bouton). Des scènes d'essai (`scenes/test_*.json`) sont le vrai jeu avec peu de monstres.
+`gerun games/tower_defense/game.json --test` joue vingt-quatre scénarios, la plupart par des touches à l'écran : l'état de départ, l'achat (le prix est pris, refusé faute d'or, impossible sur la route ou un rocher), le choix de la tour par touche et par bouton, une tour qui tue et dont la prime est payée, la sélection, l'amélioration (prix, remplacement, refus faute d'or), la vente, la tour de dernier niveau, un tir de mortier qui blesse tout un groupe, un ralentissement, une vague finie, la dernière vague qui fait gagner, le chef contre quatre snipers, la base qui tombe, rien n'est construit après la défaite, et la nouvelle partie (touche et bouton). Des scènes d'essai (`scenes/test_*.json`) sont le vrai jeu avec peu de monstres.
 
 ## Ce que le jeu a demandé au moteur
 

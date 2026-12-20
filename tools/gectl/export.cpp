@@ -174,9 +174,13 @@ std::string join(const std::vector<std::string>& parts, const std::string& separ
     return text;
 }
 
-/// A key as a player reads it: "key:right" gives "Right", "mouse:left" gives "Mouse left".
+/// A key as a player reads it: "key:right" gives "Right", "mouse:left" gives "Mouse left",
+/// "pad:south" gives "Gamepad south".
 std::string readable_source(const std::string& source) {
     std::string text = source.starts_with("key:") ? source.substr(4) : source;
+    if (text.starts_with("pad")) {
+        text.insert(0, "game");
+    }
     std::ranges::replace(text, ':', ' ');
     std::ranges::replace(text, '_', ' ');
     if (!text.empty()) {

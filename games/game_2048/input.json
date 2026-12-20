@@ -5,12 +5,12 @@
 {
   "schema_version": 1,
   "bindings": [
-    { "action": "left", "sources": { "key:left": 1, "key:a": 1, "key:q": 1 } },
-    { "action": "right", "sources": { "key:right": 1, "key:d": 1 } },
-    { "action": "up", "sources": { "key:up": 1, "key:w": 1, "key:z": 1 } },
-    { "action": "down", "sources": { "key:down": 1, "key:s": 1 } },
-    { "action": "new_game", "sources": { "key:r": 1, "key:n": 1 } },
-    { "action": "continue_game", "sources": { "key:return": 1, "key:c": 1 } },
+    { "action": "left", "sources": { "key:left": 1, "key:a": 1, "key:q": 1, "pad:dpad_left": 1, "pad:left_stick_left": 1 } },
+    { "action": "right", "sources": { "key:right": 1, "key:d": 1, "pad:dpad_right": 1, "pad:left_stick_right": 1 } },
+    { "action": "up", "sources": { "key:up": 1, "key:w": 1, "key:z": 1, "pad:dpad_up": 1, "pad:left_stick_up": 1 } },
+    { "action": "down", "sources": { "key:down": 1, "key:s": 1, "pad:dpad_down": 1, "pad:left_stick_down": 1 } },
+    { "action": "new_game", "sources": { "key:r": 1, "key:n": 1, "pad:start": 1 } },
+    { "action": "continue_game", "sources": { "key:return": 1, "key:c": 1, "pad:south": 1 } },
     { "action": "pointer_x", "sources": { "mouse:x": 1 } },
     { "action": "pointer_y", "sources": { "mouse:y": 1 } },
     { "action": "click", "sources": { "mouse:left": 1 } },

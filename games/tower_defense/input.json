@@ -1,17 +1,24 @@
 // A touch or a click on a cell builds, or selects a tower; the buttons of the bottom bar do
 // the rest. 1 to 4 choose the tower to build, space calls the next wave, R starts again. The
-// first finger of a touch screen is also the mouse.
+// first finger of a touch screen is also the mouse. The arrows and Enter, or the left stick of a
+// gamepad and its bottom button, do the same from cell to cell; its cross chooses the tower, its
+// top button improves, its left one sells, its right shoulder calls the wave, start starts again.
 {
   "schema_version": 1,
   "bindings": [
-    { "action": "pick_cannon", "sources": { "key:1": 1 } },
-    { "action": "pick_mortar", "sources": { "key:2": 1 } },
-    { "action": "pick_ice", "sources": { "key:3": 1 } },
-    { "action": "pick_sniper", "sources": { "key:4": 1 } },
-    { "action": "start_wave", "sources": { "key:space": 1 } },
-    { "action": "upgrade", "sources": { "key:u": 1 } },
-    { "action": "sell", "sources": { "key:s": 1 } },
-    { "action": "new_game", "sources": { "key:r": 1 } },
+    { "action": "pick_cannon", "sources": { "key:1": 1, "pad:dpad_left": 1 } },
+    { "action": "pick_mortar", "sources": { "key:2": 1, "pad:dpad_up": 1 } },
+    { "action": "pick_ice", "sources": { "key:3": 1, "pad:dpad_right": 1 } },
+    { "action": "pick_sniper", "sources": { "key:4": 1, "pad:dpad_down": 1 } },
+    { "action": "start_wave", "sources": { "key:space": 1, "pad:right_shoulder": 1 } },
+    { "action": "upgrade", "sources": { "key:u": 1, "pad:north": 1 } },
+    { "action": "sell", "sources": { "key:s": 1, "pad:west": 1 } },
+    { "action": "new_game", "sources": { "key:r": 1, "pad:start": 1 } },
+    { "action": "cursor_left", "sources": { "key:left": 1, "pad:left_stick_left": 1 } },
+    { "action": "cursor_right", "sources": { "key:right": 1, "pad:left_stick_right": 1 } },
+    { "action": "cursor_up", "sources": { "key:up": 1, "pad:left_stick_up": 1 } },
+    { "action": "cursor_down", "sources": { "key:down": 1, "pad:left_stick_down": 1 } },
+    { "action": "accept", "sources": { "key:return": 1, "pad:south": 1 } },
     { "action": "pointer_x", "sources": { "mouse:x": 1 } },
     { "action": "pointer_y", "sources": { "mouse:y": 1 } },
     { "action": "click", "sources": { "mouse:left": 1 } },

@@ -174,7 +174,7 @@ TEST_CASE("input map: problems say where and why") {
         R"({"schema_version": 1, "bindings": [{"action": "jump", "sources": {"keyboard:x": 1}}]})",
         "i.json");
     CHECK(mentions(wrong_source, "bindings[0].sources.keyboard:x"));
-    CHECK(mentions(wrong_source, "key, mouse, pad, touch"));
+    CHECK(mentions(wrong_source, "key, mouse, touch, pad"));
 
     CHECK(mentions(
         ge::platform::parse_input_map(

@@ -4,7 +4,7 @@
 
 Un moteur de jeu en **C++20**, construit autour d'un **ECS** (Entity-Component-System) volontairement minimal et générique : le cœur ne sait rien d'un jeu en particulier, tout le reste s'ajoute par **composants**, **systèmes** et **plugins**.
 
-> **Statut : v0.1, en développement actif.** Le cœur ECS, une quarantaine de modules, des jeux décrits en JSON et testés sans fenêtre, une fenêtre et un rendu 2D (SDL3 : lumière, particules, effets d'écran), le clavier, la souris et le tactile, l'export Windows et Android existent. Une dizaine de jeux le prouvent, dont `games/lueur`, un plateformer d'ombres et de lumière. Pas encore : 3D, réseau, manette. Le dépôt a d'abord été bâti pour que *chaque modification soit contrôlée* ; les fonctionnalités arrivent une par une, derrière cette barrière.
+> **Statut : v0.1, en développement actif.** Le cœur ECS, une quarantaine de modules, des jeux décrits en JSON et testés sans fenêtre, une fenêtre et un rendu 2D (SDL3 : lumière, particules, effets d'écran), le clavier, la souris, le tactile et la manette, l'export Windows et Android existent. Une dizaine de jeux le prouvent, dont `games/lueur`, un plateformer d'ombres et de lumière. Pas encore : 3D, réseau. Le dépôt a d'abord été bâti pour que *chaque modification soit contrôlée* ; les fonctionnalités arrivent une par une, derrière cette barrière.
 
 ## Les enjeux
 
@@ -20,7 +20,7 @@ Pouvoir faire **n'importe quel type de jeu** avec le même socle, et décrire ch
 | Interface | HUD, menus, inventaires |
 | Plateformes | desktop (Linux, macOS, Windows), mobile (Android, iOS), web (WebAssembly) |
 
-Le **MVP** est plus modeste : un jeu **2D solo sur desktop**, défini par config. Le réseau, la 3D, la manette, le tactile et le mobile ne sont pas planifiés, mais l'architecture est contrainte dès maintenant pour ne pas les bloquer (voir la [roadmap](docs/ROADMAP.md)).
+Le **MVP** est plus modeste : un jeu **2D solo sur desktop**, défini par config. Le réseau et la 3D ne sont pas planifiés, mais l'architecture est contrainte dès maintenant pour ne pas les bloquer (voir la [roadmap](docs/ROADMAP.md)).
 
 ### Les paris techniques
 
