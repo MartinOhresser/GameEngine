@@ -379,6 +379,23 @@
             },
             "vanished": {
               "type": "boolean"
+            },
+            "on": {
+              "type": "boolean"
+            },
+            "kinds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "white_core": {
+              "type": "number"
+            },
+            "glint": {
+              "type": "number"
+            },
+            "light": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -396,6 +413,47 @@
               "type": "number"
             },
             "prefab": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "max": {
+              "type": "number"
+            },
+            "takes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "all": {
+              "type": "boolean"
+            },
+            "only": {
+              "type": "boolean"
+            },
+            "hot_at": {
+              "type": "number"
+            },
+            "kinds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "hot": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "beam2d.Filter": {
+          "type": "object",
+          "properties": {
+            "lets": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "tint": {
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
@@ -913,6 +971,9 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            },
+            "local": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -1641,6 +1702,26 @@
             },
             "last_y": {
               "type": "number"
+            },
+            "pressed_on": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "grid2d.Press": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "times": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -7082,6 +7163,23 @@
                   },
                   "vanished": {
                     "type": "boolean"
+                  },
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "kinds": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "white_core": {
+                    "type": "number"
+                  },
+                  "glint": {
+                    "type": "number"
+                  },
+                  "light": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -7099,6 +7197,47 @@
                     "type": "number"
                   },
                   "prefab": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "takes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "all": {
+                    "type": "boolean"
+                  },
+                  "only": {
+                    "type": "boolean"
+                  },
+                  "hot_at": {
+                    "type": "number"
+                  },
+                  "kinds": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "hot": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "beam2d.Filter": {
+                "type": "object",
+                "properties": {
+                  "lets": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "tint": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
@@ -7616,6 +7755,9 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "local": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -8344,6 +8486,26 @@
                   },
                   "last_y": {
                     "type": "number"
+                  },
+                  "pressed_on": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "grid2d.Press": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false

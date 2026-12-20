@@ -312,6 +312,8 @@ void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.thickness = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "layer") {
             component.layer = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "local") {
+            component.local = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -349,6 +351,9 @@ std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world,
     }
     if (field == "layer") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->layer)};
+    }
+    if (field == "local") {
+        return ::ge::app::Scalar{static_cast<bool>(component->local)};
     }
     return std::nullopt;
 }
@@ -396,10 +401,14 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->layer = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "local") {
+        component->local = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 9> component_5_fields{{{"on", "bool", "", false}, {"round", "bool", "", false}, {"radius", "f32", "", false}, {"end_x", "f32", "", false}, {"end_y", "f32", "", false}, {"start_x", "f32", "", false}, {"start_y", "f32", "", false}, {"thickness", "f32", "", false}, {"layer", "u32", "layer", true}}};
+constexpr std::array<::ge::app::FieldInfo, 10> component_5_fields{{{"on", "bool", "", false}, {"round", "bool", "", false}, {"radius", "f32", "", false}, {"end_x", "f32", "", false}, {"end_y", "f32", "", false}, {"start_x", "f32", "", false}, {"start_y", "f32", "", false}, {"thickness", "f32", "", false}, {"layer", "u32", "layer", true}, {"local", "bool", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Collider", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Body", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Contacts", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Blocked", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Pushable", true, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Shape", true, component_5_fields, insert_component_5, read_component_5, write_component_5}}};
 
@@ -407,7 +416,7 @@ constexpr std::array<std::string_view, 2> system_0_reads{"collision2d.Collider",
 constexpr std::array<std::string_view, 3> system_0_writes{"transform2d.Position", "transform2d.Velocity", "collision2d.Blocked"};
 constexpr std::array<std::string_view, 2> system_1_reads{"collision2d.Collider", "transform2d.Position"};
 constexpr std::array<std::string_view, 1> system_1_writes{"collision2d.Contacts"};
-constexpr std::array<std::string_view, 3> system_2_reads{"collision2d.Shape", "collision2d.Collider", "collision2d.Body"};
+constexpr std::array<std::string_view, 4> system_2_reads{"collision2d.Shape", "collision2d.Collider", "collision2d.Body", "transform2d.Rotation"};
 constexpr std::array<std::string_view, 3> system_2_writes{"transform2d.Position", "transform2d.Velocity", "collision2d.Blocked"};
 constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"collision2d.block", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"collision2d.detect", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"collision2d.shapes", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}}};
 

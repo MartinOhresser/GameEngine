@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "kit_row",
+  "image": "kit_row.png",
+  "cell_width": 792,
+  "cell_height": 111,
+  "filter": "linear"
+}

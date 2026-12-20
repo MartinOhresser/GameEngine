@@ -1,4 +1,5 @@
 #include "ge/app/app.hpp"
+#include "ge/app/render.hpp"
 #include "ge/mod/beam2d/beam2d.gen.hpp"
 #include "ge/mod/collision2d/collision2d.gen.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
@@ -9,7 +10,9 @@
 #include "mini_test.hpp"
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
+#include <memory>
 
 namespace {
 
@@ -189,4 +192,160 @@ TEST_CASE("beam2d: a disabled beam is nothing") {
     scene.app.run_frames(1);
     CHECK(scene.beam().length == 0.0F);
     CHECK(!scene.beam().hit);
+}
+
+namespace {
+
+constexpr std::uint32_t red = 1U << 0U;
+constexpr std::uint32_t green = 1U << 1U;
+constexpr std::uint32_t blue = 1U << 2U;
+
+/// A second ray, that comes down on (200, 0) from above.
+Entity second_ray(Scene& scene, std::uint32_t kinds) {
+    beam2d::Beam beam = scene.beam();
+    beam.angle = 90.0F;
+    beam.kinds = kinds;
+    const Entity made = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(made, transform2d::Position{200.0F, -100.0F}));
+    CHECK(scene.app.world().insert(made, beam));
+    return made;
+}
+
+/// A thing at (200, 0) that takes red and green; its heat after a few ticks of a ray of kinds,
+/// and of a second one when second is not empty.
+float heat_of(bool all, bool only, std::uint32_t kinds, std::uint32_t second) {
+    Scene scene;
+    scene.app.world().get<beam2d::Beam>(scene.ray)->kinds = kinds;
+    const Entity thing = scene.heated(200.0F, 0.0F, 0.0F);
+    auto* heat = scene.app.world().get<beam2d::Heat>(thing);
+    heat->takes = red | green;
+    heat->all = all;
+    heat->only = only;
+    heat->max = 0.3F;
+    heat->hot_at = 0.3F;
+    if (second != 0U) {
+        static_cast<void>(second_ray(scene, second));
+    }
+    scene.app.run_frames(5);
+    heat = scene.app.world().get<beam2d::Heat>(thing);
+    CHECK(heat->kinds == (kinds | second));
+    CHECK(heat->hot == (heat->amount >= 0.3F));
+    return heat->amount;
+}
+
+} // namespace
+
+TEST_CASE("beam2d: a thing is heated only by the kinds of ray it takes, up to its max") {
+    CHECK(std::abs(heat_of(false, false, red, 0U) - 0.3F) < 0.001F);
+    CHECK(heat_of(false, false, blue, 0U) == 0.0F);
+    CHECK(heat_of(false, false, red | blue, 0U) > 0.0F);
+}
+
+TEST_CASE("beam2d: with all it takes every kind together, with only nothing else") {
+    CHECK(heat_of(true, false, red, 0U) == 0.0F);
+    CHECK(heat_of(true, false, red, green) > 0.0F);
+    CHECK(heat_of(true, true, red | green, 0U) > 0.0F);
+    CHECK(heat_of(true, true, red | green | blue, 0U) == 0.0F);
+    CHECK(heat_of(false, true, red, blue) == 0.0F);
+}
+
+TEST_CASE("beam2d: a thing cools, and is no longer hot") {
+    Scene scene;
+    const Entity thing = scene.heated(200.0F, 0.0F, 0.0F);
+    auto* heat = scene.app.world().get<beam2d::Heat>(thing);
+    heat->max = 1.0F;
+    heat->hot_at = 0.5F;
+    heat->cool = 3.0F;
+    scene.app.run_frames(30);
+    CHECK(scene.app.world().get<beam2d::Heat>(thing)->hot);
+    scene.app.world().get<beam2d::Beam>(scene.ray)->on = false;
+    scene.app.run_frames(15);
+    CHECK(scene.beam().length == 0.0F);
+    CHECK(!scene.app.world().get<beam2d::Heat>(thing)->hot);
+    CHECK(scene.app.world().get<beam2d::Heat>(thing)->kinds == 0U);
+}
+
+TEST_CASE("beam2d: a ray goes through glass, which keeps part of its kinds") {
+    Scene scene;
+    scene.app.world().get<beam2d::Beam>(scene.ray)->kinds = red | green;
+    const Entity glass = scene.box(100.0F, 0.0F, wall_layer);
+    CHECK(scene.app.world().insert(glass, beam2d::Filter{red | blue, 0xFF00FFFFU}));
+    const Entity thing = scene.heated(200.0F, 0.0F, 0.0F);
+    scene.app.run_frames(2);
+    CHECK(near(scene.beam().end_x, 190.0F));
+    CHECK(scene.app.world().get<beam2d::Heat>(thing)->kinds == red);
+    // Nothing of the ray is left: it stops on the glass.
+    scene.app.world().get<beam2d::Filter>(glass)->lets = blue;
+    scene.app.run_frames(2);
+    CHECK(near(scene.beam().end_x, 90.0F));
+    CHECK(scene.app.world().get<beam2d::Heat>(thing)->kinds == 0U);
+}
+
+TEST_CASE("beam2d: a mirror that turns sends the ray elsewhere, and lets it pass edge on") {
+    Scene scene;
+    const Entity mirror = scene.app.world().spawn();
+    CHECK(scene.app.world().insert(mirror, transform2d::Position{100.0F, 0.0F}));
+    CHECK(scene.app.world().insert(mirror, transform2d::Rotation{45.0F}));
+    collision2d::Shape shape;
+    shape.on = true;
+    shape.round = false;
+    shape.local = true;
+    shape.start_x = -20.0F;
+    shape.end_x = 20.0F;
+    shape.layer = mirror_layer;
+    CHECK(scene.app.world().insert(mirror, shape));
+    const auto turn_to = [&](float angle) {
+        scene.app.world().get<transform2d::Rotation>(mirror)->angle = angle;
+        scene.app.run_frames(1);
+    };
+    turn_to(45.0F);
+    CHECK(near(scene.beam().end_x, 100.0F));
+    CHECK(near(scene.beam().end_y, 400.0F));
+    turn_to(135.0F);
+    CHECK(near(scene.beam().end_y, -400.0F));
+    turn_to(90.0F);
+    CHECK(near(scene.beam().end_x, -300.0F));
+    turn_to(180.0F);
+    CHECK(near(scene.beam().end_x, 500.0F));
+    CHECK(scene.beam().bounced == 0U);
+}
+
+TEST_CASE("beam2d: a ray sent back to its own entity stops there, without heating it") {
+    Scene scene;
+    collision2d::Collider box;
+    box.width = 20.0F;
+    box.height = 20.0F;
+    box.layer = wall_layer;
+    CHECK(scene.app.world().insert(scene.ray, box));
+    CHECK(scene.app.world().insert(scene.ray, beam2d::Heat{}));
+    scene.mirror(100.0F, -10.0F, 100.0F, 10.0F);
+    scene.app.run_frames(1);
+    CHECK(scene.beam().bounced == 1U);
+    CHECK(near(scene.beam().end_x, 10.0F));
+    CHECK(scene.app.world().get<beam2d::Heat>(scene.ray)->amount <= 0.0F);
+}
+
+TEST_CASE("beam2d: a ray is drawn stretch by stretch, with its core, its glints and its flare") {
+    Scene scene;
+    const auto renderer = std::make_shared<ge::app::RecordingRenderer>();
+    scene.app.world().insert_resource(ge::app::RenderBackend{renderer});
+    auto* beam = scene.app.world().get<beam2d::Beam>(scene.ray);
+    beam->atlas = 0U;
+    beam->white_core = 0.5F;
+    beam->light = 60.0F;
+    beam->glint = 20.0F;
+    beam->flare = 30.0F;
+    scene.mirror(90.0F, -10.0F, 110.0F, 10.0F);
+    scene.app.run_frames(1);
+    std::size_t sprites = 0U;
+    std::size_t glows = 0U;
+    std::size_t lights = 0U;
+    for (const auto& command : renderer->commands()) {
+        sprites += command.what == "sprite" ? 1U : 0U;
+        glows += command.what == "glow" ? 1U : 0U;
+        lights += command.light ? 1U : 0U;
+    }
+    CHECK(sprites == 6U); // (two stretches, each a ray, its core and its light)
+    CHECK(lights == 2U);
+    CHECK(glows == 2U);
 }
