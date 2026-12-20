@@ -16,6 +16,7 @@ Avant d'écrire un jeu, cherche ici celui qui fait déjà ce dont tu as besoin :
 | Un jeu de plateau à tours : pièces, coups légaux, échec, promotion | `games/chess` | [GAME_CHESS.md](GAME_CHESS.md) |
 | Stratégie : chemins, tourelles, vagues, économie | `games/tower_defense` | [GAME_TOWER_DEFENSE.md](GAME_TOWER_DEFENSE.md) |
 | Lancer, viser : une fronde au doigt, le tracé du tir, la gravité de plusieurs mondes, des niveaux prouvés faisables par un script | `games/orbites` | [GAME_ORBITES.md](GAME_ORBITES.md) |
+| **Les écrans communs** : titre, options, pause, fin et choix de niveau, sauvegarde, sons, français et anglais | `games/kit_demo` | [GAMEKIT.md](GAMEKIT.md) |
 | **Un jeu beau** : plans en parallaxe, lumière, particules, effets d'écran, animation selon l'état | `games/lueur` | [GAME_LUEUR.md](GAME_LUEUR.md), [RENDERING.md](RENDERING.md) |
 | Un plateformer : saut réglable, caisse à pousser, pièges, niveaux qui recommencent | `games/lueur` | [GAME_LUEUR.md](GAME_LUEUR.md) |
 | Une cinématique : bandes noires, personnage figé, phases, enchaînement de scènes | `games/lueur` (scènes `prologue`, `ending`) | [GAME_LUEUR.md](GAME_LUEUR.md) |

@@ -1,0 +1,56 @@
+// The button of the corner, then the title.
+{
+  "schema_version": 1,
+  "name": "pause_leaves",
+  "scene": "level_1",
+  "ticks": 70,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 1242
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 38
+    },
+    {
+      "tick": 21,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 40,
+      "action": "pointer_y",
+      "value": 545.6
+    },
+    {
+      "tick": 41,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 42,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 30,
+      "check": "pause.toggle.Toggle.on == true"
+    },
+    "scene is title"
+  ]
+}

@@ -1,0 +1,56 @@
+// Every spark, then the door: the stars, the level and the sparks are kept, and the next level is offered.
+{
+  "schema_version": 1,
+  "name": "wins_with_three_stars",
+  "scene": "level_1",
+  "ticks": 370,
+  "inputs": [
+    {
+      "tick": 10,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 300,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 350,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 351,
+      "action": "accept",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 290,
+      "check": "ended.toggle.Toggle.on == true"
+    },
+    {
+      "at": 340,
+      "check": "won.toggle.Toggle.on == true"
+    },
+    {
+      "at": 340,
+      "check": "won_badge_2.sprite2d.Sprite.frame == 1"
+    },
+    {
+      "at": 340,
+      "check": "kept_progress.records.Record.best == 1"
+    },
+    {
+      "at": 340,
+      "check": "kept_stars_1.records.Record.best == 3"
+    },
+    {
+      "at": 340,
+      "check": "kept_sparks.records.Record.best == 3"
+    },
+    "scene is level_2"
+  ]
+}

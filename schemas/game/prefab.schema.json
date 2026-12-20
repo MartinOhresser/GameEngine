@@ -4015,6 +4015,16 @@
             },
             "high": {
               "type": "number"
+            },
+            "from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "from_field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -5148,6 +5158,9 @@
             },
             "bend": {
               "type": "number"
+            },
+            "over_texts": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -6084,6 +6097,11 @@
               "type": "boolean"
             },
             "times": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "turn_on": {
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
@@ -11064,6 +11082,16 @@
                   },
                   "high": {
                     "type": "number"
+                  },
+                  "from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "from_field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -12197,6 +12225,9 @@
                   },
                   "bend": {
                     "type": "number"
+                  },
+                  "over_texts": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -13133,6 +13164,11 @@
                     "type": "boolean"
                   },
                   "times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "turn_on": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
