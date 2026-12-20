@@ -49,23 +49,6 @@
       }
     },
     {
-      "name": "kept_nights",
-      "components": {
-        "tag.Tag": {
-          "tag": "kept_nights"
-        },
-        "rules.Number": {
-          "value": 0
-        },
-        "records.Record": {
-          "key": "nights",
-          "source": "kept_nights",
-          "field": "rules.Number.value",
-          "restore": true
-        }
-      }
-    },
-    {
       "name": "kept_dust",
       "components": {
         "tag.Tag": {
@@ -79,6 +62,27 @@
         "records.Record": {
           "key": "dust",
           "source": "kept_dust",
+          "field": "reserve.Reserve.amount",
+          "restore": true,
+          "current": true
+        }
+      }
+    },
+    {
+      "name": "kept_seconds",
+      "components": {
+        "tag.Tag": {
+          "tag": "kept_seconds"
+        },
+        "reserve.Reserve": {
+          "kind": "time",
+          "amount": 0,
+          "max": 1000000000.0,
+          "drain": 0
+        },
+        "records.Record": {
+          "key": "seconds",
+          "source": "kept_seconds",
           "field": "reserve.Reserve.amount",
           "restore": true,
           "current": true
@@ -105,10 +109,34 @@
       }
     },
     {
+      "name": "can_buy",
+      "components": {
+        "tag.Tag": {
+          "tag": "can_buy"
+        },
+        "rules.Number": {},
+        "stats.Value": {
+          "field": "rules.Number.value",
+          "base": 0,
+          "stat": "can_buy"
+        }
+      }
+    },
+    {
       "name": "kept_reach",
       "components": {
         "tag.Tag": {
           "tag": "kept_reach"
+        },
+        "reserve.Purchase": {
+          "action": "buy_reach",
+          "kind": "dust",
+          "price": 15,
+          "growth": 31.12,
+          "step": 1,
+          "limit": 7,
+          "done_action": "bought_reach",
+          "refused_action": "refused"
         },
         "stats.Level": {
           "max": 7
@@ -117,12 +145,36 @@
           "stat": "reach",
           "share": 0.2
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "reach",
           "source": "kept_reach",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "can_reach",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_reach"
         }
       }
     },
@@ -151,6 +203,16 @@
         "tag.Tag": {
           "tag": "kept_heat"
         },
+        "reserve.Purchase": {
+          "action": "buy_heat",
+          "kind": "dust",
+          "price": 33,
+          "growth": 50.07,
+          "step": 1,
+          "limit": 6,
+          "done_action": "bought_heat",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 6
         },
@@ -158,12 +220,51 @@
           "stat": "heat",
           "share": 0.5
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "heat",
           "source": "kept_heat",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_heat",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 33,
+          "from": "kept_reach",
+          "onto": "kept_heat"
+        }
+      }
+    },
+    {
+      "name": "can_heat",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_heat"
         }
       }
     },
@@ -187,29 +288,78 @@
       }
     },
     {
-      "name": "kept_oil",
+      "name": "kept_sparks",
       "components": {
         "tag.Tag": {
-          "tag": "kept_oil"
+          "tag": "kept_sparks"
+        },
+        "reserve.Purchase": {
+          "action": "buy_sparks",
+          "kind": "dust",
+          "price": 51,
+          "growth": 92.03,
+          "step": 1,
+          "limit": 6,
+          "done_action": "bought_sparks",
+          "refused_action": "refused"
         },
         "stats.Level": {
           "max": 6
         },
         "stats.Modifier": {
-          "stat": "oil",
-          "add": 4
+          "stat": "sparks",
+          "add": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
         },
         "records.Record": {
-          "key": "oil",
-          "source": "kept_oil",
-          "field": "stats.Level.level",
+          "key": "sparks",
+          "source": "kept_sparks",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
         }
       }
     },
     {
-      "name": "shines_oil",
+      "name": "opens_sparks",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 51,
+          "from": "kept_heat",
+          "onto": "kept_sparks"
+        }
+      }
+    },
+    {
+      "name": "can_sparks",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_sparks"
+        }
+      }
+    },
+    {
+      "name": "shines_sparks",
       "components": {
         "stats.Modifier": {
           "stat": "shines_fox",
@@ -223,7 +373,7 @@
           "source": "stats.Level.level",
           "target": "stats.Level.level",
           "copy": true,
-          "from": "kept_oil"
+          "from": "kept_sparks"
         }
       }
     },
@@ -233,6 +383,16 @@
         "tag.Tag": {
           "tag": "kept_wisps"
         },
+        "reserve.Purchase": {
+          "action": "buy_wisps",
+          "kind": "dust",
+          "price": 2900,
+          "growth": 124.21,
+          "step": 100,
+          "limit": 5,
+          "done_action": "bought_wisps",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 5
         },
@@ -240,12 +400,51 @@
           "stat": "wisps",
           "add": 1
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "wisps",
           "source": "kept_wisps",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_wisps",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 2900,
+          "from": "kept_sparks",
+          "onto": "kept_wisps"
+        }
+      }
+    },
+    {
+      "name": "can_wisps",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_wisps"
         }
       }
     },
@@ -274,6 +473,16 @@
         "tag.Tag": {
           "tag": "kept_wisp_heat"
         },
+        "reserve.Purchase": {
+          "action": "buy_wisp_heat",
+          "kind": "dust",
+          "price": 60000,
+          "growth": 140.21,
+          "step": 1000,
+          "limit": 4,
+          "done_action": "bought_wisp_heat",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 4
         },
@@ -281,12 +490,51 @@
           "stat": "wisp_heat",
           "share": 0.6
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "wisp_heat",
           "source": "kept_wisp_heat",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_wisp_heat",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 60000,
+          "from": "kept_wisps",
+          "onto": "kept_wisp_heat"
+        }
+      }
+    },
+    {
+      "name": "can_wisp_heat",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_wisp_heat"
         }
       }
     },
@@ -310,29 +558,78 @@
       }
     },
     {
-      "name": "kept_refill",
+      "name": "kept_spark_pace",
       "components": {
         "tag.Tag": {
-          "tag": "kept_refill"
+          "tag": "kept_spark_pace"
+        },
+        "reserve.Purchase": {
+          "action": "buy_spark_pace",
+          "kind": "dust",
+          "price": 1600000,
+          "growth": 201.77,
+          "step": 100000,
+          "limit": 4,
+          "done_action": "bought_spark_pace",
+          "refused_action": "refused"
         },
         "stats.Level": {
           "max": 4
         },
         "stats.Modifier": {
-          "stat": "refill",
-          "add": 0.003
+          "stat": "spark_pace",
+          "share": 0.5
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
         },
         "records.Record": {
-          "key": "refill",
-          "source": "kept_refill",
-          "field": "stats.Level.level",
+          "key": "spark_pace",
+          "source": "kept_spark_pace",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
         }
       }
     },
     {
-      "name": "shines_refill",
+      "name": "opens_spark_pace",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 1600000,
+          "from": "kept_wisp_heat",
+          "onto": "kept_spark_pace"
+        }
+      }
+    },
+    {
+      "name": "can_spark_pace",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_spark_pace"
+        }
+      }
+    },
+    {
+      "name": "shines_spark_pace",
       "components": {
         "stats.Modifier": {
           "stat": "shines_fox",
@@ -346,7 +643,7 @@
           "source": "stats.Level.level",
           "target": "stats.Level.level",
           "copy": true,
-          "from": "kept_refill"
+          "from": "kept_spark_pace"
         }
       }
     },
@@ -356,6 +653,16 @@
         "tag.Tag": {
           "tag": "kept_chain"
         },
+        "reserve.Purchase": {
+          "action": "buy_chain",
+          "kind": "dust",
+          "price": 33,
+          "growth": 26.08,
+          "step": 1,
+          "limit": 7,
+          "done_action": "bought_chain",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 7
         },
@@ -363,12 +670,36 @@
           "stat": "chain",
           "share": 0.16
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "chain",
           "source": "kept_chain",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "can_chain",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_chain"
         }
       }
     },
@@ -397,6 +728,16 @@
         "tag.Tag": {
           "tag": "kept_blaze"
         },
+        "reserve.Purchase": {
+          "action": "buy_blaze",
+          "kind": "dust",
+          "price": 77,
+          "growth": 32.33,
+          "step": 1,
+          "limit": 6,
+          "done_action": "bought_blaze",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 6
         },
@@ -404,12 +745,51 @@
           "stat": "blaze",
           "share": 0.45
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "blaze",
           "source": "kept_blaze",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_blaze",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 77,
+          "from": "kept_chain",
+          "onto": "kept_blaze"
+        }
+      }
+    },
+    {
+      "name": "can_blaze",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_blaze"
         }
       }
     },
@@ -438,6 +818,16 @@
         "tag.Tag": {
           "tag": "kept_density"
         },
+        "reserve.Purchase": {
+          "action": "buy_density",
+          "kind": "dust",
+          "price": 180,
+          "growth": 110.51,
+          "step": 10,
+          "limit": 6,
+          "done_action": "bought_density",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 6
         },
@@ -445,12 +835,51 @@
           "stat": "density",
           "share": 0.2
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "density",
           "source": "kept_density",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_density",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 180,
+          "from": "kept_blaze",
+          "onto": "kept_density"
+        }
+      }
+    },
+    {
+      "name": "can_density",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_density"
         }
       }
     },
@@ -479,6 +908,16 @@
         "tag.Tag": {
           "tag": "kept_gold"
         },
+        "reserve.Purchase": {
+          "action": "buy_gold",
+          "kind": "dust",
+          "price": 280,
+          "growth": 24.97,
+          "step": 10,
+          "limit": 5,
+          "done_action": "bought_gold",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 5
         },
@@ -486,12 +925,51 @@
           "stat": "gold",
           "share": 1.0
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "gold",
           "source": "kept_gold",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_gold",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 280,
+          "from": "kept_density",
+          "onto": "kept_gold"
+        }
+      }
+    },
+    {
+      "name": "can_gold",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_gold"
         }
       }
     },
@@ -520,6 +998,16 @@
         "tag.Tag": {
           "tag": "kept_giant"
         },
+        "reserve.Purchase": {
+          "action": "buy_giant",
+          "kind": "dust",
+          "price": 13000,
+          "growth": 46.72,
+          "step": 1000,
+          "limit": 5,
+          "done_action": "bought_giant",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 5
         },
@@ -527,12 +1015,51 @@
           "stat": "giant",
           "add": 1.2
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "giant",
           "source": "kept_giant",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_giant",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 13000,
+          "from": "kept_blaze",
+          "onto": "kept_giant"
+        }
+      }
+    },
+    {
+      "name": "can_giant",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_giant"
         }
       }
     },
@@ -561,6 +1088,16 @@
         "tag.Tag": {
           "tag": "kept_speed"
         },
+        "reserve.Purchase": {
+          "action": "buy_speed",
+          "kind": "dust",
+          "price": 21000,
+          "growth": 164.91,
+          "step": 1000,
+          "limit": 4,
+          "done_action": "bought_speed",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 4
         },
@@ -568,12 +1105,51 @@
           "stat": "speed",
           "share": 0.4
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "speed",
           "source": "kept_speed",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_speed",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 21000,
+          "from": "kept_blaze",
+          "onto": "kept_speed"
+        }
+      }
+    },
+    {
+      "name": "can_speed",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_speed"
         }
       }
     },
@@ -620,6 +1196,16 @@
         "tag.Tag": {
           "tag": "kept_lanterns"
         },
+        "reserve.Purchase": {
+          "action": "buy_lanterns",
+          "kind": "dust",
+          "price": 120,
+          "growth": 45.89,
+          "step": 10,
+          "limit": 8,
+          "done_action": "bought_lanterns",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 8
         },
@@ -627,12 +1213,36 @@
           "stat": "lanterns",
           "add": 1
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "lanterns",
           "source": "kept_lanterns",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "can_lanterns",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_lanterns"
         }
       }
     },
@@ -679,6 +1289,16 @@
         "tag.Tag": {
           "tag": "kept_lantern_reach"
         },
+        "reserve.Purchase": {
+          "action": "buy_lantern_reach",
+          "kind": "dust",
+          "price": 2900,
+          "growth": 124.21,
+          "step": 100,
+          "limit": 5,
+          "done_action": "bought_lantern_reach",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 5
         },
@@ -686,12 +1306,51 @@
           "stat": "lantern_reach",
           "share": 0.22
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "lantern_reach",
           "source": "kept_lantern_reach",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_lantern_reach",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 2900,
+          "from": "kept_lanterns",
+          "onto": "kept_lantern_reach"
+        }
+      }
+    },
+    {
+      "name": "can_lantern_reach",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_lantern_reach"
         }
       }
     },
@@ -720,6 +1379,16 @@
         "tag.Tag": {
           "tag": "kept_lantern_heat"
         },
+        "reserve.Purchase": {
+          "action": "buy_lantern_heat",
+          "kind": "dust",
+          "price": 7800,
+          "growth": 94.88,
+          "step": 100,
+          "limit": 6,
+          "done_action": "bought_lantern_heat",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 6
         },
@@ -727,12 +1396,51 @@
           "stat": "lantern_heat",
           "share": 0.6
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "lantern_heat",
           "source": "kept_lantern_heat",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_lantern_heat",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 7800,
+          "from": "kept_lanterns",
+          "onto": "kept_lantern_heat"
+        }
+      }
+    },
+    {
+      "name": "can_lantern_heat",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_lantern_heat"
         }
       }
     },
@@ -761,6 +1469,16 @@
         "tag.Tag": {
           "tag": "kept_comets"
         },
+        "reserve.Purchase": {
+          "action": "buy_comets",
+          "kind": "dust",
+          "price": 1600000,
+          "growth": 201.77,
+          "step": 100000,
+          "limit": 4,
+          "done_action": "bought_comets",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 4
         },
@@ -768,12 +1486,51 @@
           "stat": "comets",
           "add": 1
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "comets",
           "source": "kept_comets",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_comets",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 1600000,
+          "from": "kept_lantern_reach",
+          "onto": "kept_comets"
+        }
+      }
+    },
+    {
+      "name": "can_comets",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_comets"
         }
       }
     },
@@ -802,6 +1559,16 @@
         "tag.Tag": {
           "tag": "kept_comet_reach"
         },
+        "reserve.Purchase": {
+          "action": "buy_comet_reach",
+          "kind": "dust",
+          "price": 59000000,
+          "growth": 129.97,
+          "step": 1000000,
+          "limit": 4,
+          "done_action": "bought_comet_reach",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 4
         },
@@ -809,12 +1576,51 @@
           "stat": "comet_reach",
           "share": 0.3
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "comet_reach",
           "source": "kept_comet_reach",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_comet_reach",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 59000000,
+          "from": "kept_comets",
+          "onto": "kept_comet_reach"
+        }
+      }
+    },
+    {
+      "name": "can_comet_reach",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_comet_reach"
         }
       }
     },
@@ -843,6 +1649,16 @@
         "tag.Tag": {
           "tag": "kept_nova"
         },
+        "reserve.Purchase": {
+          "action": "buy_nova",
+          "kind": "dust",
+          "price": 21000,
+          "growth": 158.17,
+          "step": 1000,
+          "limit": 5,
+          "done_action": "bought_nova",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 5
         },
@@ -850,12 +1666,51 @@
           "stat": "nova",
           "add": 95
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "nova",
           "source": "kept_nova",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_nova",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 21000,
+          "from": "kept_lanterns",
+          "onto": "kept_nova"
+        }
+      }
+    },
+    {
+      "name": "can_nova",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_nova"
         }
       }
     },
@@ -902,6 +1757,16 @@
         "tag.Tag": {
           "tag": "kept_depth"
         },
+        "reserve.Purchase": {
+          "action": "buy_depth",
+          "kind": "dust",
+          "price": 51,
+          "growth": 15.94,
+          "step": 1,
+          "limit": 7,
+          "done_action": "bought_depth",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 7
         },
@@ -909,12 +1774,36 @@
           "stat": "worth",
           "times": 2
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "depth",
           "source": "kept_depth",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "can_depth",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_depth"
         }
       }
     },
@@ -979,6 +1868,16 @@
         "tag.Tag": {
           "tag": "kept_gold_worth"
         },
+        "reserve.Purchase": {
+          "action": "buy_gold_worth",
+          "kind": "dust",
+          "price": 1100,
+          "growth": 37.12,
+          "step": 100,
+          "limit": 5,
+          "done_action": "bought_gold_worth",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 5
         },
@@ -986,12 +1885,51 @@
           "stat": "gold_worth",
           "times": 2
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "gold_worth",
           "source": "kept_gold_worth",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_gold_worth",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 1100,
+          "from": "kept_depth",
+          "onto": "kept_gold_worth"
+        }
+      }
+    },
+    {
+      "name": "can_gold_worth",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_gold_worth"
         }
       }
     },
@@ -1020,6 +1958,16 @@
         "tag.Tag": {
           "tag": "kept_abyss"
         },
+        "reserve.Purchase": {
+          "action": "buy_abyss",
+          "kind": "dust",
+          "price": 7800,
+          "growth": 33.97,
+          "step": 100,
+          "limit": 5,
+          "done_action": "bought_abyss",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 5
         },
@@ -1027,12 +1975,51 @@
           "stat": "worth",
           "times": 3
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "abyss",
           "source": "kept_abyss",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_abyss",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 7800,
+          "from": "kept_gold_worth",
+          "onto": "kept_abyss"
+        }
+      }
+    },
+    {
+      "name": "can_abyss",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_abyss"
         }
       }
     },
@@ -1097,6 +2084,16 @@
         "tag.Tag": {
           "tag": "kept_giant_worth"
         },
+        "reserve.Purchase": {
+          "action": "buy_giant_worth",
+          "kind": "dust",
+          "price": 180000,
+          "growth": 79.58,
+          "step": 10000,
+          "limit": 5,
+          "done_action": "bought_giant_worth",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 5
         },
@@ -1104,12 +2101,51 @@
           "stat": "giant_worth",
           "times": 2
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "giant_worth",
           "source": "kept_giant_worth",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_giant_worth",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 180000,
+          "from": "kept_abyss",
+          "onto": "kept_giant_worth"
+        }
+      }
+    },
+    {
+      "name": "can_giant_worth",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_giant_worth"
         }
       }
     },
@@ -1138,6 +2174,16 @@
         "tag.Tag": {
           "tag": "kept_galaxy"
         },
+        "reserve.Purchase": {
+          "action": "buy_galaxy",
+          "kind": "dust",
+          "price": 17000000,
+          "growth": 55.89,
+          "step": 1000000,
+          "limit": 4,
+          "done_action": "bought_galaxy",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 4
         },
@@ -1145,12 +2191,51 @@
           "stat": "galaxy",
           "add": 0.6
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "galaxy",
           "source": "kept_galaxy",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_galaxy",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 17000000,
+          "from": "kept_giant_worth",
+          "onto": "kept_galaxy"
+        }
+      }
+    },
+    {
+      "name": "can_galaxy",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_galaxy"
         }
       }
     },
@@ -1179,6 +2264,16 @@
         "tag.Tag": {
           "tag": "kept_infinite"
         },
+        "reserve.Purchase": {
+          "action": "buy_infinite",
+          "kind": "dust",
+          "price": 200000000,
+          "growth": 105.15,
+          "step": 10000000,
+          "limit": 3,
+          "done_action": "bought_infinite",
+          "refused_action": "refused"
+        },
         "stats.Level": {
           "max": 3
         },
@@ -1186,12 +2281,51 @@
           "stat": "worth",
           "times": 5
         },
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "stats.Level.level",
+          "copy": true
+        },
         "records.Record": {
           "key": "infinite",
           "source": "kept_infinite",
-          "field": "stats.Level.level",
+          "field": "reserve.Purchase.count",
           "restore": true,
           "current": true
+        }
+      }
+    },
+    {
+      "name": "opens_infinite",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Purchase.count",
+          "target": "reserve.Purchase.price",
+          "low": 0,
+          "high": 1,
+          "out_low": 1000000000000000.0,
+          "out_high": 200000000,
+          "from": "kept_depth",
+          "onto": "kept_infinite"
+        }
+      }
+    },
+    {
+      "name": "can_infinite",
+      "components": {
+        "stats.Modifier": {
+          "stat": "can_buy",
+          "add": 1,
+          "flat": true
+        },
+        "stats.Level": {
+          "max": 1
+        },
+        "bind.Bind": {
+          "source": "reserve.Purchase.affordable",
+          "target": "stats.Level.level",
+          "copy": true,
+          "from": "kept_infinite"
         }
       }
     },
@@ -2136,7 +3270,7 @@
       }
     },
     {
-      "name": "end_nights",
+      "name": "end_time",
       "components": {
         "transform2d.Position": {
           "x": 640.0,
@@ -2149,7 +3283,7 @@
           "offset_y": 4
         },
         "text2d.Text": {
-          "string": "end.nights",
+          "string": "end.time",
           "font": "font",
           "size": 24,
           "pivot_x": 0.5,
@@ -2169,10 +3303,13 @@
           "v1": 255
         },
         "bind.Bind": {
-          "source": "rules.Number.value",
+          "source": "reserve.Reserve.amount",
           "target": "text2d.Text.value",
-          "copy": true,
-          "from": "kept_nights"
+          "low": 0,
+          "high": 6000000.0,
+          "out_low": 0,
+          "out_high": 100000.0,
+          "from": "kept_seconds"
         }
       }
     },

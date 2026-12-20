@@ -1,0 +1,28 @@
+// Bought, the great breath bursts out of the flame by itself.
+{
+  "schema_version": 1,
+  "name": "the_great_breath",
+  "scene": "night",
+  "ticks": 310,
+  "save": {
+    "stars": 500,
+    "dust": 60,
+    "seconds": 120,
+    "nova": 1
+  },
+  "inputs": [],
+  "expect": [
+    {
+      "at": 20,
+      "check": "breath.autofire.AutoFire.count == 1"
+    },
+    {
+      "at": 290,
+      "check": "breath.autofire.AutoFire.shots == 0"
+    },
+    {
+      "at": 306,
+      "check": "breath.autofire.AutoFire.shots == 1"
+    }
+  ]
+}

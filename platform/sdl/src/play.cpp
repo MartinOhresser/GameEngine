@@ -9,6 +9,7 @@
 #include "ge/platform/sdl/assets.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <fstream>
 #include <iterator>
 #include <optional>
@@ -71,6 +72,20 @@ void warn_if_nothing_draws(const game::LoadedGame& loaded, const std::string& ma
     }
 }
 
+/// Writes the save if it changed since it was last written.
+void write_save(app::App& app, const std::string& path, std::ostream& err) {
+    auto* save = app.world().resource<app::SaveData>();
+    if (!path.empty() && save != nullptr && save->dirty()) {
+        write_text(path, save->to_text(), err);
+        save->mark_clean();
+    }
+}
+
+/// How often, at most, the save goes to the disk while a game runs: a game whose numbers change
+/// every frame (a score that keeps counting) would otherwise write it sixty times a second. What
+/// is left is written when the loop ends.
+constexpr std::chrono::milliseconds save_every{1000};
+
 /// Reads the save file and the file of the options into the game, and arranges for each to be
 /// written when it changes.
 void keep_save_data(app::App& app, const std::string& path, const std::string& settings_path,
@@ -88,11 +103,14 @@ void keep_save_data(app::App& app, const std::string& path, const std::string& s
     if (path.empty() && settings_path.empty()) {
         return;
     }
-    options.after_frame = [path, settings_path, &err](app::App& running) {
-        auto* save = running.world().resource<app::SaveData>();
-        if (!path.empty() && save != nullptr && save->dirty()) {
-            write_text(path, save->to_text(), err);
-            save->mark_clean();
+    options.after_frame = [path, settings_path, &err,
+                           last = std::chrono::steady_clock::time_point{}](app::App& running) mutable {
+        if (const auto now = std::chrono::steady_clock::now(); now - last >= save_every) {
+            auto* save = running.world().resource<app::SaveData>();
+            if (save != nullptr && save->dirty()) {
+                last = now;
+            }
+            write_save(running, path, err);
         }
         auto* settings = running.world().resource<app::Settings>();
         if (!settings_path.empty() && settings != nullptr && settings->dirty()) {
@@ -209,6 +227,7 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
     }
     result.started = true;
     result.loop = run_loop(app, backend, loaded.game.input, loop);
+    write_save(app, options.save_path, err);
     result.ticks = app.tick_count();
     return result;
 }

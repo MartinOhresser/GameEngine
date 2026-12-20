@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Plays the whole game, night after night, to see how long it takes.
+"""Plays the whole game to see how long it takes.
 
-    python3 games/rallumer_la_nuit/tools/balance.py build/play/runner/gerun.exe [most nights]
+    python3 games/rallumer_la_nuit/tools/balance.py build/play/runner/gerun.exe [idle|sweep] [most minutes]
 
-Each night is really played by the engine (a scenario, a hand that sweeps the sky); at dawn the
-cheapest star of the map that can be bought is bought, again and again. Prints one line a night.
+The night is really played by the engine, a minute at a time (a scenario that starts from what is
+saved): with sweep a hand goes over the whole sky, with idle the pointer rests in the middle of it.
+After each minute, the cheapest star of the map that can be bought is bought, again and again, as a
+player who opens the map now and then would. Prints one line a minute.
 """
 import json
 import math
@@ -21,6 +23,8 @@ import make_assets as game  # noqa: E402
 import plays  # noqa: E402
 from gamekit import Play  # noqa: E402
 
+MINUTE = 3600
+
 
 def cost(key, level):
     """As reserve.Purchase counts it."""
@@ -36,17 +40,16 @@ def for_sale(levels):
                 yield cost(key, levels[key]), key
 
 
-def seconds_of(levels):
-    return game.NIGHT + 4 * levels["oil"]
-
-
-def play_night(runner, folder, state):
-    """One night: the stars lit. Refilled oil makes it longer: it is played until it ends."""
-    ticks = int(seconds_of(state["levels"]) * 60 * (1.5 if state["levels"]["refill"] else 1)) + 240
-    save = {"stars": int(state["stars"]), "dust": int(state["dust"]), "nights": state["nights"],
+def play_minute(runner, folder, state, how):
+    """One minute of the night: the stars lit in it."""
+    save = {"stars": int(state["stars"]), "dust": 0, "seconds": int(state["seconds"]) + 1,
             **{key: level for key, level in state["levels"].items() if level}}
-    play = plays.sweep(Play("bot", "night", "A bot.", save={k: v for k, v in save.items() if v}), 20, ticks)
-    play.expect("tonight.rules.Number.value == -1").expect("over.toggle.Toggle.on == true").lasts(ticks)
+    play = Play("bot", "night", "A bot.", save={k: v for k, v in save.items() if v})
+    if how == "sweep":
+        plays.sweep(play, 2, MINUTE)
+    else:
+        play.set("pointer_x", 2, 640).set("pointer_y", 2, 250)
+    play.expect("kept_dust.reserve.Reserve.amount == -1").lasts(MINUTE)
     with open(os.path.join(folder, "scenarios", "bot.json"), "w", encoding="utf-8") as out:
         json.dump(play.data(), out)
     said = subprocess.run([runner, os.path.relpath(os.path.join(folder, "game.json")), "--test", "--scenario", "bot"],
@@ -54,14 +57,16 @@ def play_night(runner, folder, state):
     found = re.search(r"value is ([-+.\de]+)", said)
     if not found and "no longer exists" not in said:
         sys.exit(said)
-    if not found:  # the ending came: the last star was lit that night
-        return game.GOAL - state["stars"], True
-    return float(found.group(1)), "over" not in said
+    if not found:  # the ending came: the last star was lit in that minute
+        return game.GOAL - state["stars"]
+    return float(found.group(1))
 
 
 def main():
-    runner, most = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 60
-    folder = os.path.join(ROOT, "build", "balance")
+    runner = sys.argv[1]
+    how = sys.argv[2] if len(sys.argv) > 2 else "sweep"
+    most = int(sys.argv[3]) if len(sys.argv) > 3 else 240
+    folder = os.path.join(ROOT, "build", f"balance_{how}")
     shutil.rmtree(folder, ignore_errors=True)
     shutil.copytree(game.GAME, folder, ignore=shutil.ignore_patterns("tools"))
     for name in os.listdir(os.path.join(folder, "scenarios")):
@@ -71,14 +76,14 @@ def main():
     manifest["scenarios"] = ["scenarios/bot.json"]
     with open(os.path.join(folder, "game.json"), "w", encoding="utf-8") as out:
         json.dump(manifest, out)
-    state = {"stars": 0, "dust": 0, "nights": 0, "levels": dict.fromkeys(game.UPGRADES, 0)}
-    clock = 0.0
-    while state["stars"] < game.GOAL and state["nights"] < most:
-        lit, ended = play_night(runner, folder, state)
-        clock += seconds_of(state["levels"]) + 3
+    state = {"stars": 0, "dust": 0, "seconds": 0, "levels": dict.fromkeys(game.UPGRADES, 0)}
+    minutes = 0
+    while state["stars"] < game.GOAL and minutes < most:
+        lit = play_minute(runner, folder, state, how)
+        minutes += 1
+        state["seconds"] += 60
         state["stars"] += lit
         state["dust"] += lit
-        state["nights"] += 1
         bought = []
         while True:
             price, key = min(for_sale(state["levels"]), default=(math.inf, ""))
@@ -87,9 +92,7 @@ def main():
             state["dust"] -= price
             state["levels"][key] += 1
             bought.append(key)
-        clock += 6 + 3 * len(bought)
-        print(f"{state['nights']:3} {clock / 60:5.1f} min  +{lit:<14,.0f} {state['stars']:<16,.0f}"
-              f"{'' if ended else '(not over) '}{' '.join(bought)}", flush=True)
+        print(f"{minutes:4} min  +{lit:<16,.0f} {state['stars']:<18,.0f} {' '.join(bought)}", flush=True)
     print({k: v for k, v in state["levels"].items()})
 
 

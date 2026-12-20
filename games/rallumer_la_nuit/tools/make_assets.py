@@ -4,8 +4,10 @@ up to a hundred billion.
 
     python3 games/rallumer_la_nuit/tools/make_assets.py [--no-art] [--no-sounds]
 
-Every number that balances the game is in this first part. tools/balance.py estimates with them
-how many nights it takes.
+The night never ends: the sky turns, the stars come to the flame even when it is left alone, and
+the dust they leave is spent at any time on the map of the sky, over the night that goes on.
+Every number that balances the game is in this first part. tools/balance.py plays the whole game
+with them.
 """
 import math
 import os
@@ -20,7 +22,6 @@ import shapes  # noqa: E402
 GOAL = 100_000_000_000
 
 # --- the night -------------------------------------------------------------------------------------
-NIGHT = 20             # seconds of oil at the start
 DRIFT = 14             # how fast the sky turns, units a second
 FLAME = {"reach": 36, "heat": 9}
 CELL, CHANCE = 48, 0.4   # the sleeping stars: one square of the sky, how often it holds one
@@ -35,8 +36,10 @@ KINDS = {
 }
 WISPS = 5              # at most, around the flame
 LANTERN_EVERY = 300    # ticks between two lanterns, for each of the two that let them out, at the first level
+SPARK_EVERY = 90       # ticks between two throws of sparks, at the first level
+BREATH_EVERY = 1200    # ticks between two great breaths of the flame
 
-# --- what is bought at dawn --------------------------------------------------------------------------
+# --- what the dust buys --------------------------------------------------------------------------
 # Prices follow a curve: FIRST stars the first day, PACE times more the next, and always STEEPER. An
 # upgrade is set on it by its day; a level costs SHARE of what the curve says. (Played, a day of the
 # curve is two or three nights: tools/balance.py.)
@@ -49,14 +52,14 @@ UPGRADES = {
               ("La flamme est plus large.", "The flame is wider.")),
     "heat": ("fox", "heat", {"share": 0.5}, 1, 3.6, 6, ("Flamme vive", "Keen flame"),
              ("Les étoiles s'allument plus vite.", "Stars light up sooner.")),
-    "oil": ("fox", "oil", {"add": 4}, 2, 4, 6, ("Réserve d'huile", "Oil flask"),
-            ("La nuit dure quatre secondes de plus.", "The night lasts four seconds more.")),
+    "sparks": ("fox", "sparks", {"add": 1}, 1.5, 4, 6, ("Étincelles", "Sparks"),
+               ("La flamme lance une étincelle de plus, toute seule.", "The flame throws one more spark, by itself.")),
     "wisps": ("fox", "wisps", {"add": 1}, 6, 4, WISPS, ("Feux follets", "Will-o'-wisps"),
               ("Un petit feu de plus tourne autour de la flamme.", "One more small fire circles the flame.")),
     "wisp_heat": ("fox", "wisp_heat", {"share": 0.6}, 9, 4, 4, ("Feux ardents", "Burning wisps"),
                   ("Les feux follets chauffent plus fort.", "The wisps burn hotter.")),
-    "refill": ("fox", "refill", {"add": 0.003}, 12, 4, 4, ("Huile d'étoile", "Star oil"),
-               ("Chaque étoile rallumée rend un peu d'huile.", "Each star lit gives back a little oil.")),
+    "spark_pace": ("fox", "spark_pace", {"share": 0.5}, 12, 4, 4, ("Feu vif", "Quick fire"),
+                   ("Les étincelles jaillissent plus souvent.", "Sparks fly more often.")),
 
     "chain": ("sower", "chain", {"share": 0.16}, 1, 3, 7, ("Grande traînée", "Long trail"),
               ("Une étoile qui s'allume réveille de plus loin.", "A star that lights up wakes others further away.")),
@@ -73,7 +76,7 @@ UPGRADES = {
               ("Le ciel tourne plus vite, de nouvelles étoiles arrivent plus tôt.",
                "The sky turns faster, new stars come sooner.")),
 
-    "lanterns": ("lantern", "lanterns", {"add": 1}, 4, 3, 8, ("Lanternes", "Lanterns"),
+    "lanterns": ("lantern", "lanterns", {"add": 1}, 2.5, 3.2, 8, ("Lanternes", "Lanterns"),
                  ("Des lanternes montent du lac, de plus en plus.", "Lanterns rise from the lake, more and more.")),
     "lantern_reach": ("lantern", "lantern_reach", {"share": 0.22}, 6, 4, 5, ("Papier fin", "Thin paper"),
                       ("Les lanternes éclairent plus loin.", "Lanterns shine further.")),
@@ -83,8 +86,9 @@ UPGRADES = {
                ("Une comète de plus traverse le ciel.", "One more comet crosses the sky.")),
     "comet_reach": ("lantern", "comet_reach", {"share": 0.3}, 15, 3.5, 4, ("Longue chevelure", "Long tail"),
                     ("Les comètes embrasent plus large.", "Comets burn a wider path.")),
-    "nova": ("lantern", "nova", {"add": 95}, 8, 4, 5, ("Dernier souffle", "Last breath"),
-             ("Quand l'huile s'éteint, la flamme éclate.", "When the oil runs out, the flame bursts.")),
+    "nova": ("lantern", "nova", {"add": 95}, 8, 4, 5, ("Grand souffle", "Great breath"),
+             ("Toutes les vingt secondes, la flamme éclate, plus large à chaque niveau.",
+              "Every twenty seconds the flame bursts, wider at each level.")),
 
     "depth": ("whale", "worth", {"times": 2}, 1.5, 2.6, 7, ("Regard lointain", "Far sight"),
               ("Chaque étoile en rallume une autre derrière elle : x2.", "Each star lights another behind it: x2.")),
@@ -149,7 +153,7 @@ THEME = Theme(
     focus_fill=(34, 48, 86, 230), edge=(150, 170, 214, 120), focus_edge=(255, 220, 150, 255),
     accent=GOLD, badge="spark", shade=(3, 6, 16, 190), button=(320, 54), button_gap=6,
     title_at=(0.5, 0.26), menu_at=(0.5, 0.70), fade_colour=(2, 4, 10), fade=26)
-KEPT = ["stars", "dust", "nights", *UPGRADES]
+KEPT = ["stars", "dust", "seconds", *UPGRADES]
 WORDS = {"fr": {}, "en": {}}
 NONE = 4294967295
 
@@ -272,8 +276,9 @@ def star_prefabs():
         made[f"lighting_{kind}"] = prefab(
             {"transform2d.Position": {}, "transform2d.Scale": {},
              "beam2d.Blast": {"radius": spec["chain"], "heat": spec["blaze"]},
+             # It counts, and leaves as much dust, at once.
              "rules.Once": {"source": "kept_stars", "field": "rules.Number.value", "value": spec["worth"],
-                            "add": True, "also": "tonight", "also_field": "rules.Number.value"},
+                            "add": True, "also": "kept_dust", "also_field": "reserve.Reserve.amount"},
              "spawner2d.Remains": {"prefab": f"lit_{kind}", "after": 34},
              "particles2d.Emitter": {
                  "rate": 0, "burst": {"star": 5, "gold": 11, "giant": 34, "galaxy": 46}[kind], "lifetime": 0.7,
@@ -287,9 +292,7 @@ def star_prefabs():
                 value("rules.Once.value", spec["worth"], "worth", whole=True, **OWNED) if kind == "star" else
                 value("rules.Once.value", spec["worth"], worth, whole=True, high=1e12, **OWNED),
                 value("beam2d.Blast.radius", spec["chain"], "chain", **OWNED),
-                value("beam2d.Blast.heat", spec["blaze"], "blaze", **OWNED),
-                {"rules.Once": {"source": "oil", "field": "reserve.Reserve.amount", "value": 0, "add": True},
-                 **value("rules.Once.value", 0, "refill")}])
+                value("beam2d.Blast.heat", spec["blaze"], "blaze", **OWNED)])
         made[f"lit_{kind}"] = prefab(
             {"transform2d.Position": {}, "lifetime.Lifetime": {"ticks": 1500},
              "tween2d.Track": {"field": "sprite2d.Sprite.alpha", "keys": 3, "t0": 0, "v0": 245, "t1": 1000, "v1": 225,
@@ -334,7 +337,13 @@ def helper_prefabs():
                                      **rgb((150, 200, 255)), "max": 200}},
             light("flash", 130, WAVE, 255, (214, 232, 255)), heats(56, 240),
             more=[value("area2d.Area.radius", 56, "comet_reach", **OWNED)]),
-        # The last breath of the flame: its reach is what was bought.
+        # What the flame throws around by itself.
+        "spark": prefab(
+            {"transform2d.Position": {}, "transform2d.Velocity": {}, "lifetime.Lifetime": {"ticks": 54},
+             "particles2d.Emitter": {"rate": 36, "lifetime": 0.45, "speed": 5, "spread": 360, "size": 6, "end_size": 1,
+                                     "unlit": True, "layer": FIRE, "alpha": 200, **rgb((255, 188, 96)), "max": 30}},
+            light("node_lit", 30, FIRE + 2, 235), heats(24, 40)),
+        # The great breath of the flame: its reach is what was bought.
         "nova": prefab(
             {"transform2d.Position": {}, "transform2d.Scale": {}, "lifetime.Lifetime": {"ticks": 50},
              "beam2d.Blast": {"radius": 1, "heat": 90},
@@ -354,42 +363,48 @@ def record(key, field, stock=True):
     return {"records.Record": {**made, "current": True} if stock else made}
 
 
-def kept(kit, shop):
-    """The stars, the dust they leave, and what it bought. At the map (shop) it can be bought; in
-    the night it gives its strength."""
-    made = [*kit.kept("stars"), *kit.kept("nights"),
+def kept(kit, counting=False):
+    """The stars, the dust they leave, what it bought and its strength, and (counting) the time
+    played."""
+    made = [*kit.kept("stars"),
             named("kept_dust", tag("kept_dust"), {"reserve.Reserve": {"kind": "dust", "amount": 0, "max": 1e13}},
                   record("dust", "reserve.Reserve.amount")),
+            # A stock that fills by itself: the seconds of the night.
+            named("kept_seconds", tag("kept_seconds"), {"reserve.Reserve": {
+                "kind": "time", "amount": 0, "max": 1e9, "drain": -1 if counting else 0}},
+                  record("seconds", "reserve.Reserve.amount")),
             # How bright the sky is, from 0 to 1: each time ten times more stars, one step more.
             named("bright", tag("bright"), {"rules.Number": {}},
-                  follows("rules.Number.value", "rules.Number.value", 0, GOAL, 0, 1, "kept_stars", power=0.1))]
+                  follows("rules.Number.value", "rules.Number.value", 0, GOAL, 0, 1, "kept_stars", power=0.1)),
+            # How many stars of the map can be bought now.
+            named("can_buy", tag("can_buy"), {"rules.Number": {}}, value("rules.Number.value", 0, "can_buy"))]
     for key, (constellation, stat, gain, _, _, levels, *_) in UPGRADES.items():
         price, growth, step = price_of(key)
-        if shop:
-            made.append(named(f"kept_{key}", tag(f"kept_{key}"), {
-                "reserve.Purchase": {"action": f"buy_{key}", "kind": "dust", "price": price, "growth": growth,
-                                     "step": step, "limit": levels,
-                                     "done_action": f"bought_{key}", "refused_action": "refused"},
-                **record(key, "reserve.Purchase.count")}))
-            # Its star shines in its constellation.
-            made.append(named(f"shines_{key}", {"stats.Modifier": {"stat": f"shines_{constellation}", "add": 1,
-                                                                   "flat": True}, "stats.Level": {"max": 99},
-                                                **copies("reserve.Purchase.count", "stats.Level.level", f"kept_{key}")}))
-        else:
-            made.append(named(f"kept_{key}", tag(f"kept_{key}"), {
-                "stats.Level": {"max": levels}, "stats.Modifier": {"stat": stat, **gain},
-                **record(key, "stats.Level.level")}))
-            made.append(named(f"shines_{key}", {"stats.Modifier": {"stat": f"shines_{constellation}", "add": 1,
-                                                                   "flat": True}, "stats.Level": {"max": 99},
-                                                **copies("stats.Level.level", "stats.Level.level", f"kept_{key}")}))
-            for other, more in ALSO.get(key, []):
-                made.append(named(f"{key}_{other}", {"stats.Modifier": {"stat": other, **more}, "stats.Level": {"max": 99},
-                                                     **copies("stats.Level.level", "stats.Level.level", f"kept_{key}")}))
+        made.append(named(f"kept_{key}", tag(f"kept_{key}"), {
+            "reserve.Purchase": {"action": f"buy_{key}", "kind": "dust", "price": price, "growth": growth,
+                                 "step": step, "limit": levels,
+                                 "done_action": f"bought_{key}", "refused_action": "refused"},
+            "stats.Level": {"max": levels}, "stats.Modifier": {"stat": stat, **gain},
+            **copies("reserve.Purchase.count", "stats.Level.level"),
+            **record(key, "reserve.Purchase.count")}))
+        # A star whose way is not open yet cannot be bought: it is out of price.
+        opener = opened_by(constellation, OF[constellation].index(key))
+        if opener:
+            made.append(named(f"opens_{key}", follows("reserve.Purchase.count", "reserve.Purchase.price", 0, 1,
+                                                      1e15, price, f"kept_{opener}", f"kept_{key}")))
+        made.append(named(f"can_{key}", {"stats.Modifier": {"stat": "can_buy", "add": 1, "flat": True},
+                                         "stats.Level": {"max": 1},
+                                         **copies("reserve.Purchase.affordable", "stats.Level.level", f"kept_{key}")}))
+        # Its star shines in its constellation.
+        made.append(named(f"shines_{key}", {"stats.Modifier": {"stat": f"shines_{constellation}", "add": 1,
+                                                               "flat": True}, "stats.Level": {"max": 99},
+                                            **copies("stats.Level.level", "stats.Level.level", f"kept_{key}")}))
+        for other, more in ALSO.get(key, []):
+            made.append(named(f"{key}_{other}", {"stats.Modifier": {"stat": other, **more}, "stats.Level": {"max": 99},
+                                                 **copies("stats.Level.level", "stats.Level.level", f"kept_{key}")}))
     for name, (_, _, gifts, _) in POWERS.items():
         made.append(named(f"whole_{name}", tag(f"whole_{name}"), {"rules.Number": {}},
                           value("rules.Number.value", 0, f"shines_{name}")))
-        if shop:
-            continue
         for i, (stat, gain) in enumerate(gifts):
             made.append(named(f"power_{name}_{i}", {
                 "stats.Level": {"max": 1}, "stats.Modifier": {"stat": stat, **gain},
@@ -460,15 +475,30 @@ def flame():
     playing = active("over", True)
     made = [
         named("hand", tag("hand"), at(*TIP), {"aim2d.Aim": {"stick_x": "move_x", "stick_y": "move_y", "stick_speed": 900}}),
-        named("flame", tag("flame"), at(*TIP), {"follow2d.Follow": {"target": "hand", "stiffness": 0.24}},
+        # It sways around the hand: left alone, it still sweeps a strip of the sky.
+        named("flame", tag("flame"), at(*TIP), {"follow2d.Follow": {"target": "hand", "stiffness": 0.24, "wave_x": 70,
+                                                                    "wave_y": 26, "wave_period": 5.3}},
               heats(FLAME["reach"], FLAME["heat"]), playing, shown("over", True),
               light("node_lit", 92, FIRE + 2),
               {"particles2d.Emitter": {"rate": 46, "lifetime": 0.8, "lifetime_spread": 0.4, "speed": 16,
                                        "gravity_y": -20, "wander": 34, "size": 9, "end_size": 1, "unlit": True,
                                        "layer": FIRE, "alpha": 190, **rgb((255, 168, 70)), "area_width": 8,
                                        "area_height": 8}},
-              value("area2d.Area.radius", FLAME["reach"], "reach"),
-              {"spawner2d.Shooter": {"prefab": "nova", "action": "night_ends", "speed": 0}}),
+              value("area2d.Area.radius", FLAME["reach"], "reach")),
+        # What it does by itself: sparks all around, and now and then a great breath.
+        named("sparks", tag("sparks"), at(*TIP), {"follow2d.Follow": {"target": "flame", "stiffness": 1},
+                                                  "autofire.AutoFire": {
+            "range": 0, "cooldown": SPARK_EVERY, "wait": 40, "prefab": "spark", "projectile_speed": 300, "aim": 3,
+            "angle": -90, "spread": 180, "count": 0, "action": "sparks_fly"}},
+              value("autofire.AutoFire.count", 0, "sparks", whole=True), playing),
+        named("spark_pace", tag("spark_pace"), {"rules.Number": {"value": SPARK_EVERY}},
+              value("rules.Number.value", SPARK_EVERY, "spark_pace", inverse=True)),
+        named("spark_pace_set", copies("rules.Number.value", "autofire.AutoFire.cooldown", "spark_pace", "sparks")),
+        named("breath", tag("breath"), at(*TIP), {"follow2d.Follow": {"target": "flame", "stiffness": 1},
+                                                  "autofire.AutoFire": {
+            "range": 0, "cooldown": BREATH_EVERY, "wait": 300, "prefab": "nova", "projectile_speed": 0, "aim": 3,
+            "count": 0, "action": "breath"}},
+              value("autofire.AutoFire.count", 0, "nova", whole=True, high=1), playing),
         named("flame_heat", {"stats.Value": {"field": "rules.Number.value", "base": FLAME["heat"], "stat": "heat"},
                              "rules.Number": {"value": FLAME["heat"]}, **tag("flame_heat")}),
         named("flame_trail", follows("toggle.Toggle.on", "particles2d.Emitter.rate", 0, 1, 46, 0, "over", "flame")),
@@ -514,11 +544,10 @@ def sowing():
     made = [named("sower", tag("sower"), at(0, 0), {"scatter2d.Scatter": {
         "target": "camera", "cell": CELL, "reach": 900, "forget": 1000, "chance": CHANCE, "seed": 1, "rows": 8,
         "top": -250, "again": AGAIN}}, value("scatter2d.Scatter.chance", CHANCE, "density", high=1)),
-        # Another sky every night.
+        # Stars come back sooner behind those that were lit.
         named("sower_again", tag("sower_again"), {"rules.Number": {"value": AGAIN}},
               value("rules.Number.value", AGAIN, "again", inverse=True)),
-        named("sower_again_set", copies("rules.Number.value", "scatter2d.Scatter.again", "sower_again", "sower")),
-        named("sower_seed", copies("rules.Number.value", "scatter2d.Scatter.seed", "kept_nights", "sower"))]
+        named("sower_again_set", copies("rules.Number.value", "scatter2d.Scatter.again", "sower_again", "sower"))]
     for kind, spec in KINDS.items():
         stat = {"gold": "gold", "giant": "giant", "galaxy": "galaxy"}.get(kind)
         made.append(named(f"choice_{kind}", {"scatter2d.Choice": {
@@ -553,75 +582,60 @@ def helpers():
 
 
 def counts(kit):
-    """The stars, the oil that is left, the night."""
+    """The stars, and how far it is to a hundred billion; the dust, and the way to the map."""
     half = 220
+    hud = shown("ended", True)
+    left = (0, 0)
     return [
         kit.label("count", say("hud.count", "{grouped}", "{grouped}"), (0.5, 0), 0, 46, 46, colour=CREAM, spacing=2,
-                  extra=copies("rules.Number.value", "text2d.Text.value", "kept_stars")),
+                  extra={**copies("rules.Number.value", "text2d.Text.value", "kept_stars"), **hud}),
         kit.label("count_of", say("hud.of", "étoiles rallumées sur cent milliards", "stars lit out of a hundred billion"),
-                  (0.5, 0), 0, 83, 19, colour=PALE),
-        kit.picture("oil_track", "kit_plain", (0.5, 0), 0, 104, half * 2, 2, -40, alpha=50),
-        kit.picture("oil_bar", "kit_plain", (0.5, 0), -half, 104, 10, 3, -39, {
-            "ui.Bar": {"value": 1, "max": 1, "length": half * 2, "thickness": 3},
-            **copies("reserve.Reserve.fill", "ui.Bar.value", "oil")}, pivot_x=0, **rgb(GOLD)),
-        kit.label("night_number", say("hud.night", "Nuit {value}", "Night {value}"), (0, 0), 40, 40, 24, (0, 0.5),
-                  colour=CREAM, extra=copies("rules.Number.value", "text2d.Text.value", "kept_nights")),
-        kit.label("tonight_count", say("hud.tonight", "{grouped} cette nuit", "{grouped} tonight"), (0, 0), 40, 71, 19,
-                  (0, 0.5), colour=PALE, extra=copies("rules.Number.value", "text2d.Text.value", "tonight"))]
+                  (0.5, 0), 0, 83, 19, colour=PALE, extra=hud),
+        kit.picture("goal_track", "kit_plain", (0.5, 0), 0, 104, half * 2, 2, -40, hud, alpha=50),
+        # A step for each ten times more stars, as the sky brightens.
+        kit.picture("goal_bar", "kit_plain", (0.5, 0), -half, 104, 10, 3, -39, {
+            "ui.Bar": {"value": 0, "max": 1, "length": half * 2, "thickness": 3},
+            **copies("rules.Number.value", "ui.Bar.value", "bright"), **hud}, pivot_x=0, **rgb(GOLD)),
+        kit.label("dust", say("hud.dust", "{grouped}", "{grouped}"), left, 40, 40, 28, (0, 0.5), colour=GOLD,
+                  extra={**copies("reserve.Reserve.amount", "text2d.Text.value", "kept_dust"), **hud}),
+        kit.label("dust_words", say("hud.dust_words", "poussière d'étoile", "stardust"), left, 40, 70, 17, (0, 0.5),
+                  colour=PALE, extra=hud),
+        kit._pointer_menu("hud"),
+        *kit.button("hud", 0, say("hud.map", "La carte du ciel", "The map of the sky"), "open_map", left, 40 + 160, 118,
+                    extra=hud),
+        # It glows while something can be bought.
+        kit.picture("map_glow", "stars", left, 40 + 160, 118, 420, 150, 19,
+                    {**follows("rules.Number.value", "sprite2d.Sprite.alpha", 0, 1, 0, 120, "can_buy"), **hud},
+                    additive=True, frame=cell("soft"), **rgb((255, 190, 96))),
+        kit.label("map_key", say("hud.map_key", "Tab", "Tab"), left, 40 + 336, 118, 15, (0, 0.5), colour=PALE,
+                  alpha=150, extra=hud)]
 
 
 def ends(kit):
-    """The oil runs out: the last chains burn, then what the night gave."""
-    page = shown("dawn", also="complete", also_inverse=True)
+    """There is no night to end: only the hundred billionth star, and the map that opens over it."""
     made = [
-        named("oil", tag("oil"), {"reserve.Reserve": {"kind": "oil", "amount": NIGHT, "max": NIGHT, "drain": 1,
-                                                      "empty_action": "night_ends"},
-                                  **value("reserve.Reserve.max", NIGHT, "oil")}),
-        # Full at the start, whatever was bought.
-        named("oil_poured", {"rules.Once": {"source": "oil", "field": "reserve.Reserve.amount", "value": 1000, "add": True,
-                                            "after": 2}}),
-        named("over", tag("over"), {"toggle.Toggle": {"turn_on": "night_ends"}}),
-        named("dawn_later", {"rules.Press": {"start": "night_ends", "action": "dawn_comes", "delay": 150, "ticks": 1}}),
-        named("dawn", tag("dawn"), {"toggle.Toggle": {"turn_on": "dawn_comes"}}),
-        named("tonight", tag("tonight"), {"rules.Number": {}}),
-        named("dust_falls", {"rules.OnAction": {"action": "dawn_comes", "source": "kept_dust",
-                                                "field": "reserve.Reserve.amount", "add": True, "from": "tonight",
-                                                "from_field": "rules.Number.value"}}),
-        named("one_more_night", {"rules.Once": {"source": "kept_nights", "field": "rules.Number.value", "value": 1,
-                                                "add": True}}),
-        kit._curtain("dawn_shade", (3, 6, 16, 110), -5, page),
-        # And the day comes, behind the mountains.
-        named("day", at(-60, HORIZON - 10), picture("stars", 2300, 460, MILKY + 2, frame=cell("soft"), additive=True, unlit=True, alpha=0,
-                                                        **rgb((255, 138, 78))), still(), {
-            "tween2d.Track": {"field": "sprite2d.Sprite.alpha", "start": "night_ends", "keys": 2, "t0": 90, "v0": 0,
-                              "t1": 420, "v1": 150}}),
-        kit.label("dawn_title", say("dawn.title", "L'huile est épuisée", "The oil has run out"), (0.5, 0.5), 0, -120, 40,
-                  colour=CREAM, font="title", extra=page),
-        kit.label("dawn_count", say("dawn.count", "+ {grouped}", "+ {grouped}"), (0.5, 0.5), 0, -44, 62, colour=GOLD,
-                  extra={**copies("rules.Number.value", "tween2d.Settle.toward", "tonight"), **page,
-                         "tween2d.Settle": {"field": "text2d.Text.value", "rate": 0.05}}),
-        kit.label("dawn_words", say("dawn.words", "étoiles rallumées cette nuit", "stars lit tonight"), (0.5, 0.5), 0, 8, 20,
-                  colour=PALE, extra=page),
-        kit._controller("dawn"),
-        *kit.button("dawn", 0, say("dawn.map", "La carte du ciel", "The map of the sky"), "to_map", (0.5, 0.5), 0, 110, page),
-        *kit.go("night", {"to_map": "map", "to_ending": "ending"}),
+        # The map of the sky. (Its toggle answers to "ended": while it is open, Escape closes it and
+        # does not pause the game.)
+        named("sky_map", tag("ended"), {"toggle.Toggle": {"action": "open_map", "off": "back"}},
+              active("complete", True)),
+        named("over", tag("over"), {"toggle.Toggle": {"turn_on": "all_lit"}}),
+        *kit.go("night", {"to_ending": "ending"}),
         # The very last star.
         named("last_star", {"rules.Watch": {"source": "kept_stars", "own": False, "field": "rules.Number.value",
                                             "min": GOAL, "max": 1e18, "action": "all_lit"}}),
         named("complete", tag("complete"), {"toggle.Toggle": {"turn_on": "all_lit"}}),
         named("ending_later", {"rules.Press": {"start": "all_lit", "action": "to_ending", "delay": 170, "ticks": 1}})]
-    # (There is no losing: the pause asks whether the game is over.)
-    made.append(named("ended", tag("ended"), {"toggle.Toggle": {"turn_on": "dawn_comes"}}))
     return made
 
 
 def hint(kit):
-    """The first night says what to do."""
-    words = kit.label("hint", say("hint", "Approche la flamme des étoiles endormies.",
-                                  "Bring the flame to the sleeping stars."), (0.5, 0.5), 0, 40, 26, colour=CREAM, alpha=0,
+    """The first minute says what to do."""
+    words = kit.label("hint", say("hint", "Approche la flamme des étoiles endormies, ou laisse le ciel venir à elle.",
+                                  "Bring the flame to the sleeping stars, or let the sky come to it."),
+                      (0.5, 0.5), 0, 40, 24, colour=CREAM, alpha=0,
                       extra={"tween2d.Track": {"field": "text2d.Text.alpha", "keys": 4, "t0": 40, "v0": 0, "t1": 90,
-                                               "v1": 235, "t2": 300, "v2": 235, "t3": 360, "v3": 0},
-                             **follows("rules.Number.value", "text2d.Text.letters", 1, 2, 300, 0, "kept_nights")})
+                                               "v1": 235, "t2": 420, "v2": 235, "t3": 480, "v3": 0},
+                             **follows("reserve.Reserve.amount", "text2d.Text.letters", 1, 2, 300, 0, "kept_seconds")})
     return [words]
 
 
@@ -629,27 +643,32 @@ def heard(kit):
     def when(name, action, volume, spread=0.0, sound=None):
         return named(f"hear_{name}", {"sound.Sound": {"sound": sound or name, "action": action, "volume": volume,
                                                       "pitch_spread": spread}})
-    return [named("hear_stars", {"sound.OnChange": {"sound": "chime_1", "variants": 5, "source": "tonight",
+    return [named("hear_stars", {"sound.OnChange": {"sound": "chime_1", "variants": 5, "source": "kept_stars",
                                                     "field": "rules.Number.value", "at": 0, "volume": 0.30,
                                                     "pitch_spread": 0.02}}),
             when("lantern", "lantern_leaves", 0.22, 0.1), when("comet", "comet_comes", 0.5, 0.08),
-            when("oil_out", "night_ends", 0.6), when("dawn", "dawn_comes", 0.5)]
+            when("breath", "breath", 0.5, 0.05), when("sparks", "sparks_fly", 0.12, 0.2, "spark"),
+            when("map_opens", "open_map", 0.5, sound="ui_accept"), when("map_closes", "back", 0.5, sound="ui_back"),
+            *[named(f"hear_bought_{key}", {"sound.Sound": {"sound": "bought", "action": f"bought_{key}", "volume": 0.6,
+                                                           "pitch_spread": 0.06}}) for key in UPGRADES],
+            named("hear_refused", {"sound.Sound": {"sound": "ui_deny", "action": "refused", "volume": 0.5}})]
 
 
 def night(kit):
     made = [camera(DRIFT), named("softer", follows("rules.Number.value", "postfx.Effects.bloom", 0.35, 0.95, 0.55, 0.22,
                                                    "bright", "camera"))]
-    made += kept(kit, shop=False)
+    made += kept(kit, counting=True)
     made.append(named("sky_turns", tag("sky_turns"), {"rules.Number": {"value": DRIFT}},
                       value("rules.Number.value", DRIFT, "speed")))
     made.append(named("camera_turns", copies("rules.Number.value", "transform2d.Velocity.x", "sky_turns", "camera")))
     made += sky() + land() + sowing() + flame() + helpers() + counts(kit) + ends(kit) + hint(kit) + heard(kit)
+    made += sky_map(kit)
     made.append(named("sparks_budget", {"particles2d.Budget": {"max": 1600}}))
     made += kit.music("night", 0.5) + kit.pause(restart=None)
     return made + kit.fade_in()
 
 
-# --- the map of the sky -------------------------------------------------------------------------------------
+# --- the map of the sky, over the night -------------------------------------------------------------------
 
 ZOOM = 0.94
 PLACES = {"fox": (-310, -152), "sower": (310, -152), "lantern": (-310, 102), "whale": (310, 102)}
@@ -758,11 +777,10 @@ def star_for_sale(kit, name, i, key):
     return made
 
 
-def the_map(kit):
-    made = [camera(5, bloom=0.4), *kept(kit, shop=True), *sky()]
-    made += land(foreground=False)
-    made += [
-        kit._curtain("map_shade", (4, 8, 22, 150), -20),
+def sky_map(kit):
+    """The constellations, over the night that goes on: shown while the map is open."""
+    made = [
+        kit._curtain("map_shade", (4, 8, 22, 165), -20),
         kit._controller("map"),
         kit.label("map_title", say("map.title", "La carte du ciel", "The map of the sky"), (0, 0), 40, 36, 26, (0, 0.5),
                   colour=CREAM, font="title"),
@@ -776,20 +794,19 @@ def the_map(kit):
         kit.label("map_dust_words", say("map.dust_words", "poussière d'étoile", "stardust"), (0.5, 0), 0, 58, 16, colour=PALE)]
     for name in POWERS:
         made += constellation(kit, name)
-    made += kit.button("map", 40, say("map.night", "Nuit suivante", "Next night"), "next_night", (1, 1), -170, -46)
-    made += kit.button("map", 41, "kit.to_title", "back", (0, 1), 170, -46)
-    made += kit.go("map", {"next_night": "night", "back": "title"})
-    made += [named(f"hear_bought_{key}", {"sound.Sound": {"sound": "bought", "action": f"bought_{key}", "volume": 0.6,
-                                                          "pitch_spread": 0.06}}) for key in UPGRADES]
-    made += [named("hear_refused", {"sound.Sound": {"sound": "ui_deny", "action": "refused", "volume": 0.5}}),
-             named("hear_moves", {"sound.Sound": {"sound": "ui_accept", "action": "next_night", "volume": 0.7}})]
-    return made + kit.music("calm", 0.55) + kit.fade_in()
+    made += kit.button("map", 40, say("map.close", "Retour au ciel", "Back to the sky"), "back", (1, 1), -170, -46)
+    page = shown("ended")
+    for entity in made:
+        parts = entity["components"]
+        if any(k in parts for k in ("sprite2d.Sprite", "text2d.Text", "ui.Button")):
+            parts.update(page)
+    return made
 
 
 # --- the end, the title ---------------------------------------------------------------------------------------
 
 def ending(kit):
-    made = [camera(9, letterbox=0.1), *kept(kit, shop=False), *sky(), *land()]
+    made = [camera(9, letterbox=0.1), *kept(kit), *sky(), *land()]
     # Every star that was lit, at last all together.
     made.append(named("sower", tag("sower"), at(0, 0), {"scatter2d.Scatter": {
         "target": "camera", "cell": 52, "reach": 900, "forget": 1000, "chance": 0.9, "seed": 8, "rows": 7, "top": -330}}))
@@ -808,8 +825,9 @@ def ending(kit):
     made += [
         kit.label("end_count", say("end.count", "100 000 000 000", "100 000 000 000"), (0.5, 0.5), 0, -60, 70, colour=GOLD,
                   alpha=0, extra=appear),
-        kit.label("end_nights", say("end.nights", "étoiles, en {value} nuits", "stars, in {value} nights"), (0.5, 0.5), 0, 4, 24,
-                  colour=CREAM, alpha=0, extra={**appear, **copies("rules.Number.value", "text2d.Text.value", "kept_nights")}),
+        kit.label("end_time", say("end.time", "étoiles, en {grouped} minutes", "stars, in {grouped} minutes"), (0.5, 0.5), 0, 4,
+                  24, colour=CREAM, alpha=0,
+                  extra={**appear, **follows("reserve.Reserve.amount", "text2d.Text.value", 0, 6e6, 0, 1e5, "kept_seconds")}),
         named("end_waits", {"rules.Press": {"start": "ending_starts", "action": "end_ready", "delay": 960, "ticks": 1}}),
         named("ready", tag("ready"), {"toggle.Toggle": {"turn_on": "end_ready"}}),
         named("clock", {"tween2d.Tween": {"field": "rules.Number.value", "from": 0, "to": 1, "ticks": 2, "use_action": True,
@@ -821,9 +839,9 @@ def ending(kit):
 
 
 def title(kit):
-    made = [camera(7), *kept(kit, shop=False), *sky(), *land()]
+    made = [camera(7), *kept(kit), *sky(), *land()]
     # What is kept is only shown here: the menu forgets it on a new game.
-    menus = kit.title("night", resume="map", name="game.name")
+    menus = kit.title("night", resume="night", name="game.name")
     names = {entity["name"] for entity in made}
     menus = [entity for entity in menus if not (entity["name"].startswith("saved_") and entity["name"] in names)]
     made += menus
@@ -837,8 +855,8 @@ def sing(directory):
     for i, step in enumerate((0, 2, 4, 5, 7)):
         bank.pickup(f"chime_{i + 1}", step)
     bank.success("bought", (0, 2, 4))
-    bank.success("dawn", (4, 2, 0))
-    bank.failure("oil_out", (4, 2, 1, 0))
+    bank.success("breath", (4, 2, 0))
+    bank.pickup("spark", 9)
     bank.whoosh("lantern", 0.6, 200, 900)
     bank.whoosh("comet", 1.3, 400, 3600)
     soft = sounds.Bank(directory, seed=24, key="E", scale="minor", timbre="soft")
@@ -848,6 +866,7 @@ def sing(directory):
 
 
 INPUTS = {
+    "open_map": {"key:tab": 1, "key:m": 1, "pad:north": 1},
     "move_x": {"key:left": -1, "key:right": 1, "key:a": -1, "key:q": -1, "key:d": 1, "pad:left_x": 1, "pad:right_x": 1,
                "pad:dpad_left": -1, "pad:dpad_right": 1},
     "move_y": {"key:up": -1, "key:down": 1, "key:w": -1, "key:z": -1, "key:s": 1, "pad:left_y": 1, "pad:right_y": 1,
@@ -859,13 +878,13 @@ def build(directory=GAME, scenarios=None, seed=5):
     say("game.name", "Rallumer la nuit", "Relight the Night")
     say("game.tells", "Cent milliards d'étoiles se sont éteintes.", "A hundred billion stars went out.")
     say("kit.play", "Commencer", "Begin")
-    scenes = {"title": title(kit), "night": night(kit), "map": the_map(kit), "ending": ending(kit)}
+    scenes = {"title": title(kit), "night": night(kit), "ending": ending(kit)}
     made = {**star_prefabs(), **helper_prefabs()}
     manifest = {
         "schema_version": 1, "name": "rallumer_la_nuit", "title": "Rallumer la nuit", "version": "0.1.0",
         "icon": "art/icon.png",
-        "description": "The sky went out. Wake its stars with the flame of your lamp, let each one light the next, spend "
-                       "their dust on the constellations, and go on up to a hundred billion.",
+        "description": "The sky went out. Wake its stars with the flame of your lamp, or let them come to it, let each one "
+                       "light the next, spend their dust on the constellations, and go on up to a hundred billion.",
         "window": {"width": WIDTH, "height": HEIGHT, "adapt": True},
         "simulation": {"tick_rate": 60, "seed": seed},
         # What is kept is read first, then the numbers that follow it, then the sky laid from them.

@@ -1,0 +1,25 @@
+// Left alone, the flame still lights stars: the sky turns and brings them.
+{
+  "schema_version": 1,
+  "name": "left_alone",
+  "scene": "night",
+  "ticks": 2400,
+  "inputs": [
+    {
+      "tick": 2,
+      "action": "pointer_x",
+      "value": 640
+    },
+    {
+      "tick": 2,
+      "action": "pointer_y",
+      "value": 250
+    }
+  ],
+  "expect": [
+    {
+      "at": 2400,
+      "check": "kept_stars.rules.Number.value > 3"
+    }
+  ]
+}

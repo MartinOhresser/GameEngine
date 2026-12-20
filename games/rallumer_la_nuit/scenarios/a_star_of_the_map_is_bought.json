@@ -2,14 +2,24 @@
 {
   "schema_version": 1,
   "name": "a_star_of_the_map_is_bought",
-  "scene": "map",
+  "scene": "night",
   "ticks": 90,
   "save": {
     "stars": 500,
     "dust": 60,
-    "nights": 2
+    "seconds": 120
   },
   "inputs": [
+    {
+      "tick": 22,
+      "action": "open_map",
+      "value": 1
+    },
+    {
+      "tick": 23,
+      "action": "open_map",
+      "value": 0
+    },
     {
       "tick": 30,
       "action": "pointer_x",
@@ -57,12 +67,16 @@
       "check": "star_heat.ui.Button.enabled == false"
     },
     {
+      "at": 20,
+      "check": "can_buy.rules.Number.value > 0.5"
+    },
+    {
       "at": 50,
       "check": "kept_reach.reserve.Purchase.count == 1"
     },
     {
       "at": 50,
-      "check": "kept_dust.reserve.Reserve.amount == 45"
+      "check": "kept_dust.reserve.Reserve.amount < 50"
     },
     {
       "at": 50,
@@ -72,7 +86,6 @@
       "at": 50,
       "check": "star_heat.ui.Button.enabled == true"
     },
-    "kept_reach.reserve.Purchase.count == 1",
-    "kept_dust.reserve.Reserve.amount == 45"
+    "kept_reach.reserve.Purchase.count == 1"
   ]
 }

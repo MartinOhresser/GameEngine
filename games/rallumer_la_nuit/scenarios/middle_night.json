@@ -1,4 +1,4 @@
-// A night with a few dozen things bought.
+// Some time in, a few dozen things bought.
 {
   "schema_version": 1,
   "name": "middle_night",
@@ -7,10 +7,10 @@
   "save": {
     "stars": 4000000,
     "dust": 300000,
-    "nights": 41,
+    "seconds": 1800,
     "reach": 4,
     "heat": 4,
-    "oil": 2,
+    "sparks": 2,
     "wisps": 2,
     "chain": 4,
     "blaze": 4,

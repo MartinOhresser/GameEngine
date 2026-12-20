@@ -14,8 +14,8 @@
       "field": "rules.Number.value",
       "value": 900,
       "add": true,
-      "also": "tonight",
-      "also_field": "rules.Number.value"
+      "also": "kept_dust",
+      "also_field": "reserve.Reserve.amount"
     },
     "spawner2d.Remains": {
       "prefab": "lit_galaxy",
@@ -97,21 +97,6 @@
           "base": 12.0,
           "stat": "blaze",
           "on_owner": true
-        }
-      }
-    },
-    {
-      "components": {
-        "rules.Once": {
-          "source": "oil",
-          "field": "reserve.Reserve.amount",
-          "value": 0,
-          "add": true
-        },
-        "stats.Value": {
-          "field": "rules.Once.value",
-          "base": 0,
-          "stat": "refill"
         }
       }
     },

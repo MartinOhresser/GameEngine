@@ -3,16 +3,17 @@
   "schema_version": 1,
   "name": "a_whole_constellation_gives_its_power",
   "scene": "night",
-  "ticks": 30,
+  "ticks": 60,
   "save": {
-    "stars": 5000,
-    "nights": 9,
+    "stars": 500,
+    "dust": 60,
+    "seconds": 120,
     "reach": 1,
     "heat": 1,
-    "oil": 1,
+    "sparks": 1,
     "wisps": 1,
     "wisp_heat": 1,
-    "refill": 1
+    "spark_pace": 1
   },
   "inputs": [],
   "expect": [
@@ -26,7 +27,11 @@
     },
     {
       "at": 20,
-      "check": "oil.reserve.Reserve.max == 24"
+      "check": "sparks.autofire.AutoFire.count == 1"
+    },
+    {
+      "at": 60,
+      "check": "sparks.autofire.AutoFire.shots > 0"
     }
   ]
 }

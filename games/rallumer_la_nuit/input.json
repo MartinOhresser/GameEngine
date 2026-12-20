@@ -3,6 +3,14 @@
   "schema_version": 1,
   "bindings": [
     {
+      "action": "open_map",
+      "sources": {
+        "key:tab": 1,
+        "key:m": 1,
+        "pad:north": 1
+      }
+    },
+    {
       "action": "move_x",
       "sources": {
         "key:left": -1,
