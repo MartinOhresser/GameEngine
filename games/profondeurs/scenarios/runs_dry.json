@@ -26,5 +26,6 @@
   ],
   "save": {
     "credits": 500
-  }
+  },
+  "long": true
 }

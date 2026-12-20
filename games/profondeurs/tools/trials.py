@@ -116,7 +116,7 @@ trial("climbs_back", "test_ores", 420, [*down(10, 120), (200, 420, "thrust", 1)]
       check(140, "rig.transform2d.Position.y > 400"), "scene is sold")
 trial("runs_dry", "test_ores", 5400, [(10, 5300, "thrust", 1)],
       check(4000, "fuel.reserve.Reserve.fill < 0.3"), "scene is lost_stranded",
-      "credits.reserve.Reserve.amount == 500", save={"credits": 500})
+      "credits.reserve.Reserve.amount == 500", save={"credits": 500}, long=True)
 
 # --- the cargo, the sale, the upgrades
 
