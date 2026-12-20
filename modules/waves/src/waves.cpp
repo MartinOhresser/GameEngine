@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <numbers>
+#include <utility>
 #include <vector>
 
 namespace ge::mod::waves {
@@ -95,9 +96,37 @@ Point on_ring(const WaveController& controller, const Point& middle, float angle
     return around(middle, angle, low + (high - low) * random.unit_float());
 }
 
+using Factors = std::vector<std::pair<std::uint32_t, double>>;
+
+/// How many steps of a Growth the wave that is on has gone through.
+float steps_of(const WaveController& controller, const Growth& growth) {
+    if (growth.by_wave) {
+        return static_cast<float>(std::max(controller.current, 1U) - 1U);
+    }
+    const std::uint32_t gone = controller.elapsed - std::min(controller.elapsed, growth.from_ticks);
+    return static_cast<float>(gone) / static_cast<float>(std::max(growth.every_ticks, 1U));
+}
+
+/// What the numbers of the things created now are multiplied by.
+Factors factors_of(ecs::World& world, const WaveController& controller) {
+    Factors factors;
+    world.each<Growth>([&](ecs::Entity entity, Growth& growth) {
+        if ((growth.wave != 0U && growth.wave != controller.current) ||
+            world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
+        const float steps = steps_of(controller, growth);
+        const float factor = growth.compound ? std::pow(std::max(1.0F + growth.share, 0.0F), steps)
+                                             : std::max(1.0F + growth.share * steps, 0.0F);
+        growth.factor = growth.most > 0.0F ? std::min(factor, growth.most) : factor;
+        factors.emplace_back(growth.field, static_cast<double>(growth.factor));
+    });
+    return factors;
+}
+
 /// Creates the next things of a group: `amount` of them, at the controller's point or on its ring.
 void spawn_pack(ecs::World& world, const WaveController& controller, ecs::Entity entity,
-                const WaveGroup& group, std::uint32_t amount) {
+                const WaveGroup& group, std::uint32_t amount, const Factors& factors) {
     auto* requests = world.resource<app::SpawnRequests>();
     auto* random = world.resource<Random>();
     if (requests == nullptr || random == nullptr) {
@@ -121,6 +150,7 @@ void spawn_pack(ecs::World& world, const WaveController& controller, ecs::Entity
             place = around(place, angle, random->unit_float() * group.scatter);
         }
         requests->spawn_owned(group.prefab, place.x, place.y, entity.to_link());
+        requests->queue.back().factors = factors;
     }
 }
 
@@ -135,6 +165,7 @@ std::uint32_t packs_made(const WaveGroup& group) {
 bool spawn_due(ecs::World& world, const WaveController& controller,
                const std::vector<ecs::Entity>& groups, std::uint32_t room) {
     bool all_done = true;
+    const Factors factors = factors_of(world, controller);
     for (const ecs::Entity entity : groups) {
         auto* group = world.get<WaveGroup>(entity);
         while (group->spawned < group->count && room > 0U &&
@@ -142,7 +173,7 @@ bool spawn_due(ecs::World& world, const WaveController& controller,
                    group->delay_ticks + packs_made(*group) * group->interval_ticks) {
             const std::uint32_t amount =
                 std::min({std::max(group->batch, 1U), group->count - group->spawned, room});
-            spawn_pack(world, controller, entity, *group, amount);
+            spawn_pack(world, controller, entity, *group, amount, factors);
             group->spawned += amount;
             room -= amount;
         }

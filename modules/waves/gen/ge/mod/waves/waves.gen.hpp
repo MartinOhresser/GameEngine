@@ -89,6 +89,33 @@ struct WaveController {
     [[nodiscard]] friend bool operator==(const WaveController&, const WaveController&) = default;
 };
 
+/// What the waves create gets stronger as they go on: the number field ("module.Component.field") of each thing created, and of its parts, is what its prefab says times a factor, worked out as it is created (what is already there does not change). The factor is 1 + share x n, or with compound (1 + share) to the power n, where n is how many times every_ticks went by since the tick from_ticks of the wave that is on (parts of it count), or with by_wave how many waves came before this one. Below 0, share makes it smaller. With most above 0 the factor stops there. wave is the number of the wave it is for (0: all of them). Several Growths of the same field are multiplied together: a slow one, and a steep one from a later hour. The life of a horde, the speed of obstacles, the bounty of a monster; factor is the last one worked out.
+struct Growth {
+    std::uint32_t field = 4294967295U;
+    float share = 0.1F;
+    bool compound = false;
+    std::uint32_t every_ticks = 3600U;
+    std::uint32_t from_ticks = 0U;
+    bool by_wave = false;
+    std::uint32_t wave = 0U;
+    float most = 0.0F;
+    float factor = 1.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(field);
+        hasher.add(share);
+        hasher.add(compound);
+        hasher.add(every_ticks);
+        hasher.add(from_ticks);
+        hasher.add(by_wave);
+        hasher.add(wave);
+        hasher.add(most);
+        hasher.add(factor);
+    }
+
+    [[nodiscard]] friend bool operator==(const Growth&, const Growth&) = default;
+};
+
 /// Starts waves, creates the things of the groups when they are due, and says when a wave and the last wave are cleared.
 /// Runs in FixedUpdate.
 void run(::ge::ecs::World& world);
