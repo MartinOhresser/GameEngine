@@ -929,7 +929,8 @@
           "screen": true,
           "red": 226,
           "green": 234,
-          "blue": 250
+          "blue": 250,
+          "in_pause": false
         }
       }
     },
@@ -955,7 +956,8 @@
           "screen": true,
           "red": 226,
           "green": 234,
-          "blue": 250
+          "blue": 250,
+          "in_pause": false
         },
         "bind.Bind": {
           "source": "launch2d.Thrown.throws",
@@ -989,7 +991,8 @@
           "green": 234,
           "blue": 250,
           "value": 3,
-          "alpha": 150
+          "alpha": 150,
+          "in_pause": false
         }
       }
     },

@@ -87,8 +87,8 @@
           "y": 330
         },
         "sprite2d.Sprite": {
-          "atlas": "worlds",
-          "frame": 1,
+          "atlas": "great",
+          "frame": 0,
           "width": 900,
           "height": 900,
           "layer": 0

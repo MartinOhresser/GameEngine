@@ -80,15 +80,15 @@
       }
     },
     {
-      "name": "home",
+      "name": "great_world",
       "components": {
         "transform2d.Position": {
           "x": 0,
           "y": 560
         },
         "sprite2d.Sprite": {
-          "atlas": "worlds",
-          "frame": 1,
+          "atlas": "great",
+          "frame": 0,
           "width": 1150,
           "height": 1150,
           "layer": 0

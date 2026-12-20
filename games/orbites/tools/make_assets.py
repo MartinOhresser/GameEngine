@@ -52,11 +52,12 @@ kit = Kit(GAME, THEME, levels=len(HOLES), kept=IN_PAR,
 def hud(number, hole):
     """The hole, the strokes and the par, the stars, and a button to start again."""
     made = [
-        kit.label("hud_name", f"hole.{number:02}", (0, 0), 26, 32, 28, (0, 0.5)),
+        kit.label("hud_name", f"hole.{number:02}", (0, 0), 26, 32, 28, (0, 0.5),
+                  in_pause=False),
         kit.label("hud_strokes", "hud.strokes", (0.5, 0), -14, 32, 28, (1, 0.5), extra=bind(
-            "launch2d.Thrown.throws", "comet", "text2d.Text.value", None)),
+            "launch2d.Thrown.throws", "comet", "text2d.Text.value", None), in_pause=False),
         kit.label("hud_par", "hud.par", (0.5, 0), 14, 32, 28, (0, 0.5), value=hole["par"],
-                  alpha=150),
+                  alpha=150, in_pause=False),
         kit.picture("hud_again", "icons", (1, 0), -102, 38, 44, 44, -10, {
             "ui.Button": {"menu": "corner", "order": 1, "action": "restart", "width": 60,
                           "height": 60}, **shown("ended", True)}, alpha=190)]
@@ -79,14 +80,15 @@ def told(number, hole):
     system, made = hole["system"], []
     if (number - 1) % PER_SYSTEM == 0:
         made += [kit.label("system_name", f"system.{system}", (0.5, 1), 0, -118, 54,
-                           colour=(*THEME.title_colour, 0), font="title", extra=fading(130)),
+                           colour=(*THEME.title_colour, 0), font="title", extra=fading(130),
+                           in_pause=False),
                  kit.label("system_new", f"system.{system}.new", (0.5, 1), 0, -66, 27,
-                           colour=(*PALE, 0), extra=fading(130, 20))]
+                           colour=(*PALE, 0), extra=fading(130, 20), in_pause=False)]
     if number in words.HINTS:
         made.append(kit.label(
             "hint", f"hint.{number}", (0.5, 1), 0, -26, 25, colour=(*GOLD, 255), extra=bind(
                 "launch2d.Thrown.throws", "comet", "text2d.Text.alpha", None, low=0, high=1,
-                out_low=255, out_high=0)))
+                out_low=255, out_high=0), in_pause=False))
     return made
 
 
@@ -152,13 +154,14 @@ def backdrop(system):
     return [scenes.camera(), *scenes.heavens(system)]
 
 
-def big_world(name, frame, x, y, width, layer=0):
-    return entity(name, scenes.position(x, y), sprite("worlds", width, layer, frame))
+def great_world(x, y, width):
+    return entity("great_world", scenes.position(x, y), sprite("great", width, 0))
 
 
 def title():
     made = backdrop(1) + [
-        big_world("great_world", 1, -520, 330, 900), big_world("far_world", 2, 560, -150, 250, -2),
+        great_world(-520, 330, 900),
+        entity("far_world", scenes.position(560, -150), sprite("worlds", 250, -2, 2)),
         entity("small_moon", scenes.position(560, -150),
                scenes.orbit(560, -150, 215, 26, 200, 0.42, -16), sprite("homes", 54, 3, 0)),
         wanderer("comet", -520, 330, 560, 22, 250, 0.94, 0, (255, 190, 120))]
@@ -187,7 +190,7 @@ def levels():
 def finale():
     """After the last hole: the comet goes home, round a world in the light, and the game ends."""
     made = backdrop(5) + [
-        big_world("home", 1, 0, 560, 1150),
+        great_world(0, 560, 1150),
         wanderer("comet", 0, 560, 560, 16, 200, 0.97, 0, (150, 255, 210)),
         wanderer("friend_1", 0, 560, 640, 21, 330, 0.96, 0, (255, 190, 120)),
         wanderer("friend_2", 0, 560, 700, 27, 80, 0.95, 0, (150, 190, 255))]

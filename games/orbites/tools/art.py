@@ -226,10 +226,15 @@ def surface(kind, noise, colours, holes, x, y, z):
     return colour, height, 0.0
 
 
-def world(made):
+def great_world(made):
+    """A world seen from near, behind the title and the end."""
+    return world(made, 1080)
+
+
+def world(made, size=None):
     """One world: its surface lit from one side, its night, and its air glowing around it."""
     kind, seed, colours, air = made
-    size = WORLD_CELL if seed < 60 else 240
+    size = size or (WORLD_CELL if seed < 60 else 240)
     noise, holes = Noise(seed), craters(seed, 26 if seed < 60 else 14, 0.05, 0.26)
     air = rgb(air)
     radius = size / 2 / AIR
@@ -504,6 +509,7 @@ def sky(made):
 
 JOBS = {
     "worlds": (world, WORLDS, WORLD_CELL, WORLD_CELL, 5),
+    "great": (great_world, [WORLDS[1]], 1080, 1080, 1),
     "homes": (world, HOMES, 240, 240, 5),
     "void": (black_hole, [0], 420, 420, 1),
     "rocks": (rock, [71, 72, 73, 74], 180, 180, 4),

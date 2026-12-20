@@ -185,6 +185,11 @@ def of_the_game(kit, names, holes):
     end = played(play, last)
     made.append(play.press("accept", end + 100).expect("scene is ending", end + 120)
                 .press("accept", end + 200).expect("scene is title").lasts(end + 250))
+    made.append(Play("the_end_leads_to_the_title", "ending", "The words of the end come one after "
+                     "the other; Enter leaves.")
+                .expect("end_title.text2d.Text.alpha == 255", 150)
+                .expect("end_thanks.text2d.Text.alpha == 255", 500)
+                .press("accept", 510).expect("scene is title").lasts(560))
     return made
 
 

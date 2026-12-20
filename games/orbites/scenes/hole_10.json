@@ -746,7 +746,8 @@
           "screen": true,
           "red": 226,
           "green": 234,
-          "blue": 250
+          "blue": 250,
+          "in_pause": false
         }
       }
     },
@@ -772,7 +773,8 @@
           "screen": true,
           "red": 226,
           "green": 234,
-          "blue": 250
+          "blue": 250,
+          "in_pause": false
         },
         "bind.Bind": {
           "source": "launch2d.Thrown.throws",
@@ -806,7 +808,8 @@
           "green": 234,
           "blue": 250,
           "value": 2,
-          "alpha": 150
+          "alpha": 150,
+          "in_pause": false
         }
       }
     },
@@ -964,6 +967,7 @@
           "red": 255,
           "green": 232,
           "blue": 190,
+          "in_pause": false,
           "alpha": 0
         },
         "tween2d.Track": {
@@ -1003,6 +1007,7 @@
           "red": 226,
           "green": 234,
           "blue": 250,
+          "in_pause": false,
           "alpha": 0
         },
         "tween2d.Track": {
