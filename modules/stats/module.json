@@ -1,0 +1,75 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "stats",
+  "version": "0.1.0",
+  "description": "Numbers that get better, or worse, from many sources: levels that go up (a weapon, a skill, a building, an engine), modifiers that add to a characteristic of the game (strength, haste, range, luck), and the fields of the game that are worked out from both. Upgrades bought or won, equipment, permanent improvements, difficulty settings. The names of the characteristics are the game's own (its stat list).",
+  "depends": ["transform2d", "reserve"],
+  "components": [
+    {
+      "name": "Level",
+      "description": "How far something has got: level goes up by one each time action is pressed (several times in a tick count once), up to max. With cost above 0 it must be paid from the reserve.Reserve of kind that serves this entity: cost + cost_add × level each time (price is that sum now, for a button to show; 0 once full); when it cannot be paid, refused is raised instead (none: nothing). raised is raised when it goes up. With gate, the entities that belong to this one (transform2d.Owner) and itself are transform2d.Disabled while level is 0: not owned yet. full is on once level is max, and ready while it could go up now (not full, and paid for).",
+      "replicable": false,
+      "fields": [
+        { "name": "level", "type": "u32", "default": 0 },
+        { "name": "max", "type": "u32", "default": 1 },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "kind", "type": "u32", "default": 0, "ref": "resource" },
+        { "name": "cost", "type": "f32", "default": 0 },
+        { "name": "cost_add", "type": "f32", "default": 0 },
+        { "name": "price", "type": "f32", "default": 0 },
+        { "name": "raised", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "refused", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "gate", "type": "bool", "default": false },
+        { "name": "full", "type": "bool", "default": false },
+        { "name": "ready", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Modifier",
+      "description": "What something gives to a characteristic (stat, an item of the game's stat list): add is added to it, and share is a part of it more (0.1: 10 % more; a negative share takes away). The shares of all the modifiers of a stat are added together, not multiplied. Both count as many times as the Level that rules it (the one of this entity, else of the one it belongs to, transform2d.Owner, and so on; without one, once), or with flat once as soon as that level is above 0. A transform2d.Disabled Modifier counts for nothing. With own, it only serves the Values of the same owner (the two have the same last owner): the strength of one player among several; else the Values of the whole game.",
+      "replicable": false,
+      "fields": [
+        { "name": "stat", "type": "u32", "default": 0, "ref": "stat" },
+        { "name": "add", "type": "f32", "default": 0 },
+        { "name": "share", "type": "f32", "default": 0 },
+        { "name": "flat", "type": "bool", "default": false },
+        { "name": "own", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Value",
+      "description": "A number of the game worked out every tick: the field (\"module.Component.field\") of this entity, or with on_owner of the one it belongs to (transform2d.Owner), becomes (base + per_level × (level - 1) + what the Modifiers of stat add) × (1 + their shares), kept between low and high. level is that of the Level that rules it (see Modifier; without one, or at 0, base alone). With inverse it is divided by (1 + shares) instead: a delay that haste shortens. With whole, it is rounded down. stat left out (none): no modifier counts. result is the number written.",
+      "replicable": false,
+      "fields": [
+        { "name": "field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "on_owner", "type": "bool", "default": false },
+        { "name": "base", "type": "f32", "default": 0 },
+        { "name": "per_level", "type": "f32", "default": 0 },
+        { "name": "stat", "type": "u32", "default": 4294967295, "ref": "stat" },
+        { "name": "inverse", "type": "bool", "default": false },
+        { "name": "whole", "type": "bool", "default": false },
+        { "name": "low", "type": "f32", "default": -1000000000 },
+        { "name": "high", "type": "f32", "default": 1000000000 },
+        { "name": "result", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "climb",
+      "description": "Makes every Level whose action is pressed go up, if it can be paid.",
+      "stage": "FixedUpdate",
+      "reads": ["transform2d.Owner"],
+      "writes": ["Level", "reserve.Reserve", "transform2d.Disabled"]
+    },
+    {
+      "name": "work_out",
+      "description": "Adds up the Modifiers of every stat and writes every Value into its field.",
+      "stage": "FixedUpdate",
+      "reads": ["Level", "Modifier", "transform2d.Owner"],
+      "writes": ["Value"],
+      "after": ["climb"]
+    }
+  ]
+}

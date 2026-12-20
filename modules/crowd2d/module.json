@@ -1,0 +1,56 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "crowd2d",
+  "version": "0.1.0",
+  "description": "Many bodies in the same place: those of a crowd keep apart instead of standing on each other, and one that has to get through it finds its own way. Hordes, flocks, people in a street, traffic, a character that plays by itself (a demonstration, a test of how hard a game is).",
+  "depends": ["transform2d", "collision2d", "tag"],
+  "components": [
+    {
+      "name": "Apart",
+      "description": "Keeps a body from standing on the others: two entities with an Apart whose groups meet (a set of names or bits of the game's layer list, all by default) and that are nearer than the sum of their radius are moved away from each other, push (0 to 1) of what they overlap each tick, the lighter one more (by weight). Soft: a dense crowd still flows and squeezes, it only never becomes a single point. It moves the Position only. A transform2d.Disabled entity neither pushes nor moves.",
+      "replicable": true,
+      "fields": [
+        { "name": "radius", "type": "f32", "default": 12 },
+        { "name": "push", "type": "f32", "default": 0.3 },
+        { "name": "weight", "type": "f32", "default": 1 },
+        { "name": "group", "type": "u32", "default": 4294967295, "ref_set": "layer" }
+      ]
+    },
+    {
+      "name": "Weave",
+      "description": "Goes by itself where it is best to go: each tick it looks at 16 directions and takes the one that leads away from the collision2d.Collider whose layer meets away (the nearer one, the more it counts, up to away_reach units), and towards the nearest entity that answers to toward (a tag.Tag, up to toward_reach units), as much as pull says against the danger. home (a tag; none) is a place it does not go further than leash units from. Its transform2d.Velocity becomes that way times speed, turning by at most turn of the difference each tick (0 to 1). With nothing in reach it stops. danger is how much threatens it now (0: nothing). A shy creature, a runner in traffic, a hero that plays alone.",
+      "replicable": true,
+      "fields": [
+        { "name": "speed", "type": "f32", "default": 100 },
+        { "name": "away", "type": "u32", "default": 0, "ref_set": "layer" },
+        { "name": "away_reach", "type": "f32", "default": 200 },
+        { "name": "toward", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "toward_reach", "type": "f32", "default": 400 },
+        { "name": "pull", "type": "f32", "default": 0.3 },
+        { "name": "home", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "leash", "type": "f32", "default": 1000 },
+        { "name": "turn", "type": "f32", "default": 0.2 },
+        { "name": "danger", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "keep_apart",
+      "description": "Moves apart the Apart entities that overlap.",
+      "stage": "FixedUpdate",
+      "reads": ["Apart"],
+      "writes": ["transform2d.Position"],
+      "after": ["transform2d.integrate"]
+    },
+    {
+      "name": "weave",
+      "description": "Gives every Weave entity its velocity.",
+      "stage": "FixedUpdate",
+      "reads": ["collision2d.Collider", "tag.Tag", "transform2d.Position"],
+      "writes": ["Weave", "transform2d.Velocity"],
+      "before": ["transform2d.integrate"]
+    }
+  ]
+}

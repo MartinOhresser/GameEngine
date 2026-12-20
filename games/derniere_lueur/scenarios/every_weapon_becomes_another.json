@@ -1,0 +1,168 @@
+// Transformed, a weapon leaves its place to the new one.
+{
+  "schema_version": 1,
+  "name": "every_weapon_becomes_another",
+  "scene": "glade",
+  "ticks": 120,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "up_halo",
+      "value": 1
+    },
+    {
+      "tick": 21,
+      "action": "up_halo",
+      "value": 0
+    },
+    {
+      "tick": 24,
+      "action": "up_flies",
+      "value": 1
+    },
+    {
+      "tick": 25,
+      "action": "up_flies",
+      "value": 0
+    },
+    {
+      "tick": 28,
+      "action": "up_beam",
+      "value": 1
+    },
+    {
+      "tick": 29,
+      "action": "up_beam",
+      "value": 0
+    },
+    {
+      "tick": 32,
+      "action": "up_embers",
+      "value": 1
+    },
+    {
+      "tick": 33,
+      "action": "up_embers",
+      "value": 0
+    },
+    {
+      "tick": 36,
+      "action": "up_bolt",
+      "value": 1
+    },
+    {
+      "tick": 37,
+      "action": "up_bolt",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "up_shards",
+      "value": 1
+    },
+    {
+      "tick": 41,
+      "action": "up_shards",
+      "value": 0
+    },
+    {
+      "tick": 44,
+      "action": "up_moths",
+      "value": 1
+    },
+    {
+      "tick": 45,
+      "action": "up_moths",
+      "value": 0
+    },
+    {
+      "tick": 48,
+      "action": "best_spark",
+      "value": 1
+    },
+    {
+      "tick": 49,
+      "action": "best_spark",
+      "value": 0
+    },
+    {
+      "tick": 52,
+      "action": "best_halo",
+      "value": 1
+    },
+    {
+      "tick": 53,
+      "action": "best_halo",
+      "value": 0
+    },
+    {
+      "tick": 56,
+      "action": "best_flies",
+      "value": 1
+    },
+    {
+      "tick": 57,
+      "action": "best_flies",
+      "value": 0
+    },
+    {
+      "tick": 60,
+      "action": "best_beam",
+      "value": 1
+    },
+    {
+      "tick": 61,
+      "action": "best_beam",
+      "value": 0
+    },
+    {
+      "tick": 64,
+      "action": "best_embers",
+      "value": 1
+    },
+    {
+      "tick": 65,
+      "action": "best_embers",
+      "value": 0
+    },
+    {
+      "tick": 68,
+      "action": "best_bolt",
+      "value": 1
+    },
+    {
+      "tick": 69,
+      "action": "best_bolt",
+      "value": 0
+    },
+    {
+      "tick": 72,
+      "action": "best_shards",
+      "value": 1
+    },
+    {
+      "tick": 73,
+      "action": "best_shards",
+      "value": 0
+    },
+    {
+      "tick": 76,
+      "action": "best_moths",
+      "value": 1
+    },
+    {
+      "tick": 77,
+      "action": "best_moths",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "w_spark.stats.Level.level == 0",
+    "w_spark_best.stats.Level.level == 1",
+    "w_moths.stats.Level.level == 0",
+    "w_halo_best.combat2d.ContactDamage.amount == 16",
+    "w_flies_best.rules.Number.value == 10",
+    "w_shards_best.autofire.AutoFire.count == 16",
+    "weapons_carried.rules.Number.value == 8"
+  ]
+}

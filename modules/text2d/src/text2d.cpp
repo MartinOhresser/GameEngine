@@ -53,9 +53,20 @@ std::string format_number(float value) {
     return out;
 }
 
-/// The text with its {value} replaced by the number.
-std::string with_value(const std::string& source, float value) {
-    constexpr std::string_view marker = "{value}";
+/// A time in seconds as minutes and seconds: 95 is 1:35.
+std::string format_clock(float value) {
+    constexpr double limit = 1.0e9;
+    const auto seconds =
+        static_cast<std::int64_t>(std::floor(std::clamp(static_cast<double>(value), 0.0, limit)));
+    const std::int64_t rest = seconds % 60;
+    std::string out = std::to_string(seconds / 60);
+    out += rest < 10 ? ":0" : ":";
+    out += std::to_string(rest);
+    return out;
+}
+
+/// The text with each `marker` replaced by `words`.
+std::string replaced(const std::string& source, std::string_view marker, const std::string& words) {
     std::string out;
     std::size_t from = 0;
     while (true) {
@@ -65,9 +76,15 @@ std::string with_value(const std::string& source, float value) {
             return out;
         }
         out.append(source, from, at - from);
-        out += format_number(value);
+        out += words;
         from = at + marker.size();
     }
+}
+
+/// The text with its {value} replaced by the number, and its {clock} by the time it makes.
+std::string with_value(const std::string& source, float value) {
+    return replaced(replaced(source, "{value}", format_number(value)), "{clock}",
+                    format_clock(value));
 }
 
 /// The lines of a text, split at newlines, as characters.

@@ -1,0 +1,36 @@
+// On a phone, a thumb on the left side is a stick.
+{
+  "schema_version": 1,
+  "name": "walks_with_a_finger",
+  "scene": "glade",
+  "ticks": 90,
+  "screen": {
+    "width": 2400,
+    "height": 1080
+  },
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "touch_x",
+      "value": 150
+    },
+    {
+      "tick": 20,
+      "action": "touch_y",
+      "value": 560
+    },
+    {
+      "tick": 20,
+      "action": "touch_down",
+      "value": 1
+    },
+    {
+      "tick": 24,
+      "action": "touch_x",
+      "value": 220
+    }
+  ],
+  "expect": [
+    "hero.transform2d.Position.x > 100"
+  ]
+}

@@ -1,0 +1,343 @@
+// The weapon strikes by itself; what falls leaves experience, and a full bar offers a card.
+{
+  "schema_version": 1,
+  "name": "shadows_come_and_fall",
+  "scene": "glade",
+  "ticks": 2400,
+  "inputs": [
+    {
+      "tick": 30,
+      "action": "move_x",
+      "value": 1
+    },
+    {
+      "tick": 400,
+      "action": "move_x",
+      "value": 0
+    },
+    {
+      "tick": 600,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 601,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 660,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 661,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 720,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 721,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 780,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 781,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 840,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 841,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 900,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 901,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 960,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 961,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1020,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1021,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1080,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1081,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1140,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1141,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1200,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1201,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1260,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1261,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1320,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1321,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1380,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1381,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1440,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1441,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1500,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1501,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1560,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1561,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1620,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1621,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1680,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1681,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1740,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1741,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1800,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1801,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1860,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1861,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1920,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1921,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 1980,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 1981,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2040,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2041,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2100,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2101,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2160,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2161,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2220,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2221,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2280,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2281,
+      "action": "card_1",
+      "value": 0
+    },
+    {
+      "tick": 2300,
+      "action": "pulls_all",
+      "value": 1
+    },
+    {
+      "tick": 2301,
+      "action": "pulls_all",
+      "value": 0
+    },
+    {
+      "tick": 2340,
+      "action": "card_1",
+      "value": 1
+    },
+    {
+      "tick": 2341,
+      "action": "card_1",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 600,
+      "check": "night.waves.WaveController.alive > 5"
+    },
+    {
+      "at": 2400,
+      "check": "fallen.rules.Number.value > 15"
+    },
+    {
+      "at": 2400,
+      "check": "ladder.reserve.Ladder.step > 1"
+    }
+  ]
+}

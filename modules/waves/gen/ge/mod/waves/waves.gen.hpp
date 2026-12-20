@@ -11,7 +11,7 @@
 
 namespace ge::mod::waves {
 
-/// A part of a wave: when wave number wave (1 is the first) is on, creates count entities from prefab at the controller's spawn position, the first one delay ticks after the wave starts and then one every interval ticks. A wave has as many groups as it has kinds of enemies. spawned is how many were created so far in the wave that is on.
+/// A part of a wave: when wave number wave (1 is the first) is on, creates count entities from prefab at the controller's spawn position, the first one delay ticks after the wave starts and then one every interval ticks. A wave has as many groups as it has kinds of enemies. spawned is how many were created so far in the wave that is on. batch is how many are created each time (a pack; the last one may be smaller), each moved by up to scatter units in a random direction. When the controller creates around something, a pack comes from one random side, spread evenly over arc degrees of the ring (0: all from the same point, 360: from everywhere at once).
 struct WaveGroup {
     std::uint32_t wave = 1U;
     std::uint32_t prefab = 0U;
@@ -19,6 +19,9 @@ struct WaveGroup {
     std::uint32_t interval_ticks = 60U;
     std::uint32_t delay_ticks = 0U;
     std::uint32_t spawned = 0U;
+    std::uint32_t batch = 1U;
+    float scatter = 0.0F;
+    float arc = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(wave);
@@ -27,12 +30,15 @@ struct WaveGroup {
         hasher.add(interval_ticks);
         hasher.add(delay_ticks);
         hasher.add(spawned);
+        hasher.add(batch);
+        hasher.add(scatter);
+        hasher.add(arc);
     }
 
     [[nodiscard]] friend bool operator==(const WaveGroup&, const WaveGroup&) = default;
 };
 
-/// Runs the waves of the game's groups. current is the number of the wave that is on or was the last one (0 before the first), last the number of the last wave (the biggest of the groups), running whether a wave is on. The action start_action starts the next wave when none is on (with auto_next, the next one starts by itself rest_ticks after one is cleared). Things are created at (spawn_x, spawn_y). Raises started_action when a wave starts, cleared_action when everything it created is gone (killed or past the end) and all_cleared_action, once, when the last wave is cleared (none: no action). elapsed, quiet and rest are its own state.
+/// Runs the waves of the game's groups. current is the number of the wave that is on or was the last one (0 before the first), last the number of the last wave (the biggest of the groups), running whether a wave is on. The action start_action starts the next wave when none is on (with auto_next, the next one starts by itself rest_ticks after one is cleared). Things are created at (spawn_x, spawn_y). Raises started_action when a wave starts, cleared_action when everything it created is gone (killed or past the end) and all_cleared_action, once, when the last wave is cleared (none: no action). elapsed, quiet and rest are its own state. With around (a tag.Tag; none: the fixed point), things are created around the entity that answers to it instead, from ring_min to ring_max units away in a random direction (out of sight of a player, at the edges of an arena). With most above 0, nothing is created while that many of the things of the controller's groups are there: what is due waits for its turn. With recall above 0, a thing that is further than that from the entity is brought back on the ring (a crowd outrun comes back from another side). alive is how many there are, written each tick when around, most or recall is used.
 struct WaveController {
     std::uint32_t current = 0U;
     std::uint32_t last = 0U;
@@ -49,6 +55,12 @@ struct WaveController {
     std::uint32_t quiet = 0U;
     std::uint32_t rest = 0U;
     bool finished = false;
+    std::uint32_t around = 4294967295U;
+    float ring_min = 800.0F;
+    float ring_max = 900.0F;
+    std::uint32_t most = 0U;
+    float recall = 0.0F;
+    std::uint32_t alive = 0U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(current);
@@ -66,6 +78,12 @@ struct WaveController {
         hasher.add(quiet);
         hasher.add(rest);
         hasher.add(finished);
+        hasher.add(around);
+        hasher.add(ring_min);
+        hasher.add(ring_max);
+        hasher.add(most);
+        hasher.add(recall);
+        hasher.add(alive);
     }
 
     [[nodiscard]] friend bool operator==(const WaveController&, const WaveController&) = default;

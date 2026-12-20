@@ -1,0 +1,46 @@
+// The door of the workshop, and the way back.
+{
+  "schema_version": 1,
+  "name": "workshop_and_back",
+  "scene": "camp",
+  "ticks": 150,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 280.0
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 658
+    },
+    {
+      "tick": 21,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 90,
+      "action": "back",
+      "value": 1
+    },
+    {
+      "tick": 91,
+      "action": "back",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 80,
+      "check": "scene is workshop"
+    },
+    "scene is camp"
+  ]
+}

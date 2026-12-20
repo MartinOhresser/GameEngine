@@ -287,11 +287,273 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 27> component_0_fields{{{"target", "u32", "tag", false}, {"owner", "bool", "", false}, {"offset_x", "f32", "", false}, {"offset_y", "f32", "", false}, {"stiffness", "f32", "", false}, {"turn", "bool", "", false}, {"wave_x", "f32", "", false}, {"wave_y", "f32", "", false}, {"wave_period", "f32", "", false}, {"ahead", "f32", "", false}, {"side", "i32", "", false}, {"time", "f32", "", false}, {"speed", "f32", "", false}, {"dir_x", "f32", "", false}, {"dir_y", "f32", "", false}, {"way_x", "u32", "action", false}, {"way_y", "u32", "action", false}, {"way_turn", "f32", "", false}, {"turned", "bool", "", false}, {"point", "u32", "point", false}, {"toward", "u32", "tag", false}, {"nearest", "bool", "", false}, {"angle", "f32", "", false}, {"distance", "f32", "", false}, {"away", "u32", "tag", false}, {"away_reach", "f32", "", false}, {"away_level", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Follow", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Chase component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "target") {
+            component.target = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "speed") {
+            component.speed = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "accel") {
+            component.accel = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "stop") {
+            component.stop = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "reach") {
+            component.reach = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "sway") {
+            component.sway = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "sway_period") {
+            component.sway_period = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "rush_every") {
+            component.rush_every = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "rush_pause") {
+            component.rush_pause = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "rush_time") {
+            component.rush_time = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "rush_speed") {
+            component.rush_speed = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "clock") {
+            component.clock = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "rushing") {
+            component.rushing = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "dir_x") {
+            component.dir_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "dir_y") {
+            component.dir_y = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Chase* component = world.get<Chase>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "target") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->target)};
+    }
+    if (field == "speed") {
+        return ::ge::app::Scalar{static_cast<double>(component->speed)};
+    }
+    if (field == "accel") {
+        return ::ge::app::Scalar{static_cast<double>(component->accel)};
+    }
+    if (field == "stop") {
+        return ::ge::app::Scalar{static_cast<double>(component->stop)};
+    }
+    if (field == "reach") {
+        return ::ge::app::Scalar{static_cast<double>(component->reach)};
+    }
+    if (field == "sway") {
+        return ::ge::app::Scalar{static_cast<double>(component->sway)};
+    }
+    if (field == "sway_period") {
+        return ::ge::app::Scalar{static_cast<double>(component->sway_period)};
+    }
+    if (field == "rush_every") {
+        return ::ge::app::Scalar{static_cast<double>(component->rush_every)};
+    }
+    if (field == "rush_pause") {
+        return ::ge::app::Scalar{static_cast<double>(component->rush_pause)};
+    }
+    if (field == "rush_time") {
+        return ::ge::app::Scalar{static_cast<double>(component->rush_time)};
+    }
+    if (field == "rush_speed") {
+        return ::ge::app::Scalar{static_cast<double>(component->rush_speed)};
+    }
+    if (field == "clock") {
+        return ::ge::app::Scalar{static_cast<double>(component->clock)};
+    }
+    if (field == "rushing") {
+        return ::ge::app::Scalar{static_cast<bool>(component->rushing)};
+    }
+    if (field == "dir_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->dir_x)};
+    }
+    if (field == "dir_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->dir_y)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Chase* component = world.get<Chase>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "target") {
+        component->target = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "speed") {
+        component->speed = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "accel") {
+        component->accel = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "stop") {
+        component->stop = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "reach") {
+        component->reach = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "sway") {
+        component->sway = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "sway_period") {
+        component->sway_period = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "rush_every") {
+        component->rush_every = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "rush_pause") {
+        component->rush_pause = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "rush_time") {
+        component->rush_time = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "rush_speed") {
+        component->rush_speed = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "clock") {
+        component->clock = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "rushing") {
+        component->rushing = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "dir_x") {
+        component->dir_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "dir_y") {
+        component->dir_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 15> component_1_fields{{{"target", "u32", "tag", false}, {"speed", "f32", "", false}, {"accel", "f32", "", false}, {"stop", "f32", "", false}, {"reach", "f32", "", false}, {"sway", "f32", "", false}, {"sway_period", "f32", "", false}, {"rush_every", "f32", "", false}, {"rush_pause", "f32", "", false}, {"rush_time", "f32", "", false}, {"rush_speed", "f32", "", false}, {"clock", "f32", "", false}, {"rushing", "bool", "", false}, {"dir_x", "f32", "", false}, {"dir_y", "f32", "", false}}};
+
+void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Orbit component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "target") {
+            component.target = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "owner") {
+            component.owner = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "radius") {
+            component.radius = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "speed") {
+            component.speed = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "angle") {
+            component.angle = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "rank") {
+            component.rank = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "count") {
+            component.count = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Orbit* component = world.get<Orbit>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "target") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->target)};
+    }
+    if (field == "owner") {
+        return ::ge::app::Scalar{static_cast<bool>(component->owner)};
+    }
+    if (field == "radius") {
+        return ::ge::app::Scalar{static_cast<double>(component->radius)};
+    }
+    if (field == "speed") {
+        return ::ge::app::Scalar{static_cast<double>(component->speed)};
+    }
+    if (field == "angle") {
+        return ::ge::app::Scalar{static_cast<double>(component->angle)};
+    }
+    if (field == "rank") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->rank)};
+    }
+    if (field == "count") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->count)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Orbit* component = world.get<Orbit>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "target") {
+        component->target = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "owner") {
+        component->owner = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "radius") {
+        component->radius = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "speed") {
+        component->speed = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "angle") {
+        component->angle = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "rank") {
+        component->rank = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "count") {
+        component->count = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 7> component_2_fields{{{"target", "u32", "tag", false}, {"owner", "bool", "", false}, {"radius", "f32", "", false}, {"speed", "f32", "", false}, {"angle", "f32", "", false}, {"rank", "u32", "", false}, {"count", "u32", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Follow", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Chase", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Orbit", true, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
 
 constexpr std::array<std::string_view, 6> system_0_reads{"tag.Tag", "transform2d.Owner", "transform2d.Velocity", "transform2d.Rotation", "transform2d.Scale", "sprite2d.Sprite"};
 constexpr std::array<std::string_view, 2> system_0_writes{"follow2d.Follow", "transform2d.Position"};
-constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"follow2d.follow", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
+constexpr std::array<std::string_view, 2> system_1_reads{"tag.Tag", "transform2d.Position"};
+constexpr std::array<std::string_view, 2> system_1_writes{"follow2d.Chase", "transform2d.Velocity"};
+constexpr std::array<std::string_view, 2> system_2_reads{"tag.Tag", "transform2d.Owner"};
+constexpr std::array<std::string_view, 4> system_2_writes{"follow2d.Orbit", "transform2d.Position", "transform2d.Disabled", "transform2d.Hidden"};
+constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"follow2d.follow", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"follow2d.chase", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"follow2d.orbit", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}}};
 
 constexpr std::array<std::string_view, 3> depends{"transform2d", "tag", "sprite2d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -306,6 +568,8 @@ const ::ge::app::ModuleInfo& info() noexcept {
 void install(::ge::app::App& app) {
     app.add_module(info());
     app.add_system(::ge::app::Stage::FixedUpdate, &follow, "follow2d.follow", ::ge::app::Order::between({"transform2d.integrate", "sprite2d.animate"}, {}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &chase, "follow2d.chase", ::ge::app::Order::between({}, {"transform2d.integrate"}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &orbit, "follow2d.orbit", ::ge::app::Order::between({"transform2d.integrate", "follow2d.follow"}, {}));
 }
 
 } // namespace ge::mod::follow2d

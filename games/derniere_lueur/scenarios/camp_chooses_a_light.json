@@ -1,0 +1,117 @@
+// What was reached opens lights and places; the choice is kept.
+{
+  "schema_version": 1,
+  "name": "camp_chooses_a_light",
+  "scene": "camp",
+  "ticks": 170,
+  "save": {
+    "best_time": 620
+  },
+  "inputs": [
+    {
+      "tick": 30,
+      "action": "pointer_x",
+      "value": 783.0
+    },
+    {
+      "tick": 30,
+      "action": "pointer_y",
+      "value": 190
+    },
+    {
+      "tick": 31,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 32,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 50,
+      "action": "pointer_x",
+      "value": 1069.0
+    },
+    {
+      "tick": 50,
+      "action": "pointer_y",
+      "value": 190
+    },
+    {
+      "tick": 51,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 52,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 70,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 70,
+      "action": "pointer_y",
+      "value": 412
+    },
+    {
+      "tick": 71,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 72,
+      "action": "menu_click",
+      "value": 0
+    },
+    {
+      "tick": 110,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 110,
+      "action": "pointer_y",
+      "value": 658
+    },
+    {
+      "tick": 111,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 112,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 20,
+      "check": "lantern.ui.Button.enabled == true"
+    },
+    {
+      "at": 20,
+      "check": "vigil.ui.Button.enabled == false"
+    },
+    {
+      "at": 20,
+      "check": "ruins.ui.Button.enabled == false"
+    },
+    {
+      "at": 100,
+      "check": "kept_hero.records.Record.best == 2"
+    },
+    {
+      "at": 100,
+      "check": "kept_place.records.Record.best == 1"
+    },
+    "scene is causeway",
+    "w_flies.stats.Level.level == 1",
+    "w_spark.stats.Level.level == 0"
+  ]
+}

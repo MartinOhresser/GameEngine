@@ -22,6 +22,12 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.radius = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "count") {
             component.count = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "pull_radius") {
+            component.pull_radius = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "pull_speed") {
+            component.pull_speed = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "pull_all") {
+            component.pull_all = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -38,6 +44,15 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "count") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->count)};
+    }
+    if (field == "pull_radius") {
+        return ::ge::app::Scalar{static_cast<double>(component->pull_radius)};
+    }
+    if (field == "pull_speed") {
+        return ::ge::app::Scalar{static_cast<double>(component->pull_speed)};
+    }
+    if (field == "pull_all") {
+        return ::ge::app::Scalar{static_cast<bool>(component->pull_all)};
     }
     return std::nullopt;
 }
@@ -57,10 +72,22 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->count = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "pull_radius") {
+        component->pull_radius = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "pull_speed") {
+        component->pull_speed = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "pull_all") {
+        component->pull_all = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 2> component_0_fields{{{"radius", "f32", "", false}, {"count", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 5> component_0_fields{{{"radius", "f32", "", false}, {"count", "u32", "", false}, {"pull_radius", "f32", "", false}, {"pull_speed", "f32", "", false}, {"pull_all", "bool", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -74,6 +101,10 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.radius = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "rate") {
             component.rate = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "action") {
+            component.action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "pulled") {
+            component.pulled = ::ge::app::scalar_as<std::uint64_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -96,6 +127,12 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "rate") {
         return ::ge::app::Scalar{static_cast<double>(component->rate)};
+    }
+    if (field == "action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->action)};
+    }
+    if (field == "pulled") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->pulled)};
     }
     return std::nullopt;
 }
@@ -123,15 +160,23 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->rate = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "action") {
+        component->action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "pulled") {
+        component->pulled = ::ge::app::scalar_as<std::uint64_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 4> component_1_fields{{{"kind", "u32", "resource", false}, {"value", "f32", "", false}, {"radius", "f32", "", false}, {"rate", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 6> component_1_fields{{{"kind", "u32", "resource", false}, {"value", "f32", "", false}, {"radius", "f32", "", false}, {"rate", "f32", "", false}, {"action", "u32", "action", false}, {"pulled", "u64", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Collector", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Pickup", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"pickup.Pickup", "transform2d.Position"};
-constexpr std::array<std::string_view, 3> system_0_writes{"pickup.Collector", "pickup.Pickup", "reserve.Reserve"};
+constexpr std::array<std::string_view, 4> system_0_writes{"pickup.Collector", "pickup.Pickup", "reserve.Reserve", "transform2d.Position"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"pickup.collect", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 
 constexpr std::array<std::string_view, 2> depends{"transform2d", "reserve"};

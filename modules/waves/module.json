@@ -4,11 +4,11 @@
   "version": "0.1.0",
   "name": "waves",
   "description": "Waves of things that arrive one after the other: enemies in a tower defense, monsters of an arena or a survival game, obstacles. A group says what to create, how many and how often; a wave is the groups that share its number; a controller starts the waves one by one, says when each one is cleared (nothing it created is left) and when the last one is. The things are created from the game's prefabs at the controller's position and belong to their group, so that the module knows which are still alive.",
-  "depends": ["transform2d"],
+  "depends": ["transform2d", "tag"],
   "components": [
     {
       "name": "WaveGroup",
-      "description": "A part of a wave: when wave number wave (1 is the first) is on, creates count entities from prefab at the controller's spawn position, the first one delay ticks after the wave starts and then one every interval ticks. A wave has as many groups as it has kinds of enemies. spawned is how many were created so far in the wave that is on.",
+      "description": "A part of a wave: when wave number wave (1 is the first) is on, creates count entities from prefab at the controller's spawn position, the first one delay ticks after the wave starts and then one every interval ticks. A wave has as many groups as it has kinds of enemies. spawned is how many were created so far in the wave that is on. batch is how many are created each time (a pack; the last one may be smaller), each moved by up to scatter units in a random direction. When the controller creates around something, a pack comes from one random side, spread evenly over arc degrees of the ring (0: all from the same point, 360: from everywhere at once).",
       "replicable": false,
       "fields": [
         { "name": "wave", "type": "u32", "default": 1 },
@@ -16,12 +16,15 @@
         { "name": "count", "type": "u32", "default": 1 },
         { "name": "interval_ticks", "type": "u32", "default": 60 },
         { "name": "delay_ticks", "type": "u32", "default": 0 },
-        { "name": "spawned", "type": "u32", "default": 0 }
+        { "name": "spawned", "type": "u32", "default": 0 },
+        { "name": "batch", "type": "u32", "default": 1 },
+        { "name": "scatter", "type": "f32", "default": 0 },
+        { "name": "arc", "type": "f32", "default": 0 }
       ]
     },
     {
       "name": "WaveController",
-      "description": "Runs the waves of the game's groups. current is the number of the wave that is on or was the last one (0 before the first), last the number of the last wave (the biggest of the groups), running whether a wave is on. The action start_action starts the next wave when none is on (with auto_next, the next one starts by itself rest_ticks after one is cleared). Things are created at (spawn_x, spawn_y). Raises started_action when a wave starts, cleared_action when everything it created is gone (killed or past the end) and all_cleared_action, once, when the last wave is cleared (none: no action). elapsed, quiet and rest are its own state.",
+      "description": "Runs the waves of the game's groups. current is the number of the wave that is on or was the last one (0 before the first), last the number of the last wave (the biggest of the groups), running whether a wave is on. The action start_action starts the next wave when none is on (with auto_next, the next one starts by itself rest_ticks after one is cleared). Things are created at (spawn_x, spawn_y). Raises started_action when a wave starts, cleared_action when everything it created is gone (killed or past the end) and all_cleared_action, once, when the last wave is cleared (none: no action). elapsed, quiet and rest are its own state. With around (a tag.Tag; none: the fixed point), things are created around the entity that answers to it instead, from ring_min to ring_max units away in a random direction (out of sight of a player, at the edges of an arena). With most above 0, nothing is created while that many of the things of the controller's groups are there: what is due waits for its turn. With recall above 0, a thing that is further than that from the entity is brought back on the ring (a crowd outrun comes back from another side). alive is how many there are, written each tick when around, most or recall is used.",
       "replicable": false,
       "fields": [
         { "name": "current", "type": "u32", "default": 0 },
@@ -38,7 +41,13 @@
         { "name": "elapsed", "type": "u32", "default": 0 },
         { "name": "quiet", "type": "u32", "default": 0 },
         { "name": "rest", "type": "u32", "default": 0 },
-        { "name": "finished", "type": "bool", "default": false }
+        { "name": "finished", "type": "bool", "default": false },
+        { "name": "around", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "ring_min", "type": "f32", "default": 800 },
+        { "name": "ring_max", "type": "f32", "default": 900 },
+        { "name": "most", "type": "u32", "default": 0 },
+        { "name": "recall", "type": "f32", "default": 0 },
+        { "name": "alive", "type": "u32", "default": 0 }
       ]
     }
   ],
@@ -47,8 +56,8 @@
       "name": "run",
       "description": "Starts waves, creates the things of the groups when they are due, and says when a wave and the last wave are cleared.",
       "stage": "FixedUpdate",
-      "reads": ["transform2d.Owner"],
-      "writes": ["WaveController", "WaveGroup"]
+      "reads": ["transform2d.Owner", "tag.Tag"],
+      "writes": ["WaveController", "WaveGroup", "transform2d.Position"]
     }
   ]
 }

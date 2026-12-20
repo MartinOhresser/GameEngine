@@ -1,0 +1,60 @@
+// Experience fills the bar; full, the night stops for a choice.
+{
+  "schema_version": 1,
+  "name": "experience_offers_cards",
+  "scene": "glade",
+  "ticks": 340,
+  "inputs": [
+    {
+      "tick": 60,
+      "action": "level_up",
+      "value": 1
+    },
+    {
+      "tick": 61,
+      "action": "level_up",
+      "value": 0
+    },
+    {
+      "tick": 300,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 300,
+      "action": "pointer_y",
+      "value": 350.0
+    },
+    {
+      "tick": 301,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 302,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 70,
+      "check": "offer.offer.Offer.open == true"
+    },
+    {
+      "at": 70,
+      "check": "draft.toggle.Toggle.on == true"
+    },
+    {
+      "at": 70,
+      "check": "offer.offer.Offer.shown == 3"
+    },
+    {
+      "at": 300,
+      "check": "clock.text2d.Text.value < 2"
+    },
+    "offer.offer.Offer.open == false",
+    "offer.offer.Offer.taken == 1",
+    "draft.toggle.Toggle.on == false"
+  ]
+}

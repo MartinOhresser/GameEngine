@@ -74,9 +74,79 @@ struct Follow {
     [[nodiscard]] friend bool operator==(const Follow&, const Follow&) = default;
 };
 
+/// Goes straight to the entity that answers to target (a tag.Tag; the oldest when several do) at a steady speed (units a second), whatever the distance: a hunter, a homing creature, a cart on its way back. It writes the entity's transform2d.Velocity. With accel above 0 the velocity turns into the one it wants by at most accel units a second, each second, so that a blow or a wind that changed it wears off instead of being forgotten at once. Within stop units of the target it stands still (an archer that keeps its distance); with reach above 0 it only goes while the target is within reach units. sway (degrees) makes it stray to each side of its way, to and fro every sway_period seconds, each entity in its own time, so that a crowd does not march in line. With rush_every above 0 it also charges: every rush_every seconds it stands for rush_pause seconds, then goes in the direction its target had at the end of that pause, at rush_speed, for rush_time seconds. It stands still while the target is missing. The module keeps clock (the seconds into the turn between two charges), rushing (it charges now) and dir_x and dir_y, the way it goes (a length of 1). A transform2d.Disabled entity does not chase.
+struct Chase {
+    std::uint32_t target = 0U;
+    float speed = 60.0F;
+    float accel = 0.0F;
+    float stop = 0.0F;
+    float reach = 0.0F;
+    float sway = 0.0F;
+    float sway_period = 2.0F;
+    float rush_every = 0.0F;
+    float rush_pause = 0.5F;
+    float rush_time = 0.5F;
+    float rush_speed = 300.0F;
+    float clock = 0.0F;
+    bool rushing = false;
+    float dir_x = 1.0F;
+    float dir_y = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(target);
+        hasher.add(speed);
+        hasher.add(accel);
+        hasher.add(stop);
+        hasher.add(reach);
+        hasher.add(sway);
+        hasher.add(sway_period);
+        hasher.add(rush_every);
+        hasher.add(rush_pause);
+        hasher.add(rush_time);
+        hasher.add(rush_speed);
+        hasher.add(clock);
+        hasher.add(rushing);
+        hasher.add(dir_x);
+        hasher.add(dir_y);
+    }
+
+    [[nodiscard]] friend bool operator==(const Chase&, const Chase&) = default;
+};
+
+/// Circles around the entity that answers to target (a tag.Tag), or with owner around the entity of its transform2d.Owner: its Position is radius units from it, going round speed degrees a second (clockwise; a negative speed goes the other way). Several entities share a ring: rank is the place of this one among count (0 the first), and they are spread evenly, whatever the count. One whose rank is count or more has no place on the ring: it is transform2d.Disabled and transform2d.Hidden until count grows (moons, shields or guards gained one after the other: change count on all of them). angle (degrees, 0 to the right, 90 down) is where the ring is turned now; give every entity of a ring the same speed and angle. It stays where it is while its target is missing.
+struct Orbit {
+    std::uint32_t target = 0U;
+    bool owner = false;
+    float radius = 60.0F;
+    float speed = 90.0F;
+    float angle = 0.0F;
+    std::uint32_t rank = 0U;
+    std::uint32_t count = 1U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(target);
+        hasher.add(owner);
+        hasher.add(radius);
+        hasher.add(speed);
+        hasher.add(angle);
+        hasher.add(rank);
+        hasher.add(count);
+    }
+
+    [[nodiscard]] friend bool operator==(const Orbit&, const Orbit&) = default;
+};
+
 /// Moves every Follow entity towards the place near its target, after the targets have moved this tick.
 /// Runs in FixedUpdate.
 void follow(::ge::ecs::World& world);
+
+/// Gives every Chase entity the velocity that takes it to its target, or makes it charge.
+/// Runs in FixedUpdate.
+void chase(::ge::ecs::World& world);
+
+/// Puts every Orbit entity at its place around its target, after the targets have moved, and switches off those without a place.
+/// Runs in FixedUpdate.
+void orbit(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

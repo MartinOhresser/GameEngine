@@ -1,0 +1,74 @@
+// Each card of a weapon makes it stronger, up to level five.
+{
+  "schema_version": 1,
+  "name": "weapons_grow",
+  "scene": "glade",
+  "ticks": 70,
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "up_spark",
+      "value": 1
+    },
+    {
+      "tick": 21,
+      "action": "up_spark",
+      "value": 0
+    },
+    {
+      "tick": 24,
+      "action": "up_spark",
+      "value": 1
+    },
+    {
+      "tick": 25,
+      "action": "up_spark",
+      "value": 0
+    },
+    {
+      "tick": 28,
+      "action": "up_spark",
+      "value": 1
+    },
+    {
+      "tick": 29,
+      "action": "up_spark",
+      "value": 0
+    },
+    {
+      "tick": 32,
+      "action": "up_spark",
+      "value": 1
+    },
+    {
+      "tick": 33,
+      "action": "up_spark",
+      "value": 0
+    },
+    {
+      "tick": 36,
+      "action": "up_spark",
+      "value": 1
+    },
+    {
+      "tick": 37,
+      "action": "up_spark",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "up_spark",
+      "value": 1
+    },
+    {
+      "tick": 41,
+      "action": "up_spark",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "w_spark.stats.Level.level == 5",
+    "w_spark.autofire.AutoFire.count == 3",
+    "w_spark.autofire.AutoFire.cooldown == 22"
+  ]
+}

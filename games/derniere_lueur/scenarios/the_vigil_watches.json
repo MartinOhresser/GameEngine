@@ -1,0 +1,26 @@
+// The vigil: the lighthouse, larger and longer fires.
+{
+  "schema_version": 1,
+  "name": "the_vigil_watches",
+  "scene": "glade",
+  "ticks": 40,
+  "save": {
+    "hero": 3
+  },
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "up_embers",
+      "value": 1
+    },
+    {
+      "tick": 21,
+      "action": "up_embers",
+      "value": 0
+    }
+  ],
+  "expect": [
+    "w_beam.stats.Level.level == 1",
+    "w_embers.autofire.AutoFire.count == 1"
+  ]
+}

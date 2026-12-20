@@ -1,0 +1,37 @@
+// After the end, Enter starts another night, Escape leaves for the camp.
+{
+  "schema_version": 1,
+  "name": "tries_again",
+  "scene": "glade",
+  "ticks": 240,
+  "inputs": [
+    {
+      "tick": 30,
+      "action": "lose",
+      "value": 1
+    },
+    {
+      "tick": 31,
+      "action": "lose",
+      "value": 0
+    },
+    {
+      "tick": 170,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 171,
+      "action": "accept",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 150,
+      "check": "lost.toggle.Toggle.on == true"
+    },
+    "scene is glade",
+    "lost.toggle.Toggle.on == false"
+  ]
+}
