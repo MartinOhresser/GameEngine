@@ -51,18 +51,38 @@
       "value": -1
     },
     {
+      "tick": 480,
+      "action": "move_x",
+      "value": 0
+    },
+    {
       "tick": 500,
       "action": "thrust",
       "value": 1
     },
     {
-      "tick": 800,
-      "action": "move_x",
-      "value": 0
+      "tick": 500,
+      "action": "move_y",
+      "value": -1
+    },
+    {
+      "tick": 500,
+      "action": "drill",
+      "value": 1
     },
     {
       "tick": 900,
       "action": "thrust",
+      "value": 0
+    },
+    {
+      "tick": 900,
+      "action": "move_y",
+      "value": 0
+    },
+    {
+      "tick": 900,
+      "action": "drill",
       "value": 0
     },
     {

@@ -97,12 +97,12 @@ def boulder():
         **PLACED, "transform2d.Velocity": {},
         "terrain2d.Shape": {"radius": 40, "fill": False, "layers": GROUND},
         "sprite2d.Sprite": {"atlas": "boulder", "width": 62, "height": 62, "layer": 14},
-        "collision2d.Collider": {"width": 36, "height": 44, "layer": ["rock"],
+        "collision2d.Collider": {"width": 24, "height": 44, "layer": ["rock"],
                                  "mask": ["ground", "wall"]},
         "collision2d.Body": {"bounce": 0.15}, "collision2d.Blocked": {},
         "gravity2d.Gravity": {"y": 620, "terminal_speed": 520},
         "area2d.Area": {"width": 60, "height": 74, "rate": 0, **HURTS},
-        **bind("transform2d.Velocity.y", "area2d.Area.rate", 90, 260, 0, -balance.BOULDER_HARM),
+        **bind("transform2d.Velocity.y", "area2d.Area.rate", 140, 260, 0, -balance.BOULDER_HARM),
         "particles2d.Emitter": {
             "rate": 0.8, "lifetime": 0.9, "speed": 10, "angle": 90, "spread": 40, "gravity_y": 160,
             "size": 3, "end_size": 2, "red": 190, "green": 172, "blue": 150, "additive": False,
@@ -324,7 +324,7 @@ def the_rig(scene):
         "tag.Tag": {"tag": "rig"}, "transform2d.Position": at(PAD_X, SURFACE_Y - 16),
         "transform2d.Velocity": {}, "transform2d.Smooth": {"share": 0.5, "most": 10},
         "camera2d.CameraTarget": {},
-        "collision2d.Collider": {"width": 26, "height": 28, "layer": ["rig"],
+        "collision2d.Collider": {"width": 20, "height": 28, "layer": ["rig"],
                                  "mask": ["ground", "wall"]},
         "collision2d.Body": {}, "collision2d.Blocked": {},
         "gravity2d.Gravity": {"y": 640, "terminal_speed": 230},
@@ -360,8 +360,10 @@ def the_rig(scene):
     drilling = {"toggle.ActiveBy": {"toggle": "drill_key"}}
     scene.add("drill_key", {"tag.Tag": {"tag": "drill_key"},
                             "toggle.Toggle": {"action": "drill", "hold": True}, **WORKING})
-    scene.add("drill", {"tag.Tag": {"tag": "drill"}}, follow(ahead=21, offset_y=-3, **WAY), drilling, {
-        "terrain2d.Digger": {"radius": 21, "layers": GROUND, "rate": 60},
+    # (Its hole must let the hull through whichever way it points: aslant is the tightest. See the
+    # drills_* scenarios before changing the hull's width, or this radius and place.)
+    scene.add("drill", {"tag.Tag": {"tag": "drill"}}, follow(ahead=20, offset_y=-2, **WAY), drilling, {
+        "terrain2d.Digger": {"radius": 22, "layers": GROUND, "rate": 60},
         "reserve.Gain": {"kind": "heat", "field": "terrain2d.Digger.effort", "per_unit": 0.2},
         "reserve.Drain": {"kind": "fuel", "field": "terrain2d.Digger.effort",
                           "per_unit": balance.FUEL_DRILL * 60}})

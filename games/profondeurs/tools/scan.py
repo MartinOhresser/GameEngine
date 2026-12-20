@@ -5,8 +5,8 @@ mine is never blocked from the start, whatever its number.
     python3 games/profondeurs/tools/scan.py GERUN [first last]
 
 A beginner's rig, driven blind, leaves the pad on either side, digs down, then goes to and fro; a
-full rig dives. Each must get away from the camp, and the beginner, who sees nothing, must still
-run into a few ores and stay in one piece. Prints what each brought back."""
+full rig dives. Each must get away from the camp, and the beginner stay in one piece. What a blind
+rig picks up is luck, a couple of ores: it is printed, not judged."""
 import json
 import os
 import re
@@ -17,7 +17,6 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "..", "..", "tools")]
 
-from balance import ORES  # noqa: E402
 from parts import GAME  # noqa: E402
 from trials import BEST, down, holds  # noqa: E402
 
@@ -90,10 +89,6 @@ def main():
                 problems.append(f"{name}: still at the camp ({values[0]:.0f} m)")
         elif values[0] < 150:
             problems.append(f"{name}: stopped at {values[0]:.0f} m")
-    for number in range(first, last + 1):
-        best = max(found.get(f"beginner_{number}_{side}", [0, 0])[1] for side in ("left", "right"))
-        if best < min(ORES.values()) * 3:
-            problems.append(f"expedition {number}: only {best:.0f} credits in half a minute")
     kept = sorted(haul for haul in hauls if haul >= 0)
     print(f"{len(plays)} expeditions; a beginner, blind, in 33 seconds: median "
           f"{kept[len(kept) // 2]:.0f} credits, from {kept[0]:.0f} to {kept[-1]:.0f}; "

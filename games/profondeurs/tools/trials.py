@@ -100,11 +100,18 @@ trial("digs_down", "mine", 600, [(10, 90, "move_x", 1), *down(95, 600)],
       "phase.phase.Phase.current == 1", "depth.rules.Number.value > 50",
       "rig.reserve.Reserve.amount > 30", "fuel.reserve.Reserve.amount < 78",
       "heat.reserve.Reserve.amount > 20")
-trial("overheats", "test_ores", 900, [*down(10, 130), *right(130, 570), *down(570, 900)],
+trial("overheats", "test_ores", 800, [*down(10, 130), *right(130, 570), *down(570, 800)],
       check(300, "rig.reserve.Reserve.amount == 60"),
       "heat.reserve.Reserve.fill > 0.9", "rig.reserve.Reserve.amount < 57")
 trial("cools_down", "test_ores", 900, [*down(10, 130), *right(130, 400)],
       check(400, "heat.reserve.Reserve.amount > 25"), "heat.reserve.Reserve.amount < 5")
+# Aslant, each way, from the bottom of a shaft: the hull follows the drill.
+for name, x, y in (("down_right", 1, 1), ("down_left", -1, 1), ("up_right", 1, -1), ("up_left", -1, -1)):
+    trial(f"drills_{name}", "test_ores", 420,
+          [*down(10, 180), (190, 420, "move_x", x), (190, 420, "move_y", y), (190, 420, "drill", 1),
+           (190, 420, "thrust", int(y < 0))],
+          "rig.transform2d.Position.x %s %d" % ("<>"[x > 0], PAD_X + 120 * x),
+          "rig.transform2d.Position.y %s %d" % ("<>"[y > 0], SURFACE_Y + 250 + 100 * y))
 trial("climbs_back", "test_ores", 420, [*down(10, 120), (200, 420, "thrust", 1)],
       check(140, "rig.transform2d.Position.y > 400"), "scene is sold")
 trial("runs_dry", "test_ores", 5400, [(10, 5300, "thrust", 1)],
@@ -117,7 +124,8 @@ trial("fills_its_hold", "test_ores", 800, [*down(10, 98), *right(105, 800)],
       "cargo.reserve.Reserve.amount == 16", "cargo.reserve.Reserve.fill == 1",
       "haul.reserve.Reserve.amount == 80", "ore_20 alive")
 trial("sells_its_ore", "test_ores", 1500,
-      [*down(10, 98), *right(105, 330), (335, 800, "move_x", -1), (500, 900, "thrust", 1),
+      [*down(10, 98), *right(105, 330), (335, 480, "move_x", -1), (500, 900, "thrust", 1),
+       (500, 900, "move_y", -1), (500, 900, "drill", 1),
        press(1300, "accept")],
       check(330, "haul.reserve.Reserve.amount > 14"), check(1200, "scene is sold"),
       check(1200, "credits.reserve.Reserve.amount > 14"), "scene is base",

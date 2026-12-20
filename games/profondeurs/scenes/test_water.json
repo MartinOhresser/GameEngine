@@ -652,7 +652,7 @@
         },
         "camera2d.CameraTarget": {},
         "collision2d.Collider": {
-          "width": 26,
+          "width": 20,
           "height": 28,
           "layer": [
             "rig"
@@ -882,8 +882,8 @@
         "follow2d.Follow": {
           "target": "rig",
           "stiffness": 1,
-          "ahead": 21,
-          "offset_y": -3,
+          "ahead": 20,
+          "offset_y": -2,
           "way_x": "move_x",
           "way_y": "move_y"
         },
@@ -891,7 +891,7 @@
           "toggle": "drill_key"
         },
         "terrain2d.Digger": {
-          "radius": 21,
+          "radius": 22,
           "layers": [
             "ground"
           ],

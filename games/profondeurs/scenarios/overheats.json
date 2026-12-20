@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "overheats",
   "scene": "test_ores",
-  "ticks": 900,
+  "ticks": 800,
   "inputs": [
     {
       "tick": 10,
