@@ -95,7 +95,7 @@
       "name": "camp",
       "components": {
         "transform2d.Position": {
-          "x": -300,
+          "x": -385,
           "y": 276
         },
         "sprite2d.Sprite": {

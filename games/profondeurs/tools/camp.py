@@ -17,7 +17,7 @@ def evening(scene, dim):
         scene.add(name, sprite(name, 0, y, 1400, height, layer),
                   {"sprite2d.Parallax": {"repeat_x": True}})
     scene.add("ground", sprite("dot", 0, 268, 4000, 300, -20, pivot_y=0.0, **rgb((24, 18, 26))))
-    scene.add("camp", sprite("camp", -300, 276, 820, 538, -15, pivot_y=1.0))
+    scene.add("camp", sprite("camp", -385, 276, 820, 538, -15, pivot_y=1.0))
     scene.add("rig_rests", sprite("rig", 270, 222, 150, 131, -10))
     scene.add("bit_rests", sprite("drill", 356, 226, 84, 84, -11))
     scene.add("lamp_rests", sprite("glow", 322, 196, 340, 340, -9, additive=True, alpha=90,
