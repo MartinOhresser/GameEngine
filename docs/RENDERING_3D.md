@@ -37,7 +37,7 @@ Une vue en plongée fixe (2.5D) : un `Orbit` de `pitch` 60 à 80, sans action.
 
 Sur une entité quelconque (souvent celle qui porte le monde) :
 
-- `light3d.Sky` : le haut du ciel et l'horizon, en dégradé ; avec `below`, le bas aussi (`bottom_*` : le vide sous un sol qui flotte) ;
+- `light3d.Sky` : le haut du ciel et l'horizon, en dégradé (sans `Sky`, un ciel de jour clair ; sans `Sun`, un soleil blanc d'en haut : l'ambiance d'un jeu, crépuscule ou nuit, est à lui de la poser) ; avec `below`, le bas aussi (`bottom_*` : le vide sous un sol qui flotte) ;
 - `light3d.Sun` : direction (`yaw`, `elevation`), couleur, intensité, lumière ambiante du ciel et du sol, et `rim` (un liseré de lumière sur les bords, à contre-jour) ;
 - `light3d.Fog` : le brouillard, de `start` à `end` mètres, vers sa couleur ; avec `sky`, vers la couleur du ciel derrière ce qu'il couvre (les choses lointaines se fondent dans le ciel, qu'on les voie de haut, de bas ou à l'horizon).
 
@@ -53,11 +53,11 @@ Les shaders sont écrits une fois en HLSL (`platform/sdl/shaders/`), et `build_s
 
 ## La physique
 
-- `rigid3d.Body` : gravité (`gravity`, en m/s²) et freinage (`drag`) ;
+- `rigid3d.Body` : gravité (`gravity`, en m/s²) et freinage (`drag`), pour tout corps ;
 - `rigid3d.Push` : deux actions poussent l'entité dans le repère d'une entité nommée (`frame`, une `tag.Tag` : souvent la caméra), le long du sol, moins en l'air (`air`), sans dépasser `max_speed` ;
-- `rigid3d.Roll` : une boule tourne en roulant, sans glisser ;
-- `collision3d.Sphere` (qui bouge, avec une `transform3d.Velocity`) contre `collision3d.Box` ou `Sphere` + `collision3d.Solid` (`bounce`, `friction`). Une boîte tournée est une pente ; au-delà de `ground_slope` degrés (réglage), c'est un mur. `collision3d.Contacts` dit ce que la boule touche, si elle est au sol, et la force du dernier choc ;
-- `collision3d.Sensor` : une zone qui remarque les boules qui y entrent, lève une action, ajoute une valeur à un champ et peut disparaître : un objet à ramasser, un point de sauvegarde (`checkpoint`), une arrivée (`phase.Transition`).
+- `rigid3d.Roll` : ce qui roule (une bille, une roue, un rocher) tourne sans glisser ;
+- un corps qui bouge (avec une `transform3d.Velocity`) est une `collision3d.Sphere` (une bille, un rocher) ou une `collision3d.Capsule` debout (`radius`, `height` : un personnage, que sa forme arrondie fait glisser le long des murs et des arêtes). Il est arrêté par une `collision3d.Box`, `Sphere` ou `Capsule` qui porte un `collision3d.Solid` (`bounce`, `friction`). Une boîte tournée est une pente ; au-delà de `ground_slope` degrés (réglage), c'est un mur. `collision3d.Contacts` dit ce que le corps touche, s'il est au sol, et la force du dernier choc ;
+- `collision3d.Sensor` : une zone qui remarque les corps qui y entrent, lève une action, ajoute une valeur à un champ et peut disparaître : un objet à ramasser, un point de sauvegarde (`checkpoint`), une arrivée (`phase.Transition`), un piège qui retire de la vie à qui y marche (sans `source`, la valeur va au corps qui entre).
 
 Tout se passe en `FixedUpdate`, de façon déterministe : les scénarios rejouent une partie à l'identique.
 

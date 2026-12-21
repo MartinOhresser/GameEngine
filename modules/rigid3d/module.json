@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "rigid3d",
   "version": "0.1.0",
-  "description": "Movement of bodies in 3D (ADR 0016), the same on every run: gravity and the slowing of the air, a push from the player's actions along the axes of another entity (where the camera looks), and the turning of a ball that rolls on what it touches. With collision3d, a ball rolls down slopes, is stopped by walls and falls off edges.",
+  "description": "Movement of bodies in 3D (ADR 0016), the same on every run: gravity and the slowing of the air, a push from the player's actions along the axes of another entity (where the camera looks), and the turning of what rolls on what it touches. With collision3d, any moving body (a sphere, a capsule: a marble, a character, a vehicle's round stand-in) slides or rolls down slopes, is stopped by walls and falls off edges.",
   "depends": [
     "collision3d",
     "tag",

@@ -1321,6 +1321,18 @@
                 },
                 "additionalProperties": false
               },
+              "collision3d.Capsule": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "collision3d.Box": {
                 "type": "object",
                 "properties": {

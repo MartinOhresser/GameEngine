@@ -21,7 +21,7 @@ namespace ge::mod::collision3d {
 
 namespace {
 
-/// A Solid as the balls meet it this tick.
+/// A Solid as the bodies meet it this tick.
 struct SolidShape {
     ecs::Entity entity;
     Shape shape;
@@ -54,14 +54,14 @@ std::vector<SolidShape> solids_of(ecs::World& world) {
     return solids;
 }
 
-/// What a ball met during a tick.
+/// What a body met during a tick.
 struct Met {
     std::vector<ecs::Entity> touched;
     Vec3 ground_sum;
     float impact = 0.0F;
 };
 
-/// Pushes the ball at `center` out of `solid` and changes its `velocity`, once a solid a tick
+/// Pushes the body at `center` out of `solid` and changes its `velocity`, once a solid a tick
 /// for the friction.
 void meet(const SolidShape& solid, const Hit& hit, Vec3& center, Vec3& velocity, Met& met,
           float step, float ground) {
@@ -128,23 +128,30 @@ void add_to(ecs::World& world, ecs::Entity target, std::uint32_t field, float va
     static_cast<void>(entry.component->write(world, target, entry.field, app::Scalar{next}));
 }
 
-/// The moving balls (a Sphere and a Velocity, not Solid) and where they are.
-struct Ball {
+/// A body that moves (a Sphere or a Capsule with a Velocity, not Solid) and its shape.
+struct Body {
     ecs::Entity entity;
     Shape shape;
 };
 
-std::vector<Ball> balls_of(ecs::World& world) {
-    std::vector<Ball> balls;
-    world.each<const Sphere, const transform3d::Position, const transform3d::Velocity>(
-        [&](ecs::Entity entity, const Sphere& sphere, const transform3d::Position& position,
+/// The shape of `entity` if it is a moving body that takes part.
+std::optional<Shape> moving(const ecs::World& world, ecs::Entity entity) {
+    if (!takes_part(world, entity) || world.has<Solid>(entity)) {
+        return std::nullopt;
+    }
+    return body_of(world, entity);
+}
+
+std::vector<Body> bodies_of(ecs::World& world) {
+    std::vector<Body> bodies;
+    world.each<const transform3d::Position, const transform3d::Velocity>(
+        [&](ecs::Entity entity, const transform3d::Position& /*position*/,
             const transform3d::Velocity& /*velocity*/) {
-            if (takes_part(world, entity) && !world.has<Solid>(entity)) {
-                balls.push_back(
-                    Ball{entity, Shape::ball(transform3d::vec(position), sphere.radius)});
+            if (const std::optional<Shape> shape = moving(world, entity); shape.has_value()) {
+                bodies.push_back(Body{entity, *shape});
             }
         });
-    return balls;
+    return bodies;
 }
 
 } // namespace
@@ -155,12 +162,13 @@ void resolve(ecs::World& world) {
     const float ground = std::cos(radians(std::clamp(params->ground_slope, 0.0F, 90.0F)));
     const std::uint32_t passes = std::clamp(params->passes, 1U, 8U);
     const float step = world.resource<app::Time>()->fixed_delta;
-    world.each<const Sphere, transform3d::Position, transform3d::Velocity>(
-        [&](ecs::Entity entity, const Sphere& sphere, transform3d::Position& position,
-            transform3d::Velocity& speed) {
-            if (!takes_part(world, entity) || world.has<Solid>(entity)) {
+    world.each<transform3d::Position, transform3d::Velocity>(
+        [&](ecs::Entity entity, transform3d::Position& position, transform3d::Velocity& speed) {
+            const std::optional<Shape> shape = moving(world, entity);
+            if (!shape.has_value()) {
                 return;
             }
+            Shape body = *shape;
             Vec3 center = transform3d::vec(position);
             Vec3 velocity{speed.x, speed.y, speed.z};
             Met met;
@@ -169,8 +177,8 @@ void resolve(ecs::World& world) {
                     if (solid.entity == entity) {
                         continue;
                     }
-                    const std::optional<Hit> hit =
-                        touch(solid.shape, Shape::ball(center, sphere.radius));
+                    body.center = center;
+                    const std::optional<Hit> hit = touch(solid.shape, body);
                     if (hit.has_value()) {
                         meet(solid, *hit, center, velocity, met, step, ground);
                     }
@@ -185,7 +193,7 @@ void resolve(ecs::World& world) {
 }
 
 void sense(ecs::World& world) {
-    const std::vector<Ball> balls = balls_of(world);
+    const std::vector<Body> bodies = bodies_of(world);
     auto& commands = *world.resource<ecs::Commands>();
     world.each<Sensor, const transform3d::Position>(
         [&](ecs::Entity entity, Sensor& sensor, const transform3d::Position& /*position*/) {
@@ -197,13 +205,13 @@ void sense(ecs::World& world) {
                 return;
             }
             std::vector<ecs::Entity> in;
-            for (const Ball& ball : balls) {
-                if (ball.entity != entity && touch(*zone, ball.shape).has_value()) {
-                    in.push_back(ball.entity);
+            for (const Body& body : bodies) {
+                if (body.entity != entity && touch(*zone, body.shape).has_value()) {
+                    in.push_back(body.entity);
                 }
             }
             const auto now = static_cast<std::uint32_t>(in.size());
-            // Each one more than last tick is a ball that came in.
+            // Each one more than last tick is a body that came in.
             const std::uint32_t came = now > sensor.inside ? now - sensor.inside : 0U;
             sensor.inside = now;
             for (std::uint32_t one = 0; one < came; one += 1U) {

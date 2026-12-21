@@ -11,18 +11,18 @@
 
 namespace ge::mod::light3d {
 
-/// The colour of the sky straight up (top_*), at the horizon (horizon_*) and, with below, straight down (bottom_*: the void under ground that floats; without below, the horizon's colour goes on down): what is behind everything. Only the oldest Sky is used; without one the sky is a dull dusk blue.
+/// The colour of the sky straight up (top_*), at the horizon (horizon_*) and, with below, straight down (bottom_*: the void under ground that floats; without below, the horizon's colour goes on down): what is behind everything. Only the oldest Sky is used; without one the sky is a clear day sky, blue above, pale at the horizon (the defaults below).
 struct Sky {
-    std::uint32_t top_red = 26U;
-    std::uint32_t top_green = 34U;
-    std::uint32_t top_blue = 56U;
-    std::uint32_t horizon_red = 74U;
-    std::uint32_t horizon_green = 84U;
-    std::uint32_t horizon_blue = 112U;
+    std::uint32_t top_red = 79U;
+    std::uint32_t top_green = 134U;
+    std::uint32_t top_blue = 198U;
+    std::uint32_t horizon_red = 191U;
+    std::uint32_t horizon_green = 213U;
+    std::uint32_t horizon_blue = 230U;
     bool below = false;
-    std::uint32_t bottom_red = 20U;
-    std::uint32_t bottom_green = 16U;
-    std::uint32_t bottom_blue = 32U;
+    std::uint32_t bottom_red = 60U;
+    std::uint32_t bottom_green = 64U;
+    std::uint32_t bottom_blue = 72U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(top_red);
@@ -48,12 +48,12 @@ struct Sun {
     std::uint32_t green = 255U;
     std::uint32_t blue = 255U;
     float intensity = 0.8F;
-    std::uint32_t ambient_red = 80U;
-    std::uint32_t ambient_green = 88U;
-    std::uint32_t ambient_blue = 104U;
-    std::uint32_t ground_red = 40U;
-    std::uint32_t ground_green = 36U;
-    std::uint32_t ground_blue = 40U;
+    std::uint32_t ambient_red = 110U;
+    std::uint32_t ambient_green = 118U;
+    std::uint32_t ambient_blue = 130U;
+    std::uint32_t ground_red = 74U;
+    std::uint32_t ground_green = 70U;
+    std::uint32_t ground_blue = 65U;
     float rim = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
@@ -77,9 +77,9 @@ struct Sun {
 
 /// A mist in its colour that covers what is far from the eye: nothing nearer than start (world units), everything beyond end. With sky, the mist takes the colour of the sky behind what it covers instead of its own, so that far things melt into the sky whichever way they are seen (above, below, along the horizon); otherwise give it the horizon's colour. Only the oldest Fog is used.
 struct Fog {
-    std::uint32_t red = 74U;
-    std::uint32_t green = 84U;
-    std::uint32_t blue = 112U;
+    std::uint32_t red = 191U;
+    std::uint32_t green = 213U;
+    std::uint32_t blue = 230U;
     float start = 20.0F;
     float end = 80.0F;
     bool sky = false;

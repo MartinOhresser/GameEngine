@@ -305,20 +305,21 @@ struct PointLight3D {
 };
 
 /// The sky, the light and the air of the 3D world of a frame. Colours are 0xRRGGBBAA, their
-/// alpha unused. A frame with no call has these defaults: a plain dusk sky and a sun from above.
+/// alpha unused. A frame with no call has these defaults: a clear day sky, a white sun from
+/// above and a neutral grey ambient light.
 struct Scene3D {
-    std::uint32_t sky_top = 0x1A2238FFU;     ///< The sky straight up.
-    std::uint32_t sky_horizon = 0x4A5470FFU; ///< The sky at the horizon.
-    std::uint32_t sky_bottom = 0x4A5470FFU;  ///< The sky straight down (under floating ground).
+    std::uint32_t sky_top = 0x4F86C6FFU;     ///< The sky straight up.
+    std::uint32_t sky_horizon = 0xBFD5E6FFU; ///< The sky at the horizon.
+    std::uint32_t sky_bottom = 0xBFD5E6FFU;  ///< The sky straight down (under floating ground).
     /// The direction the sunlight travels (towards the ground: its y below 0).
     Vec3 sun_direction{-0.3F, -1.0F, -0.4F};
     std::uint32_t sun_color = 0xFFFFFFFFU;
     float sun_intensity = 0.8F;
-    std::uint32_t ambient_sky = 0x505868FFU;    ///< Light on what faces up.
-    std::uint32_t ambient_ground = 0x282428FFU; ///< Light on what faces down.
+    std::uint32_t ambient_sky = 0x6E7682FFU;    ///< Light on what faces up.
+    std::uint32_t ambient_ground = 0x4A4641FFU; ///< Light on what faces down.
     /// Fog: what is `fog_end` away from the eye or more is all `fog_color`, what is nearer than
     /// `fog_start` has none. No fog when `fog_end` is not above `fog_start`.
-    std::uint32_t fog_color = 0x4A5470FFU;
+    std::uint32_t fog_color = 0xBFD5E6FFU;
     float fog_start = 0.0F;
     float fog_end = 0.0F;
     /// The fog takes the colour of the sky behind what it covers rather than `fog_color`: far

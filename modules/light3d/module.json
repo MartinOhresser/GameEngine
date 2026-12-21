@@ -11,38 +11,38 @@
   "components": [
     {
       "name": "Sky",
-      "description": "The colour of the sky straight up (top_*), at the horizon (horizon_*) and, with below, straight down (bottom_*: the void under ground that floats; without below, the horizon's colour goes on down): what is behind everything. Only the oldest Sky is used; without one the sky is a dull dusk blue.",
+      "description": "The colour of the sky straight up (top_*), at the horizon (horizon_*) and, with below, straight down (bottom_*: the void under ground that floats; without below, the horizon's colour goes on down): what is behind everything. Only the oldest Sky is used; without one the sky is a clear day sky, blue above, pale at the horizon (the defaults below).",
       "replicable": false,
       "fields": [
         {
           "name": "top_red",
           "type": "u32",
-          "default": 26
+          "default": 79
         },
         {
           "name": "top_green",
           "type": "u32",
-          "default": 34
+          "default": 134
         },
         {
           "name": "top_blue",
           "type": "u32",
-          "default": 56
+          "default": 198
         },
         {
           "name": "horizon_red",
           "type": "u32",
-          "default": 74
+          "default": 191
         },
         {
           "name": "horizon_green",
           "type": "u32",
-          "default": 84
+          "default": 213
         },
         {
           "name": "horizon_blue",
           "type": "u32",
-          "default": 112
+          "default": 230
         },
         {
           "name": "below",
@@ -52,17 +52,17 @@
         {
           "name": "bottom_red",
           "type": "u32",
-          "default": 20
+          "default": 60
         },
         {
           "name": "bottom_green",
           "type": "u32",
-          "default": 16
+          "default": 64
         },
         {
           "name": "bottom_blue",
           "type": "u32",
-          "default": 32
+          "default": 72
         }
       ]
     },
@@ -104,32 +104,32 @@
         {
           "name": "ambient_red",
           "type": "u32",
-          "default": 80
+          "default": 110
         },
         {
           "name": "ambient_green",
           "type": "u32",
-          "default": 88
+          "default": 118
         },
         {
           "name": "ambient_blue",
           "type": "u32",
-          "default": 104
+          "default": 130
         },
         {
           "name": "ground_red",
           "type": "u32",
-          "default": 40
+          "default": 74
         },
         {
           "name": "ground_green",
           "type": "u32",
-          "default": 36
+          "default": 70
         },
         {
           "name": "ground_blue",
           "type": "u32",
-          "default": 40
+          "default": 65
         },
         {
           "name": "rim",
@@ -146,17 +146,17 @@
         {
           "name": "red",
           "type": "u32",
-          "default": 74
+          "default": 191
         },
         {
           "name": "green",
           "type": "u32",
-          "default": 84
+          "default": 213
         },
         {
           "name": "blue",
           "type": "u32",
-          "default": 112
+          "default": 230
         },
         {
           "name": "start",

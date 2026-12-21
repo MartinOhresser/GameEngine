@@ -1,0 +1,63 @@
+// A capsule, the shape of a character, walks with the "walk" action: it stands on the floor on its
+// rounded end, crosses a plate that notices it (a collision3d.Sensor) and stops against a wall.
+// No light3d.Sky nor Sun: the plain daylight a 3D game gets by default.
+{
+  "schema_version": 1,
+  "name": "walk",
+  "entities": [
+    {
+      "name": "camera",
+      "components": {
+        "transform3d.Position": {},
+        "camera3d.Camera": { "fov": 55 },
+        "camera3d.Orbit": { "distance": 10, "yaw": -30, "pitch": 20, "follow": 0.1 },
+      },
+    },
+    {
+      "name": "floor",
+      "components": {
+        "transform3d.Position": { "y": -0.5 },
+        "mesh3d.Box": { "width": 12, "height": 1, "depth": 6 },
+        "mesh3d.Material": { "red": 150, "green": 150, "blue": 140 },
+        "collision3d.Box": { "width": 12, "height": 1, "depth": 6 },
+        "collision3d.Solid": { "friction": 4 },
+      },
+    },
+    {
+      "name": "wall",
+      "components": {
+        "transform3d.Position": { "x": 4.5, "y": 1.5 },
+        "mesh3d.Box": { "width": 1, "height": 3, "depth": 6 },
+        "mesh3d.Material": { "red": 120, "green": 110, "blue": 100 },
+        "collision3d.Box": { "width": 1, "height": 3, "depth": 6 },
+        "collision3d.Solid": {},
+      },
+    },
+    {
+      "name": "plate",
+      "components": {
+        "transform3d.Position": { "x": 1, "y": 0.05 },
+        "mesh3d.Box": { "width": 1, "height": 0.1, "depth": 2 },
+        "mesh3d.Material": { "red": 90, "green": 200, "blue": 120, "glow": 0.4 },
+        "collision3d.Box": { "width": 1, "height": 0.1, "depth": 2 },
+        "collision3d.Sensor": {},
+      },
+    },
+    {
+      "name": "walker",
+      "components": {
+        "transform3d.Position": { "x": -3, "y": 0.9 },
+        "transform3d.Velocity": {},
+        // Drawn as a sphere stretched to the capsule's height.
+        "transform3d.Scale": { "y": 2.25 },
+        "mesh3d.Sphere": { "radius": 0.4 },
+        "mesh3d.Material": { "red": 220, "green": 120, "blue": 60 },
+        "collision3d.Capsule": { "radius": 0.4, "height": 1.8 },
+        "collision3d.Contacts": {},
+        "rigid3d.Body": { "gravity": 9.81 },
+        "rigid3d.Push": { "action_x": "walk", "force": 20, "max_speed": 3 },
+        "camera3d.Target": {},
+      },
+    },
+  ],
+}

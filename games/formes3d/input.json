@@ -1,5 +1,6 @@
 // The camera turns around the shapes: arrows or A / D, the right stick, a drag of the mouse is
-// not bound yet. Up and down raise and lower it, Q and E bring it closer and further.
+// not bound yet. Up and down raise and lower it, Q and E bring it closer and further. In the
+// walk scene, J and L walk the capsule.
 {
   "schema_version": 1,
   "bindings": [
@@ -12,6 +13,10 @@
       "action": "tilt",
       "sources": { "key:up": 1, "key:w": 1, "key:down": -1, "key:s": -1,
                    "pad:right_y": -1, "pad:left_y": -1 },
+    },
+    {
+      "action": "walk",
+      "sources": { "key:l": 1, "key:j": -1 },
     },
     {
       "action": "zoom",

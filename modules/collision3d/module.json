@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "collision3d",
   "version": "0.1.0",
-  "description": "Collisions in 3D (ADR 0016), the same on every run: balls that move (a collision3d.Sphere with a transform3d.Velocity) are stopped by solid boxes and balls, bounce and slow down on them, and know whether they stand on ground; zones (a Sensor) notice the balls that come in, and can count them, vanish or raise an action (a collectible, a checkpoint, an exit, a trap). A box keeps the orientation of its entity: a turned box is a slope, a tilted platform. Hidden entities (transform2d.Hidden) and Disabled ones (transform2d.Disabled) take no part.",
+  "description": "Collisions in 3D (ADR 0016), the same on every run: bodies that move (a collision3d.Sphere or an upright collision3d.Capsule with a transform3d.Velocity: a rolling marble, a walking character, a falling crate's round stand-in) are stopped by solid boxes, spheres and capsules, bounce and slow down on them, and know whether they stand on ground; zones (a Sensor) notice the bodies that come in, and can count them, vanish or raise an action (a collectible, a checkpoint, a door, a trap). A box keeps the orientation of its entity: a turned box is a slope, a tilted platform. Hidden entities (transform2d.Hidden) and Disabled ones (transform2d.Disabled) take no part.",
   "depends": [
     "tag",
     "transform2d",
@@ -12,7 +12,7 @@
   "params": [
     {
       "name": "ground_slope",
-      "description": "The steepest surface, in degrees from flat, that a ball stands on (Contacts.grounded): steeper is a wall.",
+      "description": "The steepest surface, in degrees from flat, that a body stands on (Contacts.grounded): steeper is a wall.",
       "type": "f32",
       "default": 50,
       "min": 0,
@@ -20,7 +20,7 @@
     },
     {
       "name": "passes",
-      "description": "How many times a tick every ball is pushed out of what it went into: more keeps it out of corners where several solids meet.",
+      "description": "How many times a tick every moving body is pushed out of what it went into: more keeps it out of corners where several solids meet.",
       "type": "u32",
       "default": 3,
       "min": 1,
@@ -30,13 +30,30 @@
   "components": [
     {
       "name": "Sphere",
-      "description": "A ball of radius radius centred on the entity's transform3d.Position: the shape it collides with. With a transform3d.Velocity it moves and is stopped by Solids; without one it is fixed (a Solid ball, a round Sensor).",
+      "description": "A sphere of radius radius centred on the entity's transform3d.Position: the shape it collides with. With a transform3d.Velocity it moves and is stopped by Solids (a marble, a boulder, a projectile); without one it is fixed (a Solid dome or bumper, a round Sensor).",
       "replicable": true,
       "fields": [
         {
           "name": "radius",
           "type": "f32",
           "default": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Capsule",
+      "description": "An upright capsule centred on the entity's transform3d.Position: everything within radius of a vertical segment, height tall from its lowest point to its highest (a sphere when height is no more than twice radius). It stays upright whatever the entity's orientation, and its rounded ends slide along walls and edges: the shape of a character that walks, an animal, a robot. With a transform3d.Velocity it moves and is stopped by Solids; without one it is fixed (a Solid post, a Sensor around a column). An entity with a Capsule and a Sphere collides as its Capsule.",
+      "replicable": true,
+      "fields": [
+        {
+          "name": "radius",
+          "type": "f32",
+          "default": 0.4
+        },
+        {
+          "name": "height",
+          "type": "f32",
+          "default": 1.8
         }
       ]
     },
@@ -64,7 +81,7 @@
     },
     {
       "name": "Solid",
-      "description": "The entity's Sphere or Box stops the moving balls: they are pushed out of it, lose the part of their speed that goes into it, and come back with bounce times that part (0: no bounce, 1: as fast as they came). friction is the share of their speed along it that they lose every second while they touch it (0: ice). The speeds are measured against the Solid's own transform3d.Velocity, if it has one: a moving platform drags what stands on it along, by its friction.",
+      "description": "The entity's Box, Capsule or Sphere stops the moving bodies: they are pushed out of it, lose the part of their speed that goes into it, and come back with bounce times that part (0: no bounce, 1: as fast as they came). friction is the share of their speed along it that they lose every second while they touch it (0: ice). The speeds are measured against the Solid's own transform3d.Velocity, if it has one: a moving platform drags what stands on it along, by its friction.",
       "replicable": true,
       "fields": [
         {
@@ -81,7 +98,7 @@
     },
     {
       "name": "Contacts",
-      "description": "What a moving ball touched during the last tick, kept by the module: touching is how many Solids, grounded whether one of them is ground (a surface no steeper than the ground_slope parameter), ground_x, ground_y and ground_z the direction that ground faces (straight up when there is none), landed counts the times it came down onto ground after being in the air, and impact is how fast it last went into a surface.",
+      "description": "What a moving body touched during the last tick, kept by the module: touching is how many Solids, grounded whether one of them is ground (a surface no steeper than the ground_slope parameter), ground_x, ground_y and ground_z the direction that ground faces (straight up when there is none), landed counts the times it came down onto ground after being in the air, and impact is how fast it last went into a surface.",
       "replicable": true,
       "fields": [
         {
@@ -123,7 +140,7 @@
     },
     {
       "name": "Sensor",
-      "description": "A zone (the entity's Sphere or Box) that notices the moving balls in it: inside is how many there are now, entered counts the times one came in. When one comes in, it raises action, adds value to the number field (\"module.Component.field\") of the oldest entity with the tag source, or of the ball itself when there is no source, and with vanish the Sensor's entity is removed: a collectible (vanish, field a score), a checkpoint (action the save of a checkpoint.Checkpoint), an exit (action a phase.Transition), a trap.",
+      "description": "A zone (the entity's Box, Capsule or Sphere) that notices the moving bodies in it: inside is how many there are now, entered counts the times one came in. When one comes in, it raises action, adds value to the number field (\"module.Component.field\") of the oldest entity with the tag source, or of the body that came in when there is no source, and with vanish the Sensor's entity is removed. A coin or a star to collect (vanish, field a score), a checkpoint (action the save of a checkpoint.Checkpoint), a finish line or a door to the next room (action a phase.Transition), a trap or a pool of lava (field the health of whoever steps in), a pressure plate.",
       "replicable": true,
       "fields": [
         {
@@ -170,11 +187,12 @@
   "systems": [
     {
       "name": "resolve",
-      "description": "Pushes every moving ball out of the Solids it went into, changes its velocity (bounce, friction, carried by a moving Solid) and fills its Contacts.",
+      "description": "Pushes every moving body out of the Solids it went into, changes its velocity (bounce, friction, carried by a moving Solid) and fills its Contacts.",
       "stage": "FixedUpdate",
       "reads": [
         "Sphere",
         "Box",
+        "Capsule",
         "Solid",
         "transform3d.Velocity",
         "transform3d.Rotation",
@@ -193,11 +211,12 @@
     },
     {
       "name": "sense",
-      "description": "Counts the moving balls in every Sensor, and for each one that came in raises its action, adds its value and makes it vanish as it says.",
+      "description": "Counts the moving bodies in every Sensor, and for each one that came in raises its action, adds its value and makes it vanish as it says.",
       "stage": "FixedUpdate",
       "reads": [
         "Sphere",
         "Box",
+        "Capsule",
         "Sensor",
         "transform3d.Position",
         "transform3d.Velocity",
