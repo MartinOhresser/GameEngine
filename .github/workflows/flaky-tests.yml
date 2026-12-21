@@ -19,6 +19,7 @@ jobs:
   repeat:
     name: Platform tests x${{ inputs.repeat || '30' }} on ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -43,6 +44,8 @@ jobs:
       - name: Configure
         run: cmake --preset platform -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
       - name: Build
-        run: cmake --build --preset platform
+        run: cmake --build --preset platform --target ge_platform_tests
+      # Only the platform tests: the others do not depend on how fast the machine is, and they
+      # play the scenarios of every game, up to an hour for each of the repeats.
       - name: Repeat the tests until one fails
-        run: ctest --preset platform --repeat until-fail:${{ inputs.repeat || '30' }}
+        run: ctest --preset platform -R '^ge_platform_tests$' --no-tests=error --repeat until-fail:${{ inputs.repeat || '30' }}
