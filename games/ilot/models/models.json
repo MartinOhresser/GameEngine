@@ -1651,6 +1651,672 @@
      "sockets": []
     }
    ]
+  },
+  {
+   "name": "maison_1",
+   "about": "Level 1 of a house plot: a round hut of wattle and daub under a layered thatch cone, its door\n    towards +z. Fits the footprint of maison_2, which replaces it on the same plot.",
+   "tags": [
+    "age1",
+    "batiment",
+    "maison"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maison_1_a.glb",
+       "triangles": 556
+      },
+      {
+       "file": "maison_1_a.lod1.glb",
+       "triangles": 412
+      }
+     ],
+     "min": [
+      -2.713,
+      0.0,
+      -2.615
+     ],
+     "max": [
+      2.71,
+      4.033,
+      2.614
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "maison_1_b.glb",
+       "triangles": 556
+      },
+      {
+       "file": "maison_1_b.lod1.glb",
+       "triangles": 412
+      }
+     ],
+     "min": [
+      -2.584,
+      0.0,
+      -2.526
+     ],
+     "max": [
+      2.569,
+      4.081,
+      2.521
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "maison_1_c.glb",
+       "triangles": 556
+      },
+      {
+       "file": "maison_1_c.lod1.glb",
+       "triangles": 412
+      }
+     ],
+     "min": [
+      -2.821,
+      0.0,
+      -2.743
+     ],
+     "max": [
+      2.819,
+      4.014,
+      2.765
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "maison_2",
+   "about": "Level 2 of a house plot: a stone ground floor, a timber-framed upper floor, a tiled or slate\n    gable roof, a chimney; windows lit at night in the node 'lumieres'.",
+   "tags": [
+    "age2",
+    "batiment",
+    "maison"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maison_2_a.glb",
+       "triangles": 836
+      },
+      {
+       "file": "maison_2_a.lod1.glb",
+       "triangles": 836
+      }
+     ],
+     "min": [
+      -3.058,
+      0.0,
+      -2.587
+     ],
+     "max": [
+      3.058,
+      8.487,
+      2.587
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "maison_2_b.glb",
+       "triangles": 780
+      },
+      {
+       "file": "maison_2_b.lod1.glb",
+       "triangles": 780
+      }
+     ],
+     "min": [
+      -2.947,
+      0.0,
+      -2.642
+     ],
+     "max": [
+      2.947,
+      7.092,
+      2.642
+     ],
+     "sockets": [
+      "porte"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "maison_2_c.glb",
+       "triangles": 836
+      },
+      {
+       "file": "maison_2_c.lod1.glb",
+       "triangles": 836
+      }
+     ],
+     "min": [
+      -3.174,
+      0.0,
+      -2.716
+     ],
+     "max": [
+      3.174,
+      8.616,
+      2.716
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "phare",
+   "about": "The stone lighthouse, the work that ends the age of iron: a white tower with red bands, a\n    gallery, a lantern room whose light is the node 'lumiere'.",
+   "tags": [
+    "age2",
+    "batiment",
+    "monument"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "phare.glb",
+       "triangles": 1028
+      },
+      {
+       "file": "phare.lod1.glb",
+       "triangles": 792
+      }
+     ],
+     "min": [
+      -4.0,
+      0.0,
+      -4.0
+     ],
+     "max": [
+      4.0,
+      21.6,
+      4.0
+     ],
+     "sockets": [
+      "lumiere",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moulin",
+   "about": "A tower windmill: plastered tower, thatched cap, and four lattice sails in the node 'ailes'\n    (turning around its z axis, facing +z).",
+   "tags": [
+    "age2",
+    "batiment"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "moulin.glb",
+       "triangles": 1032
+      },
+      {
+       "file": "moulin.lod1.glb",
+       "triangles": 752
+      }
+     ],
+     "min": [
+      -7.47,
+      0.0,
+      -3.2
+     ],
+     "max": [
+      7.47,
+      17.27,
+      3.3
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "forge",
+   "about": "The village forge: stone walls open to the front, a slate roof on timber posts, a tall\n    chimney over the hearth whose coals are the node 'braises'; anvil, trough and a rack.",
+   "tags": [
+    "age2",
+    "batiment",
+    "atelier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "forge.glb",
+       "triangles": 626
+      },
+      {
+       "file": "forge.lod1.glb",
+       "triangles": 626
+      }
+     ],
+     "min": [
+      -3.5,
+      0.0,
+      -3.0
+     ],
+     "max": [
+      3.5,
+      8.55,
+      3.0
+     ],
+     "sockets": [
+      "enclume",
+      "fumee"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ponton",
+   "about": "A 4 m segment of the wooden pier, to put end to end along z. The posts stand on the sea bed\n    (the origin); socket_pont is the middle of the deck.",
+   "tags": [
+    "age1",
+    "batiment",
+    "port"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "ponton_a.glb",
+       "triangles": 756
+      }
+     ],
+     "min": [
+      -1.32,
+      0.0,
+      -2.0
+     ],
+     "max": [
+      1.32,
+      2.67,
+      2.0
+     ],
+     "sockets": [
+      "pont"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "ponton_b.glb",
+       "triangles": 756
+      }
+     ],
+     "min": [
+      -1.32,
+      0.0,
+      -2.0
+     ],
+     "max": [
+      1.32,
+      2.67,
+      2.0
+     ],
+     "sockets": [
+      "pont"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ponton_bout",
+   "about": "The end of the pier: a segment with mooring posts, a coil of rope and a lamp post.",
+   "tags": [
+    "age1",
+    "batiment",
+    "port"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "ponton_bout.glb",
+       "triangles": 1194
+      }
+     ],
+     "min": [
+      -1.32,
+      0.0,
+      -2.0
+     ],
+     "max": [
+      1.32,
+      5.092,
+      2.0
+     ],
+     "sockets": [
+      "pont"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lampadaire",
+   "about": "A wooden lamp post with a hanging lantern (the light is the node 'lumiere').",
+   "tags": [
+    "age2",
+    "decor",
+    "lumiere"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "lampadaire.glb",
+       "triangles": 198
+      }
+     ],
+     "min": [
+      -0.06,
+      0.0,
+      -0.156
+     ],
+     "max": [
+      0.706,
+      2.622,
+      0.156
+     ],
+     "sockets": [
+      "lumiere"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lanterne",
+   "about": "A hand lantern: an iron cage around a glowing glass, a ring to hold it (socket_grip).",
+   "tags": [
+    "age1",
+    "decor",
+    "lumiere",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "lanterne.glb",
+       "triangles": 166
+      }
+     ],
+     "min": [
+      -0.124,
+      0.0,
+      -0.124
+     ],
+     "max": [
+      0.124,
+      0.514,
+      0.124
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "caravelle",
+   "about": "A caravel of the age of iron, bow towards +z: planked hull with a wale, deck, castles fore\n    and aft, three masts (two square sails, a lateen on the mizzen), bowsprit, shrouds and a flag.\n    socket_flottaison marks the waterline.",
+   "tags": [
+    "age2",
+    "bateau"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "caravelle.glb",
+       "triangles": 2932
+      },
+      {
+       "file": "caravelle.lod1.glb",
+       "triangles": 1832
+      }
+     ],
+     "min": [
+      -5.1,
+      0.0,
+      -10.425
+     ],
+     "max": [
+      5.1,
+      19.0,
+      14.026
+     ],
+     "sockets": [
+      "barre",
+      "flottaison"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "habitant",
+   "about": "An islander: one body, six looks (skin, hair, clothes, skirt or trousers, hat).",
+   "tags": [
+    "age1",
+    "habitant"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "habitant_a.glb",
+       "triangles": 778
+      }
+     ],
+     "min": [
+      -0.382,
+      0.0,
+      -0.244
+     ],
+     "max": [
+      0.382,
+      1.842,
+      0.244
+     ],
+     "sockets": [
+      "main_droite",
+      "tete"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "habitant_b.glb",
+       "triangles": 814
+      }
+     ],
+     "min": [
+      -0.377,
+      0.0,
+      -0.261
+     ],
+     "max": [
+      0.377,
+      1.819,
+      0.261
+     ],
+     "sockets": [
+      "main_droite",
+      "tete"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "habitant_c.glb",
+       "triangles": 858
+      }
+     ],
+     "min": [
+      -0.375,
+      0.0,
+      -0.243
+     ],
+     "max": [
+      0.375,
+      1.874,
+      0.243
+     ],
+     "sockets": [
+      "main_droite",
+      "tete"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "habitant_d.glb",
+       "triangles": 812
+      }
+     ],
+     "min": [
+      -0.361,
+      0.0,
+      -0.231
+     ],
+     "max": [
+      0.361,
+      1.796,
+      0.231
+     ],
+     "sockets": [
+      "main_droite",
+      "tete"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "habitant_e.glb",
+       "triangles": 788
+      }
+     ],
+     "min": [
+      -0.365,
+      0.0,
+      -0.252
+     ],
+     "max": [
+      0.365,
+      1.758,
+      0.252
+     ],
+     "sockets": [
+      "main_droite",
+      "tete"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "habitant_f.glb",
+       "triangles": 804
+      }
+     ],
+     "min": [
+      -0.361,
+      0.0,
+      -0.23
+     ],
+     "max": [
+      0.361,
+      1.739,
+      0.23
+     ],
+     "sockets": [
+      "main_droite",
+      "tete"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "enfant",
+   "about": "A child: the same body, smaller, with a larger head.",
+   "tags": [
+    "age1",
+    "habitant"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "enfant_a.glb",
+       "triangles": 858
+      }
+     ],
+     "min": [
+      -0.229,
+      0.0,
+      -0.149
+     ],
+     "max": [
+      0.229,
+      1.147,
+      0.149
+     ],
+     "sockets": [
+      "main_droite",
+      "tete"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "enfant_b.glb",
+       "triangles": 778
+      }
+     ],
+     "min": [
+      -0.229,
+      0.0,
+      -0.147
+     ],
+     "max": [
+      0.229,
+      1.136,
+      0.147
+     ],
+     "sockets": [
+      "main_droite",
+      "tete"
+     ]
+    }
+   ]
   }
  ]
 }

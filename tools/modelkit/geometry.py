@@ -56,10 +56,17 @@ class Mesh:
         return out
 
     def jittered(self, amount, gen: np.random.Generator) -> Mesh:
-        """Moves each vertex by a random offset up to +-amount (a number or one per axis)."""
-        out = self.copy()
+        """Moves each vertex by a random offset up to +-amount (a number or one per axis). Faces are
+        split into triangles first, since moved corners no longer lie in one plane."""
+        out = self.triangulated()
         out.vertices = self.vertices + gen.uniform(-1, 1, self.vertices.shape) * np.asarray(amount, dtype=float)
         return out
+
+    def triangulated(self) -> Mesh:
+        """The same surface with only triangles (each keeps the colour of its face)."""
+        tris, owner = self.triangles()
+        colors = None if self.colors is None else self.colors[owner]
+        return Mesh(self.vertices.copy(), [tuple(t) for t in tris], colors, self.smooth, self.closed, self.uv_scale)
 
     def flipped(self) -> Mesh:
         out = self.copy()
