@@ -14,6 +14,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
   - Shaders HLSL compilés une fois pour toutes (`platform/sdl/shaders/build_shaders.sh`) ; `games/formes3d` les montre.
   - Sans `light3d.Sky` ni `Sun`, un ciel de jour clair et un soleil blanc : l'ambiance est au jeu.
   - `light3d` : un ciel sombre sous l'horizon (`Sky.below`, le vide sous un sol qui flotte) et un brouillard couleur de ciel (`Fog.sky`).
+- **`games/roulis`** ([doc](docs/GAME_ROULIS.md)) : le premier jeu en 3D. Une bille de lumière roule sur des îles de pierre au crépuscule, ramasse des éclats, revient à la dernière lanterne quand elle tombe, sur trois niveaux, au clavier, à la manette ou au doigt.
 - **La manette** ([docs/PLATFORM.md](docs/PLATFORM.md#la-manette)). Boutons, sticks et gâchettes sont des sources de `input.json` (`pad:south`, `pad:left_x`, `pad:left_stick_up`), jusqu'à quatre manettes (`pad1:` à `pad4:`), branchées et débranchées en cours de partie. Les noms sont vérifiés par `gectl validate` et le schéma.
   - Le lanceur et les jeux se jouent à la manette (sauf `complete_universe`, en pause, et `sparks`, qui n'a pas d'entrées).
   - `chess` et `tower_defense` gagnent un curseur de cases visible, au clavier ou à la manette.
