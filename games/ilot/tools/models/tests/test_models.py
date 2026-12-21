@@ -1,0 +1,55 @@
+"""Tests of the Ilot models: up to date, within the contract, within their budgets.
+
+    python3 -m unittest discover games/ilot/tools/models/tests
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+
+import make_models  # noqa: E402,F401  (registers every age)
+from common import OUT, kit  # noqa: E402
+
+# Largest triangle count of the first level of detail, by tag (the first tag that matches).
+BUDGETS = {"poisson": 600, "outil": 1500, "plante": 2500, "pierre": 400, "ressource": 800, "camp": 1500,
+           "epave": 4000, "bateau": 6000, "batiment": 6000, "habitant": 1500, "decor": 1500}
+
+
+class ModelsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.problems = kit.build(check_only=True, log=lambda s: None)
+        cls.manifest = json.loads((OUT / "models.json").read_text(encoding="utf-8"))
+
+    def test_files_are_up_to_date_and_follow_the_contract(self):
+        self.assertEqual(self.problems, [], "run games/ilot/tools/models/make_models.py")
+
+    def test_budgets(self):
+        for model in self.manifest["models"]:
+            tag = next((t for t in model["tags"] if t in BUDGETS), None)
+            self.assertIsNotNone(tag, f"{model['name']} has no tag with a budget")
+            for variant in model["variants"]:
+                tris = [f["triangles"] for f in variant["files"]]
+                self.assertLessEqual(tris[0], BUDGETS[tag], variant["files"][0]["file"])
+                self.assertEqual(tris, sorted(tris, reverse=True), f"{model['name']}: levels of detail grow")
+
+    def test_tools_held_in_first_person_have_a_grip(self):
+        held = [m for m in self.manifest["models"] if "vue_fps" in m["tags"]]
+        self.assertGreaterEqual(len(held), 2)
+        for model in held:
+            for variant in model["variants"]:
+                self.assertIn("grip", variant["sockets"], model["name"])
+
+    def test_every_model_is_described(self):
+        for model in self.manifest["models"]:
+            self.assertTrue(model["about"], model["name"])
+
+
+if __name__ == "__main__":
+    unittest.main()

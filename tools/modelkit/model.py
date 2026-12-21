@@ -101,6 +101,16 @@ class Model:
     def socket(self, name: str, *at: T.Matrix) -> Node:
         return self.root.socket(name, *at)
 
+    def rest(self, sink: float = 0.0, centre: bool = False) -> Model:
+        """Moves everything so that the lowest point is at y = -sink (and, with centre, the middle
+        of the footprint on the origin): the origin becomes the centre of the base."""
+        lo, hi = self.bounds()
+        d = np.array((-(lo[0] + hi[0]) / 2 if centre else 0.0, -lo[1] - sink, -(lo[2] + hi[2]) / 2 if centre else 0.0))
+        self.root.parts = [(m.moved(*d), mat) for m, mat in self.root.parts]
+        for c in self.root.children:
+            c.matrix = T.translate(*d) @ c.matrix
+        return self
+
     # ------------------------------------------------------------------ queries
     def world_vertices(self) -> np.ndarray:
         pts = [T.apply(w, m.vertices) for node, w in self.root.walk() for m, _ in node.parts]
