@@ -60,8 +60,9 @@ TEST_CASE("camera3d: an orbit stays behind its target, at its distance and pitch
     CHECK(near(position.y, 1.0F));
     CHECK(near(position.z, 10.0F));
     REQUIRE(renderer->view3d().has_value());
-    CHECK(near(renderer->view3d()->target.x, 5.0F));
-    CHECK(near(renderer->view3d()->eye.z, 10.0F));
+    const ge::app::View3D seen = renderer->view3d().value_or(ge::app::View3D{});
+    CHECK(near(seen.target.x, 5.0F));
+    CHECK(near(seen.eye.z, 10.0F));
     // Looking straight down from 90 degrees.
     app.world().get<camera3d::Orbit>(eye)->pitch = 90.0F;
     app.world().get<camera3d::Orbit>(eye)->max_pitch = 90.0F;

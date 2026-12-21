@@ -177,6 +177,7 @@ struct Corner {
 Corner between(const Corner& a, const Corner& b, float t) {
     Corner c;
     for (std::size_t i = 0; i < 4U; i += 1U) {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): i is below 4.
         c.clip[i] = a.clip[i] + ((b.clip[i] - a.clip[i]) * t);
     }
     c.color = lerp(a.color, b.color, t);
@@ -188,8 +189,10 @@ Corner between(const Corner& a, const Corner& b, float t) {
 std::vector<Corner> clip_near(const std::array<Corner, 3>& triangle) {
     std::vector<Corner> kept;
     for (std::size_t i = 0; i < 3U; i += 1U) {
+        // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): both are below 3.
         const Corner& now = triangle[i];
         const Corner& next = triangle[(i + 1U) % 3U];
+        // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
         const bool now_in = now.clip[2] >= 0.0F;
         const bool next_in = next.clip[2] >= 0.0F;
         if (now_in) {
@@ -223,8 +226,10 @@ SDL_Vertex on_screen(const Corner& corner, float width, float height) {
 bool off_screen(const std::array<Corner, 3>& t) {
     for (std::size_t axis = 0; axis < 2U; axis += 1U) {
         const auto beyond = [&](float side) {
-            return std::ranges::all_of(
-                t, [&](const Corner& c) { return side * c.clip[axis] > c.clip[3]; });
+            return std::ranges::all_of(t, [&](const Corner& c) {
+                const float along = axis == 0U ? c.clip[0] : c.clip[1];
+                return side * along > c.clip[3];
+            });
         };
         if (beyond(1.0F) || beyond(-1.0F)) {
             return true;
@@ -253,6 +258,7 @@ void paint_mesh(std::vector<Painted>& out, const app::MeshCommand& mesh,
     for (std::size_t first = 0; first + 2U < shape.size(); first += 3U) {
         std::array<Vec3, 3> world{};
         for (std::size_t i = 0; i < 3U; i += 1U) {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): i is below 3.
             world[i] = mesh.model.point(shape[first + i].position);
         }
         const Vec3 face = cross(world[1] - world[0], world[2] - world[0]);
@@ -263,8 +269,10 @@ void paint_mesh(std::vector<Painted>& out, const app::MeshCommand& mesh,
         std::array<Corner, 3> corners{};
         for (std::size_t i = 0; i < 3U; i += 1U) {
             const Vec3 normal = normalize(normals.direction(shape[first + i].normal));
+            // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): i is below 3.
             corners[i].clip = view_projection.clip(world[i]);
             corners[i].color = shade(scene, mesh, world[i], normal, view.eye);
+            // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
         }
         if (off_screen(corners)) {
             continue;
@@ -364,8 +372,11 @@ SceneUniforms scene_uniforms(const app::Scene3D& scene, const app::View3D& view,
     u.inverse_view_projection = inverse(view_projection);
     for (std::size_t i = 0; i < lights; i += 1U) {
         const app::PointLight3D& light = scene.lights[i];
+        // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): i is below
+        // max_lights, the size of both arrays.
         u.light_position[i] = four(light.position, light.radius);
         u.light_color[i] = four(rgb_of(light.color) * light.intensity);
+        // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
     }
     return u;
 }
@@ -394,6 +405,7 @@ SDL_GPUShader* make_shader(SDL_GPUDevice* device, SDL_GPUShaderStage stage,
         info.code_size = msl.size() - 1U; // without the final zero
         info.entrypoint = "main0";
     } else {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg): how SDL takes an error.
         SDL_SetError("the GPU takes none of the shader formats the engine has");
         return nullptr;
     }
@@ -666,6 +678,7 @@ bool Gpu3D::upload_shapes(std::string& error) {
             const SDL_GPUTransferBufferLocation from{transfer, offset};
             const SDL_GPUBufferRegion to{buffer, 0U, size};
             SDL_UploadToGPUBuffer(copy, &from, &to, false);
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): i is in range.
             shapes_[all[i]] = Shape{buffer, static_cast<std::uint32_t>(made[i].size())};
         }
         offset += size;

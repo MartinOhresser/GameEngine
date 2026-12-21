@@ -418,6 +418,7 @@ private:
             std::string error;
             gpu3d_ = Gpu3D::create(renderer_, error);
             if (gpu3d_ == nullptr) {
+                // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg): how SDL writes its log.
                 SDL_Log("3D on the graphics card is not possible (%s): drawn by the processor",
                         error.c_str());
             }
@@ -2100,6 +2101,7 @@ bool SdlBackend::use_3d(bool on) {
         session.renderer = SDL_CreateGPURenderer(nullptr, session.window);
         session.gpu = session.renderer != nullptr;
         if (session.renderer == nullptr) {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg): how SDL writes its log.
             SDL_Log("no GPU renderer (%s): the 3D is drawn by the processor", SDL_GetError());
         }
     }

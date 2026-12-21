@@ -93,6 +93,8 @@ struct Hit {
     // The centre is inside the box: out by the nearest face.
     const std::array<float, 3> position{local.x, local.y, local.z};
     const std::array<float, 3> half{shape.half.x, shape.half.y, shape.half.z};
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): i and axis are
+    // below 3, the size of the three arrays.
     std::size_t axis = 0;
     float least = half[0] - std::abs(position[0]);
     for (std::size_t i = 1; i < 3U; i += 1U) {
@@ -104,6 +106,7 @@ struct Hit {
     }
     std::array<float, 3> out{};
     out[axis] = position[axis] < 0.0F ? -1.0F : 1.0F;
+    // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
     return Hit{rotate(shape.orientation, Vec3{out[0], out[1], out[2]}), least + ball.radius};
 }
 

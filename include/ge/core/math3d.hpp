@@ -179,12 +179,15 @@ struct Mat4 {
     std::array<float, 16> m{1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F,
                             0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F};
 
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): row and column
+    // are below 4 by contract, as the index of any array.
     [[nodiscard]] constexpr float at(std::size_t row, std::size_t column) const noexcept {
         return m[(column * 4U) + row];
     }
     constexpr float& at(std::size_t row, std::size_t column) noexcept {
         return m[(column * 4U) + row];
     }
+    // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
 
     [[nodiscard]] static constexpr Mat4 identity() noexcept { return {}; }
 
@@ -327,6 +330,7 @@ struct Mat4 {
     [[nodiscard]] constexpr std::array<float, 4> clip(Vec3 p) const noexcept {
         std::array<float, 4> r{};
         for (std::size_t row = 0; row < 4U; row += 1U) {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): row is below 4.
             r[row] = (at(row, 0) * p.x) + (at(row, 1) * p.y) + (at(row, 2) * p.z) + at(row, 3);
         }
         return r;
@@ -339,6 +343,7 @@ struct Mat4 {
     Mat4 r;
     for (std::size_t row = 0; row < 4U; row += 1U) {
         for (std::size_t column = 0; column < 4U; column += 1U) {
+            // NOLINTNEXTLINE(readability-suspicious-call-argument): the swap is the point.
             r.at(row, column) = a.at(column, row);
         }
     }
@@ -423,6 +428,7 @@ struct Mat4 {
     }
     Mat4 r;
     for (std::size_t i = 0; i < 16U; i += 1U) {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): i is below 16.
         r.m[i] = inv[i] / det;
     }
     return r;

@@ -41,7 +41,7 @@ TEST_CASE("light3d: sky, sun and fog reach the renderer") {
     CHECK(app.world().insert(world, light3d::Fog{1U, 2U, 3U, 5.0F, 50.0F}));
     app.run_frames(1);
     REQUIRE(renderer->scene3d().has_value());
-    const ge::app::Scene3D& scene = *renderer->scene3d();
+    const ge::app::Scene3D scene = renderer->scene3d().value_or(ge::app::Scene3D{});
     CHECK(scene.sky_top == 0x0A141EFFU);
     CHECK(scene.sky_horizon == 0xC86432FFU);
     // A sun on the horizon towards -Z shines towards +Z.
@@ -70,8 +70,9 @@ TEST_CASE("light3d: a sky can be dark below the horizon, a fog can take its colo
     CHECK(app.world().insert(world, fog));
     app.run_frames(1);
     REQUIRE(renderer->scene3d().has_value());
-    CHECK(renderer->scene3d()->sky_bottom == 0x040506FFU);
-    CHECK(renderer->scene3d()->fog_sky);
+    const ge::app::Scene3D scene = renderer->scene3d().value_or(ge::app::Scene3D{});
+    CHECK(scene.sky_bottom == 0x040506FFU);
+    CHECK(scene.fog_sky);
 }
 
 TEST_CASE("light3d: point lights follow their entity, hidden ones give no light") {
@@ -89,8 +90,9 @@ TEST_CASE("light3d: point lights follow their entity, hidden ones give no light"
     CHECK(app.world().insert(off, transform2d::Hidden{}));
     app.run_frames(1);
     REQUIRE(renderer->scene3d().has_value());
-    REQUIRE(renderer->scene3d()->lights.size() == 1U);
-    const ge::app::PointLight3D& shining = renderer->scene3d()->lights[0];
+    const ge::app::Scene3D scene = renderer->scene3d().value_or(ge::app::Scene3D{});
+    REQUIRE(scene.lights.size() == 1U);
+    const ge::app::PointLight3D& shining = scene.lights[0];
     CHECK(shining.position == (ge::Vec3{1.0F, 3.0F, 3.0F}));
     CHECK(shining.radius == 4.0F);
     CHECK(shining.color == 0xFFDCA0FFU);

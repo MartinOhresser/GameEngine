@@ -60,8 +60,9 @@ TEST_CASE("collision3d: a ball touches a box at its nearest point, and is pushed
     box.half = {1.0F, 1.0F, 1.0F};
     const auto above = collision3d::touch(box, collision3d::Shape::ball({0.0F, 1.4F, 0.0F}, 0.5F));
     REQUIRE(above.has_value());
-    CHECK(near(above->normal.y, 1.0F));
-    CHECK(near(above->depth, 0.1F));
+    const collision3d::Hit up = above.value_or(collision3d::Hit{});
+    CHECK(near(up.normal.y, 1.0F));
+    CHECK(near(up.depth, 0.1F));
     CHECK(!collision3d::touch(box, collision3d::Shape::ball({0.0F, 1.6F, 0.0F}, 0.5F)));
     // A turned box: its corner.
     box.orientation = ge::Quat::euler_degrees(45.0F, 0.0F, 0.0F);
@@ -69,8 +70,9 @@ TEST_CASE("collision3d: a ball touches a box at its nearest point, and is pushed
     // A centre inside comes out by the nearest face.
     const auto inside = collision3d::touch(box, collision3d::Shape::ball({0.0F, 0.9F, 0.0F}, 0.5F));
     REQUIRE(inside.has_value());
-    CHECK(near(inside->normal.y, 1.0F));
-    CHECK(near(inside->depth, 0.6F));
+    const collision3d::Hit out = inside.value_or(collision3d::Hit{});
+    CHECK(near(out.normal.y, 1.0F));
+    CHECK(near(out.depth, 0.6F));
 }
 
 TEST_CASE("collision3d: a falling ball stops on the floor and stands on ground") {
