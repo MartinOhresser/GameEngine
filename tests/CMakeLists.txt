@@ -8,6 +8,7 @@ add_executable(
   core/test_version.cpp
   game/test_atlas.cpp
   game/test_game.cpp
+  game/test_gltf.cpp
   game/test_lists.cpp
   game/test_scene_switch.cpp
   game/test_spawn.cpp

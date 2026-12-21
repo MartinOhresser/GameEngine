@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ge/app/model.hpp"
 #include "ge/core/hash.hpp"
 #include "ge/core/math3d.hpp"
 
@@ -264,6 +265,18 @@ struct MeshCommand {
     friend bool operator==(const MeshCommand&, const MeshCommand&) = default;
 };
 
+/// A copy of a model drawn in 3D (ADR 0017). Many copies of one model are drawn together, in
+/// one go on the graphics card.
+struct ModelCommand {
+    int model = -1; ///< Its index in the game's "models", as given to `Renderer::load_model`.
+    /// Where the model goes in the world: scaled, turned and moved (column-major).
+    Mat4 transform;
+    /// Multiplies the colours of the model (0xRRGGBBAA, the alpha unused): white changes nothing.
+    std::uint32_t tint = 0xFFFFFFFFU;
+
+    friend bool operator==(const ModelCommand&, const ModelCommand&) = default;
+};
+
 /// Where the 3D view looks from and how.
 struct View3D {
     Vec3 eye{0.0F, 0.0F, 10.0F};
@@ -398,6 +411,17 @@ public:
     /// drawing of the 2D world; a renderer without 3D ignores it.
     virtual void draw_mesh(const MeshCommand& /*mesh*/) {}
 
+    /// Tells the renderer about the model number `index` (its place in the game's "models"), so
+    /// that `draw_model` can draw it. Returns false, with `error` filled, if it cannot use it. A
+    /// renderer with no screen has nothing to prepare and says yes.
+    virtual bool load_model(int /*index*/, std::shared_ptr<const ModelData> /*model*/,
+                            std::string& /*error*/) {
+        return true;
+    }
+
+    /// Draws a copy of a model in 3D this frame (ADR 0017), with the shapes of `draw_mesh`.
+    virtual void draw_model(const ModelCommand& /*model*/) {}
+
     /// Sets the 3D view of this frame. A frame with no call keeps the default `View3D`.
     virtual void set_view3d(const View3D& /*view*/) {}
 
@@ -430,6 +454,12 @@ public:
     void set_lighting(const Lighting& lighting) override { lighting_ = lighting; }
     void set_effects(const ScreenEffects& effects) override { effects_ = effects; }
     void draw_mesh(const MeshCommand& mesh) override { meshes_.push_back(mesh); }
+    bool load_model(int index, std::shared_ptr<const ModelData> model,
+                    std::string& /*error*/) override {
+        models_[index] = std::move(model);
+        return true;
+    }
+    void draw_model(const ModelCommand& model) override { model_draws_.push_back(model); }
     void set_view3d(const View3D& view) override { view3d_ = view; }
     void set_scene3d(const Scene3D& scene) override { scene3d_ = scene; }
     [[nodiscard]] bool makes_images() const noexcept override { return true; }
@@ -484,6 +514,14 @@ public:
     [[nodiscard]] const std::optional<ScreenEffects>& effects() const noexcept { return effects_; }
     /// The 3D shapes drawn, in order.
     [[nodiscard]] const std::vector<MeshCommand>& meshes() const noexcept { return meshes_; }
+    /// The models given by `load_model`, by index.
+    [[nodiscard]] const std::map<int, std::shared_ptr<const ModelData>>& models() const noexcept {
+        return models_;
+    }
+    /// The copies of models drawn, in order.
+    [[nodiscard]] const std::vector<ModelCommand>& model_draws() const noexcept {
+        return model_draws_;
+    }
     /// The last 3D view set, or nothing if none was.
     [[nodiscard]] const std::optional<View3D>& view3d() const noexcept { return view3d_; }
     /// The last 3D scene set, or nothing if none was.
@@ -491,6 +529,7 @@ public:
     void clear() {
         commands_.clear();
         meshes_.clear();
+        model_draws_.clear();
     }
 
 private:
@@ -504,6 +543,8 @@ private:
     std::optional<Lighting> lighting_;
     std::optional<ScreenEffects> effects_;
     std::vector<MeshCommand> meshes_;
+    std::map<int, std::shared_ptr<const ModelData>> models_;
+    std::vector<ModelCommand> model_draws_;
     std::optional<View3D> view3d_;
     std::optional<Scene3D> scene3d_;
 };
