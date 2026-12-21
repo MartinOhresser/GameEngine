@@ -118,6 +118,7 @@ struct Gift {
     std::uint32_t stat = 0;
     float add = 0.0F;
     float share = 0.0F;
+    float times = 1.0F;
     /// Whom it serves: the Values of this owner (none: all of them).
     ecs::Entity root;
 };
@@ -135,6 +136,7 @@ std::vector<Gift> gifts_of(ecs::World& world) {
         }
         if (count > 0.0F) {
             gifts.push_back({modifier.stat, modifier.add * count, modifier.share * count,
+                             modifier.times == 1.0F ? 1.0F : std::pow(modifier.times, count),
                              modifier.own ? root_of(world, entity) : ecs::Entity{}});
         }
     });
@@ -145,18 +147,20 @@ float worked_out(const ecs::World& world, ecs::Entity entity, const Value& value
                  const std::vector<Gift>& gifts) {
     float add = 0.0F;
     float share = 0.0F;
+    float times = 1.0F;
     const ecs::Entity root = root_of(world, entity);
     for (const Gift& gift : gifts) {
         if (gift.stat == value.stat && (gift.root.is_null() || gift.root == root)) {
             add += gift.add;
             share += gift.share;
+            times *= gift.times;
         }
     }
     float number = value.base + add;
     if (const Level* level = level_of(world, entity); level != nullptr && level->level > 1U) {
         number += value.per_level * static_cast<float>(level->level - 1U);
     }
-    const float factor = std::max(1.0F + share, 0.0F);
+    const float factor = std::max((1.0F + share) * times, 0.0F);
     if (value.inverse) {
         number = factor > 0.0F ? number / factor : value.high;
     } else {

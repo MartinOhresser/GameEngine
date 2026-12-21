@@ -35,11 +35,11 @@ std::uint32_t pack(const Text& text) {
 }
 
 /// A number as it reads in a text: 12, not 12.000000; 2.5 with at most two decimals.
-std::string format_number(float value) {
+std::string format_number(double value) {
     // Whole numbers are written without decimals, the others with two. Done by
     // hand (not std::to_chars) because that is missing on the oldest iOS targets.
-    constexpr double limit = 1.0e9;
-    const double clamped = std::clamp(static_cast<double>(value), -limit, limit);
+    constexpr double limit = 1.0e15;
+    const double clamped = std::clamp(value, -limit, limit);
     const bool whole = clamped == std::floor(clamped);
     const auto hundredths = static_cast<std::int64_t>(std::llround(std::fabs(clamped) * 100.0));
     std::string out = clamped < 0.0 && hundredths != 0 ? "-" : "";
@@ -53,11 +53,25 @@ std::string format_number(float value) {
     return out;
 }
 
+/// A whole number with its thousands set apart: 12 345 678.
+std::string format_grouped(double value) {
+    constexpr double limit = 1.0e18;
+    const auto whole = static_cast<std::int64_t>(std::round(std::clamp(value, -limit, limit)));
+    const std::string digits = std::to_string(whole < 0 ? -whole : whole);
+    std::string out = whole < 0 ? "-" : "";
+    for (std::size_t i = 0; i < digits.size(); ++i) {
+        if (i > 0 && (digits.size() - i) % 3 == 0) {
+            out += ' ';
+        }
+        out += digits[i];
+    }
+    return out;
+}
+
 /// A time in seconds as minutes and seconds: 95 is 1:35.
-std::string format_clock(float value) {
+std::string format_clock(double value) {
     constexpr double limit = 1.0e9;
-    const auto seconds =
-        static_cast<std::int64_t>(std::floor(std::clamp(static_cast<double>(value), 0.0, limit)));
+    const auto seconds = static_cast<std::int64_t>(std::floor(std::clamp(value, 0.0, limit)));
     const std::int64_t rest = seconds % 60;
     std::string out = std::to_string(seconds / 60);
     out += rest < 10 ? ":0" : ":";
@@ -81,10 +95,15 @@ std::string replaced(const std::string& source, std::string_view marker, const s
     }
 }
 
-/// The text with its {value} replaced by the number, and its {clock} by the time it makes.
-std::string with_value(const std::string& source, float value) {
-    return replaced(replaced(source, "{value}", format_number(value)), "{clock}",
-                    format_clock(value));
+/// The text with its {value} and {grouped} replaced by the number, its {clock} by the time it
+/// makes.
+std::string with_value(const std::string& source, double value) {
+    if (source.find('{') == std::string::npos) {
+        return source;
+    }
+    const std::string plain = replaced(source, "{value}", format_number(value));
+    const std::string grouped = replaced(plain, "{grouped}", format_grouped(value));
+    return replaced(grouped, "{clock}", format_clock(value));
 }
 
 /// The lines of a text, split at newlines, as characters.

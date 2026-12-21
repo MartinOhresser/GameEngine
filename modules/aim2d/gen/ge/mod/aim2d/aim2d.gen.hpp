@@ -11,13 +11,16 @@
 
 namespace ge::mod::aim2d {
 
-/// Puts the entity's Position on the point of the world under the pointer, whose place on the screen (in pixels of the game's window) the actions pointer_x and pointer_y give (none: the actions named pointer_x and pointer_y), seen through the oldest camera2d.Camera. With from, the entity that answers to that tag (a tag.Tag) is the one who aims: the point is kept within range units of it (0: no limit). With lock, the Position follows the pointer only while the entity is transform2d.Disabled: it is placed where it is when it starts working, and stays there (a wall raised where one clicked); on the tick it stops working it is still there, so that what it leaves behind is placed where it was locked (working is kept for that). The module keeps x and y, the point under the pointer itself; reach_x and reach_y, that point brought within range (where the Position goes, locked or not: the other end of a wall being drawn); distance, how far it is from the one who aims; and dir_x and dir_y, the direction from the one who aims to it (a length of 1; 1, 0 when they are at the same place).
+/// Puts the entity's Position on the point of the world under the pointer, whose place on the screen (in pixels of the game's window) the actions pointer_x and pointer_y give (none: the actions named pointer_x and pointer_y), seen through the oldest camera2d.Camera. With from, the entity that answers to that tag (a tag.Tag) is the one who aims: the point is kept within range units of it (0: no limit). With lock, the Position follows the pointer only while the entity is transform2d.Disabled: it is placed where it is when it starts working, and stays there (a wall raised where one clicked); on the tick it stops working it is still there, so that what it leaves behind is placed where it was locked (working is kept for that). The module keeps x and y, the point under the pointer itself; reach_x and reach_y, that point brought within range (where the Position goes, locked or not: the other end of a wall being drawn); distance, how far it is from the one who aims; and dir_x and dir_y, the direction from the one who aims to it (a length of 1; 1, 0 when they are at the same place). With stick_x and stick_y (two actions, from -1 to 1), a stick or keys move that point too, stick_speed pixels a second at full push, from where the pointer was (from the middle of the window when it was never seen) and no further than the edges of the window; as soon as the pointer moves, it is the one followed again. The module keeps steered (the stick is the one followed), stick_at_x and stick_at_y (its point, in pixels) and seen_x and seen_y (the last place of the pointer).
 struct Aim {
     std::uint32_t pointer_x = 4294967295U;
     std::uint32_t pointer_y = 4294967295U;
     std::uint32_t from = 4294967295U;
     float range = 0.0F;
     bool lock = false;
+    std::uint32_t stick_x = 4294967295U;
+    std::uint32_t stick_y = 4294967295U;
+    float stick_speed = 800.0F;
     float x = 0.0F;
     float y = 0.0F;
     float reach_x = 0.0F;
@@ -26,6 +29,11 @@ struct Aim {
     float dir_x = 1.0F;
     float dir_y = 0.0F;
     bool working = false;
+    bool steered = false;
+    float stick_at_x = 0.0F;
+    float stick_at_y = 0.0F;
+    float seen_x = 0.0F;
+    float seen_y = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(pointer_x);
@@ -33,6 +41,9 @@ struct Aim {
         hasher.add(from);
         hasher.add(range);
         hasher.add(lock);
+        hasher.add(stick_x);
+        hasher.add(stick_y);
+        hasher.add(stick_speed);
         hasher.add(x);
         hasher.add(y);
         hasher.add(reach_x);
@@ -41,6 +52,11 @@ struct Aim {
         hasher.add(dir_x);
         hasher.add(dir_y);
         hasher.add(working);
+        hasher.add(steered);
+        hasher.add(stick_at_x);
+        hasher.add(stick_at_y);
+        hasher.add(seen_x);
+        hasher.add(seen_y);
     }
 
     [[nodiscard]] friend bool operator==(const Aim&, const Aim&) = default;

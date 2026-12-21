@@ -1,0 +1,59 @@
+// A hundred billion stars: the last words, then the title.
+{
+  "schema_version": 1,
+  "name": "the_end",
+  "scene": "ending",
+  "ticks": 1100,
+  "save": {
+    "stars": 100000000000,
+    "dust": 4000000000,
+    "seconds": 4800,
+    "reach": 7,
+    "heat": 6,
+    "sparks": 5,
+    "wisps": 5,
+    "wisp_heat": 4,
+    "spark_pace": 3,
+    "chain": 7,
+    "blaze": 6,
+    "density": 6,
+    "gold": 5,
+    "giant": 4,
+    "speed": 3,
+    "lanterns": 7,
+    "lantern_reach": 5,
+    "lantern_heat": 6,
+    "comets": 2,
+    "comet_reach": 2,
+    "nova": 4,
+    "depth": 6,
+    "gold_worth": 5,
+    "abyss": 4,
+    "giant_worth": 4,
+    "galaxy": 3,
+    "infinite": 1
+  },
+  "inputs": [
+    {
+      "tick": 1010,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 1011,
+      "action": "accept",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 900,
+      "check": "ready.toggle.Toggle.on == false"
+    },
+    {
+      "at": 1000,
+      "check": "ready.toggle.Toggle.on == true"
+    },
+    "scene is title"
+  ]
+}

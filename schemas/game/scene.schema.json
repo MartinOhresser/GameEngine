@@ -83,6 +83,19 @@
                   "lock": {
                     "type": "boolean"
                   },
+                  "stick_x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "stick_y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "stick_speed": {
+                    "type": "number"
+                  },
                   "x": {
                     "type": "number"
                   },
@@ -106,6 +119,21 @@
                   },
                   "working": {
                     "type": "boolean"
+                  },
+                  "steered": {
+                    "type": "boolean"
+                  },
+                  "stick_at_x": {
+                    "type": "number"
+                  },
+                  "stick_at_y": {
+                    "type": "number"
+                  },
+                  "seen_x": {
+                    "type": "number"
+                  },
+                  "seen_y": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -4421,14 +4449,10 @@
                     "maximum": 4294967295
                   },
                   "best": {
-                    "type": "integer",
-                    "minimum": -2147483648,
-                    "maximum": 2147483647
+                    "type": "integer"
                   },
                   "last": {
-                    "type": "integer",
-                    "minimum": -2147483648,
-                    "maximum": 2147483647
+                    "type": "integer"
                   },
                   "loaded": {
                     "type": "boolean"
@@ -4844,6 +4868,46 @@
                 },
                 "additionalProperties": false
               },
+              "rules.Once": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "add": {
+                    "type": "boolean"
+                  },
+                  "also": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "also_field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "after": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "done": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
               "rules.Press": {
                 "type": "object",
                 "properties": {
@@ -5012,6 +5076,9 @@
                   "parallax": {
                     "type": "number"
                   },
+                  "again": {
+                    "type": "number"
+                  },
                   "laid": {
                     "type": "integer",
                     "minimum": 0,
@@ -5096,6 +5163,9 @@
                   },
                   "y": {
                     "type": "integer"
+                  },
+                  "bare": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -6313,6 +6383,9 @@
                     "type": "number"
                   },
                   "share": {
+                    "type": "number"
+                  },
+                  "times": {
                     "type": "number"
                   },
                   "flat": {

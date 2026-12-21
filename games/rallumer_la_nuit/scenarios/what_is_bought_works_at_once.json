@@ -1,0 +1,54 @@
+// A star bought makes the flame stronger, there and then.
+{
+  "schema_version": 1,
+  "name": "what_is_bought_works_at_once",
+  "scene": "night",
+  "ticks": 70,
+  "save": {
+    "stars": 500,
+    "dust": 60,
+    "seconds": 120
+  },
+  "inputs": [
+    {
+      "tick": 22,
+      "action": "open_map",
+      "value": 1
+    },
+    {
+      "tick": 23,
+      "action": "open_map",
+      "value": 0
+    },
+    {
+      "tick": 30,
+      "action": "pointer_x",
+      "value": 177.72
+    },
+    {
+      "tick": 30,
+      "action": "pointer_y",
+      "value": 171.34
+    },
+    {
+      "tick": 31,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 32,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 20,
+      "check": "flame.area2d.Area.radius < 37"
+    },
+    {
+      "at": 60,
+      "check": "flame.area2d.Area.radius > 42"
+    }
+  ]
+}

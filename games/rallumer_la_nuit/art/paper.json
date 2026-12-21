@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "paper",
+  "image": "paper.png",
+  "cell_width": 120,
+  "cell_height": 168,
+  "filter": "linear"
+}

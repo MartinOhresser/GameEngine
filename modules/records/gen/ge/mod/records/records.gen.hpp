@@ -16,8 +16,8 @@ struct Record {
     std::uint32_t key = 0U;
     std::uint32_t source = 0U;
     std::uint32_t field = 0U;
-    std::int32_t best = 0;
-    std::int32_t last = 0;
+    std::int64_t best = 0LL;
+    std::int64_t last = 0LL;
     bool loaded = false;
     bool restore = false;
     bool current = false;

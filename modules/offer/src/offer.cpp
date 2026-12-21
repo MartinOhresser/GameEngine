@@ -185,7 +185,7 @@ void write(ecs::World& world, ecs::Entity entity, const Show& show, const Item& 
     } else if (show.what == shows_text && text != nullptr) {
         text->string = item.text;
     } else if (show.what == shows_value && text != nullptr) {
-        text->value = item.value;
+        text->value = static_cast<double>(item.value);
     } else if (show.what == shows_picture && sprite != nullptr) {
         sprite->frame = item.frame;
     }

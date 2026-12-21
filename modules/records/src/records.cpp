@@ -17,7 +17,7 @@ namespace ge::mod::records {
 namespace {
 
 /// The number the record follows, if its source and field exist right now.
-std::optional<std::int32_t> read_source(ecs::World& world, const Record& record) {
+std::optional<std::int64_t> read_source(ecs::World& world, const Record& record) {
     const auto* table = world.resource<app::FieldTable>();
     if (table == nullptr || record.field >= table->entries.size()) {
         return std::nullopt;
@@ -31,11 +31,11 @@ std::optional<std::int32_t> read_source(ecs::World& world, const Record& record)
     if (!value) {
         return std::nullopt;
     }
-    return static_cast<std::int32_t>(std::llround(app::scalar_as<double>(*value)));
+    return std::llround(app::scalar_as<double>(*value));
 }
 
 /// Writes `value` into the record's source field (restore).
-void write_source(ecs::World& world, const Record& record, std::int32_t value) {
+void write_source(ecs::World& world, const Record& record, std::int64_t value) {
     const auto* table = world.resource<app::FieldTable>();
     if (table == nullptr || record.field >= table->entries.size()) {
         return;
@@ -56,8 +56,8 @@ void load(ecs::World& world, Record& record, const app::SaveData* save, std::str
     if (save == nullptr) {
         return;
     }
-    record.best = static_cast<std::int32_t>(save->get(name, record.best));
-    const std::optional<std::int32_t> held = read_source(world, record);
+    record.best = save->get(name, record.best);
+    const std::optional<std::int64_t> held = read_source(world, record);
     if (record.restore && save->has(name) && (!held || record.current || record.best > *held)) {
         write_source(world, record, record.best);
     }
@@ -84,7 +84,7 @@ void track(ecs::World& world) {
                 save->erase(name);
             }
         }
-        const std::optional<std::int32_t> value = read_source(world, record);
+        const std::optional<std::int64_t> value = read_source(world, record);
         if (!value) {
             return;
         }

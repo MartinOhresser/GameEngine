@@ -1,0 +1,25 @@
+// A new game goes straight to the night.
+{
+  "schema_version": 1,
+  "name": "title_to_the_night",
+  "scene": "title",
+  "ticks": 200,
+  "inputs": [
+    {
+      "tick": 40,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 41,
+      "action": "accept",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 120,
+      "check": "scene is night"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// While the map is closed, its keys buy nothing.
+{
+  "schema_version": 1,
+  "name": "the_map_closed_buys_nothing",
+  "scene": "night",
+  "ticks": 60,
+  "save": {
+    "stars": 500,
+    "dust": 60,
+    "seconds": 120
+  },
+  "inputs": [
+    {
+      "tick": 30,
+      "action": "accept",
+      "value": 1
+    },
+    {
+      "tick": 31,
+      "action": "accept",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 41,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 60,
+      "check": "kept_reach.reserve.Purchase.count == 0"
+    }
+  ]
+}

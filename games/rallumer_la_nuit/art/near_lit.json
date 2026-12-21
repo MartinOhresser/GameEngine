@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "near_lit",
+  "image": "near_lit.png",
+  "cell_width": 2400,
+  "cell_height": 1080,
+  "filter": "linear"
+}

@@ -212,3 +212,14 @@ TEST_CASE("stats: an own Modifier serves the Values of its owner only") {
     CHECK(near(scene.result(mine), 6.0F));
     CHECK(near(scene.result(theirs), 1.0F));
 }
+
+TEST_CASE("stats: times multiplies the whole, once more for each level") {
+    Scene scene;
+    const Entity skill = scene.spawn(level_to(9, 3));
+    stats::Modifier tripled = gives(power, 0.0F, 1.0F);
+    tripled.times = 3.0F;
+    scene.spawn(tripled, transform2d::Owner{skill.to_link()});
+    const Entity worth = scene.spawn(value_of(2.0F, power));
+    scene.app.run_frames(1);
+    CHECK(near(scene.result(worth), 216.0F)); // 2 x (1 + 3) x 27
+}

@@ -205,7 +205,7 @@ TEST_CASE("settings: a Show writes the text of the Option in use, or the number"
     const ge::ecs::Entity volume = scene.spawn(text2d::Text{}, settings::Show{volume_tag});
     scene.app.run_frames(1);
     CHECK(scene.app.world().get<text2d::Text>(mode)->string == 1);
-    CHECK(scene.app.world().get<text2d::Text>(volume)->value == 70.0F);
+    CHECK(scene.app.world().get<text2d::Text>(volume)->value == 70.0);
 }
 
 TEST_CASE("settings: a Step pressed moves its option") {

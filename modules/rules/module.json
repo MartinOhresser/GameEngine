@@ -57,6 +57,21 @@
       ]
     },
     {
+      "name": "Once",
+      "description": "Changes a number a single time, after ticks after the entity appeared (1: the tick after, once whatever works value out has run): the number field of the entity that answers to source becomes value, or with add gets value more. A thing that counts as it comes into the world (a star lit, a coin paid, a monster that raises an alarm): put it in the prefab, and every copy made gives its own value, however many come in the same tick. With also (a tag) and also_field, a second number gets the same (a score and a purse). done says it has. A Disabled entity waits. A missing target is ignored.",
+      "replicable": false,
+      "fields": [
+        { "name": "source", "type": "u32", "default": 0, "ref": "tag" },
+        { "name": "field", "type": "u32", "default": 0, "ref": "field" },
+        { "name": "value", "type": "f64", "default": 1 },
+        { "name": "add", "type": "bool", "default": false },
+        { "name": "also", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "also_field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "after", "type": "u32", "default": 1 },
+        { "name": "done", "type": "bool", "default": false }
+      ]
+    },
+    {
       "name": "Press",
       "description": "When start is pressed, the game holds action at value for ticks ticks, delay ticks later, as a player would: a demonstration (the character walks or jumps by itself to show how), an attract mode, a cut scene. Several Presses on the same start make a sequence. times counts the presses made. A Disabled entity does not press.",
       "replicable": false,
@@ -124,6 +139,14 @@
       "description": "Applies every OnAction whose action is pressed this tick.",
       "stage": "FixedUpdate",
       "reads": ["OnAction", "tag.Tag", "transform2d.Disabled"]
+    },
+    {
+      "name": "once",
+      "description": "Makes the change of every Once whose time has come.",
+      "stage": "FixedUpdate",
+      "reads": ["tag.Tag", "transform2d.Disabled"],
+      "writes": ["Once"],
+      "after": ["on_action"]
     },
     {
       "name": "draw",

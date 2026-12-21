@@ -1,0 +1,37 @@
+// Six stars lit: the Fox widens the flame by half.
+{
+  "schema_version": 1,
+  "name": "a_whole_constellation_gives_its_power",
+  "scene": "night",
+  "ticks": 60,
+  "save": {
+    "stars": 500,
+    "dust": 60,
+    "seconds": 120,
+    "reach": 1,
+    "heat": 1,
+    "sparks": 1,
+    "wisps": 1,
+    "wisp_heat": 1,
+    "spark_pace": 1
+  },
+  "inputs": [],
+  "expect": [
+    {
+      "at": 20,
+      "check": "whole_fox.rules.Number.value == 6"
+    },
+    {
+      "at": 20,
+      "check": "flame.area2d.Area.radius > 60"
+    },
+    {
+      "at": 20,
+      "check": "sparks.autofire.AutoFire.count == 1"
+    },
+    {
+      "at": 60,
+      "check": "sparks.autofire.AutoFire.shots > 0"
+    }
+  ]
+}

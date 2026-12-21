@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "mist",
+  "image": "mist.png",
+  "cell_width": 1200,
+  "cell_height": 120,
+  "filter": "linear"
+}

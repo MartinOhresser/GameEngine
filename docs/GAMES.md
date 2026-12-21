@@ -18,6 +18,7 @@ Avant d'écrire un jeu, cherche ici celui qui fait déjà ce dont tu as besoin :
 | Stratégie : chemins, tourelles, vagues, économie | `games/tower_defense` | [GAME_TOWER_DEFENSE.md](GAME_TOWER_DEFENSE.md) |
 | Défendre un lieu attaqué de plusieurs côtés : trois routes, une vague qui part de plusieurs portes, un donjon qui tire et se renforce, des armes qui traversent, brûlent ou rapportent, des ennemis blindés | `games/bastion` | [GAME_BASTION.md](GAME_BASTION.md) |
 | Des hordes, des armes qui tirent seules, des cartes à chaque niveau, des améliorations gardées entre les parties | `games/derniere_lueur` | [GAME_DERNIERE_LUEUR.md](GAME_DERNIERE_LUEUR.md) |
+| Un jeu incrémental à fin : un très grand nombre à atteindre, des réactions en chaîne, un arbre d'améliorations dont les prix montent | `games/rallumer_la_nuit` | [GAME_RALLUMER_LA_NUIT.md](GAME_RALLUMER_LA_NUIT.md) |
 | Lancer, viser : une fronde au doigt, le tracé du tir, la gravité de plusieurs mondes, des niveaux prouvés faisables par un script | `games/orbites` | [GAME_ORBITES.md](GAME_ORBITES.md) |
 | **Les écrans communs** : titre, options, pause, fin et choix de niveau, sauvegarde, sons, français et anglais | `games/kit_demo` | [GAMEKIT.md](GAMEKIT.md) |
 | **Un jeu beau** : plans en parallaxe, lumière, particules, effets d'écran, animation selon l'état | `games/lueur` | [GAME_LUEUR.md](GAME_LUEUR.md), [RENDERING.md](RENDERING.md) |

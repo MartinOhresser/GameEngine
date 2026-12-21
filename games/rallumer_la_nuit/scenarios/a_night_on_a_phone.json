@@ -1,0 +1,1466 @@
+// The finger leads the flame on a long screen too.
+{
+  "schema_version": 1,
+  "name": "a_night_on_a_phone",
+  "scene": "night",
+  "ticks": 600,
+  "screen": {
+    "width": 2400,
+    "height": 1080
+  },
+  "inputs": [
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 800.0
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 351.6
+    },
+    {
+      "tick": 24,
+      "action": "pointer_x",
+      "value": 846.0
+    },
+    {
+      "tick": 24,
+      "action": "pointer_y",
+      "value": 378.3
+    },
+    {
+      "tick": 28,
+      "action": "pointer_x",
+      "value": 891.6
+    },
+    {
+      "tick": 28,
+      "action": "pointer_y",
+      "value": 400.2
+    },
+    {
+      "tick": 32,
+      "action": "pointer_x",
+      "value": 936.8
+    },
+    {
+      "tick": 32,
+      "action": "pointer_y",
+      "value": 416.4
+    },
+    {
+      "tick": 36,
+      "action": "pointer_x",
+      "value": 981.1
+    },
+    {
+      "tick": 36,
+      "action": "pointer_y",
+      "value": 426.5
+    },
+    {
+      "tick": 40,
+      "action": "pointer_x",
+      "value": 1024.4
+    },
+    {
+      "tick": 40,
+      "action": "pointer_y",
+      "value": 430.0
+    },
+    {
+      "tick": 44,
+      "action": "pointer_x",
+      "value": 1066.4
+    },
+    {
+      "tick": 44,
+      "action": "pointer_y",
+      "value": 426.8
+    },
+    {
+      "tick": 48,
+      "action": "pointer_x",
+      "value": 1106.8
+    },
+    {
+      "tick": 48,
+      "action": "pointer_y",
+      "value": 417.0
+    },
+    {
+      "tick": 52,
+      "action": "pointer_x",
+      "value": 1145.4
+    },
+    {
+      "tick": 52,
+      "action": "pointer_y",
+      "value": 401.0
+    },
+    {
+      "tick": 56,
+      "action": "pointer_x",
+      "value": 1181.9
+    },
+    {
+      "tick": 56,
+      "action": "pointer_y",
+      "value": 379.3
+    },
+    {
+      "tick": 60,
+      "action": "pointer_x",
+      "value": 1216.2
+    },
+    {
+      "tick": 60,
+      "action": "pointer_y",
+      "value": 352.9
+    },
+    {
+      "tick": 64,
+      "action": "pointer_x",
+      "value": 1248.1
+    },
+    {
+      "tick": 64,
+      "action": "pointer_y",
+      "value": 322.6
+    },
+    {
+      "tick": 68,
+      "action": "pointer_x",
+      "value": 1277.4
+    },
+    {
+      "tick": 68,
+      "action": "pointer_y",
+      "value": 289.6
+    },
+    {
+      "tick": 72,
+      "action": "pointer_x",
+      "value": 1303.8
+    },
+    {
+      "tick": 72,
+      "action": "pointer_y",
+      "value": 255.1
+    },
+    {
+      "tick": 76,
+      "action": "pointer_x",
+      "value": 1327.3
+    },
+    {
+      "tick": 76,
+      "action": "pointer_y",
+      "value": 220.4
+    },
+    {
+      "tick": 80,
+      "action": "pointer_x",
+      "value": 1347.7
+    },
+    {
+      "tick": 80,
+      "action": "pointer_y",
+      "value": 186.9
+    },
+    {
+      "tick": 84,
+      "action": "pointer_x",
+      "value": 1364.8
+    },
+    {
+      "tick": 84,
+      "action": "pointer_y",
+      "value": 155.6
+    },
+    {
+      "tick": 88,
+      "action": "pointer_x",
+      "value": 1378.7
+    },
+    {
+      "tick": 88,
+      "action": "pointer_y",
+      "value": 128.0
+    },
+    {
+      "tick": 92,
+      "action": "pointer_x",
+      "value": 1389.1
+    },
+    {
+      "tick": 92,
+      "action": "pointer_y",
+      "value": 104.8
+    },
+    {
+      "tick": 96,
+      "action": "pointer_x",
+      "value": 1396.1
+    },
+    {
+      "tick": 96,
+      "action": "pointer_y",
+      "value": 87.1
+    },
+    {
+      "tick": 100,
+      "action": "pointer_x",
+      "value": 1399.6
+    },
+    {
+      "tick": 100,
+      "action": "pointer_y",
+      "value": 75.4
+    },
+    {
+      "tick": 104,
+      "action": "pointer_x",
+      "value": 1399.5
+    },
+    {
+      "tick": 104,
+      "action": "pointer_y",
+      "value": 70.2
+    },
+    {
+      "tick": 108,
+      "action": "pointer_x",
+      "value": 1396.0
+    },
+    {
+      "tick": 108,
+      "action": "pointer_y",
+      "value": 71.8
+    },
+    {
+      "tick": 112,
+      "action": "pointer_x",
+      "value": 1388.9
+    },
+    {
+      "tick": 112,
+      "action": "pointer_y",
+      "value": 80.0
+    },
+    {
+      "tick": 116,
+      "action": "pointer_x",
+      "value": 1378.4
+    },
+    {
+      "tick": 116,
+      "action": "pointer_y",
+      "value": 94.5
+    },
+    {
+      "tick": 120,
+      "action": "pointer_x",
+      "value": 1364.5
+    },
+    {
+      "tick": 120,
+      "action": "pointer_y",
+      "value": 114.8
+    },
+    {
+      "tick": 124,
+      "action": "pointer_x",
+      "value": 1347.2
+    },
+    {
+      "tick": 124,
+      "action": "pointer_y",
+      "value": 140.1
+    },
+    {
+      "tick": 128,
+      "action": "pointer_x",
+      "value": 1326.8
+    },
+    {
+      "tick": 128,
+      "action": "pointer_y",
+      "value": 169.6
+    },
+    {
+      "tick": 132,
+      "action": "pointer_x",
+      "value": 1303.2
+    },
+    {
+      "tick": 132,
+      "action": "pointer_y",
+      "value": 202.0
+    },
+    {
+      "tick": 136,
+      "action": "pointer_x",
+      "value": 1276.7
+    },
+    {
+      "tick": 136,
+      "action": "pointer_y",
+      "value": 236.2
+    },
+    {
+      "tick": 140,
+      "action": "pointer_x",
+      "value": 1247.4
+    },
+    {
+      "tick": 140,
+      "action": "pointer_y",
+      "value": 271.0
+    },
+    {
+      "tick": 144,
+      "action": "pointer_x",
+      "value": 1215.5
+    },
+    {
+      "tick": 144,
+      "action": "pointer_y",
+      "value": 304.9
+    },
+    {
+      "tick": 148,
+      "action": "pointer_x",
+      "value": 1181.1
+    },
+    {
+      "tick": 148,
+      "action": "pointer_y",
+      "value": 336.8
+    },
+    {
+      "tick": 152,
+      "action": "pointer_x",
+      "value": 1144.5
+    },
+    {
+      "tick": 152,
+      "action": "pointer_y",
+      "value": 365.5
+    },
+    {
+      "tick": 156,
+      "action": "pointer_x",
+      "value": 1105.9
+    },
+    {
+      "tick": 156,
+      "action": "pointer_y",
+      "value": 389.9
+    },
+    {
+      "tick": 160,
+      "action": "pointer_x",
+      "value": 1065.4
+    },
+    {
+      "tick": 160,
+      "action": "pointer_y",
+      "value": 409.0
+    },
+    {
+      "tick": 164,
+      "action": "pointer_x",
+      "value": 1023.4
+    },
+    {
+      "tick": 164,
+      "action": "pointer_y",
+      "value": 422.3
+    },
+    {
+      "tick": 168,
+      "action": "pointer_x",
+      "value": 980.1
+    },
+    {
+      "tick": 168,
+      "action": "pointer_y",
+      "value": 429.1
+    },
+    {
+      "tick": 172,
+      "action": "pointer_x",
+      "value": 935.8
+    },
+    {
+      "tick": 172,
+      "action": "pointer_y",
+      "value": 429.2
+    },
+    {
+      "tick": 176,
+      "action": "pointer_x",
+      "value": 890.6
+    },
+    {
+      "tick": 176,
+      "action": "pointer_y",
+      "value": 422.7
+    },
+    {
+      "tick": 180,
+      "action": "pointer_x",
+      "value": 844.9
+    },
+    {
+      "tick": 180,
+      "action": "pointer_y",
+      "value": 409.7
+    },
+    {
+      "tick": 184,
+      "action": "pointer_x",
+      "value": 799.0
+    },
+    {
+      "tick": 184,
+      "action": "pointer_y",
+      "value": 390.8
+    },
+    {
+      "tick": 188,
+      "action": "pointer_x",
+      "value": 753.0
+    },
+    {
+      "tick": 188,
+      "action": "pointer_y",
+      "value": 366.6
+    },
+    {
+      "tick": 192,
+      "action": "pointer_x",
+      "value": 707.3
+    },
+    {
+      "tick": 192,
+      "action": "pointer_y",
+      "value": 338.1
+    },
+    {
+      "tick": 196,
+      "action": "pointer_x",
+      "value": 662.2
+    },
+    {
+      "tick": 196,
+      "action": "pointer_y",
+      "value": 306.3
+    },
+    {
+      "tick": 200,
+      "action": "pointer_x",
+      "value": 617.9
+    },
+    {
+      "tick": 200,
+      "action": "pointer_y",
+      "value": 272.4
+    },
+    {
+      "tick": 204,
+      "action": "pointer_x",
+      "value": 574.6
+    },
+    {
+      "tick": 204,
+      "action": "pointer_y",
+      "value": 237.7
+    },
+    {
+      "tick": 208,
+      "action": "pointer_x",
+      "value": 532.7
+    },
+    {
+      "tick": 208,
+      "action": "pointer_y",
+      "value": 203.4
+    },
+    {
+      "tick": 212,
+      "action": "pointer_x",
+      "value": 492.3
+    },
+    {
+      "tick": 212,
+      "action": "pointer_y",
+      "value": 170.9
+    },
+    {
+      "tick": 216,
+      "action": "pointer_x",
+      "value": 453.8
+    },
+    {
+      "tick": 216,
+      "action": "pointer_y",
+      "value": 141.3
+    },
+    {
+      "tick": 220,
+      "action": "pointer_x",
+      "value": 417.3
+    },
+    {
+      "tick": 220,
+      "action": "pointer_y",
+      "value": 115.7
+    },
+    {
+      "tick": 224,
+      "action": "pointer_x",
+      "value": 383.0
+    },
+    {
+      "tick": 224,
+      "action": "pointer_y",
+      "value": 95.2
+    },
+    {
+      "tick": 228,
+      "action": "pointer_x",
+      "value": 351.2
+    },
+    {
+      "tick": 228,
+      "action": "pointer_y",
+      "value": 80.4
+    },
+    {
+      "tick": 232,
+      "action": "pointer_x",
+      "value": 322.0
+    },
+    {
+      "tick": 232,
+      "action": "pointer_y",
+      "value": 72.0
+    },
+    {
+      "tick": 236,
+      "action": "pointer_x",
+      "value": 295.6
+    },
+    {
+      "tick": 236,
+      "action": "pointer_y",
+      "value": 70.2
+    },
+    {
+      "tick": 240,
+      "action": "pointer_x",
+      "value": 272.2
+    },
+    {
+      "tick": 240,
+      "action": "pointer_y",
+      "value": 75.1
+    },
+    {
+      "tick": 244,
+      "action": "pointer_x",
+      "value": 251.9
+    },
+    {
+      "tick": 244,
+      "action": "pointer_y",
+      "value": 86.5
+    },
+    {
+      "tick": 248,
+      "action": "pointer_x",
+      "value": 234.8
+    },
+    {
+      "tick": 248,
+      "action": "pointer_y",
+      "value": 104.0
+    },
+    {
+      "tick": 252,
+      "action": "pointer_x",
+      "value": 221.1
+    },
+    {
+      "tick": 252,
+      "action": "pointer_y",
+      "value": 126.9
+    },
+    {
+      "tick": 256,
+      "action": "pointer_x",
+      "value": 210.7
+    },
+    {
+      "tick": 256,
+      "action": "pointer_y",
+      "value": 154.4
+    },
+    {
+      "tick": 260,
+      "action": "pointer_x",
+      "value": 203.8
+    },
+    {
+      "tick": 260,
+      "action": "pointer_y",
+      "value": 185.5
+    },
+    {
+      "tick": 264,
+      "action": "pointer_x",
+      "value": 200.4
+    },
+    {
+      "tick": 264,
+      "action": "pointer_y",
+      "value": 219.0
+    },
+    {
+      "tick": 268,
+      "action": "pointer_x",
+      "value": 200.5
+    },
+    {
+      "tick": 268,
+      "action": "pointer_y",
+      "value": 253.7
+    },
+    {
+      "tick": 272,
+      "action": "pointer_x",
+      "value": 204.1
+    },
+    {
+      "tick": 272,
+      "action": "pointer_y",
+      "value": 288.2
+    },
+    {
+      "tick": 276,
+      "action": "pointer_x",
+      "value": 211.3
+    },
+    {
+      "tick": 276,
+      "action": "pointer_y",
+      "value": 321.2
+    },
+    {
+      "tick": 280,
+      "action": "pointer_x",
+      "value": 221.9
+    },
+    {
+      "tick": 280,
+      "action": "pointer_y",
+      "value": 351.7
+    },
+    {
+      "tick": 284,
+      "action": "pointer_x",
+      "value": 235.9
+    },
+    {
+      "tick": 284,
+      "action": "pointer_y",
+      "value": 378.3
+    },
+    {
+      "tick": 288,
+      "action": "pointer_x",
+      "value": 253.2
+    },
+    {
+      "tick": 288,
+      "action": "pointer_y",
+      "value": 400.2
+    },
+    {
+      "tick": 292,
+      "action": "pointer_x",
+      "value": 273.7
+    },
+    {
+      "tick": 292,
+      "action": "pointer_y",
+      "value": 416.4
+    },
+    {
+      "tick": 296,
+      "action": "pointer_x",
+      "value": 297.3
+    },
+    {
+      "tick": 296,
+      "action": "pointer_y",
+      "value": 426.5
+    },
+    {
+      "tick": 300,
+      "action": "pointer_x",
+      "value": 323.9
+    },
+    {
+      "tick": 300,
+      "action": "pointer_y",
+      "value": 430.0
+    },
+    {
+      "tick": 304,
+      "action": "pointer_x",
+      "value": 353.3
+    },
+    {
+      "tick": 304,
+      "action": "pointer_y",
+      "value": 426.8
+    },
+    {
+      "tick": 308,
+      "action": "pointer_x",
+      "value": 385.3
+    },
+    {
+      "tick": 308,
+      "action": "pointer_y",
+      "value": 417.0
+    },
+    {
+      "tick": 312,
+      "action": "pointer_x",
+      "value": 419.7
+    },
+    {
+      "tick": 312,
+      "action": "pointer_y",
+      "value": 400.9
+    },
+    {
+      "tick": 316,
+      "action": "pointer_x",
+      "value": 456.4
+    },
+    {
+      "tick": 316,
+      "action": "pointer_y",
+      "value": 379.3
+    },
+    {
+      "tick": 320,
+      "action": "pointer_x",
+      "value": 495.0
+    },
+    {
+      "tick": 320,
+      "action": "pointer_y",
+      "value": 352.8
+    },
+    {
+      "tick": 324,
+      "action": "pointer_x",
+      "value": 535.5
+    },
+    {
+      "tick": 324,
+      "action": "pointer_y",
+      "value": 322.5
+    },
+    {
+      "tick": 328,
+      "action": "pointer_x",
+      "value": 577.5
+    },
+    {
+      "tick": 328,
+      "action": "pointer_y",
+      "value": 289.5
+    },
+    {
+      "tick": 332,
+      "action": "pointer_x",
+      "value": 620.9
+    },
+    {
+      "tick": 332,
+      "action": "pointer_y",
+      "value": 255.0
+    },
+    {
+      "tick": 336,
+      "action": "pointer_x",
+      "value": 665.2
+    },
+    {
+      "tick": 336,
+      "action": "pointer_y",
+      "value": 220.4
+    },
+    {
+      "tick": 340,
+      "action": "pointer_x",
+      "value": 710.4
+    },
+    {
+      "tick": 340,
+      "action": "pointer_y",
+      "value": 186.8
+    },
+    {
+      "tick": 344,
+      "action": "pointer_x",
+      "value": 756.1
+    },
+    {
+      "tick": 344,
+      "action": "pointer_y",
+      "value": 155.6
+    },
+    {
+      "tick": 348,
+      "action": "pointer_x",
+      "value": 802.1
+    },
+    {
+      "tick": 348,
+      "action": "pointer_y",
+      "value": 127.9
+    },
+    {
+      "tick": 352,
+      "action": "pointer_x",
+      "value": 848.0
+    },
+    {
+      "tick": 352,
+      "action": "pointer_y",
+      "value": 104.8
+    },
+    {
+      "tick": 356,
+      "action": "pointer_x",
+      "value": 893.7
+    },
+    {
+      "tick": 356,
+      "action": "pointer_y",
+      "value": 87.0
+    },
+    {
+      "tick": 360,
+      "action": "pointer_x",
+      "value": 938.8
+    },
+    {
+      "tick": 360,
+      "action": "pointer_y",
+      "value": 75.4
+    },
+    {
+      "tick": 364,
+      "action": "pointer_x",
+      "value": 983.1
+    },
+    {
+      "tick": 364,
+      "action": "pointer_y",
+      "value": 70.2
+    },
+    {
+      "tick": 368,
+      "action": "pointer_x",
+      "value": 1026.3
+    },
+    {
+      "tick": 368,
+      "action": "pointer_y",
+      "value": 71.8
+    },
+    {
+      "tick": 372,
+      "action": "pointer_x",
+      "value": 1068.2
+    },
+    {
+      "tick": 372,
+      "action": "pointer_y",
+      "value": 80.0
+    },
+    {
+      "tick": 376,
+      "action": "pointer_x",
+      "value": 1108.6
+    },
+    {
+      "tick": 376,
+      "action": "pointer_y",
+      "value": 94.5
+    },
+    {
+      "tick": 380,
+      "action": "pointer_x",
+      "value": 1147.1
+    },
+    {
+      "tick": 380,
+      "action": "pointer_y",
+      "value": 114.8
+    },
+    {
+      "tick": 384,
+      "action": "pointer_x",
+      "value": 1183.5
+    },
+    {
+      "tick": 384,
+      "action": "pointer_y",
+      "value": 140.2
+    },
+    {
+      "tick": 388,
+      "action": "pointer_x",
+      "value": 1217.7
+    },
+    {
+      "tick": 388,
+      "action": "pointer_y",
+      "value": 169.6
+    },
+    {
+      "tick": 392,
+      "action": "pointer_x",
+      "value": 1249.5
+    },
+    {
+      "tick": 392,
+      "action": "pointer_y",
+      "value": 202.1
+    },
+    {
+      "tick": 396,
+      "action": "pointer_x",
+      "value": 1278.6
+    },
+    {
+      "tick": 396,
+      "action": "pointer_y",
+      "value": 236.3
+    },
+    {
+      "tick": 400,
+      "action": "pointer_x",
+      "value": 1304.9
+    },
+    {
+      "tick": 400,
+      "action": "pointer_y",
+      "value": 271.0
+    },
+    {
+      "tick": 404,
+      "action": "pointer_x",
+      "value": 1328.3
+    },
+    {
+      "tick": 404,
+      "action": "pointer_y",
+      "value": 305.0
+    },
+    {
+      "tick": 408,
+      "action": "pointer_x",
+      "value": 1348.5
+    },
+    {
+      "tick": 408,
+      "action": "pointer_y",
+      "value": 336.9
+    },
+    {
+      "tick": 412,
+      "action": "pointer_x",
+      "value": 1365.5
+    },
+    {
+      "tick": 412,
+      "action": "pointer_y",
+      "value": 365.6
+    },
+    {
+      "tick": 416,
+      "action": "pointer_x",
+      "value": 1379.2
+    },
+    {
+      "tick": 416,
+      "action": "pointer_y",
+      "value": 389.9
+    },
+    {
+      "tick": 420,
+      "action": "pointer_x",
+      "value": 1389.5
+    },
+    {
+      "tick": 420,
+      "action": "pointer_y",
+      "value": 409.1
+    },
+    {
+      "tick": 424,
+      "action": "pointer_x",
+      "value": 1396.3
+    },
+    {
+      "tick": 424,
+      "action": "pointer_y",
+      "value": 422.3
+    },
+    {
+      "tick": 428,
+      "action": "pointer_x",
+      "value": 1399.7
+    },
+    {
+      "tick": 428,
+      "action": "pointer_y",
+      "value": 429.1
+    },
+    {
+      "tick": 432,
+      "action": "pointer_x",
+      "value": 1399.5
+    },
+    {
+      "tick": 432,
+      "action": "pointer_y",
+      "value": 429.2
+    },
+    {
+      "tick": 436,
+      "action": "pointer_x",
+      "value": 1395.7
+    },
+    {
+      "tick": 436,
+      "action": "pointer_y",
+      "value": 422.7
+    },
+    {
+      "tick": 440,
+      "action": "pointer_x",
+      "value": 1388.5
+    },
+    {
+      "tick": 440,
+      "action": "pointer_y",
+      "value": 409.7
+    },
+    {
+      "tick": 444,
+      "action": "pointer_x",
+      "value": 1377.8
+    },
+    {
+      "tick": 444,
+      "action": "pointer_y",
+      "value": 390.8
+    },
+    {
+      "tick": 448,
+      "action": "pointer_x",
+      "value": 1363.8
+    },
+    {
+      "tick": 448,
+      "action": "pointer_y",
+      "value": 366.6
+    },
+    {
+      "tick": 452,
+      "action": "pointer_x",
+      "value": 1346.4
+    },
+    {
+      "tick": 452,
+      "action": "pointer_y",
+      "value": 338.1
+    },
+    {
+      "tick": 456,
+      "action": "pointer_x",
+      "value": 1325.8
+    },
+    {
+      "tick": 456,
+      "action": "pointer_y",
+      "value": 306.2
+    },
+    {
+      "tick": 460,
+      "action": "pointer_x",
+      "value": 1302.1
+    },
+    {
+      "tick": 460,
+      "action": "pointer_y",
+      "value": 272.3
+    },
+    {
+      "tick": 464,
+      "action": "pointer_x",
+      "value": 1275.5
+    },
+    {
+      "tick": 464,
+      "action": "pointer_y",
+      "value": 237.6
+    },
+    {
+      "tick": 468,
+      "action": "pointer_x",
+      "value": 1246.0
+    },
+    {
+      "tick": 468,
+      "action": "pointer_y",
+      "value": 203.3
+    },
+    {
+      "tick": 472,
+      "action": "pointer_x",
+      "value": 1214.0
+    },
+    {
+      "tick": 472,
+      "action": "pointer_y",
+      "value": 170.8
+    },
+    {
+      "tick": 476,
+      "action": "pointer_x",
+      "value": 1179.5
+    },
+    {
+      "tick": 476,
+      "action": "pointer_y",
+      "value": 141.2
+    },
+    {
+      "tick": 480,
+      "action": "pointer_x",
+      "value": 1142.8
+    },
+    {
+      "tick": 480,
+      "action": "pointer_y",
+      "value": 115.7
+    },
+    {
+      "tick": 484,
+      "action": "pointer_x",
+      "value": 1104.1
+    },
+    {
+      "tick": 484,
+      "action": "pointer_y",
+      "value": 95.2
+    },
+    {
+      "tick": 488,
+      "action": "pointer_x",
+      "value": 1063.6
+    },
+    {
+      "tick": 488,
+      "action": "pointer_y",
+      "value": 80.4
+    },
+    {
+      "tick": 492,
+      "action": "pointer_x",
+      "value": 1021.5
+    },
+    {
+      "tick": 492,
+      "action": "pointer_y",
+      "value": 72.0
+    },
+    {
+      "tick": 496,
+      "action": "pointer_x",
+      "value": 978.1
+    },
+    {
+      "tick": 496,
+      "action": "pointer_y",
+      "value": 70.2
+    },
+    {
+      "tick": 500,
+      "action": "pointer_x",
+      "value": 933.7
+    },
+    {
+      "tick": 500,
+      "action": "pointer_y",
+      "value": 75.1
+    },
+    {
+      "tick": 504,
+      "action": "pointer_x",
+      "value": 888.5
+    },
+    {
+      "tick": 504,
+      "action": "pointer_y",
+      "value": 86.5
+    },
+    {
+      "tick": 508,
+      "action": "pointer_x",
+      "value": 842.8
+    },
+    {
+      "tick": 508,
+      "action": "pointer_y",
+      "value": 104.0
+    },
+    {
+      "tick": 512,
+      "action": "pointer_x",
+      "value": 796.9
+    },
+    {
+      "tick": 512,
+      "action": "pointer_y",
+      "value": 126.9
+    },
+    {
+      "tick": 516,
+      "action": "pointer_x",
+      "value": 750.9
+    },
+    {
+      "tick": 516,
+      "action": "pointer_y",
+      "value": 154.5
+    },
+    {
+      "tick": 520,
+      "action": "pointer_x",
+      "value": 705.3
+    },
+    {
+      "tick": 520,
+      "action": "pointer_y",
+      "value": 185.6
+    },
+    {
+      "tick": 524,
+      "action": "pointer_x",
+      "value": 660.2
+    },
+    {
+      "tick": 524,
+      "action": "pointer_y",
+      "value": 219.1
+    },
+    {
+      "tick": 528,
+      "action": "pointer_x",
+      "value": 615.9
+    },
+    {
+      "tick": 528,
+      "action": "pointer_y",
+      "value": 253.7
+    },
+    {
+      "tick": 532,
+      "action": "pointer_x",
+      "value": 572.7
+    },
+    {
+      "tick": 532,
+      "action": "pointer_y",
+      "value": 288.2
+    },
+    {
+      "tick": 536,
+      "action": "pointer_x",
+      "value": 530.8
+    },
+    {
+      "tick": 536,
+      "action": "pointer_y",
+      "value": 321.3
+    },
+    {
+      "tick": 540,
+      "action": "pointer_x",
+      "value": 490.5
+    },
+    {
+      "tick": 540,
+      "action": "pointer_y",
+      "value": 351.7
+    },
+    {
+      "tick": 544,
+      "action": "pointer_x",
+      "value": 452.1
+    },
+    {
+      "tick": 544,
+      "action": "pointer_y",
+      "value": 378.4
+    },
+    {
+      "tick": 548,
+      "action": "pointer_x",
+      "value": 415.7
+    },
+    {
+      "tick": 548,
+      "action": "pointer_y",
+      "value": 400.2
+    },
+    {
+      "tick": 552,
+      "action": "pointer_x",
+      "value": 381.5
+    },
+    {
+      "tick": 552,
+      "action": "pointer_y",
+      "value": 416.5
+    },
+    {
+      "tick": 556,
+      "action": "pointer_x",
+      "value": 349.8
+    },
+    {
+      "tick": 556,
+      "action": "pointer_y",
+      "value": 426.5
+    },
+    {
+      "tick": 560,
+      "action": "pointer_x",
+      "value": 320.7
+    },
+    {
+      "tick": 560,
+      "action": "pointer_y",
+      "value": 430.0
+    },
+    {
+      "tick": 564,
+      "action": "pointer_x",
+      "value": 294.5
+    },
+    {
+      "tick": 564,
+      "action": "pointer_y",
+      "value": 426.8
+    },
+    {
+      "tick": 568,
+      "action": "pointer_x",
+      "value": 271.2
+    },
+    {
+      "tick": 568,
+      "action": "pointer_y",
+      "value": 416.9
+    },
+    {
+      "tick": 572,
+      "action": "pointer_x",
+      "value": 251.1
+    },
+    {
+      "tick": 572,
+      "action": "pointer_y",
+      "value": 400.9
+    },
+    {
+      "tick": 576,
+      "action": "pointer_x",
+      "value": 234.1
+    },
+    {
+      "tick": 576,
+      "action": "pointer_y",
+      "value": 379.2
+    },
+    {
+      "tick": 580,
+      "action": "pointer_x",
+      "value": 220.5
+    },
+    {
+      "tick": 580,
+      "action": "pointer_y",
+      "value": 352.8
+    },
+    {
+      "tick": 584,
+      "action": "pointer_x",
+      "value": 210.3
+    },
+    {
+      "tick": 584,
+      "action": "pointer_y",
+      "value": 322.5
+    },
+    {
+      "tick": 588,
+      "action": "pointer_x",
+      "value": 203.6
+    },
+    {
+      "tick": 588,
+      "action": "pointer_y",
+      "value": 289.5
+    },
+    {
+      "tick": 592,
+      "action": "pointer_x",
+      "value": 200.3
+    },
+    {
+      "tick": 592,
+      "action": "pointer_y",
+      "value": 255.0
+    },
+    {
+      "tick": 596,
+      "action": "pointer_x",
+      "value": 200.6
+    },
+    {
+      "tick": 596,
+      "action": "pointer_y",
+      "value": 220.3
+    }
+  ],
+  "expect": [
+    "kept_stars.rules.Number.value > 15"
+  ]
+}
