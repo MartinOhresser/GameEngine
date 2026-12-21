@@ -1,0 +1,59 @@
+// The buttons of the bottom bar choose too: the fourth is the brazier, and its mark moves under it.
+{
+  "schema_version": 1,
+  "name": "the_buttons_of_the_shop_work",
+  "scene": "game",
+  "ticks": 40,
+  "inputs": [
+    {
+      "tick": 5,
+      "action": "pointer_x",
+      "value": 675.0
+    },
+    {
+      "tick": 5,
+      "action": "pointer_y",
+      "value": 668
+    },
+    {
+      "tick": 6,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 7,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 396.47
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 145.18
+    },
+    {
+      "tick": 21,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 40,
+      "check": "wallet.reserve.Reserve.amount == 85"
+    },
+    {
+      "at": 40,
+      "check": "shop_mark.transform2d.Anchor.offset_x == 35"
+    }
+  ]
+}

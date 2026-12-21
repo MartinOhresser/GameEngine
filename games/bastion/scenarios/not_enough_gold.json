@@ -1,0 +1,89 @@
+// What costs more than the gold left is not built: after two archers, 70 gold is too little for a catapult (110).
+{
+  "schema_version": 1,
+  "name": "not_enough_gold",
+  "scene": "game",
+  "ticks": 60,
+  "inputs": [
+    {
+      "tick": 10,
+      "action": "pointer_x",
+      "value": 396.47
+    },
+    {
+      "tick": 10,
+      "action": "pointer_y",
+      "value": 145.18
+    },
+    {
+      "tick": 11,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 12,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 396.47
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 193.88
+    },
+    {
+      "tick": 21,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 30,
+      "action": "pick_catapult",
+      "value": 1
+    },
+    {
+      "tick": 31,
+      "action": "pick_catapult",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "pointer_x",
+      "value": 542.59
+    },
+    {
+      "tick": 40,
+      "action": "pointer_y",
+      "value": 145.18
+    },
+    {
+      "tick": 41,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 42,
+      "action": "click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 60,
+      "check": "wallet.reserve.Reserve.amount == 70"
+    },
+    {
+      "at": 60,
+      "check": "entities == 278"
+    }
+  ]
+}

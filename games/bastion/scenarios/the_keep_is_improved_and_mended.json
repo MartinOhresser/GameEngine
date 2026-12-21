@@ -1,0 +1,87 @@
+// The keep can be improved too: it is mended up to its new strength, and it cannot be sold.
+{
+  "schema_version": 1,
+  "name": "the_keep_is_improved_and_mended",
+  "scene": "test_rich",
+  "ticks": 90,
+  "inputs": [
+    {
+      "tick": 10,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 10,
+      "action": "pointer_y",
+      "value": 340.0
+    },
+    {
+      "tick": 10,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 10,
+      "action": "pointer_y",
+      "value": 340.0
+    },
+    {
+      "tick": 11,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 11,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 12,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 12,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 30,
+      "action": "upgrade",
+      "value": 1
+    },
+    {
+      "tick": 31,
+      "action": "upgrade",
+      "value": 0
+    },
+    {
+      "tick": 60,
+      "action": "sell",
+      "value": 1
+    },
+    {
+      "tick": 61,
+      "action": "sell",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 20,
+      "check": "game_phase.phase.Phase.current == 1"
+    },
+    {
+      "at": 20,
+      "check": "button_sell.ui.Button.enabled == false"
+    },
+    {
+      "at": 90,
+      "check": "wallet.reserve.Reserve.amount == 1850"
+    },
+    {
+      "at": 90,
+      "check": "lives.text2d.Text.value == 30"
+    }
+  ]
+}

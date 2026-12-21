@@ -1,0 +1,39 @@
+// Escape pauses the game: no wave starts, no building is bought, until it goes on.
+{
+  "schema_version": 1,
+  "name": "the_game_pauses",
+  "scene": "game",
+  "ticks": 40,
+  "inputs": [
+    {
+      "tick": 5,
+      "action": "pause",
+      "value": 1
+    },
+    {
+      "tick": 6,
+      "action": "pause",
+      "value": 0
+    },
+    {
+      "tick": 20,
+      "action": "start_wave",
+      "value": 1
+    },
+    {
+      "tick": 21,
+      "action": "start_wave",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 40,
+      "check": "waves.waves.WaveController.current == 0"
+    },
+    {
+      "at": 40,
+      "check": "pause.toggle.Toggle.on == true"
+    }
+  ]
+}

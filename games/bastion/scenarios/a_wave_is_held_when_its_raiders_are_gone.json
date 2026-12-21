@@ -1,0 +1,41 @@
+// The wave starts when it is asked for, and is over when its raiders are all dead; the next one waits.
+{
+  "schema_version": 1,
+  "name": "a_wave_is_held_when_its_raiders_are_gone",
+  "scene": "test_waves",
+  "ticks": 400,
+  "inputs": [
+    {
+      "tick": 5,
+      "action": "start_wave",
+      "value": 1
+    },
+    {
+      "tick": 6,
+      "action": "start_wave",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 7,
+      "check": "waves.waves.WaveController.current == 1"
+    },
+    {
+      "at": 7,
+      "check": "waves.waves.WaveController.running == true"
+    },
+    {
+      "at": 400,
+      "check": "waves.waves.WaveController.current == 1"
+    },
+    {
+      "at": 400,
+      "check": "waves.waves.WaveController.running == false"
+    },
+    {
+      "at": 400,
+      "check": "lives.text2d.Text.value == 20"
+    }
+  ]
+}

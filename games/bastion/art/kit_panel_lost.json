@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "kit_panel_lost",
+  "image": "kit_panel_lost.png",
+  "cell_width": 687,
+  "cell_height": 429,
+  "filter": "linear"
+}

@@ -1,0 +1,111 @@
+// A building of the last level has nothing to improve: the phase says so, and selling it still works.
+{
+  "schema_version": 1,
+  "name": "the_last_level_can_only_be_sold",
+  "scene": "test_rich",
+  "ticks": 140,
+  "inputs": [
+    {
+      "tick": 10,
+      "action": "pointer_x",
+      "value": 396.47
+    },
+    {
+      "tick": 10,
+      "action": "pointer_y",
+      "value": 145.18
+    },
+    {
+      "tick": 11,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 12,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 396.47
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 145.18
+    },
+    {
+      "tick": 21,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 30,
+      "action": "upgrade",
+      "value": 1
+    },
+    {
+      "tick": 31,
+      "action": "upgrade",
+      "value": 0
+    },
+    {
+      "tick": 50,
+      "action": "upgrade",
+      "value": 1
+    },
+    {
+      "tick": 51,
+      "action": "upgrade",
+      "value": 0
+    },
+    {
+      "tick": 70,
+      "action": "upgrade",
+      "value": 1
+    },
+    {
+      "tick": 71,
+      "action": "upgrade",
+      "value": 0
+    },
+    {
+      "tick": 100,
+      "action": "sell",
+      "value": 1
+    },
+    {
+      "tick": 101,
+      "action": "sell",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 80,
+      "check": "wallet.reserve.Reserve.amount == 1860"
+    },
+    {
+      "at": 80,
+      "check": "game_phase.phase.Phase.current == 2"
+    },
+    {
+      "at": 80,
+      "check": "hand.economy.Placer.upgrade_price == 0"
+    },
+    {
+      "at": 140,
+      "check": "wallet.reserve.Reserve.amount == 1944"
+    },
+    {
+      "at": 140,
+      "check": "game_phase.phase.Phase.current == 0"
+    }
+  ]
+}

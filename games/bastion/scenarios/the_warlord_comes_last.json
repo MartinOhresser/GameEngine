@@ -1,0 +1,34 @@
+// The fifteenth wave is the warlord: the heaviest weapons bring him down before he reaches the keep, and the game is won.
+{
+  "schema_version": 1,
+  "name": "the_warlord_comes_last",
+  "scene": "test_warlord",
+  "ticks": 2400,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 5,
+      "action": "start_wave",
+      "value": 1
+    },
+    {
+      "tick": 6,
+      "action": "start_wave",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 20,
+      "check": "waves.waves.WaveController.current == 15"
+    },
+    {
+      "at": 2400,
+      "check": "won.toggle.Toggle.on == true"
+    },
+    {
+      "at": 2400,
+      "check": "lives.text2d.Text.value == 20"
+    }
+  ]
+}

@@ -11,7 +11,7 @@
 
 namespace ge::mod::waves {
 
-/// A part of a wave: when wave number wave (1 is the first) is on, creates count entities from prefab at the controller's spawn position, the first one delay ticks after the wave starts and then one every interval ticks. A wave has as many groups as it has kinds of enemies. spawned is how many were created so far in the wave that is on. batch is how many are created each time (a pack; the last one may be smaller), each moved by up to scatter units in a random direction. When the controller creates around something, a pack comes from one random side, spread evenly over arc degrees of the ring (0: all from the same point, 360: from everywhere at once).
+/// A part of a wave: when wave number wave (1 is the first) is on, creates count entities from prefab at the controller's spawn position, the first one delay ticks after the wave starts and then one every interval ticks. A wave has as many groups as it has kinds of enemies. spawned is how many were created so far in the wave that is on. batch is how many are created each time (a pack; the last one may be smaller), each moved by up to scatter units in a random direction. When the controller creates around something, a pack comes from one random side, spread evenly over arc degrees of the ring (0: all from the same point, 360: from everywhere at once). With from (a tag.Tag; none), the group's things are created at the entity that answers to it instead, whatever the controller does (a gate, a cave, one side of the map: the groups of one wave may come from different places); while nobody answers to it, they are created where the controller creates.
 struct WaveGroup {
     std::uint32_t wave = 1U;
     std::uint32_t prefab = 0U;
@@ -22,6 +22,7 @@ struct WaveGroup {
     std::uint32_t batch = 1U;
     float scatter = 0.0F;
     float arc = 0.0F;
+    std::uint32_t from = 4294967295U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(wave);
@@ -33,6 +34,7 @@ struct WaveGroup {
         hasher.add(batch);
         hasher.add(scatter);
         hasher.add(arc);
+        hasher.add(from);
     }
 
     [[nodiscard]] friend bool operator==(const WaveGroup&, const WaveGroup&) = default;

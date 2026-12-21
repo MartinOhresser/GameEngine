@@ -36,6 +36,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.scatter = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "arc") {
             component.arc = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "from") {
+            component.from = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -73,6 +75,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "arc") {
         return ::ge::app::Scalar{static_cast<double>(component->arc)};
+    }
+    if (field == "from") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->from)};
     }
     return std::nullopt;
 }
@@ -120,10 +125,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->arc = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "from") {
+        component->from = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 9> component_0_fields{{{"wave", "u32", "", false}, {"prefab", "u32", "prefab", false}, {"count", "u32", "", false}, {"interval_ticks", "u32", "", false}, {"delay_ticks", "u32", "", false}, {"spawned", "u32", "", false}, {"batch", "u32", "", false}, {"scatter", "f32", "", false}, {"arc", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 10> component_0_fields{{{"wave", "u32", "", false}, {"prefab", "u32", "prefab", false}, {"count", "u32", "", false}, {"interval_ticks", "u32", "", false}, {"delay_ticks", "u32", "", false}, {"spawned", "u32", "", false}, {"batch", "u32", "", false}, {"scatter", "f32", "", false}, {"arc", "f32", "", false}, {"from", "u32", "tag", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
