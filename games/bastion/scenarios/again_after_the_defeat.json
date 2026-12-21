@@ -1,0 +1,43 @@
+// Try again, on the defeat screen, starts the valley over.
+{
+  "schema_version": 1,
+  "name": "again_after_the_defeat",
+  "scene": "test_defeat",
+  "ticks": 400,
+  "inputs": [
+    {
+      "tick": 260,
+      "action": "pointer_x",
+      "value": 640.0
+    },
+    {
+      "tick": 260,
+      "action": "pointer_y",
+      "value": 357.4
+    },
+    {
+      "tick": 261,
+      "action": "menu_click",
+      "value": 1
+    },
+    {
+      "tick": 262,
+      "action": "menu_click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 400,
+      "check": "scene is game"
+    },
+    {
+      "at": 400,
+      "check": "lives.text2d.Text.value == 20"
+    },
+    {
+      "at": 400,
+      "check": "wallet.reserve.Reserve.amount == 160"
+    }
+  ]
+}

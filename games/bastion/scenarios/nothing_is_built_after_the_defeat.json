@@ -1,0 +1,35 @@
+// When the game is lost, a touch builds nothing.
+{
+  "schema_version": 1,
+  "name": "nothing_is_built_after_the_defeat",
+  "scene": "test_defeat",
+  "ticks": 300,
+  "inputs": [
+    {
+      "tick": 200,
+      "action": "pointer_x",
+      "value": 396.47
+    },
+    {
+      "tick": 200,
+      "action": "pointer_y",
+      "value": 145.18
+    },
+    {
+      "tick": 201,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 202,
+      "action": "click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 300,
+      "check": "wallet.reserve.Reserve.amount == 160"
+    }
+  ]
+}

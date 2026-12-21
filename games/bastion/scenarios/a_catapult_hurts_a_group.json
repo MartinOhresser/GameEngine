@@ -1,0 +1,22 @@
+// A stone hurts everything where it lands: three raiders side by side lose 5 points each.
+{
+  "schema_version": 1,
+  "name": "a_catapult_hurts_a_group",
+  "scene": "test_splash",
+  "ticks": 90,
+  "inputs": [],
+  "expect": [
+    {
+      "at": 90,
+      "check": "r1.health.Health.amount == 4"
+    },
+    {
+      "at": 90,
+      "check": "r2.health.Health.amount == 4"
+    },
+    {
+      "at": 90,
+      "check": "r3.health.Health.amount == 4"
+    }
+  ]
+}

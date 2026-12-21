@@ -16,6 +16,7 @@ Avant d'écrire un jeu, cherche ici celui qui fait déjà ce dont tu as besoin :
 | **Un puzzle de lumière** : rayons qui rebondissent et ont une couleur, pièces qu'on touche pour les tourner, portes, 60 niveaux écrits en texte et prouvés par un solveur, une page de niveaux par monde | `games/prisme` | [GAME_PRISME.md](GAME_PRISME.md) |
 | Un jeu de plateau à tours : pièces, coups légaux, échec, promotion | `games/chess` | [GAME_CHESS.md](GAME_CHESS.md) |
 | Stratégie : chemins, tourelles, vagues, économie | `games/tower_defense` | [GAME_TOWER_DEFENSE.md](GAME_TOWER_DEFENSE.md) |
+| Défendre un lieu attaqué de plusieurs côtés : trois routes, une vague qui part de plusieurs portes, un donjon qui tire et se renforce, des armes qui traversent, brûlent ou rapportent, des ennemis blindés | `games/bastion` | [GAME_BASTION.md](GAME_BASTION.md) |
 | Des hordes, des armes qui tirent seules, des cartes à chaque niveau, des améliorations gardées entre les parties | `games/derniere_lueur` | [GAME_DERNIERE_LUEUR.md](GAME_DERNIERE_LUEUR.md) |
 | Lancer, viser : une fronde au doigt, le tracé du tir, la gravité de plusieurs mondes, des niveaux prouvés faisables par un script | `games/orbites` | [GAME_ORBITES.md](GAME_ORBITES.md) |
 | **Les écrans communs** : titre, options, pause, fin et choix de niveau, sauvegarde, sons, français et anglais | `games/kit_demo` | [GAMEKIT.md](GAMEKIT.md) |

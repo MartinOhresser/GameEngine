@@ -1,0 +1,103 @@
+// On a 360 x 800 screen the game takes its narrowest shape: archers are built with a touch, the ballista chosen with its button, built, and the next wave called with its button; every one of them is in reach.
+{
+  "schema_version": 1,
+  "name": "played_on_a_phone_held_upright",
+  "scene": "game",
+  "ticks": 60,
+  "screen": {
+    "width": 360,
+    "height": 800
+  },
+  "inputs": [
+    {
+      "tick": 10,
+      "action": "pointer_x",
+      "value": 206.47
+    },
+    {
+      "tick": 10,
+      "action": "pointer_y",
+      "value": 145.18
+    },
+    {
+      "tick": 11,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 12,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 205.0
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 668
+    },
+    {
+      "tick": 21,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 30,
+      "action": "pointer_x",
+      "value": 206.47
+    },
+    {
+      "tick": 30,
+      "action": "pointer_y",
+      "value": 193.88
+    },
+    {
+      "tick": 31,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 32,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 40,
+      "action": "pointer_x",
+      "value": 810.0
+    },
+    {
+      "tick": 40,
+      "action": "pointer_y",
+      "value": 668
+    },
+    {
+      "tick": 41,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 42,
+      "action": "click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 38,
+      "check": "wallet.reserve.Reserve.amount == 30"
+    },
+    {
+      "at": 60,
+      "check": "waves.waves.WaveController.current == 1"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+// A shield takes 2 points off each arrow: the first arrow of the archers (2) hurts it by 1 only.
+{
+  "schema_version": 1,
+  "name": "armor_blunts_the_arrows",
+  "scene": "test_armor",
+  "ticks": 30,
+  "inputs": [],
+  "expect": [
+    {
+      "at": 30,
+      "check": "s1.health.Health.amount == 15"
+    }
+  ]
+}

@@ -6,6 +6,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ### Added
 
+- **`games/bastion`** ([doc](docs/GAME_BASTION.md)) : un jeu de défense. Un donjon au centre d'une vallée, qui tire et se renforce ; trois routes, des vagues qui viennent de plusieurs portes à la fois ; archers, baliste, catapulte, brasier et ferme ; des ennemis blindés ; titre, pause, fin et sons du kit. La logique est sur un plan, pour être dessinée en volume (2.5D) quand le socle 3D sera là.
+  - `waves` : `WaveGroup.from`, un groupe part de l'entité qui porte cette étiquette (une porte, une grotte, un bord de carte).
 - **La manette** ([docs/PLATFORM.md](docs/PLATFORM.md#la-manette)). Boutons, sticks et gâchettes sont des sources de `input.json` (`pad:south`, `pad:left_x`, `pad:left_stick_up`), jusqu'à quatre manettes (`pad1:` à `pad4:`), branchées et débranchées en cours de partie. Les noms sont vérifiés par `gectl validate` et le schéma.
   - Le lanceur et les jeux se jouent à la manette (sauf `complete_universe`, en pause, et `sparks`, qui n'a pas d'entrées).
   - `chess` et `tower_defense` gagnent un curseur de cases visible, au clavier ou à la manette.

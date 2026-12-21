@@ -1,0 +1,103 @@
+// The Improve and Sell buttons do the same as their actions.
+{
+  "schema_version": 1,
+  "name": "the_buttons_improve_and_sell",
+  "scene": "game",
+  "ticks": 100,
+  "inputs": [
+    {
+      "tick": 10,
+      "action": "pointer_x",
+      "value": 396.47
+    },
+    {
+      "tick": 10,
+      "action": "pointer_y",
+      "value": 145.18
+    },
+    {
+      "tick": 11,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 12,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 20,
+      "action": "pointer_x",
+      "value": 396.47
+    },
+    {
+      "tick": 20,
+      "action": "pointer_y",
+      "value": 145.18
+    },
+    {
+      "tick": 21,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 22,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 30,
+      "action": "pointer_x",
+      "value": 340.0
+    },
+    {
+      "tick": 30,
+      "action": "pointer_y",
+      "value": 668
+    },
+    {
+      "tick": 31,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 32,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 60,
+      "action": "pointer_x",
+      "value": 500.0
+    },
+    {
+      "tick": 60,
+      "action": "pointer_y",
+      "value": 668
+    },
+    {
+      "tick": 61,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 62,
+      "action": "click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 100,
+      "check": "wallet.reserve.Reserve.amount == 128"
+    },
+    {
+      "at": 100,
+      "check": "game_phase.phase.Phase.current == 0"
+    },
+    {
+      "at": 100,
+      "check": "entities == 276"
+    }
+  ]
+}
