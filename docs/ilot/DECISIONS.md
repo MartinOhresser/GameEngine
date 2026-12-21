@@ -24,7 +24,9 @@ Les arbitrages du jeu (ébauche 1, 21 décembre 2026). Les questions de design r
 - **Deux ADR** à écrire tôt : grands mondes, et modèles générés par script.
 - **Refusé** : opposer la fortune du joueur au bonheur des habitants. **Remplacé par** : la fortune, c'est ce que vaut l'île (valeur foncière : accès, services, calme, beauté, vue), et trois voies vers la fortune (produire, prestige, finance) qui laissent chacune une île différente. Des rivaux par âge, et un épilogue qui raconte l'île sans la juger (GDD §7 et §12). *Proposé le 21 décembre 2026, à confirmer par Martin.*
 
-## À trancher
+## Propositions par défaut, adoptées
+
+Le 21 décembre 2026, Martin a lancé la construction du jeu (« procède étape par étape ») sans revenir sur ces questions : les propositions ci-dessous sont **adoptées**. Martin peut en changer une à tout moment.
 
 | # | Question | Proposition par défaut | Pourquoi |
 | --- | --- | --- | --- |
@@ -37,6 +39,6 @@ Les arbitrages du jeu (ébauche 1, 21 décembre 2026). Les questions de design r
 | 7 | Durée | **environ 20 h** pour l'histoire, puis le jeu libre | assez pour neuf âges sans remplissage |
 | 8 | Les plateformes | **PC d'abord**, puis Android et iOS en qualité réduite. Le web n'est pas prévu : SDL GPU n'y existe pas (ADR 0016) et le repli ne tient pas une ville | |
 | 9 | Le style | **low poly stylisé et chaleureux**, avec des modèles générés par script et une lumière très soignée (voir les images de concept) | beau et faisable sans artiste |
-| 10 | La branche | les **modules du moteur** passent par des PR normales vers `dev` (ils servent tous les jeux) ; le **jeu** vit sur une branche longue `ilot` aux vérifications réduites, comme `complete-universe`, avec des jalons J1 à J9 | rapide pour le contenu, sûr pour le moteur |
+| 10 | La branche | **tout passe par des PR vers `dev`**, avec la CI normale : les modules du moteur, et le jeu étape par étape (le jeu n'est que du JSON, des scripts et des modèles, et sa CI est courte) | une branche longue demanderait de l'exclure de `ci.yml` comme `complete-universe` ; décision technique du 21 décembre 2026, qui remplace la branche longue `ilot` proposée d'abord |
 | 11 | La gestion en vue FPS | **toujours en vue FPS**, avec des points de vue gagnés à chaque âge (colline, tour, phare, ballon, dirigeable, hélicoptère, drone) pour planifier d'en haut | garde l'immersion, tout en rendant la gestion d'une ville possible |
 | 12 | Ton | **doux, un peu d'humour** (dans les journaux, les rivaux, les habitants), jamais cynique | va avec la contemplation |
