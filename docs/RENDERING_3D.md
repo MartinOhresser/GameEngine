@@ -65,6 +65,8 @@ Tout se passe en `FixedUpdate`, de façon déterministe : les scénarios rejouen
 
 Un jeu dont la logique reste en 2D (`transform2d.Position`, `grid2d`, `path2d`, `waves`…) se dessine en 3D en ajoutant `transform3d.OnPlane` à ses entités : elles reçoivent chaque image une `transform3d.Position` au sol, (x, y) en 2D devenant (x · `scale`, `height`, y · `scale`) en 3D, et un `yaw` tiré de leur angle 2D (`turn`). Tout ce qui lit une position 3D marche alors sur elles : `mesh3d` les dessine, `camera3d` les suit, `light3d` y pose une lumière.
 
+Pour viser ce sol à la souris ou au doigt, `camera3d.Pointer` prolonge le pointeur (`pointer_x`, `pointer_y` par défaut) à travers la caméra jusqu'au plan de hauteur `height`. Il écrit le point touché dans `x`, `y`, en unités du plan 2D (`scale`, le même que `OnPlane`), et `hit` dit si le sol est touché. Avec `ground_x` et `ground_y`, il le donne aussi à deux actions du jeu, que lit par exemple un `grid2d.GridCursor` (`pointer_x`, `pointer_y`) à la place du pointeur de l'écran.
+
 ## Pas encore
 
 Ombres portées, modèles importés (glTF), textures sur les formes, son 3D, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir l'ADR 0016.
