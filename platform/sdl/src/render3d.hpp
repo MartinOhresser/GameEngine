@@ -9,6 +9,7 @@
 #include "ge/core/math3d.hpp"
 
 #include <SDL3/SDL.h>
+#include <array>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -24,6 +25,25 @@ struct Vertex3 {
     Vec3 normal;
 };
 
+/// A picture decoded into red, green, blue, alpha bytes, row after row from the top left.
+struct Picture {
+    int width = 0;
+    int height = 0;
+    std::vector<std::uint8_t> rgba;
+};
+
+/// A model of the game (ADR 0017) as the window backend keeps it: its data, its pictures
+/// decoded, and the mean colour of each material (base colour times the mean of its texture),
+/// which is all the drawing by the processor uses of a texture.
+struct ModelAsset {
+    std::shared_ptr<const app::ModelData> data;
+    std::vector<Picture> pictures;
+    std::vector<Vec3> mean_colors; ///< By material.
+};
+
+/// The models of the game by index (a slot without data was never loaded).
+using ModelAssets = std::vector<ModelAsset>;
+
 /// The triangles of a unit shape (see `app::Shape3D`), counter-clockwise seen from outside. The
 /// flat faces of boxes and ramps are cut into `cuts` by `cuts` squares (lights shaded at the
 /// corners only need them small); curved shapes are always cut finely.
@@ -35,15 +55,29 @@ struct Vertex3 {
 /// The colour of the sky looking along `direction`.
 [[nodiscard]] Vec3 sky_color(const app::Scene3D& scene, Vec3 direction) noexcept;
 
-/// The colour of a point `world` of a shape whose surface faces `normal` there, seen from `eye`:
-/// lit by the scene, glowing, fogged; what the shaders compute for each pixel.
+/// The colour of a point `world` of a surface of colour `color` (red, green, blue from 0 to 1)
+/// that faces `normal` there, seen from `eye`: lit by the scene when `lit`, glowing by `glow`,
+/// fogged; what the shaders compute for each pixel.
+[[nodiscard]] Vec3 shade(const app::Scene3D& scene, Vec3 color, Vec3 glow, bool lit, Vec3 world,
+                         Vec3 normal, Vec3 eye) noexcept;
+
+/// The same for a point of a basic shape.
 [[nodiscard]] Vec3 shade(const app::Scene3D& scene, const app::MeshCommand& mesh, Vec3 world,
                          Vec3 normal, Vec3 eye) noexcept;
 
-/// Paints the sky and the shapes with SDL_RenderGeometry into the renderer's current target,
-/// `width` by `height` pixels: each triangle lit at its corners, the farthest first.
-void paint_3d(SDL_Renderer* renderer, const std::vector<app::MeshCommand>& meshes,
-              const app::View3D& view, const app::Scene3D& scene, float width, float height);
+/// What a frame draws in 3D.
+struct Frame3D {
+    const std::vector<app::MeshCommand>* meshes = nullptr;
+    const std::vector<app::ModelCommand>* models = nullptr;
+    const ModelAssets* assets = nullptr;
+    app::View3D view;
+    app::Scene3D scene;
+};
+
+/// Paints the sky, the shapes and the models with SDL_RenderGeometry into the renderer's current
+/// target, `width` by `height` pixels: each triangle lit at its corners, the farthest first.
+/// Models have their materials' colours, their textures only as their mean colour.
+void paint_3d(SDL_Renderer* renderer, const Frame3D& frame, float width, float height);
 
 /// The 3D drawing on the graphics card, on the GPU device of a GPU renderer: it paints the frame
 /// into a picture of the renderer (`render`), drawn under the 2D world.
@@ -59,10 +93,9 @@ public:
     Gpu3D(Gpu3D&&) = delete;
     Gpu3D& operator=(Gpu3D&&) = delete;
 
-    /// Paints the sky and the shapes into a picture `width` by `height` pixels and returns it
-    /// (a texture of the renderer), or null when it could not.
-    SDL_Texture* render(const std::vector<app::MeshCommand>& meshes, const app::View3D& view,
-                        const app::Scene3D& scene, int width, int height);
+    /// Paints the sky, the shapes and the models into a picture `width` by `height` pixels and
+    /// returns it (a texture of the renderer), or null when it could not.
+    SDL_Texture* render(const Frame3D& frame, int width, int height);
 
     /// Forgets the GPU objects without releasing them: their device is already gone.
     void abandon() noexcept { abandoned_ = true; }
@@ -76,17 +109,56 @@ private:
     bool upload_shapes(std::string& error);
     bool make_targets(int width, int height);
     void release_targets();
+    bool make_model_pipelines(std::string& error);
+    bool make_defaults(std::string& error);
+    /// Sends to the graphics card what this frame needs and does not have yet (the models it
+    /// draws) and the places of their copies; false when it could not.
+    bool upload(SDL_GPUCommandBuffer* command, const Frame3D& frame);
+    void draw_models(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass, const Frame3D& frame,
+                     const Mat4& view_projection);
 
     struct Shape {
         SDL_GPUBuffer* buffer = nullptr;
         std::uint32_t vertices = 0;
     };
 
+    /// A model on the graphics card.
+    struct GpuModel {
+        SDL_GPUBuffer* vertices = nullptr;
+        SDL_GPUBuffer* indices = nullptr;
+        std::vector<SDL_GPUTexture*> textures; ///< By picture of the model.
+        /// The data it was made from: a slot given another model is made again.
+        std::shared_ptr<const app::ModelData> source;
+    };
+
+    /// The copies of one model this frame: where their places start in the instance buffer.
+    struct Batch {
+        int model = -1;
+        std::uint32_t first = 0;
+        std::uint32_t count = 0;
+    };
+
+    void release_model(GpuModel& model);
+    bool make_model(GpuModel& made, const ModelAsset& asset, SDL_GPUCopyPass* copy,
+                    std::vector<SDL_GPUTransferBuffer*>& transfers);
+
     SDL_Renderer* renderer_ = nullptr;
     SDL_GPUDevice* device_ = nullptr;
     SDL_GPUGraphicsPipeline* mesh_pipeline_ = nullptr;
     SDL_GPUGraphicsPipeline* sky_pipeline_ = nullptr;
+    SDL_GPUGraphicsPipeline* model_pipeline_ = nullptr;     ///< Front faces only.
+    SDL_GPUGraphicsPipeline* model_two_sided_ = nullptr;    ///< Both faces.
+    SDL_GPUSampler* sampler_ = nullptr;
+    SDL_GPUTexture* white_ = nullptr; ///< What a material without a texture samples.
     std::map<app::Shape3D, Shape> shapes_;
+    std::vector<GpuModel> models_; ///< By model index.
+    std::vector<Batch> batches_;
+    SDL_GPUBuffer* instances_ = nullptr;
+    SDL_GPUTransferBuffer* instance_transfer_ = nullptr;
+    std::uint32_t instance_capacity_ = 0; ///< In copies.
+    std::vector<SDL_GPUTransferBuffer*> pending_transfers_; ///< Released once the frame is sent.
+    /// The scene of the frame being drawn, as the shaders read it (render3d.cpp).
+    std::array<float, 120> scene_{};
     SDL_GPUTextureFormat depth_format_ = SDL_GPU_TEXTUREFORMAT_INVALID;
     SDL_GPUSampleCount samples_ = SDL_GPU_SAMPLECOUNT_1;
     SDL_GPUTexture* color_ = nullptr;   ///< What is drawn, many samples a pixel.

@@ -15,6 +15,7 @@
 #include <optional>
 #include <ostream>
 #include <string_view>
+#include <utility>
 
 namespace ge::platform::sdl {
 
@@ -192,7 +193,8 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
     // A game that draws in 3D (ADR 0016) asks for it before its pictures are loaded; a 2D game
     // keeps the renderer it always had.
     const auto& used = loaded.game.manifest.modules;
-    backend.use_3d(std::ranges::find(used, std::string_view("mesh3d")) != used.end());
+    backend.use_3d(std::ranges::find(used, std::string_view("mesh3d")) != used.end() ||
+                   std::ranges::find(used, std::string_view("model3d")) != used.end());
     backend.resize(width, height);
     // A game that asked for it fills any screen, unless the caller fixed the size (`--size`).
     const game::Manifest& manifest = loaded.game.manifest;
@@ -204,8 +206,10 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
     }
     load_sounds(backend, manifest_path, err);
     warn_if_nothing_draws(loaded, manifest_path, err);
-    const std::vector<std::string> atlas_problems =
-        game::load_atlases(loaded.game, *backend.renderer());
+    std::vector<std::string> atlas_problems = game::load_atlases(loaded.game, *backend.renderer());
+    for (std::string& problem : game::load_models(loaded.game, *backend.renderer())) {
+        atlas_problems.push_back(std::move(problem));
+    }
     for (const std::string& problem : atlas_problems) {
         err << manifest_path << ": " << problem << '\n';
     }
