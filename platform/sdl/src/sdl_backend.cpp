@@ -2007,6 +2007,21 @@ bool SdlBackend::poll(std::vector<RawEvent>& events) {
             SDL_RenderCoordinatesFromWindow(impl_->session->renderer, x, y, &x, &y);
             events.push_back(RawEvent{"mouse:x", x});
             events.push_back(RawEvent{"mouse:y", y});
+            // How far it moved, also while it is captured (relative mode): a motion.
+            if (event.motion.xrel != 0.0F) {
+                events.push_back(RawEvent{"mouse:dx", event.motion.xrel});
+            }
+            if (event.motion.yrel != 0.0F) {
+                events.push_back(RawEvent{"mouse:dy", event.motion.yrel});
+            }
+            break;
+        }
+        case SDL_EVENT_MOUSE_WHEEL: {
+            const float turned =
+                event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -event.wheel.y : event.wheel.y;
+            if (turned != 0.0F) {
+                events.push_back(RawEvent{"mouse:wheel", turned});
+            }
             break;
         }
         case SDL_EVENT_FINGER_DOWN:
@@ -2046,6 +2061,12 @@ std::shared_ptr<app::Renderer> SdlBackend::renderer() {
 
 std::shared_ptr<app::AudioDevice> SdlBackend::audio() {
     return impl_->audio;
+}
+
+void SdlBackend::capture_pointer(bool on) {
+    if (!impl_->headless) {
+        SDL_SetWindowRelativeMouseMode(impl_->session->window, on);
+    }
 }
 
 bool SdlBackend::resize(int width, int height) {

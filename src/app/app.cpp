@@ -334,9 +334,14 @@ void App::begin_tick_input() {
         return;
     }
     actions->begin_tick();
-    if (const auto* live = world_.resource<LiveInput>(); live != nullptr) {
+    if (auto* live = world_.resource<LiveInput>(); live != nullptr) {
         for (const auto& [action, value] : live->values()) {
             actions->set(action, value);
+        }
+        // A motion (the mouse moved, a finger dragged) goes to this tick only, on top of the
+        // action's held value.
+        for (const auto& [action, amount] : live->take_motions()) {
+            actions->set(action, live->value(action) + amount);
         }
     }
     if (script != nullptr && time != nullptr) {

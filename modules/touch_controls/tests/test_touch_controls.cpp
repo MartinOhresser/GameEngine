@@ -10,6 +10,7 @@
 
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace {
 
@@ -225,4 +226,60 @@ TEST_CASE("touch_controls: they appear with the first finger on a computer, at o
     phone.app.world().resource<ge::app::HostInfo>()->mobile = true;
     phone.frame();
     CHECK(phone.app.world().get<ge::mod::sprite2d::Sprite>(phone.fire_button)->alpha == 255U);
+}
+
+TEST_CASE("touch_controls: a drag zone gives the finger's motion, and a short touch taps") {
+    Rig rig;
+    ge::ecs::World& world = rig.app.world();
+    world.insert_resource(
+        ge::app::ActionNames{{"fire", "move_x", "move_y", "jump", "look_x", "look_y", "use"}});
+    const ge::ecs::Entity zone = world.spawn();
+    add(world, zone, Position{400.0F, 300.0F}); // the whole screen
+    ge::mod::touch_controls::TouchDrag drag;
+    drag.action_x = 4U;
+    drag.action_y = 5U;
+    drag.scale = 0.5F;
+    drag.width = 800.0F;
+    drag.height = 600.0F;
+    drag.tap = 6U;
+    add(world, zone, drag);
+    std::vector<float> turned;
+    rig.app.add_system(
+        ge::app::Stage::FixedUpdate,
+        [&turned](ge::ecs::World& seen) {
+            turned.push_back(seen.resource<ge::app::Actions>()->value("look_x"));
+        },
+        "test.read");
+
+    rig.finger(1, true, 500.0F, 200.0F); // lands: no motion yet
+    rig.frame();
+    rig.finger(1, true, 540.0F, 180.0F);
+    rig.frame();
+    rig.finger(1, true, 540.0F, 180.0F); // still
+    rig.frame();
+    rig.finger(1, false, 540.0F, 180.0F); // lifts after a long drag: no tap
+    rig.frame();
+    rig.frame();
+    CHECK(turned.size() == 5U);
+    CHECK(turned[1] == 20.0F); // 40 pixels at a scale of 0.5, on one tick only
+    CHECK(turned[2] == 0.0F);
+    CHECK(world.get<ge::mod::touch_controls::TouchDrag>(zone)->travel > 40.0F);
+    int used = 0;
+    rig.app.add_system(
+        ge::app::Stage::FixedUpdate,
+        [&used](ge::ecs::World& seen) {
+            used += seen.resource<ge::app::Actions>()->pressed("use") ? 1 : 0;
+        },
+        "test.use");
+    rig.finger(1, true, 600.0F, 300.0F); // a short touch
+    rig.frame();
+    rig.finger(1, false, 600.0F, 300.0F);
+    rig.frame();
+    rig.frame();
+    rig.frame();
+    CHECK(used == 1);
+    // A finger on the stick is the stick's, even inside the zone.
+    rig.finger(1, true, 100.0F, 500.0F);
+    rig.frame();
+    CHECK(world.get<ge::mod::touch_controls::TouchDrag>(zone)->finger == 0U);
 }

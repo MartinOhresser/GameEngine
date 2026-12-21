@@ -113,4 +113,28 @@ float LiveInput::value(std::string_view action) const {
     return found == values_.end() ? 0.0F : found->second;
 }
 
+void LiveInput::add_motion(std::string_view action, float amount) {
+    const auto found = motions_.find(action);
+    if (found == motions_.end()) {
+        motions_.emplace(std::string(action), amount);
+    } else {
+        found->second += amount;
+    }
+}
+
+std::map<std::string, float, std::less<>> LiveInput::take_motions() {
+    std::map<std::string, float, std::less<>> taken = motions_;
+    // An action that moved is kept at 0 for one more tick, so that it goes back to its held
+    // value then; one that was already at 0 is done.
+    for (auto it = motions_.begin(); it != motions_.end();) {
+        if (it->second != 0.0F) {
+            it->second = 0.0F;
+            ++it;
+        } else {
+            it = motions_.erase(it);
+        }
+    }
+    return taken;
+}
+
 } // namespace ge::app

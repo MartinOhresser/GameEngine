@@ -103,6 +103,17 @@ std::string_view chord_taking(std::string_view source, const RawState& raw) {
     return held ? parts.back() : std::string_view();
 }
 
+/// The control that drives a binding now: its source (unless a held chord took it), or the last
+/// part of a chord whose other parts are held ("mouse:right+mouse:dx": the mouse turns while its
+/// right button is held); nothing when none does.
+std::string_view driving(std::string_view source, const RawState& raw,
+                         const std::set<std::string_view>& taken) {
+    if (source.find('+') != std::string_view::npos) {
+        return chord_taking(source, raw);
+    }
+    return taken.contains(source) ? std::string_view() : source;
+}
+
 class Reader {
 public:
     Reader(std::string_view file, std::vector<InputProblem>* problems)
@@ -197,6 +208,18 @@ void RawState::set(std::string_view source, float value) {
     }
 }
 
+void RawState::add(std::string_view source, float amount) {
+    set(source, value(source) + amount);
+}
+
+void RawState::clear_motions() {
+    for (auto& [source, value] : values_) {
+        if (is_motion_source(source)) {
+            value = 0.0F;
+        }
+    }
+}
+
 float RawState::value(std::string_view source) const {
     const auto found = values_.find(source);
     return found == values_.end() ? 0.0F : found->second;
@@ -226,11 +249,14 @@ void InputMap::apply(const RawState& raw, app::LiveInput& live) const {
         if (inserted) {
             order.push_back(&slot->first);
         }
-        if (binding.source.find('+') != std::string::npos) {
-            const std::string_view key = chord_taking(binding.source, raw);
-            slot->second += key.empty() ? 0.0F : binding.scale * raw.value(key);
-        } else if (!taken.contains(binding.source)) {
-            slot->second += binding.scale * raw.value(binding.source);
+        const std::string_view key = driving(binding.source, raw, taken);
+        if (!key.empty() && is_motion_source(key)) {
+            const float moved = binding.scale * raw.value(key);
+            if (moved != 0.0F) {
+                live.add_motion(binding.action, moved);
+            }
+        } else if (!key.empty()) {
+            slot->second += binding.scale * raw.value(key);
         }
         if (is_pointer_position(binding.source)) {
             positions.insert(binding.action);
@@ -240,6 +266,10 @@ void InputMap::apply(const RawState& raw, app::LiveInput& live) const {
         const float sum = sums.find(*action)->second;
         live.set(*action, positions.contains(*action) ? sum : clamp_axis(sum));
     }
+}
+
+bool is_motion_source(std::string_view source) {
+    return source == "mouse:dx" || source == "mouse:dy" || source == "mouse:wheel";
 }
 
 bool is_valid_source(std::string_view source) {
@@ -265,7 +295,7 @@ InputMapResult parse_input_map(std::string_view text, std::string_view file) {
 }
 
 bool is_choosable_source(std::string_view source) {
-    return is_valid_source(source) && !is_pointer_position(source) &&
+    return is_valid_source(source) && !is_pointer_position(source) && !is_motion_source(source) &&
            source.find('+') == std::string_view::npos &&
            (source.starts_with("key:") || source.starts_with("mouse:"));
 }
