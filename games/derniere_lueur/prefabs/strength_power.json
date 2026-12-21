@@ -24,6 +24,21 @@
           "flat": true
         }
       }
+    },
+    {
+      "components": {
+        "tag.Tag": {
+          "tag": "m_power"
+        },
+        "stats.Level": {
+          "max": 9999,
+          "action": "more_power"
+        },
+        "stats.Modifier": {
+          "stat": "power",
+          "share": 0.07
+        }
+      }
     }
   ]
 }

@@ -24,8 +24,8 @@
       "mask": []
     },
     "health.Health": {
-      "amount": 1638,
-      "max": 1638
+      "amount": 2058,
+      "max": 2058
     },
     "combat2d.ContactDamage": {
       "amount": 21,
@@ -54,6 +54,17 @@
       "first_frame": 20,
       "frame_count": 4,
       "ticks_per_frame": 9
+    },
+    "autofire.AutoFire": {
+      "range": 430,
+      "cooldown": 240,
+      "wait": 120,
+      "prefab": "roots",
+      "projectile_speed": 0,
+      "target_layer": [
+        "hero"
+      ],
+      "place": true
     },
     "light2d.Light": {
       "radius": 130,

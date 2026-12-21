@@ -31,12 +31,12 @@
       "mask": []
     },
     "health.Health": {
-      "amount": 1820,
-      "max": 1820,
+      "amount": 2730,
+      "max": 2730,
       "on_zero": "giant_0_falls"
     },
     "combat2d.ContactDamage": {
-      "amount": 16,
+      "amount": 18,
       "layers": [
         "hero"
       ],
@@ -85,5 +85,25 @@
       "blue": 110,
       "intensity": 0.7
     }
-  }
+  },
+  "parts": [
+    {
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Attach": {},
+        "autofire.AutoFire": {
+          "range": 900,
+          "cooldown": 170,
+          "wait": 85,
+          "prefab": "dark_hunter",
+          "projectile_speed": 150,
+          "target_layer": [
+            "hero"
+          ],
+          "count": 3,
+          "spread": 50
+        }
+      }
+    }
+  ]
 }

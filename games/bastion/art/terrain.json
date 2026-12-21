@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "terrain",
+  "image": "terrain.png",
+  "cell_width": 736,
+  "cell_height": 544,
+  "filter": "linear"
+}

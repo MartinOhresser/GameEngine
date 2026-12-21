@@ -218,6 +218,31 @@ TEST_CASE("scatter2d: a stable world is laid the same when come back") {
     }
 }
 
+TEST_CASE("scatter2d: going away a little and back leaves no hole in an exact ground") {
+    World world;
+    auto* scatter = world.app.world().get<scatter2d::Scatter>(world.sower);
+    scatter->exact = true;
+    scatter->stable = true;
+    scatter->clear = 0.0F;
+    world.app.run_frames(3);
+    const auto first = world.things();
+    CHECK(!first.empty());
+    // The corner of some squares gets further than forget (450) before their middle does.
+    for (const float there : {150.0F, 200.0F, 250.0F, 300.0F, 0.0F, -220.0F, -270.0F, 0.0F}) {
+        auto* at = world.app.world().get<transform2d::Position>(world.traveller);
+        at->x = there;
+        at->y = there / 2.0F;
+        world.app.run_frames(3);
+    }
+    const auto again = world.things();
+    for (const auto& before : first) {
+        const auto same = std::count_if(again.begin(), again.end(), [&](const auto& now) {
+            return now.x == before.x && now.y == before.y;
+        });
+        CHECK(same == 1);
+    }
+}
+
 TEST_CASE("scatter2d: exact pieces on a strip of rows, sharing the seed") {
     World world;
     auto* scatter = world.app.world().get<scatter2d::Scatter>(world.sower);

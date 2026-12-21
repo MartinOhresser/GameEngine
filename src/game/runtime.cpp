@@ -8,9 +8,12 @@
 #include "ge/core/random.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace ge::game {
@@ -352,7 +355,31 @@ std::vector<ecs::Entity> spawn_parts(app::App& app, const Game& game, std::strin
     return made;
 }
 
-/// The fields a request sets, on each entity that has them.
+/// The entry of the table for a field that can be read and written, or null.
+const app::FieldEntry* entry_of(const app::FieldTable& table, std::uint32_t index) {
+    if (index >= table.entries.size()) {
+        return nullptr;
+    }
+    const app::FieldEntry& entry = table.entries[index];
+    const bool usable = entry.component != nullptr && entry.component->write != nullptr &&
+                        entry.component->read != nullptr;
+    return usable ? &entry : nullptr;
+}
+
+/// Multiplies a number of an entity, when it has it; a whole number stays one.
+void multiply(app::App& app, ecs::Entity entity, const app::FieldEntry& field, double factor) {
+    const auto now = field.component->read(app.world(), entity, field.field);
+    if (!now) {
+        return;
+    }
+    double made = app::scalar_as<double>(*now) * factor;
+    if (std::holds_alternative<std::int64_t>(*now)) {
+        made = std::round(made);
+    }
+    static_cast<void>(field.component->write(app.world(), entity, field.field, app::Scalar{made}));
+}
+
+/// The fields a request sets, then those it multiplies, on each entity that has them.
 void set_fields(app::App& app, const app::SpawnRequest& request,
                 const std::vector<ecs::Entity>& entities) {
     const auto* table = app.world().resource<app::FieldTable>();
@@ -360,14 +387,20 @@ void set_fields(app::App& app, const app::SpawnRequest& request,
         return;
     }
     for (const auto& [index, value] : request.fields) {
-        if (index >= table->entries.size() || table->entries[index].component == nullptr ||
-            table->entries[index].component->write == nullptr) {
-            continue;
-        }
-        const app::FieldEntry& field = table->entries[index];
+        const app::FieldEntry* field = entry_of(*table, index);
         for (const ecs::Entity entity : entities) {
-            static_cast<void>(
-                field.component->write(app.world(), entity, field.field, app::Scalar{value}));
+            if (field != nullptr) {
+                static_cast<void>(
+                    field->component->write(app.world(), entity, field->field, app::Scalar{value}));
+            }
+        }
+    }
+    for (const auto& [index, factor] : request.factors) {
+        const app::FieldEntry* field = entry_of(*table, index);
+        for (const ecs::Entity entity : entities) {
+            if (field != nullptr) {
+                multiply(app, entity, *field, factor);
+            }
         }
     }
 }

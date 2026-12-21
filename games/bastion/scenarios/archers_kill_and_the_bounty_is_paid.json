@@ -1,0 +1,74 @@
+// Two archers beside the north road shoot the raiders of the first wave: they are worth their bounty, and the keep is not touched.
+{
+  "schema_version": 1,
+  "name": "archers_kill_and_the_bounty_is_paid",
+  "scene": "game",
+  "ticks": 900,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 10,
+      "action": "pointer_x",
+      "value": 396.47
+    },
+    {
+      "tick": 10,
+      "action": "pointer_y",
+      "value": 145.18
+    },
+    {
+      "tick": 11,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 12,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 15,
+      "action": "pointer_x",
+      "value": 396.47
+    },
+    {
+      "tick": 15,
+      "action": "pointer_y",
+      "value": 193.88
+    },
+    {
+      "tick": 16,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 17,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 20,
+      "action": "start_wave",
+      "value": 1
+    },
+    {
+      "tick": 21,
+      "action": "start_wave",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 30,
+      "check": "waves.waves.WaveController.current == 1"
+    },
+    {
+      "at": 900,
+      "check": "wallet.reserve.Reserve.amount > 70"
+    },
+    {
+      "at": 900,
+      "check": "lives.text2d.Text.value == 20"
+    }
+  ]
+}

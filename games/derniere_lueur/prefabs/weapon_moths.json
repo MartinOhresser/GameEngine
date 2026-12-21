@@ -106,6 +106,22 @@
           "stat": "duration"
         }
       }
+    },
+    {
+      "components": {
+        "tag.Tag": {
+          "tag": "m_moths"
+        },
+        "stats.Level": {
+          "max": 9999,
+          "action": "more_moths"
+        },
+        "stats.Modifier": {
+          "stat": "power",
+          "share": 0.12,
+          "own": true
+        }
+      }
     }
   ]
 }

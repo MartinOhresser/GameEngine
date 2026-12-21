@@ -24,6 +24,21 @@
           "flat": true
         }
       }
+    },
+    {
+      "components": {
+        "tag.Tag": {
+          "tag": "m_haste"
+        },
+        "stats.Level": {
+          "max": 9999,
+          "action": "more_haste"
+        },
+        "stats.Modifier": {
+          "stat": "haste",
+          "share": 0.05
+        }
+      }
     }
   ]
 }

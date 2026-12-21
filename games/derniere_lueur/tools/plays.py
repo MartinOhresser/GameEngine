@@ -114,11 +114,19 @@ def plays(kit):
            "up_halo", "up_beam", "up_bolt")
         .press("level_up", *range(60, 1260, 40)).press("card_1", *range(80, 1280, 40))
         .expect("weapons_carried.rules.Number.value == 4").expect("offer.offer.Offer.taken == 30").lasts(1290),
+        up(Play("no_last_level", "glade", "Past the last level, a weapon and a strength still grow, without end."), 20,
+           *["up_spark"] * 4, *["up_power"] * 5, *["more_spark"] * 10, *["more_power"] * 10)
+        .expect(level("w_spark", 5)).expect(level("s_power", 5)).expect("pause_more_spark.text2d.Text.value == 10")
+        .expect("pause_more_power.text2d.Text.value == 10").lasts(160),
+        Play("cards_without_end", "glade", "With every place full and every level reached, cards are still offered.",
+             long=True)
+        .press("level_up", *range(60, 6060, 40)).press("card_1", *range(80, 6080, 40))
+        .expect("offer.offer.Offer.taken == 150").lasts(6100),
         Play("heals_and_gathers", "glade", "A flame gives life back; a lodestone calls all that lies there.",
              long=True)
-        .press("card_3", *range(200, 4800, 30)).expect("hero.health.Health.amount < 90", 4804)
-        .expect("hero.pickup.Collector.count < 30", 4804).press("healed", 4805).press("pulls_all", 4805)
-        .expect("hero.health.Health.amount > 110", 4807).expect("hero.pickup.Collector.count > 35").lasts(4900),
+        .press("card_3", *range(200, 3600, 30)).expect("hero.health.Health.amount < 90", 3604)
+        .expect("hero.pickup.Collector.count < 8", 3604).press("healed", 3605).press("pulls_all", 3605)
+        .expect("hero.health.Health.amount > 80", 3607).expect("hero.pickup.Collector.count > 8").lasts(3700),
         # --- who watches ---
         Play("the_lantern_watches", "glade", "The lantern: its halo, more life, slower.", save={"hero": 1})
         .expect(level("w_halo", 1)).expect(level("w_spark", 0)).expect("hero.health.Health.max == 130")
@@ -138,7 +146,7 @@ def plays(kit):
         Play("the_night_blows_it_out", "glade", "Standing still is not enough: the light dies, the watch is kept.",
              long=True)
         .expect("ended.toggle.Toggle.on == true").expect("lost.toggle.Toggle.on == true")
-        .expect("won.toggle.Toggle.on == false").expect("kept_best_time.records.Record.best > 45")
+        .expect("kept_best_time.records.Record.best > 45")
         .expect("kept_dawns.rules.Number.value == 0")
         .press("card_3", *range(200, 24000, 60)).lasts(24000),
         Play("tries_again", "glade", "After the end, Enter starts another night, Escape leaves for the camp.")
@@ -148,17 +156,23 @@ def plays(kit):
     ]
 
 
-def whole_night(kit):
-    """From dusk to dawn with every weapon and every strength: the three giants come and fall."""
-    play = up(Play("a_whole_night", "glade", "Fifteen minutes with everything: the giants come at their hours and "
-                   "fall, dawn burns what is left, and it is kept.", long=True), 20,
-              *[f"up_{name}" for name in STRENGTHS for _ in range(5)], *[f"best_{name}" for name in WEAPONS])
-    for start in range(300, 56000, 480):   # it walks in squares
+def walks_in_squares(play, start, end):
+    """It never stands still, and takes the first card each time."""
+    for at in range(start, end, 480):
         for i, (action, way) in enumerate((("move_x", 1), ("move_y", 1), ("move_x", -1), ("move_y", -1))):
-            play.hold(action, start + i * 120, start + i * 120 + 118, way)
-    for at in range(250, 56000, 30):
-        play.press("card_1", at)
-    return (play.expect("fallen_giant.combat2d.DropItem.times == 3").expect("won.toggle.Toggle.on == true").expect("lost.toggle.Toggle.on == false")
+            play.hold(action, at + i * 120, at + i * 120 + 118, way)
+    return play.press("card_1", *range(250, end, 30))
+
+
+def whole_night(kit):
+    """From dusk to past dawn with everything, and far more than a night gives: dawn comes, is kept,
+    and the night goes on."""
+    play = up(Play("a_whole_night", "glade", "With everything: the giants come at their hours and fall; dawn burns "
+                   "what is left, is kept, and the night goes on.", long=True), 20,
+              *[f"up_{name}" for name in STRENGTHS for _ in range(5)], *[f"best_{name}" for name in WEAPONS],
+              *[f"more_{name}" for name in ("power", "vigor", "mend") for _ in range(40)])
+    walks_in_squares(play, 700, 57000)
+    return (play.expect("fallen_giant.combat2d.DropItem.times >= 3").expect("lost.toggle.Toggle.on == false")
             .expect("kept_dawns.records.Record.best == 1")
-            .expect("kept_best_time.records.Record.best > 890").expect("kept_wax.records.Record.best > 150")
-            .lasts(57600))
+            .expect("night.waves.WaveController.alive > 20").expect("clock.text2d.Text.value > 930")
+            .expect("growth_1_0.waves.Growth.factor > 1.05").expect("kept_wax.records.Record.best > 150").lasts(57600))

@@ -36,6 +36,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.scatter = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "arc") {
             component.arc = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "from") {
+            component.from = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -73,6 +75,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "arc") {
         return ::ge::app::Scalar{static_cast<double>(component->arc)};
+    }
+    if (field == "from") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->from)};
     }
     return std::nullopt;
 }
@@ -120,10 +125,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->arc = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "from") {
+        component->from = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 9> component_0_fields{{{"wave", "u32", "", false}, {"prefab", "u32", "prefab", false}, {"count", "u32", "", false}, {"interval_ticks", "u32", "", false}, {"delay_ticks", "u32", "", false}, {"spawned", "u32", "", false}, {"batch", "u32", "", false}, {"scatter", "f32", "", false}, {"arc", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 10> component_0_fields{{{"wave", "u32", "", false}, {"prefab", "u32", "prefab", false}, {"count", "u32", "", false}, {"interval_ticks", "u32", "", false}, {"delay_ticks", "u32", "", false}, {"spawned", "u32", "", false}, {"batch", "u32", "", false}, {"scatter", "f32", "", false}, {"arc", "f32", "", false}, {"from", "u32", "tag", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -344,10 +353,121 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 21> component_1_fields{{{"current", "u32", "", false}, {"last", "u32", "", false}, {"running", "bool", "", false}, {"auto_next", "bool", "", false}, {"rest_ticks", "u32", "", false}, {"spawn_x", "f32", "", false}, {"spawn_y", "f32", "", false}, {"start_action", "u32", "action", false}, {"started_action", "u32", "action", false}, {"cleared_action", "u32", "action", false}, {"all_cleared_action", "u32", "action", false}, {"elapsed", "u32", "", false}, {"quiet", "u32", "", false}, {"rest", "u32", "", false}, {"finished", "bool", "", false}, {"around", "u32", "tag", false}, {"ring_min", "f32", "", false}, {"ring_max", "f32", "", false}, {"most", "u32", "", false}, {"recall", "f32", "", false}, {"alive", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"WaveGroup", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"WaveController", false, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Growth component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "field") {
+            component.field = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "share") {
+            component.share = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "compound") {
+            component.compound = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "every_ticks") {
+            component.every_ticks = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "from_ticks") {
+            component.from_ticks = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "by_wave") {
+            component.by_wave = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "wave") {
+            component.wave = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "most") {
+            component.most = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "factor") {
+            component.factor = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Growth* component = world.get<Growth>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "field") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->field)};
+    }
+    if (field == "share") {
+        return ::ge::app::Scalar{static_cast<double>(component->share)};
+    }
+    if (field == "compound") {
+        return ::ge::app::Scalar{static_cast<bool>(component->compound)};
+    }
+    if (field == "every_ticks") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->every_ticks)};
+    }
+    if (field == "from_ticks") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->from_ticks)};
+    }
+    if (field == "by_wave") {
+        return ::ge::app::Scalar{static_cast<bool>(component->by_wave)};
+    }
+    if (field == "wave") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->wave)};
+    }
+    if (field == "most") {
+        return ::ge::app::Scalar{static_cast<double>(component->most)};
+    }
+    if (field == "factor") {
+        return ::ge::app::Scalar{static_cast<double>(component->factor)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Growth* component = world.get<Growth>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "field") {
+        component->field = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "share") {
+        component->share = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "compound") {
+        component->compound = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "every_ticks") {
+        component->every_ticks = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "from_ticks") {
+        component->from_ticks = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "by_wave") {
+        component->by_wave = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "wave") {
+        component->wave = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "most") {
+        component->most = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "factor") {
+        component->factor = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 9> component_2_fields{{{"field", "u32", "field", false}, {"share", "f32", "", false}, {"compound", "bool", "", false}, {"every_ticks", "u32", "", false}, {"from_ticks", "u32", "", false}, {"by_wave", "bool", "", false}, {"wave", "u32", "", false}, {"most", "f32", "", false}, {"factor", "f32", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"WaveGroup", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"WaveController", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Growth", false, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"transform2d.Owner", "tag.Tag"};
-constexpr std::array<std::string_view, 3> system_0_writes{"waves.WaveController", "waves.WaveGroup", "transform2d.Position"};
+constexpr std::array<std::string_view, 4> system_0_writes{"waves.WaveController", "waves.WaveGroup", "waves.Growth", "transform2d.Position"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"waves.run", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 
 constexpr std::array<std::string_view, 2> depends{"transform2d", "tag"};

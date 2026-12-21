@@ -10,7 +10,7 @@
     "transform2d.Velocity": {},
     "follow2d.Chase": {
       "target": "hero",
-      "speed": 72,
+      "speed": 74,
       "accel": 260,
       "sway": 10,
       "rush_every": 5.0,
@@ -31,12 +31,12 @@
       "mask": []
     },
     "health.Health": {
-      "amount": 19000,
-      "max": 19000,
+      "amount": 28000,
+      "max": 28000,
       "on_zero": "giant_2_falls"
     },
     "combat2d.ContactDamage": {
-      "amount": 28,
+      "amount": 30,
       "layers": [
         "hero"
       ],
@@ -51,11 +51,11 @@
     "autofire.AutoFire": {
       "range": 0,
       "aim": 3,
-      "turn": 8.181818181818182,
-      "count": 22,
-      "spread": 16.364,
-      "cooldown": 100,
-      "wait": 100,
+      "turn": 9.0,
+      "count": 20,
+      "spread": 18.0,
+      "cooldown": 110,
+      "wait": 110,
       "prefab": "dark_ring_2",
       "projectile_speed": 185,
       "target_layer": [
@@ -85,5 +85,42 @@
       "blue": 110,
       "intensity": 0.7
     }
-  }
+  },
+  "parts": [
+    {
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Attach": {},
+        "autofire.AutoFire": {
+          "range": 900,
+          "cooldown": 170,
+          "wait": 85,
+          "prefab": "roots",
+          "projectile_speed": 0,
+          "target_layer": [
+            "hero"
+          ],
+          "place": true
+        }
+      }
+    },
+    {
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Attach": {},
+        "autofire.AutoFire": {
+          "range": 900,
+          "cooldown": 230,
+          "wait": 115,
+          "prefab": "dark_hunter",
+          "projectile_speed": 150,
+          "target_layer": [
+            "hero"
+          ],
+          "count": 3,
+          "spread": 50
+        }
+      }
+    }
+  ]
 }

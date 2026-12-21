@@ -1,0 +1,30 @@
+// A bolt goes through 3 raiders of a file and stops in the next one: the first 4 are hurt, the last is not.
+{
+  "schema_version": 1,
+  "name": "a_ballista_bolt_goes_through",
+  "scene": "test_pierce",
+  "ticks": 60,
+  "inputs": [],
+  "expect": [
+    {
+      "at": 60,
+      "check": "r1.health.Health.amount == 3"
+    },
+    {
+      "at": 60,
+      "check": "r2.health.Health.amount == 3"
+    },
+    {
+      "at": 60,
+      "check": "r3.health.Health.amount == 3"
+    },
+    {
+      "at": 60,
+      "check": "r4.health.Health.amount == 3"
+    },
+    {
+      "at": 60,
+      "check": "r5.health.Health.amount == 9"
+    }
+  ]
+}

@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "WaveGroup",
-      "description": "A part of a wave: when wave number wave (1 is the first) is on, creates count entities from prefab at the controller's spawn position, the first one delay ticks after the wave starts and then one every interval ticks. A wave has as many groups as it has kinds of enemies. spawned is how many were created so far in the wave that is on. batch is how many are created each time (a pack; the last one may be smaller), each moved by up to scatter units in a random direction. When the controller creates around something, a pack comes from one random side, spread evenly over arc degrees of the ring (0: all from the same point, 360: from everywhere at once).",
+      "description": "A part of a wave: when wave number wave (1 is the first) is on, creates count entities from prefab at the controller's spawn position, the first one delay ticks after the wave starts and then one every interval ticks. A wave has as many groups as it has kinds of enemies. spawned is how many were created so far in the wave that is on. batch is how many are created each time (a pack; the last one may be smaller), each moved by up to scatter units in a random direction. When the controller creates around something, a pack comes from one random side, spread evenly over arc degrees of the ring (0: all from the same point, 360: from everywhere at once). With from (a tag.Tag; none), the group's things are created at the entity that answers to it instead, whatever the controller does (a gate, a cave, one side of the map: the groups of one wave may come from different places); while nobody answers to it, they are created where the controller creates.",
       "replicable": false,
       "fields": [
         { "name": "wave", "type": "u32", "default": 1 },
@@ -19,7 +19,8 @@
         { "name": "spawned", "type": "u32", "default": 0 },
         { "name": "batch", "type": "u32", "default": 1 },
         { "name": "scatter", "type": "f32", "default": 0 },
-        { "name": "arc", "type": "f32", "default": 0 }
+        { "name": "arc", "type": "f32", "default": 0 },
+        { "name": "from", "type": "u32", "default": 4294967295, "ref": "tag" }
       ]
     },
     {
@@ -49,6 +50,22 @@
         { "name": "recall", "type": "f32", "default": 0 },
         { "name": "alive", "type": "u32", "default": 0 }
       ]
+    },
+    {
+      "name": "Growth",
+      "description": "What the waves create gets stronger as they go on: the number field (\"module.Component.field\") of each thing created, and of its parts, is what its prefab says times a factor, worked out as it is created (what is already there does not change). The factor is 1 + share x n, or with compound (1 + share) to the power n, where n is how many times every_ticks went by since the tick from_ticks of the wave that is on (parts of it count), or with by_wave how many waves came before this one. Below 0, share makes it smaller. With most above 0 the factor stops there. wave is the number of the wave it is for (0: all of them). Several Growths of the same field are multiplied together: a slow one, and a steep one from a later hour. The life of a horde, the speed of obstacles, the bounty of a monster; factor is the last one worked out.",
+      "replicable": false,
+      "fields": [
+        { "name": "field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "share", "type": "f32", "default": 0.1 },
+        { "name": "compound", "type": "bool", "default": false },
+        { "name": "every_ticks", "type": "u32", "default": 3600 },
+        { "name": "from_ticks", "type": "u32", "default": 0 },
+        { "name": "by_wave", "type": "bool", "default": false },
+        { "name": "wave", "type": "u32", "default": 0 },
+        { "name": "most", "type": "f32", "default": 0 },
+        { "name": "factor", "type": "f32", "default": 1 }
+      ]
     }
   ],
   "systems": [
@@ -57,7 +74,7 @@
       "description": "Starts waves, creates the things of the groups when they are due, and says when a wave and the last wave are cleared.",
       "stage": "FixedUpdate",
       "reads": ["transform2d.Owner", "tag.Tag"],
-      "writes": ["WaveController", "WaveGroup", "transform2d.Position"]
+      "writes": ["WaveController", "WaveGroup", "Growth", "transform2d.Position"]
     }
   ]
 }

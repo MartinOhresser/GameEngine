@@ -1,0 +1,34 @@
+// A new game: the gold, the keep's lives, no wave yet, building.
+{
+  "schema_version": 1,
+  "name": "start_state",
+  "scene": "game",
+  "ticks": 30,
+  "inputs": [],
+  "expect": [
+    {
+      "at": 5,
+      "check": "wallet.reserve.Reserve.amount == 160"
+    },
+    {
+      "at": 5,
+      "check": "lives.text2d.Text.value == 20"
+    },
+    {
+      "at": 5,
+      "check": "game_phase.phase.Phase.current == 0"
+    },
+    {
+      "at": 5,
+      "check": "waves.waves.WaveController.current == 0"
+    },
+    {
+      "at": 5,
+      "check": "waves.waves.WaveController.last == 15"
+    },
+    {
+      "at": 30,
+      "check": "entities == 276"
+    }
+  ]
+}

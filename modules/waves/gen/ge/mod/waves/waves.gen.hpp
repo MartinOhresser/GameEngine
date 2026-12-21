@@ -11,7 +11,7 @@
 
 namespace ge::mod::waves {
 
-/// A part of a wave: when wave number wave (1 is the first) is on, creates count entities from prefab at the controller's spawn position, the first one delay ticks after the wave starts and then one every interval ticks. A wave has as many groups as it has kinds of enemies. spawned is how many were created so far in the wave that is on. batch is how many are created each time (a pack; the last one may be smaller), each moved by up to scatter units in a random direction. When the controller creates around something, a pack comes from one random side, spread evenly over arc degrees of the ring (0: all from the same point, 360: from everywhere at once).
+/// A part of a wave: when wave number wave (1 is the first) is on, creates count entities from prefab at the controller's spawn position, the first one delay ticks after the wave starts and then one every interval ticks. A wave has as many groups as it has kinds of enemies. spawned is how many were created so far in the wave that is on. batch is how many are created each time (a pack; the last one may be smaller), each moved by up to scatter units in a random direction. When the controller creates around something, a pack comes from one random side, spread evenly over arc degrees of the ring (0: all from the same point, 360: from everywhere at once). With from (a tag.Tag; none), the group's things are created at the entity that answers to it instead, whatever the controller does (a gate, a cave, one side of the map: the groups of one wave may come from different places); while nobody answers to it, they are created where the controller creates.
 struct WaveGroup {
     std::uint32_t wave = 1U;
     std::uint32_t prefab = 0U;
@@ -22,6 +22,7 @@ struct WaveGroup {
     std::uint32_t batch = 1U;
     float scatter = 0.0F;
     float arc = 0.0F;
+    std::uint32_t from = 4294967295U;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(wave);
@@ -33,6 +34,7 @@ struct WaveGroup {
         hasher.add(batch);
         hasher.add(scatter);
         hasher.add(arc);
+        hasher.add(from);
     }
 
     [[nodiscard]] friend bool operator==(const WaveGroup&, const WaveGroup&) = default;
@@ -87,6 +89,33 @@ struct WaveController {
     }
 
     [[nodiscard]] friend bool operator==(const WaveController&, const WaveController&) = default;
+};
+
+/// What the waves create gets stronger as they go on: the number field ("module.Component.field") of each thing created, and of its parts, is what its prefab says times a factor, worked out as it is created (what is already there does not change). The factor is 1 + share x n, or with compound (1 + share) to the power n, where n is how many times every_ticks went by since the tick from_ticks of the wave that is on (parts of it count), or with by_wave how many waves came before this one. Below 0, share makes it smaller. With most above 0 the factor stops there. wave is the number of the wave it is for (0: all of them). Several Growths of the same field are multiplied together: a slow one, and a steep one from a later hour. The life of a horde, the speed of obstacles, the bounty of a monster; factor is the last one worked out.
+struct Growth {
+    std::uint32_t field = 4294967295U;
+    float share = 0.1F;
+    bool compound = false;
+    std::uint32_t every_ticks = 3600U;
+    std::uint32_t from_ticks = 0U;
+    bool by_wave = false;
+    std::uint32_t wave = 0U;
+    float most = 0.0F;
+    float factor = 1.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(field);
+        hasher.add(share);
+        hasher.add(compound);
+        hasher.add(every_ticks);
+        hasher.add(from_ticks);
+        hasher.add(by_wave);
+        hasher.add(wave);
+        hasher.add(most);
+        hasher.add(factor);
+    }
+
+    [[nodiscard]] friend bool operator==(const Growth&, const Growth&) = default;
 };
 
 /// Starts waves, creates the things of the groups when they are due, and says when a wave and the last wave are cleared.

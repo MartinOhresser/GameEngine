@@ -107,6 +107,22 @@
           "stat": "duration"
         }
       }
+    },
+    {
+      "components": {
+        "tag.Tag": {
+          "tag": "m_shards"
+        },
+        "stats.Level": {
+          "max": 9999,
+          "action": "more_shards"
+        },
+        "stats.Modifier": {
+          "stat": "power",
+          "share": 0.12,
+          "own": true
+        }
+      }
     }
   ]
 }

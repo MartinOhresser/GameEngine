@@ -9,7 +9,11 @@
       "target": "hero",
       "speed": 46,
       "accel": 420,
-      "sway": 14
+      "sway": 14,
+      "rush_every": 4.2,
+      "rush_pause": 0.6,
+      "rush_time": 0.35,
+      "rush_speed": 270
     },
     "crowd2d.Apart": {
       "radius": 16.2,
@@ -24,8 +28,8 @@
       "mask": []
     },
     "health.Health": {
-      "amount": 20,
-      "max": 20
+      "amount": 32,
+      "max": 32
     },
     "combat2d.ContactDamage": {
       "amount": 8,

@@ -179,30 +179,47 @@ void forget_parts(ecs::World& world, const std::vector<std::uint64_t>& gone) {
     });
 }
 
+/// Whether a thing is still in the square it was laid in (it did not wander off).
+bool at_home(const Scatter& scatter, const Placed& placed, const transform2d::Position& at) {
+    return std::floor(at.x / scatter.cell) == static_cast<float>(placed.x) &&
+           (scatter.rows > 0U || std::floor(at.y / scatter.cell) == static_cast<float>(placed.y));
+}
+
 /// Forgets the squares of a Scatter far from its target, with the things in them.
 void forget_far(ecs::World& world, const Sower& sower, float x, float y) {
     const Scatter& scatter = *sower.scatter;
     std::vector<std::pair<std::int64_t, std::int64_t>> gone;
+    std::vector<std::pair<std::int64_t, std::int64_t>> kept;
     std::vector<std::uint64_t> things;
     auto* commands = world.resource<ecs::Commands>();
     world.each<const Square>([&](ecs::Entity entity, const Square& square) {
         const float middle_x = (static_cast<float>(square.x) + 0.5F) * scatter.cell;
         const float middle_y = (static_cast<float>(square.y) + 0.5F) * scatter.cell;
-        if (square.scatter == sower.tag &&
-            apart(scatter, middle_x - x, middle_y - y) > scatter.forget) {
+        if (square.scatter != sower.tag) {
+            return;
+        }
+        if (apart(scatter, middle_x - x, middle_y - y) > scatter.forget) {
             gone.emplace_back(square.x, square.y);
             commands->despawn(entity);
+        } else {
+            kept.emplace_back(square.x, square.y);
         }
     });
+    std::sort(gone.begin(), gone.end());
+    std::sort(kept.begin(), kept.end());
     world.each<const Placed>([&](ecs::Entity entity, const Placed& placed) {
         if (placed.scatter != sower.tag) {
             return;
         }
         const auto* there = world.get<transform2d::Position>(entity);
-        const bool far =
-            there != nullptr && apart(scatter, there->x - x, there->y - y) > scatter.forget;
-        if (far ||
-            std::find(gone.begin(), gone.end(), std::make_pair(placed.x, placed.y)) != gone.end()) {
+        const auto square = std::make_pair(placed.x, placed.y);
+        // A thing in its square lasts as long as the square does: gone before it, it would leave a
+        // hole there until the square is forgotten too.
+        const bool far = there != nullptr &&
+                         apart(scatter, there->x - x, there->y - y) > scatter.forget &&
+                         !(at_home(scatter, placed, *there) &&
+                           std::binary_search(kept.begin(), kept.end(), square));
+        if (far || std::binary_search(gone.begin(), gone.end(), square)) {
             commands->despawn(entity);
             things.push_back(entity.to_link());
         }

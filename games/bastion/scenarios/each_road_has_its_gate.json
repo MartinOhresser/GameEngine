@@ -1,0 +1,34 @@
+// A wave may come from several gates at once: one scout leaves each gate, and all three reach the keep by their own road, the one of the north first, the one of the long east road last.
+{
+  "schema_version": 1,
+  "name": "each_road_has_its_gate",
+  "scene": "test_gates",
+  "ticks": 800,
+  "long": true,
+  "inputs": [
+    {
+      "tick": 5,
+      "action": "start_wave",
+      "value": 1
+    },
+    {
+      "tick": 6,
+      "action": "start_wave",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 300,
+      "check": "lives.text2d.Text.value == 20"
+    },
+    {
+      "at": 500,
+      "check": "lives.text2d.Text.value == 18"
+    },
+    {
+      "at": 800,
+      "check": "lives.text2d.Text.value == 17"
+    }
+  ]
+}

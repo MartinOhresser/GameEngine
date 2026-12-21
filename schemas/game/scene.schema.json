@@ -8021,6 +8021,11 @@
                   },
                   "arc": {
                     "type": "number"
+                  },
+                  "from": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -8116,6 +8121,47 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "waves.Growth": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "share": {
+                    "type": "number"
+                  },
+                  "compound": {
+                    "type": "boolean"
+                  },
+                  "every_ticks": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "from_ticks": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "by_wave": {
+                    "type": "boolean"
+                  },
+                  "wave": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "most": {
+                    "type": "number"
+                  },
+                  "factor": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

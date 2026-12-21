@@ -84,6 +84,22 @@
           "stat": "area"
         }
       }
+    },
+    {
+      "components": {
+        "tag.Tag": {
+          "tag": "m_halo"
+        },
+        "stats.Level": {
+          "max": 9999,
+          "action": "more_halo"
+        },
+        "stats.Modifier": {
+          "stat": "power",
+          "share": 0.12,
+          "own": true
+        }
+      }
     }
   ]
 }

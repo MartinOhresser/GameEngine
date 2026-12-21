@@ -1,0 +1,22 @@
+// A brazier burns what stands near it, every 30 ticks, and slows it.
+{
+  "schema_version": 1,
+  "name": "a_brazier_burns_and_slows",
+  "scene": "test_brazier",
+  "ticks": 35,
+  "inputs": [],
+  "expect": [
+    {
+      "at": 5,
+      "check": "r1.health.Health.amount == 8"
+    },
+    {
+      "at": 5,
+      "check": "r1.transform2d.SpeedScale.factor == 0.7"
+    },
+    {
+      "at": 35,
+      "check": "r1.health.Health.amount == 7"
+    }
+  ]
+}

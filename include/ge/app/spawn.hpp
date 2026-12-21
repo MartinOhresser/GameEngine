@@ -24,6 +24,10 @@ struct SpawnRequest {
     /// Fields set once it is made, on it and on its parts that have them: (a field of the
     /// `FieldTable`, its value). A world laid out at random gets its own seed, size or colour.
     std::vector<std::pair<std::uint32_t, double>> fields;
+    /// Number fields multiplied once it is made (after `fields`), on it and on its parts that have
+    /// them: (a field of the `FieldTable`, the factor). Whole numbers are rounded. The same prefab,
+    /// stronger, larger or faster.
+    std::vector<std::pair<std::uint32_t, double>> factors;
 };
 
 /// Entities that systems want created from prefabs: a generator of platforms,
@@ -34,22 +38,22 @@ struct SpawnRequests {
     std::vector<SpawnRequest> queue;
 
     void spawn(std::uint32_t prefab, float x, float y) {
-        queue.push_back(SpawnRequest{prefab, x, y, false, 0.0F, 0.0F, 0U, {}});
+        queue.push_back(SpawnRequest{prefab, x, y, false, 0.0F, 0.0F, 0U, {}, {}});
     }
 
     /// Like `spawn`, for an entity that belongs to `owner` (a link, see `Entity::to_link`).
     void spawn_owned(std::uint32_t prefab, float x, float y, std::uint64_t owner) {
-        queue.push_back(SpawnRequest{prefab, x, y, false, 0.0F, 0.0F, owner, {}});
+        queue.push_back(SpawnRequest{prefab, x, y, false, 0.0F, 0.0F, owner, {}, {}});
     }
 
     void spawn_moving(std::uint32_t prefab, float x, float y, float vx, float vy) {
-        queue.push_back(SpawnRequest{prefab, x, y, true, vx, vy, 0U, {}});
+        queue.push_back(SpawnRequest{prefab, x, y, true, vx, vy, 0U, {}, {}});
     }
 
     /// Like `spawn`, with fields set on it (and its parts) once it is made.
     void spawn_with(std::uint32_t prefab, float x, float y,
                     std::vector<std::pair<std::uint32_t, double>> fields) {
-        queue.push_back(SpawnRequest{prefab, x, y, false, 0.0F, 0.0F, 0U, std::move(fields)});
+        queue.push_back(SpawnRequest{prefab, x, y, false, 0.0F, 0.0F, 0U, std::move(fields), {}});
     }
 };
 

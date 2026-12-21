@@ -24,6 +24,21 @@
           "flat": true
         }
       }
+    },
+    {
+      "components": {
+        "tag.Tag": {
+          "tag": "m_vigor"
+        },
+        "stats.Level": {
+          "max": 9999,
+          "action": "more_vigor"
+        },
+        "stats.Modifier": {
+          "stat": "vigor",
+          "add": 10
+        }
+      }
     }
   ]
 }

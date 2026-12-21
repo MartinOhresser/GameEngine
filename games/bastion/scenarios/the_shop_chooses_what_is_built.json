@@ -1,0 +1,79 @@
+// A key chooses the building of the next purchase: the ballista costs 85.
+{
+  "schema_version": 1,
+  "name": "the_shop_chooses_what_is_built",
+  "scene": "game",
+  "ticks": 50,
+  "inputs": [
+    {
+      "tick": 5,
+      "action": "pick_ballista",
+      "value": 1
+    },
+    {
+      "tick": 6,
+      "action": "pick_ballista",
+      "value": 0
+    },
+    {
+      "tick": 15,
+      "action": "pointer_x",
+      "value": 396.47
+    },
+    {
+      "tick": 15,
+      "action": "pointer_y",
+      "value": 145.18
+    },
+    {
+      "tick": 16,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 17,
+      "action": "click",
+      "value": 0
+    },
+    {
+      "tick": 25,
+      "action": "pick_archers",
+      "value": 1
+    },
+    {
+      "tick": 26,
+      "action": "pick_archers",
+      "value": 0
+    },
+    {
+      "tick": 35,
+      "action": "pointer_x",
+      "value": 396.47
+    },
+    {
+      "tick": 35,
+      "action": "pointer_y",
+      "value": 193.88
+    },
+    {
+      "tick": 36,
+      "action": "click",
+      "value": 1
+    },
+    {
+      "tick": 37,
+      "action": "click",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 50,
+      "check": "wallet.reserve.Reserve.amount == 30"
+    },
+    {
+      "at": 50,
+      "check": "entities == 278"
+    }
+  ]
+}

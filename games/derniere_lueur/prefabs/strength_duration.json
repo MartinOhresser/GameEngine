@@ -24,6 +24,21 @@
           "flat": true
         }
       }
+    },
+    {
+      "components": {
+        "tag.Tag": {
+          "tag": "m_duration"
+        },
+        "stats.Level": {
+          "max": 9999,
+          "action": "more_duration"
+        },
+        "stats.Modifier": {
+          "stat": "duration",
+          "share": 0.06
+        }
+      }
     }
   ]
 }
