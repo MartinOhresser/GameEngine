@@ -104,7 +104,8 @@ void keep_save_data(app::App& app, const std::string& path, const std::string& s
         return;
     }
     options.after_frame = [path, settings_path, &err,
-                           last = std::chrono::steady_clock::time_point{}](app::App& running) mutable {
+                           last =
+                               std::chrono::steady_clock::time_point{}](app::App& running) mutable {
         if (const auto now = std::chrono::steady_clock::now(); now - last >= save_every) {
             auto* save = running.world().resource<app::SaveData>();
             if (save != nullptr && save->dirty()) {
