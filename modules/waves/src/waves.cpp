@@ -83,6 +83,15 @@ const transform2d::Position* middle_of(ecs::World& world, const WaveController& 
     return target.is_null() ? nullptr : world.get<transform2d::Position>(target);
 }
 
+/// The entity a group comes from (its from tag), or null when it comes from the controller.
+const transform2d::Position* gate_of(ecs::World& world, const WaveGroup& group) {
+    if (group.from == none) {
+        return nullptr;
+    }
+    const ecs::Entity gate = tag::find(world, group.from);
+    return gate.is_null() ? nullptr : world.get<transform2d::Position>(gate);
+}
+
 constexpr float full_turn = 2.0F * std::numbers::pi_v<float>;
 
 Point around(const Point& middle, float angle, float distance) {
@@ -124,7 +133,8 @@ Factors factors_of(ecs::World& world, const WaveController& controller) {
     return factors;
 }
 
-/// Creates the next things of a group: `amount` of them, at the controller's point or on its ring.
+/// Creates the next things of a group: `amount` of them, at the controller's point or on its ring,
+/// or at the entity the group comes from.
 void spawn_pack(ecs::World& world, const WaveController& controller, ecs::Entity entity,
                 const WaveGroup& group, std::uint32_t amount, const Factors& factors) {
     auto* requests = world.resource<app::SpawnRequests>();
@@ -132,7 +142,8 @@ void spawn_pack(ecs::World& world, const WaveController& controller, ecs::Entity
     if (requests == nullptr || random == nullptr) {
         return;
     }
-    const transform2d::Position* middle = middle_of(world, controller);
+    const transform2d::Position* gate = gate_of(world, group);
+    const transform2d::Position* middle = gate == nullptr ? middle_of(world, controller) : nullptr;
     const float side = middle == nullptr ? 0.0F : random->unit_float() * full_turn;
     // (Over a whole turn the last one would stand on the first one.)
     const bool round = group.arc >= 360.0F;
@@ -140,7 +151,9 @@ void spawn_pack(ecs::World& world, const WaveController& controller, ecs::Entity
     const float arc = std::min(group.arc, 360.0F) * full_turn / 360.0F;
     for (std::uint32_t i = 0; i < amount; ++i) {
         Point place{controller.spawn_x, controller.spawn_y};
-        if (middle != nullptr) {
+        if (gate != nullptr) {
+            place = {gate->x, gate->y};
+        } else if (middle != nullptr) {
             const float angle =
                 amount == 1U ? side : side - arc / 2.0F + arc * static_cast<float>(i) / gaps;
             place = on_ring(controller, {middle->x, middle->y}, angle, *random);

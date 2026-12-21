@@ -160,3 +160,46 @@ TEST_CASE("waves: without its middle, the controller creates at its fixed point"
     REQUIRE(arena.made->size() == 1U);
     CHECK(arena.app.world().get<transform2d::Position>(arena.made->front())->x == 7.0F);
 }
+
+TEST_CASE("waves: a group with from comes from the entity that answers to it") {
+    constexpr std::uint32_t gate_tag = 5U;
+    Arena arena;
+    const Entity gate = arena.app.world().spawn();
+    CHECK(arena.app.world().insert(gate, transform2d::Position{-300.0F, 50.0F}));
+    CHECK(arena.app.world().insert(gate, tag::Tag{gate_tag}));
+    arena.group(1, 1).from = gate_tag;
+    arena.app.run_frames(5);
+    REQUIRE(arena.made->size() == 1U);
+    const auto* at = arena.app.world().get<transform2d::Position>(arena.made->front());
+    CHECK(at->x == -300.0F); // at the gate, not on the controller's ring
+    CHECK(at->y == 50.0F);
+}
+
+TEST_CASE("waves: the groups of one wave may come from different places") {
+    constexpr std::uint32_t gate_tag = 5U;
+    Arena arena;
+    const Entity gate = arena.app.world().spawn();
+    CHECK(arena.app.world().insert(gate, transform2d::Position{-300.0F, 50.0F}));
+    CHECK(arena.app.world().insert(gate, tag::Tag{gate_tag}));
+    arena.group(1, 1).from = gate_tag;
+    arena.group(1, 1);
+    arena.app.run_frames(5);
+    REQUIRE(arena.made->size() == 2U);
+    int at_gate = 0;
+    int on_ring = 0;
+    for (const Entity entity : *arena.made) {
+        at_gate += arena.app.world().get<transform2d::Position>(entity)->x == -300.0F ? 1 : 0;
+        on_ring += arena.away(entity) < 120.1F ? 1 : 0;
+    }
+    CHECK(at_gate == 1);
+    CHECK(on_ring == 1);
+}
+
+TEST_CASE("waves: while nobody answers to from, the group comes from the controller") {
+    Arena arena;
+    arena.group(1, 1).from = 6U; // nobody has this tag
+    arena.app.run_frames(5);
+    REQUIRE(arena.made->size() == 1U);
+    CHECK(arena.away(arena.made->front()) > 99.9F);
+    CHECK(arena.away(arena.made->front()) < 120.1F);
+}
