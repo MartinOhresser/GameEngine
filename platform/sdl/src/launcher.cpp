@@ -161,6 +161,8 @@ bool Session::start() {
 /// The window and the assets of the launcher: at the start and each time it comes back.
 void Session::show_launcher() {
     backend_->reset_assets();
+    // A 3D game leaves a renderer of the GPU behind it: the launcher has its own again.
+    backend_->use_3d(false);
     // A game may have gone full screen (its player's options): the launcher is a window again.
     backend_->apply_display(DisplaySettings{});
     backend_->resize(static_cast<int>(launcher_->game.manifest.window_width),

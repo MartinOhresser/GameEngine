@@ -1,0 +1,202 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "transform3d",
+  "version": "0.1.0",
+  "description": "Where an entity is in 3D (ADR 0016): its position, velocity, orientation and size, with Y up, and the movement that links position and velocity. Also the bridge of a 2.5D game: an entity of the 2D plane (transform2d.Position) drawn in 3D, standing on the ground. Hidden entities (transform2d.Hidden) are not drawn in 3D either.",
+  "depends": [
+    "transform2d"
+  ],
+  "params": [
+    {
+      "name": "snap_distance",
+      "description": "When the game is drawn in real time, each entity is drawn between where it was one tick before and where it is now; a move longer than this, in world units in one tick, is a jump (a respawn, a teleport) and is drawn at once instead of sliding. 0 never snaps.",
+      "type": "f32",
+      "default": 20,
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "components": [
+    {
+      "name": "Position",
+      "description": "Where an entity is in 3D, in world units: x to the right, y up, z towards the viewer of a camera that looks down -Z.",
+      "replicable": true,
+      "fields": [
+        {
+          "name": "x",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "y",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "z",
+          "type": "f32",
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Velocity",
+      "description": "How far an entity moves per second in 3D, in world units.",
+      "replicable": true,
+      "fields": [
+        {
+          "name": "x",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "y",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "z",
+          "type": "f32",
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Rotation",
+      "description": "How the entity is turned, in degrees: roll around Z first, then pitch around X (a positive pitch raises what was in front, -Z), then yaw around Y (a positive yaw turns +X towards -Z, counter-clockwise seen from above). The easy way to set a pose by hand: a tilted platform, a door turned a quarter. An Orientation on the same entity wins over it.",
+      "replicable": true,
+      "fields": [
+        {
+          "name": "yaw",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "pitch",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "roll",
+          "type": "f32",
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Orientation",
+      "description": "How the entity is turned, as a unit quaternion (x, y, z, w; 0, 0, 0, 1 is not turned): for what turns freely and keeps turning, a ball that rolls, a body that tumbles, which angles cannot follow without jumps. Systems keep it; when it is there it wins over Rotation.",
+      "replicable": true,
+      "fields": [
+        {
+          "name": "x",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "y",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "z",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "w",
+          "type": "f32",
+          "default": 1
+        }
+      ]
+    },
+    {
+      "name": "Scale",
+      "description": "How much bigger than its size the entity is drawn, per axis (1, 1, 1: as it is), around its Position: what it draws (a mesh3d shape) is stretched by it. It changes nothing else (not the collisions).",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "x",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "y",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "z",
+          "type": "f32",
+          "default": 1
+        }
+      ]
+    },
+    {
+      "name": "OnPlane",
+      "description": "Draws in 3D an entity that lives in the 2D plane (a 2.5D game: its logic stays 2D, its picture is 3D): every frame its transform2d.Position, where the 2D drawing would put it (between two ticks), times scale, becomes the x and z of its transform3d.Position, and height its y; the 2D plane is the ground, its y going towards the viewer of a camera that looks down -Z. With turn, its transform2d.Rotation (clockwise on a 2D screen) becomes the yaw of its transform3d.Rotation, plus yaw (a shape that faces another way than +X). The entity is given a transform3d.Position (and a Rotation, with turn) if it has none. Presentation only: the simulation stays the 2D one.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "height",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "scale",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "yaw",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "turn",
+          "type": "bool",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "integrate",
+      "description": "Moves every entity that has a Velocity by velocity times the tick duration (times the transform2d.WorldSpeed).",
+      "stage": "FixedUpdate",
+      "reads": [
+        "Velocity",
+        "transform2d.WorldSpeed"
+      ],
+      "writes": [
+        "Position"
+      ]
+    },
+    {
+      "name": "remember",
+      "description": "When the game is drawn in real time, keeps where every entity was and how it was turned at the last two ticks, so that the drawing modules place things between them (ge/mod/transform3d/drawn.hpp). Presentation only: nothing in the simulation reads it, and it does nothing in tests and scenarios.",
+      "stage": "PreUpdate",
+      "reads": [
+        "Position",
+        "Rotation",
+        "Orientation"
+      ]
+    },
+    {
+      "name": "place_on_plane",
+      "description": "Gives every OnPlane entity the 3D Position (and yaw) of where its 2D Position is drawn.",
+      "stage": "Update",
+      "reads": [
+        "OnPlane",
+        "transform2d.Position",
+        "transform2d.Rotation"
+      ],
+      "writes": [
+        "Position",
+        "Rotation"
+      ]
+    }
+  ]
+}

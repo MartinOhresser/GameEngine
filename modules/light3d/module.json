@@ -1,0 +1,251 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "light3d",
+  "version": "0.1.0",
+  "description": "The sky, the light and the air of a 3D world: a sky that fades from its zenith to its horizon, a sun (the direction and colour of the main light), the ambient light that lifts the shadows, a fog that swallows what is far, and lights at points (a lamp, a fire, a glowing ball) that light what is around them. Presentation only: it changes nothing in the simulation. Colours are red, green and blue from 0 to 255.",
+  "depends": [
+    "transform2d",
+    "transform3d"
+  ],
+  "components": [
+    {
+      "name": "Sky",
+      "description": "The colour of the sky straight up (top_*), at the horizon (horizon_*) and, with below, straight down (bottom_*: the void under ground that floats; without below, the horizon's colour goes on down): what is behind everything. Only the oldest Sky is used; without one the sky is a dull dusk blue.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "top_red",
+          "type": "u32",
+          "default": 26
+        },
+        {
+          "name": "top_green",
+          "type": "u32",
+          "default": 34
+        },
+        {
+          "name": "top_blue",
+          "type": "u32",
+          "default": 56
+        },
+        {
+          "name": "horizon_red",
+          "type": "u32",
+          "default": 74
+        },
+        {
+          "name": "horizon_green",
+          "type": "u32",
+          "default": 84
+        },
+        {
+          "name": "horizon_blue",
+          "type": "u32",
+          "default": 112
+        },
+        {
+          "name": "below",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "bottom_red",
+          "type": "u32",
+          "default": 20
+        },
+        {
+          "name": "bottom_green",
+          "type": "u32",
+          "default": 16
+        },
+        {
+          "name": "bottom_blue",
+          "type": "u32",
+          "default": 32
+        }
+      ]
+    },
+    {
+      "name": "Sun",
+      "description": "The main light, coming from far away: from the direction given by yaw (degrees around the vertical, as a transform3d.Rotation's) and elevation (degrees above the horizon: 90 at noon, 5 a low evening sun that lights the sides), in its colour times intensity. ambient_* is the light that what faces the sky gets everywhere, ground_* what faces the ground gets (the shadows are never black). rim (0 to 1) lights the outlines of shapes in the colour of the horizon, so dark silhouettes stand out against a misty sky. Only the oldest Sun is used; without one the light comes from above, white.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "yaw",
+          "type": "f32",
+          "default": 30
+        },
+        {
+          "name": "elevation",
+          "type": "f32",
+          "default": 50
+        },
+        {
+          "name": "red",
+          "type": "u32",
+          "default": 255
+        },
+        {
+          "name": "green",
+          "type": "u32",
+          "default": 255
+        },
+        {
+          "name": "blue",
+          "type": "u32",
+          "default": 255
+        },
+        {
+          "name": "intensity",
+          "type": "f32",
+          "default": 0.8
+        },
+        {
+          "name": "ambient_red",
+          "type": "u32",
+          "default": 80
+        },
+        {
+          "name": "ambient_green",
+          "type": "u32",
+          "default": 88
+        },
+        {
+          "name": "ambient_blue",
+          "type": "u32",
+          "default": 104
+        },
+        {
+          "name": "ground_red",
+          "type": "u32",
+          "default": 40
+        },
+        {
+          "name": "ground_green",
+          "type": "u32",
+          "default": 36
+        },
+        {
+          "name": "ground_blue",
+          "type": "u32",
+          "default": 40
+        },
+        {
+          "name": "rim",
+          "type": "f32",
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Fog",
+      "description": "A mist in its colour that covers what is far from the eye: nothing nearer than start (world units), everything beyond end. With sky, the mist takes the colour of the sky behind what it covers instead of its own, so that far things melt into the sky whichever way they are seen (above, below, along the horizon); otherwise give it the horizon's colour. Only the oldest Fog is used.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "red",
+          "type": "u32",
+          "default": 74
+        },
+        {
+          "name": "green",
+          "type": "u32",
+          "default": 84
+        },
+        {
+          "name": "blue",
+          "type": "u32",
+          "default": 112
+        },
+        {
+          "name": "start",
+          "type": "f32",
+          "default": 20
+        },
+        {
+          "name": "end",
+          "type": "f32",
+          "default": 80
+        },
+        {
+          "name": "sky",
+          "type": "bool",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "PointLight",
+      "description": "A light at the entity's transform3d.Position, offset_x, offset_y, offset_z away from it, in its colour times intensity, fading to nothing at radius (world units): a lamp, a torch, a glowing ball that lights the ground around it. flicker (0 to 1) makes it waver like a flame, flicker_speed times a second. An entity with transform2d.Hidden gives no light. At most 8 lights are used, the nearest to the eye first.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "radius",
+          "type": "f32",
+          "default": 6
+        },
+        {
+          "name": "red",
+          "type": "u32",
+          "default": 255
+        },
+        {
+          "name": "green",
+          "type": "u32",
+          "default": 220
+        },
+        {
+          "name": "blue",
+          "type": "u32",
+          "default": 160
+        },
+        {
+          "name": "intensity",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "flicker",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "flicker_speed",
+          "type": "f32",
+          "default": 6
+        },
+        {
+          "name": "offset_x",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "offset_y",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "offset_z",
+          "type": "f32",
+          "default": 0
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "shine",
+      "description": "Tells the renderer the sky, the sun, the fog and the lights of the frame.",
+      "stage": "Update",
+      "reads": [
+        "Sky",
+        "Sun",
+        "Fog",
+        "PointLight",
+        "transform3d.Position",
+        "transform2d.Hidden"
+      ]
+    }
+  ]
+}

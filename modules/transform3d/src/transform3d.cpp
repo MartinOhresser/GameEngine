@@ -1,0 +1,85 @@
+#include "ge/app/time.hpp"
+#include "ge/ecs/commands.hpp"
+#include "ge/mod/transform2d/drawn.hpp"
+#include "ge/mod/transform2d/transform2d.gen.hpp"
+#include "ge/mod/transform2d/world_speed.hpp"
+#include "ge/mod/transform3d/drawn.hpp"
+#include "ge/mod/transform3d/transform3d.gen.hpp"
+
+#include <utility>
+#include <vector>
+
+namespace ge::mod::transform3d {
+
+void integrate(ecs::World& world) {
+    const float step = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
+    world.each<Position, const Velocity>(
+        [step](ecs::Entity /*entity*/, Position& position, const Velocity& velocity) {
+            position.x += velocity.x * step;
+            position.y += velocity.y * step;
+            position.z += velocity.z * step;
+        });
+}
+
+void remember(ecs::World& world) {
+    const auto* time = world.resource<app::Time>();
+    if (time == nullptr || !time->interpolate) {
+        return; // tests and scenarios draw the last tick as it is
+    }
+    auto* trail = world.resource<Trail>();
+    if (trail == nullptr) {
+        trail = &world.insert_resource(Trail{});
+    }
+    trail->snap_distance = world.resource<Params>()->snap_distance;
+    if (trail->latest.taken && trail->latest.tick == time->tick) {
+        return; // no tick ran since the last look
+    }
+    std::swap(trail->older, trail->latest);
+    PosesAt& now = trail->latest;
+    now.tick = time->tick;
+    now.taken = true;
+    for (PosesAt::Entry& entry : now.entries) {
+        entry.present = false;
+    }
+    world.each<const Position>([&](ecs::Entity entity, const Position& position) {
+        if (entity.index() >= now.entries.size()) {
+            now.entries.resize(static_cast<std::size_t>(entity.index()) + 1U);
+        }
+        now.entries[entity.index()] = {entity.generation(), true,
+                                       Pose{vec(position), orientation_of(world, entity)}};
+    });
+}
+
+void place_on_plane(ecs::World& world) {
+    std::vector<std::pair<ecs::Entity, Position>> missing;
+    std::vector<std::pair<ecs::Entity, Rotation>> unturned;
+    world.each<const OnPlane, const transform2d::Position>(
+        [&](ecs::Entity entity, const OnPlane& plane, const transform2d::Position& now) {
+            const transform2d::Position flat = transform2d::drawn_position(world, entity, now);
+            const Position placed{flat.x * plane.scale, plane.height, flat.y * plane.scale};
+            if (auto* position = world.get<Position>(entity); position != nullptr) {
+                *position = placed;
+            } else {
+                missing.emplace_back(entity, placed);
+            }
+            if (!plane.turn) {
+                return;
+            }
+            const auto* angle = world.get<transform2d::Rotation>(entity);
+            // Clockwise on a 2D screen is clockwise seen from above: a negative yaw.
+            const float yaw = plane.yaw - (angle == nullptr ? 0.0F : angle->angle);
+            if (auto* rotation = world.get<Rotation>(entity); rotation != nullptr) {
+                rotation->yaw = yaw;
+            } else {
+                unturned.emplace_back(entity, Rotation{yaw, 0.0F, 0.0F});
+            }
+        });
+    for (const auto& [entity, position] : missing) {
+        static_cast<void>(world.insert(entity, position));
+    }
+    for (const auto& [entity, rotation] : unturned) {
+        static_cast<void>(world.insert(entity, rotation));
+    }
+}
+
+} // namespace ge::mod::transform3d

@@ -1,0 +1,70 @@
+# Dessiner un jeu en 3D
+
+Un jeu 3D s'écrit en JSON comme un jeu 2D : il ajoute à son manifeste `transform3d`, `mesh3d`, `camera3d` et `light3d` (et `rigid3d`, `collision3d` pour la physique). Les choix et leurs raisons : [ADR 0016](adr/0016-rendu-3d-sdl-gpu.md). Le jeu de démonstration est `games/formes3d`.
+
+## Le repère
+
+Main droite, **Y vers le haut**, l'unité est le mètre. Les angles des composants sont en degrés :
+
+- `yaw` tourne autour de Y (+90 tourne +X vers -Z), `pitch` autour de X (positif lève le nez), `roll` autour de Z ;
+- une entité sans rotation regarde vers -Z.
+
+Le plan des jeux 2D (x, y) devient le sol (x, z) : voir « La 2.5D ».
+
+## Les formes
+
+Une entité qui a une `transform3d.Position` et une forme de `mesh3d` est dessinée :
+
+| Forme | Champs | Origine |
+| --- | --- | --- |
+| `Box` | `width`, `height`, `depth` | au centre |
+| `Sphere` | `radius` | au centre |
+| `Cylinder`, `Cone` | `radius`, `height` | au centre (le cône pointe vers +Y) |
+| `Ramp` | `width`, `height`, `depth` | au centre ; la pente monte vers -Z |
+
+`mesh3d.Material` donne la couleur (`red`, `green`, `blue`), une lueur propre (`glow`, de 0 à 1 : elle brille même dans le noir) et `lit` (faux : la couleur telle quelle, sans lumière). `transform3d.Rotation` (degrés) ou `Orientation` (quaternion, pour ce qui roule) la tourne, `transform3d.Scale` l'étire, `transform2d.Hidden` la cache.
+
+## La caméra
+
+Une entité `camera3d.Camera` (avec une `transform3d.Position`) est la vue : `fov` (degrés), `near_clip`, `far_clip`, `ortho_height` (plus que 0 : vue orthographique de cette hauteur). Elle regarde :
+
+- `camera3d.Orbit` : tourne autour de son centre (l'entité `camera3d.Target`, sinon `LookAt`, sinon l'origine) à `distance`, `yaw` et `pitch` ; trois actions facultatives la font tourner, pencher et s'approcher (une souris, un stick droit, des touches) ; `follow` règle la vitesse à laquelle elle rattrape une cible qui bouge ;
+- sinon, elle regarde `camera3d.LookAt` depuis sa position.
+
+Une vue en plongée fixe (2.5D) : un `Orbit` de `pitch` 60 à 80, sans action.
+
+## La lumière
+
+Sur une entité quelconque (souvent celle qui porte le monde) :
+
+- `light3d.Sky` : le haut du ciel et l'horizon, en dégradé ; avec `below`, le bas aussi (`bottom_*` : le vide sous un sol qui flotte) ;
+- `light3d.Sun` : direction (`yaw`, `elevation`), couleur, intensité, lumière ambiante du ciel et du sol, et `rim` (un liseré de lumière sur les bords, à contre-jour) ;
+- `light3d.Fog` : le brouillard, de `start` à `end` mètres, vers sa couleur ; avec `sky`, vers la couleur du ciel derrière ce qu'il couvre (les choses lointaines se fondent dans le ciel, qu'on les voie de haut, de bas ou à l'horizon).
+
+`light3d.PointLight` fait de son entité une source (rayon, couleur, `flicker`). Les huit plus proches de la caméra éclairent la scène.
+
+## Le rendu
+
+`geplay` ouvre un jeu 3D sur le GPU (SDL GPU : Direct3D 12, Vulkan ou Metal), avec lissage des bords et une lumière calculée par pixel. Sans GPU, en `--headless` ou avec un pilote logiciel, le même jeu est dessiné par le processeur : lumière par sommet, tri des faces du fond vers l'avant. Les captures sans fenêtre (`--headless --screenshot`) passent par ce chemin. Les deux donnent la même scène, à la finesse près.
+
+La 3D se dessine sous la 2D : les `postfx` s'appliquent à l'image, et un HUD en `sprite2d`, `text2d` ou `ui` reste par-dessus.
+
+Les shaders sont écrits une fois en HLSL (`platform/sdl/shaders/`), et `build_shaders.sh` (dans WSL) en tire SPIR-V, MSL et DXBC dans `gen/`, versionnés : la compilation du moteur n'a besoin d'aucun outil de shader.
+
+## La physique
+
+- `rigid3d.Body` : gravité (`gravity`, en m/s²) et freinage (`drag`) ;
+- `rigid3d.Push` : deux actions poussent l'entité dans le repère d'une entité nommée (`frame`, une `tag.Tag` : souvent la caméra), le long du sol, moins en l'air (`air`), sans dépasser `max_speed` ;
+- `rigid3d.Roll` : une boule tourne en roulant, sans glisser ;
+- `collision3d.Sphere` (qui bouge, avec une `transform3d.Velocity`) contre `collision3d.Box` ou `Sphere` + `collision3d.Solid` (`bounce`, `friction`). Une boîte tournée est une pente ; au-delà de `ground_slope` degrés (réglage), c'est un mur. `collision3d.Contacts` dit ce que la boule touche, si elle est au sol, et la force du dernier choc ;
+- `collision3d.Sensor` : une zone qui remarque les boules qui y entrent, lève une action, ajoute une valeur à un champ et peut disparaître : un objet à ramasser, un point de sauvegarde (`checkpoint`), une arrivée (`phase.Transition`).
+
+Tout se passe en `FixedUpdate`, de façon déterministe : les scénarios rejouent une partie à l'identique.
+
+## La 2.5D
+
+Un jeu dont la logique reste en 2D (`transform2d.Position`, `grid2d`, `path2d`, `waves`…) se dessine en 3D en ajoutant `transform3d.OnPlane` à ses entités : elles reçoivent chaque image une `transform3d.Position` au sol, (x, y) en 2D devenant (x · `scale`, `height`, y · `scale`) en 3D, et un `yaw` tiré de leur angle 2D (`turn`). Tout ce qui lit une position 3D marche alors sur elles : `mesh3d` les dessine, `camera3d` les suit, `light3d` y pose une lumière.
+
+## Pas encore
+
+Ombres portées, modèles importés (glTF), textures sur les formes, son 3D, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir l'ADR 0016.

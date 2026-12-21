@@ -3,6 +3,8 @@
 #include "ge/platform/pad.hpp"
 #include "ge/platform/sdl/assets.hpp"
 
+#include "render3d.hpp"
+
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <array>
@@ -133,6 +135,11 @@ float axis_of(SDL_Gamepad* pad, SDL_GamepadAxis axis) {
 struct Session {
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
+    /// Counts the SDL renderers made on the window (`use_3d` makes a new one): a SdlRenderer of
+    /// an older one must not touch its textures, which went with it.
+    std::uint64_t generation = 0;
+    /// The SDL renderer is made on a GPU device (SDL_CreateGPURenderer): 3D on the graphics card.
+    bool gpu = false;
 
     Session() = default;
     Session(const Session&) = delete;
@@ -155,11 +162,20 @@ struct Session {
 class SdlRenderer final : public app::Renderer {
 public:
     SdlRenderer(std::shared_ptr<Session> session, bool capture, int view_width, int view_height)
-        : session_(std::move(session)), renderer_(session_->renderer), capture_(capture),
+        : session_(std::move(session)), renderer_(session_->renderer),
+          generation_(session_->generation), capture_(capture),
           half_width_(static_cast<float>(view_width) / 2.0F),
           half_height_(static_cast<float>(view_height) / 2.0F) {}
 
     ~SdlRenderer() override {
+        if (generation_ != session_->generation) {
+            // The SDL renderer it drew with is gone, and its textures and GPU objects with it.
+            if (gpu3d_ != nullptr) {
+                gpu3d_->abandon();
+            }
+            return;
+        }
+        gpu3d_.reset();
         for (const Atlas& atlas : atlases_) {
             if (atlas.texture != nullptr) {
                 SDL_DestroyTexture(atlas.texture);
@@ -198,6 +214,25 @@ public:
     void set_camera(const app::CameraView& camera) override { camera_ = camera; }
     void set_lighting(const app::Lighting& lighting) override { lighting_ = lighting; }
     void set_effects(const app::ScreenEffects& effects) override { effects_ = effects; }
+
+    void draw_mesh(const app::MeshCommand& mesh) override {
+        meshes_.push_back(mesh);
+        frame3d_ = true;
+    }
+    void set_view3d(const app::View3D& view) override {
+        view3d_ = view;
+        frame3d_ = true;
+    }
+    void set_scene3d(const app::Scene3D& scene) override { scene3d_ = scene; }
+
+    /// How the 3D is drawn: "gpu (<api>)" on the graphics card, "geometry" by the processor
+    /// through SDL_RenderGeometry, empty before a frame drew any.
+    [[nodiscard]] std::string way_3d() const {
+        if (gpu3d_ != nullptr) {
+            return "gpu (" + gpu3d_->driver() + ")";
+        }
+        return drew3d_ ? "geometry" : "";
+    }
 
     [[nodiscard]] bool makes_images() const noexcept override { return true; }
 
@@ -279,6 +314,10 @@ public:
         lighting_ = {};
         effects_ = {};
         pending_.clear();
+        meshes_.clear();
+        view3d_.reset();
+        scene3d_ = {};
+        frame3d_ = false;
         ++presented_;
     }
 
@@ -294,6 +333,9 @@ private:
     /// light map first; then each run of lit drawings is drawn darkened by it, between the unlit
     /// ones.
     void compose(Part part) {
+        if (part != Part::Screen) {
+            draw_3d();
+        }
         const bool lighting = part != Part::Screen && lighting_.on && make_targets();
         if (lighting) {
             draw_light_map();
@@ -360,6 +402,45 @@ private:
         SDL_SetRenderTarget(renderer_, base_);
         SDL_RenderTexture(renderer_, mask_, nullptr, nullptr);
         SDL_RenderTexture(renderer_, world_, nullptr, nullptr);
+    }
+
+    /// The 3D world of the frame, under its 2D world (ADR 0016): painted on the graphics card
+    /// when the SDL renderer is made on a GPU device, else projected by the processor.
+    void draw_3d() {
+        if (!frame3d_) {
+            return;
+        }
+        const app::View3D view = view3d_.value_or(app::View3D{});
+        const float width = half_width_ * 2.0F;
+        const float height = half_height_ * 2.0F;
+        if (session_->gpu && !gpu3d_tried_) {
+            gpu3d_tried_ = true;
+            std::string error;
+            gpu3d_ = Gpu3D::create(renderer_, error);
+            if (gpu3d_ == nullptr) {
+                SDL_Log("3D on the graphics card is not possible (%s): drawn by the processor",
+                        error.c_str());
+            }
+        }
+        drew3d_ = true;
+        if (gpu3d_ != nullptr && width > 0.0F && height > 0.0F) {
+            // As many pixels as the view takes on the screen, for a sharp picture.
+            int out_width = 0;
+            int out_height = 0;
+            SDL_GetCurrentRenderOutputSize(renderer_, &out_width, &out_height);
+            const float fit = std::max(std::min(static_cast<float>(out_width) / width,
+                                                static_cast<float>(out_height) / height),
+                                       1.0F);
+            SDL_Texture* picture =
+                gpu3d_->render(meshes_, view, scene3d_, static_cast<int>(std::lround(width * fit)),
+                               static_cast<int>(std::lround(height * fit)));
+            if (picture != nullptr) {
+                const SDL_FRect whole{0.0F, 0.0F, width, height};
+                SDL_RenderTexture(renderer_, picture, nullptr, &whole);
+                return;
+            }
+        }
+        paint_3d(renderer_, meshes_, view, scene3d_, width, height);
     }
 
     void draw_now(const app::DrawCommand& command) {
@@ -1284,8 +1365,16 @@ private:
 
     std::shared_ptr<Session> session_;
     SDL_Renderer* renderer_;
+    std::uint64_t generation_;
     bool capture_;
     bool open_ = false;
+    std::vector<app::MeshCommand> meshes_;
+    std::optional<app::View3D> view3d_;
+    app::Scene3D scene3d_;
+    bool frame3d_ = false; ///< The frame has 3D: a shape or a view.
+    bool drew3d_ = false;  ///< A frame had 3D.
+    std::unique_ptr<Gpu3D> gpu3d_;
+    bool gpu3d_tried_ = false;
     std::vector<Atlas> atlases_;
     std::map<int, Atlas> images_; ///< The pictures made while the game runs (set_image).
     std::optional<app::CameraView> camera_;
@@ -1693,6 +1782,8 @@ struct SdlBackend::Impl {
     std::uint64_t start_ns = 0;
     bool headless = false;
     bool capture = false;
+    bool software = false; ///< Drawn by the processor, never on a GPU device.
+    bool vsync = true;
     bool quit = false;
     int width = 0; ///< The view of the window (what the renderer draws in).
     int height = 0;
@@ -1802,6 +1893,8 @@ std::unique_ptr<SdlBackend> SdlBackend::create(const WindowOptions& options, std
     auto impl = std::make_unique<Impl>();
     impl->headless = options.headless;
     impl->capture = options.capture;
+    impl->software = options.software;
+    impl->vsync = options.vsync;
     impl->session = std::make_shared<Session>(); // owns SDL from here on
     // On a phone the game fills the screen: no status bar, no navigation bar (they come back with
     // a swipe from the edge). Without it the window is a few dozen pixels shorter than the screen
@@ -1987,6 +2080,43 @@ void SdlBackend::reset_assets() {
     impl_->renderer =
         std::make_shared<SdlRenderer>(impl_->session, impl_->capture, impl_->width, impl_->height);
     impl_->audio = std::make_shared<SdlAudio>(impl_->session);
+}
+
+bool SdlBackend::use_3d(bool on) {
+    Session& session = *impl_->session;
+    // Without a window or with the processor, the 3D is projected by the processor: the same
+    // pictures on every machine, the CI's included.
+    const bool wanted = on && !impl_->headless && !impl_->software;
+    if (wanted == session.gpu) {
+        return session.gpu;
+    }
+    // A new SDL renderer on the same window: the one of the game before goes, with its textures.
+    impl_->renderer.reset();
+    SDL_DestroyRenderer(session.renderer);
+    session.renderer = nullptr;
+    session.generation += 1U;
+    session.gpu = false;
+    if (wanted) {
+        session.renderer = SDL_CreateGPURenderer(nullptr, session.window);
+        session.gpu = session.renderer != nullptr;
+        if (session.renderer == nullptr) {
+            SDL_Log("no GPU renderer (%s): the 3D is drawn by the processor", SDL_GetError());
+        }
+    }
+    if (session.renderer == nullptr) {
+        session.renderer = SDL_CreateRenderer(session.window, nullptr);
+    }
+    if (session.renderer == nullptr) {
+        SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
+        session.renderer = SDL_CreateRenderer(session.window, nullptr);
+    }
+    if (session.renderer != nullptr) {
+        SDL_SetRenderVSync(session.renderer, impl_->vsync ? 1 : 0);
+        SDL_SetRenderLogicalPresentation(session.renderer, impl_->width, impl_->height,
+                                         SDL_LOGICAL_PRESENTATION_LETTERBOX);
+    }
+    reset_assets();
+    return session.gpu;
 }
 
 bool SdlBackend::load_sound(const std::string& name, const std::string& path, std::string& error) {
@@ -2212,6 +2342,10 @@ void SdlBackend::inject_quit() {
 
 const Frame& SdlBackend::last_frame() const noexcept {
     return impl_->renderer->last_frame();
+}
+
+std::string SdlBackend::way_3d() const {
+    return impl_->renderer->way_3d();
 }
 
 std::string SdlBackend::render_driver() const {

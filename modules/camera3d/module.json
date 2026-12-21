@@ -1,0 +1,203 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "camera3d",
+  "version": "0.1.0",
+  "description": "The eye of a 3D game: a camera entity (with a transform3d.Position) that looks at a point or at a moving target, follows it at a distance, turns around it as the player asks (a stick, the mouse, two keys) or stays above it (a top-down view of a 2.5D board). The game's movement can be steered relative to where it looks (rigid3d.Push frame).",
+  "depends": [
+    "transform2d",
+    "transform3d"
+  ],
+  "components": [
+    {
+      "name": "Camera",
+      "description": "Makes the entity the eye of the 3D view, at its transform3d.Position: only the oldest Camera is used. fov is the angle of view from the bottom of the screen to its top, in degrees; near_clip and far_clip are the nearest and farthest distances drawn. With ortho_height above 0 there is no perspective (things keep their size however far they are) and the screen shows that many world units from bottom to top: an isometric or board view. It looks at the oldest Target (its transform3d.Position, plus look_y above it), or else at its LookAt point, or else straight down -Z.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "fov",
+          "type": "f32",
+          "default": 60
+        },
+        {
+          "name": "near_clip",
+          "type": "f32",
+          "default": 0.1
+        },
+        {
+          "name": "far_clip",
+          "type": "f32",
+          "default": 500
+        },
+        {
+          "name": "ortho_height",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "look_y",
+          "type": "f32",
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Target",
+      "description": "What the camera looks at and its Orbit follows: the oldest entity with a Target and a transform3d.Position (the player's ball, a hero, the middle of a board).",
+      "replicable": false,
+      "fields": []
+    },
+    {
+      "name": "LookAt",
+      "description": "A fixed point the camera looks at when there is no Target: x, y, z in world units.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "x",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "y",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "z",
+          "type": "f32",
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Orbit",
+      "description": "Places the camera around what it looks at (the Target, or else the LookAt point): distance away, at an angle yaw around it (0: on the +Z side, looking towards -Z; a positive yaw goes round counter-clockwise seen from above) and pitch above the horizontal (degrees; 90 looks straight down). Each tick the action yaw_action turns it by yaw_speed degrees a second times the action's value (a stick, two keys, a drag), and pitch_action likewise, pitch kept between min_pitch and max_pitch; the action zoom_action brings it closer or further by zoom_speed units a second, distance kept between min_distance and max_distance. follow (0 to 1) is how much of the way to its target the point it circles covers each tick: 1 sticks to it, 0.1 trails softly behind. The camera's transform3d.Rotation is given the yaw and the opposite of the pitch, so that what is steered relative to it goes where it looks. Everything moves by the tick from the actions: it is part of the simulation, the same on every replay. center_x, center_y, center_z and placed are the module's own state (the point it circles, and whether it was placed yet).",
+      "replicable": true,
+      "fields": [
+        {
+          "name": "distance",
+          "type": "f32",
+          "default": 10
+        },
+        {
+          "name": "yaw",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "pitch",
+          "type": "f32",
+          "default": 30
+        },
+        {
+          "name": "yaw_action",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "yaw_speed",
+          "type": "f32",
+          "default": 90
+        },
+        {
+          "name": "pitch_action",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "pitch_speed",
+          "type": "f32",
+          "default": 60
+        },
+        {
+          "name": "min_pitch",
+          "type": "f32",
+          "default": 5
+        },
+        {
+          "name": "max_pitch",
+          "type": "f32",
+          "default": 85
+        },
+        {
+          "name": "zoom_action",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "zoom_speed",
+          "type": "f32",
+          "default": 10
+        },
+        {
+          "name": "min_distance",
+          "type": "f32",
+          "default": 2
+        },
+        {
+          "name": "max_distance",
+          "type": "f32",
+          "default": 100
+        },
+        {
+          "name": "follow",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "center_x",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "center_y",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "center_z",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "placed",
+          "type": "bool",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "orbit",
+      "description": "Turns, zooms and moves every Orbit camera by its actions and its target, one tick's worth.",
+      "stage": "FixedUpdate",
+      "reads": [
+        "Orbit",
+        "Target",
+        "LookAt",
+        "transform3d.Position"
+      ],
+      "writes": [
+        "Orbit",
+        "transform3d.Position",
+        "transform3d.Rotation"
+      ]
+    },
+    {
+      "name": "view",
+      "description": "Tells the renderer where the oldest Camera is and what it looks at, between two ticks when the game is drawn in real time.",
+      "stage": "Update",
+      "reads": [
+        "Camera",
+        "Target",
+        "LookAt",
+        "Orbit",
+        "transform3d.Position"
+      ]
+    }
+  ]
+}

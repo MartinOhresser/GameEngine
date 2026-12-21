@@ -1,0 +1,20 @@
+// Holding "turn" for a second turns the camera 90 degrees around the shapes, and it stays at its
+// distance; the 2.5D token stands on the ground where its 2D position says.
+{
+  "schema_version": 1,
+  "name": "turn",
+  "ticks": 60,
+  "inputs": [
+    { "tick": 0, "action": "turn", "value": 1 },
+  ],
+  "expect": [
+    "camera.camera3d.Orbit.yaw > 114",
+    "camera.camera3d.Orbit.yaw < 116",
+    "camera.camera3d.Orbit.distance == 14",
+    "camera.transform3d.Rotation.yaw > 114",
+    "token.transform3d.Position.x == 3",
+    "token.transform3d.Position.y == 0.3",
+    "token.transform3d.Position.z == 3",
+    "entities == 15",
+  ],
+}

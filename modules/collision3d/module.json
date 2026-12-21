@@ -1,0 +1,216 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "collision3d",
+  "version": "0.1.0",
+  "description": "Collisions in 3D (ADR 0016), the same on every run: balls that move (a collision3d.Sphere with a transform3d.Velocity) are stopped by solid boxes and balls, bounce and slow down on them, and know whether they stand on ground; zones (a Sensor) notice the balls that come in, and can count them, vanish or raise an action (a collectible, a checkpoint, an exit, a trap). A box keeps the orientation of its entity: a turned box is a slope, a tilted platform. Hidden entities (transform2d.Hidden) and Disabled ones (transform2d.Disabled) take no part.",
+  "depends": [
+    "tag",
+    "transform2d",
+    "transform3d"
+  ],
+  "params": [
+    {
+      "name": "ground_slope",
+      "description": "The steepest surface, in degrees from flat, that a ball stands on (Contacts.grounded): steeper is a wall.",
+      "type": "f32",
+      "default": 50,
+      "min": 0,
+      "max": 90
+    },
+    {
+      "name": "passes",
+      "description": "How many times a tick every ball is pushed out of what it went into: more keeps it out of corners where several solids meet.",
+      "type": "u32",
+      "default": 3,
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "components": [
+    {
+      "name": "Sphere",
+      "description": "A ball of radius radius centred on the entity's transform3d.Position: the shape it collides with. With a transform3d.Velocity it moves and is stopped by Solids; without one it is fixed (a Solid ball, a round Sensor).",
+      "replicable": true,
+      "fields": [
+        {
+          "name": "radius",
+          "type": "f32",
+          "default": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Box",
+      "description": "A box width (X) by height (Y) by depth (Z) centred on the entity's transform3d.Position, turned with it (its Orientation or Rotation; its Scale does not apply): a floor, a wall, a slope, a zone. Boxes do not move by collisions.",
+      "replicable": true,
+      "fields": [
+        {
+          "name": "width",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "height",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "depth",
+          "type": "f32",
+          "default": 1
+        }
+      ]
+    },
+    {
+      "name": "Solid",
+      "description": "The entity's Sphere or Box stops the moving balls: they are pushed out of it, lose the part of their speed that goes into it, and come back with bounce times that part (0: no bounce, 1: as fast as they came). friction is the share of their speed along it that they lose every second while they touch it (0: ice). The speeds are measured against the Solid's own transform3d.Velocity, if it has one: a moving platform drags what stands on it along, by its friction.",
+      "replicable": true,
+      "fields": [
+        {
+          "name": "bounce",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "friction",
+          "type": "f32",
+          "default": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Contacts",
+      "description": "What a moving ball touched during the last tick, kept by the module: touching is how many Solids, grounded whether one of them is ground (a surface no steeper than the ground_slope parameter), ground_x, ground_y and ground_z the direction that ground faces (straight up when there is none), landed counts the times it came down onto ground after being in the air, and impact is how fast it last went into a surface.",
+      "replicable": true,
+      "fields": [
+        {
+          "name": "touching",
+          "type": "u32",
+          "default": 0
+        },
+        {
+          "name": "grounded",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "ground_x",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "ground_y",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "ground_z",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "landed",
+          "type": "u32",
+          "default": 0
+        },
+        {
+          "name": "impact",
+          "type": "f32",
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Sensor",
+      "description": "A zone (the entity's Sphere or Box) that notices the moving balls in it: inside is how many there are now, entered counts the times one came in. When one comes in, it raises action, adds value to the number field (\"module.Component.field\") of the oldest entity with the tag source, or of the ball itself when there is no source, and with vanish the Sensor's entity is removed: a collectible (vanish, field a score), a checkpoint (action the save of a checkpoint.Checkpoint), an exit (action a phase.Transition), a trap.",
+      "replicable": true,
+      "fields": [
+        {
+          "name": "action",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "field",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "field"
+        },
+        {
+          "name": "value",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "source",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "tag"
+        },
+        {
+          "name": "vanish",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "inside",
+          "type": "u32",
+          "default": 0
+        },
+        {
+          "name": "entered",
+          "type": "u32",
+          "default": 0
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "resolve",
+      "description": "Pushes every moving ball out of the Solids it went into, changes its velocity (bounce, friction, carried by a moving Solid) and fills its Contacts.",
+      "stage": "FixedUpdate",
+      "reads": [
+        "Sphere",
+        "Box",
+        "Solid",
+        "transform3d.Velocity",
+        "transform3d.Rotation",
+        "transform3d.Orientation",
+        "transform2d.Hidden",
+        "transform2d.Disabled"
+      ],
+      "writes": [
+        "transform3d.Position",
+        "transform3d.Velocity",
+        "Contacts"
+      ],
+      "after": [
+        "transform3d.integrate"
+      ]
+    },
+    {
+      "name": "sense",
+      "description": "Counts the moving balls in every Sensor, and for each one that came in raises its action, adds its value and makes it vanish as it says.",
+      "stage": "FixedUpdate",
+      "reads": [
+        "Sphere",
+        "Box",
+        "Sensor",
+        "transform3d.Position",
+        "transform3d.Velocity",
+        "tag.Tag",
+        "transform2d.Hidden",
+        "transform2d.Disabled"
+      ],
+      "writes": [
+        "Sensor"
+      ],
+      "after": [
+        "resolve"
+      ]
+    }
+  ]
+}

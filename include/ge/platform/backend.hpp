@@ -103,6 +103,16 @@ public:
     /// working for whoever still holds them.
     virtual void reset_assets() {}
 
+    /// Whether the next game draws in 3D (ADR 0016): called after `reset_assets`, before the game's
+    /// atlases are loaded. A window backend then draws on the graphics card through SDL GPU when it
+    /// can, and with its usual 2D renderer otherwise (the 3D projected by the processor); a game
+    /// in 2D keeps the renderer it always had. Returns whether the 3D is drawn by the graphics
+    /// card. Backends without a window remember it and return false.
+    virtual bool use_3d(bool on) {
+        (void)on;
+        return false;
+    }
+
     /// Loads a .wav or .mp3 file so that `AudioDevice::start` plays it under `name`. False, with
     /// `error` filled, when the backend has no sound or the file cannot be read.
     virtual bool load_sound(const std::string& name, const std::string& path, std::string& error) {
@@ -182,6 +192,12 @@ public:
         screen_height_ = height;
     }
     void reset_assets() override;
+    bool use_3d(bool on) override {
+        uses_3d_ = on;
+        return false;
+    }
+    /// What the last `use_3d` asked for (false until a call).
+    [[nodiscard]] bool uses_3d() const noexcept { return uses_3d_; }
     /// Remembers what it was asked to show (no screen), so tests can see it.
     bool apply_display(const DisplaySettings& display) override {
         display_ = display;
@@ -214,6 +230,7 @@ private:
     int screen_width_ = 0;
     int screen_height_ = 0;
     int resets_ = 0;
+    bool uses_3d_ = false;
     DisplaySettings display_;
     int displays_ = 0;
     std::vector<std::pair<int, int>> sizes_;

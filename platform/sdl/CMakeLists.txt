@@ -41,7 +41,7 @@ add_library(ge_dr_mp3 STATIC third_party/dr_mp3_impl.cpp)
 target_include_directories(ge_dr_mp3 SYSTEM PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
 set_target_properties(ge_dr_mp3 PROPERTIES CXX_CLANG_TIDY "" CXX_STANDARD 20)
 
-add_library(ge_platform_sdl STATIC src/sdl_backend.cpp src/assets.cpp)
+add_library(ge_platform_sdl STATIC src/sdl_backend.cpp src/render3d.cpp src/assets.cpp)
 add_library(ge::platform_sdl ALIAS ge_platform_sdl)
 target_include_directories(ge_platform_sdl PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_link_libraries(ge_platform_sdl PUBLIC ge::platform PRIVATE ${GE_SDL_TARGET} ge_stb_image

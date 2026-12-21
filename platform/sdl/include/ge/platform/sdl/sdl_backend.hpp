@@ -84,6 +84,7 @@ public:
         return inject_window_size(width, height);
     }
     void reset_assets() override;
+    bool use_3d(bool on) override;
     bool load_sound(const std::string& name, const std::string& path, std::string& error) override;
     bool apply_display(const DisplaySettings& display) override;
     [[nodiscard]] std::vector<std::pair<int, int>> display_sizes() const override;
@@ -119,6 +120,10 @@ public:
 
     /// Asks the window to close, as the close button does.
     void inject_quit();
+
+    /// How the 3D of the game is drawn (ADR 0016): "gpu (<api>)" on the graphics card through SDL
+    /// GPU, "geometry" projected by the processor, empty while no frame had 3D.
+    [[nodiscard]] std::string way_3d() const;
 
     /// The name of the SDL render driver in use ("direct3d11", "gpu", "software"...).
     [[nodiscard]] std::string render_driver() const;
