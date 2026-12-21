@@ -14,6 +14,24 @@
 
 namespace ge {
 
+namespace detail {
+
+// a / b. Every division by a computed value goes through here: once it has folded a caller's
+// constants, MSVC's optimiser may see a division by zero on a path that the caller's own check
+// has removed, and warn (C4723, a known false positive). The warning is off here only.
+#ifdef _MSC_VER
+#pragma warning(push)
+#pragma warning(disable : 4723)
+#endif
+[[nodiscard]] constexpr float divide(float a, float b) noexcept {
+    return a / b;
+}
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
+
+} // namespace detail
+
 struct Vec3 {
     float x = 0.0F;
     float y = 0.0F;
@@ -31,7 +49,7 @@ struct Vec3 {
     }
     friend constexpr Vec3 operator*(float s, Vec3 a) noexcept { return a * s; }
     friend constexpr Vec3 operator/(Vec3 a, float s) noexcept {
-        return {a.x / s, a.y / s, a.z / s};
+        return {detail::divide(a.x, s), detail::divide(a.y, s), detail::divide(a.z, s)};
     }
     constexpr Vec3& operator+=(Vec3 b) noexcept {
         x += b.x;
@@ -130,7 +148,8 @@ inline Quat Quat::euler_degrees(float yaw, float pitch, float roll) noexcept {
     if (size <= 0.0F) {
         return {};
     }
-    return {q.x / size, q.y / size, q.z / size, q.w / size};
+    return {detail::divide(q.x, size), detail::divide(q.y, size), detail::divide(q.z, size),
+            detail::divide(q.w, size)};
 }
 
 /// The opposite rotation (of a unit quaternion).
@@ -167,8 +186,8 @@ inline Quat Quat::euler_degrees(float yaw, float pitch, float roll) noexcept {
     if (cosine < 0.9995F) {
         const float angle = std::acos(cosine);
         const float s = std::sin(angle);
-        wa = std::sin((1.0F - t) * angle) / s;
-        wb = std::sin(t * angle) / s;
+        wa = detail::divide(std::sin((1.0F - t) * angle), s);
+        wb = detail::divide(std::sin(t * angle), s);
     }
     return normalize(Quat{(a.x * wa) + (b.x * wb), (a.y * wa) + (b.y * wb), (a.z * wa) + (b.z * wb),
                           (a.w * wa) + (b.w * wb)});
@@ -276,12 +295,12 @@ struct Mat4 {
     /// height) wide; depth from 0 at `z_near` to 1 at `z_far`.
     [[nodiscard]] static Mat4 perspective(float fov_y, float aspect, float z_near,
                                           float z_far) noexcept {
-        const float f = 1.0F / std::tan(fov_y * 0.5F);
+        const float f = detail::divide(1.0F, std::tan(fov_y * 0.5F));
         Mat4 r;
-        r.at(0, 0) = f / aspect;
+        r.at(0, 0) = detail::divide(f, aspect);
         r.at(1, 1) = f;
-        r.at(2, 2) = z_far / (z_near - z_far);
-        r.at(2, 3) = (z_near * z_far) / (z_near - z_far);
+        r.at(2, 2) = detail::divide(z_far, z_near - z_far);
+        r.at(2, 3) = detail::divide(z_near * z_far, z_near - z_far);
         r.at(3, 2) = -1.0F;
         r.at(3, 3) = 0.0F;
         return r;
@@ -291,10 +310,10 @@ struct Mat4 {
     [[nodiscard]] static constexpr Mat4 orthographic(float height, float aspect, float z_near,
                                                      float z_far) noexcept {
         Mat4 r;
-        r.at(0, 0) = 2.0F / (height * aspect);
-        r.at(1, 1) = 2.0F / height;
-        r.at(2, 2) = 1.0F / (z_near - z_far);
-        r.at(2, 3) = z_near / (z_near - z_far);
+        r.at(0, 0) = detail::divide(2.0F, height * aspect);
+        r.at(1, 1) = detail::divide(2.0F, height);
+        r.at(2, 2) = detail::divide(1.0F, z_near - z_far);
+        r.at(2, 3) = detail::divide(z_near, z_near - z_far);
         return r;
     }
 
@@ -370,7 +389,7 @@ struct Mat4 {
     if (std::abs(det) <= 1e-20F) {
         return {};
     }
-    const float inv = 1.0F / det;
+    const float inv = detail::divide(1.0F, det);
     // The cofactor matrix divided by the determinant is the inverse transposed.
     Mat4 r;
     r.at(0, 0) = c00 * inv;
@@ -429,7 +448,7 @@ struct Mat4 {
     Mat4 r;
     for (std::size_t i = 0; i < 16U; i += 1U) {
         // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): i is below 16.
-        r.m[i] = inv[i] / det;
+        r.m[i] = detail::divide(inv[i], det);
     }
     return r;
 }
