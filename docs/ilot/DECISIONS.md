@@ -1,0 +1,44 @@
+# Îlot — Décisions
+
+Les arbitrages du jeu (ébauche 1, 21 décembre 2026). Les questions de design reviennent à Martin, les questions techniques sont tranchées dans les ADR. Chaque question a une proposition par défaut, que Martin confirme ou remplace.
+
+## Décidé par Martin (21 décembre 2026)
+
+- Un city builder en **vue à la première personne**, sur une **île fermée**.
+- On commence en pêchant, en reconstruisant des épaves et en parlant aux villageois. Ensuite, on construit, on agrandit l'île et on traverse les âges : pierre, fer, argent et or, monnaie, révolution industrielle, technologie.
+- Le but est de devenir **la plus grande fortune de la Terre**.
+- Un aspect **contemplatif**. Le joueur fait beaucoup de choses lui-même au début, puis il embauche et devient manager, chef de village, maire, président, roi, empereur.
+- Ça doit être beau : ombres, modèles glTF, matériaux riches, particules 3D, `postfx` en 3D, animations et ressenti.
+
+## Validé par Martin (21 décembre 2026, après relecture)
+
+- **Le premier, c'est toi** : toute nouveauté se fait une fois à la main avant d'être confiée.
+- **L'œil du maître** : là où le joueur est présent, on travaille mieux ; les crises se règlent sur place.
+- **Les bâtiments évoluent sur place** au lieu d'être démolis.
+- **Agrandir l'île se fait sur des sites prévus** dans la carte, plutôt qu'en remodelant le terrain librement.
+- **Le document est complété** : une section sur la pêche (40 espèces, dont 5 légendaires), l'âge 0 comme tutoriel, le confort en vue FPS.
+- **Trois actes livrables** (âges 0 à 3, 4 et 5, 6 à 8), avec un âge décrit par un fichier de données.
+- **Environ 300 habitants individuels au plus**, puis des quartiers simulés en bloc.
+- **Un prototype gris de la délégation**, joué par un robot, en parallèle des modules de beauté.
+- **Une scène de départ par âge**, pour les tests et une « nouvelle partie à l'âge N ».
+- **Deux ADR** à écrire tôt : grands mondes, et modèles générés par script.
+- **Refusé** : opposer la fortune du joueur au bonheur des habitants. **Remplacé par** : la fortune, c'est ce que vaut l'île (valeur foncière : accès, services, calme, beauté, vue), et trois voies vers la fortune (produire, prestige, finance) qui laissent chacune une île différente. Des rivaux par âge, et un épilogue qui raconte l'île sans la juger (GDD §7 et §12). *Proposé le 21 décembre 2026, à confirmer par Martin.*
+
+## Propositions par défaut, adoptées
+
+Le 21 décembre 2026, Martin a lancé la construction du jeu (« procède étape par étape ») sans revenir sur ces questions : les propositions ci-dessous sont **adoptées**. Martin peut en changer une à tout moment.
+
+| # | Question | Proposition par défaut | Pourquoi |
+| --- | --- | --- | --- |
+| 1 | Le nom du jeu | **Îlot** (titre de travail). Autres idées : *De l'île à l'empire*, *Naufrage & Fortune*, *Archipel* | court, contemplatif |
+| 2 | Le monde extérieur | **Il avance avec l'île**, comme dans un jeu de civilisation : à l'âge du fer, les navires du monde sont des voiliers | sinon, pourquoi l'île passerait-elle par l'âge du fer si le monde est moderne ? C'est aussi ce qui donne un classement des fortunes à chaque âge |
+| 3 | Le dernier rival du classement | **Un milliardaire de la tech fictif**, sans nom réel | mettre une personne réelle (Elon Musk) dans un jeu publié expose à des ennuis (nom, image) et vieillit mal ; un rival fictif peut avoir un visage, une voix, des répliques. On peut laisser un clin d'œil évident |
+| 4 | L'ordre des titres | naufragé, chef de famille, chef de village, maire, gouverneur, **roi** (âge 4), **empereur ou premier consul** (choix à l'âge 5), **président** (âge 6), magnat | l'ordre de l'idée de départ (président, roi, empereur) ne suit pas l'histoire ; on garde tous les titres, et un choix de régime à l'âge 5 rend la suite personnelle |
+| 5 | Guerre et conquête | **Non** : l'empire est commercial (flottes, comptoirs, rachats), et les risques sont des tempêtes, des pirates ou des krachs, jamais des batailles jouées | garde le ton contemplatif et évite un second jeu entier |
+| 6 | Échec | **Pas de défaite.** Des habitants malheureux partent, une mauvaise gestion ralentit | pilier contemplatif |
+| 7 | Durée | **environ 20 h** pour l'histoire, puis le jeu libre | assez pour neuf âges sans remplissage |
+| 8 | Les plateformes | **PC d'abord**, puis Android et iOS en qualité réduite. Le web n'est pas prévu : SDL GPU n'y existe pas (ADR 0016) et le repli ne tient pas une ville | |
+| 9 | Le style | **low poly stylisé et chaleureux**, avec des modèles générés par script et une lumière très soignée (voir les images de concept) | beau et faisable sans artiste |
+| 10 | La branche | **tout passe par des PR vers `dev`**, avec la CI normale : les modules du moteur, et le jeu étape par étape (le jeu n'est que du JSON, des scripts et des modèles, et sa CI est courte) | une branche longue demanderait de l'exclure de `ci.yml` comme `complete-universe` ; décision technique du 21 décembre 2026, qui remplace la branche longue `ilot` proposée d'abord |
+| 11 | La gestion en vue FPS | **toujours en vue FPS**, avec des points de vue gagnés à chaque âge (colline, tour, phare, ballon, dirigeable, hélicoptère, drone) pour planifier d'en haut | garde l'immersion, tout en rendant la gestion d'une ville possible |
+| 12 | Ton | **doux, un peu d'humour** (dans les journaux, les rivaux, les habitants), jamais cynique | va avec la contemplation |
