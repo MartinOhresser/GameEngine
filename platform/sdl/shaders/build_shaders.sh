@@ -53,7 +53,7 @@ for source in *.vert.hlsl *.frag.hlsl; do
         *.frag) stage=frag; profile=ps_5_1 ;;
     esac
     echo "$source"
-    "$GLSLC" -x hlsl -fshader-stage="$stage" -fentry-point=main -O -o "$work/$base.spv" "$source"
+    "$GLSLC" -x hlsl -fshader-stage="$stage" -fentry-point=main -fauto-combined-image-sampler -O -o "$work/$base.spv" "$source"
     "$SPIRV_CROSS" "$work/$base.spv" --msl --msl-version 20000 --msl-decoration-binding \
         --output "$work/$base.msl"
     cp "$source" scene.hlsli "$work/"

@@ -158,6 +158,32 @@ struct Session {
     }
 };
 
+/// What a material of a model looks like from afar, as the picture stores colours (sRGB): its
+/// base colour times the mean of its texture. The drawing by the processor paints it flat.
+Vec3 mean_color(const app::ModelMaterial& material, const std::vector<Picture>& pictures) {
+    const auto display = [](float linear) {
+        return linear <= 0.0031308F ? linear * 12.92F
+                                    : (1.055F * std::pow(linear, 1.0F / 2.4F)) - 0.055F;
+    };
+    Vec3 color{display(material.base_color[0]), display(material.base_color[1]),
+               display(material.base_color[2])};
+    const auto index = static_cast<std::size_t>(material.base_texture);
+    if (material.base_texture >= 0 && index < pictures.size() && !pictures[index].rgba.empty()) {
+        const std::vector<std::uint8_t>& rgba = pictures[index].rgba;
+        std::array<double, 3> sum{};
+        for (std::size_t at = 0; at + 3U < rgba.size(); at += 4U) {
+            sum[0] += rgba[at];
+            sum[1] += rgba[at + 1U];
+            sum[2] += rgba[at + 2U];
+        }
+        const double count = static_cast<double>(rgba.size() / 4U) * 255.0;
+        color = scaled(color, Vec3{static_cast<float>(sum[0] / count),
+                                   static_cast<float>(sum[1] / count),
+                                   static_cast<float>(sum[2] / count)});
+    }
+    return color;
+}
+
 /// Draws the game's commands into the window, then shows the frame.
 class SdlRenderer final : public app::Renderer {
 public:
@@ -224,6 +250,45 @@ public:
         frame3d_ = true;
     }
     void set_scene3d(const app::Scene3D& scene) override { scene3d_ = scene; }
+
+    bool load_model(int index, std::shared_ptr<const app::ModelData> model,
+                    std::string& error) override {
+        if (index < 0 || model == nullptr) {
+            error = "no model";
+            return false;
+        }
+        ModelAsset asset;
+        for (const app::ModelImage& image : model->images) {
+            Picture picture;
+            int channels = 0;
+            stbi_uc* pixels =
+                stbi_load_from_memory(image.bytes.data(), static_cast<int>(image.bytes.size()),
+                                      &picture.width, &picture.height, &channels, 4);
+            if (pixels == nullptr) {
+                error = "one of its pictures is not a PNG or JPEG image this engine can read";
+                return false;
+            }
+            const auto size = static_cast<std::size_t>(picture.width) *
+                              static_cast<std::size_t>(picture.height) * 4U;
+            picture.rgba.assign(pixels, pixels + size);
+            stbi_image_free(pixels);
+            asset.pictures.push_back(std::move(picture));
+        }
+        for (const app::ModelMaterial& material : model->materials) {
+            asset.mean_colors.push_back(mean_color(material, asset.pictures));
+        }
+        asset.data = std::move(model);
+        if (static_cast<std::size_t>(index) >= models_.size()) {
+            models_.resize(static_cast<std::size_t>(index) + 1U);
+        }
+        models_[static_cast<std::size_t>(index)] = std::move(asset);
+        return true;
+    }
+
+    void draw_model(const app::ModelCommand& model) override {
+        model_draws_.push_back(model);
+        frame3d_ = true;
+    }
 
     /// How the 3D is drawn: "gpu (<api>)" on the graphics card, "geometry" by the processor
     /// through SDL_RenderGeometry, empty before a frame drew any.
@@ -315,6 +380,7 @@ public:
         effects_ = {};
         pending_.clear();
         meshes_.clear();
+        model_draws_.clear();
         view3d_.reset();
         scene3d_ = {};
         frame3d_ = false;
@@ -410,7 +476,8 @@ private:
         if (!frame3d_) {
             return;
         }
-        const app::View3D view = view3d_.value_or(app::View3D{});
+        const Frame3D frame{&meshes_, &model_draws_, &models_, view3d_.value_or(app::View3D{}),
+                            scene3d_};
         const float width = half_width_ * 2.0F;
         const float height = half_height_ * 2.0F;
         if (session_->gpu && !gpu3d_tried_) {
@@ -433,7 +500,7 @@ private:
                                                 static_cast<float>(out_height) / height),
                                        1.0F);
             SDL_Texture* picture =
-                gpu3d_->render(meshes_, view, scene3d_, static_cast<int>(std::lround(width * fit)),
+                gpu3d_->render(frame, static_cast<int>(std::lround(width * fit)),
                                static_cast<int>(std::lround(height * fit)));
             if (picture != nullptr) {
                 const SDL_FRect whole{0.0F, 0.0F, width, height};
@@ -441,7 +508,7 @@ private:
                 return;
             }
         }
-        paint_3d(renderer_, meshes_, view, scene3d_, width, height);
+        paint_3d(renderer_, frame, width, height);
     }
 
     void draw_now(const app::DrawCommand& command) {
@@ -1370,6 +1437,8 @@ private:
     bool capture_;
     bool open_ = false;
     std::vector<app::MeshCommand> meshes_;
+    std::vector<app::ModelCommand> model_draws_;
+    ModelAssets models_; ///< The game's models, by index.
     std::optional<app::View3D> view3d_;
     app::Scene3D scene3d_;
     bool frame3d_ = false; ///< The frame has 3D: a shape or a view.
