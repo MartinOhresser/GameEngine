@@ -2,15 +2,18 @@
 #include "ge/app/render.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
+#include "ge/app/viewport.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/mod/camera3d/camera3d.gen.hpp"
 #include "ge/mod/transform3d/drawn.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <optional>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -105,7 +108,11 @@ void orbit(ecs::World& world) {
     }
 }
 
-void view(ecs::World& world) {
+namespace {
+
+/// What the oldest Camera sees: between two ticks with `drawn` (what is drawn), else at this tick
+/// (what the simulation knows). Nothing without a Camera.
+std::optional<app::View3D> view_of(ecs::World& world, bool drawn) {
     ecs::Entity camera;
     world.each<const Camera, const transform3d::Position>(
         [&camera](ecs::Entity entity, const Camera& /*camera*/,
@@ -115,7 +122,7 @@ void view(ecs::World& world) {
             }
         });
     if (camera.is_null()) {
-        return;
+        return std::nullopt;
     }
     const Camera& lens = *world.get<Camera>(camera);
     app::View3D view;
@@ -124,7 +131,7 @@ void view(ecs::World& world) {
     view.z_far = lens.far_clip;
     view.ortho_height = lens.ortho_height;
     const auto* orbit = world.get<Orbit>(camera);
-    const std::optional<Vec3> aim = aim_of(world, camera, true);
+    const std::optional<Vec3> aim = aim_of(world, camera, drawn);
     if (orbit != nullptr && orbit->placed) {
         // Between two ticks, the orbit goes round the drawn target at its own angles.
         const Vec3 center = orbit->follow >= 1.0F && aim.has_value()
@@ -134,7 +141,10 @@ void view(ecs::World& world) {
         view.target = center + Vec3{0.0F, lens.look_y, 0.0F};
     } else {
         const auto& position = *world.get<transform3d::Position>(camera);
-        const transform3d::Pose pose = transform3d::drawn_pose(world, camera, position);
+        const transform3d::Pose pose =
+            drawn ? transform3d::drawn_pose(world, camera, position)
+                  : transform3d::Pose{transform3d::vec(position),
+                                      transform3d::orientation_of(world, camera)};
         view.eye = pose.position;
         view.target = aim.has_value()
                           ? *aim + Vec3{0.0F, lens.look_y, 0.0F}
@@ -143,14 +153,84 @@ void view(ecs::World& world) {
     if (length(view.target - view.eye) <= 1e-5F) {
         view.target = view.eye + Vec3{0.0F, 0.0F, -1.0F};
     }
+    return view;
+}
+
+/// Where the ray through the pixel (`x`, `y`) of a `width` by `height` view meets the plane
+/// at `height_of_plane`, if it does in front of the eye.
+std::optional<Vec3> ground_under(const app::View3D& view, float width, float height, float x,
+                                 float y, float height_of_plane) {
+    if (width <= 0.0F || height <= 0.0F) {
+        return std::nullopt;
+    }
+    const Mat4 unproject = inverse(view.view_projection(width / height));
+    const float nx = ((2.0F * x) / width) - 1.0F;
+    const float ny = 1.0F - ((2.0F * y) / height);
+    const auto at_depth = [&](float depth) {
+        const std::array<float, 4> clip = unproject.clip({nx, ny, depth});
+        return Vec3{clip[0], clip[1], clip[2]} / clip[3];
+    };
+    const Vec3 from = at_depth(0.0F);
+    const Vec3 way = at_depth(1.0F) - from;
+    if (std::abs(way.y) < 1e-6F) {
+        return std::nullopt;
+    }
+    const float t = (height_of_plane - from.y) / way.y;
+    if (t < 0.0F) {
+        return std::nullopt;
+    }
+    return from + (way * t);
+}
+
+} // namespace
+
+void view(ecs::World& world) {
+    const std::optional<app::View3D> seen = view_of(world, true);
+    if (!seen.has_value()) {
+        return;
+    }
     if (auto* kept = world.resource<app::View3D>(); kept != nullptr) {
-        *kept = view;
+        *kept = *seen;
     } else {
-        world.insert_resource(view);
+        world.insert_resource(*seen);
     }
     if (auto* backend = world.resource<app::RenderBackend>(); backend != nullptr) {
-        backend->renderer().set_view3d(view);
+        backend->renderer().set_view3d(*seen);
     }
+}
+
+void point(ecs::World& world) {
+    auto* actions = world.resource<app::Actions>();
+    const auto* names = world.resource<app::ActionNames>();
+    const auto* viewport = world.resource<app::Viewport>();
+    if (actions == nullptr || names == nullptr || viewport == nullptr) {
+        return;
+    }
+    const std::optional<app::View3D> seen = view_of(world, false);
+    world.each<Pointer>([&](ecs::Entity /*entity*/, Pointer& pointer) {
+        pointer.hit = false;
+        if (!seen.has_value() || pointer.ground_x >= names->names.size() ||
+            pointer.ground_y >= names->names.size()) {
+            return;
+        }
+        const auto read = [&](std::uint32_t action, std::string_view fallback) {
+            return actions->value(
+                action < names->names.size() ? std::string_view(names->names[action]) : fallback);
+        };
+        const std::optional<Vec3> ground =
+            ground_under(*seen, static_cast<float>(viewport->width),
+                         static_cast<float>(viewport->height), read(pointer.x_action, "pointer_x"),
+                         read(pointer.y_action, "pointer_y"), pointer.height);
+        if (!ground.has_value()) {
+            return;
+        }
+        const float scale = pointer.scale != 0.0F ? pointer.scale : 1.0F;
+        pointer.hit = true;
+        pointer.x = ground->x / scale;
+        pointer.y = ground->z / scale;
+        actions->set(names->names[pointer.ground_x], pointer.x);
+        actions->set(names->names[pointer.ground_y], pointer.y);
+    });
 }
 
 } // namespace ge::mod::camera3d

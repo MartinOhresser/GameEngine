@@ -168,6 +168,62 @@
           "default": false
         }
       ]
+    },
+    {
+      "name": "Pointer",
+      "description": "Finds where the pointer (or the finger) points on the ground of the 3D view: the ray from the oldest Camera through the pixel (x_action, y_action: the actions that carry the pointer's position in pixels of the window, pointer_x and pointer_y when left out) meets the flat plane at height. The point is written in the units of the 2D plane, x and y (3D x and z divided by scale, as transform3d.OnPlane places them), and given to the actions ground_x and ground_y, so that whatever reads a pointer in the world (a grid2d.GridCursor on a board without a camera2d, a menu) works through a 3D camera. hit is false (and the actions keep their value) when the ray misses the plane: above the horizon. It is updated every tick, before the systems of the modules that come after camera3d in the game's list of modules.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "x_action",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "y_action",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "ground_x",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "ground_y",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "height",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "scale",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "hit",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "x",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "y",
+          "type": "f32",
+          "default": 0
+        }
+      ]
     }
   ],
   "systems": [
@@ -197,6 +253,24 @@
         "LookAt",
         "Orbit",
         "transform3d.Position"
+      ]
+    },
+    {
+      "name": "point",
+      "description": "Puts the pointer of every Pointer on the ground through the oldest Camera, and gives the point to its actions.",
+      "stage": "FixedUpdate",
+      "reads": [
+        "Camera",
+        "Target",
+        "LookAt",
+        "Orbit",
+        "transform3d.Position"
+      ],
+      "writes": [
+        "Pointer"
+      ],
+      "after": [
+        "orbit"
       ]
     }
   ]

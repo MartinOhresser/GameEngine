@@ -97,6 +97,33 @@ struct Orbit {
     [[nodiscard]] friend bool operator==(const Orbit&, const Orbit&) = default;
 };
 
+/// Finds where the pointer (or the finger) points on the ground of the 3D view: the ray from the oldest Camera through the pixel (x_action, y_action: the actions that carry the pointer's position in pixels of the window, pointer_x and pointer_y when left out) meets the flat plane at height. The point is written in the units of the 2D plane, x and y (3D x and z divided by scale, as transform3d.OnPlane places them), and given to the actions ground_x and ground_y, so that whatever reads a pointer in the world (a grid2d.GridCursor on a board without a camera2d, a menu) works through a 3D camera. hit is false (and the actions keep their value) when the ray misses the plane: above the horizon. It is updated every tick, before the systems of the modules that come after camera3d in the game's list of modules.
+struct Pointer {
+    std::uint32_t x_action = 4294967295U;
+    std::uint32_t y_action = 4294967295U;
+    std::uint32_t ground_x = 4294967295U;
+    std::uint32_t ground_y = 4294967295U;
+    float height = 0.0F;
+    float scale = 1.0F;
+    bool hit = false;
+    float x = 0.0F;
+    float y = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(x_action);
+        hasher.add(y_action);
+        hasher.add(ground_x);
+        hasher.add(ground_y);
+        hasher.add(height);
+        hasher.add(scale);
+        hasher.add(hit);
+        hasher.add(x);
+        hasher.add(y);
+    }
+
+    [[nodiscard]] friend bool operator==(const Pointer&, const Pointer&) = default;
+};
+
 /// Turns, zooms and moves every Orbit camera by its actions and its target, one tick's worth.
 /// Runs in FixedUpdate.
 void orbit(::ge::ecs::World& world);
@@ -104,6 +131,10 @@ void orbit(::ge::ecs::World& world);
 /// Tells the renderer where the oldest Camera is and what it looks at, between two ticks when the game is drawn in real time.
 /// Runs in Update.
 void view(::ge::ecs::World& world);
+
+/// Puts the pointer of every Pointer on the ground through the oldest Camera, and gives the point to its actions.
+/// Runs in FixedUpdate.
+void point(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

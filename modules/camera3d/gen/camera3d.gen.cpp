@@ -365,13 +365,126 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 18> component_3_fields{{{"distance", "f32", "", false}, {"yaw", "f32", "", false}, {"pitch", "f32", "", false}, {"yaw_action", "u32", "action", false}, {"yaw_speed", "f32", "", false}, {"pitch_action", "u32", "action", false}, {"pitch_speed", "f32", "", false}, {"min_pitch", "f32", "", false}, {"max_pitch", "f32", "", false}, {"zoom_action", "u32", "action", false}, {"zoom_speed", "f32", "", false}, {"min_distance", "f32", "", false}, {"max_distance", "f32", "", false}, {"follow", "f32", "", false}, {"center_x", "f32", "", false}, {"center_y", "f32", "", false}, {"center_z", "f32", "", false}, {"placed", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Camera", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Target", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"LookAt", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Orbit", true, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
+void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Pointer component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "x_action") {
+            component.x_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "y_action") {
+            component.y_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "ground_x") {
+            component.ground_x = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "ground_y") {
+            component.ground_y = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "height") {
+            component.height = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "scale") {
+            component.scale = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "hit") {
+            component.hit = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "x") {
+            component.x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "y") {
+            component.y = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Pointer* component = world.get<Pointer>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "x_action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->x_action)};
+    }
+    if (field == "y_action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->y_action)};
+    }
+    if (field == "ground_x") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->ground_x)};
+    }
+    if (field == "ground_y") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->ground_y)};
+    }
+    if (field == "height") {
+        return ::ge::app::Scalar{static_cast<double>(component->height)};
+    }
+    if (field == "scale") {
+        return ::ge::app::Scalar{static_cast<double>(component->scale)};
+    }
+    if (field == "hit") {
+        return ::ge::app::Scalar{static_cast<bool>(component->hit)};
+    }
+    if (field == "x") {
+        return ::ge::app::Scalar{static_cast<double>(component->x)};
+    }
+    if (field == "y") {
+        return ::ge::app::Scalar{static_cast<double>(component->y)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Pointer* component = world.get<Pointer>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "x_action") {
+        component->x_action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "y_action") {
+        component->y_action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "ground_x") {
+        component->ground_x = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "ground_y") {
+        component->ground_y = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "height") {
+        component->height = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "scale") {
+        component->scale = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "hit") {
+        component->hit = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "x") {
+        component->x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "y") {
+        component->y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 9> component_4_fields{{{"x_action", "u32", "action", false}, {"y_action", "u32", "action", false}, {"ground_x", "u32", "action", false}, {"ground_y", "u32", "action", false}, {"height", "f32", "", false}, {"scale", "f32", "", false}, {"hit", "bool", "", false}, {"x", "f32", "", false}, {"y", "f32", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Camera", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Target", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"LookAt", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Orbit", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Pointer", false, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
 
 constexpr std::array<std::string_view, 4> system_0_reads{"camera3d.Orbit", "camera3d.Target", "camera3d.LookAt", "transform3d.Position"};
 constexpr std::array<std::string_view, 3> system_0_writes{"camera3d.Orbit", "transform3d.Position", "transform3d.Rotation"};
 constexpr std::array<std::string_view, 5> system_1_reads{"camera3d.Camera", "camera3d.Target", "camera3d.LookAt", "camera3d.Orbit", "transform3d.Position"};
 constexpr std::array<std::string_view, 0> system_1_writes{};
-constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"camera3d.orbit", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"camera3d.view", ::ge::app::Stage::Update, system_1_reads, system_1_writes}}};
+constexpr std::array<std::string_view, 5> system_2_reads{"camera3d.Camera", "camera3d.Target", "camera3d.LookAt", "camera3d.Orbit", "transform3d.Position"};
+constexpr std::array<std::string_view, 1> system_2_writes{"camera3d.Pointer"};
+constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"camera3d.orbit", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"camera3d.view", ::ge::app::Stage::Update, system_1_reads, system_1_writes}, {"camera3d.point", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}}};
 
 constexpr std::array<std::string_view, 2> depends{"transform2d", "transform3d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -387,6 +500,7 @@ void install(::ge::app::App& app) {
     app.add_module(info());
     app.add_system(::ge::app::Stage::FixedUpdate, &orbit, "camera3d.orbit");
     app.add_system(::ge::app::Stage::Update, &view, "camera3d.view");
+    app.add_system(::ge::app::Stage::FixedUpdate, &point, "camera3d.point", ::ge::app::Order::between({"camera3d.orbit"}, {}));
 }
 
 } // namespace ge::mod::camera3d
