@@ -24,6 +24,18 @@ Une entité qui a une `transform3d.Position` et une forme de `mesh3d` est dessin
 
 `mesh3d.Material` donne la couleur (`red`, `green`, `blue`), une lueur propre (`glow`, de 0 à 1 : elle brille même dans le noir) et `lit` (faux : la couleur telle quelle, sans lumière). `transform3d.Rotation` (degrés) ou `Orientation` (quaternion, pour ce qui roule) la tourne, `transform3d.Scale` l'étire, `transform2d.Hidden` la cache.
 
+## Les modèles
+
+Un objet modélisé ailleurs (un arbre, une maison, un outil) est un fichier glTF binaire (`.glb`) que le manifeste liste :
+
+```json
+"models": ["models/fir.glb", "models/house.glb"]
+```
+
+Son nom est celui du fichier (`fir`). `model3d.Model` en dessine une copie sur l'entité, placée, tournée et cachée comme une forme : `model` (le nom), `scale` (fois `transform3d.Scale`), `red`, `green`, `blue` (une teinte, blanc par défaut) et `vary` (de 0 à 1 : chaque copie un peu plus claire ou sombre, chaude ou froide, toujours la même pour la même entité). Des milliers de copies d'un même modèle ne coûtent au GPU qu'un dessin par matériau.
+
+Le contrat des fichiers (Y en haut, le mètre, l'origine au centre de la base, triangles avec `POSITION` et `NORMAL`, matériaux métal-rugosité, nœuds `socket_<nom>` pour les points d'accroche) est dans l'[ADR 0017](adr/0017-modeles-et-materiaux.md). `gectl validate` refuse un fichier qui en sort, en disant pourquoi. Sans GPU, un modèle est peint à la couleur moyenne de ses textures.
+
 ## La caméra
 
 Une entité `camera3d.Camera` (avec une `transform3d.Position`) est la vue : `fov` (degrés), `near_clip`, `far_clip`, `ortho_height` (plus que 0 : vue orthographique de cette hauteur). Elle regarde :
@@ -82,4 +94,4 @@ Pour viser ce sol à la souris ou au doigt, `camera3d.Pointer` prolonge le point
 
 ## Pas encore
 
-Ombres portées, modèles importés (glTF), textures sur les formes, son 3D, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir l'ADR 0016.
+Ombres portées, squelettes et animations des modèles, textures sur les formes de base, son 3D, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir l'ADR 0016.
