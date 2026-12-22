@@ -61,11 +61,12 @@
   "systems": [
     {
       "name": "bob",
-      "description": "Makes the waves of every Water move on by a tick, then puts the Floats entities on them.",
+      "description": "Makes the waves of every Water move on by a tick, then puts the Floats entities on them; before what is attached to them follows.",
       "stage": "FixedUpdate",
       "reads": ["Floats", "transform3d.Rotation", "transform2d.Disabled"],
       "writes": ["Water", "transform3d.Position", "transform3d.Orientation"],
-      "after": ["transform3d.integrate"]
+      "after": ["transform3d.integrate"],
+      "before": ["transform3d.attach"]
     },
     {
       "name": "draw",

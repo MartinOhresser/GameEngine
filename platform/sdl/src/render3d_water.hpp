@@ -1,7 +1,7 @@
 #pragma once
 
 // The water of the 3D drawing on the graphics card: drawn after what is solid and the sky, before
-// what is sorted and seen through (particles), testing depths without writing them.
+// what is sorted and seen through (particles).
 
 #include "ge/app/water.hpp"
 #include "ge/core/height_field.hpp"

@@ -98,7 +98,7 @@ struct Floats {
     [[nodiscard]] friend bool operator==(const Floats&, const Floats&) = default;
 };
 
-/// Makes the waves of every Water move on by a tick, then puts the Floats entities on them.
+/// Makes the waves of every Water move on by a tick, then puts the Floats entities on them; before what is attached to them follows.
 /// Runs in FixedUpdate.
 void bob(::ge::ecs::World& world);
 

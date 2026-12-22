@@ -48,14 +48,16 @@ struct Body {
     return {water.swell, water.length, water.yaw, water.chop, seconds};
 }
 
-/// The waters of the world that are there, with their waves at this tick.
-[[nodiscard]] inline std::vector<Body> bodies_of(const ecs::World& world) {
+/// The waters of the world that are there, with their waves `ahead` seconds after this tick (0:
+/// now; below 0: before).
+[[nodiscard]] inline std::vector<Body> bodies_of(const ecs::World& world, double ahead = 0.0) {
     std::vector<Body> bodies;
     world.each<const Water, const transform3d::Position>(
         [&](ecs::Entity entity, const Water& water, const transform3d::Position& position) {
             if (!world.has<transform2d::Disabled>(entity)) {
-                bodies.push_back(Body{entity, water, Vec3{position.x, position.y, position.z},
-                                      swell_of(water, water.time)});
+                bodies.push_back(
+                    Body{entity, water, Vec3{position.x, position.y, position.z},
+                         swell_of(water, water.time + (ahead * static_cast<double>(water.speed)))});
             }
         });
     return bodies;
@@ -93,9 +95,12 @@ surface_of(const ecs::World& world, const std::vector<Body>& bodies, float x, fl
                    best->swell.normal(x, z, share)};
 }
 
-/// The surface of the water over (x, z) at this tick; nothing where there is none.
-[[nodiscard]] inline std::optional<Surface> surface_at(const ecs::World& world, float x, float z) {
-    return surface_of(world, bodies_of(world), x, z);
+/// The surface of the water over (x, z), `ahead` seconds after this tick; nothing where there is
+/// none. It is the one that is drawn. To ask for many places at once, make the bodies once
+/// (`bodies_of`) and give them to `surface_of`.
+[[nodiscard]] inline std::optional<Surface> surface_at(const ecs::World& world, float x, float z,
+                                                       double ahead = 0.0) {
+    return surface_of(world, bodies_of(world, ahead), x, z);
 }
 
 } // namespace ge::mod::water3d

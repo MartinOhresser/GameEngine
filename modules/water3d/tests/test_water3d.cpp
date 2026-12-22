@@ -238,3 +238,36 @@ TEST_CASE("water3d: a Water is sent to the renderer with its foam, not when it i
     app.run_frames(1);
     CHECK(recorder->water_draws().empty());
 }
+
+TEST_CASE("water3d: the surface can be asked for ahead of time, and is then where it was said") {
+    ge::app::App app = game();
+    water3d::Water sea;
+    sea.swell = 1.0F;
+    sea.speed = 1.5F;
+    add_water(app, sea);
+    app.run_frames(10);
+    const auto said = water3d::surface_at(app.world(), 3.0F, 4.0F, 0.5);
+    const auto now = water3d::surface_at(app.world(), 3.0F, 4.0F);
+    app.run_frames(30);
+    const auto there = water3d::surface_at(app.world(), 3.0F, 4.0F);
+    CHECK(std::abs(said->height - there->height) < 1e-3F);
+    CHECK(std::abs(now->height - there->height) > 0.01F);
+}
+
+TEST_CASE("water3d: what is attached to a hull follows it in the same tick") {
+    ge::app::App app = game();
+    water3d::Water sea;
+    sea.swell = 1.0F;
+    add_water(app, sea);
+    const ge::ecs::Entity hull = add_float(app, {0.0F, 0.0F, 0.0F, 0.0F}, {3.0F, 0.0F, 4.0F});
+    const ge::ecs::Entity oar = app.world().spawn();
+    CHECK(app.world().insert(oar, transform3d::Position{}));
+    CHECK(app.world().insert(oar, transform2d::Owner{hull.to_link()}));
+    transform3d::Attach held;
+    held.y = 0.5F;
+    CHECK(app.world().insert(oar, held));
+    for (int i = 0; i < 20; i += 1) {
+        app.run_frames(1);
+        CHECK(near(height_of(app, oar), height_of(app, hull) + 0.5F));
+    }
+}
