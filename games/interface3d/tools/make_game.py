@@ -355,6 +355,7 @@ def screen(which):
         *hud.gains({kind: (picture, f"gain.{kind}") for kind, picture in THINGS.items()}),
         *hud.time("clock", NUMBER), *hud.goals(goals), *hud.thoughts(),
         *hud.talk(advance="talk_on", opened="talk_opens", closed="talk_closes"),
+        *hud.leans_in(66, 46, "talk_opens", "talk_closes"),
         *hud.notebook([("shelter", "plan.shelter", "plan.shelter.words", {"wood": ("wood", 4)}),
                        ("beacon", "plan.beacon", "plan.beacon.words", {"wood": ("wood", 8), "stone": ("stone", 4)})],
                       keys=[("key.build", "pad.build", "book.build"), ("key.book", "pad.book", "book.close")],

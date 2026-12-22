@@ -1754,9 +1754,9 @@
           "screen": true,
           "pivot_x": 0,
           "pivot_y": 0.5,
-          "red": 255,
-          "green": 226,
-          "blue": 173,
+          "red": 244,
+          "green": 239,
+          "blue": 230,
           "shadow": 150,
           "in_pause": false,
           "alpha": 0
@@ -1839,9 +1839,9 @@
           "screen": true,
           "pivot_x": 0,
           "pivot_y": 0.5,
-          "red": 255,
-          "green": 226,
-          "blue": 173,
+          "red": 244,
+          "green": 239,
+          "blue": 230,
           "shadow": 150,
           "in_pause": false,
           "alpha": 0
@@ -1924,9 +1924,9 @@
           "screen": true,
           "pivot_x": 0,
           "pivot_y": 0.5,
-          "red": 255,
-          "green": 226,
-          "blue": 173,
+          "red": 244,
+          "green": 239,
+          "blue": 230,
           "shadow": 150,
           "in_pause": false,
           "alpha": 0
@@ -1994,7 +1994,8 @@
           "source": "rules.Number.value",
           "from": "clock",
           "min": 6,
-          "max": 19
+          "max": 19,
+          "cycle": 24
         },
         "transform2d.Hidden": {}
       }
@@ -2022,8 +2023,9 @@
         "bind.ShownWhen": {
           "source": "rules.Number.value",
           "from": "clock",
-          "min": 19,
-          "max": 30
+          "min": 19.001,
+          "max": 29.999,
+          "cycle": 24
         },
         "transform2d.Hidden": {}
       }
@@ -2691,6 +2693,40 @@
       }
     },
     {
+      "name": "hud_leans_43",
+      "components": {
+        "tween2d.Track": {
+          "field": "camera3d.Camera.fov",
+          "onto": "eye",
+          "start": "talk_opens",
+          "keys": 2,
+          "smooth": true,
+          "let_go": true,
+          "t0": 0,
+          "v0": 66,
+          "t1": 40,
+          "v1": 46
+        }
+      }
+    },
+    {
+      "name": "hud_leans_44",
+      "components": {
+        "tween2d.Track": {
+          "field": "camera3d.Camera.fov",
+          "onto": "eye",
+          "start": "talk_closes",
+          "keys": 2,
+          "smooth": true,
+          "let_go": true,
+          "t0": 0,
+          "v0": 46,
+          "t1": 40,
+          "v1": 66
+        }
+      }
+    },
+    {
       "name": "hud_page",
       "components": {
         "transform2d.Position": {
@@ -2724,7 +2760,7 @@
       }
     },
     {
-      "name": "hud_sketch_43",
+      "name": "hud_sketch_45",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -2759,7 +2795,7 @@
       }
     },
     {
-      "name": "hud_page_44",
+      "name": "hud_page_46",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -2798,7 +2834,7 @@
       }
     },
     {
-      "name": "hud_page_45",
+      "name": "hud_page_47",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -2838,7 +2874,7 @@
       }
     },
     {
-      "name": "hud_needs_46",
+      "name": "hud_needs_48",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -2851,7 +2887,7 @@
           "offset_y": 154.0
         },
         "tag.Tag": {
-          "tag": "hud_needs_46"
+          "tag": "hud_needs_48"
         },
         "ui.Stack": {
           "pivot_x": 0.5,
@@ -2872,11 +2908,11 @@
       }
     },
     {
-      "name": "hud_row_48",
+      "name": "hud_row_50",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_needs_46",
+          "stack": "hud_needs_48",
           "order": 0
         },
         "ui.Stack": {
@@ -2894,16 +2930,16 @@
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
-          "tag": "hud_row_48"
+          "tag": "hud_row_50"
         }
       }
     },
     {
-      "name": "hud_item_49",
+      "name": "hud_item_51",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_row_48",
+          "stack": "hud_row_50",
           "order": 0
         },
         "sprite2d.Sprite": {
@@ -2932,11 +2968,11 @@
       }
     },
     {
-      "name": "hud_need_47",
+      "name": "hud_need_49",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_row_48",
+          "stack": "hud_row_50",
           "order": 1
         },
         "text2d.Text": {
@@ -2965,37 +3001,7 @@
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
-          "tag": "hud_need_47"
-        }
-      }
-    },
-    {
-      "name": "hud_follows_50",
-      "components": {
-        "bind.Bind": {
-          "source": "reserve.Reserve.amount",
-          "from": "wood",
-          "target": "text2d.Text.red",
-          "onto": "hud_need_47",
-          "low": 3,
-          "high": 4,
-          "out_low": 178,
-          "out_high": 62
-        }
-      }
-    },
-    {
-      "name": "hud_follows_51",
-      "components": {
-        "bind.Bind": {
-          "source": "reserve.Reserve.amount",
-          "from": "wood",
-          "target": "text2d.Text.green",
-          "onto": "hud_need_47",
-          "low": 3,
-          "high": 4,
-          "out_low": 62,
-          "out_high": 44
+          "tag": "hud_need_49"
         }
       }
     },
@@ -3005,8 +3011,38 @@
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
           "from": "wood",
+          "target": "text2d.Text.red",
+          "onto": "hud_need_49",
+          "low": 3,
+          "high": 4,
+          "out_low": 178,
+          "out_high": 62
+        }
+      }
+    },
+    {
+      "name": "hud_follows_53",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "wood",
+          "target": "text2d.Text.green",
+          "onto": "hud_need_49",
+          "low": 3,
+          "high": 4,
+          "out_low": 62,
+          "out_high": 44
+        }
+      }
+    },
+    {
+      "name": "hud_follows_54",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "wood",
           "target": "text2d.Text.blue",
-          "onto": "hud_need_47",
+          "onto": "hud_need_49",
           "low": 3,
           "high": 4,
           "out_low": 40,
@@ -3015,7 +3051,7 @@
       }
     },
     {
-      "name": "hud_sketch_53",
+      "name": "hud_sketch_55",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -3050,7 +3086,7 @@
       }
     },
     {
-      "name": "hud_page_54",
+      "name": "hud_page_56",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -3089,7 +3125,7 @@
       }
     },
     {
-      "name": "hud_page_55",
+      "name": "hud_page_57",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -3129,7 +3165,7 @@
       }
     },
     {
-      "name": "hud_needs_56",
+      "name": "hud_needs_58",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -3142,7 +3178,7 @@
           "offset_y": 154.0
         },
         "tag.Tag": {
-          "tag": "hud_needs_56"
+          "tag": "hud_needs_58"
         },
         "ui.Stack": {
           "pivot_x": 0.5,
@@ -3163,11 +3199,11 @@
       }
     },
     {
-      "name": "hud_row_58",
+      "name": "hud_row_60",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_needs_56",
+          "stack": "hud_needs_58",
           "order": 0
         },
         "ui.Stack": {
@@ -3185,16 +3221,16 @@
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
-          "tag": "hud_row_58"
+          "tag": "hud_row_60"
         }
       }
     },
     {
-      "name": "hud_item_59",
+      "name": "hud_item_61",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_row_58",
+          "stack": "hud_row_60",
           "order": 0
         },
         "sprite2d.Sprite": {
@@ -3223,11 +3259,11 @@
       }
     },
     {
-      "name": "hud_need_57",
+      "name": "hud_need_59",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_row_58",
+          "stack": "hud_row_60",
           "order": 1
         },
         "text2d.Text": {
@@ -3256,37 +3292,7 @@
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
-          "tag": "hud_need_57"
-        }
-      }
-    },
-    {
-      "name": "hud_follows_60",
-      "components": {
-        "bind.Bind": {
-          "source": "reserve.Reserve.amount",
-          "from": "wood",
-          "target": "text2d.Text.red",
-          "onto": "hud_need_57",
-          "low": 7,
-          "high": 8,
-          "out_low": 178,
-          "out_high": 62
-        }
-      }
-    },
-    {
-      "name": "hud_follows_61",
-      "components": {
-        "bind.Bind": {
-          "source": "reserve.Reserve.amount",
-          "from": "wood",
-          "target": "text2d.Text.green",
-          "onto": "hud_need_57",
-          "low": 7,
-          "high": 8,
-          "out_low": 62,
-          "out_high": 44
+          "tag": "hud_need_59"
         }
       }
     },
@@ -3296,8 +3302,38 @@
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
           "from": "wood",
+          "target": "text2d.Text.red",
+          "onto": "hud_need_59",
+          "low": 7,
+          "high": 8,
+          "out_low": 178,
+          "out_high": 62
+        }
+      }
+    },
+    {
+      "name": "hud_follows_63",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "wood",
+          "target": "text2d.Text.green",
+          "onto": "hud_need_59",
+          "low": 7,
+          "high": 8,
+          "out_low": 62,
+          "out_high": 44
+        }
+      }
+    },
+    {
+      "name": "hud_follows_64",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "wood",
           "target": "text2d.Text.blue",
-          "onto": "hud_need_57",
+          "onto": "hud_need_59",
           "low": 7,
           "high": 8,
           "out_low": 40,
@@ -3306,11 +3342,11 @@
       }
     },
     {
-      "name": "hud_row_64",
+      "name": "hud_row_66",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_needs_56",
+          "stack": "hud_needs_58",
           "order": 1
         },
         "ui.Stack": {
@@ -3328,16 +3364,16 @@
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
-          "tag": "hud_row_64"
+          "tag": "hud_row_66"
         }
       }
     },
     {
-      "name": "hud_item_65",
+      "name": "hud_item_67",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_row_64",
+          "stack": "hud_row_66",
           "order": 0
         },
         "sprite2d.Sprite": {
@@ -3366,11 +3402,11 @@
       }
     },
     {
-      "name": "hud_need_63",
+      "name": "hud_need_65",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_row_64",
+          "stack": "hud_row_66",
           "order": 1
         },
         "text2d.Text": {
@@ -3399,37 +3435,7 @@
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
-          "tag": "hud_need_63"
-        }
-      }
-    },
-    {
-      "name": "hud_follows_66",
-      "components": {
-        "bind.Bind": {
-          "source": "reserve.Reserve.amount",
-          "from": "stone",
-          "target": "text2d.Text.red",
-          "onto": "hud_need_63",
-          "low": 3,
-          "high": 4,
-          "out_low": 178,
-          "out_high": 62
-        }
-      }
-    },
-    {
-      "name": "hud_follows_67",
-      "components": {
-        "bind.Bind": {
-          "source": "reserve.Reserve.amount",
-          "from": "stone",
-          "target": "text2d.Text.green",
-          "onto": "hud_need_63",
-          "low": 3,
-          "high": 4,
-          "out_low": 62,
-          "out_high": 44
+          "tag": "hud_need_65"
         }
       }
     },
@@ -3439,8 +3445,38 @@
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
           "from": "stone",
+          "target": "text2d.Text.red",
+          "onto": "hud_need_65",
+          "low": 3,
+          "high": 4,
+          "out_low": 178,
+          "out_high": 62
+        }
+      }
+    },
+    {
+      "name": "hud_follows_69",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stone",
+          "target": "text2d.Text.green",
+          "onto": "hud_need_65",
+          "low": 3,
+          "high": 4,
+          "out_low": 62,
+          "out_high": 44
+        }
+      }
+    },
+    {
+      "name": "hud_follows_70",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stone",
           "target": "text2d.Text.blue",
-          "onto": "hud_need_63",
+          "onto": "hud_need_65",
           "low": 3,
           "high": 4,
           "out_low": 40,
@@ -3571,7 +3607,7 @@
       }
     },
     {
-      "name": "hud_page_keys_69",
+      "name": "hud_page_keys_71",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -3584,7 +3620,7 @@
           "offset_y": 256.0
         },
         "tag.Tag": {
-          "tag": "hud_page_keys_69"
+          "tag": "hud_page_keys_71"
         },
         "ui.Stack": {
           "pivot_x": 0.5,
@@ -3614,11 +3650,11 @@
       }
     },
     {
-      "name": "hud_item_70",
+      "name": "hud_item_72",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_page_keys_69",
+          "stack": "hud_page_keys_71",
           "order": 0
         },
         "text2d.Text": {
@@ -3658,11 +3694,11 @@
       }
     },
     {
-      "name": "hud_item_71",
+      "name": "hud_item_73",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_page_keys_69",
+          "stack": "hud_page_keys_71",
           "order": 0
         },
         "text2d.Text": {
@@ -3702,11 +3738,11 @@
       }
     },
     {
-      "name": "hud_item_72",
+      "name": "hud_item_74",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_page_keys_69",
+          "stack": "hud_page_keys_71",
           "order": 1
         },
         "text2d.Text": {
@@ -3736,11 +3772,11 @@
       }
     },
     {
-      "name": "hud_item_73",
+      "name": "hud_item_75",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_page_keys_69",
+          "stack": "hud_page_keys_71",
           "order": 2
         },
         "text2d.Text": {
@@ -3780,11 +3816,11 @@
       }
     },
     {
-      "name": "hud_item_74",
+      "name": "hud_item_76",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_page_keys_69",
+          "stack": "hud_page_keys_71",
           "order": 2
         },
         "text2d.Text": {
@@ -3824,11 +3860,11 @@
       }
     },
     {
-      "name": "hud_item_75",
+      "name": "hud_item_77",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_page_keys_69",
+          "stack": "hud_page_keys_71",
           "order": 3
         },
         "text2d.Text": {
@@ -4101,7 +4137,7 @@
       }
     },
     {
-      "name": "hud_gauge_76",
+      "name": "hud_gauge_78",
       "components": {
         "transform2d.Position": {
           "x": 640.0,
@@ -4134,7 +4170,7 @@
       }
     },
     {
-      "name": "hud_gauge_bar_77",
+      "name": "hud_gauge_bar_79",
       "components": {
         "transform2d.Position": {
           "x": 530.0,
@@ -4176,7 +4212,7 @@
       }
     },
     {
-      "name": "hud_gauge_words_78",
+      "name": "hud_gauge_words_80",
       "components": {
         "transform2d.Position": {
           "x": 640.0,

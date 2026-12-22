@@ -84,7 +84,7 @@ struct Item {
 
 class Layout {
 public:
-    explicit Layout(ecs::World& world) : world_(world), tags_(world) {
+    explicit Layout(ecs::World& world) : world_(&world), tags_(world) {
         world.each<const StackItem>([this](ecs::Entity entity, const StackItem& item) {
             all_.emplace_back(tags_.find(item.stack), entity);
         });
@@ -92,7 +92,7 @@ public:
 
     void run() {
         std::vector<ecs::Entity> roots;
-        world_.each<const Stack>([&](ecs::Entity entity, const Stack&) {
+        world_->each<const Stack>([&](ecs::Entity entity, const Stack&) {
             const bool held = std::ranges::any_of(
                 all_, [entity](const auto& pair) { return pair.second == entity; });
             if (!held) {
@@ -110,7 +110,7 @@ private:
     std::vector<Item> items_of(ecs::Entity stack) {
         std::vector<Item> found;
         for (const auto& [owner, entity] : all_) {
-            if (owner != stack || world_.has<transform2d::Hidden>(entity)) {
+            if (owner != stack || world_->has<transform2d::Hidden>(entity)) {
                 continue;
             }
             if (std::optional<Item> item = item_of(entity)) {
@@ -122,13 +122,13 @@ private:
     }
 
     std::optional<Item> item_of(ecs::Entity entity) {
-        const StackItem& asked = *world_.get<StackItem>(entity);
-        const std::optional<Size> content = content_of(world_, entity);
+        const StackItem& asked = *world_->get<StackItem>(entity);
+        const std::optional<Size> content = content_of(*world_, entity);
         if (!content) {
             return std::nullopt;
         }
         Item item{entity, asked.order, *content};
-        if (const auto* frame = world_.get<Frame>(entity); frame != nullptr) {
+        if (const auto* frame = world_->get<Frame>(entity); frame != nullptr) {
             const Size room = inside(*frame, *content);
             item.pad_x = frame->pad_x;
             item.pad_y = frame->pad_y;
@@ -145,11 +145,11 @@ private:
             return;
         }
         for (const auto& [owner, item] : all_) {
-            if (owner == entity && world_.has<Stack>(item)) {
+            if (owner == entity && world_->has<Stack>(item)) {
                 measure(item, depth + 1);
             }
         }
-        auto& stack = *world_.get<Stack>(entity);
+        auto& stack = *world_->get<Stack>(entity);
         float along = 0.0F;
         float across = 0.0F;
         const std::vector<Item> items = items_of(entity);
@@ -166,8 +166,8 @@ private:
 
     /// Gives the things of a stack their places, from its own.
     void place(ecs::Entity entity, int depth) {
-        const Stack stack = *world_.get<Stack>(entity);
-        const auto* at = world_.get<transform2d::Position>(entity);
+        const Stack stack = *world_->get<Stack>(entity);
+        const auto* at = world_->get<transform2d::Position>(entity);
         if (depth >= deepest || at == nullptr) {
             return;
         }
@@ -181,7 +181,7 @@ private:
             put(item, left, top);
             (stack.vertical ? y : x) +=
                 (stack.vertical ? item.box.height : item.box.width) + stack.gap;
-            if (world_.has<Stack>(item.entity)) {
+            if (world_->has<Stack>(item.entity)) {
                 place(item.entity, depth + 1);
             }
         }
@@ -189,11 +189,11 @@ private:
 
     /// Puts a thing in its box: its pivot at the same point of the room inside the pads.
     void put(const Item& item, float left, float top) {
-        const Pivot pivot = pivot_of(world_, item.entity);
-        if (auto* at = world_.get<transform2d::Position>(item.entity); at != nullptr) {
+        const Pivot pivot = pivot_of(*world_, item.entity);
+        if (auto* at = world_->get<transform2d::Position>(item.entity); at != nullptr) {
             at->x = left + item.pad_x + (pivot.x * (item.box.width - (2.0F * item.pad_x)));
             at->y = top + item.pad_y + (pivot.y * (item.box.height - (2.0F * item.pad_y)));
-            if (auto* button = world_.get<Button>(item.entity); button != nullptr) {
+            if (auto* button = world_->get<Button>(item.entity); button != nullptr) {
                 button->width = item.box.width;
                 button->height = item.box.height;
                 button->pivot_x = item.box.width > 0.0F ? (at->x - left) / item.box.width : 0.5F;
@@ -202,7 +202,7 @@ private:
         }
     }
 
-    ecs::World& world_;
+    ecs::World* world_;
     tag::Tagged tags_;
     std::vector<std::pair<ecs::Entity, ecs::Entity>> all_; ///< The stack, and its thing.
 };
@@ -262,6 +262,8 @@ void frame(ecs::World& world) {
     }
     const auto* time = world.resource<app::Time>();
     const bool paused = time != nullptr && time->paused;
+    // What was written or shown since the last tick has its room, and its box, in this very image.
+    Layout(world).run();
     sprite2d::LayeredDraws& draws = sprite2d::layered_draws(world);
     world.each<const Frame, const transform2d::Position>(
         [&](ecs::Entity entity, const Frame& frame, const transform2d::Position& now) {

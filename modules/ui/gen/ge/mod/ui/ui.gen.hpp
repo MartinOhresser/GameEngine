@@ -322,7 +322,7 @@ void gain(::ge::ecs::World& world);
 /// Runs in FixedUpdate, even while paused.
 void stack(::ge::ecs::World& world);
 
-/// Puts the box of every Frame among the sprites, on its layer (sprite2d draws them). Presentation only.
+/// Puts the box of every Frame among the sprites, on its layer (sprite2d draws them), once the Stacks are laid out again: words written since the last tick have their room and their box at once. Presentation only.
 /// Runs in PostUpdate.
 void frame(::ge::ecs::World& world);
 
