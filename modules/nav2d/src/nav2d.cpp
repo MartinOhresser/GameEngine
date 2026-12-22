@@ -21,6 +21,7 @@ namespace ge::mod::nav2d {
 
 namespace {
 
+constexpr std::uint32_t at_rest = 0U;
 constexpr std::uint32_t on_way = 1U;
 constexpr std::uint32_t arrived = 2U;
 constexpr std::uint32_t no_way = 3U;
@@ -46,6 +47,8 @@ struct Route {
 /// The maps and the ways found. Both are worked out again from the entities (a way from the
 /// cell a walker is in), so they stay out of the fingerprint of the world.
 struct Ways {
+    /// Where each walker driven by a Velocity last stood on a cell that can be crossed.
+    std::map<std::uint64_t, transform2d::Position> stood;
     std::map<std::uint32_t, Map> maps;
     std::map<std::uint64_t, Route> routes;
 
@@ -339,6 +342,19 @@ bool step(const Map& map, Route& route, transform2d::Position& position, float s
     return true;
 }
 
+/// Whether something else is moving the entity: a Velocity that is not zero.
+bool driven(const ecs::World& world, ecs::Entity entity) {
+    const auto* velocity = world.get<transform2d::Velocity>(entity);
+    return velocity != nullptr && (velocity->x != 0.0F || velocity->y != 0.0F);
+}
+
+/// Whether the cell under a point of the plane can be crossed (nothing outside the board can).
+bool can_stand(const Map& map, float x, float y) {
+    const std::int32_t col = map.layout.col_at(x);
+    const std::int32_t row = map.layout.row_at(y);
+    return map.layout.contains(col, row) && map.cost[map.layout.index(col, row)] > 0.0F;
+}
+
 } // namespace
 
 void walk(ecs::World& world) {
@@ -353,6 +369,12 @@ void walk(ecs::World& world) {
             auto found = ways.routes.find(link);
             const bool has_route = found != ways.routes.end() && found->second.grid == walker.grid;
             if (!walker.go && walker.state != on_way) {
+                return;
+            }
+            // Driven by hand (or pushed): the way is given up.
+            if (!walker.go && driven(world, entity)) {
+                walker.state = at_rest;
+                walker.steps = 0U;
                 return;
             }
             Map* map = map_of(world, ways, walker.grid, now);
@@ -382,6 +404,40 @@ void walk(ecs::World& world) {
             }
         });
     ways.routes = std::move(kept);
+}
+
+void fence(ecs::World& world) {
+    Ways& ways = ways_of(world);
+    const auto* time = world.resource<app::Time>();
+    const std::uint64_t now = time != nullptr ? time->tick : 0U;
+    world.each<const Walker, transform2d::Position>(
+        [&](ecs::Entity entity, const Walker& walker, transform2d::Position& position) {
+            if (!world.has<transform2d::Velocity>(entity) || walker.state == on_way) {
+                return;
+            }
+            const Map* map = map_of(world, ways, walker.grid, now);
+            if (map == nullptr) {
+                return;
+            }
+            const std::uint64_t link = entity.to_link();
+            if (can_stand(*map, position.x, position.y)) {
+                ways.stood[link] = position;
+                return;
+            }
+            const auto last = ways.stood.find(link);
+            if (last == ways.stood.end()) {
+                return; // it was never on a cell that can be crossed: it is left free
+            }
+            // Slide along the edge when one of the two directions stays open.
+            if (can_stand(*map, position.x, last->second.y)) {
+                position.y = last->second.y;
+            } else if (can_stand(*map, last->second.x, position.y)) {
+                position.x = last->second.x;
+            } else {
+                position = last->second;
+            }
+            last->second = position;
+        });
 }
 
 } // namespace ge::mod::nav2d

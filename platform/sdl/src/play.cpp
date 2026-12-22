@@ -168,6 +168,15 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
         }
         game = &started;
     }
+    if (!options.scene.empty()) {
+        if (loaded.game.find_scene(options.scene) == nullptr) {
+            err << manifest_path << ": no scene is named \"" << options.scene << "\"\n";
+            return result;
+        }
+        started = *game;
+        started.manifest.start_scene = options.scene;
+        game = &started;
+    }
     const game::SetupResult setup = game::setup_game(app, *game, modules);
     for (const std::string& problem : setup.problems) {
         err << manifest_path << ": " << problem << '\n';

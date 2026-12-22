@@ -60,7 +60,7 @@ struct Cost {
     [[nodiscard]] friend bool operator==(const Cost&, const Cost&) = default;
 };
 
-/// Walks to a cell of the board grid by the cheapest way. Set goal_col and goal_row, then go: the way is found (from the cell the walker is in) and walked at speed units a second, divided by what each cell costs. state then says where it is: 0 at rest, 1 on its way, 2 arrived (at the goal, or at the nearest cell that can be crossed when the goal cannot), 3 no way there (it stays where it is). steps is how many cells are left. go goes back to false once the way is found. A way that something new blocks is found again. With a transform2d.Rotation, the walker faces where it goes. A transform2d.Disabled walker stops.
+/// Walks to a cell of the board grid by the cheapest way. Set goal_col and goal_row, then go: the way is found (from the cell the walker is in) and walked at speed units a second, divided by what each cell costs. state then says where it is: 0 at rest, 1 on its way, 2 arrived (at the goal, or at the nearest cell that can be crossed when the goal cannot), 3 no way there (it stays where it is). steps is how many cells are left. go goes back to false once the way is found. A way that something new blocks is found again. With a transform2d.Rotation, the walker faces where it goes. A transform2d.Disabled walker stops. A walker that also has a transform2d.Velocity can be driven by hand (keys, a stick, a push): a velocity that is not zero gives up the way, and it is kept on the cells that can be crossed, sliding along their edge.
 struct Walker {
     std::uint32_t grid = 0U;
     float speed = 1.5F;
@@ -86,6 +86,10 @@ struct Walker {
 /// Finds the way of every Walker sent with go (or whose way something now blocks) and moves every Walker on its way by one tick.
 /// Runs in FixedUpdate.
 void walk(::ge::ecs::World& world);
+
+/// Keeps every Walker driven by a transform2d.Velocity on the cells of its board that can be crossed.
+/// Runs in FixedUpdate.
+void fence(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

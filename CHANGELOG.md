@@ -29,6 +29,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
   - **`ownership`** : biens, prix, fortunes, classement et part de chaque catégorie de richesse.
   - **`goals`** : des personnages qui décident seuls (buts voulus selon des nombres du jeu, le plus pressant d'abord) ; un villageois, un animal, ou un robot qui joue une partie pour en mesurer le rythme.
   - Moteur : `Time::speed`, le jeu fait plusieurs pas fixes par image sans changer les scénarios (`App::update` en fait toujours un).
+  - Un marcheur de `nav2d` piloté par une vitesse (clavier, manette) abandonne son trajet et reste sur les cases franchissables.
+  - `geplay --scene NOM` démarre sur une scène donnée, pour essayer un niveau.
 - **`games/bastion`** ([doc](docs/GAME_BASTION.md)) : un jeu de défense. Un donjon au centre d'une vallée, qui tire et se renforce ; trois routes, des vagues qui viennent de plusieurs portes à la fois ; archers, baliste, catapulte, brasier et ferme ; des ennemis blindés ; titre, pause, fin et sons du kit. La logique est sur un plan, pour être dessinée en volume (2.5D) quand le socle 3D sera là.
   - `waves` : `WaveGroup.from`, un groupe part de l'entité qui porte cette étiquette (une porte, une grotte, un bord de carte).
 - **La 3D** ([ADR 0016](docs/adr/0016-rendu-3d-sdl-gpu.md), [docs/RENDERING_3D.md](docs/RENDERING_3D.md)) : une vraie 3D sur le GPU (SDL GPU : Direct3D 12, Vulkan, Metal), avec un repli processeur pour les captures sans fenêtre et les machines sans GPU ; les jeux 2D ne changent pas.

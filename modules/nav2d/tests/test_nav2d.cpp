@@ -197,3 +197,23 @@ TEST_CASE("nav2d: a way that something new blocks is found again; Disabled stops
     CHECK(board.state(walker).state == 1U);
     CHECK(near(board.at(walker).x, 8.0F));
 }
+
+TEST_CASE("nav2d: a walker driven by a velocity gives up its way and stays on the ground") {
+    Board board;
+    const auto ground = board.app.world().spawn();
+    CHECK(board.app.world().insert(ground, nav2d::Ground{0U, 0.0F}));
+    board.region(0, 0, 4, 2, 1.0F); // a ledge: columns 0 to 3, rows 0 and 1
+    const auto walker = board.walker(0.0F, 0.0F, 3, 0);
+    board.app.run_frames(5);
+    CHECK(board.state(walker).state == 1U);
+
+    // Pushed right and down: the way is given up, and it slides along the bottom edge.
+    CHECK(board.app.world().insert(walker, transform2d::Velocity{3.0F, 3.0F}));
+    board.app.run_frames(40);
+    CHECK(board.state(walker).state == 0U);
+    CHECK(board.at(walker).y < 1.5F);
+    CHECK(board.at(walker).x > 1.5F);
+    board.app.run_frames(200);
+    CHECK(board.at(walker).x < 3.5F);
+    CHECK(board.at(walker).y < 1.5F);
+}
