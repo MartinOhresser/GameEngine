@@ -1,0 +1,66 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "interact3d",
+  "version": "0.1.0",
+  "description": "Looking at things in a 3D world and using them, the same on every run: a ray from the eye (the camera) finds the usable thing it points at within reach, not through walls; a prompt shows what using it does; the player's use action (a key, a button of the pad, a tap on a touch screen) raises the thing's own action, adds a value to a field and can make it vanish. A door to open, an object to pick up, someone to talk to, a lever, a sign to read; on a touch screen, looking long enough can use it by itself, and the aim can be helped towards what is near the middle of the view.",
+  "depends": ["collision3d", "tag", "text2d", "transform2d", "transform3d"],
+  "components": [
+    {
+      "name": "Usable",
+      "description": "The entity (with a transform3d.Position and a collision3d Box, Capsule or Sphere, Solid or not) can be used by whoever looks at it from no further than range world units (0: the Aim's own range). prompt is the game's text that a Prompt shows while it is aimed at (\"Open\", \"Pick up\", \"Talk\"). Used, it raises action, adds value to the number field (\"module.Component.field\") of the oldest entity with the tag source, or of its own entity when there is no source (a door's toggle, a counter), counts uses and, with vanish, is removed (an object picked up). aimed (it is aimed at now) and looked (seconds it has been aimed at without a break) are the module's own state. A transform2d.Disabled or Hidden entity cannot be used and is not seen.",
+      "replicable": true,
+      "fields": [
+        { "name": "prompt", "type": "u32", "default": 0, "ref": "string" },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "value", "type": "f32", "default": 1 },
+        { "name": "source", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "vanish", "type": "bool", "default": false },
+        { "name": "range", "type": "f32", "default": 0 },
+        { "name": "uses", "type": "u32", "default": 0 },
+        { "name": "aimed", "type": "bool", "default": false },
+        { "name": "looked", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Aim",
+      "description": "The entity (the eye: the camera3d.Camera, with a transform3d.Position and a Rotation or Orientation) aims where it looks (its -Z): the first shape the ray meets within range world units, among the Solids and the Usables, is aimed at if it is a Usable within its own range; a wall or a closed door in front hides what is behind. A shape the ray starts inside (the body of whoever looks) is not seen. With assist above 0, when the ray aims at nothing usable, the Usable nearest to the middle of the view within assist degrees of it is aimed at, if nothing hides it (a help for a touch screen or a pad). When the action use (use when none) is pressed, what is aimed at is used. With dwell above 0, looking at a Usable for dwell seconds uses it once, until the eye looks away (a touch screen with no button for it). has_target says whether something is aimed at now, and distance how far it is. A transform2d.Disabled Aim aims at nothing.",
+      "replicable": true,
+      "fields": [
+        { "name": "range", "type": "f32", "default": 2.5 },
+        { "name": "use", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "assist", "type": "f32", "default": 0 },
+        { "name": "dwell", "type": "f32", "default": 0 },
+        { "name": "has_target", "type": "bool", "default": false },
+        { "name": "distance", "type": "f32", "default": 0 },
+        { "name": "dwelt", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Prompt",
+      "description": "Makes the text2d.Text of the entity the prompt of what the oldest Aim aims at: it shows (its alpha is alpha) while a Usable is aimed at, and is invisible (alpha 0) otherwise. Without own_text, the Text shows the aimed Usable's prompt; with own_text, it keeps its own (the key to press, \"E\" or a button's name, beside the words: give it its own Prompt).",
+      "replicable": false,
+      "fields": [
+        { "name": "own_text", "type": "bool", "default": false },
+        { "name": "alpha", "type": "u32", "default": 255 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "aim",
+      "description": "Finds what every Aim aims at, marks it, and uses it when the use action is pressed or the eye dwelt on it. List interact3d after the module that moves the eye (fps3d) so that it aims from where the eye is this tick.",
+      "stage": "FixedUpdate",
+      "reads": ["Aim", "Usable", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Hidden", "transform2d.Disabled", "tag.Tag"],
+      "writes": ["Aim", "Usable"]
+    },
+    {
+      "name": "prompt",
+      "description": "Shows the prompts of what is aimed at, and hides them when nothing is.",
+      "stage": "Update",
+      "reads": ["Aim", "Usable", "Prompt"],
+      "writes": ["text2d.Text"]
+    }
+  ]
+}

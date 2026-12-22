@@ -1230,8 +1230,25 @@ bool is_model_name(std::string_view name) {
     return is_snake(name);
 }
 
+/// The names of the game's "model_part" list: the nodes of models that a component may hide.
+std::vector<std::string> model_part_names(Context& context, const std::string& manifest_path,
+                                          const Game& game) {
+    for (const auto& [list, names] : game.manifest.lists) {
+        if (list != "model_part") {
+            continue;
+        }
+        if (names.size() > 64U) {
+            context.diagnostics->push_back(Diagnostic{manifest_path, "lists.model_part",
+                                                      "at most 64 parts of models are switched"});
+        }
+        return names;
+    }
+    return {};
+}
+
 /// The manifest's "models": each `.glb` read once, named after its file.
 void read_models(Context& context, const std::string& manifest_path, Game& game) {
+    const std::vector<std::string> switched = model_part_names(context, manifest_path, game);
     for (std::size_t i = 0; i < game.manifest.model_files.size(); ++i) {
         const std::string& file = game.manifest.model_files[i];
         const std::string where = index_path("models", i);
@@ -1267,6 +1284,7 @@ void read_models(Context& context, const std::string& manifest_path, Game& game)
             context.diagnostics->push_back(Diagnostic{model.path, "", error});
             continue;
         }
+        data->mark_switches(switched);
         model.data = std::make_shared<const app::ModelData>(std::move(*data));
         game.models.push_back(std::move(model));
     }

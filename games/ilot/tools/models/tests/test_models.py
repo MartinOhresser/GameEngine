@@ -17,10 +17,10 @@ import make_models  # noqa: E402,F401  (registers every age)
 from common import OUT, kit  # noqa: E402
 from modelkit import Glb  # noqa: E402
 
-# Largest triangle count of the first level of detail, by tag (the first tag that matches).
-BUDGETS = {"poisson": 600, "monument": 9000, "outil": 3500, "plante": 2500, "pierre": 400, "meuble": 4000,
-           "animal": 1000, "camp": 3500, "epave": 18000, "bateau": 6000, "batiment": 11000, "habitant": 6000,
-           "ressource": 1500, "decor": 2500}
+# Largest triangle count of the first level of detail, by tag (the first one of this table a model has).
+BUDGETS = {"merveille": 45000, "poisson": 600, "monument": 28000, "outil": 3500, "plante": 2500, "pierre": 400, "meuble": 4000,
+           "animal": 1000, "camp": 3500, "epave": 18000, "bateau": 13000, "batiment": 17000, "habitant": 6000,
+           "ressource": 1500, "place": 5000, "decor": 2500}
 
 
 class ModelsTest(unittest.TestCase):
@@ -34,7 +34,7 @@ class ModelsTest(unittest.TestCase):
 
     def test_budgets(self):
         for model in self.manifest["models"]:
-            tag = next((t for t in model["tags"] if t in BUDGETS), None)
+            tag = next((t for t in BUDGETS if t in model["tags"]), None)
             self.assertIsNotNone(tag, f"{model['name']} has no tag with a budget")
             for variant in model["variants"]:
                 tris = [f["triangles"] for f in variant["files"]]

@@ -23,7 +23,8 @@ Commun avec la session qui produit les modèles ; le changer demande d'abord l'a
 - **`.glb`** (glTF 2.0 binaire, un seul fichier), Y vers le haut, 1 unité = 1 mètre, l'origine au centre de la base de l'objet ;
 - triangles indexés (`mode` 4), `POSITION` et `NORMAL` **obligatoires** (normales plates pour le low poly), `TEXCOORD_0` et `COLOR_0` facultatifs (`COLOR_0` multiplie la couleur de base) ;
 - matériaux `pbrMetallicRoughness` (facteurs, textures `baseColorTexture` et `metallicRoughnessTexture` facultatives), `normalTexture` et `emissiveFactor` facultatifs, `KHR_materials_emissive_strength` permis, `alphaMode` `OPAQUE` ou `MASK` (feuillages ; `BLEND` est lu comme `MASK`), `doubleSided` permis ;
-- une hiérarchie de nœuds permise : le lecteur l'**aplatit** (chaque maillage est placé là où ses nœuds le mettent) ; un nœud nommé `socket_<nom>` est un **point d'accroche** (la main qui tient un outil), gardé avec sa matrice ;
+- `extras.tint` sur un matériau le marque **recolorable** : la teinte d'une copie ne touche que ces matériaux ; un fichier qui n'en marque aucun se teinte en entier ;
+- une hiérarchie de nœuds permise : les maillages sont placés là où leurs nœuds les mettent, et la hiérarchie est gardée (noms, parents, transformations) pour ce qui se cache ou bouge ; un nœud nommé `socket_<nom>` est un **point d'accroche** (la main qui tient un outil), gardé avec sa matrice ;
 - images PNG ou JPEG **dans** le `.glb` (une `bufferView`), jamais à côté ;
 - squelettes, animations, morphes, caméras et lumières : plus tard (vague 2) ; le lecteur les ignore.
 
@@ -83,10 +84,28 @@ Chaque modèle part sur le GPU la première fois qu'il est dessiné : un tampon 
 
 Sur le chemin du processeur (WebAssembly, `--headless`, `--software`, CI, Android sans Vulkan), un modèle est dessiné **comme les formes de base** : ses triangles éclairés aux sommets, triés du plus lointain au plus proche, avec la couleur de chaque matériau (facteur × **couleur moyenne de sa texture** × `COLOR_0` × teinte), sans texture, sans `MASK` (tout le triangle est dessiné), les deux faces des matériaux `doubleSided`. Ce n'est pas instancié : le coût croît avec le nombre de triangles à l'écran. Le repli reste lisible, pas identique : il sert aux captures sans fenêtre, aux tests et au navigateur ; un jeu qui vise le web garde des scènes légères.
 
+### 8. Un modèle tenu en vue : `model3d.InView`
+
+La vue à la première personne montre ce que le joueur tient. `model3d.InView` (`x`, `y`, `z`, `yaw`, `pitch`, `roll`, `fov`) pose le `Model` de l'entité **dans le repère de l'œil** plutôt que dans le monde, et le moteur le dessine à part :
+
+- **la pose suit la vue dessinée** : `model3d.draw` (`PostUpdate`) compose la ressource `app::View3D`, que `camera3d.view` tient à jour en `Update` (y compris entre deux pas de simulation), avec la pose locale ; la commande garde une matrice dans le monde, si bien que l'éclairage, les lampes et le soleil le touchent comme le reste ;
+- **sa propre profondeur** : la `ModelCommand` porte `in_view` ; sur le GPU, le monde est dessiné dans la plage de profondeur `[0.005, 1]` de la fenêtre d'affichage et ce qui est tenu dans `[0, 0.005]`, après lui : un outil collé contre un mur ne s'y enfonce jamais, sans effacer la profondeur ni ouvrir une seconde passe ;
+- **son propre angle** : `fov` (0 : celui de la caméra) et un plan proche à 1 cm (`View3D::in_view_projection`), pour qu'une caméra large ne l'étire pas et qu'il puisse frôler l'œil ;
+- **le repli** peint ses triangles après tous ceux du monde, triés entre eux.
+
+Un seul composant, sans système d'animation : un jeu balance l'outil ou le change en écrivant ses champs (règles, `tween`) ou `Model.model`. Il ne projette pas d'ombre (ADR 0018).
+
+### 9. Les parties qui se montrent et se cachent : `model3d.Switch`
+
+Un modèle porte souvent ce qui ne se voit pas toujours : les fenêtres allumées d'une maison, les flammes d'un feu, un couvercle. Plutôt que deux fichiers, le jeu nomme ces nœuds dans sa liste `model_part` (une liste du manifeste comme les autres) et `model3d.Switch` (`on`, `part`, `part2`, `off`) les montre ou les cache par entité : allumé, `part` et `part2` se voient et `off` non ; éteint, l'inverse.
+
+- à la lecture, chaque morceau d'un modèle (un nœud, un matériau) reçoit un masque des noms de la liste portés par son nœud ou par un de ses parents (64 noms au plus) ; aucune chaîne n'est comparée en jeu ;
+- la `ModelCommand` porte le masque caché ; le renderer regroupe les copies par modèle **et** par masque, et dessine d'un seul appel les morceaux visibles d'un même matériau qui se suivent : rien ne change quand rien n'est caché.
+
 ## Tests
 
 - `tests/game/test_gltf.cpp` : de petits `.glb` faits par le test (`tests/support/glb_maker.hpp`) : un triangle et son matériau ; une hiérarchie de nœuds (translation, quart de tour), un point d'accroche, des couleurs de sommets, des coordonnées de texture, un matériau `MASK` à deux faces et à émission renforcée ; ce qui est refusé, avec sa raison ; la liste `models` du manifeste et `load_models`.
-- `modules/model3d/tests` : placement, rotation, échelle, teinte, entité cachée, variantes stables d'une image à l'autre.
+- `modules/model3d/tests` : placement, rotation, échelle, teinte, entité cachée, variantes stables d'une image à l'autre ; un modèle tenu en vue qui suit l'œil quand il bouge et tourne, une seule fois même avec une `Position`.
 - Le chemin GPU se vérifie en local, en fenêtre (Direct3D 12 et Vulkan sur le PC de Martin) ; le repli par une capture sans tête.
 
 ## Conséquences

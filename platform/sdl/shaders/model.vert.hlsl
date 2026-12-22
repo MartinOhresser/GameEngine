@@ -29,6 +29,7 @@ struct Output
     float3 normal : TEXCOORD1;
     float2 uv : TEXCOORD2;
     float4 color : TEXCOORD3;
+    float3 tint : TEXCOORD4;
 };
 
 Output main(Input input)
@@ -41,7 +42,8 @@ Output main(Input input)
     output.world = world;
     output.normal = input.turn0.xyz * n.x + input.turn1.xyz * n.y + input.turn2.xyz * n.z;
     output.uv = input.uv;
-    output.color = input.color * float4(input.tint.rgb, 1.0);
+    output.color = input.color;
+    output.tint = input.tint.rgb;
     output.clip = mul(view_projection, float4(world, 1.0));
     return output;
 }

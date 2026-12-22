@@ -1,6 +1,6 @@
 # Dessiner un jeu en 3D
 
-Un jeu 3D s'écrit en JSON comme un jeu 2D : il ajoute à son manifeste `transform3d`, `mesh3d`, `camera3d` et `light3d` (et `rigid3d`, `collision3d` pour la physique, `fps3d` pour une vue à la première personne). Les choix et leurs raisons : [ADR 0016](adr/0016-rendu-3d-sdl-gpu.md). Le jeu de démonstration est `games/formes3d`.
+Un jeu 3D s'écrit en JSON comme un jeu 2D : il ajoute à son manifeste `transform3d`, `mesh3d`, `camera3d` et `light3d` (et `rigid3d`, `collision3d` pour la physique, `fps3d` pour une vue à la première personne, `interact3d` pour viser et utiliser). Les choix et leurs raisons : [ADR 0016](adr/0016-rendu-3d-sdl-gpu.md). Le jeu de démonstration est `games/formes3d`.
 
 ## Le repère
 
@@ -35,6 +35,32 @@ Un objet modélisé ailleurs (un arbre, une maison, un outil) est un fichier glT
 Son nom est celui du fichier (`fir`). `model3d.Model` en dessine une copie sur l'entité, placée, tournée et cachée comme une forme : `model` (le nom), `scale` (fois `transform3d.Scale`), `red`, `green`, `blue` (une teinte, blanc par défaut) et `vary` (de 0 à 1 : chaque copie un peu plus claire ou sombre, chaude ou froide, toujours la même pour la même entité). Des milliers de copies d'un même modèle ne coûtent au GPU qu'un dessin par matériau.
 
 Le contrat des fichiers (Y en haut, le mètre, l'origine au centre de la base, triangles avec `POSITION` et `NORMAL`, matériaux métal-rugosité, nœuds `socket_<nom>` pour les points d'accroche) est dans l'[ADR 0017](adr/0017-modeles-et-materiaux.md). `gectl validate` refuse un fichier qui en sort, en disant pourquoi. Sans GPU, un modèle est peint à la couleur moyenne de ses textures.
+
+### Un objet tenu en vue
+
+En vue à la première personne, l'outil, la lanterne ou la main que le joueur tient s'ajoutent à `model3d.Model` par `model3d.InView` : l'entité n'a pas besoin de `transform3d.Position`, son modèle est posé dans le repère de l'œil (`x` à droite, `y` en haut, `z` vers l'arrière : devant l'œil, `z` est négatif ; par défaut `0.3, -0.3, -0.6`, en bas à droite), tourné par `yaw`, `pitch`, `roll`.
+
+```json
+{ "name": "tool", "components": {
+    "model3d.Model": { "model": "hammer" },
+    "model3d.InView": { "x": 0.35, "y": -0.32, "z": -0.7, "yaw": -12, "fov": 50 } } }
+```
+
+Il suit la caméra où qu'elle regarde, il est dessiné par-dessus le monde (il ne s'enfonce jamais dans un mur contre lequel le joueur se colle) et se voit par son propre angle `fov` (0 : celui de la caméra), pour qu'une caméra très large ne l'étire pas. Pour l'animer (balancement de la marche, coup d'outil), un jeu fait varier ses champs comme ceux de n'importe quel composant ; pour le changer, il change `Model.model` ; pour le ranger, `transform2d.Hidden`.
+
+### Les parties qui s'allument
+
+Un modèle peut porter des pièces qu'un jeu montre ou cache : des fenêtres allumées, les flammes d'un feu, un couvercle. Ce sont des nœuds nommés du fichier ; le jeu liste ces noms dans son manifeste, et `model3d.Switch` les commande, entité par entité :
+
+```json
+"lists": { "model_part": ["lit_windows", "lit_fire", "cold_fire"] }
+```
+
+```json
+"model3d.Switch": { "on": false, "part": "lit_fire", "off": "cold_fire" }
+```
+
+Allumé (`on`), `part` et `part2` se voient et `off` non ; éteint, c'est l'inverse. Un nœud emporte ce qui est sous lui. Un matériau marqué `extras.tint` dans le fichier est le seul que la teinte d'une copie colore (les feuilles d'un arbre, pas son tronc).
 
 ### De plus légers au loin
 
@@ -135,6 +161,18 @@ Le module `fps3d` fait marcher un corps vu de ses propres yeux :
 Le champ de vision est le `fov` de `camera3d.Camera` : une option du joueur (`settings.Setting`) le règle par un `bind.Bind`, comme le balancement (`Eye.bob`) ou la sensibilité (`Look.sensitivity`).
 
 Au clavier et à la souris : `move_x`, `move_y` sur ZQSD ou WASD, `look_x`, `look_y` sur `mouse:dx`, `mouse:dy`, `jump` sur Espace, `run` sur Maj. À la manette : le stick gauche pour marcher, le droit pour `turn_x`, `turn_y`. Sur téléphone : un `TouchStick` pour marcher et un `TouchDrag` sur le reste de l'écran pour regarder.
+
+## Viser et utiliser
+
+Le module `interact3d` fait viser et utiliser les choses du monde, vues des yeux d'un joueur :
+
+- **`interact3d.Aim`** sur l'œil (la caméra, avec `fps3d.Eye` ou non) : un rayon part de l'œil, droit devant (son -Z), jusqu'à `range` (2,5 par défaut). La première forme de `collision3d` qu'il rencontre parmi les `Solid` et les `Usable` est visée si c'est un `Usable` à sa portée : un mur ou une porte fermée cache ce qui est derrière. Le corps de qui regarde (une forme dont le rayon part de l'intérieur) n'est pas vu. Quand l'action `use` (`use` par défaut) est pressée, ce qui est visé est utilisé ; `has_target` et `distance` disent ce qui est visé ;
+- **`interact3d.Usable`** sur la chose (une `transform3d.Position` et une forme de `collision3d`, `Solid` ou non) : utilisée, elle lève son `action`, ajoute `value` au champ `field` de l'entité étiquetée `source` (ou au sien), compte ses `uses` et, avec `vanish`, disparaît. Une porte qui s'ouvre (son action allume un `toggle.Toggle` que suit le `toggle.ShownBy` inverse de la porte), un objet ramassé (`vanish`, et `field` sur l'inventaire ou la réserve du joueur), un levier, quelqu'un à qui parler. `range` (0 : celle de l'`Aim`) raccourcit sa portée ; `aimed` dit qu'elle est visée ;
+- **`interact3d.Prompt`** sur un `text2d.Text` de l'écran : il montre le `prompt` de ce qui est visé (« Ouvrir », « Prendre ») et devient invisible sinon ; avec `own_text`, il garde son propre texte (la touche à presser, à côté).
+
+Sur un écran tactile, l'action `use` vient d'un toucher bref (`tap` d'un `touch_controls.TouchDrag`) ; `assist` (en degrés) vise ce qui est près du milieu de la vue quand le rayon ne vise rien, et `dwell` utilise une chose regardée assez longtemps, sans bouton. À la manette, `use` est un bouton. Lister `interact3d` après `fps3d` dans le manifeste : l'œil vise d'où il est à ce tick.
+
+`games/promenade3d` montre les deux modules ensemble : une cour à parcourir, un escalier, un muret à sauter, une porte à ouvrir et un objet à prendre, au clavier et à la souris, à la manette ou au doigt.
 
 ## La 2.5D
 

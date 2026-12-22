@@ -2750,6 +2750,2063 @@
    ]
   },
   {
+   "name": "maison_3",
+   "about": "Level 3 of a house plot: a stone ground floor with its shop front, two rendered storeys with\n    shutters and a balcony, a tiled roof with dormers and chimneys. Same footprint as maison_2.",
+   "tags": [
+    "age3",
+    "batiment",
+    "maison"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maison_3_a.glb",
+       "triangles": 11582
+      },
+      {
+       "file": "maison_3_a.lod1.glb",
+       "triangles": 4154
+      }
+     ],
+     "min": [
+      -2.914,
+      0.0,
+      -2.607
+     ],
+     "max": [
+      2.914,
+      11.333,
+      3.068
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "maison_3_b.glb",
+       "triangles": 10734
+      },
+      {
+       "file": "maison_3_b.lod1.glb",
+       "triangles": 3818
+      }
+     ],
+     "min": [
+      -2.853,
+      0.0,
+      -2.624
+     ],
+     "max": [
+      2.853,
+      11.352,
+      2.864
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "maison_3_c.glb",
+       "triangles": 11654
+      },
+      {
+       "file": "maison_3_c.lod1.glb",
+       "triangles": 4154
+      }
+     ],
+     "min": [
+      -2.909,
+      0.0,
+      -2.648
+     ],
+     "max": [
+      2.909,
+      11.381,
+      3.108
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "halle",
+   "about": "The market hall: a paved floor, ten stone pillars carrying arches of timber, a great tiled hip\n    roof with its clock turret, stalls and goods underneath.",
+   "tags": [
+    "age3",
+    "batiment",
+    "marche"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "halle.glb",
+       "triangles": 15984
+      },
+      {
+       "file": "halle.lod1.glb",
+       "triangles": 8580
+      }
+     ],
+     "min": [
+      -6.1,
+      0.0,
+      -3.9
+     ],
+     "max": [
+      6.1,
+      8.65,
+      3.9
+     ],
+     "sockets": [
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "etal",
+   "about": "A market stall under a striped awning: fruit, vegetables, fish or cloth.",
+   "tags": [
+    "age3",
+    "decor",
+    "marche"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "etal_a.glb",
+       "triangles": 2208
+      }
+     ],
+     "min": [
+      -1.738,
+      -0.003,
+      -0.55
+     ],
+     "max": [
+      1.675,
+      2.38,
+      0.775
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "etal_b.glb",
+       "triangles": 2208
+      }
+     ],
+     "min": [
+      -1.738,
+      -0.014,
+      -0.55
+     ],
+     "max": [
+      1.674,
+      2.38,
+      0.775
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "etal_c.glb",
+       "triangles": 1440
+      }
+     ],
+     "min": [
+      -1.738,
+      -0.01,
+      -0.55
+     ],
+     "max": [
+      1.682,
+      2.38,
+      0.775
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "etal_d.glb",
+       "triangles": 1058
+      }
+     ],
+     "min": [
+      -1.738,
+      -0.013,
+      -0.55
+     ],
+     "max": [
+      1.686,
+      2.38,
+      0.775
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "mairie",
+   "about": "The town hall: an arcade below, the council's windows above, a bell tower with a clock in the\n    middle, the flag of the island (node 'drapeau').",
+   "tags": [
+    "age3",
+    "batiment",
+    "monument_civil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "mairie.glb",
+       "triangles": 16268
+      },
+      {
+       "file": "mairie.lod1.glb",
+       "triangles": 11504
+      }
+     ],
+     "min": [
+      -5.6,
+      0.0,
+      -3.4
+     ],
+     "max": [
+      5.6,
+      16.145,
+      4.27
+     ],
+     "sockets": [
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "banque",
+   "about": "The bank of the island, the work that ends the age of money: a flight of steps, six marble\n    columns under a pediment with a golden coin, bronze doors, a dome with a gilded lantern.",
+   "tags": [
+    "age3",
+    "monument",
+    "batiment"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "banque.glb",
+       "triangles": 24692
+      },
+      {
+       "file": "banque.lod1.glb",
+       "triangles": 7192
+      }
+     ],
+     "min": [
+      -5.9,
+      0.0,
+      -4.4
+     ],
+     "max": [
+      5.9,
+      13.93,
+      6.6
+     ],
+     "sockets": [
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "frappe",
+   "about": "The mint: a squat stone house with barred windows and a heavy door; beside it, under a lean-to,\n    the coining press and the first piles of coins.",
+   "tags": [
+    "age3",
+    "batiment",
+    "atelier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "frappe.glb",
+       "triangles": 10974
+      },
+      {
+       "file": "frappe.lod1.glb",
+       "triangles": 5102
+      }
+     ],
+     "min": [
+      -3.78,
+      0.0,
+      -2.641
+     ],
+     "max": [
+      4.05,
+      6.49,
+      3.15
+     ],
+     "sockets": [
+      "fumee",
+      "porte",
+      "presse"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orfevre",
+   "about": "The goldsmith: a timber-framed house whose shop window shows gold and stones.",
+   "tags": [
+    "age3",
+    "batiment",
+    "atelier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "orfevre.glb",
+       "triangles": 8302
+      },
+      {
+       "file": "orfevre.lod1.glb",
+       "triangles": 3282
+      }
+     ],
+     "min": [
+      -2.63,
+      0.0,
+      -2.595
+     ],
+     "max": [
+      2.63,
+      8.27,
+      2.95
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "taverne",
+   "about": "The tavern: a wide timber-framed house, its sign with a tankard, tables, benches and barrels.",
+   "tags": [
+    "age3",
+    "batiment",
+    "taverne"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "taverne.glb",
+       "triangles": 11060
+      },
+      {
+       "file": "taverne.lod1.glb",
+       "triangles": 4696
+      }
+     ],
+     "min": [
+      -4.105,
+      -0.012,
+      -2.895
+     ],
+     "max": [
+      3.63,
+      8.642,
+      4.644
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ecole",
+   "about": "The school: a long low house with tall windows, a little bell gable, a fenced yard.",
+   "tags": [
+    "age3",
+    "batiment"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "ecole.glb",
+       "triangles": 6398
+      },
+      {
+       "file": "ecole.lod1.glb",
+       "triangles": 3910
+      }
+     ],
+     "min": [
+      -4.45,
+      0.0,
+      -2.742
+     ],
+     "max": [
+      4.45,
+      7.23,
+      4.25
+     ],
+     "sockets": [
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "entrepot",
+   "about": "The warehouse of the port: thick stone walls, wide doors, a loft hatch with its hoist, the\n    goods waiting outside.",
+   "tags": [
+    "age3",
+    "batiment",
+    "port"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "entrepot.glb",
+       "triangles": 13474
+      },
+      {
+       "file": "entrepot.lod1.glb",
+       "triangles": 3466
+      }
+     ],
+     "min": [
+      -3.689,
+      -0.018,
+      -4.28
+     ],
+     "max": [
+      3.689,
+      6.737,
+      5.747
+     ],
+     "sockets": [
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "serre",
+   "about": "The glasshouse of the spices: a low stone wall, a slender iron frame, the plants in beds.",
+   "tags": [
+    "age3",
+    "batiment"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "serre.glb",
+       "triangles": 2792
+      },
+      {
+       "file": "serre.lod1.glb",
+       "triangles": 1492
+      }
+     ],
+     "min": [
+      -3.0,
+      0.0,
+      -1.8
+     ],
+     "max": [
+      3.0,
+      3.045,
+      1.8
+     ],
+     "sockets": [
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rue_pavee",
+   "about": "A 4 m square of cobbled street with its kerbs along x, to lay end to end.",
+   "tags": [
+    "age3",
+    "decor",
+    "rue"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rue_pavee_a.glb",
+       "triangles": 1924
+      },
+      {
+       "file": "rue_pavee_a.lod1.glb",
+       "triangles": 364
+      }
+     ],
+     "min": [
+      -2.0,
+      0.0,
+      -2.0
+     ],
+     "max": [
+      2.0,
+      0.14,
+      2.0
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "rue_pavee_b.glb",
+       "triangles": 1924
+      },
+      {
+       "file": "rue_pavee_b.lod1.glb",
+       "triangles": 364
+      }
+     ],
+     "min": [
+      -2.0,
+      0.0,
+      -2.0
+     ],
+     "max": [
+      2.0,
+      0.14,
+      2.0
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "quai",
+   "about": "A 4 m length of the stone quay, to put side by side along x, the water at +z. Its deck is at\n    the height of the pier (socket_pont): bollards, a mooring ring, crates or barrels.",
+   "tags": [
+    "age3",
+    "batiment",
+    "port"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "quai_a.glb",
+       "triangles": 6042
+      },
+      {
+       "file": "quai_a.lod1.glb",
+       "triangles": 1686
+      }
+     ],
+     "min": [
+      -2.01,
+      0.0,
+      -2.01
+     ],
+     "max": [
+      2.01,
+      3.23,
+      2.118
+     ],
+     "sockets": [
+      "pont"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "quai_b.glb",
+       "triangles": 6376
+      },
+      {
+       "file": "quai_b.lod1.glb",
+       "triangles": 2152
+      }
+     ],
+     "min": [
+      -2.01,
+      0.0,
+      -2.01
+     ],
+     "max": [
+      2.01,
+      3.47,
+      2.118
+     ],
+     "sockets": [
+      "pont"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quai_escalier",
+   "about": "A length of quay with a stair going down to the water, for the rowboats.",
+   "tags": [
+    "age3",
+    "batiment",
+    "port"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "quai_escalier.glb",
+       "triangles": 5764
+      },
+      {
+       "file": "quai_escalier.lod1.glb",
+       "triangles": 1496
+      }
+     ],
+     "min": [
+      -2.01,
+      0.0,
+      -2.01
+     ],
+     "max": [
+      2.01,
+      5.08,
+      3.106
+     ],
+     "sockets": [
+      "pont"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "grue_port",
+   "about": "The wooden crane of the quay: a treadwheel, a jib turning on its post (the node 'fleche',\n    around y), a crate hanging.",
+   "tags": [
+    "age3",
+    "batiment",
+    "port"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "grue_port.glb",
+       "triangles": 1596
+      },
+      {
+       "file": "grue_port.lod1.glb",
+       "triangles": 1436
+      }
+     ],
+     "min": [
+      -1.35,
+      0.0,
+      -1.35
+     ],
+     "max": [
+      1.35,
+      4.815,
+      3.648
+     ],
+     "sockets": [
+      "charge"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fontaine",
+   "about": "The fountain of the square: an octagonal basin, two bowls on a carved stem, the water falling.",
+   "tags": [
+    "age3",
+    "decor",
+    "place"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "fontaine.glb",
+       "triangles": 4630
+      },
+      {
+       "file": "fontaine.lod1.glb",
+       "triangles": 4278
+      }
+     ],
+     "min": [
+      -2.171,
+      0.0,
+      -2.171
+     ],
+     "max": [
+      2.171,
+      3.3,
+      2.171
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "statue",
+   "about": "The statue of the square: the founder in bronze, the lantern raised, on a tall plinth with its\n    plaque.",
+   "tags": [
+    "age3",
+    "monument",
+    "place"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "statue.glb",
+       "triangles": 1558
+      },
+      {
+       "file": "statue.lod1.glb",
+       "triangles": 1336
+      }
+     ],
+     "min": [
+      -1.15,
+      0.0,
+      -1.15
+     ],
+     "max": [
+      1.15,
+      4.87,
+      1.15
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "charrette",
+   "about": "A two-wheeled cart with its shafts: empty, loaded with sacks, loaded with barrels. Its wheels\n    are the node 'roues' (turning around x), socket_attelage is between the shafts.",
+   "tags": [
+    "age3",
+    "meuble",
+    "vehicule"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "charrette_a.glb",
+       "triangles": 1324
+      }
+     ],
+     "min": [
+      -0.86,
+      -0.018,
+      -1.06
+     ],
+     "max": [
+      0.86,
+      1.205,
+      2.306
+     ],
+     "sockets": [
+      "attelage"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "charrette_b.glb",
+       "triangles": 2114
+      }
+     ],
+     "min": [
+      -0.86,
+      -0.018,
+      -1.06
+     ],
+     "max": [
+      0.86,
+      1.384,
+      2.306
+     ],
+     "sockets": [
+      "attelage"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "charrette_c.glb",
+       "triangles": 2248
+      }
+     ],
+     "min": [
+      -0.86,
+      -0.018,
+      -1.06
+     ],
+     "max": [
+      0.86,
+      1.46,
+      2.306
+     ],
+     "sockets": [
+      "attelage"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pieces_or",
+   "about": "Coins: gold, or silver.",
+   "tags": [
+    "age3",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "pieces_or_a.glb",
+       "triangles": 1296
+      }
+     ],
+     "min": [
+      -0.218,
+      0.0,
+      -0.207
+     ],
+     "max": [
+      0.183,
+      0.09,
+      0.195
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "pieces_or_b.glb",
+       "triangles": 1344
+      }
+     ],
+     "min": [
+      -0.21,
+      0.0,
+      -0.189
+     ],
+     "max": [
+      0.204,
+      0.103,
+      0.216
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "lingots",
+   "about": "Ingots stacked: gold, or silver.",
+   "tags": [
+    "age3",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "lingots_a.glb",
+       "triangles": 72
+      }
+     ],
+     "min": [
+      -0.188,
+      0.0,
+      -0.13
+     ],
+     "max": [
+      0.188,
+      0.184,
+      0.13
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "lingots_b.glb",
+       "triangles": 72
+      }
+     ],
+     "min": [
+      -0.188,
+      0.0,
+      -0.13
+     ],
+     "max": [
+      0.188,
+      0.184,
+      0.13
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "bijoux",
+   "about": "An open casket of jewels.",
+   "tags": [
+    "age3",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "bijoux.glb",
+       "triangles": 824
+      }
+     ],
+     "min": [
+      -0.22,
+      0.0,
+      -0.316
+     ],
+     "max": [
+      0.22,
+      0.474,
+      0.17
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "epices",
+   "about": "Three sacks of spices from the glasshouse, open.",
+   "tags": [
+    "age3",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "epices.glb",
+       "triangles": 360
+      }
+     ],
+     "min": [
+      -0.687,
+      -0.013,
+      -0.494
+     ],
+     "max": [
+      0.699,
+      0.704,
+      0.475
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "vin",
+   "about": "A rack of two casks lying, and bottles.",
+   "tags": [
+    "age3",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "vin.glb",
+       "triangles": 1078
+      }
+     ],
+     "min": [
+      -0.85,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      0.85,
+      0.855,
+      0.635
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "comptoir",
+   "about": "The trading post: a long white house under a veranda, the goods of the world on its porch and\n    the flag of the island.",
+   "tags": [
+    "age4",
+    "batiment",
+    "port"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "comptoir.glb",
+       "triangles": 9418
+      },
+      {
+       "file": "comptoir.lod1.glb",
+       "triangles": 5362
+      }
+     ],
+     "min": [
+      -4.9,
+      0.0,
+      -3.2
+     ],
+     "max": [
+      5.13,
+      7.495,
+      4.97
+     ],
+     "sockets": [
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "palais",
+   "about": "The royal palace: a long body with two wings around a court, a portico with the crown, a blue\n    dome, balustrades and flags.",
+   "tags": [
+    "age4",
+    "merveille",
+    "monument",
+    "batiment"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "palais.glb",
+       "triangles": 42632
+      },
+      {
+       "file": "palais.lod1.glb",
+       "triangles": 20920
+      }
+     ],
+     "min": [
+      -11.95,
+      0.0,
+      -3.95
+     ],
+     "max": [
+      11.95,
+      16.213,
+      7.95
+     ],
+     "sockets": [
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "universite",
+   "about": "The university: two storeys of tall windows, a clock tower with an observatory dome in the\n    middle of its roof.",
+   "tags": [
+    "age4",
+    "batiment"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "universite.glb",
+       "triangles": 15762
+      },
+      {
+       "file": "universite.lod1.glb",
+       "triangles": 6846
+      }
+     ],
+     "min": [
+      -6.95,
+      0.0,
+      -3.65
+     ],
+     "max": [
+      6.95,
+      12.882,
+      5.77
+     ],
+     "sockets": [
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bibliotheque",
+   "about": "The library: tall round-headed windows between pilasters, a pediment with an open book.",
+   "tags": [
+    "age4",
+    "batiment"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "bibliotheque.glb",
+       "triangles": 9960
+      },
+      {
+       "file": "bibliotheque.lod1.glb",
+       "triangles": 6548
+      }
+     ],
+     "min": [
+      -5.05,
+      0.0,
+      -3.35
+     ],
+     "max": [
+      5.05,
+      8.208,
+      4.61
+     ],
+     "sockets": [
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "theatre",
+   "about": "The theatre: a rounded front with its columns and arches, playbills, a red fly tower.",
+   "tags": [
+    "age4",
+    "batiment"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "theatre.glb",
+       "triangles": 11958
+      },
+      {
+       "file": "theatre.lod1.glb",
+       "triangles": 7322
+      }
+     ],
+     "min": [
+      -5.198,
+      0.0,
+      -5.24
+     ],
+     "max": [
+      5.198,
+      10.177,
+      6.17
+     ],
+     "sockets": [
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "douane",
+   "about": "The customs house on the quay: a square stone block, its great door, the scales and the bales\n    waiting to be weighed.",
+   "tags": [
+    "age4",
+    "batiment",
+    "port"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "douane.glb",
+       "triangles": 11122
+      },
+      {
+       "file": "douane.lod1.glb",
+       "triangles": 5574
+      }
+     ],
+     "min": [
+      -3.75,
+      -0.006,
+      -3.15
+     ],
+     "max": [
+      3.75,
+      11.625,
+      4.355
+     ],
+     "sockets": [
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "chantier_naval",
+   "about": "The shipyard: a hull half planked on its slip (keel towards +z, the water), scaffolds, a saw\n    pit, stacks of timber and a shed.",
+   "tags": [
+    "age4",
+    "batiment",
+    "port",
+    "atelier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "chantier_naval.glb",
+       "triangles": 11118
+      },
+      {
+       "file": "chantier_naval.lod1.glb",
+       "triangles": 4690
+      }
+     ],
+     "min": [
+      -7.3,
+      0.0,
+      -6.5
+     ],
+     "max": [
+      5.95,
+      5.843,
+      7.0
+     ],
+     "sockets": [
+      "coque"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moulin_eau",
+   "about": "The water mill: a stone house, its great wheel in the node 'roue' (turning around x) over the\n    mill race, and the flume bringing the water.",
+   "tags": [
+    "age4",
+    "batiment",
+    "atelier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "moulin_eau.glb",
+       "triangles": 9900
+      },
+      {
+       "file": "moulin_eau.lod1.glb",
+       "triangles": 2896
+      }
+     ],
+     "min": [
+      -4.044,
+      -0.015,
+      -3.75
+     ],
+     "max": [
+      3.325,
+      7.09,
+      3.916
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "digue",
+   "about": "An 8 m length of dyke, to lay end to end along x, the sea at +z: rocks on the slope towards\n    the water, a path on top, grass on the land side.",
+   "tags": [
+    "age4",
+    "batiment",
+    "port"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "digue_a.glb",
+       "triangles": 1680
+      },
+      {
+       "file": "digue_a.lod1.glb",
+       "triangles": 548
+      }
+     ],
+     "min": [
+      -4.0,
+      0.0,
+      -4.25
+     ],
+     "max": [
+      4.0,
+      2.802,
+      2.989
+     ],
+     "sockets": [
+      "chemin"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "digue_b.glb",
+       "triangles": 1800
+      },
+      {
+       "file": "digue_b.lod1.glb",
+       "triangles": 662
+      }
+     ],
+     "min": [
+      -4.0,
+      0.0,
+      -4.25
+     ],
+     "max": [
+      4.0,
+      5.01,
+      3.015
+     ],
+     "sockets": [
+      "chemin"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "jardin",
+   "about": "A 6 m square of royal garden: gravel walks, box hedges, flower beds and, in the middle, a\n    topiary, an urn or a bench.",
+   "tags": [
+    "age4",
+    "decor",
+    "place"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "jardin_a.glb",
+       "triangles": 2852
+      },
+      {
+       "file": "jardin_a.lod1.glb",
+       "triangles": 1732
+      }
+     ],
+     "min": [
+      -3.0,
+      0.0,
+      -3.0
+     ],
+     "max": [
+      3.0,
+      2.2,
+      3.0
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "jardin_b.glb",
+       "triangles": 3094
+      },
+      {
+       "file": "jardin_b.lod1.glb",
+       "triangles": 1974
+      }
+     ],
+     "min": [
+      -3.0,
+      0.0,
+      -3.0
+     ],
+     "max": [
+      3.0,
+      1.495,
+      3.0
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "jardin_c.glb",
+       "triangles": 2744
+      },
+      {
+       "file": "jardin_c.lod1.glb",
+       "triangles": 1624
+      }
+     ],
+     "min": [
+      -3.0,
+      0.0,
+      -3.0
+     ],
+     "max": [
+      3.0,
+      0.99,
+      3.0
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "galion",
+   "about": "The galleon of the trade routes: a high painted stern with its lanterns, two decks of gun\n    ports, three masts of square sails, pennants. socket_flottaison is the waterline.",
+   "tags": [
+    "age4",
+    "bateau"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "galion.glb",
+       "triangles": 8638
+      },
+      {
+       "file": "galion.lod1.glb",
+       "triangles": 5250
+      }
+     ],
+     "min": [
+      -5.65,
+      0.0,
+      -12.5
+     ],
+     "max": [
+      5.65,
+      24.05,
+      16.631
+     ],
+     "sockets": [
+      "barre",
+      "flottaison"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ballon_captif",
+   "about": "The captive balloon over the palace: its mooring platform and winch, and the balloon with its\n    basket in the node 'ballon' (to raise and lower; socket_nacelle is where one stands).",
+   "tags": [
+    "age4",
+    "decor",
+    "vehicule"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "ballon_captif.glb",
+       "triangles": 1132
+      },
+      {
+       "file": "ballon_captif.lod1.glb",
+       "triangles": 868
+      }
+     ],
+     "min": [
+      -3.21,
+      0.0,
+      -3.21
+     ],
+     "max": [
+      3.21,
+      19.47,
+      3.21
+     ],
+     "sockets": [
+      "nacelle"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mine_charbon",
+   "about": "The pithead: an iron headframe with its two great wheels (nodes 'roue_a', 'roue_b', around x),\n    the winding house, the coal heaps and a tub on rails.",
+   "tags": [
+    "age5",
+    "batiment",
+    "atelier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "mine_charbon.glb",
+       "triangles": 6862
+      },
+      {
+       "file": "mine_charbon.lod1.glb",
+       "triangles": 4664
+      }
+     ],
+     "min": [
+      -2.58,
+      0.0,
+      -7.642
+     ],
+     "max": [
+      5.4,
+      11.75,
+      6.0
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "acierie",
+   "about": "The steelworks: a long brick hall with its tall windows, the blast furnace wrapped in pipes,\n    two chimneys, the glowing mouth of the furnace in the node 'braises'.",
+   "tags": [
+    "age5",
+    "batiment",
+    "atelier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "acierie.glb",
+       "triangles": 12090
+      },
+      {
+       "file": "acierie.lod1.glb",
+       "triangles": 6250
+      }
+     ],
+     "min": [
+      -9.45,
+      0.0,
+      -5.37
+     ],
+     "max": [
+      9.364,
+      14.0,
+      5.9
+     ],
+     "sockets": [
+      "fumee",
+      "fumee_b",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "usine_textile",
+   "about": "The cloth mill: a brick shed under a sawtooth roof, its chimney, the bales of cloth.",
+   "tags": [
+    "age5",
+    "batiment",
+    "atelier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "usine_textile.glb",
+       "triangles": 7058
+      },
+      {
+       "file": "usine_textile.lod1.glb",
+       "triangles": 5254
+      }
+     ],
+     "min": [
+      -5.69,
+      0.0,
+      -4.19
+     ],
+     "max": [
+      7.57,
+      11.0,
+      5.8
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "conserverie",
+   "about": "The cannery: a brick hall on the quay side, its boiler and pipes, racks of fish and crates.",
+   "tags": [
+    "age5",
+    "batiment",
+    "port"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "conserverie.glb",
+       "triangles": 8258
+      },
+      {
+       "file": "conserverie.lod1.glb",
+       "triangles": 6850
+      }
+     ],
+     "min": [
+      -5.95,
+      0.0,
+      -3.19
+     ],
+     "max": [
+      4.19,
+      7.5,
+      4.75
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rail",
+   "about": "The track: a straight length of 4 m along z (variant a), or a quarter turn of 8 m radius (b)\n    from the origin's side. socket_debut and socket_fin join the pieces.",
+   "tags": [
+    "age5",
+    "decor",
+    "rail"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rail_a.glb",
+       "triangles": 344
+      }
+     ],
+     "min": [
+      -1.25,
+      0.0,
+      -2.02
+     ],
+     "max": [
+      1.25,
+      0.225,
+      2.02
+     ],
+     "sockets": [
+      "debut",
+      "fin"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "rail_b.glb",
+       "triangles": 1024
+      }
+     ],
+     "min": [
+      -5.254,
+      0.0,
+      -4.058
+     ],
+     "max": [
+      4.058,
+      0.225,
+      5.254
+     ],
+     "sockets": [
+      "debut",
+      "fin"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "locomotive",
+   "about": "A small tank engine, its front towards +z: the green boiler with brass bands, the funnel, the\n    cab, three axles (nodes 'essieu_1..3', around x). Its origin is on top of the rails, under its middle.",
+   "tags": [
+    "age5",
+    "bateau",
+    "vehicule",
+    "rail"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "locomotive.glb",
+       "triangles": 4434
+      },
+      {
+       "file": "locomotive.lod1.glb",
+       "triangles": 3756
+      }
+     ],
+     "min": [
+      -1.08,
+      -0.005,
+      -3.22
+     ],
+     "max": [
+      1.08,
+      3.15,
+      2.99
+     ],
+     "sockets": [
+      "attelage",
+      "conducteur",
+      "fumee"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wagon",
+   "about": "What the engine pulls: a coal truck, a flat truck of goods, or a passenger car with its\n    windows. Two axles (nodes 'essieu_1', 'essieu_2').",
+   "tags": [
+    "age5",
+    "bateau",
+    "vehicule",
+    "rail"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "wagon_a.glb",
+       "triangles": 2322
+      },
+      {
+       "file": "wagon_a.lod1.glb",
+       "triangles": 1854
+      }
+     ],
+     "min": [
+      -1.0,
+      -0.005,
+      -2.0
+     ],
+     "max": [
+      1.0,
+      2.059,
+      2.0
+     ],
+     "sockets": [
+      "attelage",
+      "tete"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "wagon_b.glb",
+       "triangles": 3476
+      },
+      {
+       "file": "wagon_b.lod1.glb",
+       "triangles": 3220
+      }
+     ],
+     "min": [
+      -0.95,
+      -0.005,
+      -2.0
+     ],
+     "max": [
+      0.95,
+      1.62,
+      2.0
+     ],
+     "sockets": [
+      "attelage",
+      "tete"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "wagon_c.glb",
+       "triangles": 2704
+      },
+      {
+       "file": "wagon_c.lod1.glb",
+       "triangles": 2256
+      }
+     ],
+     "min": [
+      -1.12,
+      -0.005,
+      -2.0
+     ],
+     "max": [
+      1.12,
+      3.05,
+      2.0
+     ],
+     "sockets": [
+      "attelage",
+      "tete"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gare",
+   "about": "The station: the brick hall with its clock, and the platform under its canopy, towards +z\n    where the track runs.",
+   "tags": [
+    "age5",
+    "batiment",
+    "rail"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "gare.glb",
+       "triangles": 10998
+      },
+      {
+       "file": "gare.lod1.glb",
+       "triangles": 7730
+      }
+     ],
+     "min": [
+      -7.0,
+      0.0,
+      -4.0
+     ],
+     "max": [
+      7.0,
+      7.157,
+      3.88
+     ],
+     "sockets": [
+      "fumee",
+      "porte",
+      "quai"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cite_ouvriere",
+   "about": "A row of four workers' houses in brick: a door and two windows each, chimneys on the party\n    walls, small front steps and washing.",
+   "tags": [
+    "age5",
+    "batiment",
+    "maison"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "cite_ouvriere_a.glb",
+       "triangles": 9224
+      },
+      {
+       "file": "cite_ouvriere_a.lod1.glb",
+       "triangles": 4508
+      }
+     ],
+     "min": [
+      -6.28,
+      0.0,
+      -2.69
+     ],
+     "max": [
+      6.28,
+      7.69,
+      3.97
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "cite_ouvriere_b.glb",
+       "triangles": 9224
+      },
+      {
+       "file": "cite_ouvriere_b.lod1.glb",
+       "triangles": 4508
+      }
+     ],
+     "min": [
+      -6.28,
+      0.0,
+      -2.69
+     ],
+     "max": [
+      6.28,
+      7.69,
+      3.97
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "usine_gaz",
+   "about": "The gas works: the gasometer, its bell rising in an iron cage (node 'cloche'), the retort house\n    and its pipes.",
+   "tags": [
+    "age5",
+    "batiment",
+    "atelier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "usine_gaz.glb",
+       "triangles": 5196
+      },
+      {
+       "file": "usine_gaz.lod1.glb",
+       "triangles": 3050
+      }
+     ],
+     "min": [
+      -5.94,
+      0.0,
+      -3.96
+     ],
+     "max": [
+      5.48,
+      8.0,
+      3.756
+     ],
+     "sockets": [
+      "fumee",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reverbere",
+   "about": "The gas lamp of the streets: a fluted iron post and its glass lantern (node 'lumiere').",
+   "tags": [
+    "age5",
+    "decor",
+    "lumiere",
+    "rue"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "reverbere.glb",
+       "triangles": 346
+      }
+     ],
+     "min": [
+      -0.39,
+      0.0,
+      -0.24
+     ],
+     "max": [
+      0.39,
+      3.823,
+      0.24
+     ],
+     "sockets": [
+      "lumiere"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "telegraphe",
+   "about": "A pole of the telegraph with its arms and insulators; the game draws the wires between the\n    socket_fil_1..4 of two poles.",
+   "tags": [
+    "age5",
+    "decor",
+    "rail"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "telegraphe.glb",
+       "triangles": 304
+      }
+     ],
+     "min": [
+      -0.65,
+      0.0,
+      -0.118
+     ],
+     "max": [
+      0.65,
+      5.6,
+      0.15
+     ],
+     "sockets": [
+      "fil_1",
+      "fil_2",
+      "fil_3",
+      "fil_4"
+     ]
+    }
+   ]
+  },
+  {
    "name": "habitant",
    "about": "An islander: one skeleton, six looks (skin, hair, clothes, skirt or trousers, hat, beard).",
    "tags": [
