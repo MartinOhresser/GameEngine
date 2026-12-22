@@ -6,6 +6,7 @@
 #include "ge/mod/rigid3d/rigid3d.gen.hpp"
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
+#include "ge/mod/transform2d/world_speed.hpp"
 #include "ge/mod/transform3d/drawn.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
@@ -71,7 +72,7 @@ void push(ecs::World& world) {
         return;
     }
     const auto* names = world.resource<app::ActionNames>();
-    const float step = world.resource<app::Time>()->fixed_delta;
+    const float step = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
     world.each<const Push, transform3d::Velocity>(
         [&](ecs::Entity entity, const Push& push, transform3d::Velocity& speed) {
             if (world.has<transform2d::Disabled>(entity)) {
@@ -104,7 +105,7 @@ void push(ecs::World& world) {
 }
 
 void fall(ecs::World& world) {
-    const float step = world.resource<app::Time>()->fixed_delta;
+    const float step = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
     world.each<const Body, transform3d::Velocity>(
         [&](ecs::Entity entity, const Body& body, transform3d::Velocity& speed) {
             if (world.has<transform2d::Disabled>(entity)) {
@@ -117,7 +118,7 @@ void fall(ecs::World& world) {
 }
 
 void roll(ecs::World& world) {
-    const float step = world.resource<app::Time>()->fixed_delta;
+    const float step = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
     std::vector<std::pair<ecs::Entity, transform3d::Orientation>> unturned;
     world.each<Roll, const transform3d::Velocity>([&](ecs::Entity entity, Roll& roll,
                                                       const transform3d::Velocity& speed) {
