@@ -192,35 +192,6 @@ void steer(const ecs::World& world, ecs::Entity entity, Walk& walk, transform3d:
     speed = {velocity.x, velocity.y, velocity.z};
 }
 
-/// Whether some Solid but `self` lies under (x, z) of `from`, no lower than `lowest`.
-bool ground_above(const ecs::World& world, Vec3 from, float lowest, ecs::Entity self) {
-    return from.y > lowest && ground_under(world, from, from.y - lowest, -1.0F, self);
-}
-
-/// Stops the body where the ground under its next step would be lower than min_ground (a water too
-/// deep, a pit), letting it slide along that edge. One already beyond it walks as it likes.
-void keep_above(const ecs::World& world, ecs::Entity entity, const Walk& walk,
-                transform3d::Velocity& speed, float step) {
-    const auto* position = world.get<transform3d::Position>(entity);
-    if (position == nullptr || walk.min_ground <= no_min_ground) {
-        return;
-    }
-    const Vec3 center = transform3d::vec(*position);
-    const Vec3 ahead{center.x + (speed.x * step), center.y, center.z + (speed.z * step)};
-    if (!ground_above(world, center, walk.min_ground, entity) ||
-        ground_above(world, ahead, walk.min_ground, entity)) {
-        return;
-    }
-    if (ground_above(world, {ahead.x, center.y, center.z}, walk.min_ground, entity)) {
-        speed.z = 0.0F;
-        return;
-    }
-    if (!ground_above(world, {center.x, center.y, ahead.z}, walk.min_ground, entity)) {
-        speed.z = 0.0F;
-    }
-    speed.x = 0.0F;
-}
-
 /// The lowest height, from 0 to `top`, at which `body` placed above `base` goes into no Solid
 /// (but `self`); nothing when it does even at `top`.
 std::optional<float> lowest_free(const ecs::World& world, collision3d::Shape body, Vec3 base,
@@ -266,6 +237,35 @@ bool ground_under(const ecs::World& world, Vec3 point, float depth, float ground
             return entity != self && world.has<collision3d::Solid>(entity);
         });
     return hit.has_value() && hit->normal.y >= ground;
+}
+
+/// Whether some Solid but `self` lies under (x, z) of `from`, no lower than `lowest`.
+bool ground_above(const ecs::World& world, Vec3 from, float lowest, ecs::Entity self) {
+    return from.y > lowest && ground_under(world, from, from.y - lowest, -1.0F, self);
+}
+
+/// Stops the body where the ground under its next step would be lower than min_ground (a water too
+/// deep, a pit), letting it slide along that edge. One already beyond it walks as it likes.
+void keep_above(const ecs::World& world, ecs::Entity entity, const Walk& walk,
+                transform3d::Velocity& speed, float step) {
+    const auto* position = world.get<transform3d::Position>(entity);
+    if (position == nullptr || walk.min_ground <= no_min_ground) {
+        return;
+    }
+    const Vec3 center = transform3d::vec(*position);
+    const Vec3 ahead{center.x + (speed.x * step), center.y, center.z + (speed.z * step)};
+    if (!ground_above(world, center, walk.min_ground, entity) ||
+        ground_above(world, ahead, walk.min_ground, entity)) {
+        return;
+    }
+    if (ground_above(world, {ahead.x, center.y, center.z}, walk.min_ground, entity)) {
+        speed.z = 0.0F;
+        return;
+    }
+    if (!ground_above(world, {center.x, center.y, ahead.z}, walk.min_ground, entity)) {
+        speed.z = 0.0F;
+    }
+    speed.x = 0.0F;
 }
 
 /// Lifts the body onto what stopped it if that is a step: something no higher than step_height

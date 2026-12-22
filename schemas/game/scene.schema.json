@@ -2198,6 +2198,9 @@
                   "step_height": {
                     "type": "number"
                   },
+                  "min_ground": {
+                    "type": "number"
+                  },
                   "grounded": {
                     "type": "boolean"
                   },

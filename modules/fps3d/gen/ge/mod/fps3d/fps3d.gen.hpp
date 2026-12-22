@@ -46,7 +46,7 @@ struct Look {
     [[nodiscard]] friend bool operator==(const Look&, const Look&) = default;
 };
 
-/// The body walks on its own legs: give it a transform3d.Velocity, a collision3d.Capsule and collision3d.Contacts (and no rigid3d.Body: Walk has its own gravity, gravity world units a second every second). The actions move_x and move_y (move_x and move_y when they are none) steer it along the flat right and front of its yaw (its Look, else its transform3d.Rotation): up on a stick or a key goes forward. It speeds up to speed world units a second by acceleration every second, to run_speed while the action run (run when none) is held, and slows down by braking when let go; in the air only air of that control is left (0: none), and nothing slows it. When the action jump (jump when none) is pressed on ground, it jumps jump_height high. The press is kept buffer seconds (pressed just before landing, it jumps on landing), and the ground is still good for coyote seconds after walking off an edge. It climbs onto what is no higher than step_height in its way (a step, a kerb), and keeps to the ground when it goes down a slope or stairs no steeper than that. It stands still on surfaces no steeper than the collision3d ground_slope parameter, and slides down steeper ones without being able to walk up them. The rest is the module's own state: grounded (on ground now), air_time (seconds since it last was), jumps (how many times it jumped), stride (world units walked on ground: footsteps, a distance travelled), stepped (how far the last tick climbed a step, positive, or went down one, negative), wish_x and wish_z (the velocity it asked for along the ground) and held (seconds the jump press is still kept). A transform2d.Disabled body stands still where it is (a menu, a pause): not steered, no jump, no speed.
+/// The body walks on its own legs: give it a transform3d.Velocity, a collision3d.Capsule and collision3d.Contacts (and no rigid3d.Body: Walk has its own gravity, gravity world units a second every second). The actions move_x and move_y (move_x and move_y when they are none) steer it along the flat right and front of its yaw (its Look, else its transform3d.Rotation): up on a stick or a key goes forward. It speeds up to speed world units a second by acceleration every second, to run_speed while the action run (run when none) is held, and slows down by braking when let go; in the air only air of that control is left (0: none), and nothing slows it. When the action jump (jump when none) is pressed on ground, it jumps jump_height high. The press is kept buffer seconds (pressed just before landing, it jumps on landing), and the ground is still good for coyote seconds after walking off an edge. It climbs onto what is no higher than step_height in its way (a step, a kerb), and keeps to the ground when it goes down a slope or stairs no steeper than that. It stands still on surfaces no steeper than the collision3d ground_slope parameter, and slides down steeper ones without being able to walk up them. It does not walk where the ground under it would be lower than min_ground (a water no deeper than the waist, the edge of a pit) and slides along that limit; no limit by default. The rest is the module's own state: grounded (on ground now), air_time (seconds since it last was), jumps (how many times it jumped), stride (world units walked on ground: footsteps, a distance travelled), stepped (how far the last tick climbed a step, positive, or went down one, negative), wish_x and wish_z (the velocity it asked for along the ground) and held (seconds the jump press is still kept). A transform2d.Disabled body stands still where it is (a menu, a pause): not steered, no jump, no speed.
 struct Walk {
     std::uint32_t move_x = 4294967295U;
     std::uint32_t move_y = 4294967295U;
@@ -62,6 +62,7 @@ struct Walk {
     float coyote = 0.12F;
     float buffer = 0.12F;
     float step_height = 0.4F;
+    float min_ground = -1000000.0F;
     bool grounded = false;
     float air_time = 0.0F;
     std::uint32_t jumps = 0U;
@@ -86,6 +87,7 @@ struct Walk {
         hasher.add(coyote);
         hasher.add(buffer);
         hasher.add(step_height);
+        hasher.add(min_ground);
         hasher.add(grounded);
         hasher.add(air_time);
         hasher.add(jumps);
