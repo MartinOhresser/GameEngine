@@ -16,11 +16,12 @@ def loop_length(time):
 
 # --- water
 
-def surf(rng, time=24, waves=4, size=1.0, foam=1.0):
+def surf(rng, time=24, waves=4, size=1.0, foam=1.0, calm=0.0):
     """The sea that breaks on a beach, heard from the sand: each wave comes, falls, runs up in
-    foam and draws back. size: how heavy the waves are; foam: how much they hiss."""
+    foam and draws back. size: how heavy the waves are; foam: how much they hiss; calm: 0 they
+    crash, 1 they only slide up the sand and back (give them time too: 12 seconds each)."""
     count = loop_length(time)
-    made = noise(rng, count, band(45, 220), 2) * (0.05 * drift(rng, count, 0.4, 0.5, 1))[:, None]
+    made = noise(rng, count, band(45, 220), 2) * (0.05 * (1 - 0.8 * calm) * drift(rng, count, 0.4, 0.5, 1))[:, None]
     apart = count / RATE / waves
     # Each band of the noise swells at its own moment: the deep ones as the wave comes, the high
     # ones once it is foam, and they die from the top.
@@ -36,17 +37,19 @@ def surf(rng, time=24, waves=4, size=1.0, foam=1.0):
         for start, strength, side in zip(starts, strong, sides):
             high = n / (len(bands) - 1)
             at = start + 0.55 * high * apart / 6
-            rise = apart * (0.30 - 0.18 * high)
-            fall = apart * (0.15 - 0.02 * high) * (0.7 + 0.5 * strength)
+            rise = apart * (0.30 - 0.18 * high * (1 - 0.6 * calm))
+            fall = apart * (0.15 - 0.02 * high) * (0.7 + 0.5 * strength) * (1 + 0.3 * calm)
             power = strength ** (1 + high)
             for ear, turn in ((0, 1), (1, -1)):
                 # The wave breaks from one side to the other.
                 level[:, ear] += power * (1 + 0.35 * side * turn) * round_bump(
                     count, at + 0.35 * side * turn, rise, fall)
         gain = loud * (foam if pitch > 2000 else 1)
-        made += sound * level * gain * (0.8 + 0.2 * drift(rng, count, 5))[:, None]
+        gain *= 1 - calm * (0.7 if pitch < 300 else 0.25 if pitch < 600 else 0.35 if pitch > 2000 else 0)
+        level = level ** (1 - 0.3 * calm)  # a calm sea never quite falls silent
+        made += sound * level * gain * (0.8 + 0.2 * drift(rng, count, 5 - 3.5 * calm))[:, None]
     for start, strength in zip(starts, strong):
-        fizz += strength * round_bump(count, start + apart * 0.18, apart * 0.12, apart * 0.22)
+        fizz += (1 - 0.6 * calm) * strength * round_bump(count, start + apart * 0.18, apart * 0.12, apart * 0.22)
     dots, drops = grains(rng, 2500, 9000, 0.0005, 0.002), bubbles(rng, 700, 3000)
     for ear in (0, 1):
         made[:, ear] += 0.10 * foam * shower(rng, count, dots, 900 * fizz)
@@ -54,12 +57,12 @@ def surf(rng, time=24, waves=4, size=1.0, foam=1.0):
     return made
 
 
-def sea_far(rng, time=22):
+def sea_far(rng, time=30):
     """The sea from inland, or a reef at the horizon: a roar without a shape."""
     count = loop_length(time)
-    level = drift(rng, count, 0.16, 0.45, 1.0)
+    level = drift(rng, count, 0.07, 0.35, 1.0)
     made = noise(rng, count, band(60, 420, 1), 2) * level[:, None]
-    hiss = drift(rng, count, 0.2, 0.0, 1.0) ** 2
+    hiss = drift(rng, count, 0.07, 0.0, 1.0) ** 2
     return made + noise(rng, count, band(500, 1800, 1), 2) * (0.16 * hiss)[:, None]
 
 

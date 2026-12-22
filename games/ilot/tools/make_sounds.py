@@ -16,8 +16,10 @@ from soundkit import Bank, gestures as g, listen, nature as n  # noqa: E402
 
 
 def places(bank):
-    bank.loop("surf", n.surf, -27, time=26, waves=4)
-    bank.loop("sea_far", n.sea_far, -36)
+    # The lagoon is calm: a wave every twelve seconds, that hardly covers a footstep.
+    bank.loop("surf", n.surf, -35, time=36, waves=3, calm=1.0)
+    bank.loop("surf_storm", n.surf, -27, time=26, waves=4)
+    bank.loop("sea_far", n.sea_far, -41)
     bank.loop("lapping", n.lapping, -34, flat=True)
     bank.loop("brook", n.brook, -33, flat=True)
     bank.loop("wind", n.wind, -34)
@@ -85,7 +87,7 @@ def fishing(bank):
 
 GROUPS = {
     "Ambiances": [
-        ("surf", "Vagues sur la plage"), ("sea_far", "La mer au loin"), ("lapping", "Clapotis"),
+        ("surf", "Vagues sur la plage"), ("surf_storm", "Vagues de tempête"), ("sea_far", "La mer au loin"), ("lapping", "Clapotis"),
         ("brook", "La source"), ("wind", "Vent"), ("leaves", "Feuillages"), ("palms", "Palmes"),
         ("birds", "Oiseaux du jour"), ("crickets", "Grillons"), ("fire", "Feu de camp"),
         ("fire_big", "Le grand feu"), ("rain", "Pluie")],
@@ -133,9 +135,9 @@ SCENES = {
         ("bird_night", 1, [5, 14]), ("ignite", 1, [0.5]), ("page", 1, [9, 11.5]),
         ("eat", 1, [17])],
     "L'orage arrive": [
-        ("rain", 1, None), ("wind", 1.6, None), ("surf", 1, None), ("thunder", 1, [2, 10, 17])],
+        ("rain", 1, None), ("wind", 1.6, None), ("surf_storm", 1, None), ("thunder", 1, [2, 10, 17])],
     "Tout à la fois (le pire cas)": [
-        (name, 1, None) for name in ("surf", "wind", "leaves", "birds", "fire_big", "rain")] + [
+        (name, 1, None) for name in ("surf_storm", "wind", "leaves", "birds", "fire_big", "rain")] + [
         ("axe", 1, walk(1, 20, 1.1)), ("pickaxe", 1, walk(1, 20, 1.1)),
         ("tree_falls", 1, [6.05]), ("splash", 1, walk(1, 10, 2.2)), ("thunder", 1, [8.4]),
         ("step_wood", 1, walk(1, 40))],
