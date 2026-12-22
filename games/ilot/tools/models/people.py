@@ -56,8 +56,9 @@ def ball(radius: float, at, scale=(1.0, 1.0, 1.0), detail: int = 1):
     return pieces.icosphere(1.0, detail).at(T.translate(*at), T.scale(radius * scale[0], radius * scale[1], radius * scale[2]))
 
 
-def head_parts(gen, look: dict, r: float):
-    """The head around the neck pivot: (skin, hair, dark, hat, hat material). r is its radius."""
+def head_parts(gen, look: dict, r: float, face: bool = True):
+    """The head around the neck pivot: (skin, hair, dark, hat, hat material). r is its radius. Without
+    face, it has no eyes, mouth nor brows: the portraits draw their own."""
     y = 0.075 + r * 1.02                       # centre of the skull
     skin = [pieces.cylinder(0.048, 0.11, 8).moved(0, -0.02, 0), ball(r, (0, y, 0), (0.93, 1.12, 0.98), 2)]
     skin.append(pieces.hull([(0, y + 0.012, r * 0.9), (-0.018, y - 0.032, r * 0.92), (0.018, y - 0.032, r * 0.92),
@@ -67,7 +68,7 @@ def head_parts(gen, look: dict, r: float):
     dark.append(pieces.box(r * 0.34, 0.009, 0.012).moved(0, y - r * 0.54, r * 0.83))
     hair = []
     brows = [pieces.box(r * 0.34, 0.012, 0.016).moved(s * r * 0.35, y + 0.038, r * 0.9) for s in (-1, 1)]
-    hair += brows
+    hair += brows if face else []
     cap = ball(1.0, (0, y + 0.018, -0.012), (r * 1.02, r * 1.08, r * 1.06), 2)
     front = y + r * 0.56
     nape = y - r * 0.45
@@ -98,6 +99,7 @@ def head_parts(gen, look: dict, r: float):
         hair += [limb([(0, y - r * 0.36, r * 1.02), (s * r * 0.34, y - r * 0.46, r * 0.97),
                        (s * r * 0.56, y - r * 0.66, r * 0.8)], (r * 0.11, r * 0.085, 0.003), 6) for s in (-1, 1)]
         dark = dark[:2]
+    dark = dark if face else []
     hat, material = [], COIFFE
     if look["hat"] == "paille":
         hat = [pieces.lathe([(r * 2.05, -0.012), (r * 1.95, 0.008), (r * 1.08, 0.022), (r * 1.0, 0.085), (0.0, 0.11)], 16)
@@ -121,7 +123,7 @@ def head_parts(gen, look: dict, r: float):
     return skin, hair, dark, hat, material
 
 
-def person(gen, look: dict, scale: float = 1.0, child: bool = False) -> Model:
+def person(gen, look: dict, scale: float = 1.0, child: bool = False, face: bool = True) -> Model:
     """A stylised islander of the shared skeleton, about 1.75 m for an adult."""
     skin = lin(SKINS[look["skin"]])
     hair = lin(HAIRS[look["hair"]])
@@ -165,7 +167,7 @@ def person(gen, look: dict, scale: float = 1.0, child: bool = False) -> Model:
     torso.socket("charge", T.translate(0.0, 0.1 * scale, 0.34 * scale))
 
     head = child_node(torso, "tete", (0, NECK, 0))
-    skin_parts, hair_parts, dark, hat, hat_material = head_parts(gen, look, head_r)
+    skin_parts, hair_parts, dark, hat, hat_material = head_parts(gen, look, head_r, face)
     part(head, skin_parts, PEAU, skin, 0.03)
     part(head, hair_parts, CHEVEUX, hair, 0.14)
     part(head, dark, CUIR, None, 0.0)

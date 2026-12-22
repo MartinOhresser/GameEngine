@@ -61,7 +61,7 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 
 ## Assembler
 
-- **Âge 0, les états à échanger** (même origine) : `barque_a` (éventrée), puis `barque_b` (bordée de neuf, sans bancs ni rames), puis `barque` ; `palmier_a`, puis `palmier_entaille` (entaille à 0,9 m, côté +z), puis `palmier_souche` avec `palmier_tronc_couche` (pied coupé vers -x) et des `buches`.
+- **Âge 0, les états à échanger** (même origine) : `barque_a` (éventrée), puis `barque_b` (bordée de neuf, sans bancs ni rames), puis `barque` ; `palmier_a`, puis `palmier_entaille_a` et `_b` (encoche en V à 1,2 m, côté +z), puis `palmier_souche` avec `palmier_tronc_couche` (pied coupé vers -x) et des `buches`.
 - **Parcelle** : `maison_1`, `maison_2` et `maison_3` tiennent sur la même emprise (environ 6 × 5,5 m) : on remplace l'une par l'autre.
 - **Rues et port** : `rue_pavee` (carré de 4 m, bordures le long de x), `quai` et `quai_escalier` (4 m, l'eau vers +z, `socket_pont` au niveau du sol à 2,67 m), `digue` (8 m à mettre bout à bout le long de x).
 - **Ponts** : `pont_a` (une arche, 8 m le long de x, tablier à 2,67 m comme le chemin d'une `digue`) se met bout à bout ; `pont_b` descend au sol vers +x (le tourner d'un demi-tour à l'autre bout).
@@ -84,4 +84,12 @@ geplay build/vitrine-ilot/game.json --scenario rue
 python3 games/ilot/tools/models/make_models.py            # dans WSL (numpy)
 python3 games/ilot/tools/models/make_models.py --check
 python3 -m unittest discover games/ilot/tools/models/tests
+```
+
+## Portraits
+
+`portraits/maelle_{neutre,contente,inquiete}.png` : le buste de Maëlle pour les boîtes de dialogue, 512 × 512, fond transparent, dessinés depuis son modèle (seul le visage change) :
+
+```bash
+python3 games/ilot/tools/models/make_portraits.py
 ```
