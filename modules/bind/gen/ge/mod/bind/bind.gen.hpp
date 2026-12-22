@@ -11,7 +11,7 @@
 
 namespace ge::mod::bind {
 
-/// Every tick, writes into the number target ("postfx.Effects.vignette") of the entity that answers to onto (a tag.Tag; this entity when onto is none) a value that follows the number source of the entity that answers to from (this entity when none). The source is taken between low and high and becomes a share t from 0 to 1 (low may be above high: then the share grows as the source falls), raised to power (1 keeps it straight, 2 makes it grow late and fast); the target becomes out_low + (out_high - out_low) × t. Nothing is written while either entity or field is missing. With absolute the source is taken without its sign: a speed either way. With mask (not 0), the source is a set of bits and counts as 1 when it has one of the bits of mask, 0 when it has none (a flag among others: a colour unlocked, a door open). With copy, the number is written as it is (low, high, out_low, out_high and power are left aside): a score shown by a text (target "text2d.Text.value"), a stock by a bar ("ui.Bar.value"). With from_owner (onto_owner), the source (the target) is the entity's transform2d.Owner instead: a part of a prefab that shows a number of the thing it belongs to (a bar over a monster, a bite that grows as a trunk is eaten). With step above 0, what is written is rounded to the nearest whole number of steps (1: a distance shown without decimals).
+/// Every tick, writes into the number target ("postfx.Effects.vignette") of the entity that answers to onto (a tag.Tag; this entity when onto is none) a value that follows the number source of the entity that answers to from (this entity when none). The source is taken between low and high and becomes a share t from 0 to 1 (low may be above high: then the share grows as the source falls), raised to power (1 keeps it straight, 2 makes it grow late and fast); the target becomes out_low + (out_high - out_low) × t. Nothing is written while either entity or field is missing. With absolute the source is taken without its sign: a speed either way. With mask (not 0), the source is a set of bits and counts as 1 when it has one of the bits of mask, 0 when it has none (a flag among others: a colour unlocked, a door open). With copy, the number is written as it is (low, high, out_low, out_high and power are left aside): a score shown by a text (target "text2d.Text.value"), a stock by a bar ("ui.Bar.value"). With from_owner (onto_owner), the source (the target) is the entity's transform2d.Owner instead: a part of a prefab that shows a number of the thing it belongs to (a bar over a monster, a bite that grows as a trunk is eaten). With step above 0, what is written is rounded to the nearest whole number of steps (1: a distance shown without decimals). With rests, nothing is written while the Bind's own entity is transform2d.Disabled (phase.ActiveIn, toggle.ActiveBy): one number led by several Binds, each in its time (an arm that follows the load of a throw, then the pull on its line); without, a Bind always works.
 struct Bind {
     std::uint32_t source = 4294967295U;
     std::uint32_t from = 4294967295U;
@@ -28,6 +28,7 @@ struct Bind {
     bool from_owner = false;
     bool onto_owner = false;
     float step = 0.0F;
+    bool rests = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(source);
@@ -45,6 +46,7 @@ struct Bind {
         hasher.add(from_owner);
         hasher.add(onto_owner);
         hasher.add(step);
+        hasher.add(rests);
     }
 
     [[nodiscard]] friend bool operator==(const Bind&, const Bind&) = default;
