@@ -3,12 +3,12 @@
   "schema_version": 1,
   "name": "struck_too_soon",
   "scene": "jetty",
-  "ticks": 221,
+  "ticks": 229,
   "inputs": [
     {"tick": 20, "action": "use", "value": 1},
     {"tick": 65, "action": "use", "value": 0},
-    {"tick": 191, "action": "use", "value": 1},
-    {"tick": 197, "action": "use", "value": 0}
+    {"tick": 199, "action": "use", "value": 1},
+    {"tick": 205, "action": "use", "value": 0}
   ],
   "expect": [
     "catcher.reaction.Cue.early == 1",

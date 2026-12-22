@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "tools_follow_one_another",
   "scene": "jetty",
-  "ticks": 206,
+  "ticks": 214,
   "inputs": [
     {"tick": 5, "action": "next_tool", "value": 1},
     {"tick": 8, "action": "next_tool", "value": 0},
@@ -19,10 +19,10 @@
     {"tick": 58, "action": "take_rod", "value": 0},
     {"tick": 65, "action": "use", "value": 1},
     {"tick": 110, "action": "use", "value": 0},
-    {"tick": 181, "action": "take_axe", "value": 1},
-    {"tick": 184, "action": "take_axe", "value": 0},
-    {"tick": 191, "action": "next_tool", "value": 1},
-    {"tick": 194, "action": "next_tool", "value": 0}
+    {"tick": 189, "action": "take_axe", "value": 1},
+    {"tick": 192, "action": "take_axe", "value": 0},
+    {"tick": 199, "action": "next_tool", "value": 1},
+    {"tick": 202, "action": "next_tool", "value": 0}
   ],
   "expect": [
     {"at": 12, "check": "hands.phase.Phase.current == 2"},

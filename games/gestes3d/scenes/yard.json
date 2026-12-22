@@ -645,28 +645,60 @@
     },
     {"name": "hands", "components": {"tag.Tag": {"tag": "hands"}, "phase.Phase": {}}},
     {
-      "name": "hand",
+      "name": "rod_hand",
       "components": {
-        "tag.Tag": {"tag": "hand"},
+        "tag.Tag": {"tag": "rod_hand"},
         "transform3d.Position": {},
-        "fps3d.Carried": {"eye": "eye", "x": 0.3, "y": -0.34, "z": 0.5}
+        "fps3d.Carried": {"eye": "eye", "x": 0.27, "y": -0.52, "z": 0.6},
+        "tween2d.Settle": {"field": "fps3d.Carried.pitch", "toward": -30, "rate": 0.28}
       }
     },
     {
-      "name": "rod_tip",
+      "name": "rod_handle",
       "components": {
-        "tag.Tag": {"tag": "rod_tip"},
-        "transform3d.Position": {},
-        "fps3d.Carried": {"eye": "eye", "x": 0.2, "y": 0.62, "z": 1.9},
-        "tween2d.Settle": {"field": "fps3d.Carried.z", "toward": 1.9, "rate": 0.3}
+        "phase.ShowIn": {"phases": ["rod", "line_out"]},
+        "tag.Tag": {"tag": "rod_handle"},
+        "model3d.Model": {"model": "rod_handle", "scale": 0.72},
+        "model3d.InView": {"x": 0.27, "y": -0.52, "z": -0.6, "pitch": -30}
       }
     },
     {
-      "name": "rod_rest",
+      "name": "rod_handle_tips",
       "components": {
-        "tag.Tag": {"tag": "rod_rest"},
-        "transform3d.Position": {},
-        "fps3d.Carried": {"eye": "eye", "x": 0.2, "y": 0.28, "z": 1.95}
+        "bind.Bind": {
+          "source": "fps3d.Carried.pitch",
+          "target": "model3d.InView.pitch",
+          "from": "rod_hand",
+          "onto": "rod_handle",
+          "copy": true
+        }
+      }
+    },
+    {
+      "name": "rod_handle_lifts",
+      "components": {
+        "bind.Bind": {
+          "source": "fps3d.Carried.y",
+          "target": "model3d.InView.y",
+          "from": "rod_hand",
+          "onto": "rod_handle",
+          "copy": true
+        }
+      }
+    },
+    {
+      "name": "rod_hand_lifts",
+      "components": {
+        "bind.Bind": {
+          "source": "fps3d.Carried.pitch",
+          "target": "fps3d.Carried.y",
+          "from": "rod_hand",
+          "onto": "rod_hand",
+          "low": -30,
+          "high": 34,
+          "out_low": -0.52,
+          "out_high": -0.4
+        }
       }
     },
     {
@@ -674,64 +706,31 @@
       "components": {
         "phase.ShowIn": {"phases": ["rod", "line_out"]},
         "cord3d.Cord": {
-          "from": "hand",
-          "to": "rod_tip",
-          "sag": -0.05,
-          "parts": 10,
-          "thickness": 0.026,
-          "end_thickness": 0.009,
-          "red": 214,
+          "from": "rod_hand",
+          "to": "rod_hand",
+          "from_y": 0.443,
+          "to_y": 1.656,
+          "to_z": -0.1,
+          "sag": -0.03,
+          "parts": 12,
+          "thickness": 0.0245,
+          "end_thickness": 0.008,
+          "red": 183,
           "green": 160,
-          "blue": 98
+          "blue": 106
         },
         "tag.Tag": {"tag": "rod_cord"}
-      }
-    },
-    {
-      "name": "rod_bends",
-      "components": {
-        "bind.Bind": {
-          "source": "tug.Tug.tension",
-          "target": "cord3d.Cord.sag",
-          "from": "catcher",
-          "onto": "rod_cord",
-          "out_low": -0.05,
-          "out_high": -0.28
-        }
-      }
-    },
-    {
-      "name": "rod_tip_bends",
-      "components": {
-        "bind.Bind": {
-          "source": "tug.Tug.tension",
-          "target": "fps3d.Carried.y",
-          "from": "catcher",
-          "onto": "rod_tip",
-          "out_low": 0.62,
-          "out_high": 0.18
-        }
-      }
-    },
-    {
-      "name": "rod_tip_back",
-      "components": {
-        "bind.Bind": {
-          "source": "gesture.Charge.load",
-          "target": "tween2d.Settle.toward",
-          "from": "caster",
-          "onto": "rod_tip",
-          "out_low": 1.9,
-          "out_high": 0.7
-        }
       }
     },
     {
       "name": "line",
       "components": {
         "phase.ShowIn": {"phases": ["rod", "line_out"]},
+        "tag.Tag": {"tag": "line"},
         "cord3d.Cord": {
-          "from": "rod_tip",
+          "from": "rod_hand",
+          "from_y": 1.656,
+          "from_z": -0.1,
           "to": "float",
           "sag": 0.12,
           "floor": 0.01,
@@ -742,6 +741,342 @@
           "red": 240,
           "green": 244,
           "blue": 240
+        }
+      }
+    },
+    {
+      "name": "rod_rest",
+      "components": {
+        "tag.Tag": {"tag": "rod_rest"},
+        "transform3d.Position": {},
+        "fps3d.Carried": {"eye": "eye", "x": 0.27, "y": 0.42, "z": 1.45}
+      }
+    },
+    {
+      "name": "hangs_y",
+      "components": {
+        "bind.Bind": {
+          "source": "fps3d.Carried.pitch",
+          "target": "fps3d.Carried.y",
+          "from": "rod_hand",
+          "onto": "rod_rest",
+          "low": -30,
+          "high": 34,
+          "out_low": 0.42,
+          "out_high": 0.62
+        }
+      }
+    },
+    {
+      "name": "hangs_z",
+      "components": {
+        "bind.Bind": {
+          "source": "fps3d.Carried.pitch",
+          "target": "fps3d.Carried.z",
+          "from": "rod_hand",
+          "onto": "rod_rest",
+          "low": -30,
+          "high": 34,
+          "out_low": 1.45,
+          "out_high": -0.1
+        }
+      }
+    },
+    {
+      "name": "rod_loads",
+      "components": {
+        "bind.Bind": {
+          "source": "gesture.Charge.load",
+          "target": "tween2d.Settle.toward",
+          "from": "caster",
+          "onto": "rod_hand",
+          "out_low": -30,
+          "out_high": 34,
+          "rests": true
+        },
+        "phase.ActiveIn": {"phases": ["rod"]}
+      }
+    },
+    {
+      "name": "rod_whips",
+      "components": {
+        "tween2d.Track": {
+          "onto": "rod_hand",
+          "field": "tween2d.Settle.toward",
+          "start": "cast",
+          "keys": 4,
+          "smooth": true,
+          "let_go": true,
+          "t0": 0,
+          "v0": -92,
+          "t1": 7,
+          "v1": -78,
+          "t2": 15,
+          "v2": -54,
+          "t3": 30,
+          "v3": -34
+        }
+      }
+    },
+    {
+      "name": "rod_nods",
+      "components": {
+        "tween2d.Track": {
+          "onto": "rod_hand",
+          "field": "tween2d.Settle.toward",
+          "start": "bite",
+          "keys": 5,
+          "smooth": true,
+          "let_go": true,
+          "t0": 0,
+          "v0": -34,
+          "t1": 3,
+          "v1": -62,
+          "t2": 10,
+          "v2": -46,
+          "t3": 16,
+          "v3": -60,
+          "t4": 34,
+          "v4": -34
+        }
+      }
+    },
+    {
+      "name": "rod_twitches",
+      "components": {
+        "tween2d.Track": {
+          "onto": "rod_hand",
+          "field": "tween2d.Settle.toward",
+          "start": "nibble",
+          "keys": 5,
+          "smooth": true,
+          "let_go": true,
+          "t0": 0,
+          "v0": -34,
+          "t1": 3,
+          "v1": -42,
+          "t2": 8,
+          "v2": -34,
+          "t3": 13,
+          "v3": -40,
+          "t4": 20,
+          "v4": -34
+        }
+      }
+    },
+    {
+      "name": "rod_strikes",
+      "components": {
+        "tween2d.Track": {
+          "onto": "rod_hand",
+          "field": "tween2d.Settle.toward",
+          "start": "hooked",
+          "keys": 3,
+          "smooth": true,
+          "let_go": true,
+          "t0": 0,
+          "v0": 24,
+          "t1": 9,
+          "v1": 20,
+          "t2": 18,
+          "v2": 2
+        }
+      }
+    },
+    {
+      "name": "rod_fights",
+      "components": {
+        "bind.Bind": {
+          "source": "tug.Tug.tension",
+          "target": "tween2d.Settle.toward",
+          "from": "catcher",
+          "onto": "rod_hand",
+          "out_low": 2,
+          "out_high": -34,
+          "rests": true
+        },
+        "toggle.ActiveBy": {"toggle": "fight"}
+      }
+    },
+    {
+      "name": "rod_arches",
+      "components": {
+        "bind.Bind": {
+          "source": "tug.Tug.tension",
+          "target": "cord3d.Cord.sag",
+          "from": "catcher",
+          "onto": "rod_cord",
+          "out_low": -0.03,
+          "out_high": -0.2,
+          "power": 0.8,
+          "rests": true
+        },
+        "toggle.ActiveBy": {"toggle": "fight"}
+      }
+    },
+    {
+      "name": "rod_straightens_sag",
+      "components": {
+        "rules.OnAction": {"action": "home", "source": "rod_cord", "field": "cord3d.Cord.sag", "value": -0.03}
+      }
+    },
+    {
+      "name": "rod_reaches",
+      "components": {
+        "bind.Bind": {
+          "source": "tug.Tug.tension",
+          "target": "cord3d.Cord.to_z",
+          "from": "catcher",
+          "onto": "rod_cord",
+          "out_low": -0.1,
+          "out_high": -0.72,
+          "power": 0.8,
+          "rests": true
+        },
+        "toggle.ActiveBy": {"toggle": "fight"}
+      }
+    },
+    {
+      "name": "rod_straightens_to_z",
+      "components": {
+        "rules.OnAction": {"action": "home", "source": "rod_cord", "field": "cord3d.Cord.to_z", "value": -0.1}
+      }
+    },
+    {
+      "name": "rod_lowers",
+      "components": {
+        "bind.Bind": {
+          "source": "tug.Tug.tension",
+          "target": "cord3d.Cord.to_y",
+          "from": "catcher",
+          "onto": "rod_cord",
+          "out_low": 1.656,
+          "out_high": 1.32,
+          "power": 0.8,
+          "rests": true
+        },
+        "toggle.ActiveBy": {"toggle": "fight"}
+      }
+    },
+    {
+      "name": "rod_straightens_to_y",
+      "components": {
+        "rules.OnAction": {"action": "home", "source": "rod_cord", "field": "cord3d.Cord.to_y", "value": 1.656}
+      }
+    },
+    {
+      "name": "rod_lags",
+      "components": {
+        "tween2d.Track": {
+          "onto": "rod_cord",
+          "field": "cord3d.Cord.to_z",
+          "start": "cast",
+          "keys": 5,
+          "smooth": true,
+          "let_go": true,
+          "t0": 0,
+          "v0": 0.35,
+          "t1": 4,
+          "v1": 0.62,
+          "t2": 9,
+          "v2": -0.55,
+          "t3": 15,
+          "v3": 0.1,
+          "t4": 22,
+          "v4": -0.1
+        }
+      }
+    },
+    {
+      "name": "rod_dips",
+      "components": {
+        "tween2d.Track": {
+          "onto": "rod_cord",
+          "field": "cord3d.Cord.to_z",
+          "start": "bite",
+          "keys": 5,
+          "smooth": true,
+          "let_go": true,
+          "t0": 0,
+          "v0": -0.1,
+          "t1": 4,
+          "v1": -0.5,
+          "t2": 11,
+          "v2": -0.25,
+          "t3": 17,
+          "v3": -0.45,
+          "t4": 34,
+          "v4": -0.1
+        }
+      }
+    },
+    {
+      "name": "line_lags",
+      "components": {
+        "tween2d.Track": {
+          "onto": "line",
+          "field": "cord3d.Cord.from_z",
+          "start": "cast",
+          "keys": 5,
+          "smooth": true,
+          "let_go": true,
+          "t0": 0,
+          "v0": 0.35,
+          "t1": 4,
+          "v1": 0.62,
+          "t2": 9,
+          "v2": -0.55,
+          "t3": 15,
+          "v3": 0.1,
+          "t4": 22,
+          "v4": -0.1
+        }
+      }
+    },
+    {
+      "name": "line_dips",
+      "components": {
+        "tween2d.Track": {
+          "onto": "line",
+          "field": "cord3d.Cord.from_z",
+          "start": "bite",
+          "keys": 5,
+          "smooth": true,
+          "let_go": true,
+          "t0": 0,
+          "v0": -0.1,
+          "t1": 4,
+          "v1": -0.5,
+          "t2": 11,
+          "v2": -0.25,
+          "t3": 17,
+          "v3": -0.45,
+          "t4": 34,
+          "v4": -0.1
+        }
+      }
+    },
+    {
+      "name": "line_leaves_y",
+      "components": {
+        "bind.Bind": {
+          "source": "cord3d.Cord.to_y",
+          "target": "cord3d.Cord.from_y",
+          "from": "rod_cord",
+          "onto": "line",
+          "copy": true
+        }
+      }
+    },
+    {
+      "name": "line_leaves_z",
+      "components": {
+        "bind.Bind": {
+          "source": "cord3d.Cord.to_z",
+          "target": "cord3d.Cord.from_z",
+          "from": "rod_cord",
+          "onto": "line",
+          "copy": true
         }
       }
     },
@@ -758,6 +1093,10 @@
       "components": {
         "phase.Transition": {"action": "cast", "from": ["rod"], "from_any": false, "to": "line_out"}
       }
+    },
+    {
+      "name": "throws",
+      "components": {"rules.Press": {"start": "cast", "action": "throw", "ticks": 1, "delay": 6}}
     },
     {
       "name": "line_is_home",
@@ -778,7 +1117,7 @@
         "mesh3d.Cylinder": {"radius": 0.03, "height": 0.85},
         "mesh3d.Material": {"red": 240, "green": 66, "blue": 44, "glow": 0.35},
         "launch3d.Thrown": {
-          "action": "cast",
+          "action": "throw",
           "from": "rod_rest",
           "aim": "eye",
           "lift": 18,
@@ -789,6 +1128,51 @@
           "surface_action": "splash",
           "landed_action": "dry",
           "held_action": "line_home"
+        }
+      }
+    },
+    {
+      "name": "float_size",
+      "components": {
+        "bind.Bind": {
+          "source": "launch3d.Thrown.distance",
+          "target": "mesh3d.Sphere.radius",
+          "from": "float",
+          "onto": "float",
+          "low": 2,
+          "high": 9,
+          "out_low": 0.045,
+          "out_high": 0.17
+        }
+      }
+    },
+    {
+      "name": "float_width",
+      "components": {
+        "bind.Bind": {
+          "source": "launch3d.Thrown.distance",
+          "target": "mesh3d.Cylinder.radius",
+          "from": "float",
+          "onto": "float",
+          "low": 2,
+          "high": 9,
+          "out_low": 0.008,
+          "out_high": 0.03
+        }
+      }
+    },
+    {
+      "name": "float_height",
+      "components": {
+        "bind.Bind": {
+          "source": "launch3d.Thrown.distance",
+          "target": "mesh3d.Cylinder.height",
+          "from": "float",
+          "onto": "float",
+          "low": 2,
+          "high": 9,
+          "out_low": 0.24,
+          "out_high": 0.85
         }
       }
     },
@@ -964,6 +1348,7 @@
         "strike3d.Swing": {
           "action": "use",
           "tool": "edge",
+          "windup": 0.6,
           "hit_action": "struck",
           "glance_action": "glanced",
           "miss_action": "missed"
@@ -972,117 +1357,104 @@
       }
     },
     {
-      "name": "axe_grip",
+      "name": "axe_held",
       "components": {
-        "tag.Tag": {"tag": "axe_grip"},
-        "transform3d.Position": {},
-        "fps3d.Carried": {"eye": "eye", "x": 0.34, "y": -0.42, "z": 0.55}
-      }
-    },
-    {
-      "name": "axe_top",
-      "components": {
-        "tag.Tag": {"tag": "axe_top"},
-        "transform3d.Position": {},
-        "fps3d.Carried": {"eye": "eye", "x": 0.26, "y": 0.1, "z": 0.8}
-      }
-    },
-    {
-      "name": "axe_handle",
-      "components": {
-        "cord3d.Cord": {
-          "from": "axe_grip",
-          "to": "axe_top",
-          "sag": 0,
-          "parts": 1,
-          "thickness": 0.035,
-          "red": 176,
-          "green": 126,
-          "blue": 78
+        "tag.Tag": {"tag": "axe_held"},
+        "model3d.Model": {"model": "hatchet", "scale": 0.67},
+        "model3d.InView": {
+          "x": 0.32,
+          "y": -0.335,
+          "z": -0.695,
+          "yaw": 10.25,
+          "pitch": -5.0,
+          "roll": -0.75,
+          "fov": 50
         },
         "phase.ShowIn": {"phases": ["axe"]},
         "phase.ActiveIn": {"phases": ["axe"]}
       }
     },
     {
-      "name": "axe_head",
-      "components": {
-        "tag.Tag": {"tag": "axe_head"},
-        "transform3d.Position": {},
-        "fps3d.Carried": {"eye": "eye", "x": 0.26, "y": 0.1, "z": 0.8, "pitch": 20},
-        "mesh3d.Box": {"width": 0.05, "height": 0.13, "depth": 0.2},
-        "mesh3d.Material": {"red": 188, "green": 192, "blue": 200},
-        "phase.ShowIn": {"phases": ["axe"]},
-        "phase.ActiveIn": {"phases": ["axe"]}
-      }
-    },
-    {
-      "name": "axe_top_y",
+      "name": "axe_x",
       "components": {
         "bind.Bind": {
           "source": "strike3d.Swing.swing",
-          "target": "fps3d.Carried.y",
+          "target": "model3d.InView.x",
           "from": "arm",
-          "onto": "axe_top",
-          "low": -0.35,
-          "out_low": 0.26,
-          "out_high": -0.2
+          "onto": "axe_held",
+          "low": -0.6,
+          "out_low": 0.38,
+          "out_high": 0.22
         }
       }
     },
     {
-      "name": "axe_top_z",
+      "name": "axe_y",
       "components": {
         "bind.Bind": {
           "source": "strike3d.Swing.swing",
-          "target": "fps3d.Carried.z",
+          "target": "model3d.InView.y",
           "from": "arm",
-          "onto": "axe_top",
-          "low": -0.35,
-          "out_low": 0.62,
-          "out_high": 1.12
+          "onto": "axe_held",
+          "low": -0.6,
+          "out_low": -0.32,
+          "out_high": -0.36
         }
       }
     },
     {
-      "name": "axe_head_y",
+      "name": "axe_z",
       "components": {
         "bind.Bind": {
           "source": "strike3d.Swing.swing",
-          "target": "fps3d.Carried.y",
+          "target": "model3d.InView.z",
           "from": "arm",
-          "onto": "axe_head",
-          "low": -0.35,
-          "out_low": 0.26,
-          "out_high": -0.2
+          "onto": "axe_held",
+          "low": -0.6,
+          "out_low": -0.68,
+          "out_high": -0.72
         }
       }
     },
     {
-      "name": "axe_head_z",
+      "name": "axe_yaw",
       "components": {
         "bind.Bind": {
           "source": "strike3d.Swing.swing",
-          "target": "fps3d.Carried.z",
+          "target": "model3d.InView.yaw",
           "from": "arm",
-          "onto": "axe_head",
-          "low": -0.35,
-          "out_low": 0.62,
-          "out_high": 1.12
+          "onto": "axe_held",
+          "low": -0.6,
+          "out_low": 2,
+          "out_high": 24
         }
       }
     },
     {
-      "name": "axe_tips",
+      "name": "axe_pitch",
       "components": {
         "bind.Bind": {
           "source": "strike3d.Swing.swing",
-          "target": "fps3d.Carried.pitch",
+          "target": "model3d.InView.pitch",
           "from": "arm",
-          "onto": "axe_head",
-          "low": -0.35,
-          "out_low": 55,
-          "out_high": -65
+          "onto": "axe_held",
+          "low": -0.6,
+          "out_low": 22,
+          "out_high": -50
+        }
+      }
+    },
+    {
+      "name": "axe_roll",
+      "components": {
+        "bind.Bind": {
+          "source": "strike3d.Swing.swing",
+          "target": "model3d.InView.roll",
+          "from": "arm",
+          "onto": "axe_held",
+          "low": -0.6,
+          "out_low": -12,
+          "out_high": 18
         }
       }
     },
@@ -1163,7 +1535,7 @@
           "target": "fps3d.Carried.y",
           "from": "arm",
           "onto": "pick_top",
-          "low": -0.35,
+          "low": -0.6,
           "out_low": 0.26,
           "out_high": -0.2
         }
@@ -1177,7 +1549,7 @@
           "target": "fps3d.Carried.z",
           "from": "arm",
           "onto": "pick_top",
-          "low": -0.35,
+          "low": -0.6,
           "out_low": 0.62,
           "out_high": 1.12
         }
@@ -1191,7 +1563,7 @@
           "target": "fps3d.Carried.y",
           "from": "arm",
           "onto": "pick_head",
-          "low": -0.35,
+          "low": -0.6,
           "out_low": 0.26,
           "out_high": -0.2
         }
@@ -1205,7 +1577,7 @@
           "target": "fps3d.Carried.z",
           "from": "arm",
           "onto": "pick_head",
-          "low": -0.35,
+          "low": -0.6,
           "out_low": 0.62,
           "out_high": 1.12
         }
@@ -1219,7 +1591,7 @@
           "target": "fps3d.Carried.pitch",
           "from": "arm",
           "onto": "pick_head",
-          "low": -0.35,
+          "low": -0.6,
           "out_low": 55,
           "out_high": -65
         }
@@ -1302,7 +1674,7 @@
           "target": "fps3d.Carried.y",
           "from": "arm",
           "onto": "hammer_top",
-          "low": -0.35,
+          "low": -0.6,
           "out_low": 0.26,
           "out_high": -0.2
         }
@@ -1316,7 +1688,7 @@
           "target": "fps3d.Carried.z",
           "from": "arm",
           "onto": "hammer_top",
-          "low": -0.35,
+          "low": -0.6,
           "out_low": 0.62,
           "out_high": 1.12
         }
@@ -1330,7 +1702,7 @@
           "target": "fps3d.Carried.y",
           "from": "arm",
           "onto": "hammer_head",
-          "low": -0.35,
+          "low": -0.6,
           "out_low": 0.26,
           "out_high": -0.2
         }
@@ -1344,7 +1716,7 @@
           "target": "fps3d.Carried.z",
           "from": "arm",
           "onto": "hammer_head",
-          "low": -0.35,
+          "low": -0.6,
           "out_low": 0.62,
           "out_high": 1.12
         }
@@ -1358,7 +1730,7 @@
           "target": "fps3d.Carried.pitch",
           "from": "arm",
           "onto": "hammer_head",
-          "low": -0.35,
+          "low": -0.6,
           "out_low": 55,
           "out_high": -65
         }
