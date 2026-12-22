@@ -4,6 +4,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ## [Unreleased]
 
+### Fixed
+
+- `geplay --screenshot` plantait dans un jeu 3D dès que la fenêtre n'avait pas la taille du jeu (`--window 1920x1080`) : l'image qui suit un changement de taille n'est plus relue.
+
 ### Added
 
 - **Des sons générés par script** ([doc](tools/soundkit/README.md)) : `tools/soundkit` (numpy) fait des ambiances (mer, vent, pluie, feu, insectes, oiseaux) et des gestes (pas, outils, objets, pêche), les met à leur niveau (BS.1770), vérifie les raccords de boucle et les écrit en `.wav` quatre fois plus légers. Une page d'écoute joue les fichiers mêmes du jeu.
