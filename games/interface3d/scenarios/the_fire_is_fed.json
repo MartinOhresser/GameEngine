@@ -1,0 +1,303 @@
+// The fire burns low: a bar says so; a log, and it is quiet again.
+{
+  "schema_version": 1,
+  "name": "the_fire_is_fed",
+  "scene": "night",
+  "ticks": 404,
+  "inputs": [
+    {
+      "tick": 205,
+      "action": "look_x",
+      "value": -9.658
+    },
+    {
+      "tick": 205,
+      "action": "look_y",
+      "value": 2.091
+    },
+    {
+      "tick": 206,
+      "action": "look_x",
+      "value": -9.658
+    },
+    {
+      "tick": 206,
+      "action": "look_y",
+      "value": 2.091
+    },
+    {
+      "tick": 207,
+      "action": "look_x",
+      "value": -9.658
+    },
+    {
+      "tick": 207,
+      "action": "look_y",
+      "value": 2.091
+    },
+    {
+      "tick": 208,
+      "action": "look_x",
+      "value": -9.658
+    },
+    {
+      "tick": 208,
+      "action": "look_y",
+      "value": 2.091
+    },
+    {
+      "tick": 209,
+      "action": "look_x",
+      "value": -9.658
+    },
+    {
+      "tick": 209,
+      "action": "look_y",
+      "value": 2.091
+    },
+    {
+      "tick": 210,
+      "action": "look_x",
+      "value": -9.658
+    },
+    {
+      "tick": 210,
+      "action": "look_y",
+      "value": 2.091
+    },
+    {
+      "tick": 211,
+      "action": "look_x",
+      "value": -9.658
+    },
+    {
+      "tick": 211,
+      "action": "look_y",
+      "value": 2.091
+    },
+    {
+      "tick": 212,
+      "action": "look_x",
+      "value": -9.658
+    },
+    {
+      "tick": 212,
+      "action": "look_y",
+      "value": 2.091
+    },
+    {
+      "tick": 213,
+      "action": "look_x",
+      "value": -9.658
+    },
+    {
+      "tick": 213,
+      "action": "look_y",
+      "value": 2.091
+    },
+    {
+      "tick": 214,
+      "action": "look_x",
+      "value": -9.658
+    },
+    {
+      "tick": 214,
+      "action": "look_y",
+      "value": 2.091
+    },
+    {
+      "tick": 215,
+      "action": "look_x",
+      "value": -9.658
+    },
+    {
+      "tick": 215,
+      "action": "look_y",
+      "value": 2.091
+    },
+    {
+      "tick": 216,
+      "action": "look_x",
+      "value": -9.658
+    },
+    {
+      "tick": 216,
+      "action": "look_y",
+      "value": 2.091
+    },
+    {
+      "tick": 217,
+      "action": "look_x",
+      "value": 0
+    },
+    {
+      "tick": 217,
+      "action": "look_y",
+      "value": 0
+    },
+    {
+      "tick": 219,
+      "action": "move_y",
+      "value": -1
+    },
+    {
+      "tick": 353,
+      "action": "move_y",
+      "value": 0
+    },
+    {
+      "tick": 359,
+      "action": "look_x",
+      "value": -0.0
+    },
+    {
+      "tick": 359,
+      "action": "look_y",
+      "value": 16.372
+    },
+    {
+      "tick": 360,
+      "action": "look_x",
+      "value": -0.0
+    },
+    {
+      "tick": 360,
+      "action": "look_y",
+      "value": 16.372
+    },
+    {
+      "tick": 361,
+      "action": "look_x",
+      "value": -0.0
+    },
+    {
+      "tick": 361,
+      "action": "look_y",
+      "value": 16.372
+    },
+    {
+      "tick": 362,
+      "action": "look_x",
+      "value": -0.0
+    },
+    {
+      "tick": 362,
+      "action": "look_y",
+      "value": 16.372
+    },
+    {
+      "tick": 363,
+      "action": "look_x",
+      "value": -0.0
+    },
+    {
+      "tick": 363,
+      "action": "look_y",
+      "value": 16.372
+    },
+    {
+      "tick": 364,
+      "action": "look_x",
+      "value": -0.0
+    },
+    {
+      "tick": 364,
+      "action": "look_y",
+      "value": 16.372
+    },
+    {
+      "tick": 365,
+      "action": "look_x",
+      "value": -0.0
+    },
+    {
+      "tick": 365,
+      "action": "look_y",
+      "value": 16.372
+    },
+    {
+      "tick": 366,
+      "action": "look_x",
+      "value": -0.0
+    },
+    {
+      "tick": 366,
+      "action": "look_y",
+      "value": 16.372
+    },
+    {
+      "tick": 367,
+      "action": "look_x",
+      "value": -0.0
+    },
+    {
+      "tick": 367,
+      "action": "look_y",
+      "value": 16.372
+    },
+    {
+      "tick": 368,
+      "action": "look_x",
+      "value": -0.0
+    },
+    {
+      "tick": 368,
+      "action": "look_y",
+      "value": 16.372
+    },
+    {
+      "tick": 369,
+      "action": "look_x",
+      "value": -0.0
+    },
+    {
+      "tick": 369,
+      "action": "look_y",
+      "value": 16.372
+    },
+    {
+      "tick": 370,
+      "action": "look_x",
+      "value": -0.0
+    },
+    {
+      "tick": 370,
+      "action": "look_y",
+      "value": 16.372
+    },
+    {
+      "tick": 371,
+      "action": "look_x",
+      "value": 0
+    },
+    {
+      "tick": 371,
+      "action": "look_y",
+      "value": 0
+    },
+    {
+      "tick": 373,
+      "action": "use",
+      "value": 1
+    },
+    {
+      "tick": 374,
+      "action": "use",
+      "value": 0
+    }
+  ],
+  "expect": [
+    {
+      "at": 205,
+      "check": "flames.reserve.Reserve.amount < 55"
+    },
+    {
+      "at": 403,
+      "check": "wood.reserve.Reserve.amount == 4"
+    },
+    {
+      "at": 403,
+      "check": "flames.reserve.Reserve.amount > 60"
+    }
+  ]
+}

@@ -55,7 +55,7 @@ double number(const ecs::World& world, ecs::Entity entity, const app::FieldEntry
 
 /// What the systems of a tick look things up in.
 struct Desk {
-    ecs::World& world;
+    ecs::World* world;
     tag::Tagged tags;
     const app::FieldTable* fields;
     const app::ActionNames* names;
@@ -64,10 +64,10 @@ struct Desk {
     ecs::Entity oldest; ///< The Conversation of those that name none.
 
     explicit Desk(ecs::World& where)
-        : world(where), tags(where), fields(where.resource<app::FieldTable>()),
+        : world(&where), tags(where), fields(where.resource<app::FieldTable>()),
           names(where.resource<app::ActionNames>()), actions(where.resource<app::Actions>()),
           texts(where.resource<app::TextTable>()) {
-        world.each<const Conversation>([this](ecs::Entity entity, const Conversation&) {
+        world->each<const Conversation>([this](ecs::Entity entity, const Conversation&) {
             if (oldest.is_null()) {
                 oldest = entity;
             }
@@ -91,12 +91,12 @@ struct Desk {
     }
 
     [[nodiscard]] bool works(ecs::Entity entity) const {
-        return !world.has<transform2d::Disabled>(entity);
+        return !world->has<transform2d::Disabled>(entity);
     }
 
     /// Whether the Condition of an entity holds; one without a Condition always does.
     [[nodiscard]] bool holds(ecs::Entity entity) const {
-        const auto* condition = world.get<Condition>(entity);
+        const auto* condition = world->get<Condition>(entity);
         const app::FieldEntry* field =
             condition == nullptr ? nullptr : field_of(fields, condition->field);
         if (field == nullptr) {
@@ -104,26 +104,26 @@ struct Desk {
         }
         const ecs::Entity source =
             condition->source == none ? entity : tags.find(condition->source);
-        const double value = number(world, source, *field);
+        const double value = number(*world, source, *field);
         return value >= static_cast<double>(condition->min) &&
                value <= static_cast<double>(condition->max);
     }
 
     /// Makes the Effect of an entity, when it has one.
     void make_effect(ecs::Entity entity) const {
-        const auto* found = world.get<Effect>(entity);
+        const auto* found = world->get<Effect>(entity);
         if (found == nullptr) {
             return;
         }
         const Effect effect = *found; // the number may be one of its own
         const app::FieldEntry* field = field_of(fields, effect.field);
         const ecs::Entity target = effect.source == none ? entity : tags.find(effect.source);
-        if (field == nullptr || field->component->write == nullptr || !world.is_alive(target)) {
+        if (field == nullptr || field->component->write == nullptr || !world->is_alive(target)) {
             return;
         }
-        const double by = static_cast<double>(effect.value);
-        const double next = effect.add ? number(world, target, *field) + by : by;
-        static_cast<void>(field->component->write(world, target, field->field, app::Scalar{next}));
+        const auto by = static_cast<double>(effect.value);
+        const double next = effect.add ? number(*world, target, *field) + by : by;
+        static_cast<void>(field->component->write(*world, target, field->field, app::Scalar{next}));
     }
 
     /// The letters of a text, as a text2d.Text counts them: without the ends of lines.
@@ -140,7 +140,7 @@ struct Desk {
 /// Whether a Line or a Choice counts now.
 template <typename Kind>
 bool counts(const Desk& desk, ecs::Entity entity) {
-    const Kind& item = *desk.world.get<Kind>(entity);
+    const Kind& item = *desk.world->get<Kind>(entity);
     return !(item.once && item.times > 0U) && desk.works(entity) && desk.holds(entity);
 }
 
@@ -148,13 +148,13 @@ bool counts(const Desk& desk, ecs::Entity entity) {
 template <typename Kind>
 std::vector<ecs::Entity> of_talk(const Desk& desk, std::uint32_t talk) {
     std::vector<ecs::Entity> found;
-    desk.world.each<const Kind>([&found, talk](ecs::Entity entity, const Kind& item) {
+    desk.world->each<const Kind>([&found, talk](ecs::Entity entity, const Kind& item) {
         if (item.talk == talk) {
             found.push_back(entity);
         }
     });
     std::ranges::stable_sort(found, [&desk](ecs::Entity a, ecs::Entity b) {
-        return desk.world.get<Kind>(a)->order < desk.world.get<Kind>(b)->order;
+        return desk.world->get<Kind>(a)->order < desk.world->get<Kind>(b)->order;
     });
     return found;
 }
@@ -191,7 +191,7 @@ void close(const Desk& desk, Conversation& talk) {
 
 /// Says a line: counts it, raises its action and makes its effect.
 void say(const Desk& desk, ecs::Entity entity) {
-    auto* line = desk.world.get<Line>(entity);
+    auto* line = desk.world->get<Line>(entity);
     line->times += 1U;
     const std::uint32_t action = line->action;
     desk.make_effect(entity);
@@ -199,7 +199,7 @@ void say(const Desk& desk, ecs::Entity entity) {
 }
 
 void begin(const Desk& desk, Conversation& talk, ecs::Entity entity) {
-    const Line& line = *desk.world.get<Line>(entity);
+    const Line& line = *desk.world->get<Line>(entity);
     talk.line = entity.to_link();
     talk.talk = line.talk;
     talk.speaker = line.speaker;
@@ -218,12 +218,12 @@ bool offer(const Desk& desk, Conversation& talk, ecs::Entity conversation) {
     }
     talk.state = choosing;
     talk.choices = static_cast<std::uint32_t>(choices.size());
-    desk.world.each<const ChoiceRow, const ui::Button>(
+    desk.world->each<const ChoiceRow, const ui::Button>(
         [&](ecs::Entity, const ChoiceRow& row, const ui::Button& button) {
             if (row.row != 0U || desk.conversation(row.on) != conversation) {
                 return;
             }
-            desk.world.each<ui::Menu>([&button](ecs::Entity, ui::Menu& menu) {
+            desk.world->each<ui::Menu>([&button](ecs::Entity, ui::Menu& menu) {
                 if (menu.group == button.menu) {
                     menu.focused = button.order;
                 }
@@ -246,7 +246,7 @@ void go_on(const Desk& desk, Conversation& talk, ecs::Entity conversation, ecs::
             }
             return;
         }
-        const Line line = *desk.world.get<Line>(next);
+        const Line line = *desk.world->get<Line>(next);
         say(desk, next);
         if (line.text != none) {
             begin(desk, talk, next);
@@ -301,7 +301,7 @@ float rest_after(const std::u32string& words, std::size_t at) {
 const Speaker* speaker_of(const Desk& desk, std::uint32_t id) {
     const Speaker* found = nullptr;
     if (id != none) {
-        desk.world.each<const Speaker>([&found, id](ecs::Entity, const Speaker& speaker) {
+        desk.world->each<const Speaker>([&found, id](ecs::Entity, const Speaker& speaker) {
             if (found == nullptr && speaker.id == id) {
                 found = &speaker;
             }
@@ -331,7 +331,7 @@ void murmur(const Desk& desk, std::uint32_t speaker, const std::u32string& words
 
 /// Writes a little more of the line; true once it is all there.
 bool write(const Desk& desk, Conversation& talk, float seconds) {
-    const auto* line = desk.world.get<Line>(ecs::Entity::from_link(talk.line));
+    const auto* line = desk.world->get<Line>(ecs::Entity::from_link(talk.line));
     const std::u32string words = line == nullptr ? std::u32string{} : desk.letters(line->text);
     if (talk.speed <= 0.0F) {
         talk.letters = static_cast<float>(words.size());
@@ -364,8 +364,8 @@ bool write(const Desk& desk, Conversation& talk, float seconds) {
 /// The answer taken this tick, or the null entity.
 ecs::Entity taken(const Desk& desk, const Conversation& talk, ecs::Entity conversation) {
     std::optional<std::uint32_t> row;
-    desk.world.each<const ChoiceRow>([&](ecs::Entity entity, const ChoiceRow& item) {
-        const auto* button = desk.world.get<ui::Button>(entity);
+    desk.world->each<const ChoiceRow>([&](ecs::Entity entity, const ChoiceRow& item) {
+        const auto* button = desk.world->get<ui::Button>(entity);
         if (!row && desk.conversation(item.on) == conversation &&
             (desk.pressed(item.action) || (button != nullptr && button->pressed))) {
             row = item.row;
@@ -379,7 +379,7 @@ ecs::Entity taken(const Desk& desk, const Conversation& talk, ecs::Entity conver
 }
 
 void take(const Desk& desk, Conversation& talk, ecs::Entity conversation, ecs::Entity answer) {
-    auto* choice = desk.world.get<Choice>(answer);
+    auto* choice = desk.world->get<Choice>(answer);
     choice->times += 1U;
     const Choice copy = *choice;
     desk.make_effect(answer);
@@ -395,7 +395,7 @@ void take(const Desk& desk, Conversation& talk, ecs::Entity conversation, ecs::E
 /// the next line when it is asked for or has been held long enough.
 void wait(const Desk& desk, Conversation& talk, ecs::Entity conversation, float seconds) {
     const ecs::Entity said = ecs::Entity::from_link(talk.line);
-    const auto* line = desk.world.get<Line>(said);
+    const auto* line = desk.world->get<Line>(said);
     talk.waited += seconds;
     if (line == nullptr) { // the line is gone, its scene with it
         close(desk, talk);
@@ -415,14 +415,14 @@ void wait(const Desk& desk, Conversation& talk, ecs::Entity conversation, float 
 void run(const Desk& desk, Conversation& talk, ecs::Entity conversation, float seconds) {
     if (talk.state != choosing && desk.pressed(talk.skip)) {
         const ecs::Entity said = ecs::Entity::from_link(talk.line);
-        const auto* line = desk.world.get<Line>(said);
+        const auto* line = desk.world->get<Line>(said);
         go_on(desk, talk, conversation, said, line == nullptr ? none : line->to, true);
         return;
     }
     switch (talk.state) {
     case writing:
         if (desk.pressed(talk.advance)) {
-            const auto* line = desk.world.get<Line>(ecs::Entity::from_link(talk.line));
+            const auto* line = desk.world->get<Line>(ecs::Entity::from_link(talk.line));
             talk.letters =
                 line == nullptr ? 0.0F : static_cast<float>(desk.letters(line->text).size());
             talk.state = waiting;
@@ -449,17 +449,17 @@ void run(const Desk& desk, Conversation& talk, ecs::Entity conversation, float s
 /// whoever follows opened and closed sees them one after the other.
 ecs::Entity called(const Desk& desk, ecs::Entity conversation, bool was_open, bool is_open) {
     ecs::Entity best;
-    desk.world.each<Start>([&](ecs::Entity entity, Start& start) {
+    desk.world->each<Start>([&](ecs::Entity entity, Start& start) {
         const bool wanted = desk.pressed(start.action) || start.waiting;
         if (!wanted || desk.conversation(start.on) != conversation || !desk.works(entity) ||
             (start.once && start.times > 0U) || !desk.holds(entity)) {
             return;
         }
-        if (was_open && !(is_open && start.busy == busy_cuts_in)) {
+        if (was_open && (!is_open || start.busy != busy_cuts_in)) {
             start.waiting = start.waiting || start.busy != busy_ignores;
             return;
         }
-        if (best.is_null() || start.priority > desk.world.get<Start>(best)->priority) {
+        if (best.is_null() || start.priority > desk.world->get<Start>(best)->priority) {
             best = entity;
         }
     });
@@ -505,23 +505,23 @@ void show_entity(ecs::World& world, ecs::Entity entity, bool shown) {
 /// The Conversation an entity shows.
 const Conversation* shown_by(const Desk& desk, std::uint32_t on) {
     const ecs::Entity entity = desk.conversation(on);
-    return entity.is_null() ? nullptr : desk.world.get<Conversation>(entity);
+    return entity.is_null() ? nullptr : desk.world->get<Conversation>(entity);
 }
 
 void show_line(const Desk& desk) {
-    desk.world.each<const Said, text2d::Text>(
+    desk.world->each<const Said, text2d::Text>(
         [&](ecs::Entity, const Said& said, text2d::Text& text) {
             const Conversation* talk = shown_by(desk, said.on);
             const auto* line = talk == nullptr || !talk->open
                                    ? nullptr
-                                   : desk.world.get<Line>(ecs::Entity::from_link(talk->line));
+                                   : desk.world->get<Line>(ecs::Entity::from_link(talk->line));
             text.string = line == nullptr ? none : line->text;
             text.letters = talk != nullptr && talk->state == writing ? talk->letters : -1.0F;
         });
 }
 
 void show_speaker(const Desk& desk) {
-    desk.world.each<const SpeakerName, text2d::Text>(
+    desk.world->each<const SpeakerName, text2d::Text>(
         [&](ecs::Entity, const SpeakerName& name, text2d::Text& text) {
             const Conversation* talk = shown_by(desk, name.on);
             const Speaker* who = talk == nullptr ? nullptr : speaker_of(desk, talk->speaker);
@@ -532,32 +532,32 @@ void show_speaker(const Desk& desk) {
                 text.blue = who->blue;
             }
         });
-    desk.world.each<const SpeakerFace>([&](ecs::Entity entity, const SpeakerFace& face) {
+    desk.world->each<const SpeakerFace>([&](ecs::Entity entity, const SpeakerFace& face) {
         const Conversation* talk = shown_by(desk, face.on);
         const Speaker* who = talk == nullptr ? nullptr : speaker_of(desk, talk->speaker);
-        show_entity(desk.world, entity, who != nullptr);
-        auto* sprite = desk.world.get<sprite2d::Sprite>(entity);
+        show_entity(*desk.world, entity, who != nullptr);
+        auto* sprite = desk.world->get<sprite2d::Sprite>(entity);
         if (who == nullptr || sprite == nullptr) {
             return;
         }
-        const auto* line = desk.world.get<Line>(ecs::Entity::from_link(talk->line));
+        const auto* line = desk.world->get<Line>(ecs::Entity::from_link(talk->line));
         sprite->frame = line == nullptr || line->face == none ? who->face : line->face;
     });
 }
 
 void show_choices(const Desk& desk) {
-    desk.world.each<const ChoiceRow>([&](ecs::Entity entity, const ChoiceRow& row) {
+    desk.world->each<const ChoiceRow>([&](ecs::Entity entity, const ChoiceRow& row) {
         const Conversation* talk = shown_by(desk, row.on);
         const std::vector<ecs::Entity> choices = talk != nullptr && talk->state == choosing
                                                      ? offered(desk, talk->talk)
                                                      : std::vector<ecs::Entity>{};
         const bool there = row.row < choices.size();
-        show_entity(desk.world, entity, there);
-        if (auto* button = desk.world.get<ui::Button>(entity); button != nullptr) {
+        show_entity(*desk.world, entity, there);
+        if (auto* button = desk.world->get<ui::Button>(entity); button != nullptr) {
             button->enabled = there;
         }
-        if (auto* text = desk.world.get<text2d::Text>(entity); text != nullptr) {
-            text->string = there ? desk.world.get<Choice>(choices[row.row])->text : none;
+        if (auto* text = desk.world->get<text2d::Text>(entity); text != nullptr) {
+            text->string = there ? desk.world->get<Choice>(choices[row.row])->text : none;
         }
     });
 }

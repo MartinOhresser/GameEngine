@@ -234,7 +234,7 @@
       "description": "Puts the box of every Frame among the sprites, on its layer (sprite2d draws them). Presentation only.",
       "stage": "PostUpdate",
       "reads": ["Frame", "Stack", "text2d.Text", "transform2d.Position", "transform2d.Hidden"],
-      "before": ["sprite2d.draw"]
+      "before": ["sprite2d.draw", "text2d.draw"]
     },
     {
       "name": "select",

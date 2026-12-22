@@ -324,7 +324,7 @@ def talks(names):
 def starts(all_of_them):
     """(action, talk, where, more): what makes a talk begin."""
     return [kit.thing(f"starts_{talk}", {"dialogue.Start": {
-        "action": action, "talk": talk, "on": on, "busy": 1 if on == "thoughts" else 0, **more}})
+        "action": action, "talk": talk, "on": on, "busy": 2 if on == "thoughts" else 0, **more}})
         for action, talk, on, more in all_of_them]
 
 
@@ -397,12 +397,80 @@ def models():
     return [f"models/{name}.glb" for name in sorted(copies)]
 
 
+class Route(Play):
+    """A scenario walked by someone who knows the beach: it turns to a place, walks up to it and uses it."""
+    x, z, yaw, pitch, now = *START, 0.0, -4.0, 5
+
+    def look(self, x, z, up=0.1):
+        """Turns to a point over the ground (0.12 degree a unit of the mouse, as fps3d.Look has it)."""
+        far = math.hypot(x - self.x, z - self.z)
+        yaw = math.degrees(math.atan2(self.x - x, self.z - z))
+        pitch = math.degrees(math.atan2(height(x, z) + up - height(self.x, self.z) - 1.65, far))
+        turn = (yaw - self.yaw + 180) % 360 - 180
+        for i in range(12):     # not at once: this is also what the captures show
+            self.set("look_x", self.now + i, round(-turn / 0.12 / 12, 3))
+            self.set("look_y", self.now + i, round((self.pitch - pitch) / 0.12 / 12, 3))
+        self.set("look_x", self.now + 12, 0).set("look_y", self.now + 12, 0)
+        self.yaw, self.pitch, self.now = yaw, pitch, self.now + 14
+        return self
+
+    def go(self, x, z, near=1.5, up=0.1):
+        """Walks towards a place, at 4 metres a second, and stops near it."""
+        self.look(x, z, up)
+        far = math.hypot(x - self.x, z - self.z)
+        ticks = round(max(far - near, 0) / 4 * 60)
+        if ticks > 0:
+            self.hold("move_y", self.now, self.now + ticks + 2, -1)   # (2: to get up to speed)
+            share = ticks / 60 * 4 / far
+            self.x, self.z = self.x + (x - self.x) * share, self.z + (z - self.z) * share
+            self.now += ticks + 8
+        return self.look(x, z, up)
+
+    def tap(self, action, wait=12):
+        self.press(action, self.now)
+        self.now += wait
+        return self
+
+    def then(self, check):
+        return self.expect(check, self.now)
+
+    def wait(self, ticks):
+        self.now += ticks
+        return self
+
+
+def morning_played(name, comment, **more):
+    """The whole morning, from the first piece of wood to the night."""
+    x, z = START
+    fire = (x - 2.6, z - 10.5)
+    play = Route(name, "beach", comment, **more)
+    for i, (dx, dz) in enumerate(((0.9, -4.0), (3.4, -7.0), (-1.6, -6.4))):
+        play.go(x + dx, z + dz).tap("use").then(f"wood.reserve.Reserve.amount == {i + 1}")
+    play.go(x - 0.8, z - 8.4).tap("use").then("coconut.reserve.Reserve.amount == 1")
+    for i, (dx, dz) in enumerate(((2.2, -4.6), (3.6, -10.0))):
+        play.go(x + dx, z + dz).tap("use").then(f"stone.reserve.Reserve.amount == {i + 1}")
+    play.then("step_fire.toggle.Toggle.on == true").go(*fire, 2.0, 0.5).tap("use", 30).tap("use", 30)
+    play.then("fire_lit.toggle.Toggle.on == true").then("step_shelter.toggle.Toggle.on == true").wait(60)
+    for i, (dx, dz) in enumerate(((1.6, -11.5), (4.2, -13.5), (2.6, -17.0), (-0.4, -15.0))):
+        play.go(x + dx, z + dz).tap("use").then(f"wood.reserve.Reserve.amount == {i + 2}")
+    play.then("wood.reserve.Reserve.amount == 5").tap("book", 60).tap("page_after", 40).tap("page_before", 40)
+    play.then("notebook_page_seen.rules.Number.value == 1").tap("build", 30)
+    play.then("has_shelter.toggle.Toggle.on == true").then("notebook.toggle.Toggle.on == false").wait(60)
+    play.go(x + 3.4, z - 12.5, 2.2, 1.3).tap("use", 90).then("talk.dialogue.Conversation.open == true")
+    play.then("held.toggle.Toggle.on == true")
+    return play.tap("talk_on", 60).tap("talk_on", 60).tap("talk_on", 80).then("talk.dialogue.Conversation.choices == 4")
+
+
 def plays():
-    return [
-        Play("picks_up_and_sees_it", "beach", "Straight ahead lies some wood: aimed at, the pill says what to do; "
-             "picked up, it is counted, and said for a moment.").hold("move_y", 10, 40, -1).press("use", 60)
-        .expect("wood.reserve.Reserve.amount == 1", 70).lasts(120),
-    ]
+    talk = morning_played("a_morning", "Wood, stones and a coconut are gathered, the fire is fed twice, the shelter drawn "
+                          "in the notebook; the stranger offers four answers, one of them for the coconut.")
+    talk.tap("menu_down").tap("menu_down").tap("accept", 40).then("coconut.reserve.Reserve.amount == 0")
+    talk.then("trust.rules.Number.value == 2").wait(60).tap("talk_on", 60).tap("talk_on", 60).tap("talk_on", 10)
+    talk.then("held.toggle.Toggle.on == false").then("step_night.toggle.Toggle.on == true")
+    night = Route("the_fire_is_fed", "night", "The fire burns low: a bar says so; a log, and it is quiet again.")
+    night.wait(200).then("flames.reserve.Reserve.amount < 55").go(START[0] - 2.6, START[1] - 10.5, 2.0, 0.5)
+    night.tap("use", 30).then("wood.reserve.Reserve.amount == 4").then("flames.reserve.Reserve.amount > 60")
+    return [talk, night]
 
 
 SPOKEN = {"beach": ["wakes", "first_wood", "warm", "first_nut", "meeting", "who", "others", "leaves", "again"],
@@ -436,7 +504,7 @@ def main():
                     "collision2d", "collision3d", "rigid3d", "terrain3d", "model3d", "scatter3d", "fps3d", "interact3d", "toggle",
                     "reserve", "rules", "tween2d", "bind", "ui", "dialogue", "scene_switch", "touch_controls"],
         "models": models(), "grids": ["grids/heights.json"],
-    }, scenes, words.WORDS, bindings={**KEYS, **Hud.BINDINGS, **Hud.FINGERS}, scenarios=plays())
+    }, scenes, {name: {**Hud.WORDS[name], **own} for name, own in words.WORDS.items()}, bindings={**KEYS, **Hud.BINDINGS, **Hud.FINGERS}, scenarios=plays())
 
 
 if __name__ == "__main__":

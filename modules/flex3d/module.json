@@ -1,0 +1,53 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "flex3d",
+  "version": "0.1.0",
+  "description": "Things that give, in a 3D world: they lean and flutter in the wind (plants, palms, flags, hanging lamps), and they squash, bounce or shiver when an action touches them (a chest that opens, a tree under the axe, a button, a thing just put down). It writes the transform3d.Flex of its entity (added when missing), which whatever draws in 3D follows: shapes, models, a tool held in view. Presentation only: nothing moves in the simulation.",
+  "depends": ["transform2d", "transform3d", "wind3d"],
+  "components": [
+    {
+      "name": "Sway",
+      "description": "The entity sways in the wind of the world (wind3d.Wind), around its Position (the foot of a plant): it leans the way the wind blows by give degrees for each metre a second of it, never more than most degrees, and flutters to and fro by up to flutter degrees for each metre a second, speed times a second, each thing in its own time (from where it stands). A stiff trunk has a give of 0.3 and a speed of 0.2; a tuft of grass 4 and 1.2. In still air it stands straight.",
+      "replicable": false,
+      "fields": [
+        { "name": "give", "type": "f32", "default": 1 },
+        { "name": "most", "type": "f32", "default": 25 },
+        { "name": "flutter", "type": "f32", "default": 0.5 },
+        { "name": "speed", "type": "f32", "default": 0.5 }
+      ]
+    },
+    {
+      "name": "Pop",
+      "description": "The entity bounces when action is pressed, or when go is set (by a rule, for one thing among many): over ticks ticks it stretches and squashes back to its shape through swings swings, each smaller than the one before. At the top of the first one it is tall more high and wide more wide (a share of its size: tall 0.3 and wide 0.3 swells it, tall -0.35 and wide 0.2 squashes it as a landing does, 0 leaves it), and leans by lean degrees towards lean_yaw (degrees around the vertical, 0 towards -Z: a trunk that shivers under a blow). Pressed again meanwhile, it starts over. elapsed is the ticks since it started.",
+      "replicable": false,
+      "fields": [
+        { "name": "action", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "go", "type": "bool", "default": false },
+        { "name": "tall", "type": "f32", "default": 0.25 },
+        { "name": "wide", "type": "f32", "default": -0.12 },
+        { "name": "lean", "type": "f32", "default": 0 },
+        { "name": "lean_yaw", "type": "f32", "default": 0 },
+        { "name": "ticks", "type": "u32", "default": 30 },
+        { "name": "swings", "type": "f32", "default": 2 },
+        { "name": "elapsed", "type": "u32", "default": 4294967295 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "touch",
+      "description": "Starts every Pop whose action is pressed or whose go is set, and counts the others on.",
+      "stage": "FixedUpdate",
+      "reads": ["transform2d.Disabled"],
+      "writes": ["Pop"]
+    },
+    {
+      "name": "bend",
+      "description": "Writes the Flex of every Sway and every Pop, where they are this frame (between two ticks when the game is drawn in real time).",
+      "stage": "Update",
+      "reads": ["Sway", "Pop", "transform3d.Position", "wind3d.Wind"],
+      "writes": ["transform3d.Flex"]
+    }
+  ]
+}

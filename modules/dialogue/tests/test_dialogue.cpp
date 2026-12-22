@@ -218,7 +218,8 @@ TEST_CASE("dialogue: opened and closed are raised") {
     scene.start(greeting);
     const auto last = scene.start(weather, closed);
     const auto first = scene.start(secret, opened);
-    scene.get<dialogue::Start>(first).busy = 2U; // it cuts in as soon as the first talk opens
+    scene.get<dialogue::Start>(first).busy = 2U;   // it cuts in as soon as the first talk opens
+    scene.get<dialogue::Start>(first).once = true; // and not into the talks opened after it
     scene.line(secret, 0, how);
     scene.line(weather, 0, fine);
     scene.press("speak");
@@ -287,7 +288,7 @@ TEST_CASE("dialogue: only as many rows are shown as there are answers") {
     scene.line(greeting, 0, how);
     scene.choice(greeting, 0, fine);
     scene.start(greeting);
-    ui::Button button;
+    const ui::Button button;
     const auto shown = scene.put(dialogue::ChoiceRow{none, 0U}, button);
     const auto hidden = scene.put(dialogue::ChoiceRow{none, 1U}, button);
     scene.run(1);

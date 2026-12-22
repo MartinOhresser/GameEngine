@@ -35,7 +35,7 @@ class Look:
 
 # The boxes, by their number in the atlas hud_box: name, corner (pixels), margin, radius.
 BOXES = {"pill": (24, 1, 99), "panel": (18, 1, 12), "key": (10, 1, 6), "row": (13, 1, 9), "row_on": (13, 1, 9),
-         "paper": (26, 9, 4), "bar": (6, 1, 99), "button": (24, 1, 99)}
+         "paper": (26, 9, 4), "bar": (6, 1, 99), "button": (24, 1, 99), "veil": (60, 0, 99)}
 SIGNS = ["dot", "ring", "diamond", "todo", "done", "next", "before", "after", "sun", "moon", "touch", "use", "jump",
          "book", "pause", "run"]
 
@@ -51,6 +51,14 @@ class Hud:
         self.sketches = dict(sketches or {})    # the drawings of the notebook, {name: shapes of icons.py}
         self.touched = []
         self.count = 0
+
+    # The words it needs itself, to add to those of the game.
+    WORDS = {
+        "fr": {"hud.none": " ", "hud.space": " ", "hud.number": "{value}", "hud.time": "Jour {day} · {hour} h {minute}",
+               "hud.key.use": "E", "hud.pad.use": "X"},
+        "en": {"hud.none": " ", "hud.space": " ", "hud.number": "{value}", "hud.time": "Day {day} · {hour}:{minute}",
+               "hud.key.use": "E", "hud.pad.use": "X"},
+    }
 
     # --- small parts ---------------------------------------------------------------------------------
 
@@ -132,15 +140,17 @@ class Hud:
                 "action": action, "source": "hud_device", "field": NUMBER, "value": number}}))
         return made
 
-    def key(self, stack, order, words, pad=None, *parts, signs="use"):
-        """The cap of a key: its letter on a keyboard, that of the button on a pad, a finger on a screen."""
+    def key(self, stack, order, words, pad=None, device=None):
+        """The cap of a key: its letter on a keyboard, that of the button on a pad. device: the tag of the number
+        it follows, KEYS + 1 and PAD + 1, instead of what the player holds."""
+        held = lambda kind: self._device(kind) if device is None else self.when(device, low=kind + 1, high=kind + 1)
         made = []
         cap = lambda string, *more: self.item(stack, order, self.text(
             string, self.look.prompt - 3, self.look.key_ink, (0.5, 0.5), shadow=0), self.frame("key", (9, 4), width=30,
-                                                                                         layer=self.look.layer + 1), *parts, *more)
-        made.append(cap(words, self._device(KEYS)))
+                                                                                         layer=self.look.layer + 1), *more)
+        made.append(cap(words, held(KEYS)))
         if pad:
-            made.append(cap(pad, self._device(PAD)))
+            made.append(cap(pad, held(PAD)))
         return made
 
     # --- the point aimed at ------------------------------------------------------------------------------
@@ -151,7 +161,10 @@ class Hud:
         look = self.look
         seen = {"bind.Bind": {"source": "interact3d.Aim.has_target", "from": self.eye, "target": "sprite2d.Sprite.alpha",
                               "out_high": 220}}
-        tag, pill = self.stack("prompt", at, 0, dy, (0.5, 0.5), self.frame("pill", (12, 8), height=46), gap=12)
+        tag, pill = self.stack("prompt", at, 0, dy, (0.5, 0.5), {
+            **self.frame("pill", (12, 8), height=46, alpha=0), "bind.Bind": {
+                "source": "interact3d.Aim.has_target", "from": self.eye, "target": "ui.Frame.alpha", "out_high": 255}},
+                               gap=12)
         cap = lambda words, device: self.item(tag, 0, self.text(
             words, look.prompt - 2, look.key_ink, (0.5, 0.5), shadow=0, alpha=0), self.frame(
                 "key", (9, 3), width=30, layer=look.layer + 1), {"interact3d.Prompt": {"own_text": True}}, self._device(device))
@@ -186,11 +199,11 @@ class Hud:
         with a {value}."""
         look = self.look
         tag, column = self.stack("gains", at, look.edge_gap + 14 if dx is None else dx,
-                                 look.edge_gap + 56 if dy is None else dy, (0, 0), vertical=True, align=0, gap=4)
+                                 look.edge_gap + 56 if dy is None else dy, (0, 0), vertical=True, align=0, gap=14)
         made = [column]
         for order, (kind, (picture, words)) in enumerate(kinds.items()):
-            row, entity = self.inner(tag, order, gap=8)
             gain = {"ui.Gain": {"source": kind, "field": field}}
+            row, entity = self.inner(tag, order, self.frame("pill", (14, 5), alpha=0), gain, gap=8)
             made += [entity, self.item(row, 0, self.sprite(picture, look.icon, alpha=0), gain),
                      self.item(row, 1, self.text(words, look.line, look.gold, alpha=0), gain)]
         return made
@@ -205,7 +218,7 @@ class Hud:
         made = []
         for step, (title, lines) in steps.items():
             on = self.when(step, "toggle.Toggle.on")
-            tag, panel = self.stack("goals", (1, 0), -look.edge_gap, look.edge_gap + 38 if top is None else top, (1, 0),
+            tag, panel = self.stack("goals", (1, 0), -look.edge_gap, look.edge_gap + 56 if top is None else top, (1, 0),
                                     {**self.frame("panel", (18, 12)), **on}, vertical=True, align=0, gap=7)
             head, entity = self.inner(tag, 0, on, gap=9)
             made += [panel, entity, self.item(head, 0, self.sprite("diamond", 15, look.gold), on),
@@ -233,18 +246,23 @@ class Hud:
         """The day and the hour, over the goals: the number field, in hours since the first midnight. A sun
         from the first hour of day to the second, else a moon (field2: the hour of the day alone)."""
         look = self.look
-        tag, row = self.stack("time", (1, 0), -look.edge_gap - 4, look.edge_gap + 12, (1, 0.5), gap=8)
+        tag, row = self.stack("time", (1, 0), -look.edge_gap, look.edge_gap, (1, 0), self.frame(
+            "pill", (16, 8), height=44), gap=8)
         return [row, self.item(tag, 0, self.sprite("sun", 22), self.when(source, field, *day)),
                 self.item(tag, 0, self.sprite("moon", 20), {**self.when(source, field, *day), "bind.ShownWhen": {
                     "source": field, "from": source, "min": day[1], "max": length + day[0]}}),
                 self.item(tag, 1, self.text(words, look.small, look.ink), {"bind.Bind": {
                     "source": field, "from": source, "target": "text2d.Text.value", "copy": True}})]
 
-    def gauge(self, words, source, field, high=1.0, low=0.0, when=None, at=(0.5, 1), dy=-128, length=220, colour=None):
+    def gauge(self, words, source, field, high=1.0, low=0.0, when=None, at=(0.5, 1), dy=-128, length=220, colour=None,
+              value=None):
         """A bar that fills under a few words: a fire that burns down, something being built. when: components of what
-        shows it (Hud.when), so that it is there only while it is of use."""
+        shows it (Hud.when), so that it is there only while it is of use. value: (tag, field) of the {value} of
+        the words, when they have one."""
         look = self.look
         when = when or {}
+        says = {} if value is None else {"bind.Bind": {"source": value[1], "from": value[0],
+                                                       "target": "text2d.Text.value", "copy": True, "step": 1}}
         trough = {**self.frame("bar", (0, 0), width=length + 6, height=12), **when}
         return [self.kit.place(self._name("gauge"), at, 0, dy, trough),
                 self.kit.place(self._name("gauge_bar"), at, -length / 2, dy, {
@@ -253,7 +271,7 @@ class Hud:
                     "bind.Bind": {"source": field, "from": source, "target": "sprite2d.Sprite.width", "low": low,
                                   "high": high, "out_high": length}, **when}),
                 self.kit.place(self._name("gauge_words"), at, 0, dy - 22, {
-                    **self.text(words, look.small, pivot=(0.5, 0.5)), **when})]
+                    **self.text(words, look.small, pivot=(0.5, 0.5)), **says, **when})]
 
     # --- what is said ----------------------------------------------------------------------------------------
 
@@ -262,8 +280,8 @@ class Hud:
         name = self._name("news")
         last = int(seconds * 60)
         return [self.kit.place(name, at, 0, 0, {
-            **self.text(words, size, colour or self.look.gold, (0.5, 0.5), alpha=0), "tag.Tag": {"tag": name},
-            "tween2d.Track": {"field": "text2d.Text.alpha", "start": action, "keys": 4, "smooth": True, "let_go": True,
+            **self.text(words, size, colour or self.look.gold, (0.5, 0.5), alpha=0), "tag.Tag": {"tag": name}, **self.frame(
+                "veil", (70, 34), layer=self.look.layer - 1), "tween2d.Track": {"field": "text2d.Text.alpha", "start": action, "keys": 4, "smooth": True, "let_go": True,
                               "t0": 0, "v0": 0, "t1": 14, "v1": 255, "t2": last, "v2": 255, "t3": last + 40, "v3": 0}})]
 
     def thoughts(self, tag="thoughts", dy=-122, wrap=760, **conversation):
@@ -272,7 +290,7 @@ class Hud:
         return [self.kit.thing(tag, {"tag.Tag": {"tag": tag}, "dialogue.Conversation": {"speed": 38, **conversation}}),
                 self.kit.place(f"hud_{tag}", (0.5, 1), 0, dy, {
                     **self.text("hud.none", self.look.thought, pivot=(0.5, 0.5), wrap=wrap),
-                    **self.frame("pill", (22, 9), alpha=215), "dialogue.Said": {"on": tag},
+                    **self.frame("pill", (22, 9), alpha=235), "dialogue.Said": {"on": tag},
                     "dialogue.ShownWhile": {"on": tag}, "transform2d.Hidden": {}})]
 
     def talk(self, tag="talk", advance="accept", accept="accept", rows=4, width=760, dy=-46, click="menu_click", **conversation):
@@ -339,8 +357,11 @@ class Hud:
                     **self.sprite(sign, 18, look.paper_pale), **on}))
         row, entity = self.stack("page_keys", at, left, height / 2 + 34, (0.5, 0.5), on, gap=10)
         made.append(entity)
+        # What the player holds, counted from 1 while the notebook is open: its keys follow both.
+        held = f"{toggle}_device"
+        made += self._while_on(held, "hud_device", NUMBER, toggle)
         for order, (key, pad, words) in enumerate(keys):
-            made += self.key(row, 2 * order, key, pad)
+            made += self.key(row, 2 * order, key, pad, device=held)
             made.append(self.item(row, 2 * order + 1, self.text(words, look.small), on))
         return made
 
@@ -358,7 +379,10 @@ class Hud:
 
     def _page_number(self, toggle, page, field):
         """The page that is seen: 0 while the notebook is shut, else the number of its page, from 1."""
-        seen = f"{page}_seen"
+        return self._while_on(f"{page}_seen", page, field, toggle)
+
+    def _while_on(self, seen, page, field, toggle):
+        """The number seen: a number and 1 more while a toggle is on, 0 while it is off."""
         return [self.kit.thing(seen, {"tag.Tag": {"tag": seen}, "rules.Number": {}, "bind.Bind": {
                     "source": field, "from": page, "target": NUMBER, "high": 90, "out_low": 1, "out_high": 91,
                     "step": 1},
@@ -440,6 +464,8 @@ class Hud:
 
         def colour(x, y):
             d = shape(x, y)
+            if name == "veil":                 # a soft dark, for words over a bright picture
+                return (10, 12, 18, 0.5 * clamp(-d / (side / 2)) ** 0.8)
             if name == "paper" and d > 0:      # its shadow
                 return (20, 12, 6, 0.42 * clamp(1 - d / (margin * k)) ** 2)
             covered = clamp(0.5 - d)

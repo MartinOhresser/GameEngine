@@ -1,10 +1,13 @@
 #include "ge/app/input.hpp"
+#include "ge/app/lists.hpp"
 #include "ge/app/render.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/settings.hpp"
 #include "ge/app/time.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/mod/camera3d/camera3d.gen.hpp"
+#include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/transform3d/drawn.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
@@ -12,6 +15,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <numbers>
 #include <optional>
 #include <string_view>
 #include <utility>
@@ -182,13 +186,96 @@ std::optional<Vec3> ground_under(const app::View3D& view, float width, float hei
     return from + (way * t);
 }
 
+/// How much of a Shake the player wants, from 0 to 1.
+float wanted(const ecs::World& world, const Shake& shake) {
+    const auto* lists = world.resource<app::ListNames>();
+    const auto* settings = world.resource<app::Settings>();
+    if (lists == nullptr || settings == nullptr) {
+        return 1.0F;
+    }
+    const std::string_view key = lists->name("setting", shake.setting);
+    if (key.empty()) {
+        return 1.0F;
+    }
+    return static_cast<float>(std::clamp<std::int64_t>(settings->get_int(key, 100), 0, 100)) /
+           100.0F;
+}
+
+/// How much of a Shake reaches the eye, from 0 to 1.
+float felt(const ecs::World& world, ecs::Entity entity, const Shake& shake, Vec3 eye) {
+    const auto* position = world.get<transform3d::Position>(entity);
+    if (shake.reach <= 0.0F || position == nullptr) {
+        return 1.0F;
+    }
+    const float away = length(transform3d::vec(*position) - eye);
+    return std::clamp(1.0F - (away / shake.reach), 0.0F, 1.0F);
+}
+
+/// A wave in [-1, 1] at `seconds`: two rates out of step, so that it never looks regular.
+/// `phase` tells the axes apart.
+float tremble(float seconds, float speed, float phase) {
+    const float a = seconds * speed * 2.0F * std::numbers::pi_v<float>;
+    return (0.6F * std::sin(a + phase)) + (0.4F * std::sin((2.37F * a) + (1.9F * phase)));
+}
+
+/// The view, trembling by every Shake under way.
+void shaken(ecs::World& world, app::View3D& view) {
+    const auto* time = world.resource<app::Time>();
+    const float ticks =
+        time == nullptr ? 0.0F
+                        : static_cast<float>(time->tick) + (time->interpolate ? time->alpha : 0.0F);
+    const float seconds = time == nullptr ? 0.0F : ticks * time->fixed_delta;
+    Vec3 turn;
+    Vec3 move;
+    world.each<const Shake>([&](ecs::Entity entity, const Shake& shake) {
+        const float level = std::clamp(shake.now, 0.0F, 1.0F);
+        const float share =
+            level * level * wanted(world, shake) * felt(world, entity, shake, view.eye);
+        if (share <= 0.0F) {
+            return;
+        }
+        const auto wave = [&](float phase) { return tremble(seconds, shake.speed, phase); };
+        turn += Vec3{wave(0.0F), wave(2.1F), wave(4.4F)} * (share * radians(shake.turn));
+        move += Vec3{wave(1.3F), wave(3.5F), wave(5.2F)} * (share * shake.move);
+    });
+    if (turn == Vec3{} && move == Vec3{}) {
+        return;
+    }
+    // In the axes of the eye: pitch around its right, yaw around its up, roll around its way.
+    const Vec3 ahead = normalize(view.target - view.eye);
+    const Vec3 right = normalize(cross(ahead, view.up));
+    const Vec3 up = cross(right, ahead);
+    const Quat turned = Quat::axis_angle(right, turn.x) * Quat::axis_angle(up, turn.y) *
+                        Quat::axis_angle(ahead, turn.z);
+    const float distance = length(view.target - view.eye);
+    view.eye += (right * move.x) + (up * move.y) + (ahead * move.z);
+    view.target = view.eye + (rotate(turned, ahead) * distance);
+    view.up = rotate(turned, up);
+}
+
 } // namespace
 
+void jolt(ecs::World& world) {
+    const auto* actions = world.resource<app::Actions>();
+    const auto* names = world.resource<app::ActionNames>();
+    const float step = world.resource<app::Time>()->fixed_delta;
+    world.each<Shake>([&](ecs::Entity entity, Shake& shake) {
+        shake.now = std::max(shake.now - (shake.decay * step), 0.0F);
+        const bool pressed = actions != nullptr && names != nullptr &&
+                             shake.action < names->names.size() &&
+                             actions->pressed(names->names[shake.action]);
+        if (pressed && !world.has<transform2d::Disabled>(entity)) {
+            shake.now = std::min(shake.now + shake.amount, 1.0F);
+        }
+    });
+}
+
 void view(ecs::World& world) {
-    const std::optional<app::View3D> seen = view_of(world, true);
+    std::optional<app::View3D> seen = view_of(world, true);
     if (!seen.has_value()) {
         return;
     }
+    shaken(world, *seen);
     if (auto* kept = world.resource<app::View3D>(); kept != nullptr) {
         *kept = *seen;
     } else {

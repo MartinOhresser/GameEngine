@@ -46,8 +46,7 @@ TALKS = {
 
 WORDS = {
     "fr": {
-        "hud.none": " ", "hud.space": " ", "hud.number": "{value}", "hud.time": "Jour {day} · {hour} h {minute}",
-        "hud.key.use": "E", "hud.pad.use": "X", "key.build": "F", "pad.build": "X", "key.book": "B", "pad.book": "Y",
+        "key.build": "F", "pad.build": "X", "key.book": "B", "pad.book": "Y",
         "book.build": "Bâtir", "book.close": "Fermer",
         "do.wood": "Ramasser du bois flotté", "do.stone": "Ramasser des galets", "do.coconut": "Prendre la noix de coco",
         "do.feed": "Mettre du bois au feu", "do.talk": "Parler à l'inconnue", "do.talk_maelle": "Parler à Maëlle",
@@ -83,8 +82,7 @@ WORDS = {
         "maelle.fire_1": "Vous ronflez comme une corne de brume.", "me.fire": "C'est pour les secours.",
     },
     "en": {
-        "hud.none": " ", "hud.space": " ", "hud.number": "{value}", "hud.time": "Day {day} · {hour}:{minute}",
-        "hud.key.use": "E", "hud.pad.use": "X", "key.build": "F", "pad.build": "X", "key.book": "B", "pad.book": "Y",
+        "key.build": "F", "pad.build": "X", "key.book": "B", "pad.book": "Y",
         "book.build": "Build", "book.close": "Close",
         "do.wood": "Pick up driftwood", "do.stone": "Pick up pebbles", "do.coconut": "Take the coconut",
         "do.feed": "Put wood on the fire", "do.talk": "Talk to the stranger", "do.talk_maelle": "Talk to Maëlle",

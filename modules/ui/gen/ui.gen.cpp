@@ -1228,7 +1228,7 @@ void install(::ge::app::App& app) {
     app.add_system(::ge::app::Stage::FixedUpdate, &pager, "ui.pager", ::ge::app::Order::between({"transform2d.anchor"}, {}).while_paused());
     app.add_system(::ge::app::Stage::FixedUpdate, &gain, "ui.gain", ::ge::app::Order::between({}, {"ui.stack"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &stack, "ui.stack", ::ge::app::Order::between({"transform2d.anchor", "ui.pager"}, {}).while_paused());
-    app.add_system(::ge::app::Stage::PostUpdate, &frame, "ui.frame", ::ge::app::Order::between({}, {"sprite2d.draw"}));
+    app.add_system(::ge::app::Stage::PostUpdate, &frame, "ui.frame", ::ge::app::Order::between({}, {"sprite2d.draw", "text2d.draw"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &select, "ui.select", ::ge::app::Order::between({"ui.menu"}, {}).while_paused());
 }
 

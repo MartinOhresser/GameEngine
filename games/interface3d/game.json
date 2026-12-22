@@ -70,15 +70,16 @@
     "scenes/night.json"
   ],
   "scenarios": [
-    "scenarios/picks_up_and_sees_it.json"
+    "scenarios/a_morning.json",
+    "scenarios/the_fire_is_fed.json"
   ],
   "start_scene": "beach",
   "lists": {
     "tag": [
       "hud_device",
       "hud_prompt_1",
-      "held",
       "eye",
+      "held",
       "hud_stores_7",
       "hud_row_8",
       "wood",
@@ -140,6 +141,7 @@
       "hud_need_100",
       "notebook_page",
       "hud_page_keys_106",
+      "notebook_device",
       "hud_news_113",
       "hud_news_114",
       "forest",

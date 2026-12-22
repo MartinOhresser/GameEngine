@@ -26,6 +26,9 @@ OPTIONS = {
     "volume_music": ("options.volume_music", (0, 100, 10), 80),
     "volume_effects": ("options.volume_effects", (0, 100, 10), 100),
     "language": ("options.language", None, 0),
+    # The share of a camera3d.Shake (its setting) the player feels: for those it makes sick.
+    "camera_shake": ("options.camera_shake", [(0, "options.off"), (50, "options.half"),
+                                              (100, "options.on")], 100),
 }
 USUAL_OPTIONS = ("display_mode", "display_size", "vsync", "volume_master", "volume_music",
                  "volume_effects", "language")

@@ -126,8 +126,9 @@ ICONS = {
     "next": [([(18, 34), (82, 34), (50, 74)], 0xFFFFFF)],
     "before": [([(70, 14), (70, 86), (26, 50)], 0xFFFFFF)],
     "after": [([(30, 14), (30, 86), (74, 50)], 0xFFFFFF)],
-    "dot": [(round_shape(50, 50, 12, corners=28), 0xFFFFFF)],
-    "ring": ring(50, 50, 40, 6, 0xFFFFFF),
+    # (White on a dark edge: they are seen on the sand as in the night.)
+    "dot": [(round_shape(50, 50, 17, corners=28), 0x1E2630), (round_shape(50, 50, 11, corners=28), 0xFFFFFF)],
+    "ring": ring(50, 50, 42, 11, 0x1E2630) + ring(50, 50, 39.5, 6, 0xFFFFFF),
     # --- gestes, on the buttons of a touch screen
     "touch": ring(42, 32, 24, 5, 0xFFFFFF) + [
         (shape, 0xFFFFFF) for shape in stroke([(42, 32), (46, 66)], 17)] + [
