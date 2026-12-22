@@ -6,6 +6,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ### Added
 
+- **Viser et utiliser en 3D** ([docs/RENDERING_3D.md](docs/RENDERING_3D.md#viser-et-utiliser)) : nouveau module **`interact3d`** : l'œil vise ce qui est droit devant à portée, sans voir à travers les murs (`Aim`) ; la chose visée (`Usable`) se sert d'une action (une touche, un bouton, un toucher bref) : elle lève son action, ajoute une valeur à un champ, peut disparaître ; une invite montre ce qu'on peut faire (`Prompt`). Pour le tactile et la manette, une aide à la visée (`assist`) et un usage au regard (`dwell`).
 - **La vue à la première personne** ([docs/RENDERING_3D.md](docs/RENDERING_3D.md#à-la-première-personne)) : nouveau module **`fps3d`** : le regard (souris, stick, doigt ; sensibilité, inversion, tangage borné), la marche accélérée et freinée, la course, le saut (tolérance au bord, mémoire de l'appui), les marches, les pentes ; l'œil qui suit le corps, avec un balancement de la tête désactivable, et un point d'accroche pour l'objet tenu (`Carried`).
   - Entrées : les mouvements de la souris (`mouse:dx`, `mouse:dy`, `mouse:wheel`), reçus par l'action sur un seul tick (`LiveInput::add_motion`), aussi dans une combinaison ; la capture du pointeur (`app::PointerCapture`, mode relatif de SDL).
   - `touch_controls.TouchDrag` : une zone qu'un doigt balaie (un mouvement, pour regarder) ou touche brièvement (une action).
