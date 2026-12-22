@@ -59,12 +59,9 @@ struct Overlap {
 /// `slack` into any (a shape resting on a floor touches it by a hair).
 [[nodiscard]] inline bool is_free(const ecs::World& world, const Shape& body,
                                   ecs::Entity ignore = {}, float slack = 0.0F) {
-    for (const Overlap& overlap : overlaps(world, body, ignore)) {
-        if (overlap.hit.depth > slack) {
-            return false;
-        }
-    }
-    return true;
+    return std::ranges::all_of(overlaps(world, body, ignore), [slack](const Overlap& overlap) {
+        return overlap.hit.depth <= slack;
+    });
 }
 
 /// Where a ray meets a surface: how far along it, and the direction the surface faces there.

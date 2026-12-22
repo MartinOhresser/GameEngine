@@ -452,9 +452,9 @@ void climb(ecs::World& world) {
             Vec3 velocity{speed.x, speed.y, speed.z};
             const auto* contacts = world.get<collision3d::Contacts>(entity);
             bool grounded = contacts != nullptr && contacts->grounded;
-            if (climb_step(world, entity, walk, center, velocity, ground)) {
-                grounded = true;
-            } else if (!grounded && keep_down(world, entity, walk, center, velocity, ground)) {
+            // A step climbed, or the ground kept under the feet going down.
+            if (climb_step(world, entity, walk, center, velocity, ground) ||
+                (!grounded && keep_down(world, entity, walk, center, velocity, ground))) {
                 grounded = true;
             }
             walk.grounded = grounded;

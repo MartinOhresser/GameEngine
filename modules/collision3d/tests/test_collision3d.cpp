@@ -12,6 +12,7 @@
 #include "mini_test.hpp"
 
 #include <cmath>
+#include <optional>
 
 namespace {
 
@@ -238,6 +239,15 @@ ge::ecs::Entity shaped(ge::app::App& app, ge::Vec3 at) {
 
 } // namespace
 
+namespace {
+
+/// The hit a ray found, or an empty one (no entity) when it found nothing.
+collision3d::RayHit seen(const std::optional<collision3d::RayHit>& hit) {
+    return hit.value_or(collision3d::RayHit{});
+}
+
+} // namespace
+
 TEST_CASE("collision3d: a ray meets the nearest box, sphere or capsule, and its surface") {
     ge::app::App app = game();
     const ge::ecs::Entity wall = shaped(app, {0.0F, 1.0F, -5.0F});
@@ -251,27 +261,27 @@ TEST_CASE("collision3d: a ray meets the nearest box, sphere or capsule, and its 
     // Straight ahead (-Z): the ball first, then, without it, the wall.
     auto hit = collision3d::raycast(app.world(), eye, {0.0F, 0.0F, -1.0F}, 10.0F);
     REQUIRE(hit.has_value());
-    CHECK(hit->entity == orb);
-    CHECK(near(hit->distance, 2.5F));
-    CHECK(near(hit->normal.z, 1.0F));
+    CHECK(seen(hit).entity == orb);
+    CHECK(near(seen(hit).distance, 2.5F));
+    CHECK(near(seen(hit).normal.z, 1.0F));
     hit = collision3d::raycast(app.world(), eye, {0.0F, 0.0F, -1.0F}, 10.0F,
                                [orb](ge::ecs::Entity entity) { return entity != orb; });
     REQUIRE(hit.has_value());
-    CHECK(hit->entity == wall);
-    CHECK(near(hit->distance, 4.5F));
-    CHECK(near(hit->point.z, -4.5F));
+    CHECK(seen(hit).entity == wall);
+    CHECK(near(seen(hit).distance, 4.5F));
+    CHECK(near(seen(hit).point.z, -4.5F));
     // Too short a reach meets nothing.
     CHECK(!collision3d::raycast(app.world(), eye, {0.0F, 0.0F, -1.0F}, 2.0F).has_value());
     // To the right (+X): the side of the capsule; from high above: its top.
     hit = collision3d::raycast(app.world(), eye, {1.0F, 0.0F, 0.0F}, 10.0F);
     REQUIRE(hit.has_value());
-    CHECK(hit->entity == post);
-    CHECK(near(hit->distance, 1.6F));
-    CHECK(near(hit->normal.x, -1.0F));
+    CHECK(seen(hit).entity == post);
+    CHECK(near(seen(hit).distance, 1.6F));
+    CHECK(near(seen(hit).normal.x, -1.0F));
     hit = collision3d::raycast(app.world(), {2.0F, 5.0F, 0.0F}, {0.0F, -2.0F, 0.0F}, 10.0F);
     REQUIRE(hit.has_value());
-    CHECK(near(hit->distance, 3.2F));
-    CHECK(near(hit->normal.y, 1.0F));
+    CHECK(near(seen(hit).distance, 3.2F));
+    CHECK(near(seen(hit).normal.y, 1.0F));
     // A ray from inside a shape does not see it: the eye of a body inside its own capsule.
     hit = collision3d::raycast(app.world(), {2.0F, 1.5F, 0.0F}, {-1.0F, 0.0F, -1.5F}, 10.0F);
     CHECK(!hit.has_value() || hit->entity != post);
@@ -279,7 +289,7 @@ TEST_CASE("collision3d: a ray meets the nearest box, sphere or capsule, and its 
     CHECK(app.world().insert(orb, transform2d::Hidden{}));
     hit = collision3d::raycast(app.world(), eye, {0.0F, 0.0F, -1.0F}, 10.0F);
     REQUIRE(hit.has_value());
-    CHECK(hit->entity == wall);
+    CHECK(seen(hit).entity == wall);
 }
 
 TEST_CASE("collision3d: a ray meets a turned box on its slanted face") {
@@ -289,9 +299,9 @@ TEST_CASE("collision3d: a ray meets a turned box on its slanted face") {
     const auto hit =
         collision3d::raycast(app.world(), {0.0F, 5.0F, 0.0F}, {0.0F, -1.0F, 0.0F}, 10.0F);
     REQUIRE(hit.has_value());
-    CHECK(hit->entity == ramp);
-    CHECK(near(hit->normal.y, std::cos(ge::radians(30.0F))));
-    CHECK(near(hit->normal.z, std::sin(ge::radians(30.0F))));
+    CHECK(seen(hit).entity == ramp);
+    CHECK(near(seen(hit).normal.y, std::cos(ge::radians(30.0F))));
+    CHECK(near(seen(hit).normal.z, std::sin(ge::radians(30.0F))));
 }
 
 TEST_CASE("collision3d: what a shape placed somewhere would go into") {
