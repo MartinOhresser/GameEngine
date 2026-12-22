@@ -10,6 +10,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
   - Le cœur gagne `ge/app/made_models.hpp` : un module fait ses propres modèles 3D par le code, sans qu'ils se marchent dessus.
   - `games/ambiance3d` les montre : un feu de camp sur une plage.
 - **Le jour et la nuit** ([doc](docs/RENDERING_3D.md#le-jour-et-la-nuit)) : le nouveau module **`blend`** (`Blend`, `Key`) fait glisser n'importe quels composants d'une entité entre des états décrits en données, selon un nombre : le ciel, le soleil, le brouillard et la lumière selon l'heure. `games/ambiance3d` va de l'aube à la nuit.
+  - `games/ile3d` vit de l'aube à la nuit : ses heures, son feu, ses lucioles, la mer, les feuilles et les grillons sont dans `tools/ambiance.py`.
 - **Le son dans l'espace** ([doc](docs/SOUND.md#le-son-dans-lespace)) : le nouveau module **`sound3d`** (`Source` : un son vient de sa position, ou de tout un lieu ; volume et côté d'après l'œil de la vue 3D, ambiances qui se fondent d'un lieu à l'autre).
   - `sound.Heard` (volume et côté des sons d'une entité) ; `app::SoundStart.placed`, `pan` et `AudioDevice::set_pan` dans le cœur, joués par le backend SDL.
   - `tools/gamekit/sounds.py` : `surf`, `leaves`, `crickets`, `fire`, `chop`, `step`, `splash`.
