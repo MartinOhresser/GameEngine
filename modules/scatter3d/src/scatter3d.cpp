@@ -209,8 +209,9 @@ void ask_for(ecs::World& world, const Sower& sower, const std::vector<Sown>& thi
         std::vector<std::pair<std::uint32_t, double>> set;
         for (std::size_t i = 0; i < fields.size(); i += 1U) {
             // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): i is below 5.
-            if (fields[i].has_value()) {
-                set.emplace_back(*fields[i], static_cast<double>(values[i]));
+            const std::optional<std::uint32_t> field = fields[i];
+            if (field.has_value()) {
+                set.emplace_back(*field, static_cast<double>(values[i]));
             }
             // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
         }

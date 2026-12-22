@@ -82,8 +82,11 @@ public:
         }
         const float across = (x - x_) / cell_;
         const float down = (z - z_) / cell_;
-        if (!(across >= 0.0F && down >= 0.0F && across <= static_cast<float>(columns_ - 1U) &&
-              down <= static_cast<float>(rows_ - 1U))) {
+        // Asked this way round, a place that is not a number is outside too.
+        const bool within = across >= 0.0F && down >= 0.0F &&
+                            across <= static_cast<float>(columns_ - 1U) &&
+                            down <= static_cast<float>(rows_ - 1U);
+        if (!within) {
             return std::nullopt;
         }
         const std::size_t column = std::min(static_cast<std::size_t>(across), columns_ - 2U);
@@ -269,7 +272,8 @@ private:
         const float first = (low - origin) / cell_;
         const float last = (high - origin) / cell_;
         const auto cells = static_cast<float>(points - 1U);
-        if (!(last >= 0.0F && first <= cells)) {
+        const bool any = last >= 0.0F && first <= cells;
+        if (!any) {
             return std::nullopt;
         }
         return Range{static_cast<std::size_t>(std::clamp(first, 0.0F, cells - 1.0F)),

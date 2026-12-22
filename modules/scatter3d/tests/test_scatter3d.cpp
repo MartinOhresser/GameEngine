@@ -120,6 +120,7 @@ struct Game {
         for (int i = 0; i < 180; i += 1) {
             app.world().get<transform3d::Velocity>(walker)->x = 4.0F;
             app.run_frames(1);
+            recorder->clear(); // or it keeps what every frame drew
         }
         return app.world().get<transform3d::Position>(walker)->x;
     }
@@ -314,21 +315,21 @@ TEST_CASE("scatter3d: rays meet the trunks, and a Clearing takes them away") {
     const ge::ecs::Entity forest = game.sow_trunks(0.5F, 3.0F, true);
     game.app.run_frames(2);
     const auto look = [&game](float y) {
-        return collision3d::raycast(game.app.world(), {0.0F, y, 2.0F}, {1.0F, 0.0F, 0.0F}, 30.0F);
+        return collision3d::raycast(game.app.world(), {0.0F, y, 2.0F}, {1.0F, 0.0F, 0.0F}, 30.0F)
+            .value_or(collision3d::RayHit{});
     };
     const auto seen = look(1.5F);
-    CHECK(seen.has_value());
-    CHECK(seen->entity == forest);
-    CHECK(std::abs(seen->distance - 1.5F) < 0.01F);
-    CHECK(!look(3.2F).has_value()); // over their tops
+    CHECK(seen.entity == forest);
+    CHECK(std::abs(seen.distance - 1.5F) < 0.01F);
+    CHECK(look(3.2F).entity.is_null()); // over their tops
     const ge::ecs::Entity camp = game.app.world().spawn();
     CHECK(game.app.world().insert(camp, transform3d::Position{2.0F, 0.0F, 2.0F}));
     CHECK(game.app.world().insert(camp, scatter3d::Clearing{1.0F, 0.0F, 0.0F, none}));
     game.app.run_frames(2);
-    CHECK(std::abs(look(1.5F)->distance - 5.5F) < 0.01F); // the next one
+    CHECK(std::abs(look(1.5F).distance - 5.5F) < 0.01F); // the next one
     CHECK(game.app.world().despawn(forest));
     game.app.run_frames(2);
-    CHECK(!look(1.5F).has_value());
+    CHECK(look(1.5F).entity.is_null());
 }
 
 TEST_CASE("scatter3d: a thing flatter than a ball is a sunk one") {
@@ -341,5 +342,5 @@ TEST_CASE("scatter3d: a thing flatter than a ball is a sunk one") {
     CHECK(group->things().front().reach == 0.0F);
     const auto down =
         collision3d::raycast(game.app.world(), {2.0F, 5.0F, 2.0F}, {0.0F, -1.0F, 0.0F}, 10.0F);
-    CHECK(std::abs(down->distance - 4.4F) < 0.01F);
+    CHECK(std::abs(down.value_or(collision3d::RayHit{}).distance - 4.4F) < 0.01F);
 }

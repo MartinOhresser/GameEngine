@@ -36,6 +36,10 @@ Son nom est celui du fichier (`fir`). `model3d.Model` en dessine une copie sur l
 
 Le contrat des fichiers (Y en haut, le mètre, l'origine au centre de la base, triangles avec `POSITION` et `NORMAL`, matériaux métal-rugosité, nœuds `socket_<nom>` pour les points d'accroche) est dans l'[ADR 0017](adr/0017-modeles-et-materiaux.md). `gectl validate` refuse un fichier qui en sort, en disant pourquoi. Sans GPU, un modèle est peint à la couleur moyenne de ses textures.
 
+### De plus légers au loin
+
+Un modèle peut avoir deux versions allégées, listées avec lui : `fir.lod1.glb` et `fir.lod2.glb` (les kits de `tools/modelkit` les écrivent). Elles s'appellent `fir.lod1` et `fir.lod2` ; `scatter3d` les prend seul à la bonne distance, et un module qui dessine des modèles fait de même par `ge/mod/model3d/lod.hpp`.
+
 ### Un objet tenu en vue
 
 En vue à la première personne, l'outil, la lanterne ou la main que le joueur tient s'ajoutent à `model3d.Model` par `model3d.InView` : l'entité n'a pas besoin de `transform3d.Position`, son modèle est posé dans le repère de l'œil (`x` à droite, `y` en haut, `z` vers l'arrière : devant l'œil, `z` est négatif ; par défaut `0.3, -0.3, -0.6`, en bas à droite), tourné par `yaw`, `pitch`, `roll`.
@@ -61,10 +65,6 @@ Un modèle peut porter des pièces qu'un jeu montre ou cache : des fenêtres all
 ```
 
 Allumé (`on`), `part` et `part2` se voient et `off` non ; éteint, c'est l'inverse. Un nœud emporte ce qui est sous lui. Un matériau marqué `extras.tint` dans le fichier est le seul que la teinte d'une copie colore (les feuilles d'un arbre, pas son tronc).
-
-### De plus légers au loin
-
-Un modèle peut avoir deux versions allégées, listées avec lui : `fir.lod1.glb` et `fir.lod2.glb` (les kits de `tools/modelkit` les écrivent). Elles s'appellent `fir.lod1` et `fir.lod2` ; `scatter3d` les prend seul à la bonne distance, et un module qui dessine des modèles fait de même par `ge/mod/model3d/lod.hpp`.
 
 ## Le relief
 

@@ -225,7 +225,7 @@ TEST_CASE("fps3d: a jump just after walking off an edge, or pressed just before 
 TEST_CASE("fps3d: it stops where the ground gets lower than min_ground, and slides along it") {
     ge::app::App app = game();
     // A floor up to x = 2 (its top at 0), and beyond it a bed two units down.
-    for (const auto [x, y] : {std::pair{-8.0F, -0.5F}, std::pair{12.0F, -2.5F}}) {
+    for (const auto& [x, y] : {std::pair{-8.0F, -0.5F}, std::pair{12.0F, -2.5F}}) {
         const ge::ecs::Entity slab = app.world().spawn();
         CHECK(app.world().insert(slab, transform3d::Position{x, y, 0.0F}));
         CHECK(app.world().insert(slab, collision3d::Box{20.0F, 1.0F, 40.0F}));
