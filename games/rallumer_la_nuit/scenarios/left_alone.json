@@ -4,6 +4,7 @@
   "name": "left_alone",
   "scene": "night",
   "ticks": 2400,
+  "long": true,
   "inputs": [
     {
       "tick": 2,

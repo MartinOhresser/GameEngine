@@ -387,7 +387,7 @@ struct Builder {
     }
 
     bool vertices(const json::Value& attributes, const Mat4& place, std::size_t& first,
-                  std::size_t& count) {
+                  std::size_t& count) const {
         const json::Value* position = attributes.find("POSITION");
         const json::Value* normal = attributes.find("NORMAL");
         if (position == nullptr || normal == nullptr) {
