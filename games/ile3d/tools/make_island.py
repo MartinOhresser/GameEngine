@@ -286,12 +286,21 @@ def camp(eye):
     shelter = (x - 7.3, z - 19.5)
     trunk = {"collision3d.Capsule": {"radius": 0.3, "height": 7}, "collision3d.Solid": {}}
     rock = {"collision3d.Sphere": {"radius": 1.1}, "collision3d.Solid": {}}
+    # The camp's near palm can be felled: four blows of the hatchet, then it tips over, lies a
+    # moment and is gone, leaving its wood to the walker.
+    felled = {
+        "strike3d.Sturdy": {"material": "wood", "strength": 8, "fall": 3, "vanish": True,
+                            "falling_action": "falling"},
+        "strike3d.Yield": {"source": "walker", "field": "rules.Number.value", "amount": 3},
+        "tween2d.Track": {"field": "transform3d.Rotation.pitch", "start": "falling", "keys": 4,
+                          "t0": 0, "v0": 0, "t1": 30, "v1": -8, "t2": 85, "v2": -86, "t3": 95, "v3": -82},
+    }
     return [
         stand("wreck", "epave", wreck, yaw=30, offset=-0.2),
         stand("shelter", "abri_palmes", shelter, yaw=78, scale=1.25),
         stand("fire", "feu_de_camp", fire, lean=1),
         # Two tall palms frame the view.
-        stand("palm_near", "palmier_a", (x - 8.6, z - 14), yaw=-75, scale=1.1, offset=-0.1, **trunk),
+        stand("palm_near", "palmier_a", (x - 8.6, z - 14), yaw=-75, scale=1.1, offset=-0.1, **trunk, **felled),
         stand("palm_behind", "palmier_c", (x - 11.5, z - 22), yaw=-60, scale=1.2, offset=-0.1, **trunk),
         # On the sand before the player.
         stand("log", "bois_flotte_a", (x + 3.6, z - 7.5), yaw=12, scale=1.7, lean=1),
@@ -329,23 +338,43 @@ def player(start):
             # North, a little east, as the concept looks. The sea is at 0: waist deep at most.
             "fps3d.Look": {"yaw": -9},
             "fps3d.Walk": {"min_ground": -1.0},
+            "rules.Number": {},  # the wood gathered
             "toggle.ActiveBy": {"toggle": "paused", "inverse": True}}},
         {"name": "camera", "components": {
             "transform3d.Position": {},
             "tag.Tag": {"tag": "eye"},
             "camera3d.Camera": {"fov": 62, "near_clip": 0.05, "far_clip": 3000},
-            "fps3d.Eye": {"body": "walker", "height": 0.8}}},
+            "fps3d.Eye": {"body": "walker", "height": 0.8},
+            # The blows go where the eyes look; holding the button chops in rhythm.
+            "strike3d.Swing": {"action": "strike", "tool": "hand", "hit_action": "hit", "hold": True,
+                               "delay": 0.28, "rest": 0.65, "stop": 0.07, "windup": 0.6, "range": 2.6}}},
         # The tool in hand: its grip where the models' preview holds it.
         {"name": "hand", "components": {
             "tag.Tag": {"tag": "hand"},
             "model3d.Model": {"model": "hachette_pierre_vue", "scale": 0.67},
-            "model3d.InView": {"x": 0.36, "y": -0.5, "z": -0.66, "yaw": -8, "pitch": -35, "fov": 50},
-            # It dips with each step, and sways from side to side every two.
-            "bind.Bind": {"source": "fps3d.Eye.step_dip", "from": "eye", "target": "model3d.InView.y",
-                          "low": 0, "high": 1, "out_low": -0.5, "out_high": -0.52}}},
-        {"name": "hand_sway", "components": {
-            "bind.Bind": {"source": "fps3d.Eye.step_side", "from": "eye", "target": "model3d.InView.x",
-                          "onto": "hand", "low": -1, "high": 1, "out_low": 0.345, "out_high": 0.375}}},
+            "model3d.InView": {"x": 0.28, "y": -0.52, "z": -0.75, "yaw": -16, "pitch": -16, "roll": 3,
+                               "fov": 50},
+            "strike3d.Edge": {"material": "wood", "power": 2},
+            # A blow that lands sends the hand back for an instant (seen wider, it looks farther).
+            "rules.OnAction": {"action": "hit", "own": True, "field": "model3d.InView.fov",
+                               "value": 9, "add": True},
+            "tween2d.Settle": {"field": "model3d.InView.fov", "toward": 50, "rate": 0.16},
+            # Low at rest, out of the way of the view; raised while the arm swings, either way.
+            "bind.Bind": {"source": "strike3d.Swing.swing", "from": "eye", "target": "model3d.InView.y",
+                          "absolute": True, "low": 0, "high": 0.6, "out_low": -0.52, "out_high": -0.4}}},
+        # It dips with each step.
+        {"name": "hand_dip", "components": {
+            "bind.Bind": {"source": "fps3d.Eye.step_dip", "from": "eye", "target": "model3d.InView.z",
+                          "onto": "hand", "low": 0, "high": 1, "out_low": -0.75, "out_high": -0.79}}},
+        # The arm of the blow (Swing.swing: -0.6 wound up, 1 struck, 0 at rest) turns the hatchet.
+        *[{"name": f"hand_{field}", "components": {
+            "bind.Bind": {"source": "strike3d.Swing.swing", "from": "eye",
+                          "target": f"model3d.InView.{field}", "onto": "hand",
+                          "low": -0.6, "high": 1, "out_low": wound, "out_high": struck}}}
+          # A side chop: from raised on the right to across the middle. At rest (0) it is 3/8 of
+          # the way from wound up to struck.
+          for field, wound, struck in (("x", 0.31, 0.22), ("pitch", 5, -50), ("yaw", 4, -50),
+                                       ("roll", -18, 38))],
         # Escape pauses the walker and gives the pointer back.
         {"name": "pause", "components": {
             "tag.Tag": {"tag": "paused"},
@@ -360,6 +389,10 @@ def player(start):
             "transform2d.Position": {},
             "transform2d.Anchor": {"anchor_x": 1.0, "anchor_y": 1.0, "offset_x": -140, "offset_y": -140},
             "touch_controls.TouchButton": {"action": "jump", "width": 150, "height": 150}}},
+        {"name": "strike_button", "components": {
+            "transform2d.Position": {},
+            "transform2d.Anchor": {"anchor_x": 1.0, "anchor_y": 1.0, "offset_x": -320, "offset_y": -140},
+            "touch_controls.TouchButton": {"action": "strike", "width": 150, "height": 150}}},
         {"name": "look_zone", "components": {
             "transform2d.Position": {},
             "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 0.5},

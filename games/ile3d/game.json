@@ -4,7 +4,7 @@
   "title": "Île 3D",
   "description": "An island of the engine's 3D nature: a relief of flat facets whose heights a script made, coloured by height and slope, with the jungle, palms, rocks and shells that rules sow on it, a wreck and a camp on its beach, from dawn to night. The reference of terrain3d and scatter3d.",
   "modules": [
-    "transform2d", "transform3d", "tag", "mesh3d", "camera3d", "light3d", "collision3d", "fps3d", "bind", "toggle", "sprite2d", "touch_controls",
+    "transform2d", "transform3d", "tag", "mesh3d", "camera3d", "light3d", "collision3d", "fps3d", "strike3d", "bind", "rules", "tween2d", "toggle", "sprite2d", "touch_controls",
     "terrain3d", "model3d", "scatter3d",
     "wind3d", "particles3d", "blend", "tween2d", "sound", "sound3d",
   ],
@@ -106,8 +106,8 @@
     "models/ilot/rocher_grand_c.glb",
     "models/ilot/rocher_grand_c.lod1.glb"
   ],
-  "lists": { "action": [
-    "move_x", "move_y", "look_x", "look_y", "turn_x", "turn_y", "run", "jump", "menu",
+  "lists": { "material": ["wood"], "action": [
+    "move_x", "move_y", "look_x", "look_y", "turn_x", "turn_y", "run", "jump", "menu", "strike", "hit", "falling",
     "touch_down", "touch_x", "touch_y", "touch_down2", "touch_x2", "touch_y2",
   ], "tag": [
     "walker", "eye", "paused", "hand", "forest", "palms", "young_palms", "hill_palms", "great_ferns", "undergrowth", "dune_grass", "shore_rocks", "hill_rocks",
@@ -115,6 +115,6 @@
   ], "sound": ["surf", "leaves", "crickets", "fire"] },
   "scenes": ["scenes/beach.json"],
   "scenarios": ["scenarios/a_walk_up_the_beach.json", "scenarios/stands_still.json", "scenarios/the_sea_stops_at_the_waist.json", "scenarios/along_the_forest.json", "scenarios/up_the_hill_on_a_slant.json",
-    "scenarios/round_a_trunk.json", "scenarios/night_falls.json"],
+    "scenarios/round_a_trunk.json", "scenarios/night_falls.json", "scenarios/the_hatchet_fells_a_palm.json"],
   "start_scene": "beach",
 }
