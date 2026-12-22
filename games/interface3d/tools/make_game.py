@@ -470,7 +470,29 @@ def plays():
     night = Route("the_fire_is_fed", "night", "The fire burns low: a bar says so; a log, and it is quiet again.")
     night.wait(200).then("flames.reserve.Reserve.amount < 55").go(START[0] - 2.6, START[1] - 10.5, 2.0, 0.5)
     night.tap("use", 30).then("wood.reserve.Reserve.amount == 4").then("flames.reserve.Reserve.amount > 60")
-    return [talk, night]
+    return [talk, night, on_a_phone()]
+
+
+def on_a_phone():
+    """Fingers, in the pixels of a view 1600 wide."""
+    play = Play("on_a_phone", "beach", "On a phone the letters of the keys leave the prompt, and a stick and buttons come: one "
+                "finger looks down and walks, a button picks up, another opens the notebook.",
+                screen={"width": 2400, "height": 1080})
+
+    def finger(at, way, steps=1):
+        play.set("touch_x", at, way[0][0]).set("touch_y", at, way[0][1]).set("touch_down", at)
+        for i in range(1, steps + 1):
+            for axis, a, b in zip("xy", way[0], way[-1]):
+                play.set(f"touch_{axis}", at + 2 * i, round(a + (b - a) * i / steps, 1))
+        return at + 2 * steps
+    end = finger(70, [(800, 120), (932, 560)], 20)
+    play.set("touch_down", end + 4, 0)
+    finger(130, [(150, 570), (150, 480)], 2)
+    play.set("touch_down", 172, 0).expect("hud_device.rules.Number.value == 2", 180)
+    finger(200, [(1400, 590)])
+    play.set("touch_down", 206, 0).expect("wood.reserve.Reserve.amount == 1", 215)
+    finger(300, [(1510, 510)])
+    return play.set("touch_down", 306, 0).expect("notebook.toggle.Toggle.on == true").lasts(380)
 
 
 SPOKEN = {"beach": ["wakes", "first_wood", "warm", "first_nut", "meeting", "who", "others", "leaves", "again"],
