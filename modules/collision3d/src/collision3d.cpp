@@ -8,13 +8,17 @@
 #include "ge/mod/collision3d/touch.hpp"
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
+#include "ge/mod/transform2d/world_speed.hpp"
 #include "ge/mod/transform3d/drawn.hpp"
+#include "ge/mod/transform3d/obstacles.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace ge::mod::collision3d {
@@ -24,7 +28,9 @@ namespace {
 /// A Solid as the bodies meet it this tick.
 struct SolidShape {
     ecs::Entity entity;
-    Shape shape;
+    std::optional<Shape> shape;
+    /// What stands in the world in its name, or null.
+    const transform3d::Obstacles::Group* obstacles = nullptr;
     Vec3 velocity;
     float bounce = 0.0F;
     float friction = 0.0F;
@@ -42,12 +48,13 @@ std::vector<SolidShape> solids_of(ecs::World& world) {
                 return;
             }
             const std::optional<Shape> shape = shape_of(world, entity);
-            if (!shape.has_value()) {
+            const transform3d::Obstacles::Group* obstacles = obstacles_of(world, entity);
+            if (!shape.has_value() && obstacles == nullptr) {
                 return;
             }
             const auto* velocity = world.get<transform3d::Velocity>(entity);
             solids.push_back(SolidShape{
-                entity, *shape,
+                entity, shape, obstacles,
                 velocity == nullptr ? Vec3{} : Vec3{velocity->x, velocity->y, velocity->z},
                 std::clamp(solid.bounce, 0.0F, 1.0F), std::max(solid.friction, 0.0F)});
         });
@@ -56,15 +63,16 @@ std::vector<SolidShape> solids_of(ecs::World& world) {
 
 /// What a body met during a tick.
 struct Met {
-    std::vector<ecs::Entity> touched;
+    /// The solids, each with its place among the obstacles of its entity (0: its own shape).
+    std::vector<std::pair<ecs::Entity, std::size_t>> touched;
     Vec3 ground_sum;
     float impact = 0.0F;
 };
 
 /// Pushes the body at `center` out of `solid` and changes its `velocity`, once a solid a tick
 /// for the friction.
-void meet(const SolidShape& solid, const Hit& hit, Vec3& center, Vec3& velocity, Met& met,
-          float step, float ground) {
+void meet(const SolidShape& solid, std::size_t part, const Hit& hit, Vec3& center, Vec3& velocity,
+          Met& met, float step, float ground) {
     center += hit.normal * hit.depth;
     Vec3 relative = velocity - solid.velocity;
     const float into = dot(relative, hit.normal);
@@ -72,9 +80,10 @@ void meet(const SolidShape& solid, const Hit& hit, Vec3& center, Vec3& velocity,
         met.impact = std::max(met.impact, -into);
         relative -= hit.normal * (into * (1.0F + solid.bounce));
     }
-    const bool first = std::ranges::find(met.touched, solid.entity) == met.touched.end();
+    const std::pair<ecs::Entity, std::size_t> self{solid.entity, part};
+    const bool first = std::ranges::find(met.touched, self) == met.touched.end();
     if (first) {
-        met.touched.push_back(solid.entity);
+        met.touched.push_back(self);
         const Vec3 along = relative - (hit.normal * dot(relative, hit.normal));
         relative -= along * std::min(1.0F, solid.friction * step);
         if (hit.normal.y >= ground) {
@@ -82,6 +91,22 @@ void meet(const SolidShape& solid, const Hit& hit, Vec3& center, Vec3& velocity,
         }
     }
     velocity = relative + solid.velocity;
+}
+
+/// Pushes `body`, at `center`, out of the shape of `solid` and of its obstacles.
+void push_out(const SolidShape& solid, Shape body, Vec3& center, Vec3& velocity, Met& met,
+              float step, float ground) {
+    if (solid.shape.has_value()) {
+        if (const std::optional<Hit> hit = touch(*solid.shape, body); hit.has_value()) {
+            meet(solid, 0U, *hit, center, velocity, met, step, ground);
+            body.center = center;
+        }
+    }
+    if (solid.obstacles != nullptr) {
+        touch_obstacles(*solid.obstacles, body, [&](std::size_t index, const Hit& hit) {
+            meet(solid, index + 1U, hit, center, velocity, met, step, ground);
+        });
+    }
 }
 
 void fill_contacts(Contacts& contacts, const Met& met) {
@@ -161,7 +186,7 @@ void resolve(ecs::World& world) {
     const auto* params = world.resource<Params>();
     const float ground = std::cos(radians(std::clamp(params->ground_slope, 0.0F, 90.0F)));
     const std::uint32_t passes = std::clamp(params->passes, 1U, 8U);
-    const float step = world.resource<app::Time>()->fixed_delta;
+    const float step = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
     world.each<transform3d::Position, transform3d::Velocity>(
         [&](ecs::Entity entity, transform3d::Position& position, transform3d::Velocity& speed) {
             const std::optional<Shape> shape = moving(world, entity);
@@ -178,10 +203,7 @@ void resolve(ecs::World& world) {
                         continue;
                     }
                     body.center = center;
-                    const std::optional<Hit> hit = touch(solid.shape, body);
-                    if (hit.has_value()) {
-                        meet(solid, *hit, center, velocity, met, step, ground);
-                    }
+                    push_out(solid, body, center, velocity, met, step, ground);
                 }
             }
             position = {center.x, center.y, center.z};

@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "collision3d",
   "version": "0.1.0",
-  "description": "Collisions in 3D (ADR 0016), the same on every run: bodies that move (a collision3d.Sphere or an upright collision3d.Capsule with a transform3d.Velocity: a rolling marble, a walking character, a falling crate's round stand-in) are stopped by solid boxes, spheres and capsules, bounce and slow down on them, and know whether they stand on ground; zones (a Sensor) notice the bodies that come in, and can count them, vanish or raise an action (a collectible, a checkpoint, a door, a trap). A box keeps the orientation of its entity: a turned box is a slope, a tilted platform. Hidden entities (transform2d.Hidden) and Disabled ones (transform2d.Disabled) take no part.",
+  "description": "Collisions in 3D (ADR 0016), the same on every run: bodies that move (a collision3d.Sphere or an upright collision3d.Capsule with a transform3d.Velocity: a rolling marble, a walking character, a falling crate's round stand-in) are stopped by solid boxes, spheres and capsules, bounce and slow down on them, and know whether they stand on ground; zones (a Sensor) notice the bodies that come in, and can count them, vanish or raise an action (a collectible, a checkpoint, a door, a trap). A box keeps the orientation of its entity: a turned box is a slope, a tilted platform. An entity that makes a relief (a terrain3d.Terrain) and is Solid stops the bodies along its whole surface: they walk and roll on it. So do the things that stand in its name without being entities (the trees of a scatter3d.Scatter that has a radius for them). Hidden entities (transform2d.Hidden) and Disabled ones (transform2d.Disabled) take no part.",
   "depends": [
     "tag",
     "transform2d",
@@ -81,7 +81,7 @@
     },
     {
       "name": "Solid",
-      "description": "The entity's Box, Capsule or Sphere stops the moving bodies: they are pushed out of it, lose the part of their speed that goes into it, and come back with bounce times that part (0: no bounce, 1: as fast as they came). friction is the share of their speed along it that they lose every second while they touch it (0: ice). The speeds are measured against the Solid's own transform3d.Velocity, if it has one: a moving platform drags what stands on it along, by its friction.",
+      "description": "The entity's Box, Capsule or Sphere (or the relief it makes, a terrain, or what it sows, a scatter3d.Scatter whose Choices have a radius) stops the moving bodies: they are pushed out of it, lose the part of their speed that goes into it, and come back with bounce times that part (0: no bounce, 1: as fast as they came). friction is the share of their speed along it that they lose every second while they touch it (0: ice). The speeds are measured against the Solid's own transform3d.Velocity, if it has one: a moving platform drags what stands on it along, by its friction.",
       "replicable": true,
       "fields": [
         {

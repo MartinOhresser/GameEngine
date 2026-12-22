@@ -174,6 +174,17 @@ inline Quat Quat::euler_degrees(float yaw, float pitch, float roll) noexcept {
     return normalize(Quat::axis_angle(angular, speed * seconds) * q);
 }
 
+/// What turns straight up (Y) into `share` (0 to 1) of the way to `up` (of length 1), without
+/// spinning around it: a thing leaning with the slope it stands on.
+[[nodiscard]] inline Quat lean_towards(Vec3 up, float share) noexcept {
+    const Vec3 axis = cross(Vec3{0.0F, 1.0F, 0.0F}, up);
+    const float sine = length(axis);
+    if (sine < 1e-6F) {
+        return {};
+    }
+    return Quat::axis_angle(axis, std::atan2(sine, up.y) * share);
+}
+
 /// The rotation part of the way from `a` to `b` (0 gives a, 1 gives b), along the shortest arc.
 [[nodiscard]] inline Quat slerp(Quat a, Quat b, float t) noexcept {
     float cosine = (a.x * b.x) + (a.y * b.y) + (a.z * b.z) + (a.w * b.w);

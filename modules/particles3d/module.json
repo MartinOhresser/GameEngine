@@ -1,0 +1,95 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "particles3d",
+  "version": "0.1.0",
+  "description": "Particles in a 3D world: many small short-lived shapes let out by an emitter, all the time (smoke, sparks, fireflies, falling leaves, snow, spray) or in a burst when an action is pressed (a splash, chips of wood, the dust of a step, an explosion). They grow, shrink, change colour, spin, fall, drift with the wind (wind3d) and can lie on the ground. Particles are not entities and are not part of the simulation (nothing in the game can read them), but they move with the ticks and draw their chances from their own seed, so a run looks the same every time. Thousands of them are drawn in a few calls, as copies of one small shape or of a model of the game.",
+  "depends": ["transform2d", "transform3d", "wind3d"],
+  "components": [
+    {
+      "name": "Emitter",
+      "description": "Lets out rate particles a second while active, and burst of them at once: each time action is pressed, or with no action the first tick it is active (an explosion is an entity with a burst, a rate of 0 and a short life, module lifetime). An entity with transform2d.Disabled lets out none. Each starts at a random point of the area_x by area_y by area_z box centred on the entity (moved by offset_x, offset_y, offset_z, turned with the entity), lives lifetime seconds (give or take lifetime_spread) and leaves at speed metres a second (give or take speed_spread) towards yaw and pitch (degrees, as a transform3d.Rotation's: a pitch of 90 is up, 0 along the ground), turned with the entity, give or take half of spread (0: a line, 60: a cone, 360: every way). gravity pulls it down (metres a second, per second; below 0 it rises like hot smoke), drag slows it (the share of its speed it loses each second), wind is how fast it takes the speed of the wind (the share of the gap it closes each second: 0 not at all, 3 light smoke), wander makes it sway about like a firefly or a leaf (metres a second, per second). With lands, it stops where it falls to floor metres above the entity and lies there until its end (chips, crumbs, leaves). It goes from size to end_size across (metres; size_spread: each one bigger or smaller by up to this share), growing out of nothing over the first appear share of its life and back into nothing over the last vanish share. Its colour goes from red, green, blue (0 to 255) to end_red, end_green, end_blue, each particle lighter or darker by up to vary (0 to 1); glow makes it give off its own light, whatever lights it (0: none, a chip or smoke; 1 and more: sparks, embers, fireflies), glow_end at the end of its life, and blink times a second it goes dark and lights up again (fireflies; 0: steady). It is a small shape: 0 a ball, 1 a cube, 2 a splinter, 3 a flat flake, 4 a puff (a ball whose light is even, so that puffs that overlap melt into one mass: smoke, dust, foam); or with model a copy of that model of the game, tinted. spin turns it about, up to that many degrees a second; stretch makes it longer along the way it goes, by that many metres for each metre a second (a streak of light, a drop). max is the most particles alive at once; the oldest are not replaced, new ones wait. When the eye is more than reach metres away (0: never), the emitter lets out none and its particles are not drawn. Particles let out stay where they are when the emitter moves or goes away, and live out their lives. pool puts it in a pool of emitters that a Budget caps together (0: in none but the whole).",
+      "replicable": false,
+      "fields": [
+        { "name": "rate", "type": "f32", "default": 20 },
+        { "name": "active", "type": "bool", "default": true },
+        { "name": "burst", "type": "u32", "default": 0 },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "lifetime", "type": "f32", "default": 2 },
+        { "name": "lifetime_spread", "type": "f32", "default": 0.5 },
+        { "name": "speed", "type": "f32", "default": 1 },
+        { "name": "speed_spread", "type": "f32", "default": 0.5 },
+        { "name": "yaw", "type": "f32", "default": 0 },
+        { "name": "pitch", "type": "f32", "default": 90 },
+        { "name": "spread", "type": "f32", "default": 40 },
+        { "name": "gravity", "type": "f32", "default": 0 },
+        { "name": "drag", "type": "f32", "default": 0 },
+        { "name": "wind", "type": "f32", "default": 0 },
+        { "name": "wander", "type": "f32", "default": 0 },
+        { "name": "lands", "type": "bool", "default": false },
+        { "name": "floor", "type": "f32", "default": 0 },
+        { "name": "area_x", "type": "f32", "default": 0 },
+        { "name": "area_y", "type": "f32", "default": 0 },
+        { "name": "area_z", "type": "f32", "default": 0 },
+        { "name": "offset_x", "type": "f32", "default": 0 },
+        { "name": "offset_y", "type": "f32", "default": 0 },
+        { "name": "offset_z", "type": "f32", "default": 0 },
+        { "name": "size", "type": "f32", "default": 0.1 },
+        { "name": "end_size", "type": "f32", "default": 0.1 },
+        { "name": "size_spread", "type": "f32", "default": 0.3 },
+        { "name": "appear", "type": "f32", "default": 0.1 },
+        { "name": "vanish", "type": "f32", "default": 0.35 },
+        { "name": "red", "type": "u32", "default": 255 },
+        { "name": "green", "type": "u32", "default": 255 },
+        { "name": "blue", "type": "u32", "default": 255 },
+        { "name": "end_red", "type": "u32", "default": 255 },
+        { "name": "end_green", "type": "u32", "default": 255 },
+        { "name": "end_blue", "type": "u32", "default": 255 },
+        { "name": "vary", "type": "f32", "default": 0.1 },
+        { "name": "glow", "type": "f32", "default": 0 },
+        { "name": "glow_end", "type": "f32", "default": 0 },
+        { "name": "blink", "type": "f32", "default": 0 },
+        { "name": "shape", "type": "u32", "default": 0 },
+        { "name": "model", "type": "u32", "default": 4294967295, "ref": "model" },
+        { "name": "spin", "type": "f32", "default": 0 },
+        { "name": "stretch", "type": "f32", "default": 0 },
+        { "name": "max", "type": "u32", "default": 256 },
+        { "name": "reach", "type": "f32", "default": 0 },
+        { "name": "pool", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Budget",
+      "description": "The most particles alive at once among the emitters of its pool (pool 0: of every emitter, whatever its pool): past it, new ones wait, as under an emitter's max. Several budgets may cap the same particles (a pool's and the whole's); a phone gets a smaller one.",
+      "replicable": false,
+      "fields": [
+        { "name": "pool", "type": "u32", "default": 0 },
+        { "name": "max", "type": "u32", "default": 2000 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "advance",
+      "description": "Lets out the particles of every Emitter and moves every particle by one tick (slowed with the world, transform2d.WorldSpeed); particles at the end of their lives are removed. The particles of a scene that was left (app::CurrentScene) go with it.",
+      "stage": "FixedUpdate",
+      "reads": [
+        "Emitter",
+        "Budget",
+        "transform3d.Position",
+        "transform3d.Rotation",
+        "transform3d.Orientation",
+        "transform2d.Disabled",
+        "transform2d.WorldSpeed",
+        "wind3d.Wind"
+      ],
+      "after": ["transform3d.integrate"]
+    },
+    {
+      "name": "draw",
+      "description": "Sends every particle to the renderer, where it is this frame (between two ticks when the game is drawn in real time). Presentation only.",
+      "stage": "PostUpdate",
+      "reads": ["Emitter"]
+    }
+  ]
+}
