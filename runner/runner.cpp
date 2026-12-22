@@ -10,6 +10,8 @@
 #include <iterator>
 #include <optional>
 #include <ostream>
+#include <string_view>
+#include <system_error>
 
 namespace ge::runner {
 
@@ -23,21 +25,37 @@ constexpr const char* usage_text =
     "gerun - run a game described by JSON files, without a window\n"
     "\n"
     "Usage: gerun GAME.json [--ticks N]\n"
-    "       gerun GAME.json --test [--scenario NAME] [--quick]\n"
+    "       gerun GAME.json --test [--scenario NAME] [--quick] [--part I/N]\n"
     "\n"
     "Without --test, runs N ticks (default 60) and prints the number of\n"
     "entities and a fingerprint of the final state. With --test, runs the\n"
     "game's scenarios (scripted inputs and expectations) and reports each.\n"
     "With --quick, the scenarios marked long are left out (and counted).\n"
+    "With --part, one scenario in N runs, starting at the I-th (from 0).\n"
     "Exit codes: 0 success, 1 invalid game or failed scenario, 2 usage.\n";
 
 struct Arguments {
     std::string game_path;
     std::uint32_t ticks = 60;
     bool test = false;
-    std::string scenario; ///< With --test: only this one.
-    bool quick = false;   ///< With --test: leave out the long scenarios.
+    std::string scenario;    ///< With --test: only this one.
+    bool quick = false;      ///< With --test: leave out the long scenarios.
+    std::uint32_t part = 0;  ///< With --test: which part of the scenarios runs,
+    std::uint32_t parts = 1; ///< out of this many.
 };
+
+/// Reads the whole of `text` as a number.
+bool read_number(std::string_view text, std::uint32_t& out) {
+    const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), out);
+    return error == std::errc{} && end == text.data() + text.size();
+}
+
+/// Reads "I/N", with I below N.
+bool read_part(std::string_view text, Arguments& out) {
+    const std::size_t slash = text.find('/');
+    return slash != std::string_view::npos && read_number(text.substr(0, slash), out.part) &&
+           read_number(text.substr(slash + 1), out.parts) && out.part < out.parts;
+}
 
 /// Returns an error message, or empty.
 std::string parse(const std::vector<std::string>& args, Arguments& out) {
@@ -48,9 +66,7 @@ std::string parse(const std::vector<std::string>& args, Arguments& out) {
                 return "--ticks needs a number";
             }
             const std::string& text = args[++i];
-            const auto [end, error] =
-                std::from_chars(text.data(), text.data() + text.size(), out.ticks);
-            if (error != std::errc{} || end != text.data() + text.size()) {
+            if (!read_number(text, out.ticks)) {
                 return "--ticks needs a whole number, not \"" + text + "\"";
             }
         } else if (arg == "--test") {
@@ -63,6 +79,12 @@ std::string parse(const std::vector<std::string>& args, Arguments& out) {
                 return "--scenario needs a name";
             }
             out.scenario = args[++i];
+            out.test = true;
+        } else if (arg == "--part") {
+            if (i + 1 >= args.size() || !read_part(args[i + 1], out)) {
+                return "--part needs I/N, with I from 0 to N - 1";
+            }
+            ++i;
             out.test = true;
         } else if (arg.starts_with("--")) {
             return "unknown option " + arg;
@@ -88,6 +110,7 @@ int run_tests(const game::Game& game, const Arguments& arguments,
               std::span<const game::ModuleEntry> modules, std::ostream& out, std::ostream& err) {
     std::vector<const game::ScenarioData*> selected;
     std::size_t left_out = 0;
+    std::size_t index = 0;
     for (const game::ScenarioData& scenario : game.scenarios) {
         if (!arguments.scenario.empty() && scenario.name != arguments.scenario) {
             continue;
@@ -97,7 +120,10 @@ int run_tests(const game::Game& game, const Arguments& arguments,
             left_out += 1U;
             continue;
         }
-        selected.push_back(&scenario);
+        if (index % arguments.parts == arguments.part) {
+            selected.push_back(&scenario);
+        }
+        index += 1U;
     }
     if (selected.empty()) {
         if (!arguments.scenario.empty()) {

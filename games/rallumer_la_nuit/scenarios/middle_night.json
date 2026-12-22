@@ -4,6 +4,7 @@
   "name": "middle_night",
   "scene": "night",
   "ticks": 1200,
+  "long": true,
   "save": {
     "stars": 4000000,
     "dust": 300000,

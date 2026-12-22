@@ -79,6 +79,8 @@ struct Frame3D {
 /// Models have their materials' colours, their textures only as their mean colour.
 void paint_3d(SDL_Renderer* renderer, const Frame3D& frame, float width, float height);
 
+struct Instance; // One copy of a model (render3d.cpp).
+
 /// The 3D drawing on the graphics card, on the GPU device of a GPU renderer: it paints the frame
 /// into a picture of the renderer (`render`), drawn under the 2D world.
 class Gpu3D {
@@ -114,10 +116,8 @@ private:
     /// Sends to the graphics card what this frame needs and does not have yet (the models it
     /// draws) and the places of their copies; false when it could not.
     bool upload(SDL_GPUCommandBuffer* command, const Frame3D& frame);
-    /// Draws the copies of this frame, the world's then what is held in view, on a picture
-    /// `width` by `height`.
     void draw_models(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass, const Frame3D& frame,
-                     const Mat4& view_projection, float width, float height);
+                     const Mat4& view_projection);
 
     struct Shape {
         SDL_GPUBuffer* buffer = nullptr;
@@ -138,10 +138,12 @@ private:
         int model = -1;
         std::uint32_t first = 0;
         std::uint32_t count = 0;
-        bool in_view = false; ///< Held in view: drawn last, over the world.
-        float fov = 0.0F;     ///< With in_view: its angle of view, 0 for the view's.
     };
 
+    /// The copies of a frame, model after model, and the batches that draw them.
+    [[nodiscard]] std::vector<Instance> gather(const Frame3D& frame);
+    /// Makes room on the GPU for `count` copies.
+    [[nodiscard]] bool reserve_instances(std::size_t count);
     void release_model(GpuModel& model);
     bool make_model(GpuModel& made, const ModelAsset& asset, SDL_GPUCopyPass* copy,
                     std::vector<SDL_GPUTransferBuffer*>& transfers);

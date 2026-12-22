@@ -74,33 +74,3 @@ TEST_CASE("model3d: a hidden entity is not drawn, vary changes copies but not on
     app.run_frames(1);
     CHECK(renderer->model_draws() == first);
 }
-
-TEST_CASE("model3d: what is held in view follows the eye, once, over the world") {
-    auto renderer = std::make_shared<ge::app::RecordingRenderer>();
-    ge::app::App app = game(renderer);
-    ge::app::View3D view;
-    view.eye = {0.0F, 0.0F, 0.0F};
-    view.target = {1.0F, 0.0F, 0.0F}; // looking along +X: its right is +Z
-    app.world().insert_resource(view);
-    const ge::ecs::Entity held = app.world().spawn();
-    CHECK(app.world().insert(held, model3d::Model{2U, 1.0F, 255U, 255U, 255U, 0.0F}));
-    CHECK(app.world().insert(held, model3d::InView{0.3F, -0.3F, -0.6F, 0.0F, 0.0F, 0.0F, 50.0F}));
-    // A Position does not put it in the world too.
-    CHECK(app.world().insert(held, transform3d::Position{9.0F, 9.0F, 9.0F}));
-    app.run_frames(1);
-    REQUIRE(renderer->model_draws().size() == 1U);
-    const ge::app::ModelCommand& drawn = renderer->model_draws()[0];
-    CHECK(drawn.in_view);
-    CHECK(drawn.view_fov == 50.0F);
-    CHECK(near(drawn.transform.point({0.0F, 0.0F, 0.0F}), {0.6F, -0.3F, 0.3F}));
-
-    // The eye moves and turns: the held model goes with it.
-    auto* moved = app.world().resource<ge::app::View3D>();
-    REQUIRE(moved != nullptr);
-    moved->eye = {0.0F, 1.0F, 5.0F};
-    moved->target = {0.0F, 1.0F, 0.0F};
-    renderer->clear();
-    app.run_frames(1);
-    REQUIRE(renderer->model_draws().size() == 1U);
-    CHECK(near(renderer->model_draws()[0].transform.point({0.0F, 0.0F, 0.0F}), {0.3F, 0.7F, 4.4F}));
-}

@@ -33,7 +33,13 @@ for preset in dev release asan; do
   echo "==> ${preset}"
   cmake --preset "$preset" -DCMAKE_CXX_COMPILER="$CXX" > /dev/null
   cmake --build --preset "$preset"
-  ctest --preset "$preset"
+  # The long scenarios of the games run in release only: they take minutes there, hours in the
+  # others. SCENARIOS=all runs them everywhere (before a milestone).
+  if [ "$preset" = release ] || [ "${SCENARIOS:-}" = all ]; then
+    ctest --preset "$preset"
+  else
+    GE_QUICK_SCENARIOS=1 ctest --preset "$preset"
+  fi
 done
 
 echo "==> generated code is up to date"
