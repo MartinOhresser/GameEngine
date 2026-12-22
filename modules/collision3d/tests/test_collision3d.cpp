@@ -309,12 +309,13 @@ TEST_CASE("collision3d: what a shape placed somewhere would go into") {
     const ge::ecs::Entity ground = floor_box(app, 0.0F);
     const ge::ecs::Entity body = shaped(app, {0.0F, 0.85F, 0.0F});
     CHECK(app.world().insert(body, collision3d::Capsule{0.4F, 1.8F}));
-    const auto shape = collision3d::body_of(app.world(), body);
-    REQUIRE(shape.has_value());
-    const auto found = collision3d::overlaps(app.world(), *shape, body);
+    const auto found_shape = collision3d::body_of(app.world(), body);
+    REQUIRE(found_shape.has_value());
+    const collision3d::Shape shape = found_shape.value_or(collision3d::Shape{});
+    const auto found = collision3d::overlaps(app.world(), shape, body);
     REQUIRE(found.size() == 1U);
     CHECK(found[0].solid == ground);
     CHECK(near(found[0].hit.depth, 0.05F));
-    CHECK(!collision3d::is_free(app.world(), *shape, body));
-    CHECK(collision3d::is_free(app.world(), *shape, body, 0.06F));
+    CHECK(!collision3d::is_free(app.world(), shape, body));
+    CHECK(collision3d::is_free(app.world(), shape, body, 0.06F));
 }
