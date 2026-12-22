@@ -41,9 +41,9 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 | Nœud | Modèles | Usage |
 | --- | --- | --- |
 | `allume` (avec `flammes` dedans) / `eteint` | `feu_de_camp`, `grand_feu` | les deux états du feu : montrer l'un |
-| `lumieres`, `lumiere` | bâtiments des âges 2 à 5, phare, bateaux, réverbère | les vitres éclairées et les lampes : à montrer la nuit |
+| `lumieres`, `lumiere` | bâtiments des âges 2 à 5, phare, bateaux, réverbère, pont, dirigeable | les vitres éclairées et les lampes : à montrer la nuit |
 | `braises` | `forge`, `acierie`, `conserverie` | foyer allumé |
-| `drapeau` | mairie, comptoir, douane, palais, galion | à faire flotter |
+| `drapeau` | mairie, comptoir, douane, palais, galion, arsenal, chalutier, exposition | à faire flotter |
 | `fleche` | `grue_port` | pivote autour de son axe y (`socket_charge` au bout) |
 | `roues` | `charrette` | tournent autour de leur axe x |
 | `roue` | `moulin_eau` | la roue à aubes, autour de son axe x |
@@ -57,13 +57,25 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 | `aile_g`, `aile_d` | `mouette_vol` | battre autour de l'axe z, à l'épaule |
 | `pince_g`, `pince_d`, `pattes_g`, `pattes_d` | `crabe` | marche |
 | `ailes` | `moulin` | tourne autour de son axe z |
+| `helice_g`, `helice_d` | `dirigeable` | les hélices, autour de leur axe z |
 
 ## Assembler
 
 - **Parcelle** : `maison_1`, `maison_2` et `maison_3` tiennent sur la même emprise (environ 6 × 5,5 m) : on remplace l'une par l'autre.
 - **Rues et port** : `rue_pavee` (carré de 4 m, bordures le long de x), `quai` et `quai_escalier` (4 m, l'eau vers +z, `socket_pont` au niveau du sol à 2,67 m), `digue` (8 m à mettre bout à bout le long de x).
+- **Ponts** : `pont_a` (une arche, 8 m le long de x, tablier à 2,67 m comme le chemin d'une `digue`) se met bout à bout ; `pont_b` descend au sol vers +x (le tourner d'un demi-tour à l'autre bout).
+- **En l'air et sur l'eau** : l'origine de `dirigeable` est sous la nacelle ; celle des bateaux sous la quille (`socket_flottaison` donne la ligne d'eau).
 - **Chemin de fer** : `rail` (droit de 4 m ou quart de cercle de 8 m de rayon) se raccorde par `socket_debut` et `socket_fin`, posés sur le dessus des rails. L'origine de `locomotive` et de `wagon` est au niveau du dessus des rails : on les pose sur ces points ; `socket_attelage` et `socket_tete` les attellent.
 - **Télégraphe** : le jeu tend les fils entre les `socket_fil_1` à `_4` de deux poteaux.
+
+## Voir les modèles dans le moteur
+
+`games/ilot/tools/models/make_showcase.py` écrit dans `build/vitrine-ilot` un petit jeu qui pose les modèles avec `model3d` (une rue, une place, chaque âge, cent et mille bâtiments). `planches/moteur-*.jpg` en sont des captures.
+
+```bash
+python3 games/ilot/tools/models/make_showcase.py
+geplay build/vitrine-ilot/game.json --scenario rue
+```
 
 ## Régénérer
 
