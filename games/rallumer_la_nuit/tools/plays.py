@@ -31,15 +31,17 @@ def plays(kit):
     return [
         Play("title_to_the_night", "title", "A new game goes straight to the night.")
         .press("accept", 40).expect("scene is night", 120).lasts(200),
-        sweep(Play("first_minute", "night", "The flame lights stars; each one counts, and leaves its dust at once."),
+        sweep(Play("first_minute", "night", "The flame lights stars; each one counts, and leaves its dust at once.",
+                   long=True),
               30, 1260)
         .expect("kept_stars.rules.Number.value > 5", 600).expect("kept_dust.reserve.Reserve.amount > 5", 600)
         .expect("kept_seconds.reserve.Reserve.amount > 19", 1260).expect("scene is night", 1260).lasts(1260),
-        Play("left_alone", "night", "Left alone, the flame still lights stars: the sky turns and brings them.")
+        Play("left_alone", "night", "Left alone, the flame still lights stars: the sky turns and brings them.", long=True)
         .set("pointer_x", 2, 640).set("pointer_y", 2, 250).expect("kept_stars.rules.Number.value > 3", 2400).lasts(2400),
-        sweep(Play("middle_night", "night", "Some time in, a few dozen things bought.", save=STAGES["middle"]), 30, 1200)
+        sweep(Play("middle_night", "night", "Some time in, a few dozen things bought.", save=STAGES["middle"],
+                   long=True), 30, 1200)
         .lasts(1200),
-        sweep(Play("late_night", "night", "Near the end: everything burns.", save=STAGES["late"]), 30, 1200)
+        sweep(Play("late_night", "night", "Near the end: everything burns.", save=STAGES["late"], long=True), 30, 1200)
         .lasts(1200),
         Play("a_stick_leads_the_flame", "night", "A stick or the arrows lead the flame, as the mouse does.")
         .hold("move_x", 20, 50).expect("flame.transform2d.Position.x > 300", 80)

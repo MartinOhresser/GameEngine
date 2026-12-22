@@ -4,6 +4,7 @@
   "name": "late_night",
   "scene": "night",
   "ticks": 1200,
+  "long": true,
   "save": {
     "stars": 30000000000,
     "dust": 4000000000,
