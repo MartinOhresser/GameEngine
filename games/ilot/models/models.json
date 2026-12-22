@@ -1,0 +1,1656 @@
+{
+ "kit": "ilot",
+ "models": [
+  {
+   "name": "palmier",
+   "about": "A coconut palm: a curved ringed trunk, a crown of drooping fronds, coconuts under it.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "palmier_a.glb",
+       "triangles": 1534
+      },
+      {
+       "file": "palmier_a.lod1.glb",
+       "triangles": 656
+      },
+      {
+       "file": "palmier_a.lod2.glb",
+       "triangles": 378
+      }
+     ],
+     "min": [
+      -4.919,
+      0.0,
+      -6.586
+     ],
+     "max": [
+      3.599,
+      10.909,
+      2.578
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "palmier_b.glb",
+       "triangles": 1614
+      },
+      {
+       "file": "palmier_b.lod1.glb",
+       "triangles": 610
+      },
+      {
+       "file": "palmier_b.lod2.glb",
+       "triangles": 398
+      }
+     ],
+     "min": [
+      -3.017,
+      0.0,
+      -1.548
+     ],
+     "max": [
+      4.233,
+      12.155,
+      6.07
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "palmier_c.glb",
+       "triangles": 1536
+      },
+      {
+       "file": "palmier_c.lod1.glb",
+       "triangles": 656
+      },
+      {
+       "file": "palmier_c.lod2.glb",
+       "triangles": 378
+      }
+     ],
+     "min": [
+      -2.47,
+      0.0,
+      -6.372
+     ],
+     "max": [
+      5.429,
+      12.526,
+      1.231
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "palmier_d.glb",
+       "triangles": 1614
+      },
+      {
+       "file": "palmier_d.lod1.glb",
+       "triangles": 656
+      },
+      {
+       "file": "palmier_d.lod2.glb",
+       "triangles": 398
+      }
+     ],
+     "min": [
+      -3.515,
+      0.0,
+      -3.602
+     ],
+     "max": [
+      4.531,
+      10.356,
+      4.702
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "palmier_jeune",
+   "about": "A young palm, two to three metres, its fronds still rising.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "palmier_jeune_a.glb",
+       "triangles": 680
+      },
+      {
+       "file": "palmier_jeune_a.lod1.glb",
+       "triangles": 284
+      }
+     ],
+     "min": [
+      -1.844,
+      0.0,
+      -1.741
+     ],
+     "max": [
+      1.592,
+      3.276,
+      0.981
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "palmier_jeune_b.glb",
+       "triangles": 680
+      },
+      {
+       "file": "palmier_jeune_b.lod1.glb",
+       "triangles": 284
+      }
+     ],
+     "min": [
+      -1.085,
+      0.0,
+      -1.722
+     ],
+     "max": [
+      2.017,
+      3.143,
+      0.693
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "arbre_plage",
+   "about": "A broad beach tree: a short leaning trunk, spreading branches, flat layered canopies.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "arbre_plage_a.glb",
+       "triangles": 2060
+      },
+      {
+       "file": "arbre_plage_a.lod1.glb",
+       "triangles": 812
+      }
+     ],
+     "min": [
+      -2.765,
+      0.0,
+      -1.991
+     ],
+     "max": [
+      1.261,
+      4.563,
+      3.136
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "arbre_plage_b.glb",
+       "triangles": 1108
+      },
+      {
+       "file": "arbre_plage_b.lod1.glb",
+       "triangles": 460
+      }
+     ],
+     "min": [
+      -0.823,
+      0.0,
+      -1.308
+     ],
+     "max": [
+      2.235,
+      3.949,
+      2.36
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "arbre_plage_c.glb",
+       "triangles": 1108
+      },
+      {
+       "file": "arbre_plage_c.lod1.glb",
+       "triangles": 460
+      }
+     ],
+     "min": [
+      -3.139,
+      0.0,
+      -1.219
+     ],
+     "max": [
+      2.043,
+      5.642,
+      3.64
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "buisson",
+   "about": "A low bush of a few lumpy masses.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "buisson_a.glb",
+       "triangles": 320
+      },
+      {
+       "file": "buisson_a.lod1.glb",
+       "triangles": 80
+      }
+     ],
+     "min": [
+      -0.358,
+      0.0,
+      -0.693
+     ],
+     "max": [
+      0.698,
+      0.683,
+      0.543
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "buisson_b.glb",
+       "triangles": 240
+      },
+      {
+       "file": "buisson_b.lod1.glb",
+       "triangles": 60
+      }
+     ],
+     "min": [
+      -0.766,
+      0.0,
+      -0.717
+     ],
+     "max": [
+      0.872,
+      0.822,
+      0.628
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "buisson_c.glb",
+       "triangles": 400
+      },
+      {
+       "file": "buisson_c.lod1.glb",
+       "triangles": 100
+      }
+     ],
+     "min": [
+      -0.651,
+      0.0,
+      -0.891
+     ],
+     "max": [
+      0.649,
+      0.777,
+      0.682
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "fougere",
+   "about": "A fern: a rosette of arching fronds.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "fougere_a.glb",
+       "triangles": 486
+      },
+      {
+       "file": "fougere_a.lod1.glb",
+       "triangles": 180
+      }
+     ],
+     "min": [
+      -0.751,
+      -0.005,
+      -0.713
+     ],
+     "max": [
+      0.74,
+      0.379,
+      0.677
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "fougere_b.glb",
+       "triangles": 486
+      },
+      {
+       "file": "fougere_b.lod1.glb",
+       "triangles": 180
+      }
+     ],
+     "min": [
+      -0.766,
+      -0.005,
+      -0.736
+     ],
+     "max": [
+      0.632,
+      0.526,
+      0.725
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "herbe_dune",
+   "about": "A tuft of dune grass.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "herbe_dune_a.glb",
+       "triangles": 70
+      },
+      {
+       "file": "herbe_dune_a.lod1.glb",
+       "triangles": 24
+      }
+     ],
+     "min": [
+      -0.242,
+      0.0,
+      -0.351
+     ],
+     "max": [
+      0.255,
+      0.741,
+      0.209
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "herbe_dune_b.glb",
+       "triangles": 70
+      },
+      {
+       "file": "herbe_dune_b.lod1.glb",
+       "triangles": 24
+      }
+     ],
+     "min": [
+      -0.252,
+      0.0,
+      -0.378
+     ],
+     "max": [
+      0.304,
+      0.739,
+      0.248
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "herbe_dune_c.glb",
+       "triangles": 70
+      },
+      {
+       "file": "herbe_dune_c.lod1.glb",
+       "triangles": 24
+      }
+     ],
+     "min": [
+      -0.269,
+      0.0,
+      -0.189
+     ],
+     "max": [
+      0.249,
+      0.744,
+      0.252
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "rocher",
+   "about": "A rock of the shore, about knee high, set a little into the sand.",
+   "tags": [
+    "age0",
+    "pierre"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rocher_a.glb",
+       "triangles": 46
+      },
+      {
+       "file": "rocher_a.lod1.glb",
+       "triangles": 24
+      }
+     ],
+     "min": [
+      -0.443,
+      -0.1,
+      -0.309
+     ],
+     "max": [
+      0.4,
+      0.403,
+      0.318
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "rocher_b.glb",
+       "triangles": 40
+      },
+      {
+       "file": "rocher_b.lod1.glb",
+       "triangles": 24
+      }
+     ],
+     "min": [
+      -0.724,
+      -0.1,
+      -0.324
+     ],
+     "max": [
+      0.681,
+      0.71,
+      0.345
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "rocher_c.glb",
+       "triangles": 42
+      },
+      {
+       "file": "rocher_c.lod1.glb",
+       "triangles": 16
+      }
+     ],
+     "min": [
+      -0.623,
+      -0.1,
+      -0.358
+     ],
+     "max": [
+      0.653,
+      0.65,
+      0.446
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "rocher_d.glb",
+       "triangles": 48
+      },
+      {
+       "file": "rocher_d.lod1.glb",
+       "triangles": 24
+      }
+     ],
+     "min": [
+      -0.461,
+      -0.1,
+      -0.545
+     ],
+     "max": [
+      0.507,
+      0.716,
+      0.518
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "rocher_grand",
+   "about": "A large rock made of several blocks leaning on one another.",
+   "tags": [
+    "age0",
+    "pierre"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rocher_grand_a.glb",
+       "triangles": 90
+      },
+      {
+       "file": "rocher_grand_a.lod1.glb",
+       "triangles": 52
+      }
+     ],
+     "min": [
+      -1.519,
+      -0.4,
+      -0.761
+     ],
+     "max": [
+      0.609,
+      1.879,
+      1.146
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "rocher_grand_b.glb",
+       "triangles": 150
+      },
+      {
+       "file": "rocher_grand_b.lod1.glb",
+       "triangles": 82
+      }
+     ],
+     "min": [
+      -1.022,
+      -0.4,
+      -1.547
+     ],
+     "max": [
+      1.904,
+      1.326,
+      0.706
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "rocher_grand_c.glb",
+       "triangles": 106
+      },
+      {
+       "file": "rocher_grand_c.lod1.glb",
+       "triangles": 52
+      }
+     ],
+     "min": [
+      -0.782,
+      -0.4,
+      -1.409
+     ],
+     "max": [
+      0.917,
+      1.386,
+      0.984
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "galets",
+   "about": "A few smooth pebbles.",
+   "tags": [
+    "age0",
+    "pierre"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "galets_a.glb",
+       "triangles": 108
+      }
+     ],
+     "min": [
+      -0.255,
+      0.0,
+      -0.259
+     ],
+     "max": [
+      0.126,
+      0.095,
+      0.25
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "galets_b.glb",
+       "triangles": 56
+      }
+     ],
+     "min": [
+      -0.169,
+      0.0,
+      -0.106
+     ],
+     "max": [
+      0.263,
+      0.045,
+      0.258
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "galets_c.glb",
+       "triangles": 74
+      }
+     ],
+     "min": [
+      -0.296,
+      0.0,
+      -0.204
+     ],
+     "max": [
+      0.26,
+      0.086,
+      0.286
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "bois_flotte",
+   "about": "Driftwood bleached by the sea: a twisted log with broken branch stubs, lying along x.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "bois_flotte_a.glb",
+       "triangles": 158
+      },
+      {
+       "file": "bois_flotte_a.lod1.glb",
+       "triangles": 60
+      }
+     ],
+     "min": [
+      -1.047,
+      0.0,
+      -0.406
+     ],
+     "max": [
+      1.058,
+      0.413,
+      0.118
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "bois_flotte_b.glb",
+       "triangles": 158
+      },
+      {
+       "file": "bois_flotte_b.lod1.glb",
+       "triangles": 88
+      }
+     ],
+     "min": [
+      -0.667,
+      0.0,
+      -0.189
+     ],
+     "max": [
+      0.633,
+      0.397,
+      0.401
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "bois_flotte_c.glb",
+       "triangles": 158
+      },
+      {
+       "file": "bois_flotte_c.lod1.glb",
+       "triangles": 60
+      }
+     ],
+     "min": [
+      -1.561,
+      0.0,
+      -0.218
+     ],
+     "max": [
+      1.544,
+      0.434,
+      0.442
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "bois_flotte_d.glb",
+       "triangles": 176
+      },
+      {
+       "file": "bois_flotte_d.lod1.glb",
+       "triangles": 60
+      }
+     ],
+     "min": [
+      -1.294,
+      0.0,
+      -0.153
+     ],
+     "max": [
+      1.265,
+      0.387,
+      0.286
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "coquillage",
+   "about": "Shells: a conch, a scallop, a cowrie and a little spiral.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "coquillage_a.glb",
+       "triangles": 536
+      }
+     ],
+     "min": [
+      -0.053,
+      0.0,
+      -0.039
+     ],
+     "max": [
+      0.08,
+      0.147,
+      0.145
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "coquillage_b.glb",
+       "triangles": 68
+      }
+     ],
+     "min": [
+      -0.084,
+      0.0,
+      -0.05
+     ],
+     "max": [
+      0.084,
+      0.034,
+      0.05
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "coquillage_c.glb",
+       "triangles": 320
+      }
+     ],
+     "min": [
+      -0.035,
+      0.0,
+      -0.055
+     ],
+     "max": [
+      0.035,
+      0.031,
+      0.055
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "coquillage_d.glb",
+       "triangles": 472
+      }
+     ],
+     "min": [
+      -0.034,
+      0.0,
+      -0.016
+     ],
+     "max": [
+      0.025,
+      0.053,
+      0.054
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "noix_de_coco",
+   "about": "A coconut in its husk: ripe and brown, green, or split open.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "noix_de_coco_a.glb",
+       "triangles": 80
+      }
+     ],
+     "min": [
+      -0.264,
+      0.0,
+      -0.13
+     ],
+     "max": [
+      0.002,
+      0.244,
+      0.133
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "noix_de_coco_b.glb",
+       "triangles": 80
+      }
+     ],
+     "min": [
+      -0.277,
+      0.0,
+      -0.137
+     ],
+     "max": [
+      0.001,
+      0.229,
+      0.134
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "noix_de_coco_c.glb",
+       "triangles": 112
+      }
+     ],
+     "min": [
+      -0.12,
+      0.0,
+      -0.132
+     ],
+     "max": [
+      0.125,
+      0.137,
+      0.127
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "epave",
+   "about": "The ship that brought the player: its stern lies on its side in the sand, the bow torn\n    away; bare ribs, a broken mast and a torn sail.",
+   "tags": [
+    "age0",
+    "epave"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "epave.glb",
+       "triangles": 2216
+      },
+      {
+       "file": "epave.lod1.glb",
+       "triangles": 1412
+      }
+     ],
+     "min": [
+      -10.566,
+      -1.0,
+      -5.755
+     ],
+     "max": [
+      10.566,
+      8.952,
+      5.755
+     ],
+     "sockets": [
+      "carnet"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "debris",
+   "about": "What the sea brings back from the wreck: a crate, a barrel, a bundle of planks, a coil of rope.",
+   "tags": [
+    "age0",
+    "epave",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "debris_a.glb",
+       "triangles": 140
+      }
+     ],
+     "min": [
+      -0.486,
+      0.0,
+      -0.462
+     ],
+     "max": [
+      0.486,
+      0.6,
+      0.462
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "debris_b.glb",
+       "triangles": 308
+      }
+     ],
+     "min": [
+      -0.4,
+      -0.025,
+      -0.355
+     ],
+     "max": [
+      0.4,
+      0.685,
+      0.355
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "debris_c.glb",
+       "triangles": 300
+      }
+     ],
+     "min": [
+      -1.154,
+      -0.025,
+      -0.62
+     ],
+     "max": [
+      1.108,
+      0.625,
+      0.662
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "debris_d.glb",
+       "triangles": 700
+      }
+     ],
+     "min": [
+      -0.29,
+      0.001,
+      -0.283
+     ],
+     "max": [
+      0.29,
+      0.259,
+      0.283
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "feu_de_camp",
+   "about": "A fire ringed with stones; v.letter a: lit (flames and embers in node 'flammes'), b: out.",
+   "tags": [
+    "age0",
+    "camp"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "feu_de_camp_a.glb",
+       "triangles": 464
+      }
+     ],
+     "min": [
+      -0.728,
+      -0.03,
+      -0.707
+     ],
+     "max": [
+      0.717,
+      0.9,
+      0.729
+     ],
+     "sockets": [
+      "feu"
+     ]
+    },
+    {
+     "files": [
+      {
+       "file": "feu_de_camp_b.glb",
+       "triangles": 348
+      }
+     ],
+     "min": [
+      -0.674,
+      -0.03,
+      -0.719
+     ],
+     "max": [
+      0.729,
+      0.741,
+      0.692
+     ],
+     "sockets": [
+      "feu"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "abri_palmes",
+   "about": "The first shelter: a lean-to of palm fronds on a frame of branches, open to the front (+z).",
+   "tags": [
+    "age0",
+    "camp",
+    "batiment"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "abri_palmes.glb",
+       "triangles": 726
+      },
+      {
+       "file": "abri_palmes.lod1.glb",
+       "triangles": 444
+      }
+     ],
+     "min": [
+      -1.867,
+      0.0,
+      -1.125
+     ],
+     "max": [
+      1.847,
+      2.096,
+      1.176
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "cabane",
+   "about": "The hut the player keeps until the end, in three building stages: a (footings, beams, half\n    the floor, planks waiting), b (floor, frame, roof frame, the back wall), c (finished: plank\n    walls, thatched gable roof, door, window with its shutter, porch and steps).",
+   "tags": [
+    "age0",
+    "batiment",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "cabane_a.glb",
+       "triangles": 1244
+      },
+      {
+       "file": "cabane_a.lod1.glb",
+       "triangles": 1244
+      }
+     ],
+     "min": [
+      -2.17,
+      -0.0,
+      -1.742
+     ],
+     "max": [
+      2.178,
+      0.75,
+      2.663
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "cabane_b.glb",
+       "triangles": 2068
+      },
+      {
+       "file": "cabane_b.lod1.glb",
+       "triangles": 2068
+      }
+     ],
+     "min": [
+      -2.5,
+      0.0,
+      -2.072
+     ],
+     "max": [
+      2.5,
+      4.382,
+      2.617
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "cabane_c.glb",
+       "triangles": 4774
+      },
+      {
+       "file": "cabane_c.lod1.glb",
+       "triangles": 4582
+      }
+     ],
+     "min": [
+      -2.614,
+      -0.033,
+      -2.207
+     ],
+     "max": [
+      2.614,
+      4.507,
+      3.623
+     ],
+     "sockets": [
+      "lanterne",
+      "porte"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "barque",
+   "about": "The rowboat rebuilt from the wreck: planked hull, three thwarts, two oars; bow at +z.",
+   "tags": [
+    "age0",
+    "bateau"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "barque.glb",
+       "triangles": 1508
+      },
+      {
+       "file": "barque.lod1.glb",
+       "triangles": 764
+      }
+     ],
+     "min": [
+      -0.825,
+      0.0,
+      -1.92
+     ],
+     "max": [
+      0.825,
+      0.997,
+      1.964
+     ],
+     "sockets": [
+      "rameur"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "canne_peche",
+   "about": "The makeshift fishing rod: a cane with knots, a cord grip, a line wound on a stick. Held in\n    first person: socket_grip is the hand, socket_bout the tip where the line leaves.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "canne_peche.glb",
+       "triangles": 1322
+      }
+     ],
+     "min": [
+      -0.07,
+      -0.0,
+      -0.033
+     ],
+     "max": [
+      0.127,
+      2.301,
+      0.063
+     ],
+     "sockets": [
+      "bout",
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hachette_pierre",
+   "about": "A stone hatchet: a knapped head lashed to a bent wooden handle. socket_grip is the hand.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "hachette_pierre.glb",
+       "triangles": 372
+      }
+     ],
+     "min": [
+      -0.058,
+      -0.005,
+      -0.036
+     ],
+     "max": [
+      0.155,
+      0.486,
+      0.036
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sardine",
+   "about": "A sardine, 0.18 m, head towards +z.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "sardine.glb",
+       "triangles": 340
+      }
+     ],
+     "min": [
+      -0.02,
+      0.0,
+      -0.11
+     ],
+     "max": [
+      0.02,
+      0.05,
+      0.094
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "maquereau",
+   "about": "A maquereau, 0.34 m, head towards +z.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maquereau.glb",
+       "triangles": 340
+      }
+     ],
+     "min": [
+      -0.036,
+      0.0,
+      -0.205
+     ],
+     "max": [
+      0.036,
+      0.087,
+      0.177
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "bar",
+   "about": "A bar, 0.60 m, head towards +z.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "bar.glb",
+       "triangles": 340
+      }
+     ],
+     "min": [
+      -0.062,
+      0.0,
+      -0.376
+     ],
+     "max": [
+      0.062,
+      0.183,
+      0.312
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "dorade",
+   "about": "A dorade, 0.40 m, head towards +z.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "dorade.glb",
+       "triangles": 340
+      }
+     ],
+     "min": [
+      -0.058,
+      0.0,
+      -0.286
+     ],
+     "max": [
+      0.058,
+      0.196,
+      0.208
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "thon",
+   "about": "A thon, 1.40 m, head towards +z.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "thon.glb",
+       "triangles": 340
+      }
+     ],
+     "min": [
+      -0.16,
+      0.0,
+      -0.975
+     ],
+     "max": [
+      0.16,
+      0.5,
+      0.728
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "barracuda",
+   "about": "A barracuda, 1.10 m, head towards +z.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "barracuda.glb",
+       "triangles": 340
+      }
+     ],
+     "min": [
+      -0.063,
+      0.0,
+      -0.616
+     ],
+     "max": [
+      0.063,
+      0.169,
+      0.572
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "merou",
+   "about": "A merou, 0.90 m, head towards +z.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "merou.glb",
+       "triangles": 340
+      }
+     ],
+     "min": [
+      -0.137,
+      0.0,
+      -0.612
+     ],
+     "max": [
+      0.137,
+      0.324,
+      0.468
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "perroquet",
+   "about": "A perroquet, 0.50 m, head towards +z.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "perroquet.glb",
+       "triangles": 340
+      }
+     ],
+     "min": [
+      -0.076,
+      0.0,
+      -0.341
+     ],
+     "max": [
+      0.076,
+      0.189,
+      0.26
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "poisson_globe",
+   "about": "A poisson globe, 0.30 m, head towards +z.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "poisson_globe.glb",
+       "triangles": 340
+      }
+     ],
+     "min": [
+      -0.119,
+      0.0,
+      -0.251
+     ],
+     "max": [
+      0.119,
+      0.24,
+      0.156
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "rouget",
+   "about": "A rouget, 0.30 m, head towards +z.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rouget.glb",
+       "triangles": 340
+      }
+     ],
+     "min": [
+      -0.037,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      0.037,
+      0.104,
+      0.156
+     ],
+     "sockets": []
+    }
+   ]
+  }
+ ]
+}

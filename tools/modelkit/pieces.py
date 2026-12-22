@@ -415,6 +415,8 @@ def frond(length: float = 3.5, width: float = 0.9, droop: float = 1.4, segments:
         tt = (i + 0.5) / segments
         w = width * math.sin(math.pi * min(1.0, 0.15 + tt * 0.95)) * (1 - 0.35 * tt)
         sweep_fwd = 0.55 * length / segments
+        if w < 0.06 * width:
+            continue
         for side in (-1, 1):
             j = gen.uniform(0.85, 1.15)
             tip = spine[i] + (sweep_fwd * 1.3, -fold * w * j, side * w * j)
@@ -487,3 +489,41 @@ def branches(gen: np.random.Generator, height: float = 3.0, radius: float = 0.18
     m = merge(*wood).displaced(lambda v: np.where(v[:, 1:2] < 0, v * (1, 0, 1), v))   # the foot stays on the ground
     m.closed = False
     return m, tips
+
+
+# ---------------------------------------------------------------------- boats
+def hull_shape(length: float, beam: float, depth: float, bow: float = 2.2, stern: float = 0.45,
+               sheer: float = 0.25, bottom: float = 2.2):
+    """The lines of a hull along x (bow at +x): half-beam and gunwale height at x, and the shape
+    of a section (s in [-1, 1] across): y = depth_at(x) * |s| ** bottom."""
+    def half_beam(x):
+        t = 2 * x / length
+        if t >= 0:
+            return beam / 2 * max(0.0, 1 - min(t, 1.0) ** bow) ** 0.75
+        return beam / 2 * (1 - stern * min(-t, 1.0) ** 3)
+
+    def gunwale(x):
+        t = 2 * x / length
+        return depth + sheer * depth * t * t * (1.4 if t > 0 else 1.0)
+
+    return half_beam, gunwale
+
+
+def boat_hull(length: float, beam: float, depth: float, stations: int = 14, across: int = 8,
+              thickness: float = 0.06, start: float = -0.5, end: float = 0.5, bow: float = 2.2, stern: float = 0.45,
+              sheer: float = 0.25, bottom: float = 2.2) -> Mesh:
+    """A hull with its thickness, bow towards +x, keel on y = 0: a closed solid whose inside is
+    hollow, so that it reads from above. start and end (in [-0.5, 0.5] of the length) keep only a
+    part of it (a hull being built, or broken)."""
+    half_beam, gunwale = hull_shape(length, beam, depth, bow, stern, sheer, bottom)
+    s = np.linspace(-1, 1, 2 * across + 1)
+    rings = []
+    for x in np.linspace(start * length, end * length, stations + 1):
+        b = max(half_beam(x), thickness * 1.2)
+        g = gunwale(x)
+        outer = np.stack((np.full_like(s, x), g * np.abs(s) ** bottom, b * s), axis=1)
+        bi = b - thickness
+        inner_y = thickness + (g - thickness) * np.abs(s) ** bottom
+        inner = np.stack((np.full_like(s, x), np.minimum(inner_y, g), bi * s), axis=1)[::-1]
+        rings.append(np.concatenate([outer, inner]))
+    return loft(rings, True, True)

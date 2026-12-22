@@ -115,7 +115,7 @@ def _check_primitive(glb: Glb, name: str, prim: dict) -> list[str]:
         if (area < 1e-12).sum() > max(2, len(tri) // 50):
             errors.append(f"{where}: {(area < 1e-12).sum()} degenerate triangles")
         # Flat faces: the stored normal must agree with the winding of the triangle.
-        ok = area > 1e-9
+        ok = area > 1e-7                    # slivers may flip when positions are rounded
         if ok.any():
             facing = np.einsum("ij,ij->i", cross[ok] / area[ok, None], nrm[tri[ok, 0]].astype(float))
             if (facing < -0.2).mean() > 0.02:

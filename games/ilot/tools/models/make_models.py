@@ -1,0 +1,21 @@
+"""Builds the models of Ilot into games/ilot/models (.glb files and models.json).
+
+    python3 games/ilot/tools/models/make_models.py            # write
+    python3 games/ilot/tools/models/make_models.py --check    # compare without writing
+    python3 games/ilot/tools/models/make_models.py --only palmier cabane
+
+numpy is needed (on Windows, run it in WSL). See docs/adr/0020-modeles-generes.md.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import age0  # noqa: E402,F401  (registers its models)
+from common import kit  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(kit.main())
