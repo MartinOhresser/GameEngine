@@ -2249,6 +2249,12 @@
             },
             "phase": {
               "type": "number"
+            },
+            "step_side": {
+              "type": "number"
+            },
+            "step_dip": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -11895,6 +11901,12 @@
                     "type": "number"
                   },
                   "phase": {
+                    "type": "number"
+                  },
+                  "step_side": {
+                    "type": "number"
+                  },
+                  "step_dip": {
                     "type": "number"
                   }
                 },

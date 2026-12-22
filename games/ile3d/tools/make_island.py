@@ -333,8 +333,15 @@ def player(start):
             "fps3d.Eye": {"body": "walker", "height": 0.8}}},
         # The tool in hand: its grip where the models' preview holds it.
         {"name": "hand", "components": {
-            "model3d.Model": {"model": "hachette_pierre_vue"},
-            "model3d.InView": {"x": 0.34, "y": -0.52, "z": -0.66, "yaw": -8, "pitch": -35, "fov": 50}}},
+            "tag.Tag": {"tag": "hand"},
+            "model3d.Model": {"model": "hachette_pierre_vue", "scale": 0.67},
+            "model3d.InView": {"x": 0.36, "y": -0.5, "z": -0.66, "yaw": -8, "pitch": -35, "fov": 50},
+            # It dips with each step, and sways from side to side every two.
+            "bind.Bind": {"source": "fps3d.Eye.step_dip", "from": "eye", "target": "model3d.InView.y",
+                          "low": 0, "high": 1, "out_low": -0.5, "out_high": -0.52}}},
+        {"name": "hand_sway", "components": {
+            "bind.Bind": {"source": "fps3d.Eye.step_side", "from": "eye", "target": "model3d.InView.x",
+                          "onto": "hand", "low": -1, "high": 1, "out_low": 0.345, "out_high": 0.375}}},
         # Escape pauses the walker and gives the pointer back.
         {"name": "pause", "components": {
             "tag.Tag": {"tag": "paused"},

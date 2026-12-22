@@ -396,14 +396,16 @@ void place_eye(ecs::World& world, ecs::Entity entity, Eye& eye, transform3d::Pos
     const float pi = std::numbers::pi_v<float>;
     eye.phase = std::remainder(eye.phase + (pi * pace * step / std::max(eye.step_length, 0.01F)),
                                2.0F * pi);
+    eye.step_side = eye.sway * std::sin(eye.phase);
+    eye.step_dip = eye.sway * (0.5F - (0.5F * std::cos(2.0F * eye.phase)));
     if (walk != nullptr) {
         eye.offset -= walk->stepped;
     }
     eye.offset *= 1.0F - std::clamp(eye.settle, 0.0F, 1.0F);
     const float yaw = look != nullptr ? look->yaw : 0.0F;
     const float pitch = look != nullptr ? look->pitch : 0.0F;
-    const float dip = eye.bob * eye.sway * (0.5F - (0.5F * std::cos(2.0F * eye.phase)));
-    const float side = 0.5F * eye.bob * eye.sway * std::sin(eye.phase);
+    const float dip = eye.bob * eye.step_dip;
+    const float side = 0.5F * eye.bob * eye.step_side;
     const Vec3 right = cross(front_of(yaw), up);
     const Vec3 place =
         transform3d::vec(*position) + (up * (eye.height + eye.offset - dip)) + (right * side);

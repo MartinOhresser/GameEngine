@@ -11,6 +11,7 @@
 
 #include "mini_test.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
 
@@ -241,6 +242,36 @@ TEST_CASE("fps3d: it stops where the ground gets lower than min_ground, and slid
     CHECK(where(app, body).x <= 2.01F);
     CHECK(where(app, body).z < -5.0F);
     CHECK(std::abs(where(app, body).y - 0.9F) < 0.02F);
+}
+
+TEST_CASE("fps3d: the step's sway moves while walking, even with no head bob, and dies down") {
+    ge::app::App app = game();
+    const ge::ecs::Entity floor = app.world().spawn();
+    CHECK(app.world().insert(floor, transform3d::Position{0.0F, -0.5F, 0.0F}));
+    CHECK(app.world().insert(floor, collision3d::Box{60.0F, 1.0F, 60.0F}));
+    CHECK(app.world().insert(floor, collision3d::Solid{}));
+    walker(app, {0.0F, 0.0F, 0.0F});
+    const ge::ecs::Entity eye = app.world().spawn();
+    CHECK(app.world().insert(eye, transform3d::Position{}));
+    fps3d::Eye looking;
+    looking.bob = 0.0F;
+    CHECK(app.world().insert(eye, looking));
+    live(app).set("move_y", -1.0F);
+    float widest = 0.0F;
+    float deepest = 0.0F;
+    for (int tick = 0; tick < 120; tick += 1) {
+        app.run_frames(1);
+        const auto* state = app.world().get<fps3d::Eye>(eye);
+        widest = std::max(widest, std::abs(state->step_side));
+        deepest = std::max(deepest, state->step_dip);
+    }
+    CHECK(widest > 0.8F);
+    CHECK(deepest > 0.8F);
+    CHECK(deepest <= 1.0F);
+    live(app).set("move_y", 0.0F);
+    app.run_frames(60);
+    CHECK(std::abs(app.world().get<fps3d::Eye>(eye)->step_side) < 0.01F);
+    CHECK(app.world().get<fps3d::Eye>(eye)->step_dip < 0.01F);
 }
 
 TEST_CASE("fps3d: it climbs a step, not a wall, and keeps to the ground going down stairs") {

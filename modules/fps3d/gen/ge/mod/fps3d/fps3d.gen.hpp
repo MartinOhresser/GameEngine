@@ -101,7 +101,7 @@ struct Walk {
     [[nodiscard]] friend bool operator==(const Walk&, const Walk&) = default;
 };
 
-/// Puts the entity (the camera3d.Camera, with a transform3d.Position) at the eyes of the body that answers to the tag body (the oldest Look when there is none): height world units above the body's Position, turned to its Look's yaw and pitch (its transform3d.Rotation is set, and added if missing). While the body walks on ground, the head sways: up and down by bob world units each step of step_length world units of its Walk's stride, and side to side by half as much (0: no sway, an option of comfort). When the body climbs a step or goes down one, the eye takes the height change smoothly: settle is the share of what is left that it catches up each tick (1: at once). sway, offset and phase are the module's own state (how much the head sways now, from 0 to 1, how far below or above its place the eye still is, and where it is in its steps).
+/// Puts the entity (the camera3d.Camera, with a transform3d.Position) at the eyes of the body that answers to the tag body (the oldest Look when there is none): height world units above the body's Position, turned to its Look's yaw and pitch (its transform3d.Rotation is set, and added if missing). While the body walks on ground, the head sways: up and down by bob world units each step of step_length world units of its Walk's stride, and side to side by half as much (0: no sway, an option of comfort). When the body climbs a step or goes down one, the eye takes the height change smoothly: settle is the share of what is left that it catches up each tick (1: at once). sway, offset, phase, step_side and step_dip are the module's own state (how much the head sways now, from 0 to 1, how far below or above its place the eye still is, where it is in its steps, and the sway of the step itself: step_side from -1, left, to 1, right, and step_dip from 0 to 1, down). The last two move with the walk even with bob 0: bind them to sway what is held in view, a lamp's light or a part of the screen.
 struct Eye {
     std::uint32_t body = 4294967295U;
     float height = 0.7F;
@@ -111,6 +111,8 @@ struct Eye {
     float sway = 0.0F;
     float offset = 0.0F;
     float phase = 0.0F;
+    float step_side = 0.0F;
+    float step_dip = 0.0F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(body);
@@ -121,6 +123,8 @@ struct Eye {
         hasher.add(sway);
         hasher.add(offset);
         hasher.add(phase);
+        hasher.add(step_side);
+        hasher.add(step_dip);
     }
 
     [[nodiscard]] friend bool operator==(const Eye&, const Eye&) = default;
