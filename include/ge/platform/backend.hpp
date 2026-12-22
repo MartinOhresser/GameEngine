@@ -74,6 +74,10 @@ public:
         return false;
     }
 
+    /// Captures the pointer (`on`: hidden, kept in the window, only its motions reported, as
+    /// `app::PointerCapture` asks) or lets it go. Backends without a mouse ignore it.
+    virtual void capture_pointer(bool on) { (void)on; }
+
     /// Makes the drawing area follow the shape of the screen, from now on (until the next
     /// `resize`, which goes back to a fixed area): the short side keeps the size `resize` gave,
     /// the long one stretches (`adapted_view`) with aspects (width / height) from `min_aspect` to

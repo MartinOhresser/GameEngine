@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ge/core/hash.hpp"
+
 #include <cstdint>
 #include <vector>
 
@@ -11,6 +13,17 @@ namespace ge::app {
 /// itself, and the request is not part of the world's state.
 struct QuitRequest {
     bool requested = false;
+};
+
+/// A game asks for the pointer to be captured (a view turned by the mouse): while `wanted`, a
+/// host with a mouse hides the pointer, keeps it in the window and reports only how it moves
+/// ("mouse:dx", "mouse:dy"); it lets it go as soon as `wanted` is false again (a menu opens). A
+/// system sets it every frame; hosts without a mouse ignore it. It is not part of the world's
+/// state.
+struct PointerCapture {
+    bool wanted = false;
+
+    void hash(Hasher& /*hasher*/) const noexcept {}
 };
 
 /// One thing a game wants from its host, as a command and a number.

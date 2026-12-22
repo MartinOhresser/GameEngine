@@ -1719,6 +1719,32 @@ std::string finger_suffix(std::size_t slot) {
     return slot == 0 ? std::string() : std::to_string(slot + 1);
 }
 
+/// Where the pointer is, and how far it moved (the latter also while it is captured).
+void push_mouse_motion(SDL_Renderer* renderer, const SDL_MouseMotionEvent& motion,
+                       std::vector<RawEvent>& events) {
+    // In the pixels of the game, not of the window (they differ when it is resized or
+    // letterboxed).
+    float x = motion.x;
+    float y = motion.y;
+    SDL_RenderCoordinatesFromWindow(renderer, x, y, &x, &y);
+    events.push_back(RawEvent{"mouse:x", x});
+    events.push_back(RawEvent{"mouse:y", y});
+    if (motion.xrel != 0.0F) {
+        events.push_back(RawEvent{"mouse:dx", motion.xrel});
+    }
+    if (motion.yrel != 0.0F) {
+        events.push_back(RawEvent{"mouse:dy", motion.yrel});
+    }
+}
+
+/// The notches the wheel turned, away from the player counting up.
+void push_wheel(const SDL_MouseWheelEvent& wheel, std::vector<RawEvent>& events) {
+    const float turned = wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -wheel.y : wheel.y;
+    if (turned != 0.0F) {
+        events.push_back(RawEvent{"mouse:wheel", turned});
+    }
+}
+
 /// Turns a finger event into `touch:` sources, and the first finger into the mouse's (a touch
 /// is a click for the games that only know the mouse). SDL's own touch-to-mouse events are off
 /// (see `create`), so a touch is counted once.
@@ -1999,16 +2025,12 @@ bool SdlBackend::poll(std::vector<RawEvent>& events) {
             }
             break;
         }
-        case SDL_EVENT_MOUSE_MOTION: {
-            // In the pixels of the game, not of the window (they differ when it is resized
-            // or letterboxed).
-            float x = event.motion.x;
-            float y = event.motion.y;
-            SDL_RenderCoordinatesFromWindow(impl_->session->renderer, x, y, &x, &y);
-            events.push_back(RawEvent{"mouse:x", x});
-            events.push_back(RawEvent{"mouse:y", y});
+        case SDL_EVENT_MOUSE_MOTION:
+            push_mouse_motion(impl_->session->renderer, event.motion, events);
             break;
-        }
+        case SDL_EVENT_MOUSE_WHEEL:
+            push_wheel(event.wheel, events);
+            break;
         case SDL_EVENT_FINGER_DOWN:
         case SDL_EVENT_FINGER_MOTION:
         case SDL_EVENT_FINGER_UP:
@@ -2046,6 +2068,12 @@ std::shared_ptr<app::Renderer> SdlBackend::renderer() {
 
 std::shared_ptr<app::AudioDevice> SdlBackend::audio() {
     return impl_->audio;
+}
+
+void SdlBackend::capture_pointer(bool on) {
+    if (!impl_->headless) {
+        SDL_SetWindowRelativeMouseMode(impl_->session->window, on);
+    }
 }
 
 bool SdlBackend::resize(int width, int height) {

@@ -1,6 +1,6 @@
 # Dessiner un jeu en 3D
 
-Un jeu 3D s'écrit en JSON comme un jeu 2D : il ajoute à son manifeste `transform3d`, `mesh3d`, `camera3d` et `light3d` (et `rigid3d`, `collision3d` pour la physique). Les choix et leurs raisons : [ADR 0016](adr/0016-rendu-3d-sdl-gpu.md). Le jeu de démonstration est `games/formes3d`.
+Un jeu 3D s'écrit en JSON comme un jeu 2D : il ajoute à son manifeste `transform3d`, `mesh3d`, `camera3d` et `light3d` (et `rigid3d`, `collision3d` pour la physique, `fps3d` pour une vue à la première personne). Les choix et leurs raisons : [ADR 0016](adr/0016-rendu-3d-sdl-gpu.md). Le jeu de démonstration est `games/formes3d`.
 
 ## Le repère
 
@@ -60,6 +60,19 @@ Les shaders sont écrits une fois en HLSL (`platform/sdl/shaders/`), et `build_s
 - `collision3d.Sensor` : une zone qui remarque les corps qui y entrent, lève une action, ajoute une valeur à un champ et peut disparaître : un objet à ramasser, un point de sauvegarde (`checkpoint`), une arrivée (`phase.Transition`), un piège qui retire de la vie à qui y marche (sans `source`, la valeur va au corps qui entre).
 
 Tout se passe en `FixedUpdate`, de façon déterministe : les scénarios rejouent une partie à l'identique.
+
+## À la première personne
+
+Le module `fps3d` fait marcher un corps vu de ses propres yeux :
+
+- **`fps3d.Look`** sur le corps : où il regarde (`yaw`, `pitch`). Deux sortes d'actions le tournent : un **mouvement** (`look_x`, `look_y` : la souris, `mouse:dx` et `mouse:dy`, ou un doigt qui glisse, `touch_controls.TouchDrag`), à `sensitivity` degrés par pixel ; une **valeur tenue** (`turn_x`, `turn_y` : un stick, des touches), à `turn_speed` degrés par seconde, après une courbe (`curve`) qui donne de la finesse près du centre. `invert` inverse le haut et le bas, `min_pitch` et `max_pitch` bornent le tangage. Avec `capture` (par défaut), l'hôte capture le pointeur tant que le corps est là et n'est pas `transform2d.Disabled` ;
+- **`fps3d.Walk`** sur le même corps (avec `transform3d.Velocity`, `collision3d.Capsule` et `collision3d.Contacts`, sans `rigid3d.Body`) : `move_x`, `move_y` le font marcher selon son regard (`speed`), `run` courir (`run_speed`), `jump` sauter (`jump_height`), avec une accélération et un freinage, peu de contrôle en l'air (`air`), une tolérance au bord (`coyote`) et une mémoire de l'appui (`buffer`). Il monte ce qui ne dépasse pas `step_height` (une marche, un trottoir), reste au sol en descendant pentes et escaliers, tient sur les pentes jusqu'à `ground_slope` (réglage de `collision3d`) et glisse sur les plus raides sans pouvoir les gravir. `grounded`, `jumps`, `stride` (la distance marchée) se lisent comme d'autres champs (`rules`, `bind`) ;
+- **`fps3d.Eye`** sur l'entité `camera3d.Camera` : elle se place aux yeux du corps (`height` au-dessus de sa `Position`), tournée comme son regard. La tête se balance en marchant (`bob`, à mettre à 0 pour le confort) et prend en douceur la hauteur d'une marche (`settle`) ;
+- **`fps3d.Carried`** : une entité portée devant l'œil, dans son repère (`x` à droite, `y` en haut, `z` devant) : l'outil tenu en main, une lampe.
+
+Le champ de vision est le `fov` de `camera3d.Camera` : une option du joueur (`settings.Setting`) le règle par un `bind.Bind`, comme le balancement (`Eye.bob`) ou la sensibilité (`Look.sensitivity`).
+
+Au clavier et à la souris : `move_x`, `move_y` sur ZQSD ou WASD, `look_x`, `look_y` sur `mouse:dx`, `mouse:dy`, `jump` sur Espace, `run` sur Maj. À la manette : le stick gauche pour marcher, le droit pour `turn_x`, `turn_y`. Sur téléphone : un `TouchStick` pour marcher et un `TouchDrag` sur le reste de l'écran pour regarder.
 
 ## La 2.5D
 

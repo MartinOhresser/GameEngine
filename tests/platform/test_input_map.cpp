@@ -212,3 +212,36 @@ TEST_CASE("input map: problems say where and why") {
                        "i.json"),
                    "listed twice"));
 }
+
+TEST_CASE("input map: the mouse's motion is a motion, not clamped, also through a chord") {
+    const auto result = ge::platform::parse_input_map(R"({"schema_version": 1, "bindings": [
+        {"action": "look_x", "sources": {"mouse:dx": 0.5}},
+        {"action": "look_y", "sources": {"mouse:right+mouse:dy": 1}},
+        {"action": "zoom", "sources": {"mouse:wheel": -1}}]})",
+                                                      "input.json");
+    REQUIRE(result.ok());
+    CHECK(ge::platform::is_motion_source("mouse:dx"));
+    CHECK(!ge::platform::is_motion_source("mouse:x"));
+    CHECK(!ge::platform::is_choosable_source("mouse:dx"));
+    RawState raw;
+    raw.add("mouse:dx", 30.0F);
+    raw.add("mouse:dx", 10.0F); // a frame's motions add up
+    raw.add("mouse:dy", -8.0F);
+    raw.add("mouse:wheel", 2.0F);
+    LiveInput live;
+    result.map.apply(raw, live);
+    auto motions = live.take_motions();
+    CHECK(motions["look_x"] == 20.0F);
+    CHECK(!motions.contains("look_y")); // the right button is not held
+    CHECK(motions["zoom"] == -2.0F);
+    CHECK(live.value("look_x") == 0.0F); // nothing held
+
+    raw.clear_motions();
+    CHECK(raw.value("mouse:dx") == 0.0F);
+    raw.set("mouse:right", 1.0F);
+    raw.add("mouse:dy", -8.0F);
+    result.map.apply(raw, live);
+    motions = live.take_motions();
+    CHECK(motions["look_y"] == -8.0F);
+    CHECK(motions["look_x"] == 0.0F); // moved last time: back to its held value
+}
