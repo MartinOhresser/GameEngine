@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ambiance import ambiance, burning, world
+from ambiance import ambiance, burning, sky
 
 GAME = Path(__file__).resolve().parent.parent
 SIZE = 480.0  # metres a side
@@ -321,7 +321,7 @@ def scene():
     start = (coast(34.0, 13), 34.0)
     entities = [
         # The sky, the sun and the haze, by the hour (ambiance.py): before anything with a sky.
-        *world(),
+        *sky(),
         {"name": "island", "components": {
             "transform3d.Position": {},
             "terrain3d.Terrain": {"width": SIZE, "depth": SIZE, "cell": CELL, "grid": "heights",

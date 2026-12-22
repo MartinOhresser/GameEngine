@@ -63,16 +63,22 @@ def spot(name, at, height, **components):
                   terrain3d__OnGround={"offset": height}, **components)
 
 
-def world():
-    """The sky, the sun and the haze, that follow the hour. It comes first in the scene: only the
-    oldest sky and sun count, and the hours have theirs."""
+def sky(now=START, **more):
+    """The light of the island at every hour, starting at the hour `now`: sky, clouds, sun, shadows, haze and
+    film. Every game set on the island takes it as it is, and moves blend.Blend.now of "world" (`more`: the
+    components that do). It comes first in the scene: only the oldest sky and sun count, and the hours have theirs."""
     return [
-        entity("world", tag__Tag={"tag": "day"}, blend__Blend={"length": 24, "now": START},
+        entity("world", tag__Tag={"tag": "day"}, blend__Blend={"length": 24, "now": now},
                light3d__Sky={"below": True, "clouds": CLOUDS}, light3d__Sun={"disc": 1, "shadows": True},
-               light3d__Fog={"start": HAZE, "sky": True}, postfx__Effects=FILM),
-        entity("hours", tween2d__Track={"onto": "day", "field": "blend.Blend.now", "smooth": False, "keys": 2,
-                                        "t0": 0, "v0": START, "t1": DAY, "v1": START + 24, "loop": True}),
+               light3d__Fog={"start": HAZE, "sky": True}, postfx__Effects=dict(FILM), **more),
+        *hours(),
     ]
+
+
+def passing():
+    """The hours go by on their own: a day in DAY ticks."""
+    return entity("hours", tween2d__Track={"onto": "day", "field": "blend.Blend.now", "smooth": False, "keys": 2,
+                                           "t0": 0, "v0": START, "t1": DAY, "v1": START + 24, "loop": True})
 
 
 def key(of, name, hour, **state):
@@ -153,12 +159,12 @@ def heard(at_fire, shore, jungle):
 
 
 def ambiance(at_fire, shore, jungle):
-    """Everything but world(): at_fire is the hearth, shore a point of the water's edge before the
+    """Everything but sky(): at_fire is the hearth, shore a point of the water's edge before the
     camp, jungle one well inside the trees behind it."""
     return [
         # The breeze comes from the sea.
         entity("wind", wind3d__Wind={"yaw": 80, "speed": 0.6, "gust": 1.4, "gust_period": 8}),
-        *hours(), *fire(at_fire), *fireflies((jungle[0] + 44, jungle[1])),
+        passing(), *fire(at_fire), *fireflies((jungle[0] + 44, jungle[1])),
         *heard(at_fire, (shore[0] + 12, shore[1]), jungle),
         entity("limit", particles3d__Budget={"max": 400}),
     ]
@@ -186,5 +192,24 @@ def make_sounds():
         getattr(bank, name)()
 
 
+def strays(path):
+    """What in the light of a scene is not that of sky(): one line for each component that differs."""
+    lines = Path(path).read_text(encoding="utf-8").split("\n")
+    scene = json.loads("\n".join(line for line in lines if not line.lstrip().startswith("//")))
+    found = {one.get("name"): one["components"] for one in scene["entities"] if "components" in one}
+    light = ("light3d.Sky", "light3d.Sun", "light3d.Fog", "postfx.Effects", "blend.Key")
+    ours = {one["name"]: one["components"] for one in sky()}
+    lines = [f"{name}: {part}" for name, parts in ours.items() for part in light
+             if parts.get(part) != found.get(name, {}).get(part)]
+    more = [name for name, parts in found.items() if name not in ours
+            and (set(light[:4]) & set(parts) or parts.get("blend.Key", {}).get("of") == "day")]
+    return lines + [f"{name}: not one of sky()" for name in more]
+
+
 if __name__ == "__main__":
-    make_sounds()
+    # With scenes: says what in their light is not ours. Without: writes the sounds.
+    for scene_path in sys.argv[1:]:
+        print(scene_path, *(strays(scene_path) or ["the light of sky(), to the number"]), sep="\n  ")
+    if len(sys.argv) == 1:
+        make_sounds()
+    sys.exit(any(strays(scene_path) for scene_path in sys.argv[1:]))
