@@ -1,9 +1,11 @@
 #include "ge/app/direction.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/time.hpp"
 #include "ge/mod/gesture/gesture.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 
@@ -84,6 +86,68 @@ void detect(ecs::World& world) {
         if (is_swipe(swipe, dx, dy) && action < names->names.size()) {
             actions->raise(names->names[action]);
         }
+    });
+}
+
+namespace {
+
+/// The power of a press held for `held` seconds.
+float power_of(const Charge& charge) {
+    const float share = charge.full > 0.0F ? charge.held / charge.full : 1.0F;
+    if (!charge.swing || charge.full <= 0.0F) {
+        return std::min(share, 1.0F);
+    }
+    const float round = std::fmod(share, 2.0F); // up from 0 to 1, then down from 1 to 2
+    return round <= 1.0F ? round : 2.0F - round;
+}
+
+/// Lets go of a loaded press: raises what it gives.
+void let_go(Charge& charge, app::Actions& actions, const app::ActionNames& names) {
+    charge.charging = false;
+    const bool enough = charge.power >= charge.min;
+    charge.times += enough ? 1U : 0U;
+    const std::uint32_t action = enough ? charge.released : charge.short_action;
+    if (action < names.names.size()) {
+        actions.raise(names.names[action]);
+    }
+}
+
+} // namespace
+
+void load(ecs::World& world) {
+    auto* actions = world.resource<app::Actions>();
+    const auto* names = world.resource<app::ActionNames>();
+    const auto* time = world.resource<app::Time>();
+    if (actions == nullptr || names == nullptr || time == nullptr) {
+        return;
+    }
+    world.each<Charge>([&](ecs::Entity entity, Charge& charge) {
+        charge.load = 0.0F; // set again below while it loads
+        if (world.has<transform2d::Disabled>(entity)) {
+            charge.charging = false;
+            return;
+        }
+        if (is_raised(*actions, *names, charge.action, false)) {
+            charge.charging = true;
+            charge.held = 0.0F;
+            charge.power = 0.0F;
+            return;
+        }
+        if (!charge.charging) {
+            return;
+        }
+        if (is_raised(*actions, *names, charge.cancel, false)) {
+            charge.charging = false;
+            charge.power = 0.0F;
+            return;
+        }
+        if (is_raised(*actions, *names, charge.action, true)) {
+            let_go(charge, *actions, *names);
+            return;
+        }
+        charge.held += time->fixed_delta;
+        charge.power = power_of(charge);
+        charge.load = charge.power;
     });
 }
 
