@@ -33,3 +33,19 @@ python3 -m unittest discover tools/modelkit/tests
 ```
 
 Sous Windows, numpy n'est que dans WSL : lancer ces commandes dans WSL.
+
+## L'aperçu
+
+Une page three.js charge les modèles d'un manifeste sous la lumière des images de concept d'Îlot (ciel, soleil bas, ombres douces, halo, rendu filmique) et compose une planche de contact. three.js vient de jsDelivr : il faut le réseau.
+
+```bash
+python3 tools/modelkit/preview/serve.py 8766     # sert le dépôt ; dans WSL, Pillow écrit aussi le JPEG
+```
+
+Puis ouvrir dans un navigateur :
+
+- `http://127.0.0.1:8766/tools/modelkit/preview/index.html?models=build/modelkit-demo/models.json` : la planche ;
+- `&light=aube` ou `&light=soir` : les lumières des concepts (`planche` par défaut) ;
+- `&cols=6&cell=400x320`, `&lod=1`, `&only=rocher,arbre`, `&title=...` ;
+- `&hero=hutte` : un seul modèle, en grand ;
+- `&save=dossier/nom.png` : enregistre l'image (et `nom.jpg` si Pillow est là) dans le dépôt.
