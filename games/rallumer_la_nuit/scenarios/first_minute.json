@@ -4,6 +4,7 @@
   "name": "first_minute",
   "scene": "night",
   "ticks": 1260,
+  "long": true,
   "inputs": [
     {
       "tick": 30,

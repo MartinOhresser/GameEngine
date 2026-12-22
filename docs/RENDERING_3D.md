@@ -36,18 +36,6 @@ Son nom est celui du fichier (`fir`). `model3d.Model` en dessine une copie sur l
 
 Le contrat des fichiers (Y en haut, le mètre, l'origine au centre de la base, triangles avec `POSITION` et `NORMAL`, matériaux métal-rugosité, nœuds `socket_<nom>` pour les points d'accroche) est dans l'[ADR 0017](adr/0017-modeles-et-materiaux.md). `gectl validate` refuse un fichier qui en sort, en disant pourquoi. Sans GPU, un modèle est peint à la couleur moyenne de ses textures.
 
-### Un objet tenu en vue
-
-En vue à la première personne, l'outil, la lanterne ou la main que le joueur tient s'ajoutent à `model3d.Model` par `model3d.InView` : l'entité n'a pas besoin de `transform3d.Position`, son modèle est posé dans le repère de l'œil (`x` à droite, `y` en haut, `z` vers l'arrière : devant l'œil, `z` est négatif ; par défaut `0.3, -0.3, -0.6`, en bas à droite), tourné par `yaw`, `pitch`, `roll`.
-
-```json
-{ "name": "tool", "components": {
-    "model3d.Model": { "model": "hammer" },
-    "model3d.InView": { "x": 0.35, "y": -0.32, "z": -0.7, "yaw": -12, "fov": 50 } } }
-```
-
-Il suit la caméra où qu'elle regarde, il est dessiné par-dessus le monde (il ne s'enfonce jamais dans un mur contre lequel le joueur se colle) et se voit par son propre angle `fov` (0 : celui de la caméra), pour qu'une caméra très large ne l'étire pas. Pour l'animer (balancement de la marche, coup d'outil), un jeu fait varier ses champs comme ceux de n'importe quel composant ; pour le changer, il change `Model.model` ; pour le ranger, `transform2d.Hidden`.
-
 ## La caméra
 
 Une entité `camera3d.Camera` (avec une `transform3d.Position`) est la vue : `fov` (degrés), `near_clip`, `far_clip`, `ortho_height` (plus que 0 : vue orthographique de cette hauteur). Elle regarde :
