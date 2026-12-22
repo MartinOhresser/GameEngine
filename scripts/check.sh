@@ -23,6 +23,10 @@ if command -v python3 > /dev/null; then
   python3 scripts/check_modules.py
   echo "==> skills"
   python3 scripts/check_skills.py
+  if python3 -c "import numpy" 2> /dev/null; then
+    echo "==> modelkit"
+    python3 -m unittest discover -q -s tools/modelkit/tests
+  fi
 fi
 
 for preset in dev release asan; do
