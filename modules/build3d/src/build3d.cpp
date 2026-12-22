@@ -11,6 +11,7 @@
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/transform3d/drawn.hpp"
+#include "ge/mod/transform3d/ground.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
 #include <algorithm>
@@ -18,6 +19,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string_view>
 #include <utility>
@@ -206,28 +208,78 @@ std::optional<collision3d::RayHit> ground_under(const ecs::World& world, Vec3 fr
 
 /// The ground under a plot: how high it is, and what it is made of.
 struct Footing {
-    float low = 0.0F;
-    float high = 0.0F;
-    bool whole = true; ///< There is ground under every corner and the middle.
+    float low = std::numeric_limits<float>::max();
+    float high = std::numeric_limits<float>::lowest();
+    bool whole = true; ///< There is ground under every point looked at.
     std::vector<ecs::Entity> grounds;
+
+    void add(float height) {
+        low = std::min(low, height);
+        high = std::max(high, height);
+    }
 };
 
+/// How high the reliefs that are ground go at a point; nothing where there is none.
+std::optional<float> relief_at(const ecs::World& world, Vec3 at) {
+    const auto* ground = world.resource<transform3d::Ground>();
+    std::optional<float> highest;
+    if (ground == nullptr) {
+        return highest;
+    }
+    for (const transform3d::Ground::Relief& relief : ground->reliefs) {
+        const std::optional<float> height = relief.field->height(at.x, at.z);
+        if (height && is_ground(world, relief.entity)) {
+            highest = std::max(highest.value_or(*height), *height);
+        }
+    }
+    return highest;
+}
+
+/// Looks at a relief all over the plot, about every half unit: between the corners there may be a
+/// hump or a hollow, which boxes do not have.
+void look_over_relief(const ecs::World& world, const Plot& plot, bool covered, Footing& footing) {
+    constexpr float spacing = 0.5F;
+    constexpr float most = 16.0F;
+    const float across = std::clamp(std::ceil(plot.width / spacing), 1.0F, most);
+    const float along = std::clamp(std::ceil(plot.depth / spacing), 1.0F, most);
+    for (float i = 0.0F; i <= across; i += 1.0F) {
+        for (float j = 0.0F; j <= along; j += 1.0F) {
+            const Vec3 at = plot.middle + (plot.right() * (plot.width * ((i / across) - 0.5F))) +
+                            (plot.back() * (plot.depth * ((j / along) - 0.5F)));
+            const std::optional<float> height = relief_at(world, at);
+            // Under a floor that covers the plot, only what comes out of it counts.
+            if (height && (!covered || *height > footing.high)) {
+                footing.add(*height);
+            }
+        }
+    }
+}
+
 Footing footing_of(const ecs::World& world, const Plot& plot, float uneven) {
-    Footing footing{plot.middle.y, plot.middle.y, true, {}};
+    Footing footing;
     const float above = uneven + 0.5F;
+    bool covered = false; // by something else than a relief
     const auto look = [&](Vec3 at) {
         const auto met = ground_under(world, at + Vec3{0.0F, above, 0.0F}, (2.0F * above) + 1.0F);
-        if (!met) {
+        // A relief is known even where it goes above the eye, or far below it.
+        const std::optional<float> relief = relief_at(world, at);
+        if (!met && !relief) {
             footing.whole = false;
             return;
         }
-        footing.low = std::min(footing.low, met->point.y);
-        footing.high = std::max(footing.high, met->point.y);
-        footing.grounds.push_back(met->entity);
+        if (met) {
+            footing.grounds.push_back(met->entity);
+        }
+        const bool on_relief = relief && (!met || *relief >= met->point.y - 1e-3F);
+        covered = covered || !on_relief;
+        footing.add(on_relief ? *relief : met->point.y);
     };
     look(plot.middle);
     for (const Vec3 corner : plot.corners()) {
         look(corner);
+    }
+    if (footing.whole) {
+        look_over_relief(world, plot, covered, footing);
     }
     return footing;
 }
@@ -236,7 +288,7 @@ Footing footing_of(const ecs::World& world, const Plot& plot, float uneven) {
 bool blocked(const ecs::World& world, const Plot& plot, const Plan& plan, const Footing& footing) {
     bool found = false;
     const float low = footing.high + 0.05F;
-    const float high = footing.low + std::max(plan.height, 0.1F);
+    const float high = std::max(plot.middle.y + plan.height, low + 0.05F);
     world.each<const transform3d::Position>(
         [&](ecs::Entity entity, const transform3d::Position& /*at*/) {
             const bool body =
@@ -286,10 +338,10 @@ bool is_far(ecs::World& world, const Plot& plot, const Plan& plan) {
 /// Why the plan may not stand on the plot; puts the plot at the height of its ground.
 std::uint32_t judge(ecs::World& world, Plot& plot, const Plan& plan) {
     const Footing footing = footing_of(world, plot, plan.uneven);
-    plot.middle.y = footing.low;
     if (!footing.whole) {
         return no_ground;
     }
+    plot.middle.y = std::lerp(footing.low, footing.high, std::clamp(plan.stand, 0.0F, 1.0F));
     if (footing.high - footing.low > plan.uneven) {
         return too_uneven;
     }
