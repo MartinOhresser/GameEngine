@@ -22,7 +22,7 @@ const PRESETS = {
   planche: {
     sunElevation: 15, sunTurn: -60, sunColor: 0xffcf9e, sunIntensity: 3.0, exposure: 0.42, turbidity: 4,
     rayleigh: 2.0, mie: 0.005, mieG: 0.8, hemiSky: 0xa9c0de, hemiGround: 0x8a7050, hemiIntensity: 0.9,
-    env: 0.55, ground: 0xd8c59c, fog: 0xd8c4b4, bloom: 0.25, bloomThreshold: 6,
+    env: 0.55, ground: 0xd8c59c, fog: 0xd8c4b4, bloom: 0.25, bloomThreshold: 12,
   },
   // A warm dawn: the sun just above the horizon, pink haze.
   aube: {
