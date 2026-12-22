@@ -94,7 +94,7 @@ Une animation s'écrit avec `model.clip(nom, loop, **extras)`, puis `.rotate(nœ
 - **Manifeste** `models.json`, écrit à côté : pour chaque modèle, sa description, ses étiquettes, et pour chaque variante ses fichiers, leurs triangles, ses bornes et ses points d'accroche. L'aperçu le lit ; le jeu et le moteur peuvent s'en servir (emprises, budgets).
 - `--check` compare sans écrire : fichiers manquants, périmés ou en trop.
 
-Budgets indicatifs (à ajuster quand le moteur mesurera ; chaque kit fixe les siens dans ses tests) : petit objet quelques centaines de triangles, outil vu de près avec la main quelques milliers, personnage animé < 6 000, arbre < 2 500, maison < 10 000, pièce maîtresse unique (une grande épave) < 20 000 ; un niveau de détail divise par deux environ.
+Budgets indicatifs (à ajuster quand le moteur mesurera ; chaque kit fixe les siens dans ses tests) : petit objet quelques centaines de triangles, outil vu de près avec la main quelques milliers, personnage animé < 6 000, arbre < 2 500, maison de village < 10 000, grand bâtiment de ville vu de près < 17 000, monument < 28 000, pièce maîtresse unique (une grande épave, un palais) < 45 000 ; un niveau de détail divise par deux environ.
 
 ### 5. Les contrôles
 

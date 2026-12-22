@@ -33,7 +33,7 @@ struct Obstacles {
     class Group {
     public:
         Group() = default;
-        Group(ecs::Entity owner, std::vector<Obstacle> things) : owner_(owner) {
+        Group(ecs::Entity owner, const std::vector<Obstacle>& things) : owner_(owner) {
             std::vector<std::pair<std::uint64_t, Obstacle>> placed;
             placed.reserve(things.size());
             for (const Obstacle& thing : things) {
@@ -108,10 +108,10 @@ struct Obstacles {
     }
 
     /// Replaces the obstacles of `owner`; without any, it is forgotten.
-    void set(ecs::Entity owner, std::vector<Obstacle> things) {
+    void set(ecs::Entity owner, const std::vector<Obstacle>& things) {
         std::erase_if(groups, [owner](const Group& group) { return group.owner() == owner; });
         if (!things.empty()) {
-            groups.emplace_back(owner, std::move(things));
+            groups.emplace_back(owner, things);
         }
     }
 

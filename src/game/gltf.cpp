@@ -9,6 +9,8 @@
 #include <cstdint>
 #include <cstring>
 #include <limits>
+#include <map>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -123,6 +125,21 @@ std::size_t size_of(std::int64_t component) {
     }
 }
 
+/// An unsigned integer of 1, 2 or 4 bytes (glTF's 5121, 5123 and 5125).
+std::size_t index_at(std::string_view data, std::size_t at, std::int64_t component) {
+    if (component == 5121) {
+        return static_cast<unsigned char>(data[at]);
+    }
+    if (component == 5123) {
+        std::uint16_t raw = 0;
+        std::memcpy(&raw, data.data() + at, sizeof raw);
+        return raw;
+    }
+    std::uint32_t raw = 0;
+    std::memcpy(&raw, data.data() + at, sizeof raw);
+    return raw;
+}
+
 /// One number of an accessor, as a float: normalised integers from 0 (or -1) to 1.
 float number_at(std::string_view data, std::size_t at, std::int64_t component, bool normalized) {
     switch (component) {
@@ -205,9 +222,20 @@ struct Reader {
         return true;
     }
 
-    /// The values of accessor `index`, `width` numbers an element (its own count when 0, given
-    /// back in `width`).
-    bool accessor(std::int64_t index, std::size_t& width, std::vector<float>& out) {
+    /// Where the elements of an accessor lie, checked to be inside their buffer view.
+    struct Elements {
+        std::string_view data;
+        std::size_t offset = 0;
+        std::size_t stride = 0;
+        std::size_t count = 0;
+        std::size_t components = 0; ///< Numbers an element.
+        std::size_t size = 0;       ///< Bytes a number.
+        std::int64_t component = 0; ///< glTF's componentType.
+        bool normalized = false;
+    };
+
+    /// The elements of accessor `index`, `width` numbers each (its own count when `width` is 0).
+    bool locate(std::int64_t index, std::size_t width, Elements& out) {
         const json::Value* accessor = item("accessors", index);
         if (accessor == nullptr) {
             return fail("an accessor is missing");
@@ -216,35 +244,64 @@ struct Reader {
             return fail("sparse accessors are not read");
         }
         const json::Value* type = accessor->find("type");
-        const std::size_t components = components_of(type != nullptr ? type->as_string() : "");
-        const std::int64_t component = int_of(*accessor, "componentType", 0);
-        const std::size_t size = size_of(component);
+        out.components = components_of(type != nullptr ? type->as_string() : "");
+        out.component = int_of(*accessor, "componentType", 0);
+        out.size = size_of(out.component);
         const std::int64_t count = int_of(*accessor, "count", -1);
-        if (components == 0U || size == 0U || count < 0 || (width != 0U && width != components)) {
+        if (out.components == 0U || out.size == 0U || count < 0 ||
+            (width != 0U && width != out.components)) {
             return fail("an accessor has a type the engine does not expect");
         }
-        width = components;
-        std::string_view data;
-        std::size_t stride = 0;
-        if (!view(int_of(*accessor, "bufferView", -1), data, stride)) {
+        if (!view(int_of(*accessor, "bufferView", -1), out.data, out.stride)) {
             return false;
         }
-        const std::size_t element = size * components;
-        stride = stride == 0U ? element : stride;
-        const auto offset =
+        const std::size_t element = out.size * out.components;
+        out.stride = out.stride == 0U ? element : out.stride;
+        out.offset =
             static_cast<std::size_t>(std::max<std::int64_t>(int_of(*accessor, "byteOffset", 0), 0));
-        const auto elements = static_cast<std::size_t>(count);
-        if (elements > 0U && offset + (stride * (elements - 1U)) + element > data.size()) {
+        out.count = static_cast<std::size_t>(count);
+        // By division: a huge count or stride must not wrap around and look inside.
+        if (out.count > 0U &&
+            (out.offset > out.data.size() || element > out.data.size() - out.offset ||
+             out.count - 1U > (out.data.size() - out.offset - element) / out.stride)) {
             return fail("an accessor goes past its buffer view");
         }
         const json::Value* normalized = accessor->find("normalized");
-        const bool scaled = normalized != nullptr && normalized->as_bool();
-        out.resize(elements * components);
-        for (std::size_t e = 0; e < elements; e += 1U) {
-            for (std::size_t c = 0; c < components; c += 1U) {
-                out[(e * components) + c] =
-                    number_at(data, offset + (e * stride) + (c * size), component, scaled);
+        out.normalized = normalized != nullptr && normalized->as_bool();
+        return true;
+    }
+
+    /// The values of accessor `index`, `width` numbers an element (its own count when 0, given
+    /// back in `width`).
+    bool accessor(std::int64_t index, std::size_t& width, std::vector<float>& out) {
+        Elements found;
+        if (!locate(index, width, found)) {
+            return false;
+        }
+        width = found.components;
+        out.resize(found.count * found.components);
+        for (std::size_t e = 0; e < found.count; e += 1U) {
+            for (std::size_t c = 0; c < found.components; c += 1U) {
+                out[(e * found.components) + c] =
+                    number_at(found.data, found.offset + (e * found.stride) + (c * found.size),
+                              found.component, found.normalized);
             }
+        }
+        return true;
+    }
+
+    /// The indices of accessor `index`: unsigned integers, read as such.
+    bool indices(std::int64_t index, std::vector<std::size_t>& out) {
+        Elements found;
+        if (!locate(index, 1U, found)) {
+            return false;
+        }
+        if (found.component != 5121 && found.component != 5123 && found.component != 5125) {
+            return fail("indices must be unsigned integers");
+        }
+        out.resize(found.count);
+        for (std::size_t e = 0; e < found.count; e += 1U) {
+            out[e] = index_at(found.data, found.offset + (e * found.stride), found.component);
         }
         return true;
     }
@@ -291,6 +348,10 @@ app::ModelMaterial read_material(const Reader& reader, const json::Value& object
     // BLEND is drawn as MASK: the engine sorts no transparent surface (ADR 0017).
     material.mask = mode != nullptr && mode->is_string() && mode->as_string() != "OPAQUE";
     material.alpha_cutoff = real_of(object, "alphaCutoff", 0.5F);
+    if (const json::Value* extras = object.find("extras"); extras != nullptr) {
+        const json::Value* tint = extras->find("tint");
+        material.tintable = tint != nullptr && tint->is_bool() && tint->as_bool();
+    }
     const json::Value* sides = object.find("doubleSided");
     material.double_sided = sides != nullptr && sides->as_bool();
     return material;
@@ -363,12 +424,32 @@ bool mirrors(const Mat4& matrix) {
     return dot(cross(x, y), z) < 0.0F;
 }
 
-/// Gathers the triangles of a model, material by material, as its nodes are visited.
+/// What the model keeps of a node: its name and where it is in its parent.
+app::ModelNode node_of(const json::Value& node, int parent) {
+    app::ModelNode made;
+    if (const json::Value* name = node.find("name"); name != nullptr) {
+        made.name = name->as_string();
+    }
+    made.parent = parent;
+    std::array<float, 3> t{0.0F, 0.0F, 0.0F};
+    std::array<float, 3> s{1.0F, 1.0F, 1.0F};
+    static_cast<void>(reals_of(node, "translation", t));
+    static_cast<void>(reals_of(node, "rotation", made.rotation));
+    static_cast<void>(reals_of(node, "scale", s));
+    made.translation = {t[0], t[1], t[2]};
+    made.scale = {s[0], s[1], s[2]};
+    return made;
+}
+
+/// Gathers the triangles of a model, material by material and node by node, as they are visited.
 struct Builder {
     Reader* reader = nullptr;
     app::ModelData* model = nullptr;
-    std::vector<std::vector<std::uint32_t>> by_material;
+    /// The indices, by (material, node).
+    std::map<std::pair<std::size_t, std::uint32_t>, std::vector<std::uint32_t>>
+        by_material_and_node;
     std::size_t plain = std::numeric_limits<std::size_t>::max(); ///< The default material.
+    std::set<std::int64_t> visited;                              ///< The nodes already placed.
 
     /// The material of a primitive: one of the file, or a plain white one made once.
     std::size_t material_of(const json::Value& primitive) {
@@ -381,7 +462,6 @@ struct Builder {
             app::ModelMaterial white;
             white.metallic = 0.0F;
             model->materials.push_back(white);
-            by_material.emplace_back();
         }
         return plain;
     }
@@ -441,7 +521,7 @@ struct Builder {
         return true;
     }
 
-    bool primitive(const json::Value& primitive, const Mat4& place) {
+    bool primitive(const json::Value& primitive, const Mat4& place, std::uint32_t index) {
         if (int_of(primitive, "mode", 4) != 4) {
             return reader->fail("only triangle lists are read (primitive mode 4)");
         }
@@ -451,24 +531,21 @@ struct Builder {
         if (attributes == nullptr || !vertices(*attributes, place, first, count)) {
             return reader->fail("a primitive has no attributes");
         }
-        std::vector<float> indices;
+        std::vector<std::size_t> indices;
         if (const json::Value* found = primitive.find("indices"); found != nullptr) {
-            std::size_t one = 1U;
-            if (!reader->accessor(found->as_int(), one, indices)) {
+            if (!reader->indices(found->as_int(), indices)) {
                 return false;
             }
         } else {
             for (std::size_t i = 0; i < count; i += 1U) {
-                indices.push_back(static_cast<float>(i));
+                indices.push_back(i);
             }
         }
         const std::size_t material = material_of(primitive);
-        std::vector<std::uint32_t>& out = by_material[material];
+        std::vector<std::uint32_t>& out = by_material_and_node[{material, index}];
         const bool flip = mirrors(place);
         for (std::size_t i = 0; i + 2U < indices.size(); i += 3U) {
-            std::array<std::size_t, 3> corner{static_cast<std::size_t>(indices[i]),
-                                              static_cast<std::size_t>(indices[i + 1U]),
-                                              static_cast<std::size_t>(indices[i + 2U])};
+            std::array<std::size_t, 3> corner{indices[i], indices[i + 1U], indices[i + 2U]};
             if (std::ranges::any_of(corner, [count](std::size_t c) { return c >= count; })) {
                 return reader->fail("an index points past the vertices");
             }
@@ -482,12 +559,18 @@ struct Builder {
         return true;
     }
 
-    bool node(std::int64_t index, const Mat4& parent, int depth) {
+    bool node(std::int64_t index, const Mat4& parent, int up, int depth) {
         const json::Value* node = reader->item("nodes", index);
         if (node == nullptr || depth > max_depth) {
             return reader->fail("a node is missing, or the nodes loop");
         }
+        // glTF's nodes are a tree: a node held twice would be visited without end.
+        if (!visited.insert(index).second) {
+            return reader->fail("a node is held twice: the nodes must form a tree");
+        }
         const Mat4 place = parent * local_of(*node);
+        const auto own = static_cast<std::uint32_t>(model->nodes.size());
+        model->nodes.push_back(node_of(*node, up));
         if (const json::Value* name = node->find("name");
             name != nullptr && name->as_string().starts_with("socket_")) {
             model->sockets.push_back(app::ModelSocket{name->as_string().substr(7), place});
@@ -496,14 +579,14 @@ struct Builder {
         const json::Value* primitives = mesh != nullptr ? mesh->find("primitives") : nullptr;
         if (primitives != nullptr) {
             for (const json::Value& primitive : primitives->items()) {
-                if (!this->primitive(primitive, place)) {
+                if (!this->primitive(primitive, place, own)) {
                     return false;
                 }
             }
         }
         if (const json::Value* children = node->find("children"); children != nullptr) {
             for (const json::Value& child : children->items()) {
-                if (!this->node(child.as_int(), place, depth + 1)) {
+                if (!this->node(child.as_int(), place, static_cast<int>(own), depth + 1)) {
                     return false;
                 }
             }
@@ -545,17 +628,25 @@ std::vector<std::int64_t> roots_of(const Reader& reader) {
     return roots;
 }
 
-/// The parts, material by material, and the box around the model.
+/// The parts, material by material and node by node, and the box around the model.
 bool finish(Reader& reader, Builder& builder, app::ModelData& model) {
-    for (std::size_t material = 0; material < builder.by_material.size(); material += 1U) {
-        const std::vector<std::uint32_t>& indices = builder.by_material[material];
+    for (const auto& [key, indices] : builder.by_material_and_node) {
         if (indices.empty()) {
             continue;
         }
-        model.parts.push_back(app::ModelPart{static_cast<std::uint32_t>(model.indices.size()),
-                                             static_cast<std::uint32_t>(indices.size()),
-                                             static_cast<std::uint32_t>(material)});
+        app::ModelPart part;
+        part.first = static_cast<std::uint32_t>(model.indices.size());
+        part.count = static_cast<std::uint32_t>(indices.size());
+        part.material = static_cast<std::uint32_t>(key.first);
+        part.node = key.second;
+        model.parts.push_back(part);
         model.indices.insert(model.indices.end(), indices.begin(), indices.end());
+    }
+    // A file that marks no material as tintable lets the tint colour them all.
+    if (std::ranges::none_of(model.materials, &app::ModelMaterial::tintable)) {
+        for (app::ModelMaterial& material : model.materials) {
+            material.tintable = true;
+        }
     }
     if (model.indices.empty()) {
         return reader.fail("the model has no triangle");
@@ -593,10 +684,11 @@ std::optional<app::ModelData> read_glb(std::string_view bytes, std::string& erro
                 model.materials.push_back(read_material(reader, material));
             }
         }
-        Builder builder{&reader, &model, {}};
-        builder.by_material.resize(model.materials.size());
+        Builder builder;
+        builder.reader = &reader;
+        builder.model = &model;
         for (const std::int64_t root : roots_of(reader)) {
-            if (!builder.node(root, Mat4{}, 0)) {
+            if (!builder.node(root, Mat4{}, -1, 0)) {
                 break;
             }
         }

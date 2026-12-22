@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "locale": "en",
+  "entries": {
+    "promenade.open": "Open",
+    "promenade.take": "Take",
+    "promenade.key": "E",
+    "promenade.paused": "Paused: Escape to go on",
+    "promenade.dot": "·"
+  }
+}

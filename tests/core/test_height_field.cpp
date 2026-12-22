@@ -61,10 +61,9 @@ TEST_CASE("height field: a ball is pushed out along the way the ground faces") {
     const ge::HeightField field = slope();
     // 0.5 over the surface, straight out of it.
     const float side = std::sqrt(0.5F) * 0.5F;
-    const auto met = field.touch({-side, side, 0.0F}, 0.75F);
-    CHECK(met.has_value());
-    CHECK(near(met->distance, 0.25F));
-    CHECK(near(met->normal.x, -std::sqrt(0.5F)));
+    const auto met = field.touch({-side, side, 0.0F}, 0.75F).value_or(ge::HeightField::Meeting{});
+    CHECK(near(met.distance, 0.25F));
+    CHECK(near(met.normal.x, -std::sqrt(0.5F)));
     CHECK(!field.touch({-side, side, 0.0F}, 0.4F).has_value());
     CHECK(!field.touch({0.0F, 9.0F, 0.0F}, 1.0F).has_value());
     CHECK(!field.touch({8.0F, 0.0F, 0.0F}, 1.0F).has_value());
@@ -72,39 +71,35 @@ TEST_CASE("height field: a ball is pushed out along the way the ground faces") {
 
 TEST_CASE("height field: a ball under the ground comes back over it") {
     const ge::HeightField field = slope();
-    const auto met = field.touch({0.0F, -1.0F, 0.0F}, 0.5F);
-    CHECK(met.has_value());
-    CHECK(near(met->distance, 0.5F + std::sqrt(0.5F)));
+    const auto met = field.touch({0.0F, -1.0F, 0.0F}, 0.5F).value_or(ge::HeightField::Meeting{});
+    CHECK(near(met.distance, 0.5F + std::sqrt(0.5F)));
     // A centre right on the surface has a way out too.
-    const auto on = field.touch({0.5F, 0.5F, 0.1F}, 0.5F);
-    CHECK(on.has_value());
-    CHECK(near(on->distance, 0.5F));
+    const auto on = field.touch({0.5F, 0.5F, 0.1F}, 0.5F).value_or(ge::HeightField::Meeting{});
+    CHECK(near(on.distance, 0.5F));
 }
 
 TEST_CASE("height field: a ball leans on a tip and on an edge") {
     const ge::HeightField field = pyramid();
-    const auto tip = field.touch({0.0F, 1.4F, 0.0F}, 0.5F);
-    CHECK(tip.has_value());
-    CHECK(near(tip->normal.y, 1.0F));
-    CHECK(near(tip->distance, 0.1F));
+    const auto tip = field.touch({0.0F, 1.4F, 0.0F}, 0.5F).value_or(ge::HeightField::Meeting{});
+    CHECK(near(tip.normal.y, 1.0F));
+    CHECK(near(tip.distance, 0.1F));
     // Beyond the last points, the border still stops it.
-    const auto border = field.touch({1.2F, 0.0F, 0.1F}, 0.5F);
-    CHECK(border.has_value());
-    CHECK(near(border->normal.x, 1.0F));
+    const auto border = field.touch({1.2F, 0.0F, 0.1F}, 0.5F).value_or(ge::HeightField::Meeting{});
+    CHECK(near(border.normal.x, 1.0F));
 }
 
 TEST_CASE("height field: a ray finds the ground from above, and nothing from under it") {
     const ge::HeightField field = slope();
-    const auto down = field.ray({1.0F, 5.0F, 0.3F}, {0.0F, -1.0F, 0.0F}, 50.0F);
-    CHECK(down.has_value());
-    CHECK(near(down->distance, 4.0F));
+    const auto down = field.ray({1.0F, 5.0F, 0.3F}, {0.0F, -1.0F, 0.0F}, 50.0F)
+                          .value_or(ge::HeightField::Meeting{});
+    CHECK(near(down.distance, 4.0F));
     CHECK(!field.ray({1.0F, 5.0F, 0.3F}, {0.0F, -1.0F, 0.0F}, 3.0F).has_value());
     CHECK(!field.ray({1.0F, -5.0F, 0.3F}, {0.0F, 1.0F, 0.0F}, 50.0F).has_value());
     CHECK(!field.ray({9.0F, 5.0F, 0.3F}, {0.0F, -1.0F, 0.0F}, 50.0F).has_value());
     // Across the whole grid, from outside of it, both ways.
-    const auto flat = field.ray({-6.0F, 1.5F, 0.3F}, {1.0F, 0.0F, 0.0F}, 50.0F);
-    CHECK(flat.has_value());
-    CHECK(near(flat->distance, 7.5F));
+    const auto flat = field.ray({-6.0F, 1.5F, 0.3F}, {1.0F, 0.0F, 0.0F}, 50.0F)
+                          .value_or(ge::HeightField::Meeting{});
+    CHECK(near(flat.distance, 7.5F));
     const ge::Vec3 way = ge::normalize(ge::Vec3{-1.0F, -1.0F, -0.4F});
     const auto aslant = field.ray({3.0F, 3.0F, 1.0F}, way, 50.0F);
     CHECK(!aslant.has_value()); // along the slope: it never comes down on it
@@ -114,14 +109,13 @@ TEST_CASE("height field: a ray finds the ground from above, and nothing from und
 }
 
 TEST_CASE("height field: a ray crosses many cells to a far crest") {
-    std::vector<float> heights(64U * 64U, 0.0F);
-    heights[(32U * 64U) + 50U] = 4.0F;
+    std::vector<float> heights(std::size_t{64} * 64U, 0.0F);
+    heights[(std::size_t{32} * 64U) + 50U] = 4.0F;
     const ge::HeightField field(0.0F, 0.0F, 1.0F, 64U, 64U, std::move(heights));
     const ge::Vec3 from{2.0F, 2.0F, 5.0F};
     const ge::Vec3 way = ge::normalize(ge::Vec3{49.8F, 3.0F, 32.0F} - from);
-    const auto met = field.ray(from, way, 200.0F);
-    CHECK(met.has_value());
-    const ge::Vec3 at = from + (way * met->distance);
+    const auto met = field.ray(from, way, 200.0F).value_or(ge::HeightField::Meeting{});
+    const ge::Vec3 at = from + (way * met.distance);
     CHECK(near(at.y, field.height(at.x, at.z).value_or(-9.0F), 1e-2F));
     CHECK(at.x > 48.0F);
 }

@@ -150,7 +150,7 @@ HeightField make_relief(const Terrain& terrain, Vec3 center, const app::NumberGr
             heights.push_back(center.y + height);
         }
     }
-    return HeightField(left, top, cell, columns, rows, std::move(heights));
+    return {left, top, cell, columns, rows, std::move(heights)};
 }
 
 std::vector<Piece> pieces_of(const HeightField& field, std::uint32_t tile) {

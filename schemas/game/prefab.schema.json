@@ -3090,6 +3090,95 @@
           },
           "additionalProperties": false
         },
+        "interact3d.Usable": {
+          "type": "object",
+          "properties": {
+            "prompt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "value": {
+              "type": "number"
+            },
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "vanish": {
+              "type": "boolean"
+            },
+            "range": {
+              "type": "number"
+            },
+            "uses": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "aimed": {
+              "type": "boolean"
+            },
+            "looked": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "interact3d.Aim": {
+          "type": "object",
+          "properties": {
+            "range": {
+              "type": "number"
+            },
+            "use": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "assist": {
+              "type": "number"
+            },
+            "dwell": {
+              "type": "number"
+            },
+            "has_target": {
+              "type": "boolean"
+            },
+            "distance": {
+              "type": "number"
+            },
+            "dwelt": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "interact3d.Prompt": {
+          "type": "object",
+          "properties": {
+            "own_text": {
+              "type": "boolean"
+            },
+            "alpha": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
         "inventory.Slot": {
           "type": "object",
           "properties": {
@@ -4163,6 +4252,57 @@
             },
             "vary": {
               "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "model3d.InView": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "roll": {
+              "type": "number"
+            },
+            "fov": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "model3d.Switch": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "type": "boolean"
+            },
+            "part": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "part2": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "off": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -12594,6 +12734,95 @@
                 },
                 "additionalProperties": false
               },
+              "interact3d.Usable": {
+                "type": "object",
+                "properties": {
+                  "prompt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "vanish": {
+                    "type": "boolean"
+                  },
+                  "range": {
+                    "type": "number"
+                  },
+                  "uses": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "aimed": {
+                    "type": "boolean"
+                  },
+                  "looked": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "interact3d.Aim": {
+                "type": "object",
+                "properties": {
+                  "range": {
+                    "type": "number"
+                  },
+                  "use": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "assist": {
+                    "type": "number"
+                  },
+                  "dwell": {
+                    "type": "number"
+                  },
+                  "has_target": {
+                    "type": "boolean"
+                  },
+                  "distance": {
+                    "type": "number"
+                  },
+                  "dwelt": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "interact3d.Prompt": {
+                "type": "object",
+                "properties": {
+                  "own_text": {
+                    "type": "boolean"
+                  },
+                  "alpha": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
               "inventory.Slot": {
                 "type": "object",
                 "properties": {
@@ -13667,6 +13896,57 @@
                   },
                   "vary": {
                     "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "model3d.InView": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "pitch": {
+                    "type": "number"
+                  },
+                  "roll": {
+                    "type": "number"
+                  },
+                  "fov": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "model3d.Switch": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "part": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "part2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "off": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false

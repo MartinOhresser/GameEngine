@@ -41,14 +41,31 @@ Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
 | Nœud | Modèles | Usage |
 | --- | --- | --- |
 | `allume` (avec `flammes` dedans) / `eteint` | `feu_de_camp`, `grand_feu` | les deux états du feu : montrer l'un |
-| `lumieres`, `lumiere` | maisons, phare, caravelle | à montrer la nuit |
-| `braises` | `forge` | forge allumée |
+| `lumieres`, `lumiere` | bâtiments des âges 2 à 5, phare, bateaux, réverbère | les vitres éclairées et les lampes : à montrer la nuit |
+| `braises` | `forge`, `acierie`, `conserverie` | foyer allumé |
+| `drapeau` | mairie, comptoir, douane, palais, galion | à faire flotter |
+| `fleche` | `grue_port` | pivote autour de son axe y (`socket_charge` au bout) |
+| `roues` | `charrette` | tournent autour de leur axe x |
+| `roue` | `moulin_eau` | la roue à aubes, autour de son axe x |
+| `roue_a`, `roue_b` | `mine_charbon` | les molettes du chevalement, autour de leur axe x |
+| `essieu_1` à `essieu_3` | `locomotive`, `wagon` | les essieux, autour de leur axe x |
+| `ballon` | `ballon_captif` | monte et descend (`socket_nacelle` pour y tenir) |
+| `cloche` | `usine_gaz` | la cloche du gazomètre, monte et descend |
 | `outil`, `main` | `canne_peche_vue`, `hachette_pierre_vue` | l'outil et la main droite du joueur, en vue FPS ; les mêmes sans la main : `canne_peche`, `hachette_pierre` |
 | `couvercle` | `coffre` | s'ouvre autour de son axe x (charnière à l'arrière) |
 | `poissons` | `sechoir_poisson` | cacher quand le séchoir est vide |
 | `aile_g`, `aile_d` | `mouette_vol` | battre autour de l'axe z, à l'épaule |
 | `pince_g`, `pince_d`, `pattes_g`, `pattes_d` | `crabe` | marche |
 | `ailes` | `moulin` | tourne autour de son axe z |
+
+## Assembler
+
+- **Parcelle** : `maison_1`, `maison_2` et `maison_3` tiennent sur la même emprise (environ 6 × 5,5 m) : on remplace l'une par l'autre.
+- **Rues et port** : `rue_pavee` (carré de 4 m, bordures le long de x), `quai` et `quai_escalier` (4 m, l'eau vers +z, `socket_pont` au niveau du sol à 2,67 m), `digue` (8 m à mettre bout à bout le long de x).
+- **Chemin de fer** : `rail` (droit de 4 m ou quart de cercle de 8 m de rayon) se raccorde par `socket_debut` et `socket_fin`, posés sur le dessus des rails. L'origine de `locomotive` et de `wagon` est au niveau du dessus des rails : on les pose sur ces points ; `socket_attelage` et `socket_tete` les attellent.
+- **Télégraphe** : le jeu tend les fils entre les `socket_fil_1` à `_4` de deux poteaux.
+
+## Régénérer
 
 ```bash
 python3 games/ilot/tools/models/make_models.py            # dans WSL (numpy)

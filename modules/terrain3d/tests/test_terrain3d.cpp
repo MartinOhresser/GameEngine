@@ -91,11 +91,11 @@ TEST_CASE("terrain3d: a ray meets the relief, and what stands on it before it") 
     const ge::ecs::Entity ground = add_terrain(app, flat(), {0.0F, 2.0F, 0.0F});
     app.run_frames(1);
     const ge::Vec3 eye{0.0F, 5.0F, 0.0F};
-    const auto down = collision3d::raycast(app.world(), eye, {0.0F, -1.0F, 0.0F}, 10.0F);
-    CHECK(down.has_value());
-    CHECK(down->entity == ground);
-    CHECK(near(down->distance, 3.0F));
-    CHECK(near(down->normal.y, 1.0F));
+    const auto down = collision3d::raycast(app.world(), eye, {0.0F, -1.0F, 0.0F}, 10.0F)
+                          .value_or(collision3d::RayHit{});
+    CHECK(down.entity == ground);
+    CHECK(near(down.distance, 3.0F));
+    CHECK(near(down.normal.y, 1.0F));
     CHECK(!collision3d::raycast(app.world(), eye, {0.0F, -1.0F, 0.0F}, 2.0F).has_value());
     CHECK(!collision3d::raycast(app.world(), eye, {0.0F, 1.0F, 0.0F}, 10.0F).has_value());
     const ge::ecs::Entity ball = app.world().spawn();
@@ -103,7 +103,8 @@ TEST_CASE("terrain3d: a ray meets the relief, and what stands on it before it") 
     collision3d::Sphere sphere;
     sphere.radius = 0.5F;
     CHECK(app.world().insert(ball, sphere));
-    CHECK(collision3d::raycast(app.world(), eye, {0.0F, -1.0F, 0.0F}, 10.0F)->entity == ball);
+    const auto first = collision3d::raycast(app.world(), eye, {0.0F, -1.0F, 0.0F}, 10.0F);
+    CHECK(first.value_or(collision3d::RayHit{}).entity == ball);
 }
 
 TEST_CASE("terrain3d: the heights of a grid of the game, stretched over the relief") {
@@ -261,11 +262,12 @@ namespace {
 struct Picture {
     std::shared_ptr<ge::app::RecordingRenderer> recorder =
         std::make_shared<ge::app::RecordingRenderer>();
-    ge::app::RecordingRenderer& renderer = *recorder;
+
+    [[nodiscard]] ge::app::RecordingRenderer& renderer() const { return *recorder; }
 
     /// All the vertices of the piece numbered `index` of the drawing.
     [[nodiscard]] const ge::app::ModelData& piece(std::size_t index) const {
-        return *renderer.models().at(renderer.model_draws().at(index).model);
+        return *renderer().models().at(renderer().model_draws().at(index).model);
     }
 };
 
@@ -273,28 +275,28 @@ struct Picture {
 
 TEST_CASE("terrain3d: drawn in pieces after the game's own models, facets of one colour") {
     ge::app::App app = game();
-    Picture picture;
+    const Picture picture;
     app.world().insert_resource(ge::app::RenderBackend{picture.recorder});
     app.world().insert_resource(ge::app::ListNames{{{"model", {"tree", "house"}}}});
     terrain3d::Terrain terrain = flat();
     terrain.tile = 20U;
     add_terrain(app, terrain, {0.0F, 1.0F, 0.0F});
     app.run_frames(1);
-    CHECK(picture.renderer.model_draws().size() == 4U);
-    CHECK(picture.renderer.model_draws().front().model == 2);
+    CHECK(picture.renderer().model_draws().size() == 4U);
+    CHECK(picture.renderer().model_draws().front().model == 2);
     const ge::app::ModelData& piece = picture.piece(0U);
-    CHECK(piece.vertices.size() == 20U * 20U * 6U);
+    CHECK(piece.vertices.size() == std::size_t{20} * 20U * 6U);
     CHECK(piece.parts.size() == 1U);
     CHECK(piece.vertices[0].color == piece.vertices[2].color);
     CHECK(near(piece.vertices[0].normal.y, 1.0F));
-    const ge::Vec3 corner = picture.renderer.model_draws().front().transform.point({});
+    const ge::Vec3 corner = picture.renderer().model_draws().front().transform.point({});
     CHECK(near(corner.x, -20.0F));
     CHECK(near(corner.y, 1.0F));
 }
 
 TEST_CASE("terrain3d: Layers colour the facets by height and slope, one material each") {
     ge::app::App app = game();
-    Picture picture;
+    const Picture picture;
     app.world().insert_resource(ge::app::RenderBackend{picture.recorder});
     terrain3d::Terrain terrain = flat();
     terrain.tile = 64U;
@@ -336,41 +338,41 @@ TEST_CASE("terrain3d: Layers colour the facets by height and slope, one material
 
 TEST_CASE("terrain3d: only the pieces that a change touches are made again") {
     ge::app::App app = game();
-    Picture picture;
+    const Picture picture;
     app.world().insert_resource(ge::app::RenderBackend{picture.recorder});
     terrain3d::Terrain terrain = flat();
     terrain.tile = 20U;
     const ge::ecs::Entity ground = add_terrain(app, terrain);
     app.run_frames(1);
-    const auto before = picture.renderer.models();
+    const auto before = picture.renderer().models();
     add_shape(app, {0U, 6.0F, 6.0F, 2.0F, 0.5F, false, 0}, {-10.0F, 0.0F, -10.0F});
     app.run_frames(1);
-    const auto& after = picture.renderer.models();
+    const auto& after = picture.renderer().models();
     CHECK(after.at(0) != before.at(0));
     CHECK(after.at(1) == before.at(1));
     CHECK(after.at(3) == before.at(3));
     // Coarser, there is one piece; the others' numbers serve again.
     terrain.tile = 64U;
     CHECK(app.world().insert(ground, terrain));
-    picture.renderer.clear();
+    picture.renderer().clear();
     app.run_frames(1);
-    CHECK(picture.renderer.model_draws().size() == 1U);
+    CHECK(picture.renderer().model_draws().size() == 1U);
     CHECK(app.world().despawn(ground));
-    picture.renderer.clear();
+    picture.renderer().clear();
     app.run_frames(1);
-    CHECK(picture.renderer.model_draws().empty());
+    CHECK(picture.renderer().model_draws().empty());
     add_terrain(app, flat(20.0F));
     app.run_frames(1);
-    CHECK(picture.renderer.model_draws().front().model < 4);
+    CHECK(picture.renderer().model_draws().front().model < 4);
 }
 
 TEST_CASE("terrain3d: a Hidden relief is ground but is not drawn") {
     ge::app::App app = game();
-    Picture picture;
+    const Picture picture;
     app.world().insert_resource(ge::app::RenderBackend{picture.recorder});
     const ge::ecs::Entity ground = add_terrain(app, flat());
     CHECK(app.world().insert(ground, transform2d::Hidden{}));
     app.run_frames(1);
-    CHECK(picture.renderer.model_draws().empty());
+    CHECK(picture.renderer().model_draws().empty());
     CHECK(near(height(app, 0.0F, 0.0F), 0.0F));
 }

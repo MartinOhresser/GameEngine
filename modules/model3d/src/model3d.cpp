@@ -46,6 +46,20 @@ std::uint32_t tint_of(const Model& model, ecs::Entity entity) {
 
 } // namespace
 
+/// The bit of one name of the "model_part" list, none for no name.
+std::uint64_t part_bit(std::uint32_t part) {
+    return part < 64U ? std::uint64_t{1} << part : 0U;
+}
+
+/// What the entity's Switch hides of its model.
+std::uint64_t hidden_of(const ecs::World& world, ecs::Entity entity) {
+    const auto* parts = world.get<Switch>(entity);
+    if (parts == nullptr) {
+        return 0U;
+    }
+    return parts->on ? part_bit(parts->off) : part_bit(parts->part) | part_bit(parts->part2);
+}
+
 void draw(ecs::World& world) {
     auto* backend = world.resource<app::RenderBackend>();
     if (backend == nullptr) {
@@ -54,7 +68,7 @@ void draw(ecs::World& world) {
     app::Renderer& renderer = backend->renderer();
     world.each<const Model, const transform3d::Position>(
         [&](ecs::Entity entity, const Model& model, const transform3d::Position& position) {
-            if (world.has<transform2d::Hidden>(entity)) {
+            if (world.has<transform2d::Hidden>(entity) || world.has<InView>(entity)) {
                 return;
             }
             const transform3d::Pose pose = transform3d::drawn_pose(world, entity, position);
@@ -63,6 +77,28 @@ void draw(ecs::World& world) {
             command.transform = Mat4::compose(pose.position, pose.orientation,
                                               transform3d::scale_of(world, entity) * model.scale);
             command.tint = tint_of(model, entity);
+            command.hidden = hidden_of(world, entity);
+            renderer.draw_model(command);
+        });
+    // What is held in view: placed in the eye's frame, where the camera was last drawn from.
+    const auto* seen = world.resource<app::View3D>();
+    const app::View3D view = seen != nullptr ? *seen : app::View3D{};
+    const Mat4 eye_to_world = view.eye_to_world();
+    world.each<const Model, const InView>(
+        [&](ecs::Entity entity, const Model& model, const InView& held) {
+            if (world.has<transform2d::Hidden>(entity)) {
+                return;
+            }
+            app::ModelCommand command;
+            command.model = static_cast<int>(model.model);
+            command.transform =
+                eye_to_world * Mat4::compose(Vec3{held.x, held.y, held.z},
+                                             Quat::euler_degrees(held.yaw, held.pitch, held.roll),
+                                             Vec3{model.scale, model.scale, model.scale});
+            command.tint = tint_of(model, entity);
+            command.hidden = hidden_of(world, entity);
+            command.in_view = true;
+            command.view_fov = std::max(held.fov, 0.0F);
             renderer.draw_model(command);
         });
 }
