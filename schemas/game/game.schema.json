@@ -83,6 +83,7 @@
           "patrol2d",
           "phase",
           "pickup",
+          "pin3d",
           "plant2d",
           "population",
           "postfx",
@@ -452,6 +453,11 @@
           "additionalProperties": false
         },
         "pickup": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "pin3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

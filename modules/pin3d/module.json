@@ -1,0 +1,32 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "pin3d",
+  "version": "0.1.0",
+  "description": "Holding something drawn on the screen over a point of a 3D view: a name over a character or a place, a price over a stall, a health bar over a unit, a marker on a goal. The 2D entity (a text or a sprite drawn on the screen) follows, on the window, the thing it is pinned to, and can show only from near.",
+  "depends": ["transform2d", "transform3d", "tag"],
+  "components": [
+    {
+      "name": "Pin",
+      "description": "Every tick, puts the transform2d.Position of this entity (a text or a sprite with screen) on the window pixel where the thing tagged target appears in the 3D view (app::View3D, what a camera3d.Camera sets), height above its transform3d.Position, then moved by offset_x and offset_y pixels. The entity is put far off the window while the thing is behind the eye, is missing, or lies farther than range from what the camera looks at (on the ground, in world units; 0: at any distance).",
+      "replicable": true,
+      "fields": [
+        { "name": "target", "type": "u32", "ref": "tag", "default": 0 },
+        { "name": "height", "type": "f32", "default": 1 },
+        { "name": "offset_x", "type": "f32", "default": 0 },
+        { "name": "offset_y", "type": "f32", "default": 0 },
+        { "name": "range", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "pin",
+      "description": "Places every Pin over the thing it is pinned to, as the 3D view shows it.",
+      "stage": "FixedUpdate",
+      "reads": ["Pin", "tag.Tag", "transform3d.Position"],
+      "writes": ["transform2d.Position"],
+      "after": ["transform3d.place_on_plane"]
+    }
+  ]
+}

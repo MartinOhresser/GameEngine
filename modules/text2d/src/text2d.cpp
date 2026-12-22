@@ -181,6 +181,18 @@ std::optional<std::string> words_of(ecs::World& world, ecs::Entity entity,
     return (*items)[dynamic->index];
 }
 
+/// The dark box behind a text, `pad` wider than its letters on each side.
+void draw_back(app::Renderer& renderer, const Text& text, const transform2d::Position& corner,
+               float width, float height, float pad) {
+    constexpr std::uint32_t dark = 0x101820U;
+    app::DrawCommand command{"rect", corner.x + width / 2.0F, corner.y + height / 2.0F, 0.0F,
+                             (dark << 8U) | channel(text.back)};
+    command.width = width + 2.0F * pad;
+    command.height = height + pad;
+    command.screen = text.screen;
+    renderer.draw(command);
+}
+
 void draw_text(app::Renderer& renderer, const app::TextTable& table, const Text& text,
                const std::string& words, const transform2d::Position& position, float grow) {
     if (text.font >= table.fonts.size()) {
@@ -206,6 +218,10 @@ void draw_text(app::Renderer& renderer, const app::TextTable& table, const Text&
     const float height = static_cast<float>(lines.size()) * line_height - line_spacing;
     const float left = position.x - text.pivot_x * widest;
     const float top = position.y - text.pivot_y * height;
+
+    if (text.back > 0U) {
+        draw_back(renderer, text, {left, top}, widest, height, glyph_height * 0.25F);
+    }
 
     // With letters, only the first ones are drawn (written letter by letter), each in its place.
     const bool all = text.letters < 0.0F;
