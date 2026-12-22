@@ -493,9 +493,87 @@ def recuperateur_pluie(v):
     return m
 
 
+# The rowboat's oars: along x, the origin where they rest between the thole pins, the blade towards +x.
+def oar_parts(v) -> list:
+    g = v.gen
+    shaft = pieces.sweep([(-0.65, 0, 0), (-0.45, 0, 0), (-0.44, 0, 0), (0.0, 0, 0), (1.22, 0, 0)],
+                         (0.021, 0.021, 0.031, 0.032, 0.022), sides=8)
+    outline = [(1.18, 0.022), (1.32, 0.078), (1.65, 0.066), (1.65, -0.066), (1.32, -0.078), (1.18, -0.022)]
+    blade = pieces.hull([(x, y, z) for x, y in outline for z in (-0.009, 0.009)])
+    tip = pieces.hull([(x, y, z) for x, y in ((1.52, 0.0705), (1.6, 0.0685), (1.6, -0.0685), (1.52, -0.0705))
+                       for z in (-0.011, 0.011)])
+    grip = merge(*[pieces.torus(0.022, 0.0055, 8, 4).at(T.translate(x, 0, 0), T.rotate_z(math.pi / 2))
+                   for x in np.arange(-0.635, -0.45, 0.012)])
+    collar = merge(*[pieces.torus(0.033, 0.009, 10, 4).at(T.translate(x, 0, 0), T.rotate_z(math.pi / 2))
+                     for x in np.arange(-0.05, 0.051, 0.02)])
+    return [(merge(shaft, blade).shaded(g, 0.09), PLANCHE_CLAIRE), (tip, Material("bande_peinte", 0x3E7E84, roughness=0.65)),
+            (grip.shaded(g, 0.2), CUIR), (collar.shaded(g, 0.2), CUIR)]
+
+
+def rowing_hand(v, left: bool) -> list:
+    """The player's hand over the handle, thumb inboard, the forearm coming from the shoulder."""
+    a = math.radians(28)                      # where the palm sits around the handle in hand()
+    own = np.array(((0.0, 1.0, 0.0), (math.cos(a), 0.0, math.sin(a)), (math.sin(a), 0.0, -math.cos(a)))).T
+    held = np.array(((-1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, -1.0))).T
+    turn = T.identity()
+    turn[:3, :3] = held @ own.T
+    place = T.compose(T.scale(1, 1, -1) if left else T.identity(), T.translate(-0.55, 0, 0), turn)
+    return [(mesh.transformed(place), mat) for mesh, mat in hand(v.gen, 0.0262, 0.0, way=(-0.72, -0.35, 0.6))]
+
+
+@kit.model("rame", lods=2, ground=None, tags=TAGS + ("outil",))
+def rame(v):
+    """An oar of the rowboat, on its own: origin at the rowlock (barque's socket_dame_g and _d), the
+    blade towards +x. socket_grip is the handle."""
+    m = Model("rame")
+    put(m.root, oar_parts(v))
+    m.socket("grip", T.translate(-0.55, 0, 0))
+    return m
+
+
+def held_oar(v, name: str, left: bool) -> Model:
+    m = Model(name)
+    put(m.child("outil"), oar_parts(v))
+    put(m.child("main"), rowing_hand(v, left))
+    m.socket("grip", T.translate(-0.55, 0, 0))
+    return m
+
+
+@kit.model("rame_vue_g", ground=None, tags=TAGS + ("outil", "vue_fps"))
+def rame_vue_g(v):
+    """The port oar with the player's left hand: nodes 'outil' and 'main'. Put it on socket_dame_g."""
+    return held_oar(v, "rame_vue_g", True)
+
+
+@kit.model("rame_vue_d", ground=None, tags=TAGS + ("outil", "vue_fps"))
+def rame_vue_d(v):
+    """The starboard oar with the player's right hand: nodes 'outil' and 'main'. Put it on
+    socket_dame_d, whose half turn points the blade out."""
+    return held_oar(v, "rame_vue_d", False)
+
+
+def bundles(g) -> list:
+    """What Maelle saved: a tied sack, a rolled blanket, a gourd and a bowl, around the raft."""
+    sack = pieces.lathe([(0.0, 0.0), (0.16, 0.015), (0.19, 0.12), (0.15, 0.25), (0.05, 0.31), (0.085, 0.37), (0.0, 0.36)], 9)
+    neck = pieces.torus(0.058, 0.012, 9, 4).moved(0, 0.312, 0)
+    roll = pieces.sweep([(0, 0, z) for z in np.linspace(-0.3, 0.3, 9)], 0.1, sides=9)
+    roll = roll.painted(lambda c, n: (1, 1, 1) if int((c[2] + 1) / 0.075) % 2 else (0.55, 0.6, 0.75))
+    straps = merge(*[pieces.torus(0.102, 0.012, 9, 4).at(T.translate(0, 0, z), T.rotate_x(math.pi / 2)) for z in (-0.18, 0.18)])
+    gourd = merge(pieces.icosphere(0.095, 1).moved(0, 0.09, 0), pieces.icosphere(0.06, 1).moved(0, 0.2, 0))
+    stopper = pieces.cylinder(0.018, 0.05, 6).moved(0, 0.25, 0)
+    bowl = pieces.lathe([(0.05, 0.0), (0.11, 0.06), (0.1, 0.065), (0.045, 0.02), (0.0, 0.02)], 9)
+    canvas, wool = M("sac", 0xB9A57E, 0.95), M("couverture", 0xC9B89A, 0.95)
+    made = [(sack.shaded(g, 0.12), canvas, (0.68, 0.28, -0.45)), (neck, CORDE, (0.68, 0.28, -0.45)),
+            (roll.shaded(g, 0.08), wool, (-0.68, 0.38, -0.42)), (straps, CUIR, (-0.68, 0.38, -0.42)),
+            (gourd.shaded(g, 0.12), M("calebasse", 0xB07A38, 0.6), (-0.35, 0.28, -0.95)), (stopper, CUIR, (-0.35, 0.28, -0.95)),
+            (bowl.shaded(g, 0.1), PLANCHE_SOMBRE, (0.3, 0.28, 1.05))]
+    return [(mesh.moved(*at), mat) for mesh, mat, at in made]
+
+
 @kit.model("radeau", lods=2, ground=0.1, tags=TAGS + ("bateau",))
 def radeau(v):
-    """A raft of lashed logs with a rag on a pole, adrift: how Maelle comes to the island."""
+    """Maelle's raft of lashed logs, adrift: a rag and a long pennant on its pole, to be seen from far,
+    and what she saved. socket_passager is where she sits."""
     g = v.gen
     m = Model("radeau")
     logs, ties, spans = [], [], []
@@ -524,6 +602,18 @@ def radeau(v):
     put(m.root, barrel(g), T.translate(-0.55, 0.28, 0.45), T.scale(0.75))
     m.add(merge(*[pieces.torus(0.19 - k * 0.012, 0.022, 12, 4).moved(0.55, 0.31 + k * 0.038, 0.4) for k in range(4)])
           .shaded(g, 0.1), CORDE)
+    put(m.root, bundles(g))
+    # The pennant above the rag, the brightest thing at sea.
+    m.add(pieces.sweep([(0.25, 2.05, -0.3), (0.29, 2.75, -0.28)], 0.022, sides=5), PLANCHE_SOMBRE)
+    waves = []
+    for k in range(5):
+        ends = []
+        for u in (k / 5, (k + 1) / 5):
+            x, half, z = 0.3 + 1.05 * u, 0.16 * (1 - u) + 0.008, -0.28 + 0.07 * math.sin(u * 7.5)
+            y = 2.57 - 0.1 * u * u
+            ends += [(x, y + half, z - 0.003), (x, y - half, z - 0.003), (x, y + half, z + 0.003), (x, y - half, z + 0.003)]
+        waves.append(pieces.hull(ends).painted((1.0, 1.0, 1.0) if k % 2 == 0 else (1.0, 0.72, 0.5)))
+    m.add(merge(*waves), M("fanion", 0xF2B632, 0.8, double_sided=True))
     m.socket("flottaison", T.translate(0, 0.12, 0))
     m.socket("passager", T.translate(0.2, 0.3, 0.1))
     return m
