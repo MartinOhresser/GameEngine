@@ -145,11 +145,15 @@ def hachette_pierre(v):
     return m
 
 
+# Turns a tool about its handle so that its head, along x, meets what is in front (-z), not beside.
+STRIKE = T.rotate_y(math.radians(100))
+
+
 @kit.model("hachette_pierre_vue", ground=None, tags=TAGS + ("outil", "vue_fps"))
 def hachette_pierre_vue(v):
     """The hatchet in the player's right hand, seen in first person: nodes 'outil' and 'main'."""
     m = Model("hachette_pierre_vue")
-    put(m.child("outil"), hatchet_parts(v))
+    put(m.child("outil"), hatchet_parts(v), STRIKE)
     put(m.child("main"), hand(v.gen, 0.0262, 0.12), T.translate(0.014, 0, 0))
     m.socket("grip", T.translate(0.012, 0.12, 0), T.rotate_y(math.pi / 2))
     return m
@@ -185,7 +189,7 @@ def maillet(v):
 def maillet_vue(v):
     """The mallet in the player's right hand, seen in first person: nodes 'outil' and 'main'."""
     m = Model("maillet_vue")
-    put(m.child("outil"), mallet_parts(v))
+    put(m.child("outil"), mallet_parts(v), STRIKE)
     put(m.child("main"), hand(v.gen, 0.0245, 0.1), T.translate(0.002, 0, 0))
     m.socket("grip", T.translate(0.002, 0.1, 0), T.rotate_y(math.pi / 2))
     return m
