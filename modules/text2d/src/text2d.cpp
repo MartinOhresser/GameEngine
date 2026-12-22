@@ -15,6 +15,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -140,8 +141,42 @@ struct Line {
     float width = 0.0F;
 };
 
+/// Cuts a line into lines no wider than `wrap`, between two words (a word wider than that keeps
+/// its own line). The space it is cut at stays at the end of its line, without counting in its
+/// width: every letter is still there, for a text written letter by letter.
+void wrap_line(const Line& whole, const std::u32string& characters, float wrap, float spacing,
+               std::vector<Line>& lines) {
+    std::size_t from = 0;
+    while (true) {
+        float width = -spacing;
+        float cut_width = 0.0F;
+        std::size_t cut = characters.size();
+        bool too_wide = false;
+        for (std::size_t at = from; at < characters.size() && !too_wide; ++at) {
+            if (characters[at] == U' ' && at > from) {
+                cut = at;
+                cut_width = width;
+            }
+            width += whole.advances[at];
+            too_wide = width > wrap && characters[at] != U' ' && cut != characters.size();
+        }
+        const std::size_t end = too_wide ? cut + 1U : characters.size();
+        const auto part = [from, end](const auto& all) {
+            return std::remove_cvref_t<decltype(all)>(
+                all.begin() + static_cast<std::ptrdiff_t>(from),
+                all.begin() + static_cast<std::ptrdiff_t>(end));
+        };
+        lines.push_back(
+            Line{part(whole.glyphs), part(whole.advances), too_wide ? cut_width : width});
+        if (!too_wide) {
+            return;
+        }
+        from = end;
+    }
+}
+
 std::vector<Line> layout(const app::FontInfo& font, const std::string& words, float scale,
-                         float spacing) {
+                         float spacing, float wrap) {
     std::vector<Line> lines;
     for (const std::u32string& characters : lines_of(app::decode_utf8(words))) {
         Line line;
@@ -153,7 +188,11 @@ std::vector<Line> layout(const app::FontInfo& font, const std::string& words, fl
             line.advances.push_back(advance);
             line.width += advance;
         }
-        lines.push_back(std::move(line));
+        if (wrap > 0.0F && line.width > wrap) {
+            wrap_line(line, characters, wrap, spacing, lines);
+        } else {
+            lines.push_back(std::move(line));
+        }
     }
     return lines;
 }
@@ -198,7 +237,8 @@ void draw_text(app::Renderer& renderer, const app::TextTable& table, const Text&
     const float line_spacing = text.line_spacing * grow;
     const float line_height = glyph_height + line_spacing;
 
-    const std::vector<Line> lines = layout(font, with_value(words, text.value), scale, spacing);
+    const std::vector<Line> lines =
+        layout(font, with_value(words, text.value), scale, spacing, text.wrap * grow);
     float widest = 0.0F;
     for (const Line& line : lines) {
         widest = std::max(widest, line.width);
