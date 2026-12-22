@@ -90,6 +90,46 @@ TEST_CASE("transform3d: drawn between two ticks when drawn in real time") {
     CHECK(near(transform3d::drawn_pose(app.world(), entity, position).position.x, position.x));
 }
 
+TEST_CASE("transform3d: a part follows its owner, turned and tipped with it") {
+    ge::app::App app = game();
+    const ge::ecs::Entity whole = app.world().spawn();
+    CHECK(app.world().insert(whole, transform3d::Position{10.0F, 1.0F, 0.0F}));
+    CHECK(app.world().insert(whole, transform3d::Rotation{90.0F, 0.0F, 0.0F}));
+    const ge::ecs::Entity part = app.world().spawn();
+    CHECK(app.world().insert(part, transform2d::Owner{whole.to_link()}));
+    CHECK(app.world().insert(part, transform3d::Position{}));
+    transform3d::Attach attached;
+    attached.y = 2.0F;
+    attached.z = -1.0F;
+    CHECK(app.world().insert(part, attached));
+    app.run_frames(2);
+    // Turned by 90 degrees, the front (-Z) is towards -X.
+    const auto& at = *app.world().get<transform3d::Position>(part);
+    CHECK(near(at.x, 9.0F) && near(at.y, 3.0F) && near(at.z, 0.0F));
+    const ge::Vec3 front =
+        ge::rotate(transform3d::orientation_of(app.world(), part), ge::Vec3{0.0F, 0.0F, -1.0F});
+    CHECK(near(front.x, -1.0F));
+
+    // Tipped flat towards the owner's front, from its foot: the top is in front of it.
+    auto& part_now = *app.world().get<transform3d::Attach>(part);
+    part_now.z = 0.0F;
+    part_now.lean = 90.0F;
+    app.run_frames(1);
+    CHECK(near(at.x, 8.0F) && near(at.y, 1.0F) && near(at.z, 0.0F));
+    // To its left (a yaw of 90 more: towards +Z).
+    app.world().get<transform3d::Attach>(part)->lean_yaw = 90.0F;
+    app.run_frames(1);
+    CHECK(near(at.x, 10.0F) && near(at.y, 1.0F) && near(at.z, 2.0F));
+    // On itself, it stays where it is and only turns.
+    app.world().get<transform3d::Attach>(part)->around = false;
+    app.run_frames(1);
+    CHECK(near(at.x, 10.0F) && near(at.y, 3.0F));
+
+    CHECK(app.world().despawn(whole));
+    app.run_frames(1);
+    CHECK(!app.world().is_alive(part));
+}
+
 TEST_CASE("transform3d: a Flex draws its entity leaned and stretched, and leaves it in place") {
     ge::app::App app = game();
     const ge::ecs::Entity entity = app.world().spawn();
