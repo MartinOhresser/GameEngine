@@ -25,6 +25,8 @@ def trusts(more=1):
 
 ONCE = {"choice": {"once": True}}
 
+GLAD, WORRIED = {"line": {"face": "glad"}}, {"line": {"face": "worried"}}
+
 # talk: its lines (speaker, or None for a thought; words), and its answers (words, talk it goes to)
 TALKS = {
     "wakes": ([(None, "think.wakes_1"), (None, "think.wakes_2")], []),
@@ -32,16 +34,16 @@ TALKS = {
     "first_nut": ([(None, "think.first_nut")], []),
     "warm": ([(None, "think.warm")], []),
     "dark": ([(None, "think.dark_1"), (None, "think.dark_2")], []),
-    "meeting": ([("maelle", "maelle.hello"), ("me", "me.hello"), ("maelle", "maelle.light")], [
+    "meeting": ([("maelle", "maelle.hello", WORRIED), ("me", "me.hello"), ("maelle", "maelle.light")], [
         ("ask.who", "who", ONCE), ("ask.others", "others", ONCE),
         ("ask.coconut", "leaves", {"choice": {"action": "gives_coconut"}}, needs(AMOUNT, "coconut"), trusts(2)),
         ("ask.leave", "leaves")]),
     "who": ([("maelle", "maelle.who_1"), ("maelle", "maelle.who_2", {"line": {"to": "again"}})], []),
-    "others": ([("maelle", "maelle.others_1"), ("maelle", "maelle.others_2")], []),
-    "leaves": ([("maelle", "maelle.thanks", needs(NUMBER, "trust", 2)), ("maelle", "maelle.leaves")], []),
+    "others": ([("maelle", "maelle.others_1", WORRIED), ("maelle", "maelle.others_2")], []),
+    "leaves": ([("maelle", "maelle.thanks", GLAD, needs(NUMBER, "trust", 2)), ("maelle", "maelle.leaves")], []),
     "again": ([("maelle", "maelle.again")], [
         ("ask.who_b", "who", ONCE), ("ask.others_b", "others", ONCE), ("ask.leave_b", "leaves")]),
-    "by_the_fire": ([("maelle", "maelle.fire_1"), ("me", "me.fire")], [("ask.others", "others"), ("ask.leave", "leaves")]),
+    "by_the_fire": ([("maelle", "maelle.fire_1", GLAD), ("me", "me.fire")], [("ask.others", "others"), ("ask.leave", "leaves")]),
 }
 
 WORDS = {

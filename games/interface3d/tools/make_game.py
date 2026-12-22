@@ -25,6 +25,9 @@ import words  # noqa: E402
 FONT = "/usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf"
 SIZE, STEP = 192.0, 3.0
 START = (-9.0, 12.0)
+PORTRAITS = os.path.join(GAME, "..", "ilot", "models", "portraits")
+FACES = {name: os.path.join(PORTRAITS, f"maelle_{face}.png") for name, face in (
+    ("maelle", "neutre"), ("glad", "contente"), ("worried", "inquiete"))}
 THINGS = {"wood": "wood", "stone": "stone", "coconut": "coconut"}
 
 kit = Kit(GAME, Theme(
@@ -355,7 +358,7 @@ SKETCHES = {   # in a frame of 160 by 100
 
 
 def screen(which):
-    hud = Hud(kit, THINGS.values(), sketches=SKETCHES)
+    hud = Hud(kit, THINGS.values(), sketches=SKETCHES, faces=FACES)
     goals = {f"step_{name}": (f"goal.{name}", lines) for name, lines in words.STEPS[which].items()}
     aims = hud.when("eye", "interact3d.Aim.has_target")
     made = [

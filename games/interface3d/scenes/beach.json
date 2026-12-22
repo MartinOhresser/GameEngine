@@ -1578,7 +1578,8 @@
           "name": "name.maelle",
           "red": 255,
           "green": 207,
-          "blue": 154
+          "blue": 154,
+          "face": 0
         }
       }
     },
@@ -1656,7 +1657,8 @@
           "talk": "meeting",
           "order": 0,
           "text": "maelle.hello",
-          "speaker": "maelle"
+          "speaker": "maelle",
+          "face": 2
         }
       }
     },
@@ -1771,7 +1773,8 @@
           "talk": "others",
           "order": 0,
           "text": "maelle.others_1",
-          "speaker": "maelle"
+          "speaker": "maelle",
+          "face": 2
         }
       }
     },
@@ -1793,7 +1796,8 @@
           "talk": "leaves",
           "order": 0,
           "text": "maelle.thanks",
-          "speaker": "maelle"
+          "speaker": "maelle",
+          "face": 1
         },
         "dialogue.Condition": {
           "source": "trust",
@@ -4829,6 +4833,44 @@
           "v2": 255,
           "loop": true
         }
+      }
+    },
+    {
+      "name": "hud_talk_face",
+      "components": {
+        "transform2d.Position": {
+          "x": 250.0,
+          "y": 674
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 1,
+          "offset_x": -390.0,
+          "offset_y": -46
+        },
+        "ui.Frame": {
+          "atlas": "hud_box",
+          "frame": 9,
+          "corner": 18,
+          "margin": 1,
+          "pad_x": 0,
+          "pad_y": 0,
+          "layer": 700
+        },
+        "sprite2d.Sprite": {
+          "atlas": "hud_face",
+          "width": 140,
+          "height": 140,
+          "pivot_x": 1,
+          "pivot_y": 1,
+          "screen": true,
+          "unlit": true,
+          "layer": 701
+        },
+        "dialogue.SpeakerFace": {
+          "on": "talk"
+        },
+        "transform2d.Hidden": {}
       }
     },
     {

@@ -32,6 +32,7 @@ kit.save_game(manifeste, {"plage": scene}, {"fr": {**Hud.WORDS["fr"], **mots}},
 | `gauge(mots, étiquette, champ, …)` | une barre, montrée par `when` tant qu'elle sert | n'importe quel champ |
 | `news(mots, action)` | une grande nouvelle, un moment | une action |
 | `thoughts()`, `talk(…)` | une pensée qui passe ; un dialogue et ses réponses | le module [`dialogue`](DIALOGUES.md) |
+| `Hud(faces={nom: PNG})` | le portrait de qui parle, à gauche de la boîte ; celui qui porte le nom de l'orateur est son visage habituel, une réplique en demande un autre avec `{"line": {"face": "nom"}}` | `dialogue.SpeakerFace` ; un orateur sans portrait n'en montre pas |
 | `leans_in(large, serré, ouverture, fermeture)` | la vue se rapproche de qui parle, puis revient | l'angle de la caméra (`camera3d.Camera.fov`) |
 | `notebook(pages, …)` | une page de carnet : un dessin, des mots, ce qu'il faut ; au doigt, ses flèches tournent les pages (`turns`) | une bascule, un nombre, les réserves |
 | `touch(boutons)` | un manche, des boutons ronds, le regard au doigt ; seulement sur un écran tactile | `touch_controls` |

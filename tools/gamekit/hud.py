@@ -46,9 +46,11 @@ class Hud:
     of the entity that has the interact3d.Aim; keys the words of the key that uses what is aimed at, on a
     keyboard and on a pad."""
 
-    def __init__(self, kit, things=(), look=None, eye="eye", keys=("hud.key.use", "hud.pad.use"), sketches=None):
+    def __init__(self, kit, things=(), look=None, eye="eye", keys=("hud.key.use", "hud.pad.use"), sketches=None,
+                 faces=None):
         self.kit, self.look, self.eye, self.keys = kit, look or Look(), eye, keys
         self.things = list(things)
+        self.faces = dict(faces or {})          # who speaks, {name: a PNG as wide as tall}; <speaker> is their usual face
         self.sketches = dict(sketches or {})    # the drawings of the notebook, {name: shapes of icons.py}
         self.touched = []
         self.count = 0
@@ -341,6 +343,8 @@ class Hud:
             parts = {f"dialogue.{kind}": own}
             for one in more:
                 own.update(one.get(kind.lower(), {}))
+                if isinstance(own.get("face"), str):  # the name of a face
+                    own["face"] = list(self.faces).index(own["face"])
                 parts.update({name: values for name, values in one.items() if "." in name})
             made.append(self.kit.thing(key.replace(".", "_"), parts))
         for name in talks if names is None else names:
@@ -353,12 +357,15 @@ class Hud:
         return made
 
     def speakers(self, colours):
-        """Who speaks: {id: (red, green, blue) of the name}; their names are the words name.<id>."""
+        """Who speaks: {id: (red, green, blue) of the name}; their names are the words name.<id>, and their usual face
+        the one of faces that has their id."""
         return [self.kit.thing(f"{who}_speaks", {"dialogue.Speaker": {
-            "id": who, "name": f"name.{who}", "red": red, "green": green, "blue": blue}})
+            "id": who, "name": f"name.{who}", "red": red, "green": green, "blue": blue,
+            **({"face": list(self.faces).index(who)} if who in self.faces else {})}})
             for who, (red, green, blue) in colours.items()]
 
-    def talk(self, tag="talk", advance="accept", accept="accept", rows=4, width=760, dy=-46, click="menu_click", **conversation):
+    def talk(self, tag="talk", advance="accept", accept="accept", rows=4, width=760, dy=-46, click="menu_click", face=140,
+             **conversation):
         """The box of a talk: who speaks, what they say, and the answers, which are buttons (keys, pad, mouse,
         finger). opened and closed are the actions that hold the player still and let them go."""
         look = self.look
@@ -382,6 +389,12 @@ class Hud:
                 "dialogue.ShownWhile": {"on": tag, "writing": False, "choosing": False},
                 "tween2d.Track": {"field": "sprite2d.Sprite.alpha", "keys": 3, "t0": 0, "v0": 255, "t1": 40, "v1": 90,
                                   "t2": 80, "v2": 255, "loop": True}})]
+        if self.faces:  # beside the box, on its line: the box grows with the answers, the face stays
+            made.append(self.kit.place(f"hud_{tag}_face", (0.5, 1), -width / 2 - 10, dy, {
+                **self.frame("talk", (0, 0)),
+                "sprite2d.Sprite": {"atlas": "hud_face", "width": face, "height": face, "pivot_x": 1, "pivot_y": 1,
+                                    "screen": True, "unlit": True, "layer": look.layer + 1},
+                "dialogue.SpeakerFace": {"on": tag}, "transform2d.Hidden": {}}))
         for row in range(rows):
             made.append(self.item(column, 2 + row, self.text("hud.none", look.goal), self.frame("row", (16, 8), width=width - 60), {
                 "dialogue.ChoiceRow": {"on": tag, "row": row}, "transform2d.Hidden": {},
@@ -481,7 +494,7 @@ class Hud:
     # --- the pictures ---------------------------------------------------------------------------------------------
 
     def save_art(self, directory=None):
-        """hud_box, hud_sign, hud_thing and hud_sketch, in the game's art/ folder."""
+        """hud_box, hud_sign, hud_thing, hud_sketch and hud_face, in the game's art/ folder."""
         art = directory or os.path.join(self.kit.directory, "art")
         save_atlas(art, "hud_box", [cell for name in BOXES for cell in self._box(name)], 3)
         save_atlas(art, "hud_sign", [draw(name, 72) for name in SIGNS], 8)
@@ -489,6 +502,9 @@ class Hud:
             save_atlas(art, "hud_touch", [self._disc(name, on) for name in self.touched for on in (False, True)], 4)
         if self.things:
             save_atlas(art, "hud_thing", [draw(name, 80) for name in self.things], 8)
+        if self.faces:
+            faces = [Picture.load(path) for path in self.faces.values()]
+            save_atlas(art, "hud_face", [one.smaller(max(1, one.width // 256)) for one in faces], 4)
         if self.sketches:
             save_atlas(art, "hud_sketch", [_sketch(shapes, self.look) for shapes in self.sketches.values()], 2)
 

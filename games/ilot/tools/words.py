@@ -17,6 +17,9 @@ LONGEST = 78        # letters in one line that is said: what is read at a glance
 SPEAKERS = {"maelle": (255, 207, 154), "me": (191, 224, 234)}
 
 ONCE = {"choice": {"once": True}}
+# Her faces, by the names given to Hud(faces=FACES): models/portraits/maelle_<file>.png.
+FACES = {"maelle": "neutre", "glad": "contente", "worried": "inquiete"}
+GLAD, WORRIED = {"line": {"face": "glad"}}, {"line": {"face": "worried"}}
 ASK = {"line": {"to": "maelle_ask"}}
 
 
@@ -30,16 +33,16 @@ TALKS = {
         ("wake", 3), ("axe", 2), ("fire", 2), ("rod", 3), ("fish", 2), ("wood", 2), ("cabin", 2), ("night", 2),
         ("maelle", 2), ("boat", 2), ("beacon", 2), ("end", 2), ("coconut", 1), ("escaped", 1), ("wreck", 1))},
     # Every way through it ends with the plan for the day: the story goes on when the talk closes.
-    "maelle": ([("maelle", "maelle.real"), ("me", "me.sand"), ("maelle", "maelle.name"), ("maelle", "maelle.reef", ASK)],
+    "maelle": ([("maelle", "maelle.real", WORRIED), ("me", "me.sand"), ("maelle", "maelle.name", GLAD), ("maelle", "maelle.reef", WORRIED, ASK)],
                []),
     "maelle_ask": ([("maelle", "maelle.ask")], [
         ("ask.trade", "maelle_trade", ONCE), ("ask.others", "maelle_others", ONCE), ("ask.boat", "maelle_plan")]),
     "maelle_trade": ([("maelle", "maelle.trade_1"), ("maelle", "maelle.trade_2", ASK)], []),
-    "maelle_others": ([("maelle", "maelle.others_1"), ("maelle", "maelle.others_2", ASK)], []),
-    "maelle_plan": ([("maelle", "maelle.plan_1"), ("maelle", "maelle.plan_2"), ("me", "me.plan")], []),
+    "maelle_others": ([("maelle", "maelle.others_1", WORRIED), ("maelle", "maelle.others_2", ASK)], []),
+    "maelle_plan": ([("maelle", "maelle.plan_1", GLAD), ("maelle", "maelle.plan_2"), ("me", "me.plan")], []),
     # What she answers when one comes back to her while the boat, then the beacon, are being made.
     "maelle_boat": ([("maelle", "maelle.boat")], []),
-    "maelle_beacon": ([("maelle", "maelle.beacon")], []),
+    "maelle_beacon": ([("maelle", "maelle.beacon", GLAD)], []),
 }
 
 # action of the story: the thought it wakes, once
@@ -213,7 +216,7 @@ def problems():
     for name, (lines, answers) in TALKS.items():
         said.update(key for _, key, *_ in lines)
         said.update(key for key, *_ in answers)
-        ways = [to for _, to, *_ in answers] + [one["line"]["to"] for _, _, *more in lines for one in more if "line" in one]
+        ways = [to for _, to, *_ in answers] + [one["line"]["to"] for _, _, *more in lines for one in more if "to" in one.get("line", {})]
         found += [f"{name} leads to {to}, which is no talk" for to in ways if to not in TALKS]
         found += [f"{name}: nobody is called {who}" for who, *_ in lines if who and who not in SPEAKERS]
     found += [f"{key} has no words" for key in sorted(said - set(_WORDS))]

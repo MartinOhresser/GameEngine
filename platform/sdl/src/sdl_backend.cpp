@@ -1978,7 +1978,7 @@ struct SdlBackend::Impl {
     int design_width = 0;
     int design_height = 0;
     bool adapt = false;
-    float scale = 1.0F; ///< How much larger the interface is shown, see scale_view.
+    float scale = 1.0F;     ///< How much larger the interface is shown, see scale_view.
     bool stretched = false; ///< The view is stretched to the window (no bars), see follow_window.
     float min_aspect = 0.0F;
     float max_aspect = 0.0F;
@@ -2139,10 +2139,9 @@ void SdlBackend::follow_window() {
     int pixel_width = 0;
     int pixel_height = 0;
     SDL_GetWindowSizeInPixels(impl.session->window, &pixel_width, &pixel_height);
-    const auto [width, height] =
-        adapted_view(scaled_side(impl.design_width, impl.scale),
-                     scaled_side(impl.design_height, impl.scale), impl.min_aspect, impl.max_aspect,
-                     pixel_width, pixel_height);
+    const auto [width, height] = adapted_view(
+        scaled_side(impl.design_width, impl.scale), scaled_side(impl.design_height, impl.scale),
+        impl.min_aspect, impl.max_aspect, pixel_width, pixel_height);
     // The height is a whole number of pixels, so it is a hair off the screen's shape: inside the
     // limits the view is stretched by that hair (no bar), beyond them bars are left.
     const float aspect = static_cast<float>(pixel_width) / static_cast<float>(pixel_height);

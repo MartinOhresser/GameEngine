@@ -311,6 +311,7 @@
     "art/hud_box.json",
     "art/hud_sign.json",
     "art/hud_thing.json",
+    "art/hud_face.json",
     "art/hud_sketch.json",
     "art/hud_touch.json",
     "art/kit_panel_pause.json"
