@@ -8367,6 +8367,9 @@
                   "at": {
                     "type": "number"
                   },
+                  "every": {
+                    "type": "number"
+                  },
                   "crosses": {
                     "type": "boolean"
                   },

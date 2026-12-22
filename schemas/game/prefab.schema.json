@@ -8358,6 +8358,9 @@
             "at": {
               "type": "number"
             },
+            "every": {
+              "type": "number"
+            },
             "crosses": {
               "type": "boolean"
             },
@@ -20182,6 +20185,9 @@
                     "maximum": 4294967295
                   },
                   "at": {
+                    "type": "number"
+                  },
+                  "every": {
                     "type": "number"
                   },
                   "crosses": {
