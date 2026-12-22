@@ -1,0 +1,116 @@
+# Les gestes à la première personne
+
+Ce que le joueur fait de ses mains, en vue à la première personne ([docs/RENDERING_3D.md](RENDERING_3D.md#à-la-première-personne)) : lancer, attendre, ferrer, ramener ; frapper en rythme avec le bon outil ; choisir un plan, le poser, le bâtir. Chaque geste est un assemblage de petits modules sans mot de jeu : une attente avec une touche à saisir sert aussi bien à un tir de réflexe, une tension à tenir à une corde qu'on tire à deux.
+
+Le jeu qui les montre et les teste : [`games/gestes3d`](../games/gestes3d/game.json), une plage et un ponton (scènes `jetty`, `beach` et `yard`). Il s'écrit par script ([`tools/make_assets.py`](../games/gestes3d/tools/make_assets.py)) et se copie : c'est la référence des réglages ci-dessous.
+
+```bash
+./build/platform/platform/sdl/geplay games/gestes3d/game.json     # y jouer
+./build/dev/runner/gerun games/gestes3d/game.json --test          # ses scénarios, réussis et ratés
+```
+
+Clic gauche, E ou la gâchette droite : le geste (tenir, lâcher, appuyer). Clic droit, R ou le bouton est : ramener la ligne. 1, 2, 3, 4 (ou Tab, ou le bouton nord) : la canne, la hache, la pioche, le marteau. B : les plans. Sur un téléphone, cinq boutons, un joystick, et le reste de l'écran pour regarder.
+
+## La pêche
+
+| Moment | Module | Ce que fait le jeu |
+| --- | --- | --- |
+| Charger le lancer | `gesture.Charge` | tant que `use` est tenue, `load` monte de 0 à 1 en `full` secondes ; lâchée, elle lève `cast` et garde sa force dans `power` |
+| Lancer | `launch3d.Thrown` | le flotteur part de la main (`from`) vers où l'œil regarde (`aim`), entre `min_speed` et `max_speed` selon `power` ; il s'arrête sur l'eau (`surface`, lève `splash`) ou par terre (`dry`) |
+| Ce qui mord | `lottery.Draw` | au `splash`, tire un des `Lot` du groupe : chacun a un poids, des conditions (`Need`), une taille au hasard |
+| Attendre, sentir | `reaction.Cue` | une attente au hasard (`wait_min` à `wait_max`), de fausses touches (`feints`, action `nibble`), puis la vraie (`bite`) |
+| Ferrer | `reaction.Cue` | appuyer pendant `window` secondes lève `hooked` ; trop tôt (`early_action`) ou trop tard (`late_action`), c'est raté, et avec `again` une autre touche viendra |
+| Ramener | `tug.Tug` | tenir `use` tend le fil, lâcher le détend ; la tension doit rester dans une bande qui bouge |
+| Le fil et la canne | `cord3d.Cord` | une corde qui pend entre deux entités, se tend et se pose sur l'eau (`floor`) ; la canne en est une aussi, qui plie |
+| La prise | `lottery.Draw`, `lottery.Reveal` | `caught` compte la prise dans le panier et montre le poisson et son poids quelques secondes |
+
+### Une espèce est une donnée
+
+Une espèce est un préfab avec trois choses, sans une ligne de code :
+
+```jsonc
+"components": {
+  "lottery.Lot": { "set": "sea", "weight": 5, "low": 2000, "high": 14000, "skew": 1.8,   // sa fréquence, son poids en grammes
+                   "source": "basket", "field": "rules.Number.value", "give": 1 },
+  "tug.Rival": { "strength": 0.75, "yield": 0.15, "surge_max": 1.8, "stamina": 14 }        // sa combativité
+},
+"parts": [
+  { "components": { "lottery.Need": { "field": "collision3d.Sensor.inside", "source": "reef_water",
+                                      "min": 1, "outside": 0 } } }                          // seulement au récif
+]
+```
+
+- **Le lieu** : une zone est un `collision3d.Sensor` ; un `Need` lit s'il y a quelque chose dedans (le flotteur).
+- **L'heure** : un `Need` lit l'horloge du jeu. `min` au-dessus de `max` fait le tour de minuit (le bar, de 18 h à 7 h). `outside` est ce qui reste des chances en dehors : 0 (jamais) à 1.
+- **La distance** : un `Need` sur `launch3d.Thrown.distance` (le thon, au-delà de 13 m).
+- **La taille** compte dans la lutte : `lottery.Draw.share` (0 : le plus petit, 1 : le plus gros) règle `tug.Tug.effort` par un `bind.Bind`.
+
+### La tension
+
+`tension` va de 0 (mou) à 1 (près de casser). Tenir l'action la monte de `tighten` par seconde, lâcher la descend de `slacken`. Une bande large de `width` glisse le long de la jauge :
+
+- **dedans**, `progress` monte de `gain` par seconde, et l'autre se fatigue (`stamina`) ;
+- **au-dessus**, `strain` monte, d'autant plus vite qu'on tire fort : à 1, ça casse (`broken_action`) ;
+- **au-dessous**, `progress` redescend, et après `slack_time` secondes l'autre se décroche (`slipped_action`).
+
+L'autre alterne calme et à-coups (`tug.Rival`) : pendant un à-coup, il tire de lui-même (`strength`) et on ne gagne presque rien (`yield`). Le bon geste est de lâcher quand il part, puis de reprendre.
+
+### Le rendre lisible sans texte
+
+Tout ce qui se voit est branché par `bind.Bind` et `tween2d.Track` sur les nombres des modules : la canne recule avec `Charge.load`, plie avec `Tug.tension`, le flotteur plonge à la touche (`Thrown.dip`) et revient avec `Tug.progress` (`Thrown.drawn`). Des sons ou des vibrations se branchent de même sur les actions (`bite`, `surge`, `snapped`).
+
+### Le déléguer
+
+Rien ne dit que c'est le joueur qui appuie : les modules lisent des actions. Un habitant qui pêche peut lever les mêmes, ou n'utiliser que `lottery.Draw` à intervalles réguliers, avec sa chance (`luck`).
+
+## Récolter
+
+Tout ce qui se frappe tient dans le module `strike3d` : un arbre, un rocher, une épave, et aussi bien une porte à enfoncer ou un clou à planter.
+
+| Pièce | Composant | Réglages |
+| --- | --- | --- |
+| Le bras | `Swing` | sur une entité posée à l'œil (`fps3d.Carried` à 0, 0, 0) : `action`, `delay` (le temps que le coup arrive), `rest` (d'un coup au suivant), `range`, `hold` (tenir répète les coups) |
+| L'outil | `Edge` | ce que vaut l'outil tenu contre une matière (liste `material` du jeu) : la hache, 2 contre le bois et 0,5 contre le reste |
+| La chose | `Sturdy` | `material`, `strength` (la somme des coups qu'elle encaisse), `tough` (un coup de cette force ou moins ne fait rien), `fall` (elle met ce temps à tomber), `regrow` (elle repousse) ou `vanish` |
+| Ses états | `Stage` | une pièce visible, et dans le passage, entre deux restes : le tronc entier, le tronc entaillé, la souche |
+| Sa chute | `Topple` | la pièce tremble à chaque coup, puis bascule à l'opposé de celui qui frappe (avec `transform3d.Attach`) |
+| Ce qu'elle donne | `Yield` | un nombre au hasard, ajouté à n'importe quel compteur, à la fin ou à chaque coup |
+
+**Le rythme** rend le geste agréable à répéter : un nouvel appui au moment où le bras est prêt (à `beat` secondes près) monte `combo` d'un cran, et chaque cran ajoute `bonus` à la force. Cinq coups en rythme abattent un arbre qui en demande six en laissant le bouton enfoncé.
+
+**Voir le coup** : `Swing.swing` est la position du bras (0 au repos, un peu en arrière, puis 1 au contact, tenu `stop` secondes). Des `bind.Bind` en tirent la hauteur, l'avancée et l'inclinaison de l'outil. `hit_x`, `hit_y`, `hit_z` disent où des éclats doivent partir ; `struck`, `glanced`, `missed`, `chop`, `chip`, `timber` sont les actions où brancher sons, secousse et arrêt sur image.
+
+**Changer d'outil** : les phases du module `phase` (`rod`, `axe`, `pick`). Chaque outil est montré et agit dans la sienne (`ShowIn`, `ActiveIn`) ; ligne à l'eau, on ne peut pas en changer.
+
+**Déléguer** : un habitant a son propre `Swing`, sans action ; il frappe quand une règle met `wanted` à vrai.
+
+## Bâtir
+
+Le module `build3d` tient tout le chantier, du plan à la version suivante. Il ne connaît ni maison ni bois : un campement, une tourelle, un meuble dans une pièce se font de même.
+
+| Moment | Composant | Ce qu'il fait |
+| --- | --- | --- |
+| Choisir | `Builder`, `Plan` | les `Plan` de la scène sont offerts dans leur `order` ; un plan pas encore appris porte `transform2d.Disabled` |
+| Viser | `Builder` | le plan se pose sur le sol regardé, à `range` au plus ; librement ou, avec `on_grid`, à la case de `grid` et au pas de `turn_step` |
+| Savoir si ça tient | `Builder.valid`, `Builder.why` | sous le plan : du sol partout (1), assez plat (`uneven`, 2), rien ni personne dans le volume (3), pas trop près d'un autre chantier (`gap`, 4), près de ce qu'il lui faut (`near`, 5), et il en reste (`left`, 6) |
+| Le voir | `Ghost` | une pièce montrée tant que le plan est visé : toujours, seulement quand il tient (la verte), seulement quand il ne tient pas (la rouge), ou pour une seule raison (un texte) |
+| Apporter | `Bringer`, `Supply` | tenir l'action devant le chantier prend `load` unités d'une réserve (`reserve.Reserve`) toutes les `rest` secondes, tant qu'il en manque à l'étape |
+| Frapper | `Site.effort` | ce qui bâtit ajoute à ce nombre ; ici un `strike3d.Yield` avec `each_hit` et `by_power` : le rythme compte aussi au marteau |
+| Voir avancer | `InStage` | une pièce présente d'une étape à une autre : les piquets et la ficelle, le plancher, la charpente, les murs et le toit |
+| Agrandir | `Site.into`, `Site.evolve` | un chantier fini laisse sa place à un autre préfab, au même endroit et tourné pareil |
+| Démonter | `Bringer.demolish` | le chantier s'en va et rend `refund` de ce qu'on y a mis |
+
+Un chantier est un préfab : sa racine porte `Site`, une boîte `collision3d.Sensor` autour de lui (on l'atteint, on la traverse), un `strike3d.Sturdy` de résistance 0 (il ne casse jamais) et son `Yield` ; ses parties portent les `Supply` et les `InStage`, posées par `transform3d.Attach`. La cabane de `gestes3d` a les trois étapes de `cabane_a`, `cabane_b` et `cabane_c` : une fois les modèles 3D lus par le moteur, chaque étape devient une seule partie avec son modèle.
+
+Le même bouton pose, apporte et frappe. Seul le marteau bâtit : la hache et la pioche ont un `Edge` de force 0 contre la matière `frame`.
+
+**Déléguer** : un habitant porte un `Bringer` avec `wanted` et un `Swing` avec `wanted`, sans action ; ou, sans geste du tout, une règle ajoute à `Site.effort` et à `Supply.brought`.
+
+## Écrire un scénario qui répond au jeu
+
+L'instant de la touche et les à-coups dépendent de la graine : on ne les écrit pas à la main. [`tools/play.py`](../games/gestes3d/tools/play.py) joue avec `gerun`, lit la tension, décide, et écrit les entrées du scénario. À relancer après un changement de réglage :
+
+```bash
+python3 games/gestes3d/tools/play.py build/platform/runner/gerun    # un gerun en Release : 30 s
+python3 games/gestes3d/tools/make_assets.py                         # liste les scénarios dans le manifeste
+```

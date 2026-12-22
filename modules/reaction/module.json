@@ -1,0 +1,50 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "reaction",
+  "version": "0.1.0",
+  "description": "Waiting for a moment and answering it in time: after a wait nobody can foretell, a cue comes and stays open for a short while; pressed in time it is a hit, too soon or too late it is not. False cues may come first, to tempt. A duel at noon, a starting gun, a parry, a toast to pull out before it burns, a mole that shows its head.",
+  "depends": ["transform2d"],
+  "components": [
+    {
+      "name": "Cue",
+      "description": "A cue to answer. When start is pressed it waits (state 1) for a time drawn between wait_min and wait_max seconds, divided by pace (2: twice as short; 0: it never comes while pace is 0), then cue_action is raised and it is open (state 2) for window seconds. press while it is open is a hit: hit_action, and it is over (state 0); sharp then says how quick it was (1 at once, 0 at the last moment). Left unanswered it is a miss: late_action, and it is over, or it waits again by itself with again. press while it waits is too soon: early_action, and the wait starts again from a new draw, or is over with early_ends. Up to feints false cues come during the wait (how many is drawn, 0 included), each raising feint_action: a twitch, a rustle, a bluff; to press then is still too soon. stop ends it with nothing raised. Actions left out are none. The module keeps left (seconds to wait, before pace), open (what is left of the window, 1 to 0: a ring that closes), hits, misses, early, and its own feints_left and feint_at. A transform2d.Disabled Cue stands still.",
+      "replicable": true,
+      "fields": [
+        { "name": "start", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "stop", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "press", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "wait_min", "type": "f32", "default": 2 },
+        { "name": "wait_max", "type": "f32", "default": 6 },
+        { "name": "pace", "type": "f32", "default": 1 },
+        { "name": "window", "type": "f32", "default": 0.7 },
+        { "name": "feints", "type": "u32", "default": 0 },
+        { "name": "again", "type": "bool", "default": false },
+        { "name": "early_ends", "type": "bool", "default": false },
+        { "name": "cue_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "feint_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "hit_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "early_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "late_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "state", "type": "u32", "default": 0 },
+        { "name": "left", "type": "f32", "default": 0 },
+        { "name": "open", "type": "f32", "default": 0 },
+        { "name": "sharp", "type": "f32", "default": 0 },
+        { "name": "hits", "type": "u32", "default": 0 },
+        { "name": "misses", "type": "u32", "default": 0 },
+        { "name": "early", "type": "u32", "default": 0 },
+        { "name": "feints_left", "type": "u32", "default": 0 },
+        { "name": "feint_at", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "wait",
+      "description": "Starts, counts down, opens and closes every Cue, and judges the presses.",
+      "stage": "FixedUpdate",
+      "reads": ["transform2d.Disabled"],
+      "writes": ["Cue"]
+    }
+  ]
+}
