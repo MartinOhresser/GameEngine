@@ -38,6 +38,7 @@
           "autofire",
           "beam2d",
           "bind",
+          "blend",
           "bounce2d",
           "bounds2d",
           "camera2d",
@@ -197,6 +198,11 @@
           "additionalProperties": false
         },
         "bind": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "blend": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

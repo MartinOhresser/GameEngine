@@ -52,6 +52,6 @@
     "heard_surf.sound3d.Source.reach == 32",
     "heard_surf.sound.Heard.pan > 0.2",
     "heard_leaves.sound.Heard.pan < -0.2",
-    "entities == 68"
+    "entities == 92"
   ]
 }

@@ -75,14 +75,83 @@ FIRE = (-1.3, 0.4)
 LOG = (1.7, 1.6)
 
 
+DAY = 9000     # ticks in a day: two minutes and a half
+START = 5.4    # the hour the scene starts at
+
+# The day, by hours: sky (top, horizon), light (colour, intensity, yaw, elevation), what the sky
+# and the ground give to what is in the shade, how far one sees. The sun rises and sets over the
+# sea; between two lines at the same hour the sun gives way to the moon, both dark by then.
+HOURS = [
+    ("night_end", 4.2, (8, 12, 34), (30, 40, 76), (150, 180, 255), 0.36, 22, 30,
+     (40, 48, 84), (20, 22, 36), 110),
+    ("moonset", 5.0, (26, 32, 78), (112, 84, 112), (150, 180, 255), 0.0, 26, 24,
+     (58, 56, 88), (32, 30, 42), 90),
+    ("first_light", 5.0, (26, 32, 78), (112, 84, 112), (255, 150, 120), 0.0, -48, 0,
+     (58, 56, 88), (32, 30, 42), 90),
+    ("dawn", 6.2, (92, 112, 178), (255, 178, 158), (255, 172, 132), 0.8, -42, 5,
+     (106, 96, 126), (66, 52, 56), 110),
+    ("morning", 8.5, (84, 148, 212), (216, 226, 230), (255, 226, 188), 0.7, -62, 28,
+     (96, 106, 128), (74, 66, 60), 190),
+    ("noon", 12.5, (54, 124, 206), (176, 214, 234), (255, 246, 226), 0.68, -160, 66,
+     (98, 114, 138), (82, 76, 66), 260),
+    ("golden", 17.4, (82, 116, 178), (255, 208, 142), (255, 188, 104), 1.15, 62, 17,
+     (116, 104, 116), (82, 64, 52), 190),
+    ("sunset", 19.0, (52, 80, 150), (248, 146, 112), (255, 138, 82), 0.85, 40, 4,
+     (92, 82, 116), (62, 46, 52), 140),
+    ("dusk", 20.2, (22, 32, 82), (122, 84, 118), (255, 120, 80), 0.0, 36, 0,
+     (56, 56, 92), (32, 30, 42), 110),
+    ("moonrise", 20.2, (22, 32, 82), (122, 84, 118), (150, 180, 255), 0.0, -30, 24,
+     (56, 56, 92), (32, 30, 42), 110),
+    ("night", 21.8, (8, 12, 34), (30, 40, 76), (150, 180, 255), 0.36, -22, 32,
+     (40, 48, 84), (20, 22, 36), 110),
+]
+
+
+def key(name, of, hour, **state):
+    return entity(f"{of}_{name}", blend__Key={"of": of, "at": hour}, **state)
+
+
+def day():
+    """The hours of the day, then what comes with the night: the fire that lights further, the
+    insects, the fireflies. Each is a blend of its own, that follows the same hour."""
+    made = [key(name, "day", hour,
+                light3d__Sky={**rgb(top, "top_"), **rgb(horizon, "horizon_")},
+                light3d__Sun={"yaw": yaw, "elevation": elevation, **rgb(sun),
+                              "intensity": intensity, **rgb(shade, "ambient_"),
+                              **rgb(below, "ground_")},
+                light3d__Fog={"end": far})
+            for name, hour, top, horizon, sun, intensity, yaw, elevation, shade, below, far
+            in HOURS]
+    asleep = {"transform2d__Disabled": {}, "transform2d__Hidden": {}}
+    for name, hour, awake in (("rests", 6.0, 0), ("sleeps", 18.0, 0), ("wakes", 20.5, 1),
+                              ("sings", 4.5, 1)):
+        made += [
+            key(name, "crickets", hour, sound__Loop={"sound": "crickets", "volume": 0.4 * awake},
+                **asleep),
+            key(name, "fireflies", hour, particles3d__Emitter={"rate": 5 * awake}, **asleep),
+            key(name, "firelight", hour, light3d__PointLight={
+                "radius": 6 + 3 * awake, "intensity": 0.7 + 1.1 * awake}, **asleep),
+        ]
+    return made
+
+
+def by_the_hour(made, name):
+    """Gives an entity a blend that follows the hour of the day."""
+    held = next(e for e in made if e["name"] == name)["components"]
+    held["tag.Tag"] = {"tag": name.removeprefix("heard_")}
+    held["blend.Blend"] = {"source": "day", "field": "blend.Blend.now", "length": 24}
+
+
 def light():
     return [
-        entity("world",
-               light3d__Sky={**rgb((52, 84, 150), "top_"), **rgb((246, 172, 150), "horizon_")},
-               light3d__Sun={"yaw": -38, "elevation": 9, **rgb((255, 178, 120)), "intensity": 1.0,
-                             **rgb((92, 84, 118), "ambient_"), **rgb((62, 48, 52), "ground_"),
-                             "rim": 0.35},
-               light3d__Fog={"start": 14, "end": 130, "sky": True}),
+        # What the hours change (see day): before its keys, since the oldest sky and sun count.
+        entity("day", tag__Tag={"tag": "day"}, blend__Blend={"length": 24},
+               light3d__Sky={}, light3d__Sun={"rim": 0.35}, light3d__Fog={"start": 14, "sky": True}),
+        # A day lasts DAY ticks, round and round. (A game with a clock.Clock names its hour in
+        # blend.Blend.field instead.)
+        entity("hours", tween2d__Track={"onto": "day", "field": "blend.Blend.now", "smooth": False,
+                                        "keys": 2, "t0": 0, "v0": START, "t1": DAY,
+                                        "v1": START + 24, "loop": True}),
         # (The breeze comes from the sea.)
         entity("wind", wind3d__Wind={"yaw": 70, "speed": 0.5, "gust": 1.2, "gust_period": 7}),
         entity("camera", transform3d__Position={},
@@ -254,28 +323,33 @@ def main():
     os.makedirs(models, exist_ok=True)
     for name in MODELS:
         shutil.copyfile(os.path.join(KIT, name + ".glb"), os.path.join(models, name + ".glb"))
-    entities = light() + beach() + particles() + feel() + heard()
+    entities = light() + beach() + particles() + feel() + heard() + day()
+    for name in ("heard_crickets", "fireflies", "firelight"):
+        by_the_hour(entities, name)
     write("scenes/beach.json", {"schema_version": 1, "name": "beach", "entities": entities})
     write("game.json", {
         "schema_version": 1,
         "name": "ambiance3d",
         "title": "Ambiance 3D",
-        "description": "A campfire on a beach: the reference of what makes a 3D place alive. "
+        "description": "A campfire on a beach, from dawn to night: the reference of what makes "
+                       "a 3D place alive. "
                        "Flames, sparks and smoke that lean in the wind, fireflies among the "
                        "trees, plants that sway; a blow of the hatchet that is felt (chips, a "
                        "jolt of the view, the world held for an instant), a splash, a step, a "
                        "crate that bounces, each on its key. The camera turns around the fire.",
         "modules": ["transform2d", "transform3d", "tag", "mesh3d", "model3d", "camera3d",
                     "light3d", "wind3d", "particles3d", "flex3d", "tween2d",
-                    "sound", "sound3d"],
-        "lists": {"setting": ["camera_shake"], "sound": SOUNDS},
+                    "sound", "sound3d", "blend"],
+        "lists": {"setting": ["camera_shake"], "sound": SOUNDS,
+                  "tag": ["day", "crickets", "fireflies", "firelight"]},
         "settings": {"camera_shake": 100},
         "simulation": {"tick_rate": 60, "seed": 1},
         "window": {"width": 1280, "height": 720, "adapt": True},
         "input": "input.json",
         "models": [f"models/{name}.glb" for name in MODELS],
         "scenes": ["scenes/beach.json"],
-        "scenarios": ["scenarios/gestures.json", "scenarios/a_blow_is_felt.json"],
+        "scenarios": ["scenarios/gestures.json", "scenarios/a_blow_is_felt.json",
+                      "scenarios/night_falls.json"],
         "start_scene": "beach",
     })
     write("input.json", {"schema_version": 1, "bindings": [
@@ -295,6 +369,13 @@ def main():
         "expect": ["camera.camera3d.Orbit.yaw == 0", "heard_fire.sound.Loop.audible > 0.3",
                    "heard_surf.sound3d.Source.reach == 32", "heard_surf.sound.Heard.pan > 0.2",
                    "heard_leaves.sound.Heard.pan < -0.2", f"entities == {len(entities)}"],
+    })
+    write("scenarios/night_falls.json", {
+        "schema_version": 1, "name": "night_falls", "scene": "beach",
+        "ticks": round((22.5 - START) / 24 * DAY),
+        "expect": ["day.blend.Blend.now > 22", "day.light3d.Sun.intensity < 0.4",
+                   "day.light3d.Sky.top_blue == 34", "fireflies.particles3d.Emitter.rate == 5",
+                   "heard_crickets.sound.Loop.audible > 0.1"],
     })
     write("scenarios/a_blow_is_felt.json", {  # seen just after the blow
         "schema_version": 1, "name": "a_blow_is_felt", "scene": "beach", "ticks": 47,

@@ -702,6 +702,45 @@
                 },
                 "additionalProperties": false
               },
+              "blend.Blend": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "now": {
+                    "type": "number"
+                  },
+                  "length": {
+                    "type": "number"
+                  },
+                  "smooth": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "blend.Key": {
+                "type": "object",
+                "properties": {
+                  "of": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "at": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "bounce2d.Bouncer": {
                 "type": "object",
                 "properties": {

@@ -104,6 +104,29 @@ Un coup ne se sent que si l'image y répond. Chaque effet est un composant, déc
 - `Hitstop` passe par `transform2d::world_speed` : tout ce qui bouge le suit (déplacements 2D et 3D, gravité, collisions, particules, animations). Un module qui fait avancer quelque chose multiplie son pas par lui.
 - `flex3d` écrit `transform3d.Flex`, une déformation qui n'existe qu'à l'écran : la position, la taille et les collisions du jeu ne changent pas. `mesh3d` et `model3d` la dessinent, et une `tween2d.Track` peut la jouer.
 
+## Le jour et la nuit
+
+Le module `blend` fait passer une entité d'un état à un autre quand un nombre change : ici, le ciel, le soleil, le brouillard et la lumière ambiante selon l'heure. Chaque heure qui compte s'écrit une fois, comme une entité qui porte les mêmes composants et un `blend.Key` :
+
+```json
+{ "name": "day", "components": {
+    "tag.Tag": { "tag": "day" },
+    "blend.Blend": { "source": "calendar", "field": "clock.Clock.hour", "length": 24 },
+    "light3d.Sky": {}, "light3d.Sun": {}, "light3d.Fog": { "sky": true } } },
+{ "name": "dawn", "components": {
+    "blend.Key": { "of": "day", "at": 6.2 },
+    "light3d.Sky": { "top_red": 92, "top_green": 112, "top_blue": 178, "horizon_red": 255, "horizon_green": 178, "horizon_blue": 158 },
+    "light3d.Sun": { "yaw": -42, "elevation": 5, "red": 255, "green": 172, "blue": 132, "intensity": 0.8 } } }
+```
+
+- Entre deux `Key`, chaque nombre glisse de l'un à l'autre ; un nombre que toutes les `Key` ont pareil est laissé tranquille. `length` 24 : après la dernière heure vient la première.
+- L'entité peinte vient **avant** ses `Key` dans la scène : seuls le plus ancien ciel et le plus ancien soleil comptent.
+- Deux `Key` à la même heure font un saut : le soleil laisse sa place à la lune quand les deux sont à 0 d'`intensity`.
+- D'autres entités suivent la même heure avec leur propre `Blend` : des lucioles (`particles3d.Emitter.rate`), des grillons (`sound.Loop.volume`), un feu qui éclaire plus loin la nuit. Leurs `Key` portent `transform2d.Disabled` et `transform2d.Hidden`, pour ne pas agir elles-mêmes.
+- Rien là-dedans n'est propre à la lumière : le vent, un `postfx.Effects`, une saison, un danger qui monte se mélangent pareil.
+
+`games/ambiance3d` fait défiler un jour en deux minutes et demie (`HOURS` dans son script : 11 `Key`).
+
 ## Le rendu
 
 `geplay` ouvre un jeu 3D sur le GPU (SDL GPU : Direct3D 12, Vulkan ou Metal), avec lissage des bords et une lumière calculée par pixel. Sans GPU, en `--headless` ou avec un pilote logiciel, le même jeu est dessiné par le processeur : lumière par sommet, tri des faces du fond vers l'avant. Les captures sans fenêtre (`--headless --screenshot`) passent par ce chemin. Les deux donnent la même scène, à la finesse près.

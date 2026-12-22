@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "ambiance3d",
   "title": "Ambiance 3D",
-  "description": "A campfire on a beach: the reference of what makes a 3D place alive. Flames, sparks and smoke that lean in the wind, fireflies among the trees, plants that sway; a blow of the hatchet that is felt (chips, a jolt of the view, the world held for an instant), a splash, a step, a crate that bounces, each on its key. The camera turns around the fire.",
+  "description": "A campfire on a beach, from dawn to night: the reference of what makes a 3D place alive. Flames, sparks and smoke that lean in the wind, fireflies among the trees, plants that sway; a blow of the hatchet that is felt (chips, a jolt of the view, the world held for an instant), a splash, a step, a crate that bounces, each on its key. The camera turns around the fire.",
   "modules": [
     "transform2d",
     "transform3d",
@@ -17,7 +17,8 @@
     "flex3d",
     "tween2d",
     "sound",
-    "sound3d"
+    "sound3d",
+    "blend"
   ],
   "lists": {
     "setting": [
@@ -36,6 +37,12 @@
       "step_3",
       "splash",
       "knock"
+    ],
+    "tag": [
+      "day",
+      "crickets",
+      "fireflies",
+      "firelight"
     ]
   },
   "settings": {
@@ -74,7 +81,8 @@
   ],
   "scenarios": [
     "scenarios/gestures.json",
-    "scenarios/a_blow_is_felt.json"
+    "scenarios/a_blow_is_felt.json",
+    "scenarios/night_falls.json"
   ],
   "start_scene": "beach"
 }

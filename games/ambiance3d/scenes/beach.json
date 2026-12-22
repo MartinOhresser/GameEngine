@@ -4,35 +4,37 @@
   "name": "beach",
   "entities": [
     {
-      "name": "world",
+      "name": "day",
       "components": {
-        "light3d.Sky": {
-          "top_red": 52,
-          "top_green": 84,
-          "top_blue": 150,
-          "horizon_red": 246,
-          "horizon_green": 172,
-          "horizon_blue": 150
+        "tag.Tag": {
+          "tag": "day"
         },
+        "blend.Blend": {
+          "length": 24
+        },
+        "light3d.Sky": {},
         "light3d.Sun": {
-          "yaw": -38,
-          "elevation": 9,
-          "red": 255,
-          "green": 178,
-          "blue": 120,
-          "intensity": 1.0,
-          "ambient_red": 92,
-          "ambient_green": 84,
-          "ambient_blue": 118,
-          "ground_red": 62,
-          "ground_green": 48,
-          "ground_blue": 52,
           "rim": 0.35
         },
         "light3d.Fog": {
           "start": 14,
-          "end": 130,
           "sky": true
+        }
+      }
+    },
+    {
+      "name": "hours",
+      "components": {
+        "tween2d.Track": {
+          "onto": "day",
+          "field": "blend.Blend.now",
+          "smooth": false,
+          "keys": 2,
+          "t0": 0,
+          "v0": 5.4,
+          "t1": 9000,
+          "v1": 29.4,
+          "loop": true
         }
       }
     },
@@ -1158,6 +1160,14 @@
           "intensity": 1.5,
           "flicker": 0.3,
           "flicker_speed": 5
+        },
+        "tag.Tag": {
+          "tag": "firelight"
+        },
+        "blend.Blend": {
+          "source": "day",
+          "field": "blend.Blend.now",
+          "length": 24
         }
       }
     },
@@ -1299,6 +1309,14 @@
           "end_red": 206,
           "end_green": 255,
           "end_blue": 120
+        },
+        "tag.Tag": {
+          "tag": "fireflies"
+        },
+        "blend.Blend": {
+          "source": "day",
+          "field": "blend.Blend.now",
+          "length": 24
         }
       }
     },
@@ -1432,6 +1450,14 @@
           "half_x": 7,
           "half_z": 10,
           "width": 0.8
+        },
+        "tag.Tag": {
+          "tag": "crickets"
+        },
+        "blend.Blend": {
+          "source": "day",
+          "field": "blend.Blend.now",
+          "length": 24
         }
       }
     },
@@ -1532,6 +1558,556 @@
           "full": 3,
           "reach": 40
         }
+      }
+    },
+    {
+      "name": "day_night_end",
+      "components": {
+        "blend.Key": {
+          "of": "day",
+          "at": 4.2
+        },
+        "light3d.Sky": {
+          "top_red": 8,
+          "top_green": 12,
+          "top_blue": 34,
+          "horizon_red": 30,
+          "horizon_green": 40,
+          "horizon_blue": 76
+        },
+        "light3d.Sun": {
+          "yaw": 22,
+          "elevation": 30,
+          "red": 150,
+          "green": 180,
+          "blue": 255,
+          "intensity": 0.36,
+          "ambient_red": 40,
+          "ambient_green": 48,
+          "ambient_blue": 84,
+          "ground_red": 20,
+          "ground_green": 22,
+          "ground_blue": 36
+        },
+        "light3d.Fog": {
+          "end": 110
+        }
+      }
+    },
+    {
+      "name": "day_moonset",
+      "components": {
+        "blend.Key": {
+          "of": "day",
+          "at": 5.0
+        },
+        "light3d.Sky": {
+          "top_red": 26,
+          "top_green": 32,
+          "top_blue": 78,
+          "horizon_red": 112,
+          "horizon_green": 84,
+          "horizon_blue": 112
+        },
+        "light3d.Sun": {
+          "yaw": 26,
+          "elevation": 24,
+          "red": 150,
+          "green": 180,
+          "blue": 255,
+          "intensity": 0.0,
+          "ambient_red": 58,
+          "ambient_green": 56,
+          "ambient_blue": 88,
+          "ground_red": 32,
+          "ground_green": 30,
+          "ground_blue": 42
+        },
+        "light3d.Fog": {
+          "end": 90
+        }
+      }
+    },
+    {
+      "name": "day_first_light",
+      "components": {
+        "blend.Key": {
+          "of": "day",
+          "at": 5.0
+        },
+        "light3d.Sky": {
+          "top_red": 26,
+          "top_green": 32,
+          "top_blue": 78,
+          "horizon_red": 112,
+          "horizon_green": 84,
+          "horizon_blue": 112
+        },
+        "light3d.Sun": {
+          "yaw": -48,
+          "elevation": 0,
+          "red": 255,
+          "green": 150,
+          "blue": 120,
+          "intensity": 0.0,
+          "ambient_red": 58,
+          "ambient_green": 56,
+          "ambient_blue": 88,
+          "ground_red": 32,
+          "ground_green": 30,
+          "ground_blue": 42
+        },
+        "light3d.Fog": {
+          "end": 90
+        }
+      }
+    },
+    {
+      "name": "day_dawn",
+      "components": {
+        "blend.Key": {
+          "of": "day",
+          "at": 6.2
+        },
+        "light3d.Sky": {
+          "top_red": 92,
+          "top_green": 112,
+          "top_blue": 178,
+          "horizon_red": 255,
+          "horizon_green": 178,
+          "horizon_blue": 158
+        },
+        "light3d.Sun": {
+          "yaw": -42,
+          "elevation": 5,
+          "red": 255,
+          "green": 172,
+          "blue": 132,
+          "intensity": 0.8,
+          "ambient_red": 106,
+          "ambient_green": 96,
+          "ambient_blue": 126,
+          "ground_red": 66,
+          "ground_green": 52,
+          "ground_blue": 56
+        },
+        "light3d.Fog": {
+          "end": 110
+        }
+      }
+    },
+    {
+      "name": "day_morning",
+      "components": {
+        "blend.Key": {
+          "of": "day",
+          "at": 8.5
+        },
+        "light3d.Sky": {
+          "top_red": 84,
+          "top_green": 148,
+          "top_blue": 212,
+          "horizon_red": 216,
+          "horizon_green": 226,
+          "horizon_blue": 230
+        },
+        "light3d.Sun": {
+          "yaw": -62,
+          "elevation": 28,
+          "red": 255,
+          "green": 226,
+          "blue": 188,
+          "intensity": 0.7,
+          "ambient_red": 96,
+          "ambient_green": 106,
+          "ambient_blue": 128,
+          "ground_red": 74,
+          "ground_green": 66,
+          "ground_blue": 60
+        },
+        "light3d.Fog": {
+          "end": 190
+        }
+      }
+    },
+    {
+      "name": "day_noon",
+      "components": {
+        "blend.Key": {
+          "of": "day",
+          "at": 12.5
+        },
+        "light3d.Sky": {
+          "top_red": 54,
+          "top_green": 124,
+          "top_blue": 206,
+          "horizon_red": 176,
+          "horizon_green": 214,
+          "horizon_blue": 234
+        },
+        "light3d.Sun": {
+          "yaw": -160,
+          "elevation": 66,
+          "red": 255,
+          "green": 246,
+          "blue": 226,
+          "intensity": 0.68,
+          "ambient_red": 98,
+          "ambient_green": 114,
+          "ambient_blue": 138,
+          "ground_red": 82,
+          "ground_green": 76,
+          "ground_blue": 66
+        },
+        "light3d.Fog": {
+          "end": 260
+        }
+      }
+    },
+    {
+      "name": "day_golden",
+      "components": {
+        "blend.Key": {
+          "of": "day",
+          "at": 17.4
+        },
+        "light3d.Sky": {
+          "top_red": 82,
+          "top_green": 116,
+          "top_blue": 178,
+          "horizon_red": 255,
+          "horizon_green": 208,
+          "horizon_blue": 142
+        },
+        "light3d.Sun": {
+          "yaw": 62,
+          "elevation": 17,
+          "red": 255,
+          "green": 188,
+          "blue": 104,
+          "intensity": 1.15,
+          "ambient_red": 116,
+          "ambient_green": 104,
+          "ambient_blue": 116,
+          "ground_red": 82,
+          "ground_green": 64,
+          "ground_blue": 52
+        },
+        "light3d.Fog": {
+          "end": 190
+        }
+      }
+    },
+    {
+      "name": "day_sunset",
+      "components": {
+        "blend.Key": {
+          "of": "day",
+          "at": 19.0
+        },
+        "light3d.Sky": {
+          "top_red": 52,
+          "top_green": 80,
+          "top_blue": 150,
+          "horizon_red": 248,
+          "horizon_green": 146,
+          "horizon_blue": 112
+        },
+        "light3d.Sun": {
+          "yaw": 40,
+          "elevation": 4,
+          "red": 255,
+          "green": 138,
+          "blue": 82,
+          "intensity": 0.85,
+          "ambient_red": 92,
+          "ambient_green": 82,
+          "ambient_blue": 116,
+          "ground_red": 62,
+          "ground_green": 46,
+          "ground_blue": 52
+        },
+        "light3d.Fog": {
+          "end": 140
+        }
+      }
+    },
+    {
+      "name": "day_dusk",
+      "components": {
+        "blend.Key": {
+          "of": "day",
+          "at": 20.2
+        },
+        "light3d.Sky": {
+          "top_red": 22,
+          "top_green": 32,
+          "top_blue": 82,
+          "horizon_red": 122,
+          "horizon_green": 84,
+          "horizon_blue": 118
+        },
+        "light3d.Sun": {
+          "yaw": 36,
+          "elevation": 0,
+          "red": 255,
+          "green": 120,
+          "blue": 80,
+          "intensity": 0.0,
+          "ambient_red": 56,
+          "ambient_green": 56,
+          "ambient_blue": 92,
+          "ground_red": 32,
+          "ground_green": 30,
+          "ground_blue": 42
+        },
+        "light3d.Fog": {
+          "end": 110
+        }
+      }
+    },
+    {
+      "name": "day_moonrise",
+      "components": {
+        "blend.Key": {
+          "of": "day",
+          "at": 20.2
+        },
+        "light3d.Sky": {
+          "top_red": 22,
+          "top_green": 32,
+          "top_blue": 82,
+          "horizon_red": 122,
+          "horizon_green": 84,
+          "horizon_blue": 118
+        },
+        "light3d.Sun": {
+          "yaw": -30,
+          "elevation": 24,
+          "red": 150,
+          "green": 180,
+          "blue": 255,
+          "intensity": 0.0,
+          "ambient_red": 56,
+          "ambient_green": 56,
+          "ambient_blue": 92,
+          "ground_red": 32,
+          "ground_green": 30,
+          "ground_blue": 42
+        },
+        "light3d.Fog": {
+          "end": 110
+        }
+      }
+    },
+    {
+      "name": "day_night",
+      "components": {
+        "blend.Key": {
+          "of": "day",
+          "at": 21.8
+        },
+        "light3d.Sky": {
+          "top_red": 8,
+          "top_green": 12,
+          "top_blue": 34,
+          "horizon_red": 30,
+          "horizon_green": 40,
+          "horizon_blue": 76
+        },
+        "light3d.Sun": {
+          "yaw": -22,
+          "elevation": 32,
+          "red": 150,
+          "green": 180,
+          "blue": 255,
+          "intensity": 0.36,
+          "ambient_red": 40,
+          "ambient_green": 48,
+          "ambient_blue": 84,
+          "ground_red": 20,
+          "ground_green": 22,
+          "ground_blue": 36
+        },
+        "light3d.Fog": {
+          "end": 110
+        }
+      }
+    },
+    {
+      "name": "crickets_rests",
+      "components": {
+        "blend.Key": {
+          "of": "crickets",
+          "at": 6.0
+        },
+        "sound.Loop": {
+          "sound": "crickets",
+          "volume": 0.0
+        },
+        "transform2d.Disabled": {},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "fireflies_rests",
+      "components": {
+        "blend.Key": {
+          "of": "fireflies",
+          "at": 6.0
+        },
+        "particles3d.Emitter": {
+          "rate": 0
+        },
+        "transform2d.Disabled": {},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "firelight_rests",
+      "components": {
+        "blend.Key": {
+          "of": "firelight",
+          "at": 6.0
+        },
+        "light3d.PointLight": {
+          "radius": 6,
+          "intensity": 0.7
+        },
+        "transform2d.Disabled": {},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "crickets_sleeps",
+      "components": {
+        "blend.Key": {
+          "of": "crickets",
+          "at": 18.0
+        },
+        "sound.Loop": {
+          "sound": "crickets",
+          "volume": 0.0
+        },
+        "transform2d.Disabled": {},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "fireflies_sleeps",
+      "components": {
+        "blend.Key": {
+          "of": "fireflies",
+          "at": 18.0
+        },
+        "particles3d.Emitter": {
+          "rate": 0
+        },
+        "transform2d.Disabled": {},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "firelight_sleeps",
+      "components": {
+        "blend.Key": {
+          "of": "firelight",
+          "at": 18.0
+        },
+        "light3d.PointLight": {
+          "radius": 6,
+          "intensity": 0.7
+        },
+        "transform2d.Disabled": {},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "crickets_wakes",
+      "components": {
+        "blend.Key": {
+          "of": "crickets",
+          "at": 20.5
+        },
+        "sound.Loop": {
+          "sound": "crickets",
+          "volume": 0.4
+        },
+        "transform2d.Disabled": {},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "fireflies_wakes",
+      "components": {
+        "blend.Key": {
+          "of": "fireflies",
+          "at": 20.5
+        },
+        "particles3d.Emitter": {
+          "rate": 5
+        },
+        "transform2d.Disabled": {},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "firelight_wakes",
+      "components": {
+        "blend.Key": {
+          "of": "firelight",
+          "at": 20.5
+        },
+        "light3d.PointLight": {
+          "radius": 9,
+          "intensity": 1.8
+        },
+        "transform2d.Disabled": {},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "crickets_sings",
+      "components": {
+        "blend.Key": {
+          "of": "crickets",
+          "at": 4.5
+        },
+        "sound.Loop": {
+          "sound": "crickets",
+          "volume": 0.4
+        },
+        "transform2d.Disabled": {},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "fireflies_sings",
+      "components": {
+        "blend.Key": {
+          "of": "fireflies",
+          "at": 4.5
+        },
+        "particles3d.Emitter": {
+          "rate": 5
+        },
+        "transform2d.Disabled": {},
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "firelight_sings",
+      "components": {
+        "blend.Key": {
+          "of": "firelight",
+          "at": 4.5
+        },
+        "light3d.PointLight": {
+          "radius": 9,
+          "intensity": 1.8
+        },
+        "transform2d.Disabled": {},
+        "transform2d.Hidden": {}
       }
     }
   ]
