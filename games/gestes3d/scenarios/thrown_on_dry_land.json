@@ -1,0 +1,20 @@
+// Played by tools/play.py. On dry land nothing can bite: the line comes back by itself.
+{
+  "schema_version": 1,
+  "name": "thrown_on_dry_land",
+  "scene": "jetty",
+  "ticks": 420,
+  "long": true,
+  "inputs": [
+    {"tick": 5, "action": "turn_x", "value": 1},
+    {"tick": 72, "action": "turn_x", "value": 0},
+    {"tick": 100, "action": "use", "value": 1},
+    {"tick": 112, "action": "use", "value": 0}
+  ],
+  "expect": [
+    "float.launch3d.Thrown.throws == 1",
+    "catcher.lottery.Draw.draws == 0",
+    "float.launch3d.Thrown.state == 0",
+    "hands.phase.Phase.current == 0"
+  ]
+}
