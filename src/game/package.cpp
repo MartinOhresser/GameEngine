@@ -65,6 +65,7 @@ std::vector<std::string> package_files(const LoadedGame& loaded, const std::stri
     add_all(manifest.strings_files);
     add_all(manifest.atlas_files);
     add_all(manifest.model_files);
+    add_all(manifest.grid_files);
     for (const AtlasData& atlas : loaded.game.atlases) {
         // `image` is the path the reader understands: the folder, then the path in it.
         files.insert(atlas.image.starts_with(folder) ? atlas.image.substr(folder.size())

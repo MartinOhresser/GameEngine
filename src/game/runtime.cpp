@@ -1,6 +1,7 @@
 #include "ge/game/runtime.hpp"
 
 #include "ge/app/fields.hpp"
+#include "ge/app/grid.hpp"
 #include "ge/app/lists.hpp"
 #include "ge/app/settings.hpp"
 #include "ge/app/spawn.hpp"
@@ -481,7 +482,7 @@ app::AtlasPoints atlas_points_of(const Game& game) {
 app::ListNames list_names_of(const Game& game) {
     app::ListNames result;
     for (const char* built_in :
-         {"atlas", "string", "scene", "action", "field", "prefab", "model"}) {
+         {"atlas", "string", "scene", "action", "field", "prefab", "model", "grid"}) {
         result.lists.emplace_back(built_in, game.ref_names(built_in));
     }
     for (const auto& list : game.manifest.lists) {
@@ -498,6 +499,7 @@ SetupResult setup_game(app::App& app, const Game& game, std::span<const ModuleEn
     app.world().insert_resource(app::Viewport{manifest.window_width, manifest.window_height});
     app.world().insert_resource(text_table_of(game));
     app.world().insert_resource(atlas_points_of(game));
+    app.world().insert_resource(app::NumberGrids{game.grids});
     {
         app::Settings settings;
         for (const auto& [key, value] : manifest.settings) {

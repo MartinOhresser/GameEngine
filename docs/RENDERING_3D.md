@@ -36,6 +36,10 @@ Son nom est celui du fichier (`fir`). `model3d.Model` en dessine une copie sur l
 
 Le contrat des fichiers (Y en haut, le mètre, l'origine au centre de la base, triangles avec `POSITION` et `NORMAL`, matériaux métal-rugosité, nœuds `socket_<nom>` pour les points d'accroche) est dans l'[ADR 0017](adr/0017-modeles-et-materiaux.md). `gectl validate` refuse un fichier qui en sort, en disant pourquoi. Sans GPU, un modèle est peint à la couleur moyenne de ses textures.
 
+### De plus légers au loin
+
+Un modèle peut avoir deux versions allégées, listées avec lui : `fir.lod1.glb` et `fir.lod2.glb` (les kits de `tools/modelkit` les écrivent). Elles s'appellent `fir.lod1` et `fir.lod2` ; `scatter3d` les prend seul à la bonne distance, et un module qui dessine des modèles fait de même par `ge/mod/model3d/lod.hpp`.
+
 ### Un objet tenu en vue
 
 En vue à la première personne, l'outil, la lanterne ou la main que le joueur tient s'ajoutent à `model3d.Model` par `model3d.InView` : l'entité n'a pas besoin de `transform3d.Position`, son modèle est posé dans le repère de l'œil (`x` à droite, `y` en haut, `z` vers l'arrière : devant l'œil, `z` est négatif ; par défaut `0.3, -0.3, -0.6`, en bas à droite), tourné par `yaw`, `pitch`, `roll`.
@@ -61,6 +65,52 @@ Un modèle peut porter des pièces qu'un jeu montre ou cache : des fenêtres all
 ```
 
 Allumé (`on`), `part` et `part2` se voient et `off` non ; éteint, c'est l'inverse. Un nœud emporte ce qui est sous lui. Un matériau marqué `extras.tint` dans le fichier est le seul que la teinte d'une copie colore (les feuilles d'un arbre, pas son tronc).
+
+## Le relief
+
+Le sol d'un monde (une île, des dunes, une montagne, un parcours de golf) est une entité `terrain3d.Terrain` avec une `transform3d.Position` : `width` × `depth` mètres de facettes plates, en cases de `cell` mètres. Ses hauteurs viennent, dans l'ordre :
+
+1. de `grid`, une [table de nombres](MANIFEST.md#les-tables-de-nombres) calculée par un script du jeu, fois `height` (sans table, un sol plat) ;
+2. d'un bruit tiré de `seed` : `noise` mètres de bosses larges de `noise_scale`, `detail` mètres de petites bosses, qui peuvent ne naître qu'à partir d'une hauteur (`noise_from`, `noise_full` : la plage reste lisse) ;
+3. des `terrain3d.Shape` du monde, des entités qui ajoutent, relèvent, creusent ou aplanissent le sol autour d'elles : une butte, un fossé, une terrasse, l'assiette d'un bâtiment. Elles peuvent apparaître, bouger et disparaître en cours de partie : seuls les morceaux touchés sont refaits.
+
+Sa couleur vient de `terrain3d.Layer`, une entité par matière, choisie par hauteur et par pente ; la dernière par `order` l'emporte :
+
+```json
+{ "components": { "terrain3d.Layer": { "order": 1, "from": 0.4, "to": 3.5, "ragged": 0.5, "red": 228, "green": 200, "blue": 146 } } },
+{ "components": { "terrain3d.Layer": { "order": 5, "slope_from": 38, "red": 120, "green": 112, "blue": 104 } } }
+```
+
+`ragged` rend la limite irrégulière, `red2`… et `share` font des taches d'une seconde couleur, `vary` éclaircit ou assombrit chaque facette, `roughness` fait briller le sable mouillé.
+
+Sur le relief :
+
+- avec un `collision3d.Solid` sur la même entité, les corps (`Sphere`, `Capsule`) y marchent et y roulent, comme sur une boîte ;
+- `terrain3d.OnGround` garde une entité posée dessus (`offset`, et `lean` pour suivre la pente) : un arbre, un rocher, une caisse ;
+- `transform3d.OnPlane` avec `ground` compte sa hauteur depuis le relief : un jeu à la logique 2D se dessine sur un sol vallonné ;
+- un module lit le sol par `ge/mod/transform3d/ground.hpp` (`ground_height`, `ground_normal`), sans dépendre de `terrain3d`.
+
+`games/ile3d` en est l'exemple : `tools/make_island.py` y calcule les hauteurs d'une île et sa baie.
+
+## Semer la nature
+
+`scatter3d.Scatter` sème sur le relief des milliers de copies de modèles, par des règles : une forêt, des herbes, des galets, des ruines. Une entité, une `tag.Tag`, une règle ; une autre entité par chose à semer (`scatter3d.Choice`), avec son poids :
+
+```json
+{ "components": {
+    "transform3d.Position": {}, "tag.Tag": { "tag": "woods" },
+    "scatter3d.Scatter": { "width": 480, "depth": 480, "spacing": 5, "density": 0.8, "from": 3, "to": 40, "slope_to": 35,
+                           "clump": 25, "clump_share": 0.6, "scale_low": 0.8, "scale_high": 1.4, "vary": 0.5, "lod": 40, "seed": 7 } } },
+{ "components": { "scatter3d.Choice": { "scatter": "woods", "model": "fir", "weight": 3 } } },
+{ "components": { "scatter3d.Choice": { "scatter": "woods", "model": "birch" } } }
+```
+
+- **Où** : une chose au plus par case de `spacing` mètres, si la hauteur (`from`, `to`), la pente (`slope_from`, `slope_to`), la `density`, une table du jeu (`grid` : de 0 à 1) et les bosquets (`clump`) le veulent. La même `seed` donne toujours le même monde, et changer une règle ne déplace pas ce qui ne la concerne pas.
+- **Comment** : taille, sens (`yaw`, `turn` : 360 pour n'importe lequel), penchant avec la pente (`lean`), enfoncement (`offset`), teinte variée (`vary`).
+- **Au loin** : `lod` passe aux versions allégées, `reach` arrête de dessiner (les petites herbes).
+- **Un vide** : `scatter3d.Clearing` empêche de pousser dans un disque ou un rectangle : un camp, un chemin, la parcelle d'un bâtiment, même posé en cours de partie.
+
+Ces copies ne sont pas des entités. On les traverse, sauf si leur `Choice` a un `radius` et une `height` (le tronc, le corps d'un rocher, à la taille 1) et que le `Scatter` porte aussi `collision3d.Solid` : elles arrêtent alors les corps et les lancers de rayon, qui rendent l'entité du `Scatter`. Seules celles qui sont proches sont regardées : une forêt de milliers de troncs ne coûte presque rien. Pour ce qui se ramasse ou se coupe, `Choice.prefab` crée de vraies entités, une fois, au départ de la scène.
 
 ## La caméra
 

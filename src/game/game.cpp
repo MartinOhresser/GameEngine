@@ -42,6 +42,9 @@ std::string built_in_source(const std::string& list) {
     if (list == "model") {
         return "the manifest's \"models\" files";
     }
+    if (list == "grid") {
+        return "the manifest's \"grids\" files";
+    }
     if (list == "prefab") {
         return "the manifest's \"prefabs\" files";
     }
@@ -56,6 +59,9 @@ std::string manifest_key_of(const std::string& ref) {
     }
     if (ref == "model") {
         return "models";
+    }
+    if (ref == "grid") {
+        return "grids";
     }
     if (ref == "field") {
         return "modules";
@@ -601,7 +607,7 @@ bool read_manifest(const Context& context, Checker& checker, const json::Value& 
         {"$schema",   "schema_version", "name",        "description", "title",   "version",
          "id",        "icon",           "modules",     "simulation",  "window",  "params",
          "lists",     "locale",         "strings",     "atlases",     "prefabs", "scenes",
-         "scenarios", "input",          "start_scene", "settings",    "models"});
+         "scenarios", "input",          "start_scene", "settings",    "models",  "grids"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {
@@ -619,6 +625,7 @@ bool read_manifest(const Context& context, Checker& checker, const json::Value& 
     static_cast<void>(checker.name(*object, "locale", "", false, manifest.locale));
     manifest.atlas_files = read_file_list(checker, *object, "atlases");
     manifest.model_files = read_file_list(checker, *object, "models");
+    manifest.grid_files = read_file_list(checker, *object, "grids");
     manifest.prefab_files = read_file_list(checker, *object, "prefabs");
     manifest.scene_files = read_file_list(checker, *object, "scenes");
     manifest.scenario_files = read_file_list(checker, *object, "scenarios");
@@ -738,6 +745,55 @@ std::optional<AtlasData> read_atlas(const Context& context, const std::string& f
         read_points(checker, *points, atlas);
     }
     return atlas;
+}
+
+/// A row of a grid added to it: as many numbers as the first row.
+bool read_grid_row(Checker& checker, const json::Value& row, const std::string& path,
+                   app::NumberGrid& grid) {
+    const bool numbers =
+        row.is_array() && std::ranges::all_of(row.items(), [](const json::Value& value) {
+            return value.is_number();
+        });
+    if (!numbers || row.items().empty() ||
+        (grid.columns != 0U && row.items().size() != grid.columns)) {
+        checker.error(path, "each row is a list of numbers, as many in every row");
+        return false;
+    }
+    grid.columns = row.items().size();
+    grid.rows += 1U;
+    for (const json::Value& value : row.items()) {
+        grid.values.push_back(static_cast<float>(value.as_real()));
+    }
+    return true;
+}
+
+/// A table of numbers: {"name": ..., "rows": [[1, 2.5, ...], ...]}.
+std::optional<app::NumberGrid> read_grid(const Context& context, const std::string& file,
+                                         const json::Value& root) {
+    Checker checker(file, *context.diagnostics);
+    const json::Value* object = checker.object(root, "");
+    if (object == nullptr) {
+        return std::nullopt;
+    }
+    checker.reject_unknown(*object, "", {"$schema", "schema_version", "name", "rows"});
+    if (const json::Value* version = object->find("schema_version"); version == nullptr) {
+        checker.error("", "missing required key \"schema_version\"");
+    } else if (!version->is_int() || version->as_int() != 1) {
+        checker.error("schema_version", "only schema version 1 is supported");
+    }
+    app::NumberGrid grid;
+    static_cast<void>(checker.name(*object, "name", "", true, grid.name));
+    const json::Value* rows = object->find("rows");
+    if (rows == nullptr || !rows->is_array() || rows->items().empty()) {
+        checker.error("rows", "must be a list of rows, each a list of numbers");
+        return grid;
+    }
+    for (std::size_t i = 0; i < rows->items().size(); i += 1U) {
+        if (!read_grid_row(checker, rows->items()[i], index_path("rows", i), grid)) {
+            break;
+        }
+    }
+    return grid;
 }
 
 /// A key of the words table: lowercase letters, digits, underscores and dots
@@ -1108,6 +1164,9 @@ std::vector<std::string> Game::ref_names(std::string_view ref) const {
     if (ref == "model") {
         return detail::names_of(models);
     }
+    if (ref == "grid") {
+        return detail::names_of(grids);
+    }
     if (ref == "scene") {
         return detail::names_of(scenes);
     }
@@ -1160,6 +1219,17 @@ std::vector<std::string> read_listed(Context& context, const std::string& manife
 
 namespace {
 
+/// A model's name: lower_snake_case, and for its lighter versions, `.lod1` or `.lod2` after it.
+bool is_model_name(std::string_view name) {
+    for (const std::string_view level : {".lod1", ".lod2"}) {
+        if (name.ends_with(level)) {
+            name.remove_suffix(level.size());
+            break;
+        }
+    }
+    return is_snake(name);
+}
+
 /// The names of the game's "model_part" list: the nodes of models that a component may hide.
 std::vector<std::string> model_part_names(Context& context, const std::string& manifest_path,
                                           const Game& game) {
@@ -1188,12 +1258,12 @@ void read_models(Context& context, const std::string& manifest_path, Game& game)
         const bool glb = dot != std::string::npos && dot > start && file.substr(dot) == ".glb";
         ModelFile model{glb ? file.substr(start, dot - start) : std::string(),
                         context.directory + file, nullptr};
-        if (!glb || !is_snake(model.name)) {
-            context.diagnostics->push_back(
-                Diagnostic{manifest_path, where,
-                           "\"" + file +
-                               "\" must be a .glb file whose name is lower_snake_case: the name "
-                               "is the model's"});
+        if (!glb || !is_model_name(model.name)) {
+            context.diagnostics->push_back(Diagnostic{
+                manifest_path, where,
+                "\"" + file +
+                    "\" must be a .glb file whose name is lower_snake_case (then .lod1 or "
+                    ".lod2 for a lighter version): the name is the model's"});
             continue;
         }
         if (std::any_of(game.models.begin(), game.models.end(),
@@ -1256,6 +1326,18 @@ LoadedGame load_game(const std::string& manifest_path, const FileReader& read,
         [&game](const std::string&, StringsData data) { game.strings.push_back(std::move(data)); });
     check_strings(context, loaded.game, strings_files);
     read_models(context, manifest_path, game);
+    static_cast<void>(read_listed<app::NumberGrid>(
+        context, manifest_path, "grids", game.manifest.grid_files, read_grid,
+        [&context, &game](const std::string& path, app::NumberGrid grid) {
+            if (std::ranges::any_of(game.grids, [&grid](const app::NumberGrid& other) {
+                    return other.name == grid.name;
+                })) {
+                context.diagnostics->push_back(
+                    Diagnostic{path, "name", "two grids are named \"" + grid.name + "\""});
+            }
+            game.grids.push_back(std::move(grid));
+        }));
+    context.refs["grid"] = loaded.game.ref_names("grid");
     context.refs["atlas"] = loaded.game.ref_names("atlas");
     context.refs["model"] = loaded.game.ref_names("model");
     context.refs["string"] = loaded.game.ref_names("string");

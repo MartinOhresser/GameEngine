@@ -2,6 +2,7 @@ add_executable(
   ge_tests
   support/main.cpp
   core/test_hash.cpp
+  core/test_height_field.cpp
   core/test_math3d.cpp
   core/test_path.cpp
   core/test_random.cpp
@@ -9,6 +10,7 @@ add_executable(
   game/test_atlas.cpp
   game/test_game.cpp
   game/test_gltf.cpp
+  game/test_grids.cpp
   game/test_lists.cpp
   game/test_scene_switch.cpp
   game/test_spawn.cpp

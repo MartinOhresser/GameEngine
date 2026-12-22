@@ -6198,6 +6198,150 @@
                 },
                 "additionalProperties": false
               },
+              "scatter3d.Scatter": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number"
+                  },
+                  "spacing": {
+                    "type": "number"
+                  },
+                  "jitter": {
+                    "type": "number"
+                  },
+                  "density": {
+                    "type": "number"
+                  },
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  },
+                  "slope_from": {
+                    "type": "number"
+                  },
+                  "slope_to": {
+                    "type": "number"
+                  },
+                  "grid": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "clump": {
+                    "type": "number"
+                  },
+                  "clump_share": {
+                    "type": "number"
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "turn": {
+                    "type": "number"
+                  },
+                  "scale_low": {
+                    "type": "number"
+                  },
+                  "scale_high": {
+                    "type": "number"
+                  },
+                  "offset": {
+                    "type": "number"
+                  },
+                  "lean": {
+                    "type": "number"
+                  },
+                  "red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "vary": {
+                    "type": "number"
+                  },
+                  "reach": {
+                    "type": "number"
+                  },
+                  "lod": {
+                    "type": "number"
+                  },
+                  "seed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "sown": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "scatter3d.Choice": {
+                "type": "object",
+                "properties": {
+                  "scatter": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "model": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "prefab": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "weight": {
+                    "type": "number"
+                  },
+                  "radius": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "scatter3d.Clearing": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number"
+                  },
+                  "width": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number"
+                  },
+                  "scatter": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
               "scene_switch.GoToScene": {
                 "type": "object",
                 "properties": {
@@ -7993,6 +8137,173 @@
                 },
                 "additionalProperties": false
               },
+              "terrain3d.Terrain": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number"
+                  },
+                  "cell": {
+                    "type": "number"
+                  },
+                  "grid": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "seed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "noise": {
+                    "type": "number"
+                  },
+                  "noise_scale": {
+                    "type": "number"
+                  },
+                  "octaves": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "detail": {
+                    "type": "number"
+                  },
+                  "detail_scale": {
+                    "type": "number"
+                  },
+                  "noise_from": {
+                    "type": "number"
+                  },
+                  "noise_full": {
+                    "type": "number"
+                  },
+                  "tile": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "terrain3d.Shape": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "length_x": {
+                    "type": "number"
+                  },
+                  "length_z": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "flat": {
+                    "type": "number"
+                  },
+                  "square": {
+                    "type": "boolean"
+                  },
+                  "order": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false
+              },
+              "terrain3d.Layer": {
+                "type": "object",
+                "properties": {
+                  "order": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  },
+                  "slope_from": {
+                    "type": "number"
+                  },
+                  "slope_to": {
+                    "type": "number"
+                  },
+                  "ragged": {
+                    "type": "number"
+                  },
+                  "red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "red2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "patch": {
+                    "type": "number"
+                  },
+                  "share": {
+                    "type": "number"
+                  },
+                  "vary": {
+                    "type": "number"
+                  },
+                  "roughness": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "terrain3d.OnGround": {
+                "type": "object",
+                "properties": {
+                  "offset": {
+                    "type": "number"
+                  },
+                  "lean": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "tether2d.Tether": {
                 "type": "object",
                 "properties": {
@@ -8641,6 +8952,9 @@
                     "type": "number"
                   },
                   "turn": {
+                    "type": "boolean"
+                  },
+                  "ground": {
                     "type": "boolean"
                   }
                 },

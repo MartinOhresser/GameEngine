@@ -83,6 +83,7 @@
           "rigid3d",
           "rules",
           "scatter2d",
+          "scatter3d",
           "scene_switch",
           "screen_wrap",
           "settings",
@@ -95,6 +96,7 @@
           "stats",
           "tag",
           "terrain2d",
+          "terrain3d",
           "tether2d",
           "text2d",
           "toggle",
@@ -441,6 +443,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "scatter3d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "scene_switch": {
           "type": "object",
           "properties": {},
@@ -497,6 +504,11 @@
           "additionalProperties": false
         },
         "terrain2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "terrain3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -593,6 +605,12 @@
       }
     },
     "models": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "grids": {
       "type": "array",
       "items": {
         "type": "string"
