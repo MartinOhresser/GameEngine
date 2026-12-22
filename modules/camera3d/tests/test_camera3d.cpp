@@ -164,7 +164,7 @@ struct Shaken {
         float most = 0.0F;
         for (int i = 0; i < frames; i += 1) {
             app.run_frames(1);
-            const ge::app::View3D& view = *renderer->view3d();
+            const ge::app::View3D view = renderer->view3d().value_or(ge::app::View3D{});
             const ge::Vec3 ahead = ge::normalize(view.target - view.eye);
             most = std::max(most, ge::length(ahead - ge::Vec3{0.0F, 0.0F, -1.0F}));
         }
