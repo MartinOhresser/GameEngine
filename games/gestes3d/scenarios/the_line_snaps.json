@@ -1,0 +1,21 @@
+// Played by tools/play.py. Pulling without ever letting go breaks the line, and what bit is lost.
+{
+  "schema_version": 1,
+  "name": "the_line_snaps",
+  "scene": "jetty",
+  "ticks": 795,
+  "long": true,
+  "inputs": [
+    {"tick": 20, "action": "use", "value": 1},
+    {"tick": 65, "action": "use", "value": 0},
+    {"tick": 538, "action": "use", "value": 1},
+    {"tick": 655, "action": "use", "value": 0}
+  ],
+  "expect": [
+    "catcher.tug.Tug.breaks == 1",
+    "catcher.lottery.Draw.taken == 0",
+    "basket.rules.Number.value == 0",
+    "float.launch3d.Thrown.state == 0",
+    "hands.phase.Phase.current == 0"
+  ]
+}

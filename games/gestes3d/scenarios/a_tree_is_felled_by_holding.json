@@ -1,0 +1,20 @@
+// Played by tools/play.py. Held, the axe swings by itself, one blow more than in rhythm.
+{
+  "schema_version": 1,
+  "name": "a_tree_is_felled_by_holding",
+  "scene": "beach",
+  "ticks": 330,
+  "long": true,
+  "inputs": [
+    {"tick": 5, "action": "take_axe", "value": 1},
+    {"tick": 8, "action": "take_axe", "value": 0},
+    {"tick": 20, "action": "use", "value": 1},
+    {"tick": 220, "action": "use", "value": 0}
+  ],
+  "expect": [
+    {"at": 160, "check": "tree_1.strike3d.Sturdy.share > 0"},
+    "tree_1.strike3d.Sturdy.broken == true",
+    "arm.strike3d.Swing.combo == 0",
+    "wood.reserve.Reserve.amount >= 3"
+  ]
+}

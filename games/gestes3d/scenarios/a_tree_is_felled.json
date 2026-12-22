@@ -1,0 +1,33 @@
+// Played by tools/play.py. Five blows of the axe in rhythm, each stronger than the one before: the tree falls, and gives its wood.
+{
+  "schema_version": 1,
+  "name": "a_tree_is_felled",
+  "scene": "beach",
+  "ticks": 290,
+  "inputs": [
+    {"tick": 5, "action": "take_axe", "value": 1},
+    {"tick": 8, "action": "take_axe", "value": 0},
+    {"tick": 20, "action": "use", "value": 1},
+    {"tick": 23, "action": "use", "value": 0},
+    {"tick": 56, "action": "use", "value": 1},
+    {"tick": 59, "action": "use", "value": 0},
+    {"tick": 92, "action": "use", "value": 1},
+    {"tick": 95, "action": "use", "value": 0},
+    {"tick": 128, "action": "use", "value": 1},
+    {"tick": 131, "action": "use", "value": 0},
+    {"tick": 164, "action": "use", "value": 1},
+    {"tick": 167, "action": "use", "value": 0}
+  ],
+  "expect": [
+    {"at": 18, "check": "hands.phase.Phase.current == 2"},
+    {"at": 176, "check": "arm.strike3d.Swing.combo == 4"},
+    {"at": 210, "check": "tree_1.strike3d.Sturdy.broken == false"},
+    {"at": 210, "check": "wood.reserve.Reserve.amount == 0"},
+    "tree_1.strike3d.Sturdy.broken == true",
+    "tree_1_stump.transform3d.Position.y > 1",
+    "wood.reserve.Reserve.amount >= 3",
+    "wood.reserve.Reserve.amount <= 5",
+    "tree_2.strike3d.Sturdy.share == 1",
+    "arm.strike3d.Swing.hits == 5"
+  ]
+}
