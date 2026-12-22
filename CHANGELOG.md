@@ -18,7 +18,6 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
   - L'interface `Renderer` gagne `load_model` et `draw_model` ; `stb_image` lit aussi le JPEG.
   - **Un objet tenu en vue** ([doc](docs/RENDERING_3D.md#un-objet-tenu-en-vue)) : `model3d.InView` pose le modèle dans le repère de l'œil (l'outil d'une vue à la première personne), le dessine par-dessus le monde, avec son propre angle de vue.
   - **Des parties de modèle qui se montrent et se cachent** : `model3d.Switch` et la liste `model_part` (fenêtres allumées, flammes) ; un matériau `extras.tint` est le seul que la teinte d'une copie colore.
-- **La simulation d'une ville** ([ADR 0021](docs/adr/0021-simulation-de-la-ville.md)) : sept modules génériques, chacun testé.
 - **La simulation d'une ville** ([ADR 0021](docs/adr/0021-simulation-de-la-ville.md)) : huit modules génériques, chacun testé.
   - **`clock`** : heures, jours, saisons et années ; l'accélération du temps (×2, ×4, ×8) par deux actions.
   - **`nav2d`** : des marcheurs qui trouvent leur chemin sur une grille (A* sur huit directions, cases coûteuses, routes, obstacles qui changent).
