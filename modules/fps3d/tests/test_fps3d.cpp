@@ -158,6 +158,14 @@ TEST_CASE("fps3d: the body walks where it looks, speeds up, runs and stops") {
     app.run_frames(20);
     CHECK(std::hypot(velocity->x, velocity->z) < 0.01F);
     CHECK(walk_of(app, body).stride > 8.0F);
+    // Disabled while walking (a pause), it stands still where it is.
+    live(app).set("move_y", -1.0F);
+    app.run_frames(10);
+    CHECK(app.world().insert(body, transform2d::Disabled{}));
+    const float frozen_x = where(app, body).x;
+    app.run_frames(30);
+    CHECK(where(app, body).x == frozen_x);
+    CHECK(velocity->x == 0.0F);
 }
 
 TEST_CASE("fps3d: a jump goes jump_height high, lands, and counts") {

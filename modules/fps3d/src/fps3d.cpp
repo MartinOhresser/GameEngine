@@ -432,6 +432,8 @@ void walk(ecs::World& world) {
     world.each<Walk, transform3d::Velocity>(
         [&](ecs::Entity entity, Walk& walk, transform3d::Velocity& speed) {
             if (world.has<transform2d::Disabled>(entity)) {
+                // Frozen where it is: nothing stops a disabled body, so it must not drift.
+                speed = transform3d::Velocity{};
                 return;
             }
             steer(world, entity, walk, speed, input, step, ground);
