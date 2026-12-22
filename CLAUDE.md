@@ -28,6 +28,7 @@ Ce que le projet n'est pas : un éditeur visuel, ni un concurrent d'Unity/Godot.
 | `platform/sdl/` | Seul endroit qui connaît SDL3 (fenêtre, rendu, entrées, audio) ; `platform/android/` : gabarit Gradle, script d'émulateur |
 | `tools/gectl/` | CLI : `new-module`, `check`, `generate`, `schema`, `catalog`, `list`, `validate`, `export` (qui rejoue aussi les scénarios) |
 | `tools/launcher/` | Le lanceur de jeux, lui-même un jeu JSON |
+| `tools/modelkit/` | Modèles 3D low poly générés par script (Python, numpy) en `.glb`, avec aperçu three.js (ADR 0020) ; `tools/artkit`, `tools/gamekit` : images et écrans des jeux |
 | `runner/` | `gerun`/`geplay` : joue un jeu ou ses scénarios |
 | `schemas/` | Schémas JSON (module, jeu, préfab, scène, scénario, entrées), générés par `gectl schema` |
 | `docs/` | Docs en français ; `docs/adr/` : décisions (0001 à 0015) ; `docs/MODULES.md` (dont « Recettes »), `AUTHORING.md`, `TESTING.md`, `UI.md`, `RENDERING.md`, `EXPORT*.md`, `GAMES.md` (besoin → jeu de référence), jeux (`GAME_*.md`) |
