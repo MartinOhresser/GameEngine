@@ -93,7 +93,7 @@ constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Pin", true, comp
 
 constexpr std::array<std::string_view, 3> system_0_reads{"pin3d.Pin", "tag.Tag", "transform3d.Position"};
 constexpr std::array<std::string_view, 1> system_0_writes{"transform2d.Position"};
-constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"pin3d.pin", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
+constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"pin3d.pin", ::ge::app::Stage::Update, system_0_reads, system_0_writes}}};
 
 constexpr std::array<std::string_view, 3> depends{"transform2d", "transform3d", "tag"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -107,7 +107,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 
 void install(::ge::app::App& app) {
     app.add_module(info());
-    app.add_system(::ge::app::Stage::FixedUpdate, &pin, "pin3d.pin", ::ge::app::Order::between({"transform3d.place_on_plane"}, {}));
+    app.add_system(::ge::app::Stage::Update, &pin, "pin3d.pin", ::ge::app::Order::between({"transform3d.place_on_plane"}, {}));
 }
 
 } // namespace ge::mod::pin3d

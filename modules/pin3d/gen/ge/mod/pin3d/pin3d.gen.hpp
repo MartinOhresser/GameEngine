@@ -11,7 +11,7 @@
 
 namespace ge::mod::pin3d {
 
-/// Every tick, puts the transform2d.Position of this entity (a text or a sprite with screen) on the window pixel where the thing tagged target appears in the 3D view (app::View3D, what a camera3d.Camera sets), height above its transform3d.Position, then moved by offset_x and offset_y pixels. The entity is put far off the window while the thing is behind the eye, is missing, or lies farther than range from what the camera looks at (on the ground, in world units; 0: at any distance).
+/// Every frame, puts the transform2d.Position of this entity (a text or a sprite with screen) on the window pixel where the thing tagged target appears in the 3D view (app::View3D, what a camera3d.Camera sets), height above its transform3d.Position, then moved by offset_x and offset_y pixels. The entity is put far off the window while the thing is behind the eye, is missing, or lies farther than range from what the camera looks at (on the ground, in world units; 0: at any distance).
 struct Pin {
     std::uint32_t target = 0U;
     float height = 1.0F;
@@ -30,8 +30,8 @@ struct Pin {
     [[nodiscard]] friend bool operator==(const Pin&, const Pin&) = default;
 };
 
-/// Places every Pin over the thing it is pinned to, as the 3D view shows it.
-/// Runs in FixedUpdate.
+/// Places every Pin over the thing it is pinned to, as the 3D view shows it. List this module after the one that sets the view (camera3d), so that the frame shows both together.
+/// Runs in Update.
 void pin(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.

@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "Pin",
-      "description": "Every tick, puts the transform2d.Position of this entity (a text or a sprite with screen) on the window pixel where the thing tagged target appears in the 3D view (app::View3D, what a camera3d.Camera sets), height above its transform3d.Position, then moved by offset_x and offset_y pixels. The entity is put far off the window while the thing is behind the eye, is missing, or lies farther than range from what the camera looks at (on the ground, in world units; 0: at any distance).",
+      "description": "Every frame, puts the transform2d.Position of this entity (a text or a sprite with screen) on the window pixel where the thing tagged target appears in the 3D view (app::View3D, what a camera3d.Camera sets), height above its transform3d.Position, then moved by offset_x and offset_y pixels. The entity is put far off the window while the thing is behind the eye, is missing, or lies farther than range from what the camera looks at (on the ground, in world units; 0: at any distance).",
       "replicable": true,
       "fields": [
         { "name": "target", "type": "u32", "ref": "tag", "default": 0 },
@@ -22,8 +22,8 @@
   "systems": [
     {
       "name": "pin",
-      "description": "Places every Pin over the thing it is pinned to, as the 3D view shows it.",
-      "stage": "FixedUpdate",
+      "description": "Places every Pin over the thing it is pinned to, as the 3D view shows it. List this module after the one that sets the view (camera3d), so that the frame shows both together.",
+      "stage": "Update",
       "reads": ["Pin", "tag.Tag", "transform3d.Position"],
       "writes": ["transform2d.Position"],
       "after": ["transform3d.place_on_plane"]
