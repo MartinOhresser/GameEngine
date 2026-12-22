@@ -689,6 +689,9 @@
             },
             "step": {
               "type": "number"
+            },
+            "rests": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -12136,6 +12139,9 @@
                   },
                   "step": {
                     "type": "number"
+                  },
+                  "rests": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
