@@ -73,11 +73,10 @@ struct Trail {
     }
 };
 
-/// Where to draw `entity` and how it is turned: its pose now, or, when the host draws in real
-/// time, the pose between the previous tick's and this one, `app::Time::alpha` of the way. An
-/// entity placed from the 2D plane (OnPlane) is already where the 2D drawing puts it.
-[[nodiscard]] inline Pose drawn_pose(const ecs::World& world, ecs::Entity entity,
-                                     const Position& position) {
+namespace detail {
+
+[[nodiscard]] inline Pose between_ticks(const ecs::World& world, ecs::Entity entity,
+                                        const Position& position) {
     const Pose now{vec(position), orientation_of(world, entity)};
     const auto* time = world.resource<app::Time>();
     const auto* trail = world.resource<Trail>();
@@ -100,12 +99,42 @@ struct Trail {
                 slerp(previous->orientation, now.orientation, time->alpha)};
 }
 
-/// The size factor of an entity per axis (its Scale, or 1, 1, 1).
-[[nodiscard]] inline Vec3 scale_of(const ecs::World& world, ecs::Entity entity) {
-    if (const auto* scale = world.get<Scale>(entity); scale != nullptr) {
-        return {scale->x, scale->y, scale->z};
+} // namespace detail
+
+/// How far an entity leans out of its true orientation (its Flex), in the axes of the world.
+[[nodiscard]] inline Quat lean_of(const ecs::World& world, ecs::Entity entity) {
+    const auto* flex = world.get<Flex>(entity);
+    if (flex == nullptr || (flex->lean_x == 0.0F && flex->lean_z == 0.0F)) {
+        return {};
     }
-    return {1.0F, 1.0F, 1.0F};
+    // One turn around one axis: leaning both ways at once is leaning in between.
+    const Vec3 axis{radians(flex->lean_x), 0.0F, radians(flex->lean_z)};
+    return Quat::axis_angle(axis, length(axis));
+}
+
+/// Where to draw `entity` and how it is turned: its pose now, or, when the host draws in real
+/// time, the pose between the previous tick's and this one, `app::Time::alpha` of the way; leaned
+/// over by its Flex. An entity placed from the 2D plane (OnPlane) is already where the 2D drawing
+/// puts it.
+[[nodiscard]] inline Pose drawn_pose(const ecs::World& world, ecs::Entity entity,
+                                     const Position& position) {
+    Pose pose = detail::between_ticks(world, entity, position);
+    if (world.has<Flex>(entity)) {
+        pose.orientation = lean_of(world, entity) * pose.orientation;
+    }
+    return pose;
+}
+
+/// How big an entity is drawn per axis: its Scale (or 1, 1, 1), stretched by its Flex.
+[[nodiscard]] inline Vec3 scale_of(const ecs::World& world, ecs::Entity entity) {
+    Vec3 size{1.0F, 1.0F, 1.0F};
+    if (const auto* scale = world.get<Scale>(entity); scale != nullptr) {
+        size = {scale->x, scale->y, scale->z};
+    }
+    if (const auto* flex = world.get<Flex>(entity); flex != nullptr) {
+        size = scaled(size, {flex->wide, flex->tall, flex->wide});
+    }
+    return size;
 }
 
 } // namespace ge::mod::transform3d

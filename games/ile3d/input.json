@@ -1,0 +1,15 @@
+// Walk with the arrows or WASD or the left stick; turn the view with J and L or the right stick,
+// raise it with I and K, come closer and go further with E and Q.
+{
+  "schema_version": 1,
+  "bindings": [
+    { "action": "move_x",
+      "sources": { "key:right": 1, "key:d": 1, "key:left": -1, "key:a": -1, "pad:left_x": 1 } },
+    { "action": "move_y",
+      "sources": { "key:down": 1, "key:s": 1, "key:up": -1, "key:w": -1, "pad:left_y": 1 } },
+    { "action": "turn", "sources": { "key:l": 1, "key:j": -1, "pad:right_x": 1 } },
+    { "action": "tilt", "sources": { "key:i": 1, "key:k": -1, "pad:right_y": -1 } },
+    { "action": "zoom",
+      "sources": { "key:e": 1, "key:q": -1, "pad:right_trigger": 1, "pad:left_trigger": -1 } },
+  ],
+}

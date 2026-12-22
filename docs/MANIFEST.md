@@ -37,6 +37,7 @@ Les fichiers acceptent les **commentaires** (`// …`, `/* … */`) et les **vir
 | `window` | taille en pixels de la zone où le jeu dessine : `{"width": 800, "height": 600}` par défaut ; l'interface s'ancre à ses bords (`ui`). `"adapt": true` fait suivre la forme de l'écran (voir [UI.md](UI.md#la-fenêtre)) |
 | `params` | réglages des modules : `{"transform2d": {"speed_scale": 1.5}}`, vérifiés contre les bornes du module |
 | `atlases` | images découpées en cellules pour les sprites, facultatif ; l'ordre donne les numéros (le premier est 0) : voir [RENDERING.md](RENDERING.md) |
+| `grids` | tables de nombres faites par un script (les hauteurs d'un relief, une densité), facultatif : voir « Les tables de nombres » plus bas |
 | `lists` | listes de noms propres au jeu, facultatif : `{"layer": ["player", "door"]}` (voir « Les noms » plus bas) |
 | `strings`, `locale` | un fichier de textes par langue, et la langue utilisée (la première par défaut) : voir « Les textes » plus bas |
 | `prefabs`, `scenes` | listes de fichiers, chemins relatifs au dossier du jeu |
@@ -85,12 +86,23 @@ Un champ de composant déclaré avec `ref` désigne **un élément d'une liste**
 | `atlas` | `atlases`, dans l'ordre du manifeste |
 | `string` | les clés du premier fichier de `strings` |
 | `scene` | `scenes` |
+| `grid` | le `name` des fichiers de `grids` |
 | `prefab` | `prefabs`, dans l'ordre du manifeste : de quoi créer une entité pendant la partie (un générateur de plateformes, un tir) |
 | `action` | `actions` de `input`, plus celles que le jeu déclare |
 | `field` | les champs des modules du jeu, `module.Composant.champ` : de quoi lier un texte ou une barre à une valeur |
 | autre | `lists` du manifeste (par exemple `layer`, `item_kind`, `category`, `container`, `menu`, `group`, `tag`) |
 
 Les listes `atlas`, `string`, `field` et `prefab` sont réservées : `lists` ne peut pas les redéfinir.
+
+## Les tables de nombres
+
+Ce qui ne s'écrit pas à la main case par case (les hauteurs d'une île, l'endroit où pousse une forêt) est une table qu'un script du jeu calcule, un fichier par table dans `grids` :
+
+```jsonc
+{ "schema_version": 1, "name": "heights", "rows": [[-4, -2.5, -4], [-1, 12, -1], [-4, 0.5, -4]] }
+```
+
+Toutes les lignes ont autant de nombres. Un champ `ref` vers la liste `grid` (`terrain3d.Terrain.grid`) la désigne par son nom ; le module l'étire sur la surface qu'il couvre, en passant doucement d'un nombre au suivant : une table grossière suffit. La première ligne est le bord du fond (-Z), la première colonne le bord gauche (-X).
 
 ## Les textes
 

@@ -1,0 +1,15 @@
+// The walker lands on the sand, walks to the west for six seconds and climbs from the beach onto
+// the grass: always on the ground, higher than where it started.
+{
+  "schema_version": 1,
+  "name": "a_walk_up_the_beach",
+  "scene": "beach",
+  "ticks": 420,
+  "inputs": [
+    { "tick": 60, "action": "move_x", "value": -1 },
+  ],
+  "expect": [
+    "walker.collision3d.Contacts.grounded == true",
+    "walker.transform3d.Position.y > 4",
+  ],
+}

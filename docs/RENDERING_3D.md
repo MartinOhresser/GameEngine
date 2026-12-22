@@ -36,6 +36,10 @@ Son nom est celui du fichier (`fir`). `model3d.Model` en dessine une copie sur l
 
 Le contrat des fichiers (Y en haut, le mètre, l'origine au centre de la base, triangles avec `POSITION` et `NORMAL`, matériaux métal-rugosité, nœuds `socket_<nom>` pour les points d'accroche) est dans l'[ADR 0017](adr/0017-modeles-et-materiaux.md). `gectl validate` refuse un fichier qui en sort, en disant pourquoi. Sans GPU, un modèle est peint à la couleur moyenne de ses textures.
 
+### De plus légers au loin
+
+Un modèle peut avoir deux versions allégées, listées avec lui : `fir.lod1.glb` et `fir.lod2.glb` (les kits de `tools/modelkit` les écrivent). Elles s'appellent `fir.lod1` et `fir.lod2` ; `scatter3d` les prend seul à la bonne distance, et un module qui dessine des modèles fait de même par `ge/mod/model3d/lod.hpp`.
+
 ### Un objet tenu en vue
 
 En vue à la première personne, l'outil, la lanterne ou la main que le joueur tient s'ajoutent à `model3d.Model` par `model3d.InView` : l'entité n'a pas besoin de `transform3d.Position`, son modèle est posé dans le repère de l'œil (`x` à droite, `y` en haut, `z` vers l'arrière : devant l'œil, `z` est négatif ; par défaut `0.3, -0.3, -0.6`, en bas à droite), tourné par `yaw`, `pitch`, `roll`.
@@ -62,6 +66,52 @@ Un modèle peut porter des pièces qu'un jeu montre ou cache : des fenêtres all
 
 Allumé (`on`), `part` et `part2` se voient et `off` non ; éteint, c'est l'inverse. Un nœud emporte ce qui est sous lui. Un matériau marqué `extras.tint` dans le fichier est le seul que la teinte d'une copie colore (les feuilles d'un arbre, pas son tronc).
 
+## Le relief
+
+Le sol d'un monde (une île, des dunes, une montagne, un parcours de golf) est une entité `terrain3d.Terrain` avec une `transform3d.Position` : `width` × `depth` mètres de facettes plates, en cases de `cell` mètres. Ses hauteurs viennent, dans l'ordre :
+
+1. de `grid`, une [table de nombres](MANIFEST.md#les-tables-de-nombres) calculée par un script du jeu, fois `height` (sans table, un sol plat) ;
+2. d'un bruit tiré de `seed` : `noise` mètres de bosses larges de `noise_scale`, `detail` mètres de petites bosses, qui peuvent ne naître qu'à partir d'une hauteur (`noise_from`, `noise_full` : la plage reste lisse) ;
+3. des `terrain3d.Shape` du monde, des entités qui ajoutent, relèvent, creusent ou aplanissent le sol autour d'elles : une butte, un fossé, une terrasse, l'assiette d'un bâtiment. Elles peuvent apparaître, bouger et disparaître en cours de partie : seuls les morceaux touchés sont refaits.
+
+Sa couleur vient de `terrain3d.Layer`, une entité par matière, choisie par hauteur et par pente ; la dernière par `order` l'emporte :
+
+```json
+{ "components": { "terrain3d.Layer": { "order": 1, "from": 0.4, "to": 3.5, "ragged": 0.5, "red": 228, "green": 200, "blue": 146 } } },
+{ "components": { "terrain3d.Layer": { "order": 5, "slope_from": 38, "red": 120, "green": 112, "blue": 104 } } }
+```
+
+`ragged` rend la limite irrégulière, `red2`… et `share` font des taches d'une seconde couleur, `vary` éclaircit ou assombrit chaque facette, `roughness` fait briller le sable mouillé.
+
+Sur le relief :
+
+- avec un `collision3d.Solid` sur la même entité, les corps (`Sphere`, `Capsule`) y marchent et y roulent, comme sur une boîte ;
+- `terrain3d.OnGround` garde une entité posée dessus (`offset`, et `lean` pour suivre la pente) : un arbre, un rocher, une caisse ;
+- `transform3d.OnPlane` avec `ground` compte sa hauteur depuis le relief : un jeu à la logique 2D se dessine sur un sol vallonné ;
+- un module lit le sol par `ge/mod/transform3d/ground.hpp` (`ground_height`, `ground_normal`), sans dépendre de `terrain3d`.
+
+`games/ile3d` en est l'exemple : `tools/make_island.py` y calcule les hauteurs d'une île et sa baie.
+
+## Semer la nature
+
+`scatter3d.Scatter` sème sur le relief des milliers de copies de modèles, par des règles : une forêt, des herbes, des galets, des ruines. Une entité, une `tag.Tag`, une règle ; une autre entité par chose à semer (`scatter3d.Choice`), avec son poids :
+
+```json
+{ "components": {
+    "transform3d.Position": {}, "tag.Tag": { "tag": "woods" },
+    "scatter3d.Scatter": { "width": 480, "depth": 480, "spacing": 5, "density": 0.8, "from": 3, "to": 40, "slope_to": 35,
+                           "clump": 25, "clump_share": 0.6, "scale_low": 0.8, "scale_high": 1.4, "vary": 0.5, "lod": 40, "seed": 7 } } },
+{ "components": { "scatter3d.Choice": { "scatter": "woods", "model": "fir", "weight": 3 } } },
+{ "components": { "scatter3d.Choice": { "scatter": "woods", "model": "birch" } } }
+```
+
+- **Où** : une chose au plus par case de `spacing` mètres, si la hauteur (`from`, `to`), la pente (`slope_from`, `slope_to`), la `density`, une table du jeu (`grid` : de 0 à 1) et les bosquets (`clump`) le veulent. La même `seed` donne toujours le même monde, et changer une règle ne déplace pas ce qui ne la concerne pas.
+- **Comment** : taille, sens (`yaw`, `turn` : 360 pour n'importe lequel), penchant avec la pente (`lean`), enfoncement (`offset`), teinte variée (`vary`).
+- **Au loin** : `lod` passe aux versions allégées, `reach` arrête de dessiner (les petites herbes).
+- **Un vide** : `scatter3d.Clearing` empêche de pousser dans un disque ou un rectangle : un camp, un chemin, la parcelle d'un bâtiment, même posé en cours de partie.
+
+Ces copies ne sont pas des entités. On les traverse, sauf si leur `Choice` a un `radius` et une `height` (le tronc, le corps d'un rocher, à la taille 1) et que le `Scatter` porte aussi `collision3d.Solid` : elles arrêtent alors les corps et les lancers de rayon, qui rendent l'entité du `Scatter`. Seules celles qui sont proches sont regardées : une forêt de milliers de troncs ne coûte presque rien. Pour ce qui se ramasse ou se coupe, `Choice.prefab` crée de vraies entités, une fois, au départ de la scène.
+
 ## La caméra
 
 Une entité `camera3d.Camera` (avec une `transform3d.Position`) est la vue : `fov` (degrés), `near_clip`, `far_clip`, `ortho_height` (plus que 0 : vue orthographique de cette hauteur). Elle regarde :
@@ -80,6 +130,66 @@ Sur une entité quelconque (souvent celle qui porte le monde) :
 - `light3d.Fog` : le brouillard, de `start` à `end` mètres, vers sa couleur ; avec `sky`, vers la couleur du ciel derrière ce qu'il couvre (les choses lointaines se fondent dans le ciel, qu'on les voie de haut, de bas ou à l'horizon).
 
 `light3d.PointLight` fait de son entité une source (rayon, couleur, `flicker`). Les huit plus proches de la caméra éclairent la scène.
+
+## Les particules et le vent
+
+`particles3d.Emitter`, sur une entité qui a une `transform3d.Position`, lâche de petites formes qui vivent un instant : `rate` par seconde, ou `burst` d'un coup, à chaque fois que l'action `action` est pressée (un coup de hache, un pas, une chute dans l'eau). Tout est en données : direction (`yaw`, `pitch`, `spread`), vitesse, `gravity`, `drag`, taille et couleur de la naissance à la fin, lueur (`glow`), rotation, étirement le long du trajet (`stretch`), pose au sol (`lands`, `floor`).
+
+| Effet | Réglages qui comptent |
+| --- | --- |
+| Fumée | `shape` 4 (une volute : celles qui se recouvrent se fondent en une masse), `size` petit vers `end_size` grand, `vanish` 0,7, `wind` 0,4 |
+| Étincelles | `glow` 1, `size` 0,03, `stretch` 0,02, `wander` 4 : un trait de lumière qui voltige |
+| Éclaboussure | `rate` 0, `burst` 70, `action`, `gravity` 9,8, `stretch` |
+| Copeaux, miettes | `shape` 2 (un éclat), `spin` 900, `gravity` 9,8, `lands` |
+| Poussière d'un pas | `burst` 9, `action`, `spread` 170, `drag` 3, `shape` 4 |
+| Lucioles | `glow` 1, `blink` 0,35, `wander` 0,6, une grande `area_*` |
+
+`shape` choisit une forme faite par le code (bille, cube, éclat, paillette, volute) ; `model` prend à la place un modèle du jeu (une feuille, une plume). Les particules ne sont pas des entités : rien dans le jeu ne peut les lire, et elles ne changent pas la simulation. `max`, `particles3d.Budget` (un plafond pour un groupe d'émetteurs ou pour tous) et `reach` (rien au-delà de cette distance de l'œil) gardent leur nombre raisonnable. Une particule est opaque : elle paraît et disparaît par sa taille.
+
+`wind3d.Wind` donne un vent au monde (`yaw`, `speed`) et des rafales (`gust`) qui le traversent à `gust_travel` mètres par seconde. Les particules le suivent selon leur champ `wind`. Un module le lit en un point par `ge/mod/wind3d/breeze.hpp`.
+
+Le jeu de référence est `games/ambiance3d`.
+
+## Le ressenti
+
+Un coup ne se sent que si l'image y répond. Chaque effet est un composant, déclenché par une action (`action`) comme les règles : le même coup de hache peut en lancer quatre, sur quatre entités, sans qu'elles se connaissent.
+
+| Effet | Composant | Réglages qui comptent |
+| --- | --- | --- |
+| La vue tremble | `camera3d.Shake` | `amount` (0,2 : un pas lourd ; 0,5 : un coup ; 1 : une explosion), `decay`, `reach` (moins fort de loin) |
+| Le monde s'arrête un instant | `transform2d.Hitstop` | `ticks` 3 à 6, `factor` 0 (ou 0,2 : un ralenti) |
+| Un objet grossit, s'écrase, frémit | `flex3d.Pop` | `tall`, `wide`, `lean`, `swings` ; `go` pour qu'une règle le lance sur un seul objet |
+| Une plante se balance au vent | `flex3d.Sway` | `give` (0,3 : un tronc ; 4 : une touffe d'herbe), `flutter`, `speed` |
+| Un nombre sursaute et revient | `tween2d.Punch` | `field` : l'angle d'un outil en main (`model3d.InView.roll`), l'angle de vue (`camera3d.Camera.fov`), une lumière |
+
+À savoir :
+
+- **Les secousses se coupent.** `camera3d.Shake.setting` nomme une option du joueur (liste `setting`), de 0 à 100 : à 0, rien ne tremble. Tout jeu qui secoue la vue doit l'offrir ; `tools/gamekit` a la ligne toute faite (`Kit(options=(..., "camera_shake"))`).
+- `Hitstop` passe par `transform2d::world_speed` : tout ce qui bouge le suit (déplacements 2D et 3D, gravité, collisions, particules, animations). Un module qui fait avancer quelque chose multiplie son pas par lui.
+- `flex3d` écrit `transform3d.Flex`, une déformation qui n'existe qu'à l'écran : la position, la taille et les collisions du jeu ne changent pas. `mesh3d` et `model3d` la dessinent, et une `tween2d.Track` peut la jouer.
+
+## Le jour et la nuit
+
+Le module `blend` fait passer une entité d'un état à un autre quand un nombre change : ici, le ciel, le soleil, le brouillard et la lumière ambiante selon l'heure. Chaque heure qui compte s'écrit une fois, comme une entité qui porte les mêmes composants et un `blend.Key` :
+
+```json
+{ "name": "day", "components": {
+    "tag.Tag": { "tag": "day" },
+    "blend.Blend": { "source": "calendar", "field": "clock.Clock.hour", "length": 24 },
+    "light3d.Sky": {}, "light3d.Sun": {}, "light3d.Fog": { "sky": true } } },
+{ "name": "dawn", "components": {
+    "blend.Key": { "of": "day", "at": 6.2 },
+    "light3d.Sky": { "top_red": 92, "top_green": 112, "top_blue": 178, "horizon_red": 255, "horizon_green": 178, "horizon_blue": 158 },
+    "light3d.Sun": { "yaw": -42, "elevation": 5, "red": 255, "green": 172, "blue": 132, "intensity": 0.8 } } }
+```
+
+- Entre deux `Key`, chaque nombre glisse de l'un à l'autre ; un nombre que toutes les `Key` ont pareil est laissé tranquille. `length` 24 : après la dernière heure vient la première.
+- L'entité peinte vient **avant** ses `Key` dans la scène : seuls le plus ancien ciel et le plus ancien soleil comptent.
+- Deux `Key` à la même heure font un saut : le soleil laisse sa place à la lune quand les deux sont à 0 d'`intensity`.
+- D'autres entités suivent la même heure avec leur propre `Blend` : des lucioles (`particles3d.Emitter.rate`), des grillons (`sound.Loop.volume`), un feu qui éclaire plus loin la nuit. Leurs `Key` portent `transform2d.Disabled` et `transform2d.Hidden`, pour ne pas agir elles-mêmes.
+- Rien là-dedans n'est propre à la lumière : le vent, un `postfx.Effects`, une saison, un danger qui monte se mélangent pareil.
+
+`games/ambiance3d` fait défiler un jour en deux minutes et demie (`HOURS` dans son script : 11 `Key`).
 
 ## Le rendu
 
@@ -132,4 +242,4 @@ Pour viser ce sol à la souris ou au doigt, `camera3d.Pointer` prolonge le point
 
 ## Pas encore
 
-Ombres portées, squelettes et animations des modèles, textures sur les formes de base, son 3D, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir l'ADR 0016.
+Ombres portées, squelettes et animations des modèles, textures sur les formes de base, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir l'ADR 0016.

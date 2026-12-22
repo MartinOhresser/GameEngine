@@ -1,0 +1,252 @@
+{
+ "kit": "ile3d",
+ "models": [
+  {
+   "name": "jungle",
+   "about": "The crown of a jungle tree: a dark heart and the sprays of leaves that hide it.",
+   "tags": [],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "jungle_a.glb",
+       "triangles": 336
+      },
+      {
+       "file": "jungle_a.lod1.glb",
+       "triangles": 168
+      },
+      {
+       "file": "jungle_a.lod2.glb",
+       "triangles": 64
+      }
+     ],
+     "min": [
+      -3.361,
+      -0.357,
+      -3.453
+     ],
+     "max": [
+      3.415,
+      4.392,
+      3.367
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "jungle_b.glb",
+       "triangles": 336
+      },
+      {
+       "file": "jungle_b.lod1.glb",
+       "triangles": 168
+      },
+      {
+       "file": "jungle_b.lod2.glb",
+       "triangles": 64
+      }
+     ],
+     "min": [
+      -3.361,
+      -0.552,
+      -3.511
+     ],
+     "max": [
+      3.103,
+      4.685,
+      3.298
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "jungle_c.glb",
+       "triangles": 336
+      },
+      {
+       "file": "jungle_c.lod1.glb",
+       "triangles": 168
+      },
+      {
+       "file": "jungle_c.lod2.glb",
+       "triangles": 64
+      }
+     ],
+     "min": [
+      -3.164,
+      -0.089,
+      -3.065
+     ],
+     "max": [
+      3.328,
+      4.526,
+      3.514
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "jungle_d.glb",
+       "triangles": 336
+      },
+      {
+       "file": "jungle_d.lod1.glb",
+       "triangles": 168
+      },
+      {
+       "file": "jungle_d.lod2.glb",
+       "triangles": 64
+      }
+     ],
+     "min": [
+      -3.071,
+      -0.372,
+      -3.332
+     ],
+     "max": [
+      3.575,
+      4.583,
+      3.139
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "undergrowth",
+   "about": "A low plant: broad leaves that rise from one foot and bend over, longer ones outside.",
+   "tags": [],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "undergrowth_a.glb",
+       "triangles": 65
+      },
+      {
+       "file": "undergrowth_a.lod1.glb",
+       "triangles": 21
+      }
+     ],
+     "min": [
+      -1.289,
+      0.0,
+      -1.161
+     ],
+     "max": [
+      1.628,
+      0.659,
+      1.476
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "undergrowth_b.glb",
+       "triangles": 65
+      },
+      {
+       "file": "undergrowth_b.lod1.glb",
+       "triangles": 21
+      }
+     ],
+     "min": [
+      -1.203,
+      0.0,
+      -1.228
+     ],
+     "max": [
+      1.576,
+      0.603,
+      1.602
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "bush",
+   "about": "A round bush of leaves as wide as a man is tall.",
+   "tags": [],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "bush_a.glb",
+       "triangles": 264
+      },
+      {
+       "file": "bush_a.lod1.glb",
+       "triangles": 84
+      }
+     ],
+     "min": [
+      -1.017,
+      -0.14,
+      -0.976
+     ],
+     "max": [
+      0.986,
+      1.381,
+      0.998
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "bush_b.glb",
+       "triangles": 264
+      },
+      {
+       "file": "bush_b.lod1.glb",
+       "triangles": 84
+      }
+     ],
+     "min": [
+      -1.136,
+      -0.117,
+      -0.996
+     ],
+     "max": [
+      1.023,
+      1.328,
+      0.997
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "footprint",
+   "about": "The print of a bare foot: a darker patch of sand, seen from above.",
+   "tags": [],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "footprint.glb",
+       "triangles": 40
+      }
+     ],
+     "min": [
+      -0.055,
+      0.0,
+      -0.155
+     ],
+     "max": [
+      0.05,
+      0.004,
+      0.13
+     ],
+     "sockets": []
+    }
+   ]
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ge/app/grid.hpp"
 #include "ge/app/model.hpp"
 #include "ge/game/catalog.hpp"
 #include "ge/json/json.hpp"
@@ -191,6 +192,8 @@ struct Manifest {
     std::vector<std::string> atlas_files;
     /// The 3D models (`.glb`), whose names make the game's `model` list.
     std::vector<std::string> model_files;
+    /// Tables of numbers (heights, densities), whose names make the game's `grid` list.
+    std::vector<std::string> grid_files;
     std::vector<std::string> prefab_files;
     std::vector<std::string> scene_files;
     std::vector<std::string> scenario_files;
@@ -214,6 +217,8 @@ struct Game {
     std::vector<AtlasData> atlases;
     /// In the order of the manifest: the index a u32 field with `"ref": "model"` holds.
     std::vector<ModelFile> models;
+    /// In the order of the manifest: the index a u32 field with `"ref": "grid"` holds.
+    std::vector<app::NumberGrid> grids;
     /// What the `input` file binds; empty when the manifest names none.
     platform::InputMap input;
     /// "module.Component.field" of every field of the modules the manifest
