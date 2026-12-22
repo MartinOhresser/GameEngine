@@ -178,6 +178,26 @@ def world():
     ]
 
 
+def hill():
+    """The side of a hill, in place of the beach: what is built there has to suit the ground."""
+    def layer(order, color, second, **more):
+        return {"terrain3d.Layer": dict({
+            "order": order, "red": color[0], "green": color[1], "blue": color[2],
+            "red2": second[0], "green2": second[1], "blue2": second[2],
+            "patch": 5, "share": 0.4, "vary": 0.12}, **more)}
+
+    kept = [(name, parts) for name, parts in world() if name in ("sky", "clock", "reef_water")]
+    return kept + [
+        ("ground", {"transform3d.Position": xyz(0, 1.1, 0), "collision3d.Solid": {},
+                    "terrain3d.Terrain": {"width": 80, "depth": 80, "cell": 0.5, "detail": 0.12,
+                                          "detail_scale": 5}}),
+        ("grass", layer(0, (122, 168, 84), (142, 182, 96))),
+        ("bare", layer(1, (168, 138, 98), (150, 122, 88), slope_from=32, slope_to=90)),
+        ("rise", {"transform3d.Position": xyz(0, 0, -16),
+                  "terrain3d.Shape": {"length_x": 60, "length_z": 46, "height": 4.6, "flat": 0}}),
+    ]
+
+
 def player(x, y, z, yaw=0.0, pitch=0.0):
     return [
         ("player", {
@@ -625,6 +645,15 @@ def frame(first, last=None):
            for i, z in enumerate((-2.05, 2.05))]
 
 
+def earthworks(wide, deep, first):
+    """The ground, levelled at the height where the site stands, a little wider than it."""
+    return {"name": "earthworks", "components": dict({
+        "transform3d.Position": {}, "transform3d.Attach": {}, "build3d.InStage": {"first": first},
+        "terrain3d.Shape": {"mode": 3, "height": 0, "from_self": True, "square": True, "order": 10,
+                            "length_x": wide * 1.6, "length_z": deep * 1.6, "flat": 0.7}},
+        **({"transform2d.Hidden": {}, "transform2d.Disabled": {}} if first > 0 else {}))}
+
+
 def stakes(half_x, half_z):
     return around("stake", half_x, half_z, 0.3, (0.09, 0.7, 0.09), WALL, 0, 0)
 
@@ -633,6 +662,7 @@ def cabin():
     """The cabin of the first age, in three stages: its floor, its frame, its walls and roof."""
     return site("cabin", (5, 5), 3.4, 5, [{"wood": 4}, {"wood": 5}, {"wood": 4, "stone": 2}],
                 stakes(2.2, 2.2) + ring("string", 2.2, 0.5, 0.025, (240, 232, 208), 0, 0)
+                + [earthworks(5, 5, 1)]
                 + floor(1) + frame(2) + walls("wall", WALL, 0.12, 0.2, 2.5, 3)
                 + roof("roof", STRAW, 0.2, 3), into="house")
 
@@ -640,7 +670,8 @@ def cabin():
 def house():
     """What the cabin becomes, where it stands: it is lived in, walled in stone, then tiled."""
     return site("house", (5, 5), 3.4, 6, [{"stone": 4}, {"stone": 3, "wood": 3}],
-                floor(0) + frame(0) + walls("wall", WALL, 0.12, 0.2, 2.5, 0, 0)
+                [earthworks(5, 5, 0)]
+                + floor(0) + frame(0) + walls("wall", WALL, 0.12, 0.2, 2.5, 0, 0)
                 + roof("thatch", STRAW, 0.2, 0, 1)
                 + around("pole", 2.75, 2.75, 1.5, (0.08, 3, 0.08), STRAW, 0, 1)
                 + ring("walkway", 2.75, 1.6, 0.08, STRAW, 0, 1)
@@ -661,7 +692,7 @@ def fire():
     flame["components"]["mesh3d.Cone"] = {"radius": 0.24, "height": 0.75}
     flame["components"]["mesh3d.Material"]["glow"] = 1.2
     return site("fire", (1.5, 1.5), 1, 2, [{"wood": 2, "stone": 2}],
-                stakes(0.6, 0.6) + stones + logs + [flame])
+                stakes(0.6, 0.6) + [earthworks(1.5, 1.5, 1)] + stones + logs + [flame])
 
 
 def rack():
@@ -693,6 +724,8 @@ def plan(order, builds, ground, height, **more):
                 "mesh3d.Box": {"width": size[0], "height": size[1], "depth": size[2]},
                 "mesh3d.Material": material(color, glow=0.45),
                 "build3d.Ghost": dict(xyz(*at), when=when)}})
+    # Halfway up its ground: what is taken from one side of a slope fills the other.
+    more.setdefault("stand", 0.5)
     parts.append({"components": dict(on_screen(0.5, 1, 0, -72), **text("plan." + builds, 28), **{
         "transform2d.Hidden": {}, "build3d.Ghost": {}})})
     return prefab("plan_" + builds, {"build3d.Plan": dict({
@@ -700,8 +733,8 @@ def plan(order, builds, ground, height, **more):
         "height": height}, **more)}, parts)
 
 
-PLANS = [plan(0, "cabin", (5, 5), 3.2, left=2, uneven=0.35),
-         plan(1, "fire", (1.5, 1.5), 0.8, uneven=0.25),
+PLANS = [plan(0, "cabin", (5, 5), 3.2, left=2, uneven=1.7),
+         plan(1, "fire", (1.5, 1.5), 0.8, uneven=0.6),
          plan(2, "rack", (2.6, 1), 1.8, uneven=0.35, near="shore", near_range=4)]
 
 
@@ -1010,7 +1043,7 @@ ACTIONS = ["cast", "throw", "splash", "dry", "line_home", "interest", "bite", "n
 
 MODULES = ["transform2d", "transform3d", "tag", "collision3d", "fps3d", "camera3d", "light3d",
            "mesh3d", "model3d", "cord3d", "gesture", "bind", "tween2d", "toggle", "rules", "launch3d",
-           "reaction", "lottery", "tug", "phase", "strike3d", "reserve", "build3d", "debug_draw", "sprite2d", "text2d",
+           "reaction", "lottery", "tug", "phase", "strike3d", "reserve", "build3d", "terrain3d", "debug_draw", "sprite2d", "text2d",
            "touch_controls"]
 
 
@@ -1043,8 +1076,8 @@ def main():
                       "copy": True}}))]
     hands = [("hands", {"tag.Tag": {"tag": "hands"}, "phase.Phase": {}})]
 
-    def scene(name, stock, *at):
-        entities = named(world() + player(*at) + hands + fishing() + striking() + building()
+    def scene(name, stock, *at, ground=world):
+        entities = named(ground() + player(*at) + hands + fishing() + striking() + building()
                          + gauge() + words() + stores(stock) + basket + touch()) + to_harvest()
         entities += [{"name": p["name"], "prefab": p["name"]} for p in fish + PLANS]
         write("scenes/%s.json" % name, {"schema_version": 1, "name": name, "entities": entities})
@@ -1052,6 +1085,7 @@ def main():
     jetty = scene("jetty", {}, 0, 1.98, -10.6, 0, -4)
     beach = scene("beach", {}, -6, 1.98, 10.9, 0, -8)
     yard = scene("yard", {"wood": 24, "stone": 12}, -18, 1.98, 17, 0, -8)
+    slope = scene("hill", {"wood": 24, "stone": 12}, 0, 2.2, 12, 0, -8, ground=hill)
     for one in prefabs:
         write("prefabs/%s.json" % one["name"], one)
     write("input.json", {"schema_version": 1, "bindings": [
@@ -1068,12 +1102,13 @@ def main():
                        "jetty, a line is thrown, a bite is felt and answered, and what bit is "
                        "brought in without breaking the line; on the beach, trees are felled, "
                        "rocks split and a wreck taken apart, with the tool that suits; and a cabin is "
-                       "planned, placed, built stage by stage, then turned into a house.",
+                       "planned, placed, built stage by stage, then turned into a house, on flat ground or on the "
+                       "side of a hill.",
         "modules": MODULES,
         "simulation": {"tick_rate": 60, "seed": 4},
         "window": {"width": 1280, "height": 720, "adapt": True},
         "input": "input.json",
-        "lists": {"action": ACTIONS, "tag": tags(jetty + beach + yard, prefabs), "lottery": ["sea"],
+        "lists": {"action": ACTIONS, "tag": tags(jetty + beach + yard + slope, prefabs), "lottery": ["sea"],
                   "phase": ["rod", "line_out", "axe", "pick", "hammer", "plan"],
                   "material": ["wood", "stone", "frame"], "resource": ["wood", "stone"],
                   "group": ["walk"]},
@@ -1081,7 +1116,7 @@ def main():
         "strings": ["text/fr.json", "text/en.json"],
         "models": ["models/hatchet.glb", "models/rod_handle.glb"],
         "prefabs": ["prefabs/%s.json" % p["name"] for p in prefabs],
-        "scenes": ["scenes/jetty.json", "scenes/beach.json", "scenes/yard.json"],
+        "scenes": ["scenes/jetty.json", "scenes/beach.json", "scenes/yard.json", "scenes/hill.json"],
         "scenarios": scenarios,
         "start_scene": "jetty",
     })

@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "nothing_to_build_with",
   "scene": "beach",
-  "ticks": 378,
+  "ticks": 379,
   "long": true,
   "inputs": [
     {"tick": 3, "action": "turn_x", "value": 1},
@@ -15,15 +15,15 @@
     {"tick": 75, "action": "use", "value": 1},
     {"tick": 80, "action": "use", "value": 0},
     {"tick": 81, "action": "move_y", "value": -1},
-    {"tick": 158, "action": "move_y", "value": 0},
-    {"tick": 168, "action": "use", "value": 1},
-    {"tick": 368, "action": "use", "value": 0}
+    {"tick": 159, "action": "move_y", "value": 0},
+    {"tick": 169, "action": "use", "value": 1},
+    {"tick": 369, "action": "use", "value": 0}
   ],
   "expect": [
     "planner.build3d.Builder.placed == 1",
     "carrier.build3d.Bringer.missing == 4",
     "carrier.build3d.Bringer.share == 0",
     "carrier.build3d.Bringer.brought == 0",
-    {"at": 208, "check": "empty.text2d.Text.alpha > 0"}
+    {"at": 209, "check": "empty.text2d.Text.alpha > 0"}
   ]
 }

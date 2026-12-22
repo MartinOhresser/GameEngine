@@ -425,6 +425,18 @@ def built_cabin(gerun):
                             "brought, then the hammer does the rest.")
 
 
+def built_on_a_slope(gerun):
+    player = Player(gerun, "a_cabin_is_built_on_a_slope", scene="hill")
+    _, built = cabin_built(player)
+    step_back(player, built + 30)
+    player.expect = [
+        {"at": 20, "check": "planner.build3d.Builder.valid == true"},
+        "planner.build3d.Builder.placed == 1", SITE + "brought == 15",
+        {"at": built + 25, "check": SITE + "share == 1"}]
+    player.keep(built + 180, "On the side of a hill, a cabin stands halfway up its ground, which is "
+                            "levelled as the work begins.")
+
+
 def cabin_to_house(gerun):
     player = Player(gerun, "a_cabin_becomes_a_house", scene="yard")
     hand, built = cabin_built(player)
@@ -527,7 +539,7 @@ def cabin_on_a_phone(gerun):
                              "brings and strikes.")
 
 
-PLAYED = [fish_caught, on_a_phone, line_snapped, it_got_away, struck_too_soon, bite_missed,
+PLAYED = [built_on_a_slope, fish_caught, on_a_phone, line_snapped, it_got_away, struck_too_soon, bite_missed,
           brought_home, on_dry_land,
           tree_felled, tree_by_holding, rock_and_tool, wreck_apart, blow_at_nothing,
           one_tool_at_a_time, tree_on_a_phone,
