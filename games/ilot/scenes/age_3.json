@@ -2600,7 +2600,8 @@
         },
         "production.Producer": {
           "recipe": "pool",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 600
         },
         "ownership.Asset": {
           "owner": "estate",
@@ -3515,7 +3516,8 @@
         },
         "production.Producer": {
           "recipe": "chop",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 400
         },
         "ownership.Asset": {
           "owner": "estate",
@@ -3599,7 +3601,8 @@
         },
         "production.Producer": {
           "recipe": "quarry",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 600
         },
         "ownership.Asset": {
           "owner": "estate",
@@ -3683,7 +3686,8 @@
         },
         "production.Producer": {
           "recipe": "net",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 600
         },
         "ownership.Asset": {
           "owner": "estate",
@@ -3767,7 +3771,8 @@
         },
         "production.Producer": {
           "recipe": "pick",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 300
         },
         "ownership.Asset": {
           "owner": "estate",
@@ -5516,7 +5521,8 @@
         },
         "production.Producer": {
           "recipe": "dig",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 100
         },
         "toggle.ActiveBy": {
           "toggle": "mine"
@@ -5728,7 +5734,8 @@
         },
         "production.Producer": {
           "recipe": "kiln",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 40
         },
         "toggle.ActiveBy": {
           "toggle": "kiln"
@@ -5940,7 +5947,8 @@
         },
         "production.Producer": {
           "recipe": "smelt",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 60
         },
         "toggle.ActiveBy": {
           "toggle": "smelter"
@@ -6152,7 +6160,8 @@
         },
         "production.Producer": {
           "recipe": "forge",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 200
         },
         "toggle.ActiveBy": {
           "toggle": "forge"
@@ -6364,7 +6373,8 @@
         },
         "production.Producer": {
           "recipe": "saw",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 200
         },
         "toggle.ActiveBy": {
           "toggle": "sawmill"
@@ -6576,7 +6586,8 @@
         },
         "production.Producer": {
           "recipe": "sow",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 100
         },
         "toggle.ActiveBy": {
           "toggle": "farm"
@@ -6788,7 +6799,8 @@
         },
         "production.Producer": {
           "recipe": "bake",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 600
         },
         "toggle.ActiveBy": {
           "toggle": "bakery"

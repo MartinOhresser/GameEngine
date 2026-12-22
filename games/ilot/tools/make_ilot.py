@@ -137,7 +137,7 @@ def spot(name, x, y, trade, recipe, slots, teach, color, size=1.6, tag=None, pri
     components = merge(at(x, y), box(size, size, 0.4, color), {
         "jobs.Workplace": dict({"trade": trade, "slots": slots, "teach": teach,
                                 "priority": priority, "reach": 2.0}, **HALT),
-        "production.Producer": {"recipe": recipe, "drive": "jobs.Workplace.effort"},
+        "production.Producer": producer(recipe),
         "ownership.Asset": {"owner": "estate", "category": "produce", "base": 20},
         "influence.Sample": {"layer": "land", "field": "ownership.Asset.factor"},
     })
@@ -184,6 +184,20 @@ def site(name, x, y, recipe, built_action, slots, teach, size, height, color, us
     return entities
 
 
+# What a place stops at: its stock full (above what any site or goal asks for), it takes nobody
+# and its workers go where they are missing. Without this, workshops swallow the wood as fast as
+# it is cut and no site that needs much of it ever gets built.
+QUOTAS = {"chop": 400, "quarry": 600, "net": 600, "pool": 600, "pick": 300, "dig": 100,
+          "kiln": 40, "smelt": 60, "forge": 200, "saw": 200, "sow": 100, "bake": 600}
+
+
+def producer(recipe):
+    out = {"recipe": recipe, "drive": "jobs.Workplace.effort"}
+    if recipe in QUOTAS:
+        out["limit"] = QUOTAS[recipe]
+    return out
+
+
 # A workplace whose producer lacks its materials (2) or is full (3) takes nobody.
 HALT = {"halt": "production.Producer.blocked", "halt_at": 2}
 
@@ -197,7 +211,7 @@ def workshop(trade, recipe, slots, teach=0.0, hires=False, priority=0, wage=0.0)
         place.update({"wage": wage, "wage_kind": "coin"})
     return {
         "jobs.Workplace": place,
-        "production.Producer": {"recipe": recipe, "drive": "jobs.Workplace.effort"},
+        "production.Producer": producer(recipe),
     }
 
 

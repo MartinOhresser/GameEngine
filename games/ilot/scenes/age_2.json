@@ -2635,7 +2635,8 @@
         },
         "production.Producer": {
           "recipe": "pool",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 600
         },
         "ownership.Asset": {
           "owner": "estate",
@@ -3550,7 +3551,8 @@
         },
         "production.Producer": {
           "recipe": "chop",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 400
         },
         "ownership.Asset": {
           "owner": "estate",
@@ -3634,7 +3636,8 @@
         },
         "production.Producer": {
           "recipe": "quarry",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 600
         },
         "ownership.Asset": {
           "owner": "estate",
@@ -3718,7 +3721,8 @@
         },
         "production.Producer": {
           "recipe": "net",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 600
         },
         "ownership.Asset": {
           "owner": "estate",
@@ -3802,7 +3806,8 @@
         },
         "production.Producer": {
           "recipe": "pick",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 300
         },
         "ownership.Asset": {
           "owner": "estate",

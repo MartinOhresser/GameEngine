@@ -2670,7 +2670,8 @@
         },
         "production.Producer": {
           "recipe": "pool",
-          "drive": "jobs.Workplace.effort"
+          "drive": "jobs.Workplace.effort",
+          "limit": 600
         },
         "ownership.Asset": {
           "owner": "estate",
