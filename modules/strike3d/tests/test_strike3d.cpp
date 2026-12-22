@@ -346,6 +346,42 @@ TEST_CASE("strike3d: a part trembles under a blow, then tips over away from it")
     CHECK(std::abs(at.y - 1.0F) < 1e-3F);
 }
 
+TEST_CASE("strike3d: a thing that is turned tips over away from the blow all the same") {
+    // A quarter turn, any other, and one that lies on a slope.
+    for (const auto& turned :
+         {transform3d::Rotation{90.0F, 0.0F, 0.0F}, transform3d::Rotation{-140.0F, 0.0F, 0.0F},
+          transform3d::Rotation{35.0F, 10.0F, 0.0F}}) {
+        Scene scene;
+        auto& world = scene.app.world();
+        CHECK(world.insert(scene.thing, turned));
+        // The top is held to the trunk, itself held to the thing: both fall the same way.
+        const ge::ecs::Entity trunk = scene.part(scene.thing);
+        const ge::ecs::Entity top = scene.part(trunk);
+        for (const ge::ecs::Entity part : {trunk, top}) {
+            transform3d::Attach attached;
+            attached.y = 2.0F;
+            CHECK(world.insert(part, attached));
+            CHECK(world.insert(part, transform3d::Position{}));
+        }
+        CHECK(world.insert(trunk, strike3d::Topple{80.0F, 0.0F}));
+        CHECK(world.insert(top, strike3d::Topple{10.0F, 0.0F}));
+        scene.run(2);
+        const transform3d::Position trunk_before = *world.get<transform3d::Position>(trunk);
+        const transform3d::Position top_before = *world.get<transform3d::Position>(top);
+        scene.swing().power = 5.0F;
+        scene.sturdy().fall = 0.5F;
+        scene.tap(60);
+        CHECK(scene.sturdy().broken);
+        // The blow goes towards -Z: so does the fall, not at all sideways.
+        const auto& trunk_at = *world.get<transform3d::Position>(trunk);
+        const auto& top_at = *world.get<transform3d::Position>(top);
+        CHECK(std::abs(trunk_at.x - trunk_before.x) < 1e-3F);
+        CHECK(trunk_at.z < trunk_before.z - 1.5F);
+        CHECK(std::abs(top_at.x - top_before.x) < 1e-3F);
+        CHECK(top_at.z < top_before.z - 3.0F);
+    }
+}
+
 TEST_CASE("strike3d: what never gives way takes work, as strong as the blow") {
     Scene scene;
     auto& world = scene.app.world();

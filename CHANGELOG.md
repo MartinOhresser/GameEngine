@@ -6,6 +6,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ### Fixed
 
+- `strike3d.Topple` : une chose tournée (un arbre avec un lacet, posé sur une pente) bascule bien à l'opposé de celui qui frappe ; la chute partait de travers, d'autant que la chose était tournée.
 - `geplay --screenshot` plantait dans un jeu 3D dès que la fenêtre n'avait pas la taille du jeu (`--window 1920x1080`) : l'image qui suit un changement de taille n'est plus relue.
 
 ### Added
