@@ -1,0 +1,77 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "water3d",
+  "version": "0.1.0",
+  "description": "Water in a 3D world: a sea to the horizon, a lake, a pool, or any liquid with waves (lava, slime). Its swell is the same for what is drawn and for what floats: Floats lets a boat, a barrel or a buoy ride it, and other modules ask how high and how deep the water is somewhere (ge/mod/water3d/surface.hpp) to swim, dive or fish. Over the relief of the world (terrain3d's) it is clearer and calmer where it is shallow, and foams along the shore; Foam adds the same around what stands in it.",
+  "depends": ["transform2d", "transform3d"],
+  "components": [
+    {
+      "name": "Water",
+      "description": "Water width (X) by depth (Z) world units around the entity's transform3d.Position, whose y is its height when it is still; 0: without an edge, as far as one sees. Its waves are up to about swell units from trough to crest, the longest length from crest to crest, going to where yaw degrees looks (0: -Z, 90: -X), speed times as fast as real ones (0: frozen), their crests sharper with chop (0 to 1); they die away where the ground is just under the surface. Its colour is red, green, blue (0 to 255) where it is shallow and red2, green2, blue2 where it is deep; the ground shows through it up to about clarity units of water. ripple (0 to 1) is how much small wind waves break its reflections, roughness (0 to 1) how wide the sun spreads on it, foam how many units of depth foam covers along a shore (0: none). land_red, land_green, land_blue is the colour of the relief mirrored in it. time is how many seconds its waves have run, counted by the module: a pause stops them. A Water that is transform2d.Hidden is not drawn, but it is still there; one that is transform2d.Disabled is not.",
+      "replicable": false,
+      "fields": [
+        { "name": "width", "type": "f32", "default": 0 },
+        { "name": "depth", "type": "f32", "default": 0 },
+        { "name": "red", "type": "u32", "default": 86 },
+        { "name": "green", "type": "u32", "default": 190 },
+        { "name": "blue", "type": "u32", "default": 186 },
+        { "name": "red2", "type": "u32", "default": 14 },
+        { "name": "green2", "type": "u32", "default": 62 },
+        { "name": "blue2", "type": "u32", "default": 92 },
+        { "name": "land_red", "type": "u32", "default": 62 },
+        { "name": "land_green", "type": "u32", "default": 84 },
+        { "name": "land_blue", "type": "u32", "default": 54 },
+        { "name": "clarity", "type": "f32", "default": 6 },
+        { "name": "swell", "type": "f32", "default": 0.4 },
+        { "name": "length", "type": "f32", "default": 18 },
+        { "name": "yaw", "type": "f32", "default": 0 },
+        { "name": "chop", "type": "f32", "default": 0.6 },
+        { "name": "speed", "type": "f32", "default": 1 },
+        { "name": "ripple", "type": "f32", "default": 0.5 },
+        { "name": "roughness", "type": "f32", "default": 0.08 },
+        { "name": "foam", "type": "f32", "default": 0.5 },
+        { "name": "time", "type": "f64", "default": 0 }
+      ]
+    },
+    {
+      "name": "Foam",
+      "description": "The water foams around the entity, up to reach units from its outline: a rock, a post of a pier, a hull, a wreck, which the relief knows nothing of. The outline is a rectangle width (X) by depth (Z) units around its transform3d.Position, seen from above and turned with its yaw; with round, the ellipse in that rectangle; its transform3d.Scale sizes it. strength (0 to 1) is how white it is. The nearest ones to the eye are drawn when there are very many.",
+      "replicable": false,
+      "fields": [
+        { "name": "width", "type": "f32", "default": 1 },
+        { "name": "depth", "type": "f32", "default": 1 },
+        { "name": "round", "type": "bool", "default": false },
+        { "name": "reach", "type": "f32", "default": 0.6 },
+        { "name": "strength", "type": "f32", "default": 1 }
+      ]
+    },
+    {
+      "name": "Floats",
+      "description": "Keeps the entity on the water under it: its transform3d.Position goes offset above the surface (below 0: that deep in it) as the waves pass, and stays as it is where there is no water. Where the water is less deep than draft, it rests draft above the ground instead: a boat run aground. It is as large as span units: waves shorter than that go under it without a move. With lean (0 to 1) it leans with them by that share, on top of its transform3d.Rotation (its transform3d.Orientation is then set, or given).",
+      "replicable": false,
+      "fields": [
+        { "name": "offset", "type": "f32", "default": 0 },
+        { "name": "draft", "type": "f32", "default": 0 },
+        { "name": "span", "type": "f32", "default": 2 },
+        { "name": "lean", "type": "f32", "default": 0.7 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "bob",
+      "description": "Makes the waves of every Water move on by a tick, then puts the Floats entities on them.",
+      "stage": "FixedUpdate",
+      "reads": ["Floats", "transform3d.Rotation", "transform2d.Disabled"],
+      "writes": ["Water", "transform3d.Position", "transform3d.Orientation"],
+      "after": ["transform3d.integrate"]
+    },
+    {
+      "name": "draw",
+      "description": "Sends every Water to the renderer, with the Foam shapes and the relief under it. A Water or a Foam that is transform2d.Hidden is not drawn.",
+      "stage": "PostUpdate",
+      "reads": ["Water", "Foam", "transform3d.Position", "transform2d.Hidden", "transform2d.Disabled"]
+    }
+  ]
+}

@@ -73,24 +73,21 @@ float2 ripple_slope(float2 at, float seconds, float footprint)
     return slope;
 }
 
-// The land mirrored: x: how much of what is seen in the surface it hides, 0 to 1; y: how far. The ray passes near
+// The land mirrored: how much of what is seen in the surface it hides, 0 to 1. The ray passes near
 // the relief or goes into it, with a softer edge the farther it went: small waves blur it.
-float2 land_mirrored(float3 from, float3 way)
+float land_mirrored(float3 from, float3 way)
 {
     float found = 0.0;
-    float away = 0.0;
     float reach = 1.5;
     int steps = land.w > 0.0 && way.y < 0.75 ? 16 : 0;
     for (int i = 0; i < steps; i++) {
         float3 at = from + way * reach;
         float above = water.surface.x - deep_at(water, bottom_map, bottom_sampler, at.xz) - at.y;
         float soft = 0.3 + 0.06 * reach;
-        float hit = smoothstep(-soft, soft, above) * step(0.0, above + at.y - water.surface.x);
-        away = found <= 0.0 && hit > 0.0 ? reach : away;
-        found = max(found, hit);
+        found = max(found, smoothstep(-soft, soft, above) * step(0.0, above + at.y - water.surface.x));
         reach *= 1.4;
     }
-    return float2(found * land.w, away);
+    return found * land.w;
 }
 
 // How near `at` is to the outline of a shape in the water: 1 on it, 0 from its reach on.
@@ -154,9 +151,7 @@ float4 main(Input input) : SV_Target0
     float3 to_eye = eye.xyz - world;
     float away = length(to_eye);
     float3 v = to_eye / away;
-    // How much of the water a pixel covers, from the angle it is seen by: the derivatives of the
-    // place itself would jump from a triangle of the grid to the next.
-    float footprint = 0.6 * away * length(fwidth(v)) / max(abs(v.y), 0.04);
+    float footprint = length(fwidth(input.rest)) * 0.7;
     float seconds = water.surface.w;
 
     float deep = deep_at(water, bottom_map, bottom_sampler, world.xz);
@@ -182,9 +177,8 @@ float4 main(Input input) : SV_Target0
     float3 clouded = clouded_sky(clear_sky, way, covered);
     // The clouds near the horizon are too fine for the small waves: they would draw rings.
     float3 mirrored = lerp(clear_sky, clouded, 0.7 * smoothstep(0.1, 0.6, way.y));
-    float2 shore = land_mirrored(world, way);
-    float3 lit_land = land.rgb * (ambient_sky.rgb + sun_color.rgb * sun_direction.w * 0.35);
-    mirrored = lerp(mirrored, fogged(lit_land, world + way * shore.y), shore.x * 0.85);
+    mirrored = lerp(mirrored, land.rgb * (ambient_sky.rgb + sun_color.rgb * sun_direction.w * 0.25),
+                    land_mirrored(world, way));
 
     // Its own light, and how much of the ground comes through.
     float3 l = -sun_direction.xyz;

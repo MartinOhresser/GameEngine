@@ -19,7 +19,6 @@
 #include <iterator>
 #include <numeric>
 #include <string>
-#include <utility>
 #include <vector>
 
 namespace ge::platform::sdl {
@@ -239,7 +238,7 @@ bool WaterDrawer::create(SDL_GPUDevice* device, SDL_GPUTextureFormat color,
         info.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_NONE; // also seen from under it
         info.multisample_state.sample_count = samples;
         info.depth_stencil_state.enable_depth_test = true;
-        info.depth_stencil_state.enable_depth_write = true;
+        info.depth_stencil_state.enable_depth_write = false;
         info.depth_stencil_state.compare_op = SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
         info.target_info.color_target_descriptions = &target;
         info.target_info.num_color_targets = 1U;
@@ -285,27 +284,19 @@ bool WaterDrawer::upload_grid(SDL_GPUDevice* device, SDL_GPUCopyPass* copy,
     constexpr int lines = (half_cells * 2) + 1;
     std::vector<GridPoint> points;
     points.reserve(static_cast<std::size_t>(lines) * static_cast<std::size_t>(lines));
-    // Each cell by its first corner, and how far it is from the eye.
-    std::vector<std::pair<float, std::uint32_t>> cells;
+    std::vector<std::uint32_t> corners;
     for (int row = 0; row < lines; row += 1) {
         const auto [z, deep] = line_at(row);
         for (int column = 0; column < lines; column += 1) {
             const auto [x, wide] = line_at(column);
             points.push_back(GridPoint{x, z, std::max(wide, deep)});
             if (row + 1 < lines && column + 1 < lines) {
-                cells.emplace_back(std::hypot(x, z),
-                                   static_cast<std::uint32_t>((row * lines) + column));
+                const auto a = static_cast<std::uint32_t>((row * lines) + column);
+                const std::uint32_t c = a + static_cast<std::uint32_t>(lines);
+                for (const std::uint32_t corner : {a, c, a + 1U, a + 1U, c, c + 1U}) {
+                    corners.push_back(corner);
+                }
             }
-        }
-    }
-    // The nearest first: a wave then hides those behind it instead of being blended with them.
-    std::ranges::stable_sort(cells, {}, &std::pair<float, std::uint32_t>::first);
-    std::vector<std::uint32_t> corners;
-    corners.reserve(cells.size() * 6U);
-    for (const auto& [away, a] : cells) {
-        const std::uint32_t c = a + static_cast<std::uint32_t>(lines);
-        for (const std::uint32_t corner : {a, c, a + 1U, a + 1U, c, c + 1U}) {
-            corners.push_back(corner);
         }
     }
     vertices_ = upload_buffer(device, copy, SDL_GPU_BUFFERUSAGE_VERTEX,
