@@ -7,12 +7,12 @@
   "inputs": [
     {"tick": 5, "action": "plan", "value": 1},
     {"tick": 8, "action": "plan", "value": 0},
-    {"tick": 25, "action": "use", "value": 1},
-    {"tick": 30, "action": "use", "value": 0},
+    {"tick": 25, "action": "act", "value": 1},
+    {"tick": 30, "action": "act", "value": 0},
     {"tick": 31, "action": "move_y", "value": -1},
     {"tick": 83, "action": "move_y", "value": 0},
-    {"tick": 93, "action": "use", "value": 1},
-    {"tick": 762, "action": "use", "value": 0},
+    {"tick": 93, "action": "act", "value": 1},
+    {"tick": 762, "action": "act", "value": 0},
     {"tick": 787, "action": "move_y", "value": 1},
     {"tick": 877, "action": "move_y", "value": 0}
   ],

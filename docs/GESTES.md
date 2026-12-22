@@ -9,18 +9,18 @@ Le jeu qui les montre et les teste : [`games/gestes3d`](../games/gestes3d/game.j
 ./build/dev/runner/gerun games/gestes3d/game.json --test          # ses scénarios, réussis et ratés
 ```
 
-Clic gauche, E ou la gâchette droite : le geste (tenir, lâcher, appuyer). Clic droit, R ou le bouton est : ramener la ligne. 1, 2, 3, 4 (ou Tab, ou le bouton nord) : la canne, la hache, la pioche, le marteau. B : les plans. Sur un téléphone, cinq boutons, un joystick, et le reste de l'écran pour regarder.
+Les commandes sont celles d'Îlot. Clic gauche ou la gâchette droite : le geste de l'outil (tenir, lâcher, appuyer), et poser un plan. E ou le bouton ouest : utiliser ce qu'on a devant soi (ici, agrandir une cabane finie). Clic droit, R ou le bouton est : ramener la ligne. 1, 2, 3, 4 (ou Tab, ou le bouton nord) : la hachette, la canne, la pioche, le marteau. B : les plans ; flèches gauche et droite (ou Tab, ou la croix) : le plan d'avant ou d'après. Sur un téléphone, cinq boutons, un joystick, et le reste de l'écran pour regarder.
 
 ## La pêche
 
 | Moment | Module | Ce que fait le jeu |
 | --- | --- | --- |
-| Charger le lancer | `gesture.Charge` | tant que `use` est tenue, `load` monte de 0 à 1 en `full` secondes ; lâchée, elle lève `cast` et garde sa force dans `power` |
+| Charger le lancer | `gesture.Charge` | tant que `act` est tenue, `load` monte de 0 à 1 en `full` secondes ; lâchée, elle lève `cast` et garde sa force dans `power` |
 | Lancer | `launch3d.Thrown` | le flotteur part de la main (`from`) vers où l'œil regarde (`aim`), entre `min_speed` et `max_speed` selon `power` ; il s'arrête sur l'eau (`surface`, lève `splash`) ou par terre (`dry`) |
 | Ce qui mord | `lottery.Draw` | au `splash`, tire un des `Lot` du groupe : chacun a un poids, des conditions (`Need`), une taille au hasard |
 | Attendre, sentir | `reaction.Cue` | une attente au hasard (`wait_min` à `wait_max`), de fausses touches (`feints`, action `nibble`), puis la vraie (`bite`) |
 | Ferrer | `reaction.Cue` | appuyer pendant `window` secondes lève `hooked` ; trop tôt (`early_action`) ou trop tard (`late_action`), c'est raté, et avec `again` une autre touche viendra |
-| Ramener | `tug.Tug` | tenir `use` tend le fil, lâcher le détend ; la tension doit rester dans une bande qui bouge |
+| Ramener | `tug.Tug` | tenir `act` tend le fil, lâcher le détend ; la tension doit rester dans une bande qui bouge |
 | Le fil et la canne | `cord3d.Cord` | une corde qui pend entre deux entités, se tend et se pose sur l'eau (`floor`) ; la canne en est une aussi, qui plie |
 | La prise | `lottery.Draw`, `lottery.Reveal` | `caught` compte la prise dans le panier et montre le poisson et son poids quelques secondes |
 

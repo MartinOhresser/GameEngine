@@ -8,8 +8,8 @@
   "inputs": [
     {"tick": 5, "action": "turn_x", "value": 1},
     {"tick": 72, "action": "turn_x", "value": 0},
-    {"tick": 100, "action": "use", "value": 1},
-    {"tick": 112, "action": "use", "value": 0}
+    {"tick": 100, "action": "act", "value": 1},
+    {"tick": 112, "action": "act", "value": 0}
   ],
   "expect": [
     "float.launch3d.Thrown.throws == 1",

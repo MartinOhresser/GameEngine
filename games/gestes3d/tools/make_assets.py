@@ -315,7 +315,7 @@ def fishing():
     return rod() + [
         ("caster", dict({
             "tag.Tag": {"tag": "caster"},
-            "gesture.Charge": {"action": "use", "full": 1.1, "min": 0.08, "released": "cast"},
+            "gesture.Charge": {"action": "act", "full": 1.1, "min": 0.08, "released": "cast"},
         }, **{"phase.ActiveIn": {"phases": ["rod"]}})),
         ("line_goes_out", goes("cast", ["rod"], "line_out")),
         ("throws", press("cast", "throw", THROW)),
@@ -347,11 +347,11 @@ def fishing():
             "lottery.Draw": {"set": "sea", "start": "splash", "take": "caught",
                              "drawn_action": "interest"},
             "reaction.Cue": {
-                "start": "interest", "stop": "home", "press": "use", "wait_min": 2.5,
+                "start": "interest", "stop": "home", "press": "act", "wait_min": 2.5,
                 "wait_max": 7, "window": 0.8, "feints": 2, "again": True, "cue_action": "bite",
                 "feint_action": "nibble", "hit_action": "hooked", "early_action": "scared"},
             "tug.Tug": {
-                "start": "hooked", "stop": "home", "pull": "use", "rival": "catcher",
+                "start": "hooked", "stop": "home", "pull": "act", "rival": "catcher",
                 "link": "lottery.Draw.drawn", "won_action": "caught", "broken_action": "snapped",
                 "slipped_action": "escaped", "surge_action": "surge"},
         }),
@@ -378,7 +378,7 @@ def fishing():
 
 # ---------------------------------------------------------------------------------- the striking
 
-TOOLS = ["rod", "axe", "pick", "hammer"]
+TOOLS = ["axe", "rod", "pick", "hammer"]  # the keys 1 to 4
 WOOD_TINT, STONE_TINT = (150, 108, 68), (142, 142, 146)
 
 
@@ -441,7 +441,7 @@ def striking():
     arm = [("arm", dict({
         "tag.Tag": {"tag": "arm"}, "transform3d.Position": {},
         "fps3d.Carried": {"eye": "eye", "x": 0, "y": 0, "z": 0},
-        "strike3d.Swing": {"action": "use", "tool": "edge", "windup": WINDUP, "hit_action": "struck",
+        "strike3d.Swing": {"action": "act", "tool": "edge", "windup": WINDUP, "hit_action": "struck",
                            "glance_action": "glanced", "miss_action": "missed"},
         "phase.ActiveIn": {"phases": ["axe", "pick", "hammer"]}}))]
     # Only the hammer builds: the others glance off what is being built.
@@ -745,7 +745,7 @@ def building():
     out = [
         ("planner", dict(at_the_eye, **{
             "build3d.Builder": {
-                "open": True, "keep_open": True, "next": "next_tool", "place": "use",
+                "open": True, "keep_open": True, "next": "page_next", "previous": "page_back", "place": "act",
                 "turn_left": "turn_plan", "turn_right": "turn_back", "grid_action": "to_grid",
                 "range": 8, "grid": 1, "turn_step": 45, "turn_speed": 100,
                 "placed_action": "placed", "refused_action": "refused"},
@@ -753,7 +753,7 @@ def building():
         ("carrier", dict(at_the_eye, **{
             "tag.Tag": {"tag": "carrier"},
             "build3d.Bringer": {
-                "action": "use", "range": 2.6, "rest": 0.25, "evolve": "evolve",
+                "action": "act", "range": 2.6, "rest": 0.25, "evolve": "use",
                 "demolish": "demolish", "brought_action": "brought", "empty_action": "empty",
                 "demolished_action": "demolished"},
             "phase.ActiveIn": {"phases": ["hammer"]}})),
@@ -780,6 +780,7 @@ def building():
     ] + [("why_" + reason, dict(on_screen(0.5, 0.4), **text("why." + reason, 26, (255, 190, 172)), **{
         "transform2d.Hidden": {}, "build3d.Ghost": {"why": i + 1}}))
          for i, reason in enumerate(REASONS)]
+    out += [("next_is_a_page", press("next_tool", "page_next"))]
     out += [("plan_opens", goes("plan", TOOLS, "plan"))]
     out += [("plan_ends_" + action, goes(action, ["plan"], "hammer"))
             for action in ("placed", "home", "plan")]
@@ -886,7 +887,7 @@ def touch():
         ("look_zone", dict(on_screen(0.68, 0.45), **{"touch_controls.TouchDrag": {
             "action_x": "look_x", "action_y": "look_y", "scale": 1.6, "width": 700,
             "height": 640}})),
-    ] + button("touch_use", "use", -130, -140, 150, "touch.use") \
+    ] + button("touch_use", "act", -130, -140, 150, "touch.use") \
       + button("touch_home", "home", -300, -90, 90, "touch.home") \
       + button("touch_tool", "next_tool", -270, -210, 90, "touch.tool") \
       + button("touch_plan", "plan", -410, -90, 90, "touch.plan") \
@@ -971,11 +972,11 @@ TEXTS = {
     "fr": {
         "say.bite": "Ça mord !", "say.snapped": "Le fil a cassé.", "say.escaped": "Il s'est échappé.",
         "say.scared": "Trop tôt...",
-        "help.fishing": "Clic ou E : tenir pour lancer, ferrer, ramener.   Clic droit ou R : ramener la ligne",
+        "help.fishing": "Clic : tenir pour lancer, ferrer, ramener.   Clic droit ou R : ramener la ligne",
         "say.tough": "Trop dur pour cet outil.", "say.combo": "En rythme, x{value}",
-        "help.striking": "Clic ou E : frapper, en rythme.   1 canne, 2 hache, 3 pioche, 4 marteau (Tab : suivant)   B : bâtir",
-        "help.building": "Clic ou E : apporter, puis frapper.   B : choisir un plan   U : agrandir   X : démonter",
-        "help.plan": "Clic ou E : poser.   Tab : autre plan   Molette ou T : tourner   G : grille   Clic droit : fermer",
+        "help.striking": "Clic : frapper, en rythme.   1 hachette, 2 canne, 3 pioche, 4 marteau (Tab : suivant)   B : bâtir",
+        "help.building": "Clic : apporter, puis frapper.   B : choisir un plan   E : agrandir   X : démonter",
+        "help.plan": "Clic : poser.   Flèches ou Tab : autre plan   Molette ou T : tourner   G : grille   Clic droit : fermer",
         "touch.use": "Agir", "touch.home": "Rentrer", "touch.tool": "Outil",
         "touch.plan": "Bâtir", "touch.turn": "Tourner",
         "plan.cabin": "Cabane : 13 bois, 2 pierre", "plan.fire": "Feu : 2 bois, 2 pierre",
@@ -992,11 +993,11 @@ TEXTS = {
     "en": {
         "say.bite": "A bite!", "say.snapped": "The line snapped.", "say.escaped": "It got away.",
         "say.scared": "Too soon...",
-        "help.fishing": "Click or E: hold to cast, strike, reel in.   Right click or R: bring the line home",
+        "help.fishing": "Click: hold to cast, strike, reel in.   Right click or R: bring the line home",
         "say.tough": "Too hard for this tool.", "say.combo": "In rhythm, x{value}",
-        "help.striking": "Click or E: strike, in rhythm.   1 rod, 2 axe, 3 pick, 4 hammer (Tab: next)   B: build",
-        "help.building": "Click or E: bring, then strike.   B: choose a plan   U: upgrade   X: take down",
-        "help.plan": "Click or E: place.   Tab: next plan   Wheel or T: turn   G: grid   Right click: close",
+        "help.striking": "Click: strike, in rhythm.   1 hatchet, 2 rod, 3 pick, 4 hammer (Tab: next)   B: build",
+        "help.building": "Click: bring, then strike.   B: choose a plan   E: upgrade   X: take down",
+        "help.plan": "Click: place.   Arrows or Tab: next plan   Wheel or T: turn   G: grid   Right click: close",
         "touch.use": "Act", "touch.home": "Home", "touch.tool": "Tool",
         "touch.plan": "Build", "touch.turn": "Turn",
         "plan.cabin": "Cabin: 13 wood, 2 stone", "plan.fire": "Fire: 2 wood, 2 stone",
@@ -1023,13 +1024,17 @@ BINDINGS = {
     "turn_y": {"pad:right_y": 1},
     "run": {"key:left_shift": 1, "pad:left_stick": 1},
     "jump": {"key:space": 1, "pad:south": 1},
-    "use": {"mouse:left": 1, "key:e": 1, "pad:right_trigger": 1, "pad:west": 1},
+    # The keys of Ilot: what is in the hand acts with the mouse, E is for what is in front.
+    "act": {"mouse:left": 1, "pad:right_trigger": 1},
+    "use": {"key:e": 1, "pad:west": 1},
     "home": {"mouse:right": 1, "key:r": 1, "pad:east": 1},
-    "take_rod": {"key:1": 1}, "take_axe": {"key:2": 1}, "take_pick": {"key:3": 1},
+    "take_axe": {"key:1": 1}, "take_rod": {"key:2": 1}, "take_pick": {"key:3": 1},
     "take_hammer": {"key:4": 1}, "plan": {"key:b": 1, "pad:dpad_up": 1},
     "turn_plan": {"key:t": 1, "mouse:wheel": 6, "pad:left_shoulder": 1},
     "turn_back": {"key:y": 1, "mouse:wheel": -6, "pad:right_shoulder": 1},
-    "to_grid": {"key:g": 1, "pad:dpad_down": 1}, "evolve": {"key:u": 1, "pad:dpad_right": 1},
+    "page_next": {"key:right": 1, "pad:dpad_right": 1},
+    "page_back": {"key:left": 1, "pad:dpad_left": 1},
+    "to_grid": {"key:g": 1, "pad:dpad_down": 1},
     "demolish": {"key:x": 1, "pad:dpad_left": 1},
     "next_tool": {"key:tab": 1, "pad:north": 1},
     "touch_down": {"touch:down": 1}, "touch_x": {"touch:x": 1}, "touch_y": {"touch:y": 1},

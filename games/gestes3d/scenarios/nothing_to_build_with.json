@@ -12,12 +12,12 @@
     {"tick": 43, "action": "plan", "value": 0},
     {"tick": 50, "action": "next_tool", "value": 1},
     {"tick": 53, "action": "next_tool", "value": 0},
-    {"tick": 75, "action": "use", "value": 1},
-    {"tick": 80, "action": "use", "value": 0},
+    {"tick": 75, "action": "act", "value": 1},
+    {"tick": 80, "action": "act", "value": 0},
     {"tick": 81, "action": "move_y", "value": -1},
     {"tick": 159, "action": "move_y", "value": 0},
-    {"tick": 169, "action": "use", "value": 1},
-    {"tick": 369, "action": "use", "value": 0}
+    {"tick": 169, "action": "act", "value": 1},
+    {"tick": 369, "action": "act", "value": 0}
   ],
   "expect": [
     "planner.build3d.Builder.placed == 1",

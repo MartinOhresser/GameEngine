@@ -117,7 +117,7 @@ class Hand:
             return
         self.down = down
         if self.finger is None:
-            self.player.do(tick, "use", 1 if down else 0)
+            self.player.do(tick, "act", 1 if down else 0)
             return
         if down:
             self.player.do(tick, "touch_x", self.finger[0])
@@ -268,7 +268,7 @@ def tree_felled(gerun):
     tap(player, 5, "take_axe")
     # In rhythm: a swing may follow the one before after 0.6 seconds, 36 ticks.
     for blow in range(5):
-        tap(player, 20 + (36 * blow), "use")
+        tap(player, 20 + (36 * blow), "act")
     player.expect = [
         {"at": 18, "check": "hands.phase.Phase.current == 2"},
         {"at": 176, "check": "arm.strike3d.Swing.combo == 4"},
@@ -286,8 +286,8 @@ def tree_felled(gerun):
 def tree_by_holding(gerun):
     player = Player(gerun, "a_tree_is_felled_by_holding", scene="beach")
     tap(player, 5, "take_axe")
-    player.do(20, "use", 1)
-    player.do(220, "use", 0)
+    player.do(20, "act", 1)
+    player.do(220, "act", 0)
     player.expect = [{"at": 160, "check": "tree_1.strike3d.Sturdy.share > 0"},
                      "tree_1.strike3d.Sturdy.broken == true", "arm.strike3d.Swing.combo == 0",
                      "wood.reserve.Reserve.amount >= 3"]
@@ -305,10 +305,10 @@ def rock_and_tool(gerun):
     player.do(there + 10, "turn_y", 1)
     down = player.first("player.fps3d.Look.pitch", lambda v: v < -38, there + 10, 60)
     player.do(down, "turn_y", 0)
-    tap(player, down + 10, "use")
+    tap(player, down + 10, "act")
     tap(player, down + 60, "take_pick")
-    player.do(down + 80, "use", 1)
-    player.do(down + 240, "use", 0)
+    player.do(down + 80, "act", 1)
+    player.do(down + 240, "act", 0)
     player.expect = [
         {"at": down + 50, "check": "rock_1.strike3d.Sturdy.taken == 0"},
         {"at": down + 50, "check": "arm.strike3d.Swing.blows == 1"},
@@ -326,16 +326,16 @@ def wreck_apart(gerun):
     player.do(there, "move_x", 0)
     player.do(there + 10, "move_y", -1)
     player.do(there + 22, "move_y", 0)
-    player.do(there + 30, "use", 1)
-    player.do(there + 110, "use", 0)
+    player.do(there + 30, "act", 1)
+    player.do(there + 110, "act", 0)
     player.expect = ["plank_1 gone", "plank_5 alive", "wood.reserve.Reserve.amount == 1"]
     player.keep(there + 130, "A board of the wreck comes off, and is one more piece of wood.")
 
 
 def blow_at_nothing(gerun):
     player = Player(gerun, "a_blow_at_nothing")
-    tap(player, 5, "next_tool")
-    tap(player, 20, "use")
+    tap(player, 5, "take_axe")
+    tap(player, 20, "act")
     player.expect = ["arm.strike3d.Swing.blows == 1", "arm.strike3d.Swing.hits == 0",
                      "wood.reserve.Reserve.amount == 0", "float.launch3d.Thrown.throws == 0"]
     player.keep(80, "An axe swung over the sea hits nothing, and throws no line.")
@@ -349,9 +349,9 @@ def one_tool_at_a_time(gerun):
     wet = cast(player, Hand(player), 65, 45)
     tap(player, wet + 5, "take_axe")
     tap(player, wet + 15, "next_tool")
-    player.expect = [{"at": 12, "check": "hands.phase.Phase.current == 2"},
-                     {"at": 22, "check": "hands.phase.Phase.current == 3"},
-                     {"at": 32, "check": "hands.phase.Phase.current == 4"},
+    player.expect = [{"at": 12, "check": "hands.phase.Phase.current == 3"},
+                     {"at": 22, "check": "hands.phase.Phase.current == 4"},
+                     {"at": 32, "check": "hands.phase.Phase.current == 2"},
                      {"at": 42, "check": "hands.phase.Phase.current == 0"},
                      "hands.phase.Phase.current == 1"]
     player.keep(wet + 30, "One tool after the other, and back to the rod; none may be taken while "
@@ -361,14 +361,15 @@ def one_tool_at_a_time(gerun):
 def tree_on_a_phone(gerun):
     player = Player(gerun, "a_tree_is_felled_on_a_phone", scene="beach", screen=(2400, 1080))
     tool, use = Hand(player, (1330, 510)), Hand(player, (1470, 580))
-    tool.hold(5, True)
-    tool.hold(10, False)
+    for step in range(3):  # from the rod: the pick, the hammer, the axe
+        tool.hold(5 + (15 * step), True)
+        tool.hold(10 + (15 * step), False)
     for blow in range(5):
-        use.hold(20 + (36 * blow), True)
-        use.hold(25 + (36 * blow), False)
+        use.hold(50 + (36 * blow), True)
+        use.hold(55 + (36 * blow), False)
     player.expect = ["hands.phase.Phase.current == 2", "tree_1.strike3d.Sturdy.broken == true",
                      "arm.strike3d.Swing.hits == 5", "wood.reserve.Reserve.amount >= 3"]
-    player.keep(290, "On a touch screen: a button takes the axe, another one strikes.")
+    player.keep(320, "On a touch screen: a button goes to the axe, another one strikes.")
 
 
 # ------------------------------------------------------------------------------------- building
@@ -440,7 +441,7 @@ def built_on_a_slope(gerun):
 def cabin_to_house(gerun):
     player = Player(gerun, "a_cabin_becomes_a_house", scene="yard")
     hand, built = cabin_built(player)
-    tap(player, built + 20, "evolve")
+    tap(player, built + 20, "use")
     hand.hold(built + 50, True)
     done = player.first(SITE + "share", lambda v: v == 1, built + 50, 1500)
     hand.hold(done + 5, False)
