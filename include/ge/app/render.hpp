@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ge/core/hash.hpp"
+#include "ge/core/math3d.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -237,6 +238,103 @@ struct CameraView {
     friend bool operator==(const CameraView&, const CameraView&) = default;
 };
 
+/// The basic shapes of the 3D drawing (ADR 0016), each one unit across, centred on the origin
+/// before the placement of its `MeshCommand` stretches, turns and moves it.
+enum class Shape3D : std::uint8_t {
+    Box,      ///< A cube from -0.5 to 0.5 on each axis.
+    Sphere,   ///< A ball of diameter 1.
+    Cylinder, ///< Upright (along Y), diameter 1, from y -0.5 to 0.5.
+    Cone,     ///< Upright, its round base at y -0.5, its tip at y 0.5.
+    Ramp,     ///< A wedge: the cube's bottom and back (-Z) faces, its top sloping from the back
+              ///< edge (y 0.5) down to the front one (y -0.5).
+};
+
+/// A shape drawn in 3D.
+struct MeshCommand {
+    Shape3D shape = Shape3D::Box;
+    /// Where the unit shape goes in the world: scaled, turned and moved (column-major).
+    Mat4 model;
+    std::uint32_t color = 0xFFFFFFFFU; ///< 0xRRGGBBAA; the alpha is not used yet.
+    /// Light the shape gives off whatever lights it (0xRRGGBBAA, the alpha unused; black: none):
+    /// an ember, a lamp, a ball of light.
+    std::uint32_t glow = 0x000000FFU;
+    /// Lit by the sun, the sky and the lights. Off, it shows its colour as it is (still fogged).
+    bool lit = true;
+
+    friend bool operator==(const MeshCommand&, const MeshCommand&) = default;
+};
+
+/// Where the 3D view looks from and how.
+struct View3D {
+    Vec3 eye{0.0F, 0.0F, 10.0F};
+    Vec3 target{};
+    Vec3 up{0.0F, 1.0F, 0.0F};
+    float fov_y = 60.0F; ///< Degrees, from the bottom of the screen to its top.
+    float z_near = 0.1F;
+    float z_far = 500.0F;
+    /// Above 0: no perspective, and this many world units from the bottom to the top.
+    float ortho_height = 0.0F;
+
+    /// The world as this view sees it, then on a screen `aspect` (width / height) wide: clip
+    /// space, with depth from 0 to 1.
+    [[nodiscard]] Mat4 view_projection(float aspect) const noexcept {
+        const float safe_near = z_near > 0.0F ? z_near : 0.1F;
+        const float safe_far = z_far > safe_near ? z_far : safe_near + 1.0F;
+        const Mat4 projection = ortho_height > 0.0F
+                                    ? Mat4::orthographic(ortho_height, aspect, safe_near, safe_far)
+                                    : Mat4::perspective(radians(std::clamp(fov_y, 1.0F, 170.0F)),
+                                                        aspect, safe_near, safe_far);
+        return projection * Mat4::look_at(eye, target, up);
+    }
+
+    /// Also a resource of the world, kept by the camera (module camera3d): where the view was
+    /// last drawn from. Presentation: not part of the fingerprint.
+    void hash(Hasher& /*hasher*/) const noexcept {}
+
+    friend bool operator==(const View3D&, const View3D&) = default;
+};
+
+/// A light at a point of the 3D world, fading to nothing at `radius`.
+struct PointLight3D {
+    Vec3 position;
+    std::uint32_t color = 0xFFFFFFFFU; ///< 0xRRGGBBAA; the alpha is not used.
+    float radius = 5.0F;
+    float intensity = 1.0F;
+
+    friend bool operator==(const PointLight3D&, const PointLight3D&) = default;
+};
+
+/// The sky, the light and the air of the 3D world of a frame. Colours are 0xRRGGBBAA, their
+/// alpha unused. A frame with no call has these defaults: a clear day sky, a white sun from
+/// above and a neutral grey ambient light.
+struct Scene3D {
+    std::uint32_t sky_top = 0x4F86C6FFU;     ///< The sky straight up.
+    std::uint32_t sky_horizon = 0xBFD5E6FFU; ///< The sky at the horizon.
+    std::uint32_t sky_bottom = 0xBFD5E6FFU;  ///< The sky straight down (under floating ground).
+    /// The direction the sunlight travels (towards the ground: its y below 0).
+    Vec3 sun_direction{-0.3F, -1.0F, -0.4F};
+    std::uint32_t sun_color = 0xFFFFFFFFU;
+    float sun_intensity = 0.8F;
+    std::uint32_t ambient_sky = 0x6E7682FFU;    ///< Light on what faces up.
+    std::uint32_t ambient_ground = 0x4A4641FFU; ///< Light on what faces down.
+    /// Fog: what is `fog_end` away from the eye or more is all `fog_color`, what is nearer than
+    /// `fog_start` has none. No fog when `fog_end` is not above `fog_start`.
+    std::uint32_t fog_color = 0xBFD5E6FFU;
+    float fog_start = 0.0F;
+    float fog_end = 0.0F;
+    /// The fog takes the colour of the sky behind what it covers rather than `fog_color`: far
+    /// things fade into the sky, whichever way they are seen.
+    bool fog_sky = false;
+    /// A light along the outline of lit shapes, of the sky's horizon colour (0: none, 1: strong):
+    /// it detaches dark silhouettes from a misty background.
+    float rim = 0.0F;
+    /// At most `max_lights` are used, the first ones.
+    std::vector<PointLight3D> lights;
+    static constexpr std::size_t max_lights = 8;
+
+    friend bool operator==(const Scene3D&, const Scene3D&) = default;
+};
+
 /// Where draw commands go. A window backend draws them; the two below let a
 /// game run with no screen at all.
 class Renderer {
@@ -295,6 +393,17 @@ public:
 
     /// Sets the screen effects of this frame. A frame with no call has none.
     virtual void set_effects(const ScreenEffects& /*effects*/) {}
+
+    /// Draws a shape in 3D this frame (ADR 0016). The 3D world is painted first, under every
+    /// drawing of the 2D world; a renderer without 3D ignores it.
+    virtual void draw_mesh(const MeshCommand& /*mesh*/) {}
+
+    /// Sets the 3D view of this frame. A frame with no call keeps the default `View3D`.
+    virtual void set_view3d(const View3D& /*view*/) {}
+
+    /// Sets the sky, light and fog of the 3D world of this frame. A frame with no call has the
+    /// default `Scene3D`.
+    virtual void set_scene3d(const Scene3D& /*scene*/) {}
 };
 
 /// Draws nothing. The default: a game with no window still runs.
@@ -320,6 +429,9 @@ public:
     void set_camera(const CameraView& camera) override { camera_ = camera; }
     void set_lighting(const Lighting& lighting) override { lighting_ = lighting; }
     void set_effects(const ScreenEffects& effects) override { effects_ = effects; }
+    void draw_mesh(const MeshCommand& mesh) override { meshes_.push_back(mesh); }
+    void set_view3d(const View3D& view) override { view3d_ = view; }
+    void set_scene3d(const Scene3D& scene) override { scene3d_ = scene; }
     [[nodiscard]] bool makes_images() const noexcept override { return true; }
     bool set_image(int index, int width, int height, const std::vector<std::uint32_t>& pixels,
                    bool /*smooth*/) override {
@@ -370,7 +482,16 @@ public:
     [[nodiscard]] const std::optional<Lighting>& lighting() const noexcept { return lighting_; }
     /// The last screen effects set, or nothing if none were.
     [[nodiscard]] const std::optional<ScreenEffects>& effects() const noexcept { return effects_; }
-    void clear() { commands_.clear(); }
+    /// The 3D shapes drawn, in order.
+    [[nodiscard]] const std::vector<MeshCommand>& meshes() const noexcept { return meshes_; }
+    /// The last 3D view set, or nothing if none was.
+    [[nodiscard]] const std::optional<View3D>& view3d() const noexcept { return view3d_; }
+    /// The last 3D scene set, or nothing if none was.
+    [[nodiscard]] const std::optional<Scene3D>& scene3d() const noexcept { return scene3d_; }
+    void clear() {
+        commands_.clear();
+        meshes_.clear();
+    }
 
 private:
     std::vector<DrawCommand> commands_;
@@ -382,6 +503,9 @@ private:
     std::optional<CameraView> camera_;
     std::optional<Lighting> lighting_;
     std::optional<ScreenEffects> effects_;
+    std::vector<MeshCommand> meshes_;
+    std::optional<View3D> view3d_;
+    std::optional<Scene3D> scene3d_;
 };
 
 /// The renderer of an app, stored in the world as a resource. `App` installs a

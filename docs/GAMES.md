@@ -27,6 +27,7 @@ Avant d'écrire un jeu, cherche ici celui qui fait déjà ce dont tu as besoin :
 | Une cinématique : bandes noires, personnage figé, phases, enchaînement de scènes | `games/lueur` (scènes `prologue`, `ending`) | [GAME_LUEUR.md](GAME_LUEUR.md) |
 | Jouer au doigt sur un téléphone : boutons et joystick à l'écran, ou un geste de glisser | `games/doodle_jump`, `games/treasure_run` (boutons, joystick), `games/game_2048` (glisser) | [UI.md](UI.md), [TESTING.md](TESTING.md) (`"screen"`) |
 | Creuser un grand terrain : roches dures, liquides, minerais enfouis, expéditions, améliorations à acheter, simulateur d'économie | `games/profondeurs` | [GAME_PROFONDEURS.md](GAME_PROFONDEURS.md) |
+| **La 3D** : formes, caméra qui tourne, lumière du soir, brouillard, et un objet de la logique 2D dessiné en 3D (2.5D) | `games/formes3d` | [RENDERING_3D.md](RENDERING_3D.md) |
 | Exporter un jeu (Windows, Android) | n'importe lequel | [EXPORT.md](EXPORT.md), [EXPORT_ANDROID.md](EXPORT_ANDROID.md) |
 
 ## Les images

@@ -8,6 +8,12 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 - **`games/bastion`** ([doc](docs/GAME_BASTION.md)) : un jeu de défense. Un donjon au centre d'une vallée, qui tire et se renforce ; trois routes, des vagues qui viennent de plusieurs portes à la fois ; archers, baliste, catapulte, brasier et ferme ; des ennemis blindés ; titre, pause, fin et sons du kit. La logique est sur un plan, pour être dessinée en volume (2.5D) quand le socle 3D sera là.
   - `waves` : `WaveGroup.from`, un groupe part de l'entité qui porte cette étiquette (une porte, une grotte, un bord de carte).
+- **La 3D** ([ADR 0016](docs/adr/0016-rendu-3d-sdl-gpu.md), [docs/RENDERING_3D.md](docs/RENDERING_3D.md)) : une vraie 3D sur le GPU (SDL GPU : Direct3D 12, Vulkan, Metal), avec un repli processeur pour les captures sans fenêtre et les machines sans GPU ; les jeux 2D ne changent pas.
+  - Maths 3D dans le cœur (`ge/core/math3d.hpp` : vecteurs, quaternions, matrices) ; l'interface `Renderer` gagne `draw_mesh`, `set_view3d`, `set_scene3d`.
+  - Nouveaux modules : **`transform3d`** (dont `OnPlane`, le pont 2.5D : une entité 2D dessinée en 3D), **`mesh3d`** (boîte, sphère, cylindre, cône, rampe), **`camera3d`** (orbite, suivi, plongée, pointeur ramené au sol), **`light3d`** (ciel, soleil, brouillard, lumières ponctuelles), **`rigid3d`** (gravité, poussée par actions, roulement) et **`collision3d`** (corps mobiles, sphère ou capsule debout d'un personnage, contre boîtes orientées, sphères et capsules ; pentes ; zones).
+  - Shaders HLSL compilés une fois pour toutes (`platform/sdl/shaders/build_shaders.sh`) ; `games/formes3d` les montre.
+  - Sans `light3d.Sky` ni `Sun`, un ciel de jour clair et un soleil blanc : l'ambiance est au jeu.
+  - `light3d` : un ciel sombre sous l'horizon (`Sky.below`, le vide sous un sol qui flotte) et un brouillard couleur de ciel (`Fog.sky`).
 - **La manette** ([docs/PLATFORM.md](docs/PLATFORM.md#la-manette)). Boutons, sticks et gâchettes sont des sources de `input.json` (`pad:south`, `pad:left_x`, `pad:left_stick_up`), jusqu'à quatre manettes (`pad1:` à `pad4:`), branchées et débranchées en cours de partie. Les noms sont vérifiés par `gectl validate` et le schéma.
   - Le lanceur et les jeux se jouent à la manette (sauf `complete_universe`, en pause, et `sparks`, qui n'a pas d'entrées).
   - `chess` et `tower_defense` gagnent un curseur de cases visible, au clavier ou à la manette.

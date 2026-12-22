@@ -897,6 +897,154 @@
           },
           "additionalProperties": false
         },
+        "camera3d.Camera": {
+          "type": "object",
+          "properties": {
+            "fov": {
+              "type": "number"
+            },
+            "near_clip": {
+              "type": "number"
+            },
+            "far_clip": {
+              "type": "number"
+            },
+            "ortho_height": {
+              "type": "number"
+            },
+            "look_y": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "camera3d.Target": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "camera3d.LookAt": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "camera3d.Orbit": {
+          "type": "object",
+          "properties": {
+            "distance": {
+              "type": "number"
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "yaw_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "yaw_speed": {
+              "type": "number"
+            },
+            "pitch_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "pitch_speed": {
+              "type": "number"
+            },
+            "min_pitch": {
+              "type": "number"
+            },
+            "max_pitch": {
+              "type": "number"
+            },
+            "zoom_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "zoom_speed": {
+              "type": "number"
+            },
+            "min_distance": {
+              "type": "number"
+            },
+            "max_distance": {
+              "type": "number"
+            },
+            "follow": {
+              "type": "number"
+            },
+            "center_x": {
+              "type": "number"
+            },
+            "center_y": {
+              "type": "number"
+            },
+            "center_z": {
+              "type": "number"
+            },
+            "placed": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "camera3d.Pointer": {
+          "type": "object",
+          "properties": {
+            "x_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "y_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "ground_x": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "ground_y": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "height": {
+              "type": "number"
+            },
+            "scale": {
+              "type": "number"
+            },
+            "hit": {
+              "type": "boolean"
+            },
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "cellbody2d.Body": {
           "type": "object",
           "properties": {
@@ -1151,6 +1299,122 @@
             },
             "known": {
               "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "collision3d.Sphere": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "collision3d.Capsule": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "collision3d.Box": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "collision3d.Solid": {
+          "type": "object",
+          "properties": {
+            "bounce": {
+              "type": "number"
+            },
+            "friction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "collision3d.Contacts": {
+          "type": "object",
+          "properties": {
+            "touching": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "grounded": {
+              "type": "boolean"
+            },
+            "ground_x": {
+              "type": "number"
+            },
+            "ground_y": {
+              "type": "number"
+            },
+            "ground_z": {
+              "type": "number"
+            },
+            "landed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "impact": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "collision3d.Sensor": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "value": {
+              "type": "number"
+            },
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "vanish": {
+              "type": "boolean"
+            },
+            "inside": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "entered": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -3194,6 +3458,195 @@
           },
           "additionalProperties": false
         },
+        "light3d.Sky": {
+          "type": "object",
+          "properties": {
+            "top_red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "top_green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "top_blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "horizon_red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "horizon_green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "horizon_blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "below": {
+              "type": "boolean"
+            },
+            "bottom_red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "bottom_green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "bottom_blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "light3d.Sun": {
+          "type": "object",
+          "properties": {
+            "yaw": {
+              "type": "number"
+            },
+            "elevation": {
+              "type": "number"
+            },
+            "red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "intensity": {
+              "type": "number"
+            },
+            "ambient_red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "ambient_green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "ambient_blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "ground_red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "ground_green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "ground_blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "rim": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "light3d.Fog": {
+          "type": "object",
+          "properties": {
+            "red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "start": {
+              "type": "number"
+            },
+            "end": {
+              "type": "number"
+            },
+            "sky": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "light3d.PointLight": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "type": "number"
+            },
+            "red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "intensity": {
+              "type": "number"
+            },
+            "flicker": {
+              "type": "number"
+            },
+            "flicker_speed": {
+              "type": "number"
+            },
+            "offset_x": {
+              "type": "number"
+            },
+            "offset_y": {
+              "type": "number"
+            },
+            "offset_z": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "loadout.Kit": {
           "type": "object",
           "properties": {
@@ -3394,6 +3847,96 @@
               "type": "boolean"
             },
             "hide": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "mesh3d.Box": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "mesh3d.Sphere": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "mesh3d.Cylinder": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "mesh3d.Cone": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "mesh3d.Ramp": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "mesh3d.Material": {
+          "type": "object",
+          "properties": {
+            "red": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "green": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "blue": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "glow": {
+              "type": "number"
+            },
+            "lit": {
               "type": "boolean"
             }
           },
@@ -4724,6 +5267,66 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "rigid3d.Body": {
+          "type": "object",
+          "properties": {
+            "gravity": {
+              "type": "number"
+            },
+            "drag": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "rigid3d.Push": {
+          "type": "object",
+          "properties": {
+            "action_x": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "action_y": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "force": {
+              "type": "number"
+            },
+            "frame": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "air": {
+              "type": "number"
+            },
+            "max_speed": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "rigid3d.Roll": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "type": "number"
+            },
+            "spin_x": {
+              "type": "number"
+            },
+            "spin_y": {
+              "type": "number"
+            },
+            "spin_z": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -7457,6 +8060,102 @@
           },
           "additionalProperties": false
         },
+        "transform3d.Position": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "transform3d.Velocity": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "transform3d.Rotation": {
+          "type": "object",
+          "properties": {
+            "yaw": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "roll": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "transform3d.Orientation": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            },
+            "w": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "transform3d.Scale": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "transform3d.OnPlane": {
+          "type": "object",
+          "properties": {
+            "height": {
+              "type": "number"
+            },
+            "scale": {
+              "type": "number"
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "turn": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "turns.Turn": {
           "type": "object",
           "properties": {
@@ -9107,6 +9806,154 @@
                 },
                 "additionalProperties": false
               },
+              "camera3d.Camera": {
+                "type": "object",
+                "properties": {
+                  "fov": {
+                    "type": "number"
+                  },
+                  "near_clip": {
+                    "type": "number"
+                  },
+                  "far_clip": {
+                    "type": "number"
+                  },
+                  "ortho_height": {
+                    "type": "number"
+                  },
+                  "look_y": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "camera3d.Target": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              },
+              "camera3d.LookAt": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "camera3d.Orbit": {
+                "type": "object",
+                "properties": {
+                  "distance": {
+                    "type": "number"
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "pitch": {
+                    "type": "number"
+                  },
+                  "yaw_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "yaw_speed": {
+                    "type": "number"
+                  },
+                  "pitch_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "pitch_speed": {
+                    "type": "number"
+                  },
+                  "min_pitch": {
+                    "type": "number"
+                  },
+                  "max_pitch": {
+                    "type": "number"
+                  },
+                  "zoom_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "zoom_speed": {
+                    "type": "number"
+                  },
+                  "min_distance": {
+                    "type": "number"
+                  },
+                  "max_distance": {
+                    "type": "number"
+                  },
+                  "follow": {
+                    "type": "number"
+                  },
+                  "center_x": {
+                    "type": "number"
+                  },
+                  "center_y": {
+                    "type": "number"
+                  },
+                  "center_z": {
+                    "type": "number"
+                  },
+                  "placed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "camera3d.Pointer": {
+                "type": "object",
+                "properties": {
+                  "x_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "y_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "ground_x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "ground_y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "scale": {
+                    "type": "number"
+                  },
+                  "hit": {
+                    "type": "boolean"
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "cellbody2d.Body": {
                 "type": "object",
                 "properties": {
@@ -9361,6 +10208,122 @@
                   },
                   "known": {
                     "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "collision3d.Sphere": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "collision3d.Capsule": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "collision3d.Box": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "collision3d.Solid": {
+                "type": "object",
+                "properties": {
+                  "bounce": {
+                    "type": "number"
+                  },
+                  "friction": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "collision3d.Contacts": {
+                "type": "object",
+                "properties": {
+                  "touching": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "grounded": {
+                    "type": "boolean"
+                  },
+                  "ground_x": {
+                    "type": "number"
+                  },
+                  "ground_y": {
+                    "type": "number"
+                  },
+                  "ground_z": {
+                    "type": "number"
+                  },
+                  "landed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "impact": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "collision3d.Sensor": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "vanish": {
+                    "type": "boolean"
+                  },
+                  "inside": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "entered": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false
@@ -11404,6 +12367,195 @@
                 },
                 "additionalProperties": false
               },
+              "light3d.Sky": {
+                "type": "object",
+                "properties": {
+                  "top_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "top_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "top_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "horizon_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "horizon_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "horizon_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "below": {
+                    "type": "boolean"
+                  },
+                  "bottom_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "bottom_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "bottom_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "light3d.Sun": {
+                "type": "object",
+                "properties": {
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "elevation": {
+                    "type": "number"
+                  },
+                  "red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "intensity": {
+                    "type": "number"
+                  },
+                  "ambient_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "ambient_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "ambient_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "ground_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "ground_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "ground_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "rim": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "light3d.Fog": {
+                "type": "object",
+                "properties": {
+                  "red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "start": {
+                    "type": "number"
+                  },
+                  "end": {
+                    "type": "number"
+                  },
+                  "sky": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "light3d.PointLight": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number"
+                  },
+                  "red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "intensity": {
+                    "type": "number"
+                  },
+                  "flicker": {
+                    "type": "number"
+                  },
+                  "flicker_speed": {
+                    "type": "number"
+                  },
+                  "offset_x": {
+                    "type": "number"
+                  },
+                  "offset_y": {
+                    "type": "number"
+                  },
+                  "offset_z": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "loadout.Kit": {
                 "type": "object",
                 "properties": {
@@ -11604,6 +12756,96 @@
                     "type": "boolean"
                   },
                   "hide": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "mesh3d.Box": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "mesh3d.Sphere": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "mesh3d.Cylinder": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "mesh3d.Cone": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "mesh3d.Ramp": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "mesh3d.Material": {
+                "type": "object",
+                "properties": {
+                  "red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "glow": {
+                    "type": "number"
+                  },
+                  "lit": {
                     "type": "boolean"
                   }
                 },
@@ -12934,6 +14176,66 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "rigid3d.Body": {
+                "type": "object",
+                "properties": {
+                  "gravity": {
+                    "type": "number"
+                  },
+                  "drag": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "rigid3d.Push": {
+                "type": "object",
+                "properties": {
+                  "action_x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "action_y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "force": {
+                    "type": "number"
+                  },
+                  "frame": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "air": {
+                    "type": "number"
+                  },
+                  "max_speed": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "rigid3d.Roll": {
+                "type": "object",
+                "properties": {
+                  "radius": {
+                    "type": "number"
+                  },
+                  "spin_x": {
+                    "type": "number"
+                  },
+                  "spin_y": {
+                    "type": "number"
+                  },
+                  "spin_z": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -15663,6 +16965,102 @@
                   },
                   "offset_y": {
                     "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "transform3d.Position": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "transform3d.Velocity": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "transform3d.Rotation": {
+                "type": "object",
+                "properties": {
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "pitch": {
+                    "type": "number"
+                  },
+                  "roll": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "transform3d.Orientation": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "w": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "transform3d.Scale": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "transform3d.OnPlane": {
+                "type": "object",
+                "properties": {
+                  "height": {
+                    "type": "number"
+                  },
+                  "scale": {
+                    "type": "number"
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "turn": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false

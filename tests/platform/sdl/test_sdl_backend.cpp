@@ -314,6 +314,59 @@ TEST_CASE("sdl: rectangles, circles and lines are drawn, filled or as outlines")
     CHECK(image.at(520, 150) == background);
 }
 
+namespace {
+
+/// Whether two colours 0xRRGGBBAA differ by at most `tolerance` on each channel.
+bool close_colors(std::uint32_t a, std::uint32_t b, int tolerance = 2) {
+    for (unsigned shift = 8U; shift <= 24U; shift += 8U) {
+        const int ca = static_cast<int>((a >> shift) & 0xFFU);
+        const int cb = static_cast<int>((b >> shift) & 0xFFU);
+        if (std::abs(ca - cb) > tolerance) {
+            return false;
+        }
+    }
+    return true;
+}
+
+} // namespace
+
+TEST_CASE("sdl: without a window, 3D shapes are projected by the processor, under the 2D") {
+    auto backend = open(true);
+    REQUIRE(backend != nullptr);
+    CHECK(!backend->use_3d(true)); // headless: never on the graphics card
+    auto renderer = backend->renderer();
+    ge::app::Scene3D scene;
+    scene.sky_top = 0x203040FFU;
+    scene.sky_horizon = 0x203040FFU;
+    renderer->set_scene3d(scene);
+    renderer->set_view3d(ge::app::View3D{}); // from (0, 0, 10) towards the origin
+    ge::app::MeshCommand red;
+    red.model = ge::Mat4::scaling({2.0F, 2.0F, 2.0F});
+    red.color = 0xFF0000FFU;
+    red.lit = false;
+    renderer->draw_mesh(red);
+    ge::app::MeshCommand lit = red; // a lit cube on the left, its face to the eye
+    lit.model = ge::Mat4::translation({-3.0F, 0.0F, 0.0F}) * ge::Mat4::scaling({2.0F, 2.0F, 2.0F});
+    lit.color = 0xFFFFFFFFU;
+    lit.lit = true;
+    renderer->draw_mesh(lit);
+    ge::app::DrawCommand over{"rect", 400.0F, 300.0F, 0.0F, 0x00FF00FFU};
+    over.width = 10.0F;
+    over.height = 10.0F;
+    renderer->draw(over);
+    renderer->end_frame();
+    CHECK(backend->way_3d() == "geometry");
+    const sdl::Frame& image = backend->last_frame();
+    CHECK(close_colors(image.at(5, 5), 0x203040FFU));     // the sky
+    CHECK(image.at(400, 300) == 0x00FF00FFU);             // the 2D is drawn over the 3D...
+    CHECK(close_colors(image.at(400, 280), 0xFF0000FFU)); // ...which is there under it
+    const std::uint32_t shaded = image.at(240, 300);      // lit: grey, neither black nor white
+    const auto green = static_cast<int>((shaded >> 16U) & 0xFFU);
+    CHECK(green > 40);
+    CHECK(green < 250);
+    CHECK(!close_colors(shaded, 0x203040FFU, 8));
+}
+
 TEST_CASE("sdl: a game that follows the screen takes the shape of the window") {
     auto backend = open(true);
     REQUIRE(backend != nullptr);

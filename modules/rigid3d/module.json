@@ -1,0 +1,155 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "rigid3d",
+  "version": "0.1.0",
+  "description": "Movement of bodies in 3D (ADR 0016), the same on every run: gravity and the slowing of the air, a push from the player's actions along the axes of another entity (where the camera looks), and the turning of what rolls on what it touches. With collision3d, any moving body (a sphere, a capsule: a marble, a character, a vehicle's round stand-in) slides or rolls down slopes, is stopped by walls and falls off edges.",
+  "depends": [
+    "collision3d",
+    "tag",
+    "transform2d",
+    "transform3d"
+  ],
+  "components": [
+    {
+      "name": "Body",
+      "description": "The entity falls and slows down: every second its transform3d.Velocity gains gravity downwards (world units a second, every second) and loses drag of itself (0.1: a tenth). A transform2d.Disabled body is left alone.",
+      "replicable": true,
+      "fields": [
+        {
+          "name": "gravity",
+          "type": "f32",
+          "default": 9.81
+        },
+        {
+          "name": "drag",
+          "type": "f32",
+          "default": 0.05
+        }
+      ]
+    },
+    {
+      "name": "Push",
+      "description": "The player pushes the entity with the actions action_x and action_y (move_x and move_y when they are none): action_x along the right of the entity that answers to the tag frame, the opposite of action_y along its front (up on a stick or a key pushes forward, as up on a 2D screen), both flat, at force world units a second every second. Without frame, along the world's X and -Z. While the entity's collision3d.Contacts say it is not on ground, only air of that force applies (0: no control in the air). On ground the push follows the slope. It never pushes the entity faster than max_speed along the ground (0: no limit), though gravity may. A transform2d.Disabled entity is not pushed.",
+      "replicable": true,
+      "fields": [
+        {
+          "name": "action_x",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "action_y",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "action"
+        },
+        {
+          "name": "force",
+          "type": "f32",
+          "default": 12
+        },
+        {
+          "name": "frame",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "tag"
+        },
+        {
+          "name": "air",
+          "type": "f32",
+          "default": 0.3
+        },
+        {
+          "name": "max_speed",
+          "type": "f32",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "name": "Roll",
+      "description": "The entity's transform3d.Orientation turns as a ball of radius radius that rolls without sliding on what it stands on (its collision3d.Contacts ground; flat ground when there is none): a marble, a wheel, a boulder. In the air it keeps the turn it had. The Orientation is given to it if it has none. spin_x, spin_y and spin_z are the module's own state: how fast it turns, in radians a second around each axis.",
+      "replicable": true,
+      "fields": [
+        {
+          "name": "radius",
+          "type": "f32",
+          "default": 0.5
+        },
+        {
+          "name": "spin_x",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "spin_y",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "spin_z",
+          "type": "f32",
+          "default": 0
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "push",
+      "description": "Speeds up every Pushed entity by its actions, one tick's worth.",
+      "stage": "FixedUpdate",
+      "reads": [
+        "Push",
+        "collision3d.Contacts",
+        "tag.Tag",
+        "transform3d.Rotation",
+        "transform3d.Orientation",
+        "transform2d.Disabled"
+      ],
+      "writes": [
+        "transform3d.Velocity"
+      ],
+      "before": [
+        "transform3d.integrate"
+      ]
+    },
+    {
+      "name": "fall",
+      "description": "Gives every Body its gravity and its drag, one tick's worth.",
+      "stage": "FixedUpdate",
+      "reads": [
+        "Body",
+        "transform2d.Disabled"
+      ],
+      "writes": [
+        "transform3d.Velocity"
+      ],
+      "before": [
+        "transform3d.integrate"
+      ],
+      "after": [
+        "push"
+      ]
+    },
+    {
+      "name": "roll",
+      "description": "Turns every rolling entity by how far it went on its ground.",
+      "stage": "FixedUpdate",
+      "reads": [
+        "Roll",
+        "transform3d.Velocity",
+        "collision3d.Contacts"
+      ],
+      "writes": [
+        "transform3d.Orientation",
+        "Roll"
+      ],
+      "after": [
+        "collision3d.resolve"
+      ]
+    }
+  ]
+}

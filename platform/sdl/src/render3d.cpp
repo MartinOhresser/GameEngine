@@ -1,0 +1,825 @@
+#include "render3d.hpp"
+
+#include "../shaders/gen/mesh.frag.dxbc.h"
+#include "../shaders/gen/mesh.frag.msl.h"
+#include "../shaders/gen/mesh.frag.spv.h"
+#include "../shaders/gen/mesh.vert.dxbc.h"
+#include "../shaders/gen/mesh.vert.msl.h"
+#include "../shaders/gen/mesh.vert.spv.h"
+#include "../shaders/gen/sky.frag.dxbc.h"
+#include "../shaders/gen/sky.frag.msl.h"
+#include "../shaders/gen/sky.frag.spv.h"
+#include "../shaders/gen/sky.vert.dxbc.h"
+#include "../shaders/gen/sky.vert.msl.h"
+#include "../shaders/gen/sky.vert.spv.h"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <numbers>
+#include <span>
+
+namespace ge::platform::sdl {
+
+namespace {
+
+constexpr float two_pi = 2.0F * std::numbers::pi_v<float>;
+constexpr int round_cuts = 32; ///< Pieces around a curved shape.
+constexpr int ring_cuts = 16;  ///< Pieces from pole to pole of a ball.
+
+/// Adds the triangle a, b, c, turned so that it faces the way its normals do.
+void add_triangle(std::vector<Vertex3>& out, const Vertex3& a, const Vertex3& b, const Vertex3& c) {
+    const Vec3 face = cross(b.position - a.position, c.position - a.position);
+    if (dot(face, face) <= 1e-14F) {
+        return; // a point of a pole: nothing to draw
+    }
+    if (dot(face, a.normal + b.normal + c.normal) < 0.0F) {
+        out.insert(out.end(), {a, c, b});
+    } else {
+        out.insert(out.end(), {a, b, c});
+    }
+}
+
+/// A flat face from `origin` along `along` and `up` (cross(along, up) points outside), cut in
+/// `cuts` by `cuts` squares.
+void add_face(std::vector<Vertex3>& out, Vec3 origin, Vec3 along, Vec3 up, int cuts) {
+    const Vec3 normal = normalize(cross(along, up));
+    const auto step = 1.0F / static_cast<float>(cuts);
+    for (int row = 0; row < cuts; row += 1) {
+        for (int column = 0; column < cuts; column += 1) {
+            const float a0 = static_cast<float>(column) * step;
+            const float b0 = static_cast<float>(row) * step;
+            const Vertex3 p00{origin + (along * a0) + (up * b0), normal};
+            const Vertex3 p10{origin + (along * (a0 + step)) + (up * b0), normal};
+            const Vertex3 p11{origin + (along * (a0 + step)) + (up * (b0 + step)), normal};
+            const Vertex3 p01{origin + (along * a0) + (up * (b0 + step)), normal};
+            out.insert(out.end(), {p00, p10, p11, p00, p11, p01});
+        }
+    }
+}
+
+void add_box(std::vector<Vertex3>& out, int cuts) {
+    struct Face {
+        Vec3 normal;
+        Vec3 along;
+        Vec3 up;
+    };
+    const std::array<Face, 6> faces{{
+        {{1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, -1.0F}, {0.0F, 1.0F, 0.0F}},
+        {{-1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 1.0F}, {0.0F, 1.0F, 0.0F}},
+        {{0.0F, 1.0F, 0.0F}, {1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, -1.0F}},
+        {{0.0F, -1.0F, 0.0F}, {1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 1.0F}},
+        {{0.0F, 0.0F, 1.0F}, {1.0F, 0.0F, 0.0F}, {0.0F, 1.0F, 0.0F}},
+        {{0.0F, 0.0F, -1.0F}, {-1.0F, 0.0F, 0.0F}, {0.0F, 1.0F, 0.0F}},
+    }};
+    for (const Face& face : faces) {
+        add_face(out, (face.normal - face.along - face.up) * 0.5F, face.along, face.up, cuts);
+    }
+}
+
+void add_ramp(std::vector<Vertex3>& out, int cuts) {
+    // The bottom, the back and the slope, from the front bottom edge up to the back top one.
+    add_face(out, {-0.5F, -0.5F, 0.5F}, {1.0F, 0.0F, 0.0F}, {0.0F, 0.0F, -1.0F}, cuts);
+    add_face(out, {0.5F, -0.5F, -0.5F}, {-1.0F, 0.0F, 0.0F}, {0.0F, 1.0F, 0.0F}, cuts);
+    add_face(out, {-0.5F, -0.5F, 0.5F}, {1.0F, 0.0F, 0.0F}, {0.0F, 1.0F, -1.0F}, cuts);
+    for (const float x : {-0.5F, 0.5F}) {
+        const Vec3 normal{x * 2.0F, 0.0F, 0.0F};
+        add_triangle(out, {{x, -0.5F, -0.5F}, normal}, {{x, -0.5F, 0.5F}, normal},
+                     {{x, 0.5F, -0.5F}, normal});
+    }
+}
+
+/// A point of the circle of radius 0.5 at `turn` (0 to 1) around Y.
+Vec3 around(float turn, float y) {
+    return {0.5F * std::cos(turn * two_pi), y, -0.5F * std::sin(turn * two_pi)};
+}
+
+void add_sphere(std::vector<Vertex3>& out) {
+    const auto point = [](int ring, int column) {
+        const float polar =
+            std::numbers::pi_v<float> * static_cast<float>(ring) / static_cast<float>(ring_cuts);
+        const float turn = static_cast<float>(column) / static_cast<float>(round_cuts);
+        const Vec3 normal{std::sin(polar) * std::cos(turn * two_pi), std::cos(polar),
+                          -std::sin(polar) * std::sin(turn * two_pi)};
+        return Vertex3{normal * 0.5F, normal};
+    };
+    for (int ring = 0; ring < ring_cuts; ring += 1) {
+        for (int column = 0; column < round_cuts; column += 1) {
+            const Vertex3 a = point(ring, column);
+            const Vertex3 b = point(ring + 1, column);
+            const Vertex3 c = point(ring + 1, column + 1);
+            const Vertex3 d = point(ring, column + 1);
+            add_triangle(out, a, b, c);
+            add_triangle(out, a, c, d);
+        }
+    }
+}
+
+/// The side of a cylinder (top radius 0.5) or a cone (top radius 0), and its caps.
+void add_round(std::vector<Vertex3>& out, bool cone) {
+    const Vec3 top_centre{0.0F, 0.5F, 0.0F};
+    const Vec3 bottom_centre{0.0F, -0.5F, 0.0F};
+    for (int column = 0; column < round_cuts; column += 1) {
+        const float t0 = static_cast<float>(column) / static_cast<float>(round_cuts);
+        const float t1 = static_cast<float>(column + 1) / static_cast<float>(round_cuts);
+        const Vec3 b0 = around(t0, -0.5F);
+        const Vec3 b1 = around(t1, -0.5F);
+        // A cone's side leans: its normal rises by radius / height.
+        const float lean = cone ? 0.5F : 0.0F;
+        const Vec3 n0 = normalize(Vec3{b0.x * 2.0F, lean, b0.z * 2.0F});
+        const Vec3 n1 = normalize(Vec3{b1.x * 2.0F, lean, b1.z * 2.0F});
+        if (cone) {
+            const Vec3 middle = normalize(n0 + n1);
+            add_triangle(out, {b0, n0}, {b1, n1}, {top_centre, middle});
+        } else {
+            const Vec3 t0p = around(t0, 0.5F);
+            const Vec3 t1p = around(t1, 0.5F);
+            add_triangle(out, {b0, n0}, {b1, n1}, {t1p, n1});
+            add_triangle(out, {b0, n0}, {t1p, n1}, {t0p, n0});
+            const Vec3 up{0.0F, 1.0F, 0.0F};
+            add_triangle(out, {top_centre, up}, {t0p, up}, {t1p, up});
+        }
+        const Vec3 down{0.0F, -1.0F, 0.0F};
+        add_triangle(out, {bottom_centre, down}, {b1, down}, {b0, down});
+    }
+}
+
+/// Shapes already made, by shape and number of cuts.
+std::map<std::pair<app::Shape3D, int>, std::vector<Vertex3>>& shape_cache() {
+    static std::map<std::pair<app::Shape3D, int>, std::vector<Vertex3>> cache;
+    return cache;
+}
+
+const std::vector<Vertex3>& cached_shape(app::Shape3D shape, int cuts) {
+    const bool flat = shape == app::Shape3D::Box || shape == app::Shape3D::Ramp;
+    auto& cache = shape_cache();
+    const auto key = std::make_pair(shape, flat ? cuts : 1);
+    auto found = cache.find(key);
+    if (found == cache.end()) {
+        found = cache.emplace(key, unit_shape(shape, key.second)).first;
+    }
+    return found->second;
+}
+
+Vec3 clamp01(Vec3 color) {
+    return {std::clamp(color.x, 0.0F, 1.0F), std::clamp(color.y, 0.0F, 1.0F),
+            std::clamp(color.z, 0.0F, 1.0F)};
+}
+
+/// A corner of a triangle once projected: where it is on the clip space, and its colour.
+struct Corner {
+    std::array<float, 4> clip{};
+    Vec3 color;
+};
+
+Corner between(const Corner& a, const Corner& b, float t) {
+    Corner c;
+    for (std::size_t i = 0; i < 4U; i += 1U) {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): i is below 4.
+        c.clip[i] = a.clip[i] + ((b.clip[i] - a.clip[i]) * t);
+    }
+    c.color = lerp(a.color, b.color, t);
+    return c;
+}
+
+/// The part of the triangle in front of the near plane (clip z >= 0): none, a triangle or a
+/// quadrangle.
+std::vector<Corner> clip_near(const std::array<Corner, 3>& triangle) {
+    std::vector<Corner> kept;
+    for (std::size_t i = 0; i < 3U; i += 1U) {
+        // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): both are below 3.
+        const Corner& now = triangle[i];
+        const Corner& next = triangle[(i + 1U) % 3U];
+        // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
+        const bool now_in = now.clip[2] >= 0.0F;
+        const bool next_in = next.clip[2] >= 0.0F;
+        if (now_in) {
+            kept.push_back(now);
+        }
+        if (now_in != next_in) {
+            const float t = now.clip[2] / (now.clip[2] - next.clip[2]);
+            kept.push_back(between(now, next, t));
+        }
+    }
+    return kept;
+}
+
+/// A triangle ready to paint, and how far it is (the farthest are painted first).
+struct Painted {
+    float depth = 0.0F;
+    std::array<SDL_Vertex, 3> corners{};
+};
+
+SDL_Vertex on_screen(const Corner& corner, float width, float height) {
+    const float w = corner.clip[3] > 1e-6F ? corner.clip[3] : 1e-6F;
+    SDL_Vertex vertex{};
+    vertex.position.x = ((corner.clip[0] / w) * 0.5F + 0.5F) * width;
+    vertex.position.y = (0.5F - ((corner.clip[1] / w) * 0.5F)) * height;
+    const Vec3 color = clamp01(corner.color);
+    vertex.color = SDL_FColor{color.x, color.y, color.z, 1.0F};
+    return vertex;
+}
+
+/// Whether the three corners all lie beyond the same edge of the screen.
+bool off_screen(const std::array<Corner, 3>& t) {
+    for (std::size_t axis = 0; axis < 2U; axis += 1U) {
+        const auto beyond = [&](float side) {
+            return std::ranges::all_of(t, [&](const Corner& c) {
+                const float along = axis == 0U ? c.clip[0] : c.clip[1];
+                return side * along > c.clip[3];
+            });
+        };
+        if (beyond(1.0F) || beyond(-1.0F)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/// How many cuts a box or ramp placed by `model` needs on its faces, so that lights shaded at
+/// the corners still show as pools on a large platform.
+int cuts_for(const Mat4& model) {
+    const float most = std::max({length(model.direction({1.0F, 0.0F, 0.0F})),
+                                 length(model.direction({0.0F, 1.0F, 0.0F})),
+                                 length(model.direction({0.0F, 0.0F, 1.0F}))});
+    return std::clamp(static_cast<int>(std::ceil(most / 2.0F)), 1, 10);
+}
+
+/// The triangles of one shape, lit at their corners, projected, clipped and culled.
+void paint_mesh(std::vector<Painted>& out, const app::MeshCommand& mesh,
+                const Mat4& view_projection, const app::View3D& view, const app::Scene3D& scene,
+                float width, float height) {
+    const std::vector<Vertex3>& shape = cached_shape(mesh.shape, cuts_for(mesh.model));
+    const Mat4 normals = normal_matrix(mesh.model);
+    const bool ortho = view.ortho_height > 0.0F;
+    const Vec3 forward = normalize(view.target - view.eye);
+    for (std::size_t first = 0; first + 2U < shape.size(); first += 3U) {
+        std::array<Vec3, 3> world{};
+        for (std::size_t i = 0; i < 3U; i += 1U) {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): i is below 3.
+            world[i] = mesh.model.point(shape[first + i].position);
+        }
+        const Vec3 face = cross(world[1] - world[0], world[2] - world[0]);
+        const Vec3 sight = ortho ? forward : world[0] - view.eye;
+        if (dot(face, sight) >= 0.0F) {
+            continue; // facing away
+        }
+        std::array<Corner, 3> corners{};
+        for (std::size_t i = 0; i < 3U; i += 1U) {
+            const Vec3 normal = normalize(normals.direction(shape[first + i].normal));
+            // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): i is below 3.
+            corners[i].clip = view_projection.clip(world[i]);
+            corners[i].color = shade(scene, mesh, world[i], normal, view.eye);
+            // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
+        }
+        if (off_screen(corners)) {
+            continue;
+        }
+        const std::vector<Corner> kept = clip_near(corners);
+        float depth = 0.0F;
+        for (const Corner& corner : kept) {
+            depth += ortho ? corner.clip[2] : corner.clip[3];
+        }
+        depth /= static_cast<float>(std::max<std::size_t>(kept.size(), 1U));
+        for (std::size_t i = 1; i + 1U < kept.size(); i += 1U) {
+            out.push_back(
+                Painted{depth,
+                        {on_screen(kept[0], width, height), on_screen(kept[i], width, height),
+                         on_screen(kept[i + 1U], width, height)}});
+        }
+    }
+}
+
+/// The sky as horizontal bands, each coloured by the direction the view looks there.
+void paint_sky(SDL_Renderer* renderer, const Mat4& inverse_view_projection,
+               const app::Scene3D& scene, float width, float height) {
+    constexpr int bands = 24;
+    std::vector<SDL_Vertex> vertices;
+    std::vector<int> indices;
+    for (int band = 0; band <= bands; band += 1) {
+        const float ndc_y = 1.0F - (2.0F * static_cast<float>(band) / static_cast<float>(bands));
+        const auto unproject = [&](float depth) {
+            const auto p = inverse_view_projection.clip({0.0F, ndc_y, depth});
+            return Vec3{p[0], p[1], p[2]} / (std::abs(p[3]) > 1e-12F ? p[3] : 1e-12F);
+        };
+        const Vec3 color = clamp01(sky_color(scene, normalize(unproject(1.0F) - unproject(0.0F))));
+        const float y = height * static_cast<float>(band) / static_cast<float>(bands);
+        for (const float x : {0.0F, width}) {
+            SDL_Vertex vertex{};
+            vertex.position = SDL_FPoint{x, y};
+            vertex.color = SDL_FColor{color.x, color.y, color.z, 1.0F};
+            vertices.push_back(vertex);
+        }
+        if (band > 0) {
+            const int base = (band - 1) * 2;
+            indices.insert(indices.end(), {base, base + 1, base + 3, base, base + 3, base + 2});
+        }
+    }
+    SDL_RenderGeometry(renderer, nullptr, vertices.data(), static_cast<int>(vertices.size()),
+                       indices.data(), static_cast<int>(indices.size()));
+}
+
+/// What the shaders call the frame (scene.hlsli): change both together.
+struct SceneUniforms {
+    std::array<float, 4> sun_direction{};
+    std::array<float, 4> sun_color{};
+    std::array<float, 4> ambient_sky{};
+    std::array<float, 4> ambient_ground{};
+    std::array<float, 4> fog_color{};
+    std::array<float, 4> fog{};
+    std::array<float, 4> eye{};
+    std::array<float, 4> sky_horizon{};
+    std::array<float, 4> sky_top{};
+    std::array<float, 4> sky_bottom{};
+    Mat4 inverse_view_projection;
+    std::array<std::array<float, 4>, app::Scene3D::max_lights> light_position{};
+    std::array<std::array<float, 4>, app::Scene3D::max_lights> light_color{};
+};
+
+/// What the mesh vertex shader is told about a shape (mesh.vert.hlsl).
+struct ObjectUniforms {
+    Mat4 view_projection;
+    Mat4 model;
+    Mat4 normal;
+};
+
+/// What the mesh fragment shader is told about a shape's matter (mesh.frag.hlsl).
+struct MaterialUniforms {
+    std::array<float, 4> base_color{};
+    std::array<float, 4> glow{};
+};
+
+std::array<float, 4> four(Vec3 v, float w = 1.0F) {
+    return {v.x, v.y, v.z, w};
+}
+
+SceneUniforms scene_uniforms(const app::Scene3D& scene, const app::View3D& view,
+                             const Mat4& view_projection) {
+    SceneUniforms u;
+    u.sun_direction = four(normalize(scene.sun_direction), scene.sun_intensity);
+    u.sun_color = four(rgb_of(scene.sun_color));
+    u.ambient_sky = four(rgb_of(scene.ambient_sky));
+    u.ambient_ground = four(rgb_of(scene.ambient_ground));
+    u.fog_color = four(rgb_of(scene.fog_color));
+    const std::size_t lights = std::min(scene.lights.size(), app::Scene3D::max_lights);
+    u.fog = {scene.fog_start, scene.fog_end, scene.rim, static_cast<float>(lights)};
+    u.eye = four(view.eye);
+    u.sky_horizon = four(rgb_of(scene.sky_horizon));
+    u.sky_top = four(rgb_of(scene.sky_top));
+    u.sky_bottom = four(rgb_of(scene.sky_bottom), scene.fog_sky ? 1.0F : 0.0F);
+    u.inverse_view_projection = inverse(view_projection);
+    for (std::size_t i = 0; i < lights; i += 1U) {
+        const app::PointLight3D& light = scene.lights[i];
+        // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): i is below
+        // max_lights, the size of both arrays.
+        u.light_position[i] = four(light.position, light.radius);
+        u.light_color[i] = four(rgb_of(light.color) * light.intensity);
+        // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
+    }
+    return u;
+}
+
+/// A shader of the device's format, from the compiled ones.
+SDL_GPUShader* make_shader(SDL_GPUDevice* device, SDL_GPUShaderStage stage,
+                           std::span<const std::uint8_t> spirv, std::span<const std::uint8_t> dxbc,
+                           std::span<const std::uint8_t> msl, std::uint32_t uniform_buffers) {
+    const SDL_GPUShaderFormat formats = SDL_GetGPUShaderFormats(device);
+    SDL_GPUShaderCreateInfo info{};
+    info.stage = stage;
+    info.num_uniform_buffers = uniform_buffers;
+    if ((formats & SDL_GPU_SHADERFORMAT_SPIRV) != 0U) {
+        info.format = SDL_GPU_SHADERFORMAT_SPIRV;
+        info.code = spirv.data();
+        info.code_size = spirv.size();
+        info.entrypoint = "main";
+    } else if ((formats & SDL_GPU_SHADERFORMAT_DXBC) != 0U) {
+        info.format = SDL_GPU_SHADERFORMAT_DXBC;
+        info.code = dxbc.data();
+        info.code_size = dxbc.size();
+        info.entrypoint = "main";
+    } else if ((formats & SDL_GPU_SHADERFORMAT_MSL) != 0U) {
+        info.format = SDL_GPU_SHADERFORMAT_MSL;
+        info.code = msl.data();
+        info.code_size = msl.size() - 1U; // without the final zero
+        info.entrypoint = "main0";
+    } else {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg): how SDL takes an error.
+        SDL_SetError("the GPU takes none of the shader formats the engine has");
+        return nullptr;
+    }
+    return SDL_CreateGPUShader(device, &info);
+}
+
+} // namespace
+
+std::vector<Vertex3> unit_shape(app::Shape3D shape, int cuts) {
+    std::vector<Vertex3> out;
+    const int pieces = std::max(cuts, 1);
+    switch (shape) {
+    case app::Shape3D::Box:
+        add_box(out, pieces);
+        break;
+    case app::Shape3D::Sphere:
+        add_sphere(out);
+        break;
+    case app::Shape3D::Cylinder:
+        add_round(out, false);
+        break;
+    case app::Shape3D::Cone:
+        add_round(out, true);
+        break;
+    case app::Shape3D::Ramp:
+        add_ramp(out, pieces);
+        break;
+    }
+    return out;
+}
+
+Vec3 rgb_of(std::uint32_t color) noexcept {
+    return {static_cast<float>((color >> 24U) & 0xFFU) / 255.0F,
+            static_cast<float>((color >> 16U) & 0xFFU) / 255.0F,
+            static_cast<float>((color >> 8U) & 0xFFU) / 255.0F};
+}
+
+Vec3 sky_color(const app::Scene3D& scene, Vec3 direction) noexcept {
+    const float up = std::sqrt(std::clamp(direction.y, 0.0F, 1.0F));
+    const float down = std::sqrt(std::clamp(-direction.y, 0.0F, 1.0F));
+    return lerp(lerp(rgb_of(scene.sky_horizon), rgb_of(scene.sky_top), up),
+                rgb_of(scene.sky_bottom), down);
+}
+
+Vec3 shade(const app::Scene3D& scene, const app::MeshCommand& mesh, Vec3 world, Vec3 normal,
+           Vec3 eye) noexcept {
+    Vec3 color = rgb_of(mesh.color);
+    if (mesh.lit) {
+        const Vec3 n = normalize(normal);
+        Vec3 light =
+            lerp(rgb_of(scene.ambient_ground), rgb_of(scene.ambient_sky), (n.y * 0.5F) + 0.5F);
+        light += rgb_of(scene.sun_color) * scene.sun_intensity *
+                 std::max(0.0F, dot(n, -normalize(scene.sun_direction)));
+        const std::size_t lights = std::min(scene.lights.size(), app::Scene3D::max_lights);
+        for (std::size_t i = 0; i < lights; i += 1U) {
+            const app::PointLight3D& point = scene.lights[i];
+            const Vec3 gap = point.position - world;
+            const float distance = length(gap);
+            const float reach =
+                std::clamp(1.0F - (distance / std::max(point.radius, 0.001F)), 0.0F, 1.0F);
+            const float facing = std::max(0.0F, dot(n, gap / std::max(distance, 0.0001F)));
+            light +=
+                rgb_of(point.color) * point.intensity * reach * reach * (0.25F + (0.75F * facing));
+        }
+        const float edge =
+            std::pow(1.0F - std::clamp(dot(n, normalize(eye - world)), 0.0F, 1.0F), 3.0F);
+        color = scaled(color, light) + (rgb_of(scene.sky_horizon) * (edge * scene.rim));
+    }
+    color += rgb_of(mesh.glow);
+    if (scene.fog_end > scene.fog_start) {
+        const float amount =
+            std::clamp((length(world - eye) - scene.fog_start) / (scene.fog_end - scene.fog_start),
+                       0.0F, 1.0F);
+        const Vec3 far_color =
+            scene.fog_sky ? sky_color(scene, normalize(world - eye)) : rgb_of(scene.fog_color);
+        color = lerp(color, far_color, amount);
+    }
+    return color;
+}
+
+void paint_3d(SDL_Renderer* renderer, const std::vector<app::MeshCommand>& meshes,
+              const app::View3D& view, const app::Scene3D& scene, float width, float height) {
+    const float aspect = height > 0.0F ? width / height : 1.0F;
+    const Mat4 view_projection = view.view_projection(aspect);
+    paint_sky(renderer, inverse(view_projection), scene, width, height);
+    std::vector<Painted> triangles;
+    for (const app::MeshCommand& mesh : meshes) {
+        paint_mesh(triangles, mesh, view_projection, view, scene, width, height);
+    }
+    std::ranges::stable_sort(triangles,
+                             [](const Painted& a, const Painted& b) { return a.depth > b.depth; });
+    std::vector<SDL_Vertex> vertices;
+    vertices.reserve(triangles.size() * 3U);
+    for (const Painted& triangle : triangles) {
+        vertices.insert(vertices.end(), triangle.corners.begin(), triangle.corners.end());
+    }
+    if (!vertices.empty()) {
+        SDL_RenderGeometry(renderer, nullptr, vertices.data(), static_cast<int>(vertices.size()),
+                           nullptr, 0);
+    }
+}
+
+std::unique_ptr<Gpu3D> Gpu3D::create(SDL_Renderer* renderer, std::string& error) {
+    SDL_GPUDevice* device = SDL_GetGPURendererDevice(renderer);
+    if (device == nullptr) {
+        error = SDL_GetError();
+        return nullptr;
+    }
+    std::unique_ptr<Gpu3D> gpu(new Gpu3D());
+    gpu->renderer_ = renderer;
+    gpu->device_ = device;
+    constexpr std::array<SDL_GPUTextureFormat, 3> depths{SDL_GPU_TEXTUREFORMAT_D24_UNORM,
+                                                         SDL_GPU_TEXTUREFORMAT_D32_FLOAT,
+                                                         SDL_GPU_TEXTUREFORMAT_D16_UNORM};
+    for (const SDL_GPUTextureFormat format : depths) {
+        if (SDL_GPUTextureSupportsFormat(device, format, SDL_GPU_TEXTURETYPE_2D,
+                                         SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET)) {
+            gpu->depth_format_ = format;
+            break;
+        }
+    }
+    if (gpu->depth_format_ == SDL_GPU_TEXTUREFORMAT_INVALID) {
+        error = "the GPU has no depth format";
+        return nullptr;
+    }
+    if (SDL_GPUTextureSupportsSampleCount(device, SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM,
+                                          SDL_GPU_SAMPLECOUNT_4) &&
+        SDL_GPUTextureSupportsSampleCount(device, gpu->depth_format_, SDL_GPU_SAMPLECOUNT_4)) {
+        gpu->samples_ = SDL_GPU_SAMPLECOUNT_4;
+    }
+    if (!gpu->make_pipelines(error) || !gpu->upload_shapes(error)) {
+        return nullptr;
+    }
+    return gpu;
+}
+
+Gpu3D::~Gpu3D() {
+    if (abandoned_ || device_ == nullptr) {
+        return;
+    }
+    release_targets();
+    for (const auto& [shape, kept] : shapes_) {
+        SDL_ReleaseGPUBuffer(device_, kept.buffer);
+    }
+    if (mesh_pipeline_ != nullptr) {
+        SDL_ReleaseGPUGraphicsPipeline(device_, mesh_pipeline_);
+    }
+    if (sky_pipeline_ != nullptr) {
+        SDL_ReleaseGPUGraphicsPipeline(device_, sky_pipeline_);
+    }
+}
+
+std::string Gpu3D::driver() const {
+    const char* name = SDL_GetGPUDeviceDriver(device_);
+    return name == nullptr ? std::string() : std::string(name);
+}
+
+bool Gpu3D::make_pipelines(std::string& error) {
+    SDL_GPUShader* mesh_vertex =
+        make_shader(device_, SDL_GPU_SHADERSTAGE_VERTEX, shaders::mesh_vert_spv,
+                    shaders::mesh_vert_dxbc, shaders::mesh_vert_msl, 1U);
+    SDL_GPUShader* mesh_fragment =
+        make_shader(device_, SDL_GPU_SHADERSTAGE_FRAGMENT, shaders::mesh_frag_spv,
+                    shaders::mesh_frag_dxbc, shaders::mesh_frag_msl, 2U);
+    SDL_GPUShader* sky_vertex =
+        make_shader(device_, SDL_GPU_SHADERSTAGE_VERTEX, shaders::sky_vert_spv,
+                    shaders::sky_vert_dxbc, shaders::sky_vert_msl, 0U);
+    SDL_GPUShader* sky_fragment =
+        make_shader(device_, SDL_GPU_SHADERSTAGE_FRAGMENT, shaders::sky_frag_spv,
+                    shaders::sky_frag_dxbc, shaders::sky_frag_msl, 1U);
+    const auto release = [this](SDL_GPUShader* shader) {
+        if (shader != nullptr) {
+            SDL_ReleaseGPUShader(device_, shader);
+        }
+    };
+    if (mesh_vertex == nullptr || mesh_fragment == nullptr || sky_vertex == nullptr ||
+        sky_fragment == nullptr) {
+        error = std::string("cannot make the 3D shaders: ") + SDL_GetError();
+        for (SDL_GPUShader* shader : {mesh_vertex, mesh_fragment, sky_vertex, sky_fragment}) {
+            release(shader);
+        }
+        return false;
+    }
+
+    SDL_GPUColorTargetDescription color{};
+    color.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    SDL_GPUGraphicsPipelineCreateInfo info{};
+    info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+    info.multisample_state.sample_count = samples_;
+    info.target_info.color_target_descriptions = &color;
+    info.target_info.num_color_targets = 1U;
+    info.target_info.depth_stencil_format = depth_format_;
+    info.target_info.has_depth_stencil_target = true;
+
+    // The sky: no vertex buffer, behind everything, never culled.
+    info.vertex_shader = sky_vertex;
+    info.fragment_shader = sky_fragment;
+    info.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_NONE;
+    info.depth_stencil_state.enable_depth_test = false;
+    info.depth_stencil_state.enable_depth_write = false;
+    sky_pipeline_ = SDL_CreateGPUGraphicsPipeline(device_, &info);
+
+    // The shapes: a position and a normal a corner, back faces culled, a depth test.
+    SDL_GPUVertexBufferDescription buffer{};
+    buffer.slot = 0U;
+    buffer.pitch = sizeof(Vertex3);
+    buffer.input_rate = SDL_GPU_VERTEXINPUTRATE_VERTEX;
+    std::array<SDL_GPUVertexAttribute, 2> attributes{};
+    attributes[0] = {0U, 0U, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, 0U};
+    attributes[1] = {1U, 0U, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3,
+                     static_cast<std::uint32_t>(offsetof(Vertex3, normal))};
+    info.vertex_shader = mesh_vertex;
+    info.fragment_shader = mesh_fragment;
+    info.vertex_input_state.vertex_buffer_descriptions = &buffer;
+    info.vertex_input_state.num_vertex_buffers = 1U;
+    info.vertex_input_state.vertex_attributes = attributes.data();
+    info.vertex_input_state.num_vertex_attributes = static_cast<std::uint32_t>(attributes.size());
+    info.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_BACK;
+    info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
+    info.depth_stencil_state.enable_depth_test = true;
+    info.depth_stencil_state.enable_depth_write = true;
+    info.depth_stencil_state.compare_op = SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
+    mesh_pipeline_ = SDL_CreateGPUGraphicsPipeline(device_, &info);
+
+    for (SDL_GPUShader* shader : {mesh_vertex, mesh_fragment, sky_vertex, sky_fragment}) {
+        release(shader);
+    }
+    if (sky_pipeline_ == nullptr || mesh_pipeline_ == nullptr) {
+        error = std::string("cannot make the 3D pipelines: ") + SDL_GetError();
+        return false;
+    }
+    return true;
+}
+
+bool Gpu3D::upload_shapes(std::string& error) {
+    constexpr std::array<app::Shape3D, 5> all{app::Shape3D::Box, app::Shape3D::Sphere,
+                                              app::Shape3D::Cylinder, app::Shape3D::Cone,
+                                              app::Shape3D::Ramp};
+    std::vector<std::vector<Vertex3>> made;
+    std::uint32_t total = 0;
+    for (const app::Shape3D shape : all) {
+        made.push_back(unit_shape(shape, 1));
+        total += static_cast<std::uint32_t>(made.back().size() * sizeof(Vertex3));
+    }
+    SDL_GPUTransferBufferCreateInfo transfer_info{};
+    transfer_info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+    transfer_info.size = total;
+    SDL_GPUTransferBuffer* transfer = SDL_CreateGPUTransferBuffer(device_, &transfer_info);
+    if (transfer == nullptr) {
+        error = std::string("cannot upload the 3D shapes: ") + SDL_GetError();
+        return false;
+    }
+    auto* bytes = static_cast<std::uint8_t*>(SDL_MapGPUTransferBuffer(device_, transfer, false));
+    SDL_GPUCommandBuffer* command = SDL_AcquireGPUCommandBuffer(device_);
+    if (bytes == nullptr || command == nullptr) {
+        error = std::string("cannot upload the 3D shapes: ") + SDL_GetError();
+        SDL_ReleaseGPUTransferBuffer(device_, transfer);
+        return false;
+    }
+    SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(command);
+    std::uint32_t offset = 0;
+    for (std::size_t i = 0; i < all.size(); i += 1U) {
+        const auto size = static_cast<std::uint32_t>(made[i].size() * sizeof(Vertex3));
+        SDL_memcpy(bytes + offset, made[i].data(), size);
+        SDL_GPUBufferCreateInfo buffer_info{};
+        buffer_info.usage = SDL_GPU_BUFFERUSAGE_VERTEX;
+        buffer_info.size = size;
+        SDL_GPUBuffer* buffer = SDL_CreateGPUBuffer(device_, &buffer_info);
+        if (buffer != nullptr) {
+            const SDL_GPUTransferBufferLocation from{transfer, offset};
+            const SDL_GPUBufferRegion to{buffer, 0U, size};
+            SDL_UploadToGPUBuffer(copy, &from, &to, false);
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): i is in range.
+            shapes_[all[i]] = Shape{buffer, static_cast<std::uint32_t>(made[i].size())};
+        }
+        offset += size;
+    }
+    SDL_UnmapGPUTransferBuffer(device_, transfer);
+    SDL_EndGPUCopyPass(copy);
+    const bool sent = SDL_SubmitGPUCommandBuffer(command);
+    SDL_ReleaseGPUTransferBuffer(device_, transfer);
+    if (!sent || shapes_.size() != all.size()) {
+        error = std::string("cannot upload the 3D shapes: ") + SDL_GetError();
+        return false;
+    }
+    return true;
+}
+
+void Gpu3D::release_targets() {
+    if (texture_ != nullptr) {
+        SDL_DestroyTexture(texture_);
+        texture_ = nullptr;
+    }
+    for (SDL_GPUTexture** texture : {&color_, &picture_, &depth_}) {
+        if (*texture != nullptr) {
+            SDL_ReleaseGPUTexture(device_, *texture);
+            *texture = nullptr;
+        }
+    }
+    width_ = 0;
+    height_ = 0;
+}
+
+bool Gpu3D::make_targets(int width, int height) {
+    if (width == width_ && height == height_ && texture_ != nullptr) {
+        return true;
+    }
+    release_targets();
+    SDL_GPUTextureCreateInfo info{};
+    info.type = SDL_GPU_TEXTURETYPE_2D;
+    info.width = static_cast<std::uint32_t>(width);
+    info.height = static_cast<std::uint32_t>(height);
+    info.layer_count_or_depth = 1U;
+    info.num_levels = 1U;
+    info.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    info.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
+    info.sample_count = SDL_GPU_SAMPLECOUNT_1;
+    picture_ = SDL_CreateGPUTexture(device_, &info);
+    if (samples_ != SDL_GPU_SAMPLECOUNT_1) {
+        info.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET;
+        info.sample_count = samples_;
+        color_ = SDL_CreateGPUTexture(device_, &info);
+    }
+    info.format = depth_format_;
+    info.usage = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
+    info.sample_count = samples_;
+    depth_ = SDL_CreateGPUTexture(device_, &info);
+    if (picture_ == nullptr || depth_ == nullptr ||
+        (samples_ != SDL_GPU_SAMPLECOUNT_1 && color_ == nullptr)) {
+        release_targets();
+        return false;
+    }
+    // The picture, as a texture the 2D renderer draws: R8G8B8A8 is ABGR8888 as a 32-bit number.
+    const SDL_PropertiesID props = SDL_CreateProperties();
+    SDL_SetPointerProperty(props, SDL_PROP_TEXTURE_CREATE_GPU_TEXTURE_POINTER, picture_);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_FORMAT_NUMBER, SDL_PIXELFORMAT_ABGR8888);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_ACCESS_NUMBER, SDL_TEXTUREACCESS_STATIC);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_WIDTH_NUMBER, width);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_HEIGHT_NUMBER, height);
+    texture_ = SDL_CreateTextureWithProperties(renderer_, props);
+    SDL_DestroyProperties(props);
+    if (texture_ == nullptr) {
+        release_targets();
+        return false;
+    }
+    SDL_SetTextureBlendMode(texture_, SDL_BLENDMODE_NONE);
+    SDL_SetTextureScaleMode(texture_, SDL_SCALEMODE_LINEAR);
+    width_ = width;
+    height_ = height;
+    return true;
+}
+
+SDL_Texture* Gpu3D::render(const std::vector<app::MeshCommand>& meshes, const app::View3D& view,
+                           const app::Scene3D& scene, int width, int height) {
+    if (width <= 0 || height <= 0 || !make_targets(width, height)) {
+        return nullptr;
+    }
+    SDL_GPUCommandBuffer* command = SDL_AcquireGPUCommandBuffer(device_);
+    if (command == nullptr) {
+        return nullptr;
+    }
+    const float aspect = static_cast<float>(width) / static_cast<float>(height);
+    const Mat4 view_projection = view.view_projection(aspect);
+    const SceneUniforms frame = scene_uniforms(scene, view, view_projection);
+
+    SDL_GPUColorTargetInfo color{};
+    const Vec3 horizon = rgb_of(scene.sky_horizon);
+    color.clear_color = SDL_FColor{horizon.x, horizon.y, horizon.z, 1.0F};
+    color.load_op = SDL_GPU_LOADOP_CLEAR;
+    if (color_ != nullptr) {
+        color.texture = color_;
+        color.store_op = SDL_GPU_STOREOP_RESOLVE;
+        color.resolve_texture = picture_;
+    } else {
+        color.texture = picture_;
+        color.store_op = SDL_GPU_STOREOP_STORE;
+    }
+    SDL_GPUDepthStencilTargetInfo depth{};
+    depth.texture = depth_;
+    depth.clear_depth = 1.0F;
+    depth.load_op = SDL_GPU_LOADOP_CLEAR;
+    depth.store_op = SDL_GPU_STOREOP_DONT_CARE;
+    depth.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE;
+    depth.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
+    SDL_GPURenderPass* pass = SDL_BeginGPURenderPass(command, &color, 1U, &depth);
+    if (pass == nullptr) {
+        SDL_CancelGPUCommandBuffer(command);
+        return nullptr;
+    }
+    SDL_BindGPUGraphicsPipeline(pass, sky_pipeline_);
+    SDL_PushGPUFragmentUniformData(command, 0U, &frame, sizeof(frame));
+    SDL_DrawGPUPrimitives(pass, 3U, 1U, 0U, 0U);
+
+    SDL_BindGPUGraphicsPipeline(pass, mesh_pipeline_);
+    SDL_PushGPUFragmentUniformData(command, 0U, &frame, sizeof(frame));
+    for (const app::MeshCommand& mesh : meshes) {
+        const auto found = shapes_.find(mesh.shape);
+        if (found == shapes_.end()) {
+            continue;
+        }
+        const SDL_GPUBufferBinding binding{found->second.buffer, 0U};
+        SDL_BindGPUVertexBuffers(pass, 0U, &binding, 1U);
+        const ObjectUniforms object{view_projection, mesh.model, normal_matrix(mesh.model)};
+        SDL_PushGPUVertexUniformData(command, 0U, &object, sizeof(object));
+        const MaterialUniforms material{four(rgb_of(mesh.color)),
+                                        four(rgb_of(mesh.glow), mesh.lit ? 1.0F : 0.0F)};
+        SDL_PushGPUFragmentUniformData(command, 1U, &material, sizeof(material));
+        SDL_DrawGPUPrimitives(pass, found->second.vertices, 1U, 0U, 0U);
+    }
+    SDL_EndGPURenderPass(pass);
+    if (!SDL_SubmitGPUCommandBuffer(command)) {
+        return nullptr;
+    }
+    return texture_;
+}
+
+} // namespace ge::platform::sdl

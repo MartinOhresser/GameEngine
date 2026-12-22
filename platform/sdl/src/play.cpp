@@ -64,11 +64,12 @@ void load_sounds(Backend& backend, const std::string& manifest_path, std::ostrea
 void warn_if_nothing_draws(const game::LoadedGame& loaded, const std::string& manifest_path,
                            std::ostream& err) {
     const auto& used = loaded.game.manifest.modules;
-    const bool can_draw = std::ranges::any_of(
-        used, [](const std::string& name) { return name == "debug_draw" || name == "sprite2d"; });
+    const bool can_draw = std::ranges::any_of(used, [](const std::string& name) {
+        return name == "debug_draw" || name == "sprite2d" || name == "mesh3d";
+    });
     if (!can_draw) {
-        err << manifest_path << ": note: the game uses no drawing module (debug_draw or "
-            << "sprite2d), so the window will stay empty\n";
+        err << manifest_path << ": note: the game uses no drawing module (debug_draw, "
+            << "sprite2d or mesh3d), so the window will stay empty\n";
     }
 }
 
@@ -188,6 +189,10 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
         app::Viewport{static_cast<std::uint32_t>(width), static_cast<std::uint32_t>(height)});
 
     backend.reset_assets();
+    // A game that draws in 3D (ADR 0016) asks for it before its pictures are loaded; a 2D game
+    // keeps the renderer it always had.
+    const auto& used = loaded.game.manifest.modules;
+    backend.use_3d(std::ranges::find(used, std::string_view("mesh3d")) != used.end());
     backend.resize(width, height);
     // A game that asked for it fills any screen, unless the caller fixed the size (`--size`).
     const game::Manifest& manifest = loaded.game.manifest;

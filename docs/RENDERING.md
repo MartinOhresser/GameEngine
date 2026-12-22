@@ -1,5 +1,7 @@
 # Dessiner un jeu 2D
 
+Pour la 3D (et la 2.5D) : [RENDERING_3D.md](RENDERING_3D.md).
+
 Tout ce qui se voit vient de données : une **image découpée en cellules** (un atlas), des entités qui portent un `Sprite`, et éventuellement une entité `Camera`. Le dessin ne change jamais la simulation : un jeu se teste sans fenêtre, et les scénarios vérifient les mêmes valeurs qu'à l'écran.
 
 ![treasure_run](img/treasure_run.png)

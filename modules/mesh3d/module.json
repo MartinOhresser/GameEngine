@@ -1,0 +1,155 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "mesh3d",
+  "version": "0.1.0",
+  "description": "Basic 3D shapes made by the code, with no model file: boxes, balls, cylinders, cones and ramps, in a plain colour that the sun, the sky and the lights shade (light3d), or that glows by itself. What platforms, walls, pillars, collectibles, trees made of a cone on a cylinder, and the pieces of a 2.5D board are made of. An entity can carry one of each shape; they are all centred on it.",
+  "depends": [
+    "transform2d",
+    "transform3d"
+  ],
+  "components": [
+    {
+      "name": "Box",
+      "description": "A box width (along X) by height (along Y) by depth (along Z), centred on the entity: a platform, a wall, a crate, a step. It is drawn at the entity's transform3d.Position, turned by its Orientation or Rotation, stretched by its transform3d.Scale, in the colours of its Material (light grey without one); an entity with transform2d.Hidden is not drawn.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "width",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "height",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "depth",
+          "type": "f32",
+          "default": 1
+        }
+      ]
+    },
+    {
+      "name": "Sphere",
+      "description": "A ball of radius radius centred on the entity: a marble, a planet, a lamp, a head. It is drawn at the entity's transform3d.Position, turned by its Orientation or Rotation, stretched by its transform3d.Scale, in the colours of its Material (light grey without one); an entity with transform2d.Hidden is not drawn.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "radius",
+          "type": "f32",
+          "default": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Cylinder",
+      "description": "An upright cylinder (along Y) of radius radius and height height, centred on the entity: a pillar, a trunk, a coin lying flat once turned, a tower. It is drawn at the entity's transform3d.Position, turned by its Orientation or Rotation, stretched by its transform3d.Scale, in the colours of its Material (light grey without one); an entity with transform2d.Hidden is not drawn.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "radius",
+          "type": "f32",
+          "default": 0.5
+        },
+        {
+          "name": "height",
+          "type": "f32",
+          "default": 1
+        }
+      ]
+    },
+    {
+      "name": "Cone",
+      "description": "An upright cone of radius radius and height height, centred on the entity, its tip up: a fir tree, a spike, a roof, a marker. It is drawn at the entity's transform3d.Position, turned by its Orientation or Rotation, stretched by its transform3d.Scale, in the colours of its Material (light grey without one); an entity with transform2d.Hidden is not drawn.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "radius",
+          "type": "f32",
+          "default": 0.5
+        },
+        {
+          "name": "height",
+          "type": "f32",
+          "default": 1
+        }
+      ]
+    },
+    {
+      "name": "Ramp",
+      "description": "A wedge width by height by depth, centred on the entity: a flat bottom, an upright back face (towards -Z) and a top that slopes from the top of the back face down to the front bottom edge (+Z). A slope to climb, a roof, a step's chamfer; turn it with a yaw to face it another way. It is drawn at the entity's transform3d.Position, turned by its Orientation or Rotation, stretched by its transform3d.Scale, in the colours of its Material (light grey without one); an entity with transform2d.Hidden is not drawn.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "width",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "height",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "depth",
+          "type": "f32",
+          "default": 1
+        }
+      ]
+    },
+    {
+      "name": "Material",
+      "description": "The colour of the entity's shapes: red, green and blue from 0 to 255. glow makes them give off light in that colour whatever lights them (0: none, 1: their full colour, more: brighter than it; a ball of light, an ember, a crystal). With lit false they show their colour as it is, neither shaded by the sun nor lit by the lights (a sky dome, a flat sign); the fog still covers them.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "red",
+          "type": "u32",
+          "default": 200
+        },
+        {
+          "name": "green",
+          "type": "u32",
+          "default": 200
+        },
+        {
+          "name": "blue",
+          "type": "u32",
+          "default": 200
+        },
+        {
+          "name": "glow",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "lit",
+          "type": "bool",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "draw",
+      "description": "Sends every shape of every entity that has a transform3d.Position to the renderer, where it is drawn this frame (between two ticks when the game is drawn in real time).",
+      "stage": "PostUpdate",
+      "reads": [
+        "Box",
+        "Sphere",
+        "Cylinder",
+        "Cone",
+        "Ramp",
+        "Material",
+        "transform3d.Position",
+        "transform3d.Rotation",
+        "transform3d.Orientation",
+        "transform3d.Scale",
+        "transform2d.Hidden"
+      ]
+    }
+  ]
+}
