@@ -259,6 +259,10 @@ int cuts_for(const Mat4& model) {
 Vec3 develop(Vec3 light, const app::ScreenEffects& effects) {
     const Vec3 screen = effects.film ? app::srgb_from_linear(app::aces(light, effects.exposure))
                                      : clamp01(light * effects.exposure);
+    // Nothing to grade: the colour as it is, not rounded once more.
+    if (effects.saturation == 1.0F && effects.contrast == 1.0F) {
+        return clamp01(scaled(screen, effects.gain));
+    }
     return app::grade(screen, effects.gain, effects.saturation, effects.contrast);
 }
 
