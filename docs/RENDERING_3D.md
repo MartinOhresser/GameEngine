@@ -36,6 +36,10 @@ Son nom est celui du fichier (`fir`). `model3d.Model` en dessine une copie sur l
 
 Le contrat des fichiers (Y en haut, le mètre, l'origine au centre de la base, triangles avec `POSITION` et `NORMAL`, matériaux métal-rugosité, nœuds `socket_<nom>` pour les points d'accroche) est dans l'[ADR 0017](adr/0017-modeles-et-materiaux.md). `gectl validate` refuse un fichier qui en sort, en disant pourquoi. Sans GPU, un modèle est peint à la couleur moyenne de ses textures.
 
+### De plus légers au loin
+
+Un modèle peut avoir deux versions allégées, listées avec lui : `fir.lod1.glb` et `fir.lod2.glb` (les kits de `tools/modelkit` les écrivent). Elles s'appellent `fir.lod1` et `fir.lod2` ; `scatter3d` les prend seul à la bonne distance, et un module qui dessine des modèles fait de même par `ge/mod/model3d/lod.hpp`.
+
 ## Le relief
 
 Le sol d'un monde (une île, des dunes, une montagne, un parcours de golf) est une entité `terrain3d.Terrain` avec une `transform3d.Position` : `width` × `depth` mètres de facettes plates, en cases de `cell` mètres. Ses hauteurs viennent, dans l'ordre :
@@ -61,6 +65,26 @@ Sur le relief :
 - un module lit le sol par `ge/mod/transform3d/ground.hpp` (`ground_height`, `ground_normal`), sans dépendre de `terrain3d`.
 
 `games/ile3d` en est l'exemple : `tools/make_island.py` y calcule les hauteurs d'une île et sa baie.
+
+## Semer la nature
+
+`scatter3d.Scatter` sème sur le relief des milliers de copies de modèles, par des règles : une forêt, des herbes, des galets, des ruines. Une entité, une `tag.Tag`, une règle ; une autre entité par chose à semer (`scatter3d.Choice`), avec son poids :
+
+```json
+{ "components": {
+    "transform3d.Position": {}, "tag.Tag": { "tag": "woods" },
+    "scatter3d.Scatter": { "width": 480, "depth": 480, "spacing": 5, "density": 0.8, "from": 3, "to": 40, "slope_to": 35,
+                           "clump": 25, "clump_share": 0.6, "scale_low": 0.8, "scale_high": 1.4, "vary": 0.5, "lod": 40, "seed": 7 } } },
+{ "components": { "scatter3d.Choice": { "scatter": "woods", "model": "fir", "weight": 3 } } },
+{ "components": { "scatter3d.Choice": { "scatter": "woods", "model": "birch" } } }
+```
+
+- **Où** : une chose au plus par case de `spacing` mètres, si la hauteur (`from`, `to`), la pente (`slope_from`, `slope_to`), la `density`, une table du jeu (`grid` : de 0 à 1) et les bosquets (`clump`) le veulent. La même `seed` donne toujours le même monde, et changer une règle ne déplace pas ce qui ne la concerne pas.
+- **Comment** : taille, sens (`yaw`, `turn` : 360 pour n'importe lequel), penchant avec la pente (`lean`), enfoncement (`offset`), teinte variée (`vary`).
+- **Au loin** : `lod` passe aux versions allégées, `reach` arrête de dessiner (les petites herbes).
+- **Un vide** : `scatter3d.Clearing` empêche de pousser dans un disque ou un rectangle : un camp, un chemin, la parcelle d'un bâtiment, même posé en cours de partie.
+
+Ces copies ne sont pas des entités. On les traverse, sauf si leur `Choice` a un `radius` et une `height` (le tronc, le corps d'un rocher, à la taille 1) et que le `Scatter` porte aussi `collision3d.Solid` : elles arrêtent alors les corps et les lancers de rayon, qui rendent l'entité du `Scatter`. Seules celles qui sont proches sont regardées : une forêt de milliers de troncs ne coûte presque rien. Pour ce qui se ramasse ou se coupe, `Choice.prefab` crée de vraies entités, une fois, au départ de la scène.
 
 ## La caméra
 

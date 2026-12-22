@@ -11,6 +11,7 @@
 #include "ge/mod/collision3d/collision3d.gen.hpp"
 #include "ge/mod/transform3d/drawn.hpp"
 #include "ge/mod/transform3d/ground.hpp"
+#include "ge/mod/transform3d/obstacles.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
 #include <algorithm>
@@ -90,6 +91,20 @@ struct Hit {
         return std::nullopt;
     }
     return shape;
+}
+
+/// The shape of one of the things that stand in the world without being entities.
+[[nodiscard]] inline Shape shape_of(const transform3d::Obstacle& obstacle) noexcept {
+    Shape shape = Shape::sphere(obstacle.center, obstacle.radius);
+    shape.reach = obstacle.reach;
+    return shape;
+}
+
+/// Those of `entity` (the trees a Scatter sowed), or null.
+[[nodiscard]] inline const transform3d::Obstacles::Group* obstacles_of(const ecs::World& world,
+                                                                       ecs::Entity entity) {
+    const auto* obstacles = world.resource<transform3d::Obstacles>();
+    return obstacles == nullptr ? nullptr : obstacles->of(entity);
 }
 
 /// The shape of a body that can move: its Capsule, or else its Sphere (a Box does not move by
@@ -187,6 +202,18 @@ struct Hit {
     }
     const Vec3 normal = distance > 1e-6F ? gap / distance : Vec3{0.0F, 1.0F, 0.0F};
     return Hit{normal, reach - distance};
+}
+
+/// Calls `met(index, hit)` for each of the obstacles of `group` that `body` goes into.
+template <typename Met>
+void touch_obstacles(const transform3d::Obstacles::Group& group, const Shape& body, Met met) {
+    group.near(
+        body.center.x - body.radius, body.center.z - body.radius, body.center.x + body.radius,
+        body.center.z + body.radius, [&](std::size_t index, const transform3d::Obstacle& obstacle) {
+            if (const std::optional<Hit> hit = touch(shape_of(obstacle), body); hit.has_value()) {
+                met(index, *hit);
+            }
+        });
 }
 
 } // namespace ge::mod::collision3d

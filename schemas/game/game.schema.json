@@ -82,6 +82,7 @@
           "rigid3d",
           "rules",
           "scatter2d",
+          "scatter3d",
           "scene_switch",
           "screen_wrap",
           "settings",
@@ -432,6 +433,11 @@
           "additionalProperties": false
         },
         "scatter2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "scatter3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

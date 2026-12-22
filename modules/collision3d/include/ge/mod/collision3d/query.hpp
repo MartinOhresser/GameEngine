@@ -44,6 +44,11 @@ struct Overlap {
             if (entity == ignore || !takes_part(world, entity)) {
                 return;
             }
+            if (const auto* group = obstacles_of(world, entity); group != nullptr) {
+                touch_obstacles(*group, body, [&](std::size_t /*index*/, const Hit& hit) {
+                    found.push_back(Overlap{entity, hit});
+                });
+            }
             const std::optional<Shape> shape = shape_of(world, entity);
             if (!shape.has_value()) {
                 return;
@@ -193,21 +198,31 @@ template <typename Accept>
     }
     way = normalize(way);
     std::optional<RayHit> best;
-    world.each<const transform3d::Position>([&](ecs::Entity entity,
-                                                const transform3d::Position& /*at*/) {
-        if (!takes_part(world, entity) || !accept(entity)) {
-            return;
-        }
-        const std::optional<Shape> shape = shape_of(world, entity);
-        if (!shape.has_value()) {
-            return;
-        }
-        const std::optional<RayEntry> entry = ray_into(*shape, origin, way, reach);
-        if (entry.has_value() && entry->distance <= reach &&
-            (!best.has_value() || entry->distance < best->distance)) {
-            best = RayHit{entity, entry->distance, origin + (way * entry->distance), entry->normal};
-        }
-    });
+    world.each<const transform3d::Position>(
+        [&](ecs::Entity entity, const transform3d::Position& /*at*/) {
+            if (!takes_part(world, entity) || !accept(entity)) {
+                return;
+            }
+            const auto look_at = [&](const Shape& shape) {
+                const std::optional<RayEntry> entry = ray_into(shape, origin, way, reach);
+                if (entry.has_value() && entry->distance <= reach &&
+                    (!best.has_value() || entry->distance < best->distance)) {
+                    best = RayHit{entity, entry->distance, origin + (way * entry->distance),
+                                  entry->normal};
+                }
+            };
+            if (const auto* group = obstacles_of(world, entity); group != nullptr) {
+                const Vec3 end = origin + (way * reach);
+                group->near(std::min(origin.x, end.x), std::min(origin.z, end.z),
+                            std::max(origin.x, end.x), std::max(origin.z, end.z),
+                            [&](std::size_t /*index*/, const transform3d::Obstacle& obstacle) {
+                                look_at(shape_of(obstacle));
+                            });
+            }
+            if (const std::optional<Shape> shape = shape_of(world, entity); shape.has_value()) {
+                look_at(*shape);
+            }
+        });
     return best;
 }
 

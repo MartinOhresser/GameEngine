@@ -1219,6 +1219,17 @@ std::vector<std::string> read_listed(Context& context, const std::string& manife
 
 namespace {
 
+/// A model's name: lower_snake_case, and for its lighter versions, `.lod1` or `.lod2` after it.
+bool is_model_name(std::string_view name) {
+    for (const std::string_view level : {".lod1", ".lod2"}) {
+        if (name.ends_with(level)) {
+            name.remove_suffix(level.size());
+            break;
+        }
+    }
+    return is_snake(name);
+}
+
 /// The manifest's "models": each `.glb` read once, named after its file.
 void read_models(Context& context, const std::string& manifest_path, Game& game) {
     for (std::size_t i = 0; i < game.manifest.model_files.size(); ++i) {
@@ -1230,12 +1241,12 @@ void read_models(Context& context, const std::string& manifest_path, Game& game)
         const bool glb = dot != std::string::npos && dot > start && file.substr(dot) == ".glb";
         ModelFile model{glb ? file.substr(start, dot - start) : std::string(),
                         context.directory + file, nullptr};
-        if (!glb || !is_snake(model.name)) {
-            context.diagnostics->push_back(
-                Diagnostic{manifest_path, where,
-                           "\"" + file +
-                               "\" must be a .glb file whose name is lower_snake_case: the name "
-                               "is the model's"});
+        if (!glb || !is_model_name(model.name)) {
+            context.diagnostics->push_back(Diagnostic{
+                manifest_path, where,
+                "\"" + file +
+                    "\" must be a .glb file whose name is lower_snake_case (then .lod1 or "
+                    ".lod2 for a lighter version): the name is the model's"});
             continue;
         }
         if (std::any_of(game.models.begin(), game.models.end(),
