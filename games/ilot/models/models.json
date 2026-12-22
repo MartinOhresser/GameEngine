@@ -1062,12 +1062,12 @@
      ],
      "min": [
       -1.154,
-      -0.025,
+      -0.0,
       -0.62
      ],
      "max": [
       1.108,
-      0.625,
+      0.205,
       0.662
      ],
      "sockets": []
@@ -1273,6 +1273,74 @@
      "sockets": [
       "rameur"
      ]
+    }
+   ]
+  },
+  {
+   "name": "barque_a",
+   "about": "The rowboat as found, before the repair: hull stove in, ribs showing, planks missing. Same\n    origin and footprint as barque.",
+   "tags": [
+    "age0",
+    "bateau",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "barque_a.glb",
+       "triangles": 4044
+      },
+      {
+       "file": "barque_a.lod1.glb",
+       "triangles": 2100
+      }
+     ],
+     "min": [
+      -0.77,
+      0.0,
+      -2.018
+     ],
+     "max": [
+      0.78,
+      1.105,
+      2.053
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "barque_b",
+   "about": "The rowboat half repaired: planked again in new pale wood, floor boards in, no thwarts and no\n    oars yet. Same origin and footprint as barque.",
+   "tags": [
+    "age0",
+    "bateau",
+    "chantier"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "barque_b.glb",
+       "triangles": 4544
+      },
+      {
+       "file": "barque_b.lod1.glb",
+       "triangles": 2456
+      }
+     ],
+     "min": [
+      -0.78,
+      0.0,
+      -1.988
+     ],
+     "max": [
+      0.78,
+      1.105,
+      2.053
+     ],
+     "sockets": []
     }
    ]
   },
@@ -1567,6 +1635,199 @@
    ]
   },
   {
+   "name": "palmier_souche",
+   "about": "What is left of a felled palm: its flared foot, as wide as palmier_a's, the pale cut, chips.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "palmier_souche.glb",
+       "triangles": 652
+      },
+      {
+       "file": "palmier_souche.lod1.glb",
+       "triangles": 372
+      }
+     ],
+     "min": [
+      -0.507,
+      0.0,
+      -0.536
+     ],
+     "max": [
+      0.586,
+      0.56,
+      0.586
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "palmier_tronc_couche",
+   "about": "The felled trunk lying along x, its cut foot towards -x, the crushed crown at the far end.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "palmier_tronc_couche.glb",
+       "triangles": 1006
+      },
+      {
+       "file": "palmier_tronc_couche.lod1.glb",
+       "triangles": 384
+      }
+     ],
+     "min": [
+      -3.635,
+      0.0,
+      -1.186
+     ],
+     "max": [
+      5.07,
+      0.511,
+      1.367
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "palmier_entaille",
+   "about": "palmier_a with the hatchet's pale notch at 0.9 m, on the +z side: swap one for the other.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "palmier_entaille.glb",
+       "triangles": 2166
+      },
+      {
+       "file": "palmier_entaille.lod1.glb",
+       "triangles": 1024
+      },
+      {
+       "file": "palmier_entaille.lod2.glb",
+       "triangles": 570
+      }
+     ],
+     "min": [
+      -4.919,
+      0.0,
+      -6.586
+     ],
+     "max": [
+      3.599,
+      10.909,
+      2.578
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "buches",
+   "about": "Logs to pick up: a small stack (a) or a single split log (b), pale at their cut ends.",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "buches_a.glb",
+       "triangles": 1104
+      },
+      {
+       "file": "buches_a.lod1.glb",
+       "triangles": 852
+      }
+     ],
+     "min": [
+      -0.219,
+      0.0,
+      -0.387
+     ],
+     "max": [
+      0.227,
+      0.368,
+      0.387
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "buches_b.glb",
+       "triangles": 368
+      },
+      {
+       "file": "buches_b.lod1.glb",
+       "triangles": 284
+      }
+     ],
+     "min": [
+      -0.119,
+      0.0,
+      -0.37
+     ],
+     "max": [
+      0.119,
+      0.192,
+      0.37
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "barque_epave_planche",
+   "about": "A single plank to tear off the wreck: weathered, its broken end splintered, two rusty nails.",
+   "tags": [
+    "age0",
+    "epave",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "barque_epave_planche.glb",
+       "triangles": 134
+      },
+      {
+       "file": "barque_epave_planche.lod1.glb",
+       "triangles": 134
+      }
+     ],
+     "min": [
+      -0.95,
+      0.0,
+      -0.125
+     ],
+     "max": [
+      0.99,
+      0.136,
+      0.12
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
    "name": "canne_peche",
    "about": "The makeshift fishing rod, to lean on a wall or give to an islander. socket_grip is the hand,\n    socket_bout the tip where the line leaves.",
    "tags": [
@@ -1687,6 +1948,101 @@
       0.266,
       0.538,
       0.322
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "maillet",
+   "about": "The wooden mallet, to build with. socket_grip is the hand.",
+   "tags": [
+    "age0",
+    "outil"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maillet.glb",
+       "triangles": 1460
+      }
+     ],
+     "min": [
+      -0.102,
+      -0.001,
+      -0.074
+     ],
+     "max": [
+      0.1,
+      0.487,
+      0.074
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "maillet_vue",
+   "about": "The mallet in the player's right hand, seen in first person: nodes 'outil' and 'main'.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "maillet_vue.glb",
+       "triangles": 1940
+      }
+     ],
+     "min": [
+      -0.102,
+      -0.333,
+      -0.074
+     ],
+     "max": [
+      0.252,
+      0.487,
+      0.321
+     ],
+     "sockets": [
+      "grip"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "poisson_vue",
+   "about": "A dorade held by the tail in the player's right hand, head down: nodes 'outil' (the fish) and\n    'main'.",
+   "tags": [
+    "age0",
+    "outil",
+    "vue_fps"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "poisson_vue.glb",
+       "triangles": 820
+      }
+     ],
+     "min": [
+      -0.098,
+      -0.039,
+      -0.058
+     ],
+     "max": [
+      0.241,
+      0.483,
+      0.316
      ],
      "sockets": [
       "grip"

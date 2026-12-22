@@ -6,7 +6,7 @@ them with the preview and to measure the drawing.
     geplay build/vitrine-ilot/game.json --scenario mille --stats --no-vsync
 
 Scenes: 'rue', a street of age 3 at eye level in the evening, and 'place', the square at its end; 'ages', the buildings of every age
-side by side; 'navigateurs' and 'vapeur', ages 4 and 5 at eye level;
+side by side; 'plage' and 'mains', age 0 and what is held in hand; 'navigateurs' and 'vapeur', ages 4 and 5 at eye level;
 'oeuvres', the works that end them; 'cent', 'mille' and 'mille_lod1', 120 or 960 buildings at once. Standard library only.
 """
 
@@ -177,6 +177,36 @@ class Showcase:
         for k, name in enumerate(("toile", "cordages", "livres", "tabac", "sucre", "porcelaine", "cartes", "credits")):
             self.place(name, -5.6 + 1.6 * k, 24.0)
 
+    def beach(self) -> None:
+        """Age 0 at eye level: the wreck, the camp, the hut being built, the three states of the rowboat."""
+        self.world("jour", (0.0, 1.7, 9.0), (-0.5, 0.9, -3.0), fov=68)
+        self.place("epave", -12.0, -16.0, 55)
+        for k, x in enumerate((3.5, 9.0, 14.5)):
+            self.place("cabane", x, -9.0 - 1.5 * k, -20, index=k)
+        self.place("abri_palmes", -5.0, -6.0, 30)
+        self.place("feu_de_camp", -0.9, 4.9, lit=False)
+        self.place("sechoir_poisson", -5.5, -1.0, 70)
+        for k, name in enumerate(("barque_a", "barque_b", "barque")):
+            self.place(name, -3.2 + 2.4 * k, 2.2, 8)
+        self.place("palmier", 7.5, -2.0, index=0)
+        self.place("palmier_entaille", 6.0, 0.5)
+        self.place("palmier_souche", 4.8, 3.6)
+        self.place("palmier_tronc_couche", 3.0, -4.0, 15)
+        self.place("buches", 3.4, 4.4, 20)
+        self.place("buches", 4.6, 5.0, -50, index=1)
+        self.place("barque_epave_planche", -3.6, 4.4, 30)
+        self.place("debris", -5.0, 3.0, index=2)
+        self.place("coffre", -3.4, -3.2, 40)
+        self.place("panier", -2.6, -2.8, index=0)
+        self.place("maelle", -0.8, 0.0, 160)
+        self.place("joss", 1.6, -0.6, 200)
+
+    def hands(self) -> None:
+        """What is held in first person, side by side, close to the eye."""
+        self.world("jour", (0.0, 1.6, 0.0), (0.0, 1.45, -1.0), fov=62)
+        for k, name in enumerate(("canne_peche_vue", "hachette_pierre_vue", "maillet_vue", "poisson_vue")):
+            self.place(name, -0.54 + 0.36 * k, -0.85, y=1.05 if k else 0.8)
+
     def ages(self) -> None:
         """One row an age, the oldest in front."""
         rows = [["cabane", "abri_palmes", "sechoir_poisson", "grand_feu", "barque"],
@@ -218,7 +248,7 @@ def write(out: Path) -> None:
     (out / "scenarios").mkdir(exist_ok=True)
     (out / "models").mkdir(exist_ok=True)
     scenes = {"rue": lambda s: s.street(), "place": lambda s: s.street((2.2, 1.7, -27.0), (-1.2, 2.8, -44.0), 66),
-              "ages": lambda s: s.ages(), "navigateurs": lambda s: s.navigators(), "vapeur": lambda s: s.steam(), "oeuvres": lambda s: s.works(),
+              "ages": lambda s: s.ages(), "navigateurs": lambda s: s.navigators(), "vapeur": lambda s: s.steam(), "plage": lambda s: s.beach(), "mains": lambda s: s.hands(), "oeuvres": lambda s: s.works(),
               "cent": lambda s: s.town(),
               "mille": lambda s: s.town(960, 32), "mille_lod1": lambda s: s.town(960, 32, lod=1)}
     files: set[str] = set()
