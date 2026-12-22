@@ -1,6 +1,8 @@
 """The sounds of the island, written in games/ilot/sounds. Needs numpy.
 
-    python3 games/ilot/tools/make_sounds.py [directory]
+    python3 games/ilot/tools/make_sounds.py                 # writes them all (about a minute)
+    python3 games/ilot/tools/make_sounds.py axe step_       # those whose names start so
+    python3 games/ilot/tools/make_sounds.py --listen DIR    # a page to hear those written
 
 The loudness of each one (LUFS) is the mix of the game: at volume 1, they are right together.
 """
@@ -10,30 +12,31 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools"))
 
-from soundkit import Bank, gestures as g, nature as n  # noqa: E402
+from soundkit import Bank, gestures as g, listen, nature as n  # noqa: E402
 
 
 def places(bank):
     bank.loop("surf", n.surf, -27, time=26, waves=4)
     bank.loop("sea_far", n.sea_far, -36)
-    bank.loop("lapping", n.lapping, -34)
-    bank.loop("brook", n.brook, -33)
+    bank.loop("lapping", n.lapping, -34, flat=True)
+    bank.loop("brook", n.brook, -33, flat=True)
     bank.loop("wind", n.wind, -34)
     bank.loop("leaves", n.leaves, -34, dry=0.3)
     bank.loop("palms", n.leaves, -34, dry=1.0)
     bank.loop("birds", n.birds, -34)
     bank.loop("crickets", n.crickets, -37)
-    bank.loop("fire", n.fire, -30)
-    bank.loop("fire_big", n.fire, -26, size=2.0)
+    bank.loop("fire", n.fire, -30, flat=True)
+    bank.loop("fire_big", n.fire, -27, flat=True, size=2.0)
     bank.loop("rain", n.rain, -29)
     for number, near in enumerate((0.9, 0.5, 0.15), 1):
-        bank.one(f"thunder_{number}", n.thunder, -20, near=near)
+        bank.one(f"thunder_{number}", n.thunder, -21, near=near)
     for number, cries in enumerate((1, 2, 5, 6), 1):
         bank.one(f"gull_{number}", lambda rng, cries: n.far_off(rng, n.gull(rng, cries), 0.35), -29,
-                 cries=cries)
+                 flat=True, cries=cries)
     for name, singer in (("bird_whistle", n.whistle_bird), ("bird_warbler", n.warbler),
                          ("bird_dove", n.dove), ("bird_night", n.night_bird)):
-        bank.takes(name, lambda rng, singer: n.far_off(rng, singer(rng)), 3, -31, singer=singer)
+        bank.takes(name, lambda rng, singer: n.far_off(rng, singer(rng)), 3, -31,
+                   flat=True, singer=singer)
 
 
 def steps(bank):
@@ -47,11 +50,11 @@ def steps(bank):
 
 
 def tools(bank):
-    bank.takes("axe", g.axe, 4, -20)
-    bank.takes("pickaxe", g.pickaxe, 4, -20)
-    bank.takes("hammer", g.hammer, 4, -21)
-    bank.one("tree_falls", g.tree_falls, -18)
-    bank.takes("stone_breaks", g.stone_breaks, 2, -19)
+    bank.takes("axe", g.axe, 4, -22)
+    bank.takes("pickaxe", g.pickaxe, 4, -22.5)
+    bank.takes("hammer", g.hammer, 4, -23)
+    bank.one("tree_falls", g.tree_falls, -20)
+    bank.takes("stone_breaks", g.stone_breaks, 2, -21)
 
 
 def things(bank):
@@ -80,14 +83,77 @@ def fishing(bank):
     bank.takes("splash", g.splash, 3, -22, size=0.9)
 
 
+GROUPS = {
+    "Ambiances": [
+        ("surf", "Vagues sur la plage"), ("sea_far", "La mer au loin"), ("lapping", "Clapotis"),
+        ("brook", "La source"), ("wind", "Vent"), ("leaves", "Feuillages"), ("palms", "Palmes"),
+        ("birds", "Oiseaux du jour"), ("crickets", "Grillons"), ("fire", "Feu de camp"),
+        ("fire_big", "Le grand feu"), ("rain", "Pluie")],
+    "Bêtes et ciel": [
+        ("gull", "Mouette"), ("bird_whistle", "Oiseau siffleur"), ("bird_warbler", "Fauvette"),
+        ("bird_dove", "Tourterelle"), ("bird_night", "Oiseau de nuit"), ("thunder", "Tonnerre")],
+    "Pas": [
+        ("step_sand", "Sable"), ("step_wet", "Sable mouillé"), ("step_grass", "Herbe"),
+        ("step_wood", "Bois"), ("step_stone", "Pierre"), ("step_water", "Dans l'eau"),
+        ("swim", "Nager")],
+    "Outils": [
+        ("axe", "Hache sur bois"), ("pickaxe", "Pioche sur pierre"), ("hammer", "Maillet"),
+        ("tree_falls", "L'arbre tombe"), ("stone_breaks", "Le rocher cède")],
+    "Ramasser et poser": [
+        ("take_wood", "Prendre du bois"), ("take_stone", "Prendre une pierre"),
+        ("take_shell", "Prendre un coquillage"), ("take_fruit", "Prendre une noix de coco"),
+        ("take_leaf", "Arracher des fibres"), ("put_wood", "Poser du bois"),
+        ("put_stone", "Poser une pierre"), ("page", "Page du carnet"), ("drink", "Boire"),
+        ("eat", "Manger"), ("ignite", "Le feu prend"), ("quench", "Éteindre")],
+    "Pêche": [
+        ("cast", "Lancer la ligne"), ("plop", "Le bouchon se pose"), ("bite", "Ça mord"),
+        ("reel", "Mouliner"), ("strain", "La ligne tire"), ("catch", "La prise"),
+        ("line_snap", "La ligne casse"), ("splash", "Plonger")],
+}
+
+
+def walk(first, many, every=0.52):
+    return [round(first + every * k, 2) for k in range(many)]
+
+
+SCENES = {
+    "La plage à l'aube, on marche": [
+        ("surf", 1, None), ("wind", 0.5, None), ("gull", 1, [3, 11.5, 19]),
+        ("step_sand", 1, walk(4, 14) + walk(15, 12))],
+    "Dans la forêt, on coupe un arbre": [
+        ("leaves", 1, None), ("birds", 1, None), ("sea_far", 0.7, None),
+        ("step_grass", 1, walk(1, 7)), ("axe", 1, [6, 7.3, 8.6, 9.9, 11.2]),
+        ("tree_falls", 1, [12.4]), ("take_wood", 1, [18.5, 19.3, 20.1])],
+    "La pêche au lagon": [
+        ("lapping", 1, None), ("sea_far", 1, None), ("palms", 0.7, None), ("gull", 0.6, [8]),
+        ("cast", 1, [2]), ("plop", 1, [3.5]), ("bite", 1, [9.5]),
+        ("reel", 1, [10.3, 12.16, 14.02]), ("strain", 0.8, [11, 14.1]), ("catch", 1, [17])],
+    "La nuit au coin du feu": [
+        ("fire", 1, None), ("crickets", 1, None), ("sea_far", 1, None),
+        ("bird_night", 1, [5, 14]), ("ignite", 1, [0.5]), ("page", 1, [9, 11.5]),
+        ("eat", 1, [17])],
+    "L'orage arrive": [
+        ("rain", 1, None), ("wind", 1.6, None), ("surf", 1, None), ("thunder", 1, [2, 10, 17])],
+    "Tout à la fois (le pire cas)": [
+        (name, 1, None) for name in ("surf", "wind", "leaves", "birds", "fire_big", "rain")] + [
+        ("axe", 1, walk(1, 20, 1.1)), ("pickaxe", 1, walk(1, 20, 1.1)),
+        ("tree_falls", 1, [6.05]), ("splash", 1, walk(1, 10, 2.2)), ("thunder", 1, [8.4]),
+        ("step_wood", 1, walk(1, 40))],
+}
+
+
 def main():
-    directory = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "sounds")
+    directory = os.path.join(HERE, "..", "sounds")
+    if sys.argv[1:2] == ["--listen"]:
+        for name, (peak, loud) in listen.write(directory, sys.argv[2], "Les sons d'Îlot", GROUPS,
+                                               SCENES).items():
+            print(f"{name:<36} peak {peak:6.1f} dB, {loud:6.1f} LUFS")
+        return
     bank = Bank(directory, seed=21)
     for make in (places, steps, tools, things, fishing):
         make(bank)
-    bank.write()
+    bank.write(only=sys.argv[1:])
     bank.report()
-    return bank
 
 
 if __name__ == "__main__":

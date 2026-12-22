@@ -26,6 +26,8 @@ if command -v python3 > /dev/null; then
   if python3 -c "import numpy" 2> /dev/null; then
     echo "==> modelkit"
     python3 -m unittest discover -q -s tools/modelkit/tests
+    echo "==> soundkit"
+    python3 -m unittest discover -q -s tools/soundkit/tests
   fi
 fi
 

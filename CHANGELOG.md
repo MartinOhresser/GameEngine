@@ -6,6 +6,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ### Added
 
+- **Des sons générés par script** ([doc](tools/soundkit/README.md)) : `tools/soundkit` (numpy) fait des ambiances (mer, vent, pluie, feu, insectes, oiseaux) et des gestes (pas, outils, objets, pêche), les met à leur niveau (BS.1770), vérifie les raccords de boucle et les écrit en `.wav` quatre fois plus légers. Une page d'écoute joue les fichiers mêmes du jeu.
+  - `games/ilot/sounds` : 129 sons pour l'âge 0 d'Îlot (10 Mo), faits par `games/ilot/tools/make_sounds.py`.
 - **Les particules 3D** ([doc](docs/RENDERING_3D.md#les-particules-et-le-vent)) : le nouveau module **`particles3d`** (`Emitter` : fumée, étincelles, éclaboussures, copeaux, poussière, lucioles, en continu ou en rafale sur une action ; `Budget`), dessiné par copies instanciées de petites formes ou d'un modèle du jeu, et le nouveau module **`wind3d`** (`Wind` : un vent et ses rafales, qui traversent le monde).
   - Le cœur gagne `ge/app/made_models.hpp` : un module fait ses propres modèles 3D par le code, sans qu'ils se marchent dessus.
   - `games/ambiance3d` les montre : un feu de camp sur une plage.

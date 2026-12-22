@@ -31,15 +31,18 @@ def _share(bank):
 
 
 def _make(number):
-    name, make, numbers, loud, loops = _bank.asked[number]
-    return (name, *_bank.finished(make(_bank.chance(name), **numbers), loud, loops))
+    name, make, numbers, loud, loops, flat = _bank.asked[number]
+    made = make(_bank.chance(name), **numbers)
+    if flat and made.ndim == 2:
+        made = made.mean(axis=1)
+    return (name, *_bank.finished(made, loud, loops))
 
 
 class Bank:
     """The sounds of a game. Each has its own random numbers, from the seed and its name: to add
     or change one leaves the others as they are."""
 
-    def __init__(self, directory, seed=1, highest=-3.0, cleanest=12.0):
+    def __init__(self, directory, seed=1, highest=-5.0, cleanest=12.0):
         """highest: no sound goes above that peak (dB); cleanest: a sound under which
         the compression would add a hiss louder than that (dB under it) is written whole. Only
         what is itself a hiss (rain, sand) comes near it, and it hides the other."""
@@ -51,21 +54,25 @@ class Bank:
     def chance(self, name):
         return np.random.default_rng([self.seed, zlib.crc32(name.encode())])
 
-    def loop(self, name, make, loud=-26.0, **numbers):
-        """A sound that goes round, as loud as that all along."""
-        self.asked.append((name, make, numbers, loud, True))
+    def loop(self, name, make, loud=-26.0, flat=False, **numbers):
+        """A sound that goes round, as loud as that all along. flat: on one channel, for what
+        comes from one spot of the world."""
+        self.asked.append((name, make, numbers, loud, True, flat))
 
-    def one(self, name, make, loud=-22.0, **numbers):
+    def one(self, name, make, loud=-22.0, flat=False, **numbers):
         """A sound that is heard once, as loud as that at its loudest."""
-        self.asked.append((name, make, numbers, loud, False))
+        self.asked.append((name, make, numbers, loud, False, flat))
 
     def takes(self, name, make, many, loud=-22.0, **numbers):
         """The same sound many times over, never twice the same: name_1, name_2..."""
         for n in range(1, many + 1):
             self.one(f"{name}_{n}", make, loud, **numbers)
 
-    def write(self, processes=4):
-        """Makes the sounds asked for, and writes them."""
+    def write(self, processes=4, only=()):
+        """Makes the sounds asked for, and writes them; only those whose names start with one of
+        only, when there are some."""
+        if only:
+            self.asked = [job for job in self.asked if job[0].startswith(tuple(only))]
         os.makedirs(self.directory, exist_ok=True)
         with multiprocessing.get_context("fork").Pool(processes, _share, (self,)) as pool:
             for name, data, fact in pool.imap(_make, range(len(self.asked))):

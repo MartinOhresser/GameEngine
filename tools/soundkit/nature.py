@@ -108,7 +108,7 @@ def leaves(rng, time=22, dry=0.4):
         shiver = drift(rng, count, 9, 0.55, 1)
         made[:, ear] += noise(rng, count, band(280, 900, 1)) * near * 0.22
         made[:, ear] += noise(rng, count, band(1300, 5200, 1)) * near ** 1.7 * shiver * 0.62
-        made[:, ear] += shower(rng, count, ticks, 260 * dry * near ** 2 + 2, 0.9) * 0.22 * dry
+        made[:, ear] += shower(rng, count, ticks, 260 * dry * near ** 2 + 2, 0.5) * 0.28 * dry
     return made
 
 
@@ -148,7 +148,7 @@ def fire(rng, time=16, size=1.0):
     count = loop_length(time)
     flap = drift(rng, count, 3.5, 0.45, 1.0) * drift(rng, count, 0.4, 0.7, 1.0)
     made = noise(rng, count, band(70, 260 * size ** 0.5), 2) * (0.12 * size * flap)[:, None]
-    made += noise(rng, count, band(350, 1500, 1), 2) * (0.060 * size * flap ** 2)[:, None]
+    made += noise(rng, count, band(350, 1500, 1), 2) * (0.085 * size * flap ** 2)[:, None]
     made += noise(rng, count, band(3000, 9000, 1), 2) * (0.018 * drift(rng, count, 0.6))[:, None]
     busy = drift(rng, count, 0.7, 0.15, 1.0) ** 2
     dust, snaps = grains(rng, 1800, 9000, 0.0003, 0.0012), grains(rng, 700, 3800, 0.0008, 0.004)
@@ -157,7 +157,8 @@ def fire(rng, time=16, size=1.0):
     for kernels, many, loud, heavy in ((dust, 38, 0.10, 0.9), (snaps, 7, 0.28, 0.8),
                                        (pops, 1.1, 0.40, 0.4)):
         for _ in range(4):  # from four places of the hearth
-            made += place(shower(rng, count, kernels, many * busy * size ** 0.5 / 4, heavy) * loud,
+            made += place(shower(rng, count, kernels, many * busy * size ** 0.8 / 4,
+                                 heavy / size ** 0.5) * loud,
                           rng.uniform(-0.5, 0.5))
     return made
 
