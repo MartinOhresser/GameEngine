@@ -76,7 +76,7 @@ Size inside(const Frame& frame, Size content) {
 struct Item {
     ecs::Entity entity;
     std::uint32_t order = 0;
-    Size box;     ///< All it takes.
+    Size box;           ///< All it takes.
     float pad_x = 0.0F; ///< From the edge of its box to its content.
     float pad_y = 0.0F;
 };

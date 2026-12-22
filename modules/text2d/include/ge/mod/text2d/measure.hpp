@@ -69,7 +69,8 @@ inline std::string format_clock(double value) {
 }
 
 /// The text with each `marker` replaced by `words`.
-inline std::string replaced(const std::string& source, std::string_view marker, const std::string& words) {
+inline std::string replaced(const std::string& source, std::string_view marker,
+                            const std::string& words) {
     std::string out;
     std::size_t from = 0;
     while (true) {
@@ -132,8 +133,8 @@ struct Line {
 /// Cuts a line into lines no wider than `wrap`, between two words (a word wider than that keeps
 /// its own line). The space it is cut at stays at the end of its line, without counting in its
 /// width: every letter is still there, for a text written letter by letter.
-inline void wrap_line(const Line& whole, const std::u32string& characters, float wrap, float spacing,
-               std::vector<Line>& lines) {
+inline void wrap_line(const Line& whole, const std::u32string& characters, float wrap,
+                      float spacing, std::vector<Line>& lines) {
     std::size_t from = 0;
     while (true) {
         float width = -spacing;
@@ -154,8 +155,8 @@ inline void wrap_line(const Line& whole, const std::u32string& characters, float
                 all.begin() + static_cast<std::ptrdiff_t>(from),
                 all.begin() + static_cast<std::ptrdiff_t>(end));
         };
-        lines.push_back(Line{part(whole.glyphs), part(whole.advances),
-                             too_wide ? cut_width : width});
+        lines.push_back(
+            Line{part(whole.glyphs), part(whole.advances), too_wide ? cut_width : width});
         if (!too_wide) {
             return;
         }
@@ -164,7 +165,7 @@ inline void wrap_line(const Line& whole, const std::u32string& characters, float
 }
 
 inline std::vector<Line> layout(const app::FontInfo& font, const std::string& words, float scale,
-                         float spacing, float wrap) {
+                                float spacing, float wrap) {
     std::vector<Line> lines;
     for (const std::u32string& characters : lines_of(app::decode_utf8(words))) {
         Line line;
@@ -189,7 +190,7 @@ inline std::vector<Line> layout(const app::FontInfo& font, const std::string& wo
 /// `Dynamic` that names one (nothing when the item does not exist), else the text
 /// of the game's strings.
 inline std::optional<std::string> words_of(ecs::World& world, ecs::Entity entity,
-                                    const app::TextTable& table, const Text& text) {
+                                           const app::TextTable& table, const Text& text) {
     const Dynamic* dynamic = world.get<Dynamic>(entity);
     if (dynamic == nullptr || dynamic->list == 4294967295U) {
         return text.string < table.texts.size() ? std::optional(table.texts[text.string])
@@ -228,8 +229,7 @@ inline Block block_of(const app::FontInfo& font, const Text& text, const std::st
         block.width = std::max(block.width, line.width);
     }
     const float line_spacing = text.line_spacing * grow;
-    const float line_height =
-        (static_cast<float>(font.cell_height) * block.scale) + line_spacing;
+    const float line_height = (static_cast<float>(font.cell_height) * block.scale) + line_spacing;
     block.height = (static_cast<float>(block.lines.size()) * line_height) - line_spacing;
     return block;
 }

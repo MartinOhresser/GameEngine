@@ -183,7 +183,7 @@ TEST_CASE("ui: a Frame draws nine cells around a text, its corners kept") {
     CHECK(cells[0].frame == 9U);
     CHECK(cells[8].frame == 17U);
     CHECK(cells[0].width == 4.0F);
-    CHECK(cells[0].x == 74.0F); // 100 - 20 - 6 - 2, and half a corner
+    CHECK(cells[0].x == 74.0F);     // 100 - 20 - 6 - 2, and half a corner
     CHECK(cells[4].width == 48.0F); // 40 + 12 + 4, less two corners
     CHECK(cells[4].x == 100.0F);
     CHECK((cells[4].color & 0xFFU) == 128U);
