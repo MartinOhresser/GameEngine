@@ -44,7 +44,7 @@ Chaque méthode rend une liste d'entités à ajouter à une scène. Le clavier, 
 | `pause(restart, levels, title)` | Pause sur Échap, P, Start ou le bouton du coin ; les options s'ouvrent par-dessus. |
 | `level_end(level, restart, following, levels, stars)` | Le jeu déclenche l'action `win` ou `lose` ; l'écran vient `delay` ticks plus tard, et la progression est gardée. `stars` : le tag et le champ qui comptent les étoiles (0 à 3). |
 | `level_select(scenes, columns, first)` | Une case par niveau, cadenas et étoiles. `first` : le numéro du premier, pour un jeu qui a une page par monde (voir `games/prisme`). |
-| `options(pauses)` | Déjà dans `title` et `pause` : affichage, taille, vsync, volumes, langue, et les touches si `Kit(controls=...)`. |
+| `options(pauses)` | Déjà dans `title` et `pause` : affichage, taille, vsync, volumes, langue, et les touches si `Kit(controls=...)`. `Kit(options=...)` choisit les lignes ; `"camera_shake"` y ajoute les secousses de la caméra (`camera3d.Shake.setting`), pour le confort. |
 | `music`, `fade_in`, `go`, `button`, `column`, `label`, `picture` | Les pièces, pour les écrans propres au jeu. |
 
 À savoir :
@@ -89,5 +89,7 @@ bank.interface()      # ui_move, ui_click, ui_accept, ui_back, ui_deny (demandé
 bank.effects()        # les mêmes, et pickup, hit, explosion, success, failure, whoosh
 bank.ambience("cave", seconds=24, chords=((0, 2, 4), (3, 5, 7)), air=0.4, bells=0.3)
 ```
+
+Pour un lieu, des sons sans notes : `bank.surf()` (la mer sur une plage), `fire()`, `leaves()` (le vent dans les feuilles) et `crickets()` bouclent sans clic ; `chop()`, `step(ground=…)` et `splash()` sont des gestes, à faire en deux ou trois variantes (`step_1`, `step_2`…). Placés dans un monde 3D par `sound3d.Source`, ils viennent de quelque part : voir [SOUND.md](SOUND.md#le-son-dans-lespace) et `games/ambiance3d`.
 
 Tout est calculé : mêmes paramètres et même graine, mêmes fichiers à l'octet près. Une nappe boucle sans clic. Elle demande environ une seconde de calcul par seconde de son : garder une option `--no-sounds` dans le script.

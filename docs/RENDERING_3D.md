@@ -131,6 +131,66 @@ Sur une entité quelconque (souvent celle qui porte le monde) :
 
 `light3d.PointLight` fait de son entité une source (rayon, couleur, `flicker`). Les huit plus proches de la caméra éclairent la scène.
 
+## Les particules et le vent
+
+`particles3d.Emitter`, sur une entité qui a une `transform3d.Position`, lâche de petites formes qui vivent un instant : `rate` par seconde, ou `burst` d'un coup, à chaque fois que l'action `action` est pressée (un coup de hache, un pas, une chute dans l'eau). Tout est en données : direction (`yaw`, `pitch`, `spread`), vitesse, `gravity`, `drag`, taille et couleur de la naissance à la fin, lueur (`glow`), rotation, étirement le long du trajet (`stretch`), pose au sol (`lands`, `floor`).
+
+| Effet | Réglages qui comptent |
+| --- | --- |
+| Fumée | `shape` 4 (une volute : celles qui se recouvrent se fondent en une masse), `size` petit vers `end_size` grand, `vanish` 0,7, `wind` 0,4 |
+| Étincelles | `glow` 1, `size` 0,03, `stretch` 0,02, `wander` 4 : un trait de lumière qui voltige |
+| Éclaboussure | `rate` 0, `burst` 70, `action`, `gravity` 9,8, `stretch` |
+| Copeaux, miettes | `shape` 2 (un éclat), `spin` 900, `gravity` 9,8, `lands` |
+| Poussière d'un pas | `burst` 9, `action`, `spread` 170, `drag` 3, `shape` 4 |
+| Lucioles | `glow` 1, `blink` 0,35, `wander` 0,6, une grande `area_*` |
+
+`shape` choisit une forme faite par le code (bille, cube, éclat, paillette, volute) ; `model` prend à la place un modèle du jeu (une feuille, une plume). Les particules ne sont pas des entités : rien dans le jeu ne peut les lire, et elles ne changent pas la simulation. `max`, `particles3d.Budget` (un plafond pour un groupe d'émetteurs ou pour tous) et `reach` (rien au-delà de cette distance de l'œil) gardent leur nombre raisonnable. Une particule est opaque : elle paraît et disparaît par sa taille.
+
+`wind3d.Wind` donne un vent au monde (`yaw`, `speed`) et des rafales (`gust`) qui le traversent à `gust_travel` mètres par seconde. Les particules le suivent selon leur champ `wind`. Un module le lit en un point par `ge/mod/wind3d/breeze.hpp`.
+
+Le jeu de référence est `games/ambiance3d`.
+
+## Le ressenti
+
+Un coup ne se sent que si l'image y répond. Chaque effet est un composant, déclenché par une action (`action`) comme les règles : le même coup de hache peut en lancer quatre, sur quatre entités, sans qu'elles se connaissent.
+
+| Effet | Composant | Réglages qui comptent |
+| --- | --- | --- |
+| La vue tremble | `camera3d.Shake` | `amount` (0,2 : un pas lourd ; 0,5 : un coup ; 1 : une explosion), `decay`, `reach` (moins fort de loin) |
+| Le monde s'arrête un instant | `transform2d.Hitstop` | `ticks` 3 à 6, `factor` 0 (ou 0,2 : un ralenti) |
+| Un objet grossit, s'écrase, frémit | `flex3d.Pop` | `tall`, `wide`, `lean`, `swings` ; `go` pour qu'une règle le lance sur un seul objet |
+| Une plante se balance au vent | `flex3d.Sway` | `give` (0,3 : un tronc ; 4 : une touffe d'herbe), `flutter`, `speed` |
+| Un nombre sursaute et revient | `tween2d.Punch` | `field` : l'angle d'un outil en main (`model3d.InView.roll`), l'angle de vue (`camera3d.Camera.fov`), une lumière |
+
+À savoir :
+
+- **Les secousses se coupent.** `camera3d.Shake.setting` nomme une option du joueur (liste `setting`), de 0 à 100 : à 0, rien ne tremble. Tout jeu qui secoue la vue doit l'offrir ; `tools/gamekit` a la ligne toute faite (`Kit(options=(..., "camera_shake"))`).
+- `Hitstop` passe par `transform2d::world_speed` : tout ce qui bouge le suit (déplacements 2D et 3D, gravité, collisions, particules, animations). Un module qui fait avancer quelque chose multiplie son pas par lui.
+- `flex3d` écrit `transform3d.Flex`, une déformation qui n'existe qu'à l'écran : la position, la taille et les collisions du jeu ne changent pas. `mesh3d` et `model3d` la dessinent, et une `tween2d.Track` peut la jouer.
+
+## Le jour et la nuit
+
+Le module `blend` fait passer une entité d'un état à un autre quand un nombre change : ici, le ciel, le soleil, le brouillard et la lumière ambiante selon l'heure. Chaque heure qui compte s'écrit une fois, comme une entité qui porte les mêmes composants et un `blend.Key` :
+
+```json
+{ "name": "day", "components": {
+    "tag.Tag": { "tag": "day" },
+    "blend.Blend": { "source": "calendar", "field": "clock.Clock.hour", "length": 24 },
+    "light3d.Sky": {}, "light3d.Sun": {}, "light3d.Fog": { "sky": true } } },
+{ "name": "dawn", "components": {
+    "blend.Key": { "of": "day", "at": 6.2 },
+    "light3d.Sky": { "top_red": 92, "top_green": 112, "top_blue": 178, "horizon_red": 255, "horizon_green": 178, "horizon_blue": 158 },
+    "light3d.Sun": { "yaw": -42, "elevation": 5, "red": 255, "green": 172, "blue": 132, "intensity": 0.8 } } }
+```
+
+- Entre deux `Key`, chaque nombre glisse de l'un à l'autre ; un nombre que toutes les `Key` ont pareil est laissé tranquille. `length` 24 : après la dernière heure vient la première.
+- L'entité peinte vient **avant** ses `Key` dans la scène : seuls le plus ancien ciel et le plus ancien soleil comptent.
+- Deux `Key` à la même heure font un saut : le soleil laisse sa place à la lune quand les deux sont à 0 d'`intensity`.
+- D'autres entités suivent la même heure avec leur propre `Blend` : des lucioles (`particles3d.Emitter.rate`), des grillons (`sound.Loop.volume`), un feu qui éclaire plus loin la nuit. Leurs `Key` portent `transform2d.Disabled` et `transform2d.Hidden`, pour ne pas agir elles-mêmes.
+- Rien là-dedans n'est propre à la lumière : le vent, un `postfx.Effects`, une saison, un danger qui monte se mélangent pareil.
+
+`games/ambiance3d` fait défiler un jour en deux minutes et demie (`HOURS` dans son script : 11 `Key`).
+
 ## Le rendu
 
 `geplay` ouvre un jeu 3D sur le GPU (SDL GPU : Direct3D 12, Vulkan ou Metal), avec lissage des bords et une lumière calculée par pixel. Sans GPU, en `--headless` ou avec un pilote logiciel, le même jeu est dessiné par le processeur : lumière par sommet, tri des faces du fond vers l'avant. Les captures sans fenêtre (`--headless --screenshot`) passent par ce chemin. Les deux donnent la même scène, à la finesse près.
@@ -188,4 +248,4 @@ Pour viser ce sol à la souris ou au doigt, `camera3d.Pointer` prolonge le point
 
 ## Pas encore
 
-Ombres des lampes, occlusion ambiante, eau, ciel diffusant, squelettes et animations des modèles, textures sur les formes de base, son 3D, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir les ADR 0016 et 0018.
+Ombres des lampes, occlusion ambiante, eau, ciel diffusant, squelettes et animations des modèles, textures sur les formes de base, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir les ADR 0016 et 0018.

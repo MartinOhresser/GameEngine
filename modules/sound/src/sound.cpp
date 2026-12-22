@@ -22,6 +22,9 @@ namespace ge::mod::sound {
 namespace {
 
 constexpr std::uint32_t none = 0xFFFFFFFFU;
+/// How fast a looping sound goes from one side to the other, in pans a second: no click when
+/// the eye turns at once.
+constexpr float side_speed = 8.0F;
 
 /// A well-mixed number from three: which variant, how much higher or lower. Sound is
 /// presentation: it does not draw from the game's Random, so the game plays the same with or
@@ -69,8 +72,17 @@ void play(const Context& context, ecs::Entity entity, const Voicing& voicing,
         static_cast<float>(static_cast<double>(chance >> 40U) / static_cast<double>(1ULL << 24U)) *
             2.0F -
         1.0F;
-    const float pitch = std::max(voicing.pitch + voicing.pitch_spread * spread, 0.05F);
-    static_cast<void>(context.device->start(app::SoundStart{name, voicing.volume, pitch}));
+    app::SoundStart start{name, voicing.volume};
+    start.pitch = std::max(voicing.pitch + voicing.pitch_spread * spread, 0.05F);
+    if (const auto* heard = context.world->get<Heard>(entity); heard != nullptr) {
+        if (heard->volume <= 0.0F) {
+            return; // too far to be heard
+        }
+        start.volume *= heard->volume;
+        start.placed = true;
+        start.pan = heard->pan;
+    }
+    static_cast<void>(context.device->start(start));
 }
 
 /// The number `field` of `entity`, if both exist.
@@ -183,6 +195,8 @@ struct Looping {
         float level = 0.0F; ///< how loud it is heard right now
         float fade = 0.5F;
         bool music = false;
+        bool placed = false;
+        float pan = 0.0F;
     };
     std::vector<Entry> entries;
 };
@@ -192,18 +206,28 @@ struct Wanted {
     float volume = 0.0F;
     float fade = 0.5F;
     bool music = false;
+    bool placed = false; ///< one of them is Heard from somewhere
+    float pan = 0.0F;    ///< the sum of their sides, each as loud as it is
+    float loudness = 0.0F;
 };
 
 std::map<std::uint32_t, Wanted> wanted_loops(ecs::World& world) {
     std::map<std::uint32_t, Wanted> wanted;
     world.each<const Loop>([&](ecs::Entity entity, const Loop& loop) {
-        if (!loop.on || loop.volume <= 0.0F || world.has<transform2d::Disabled>(entity)) {
+        const auto* heard = world.get<Heard>(entity);
+        const float volume = loop.volume * (heard == nullptr ? 1.0F : heard->volume);
+        if (!loop.on || volume <= 0.0F || world.has<transform2d::Disabled>(entity)) {
             return;
         }
-        auto [found, added] = wanted.try_emplace(loop.sound);
-        if (added || loop.volume > found->second.volume) {
-            found->second = Wanted{loop.volume, loop.fade, loop.music};
+        Wanted& all = wanted[loop.sound];
+        if (volume > all.volume) {
+            all.volume = volume;
+            all.fade = loop.fade;
+            all.music = loop.music;
         }
+        all.placed = all.placed || heard != nullptr;
+        all.pan += volume * (heard == nullptr ? 0.0F : heard->pan);
+        all.loudness += volume;
     });
     return wanted;
 }
@@ -235,10 +259,14 @@ bool fade_towards(Looping::Entry& entry, float target, float delta, const Contex
         if (!name.empty()) {
             entry.voice = context.device->start(
                 app::SoundStart{name, entry.level, 1.0F, true,
-                                entry.music ? app::AudioBus::Music : app::AudioBus::Effects});
+                                entry.music ? app::AudioBus::Music : app::AudioBus::Effects,
+                                entry.placed, entry.pan});
         }
     } else if (entry.voice != 0) {
         context.device->set_volume(entry.voice, entry.level);
+        if (entry.placed) {
+            context.device->set_pan(entry.voice, entry.pan);
+        }
     }
     return true;
 }
@@ -272,19 +300,31 @@ void loops(ecs::World& world) {
         looping = &world.insert_resource(Looping{});
     }
     const std::map<std::uint32_t, Wanted> wanted = wanted_loops(world);
+    const auto* time = world.resource<app::Time>();
+    const float delta = time == nullptr ? 1.0F / 60.0F : time->fixed_delta;
     for (const auto& [sound, want] : wanted) {
+        const float side = want.pan / want.loudness;
         const auto known =
             std::find_if(looping->entries.begin(), looping->entries.end(),
                          [sound](const Looping::Entry& e) { return e.sound == sound; });
         if (known == looping->entries.end()) {
             looping->entries.push_back(
-                Looping::Entry{sound, 0, false, 0.0F, want.fade, want.music});
+                Looping::Entry{sound, 0, false, 0.0F, want.fade, want.music, want.placed, side});
         } else {
             known->fade = want.fade;
+            if (want.placed && !known->placed) {
+                // It was heard all around, now from somewhere: started again to come from a side.
+                known->placed = true;
+                known->tried = false;
+                known->pan = side;
+                if (known->voice != 0 && context.device != nullptr) {
+                    context.device->stop(known->voice);
+                    known->voice = 0;
+                }
+            }
+            known->pan += std::clamp(side - known->pan, -side_speed * delta, side_speed * delta);
         }
     }
-    const auto* time = world.resource<app::Time>();
-    const float delta = time == nullptr ? 1.0F / 60.0F : time->fixed_delta;
     std::vector<Looping::Entry> kept;
     for (Looping::Entry& entry : looping->entries) {
         const auto found = wanted.find(entry.sound);

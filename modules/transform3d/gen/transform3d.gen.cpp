@@ -310,6 +310,72 @@ constexpr std::array<::ge::app::FieldInfo, 3> component_4_fields{{{"x", "f32", "
 
 void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Flex component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "wide") {
+            component.wide = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "tall") {
+            component.tall = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "lean_x") {
+            component.lean_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "lean_z") {
+            component.lean_z = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Flex* component = world.get<Flex>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "wide") {
+        return ::ge::app::Scalar{static_cast<double>(component->wide)};
+    }
+    if (field == "tall") {
+        return ::ge::app::Scalar{static_cast<double>(component->tall)};
+    }
+    if (field == "lean_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->lean_x)};
+    }
+    if (field == "lean_z") {
+        return ::ge::app::Scalar{static_cast<double>(component->lean_z)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Flex* component = world.get<Flex>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "wide") {
+        component->wide = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "tall") {
+        component->tall = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "lean_x") {
+        component->lean_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "lean_z") {
+        component->lean_z = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 4> component_5_fields{{{"wide", "f32", "", false}, {"tall", "f32", "", false}, {"lean_x", "f32", "", false}, {"lean_z", "f32", "", false}}};
+
+void insert_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     OnPlane component;
     for (const ::ge::app::FieldValue& field : values) {
         if (field.name == "height") {
@@ -327,7 +393,7 @@ void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_6(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const OnPlane* component = world.get<OnPlane>(entity);
     if (component == nullptr) {
@@ -351,7 +417,7 @@ std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_6(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     OnPlane* component = world.get<OnPlane>(entity);
@@ -381,9 +447,9 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 5> component_5_fields{{{"height", "f32", "", false}, {"scale", "f32", "", false}, {"yaw", "f32", "", false}, {"turn", "bool", "", false}, {"ground", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 5> component_6_fields{{{"height", "f32", "", false}, {"scale", "f32", "", false}, {"yaw", "f32", "", false}, {"turn", "bool", "", false}, {"ground", "bool", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Position", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Velocity", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Rotation", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Orientation", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Scale", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"OnPlane", false, component_5_fields, insert_component_5, read_component_5, write_component_5}}};
+constexpr std::array<::ge::app::ComponentInfo, 7> components{{{"Position", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Velocity", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Rotation", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Orientation", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Scale", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Flex", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"OnPlane", false, component_6_fields, insert_component_6, read_component_6, write_component_6}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"transform3d.Velocity", "transform2d.WorldSpeed"};
 constexpr std::array<std::string_view, 1> system_0_writes{"transform3d.Position"};

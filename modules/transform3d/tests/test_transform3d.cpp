@@ -89,3 +89,20 @@ TEST_CASE("transform3d: drawn between two ticks when drawn in real time") {
     time->interpolate = false;
     CHECK(near(transform3d::drawn_pose(app.world(), entity, position).position.x, position.x));
 }
+
+TEST_CASE("transform3d: a Flex draws its entity leaned and stretched, and leaves it in place") {
+    ge::app::App app = game();
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform3d::Position{1.0F, 2.0F, 3.0F}));
+    CHECK(app.world().insert(entity, transform3d::Scale{2.0F, 2.0F, 2.0F}));
+    CHECK(app.world().insert(entity, transform3d::Flex{0.5F, 1.5F, 90.0F, 0.0F}));
+    const transform3d::Position at = *app.world().get<transform3d::Position>(entity);
+    const transform3d::Pose pose = transform3d::drawn_pose(app.world(), entity, at);
+    CHECK((pose.position == ge::Vec3{1.0F, 2.0F, 3.0F}));
+    // Its top is tipped towards +Z.
+    const ge::Vec3 top = ge::rotate(pose.orientation, {0.0F, 1.0F, 0.0F});
+    CHECK(ge::length(top - ge::Vec3{0.0F, 0.0F, 1.0F}) < 1e-4F);
+    CHECK((transform3d::scale_of(app.world(), entity) == ge::Vec3{1.0F, 3.0F, 1.0F}));
+    // What the simulation reads has not changed.
+    CHECK(transform3d::orientation_of(app.world(), entity) == ge::Quat{});
+}

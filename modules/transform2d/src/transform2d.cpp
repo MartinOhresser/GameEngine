@@ -1,3 +1,5 @@
+#include "ge/app/input.hpp"
+#include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/ecs/commands.hpp"
@@ -37,6 +39,21 @@ void remember(ecs::World& world) {
             now.entries.resize(static_cast<std::size_t>(entity.index()) + 1U);
         }
         now.entries[entity.index()] = {entity.generation(), true, position};
+    });
+}
+
+void hold(ecs::World& world) {
+    const auto* actions = world.resource<app::Actions>();
+    const auto* names = world.resource<app::ActionNames>();
+    world.each<Hitstop>([&](ecs::Entity entity, Hitstop& stop) {
+        const bool pressed = actions != nullptr && names != nullptr &&
+                             stop.action < names->names.size() &&
+                             actions->pressed(names->names[stop.action]);
+        if (pressed && !world.has<Disabled>(entity)) {
+            stop.left = stop.ticks;
+        } else if (stop.left > 0U) {
+            stop.left -= 1U;
+        }
     });
 }
 

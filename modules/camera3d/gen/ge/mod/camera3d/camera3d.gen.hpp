@@ -97,6 +97,33 @@ struct Orbit {
     [[nodiscard]] friend bool operator==(const Orbit&, const Orbit&) = default;
 };
 
+/// Shakes the 3D view when action is pressed (a blow, a landing, an explosion); put it on any entity, one for each kind of jolt. Each press adds amount to how shaken it is, now (0 to 1), which goes down by decay a second; the view trembles by the square of it, so that a small jolt stays small: at 1 it turns by up to turn degrees and moves by up to move metres, speed times a second. With reach, an entity with a transform3d.Position shakes the view less the further the eye is, and not at all beyond reach metres (0: as much everywhere). setting names an option of the player (an item of the game's "setting" list), from 0 (never shaken: some players feel sick) to 100 (in full, also when nothing is chosen). Presentation only: the camera's Position and what the pointer finds do not move. A rule may also write now.
+struct Shake {
+    std::uint32_t action = 4294967295U;
+    float amount = 0.5F;
+    float decay = 1.6F;
+    float turn = 2.5F;
+    float move = 0.06F;
+    float speed = 11.0F;
+    float reach = 0.0F;
+    std::uint32_t setting = 4294967295U;
+    float now = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(action);
+        hasher.add(amount);
+        hasher.add(decay);
+        hasher.add(turn);
+        hasher.add(move);
+        hasher.add(speed);
+        hasher.add(reach);
+        hasher.add(setting);
+        hasher.add(now);
+    }
+
+    [[nodiscard]] friend bool operator==(const Shake&, const Shake&) = default;
+};
+
 /// Finds where the pointer (or the finger) points on the ground of the 3D view: the ray from the oldest Camera through the pixel (x_action, y_action: the actions that carry the pointer's position in pixels of the window, pointer_x and pointer_y when left out) meets the flat plane at height. The point is written in the units of the 2D plane, x and y (3D x and z divided by scale, as transform3d.OnPlane places them), and given to the actions ground_x and ground_y, so that whatever reads a pointer in the world (a grid2d.GridCursor on a board without a camera2d, a menu) works through a 3D camera. hit is false (and the actions keep their value) when the ray misses the plane: above the horizon. It is updated every tick, before the systems of the modules that come after camera3d in the game's list of modules.
 struct Pointer {
     std::uint32_t x_action = 4294967295U;
@@ -128,7 +155,11 @@ struct Pointer {
 /// Runs in FixedUpdate.
 void orbit(::ge::ecs::World& world);
 
-/// Tells the renderer where the oldest Camera is and what it looks at, between two ticks when the game is drawn in real time.
+/// Shakes every Shake whose action is pressed, and calms the others down.
+/// Runs in FixedUpdate.
+void jolt(::ge::ecs::World& world);
+
+/// Tells the renderer where the oldest Camera is and what it looks at (trembling by every Shake), between two ticks when the game is drawn in real time.
 /// Runs in Update.
 void view(::ge::ecs::World& world);
 

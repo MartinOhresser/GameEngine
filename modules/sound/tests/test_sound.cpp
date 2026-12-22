@@ -11,6 +11,7 @@
 
 #include "mini_test.hpp"
 
+#include <cmath>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -249,3 +250,38 @@ TEST_CASE("sound: a Loop switched off, then on, starts from its beginning again"
 }
 
 } // namespace
+
+TEST_CASE("sound: a Loop that comes to be heard from somewhere is started again, placed") {
+    Scene scene;
+    sound::Loop loop;
+    loop.sound = hum;
+    const ge::ecs::Entity entity = scene.spawn(loop);
+    scene.app.run_frames(2);
+    CHECK(scene.app.world().insert(entity, sound::Heard{1.0F, 0.5F}));
+    scene.app.run_frames(2);
+    REQUIRE(scene.audio->started().size() == 2);
+    CHECK(scene.audio->started()[0].stopped);
+    CHECK(!scene.audio->started()[1].stopped);
+    CHECK(scene.audio->started()[1].placed);
+}
+
+TEST_CASE("sound: Loops of one sound heard from two places make one, from between them") {
+    Scene scene;
+    sound::Loop loop;
+    loop.sound = hum;
+    loop.fade = 0.0F;
+    const ge::ecs::Entity left = scene.spawn(loop, sound::Heard{0.6F, -1.0F});
+    scene.spawn(loop, sound::Heard{0.2F, 1.0F});
+    scene.app.run_frames(2);
+    REQUIRE(scene.audio->started().size() == 1);
+    const ge::app::RecordingAudio::Started& heard = scene.audio->started()[0];
+    CHECK(heard.placed);
+    CHECK(std::fabs(heard.volume - 0.6F) < 1e-4F);
+    CHECK(std::fabs(heard.pan + 0.5F) < 1e-4F);
+    // It goes over to the other side without a jump.
+    *scene.app.world().get<sound::Heard>(left) = sound::Heard{0.0F, 0.0F};
+    scene.app.run_frames(1);
+    CHECK(scene.audio->started()[0].pan < 0.0F);
+    scene.app.run_frames(60);
+    CHECK(std::fabs(scene.audio->started()[0].pan - 1.0F) < 1e-4F);
+}
