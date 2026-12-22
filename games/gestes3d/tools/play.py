@@ -19,8 +19,10 @@ from make_assets import laid_out
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.normpath(os.path.join(HERE, ".."))
 SCENARIOS = os.path.join(GAME, "scenarios")
-PROBE_GAME = os.path.join(GAME, "probe.game.json")
-PROBE = os.path.join(SCENARIOS, "probe.json")
+# (Named after this process: several may play at once, each its own scenarios.)
+PROBE_NAME = "probe_%d" % os.getpid()
+PROBE_GAME = os.path.join(GAME, PROBE_NAME + ".game.json")
+PROBE = os.path.join(SCENARIOS, PROBE_NAME + ".json")
 VALUE = re.compile(r"tick (\d+): \"(\S+) == -9999\" is false \(the value is (\S+)\)")
 # Longer than this, a scenario is left out of a quick pass (the CI), but for one per gesture.
 LONG = 300
@@ -49,10 +51,10 @@ class Player:
         name of a boolean ends with a question mark."""
         checks = [{"at": t, "check": "%s == true" % f[:-1] if f[-1] == "?" else "%s == -9999" % f}
                   for f in fields for t in range(first, last + 1)]
-        scenario = self.scenario("probe", last + 1, checks)
+        scenario = self.scenario(PROBE_NAME, last + 1, checks)
         with open(PROBE, "w", encoding="utf-8") as out:
             json.dump(scenario, out)
-        said = self.run("probe")
+        said = self.run(PROBE_NAME)
         seen = {f: dict.fromkeys(range(first, last + 1), 1.0) if f[-1] == "?" else {}
                 for f in fields}
         for tick, field in UNTRUE.findall(said):
@@ -81,7 +83,7 @@ class Player:
 
     def scenario(self, name, ticks, expect):
         out = {"schema_version": 1, "name": name, "scene": self.scene, "ticks": ticks}
-        if ticks > LONG and name not in WHOLE and name != "probe":
+        if ticks > LONG and name not in WHOLE and name != PROBE_NAME:
             out["long"] = True
         if self.screen:
             out["screen"] = {"width": self.screen[0], "height": self.screen[1]}

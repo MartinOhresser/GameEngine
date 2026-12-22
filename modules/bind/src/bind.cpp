@@ -58,6 +58,9 @@ void follow(ecs::World& world) {
     const auto* table = world.resource<app::FieldTable>();
     const tag::Tagged tags(world);
     world.each<const Bind>([&](ecs::Entity entity, const Bind& bind) {
+        if (bind.rests && world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
         const app::FieldEntry* source = field_of(table, bind.source);
         const app::FieldEntry* target = field_of(table, bind.target);
         const ecs::Entity from = holder(world, tags, entity, bind.from, bind.from_owner);

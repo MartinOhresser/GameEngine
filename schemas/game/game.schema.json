@@ -52,6 +52,7 @@
           "cord3d",
           "crowd2d",
           "debug_draw",
+          "dialogue",
           "economy",
           "flex3d",
           "follow2d",
@@ -296,6 +297,11 @@
           "additionalProperties": false
         },
         "debug_draw": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "dialogue": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

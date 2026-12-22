@@ -3,16 +3,16 @@
   "schema_version": 1,
   "name": "the_line_is_brought_home",
   "scene": "jetty",
-  "ticks": 364,
+  "ticks": 372,
   "long": true,
   "inputs": [
     {"tick": 20, "action": "use", "value": 1},
     {"tick": 90, "action": "use", "value": 0},
-    {"tick": 194, "action": "home", "value": 1},
-    {"tick": 198, "action": "home", "value": 0}
+    {"tick": 202, "action": "home", "value": 1},
+    {"tick": 206, "action": "home", "value": 0}
   ],
   "expect": [
-    {"at": 164, "check": "float.launch3d.Thrown.distance > 14"},
+    {"at": 172, "check": "float.launch3d.Thrown.distance > 14"},
     "float.launch3d.Thrown.state == 0",
     "catcher.reaction.Cue.state == 0",
     "hands.phase.Phase.current == 0"
