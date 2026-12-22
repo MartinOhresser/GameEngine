@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdint>
 #include <functional>
+#include <iterator>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -290,6 +291,53 @@ std::size_t layer_at(const std::vector<Layer>& layers, float height, float slope
     return best;
 }
 
+namespace {
+
+/// The corners of the facet `triangle`, whose Layer is `layer` and whose own colour is `color`:
+/// all alike, or, for a soft Layer, each as the ground is right there.
+std::array<app::ModelVertex, 3> corners_of(const HeightField::Triangle& triangle, Vec3 origin,
+                                           const Layer& layer, const Paint& paint, Vec3 color,
+                                           Corners& corners) {
+    const Vec3 normal = HeightField::normal_of(triangle);
+    const float soft = softness(layer);
+    std::array<app::ModelVertex, 3> made;
+    auto next = made.begin();
+    for (const Vec3 corner : triangle) {
+        app::ModelVertex& vertex = *next;
+        next = std::next(next);
+        vertex.position = corner - origin;
+        vertex.normal = normal;
+        Vec3 own = color;
+        if (soft > 0.0F) {
+            const Corners::Look look = corners.at(corner);
+            vertex.normal = normalize(normal + ((look.normal - normal) * soft));
+            own = look.soft ? color + ((look.color - color) * soft) : color;
+        }
+        vertex.color = part_of(own, paint);
+    }
+    return made;
+}
+
+/// Adds the facets of one Layer to `model`, with its material.
+void add_part(app::ModelData& model, const std::vector<app::ModelVertex>& facets,
+              const app::ModelMaterial& material) {
+    if (facets.empty()) {
+        return;
+    }
+    app::ModelPart part;
+    part.first = static_cast<std::uint32_t>(model.indices.size());
+    part.count = static_cast<std::uint32_t>(facets.size());
+    part.material = static_cast<std::uint32_t>(model.materials.size());
+    model.parts.push_back(part);
+    model.materials.push_back(material);
+    for (const app::ModelVertex& vertex : facets) {
+        model.indices.push_back(static_cast<std::uint32_t>(model.vertices.size()));
+        model.vertices.push_back(vertex);
+    }
+}
+
+} // namespace
+
 app::ModelData make_piece(const HeightField& field, const Piece& piece, float base,
                           const std::vector<Layer>& layers, std::uint32_t seed) {
     const Vec3 origin = origin_of(field, piece, base);
@@ -317,19 +365,8 @@ app::ModelData make_piece(const HeightField& field, const Piece& piece, float ba
                                   1.0F;
                 side += 1;
                 const Vec3 color = color_of(layer, paints[index], middle.x, middle.z, own, seed);
-                const float soft = softness(layer);
-                app::ModelVertex vertex;
-                vertex.normal = normal;
-                vertex.color = part_of(color, paints[index]);
-                for (const Vec3 corner : triangle) {
-                    if (soft > 0.0F) {
-                        const Corners::Look look = corners.at(corner);
-                        vertex.normal = normalize(normal + ((look.normal - normal) * soft));
-                        vertex.color =
-                            part_of(look.soft ? color + ((look.color - color) * soft) : color,
-                                    paints[index]);
-                    }
-                    vertex.position = corner - origin;
+                for (const app::ModelVertex& vertex :
+                     corners_of(triangle, origin, layer, paints[index], color, corners)) {
                     model.low.y = std::min(model.low.y, vertex.position.y);
                     model.high.y = std::max(model.high.y, vertex.position.y);
                     facets[index].push_back(vertex);
@@ -338,19 +375,7 @@ app::ModelData make_piece(const HeightField& field, const Piece& piece, float ba
         }
     }
     for (std::size_t i = 0; i < facets.size(); i += 1U) {
-        if (facets[i].empty()) {
-            continue;
-        }
-        app::ModelPart part;
-        part.first = static_cast<std::uint32_t>(model.indices.size());
-        part.count = static_cast<std::uint32_t>(facets[i].size());
-        part.material = static_cast<std::uint32_t>(model.materials.size());
-        model.parts.push_back(part);
-        model.materials.push_back(material_of(i < layers.size() ? layers[i] : Layer{}, paints[i]));
-        for (const app::ModelVertex& vertex : facets[i]) {
-            model.indices.push_back(static_cast<std::uint32_t>(model.vertices.size()));
-            model.vertices.push_back(vertex);
-        }
+        add_part(model, facets[i], material_of(i < layers.size() ? layers[i] : Layer{}, paints[i]));
     }
     return model;
 }
