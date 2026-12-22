@@ -35,6 +35,8 @@ kit.save_game(manifeste, {"plage": scene}, {"fr": {**Hud.WORDS["fr"], **mots}},
 | `notebook(pages, …)` | une page de carnet : un dessin, des mots, ce qu'il faut ; au doigt, ses flèches tournent les pages (`turns`) | une bascule, un nombre, les réserves |
 | `touch(boutons)` | un manche, des boutons ronds, le regard au doigt ; seulement sur un écran tactile | `touch_controls` |
 
+Un menu ne doit pas s'ouvrir par-dessus des boîtes vides : `hud.away()` puis `hud.put_away(entités)` rangent l'interface pendant la pause du kit et à la fin d'un chapitre. `hud.lines(dialogues)` et `hud.speakers(couleurs)` font les répliques à partir de tables (`games/ilot/tools/words.py`).
+
 `Hud.when(étiquette, champ, bas, haut)` donne les composants de ce qui n'est montré que pendant qu'un nombre est entre deux autres. Les couleurs et les tailles sont dans `Look`, à remplacer d'un bloc : `Hud(kit, look=MonLook())`.
 
 ## Trois pièges

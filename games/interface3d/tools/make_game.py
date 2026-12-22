@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.join(HERE, "..")
 sys.path[:0] = [os.path.join(GAME, "..", "..", "tools"), HERE]
 
-from gamekit import Kit, Play, Theme, active, fonts, icons, shown  # noqa: E402
+from gamekit import Kit, Play, Theme, active, fonts, icons, shown, sounds  # noqa: E402
 from gamekit.hud import AMOUNT, NUMBER, Hud  # noqa: E402
 
 import words  # noqa: E402
@@ -27,8 +27,11 @@ SIZE, STEP = 192.0, 3.0
 START = (-9.0, 12.0)
 THINGS = {"wood": "wood", "stone": "stone", "coconut": "coconut"}
 
-kit = Kit(GAME, Theme(font="font", text=(244, 239, 230), title_colour=(255, 226, 173), accent=(255, 207, 122)),
-          options=())
+kit = Kit(GAME, Theme(
+    font="font", text=(244, 239, 230), title_colour=(255, 236, 205), accent=(255, 207, 122), style="mark", align="left",
+    title_size=118, heading_size=58, text_size=30, title_spacing=6, title_at=(0.189, 0.27), menu_at=(0.2, 0.62),
+    button=(320, 52), button_gap=8, shade=(10, 14, 22, 150), panel=(24, 32, 42, 190), panel_edge=(255, 255, 255, 40),
+    fade=30, fade_colour=(6, 9, 14)))
 
 
 # --------------------------------------------------------------------------------------- the beach
@@ -67,6 +70,12 @@ def layer(order, one, two, **more):
 
 
 SKIES = {
+    # Before anyone wakes: the sun comes out of the sea.
+    "title": ({"light3d.Sky": {**rgb(0x3E6AA8, "top_"), **rgb(0xFFC58A, "horizon_"), "below": True,
+                               **rgb(0x6E86A0, "bottom_")},
+               "light3d.Sun": {"yaw": 118, "elevation": 17, **rgb(0xFFC88E), "intensity": 1.45,
+                               **rgb(0xA0949E, "ambient_"), **rgb(0x8A6E58, "ground_")},
+               "light3d.Fog": {**rgb(0xF2C49C), "start": 45, "end": 330, "sky": True}}, 0x3C8E9E),
     # A clear morning, the hard one for pale words.
     "beach": ({"light3d.Sky": {**rgb(0x4E90D8, "top_"), **rgb(0xDDEBF2, "horizon_"), "below": True,
                                **rgb(0x7FA8C4, "bottom_")},
@@ -133,7 +142,7 @@ def beach(which):
         stand("wreck", "epave", coast(z - 44) - 3, z - 44, yaw=30, offset=-0.2),
         stand("shelter", "abri_palmes", x - 6.5, z - 13, yaw=70, scale=1.25,
               **({} if which == "night" else shown("has_shelter"))),
-    ]
+    ][:-1 if which == "title" else None]
 
 
 # -------------------------------------------------------------------------------------- the player
@@ -153,7 +162,7 @@ def walker():
             "tag.Tag": {"tag": "eye"}, "transform3d.Position": {"x": x, "y": round(height(x, z) + 1.6, 2), "z": z},
             "camera3d.Camera": {"fov": 66, "near_clip": 0.05, "far_clip": 900}, "fps3d.Eye": {"body": "walker"},
             "interact3d.Aim": {"range": 3.2, "use": "use", "assist": 6}, **still}),
-        flag("held", "talk_opens", "talk_closes"),
+        flag("held", "talk_opens", "talk_closes"), press("chapter_shown", "talk_opens"),
     ]
 
 
@@ -306,6 +315,25 @@ def starts(all_of_them):
         for action, talk, on, more in all_of_them]
 
 
+# ---------------------------------------------------------------------------------------- the menus
+def title():
+    """The beach before anyone wakes, seen by an eye that hardly moves."""
+    x, z = START
+    y = height(x, z) + 1.5
+    return [*beach("title"), kit.thing("eye", {
+        "transform3d.Position": {"x": x, "y": round(y, 2), "z": z}, "transform3d.Rotation": {"yaw": 6, "pitch": 1},
+        "camera3d.Camera": {"fov": 58, "near_clip": 0.05, "far_clip": 900}, "tween2d.Track": {
+            "field": "transform3d.Position.x", "keys": 3, "t0": 0, "v0": x, "t1": 1500, "v1": x + 2.2, "t2": 3000,
+            "v2": x, "loop": True}}), *kit.title("dawn", name="game.name")]
+
+
+def survived():
+    """The night is over when the fire burns high: what was done, and the way out."""
+    return [reaches("holds_out", "flames", AMOUNT, 90, "survives"),
+            *kit.chapter_end("survives", "end.title", "end.words", tallies=[
+                ("end.wood", "wood", AMOUNT), ("end.trust", "trust", NUMBER)])]
+
+
 # --------------------------------------------------------------------------------- over the picture
 def pen(*lines, width=2.2, colour=0x4A3524):
     return [(shape, colour) for points in lines for shape in icons.stroke(points, width)]
@@ -329,7 +357,7 @@ def screen(which):
     goals = {f"step_{name}": (f"goal.{name}", lines) for name, lines in words.STEPS[which].items()}
     aims = hud.when("eye", "interact3d.Aim.has_target")
     made = [
-        *hud.device(), *hud.aim(shown("held", True)), *hud.stores(THINGS),
+        *hud.device(), *hud.away("survives" if which == "night" else None), *hud.aim(shown("held", True)), *hud.stores(THINGS),
         *hud.gains({kind: (picture, f"gain.{kind}") for kind, picture in THINGS.items()}),
         *hud.time("clock", NUMBER), *hud.goals(goals), *hud.thoughts(),
         *hud.talk(advance="talk_on", opened="talk_opens", closed="talk_closes"),
@@ -338,6 +366,7 @@ def screen(which):
                       keys=[("key.build", "pad.build", "book.build"), ("key.book", "pad.book", "book.close")],
                       turns=("page_before", "page_after")),
         *hud.touch([("jump", "jump", 90, 90, 96), ("use", "use", 200, 130, 120, aims), ("book", "book", 90, 210, 80),
+                    ("pause", "pause", 262, 682, 56),
                     ("done", "build", 200, 240, 96, hud.when("notebook", "toggle.Toggle.on"))],
                    tap="use", free=shown("held", True, also="notebook", also_inverse=True)),
     ]
@@ -345,7 +374,7 @@ def screen(which):
         made += [*hud.news("news.fire", "lights"), *hud.news("news.shelter", "builds")]
     else:
         made += hud.gauge("gauge.fire", "flames", AMOUNT, 100, when=hud.when("flames", AMOUNT, 0, 60))
-    return hud, made
+    return hud, hud.put_away(made)
 
 
 # ------------------------------------------------------------------------------------------ files
@@ -450,7 +479,18 @@ def plays():
     night = Route("the_fire_is_fed", "night", "The fire burns low: a bar says so; a log, and it is quiet again.")
     night.wait(200).then("flames.reserve.Reserve.amount < 55").go(START[0] - 2.6, START[1] - 10.5, 2.0, 0.5)
     night.tap("use", 30).then("wood.reserve.Reserve.amount == 4").then("flames.reserve.Reserve.amount > 60")
-    return [talk, night, on_a_phone()]
+    begins = Play("a_new_game", "title", "The title, its options and back, then the first morning, by way of its name.")
+    begins.press("menu_down", 60).press("accept", 80).expect("options.toggle.Toggle.on == true", 100)
+    begins.press("back", 140).expect("options.toggle.Toggle.on == false", 160).press("menu_up", 170)
+    begins.press("accept", 190).expect("scene is dawn", 230).expect("scene is beach", 460).lasts(480)
+    paused = Play("a_pause", "beach", "Escape stops everything, hour included; Resume goes on.")
+    paused.press("pause", 60).expect("pause.toggle.Toggle.on == true", 70)
+    paused.press("accept", 150).expect("pause.toggle.Toggle.on == false", 160).lasts(200)
+    held = Route("the_night_is_over", "night", "Two logs and the fire burns high: the night is over, and so is the game.")
+    held.wait(20).go(START[0] - 2.6, START[1] - 10.5, 2.0, 0.5).tap("use", 30).tap("use", 30).tap("use", 60)
+    held.then("hud_away.toggle.Toggle.on == true").then("ended.toggle.Toggle.on == true").then("held.toggle.Toggle.on == true").wait(240)
+    held.tap("accept", 90).then("scene is title")
+    return [begins, talk, paused, night, held, on_a_phone()]
 
 
 def on_a_phone():
@@ -494,12 +534,15 @@ def main():
     grid()
     if "--no-font" not in sys.argv:
         fonts.save_font(os.path.join(GAME, "art"), "font", FONT, 48, bold=0.022)
-    scenes, hud = {}, None
+    bank = sounds.Bank(os.path.join(GAME, "sounds"), seed=4, key="D", scale="major", timbre="soft")
+    bank.interface()
+    scenes, hud = {"title": title(), "dawn": kit.interlude("dawn.title", "dawn.words", "beach")}, None
     for which, happens in (("beach", morning), ("night", night)):
         hud, over = screen(which)
         scenes[which] = [*beach(which), *walker(), *happens(), runs("wakes", 0, 1, 60, end_action="wakes"),
                          *hud.speakers({"maelle": (255, 207, 154), "me": (191, 224, 234)}),
-                         *hud.lines(words.TALKS, SPOKEN[which]), *starts(BEGINS[which]), *over]
+                         *hud.lines(words.TALKS, SPOKEN[which]), *starts(BEGINS[which]), *over, *kit.pause(touch=False),
+                         *(survived() if which == "night" else [])]
     hud.save_art()
     kit.save_game({
         "schema_version": 1, "name": "interface3d", "title": "Interface 3D",

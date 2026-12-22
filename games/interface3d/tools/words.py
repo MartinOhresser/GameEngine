@@ -46,6 +46,9 @@ TALKS = {
 
 WORDS = {
     "fr": {
+        "game.name": "ÎLOT", "dawn.title": "Le premier matin", "dawn.words": "Du sable, des vagues, et moi.",
+        "end.title": "La nuit est passée", "end.words": "Le feu a tenu. Moi aussi.",
+        "end.wood": "Bois en réserve : {value}", "end.trust": "Confiance de Maëlle : {value}",
         "key.build": "F", "pad.build": "X", "key.book": "B", "pad.book": "Y",
         "book.build": "Bâtir", "book.close": "Fermer",
         "do.wood": "Ramasser du bois flotté", "do.stone": "Ramasser des galets", "do.coconut": "Prendre la noix de coco",
@@ -82,6 +85,9 @@ WORDS = {
         "maelle.fire_1": "Vous ronflez comme une corne de brume.", "me.fire": "C'est pour les secours.",
     },
     "en": {
+        "game.name": "ÎLOT", "dawn.title": "The first morning", "dawn.words": "Sand, waves, and me.",
+        "end.title": "The night is over", "end.words": "The fire held. So did I.",
+        "end.wood": "Wood in store: {value}", "end.trust": "Maëlle's trust: {value}",
         "key.build": "F", "pad.build": "X", "key.book": "B", "pad.book": "Y",
         "book.build": "Build", "book.close": "Close",
         "do.wood": "Pick up driftwood", "do.stone": "Pick up pebbles", "do.coconut": "Take the coconut",

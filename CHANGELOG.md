@@ -14,6 +14,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
   - `ui` : `Stack` et `StackItem` (des choses rangées selon leur vraie taille), `Frame` (une boîte autour d'un texte ou d'une pile), `Gain` (ce qu'un nombre vient de gagner).
   - `touch_controls` : un bouton, un manche ou une zone caché (`transform2d.Hidden`) ne prend plus de doigt.
   - `bind.ShownWhen` : montré pendant qu'un nombre est entre deux autres (et un second, avec `also`). `text2d` : `Text.shadow`, et `{day}`, `{hour}`, `{minute}` dans les textes.
+  - `gamekit` : `Kit.interlude` (le nom d'un chapitre sur le noir) et `Kit.chapter_end` (une fin de chapitre par-dessus le monde qui continue) ; `games/interface3d` a un titre avec la plage en fond, une pause et des options.
   - `gamekit.fonts.save_font(bold=…)` épaissit une police qui n'a qu'une graisse.
 - **Faire parler quelqu'un** ([docs/DIALOGUES.md](docs/DIALOGUES.md), [ADR 0024](docs/adr/0024-dialogues.md)) : nouveau module **`dialogue`** : des répliques qui s'écrivent lettre par lettre, des choix, des conditions et des effets sur n'importe quel champ, un orateur (nom, couleur, visage, voix), des pensées qui passent toutes seules pendant qu'on joue ; clavier, manette, souris et doigt.
   - `text2d` : `Text.wrap`, la largeur à laquelle une ligne se coupe entre deux mots.

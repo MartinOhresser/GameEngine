@@ -11,6 +11,7 @@ first person; most of it serves any game. See docs/HUD.md and games/interface3d.
 import os
 
 from .icons import draw
+from .menus import active
 from .pictures import Picture, box, clamp, mix, save_atlas
 
 AMOUNT, NUMBER = "reserve.Reserve.amount", "rules.Number.value"
@@ -120,6 +121,30 @@ class Hud:
 
     def _device(self, *kinds):
         return self.when("hud_device", low=min(kinds), high=max(kinds))
+
+    def away(self, ends=None, toggle="hud_away"):
+        """What put_away follows: a toggle that is on during the pause of the kit, and from the action ends (the one
+        given to Kit.chapter_end)."""
+        return [self.kit.thing(toggle, {"tag.Tag": {"tag": toggle}, "toggle.Toggle": {
+            "action": "pause", "off": "resume", **({"turn_on": ends} if ends else {})},
+            **active("options", True, "ended", True)})]
+
+    def put_away(self, entities, toggle="hud_away"):
+        """The same entities, not seen while the toggle is on: a menu is not drawn over empty boxes. What has two
+        reasons to be seen already (a page of the notebook) and what is said stay as they are."""
+        off = (toggle, "toggle.Toggle.on", 0, 0)
+        for one in entities:
+            parts = one["components"]
+            by_number, by_toggle = parts.get("bind.ShownWhen"), parts.get("toggle.ShownBy")
+            if "also" in (by_number or by_toggle or {}):
+                continue
+            if by_number is not None:
+                by_number.update(zip(("also_from", "also", "also_min", "also_max"), off))
+            elif by_toggle is not None:
+                by_toggle.update({"also": toggle, "also_inverse": True})
+            elif "transform2d.Hidden" not in parts and {"text2d.Text", "sprite2d.Sprite", "ui.Frame"} & set(parts):
+                parts.update(self.when(*off))
+        return entities
 
     # --- what the player holds -------------------------------------------------------------------------
 

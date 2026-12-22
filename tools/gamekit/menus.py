@@ -565,6 +565,57 @@ class Kit:
                     "from_field": stars[1]}
         return made
 
+    def interlude(self, words, line, to, seconds=3.5, name="interlude"):
+        """A whole scene: a few words on the dark (the name of a chapter, and a line under it) while the next one gets
+        ready, then the scene to. A key, a click or a finger goes on at once."""
+        ticks = round(seconds * 60)
+        rise = {"field": "text2d.Text.alpha", "keys": 4, "v0": 0, "v1": 255, "v2": 255, "v3": 0, "t3": ticks - 6}
+        dark = tuple(self.theme.fade_colour)
+        return [
+            self._curtain(f"{name}_dark", (*dark, 255), -20),
+            self.heading(f"{name}_words", words, (0.5, 0.45), 0, {"tween2d.Track": {
+                **rise, "t0": 6, "t1": 46, "t2": ticks - 36}}),
+            self.label(f"{name}_line", line, (0.5, 0.45), 0, self.theme.heading_size, self.theme.row_text, extra={
+                "tween2d.Track": {**rise, "t0": 36, "t1": 76, "t2": ticks - 36}}),
+            self.thing(f"{name}_ends", {"scene_switch.GoToScene": {"scene": to, "after_ticks": ticks}}),
+            *[self.thing(f"{name}_{action}", {"scene_switch.GoToScene": {
+                "scene": to, "use_action": True, "action": action}}) for action in ("accept", "menu_click")]]
+
+    def chapter_end(self, action, words, line, tallies=(), buttons=(("kit.to_title", "to_title", "title"),), delay=50,
+                    name="chapter", at=(0.5, 0.36), hush=()):
+        """The end of a chapter, over the world that goes on living: a title, a line, what was done, and where to go.
+        It comes delay ticks after the action; tallies: (words with a {value}, tag, field), one under the other;
+        buttons: (words, action, scene). The toggle ended is on from then: hold the player still with it, which also
+        gives the mouse back. hush: components of what must also be so for it to show."""
+        theme, opens = self.theme, f"{name}_shown"
+        page = {**shown("ended"), **dict(hush)}
+
+        def comes(after, high=255, target="text2d.Text.alpha"):
+            return {"tween2d.Track": {"field": target, "start": opens, "keys": 2, "t0": after, "v0": 0,
+                                      "t1": after + 45, "v1": high}}
+        shade = self._curtain(f"{name}_shade", (*theme.shade[:3], 0), 0, {
+            **page, **comes(0, theme.shade[3] if len(theme.shade) > 3 else 150, "sprite2d.Sprite.alpha")})
+        made = [
+            self.thing("ended", {"tag.Tag": {"tag": "ended"}, "toggle.Toggle": {"turn_on": opens}}),
+            self.thing(f"{name}_opens", {"rules.Press": {
+                "start": action, "action": opens, "delay": max(delay, 1), "ticks": 1}}),
+            shade, self.heading(f"{name}_title", words, at, 0, {**page, **comes(10)}),
+            self.label(f"{name}_line", line, at, 0, theme.heading_size * 0.95, theme.row_text,
+                       extra={**page, **comes(40)})]
+        down = theme.heading_size * 0.95 + theme.row_text * 2.4
+        for order, (said, tag, field) in enumerate(tallies):
+            made.append(self.label(f"{name}_tally_{order}", said, at, 0, down, theme.row_text,
+                                   extra={**page, **comes(80 + 20 * order), "bind.Bind": {
+                                       "source": field, "from": tag, "target": "text2d.Text.value", "copy": True}}))
+            down += theme.row_text * 1.55
+        step = theme.button[1] + theme.button_gap
+        made += [self._controller(name), *self.column(
+            name, [(said, press) for said, press, _ in buttons], at,
+            down + theme.row_text + step * len(buttons) / 2, page)]
+        for _, press, scene in buttons:
+            made += self.go(f"{name}_{press}", {press: scene}, fresh=scene == "title")
+        return made + self._click_sounds(name, [press for _, press, _ in buttons], active("ended"))
+
     def _end_page(self, end, words, buttons, stars, page):
         theme = self.theme
         step = theme.button[1] + theme.button_gap
