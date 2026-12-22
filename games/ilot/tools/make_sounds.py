@@ -12,7 +12,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools"))
 
-from soundkit import Bank, gestures as g, listen, nature as n  # noqa: E402
+from soundkit import Bank, boats as b, gestures as g, listen, nature as n  # noqa: E402
 
 
 def places(bank):
@@ -85,6 +85,17 @@ def fishing(bank):
     bank.takes("splash", g.splash, 3, -22, size=0.9)
 
 
+def boat(bank):
+    bank.takes("oar_in", b.oar_in, 4, -28)
+    bank.takes("oar_pull", b.oar_pull, 4, -28)
+    bank.takes("boat_creak", b.creak, 4, -32)
+    bank.loop("hull_laps", b.hull_laps, -34)
+    bank.takes("nail", b.nail, 4, -24)
+    bank.takes("boat_sand", b.beached, 3, -24)
+    bank.takes("sail_flap", b.flap, 4, -26)
+    bank.loop("sail", b.cloth, -31, flat=True)
+
+
 GROUPS = {
     "Ambiances": [
         ("surf", "Vagues sur la plage"), ("surf_storm", "Vagues de tempête"), ("sea_far", "La mer au loin"), ("lapping", "Clapotis"),
@@ -111,6 +122,11 @@ GROUPS = {
         ("cast", "Lancer la ligne"), ("plop", "Le bouchon se pose"), ("bite", "Ça mord"),
         ("reel", "Mouliner"), ("strain", "La ligne tire"), ("catch", "La prise"),
         ("line_snap", "La ligne casse"), ("splash", "Plonger")],
+    "La barque et le radeau": [
+        ("oar_in", "La rame entre dans l'eau"), ("oar_pull", "La rame tire"),
+        ("boat_creak", "Le bois grince"), ("hull_laps", "Clapot contre la coque"),
+        ("nail", "Clouer une planche"), ("boat_sand", "La coque racle le sable"),
+        ("sail_flap", "La toile claque"), ("sail", "La toile au vent")],
 }
 
 
@@ -130,6 +146,16 @@ SCENES = {
         ("lapping", 1, None), ("sea_far", 1, None), ("palms", 0.7, None), ("gull", 0.6, [8]),
         ("cast", 1, [2]), ("plop", 1, [3.5]), ("bite", 1, [9.5]),
         ("reel", 1, [10.3, 12.16, 14.02]), ("strain", 0.8, [11, 14.1]), ("catch", 1, [17])],
+    "On répare la barque et on la pousse à l'eau": [
+        ("surf", 1, None), ("wind", 0.5, None), ("put_wood", 1, [1, 8.2]),
+        ("nail", 1, [2.4, 3.0, 3.6, 4.2, 9.4, 10.0, 10.6, 11.2]),
+        ("boat_sand", 1, [14, 16.2, 18.4]), ("step_wet", 1, [14.3, 14.9, 16.5, 17.1, 18.7]),
+        ("splash", 0.4, [20.4]), ("boat_creak", 1, [21])],
+    "En barque, vers le radeau": [
+        ("hull_laps", 1, None), ("sea_far", 1, None), ("wind", 0.5, None),
+        ("oar_in", 1, walk(1, 7, 3.2)), ("oar_pull", 1, walk(1.2, 7, 3.2)),
+        ("boat_creak", 1, [3.6, 13.2, 19.6]), ("gull", 0.6, [7]), ("sail", 0.6, None),
+        ("sail_flap", 1, [15, 19.5])],
     "La nuit au coin du feu": [
         ("fire", 1, None), ("crickets", 1, None), ("sea_far", 1, None),
         ("bird_night", 1, [5, 14]), ("ignite", 1, [0.5]), ("page", 1, [9, 11.5]),
@@ -152,7 +178,7 @@ def main():
             print(f"{name:<36} peak {peak:6.1f} dB, {loud:6.1f} LUFS")
         return
     bank = Bank(directory, seed=21)
-    for make in (places, steps, tools, things, fishing):
+    for make in (places, steps, tools, things, fishing, boat):
         make(bank)
     bank.write(only=sys.argv[1:])
     bank.report()
