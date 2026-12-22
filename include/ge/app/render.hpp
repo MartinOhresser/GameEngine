@@ -311,7 +311,10 @@ struct View3D {
     /// always in perspective, through `fov` degrees (0: fov_y), with near things kept (from
     /// `in_view_near` to `in_view_far`).
     [[nodiscard]] Mat4 in_view_projection(float aspect, float fov) const noexcept {
-        const float angle = fov > 0.0F ? fov : (ortho_height > 0.0F ? 60.0F : fov_y);
+        float angle = ortho_height > 0.0F ? 60.0F : fov_y;
+        if (fov > 0.0F) {
+            angle = fov;
+        }
         return Mat4::perspective(radians(std::clamp(angle, 1.0F, 170.0F)), aspect, in_view_near,
                                  in_view_far) *
                Mat4::look_at(eye, target, up);
