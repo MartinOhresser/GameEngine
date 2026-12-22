@@ -38,6 +38,18 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.bottom_green = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "bottom_blue") {
             component.bottom_blue = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "clouds") {
+            component.clouds = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "cloud_red") {
+            component.cloud_red = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "cloud_green") {
+            component.cloud_green = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "cloud_blue") {
+            component.cloud_blue = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "cloud_scale") {
+            component.cloud_scale = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "cloud_speed") {
+            component.cloud_speed = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -78,6 +90,24 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "bottom_blue") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->bottom_blue)};
+    }
+    if (field == "clouds") {
+        return ::ge::app::Scalar{static_cast<double>(component->clouds)};
+    }
+    if (field == "cloud_red") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->cloud_red)};
+    }
+    if (field == "cloud_green") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->cloud_green)};
+    }
+    if (field == "cloud_blue") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->cloud_blue)};
+    }
+    if (field == "cloud_scale") {
+        return ::ge::app::Scalar{static_cast<double>(component->cloud_scale)};
+    }
+    if (field == "cloud_speed") {
+        return ::ge::app::Scalar{static_cast<double>(component->cloud_speed)};
     }
     return std::nullopt;
 }
@@ -129,10 +159,34 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->bottom_blue = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "clouds") {
+        component->clouds = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "cloud_red") {
+        component->cloud_red = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "cloud_green") {
+        component->cloud_green = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "cloud_blue") {
+        component->cloud_blue = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "cloud_scale") {
+        component->cloud_scale = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "cloud_speed") {
+        component->cloud_speed = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 10> component_0_fields{{{"top_red", "u32", "", false}, {"top_green", "u32", "", false}, {"top_blue", "u32", "", false}, {"horizon_red", "u32", "", false}, {"horizon_green", "u32", "", false}, {"horizon_blue", "u32", "", false}, {"below", "bool", "", false}, {"bottom_red", "u32", "", false}, {"bottom_green", "u32", "", false}, {"bottom_blue", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 16> component_0_fields{{{"top_red", "u32", "", false}, {"top_green", "u32", "", false}, {"top_blue", "u32", "", false}, {"horizon_red", "u32", "", false}, {"horizon_green", "u32", "", false}, {"horizon_blue", "u32", "", false}, {"below", "bool", "", false}, {"bottom_red", "u32", "", false}, {"bottom_green", "u32", "", false}, {"bottom_blue", "u32", "", false}, {"clouds", "f32", "", false}, {"cloud_red", "u32", "", false}, {"cloud_green", "u32", "", false}, {"cloud_blue", "u32", "", false}, {"cloud_scale", "f32", "", false}, {"cloud_speed", "f32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -164,6 +218,14 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.ground_blue = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "rim") {
             component.rim = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "disc") {
+            component.disc = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "shadows") {
+            component.shadows = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "shadow_distance") {
+            component.shadow_distance = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "shadow_softness") {
+            component.shadow_softness = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -213,6 +275,18 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "rim") {
         return ::ge::app::Scalar{static_cast<double>(component->rim)};
+    }
+    if (field == "disc") {
+        return ::ge::app::Scalar{static_cast<double>(component->disc)};
+    }
+    if (field == "shadows") {
+        return ::ge::app::Scalar{static_cast<bool>(component->shadows)};
+    }
+    if (field == "shadow_distance") {
+        return ::ge::app::Scalar{static_cast<double>(component->shadow_distance)};
+    }
+    if (field == "shadow_softness") {
+        return ::ge::app::Scalar{static_cast<double>(component->shadow_softness)};
     }
     return std::nullopt;
 }
@@ -276,10 +350,26 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->rim = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "disc") {
+        component->disc = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "shadows") {
+        component->shadows = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "shadow_distance") {
+        component->shadow_distance = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "shadow_softness") {
+        component->shadow_softness = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 13> component_1_fields{{{"yaw", "f32", "", false}, {"elevation", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"intensity", "f32", "", false}, {"ambient_red", "u32", "", false}, {"ambient_green", "u32", "", false}, {"ambient_blue", "u32", "", false}, {"ground_red", "u32", "", false}, {"ground_green", "u32", "", false}, {"ground_blue", "u32", "", false}, {"rim", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 17> component_1_fields{{{"yaw", "f32", "", false}, {"elevation", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"intensity", "f32", "", false}, {"ambient_red", "u32", "", false}, {"ambient_green", "u32", "", false}, {"ambient_blue", "u32", "", false}, {"ground_red", "u32", "", false}, {"ground_green", "u32", "", false}, {"ground_blue", "u32", "", false}, {"rim", "f32", "", false}, {"disc", "f32", "", false}, {"shadows", "bool", "", false}, {"shadow_distance", "f32", "", false}, {"shadow_softness", "f32", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

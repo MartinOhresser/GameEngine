@@ -3799,6 +3799,30 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  },
+                  "clouds": {
+                    "type": "number"
+                  },
+                  "cloud_red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "cloud_green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "cloud_blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "cloud_scale": {
+                    "type": "number"
+                  },
+                  "cloud_speed": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -3861,6 +3885,18 @@
                     "maximum": 4294967295
                   },
                   "rim": {
+                    "type": "number"
+                  },
+                  "disc": {
+                    "type": "number"
+                  },
+                  "shadows": {
+                    "type": "boolean"
+                  },
+                  "shadow_distance": {
+                    "type": "number"
+                  },
+                  "shadow_softness": {
                     "type": "number"
                   }
                 },
@@ -5304,6 +5340,30 @@
                     "type": "number"
                   },
                   "paused_blur": {
+                    "type": "number"
+                  },
+                  "exposure": {
+                    "type": "number"
+                  },
+                  "saturation": {
+                    "type": "number"
+                  },
+                  "contrast": {
+                    "type": "number"
+                  },
+                  "gain_red": {
+                    "type": "number"
+                  },
+                  "gain_green": {
+                    "type": "number"
+                  },
+                  "gain_blue": {
+                    "type": "number"
+                  },
+                  "bloom_threshold": {
+                    "type": "number"
+                  },
+                  "bloom_radius": {
                     "type": "number"
                   }
                 },

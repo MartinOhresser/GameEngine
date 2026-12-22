@@ -11,7 +11,7 @@
   "components": [
     {
       "name": "Sky",
-      "description": "The colour of the sky straight up (top_*), at the horizon (horizon_*) and, with below, straight down (bottom_*: the void under ground that floats; without below, the horizon's colour goes on down): what is behind everything. Only the oldest Sky is used; without one the sky is a clear day sky, blue above, pale at the horizon (the defaults below).",
+      "description": "The colour of the sky straight up (top_*), at the horizon (horizon_*) and, with below, straight down (bottom_*: the void under ground that floats; without below, the horizon's colour goes on down): what is behind everything. On a graphics card, clouds (0 to 1) covers that much of it with drifting clouds of colour cloud_*, lit by the sun, cloud_scale times their size, at cloud_speed (ADR 0018). Only the oldest Sky is used; without one the sky is a clear day sky, blue above, pale at the horizon (the defaults below).",
       "replicable": false,
       "fields": [
         {
@@ -63,12 +63,42 @@
           "name": "bottom_blue",
           "type": "u32",
           "default": 72
+        },
+        {
+          "name": "clouds",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "cloud_red",
+          "type": "u32",
+          "default": 255
+        },
+        {
+          "name": "cloud_green",
+          "type": "u32",
+          "default": 240
+        },
+        {
+          "name": "cloud_blue",
+          "type": "u32",
+          "default": 232
+        },
+        {
+          "name": "cloud_scale",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "cloud_speed",
+          "type": "f32",
+          "default": 0.02
         }
       ]
     },
     {
       "name": "Sun",
-      "description": "The main light, coming from far away: from the direction given by yaw (degrees around the vertical, as a transform3d.Rotation's) and elevation (degrees above the horizon: 90 at noon, 5 a low evening sun that lights the sides), in its colour times intensity. ambient_* is the light that what faces the sky gets everywhere, ground_* what faces the ground gets (the shadows are never black). rim (0 to 1) lights the outlines of shapes in the colour of the horizon, so dark silhouettes stand out against a misty sky. Only the oldest Sun is used; without one the light comes from above, white.",
+      "description": "The main light, coming from far away: from the direction given by yaw (degrees around the vertical, as a transform3d.Rotation's) and elevation (degrees above the horizon: 90 at noon, 5 a low evening sun that lights the sides), in its colour times intensity. ambient_* is the light that what faces the sky gets everywhere, ground_* what faces the ground gets (the shadows are never black). rim (0 to 1) lights the outlines of shapes in the colour of the horizon, so dark silhouettes stand out against a misty sky. Only the oldest Sun is used; without one the light comes from above, white. On a graphics card the sun casts shadows (ADR 0018) unless shadows is false, out to shadow_distance world units from the eye, their edges shadow_softness times as soft; disc (0 to 1) shows the sun and its glow in the sky.",
       "replicable": false,
       "fields": [
         {
@@ -135,6 +165,26 @@
           "name": "rim",
           "type": "f32",
           "default": 0
+        },
+        {
+          "name": "disc",
+          "type": "f32",
+          "default": 0
+        },
+        {
+          "name": "shadows",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "name": "shadow_distance",
+          "type": "f32",
+          "default": 150
+        },
+        {
+          "name": "shadow_softness",
+          "type": "f32",
+          "default": 1
         }
       ]
     },

@@ -65,6 +65,10 @@ void read_sky_sun_fog(ecs::World& world, app::Scene3D& scene) {
             scene.sky_horizon = rgba(sky.horizon_red, sky.horizon_green, sky.horizon_blue);
             scene.sky_bottom = sky.below ? rgba(sky.bottom_red, sky.bottom_green, sky.bottom_blue)
                                          : scene.sky_horizon;
+            scene.clouds = std::clamp(sky.clouds, 0.0F, 1.0F);
+            scene.cloud_color = rgba(sky.cloud_red, sky.cloud_green, sky.cloud_blue);
+            scene.cloud_scale = std::clamp(sky.cloud_scale, 0.1F, 10.0F);
+            scene.cloud_drift = frame_seconds(world) * sky.cloud_speed;
         }
     });
     bool sun_found = false;
@@ -77,6 +81,10 @@ void read_sky_sun_fog(ecs::World& world, app::Scene3D& scene) {
             scene.ambient_sky = rgba(sun.ambient_red, sun.ambient_green, sun.ambient_blue);
             scene.ambient_ground = rgba(sun.ground_red, sun.ground_green, sun.ground_blue);
             scene.rim = sun.rim;
+            scene.sun_disc = std::clamp(sun.disc, 0.0F, 4.0F);
+            scene.shadows = sun.shadows;
+            scene.shadow_distance = std::clamp(sun.shadow_distance, 1.0F, 2000.0F);
+            scene.shadow_softness = std::clamp(sun.shadow_softness, 0.0F, 4.0F);
         }
     });
     bool fog_found = false;

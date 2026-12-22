@@ -28,6 +28,7 @@ add_executable(
   ecs/test_world.cpp
   app/test_app.cpp
   app/test_commands_events.cpp
+  app/test_image3d.cpp
   app/test_input.cpp
   app/test_text.cpp
   app/test_render.cpp

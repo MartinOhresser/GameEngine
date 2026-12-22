@@ -76,7 +76,7 @@ Une vue en plongée fixe (2.5D) : un `Orbit` de `pitch` 60 à 80, sans action.
 Sur une entité quelconque (souvent celle qui porte le monde) :
 
 - `light3d.Sky` : le haut du ciel et l'horizon, en dégradé (sans `Sky`, un ciel de jour clair ; sans `Sun`, un soleil blanc d'en haut : l'ambiance d'un jeu, crépuscule ou nuit, est à lui de la poser) ; avec `below`, le bas aussi (`bottom_*` : le vide sous un sol qui flotte) ;
-- `light3d.Sun` : direction (`yaw`, `elevation`), couleur, intensité, lumière ambiante du ciel et du sol, et `rim` (un liseré de lumière sur les bords, à contre-jour) ;
+- `light3d.Sun` : direction (`yaw`, `elevation`), couleur, intensité, lumière ambiante du ciel et du sol, et `rim` (un liseré de lumière sur les bords, à contre-jour) ; `disc` (de 0 à 1) montre le soleil et son halo dans le ciel ; sur un `Sky`, `clouds` (0 à 1) y met des nuages qui dérivent (`cloud_red/green/blue`, `cloud_scale`, `cloud_speed`) ; `shadows`, `shadow_distance`, `shadow_softness` règlent ses ombres ;
 - `light3d.Fog` : le brouillard, de `start` à `end` mètres, vers sa couleur ; avec `sky`, vers la couleur du ciel derrière ce qu'il couvre (les choses lointaines se fondent dans le ciel, qu'on les voie de haut, de bas ou à l'horizon).
 
 `light3d.PointLight` fait de son entité une source (rayon, couleur, `flicker`). Les huit plus proches de la caméra éclairent la scène.
@@ -86,6 +86,12 @@ Sur une entité quelconque (souvent celle qui porte le monde) :
 `geplay` ouvre un jeu 3D sur le GPU (SDL GPU : Direct3D 12, Vulkan ou Metal), avec lissage des bords et une lumière calculée par pixel. Sans GPU, en `--headless` ou avec un pilote logiciel, le même jeu est dessiné par le processeur : lumière par sommet, tri des faces du fond vers l'avant. Les captures sans fenêtre (`--headless --screenshot`) passent par ce chemin. Les deux donnent la même scène, à la finesse près.
 
 La 3D se dessine sous la 2D : les `postfx` s'appliquent à l'image, et un HUD en `sprite2d`, `text2d` ou `ui` reste par-dessus.
+
+### Les ombres et l'image finie
+
+Sur le GPU (l'[ADR 0018](adr/0018-ombres-et-image.md)), la lumière se calcule en linéaire, au-delà du blanc, puis devient l'image : exposition, courbe de film ACES, étalonnage. Le soleil projette des **ombres** douces (des cascades : nettes près de l'œil, jusqu'à `shadow_distance`) ; une surface non éclairée (`lit: false`) n'en projette pas. Un `postfx.Effects` règle l'image de la 3D : `exposure`, `saturation`, `contrast`, `gain_red/green/blue`, et `bloom` avec `bloom_threshold` et `bloom_radius` (le halo naît de ce qui dépasse le seuil : fenêtres, flammes, soleil). Les couleurs des surfaces et du ciel sont celles d'un logiciel de dessin ; celles des lumières sont des forces.
+
+Le joueur choisit la finesse par le réglage `graphics_quality` (0 à 3 : sans ombre ni halo, jusqu'à quatre cascades), qu'un menu montre par `settings.Setting` ; un téléphone part de 1. Sans GPU, la même courbe et le même étalonnage sont appliqués, sans ombres.
 
 Les shaders sont écrits une fois en HLSL (`platform/sdl/shaders/`), et `build_shaders.sh` (dans WSL) en tire SPIR-V, MSL et DXBC dans `gen/`, versionnés : la compilation du moteur n'a besoin d'aucun outil de shader.
 
@@ -132,4 +138,4 @@ Pour viser ce sol à la souris ou au doigt, `camera3d.Pointer` prolonge le point
 
 ## Pas encore
 
-Ombres portées, squelettes et animations des modèles, textures sur les formes de base, son 3D, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir l'ADR 0016.
+Ombres des lampes, occlusion ambiante, eau, ciel diffusant, squelettes et animations des modèles, textures sur les formes de base, son 3D, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir les ADR 0016 et 0018.

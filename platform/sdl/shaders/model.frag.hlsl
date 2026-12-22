@@ -1,5 +1,7 @@
 // The matter of the models (ADR 0017): glTF's metal-roughness materials, lit by the sun, the sky
 // and the lights of the scene.
+#define SHADOW_TEXTURE t2
+#define SHADOW_SLOT s2
 #include "scene.hlsli"
 
 Texture2D base_map : register(t0, space2);

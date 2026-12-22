@@ -161,12 +161,7 @@ struct Session {
 /// What a material of a model looks like from afar, as the picture stores colours (sRGB): its
 /// base colour times the mean of its texture. The drawing by the processor paints it flat.
 Vec3 mean_color(const app::ModelMaterial& material, const std::vector<Picture>& pictures) {
-    const auto display = [](float linear) {
-        return linear <= 0.0031308F ? linear * 12.92F
-                                    : (1.055F * std::pow(linear, 1.0F / 2.4F)) - 0.055F;
-    };
-    Vec3 color{display(material.base_color[0]), display(material.base_color[1]),
-               display(material.base_color[2])};
+    Vec3 color{material.base_color[0], material.base_color[1], material.base_color[2]};
     const auto index = static_cast<std::size_t>(material.base_texture);
     if (material.base_texture >= 0 && index < pictures.size() && !pictures[index].rgba.empty()) {
         const std::vector<std::uint8_t>& rgba = pictures[index].rgba;
@@ -177,9 +172,9 @@ Vec3 mean_color(const app::ModelMaterial& material, const std::vector<Picture>& 
             sum[2] += rgba[at + 2U];
         }
         const double count = static_cast<double>(rgba.size()) / 4.0 * 255.0;
-        color = scaled(color,
-                       Vec3{static_cast<float>(sum[0] / count), static_cast<float>(sum[1] / count),
-                            static_cast<float>(sum[2] / count)});
+        color = scaled(color, app::linear_from_srgb(Vec3{static_cast<float>(sum[0] / count),
+                                                         static_cast<float>(sum[1] / count),
+                                                         static_cast<float>(sum[2] / count)}));
     }
     return color;
 }
@@ -350,6 +345,9 @@ public:
         }
     }
 
+    /// How fine the 3D picture is (app::setting::graphics_quality).
+    void set_quality(int level) noexcept { quality_ = level; }
+
     void end_frame() override {
         open_frame(); // a frame with nothing in it is still a frame: the screen is cleared
         // What covers everything comes last, whatever the order it was asked for in.
@@ -384,6 +382,7 @@ public:
         view3d_.reset();
         scene3d_ = {};
         frame3d_ = false;
+        drawn3d_ = false;
         ++presented_;
     }
 
@@ -477,7 +476,7 @@ private:
             return;
         }
         const Frame3D frame{&meshes_, &model_draws_, &models_, view3d_.value_or(app::View3D{}),
-                            scene3d_};
+                            scene3d_, effects_,      quality_};
         const float width = half_width_ * 2.0F;
         const float height = half_height_ * 2.0F;
         if (session_->gpu && !gpu3d_tried_) {
@@ -502,6 +501,9 @@ private:
             SDL_Texture* picture = gpu3d_->render(frame, static_cast<int>(std::lround(width * fit)),
                                                   static_cast<int>(std::lround(height * fit)));
             if (picture != nullptr) {
+                // The glow of a 3D world is the card's business: made by it, or done without
+                // when the player's quality says so.
+                drawn3d_ = true;
                 const SDL_FRect whole{0.0F, 0.0F, width, height};
                 SDL_RenderTexture(renderer_, picture, nullptr, &whole);
                 return;
@@ -1112,11 +1114,13 @@ private:
         if (effects_.blur > 0.0F) {
             apply_blur(std::min(effects_.blur, 1.0F));
         }
-        if (effects_.bloom > 0.0F || effects_.rays > 0.0F) {
+        // The 3D world may have grown its glow already, out of its own light.
+        const float bloom = drawn3d_ ? 0.0F : effects_.bloom;
+        if (bloom > 0.0F || effects_.rays > 0.0F) {
             make_bright();
         }
-        if (effects_.bloom > 0.0F) {
-            add_bright(std::min(effects_.bloom, 1.0F));
+        if (bloom > 0.0F) {
+            add_bright(std::min(bloom, 1.0F));
         }
         if (effects_.rays > 0.0F) {
             apply_rays(std::min(effects_.rays, 1.0F));
@@ -1440,8 +1444,14 @@ private:
     ModelAssets models_; ///< The game's models, by index.
     std::optional<app::View3D> view3d_;
     app::Scene3D scene3d_;
-    bool frame3d_ = false; ///< The frame has 3D: a shape or a view.
-    bool drew3d_ = false;  ///< A frame had 3D.
+    bool frame3d_ = false;   ///< The frame has 3D: a shape or a view.
+    bool drew3d_ = false;    ///< A frame had 3D.
+    bool drawn3d_ = false; ///< The graphics card drew a 3D world this frame.
+#if defined(__ANDROID__) || defined(SDL_PLATFORM_IOS)
+    int quality_ = 1; ///< How fine the 3D picture is (app::setting::graphics_quality).
+#else
+    int quality_ = 2; ///< How fine the 3D picture is (app::setting::graphics_quality).
+#endif
     std::unique_ptr<Gpu3D> gpu3d_;
     bool gpu3d_tried_ = false;
     std::vector<Atlas> atlases_;
@@ -2241,6 +2251,10 @@ std::pair<int, int> fitted_window(SDL_DisplayID screen, int width, int height) {
 
 } // namespace
 #endif
+
+void SdlBackend::set_graphics_quality(int level) {
+    impl_->renderer->set_quality(level);
+}
 
 bool SdlBackend::apply_display(const DisplaySettings& display) {
     if (impl_->headless) {

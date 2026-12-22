@@ -143,8 +143,17 @@ struct ScreenEffects {
     float rays_length = 0.3F;
     /// The whole picture softened (0: sharp, 1: a few soft blots): what is behind a pause menu.
     float blur = 0.0F;
+    // The 3D world's picture (ADR 0018); the rest of the picture is left as it is.
+    /// The light of the 3D world is scaled by this before the film curve (1: as it is).
+    float exposure = 1.0F;
+    float saturation = 1.0F;     ///< 0: grey; 1: as it is.
+    float contrast = 1.0F;       ///< Around the middle grey; 1: as it is.
+    Vec3 gain{1.0F, 1.0F, 1.0F}; ///< Multiplies each channel: a warm evening.
+    /// The bloom of the 3D world grows out of what is brighter than this (1: the screen's white).
+    float bloom_threshold = 0.9F;
+    float bloom_radius = 0.55F; ///< How wide its glow spreads (0 to 1).
 
-    /// Whether any effect is asked for.
+    /// Whether any effect of the whole picture is asked for.
     [[nodiscard]] bool any() const noexcept {
         return bloom > 0.0F || vignette > 0.0F || edge_glow > 0.0F || grain > 0.0F ||
                (tint | 0xFFU) != 0xFFFFFFFFU || (lift & 0xFFFFFF00U) != 0U || letterbox > 0.0F ||
@@ -369,6 +378,19 @@ struct Scene3D {
     /// A light along the outline of lit shapes, of the sky's horizon colour (0: none, 1: strong):
     /// it detaches dark silhouettes from a misty background.
     float rim = 0.0F;
+    /// How bright the sun's disc and its glow show in the sky (0: none, 1: a low sun).
+    float sun_disc = 0.0F;
+    /// Clouds in the sky (ADR 0018), drawn by the graphics card: how much of it they cover (0:
+    /// none, 1: all), their colour, their size (1 as they come) and how far they have drifted.
+    float clouds = 0.0F;
+    std::uint32_t cloud_color = 0xFFF0E8FFU;
+    float cloud_scale = 1.0F;
+    float cloud_drift = 0.0F;
+    /// The sun's shadows (ADR 0018), drawn by the graphics card, out to `shadow_distance` from
+    /// the eye, their edges as soft as `shadow_softness` (0 to 4, 1 as it comes).
+    bool shadows = true;
+    float shadow_distance = 150.0F;
+    float shadow_softness = 1.0F;
     /// At most `max_lights` are used, the first ones.
     std::vector<PointLight3D> lights;
     static constexpr std::size_t max_lights = 8;
