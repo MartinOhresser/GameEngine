@@ -1444,8 +1444,8 @@ private:
     ModelAssets models_; ///< The game's models, by index.
     std::optional<app::View3D> view3d_;
     app::Scene3D scene3d_;
-    bool frame3d_ = false;   ///< The frame has 3D: a shape or a view.
-    bool drew3d_ = false;    ///< A frame had 3D.
+    bool frame3d_ = false; ///< The frame has 3D: a shape or a view.
+    bool drew3d_ = false;  ///< A frame had 3D.
     bool drawn3d_ = false; ///< The graphics card drew a 3D world this frame.
 #if defined(__ANDROID__) || defined(SDL_PLATFORM_IOS)
     int quality_ = 1; ///< How fine the 3D picture is (app::setting::graphics_quality).

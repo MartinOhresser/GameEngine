@@ -619,8 +619,8 @@ Vec3 shade(const app::Scene3D& scene, Vec3 color, Vec3 glow, bool lit, Vec3 worl
             const float reach =
                 std::clamp(1.0F - (distance / std::max(point.radius, 0.001F)), 0.0F, 1.0F);
             const float facing = std::max(0.0F, dot(n, gap / std::max(distance, 0.0001F)));
-            light +=
-                light_of(point.color) * point.intensity * reach * reach * (0.25F + (0.75F * facing));
+            light += light_of(point.color) * point.intensity * reach * reach *
+                     (0.25F + (0.75F * facing));
         }
         const float edge =
             std::pow(1.0F - std::clamp(dot(n, normalize(eye - world)), 0.0F, 1.0F), 3.0F);
