@@ -133,6 +133,19 @@ struct Loop {
     [[nodiscard]] friend bool operator==(const Loop&, const Loop&) = default;
 };
 
+/// How the sounds of this entity (its Sound, OnChange, Repeat, Loop) are heard from where the player stands: volume times as loud, and from a side, pan (-1 the left ear only, 0 both, 1 the right one only). Usually written by a module that knows where things are (sound3d, in a 3D world), or by a bind.Bind. Without it, a sound is heard as it is. When several Loops of the same sound are heard, from different places, the one sound they make comes from between them, nearer to the loudest.
+struct Heard {
+    float volume = 1.0F;
+    float pan = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(volume);
+        hasher.add(pan);
+    }
+
+    [[nodiscard]] friend bool operator==(const Heard&, const Heard&) = default;
+};
+
 /// Plays the Sounds whose action is pressed, the OnChanges whose number grew or crossed their value, and the Repeats that are due.
 /// Runs in FixedUpdate, even while paused.
 void trigger(::ge::ecs::World& world);

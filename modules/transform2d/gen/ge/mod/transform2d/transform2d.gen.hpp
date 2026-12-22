@@ -126,7 +126,7 @@ struct SpeedScale {
     [[nodiscard]] friend bool operator==(const SpeedScale&, const SpeedScale&) = default;
 };
 
-/// The speed of the whole world while an entity has it: every movement (Velocity, and the modules that follow it: gravity, particles, the playing of animations) goes at factor times its speed, on top of the game's speed_scale. 0.25 is a slow motion (a moment to show, a choice to make), 0 stops the world, 1 is the normal speed. Its factor can be played along (a tween2d.Track): the world slows down and speeds up again. Several multiply. Read through ge/mod/transform2d/world_speed.hpp.
+/// The speed of the whole world while an entity has it: every movement (Velocity, and the modules that follow it: gravity, particles, the playing of animations) goes at factor times its speed, on top of the game's speed_scale. 0.25 is a slow motion (a moment to show, a choice to make), 0 stops the world, 1 is the normal speed. Its factor can be played along (a tween2d.Track): the world slows down and speeds up again. Several multiply, and a Hitstop with them. Read through ge/mod/transform2d/world_speed.hpp.
 struct WorldSpeed {
     float factor = 1.0F;
 
@@ -135,6 +135,23 @@ struct WorldSpeed {
     }
 
     [[nodiscard]] friend bool operator==(const WorldSpeed&, const WorldSpeed&) = default;
+};
+
+/// Holds the world still for an instant when something lands, so that a blow is felt: when action is pressed, everything that follows the WorldSpeed (movement, gravity, particles, animations) goes at factor times its speed (0: stopped) for ticks ticks (3 to 6: a blow; 10 and more: a heavy one), then goes on. The rest of the game (its rules, its clocks, its interface, the shake of a camera) does not wait. left is the ticks still to go; pressed again meanwhile, it starts over.
+struct Hitstop {
+    std::uint32_t action = 4294967295U;
+    std::uint32_t ticks = 4U;
+    float factor = 0.0F;
+    std::uint32_t left = 0U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(action);
+        hasher.add(ticks);
+        hasher.add(factor);
+        hasher.add(left);
+    }
+
+    [[nodiscard]] friend bool operator==(const Hitstop&, const Hitstop&) = default;
 };
 
 /// Draws the entity a little behind where it is, gliding after it: a stop against a wall, a step climbed, a corner turned show as a short glide instead of a jump. Each tick the drawn place covers share of the way to the true one (1 at once, 0.25 a soft glide), never more than most units behind it; a move longer than snap (a teleport, a respawn) is drawn at once. Presentation only: the simulation, the collisions and the camera use the true Position. Give it with the same numbers to what is drawn on the entity (a hand, a glow that follows it), so that it glides with it. x, y and tick are the module's own state (the drawn place, and the tick it was last moved).
@@ -174,6 +191,10 @@ struct Anchor {
 
     [[nodiscard]] friend bool operator==(const Anchor&, const Anchor&) = default;
 };
+
+/// Starts every Hitstop whose action is pressed, and counts the others down.
+/// Runs in FixedUpdate.
+void hold(::ge::ecs::World& world);
 
 /// Moves every entity that has a Velocity by velocity times the tick duration (times its SpeedScale, if it has one, and the WorldSpeed).
 /// Runs in FixedUpdate.

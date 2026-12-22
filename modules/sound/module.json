@@ -76,6 +76,15 @@
         { "name": "on", "type": "bool", "default": true },
         { "name": "audible", "type": "f32", "default": 0 }
       ]
+    },
+    {
+      "name": "Heard",
+      "description": "How the sounds of this entity (its Sound, OnChange, Repeat, Loop) are heard from where the player stands: volume times as loud, and from a side, pan (-1 the left ear only, 0 both, 1 the right one only). Usually written by a module that knows where things are (sound3d, in a 3D world), or by a bind.Bind. Without it, a sound is heard as it is. When several Loops of the same sound are heard, from different places, the one sound they make comes from between them, nearer to the loudest.",
+      "replicable": false,
+      "fields": [
+        { "name": "volume", "type": "f32", "default": 1 },
+        { "name": "pan", "type": "f32", "default": 0 }
+      ]
     }
   ],
   "systems": [
@@ -84,7 +93,7 @@
       "description": "Plays the Sounds whose action is pressed, the OnChanges whose number grew or crossed their value, and the Repeats that are due.",
       "stage": "FixedUpdate",
       "while_paused": true,
-      "reads": ["tag.Tag"],
+      "reads": ["tag.Tag", "Heard"],
       "writes": ["Sound", "OnChange", "Repeat"]
     },
     {
@@ -92,7 +101,7 @@
       "description": "Starts the Loops that are wanted, fades them towards their volumes, and fades out and stops the ones no longer wanted.",
       "stage": "FixedUpdate",
       "while_paused": true,
-      "reads": ["transform2d.Disabled"],
+      "reads": ["transform2d.Disabled", "Heard"],
       "writes": ["Loop"]
     }
   ]

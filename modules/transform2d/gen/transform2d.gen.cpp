@@ -427,6 +427,72 @@ constexpr std::array<::ge::app::FieldInfo, 1> component_9_fields{{{"factor", "f3
 
 void insert_component_10(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Hitstop component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "action") {
+            component.action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "ticks") {
+            component.ticks = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "factor") {
+            component.factor = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "left") {
+            component.left = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_10(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Hitstop* component = world.get<Hitstop>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->action)};
+    }
+    if (field == "ticks") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->ticks)};
+    }
+    if (field == "factor") {
+        return ::ge::app::Scalar{static_cast<double>(component->factor)};
+    }
+    if (field == "left") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->left)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_10(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Hitstop* component = world.get<Hitstop>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "action") {
+        component->action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "ticks") {
+        component->ticks = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "factor") {
+        component->factor = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "left") {
+        component->left = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 4> component_10_fields{{{"action", "u32", "action", false}, {"ticks", "u32", "", false}, {"factor", "f32", "", false}, {"left", "u32", "", false}}};
+
+void insert_component_11(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Smooth component;
     for (const ::ge::app::FieldValue& field : values) {
         if (field.name == "share") {
@@ -446,7 +512,7 @@ void insert_component_10(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_10(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_11(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Smooth* component = world.get<Smooth>(entity);
     if (component == nullptr) {
@@ -473,7 +539,7 @@ std::optional<::ge::app::Scalar> read_component_10(const ::ge::ecs::World& world
     return std::nullopt;
 }
 
-bool write_component_10(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_11(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Smooth* component = world.get<Smooth>(entity);
@@ -507,9 +573,9 @@ bool write_component_10(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 6> component_10_fields{{{"share", "f32", "", false}, {"most", "f32", "", false}, {"snap", "f32", "", false}, {"x", "f32", "", false}, {"y", "f32", "", false}, {"tick", "u64", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 6> component_11_fields{{{"share", "f32", "", false}, {"most", "f32", "", false}, {"snap", "f32", "", false}, {"x", "f32", "", false}, {"y", "f32", "", false}, {"tick", "u64", "", false}}};
 
-void insert_component_11(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+void insert_component_12(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Anchor component;
     for (const ::ge::app::FieldValue& field : values) {
@@ -526,7 +592,7 @@ void insert_component_11(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_11(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_12(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Anchor* component = world.get<Anchor>(entity);
     if (component == nullptr) {
@@ -547,7 +613,7 @@ std::optional<::ge::app::Scalar> read_component_11(const ::ge::ecs::World& world
     return std::nullopt;
 }
 
-bool write_component_11(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_12(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Anchor* component = world.get<Anchor>(entity);
@@ -573,23 +639,25 @@ bool write_component_11(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 4> component_11_fields{{{"anchor_x", "f32", "", false}, {"anchor_y", "f32", "", false}, {"offset_x", "f32", "", false}, {"offset_y", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 4> component_12_fields{{{"anchor_x", "f32", "", false}, {"anchor_y", "f32", "", false}, {"offset_x", "f32", "", false}, {"offset_y", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 12> components{{{"Position", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Velocity", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Hidden", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Owner", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Attach", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Scale", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Rotation", false, component_6_fields, insert_component_6, read_component_6, write_component_6}, {"Disabled", false, component_7_fields, insert_component_7, read_component_7, write_component_7}, {"SpeedScale", true, component_8_fields, insert_component_8, read_component_8, write_component_8}, {"WorldSpeed", true, component_9_fields, insert_component_9, read_component_9, write_component_9}, {"Smooth", false, component_10_fields, insert_component_10, read_component_10, write_component_10}, {"Anchor", false, component_11_fields, insert_component_11, read_component_11, write_component_11}}};
+constexpr std::array<::ge::app::ComponentInfo, 13> components{{{"Position", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Velocity", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Hidden", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Owner", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Attach", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"Scale", false, component_5_fields, insert_component_5, read_component_5, write_component_5}, {"Rotation", false, component_6_fields, insert_component_6, read_component_6, write_component_6}, {"Disabled", false, component_7_fields, insert_component_7, read_component_7, write_component_7}, {"SpeedScale", true, component_8_fields, insert_component_8, read_component_8, write_component_8}, {"WorldSpeed", true, component_9_fields, insert_component_9, read_component_9, write_component_9}, {"Hitstop", true, component_10_fields, insert_component_10, read_component_10, write_component_10}, {"Smooth", false, component_11_fields, insert_component_11, read_component_11, write_component_11}, {"Anchor", false, component_12_fields, insert_component_12, read_component_12, write_component_12}}};
 
-constexpr std::array<std::string_view, 3> system_0_reads{"transform2d.Velocity", "transform2d.SpeedScale", "transform2d.WorldSpeed"};
-constexpr std::array<std::string_view, 1> system_0_writes{"transform2d.Position"};
-constexpr std::array<std::string_view, 2> system_1_reads{"transform2d.Owner", "transform2d.Attach"};
-constexpr std::array<std::string_view, 2> system_1_writes{"transform2d.Position", "transform2d.Velocity"};
-constexpr std::array<std::string_view, 1> system_2_reads{"transform2d.SpeedScale"};
-constexpr std::array<std::string_view, 0> system_2_writes{};
-constexpr std::array<std::string_view, 1> system_3_reads{"transform2d.Anchor"};
-constexpr std::array<std::string_view, 1> system_3_writes{"transform2d.Position"};
-constexpr std::array<std::string_view, 1> system_4_reads{"transform2d.Position"};
-constexpr std::array<std::string_view, 0> system_4_writes{};
+constexpr std::array<std::string_view, 0> system_0_reads{};
+constexpr std::array<std::string_view, 1> system_0_writes{"transform2d.Hitstop"};
+constexpr std::array<std::string_view, 3> system_1_reads{"transform2d.Velocity", "transform2d.SpeedScale", "transform2d.WorldSpeed"};
+constexpr std::array<std::string_view, 1> system_1_writes{"transform2d.Position"};
+constexpr std::array<std::string_view, 2> system_2_reads{"transform2d.Owner", "transform2d.Attach"};
+constexpr std::array<std::string_view, 2> system_2_writes{"transform2d.Position", "transform2d.Velocity"};
+constexpr std::array<std::string_view, 1> system_3_reads{"transform2d.SpeedScale"};
+constexpr std::array<std::string_view, 0> system_3_writes{};
+constexpr std::array<std::string_view, 1> system_4_reads{"transform2d.Anchor"};
+constexpr std::array<std::string_view, 1> system_4_writes{"transform2d.Position"};
 constexpr std::array<std::string_view, 1> system_5_reads{"transform2d.Position"};
-constexpr std::array<std::string_view, 1> system_5_writes{"transform2d.Smooth"};
-constexpr std::array<::ge::app::SystemInfo, 6> systems{{{"transform2d.integrate", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"transform2d.attach", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"transform2d.wear_off", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"transform2d.anchor", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}, {"transform2d.remember", ::ge::app::Stage::PreUpdate, system_4_reads, system_4_writes}, {"transform2d.smooth", ::ge::app::Stage::FixedUpdate, system_5_reads, system_5_writes}}};
+constexpr std::array<std::string_view, 0> system_5_writes{};
+constexpr std::array<std::string_view, 1> system_6_reads{"transform2d.Position"};
+constexpr std::array<std::string_view, 1> system_6_writes{"transform2d.Smooth"};
+constexpr std::array<::ge::app::SystemInfo, 7> systems{{{"transform2d.hold", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"transform2d.integrate", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"transform2d.attach", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"transform2d.wear_off", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}, {"transform2d.anchor", ::ge::app::Stage::FixedUpdate, system_4_reads, system_4_writes}, {"transform2d.remember", ::ge::app::Stage::PreUpdate, system_5_reads, system_5_writes}, {"transform2d.smooth", ::ge::app::Stage::FixedUpdate, system_6_reads, system_6_writes}}};
 
 constexpr std::array<std::string_view, 0> depends{};
 constexpr std::array<::ge::app::ParamInfo, 2> params{{{"speed_scale", "f32", 0.0, 10.0}, {"snap_distance", "f32", 0.0, 100000.0}}};
@@ -618,6 +686,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 void install(::ge::app::App& app) {
     app.add_module(info());
     app.world().insert_resource(Params{});
+    app.add_system(::ge::app::Stage::FixedUpdate, &hold, "transform2d.hold", ::ge::app::Order::between({}, {"transform2d.integrate"}));
     app.add_system(::ge::app::Stage::FixedUpdate, &integrate, "transform2d.integrate");
     app.add_system(::ge::app::Stage::FixedUpdate, &attach, "transform2d.attach", ::ge::app::Order::between({"transform2d.integrate"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &wear_off, "transform2d.wear_off", ::ge::app::Order::between({"transform2d.integrate"}, {}));
