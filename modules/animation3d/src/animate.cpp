@@ -250,6 +250,29 @@ void measure(const Stage& stage, Animator& animator, Actor& actor) {
     }
 }
 
+/// A switched off entity keeps its pose as it is.
+void freeze(Animator& animator, model3d::Pose* pose) {
+    animator.acted = false;
+    if (pose != nullptr) {
+        pose->step = pose->before_step = pose->share_step = 0.0F;
+    }
+}
+
+using Holding = std::vector<std::pair<ecs::Entity, model3d::Held>>;
+
+/// Puts what the clip holds in the entity's hand; `later` when it has never held anything.
+void hold(ecs::World& world, ecs::Entity entity, const std::optional<model3d::Held>& held,
+          Holding& later) {
+    if (!held) {
+        return;
+    }
+    if (auto* in_hand = world.get<model3d::Held>(entity); in_hand != nullptr) {
+        *in_hand = *held;
+    } else if (held->shown) {
+        later.emplace_back(entity, *held);
+    }
+}
+
 void raise(ecs::World& world, std::uint32_t action) {
     auto* actions = world.resource<app::Actions>();
     const auto* names = world.resource<app::ActionNames>();
@@ -270,16 +293,13 @@ void animate(ecs::World& world) {
     world.each<const Clip>(
         [&stage](ecs::Entity, const Clip& clip) { stage.clips.push_back(clip); });
     std::vector<std::pair<ecs::Entity, model3d::Pose>> posed;
-    std::vector<std::pair<ecs::Entity, model3d::Held>> holding;
+    Holding holding;
     std::vector<std::uint32_t> raised;
     world.each<Animator, const model3d::Model>([&](ecs::Entity entity, Animator& animator,
                                                    const model3d::Model& model) {
         auto* own = world.get<model3d::Pose>(entity);
         if (world.has<transform2d::Disabled>(entity)) {
-            animator.acted = false;
-            if (own != nullptr) {
-                own->step = own->before_step = own->share_step = 0.0F;
-            }
+            freeze(animator, own);
             return;
         }
         const auto* scale = world.get<transform3d::Scale>(entity);
@@ -299,13 +319,7 @@ void animate(ecs::World& world) {
         } else {
             posed.emplace_back(entity, pose);
         }
-        if (const std::optional<model3d::Held> held = held_by(stage, animator)) {
-            if (auto* in_hand = world.get<model3d::Held>(entity); in_hand != nullptr) {
-                *in_hand = *held;
-            } else if (held->shown) {
-                holding.emplace_back(entity, *held);
-            }
-        }
+        hold(world, entity, held_by(stage, animator), holding);
     });
     for (const std::uint32_t action : raised) {
         raise(world, action);

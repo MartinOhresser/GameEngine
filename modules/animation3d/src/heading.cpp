@@ -51,6 +51,25 @@ std::optional<float> wished(const ecs::World& world, ecs::Entity entity, float d
     return yaw_along(dx, dz);
 }
 
+/// Where what the entity looks at stands from it, when it is near enough.
+std::optional<float> toward(const ecs::World& world, const tag::Tagged& tagged, ecs::Entity entity,
+                            const Place& place, Heading& heading) {
+    heading.near = false;
+    const ecs::Entity seen = heading.toward == none ? ecs::Entity{} : tagged.find(heading.toward);
+    if (seen.is_null() || seen == entity) {
+        return std::nullopt;
+    }
+    const std::optional<Place> there = place_of(world, seen);
+    if (!there) {
+        return std::nullopt;
+    }
+    const float x = there->x - place.x;
+    const float z = there->z - place.z;
+    const float away = std::sqrt((x * x) + (z * z));
+    heading.near = away <= heading.within;
+    return heading.near && away > 0.0F ? std::optional(yaw_along(x, z)) : std::nullopt;
+}
+
 } // namespace
 
 void head(ecs::World& world) {
@@ -69,17 +88,9 @@ void head(ecs::World& world) {
         heading.last_x = place->x;
         heading.last_z = place->z;
         std::optional<float> wish = wished(world, entity, dx, dz, least);
-        heading.near = false;
-        if (const ecs::Entity seen = tagged.find(heading.toward);
-            heading.toward != none && !seen.is_null() && seen != entity) {
-            const std::optional<Place> there = place_of(world, seen);
-            const float x = there ? there->x - place->x : 0.0F;
-            const float z = there ? there->z - place->z : 0.0F;
-            const float away = std::sqrt((x * x) + (z * z));
-            heading.near = there.has_value() && away <= heading.within;
-            if (heading.near && away > 0.0F && (dx * dx) + (dz * dz) <= least * least) {
-                wish = yaw_along(x, z);
-            }
+        const std::optional<float> look = toward(world, tagged, entity, *place, heading);
+        if (look && (dx * dx) + (dz * dz) <= least * least) {
+            wish = look;
         }
         auto* rotation = world.get<transform3d::Rotation>(entity);
         transform3d::Rotation turned = rotation == nullptr ? transform3d::Rotation{} : *rotation;
