@@ -32,7 +32,30 @@ struct Model {
     [[nodiscard]] friend bool operator==(const Model&, const Model&) = default;
 };
 
-/// Sends a copy of its model for every entity that has a Model and a transform3d.Position to the renderer, where it is drawn this frame (between two ticks when the game is drawn in real time).
+/// Holds the entity's Model in view, as a first-person view holds a tool, a lamp or a hand: placed in the view itself rather than in the world, x to the right, y up and z backwards from the eye (so a model held in front has a z below 0), turned by yaw, pitch and roll (degrees), sized by Model.scale. It follows the eye wherever it looks, is drawn over the world (never sunk into a wall it is pushed against) and is seen through its own angle of view fov (degrees; 0 takes the camera's), so that a wide camera does not stretch it. The entity needs no transform3d.Position.
+struct InView {
+    float x = 0.3F;
+    float y = -0.3F;
+    float z = -0.6F;
+    float yaw = 0.0F;
+    float pitch = 0.0F;
+    float roll = 0.0F;
+    float fov = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(x);
+        hasher.add(y);
+        hasher.add(z);
+        hasher.add(yaw);
+        hasher.add(pitch);
+        hasher.add(roll);
+        hasher.add(fov);
+    }
+
+    [[nodiscard]] friend bool operator==(const InView&, const InView&) = default;
+};
+
+/// Sends a copy of its model for every entity that has a Model and a transform3d.Position, or a Model and an InView, to the renderer, where it is drawn this frame (between two ticks when the game is drawn in real time). What is held in view follows where the camera was last drawn from.
 /// Runs in PostUpdate.
 void draw(::ge::ecs::World& world);
 

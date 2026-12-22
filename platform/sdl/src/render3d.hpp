@@ -116,8 +116,10 @@ private:
     /// Sends to the graphics card what this frame needs and does not have yet (the models it
     /// draws) and the places of their copies; false when it could not.
     bool upload(SDL_GPUCommandBuffer* command, const Frame3D& frame);
+    /// Draws the copies of this frame, the world's then what is held in view, on a picture
+    /// `width` by `height`.
     void draw_models(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass, const Frame3D& frame,
-                     const Mat4& view_projection);
+                     const Mat4& view_projection, float width, float height);
 
     struct Shape {
         SDL_GPUBuffer* buffer = nullptr;
@@ -138,6 +140,8 @@ private:
         int model = -1;
         std::uint32_t first = 0;
         std::uint32_t count = 0;
+        bool in_view = false; ///< Held in view: drawn last, over the world.
+        float fov = 0.0F;     ///< With in_view: its angle of view, 0 for the view's.
     };
 
     /// The copies of a frame, model after model, and the batches that draw them.

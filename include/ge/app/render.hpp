@@ -273,6 +273,11 @@ struct ModelCommand {
     Mat4 transform;
     /// Multiplies the colours of the model (0xRRGGBBAA, the alpha unused): white changes nothing.
     std::uint32_t tint = 0xFFFFFFFFU;
+    /// Held in view (a tool in the hand of a first-person view): drawn after the world and over
+    /// it, never behind a wall it would go into, seen through its own angle of view.
+    bool in_view = false;
+    /// With in_view: the angle of view it is seen through, in degrees; 0 is the view's own.
+    float view_fov = 0.0F;
 
     friend bool operator==(const ModelCommand&, const ModelCommand&) = default;
 };
@@ -299,6 +304,24 @@ struct View3D {
                                                         aspect, safe_near, safe_far);
         return projection * Mat4::look_at(eye, target, up);
     }
+
+    /// What is held in view (`ModelCommand::in_view`) as this view sees it: from the same eye,
+    /// always in perspective, through `fov` degrees (0: fov_y), with near things kept (from
+    /// `in_view_near` to `in_view_far`).
+    [[nodiscard]] Mat4 in_view_projection(float aspect, float fov) const noexcept {
+        const float angle = fov > 0.0F ? fov : (ortho_height > 0.0F ? 60.0F : fov_y);
+        return Mat4::perspective(radians(std::clamp(angle, 1.0F, 170.0F)), aspect, in_view_near,
+                                 in_view_far) *
+               Mat4::look_at(eye, target, up);
+    }
+
+    /// From the eye to the world: x to the right of the view, y up, -z where it looks.
+    [[nodiscard]] Mat4 eye_to_world() const noexcept {
+        return inverse(Mat4::look_at(eye, target, up));
+    }
+
+    static constexpr float in_view_near = 0.01F;
+    static constexpr float in_view_far = 100.0F;
 
     /// Also a resource of the world, kept by the camera (module camera3d): where the view was
     /// last drawn from. Presentation: not part of the fingerprint.
