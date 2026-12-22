@@ -90,7 +90,7 @@ std::vector<Triangle> splinter() {
 enum class Shading : std::uint8_t {
     Flat,  ///< Each face in its own light.
     Round, ///< As a ball.
-    Soft,  ///< Almost as if it all faced up: puffs that overlap melt into one mass.
+    Soft,  ///< As a ball that faces up more than it does: puffs that overlap melt into one mass.
 };
 
 Vec3 facing(Shading shading, Vec3 corner, Vec3 flat) {
@@ -98,7 +98,9 @@ Vec3 facing(Shading shading, Vec3 corner, Vec3 flat) {
     case Shading::Round:
         return normalize(corner);
     case Shading::Soft:
-        return normalize((normalize(corner) * 0.15F) + Vec3{0.0F, 1.0F, 0.0F});
+        // (Turned enough to the side to face who looks: a surface seen edge-on takes the glow
+        // of the horizon, which would whiten a dark smoke.)
+        return normalize((normalize(corner) * 0.8F) + Vec3{0.0F, 1.0F, 0.0F});
     case Shading::Flat:
         break;
     }
