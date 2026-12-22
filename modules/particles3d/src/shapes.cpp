@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <numbers>
 #include <utility>
 #include <vector>
 
@@ -28,7 +29,7 @@ std::vector<Triangle> faces(const std::vector<Vec3>& corners,
 
 /// A ball of radius 0.5: an icosahedron, each face cut in four.
 std::vector<Triangle> ball() {
-    const float g = 1.618034F;
+    const auto g = std::numbers::phi_v<float>;
     const std::vector<Vec3> corners{{-1.0F, g, 0.0F},  {1.0F, g, 0.0F},   {-1.0F, -g, 0.0F},
                                     {1.0F, -g, 0.0F},  {0.0F, -1.0F, g},  {0.0F, 1.0F, g},
                                     {0.0F, -1.0F, -g}, {0.0F, 1.0F, -g},  {g, 0.0F, -1.0F},
