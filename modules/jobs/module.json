@@ -1,0 +1,131 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "jobs",
+  "version": "0.1.0",
+  "description": "Work done by others: workers who choose a workplace that wants their trade, walk there (nav2d) in their working hours (clock), work with their skill, which grows as they practise, and carry goods from the stocks that have too much to the ones that want them. What a workplace makes of the work is said by another module (a production.Producer reads its effort; a building site, a research). Also the hand of the one who plays: working with one's own hands, showing a worker how it is done (none can do a new kind of work before it was done by hand), the eye of the one in charge that makes people work better, the team leader, the wages. The workers of a colony, a town, an ant hill, a farm, a space station, a company.",
+  "depends": ["transform2d", "grid2d", "nav2d", "clock", "reserve"],
+  "components": [
+    {
+      "name": "Worker",
+      "description": "Someone who works; give it a nav2d.Walker (its grid is the board of the workplaces) and a transform2d.Position. trade is what it knows how to do (an item of the game's trade list; none: nothing yet), skill how well (1: the normal pace; it grows by learn for each hour worked, up to skill_max). It works from start_hour to end_hour of the clock.Clock (both 0: at any hour; start after end: through the night), and is off duty the rest of the time. It takes, of the open Workplaces with a free slot that want its trade, the one of highest priority and then the nearest; one with hauls carries goods instead (see Supply and Demand), capacity at a time. state says what it does: 0 free, 1 on its way to work, 2 at work, 3 on its way to fetch goods, 4 on its way to deliver them, 5 off duty. place is the link of its workplace (or of the stock it fetches from), target that of the stock it delivers to, carry_kind and carry what it carries (load: what it is on its way to fetch). What does not fit in the stock it delivers to is lost. A transform2d.Disabled worker does nothing.",
+      "replicable": true,
+      "fields": [
+        { "name": "trade", "type": "u32", "ref": "trade", "default": 4294967295 },
+        { "name": "skill", "type": "f32", "default": 1 },
+        { "name": "learn", "type": "f32", "default": 0 },
+        { "name": "skill_max", "type": "f32", "default": 2 },
+        { "name": "start_hour", "type": "f32", "default": 0 },
+        { "name": "end_hour", "type": "f32", "default": 0 },
+        { "name": "hauls", "type": "bool", "default": false },
+        { "name": "capacity", "type": "f32", "default": 10 },
+        { "name": "state", "type": "u32", "default": 0 },
+        { "name": "place", "type": "u64", "default": 0 },
+        { "name": "target", "type": "u64", "default": 0 },
+        { "name": "carry_kind", "type": "u32", "ref": "resource", "default": 0 },
+        { "name": "carry", "type": "f32", "default": 0 },
+        { "name": "load", "type": "f32", "default": 0 },
+        { "name": "hours", "type": "f32", "default": 0 },
+        { "name": "wait", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Workplace",
+      "description": "A place where work is done, at the entity's transform2d.Position: slots workers at a time who know trade (none: anyone), the free ones of highest priority first. With hires, a worker who knows nothing yet may take a slot and learns the trade there (a workshop that trains its hands); otherwise only those who know it (shown by a Teacher). It stays closed to workers until taught reaches teach: the work done there by a Hand (the first one is done by the one who plays). Workers work within reach units of it. effort is the work done there this tick: the skill of each worker at work, with the bonuses of a Lead among them and of an Overseer within reach, plus what a Hand gives; another module turns it into something (production.Producer drive \"jobs.Workplace.effort\"). taken counts the workers it has (on their way or at work), working those at work, open says whether workers may come. wage is paid for each hour each worker works, from the reserve.Reserve of wage_kind that serves this entity (reserve/stock.hpp); when it cannot be paid the worker leaves and unpaid is set, and no worker comes while it stays so. A transform2d.Disabled workplace is closed and its workers leave.",
+      "replicable": true,
+      "fields": [
+        { "name": "trade", "type": "u32", "ref": "trade", "default": 4294967295 },
+        { "name": "slots", "type": "u32", "default": 1 },
+        { "name": "priority", "type": "i32", "default": 0 },
+        { "name": "hires", "type": "bool", "default": false },
+        { "name": "reach", "type": "f32", "default": 3 },
+        { "name": "teach", "type": "f32", "default": 0 },
+        { "name": "taught", "type": "f32", "default": 0 },
+        { "name": "wage", "type": "f32", "default": 0 },
+        { "name": "wage_kind", "type": "u32", "ref": "resource", "default": 0 },
+        { "name": "effort", "type": "f32", "default": 0 },
+        { "name": "taken", "type": "u32", "default": 0 },
+        { "name": "working", "type": "u32", "default": 0 },
+        { "name": "open", "type": "bool", "default": false },
+        { "name": "unpaid", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Hand",
+      "description": "Working with one's own hands (the one who plays, or anyone the game moves itself): while the action is held, the nearest Workplace within reach of the entity gets power more effort, and the same counts towards its taught (the first time a new kind of work is done). working says whether it works now and place is the link of that workplace. A transform2d.Disabled hand does nothing.",
+      "replicable": true,
+      "fields": [
+        { "name": "action", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "reach", "type": "f32", "default": 3 },
+        { "name": "power", "type": "f32", "default": 1 },
+        { "name": "working", "type": "bool", "default": false },
+        { "name": "place", "type": "u64", "default": 0 }
+      ]
+    },
+    {
+      "name": "Teacher",
+      "description": "Showing someone how it is done: when the action is pressed, the free worker nearest to the entity within reach (one that is not at work, off duty or carrying) takes a slot at the open Workplace nearest to the entity within reach and learns its trade. done is raised when someone was shown, refused when nobody could be (no free worker near, no open workplace with a free slot near; none: nothing). shown counts them.",
+      "replicable": true,
+      "fields": [
+        { "name": "action", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "reach", "type": "f32", "default": 6 },
+        { "name": "done", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "refused", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "shown", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Overseer",
+      "description": "The eye of the one in charge: every Workplace within reach of the entity gives bonus more of its workers' effort (0.25: a quarter more). Several overseers near the same workplace do not add up: the biggest bonus counts. A transform2d.Disabled overseer does nothing.",
+      "replicable": true,
+      "fields": [
+        { "name": "reach", "type": "f32", "default": 8 },
+        { "name": "bonus", "type": "f32", "default": 0.25 }
+      ]
+    },
+    {
+      "name": "Lead",
+      "description": "On a Worker: a team leader. While it is at work, every worker at work in the same workplace gives bonus more effort (the leads of a workplace add up).",
+      "replicable": true,
+      "fields": [{ "name": "bonus", "type": "f32", "default": 0.2 }]
+    },
+    {
+      "name": "Supply",
+      "description": "On an entity with a reserve.Reserve: what its stock holds above keep may be carried away by the workers who haul, to the stocks that want it (Demand). Its place is the entity's transform2d.Position, or that of the entity it belongs to (transform2d.Owner). promised is what workers on their way are coming to take.",
+      "replicable": true,
+      "fields": [
+        { "name": "keep", "type": "f32", "default": 0 },
+        { "name": "promised", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Demand",
+      "description": "On an entity with a reserve.Reserve: its stock wants to be filled up to want (0: up to its max) from the stocks that offer the same kind (Supply), the Demands of highest priority first, then the nearest supply. Its place is as a Supply's. coming is what workers carry to it now.",
+      "replicable": true,
+      "fields": [
+        { "name": "want", "type": "f32", "default": 0 },
+        { "name": "priority", "type": "i32", "default": 0 },
+        { "name": "coming", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "assign",
+      "description": "Puts the workers on and off duty by the hour of the clock, counts what every Workplace, Supply and Demand has, lets every Teacher whose action is pressed show a worker, and gives every free worker a workplace or a load to carry, sending its Walker there.",
+      "stage": "FixedUpdate",
+      "reads": ["clock.Clock", "reserve.Reserve", "transform2d.Owner", "transform2d.Disabled", "grid2d.Grid"],
+      "writes": ["Worker", "Workplace", "Teacher", "Supply", "Demand", "nav2d.Walker"],
+      "after": ["clock.tick"],
+      "before": ["nav2d.walk"]
+    },
+    {
+      "name": "work",
+      "description": "Counts the effort of every Workplace this tick (its workers at work, its leads, the overseers near, the hands that work there), opens the workplaces that were taught, pays the wages, makes the workers more skilled, and moves the goods of the workers who carry them when they reach a stock.",
+      "stage": "FixedUpdate",
+      "reads": ["clock.Clock", "Lead", "Overseer", "Hand", "nav2d.Walker", "transform2d.Disabled"],
+      "writes": ["Worker", "Workplace", "Hand", "reserve.Reserve", "nav2d.Walker"],
+      "after": ["assign", "nav2d.walk"]
+    }
+  ]
+}

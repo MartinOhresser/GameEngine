@@ -1,0 +1,55 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "production",
+  "version": "0.1.0",
+  "description": "Things made from other things at the pace of the work put in: recipes with any number of inputs and outputs (ore and charcoal make iron; flour and water make bread; nothing makes fish caught from a stock that grows back), and producers that run one recipe, taking from and putting into the reserve.Reserve stocks that serve them. A workshop, a factory, a farm, a mine, a kitchen, a research lab. How fast a producer goes is a number of the game (the work of its workers, the power of a machine), so the module knows nothing of who works.",
+  "depends": ["transform2d", "reserve"],
+  "components": [
+    {
+      "name": "Recipe",
+      "description": "A recipe of the game (an item of its recipe list) and the work one batch of it takes: work units of effort for one second (with an effort of 2, a recipe of work 10 takes 5 seconds). Its inputs and outputs are its Ingredients.",
+      "replicable": true,
+      "fields": [
+        { "name": "recipe", "type": "u32", "ref": "recipe", "default": 0 },
+        { "name": "work", "type": "f32", "default": 1 }
+      ]
+    },
+    {
+      "name": "Ingredient",
+      "description": "What a batch of the recipe takes (or, with makes, gives): amount of the resource kind (an item of the game's resource list). A recipe has as many as it needs, each an entity of its own; one with no input is a harvest, and taking from a stock that grows back (the fish of a sea, the wood of a forest) is an input like any other.",
+      "replicable": true,
+      "fields": [
+        { "name": "recipe", "type": "u32", "ref": "recipe", "default": 0 },
+        { "name": "kind", "type": "u32", "ref": "resource", "default": 0 },
+        { "name": "amount", "type": "f32", "default": 1 },
+        { "name": "makes", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Producer",
+      "description": "Makes batches of recipe, taking its inputs from and putting its outputs into the reserve.Reserve of each kind that serves this entity (reserve/stock.hpp: its own, one it owns, else the game's). Its effort is per_unit times the number field drive names on this entity (\"jobs.Workplace.effort\": the work of its workers; none: 1) plus base; each tick progress grows by effort times the tick over the recipe's work, while every input is there and every output has room, and a batch is made when it reaches 1 (made counts them). It stops while an output's stock holds limit or more (a quota; 0: none). blocked says why it does not move on: 0 it does, 1 no effort, 2 an input is missing, 3 an output is full or at its limit, 4 no such recipe. A transform2d.Disabled producer stops.",
+      "replicable": true,
+      "fields": [
+        { "name": "recipe", "type": "u32", "ref": "recipe", "default": 0 },
+        { "name": "drive", "type": "u32", "ref": "field", "default": 4294967295 },
+        { "name": "per_unit", "type": "f32", "default": 1 },
+        { "name": "base", "type": "f32", "default": 0 },
+        { "name": "limit", "type": "f32", "default": 0 },
+        { "name": "effort", "type": "f32", "default": 0 },
+        { "name": "progress", "type": "f32", "default": 0 },
+        { "name": "made", "type": "u32", "default": 0 },
+        { "name": "blocked", "type": "u32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "produce",
+      "description": "Moves every Producer on by one tick of its effort and makes its batches: takes their inputs and gives their outputs.",
+      "stage": "FixedUpdate",
+      "reads": ["Recipe", "Ingredient", "transform2d.Disabled", "transform2d.Owner"],
+      "writes": ["Producer", "reserve.Reserve"]
+    }
+  ]
+}

@@ -44,6 +44,7 @@
           "camera3d",
           "cellbody2d",
           "checkpoint",
+          "clock",
           "collision2d",
           "collision3d",
           "combat2d",
@@ -58,8 +59,9 @@
           "grid_moves",
           "health",
           "host",
-          "interact3d",
+          "influence",
           "inventory",
+          "jobs",
           "jump",
           "launch2d",
           "lifetime",
@@ -67,15 +69,18 @@
           "light3d",
           "loadout",
           "mesh3d",
-          "model3d",
+          "nav2d",
           "offer",
+          "ownership",
           "particles2d",
           "path2d",
           "patrol2d",
           "phase",
           "pickup",
           "plant2d",
+          "population",
           "postfx",
+          "production",
           "progress",
           "records",
           "reserve",
@@ -229,6 +234,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "clock": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "collision2d": {
           "type": "object",
           "properties": {
@@ -316,12 +326,17 @@
           "properties": {},
           "additionalProperties": false
         },
-        "interact3d": {
+        "influence": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
         },
         "inventory": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "jobs": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -361,12 +376,17 @@
           "properties": {},
           "additionalProperties": false
         },
-        "model3d": {
+        "nav2d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
         },
         "offer": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "ownership": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -401,7 +421,23 @@
           "properties": {},
           "additionalProperties": false
         },
+        "population": {
+          "type": "object",
+          "properties": {
+            "every": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          "additionalProperties": false
+        },
         "postfx": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "production": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -587,12 +623,6 @@
       }
     },
     "atlases": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    },
-    "models": {
       "type": "array",
       "items": {
         "type": "string"

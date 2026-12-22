@@ -1,0 +1,66 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "nav2d",
+  "version": "0.1.0",
+  "description": "Finding the way across a board that changes: walkers that go from cell to cell of a grid2d.Grid by the cheapest way round what blocks them (the shortest way, on eight directions), quicker on the cells that cost less. The people of a town on their way to work, the units of a strategy game sent somewhere, animals going to a waterhole, a character sent by a click. What a cell costs is said by entities: rectangles of cells (the ground that can be walked, the water and the cliffs that cannot), and things that sit on cells (a road, a field, a building).",
+  "depends": ["transform2d", "grid2d"],
+  "components": [
+    {
+      "name": "Ground",
+      "description": "What every cell of the board grid costs to cross when nothing else says otherwise: cost 1 is the normal pace, 2 twice as slow, 0.5 twice as quick, 0 cannot be crossed (a sea where only the Regions laid on it can be walked). Without a Ground, a cell costs 1.",
+      "replicable": true,
+      "fields": [
+        { "name": "grid", "type": "u32", "ref": "grid", "default": 0 },
+        { "name": "cost", "type": "f32", "default": 1 }
+      ]
+    },
+    {
+      "name": "Region",
+      "description": "A rectangle of cells of the board grid (col and row for its top left cell, columns by rows) that costs cost to cross (see Ground; 0: it cannot be crossed). The shape of a land, a lake, a cliff, a marsh. Where Regions overlap, the newest one counts.",
+      "replicable": true,
+      "fields": [
+        { "name": "grid", "type": "u32", "ref": "grid", "default": 0 },
+        { "name": "col", "type": "i32", "default": 0 },
+        { "name": "row", "type": "i32", "default": 0 },
+        { "name": "columns", "type": "u32", "default": 1 },
+        { "name": "rows", "type": "u32", "default": 1 },
+        { "name": "cost", "type": "f32", "default": 1 }
+      ]
+    },
+    {
+      "name": "Cost",
+      "description": "Changes what the cells under an entity that sits on the board (a grid2d.GridPos) cost to cross: its cell and the ones that make columns by rows cells from it towards the right and down, all at cost (see Ground; 0: they cannot be crossed). A road (0.5), a field (2), a building (0). It counts over Ground and Regions. A grid2d.Blocked entity cannot be crossed either (its own cell); a walker sent there stops at the nearest cell that can be.",
+      "replicable": true,
+      "fields": [
+        { "name": "cost", "type": "f32", "default": 1 },
+        { "name": "columns", "type": "u32", "default": 1 },
+        { "name": "rows", "type": "u32", "default": 1 }
+      ]
+    },
+    {
+      "name": "Walker",
+      "description": "Walks to a cell of the board grid by the cheapest way. Set goal_col and goal_row, then go: the way is found (from the cell the walker is in) and walked at speed units a second, divided by what each cell costs. state then says where it is: 0 at rest, 1 on its way, 2 arrived (at the goal, or at the nearest cell that can be crossed when the goal cannot), 3 no way there (it stays where it is). steps is how many cells are left. go goes back to false once the way is found. A way that something new blocks is found again. With a transform2d.Rotation, the walker faces where it goes. A transform2d.Disabled walker stops.",
+      "replicable": true,
+      "fields": [
+        { "name": "grid", "type": "u32", "ref": "grid", "default": 0 },
+        { "name": "speed", "type": "f32", "default": 1.5 },
+        { "name": "goal_col", "type": "i32", "default": 0 },
+        { "name": "goal_row", "type": "i32", "default": 0 },
+        { "name": "go", "type": "bool", "default": false },
+        { "name": "state", "type": "u32", "default": 0 },
+        { "name": "steps", "type": "u32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "walk",
+      "description": "Finds the way of every Walker sent with go (or whose way something now blocks) and moves every Walker on its way by one tick.",
+      "stage": "FixedUpdate",
+      "reads": ["Ground", "Region", "Cost", "grid2d.Grid", "grid2d.GridPos", "grid2d.Blocked", "transform2d.Disabled"],
+      "writes": ["Walker", "transform2d.Position", "transform2d.Rotation"],
+      "after": ["grid2d.place"]
+    }
+  ]
+}

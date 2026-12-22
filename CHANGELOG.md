@@ -18,6 +18,15 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
   - L'interface `Renderer` gagne `load_model` et `draw_model` ; `stb_image` lit aussi le JPEG.
   - **Un objet tenu en vue** ([doc](docs/RENDERING_3D.md#un-objet-tenu-en-vue)) : `model3d.InView` pose le modèle dans le repère de l'œil (l'outil d'une vue à la première personne), le dessine par-dessus le monde, avec son propre angle de vue.
   - **Des parties de modèle qui se montrent et se cachent** : `model3d.Switch` et la liste `model_part` (fenêtres allumées, flammes) ; un matériau `extras.tint` est le seul que la teinte d'une copie colore.
+- **La simulation d'une ville** ([ADR 0021](docs/adr/0021-simulation-de-la-ville.md)) : sept modules génériques, chacun testé.
+  - **`clock`** : heures, jours, saisons et années ; l'accélération du temps (×2, ×4, ×8) par deux actions.
+  - **`nav2d`** : des marcheurs qui trouvent leur chemin sur une grille (A* sur huit directions, cases coûteuses, routes, obstacles qui changent).
+  - **`jobs`** : métiers, lieux de travail, horaires, porteurs entre stocks, « montrer » un métier, le travail de ses propres mains, l'œil d'un chef et salaires.
+  - **`production`** : des recettes qui changent des stocks en d'autres, au rythme d'un effort lu dans n'importe quel champ.
+  - **`population`** : besoins par paliers, logements, bonheur, arrivées et départs, et des quartiers simulés en bloc au-delà d'un nombre d'habitants.
+  - **`influence`** : des cartes de valeur sur une grille (sources qui s'atténuent, mélanges pondérés), lues par n'importe quel champ.
+  - **`ownership`** : biens, prix, fortunes, classement et part de chaque catégorie de richesse.
+  - Moteur : `Time::speed`, le jeu fait plusieurs pas fixes par image sans changer les scénarios (`App::update` en fait toujours un).
 - **`games/bastion`** ([doc](docs/GAME_BASTION.md)) : un jeu de défense. Un donjon au centre d'une vallée, qui tire et se renforce ; trois routes, des vagues qui viennent de plusieurs portes à la fois ; archers, baliste, catapulte, brasier et ferme ; des ennemis blindés ; titre, pause, fin et sons du kit. La logique est sur un plan, pour être dessinée en volume (2.5D) quand le socle 3D sera là.
   - `waves` : `WaveGroup.from`, un groupe part de l'entité qui porte cette étiquette (une porte, une grotte, un bord de carte).
 - **La 3D** ([ADR 0016](docs/adr/0016-rendu-3d-sdl-gpu.md), [docs/RENDERING_3D.md](docs/RENDERING_3D.md)) : une vraie 3D sur le GPU (SDL GPU : Direct3D 12, Vulkan, Metal), avec un repli processeur pour les captures sans fenêtre et les machines sans GPU ; les jeux 2D ne changent pas.
