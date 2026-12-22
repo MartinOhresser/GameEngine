@@ -4,6 +4,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ## [Unreleased]
 
+### Fixed
+
+- `geplay --screenshot` plantait dans un jeu 3D dès que la fenêtre n'avait pas la taille du jeu (`--window 1920x1080`) : l'image qui suit un changement de taille n'est plus relue.
+
 ### Added
 
 - **L'interface par-dessus un jeu** ([docs/HUD.md](docs/HUD.md)) : `tools/gamekit/hud.py` fabrique le viseur et son invite, ce qu'on porte, le gain au ramassage, l'objectif et ses coches, le jour et l'heure, une jauge, un carnet, les pensées et les dialogues, les commandes tactiles ; `tools/gamekit/icons.py` dessine les icônes. Référence : `games/interface3d`, un matin et une nuit sur une plage.
