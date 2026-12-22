@@ -4,6 +4,7 @@
 #include "ge/mod/loadout/loadout.gen.hpp"
 #include "ge/mod/reserve/reserve.gen.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/text2d/text2d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/ui/ui.gen.hpp"
@@ -43,6 +44,7 @@ struct Table {
         reserve::install(app);
         ge::mod::sprite2d::install(app);
         ge::mod::text2d::install(app);
+        ge::mod::tag::install(app);
         ge::mod::ui::install(app);
         loadout::install(app);
         CHECK(app.module_problems().empty());

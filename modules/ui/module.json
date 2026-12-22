@@ -231,9 +231,10 @@
     },
     {
       "name": "frame",
-      "description": "Puts the box of every Frame among the sprites, on its layer (sprite2d draws them). Presentation only.",
+      "description": "Puts the box of every Frame among the sprites, on its layer (sprite2d draws them), once the Stacks are laid out again: words written since the last tick have their room and their box at once. Presentation only.",
       "stage": "PostUpdate",
-      "reads": ["Frame", "Stack", "text2d.Text", "transform2d.Position", "transform2d.Hidden"],
+      "reads": ["Frame", "StackItem", "sprite2d.Sprite", "tag.Tag", "text2d.Text", "transform2d.Hidden"],
+      "writes": ["Stack", "Button", "transform2d.Position"],
       "before": ["sprite2d.draw", "text2d.draw"]
     },
     {

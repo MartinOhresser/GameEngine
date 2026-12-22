@@ -192,6 +192,19 @@ TEST_CASE("ui: a Frame draws nine cells around a text, its corners kept") {
     CHECK(cells[4].screen);
 }
 
+TEST_CASE("ui: words written after the last tick have their box in the same image") {
+    Scene scene;
+    const auto whole = scene.stack(row);
+    static_cast<void>(scene.app.world().insert(whole, box()));
+    const auto word = scene.word(2U, row, 0U); // no words yet: no box
+    scene.app.add_system(ge::app::Stage::Update, [word](ge::ecs::World& world) {
+        world.get<text2d::Text>(word)->string = 0U;
+    });
+    scene.app.run_frames(1);
+    CHECK(scene.get<ui::Stack>(whole).width == 40.0F);
+    CHECK(!scene.cells(7).empty());
+}
+
 TEST_CASE("ui: a Frame has its least size, and is not drawn around nothing") {
     Scene scene;
     ui::Frame frame = box();

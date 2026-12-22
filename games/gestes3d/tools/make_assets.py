@@ -76,9 +76,10 @@ def bind(source, target, frm=None, onto=None, **more):
     return {"bind.Bind": out}
 
 
-def press(start, action):
-    """An action that brings another one."""
-    return {"rules.Press": {"start": start, "action": action, "ticks": 1}}
+def press(start, action, delay=0):
+    """An action that brings another one, delay ticks later."""
+    more = {"delay": delay} if delay else {}
+    return {"rules.Press": dict({"start": start, "action": action, "ticks": 1}, **more)}
 
 
 def goes(action, phases, to):
@@ -209,27 +210,85 @@ def carried(name, x, y, z, **more):
 FISHING = ["rod", "line_out"]  # with the line out, no other tool can be taken
 
 
+# The rod: how its handle is held, and where its parts are in the frame of the hand.
+ROD = {"x": 0.27, "y": -0.52, "z": 0.6, "scale": 0.72}
+READY, LOADED, WAITING, RAISED, PULLED = -30, 34, -34, 2, -34  # its pitch, 0 when it stands up
+THROW = 6  # the line leaves this many ticks after the button, as the rod comes forward
+
+
+def follows(source, target, onto, **more):
+    return bind(source, target, "rod_hand", onto, **more)
+
+
 def rod():
-    """A rod held in front of the eye: a tapered cord from the hand to its tip, which goes back as
-    a throw is loaded and bends down as the line pulls."""
+    """A rod held in the right hand: its handle is a model, the cane above it a tapered cord that
+    bends. One number moves it all, the pitch of the hand, which goes towards what each moment asks:
+    back as a throw is loaded, whipped forward, a nod as something bites, up to strike, then down
+    as the line pulls."""
     seen = {"phase.ShowIn": {"phases": FISHING}}
-    return [
-        carried("hand", 0.3, -0.34, 0.5),
-        carried("rod_tip", 0.2, 0.62, 1.9),
-        carried("rod_rest", 0.2, 0.28, 1.95),
+    size = ROD["scale"]
+    aims = "tween2d.Settle.toward"
+    out = [
+        carried("rod_hand", ROD["x"], ROD["y"], ROD["z"], **{
+            "tween2d.Settle": {"field": "fps3d.Carried.pitch", "toward": READY, "rate": 0.28}}),
+        ("rod_handle", dict(seen, **{
+            "tag.Tag": {"tag": "rod_handle"}, "model3d.Model": {"model": "rod_handle", "scale": size},
+            "model3d.InView": {"x": ROD["x"], "y": ROD["y"], "z": -ROD["z"], "pitch": READY}})),
+        ("rod_handle_tips", follows("fps3d.Carried.pitch", "model3d.InView.pitch", "rod_handle",
+                                    copy=True)),
+        ("rod_handle_lifts", follows("fps3d.Carried.y", "model3d.InView.y", "rod_handle", copy=True)),
+        ("rod_hand_lifts", follows("fps3d.Carried.pitch", "fps3d.Carried.y", "rod_hand", low=READY,
+                                   high=LOADED, out_low=ROD["y"], out_high=ROD["y"] + 0.12)),
         ("rod", dict(seen, **{"cord3d.Cord": {
-            "from": "hand", "to": "rod_tip", "sag": -0.05, "parts": 10, "thickness": 0.026,
-            "end_thickness": 0.009, "red": 214, "green": 160, "blue": 98}})),
-        ("rod_bends", bind("tug.Tug.tension", "cord3d.Cord.sag", "catcher", "rod_cord",
-                           out_low=-0.05, out_high=-0.28)),
-        ("rod_tip_bends", bind("tug.Tug.tension", "fps3d.Carried.y", "catcher", "rod_tip",
-                               out_low=0.62, out_high=0.18)),
-        ("rod_tip_back", bind("gesture.Charge.load", "tween2d.Settle.toward", "caster", "rod_tip",
-                              out_low=1.9, out_high=0.7)),
-        ("line", dict(seen, **{"cord3d.Cord": {
-            "from": "rod_tip", "to": "float", "sag": 0.12, "floor": 0.01, "parts": 24,
-            "thickness": 0.005, "end_thickness": 0.016, "lit": False, "red": 240, "green": 244, "blue": 240}})),
+            "from": "rod_hand", "to": "rod_hand", "from_y": round(0.615 * size, 3),
+            "to_y": round(2.3 * size, 3), "to_z": -0.1, "sag": -0.03, "parts": 12,
+            "thickness": 0.0245, "end_thickness": 0.008, "red": 183, "green": 160, "blue": 106}})),
+        ("line", dict(seen, **{"tag.Tag": {"tag": "line"}, "cord3d.Cord": {
+            "from": "rod_hand", "from_y": round(2.3 * size, 3), "from_z": -0.1, "to": "float",
+            "sag": 0.12, "floor": 0.01, "parts": 24, "thickness": 0.005, "end_thickness": 0.016,
+            "lit": False, "red": 240, "green": 244, "blue": 240}})),
+        # What hangs from the tip until it is thrown.
+        carried("rod_rest", ROD["x"], 0.42, 1.45),
+        ("hangs_y", follows("fps3d.Carried.pitch", "fps3d.Carried.y", "rod_rest", low=READY,
+                            high=LOADED, out_low=0.42, out_high=0.62)),
+        ("hangs_z", follows("fps3d.Carried.pitch", "fps3d.Carried.z", "rod_rest", low=READY,
+                            high=LOADED, out_low=1.45, out_high=-0.1)),
+        # What each moment asks of the hand.
+        ("rod_loads", dict(bind("gesture.Charge.load", aims, "caster", "rod_hand", out_low=READY,
+                                out_high=LOADED, rests=True), **{"phase.ActiveIn": {"phases": ["rod"]}})),
+        ("rod_whips", track("rod_hand", aims, "cast",
+                            [(0, -92), (THROW + 1, -78), (THROW + 9, -54), (THROW + 24, WAITING)])),
+        ("rod_nods", track("rod_hand", aims, "bite",
+                           [(0, WAITING), (3, -62), (10, -46), (16, -60), (34, WAITING)])),
+        ("rod_twitches", track("rod_hand", aims, "nibble",
+                               [(0, WAITING), (3, -42), (8, WAITING), (13, -40), (20, WAITING)])),
+        ("rod_strikes", track("rod_hand", aims, "hooked", [(0, 24), (9, 20), (18, RAISED)])),
+        ("rod_fights", dict(bind("tug.Tug.tension", aims, "catcher", "rod_hand", out_low=RAISED,
+                                 out_high=PULLED, rests=True), **{"toggle.ActiveBy": {"toggle": "fight"}})),
     ]
+    # The cane bends: it lags behind the whip, nods with a bite, and arches under the line.
+    for name, field, slack, pulled in (("arches", "sag", -0.03, -0.2), ("reaches", "to_z", -0.1, -0.72),
+                                       ("lowers", "to_y", round(2.3 * size, 3), 1.32)):
+        out.append(("rod_" + name, dict(
+            bind("tug.Tug.tension", "cord3d.Cord." + field, "catcher", "rod_cord", out_low=slack,
+                 out_high=pulled, power=0.8, rests=True), **{"toggle.ActiveBy": {"toggle": "fight"}})))
+        out.append(("rod_straightens_" + field, {"rules.OnAction": {
+            "action": "home", "source": "rod_cord", "field": "cord3d.Cord." + field,
+            "value": slack}}))
+    # (The line has the same keys: it leaves from the tip at every tick.)
+    for name, onto, field in (("rod", "rod_cord", "to_z"), ("line", "line", "from_z")):
+        out += [
+            (name + "_lags", track(onto, "cord3d.Cord." + field, "cast",
+                                   [(0, 0.35), (4, 0.62), (THROW + 3, -0.55), (THROW + 9, 0.1),
+                                    (THROW + 16, -0.1)])),
+            (name + "_dips", track(onto, "cord3d.Cord." + field, "bite",
+                                   [(0, -0.1), (4, -0.5), (11, -0.25), (17, -0.45), (34, -0.1)])),
+        ]
+    # The line leaves from the tip, wherever it bends to.
+    for axis in "yz":
+        out.append(("line_leaves_" + axis, bind("cord3d.Cord.to_" + axis, "cord3d.Cord.from_" + axis,
+                                                "rod_cord", "line", copy=True)))
+    return out
 
 
 def fishing():
@@ -239,6 +298,7 @@ def fishing():
             "gesture.Charge": {"action": "use", "full": 1.1, "min": 0.08, "released": "cast"},
         }, **{"phase.ActiveIn": {"phases": ["rod"]}})),
         ("line_goes_out", goes("cast", ["rod"], "line_out")),
+        ("throws", press("cast", "throw", THROW)),
         ("line_is_home", goes("line_home", ["line_out"], "rod")),
         ("float", {
             "tag.Tag": {"tag": "float"},
@@ -249,10 +309,17 @@ def fishing():
             "mesh3d.Cylinder": {"radius": 0.03, "height": 0.85},
             "mesh3d.Material": material((240, 66, 44), glow=0.35),
             "launch3d.Thrown": {
-                "action": "cast", "from": "rod_rest", "aim": "eye", "lift": 18, "min_speed": 4,
+                "action": "throw", "from": "rod_rest", "aim": "eye", "lift": 18, "min_speed": 4,
                 "max_speed": 15, "surface": 0, "back": "home", "surface_action": "splash",
                 "landed_action": "dry", "held_action": "line_home"},
         }),
+        # Small in the hand, it grows as it goes: far away on the water it must still be seen.
+        ("float_size", bind("launch3d.Thrown.distance", "mesh3d.Sphere.radius", "float", "float",
+                            low=2, high=9, out_low=0.045, out_high=0.17)),
+        ("float_width", bind("launch3d.Thrown.distance", "mesh3d.Cylinder.radius", "float",
+                             "float", low=2, high=9, out_low=0.008, out_high=0.03)),
+        ("float_height", bind("launch3d.Thrown.distance", "mesh3d.Cylinder.height", "float",
+                              "float", low=2, high=9, out_low=0.24, out_high=0.85)),
         ("throw_power", bind("gesture.Charge.power", "launch3d.Thrown.power", "caster", "float")),
         # What lives there is drawn as the float lands; then it makes up its mind.
         ("catcher", {
@@ -295,8 +362,37 @@ TOOLS = ["rod", "axe", "pick", "hammer"]
 WOOD_TINT, STONE_TINT = (150, 108, 68), (142, 142, 146)
 
 
+WINDUP = 0.6  # how far back an arm goes before a blow: strike3d.Swing.swing goes from -this to 1
+# The hatchet as it is raised and as it lands: x, y, z, yaw, pitch and roll in view.
+HATCHET = (("x", 0.38, 0.22), ("y", -0.32, -0.36), ("z", -0.68, -0.72), ("yaw", 2, 24),
+           ("pitch", 22, -50), ("roll", -12, 18))
+
+
+def edges_of(name, edges):
+    out = []
+    for kind, power in edges:
+        edge = {"power": power}
+        if kind:
+            edge["material"] = kind
+        out.append(("%s_edge_%s" % (name, kind or "other"), {
+            "tag.Tag": {"tag": "edge"}, "strike3d.Edge": edge,
+            "phase.ActiveIn": {"phases": [name]}}))
+    return out
+
+
+def hatchet(edges):
+    """The axe: a model held in view, raised to the right, that comes down edge first."""
+    rest = {field: round(up + (down - up) * WINDUP / (1 + WINDUP), 3) for field, up, down in HATCHET}
+    return [("axe_held", dict({
+        "tag.Tag": {"tag": "axe_held"}, "model3d.Model": {"model": "hatchet", "scale": 0.67},
+        "model3d.InView": dict(rest, fov=50)}, **held("axe")))] + [
+        ("axe_" + field, bind("strike3d.Swing.swing", "model3d.InView." + field, "arm", "axe_held",
+                              low=-WINDUP, out_low=up, out_high=down)) for field, up, down in HATCHET
+    ] + edges_of("axe", edges)
+
+
 def striking():
-    """An axe and a pick: one swing for both, the edge of the one that is held."""
+    """An axe, a pick and a hammer: one swing for all, the edge of the one that is held."""
     def tool(name, head, tint, edges):
         parts = [
             (name + "_grip", dict({"tag.Tag": {"tag": name + "_grip"}, "transform3d.Position": {},
@@ -318,26 +414,18 @@ def striking():
             for field, back, there in (("y", 0.26, -0.2), ("z", 0.62, 1.12)):
                 parts.append(("%s_%s_%s" % (name, part, field), bind(
                     "strike3d.Swing.swing", "fps3d.Carried." + field, "arm",
-                    "%s_%s" % (name, part), low=-0.35, out_low=back, out_high=there)))
+                    "%s_%s" % (name, part), low=-WINDUP, out_low=back, out_high=there)))
         parts.append((name + "_tips", bind("strike3d.Swing.swing", "fps3d.Carried.pitch", "arm",
-                                           name + "_head", low=-0.35, out_low=55, out_high=-65)))
-        for kind, power in edges:
-            edge = {"power": power}
-            if kind:
-                edge["material"] = kind
-            parts.append(("%s_edge_%s" % (name, kind or "other"), {
-                "tag.Tag": {"tag": "edge"}, "strike3d.Edge": edge,
-                "phase.ActiveIn": {"phases": [name]}}))
-        return parts
+                                           name + "_head", low=-WINDUP, out_low=55, out_high=-65)))
+        return parts + edges_of(name, edges)
     arm = [("arm", dict({
         "tag.Tag": {"tag": "arm"}, "transform3d.Position": {},
         "fps3d.Carried": {"eye": "eye", "x": 0, "y": 0, "z": 0},
-        "strike3d.Swing": {"action": "use", "tool": "edge", "hit_action": "struck",
+        "strike3d.Swing": {"action": "use", "tool": "edge", "windup": WINDUP, "hit_action": "struck",
                            "glance_action": "glanced", "miss_action": "missed"},
         "phase.ActiveIn": {"phases": ["axe", "pick", "hammer"]}}))]
     # Only the hammer builds: the others glance off what is being built.
-    return arm + tool("axe", (0.05, 0.13, 0.2), (188, 192, 200),
-                      [("wood", 2), ("frame", 0), (None, 0.5)]) \
+    return arm + hatchet([("wood", 2), ("frame", 0), (None, 0.5)]) \
         + tool("pick", (0.05, 0.06, 0.5), (96, 100, 110),
                [("stone", 2), ("frame", 0), (None, 0.7)]) \
         + tool("hammer", (0.1, 0.1, 0.24), (112, 104, 98), [("frame", 1), (None, 0.4)]) + [
@@ -915,13 +1003,13 @@ BINDINGS = {
     "touch_down2": {"touch:down2": 1}, "touch_x2": {"touch:x2": 1}, "touch_y2": {"touch:y2": 1},
 }
 
-ACTIONS = ["cast", "splash", "dry", "line_home", "interest", "bite", "nibble", "hooked", "scared",
+ACTIONS = ["cast", "throw", "splash", "dry", "line_home", "interest", "bite", "nibble", "hooked", "scared",
            "caught", "snapped", "escaped", "surge", "struck", "glanced", "missed", "chop", "timber",
            "felled", "chip", "split", "board_off", "placed", "refused", "brought", "empty",
            "demolished", "supplied", "stage_done", "built", "knock"]
 
 MODULES = ["transform2d", "transform3d", "tag", "collision3d", "fps3d", "camera3d", "light3d",
-           "mesh3d", "cord3d", "gesture", "bind", "tween2d", "toggle", "rules", "launch3d",
+           "mesh3d", "model3d", "cord3d", "gesture", "bind", "tween2d", "toggle", "rules", "launch3d",
            "reaction", "lottery", "tug", "phase", "strike3d", "reserve", "build3d", "debug_draw", "sprite2d", "text2d",
            "touch_controls"]
 
@@ -932,8 +1020,6 @@ def named(entities):
         tagged = dict(components)
         if name == "rod":
             tagged["tag.Tag"] = {"tag": "rod_cord"}
-        if name == "rod_tip":
-            tagged["tween2d.Settle"] = {"field": "fps3d.Carried.z", "toward": 1.9, "rate": 0.3}
         out.append({"name": name, "components": tagged})
     return out
 
@@ -993,6 +1079,7 @@ def main():
                   "group": ["walk"]},
         "atlases": ["art/font.json", "art/ui.json"],
         "strings": ["text/fr.json", "text/en.json"],
+        "models": ["models/hatchet.glb", "models/rod_handle.glb"],
         "prefabs": ["prefabs/%s.json" % p["name"] for p in prefabs],
         "scenes": ["scenes/jetty.json", "scenes/beach.json", "scenes/yard.json"],
         "scenarios": scenarios,

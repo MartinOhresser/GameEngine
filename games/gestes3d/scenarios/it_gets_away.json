@@ -3,13 +3,13 @@
   "schema_version": 1,
   "name": "it_gets_away",
   "scene": "jetty",
-  "ticks": 907,
+  "ticks": 915,
   "long": true,
   "inputs": [
     {"tick": 20, "action": "use", "value": 1},
     {"tick": 65, "action": "use", "value": 0},
-    {"tick": 538, "action": "use", "value": 1},
-    {"tick": 546, "action": "use", "value": 0}
+    {"tick": 546, "action": "use", "value": 1},
+    {"tick": 554, "action": "use", "value": 0}
   ],
   "expect": [
     "catcher.tug.Tug.slips == 1",

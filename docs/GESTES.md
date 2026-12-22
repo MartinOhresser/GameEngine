@@ -59,6 +59,8 @@ L'autre alterne calme et à-coups (`tug.Rival`) : pendant un à-coup, il tire de
 
 Tout ce qui se voit est branché par `bind.Bind` et `tween2d.Track` sur les nombres des modules : la canne recule avec `Charge.load`, plie avec `Tug.tension`, le flotteur plonge à la touche (`Thrown.dip`) et revient avec `Tug.progress` (`Thrown.drawn`). Des sons ou des vibrations se branchent de même sur les actions (`bite`, `surge`, `snapped`).
 
+**L'animation de la canne** tient dans un seul nombre, l'inclinaison de la main (`rod_hand`, `fps3d.Carried.pitch`), qu'un `tween2d.Settle` amène en douceur vers ce que chaque moment demande : en arrière pendant la charge, un fouet vers l'avant au lancer (le fil part six ticks après, quand la canne revient), un coup de nez à la touche, un relevé sec au ferrage, puis elle se baisse à mesure que le fil tire. Chaque moment est un `Bind` avec `rests` (il n'écrit que pendant son `phase.ActiveIn` ou son `toggle.ActiveBy`) ou un `Track`. La poignée et la main sont un modèle (`model3d.InView`) ; le reste de la canne est une `cord3d.Cord` accrochée à la même main, donc elle plie, et le fil part de son bout.
+
 ### Le déléguer
 
 Rien ne dit que c'est le joueur qui appuie : les modules lisent des actions. Un habitant qui pêche peut lever les mêmes, ou n'utiliser que `lottery.Draw` à intervalles réguliers, avec sa chance (`luck`).
@@ -75,6 +77,8 @@ Tout ce qui se frappe tient dans le module `strike3d` : un arbre, un rocher, une
 | Ses états | `Stage` | une pièce visible, et dans le passage, entre deux restes : le tronc entier, le tronc entaillé, la souche |
 | Sa chute | `Topple` | la pièce tremble à chaque coup, puis bascule à l'opposé de celui qui frappe (avec `transform3d.Attach`) |
 | Ce qu'elle donne | `Yield` | un nombre au hasard, ajouté à n'importe quel compteur, à la fin ou à chaque coup |
+
+**La hache tenue** (`HATCHET`, dans `make_assets.py`) va d'une pose levée à une pose d'impact, que `Swing.swing` parcourt de l'élan (-0,6) au coup (1). Un outil à tranchant se modélise tourné autour de son manche, dans la main, pour que le tranchant arrive en premier : tourner tout le modèle emmènerait l'avant-bras.
 
 **Le rythme** rend le geste agréable à répéter : un nouvel appui au moment où le bras est prêt (à `beat` secondes près) monte `combo` d'un cran, et chaque cran ajoute `bonus` à la force. Cinq coups en rythme abattent un arbre qui en demande six en laissant le bouton enfoncé.
 

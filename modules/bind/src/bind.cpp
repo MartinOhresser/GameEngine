@@ -53,12 +53,30 @@ double rounded(const Bind& bind, double value) {
     return step > 0.0 ? std::round(value / step) * step : value;
 }
 
+bool between(double number, float min, float max) {
+    return number >= static_cast<double>(min) && number <= static_cast<double>(max);
+}
+
+/// The number of a ShownWhen with a cycle, turn after turn brought back to the one that starts at
+/// its min.
+double turned(double number, const ShownWhen& shown) {
+    if (shown.cycle <= 0.0F) {
+        return number;
+    }
+    const auto min = static_cast<double>(shown.min);
+    const auto cycle = static_cast<double>(shown.cycle);
+    return number - (std::floor((number - min) / cycle) * cycle);
+}
+
 } // namespace
 
 void follow(ecs::World& world) {
     const auto* table = world.resource<app::FieldTable>();
     const tag::Tagged tags(world);
     world.each<const Bind>([&](ecs::Entity entity, const Bind& bind) {
+        if (bind.rests && world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
         const app::FieldEntry* source = field_of(table, bind.source);
         const app::FieldEntry* target = field_of(table, bind.target);
         const ecs::Entity from = holder(world, tags, entity, bind.from, bind.from_owner);
@@ -98,23 +116,22 @@ void show(ecs::World& world) {
         return;
     }
     const tag::Tagged tags(world);
-    // Whether a number of an entity is between two others.
-    const auto between = [&](ecs::Entity entity, std::uint32_t field, std::uint32_t from, float min,
-                             float max) {
+    // A number of the entity that answers to from; 0 when there is none.
+    const auto number_of = [&](ecs::Entity entity, std::uint32_t field, std::uint32_t from) {
         const app::FieldEntry* source = field_of(table, field);
         const ecs::Entity holding = holder(world, tags, entity, from, false);
-        double number = 0.0;
-        if (source != nullptr && source->component->read != nullptr && world.is_alive(holding)) {
-            if (const auto value = source->component->read(world, holding, source->field); value) {
-                number = app::scalar_as<double>(*value);
-            }
+        if (source == nullptr || source->component->read == nullptr || !world.is_alive(holding)) {
+            return 0.0;
         }
-        return number >= static_cast<double>(min) && number <= static_cast<double>(max);
+        const auto value = source->component->read(world, holding, source->field);
+        return value ? app::scalar_as<double>(*value) : 0.0;
     };
     world.each<const ShownWhen>([&](ecs::Entity entity, const ShownWhen& shown) {
-        const bool seen = between(entity, shown.source, shown.from, shown.min, shown.max) &&
-                          (shown.also == none || between(entity, shown.also, shown.also_from,
-                                                         shown.also_min, shown.also_max));
+        const double number = number_of(entity, shown.source, shown.from);
+        const bool seen =
+            between(turned(number, shown), shown.min, shown.max) &&
+            (shown.also == none || between(number_of(entity, shown.also, shown.also_from),
+                                           shown.also_min, shown.also_max));
         const bool hidden = world.has<transform2d::Hidden>(entity);
         if (seen && hidden) {
             commands->remove<transform2d::Hidden>(entity);
