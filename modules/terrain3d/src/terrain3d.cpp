@@ -36,6 +36,16 @@ struct Raised {
     void hash(Hasher& /*hasher*/) const noexcept {}
 };
 
+/// Which way an entity is turned around the vertical, in radians: by its Rotation, or else (a part
+/// held to something turned) by its Orientation.
+float yaw_of(const ecs::World& world, ecs::Entity entity) {
+    if (const auto* rotation = world.get<transform3d::Rotation>(entity); rotation != nullptr) {
+        return radians(rotation->yaw);
+    }
+    const Vec3 right = rotate(transform3d::orientation_of(world, entity), {1.0F, 0.0F, 0.0F});
+    return std::atan2(-right.z, right.x);
+}
+
 /// The Shapes that have an effect, in the order they apply.
 std::vector<PlacedShape> shapes_of(ecs::World& world) {
     std::vector<PlacedShape> shapes;
@@ -44,10 +54,12 @@ std::vector<PlacedShape> shapes_of(ecs::World& world) {
             if (world.has<transform2d::Disabled>(entity)) {
                 return;
             }
-            const auto* rotation = world.get<transform3d::Rotation>(entity);
-            const float yaw = rotation == nullptr ? 0.0F : radians(rotation->yaw);
+            const float yaw = yaw_of(world, entity);
+            // Its height counts only if it is asked for: what moves up and down for something
+            // else does not make the ground again.
+            const float y = shape.from_self ? position.y : 0.0F;
             shapes.push_back(
-                PlacedShape{shape, position.x, position.z, std::cos(yaw), std::sin(yaw)});
+                PlacedShape{shape, position.x, y, position.z, std::cos(yaw), std::sin(yaw)});
         });
     std::ranges::stable_sort(shapes, [](const PlacedShape& a, const PlacedShape& b) {
         return a.shape.order < b.shape.order;
@@ -83,6 +95,7 @@ std::uint64_t key_of(const std::vector<Wanted>& terrains, const std::vector<Plac
     for (const PlacedShape& placed : shapes) {
         hasher.add(placed.shape);
         hasher.add(placed.x);
+        hasher.add(placed.y);
         hasher.add(placed.z);
         hasher.add(placed.cos_yaw);
         hasher.add(placed.sin_yaw);

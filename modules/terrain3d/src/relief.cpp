@@ -115,7 +115,13 @@ app::ModelMaterial material_of(const Layer& layer, const Paint& paint) {
 } // namespace
 
 HeightField make_relief(const Terrain& terrain, Vec3 center, const app::NumberGrid* grid,
-                        const std::vector<PlacedShape>& shapes) {
+                        const std::vector<PlacedShape>& placed_shapes) {
+    std::vector<PlacedShape> shapes = placed_shapes;
+    for (PlacedShape& placed : shapes) {
+        // The heights below are counted from the Terrain's Position.
+        placed.shape.height +=
+            placed.shape.from_self && placed.shape.mode != 0U ? placed.y - center.y : 0.0F;
+    }
     const float cell = std::max(terrain.cell, 0.05F);
     const std::size_t columns = points_along(terrain.width, cell);
     const std::size_t rows = points_along(terrain.depth, cell);
