@@ -30,9 +30,9 @@ bool near(ge::Vec3 a, ge::Vec3 b) {
 /// vertex colours, texture coordinates, a socket and a double-sided masked material.
 std::string nested_glb() {
     GlbBytes bin;
-    bin.floats({0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F}); // 0: positions, 36
-    bin.floats({0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F}); // 36: normals, 36
-    bin.floats({0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F});                   // 72: uv, 24
+    bin.floats({0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F});   // 0: positions, 36
+    bin.floats({0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F});   // 36: normals, 36
+    bin.floats({0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F});                     // 72: uv, 24
     bin.u8({255U, 0U, 0U, 255U, 0U, 255U, 0U, 255U, 0U, 0U, 255U, 128U}); // 96: colours, 12
     bin.u8({0U, 1U, 2U}).align();                                         // 108: indices
     const std::string json = R"({
@@ -123,9 +123,12 @@ TEST_CASE("gltf: what the engine does not read is refused with a reason") {
     std::string bad = ge::test::triangle_glb();
     CHECK(error_of(make_glb(R"({"asset": {"version": "2.0"}})", "")).find("no triangle") !=
           std::string::npos);
-    CHECK(error_of(make_glb(R"({"asset": {"version": "2.0"}, "extensionsRequired": ["KHR_draco_mesh_compression"]})",
-                            ""))
-              .find("KHR_draco_mesh_compression") != std::string::npos);
+    CHECK(
+        error_of(
+            make_glb(
+                R"({"asset": {"version": "2.0"}, "extensionsRequired": ["KHR_draco_mesh_compression"]})",
+                ""))
+            .find("KHR_draco_mesh_compression") != std::string::npos);
     const std::string no_normal = make_glb(R"({
         "nodes": [{"mesh": 0}],
         "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],

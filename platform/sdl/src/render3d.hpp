@@ -146,8 +146,8 @@ private:
     SDL_GPUDevice* device_ = nullptr;
     SDL_GPUGraphicsPipeline* mesh_pipeline_ = nullptr;
     SDL_GPUGraphicsPipeline* sky_pipeline_ = nullptr;
-    SDL_GPUGraphicsPipeline* model_pipeline_ = nullptr;     ///< Front faces only.
-    SDL_GPUGraphicsPipeline* model_two_sided_ = nullptr;    ///< Both faces.
+    SDL_GPUGraphicsPipeline* model_pipeline_ = nullptr;  ///< Front faces only.
+    SDL_GPUGraphicsPipeline* model_two_sided_ = nullptr; ///< Both faces.
     SDL_GPUSampler* sampler_ = nullptr;
     SDL_GPUTexture* white_ = nullptr; ///< What a material without a texture samples.
     std::map<app::Shape3D, Shape> shapes_;
@@ -155,7 +155,7 @@ private:
     std::vector<Batch> batches_;
     SDL_GPUBuffer* instances_ = nullptr;
     SDL_GPUTransferBuffer* instance_transfer_ = nullptr;
-    std::uint32_t instance_capacity_ = 0; ///< In copies.
+    std::uint32_t instance_capacity_ = 0;                   ///< In copies.
     std::vector<SDL_GPUTransferBuffer*> pending_transfers_; ///< Released once the frame is sent.
     /// The scene of the frame being drawn, as the shaders read it (render3d.cpp).
     std::array<float, 120> scene_{};

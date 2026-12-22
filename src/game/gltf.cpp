@@ -192,15 +192,16 @@ struct Reader {
             buffer->find("uri") != nullptr) {
             return fail("only the binary chunk of the .glb is read: pack every buffer into it");
         }
-        const auto offset = static_cast<std::size_t>(std::max<std::int64_t>(
-            int_of(*view, "byteOffset", 0), 0));
-        const auto length = static_cast<std::size_t>(std::max<std::int64_t>(
-            int_of(*view, "byteLength", 0), 0));
+        const auto offset =
+            static_cast<std::size_t>(std::max<std::int64_t>(int_of(*view, "byteOffset", 0), 0));
+        const auto length =
+            static_cast<std::size_t>(std::max<std::int64_t>(int_of(*view, "byteLength", 0), 0));
         if (offset > bin.size() || length > bin.size() - offset) {
             return fail("a buffer view goes past the binary chunk");
         }
         data = bin.substr(offset, length);
-        stride = static_cast<std::size_t>(std::max<std::int64_t>(int_of(*view, "byteStride", 0), 0));
+        stride =
+            static_cast<std::size_t>(std::max<std::int64_t>(int_of(*view, "byteStride", 0), 0));
         return true;
     }
 
@@ -230,8 +231,8 @@ struct Reader {
         }
         const std::size_t element = size * components;
         stride = stride == 0U ? element : stride;
-        const auto offset = static_cast<std::size_t>(std::max<std::int64_t>(
-            int_of(*accessor, "byteOffset", 0), 0));
+        const auto offset =
+            static_cast<std::size_t>(std::max<std::int64_t>(int_of(*accessor, "byteOffset", 0), 0));
         const auto elements = static_cast<std::size_t>(count);
         if (elements > 0U && offset + (stride * (elements - 1U)) + element > data.size()) {
             return fail("an accessor goes past its buffer view");
@@ -408,7 +409,8 @@ struct Builder {
         std::size_t two = 2U;
         std::size_t color_width = 0U;
         if (const json::Value* uv = attributes.find("TEXCOORD_0");
-            uv != nullptr && (!reader->accessor(uv->as_int(), two, uvs) || uvs.size() != count * 2U)) {
+            uv != nullptr &&
+            (!reader->accessor(uv->as_int(), two, uvs) || uvs.size() != count * 2U)) {
             return reader->fail("TEXCOORD_0 is not a VEC2 a vertex");
         }
         if (const json::Value* color = attributes.find("COLOR_0");
@@ -421,8 +423,8 @@ struct Builder {
         first = model->vertices.size();
         for (std::size_t i = 0; i < count; i += 1U) {
             app::ModelVertex vertex;
-            vertex.position =
-                place.point({positions[i * 3U], positions[(i * 3U) + 1U], positions[(i * 3U) + 2U]});
+            vertex.position = place.point(
+                {positions[i * 3U], positions[(i * 3U) + 1U], positions[(i * 3U) + 2U]});
             vertex.normal = normalize(
                 turn.direction({normals[i * 3U], normals[(i * 3U) + 1U], normals[(i * 3U) + 2U]}));
             if (!uvs.empty()) {
@@ -513,8 +515,7 @@ struct Builder {
 /// The nodes a model starts from: those of its scene, or else every node nobody holds.
 std::vector<std::int64_t> roots_of(const Reader& reader) {
     std::vector<std::int64_t> roots;
-    const json::Value* scene =
-        reader.item("scenes", int_of(*reader.root, "scene", 0));
+    const json::Value* scene = reader.item("scenes", int_of(*reader.root, "scene", 0));
     if (const json::Value* nodes = scene != nullptr ? scene->find("nodes") : nullptr;
         nodes != nullptr) {
         for (const json::Value& node : nodes->items()) {
@@ -561,7 +562,8 @@ bool finish(Reader& reader, Builder& builder, app::ModelData& model) {
     }
     model.low = model.high = model.vertices.front().position;
     for (const app::ModelVertex& vertex : model.vertices) {
-        model.low = {std::min(model.low.x, vertex.position.x), std::min(model.low.y, vertex.position.y),
+        model.low = {std::min(model.low.x, vertex.position.x),
+                     std::min(model.low.y, vertex.position.y),
                      std::min(model.low.z, vertex.position.z)};
         model.high = {std::max(model.high.x, vertex.position.x),
                       std::max(model.high.y, vertex.position.y),

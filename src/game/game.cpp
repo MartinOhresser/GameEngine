@@ -1172,10 +1172,11 @@ void read_models(Context& context, const std::string& manifest_path, Game& game)
         ModelFile model{glb ? file.substr(start, dot - start) : std::string(),
                         context.directory + file, nullptr};
         if (!glb || !is_snake(model.name)) {
-            context.diagnostics->push_back(Diagnostic{
-                manifest_path, where,
-                "\"" + file + "\" must be a .glb file whose name is lower_snake_case: the name "
-                "is the model's"});
+            context.diagnostics->push_back(
+                Diagnostic{manifest_path, where,
+                           "\"" + file +
+                               "\" must be a .glb file whose name is lower_snake_case: the name "
+                               "is the model's"});
             continue;
         }
         if (std::any_of(game.models.begin(), game.models.end(),

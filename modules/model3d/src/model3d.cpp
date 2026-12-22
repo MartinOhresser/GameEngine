@@ -60,8 +60,8 @@ void draw(ecs::World& world) {
             const transform3d::Pose pose = transform3d::drawn_pose(world, entity, position);
             app::ModelCommand command;
             command.model = static_cast<int>(model.model);
-            command.transform = Mat4::compose(
-                pose.position, pose.orientation, transform3d::scale_of(world, entity) * model.scale);
+            command.transform = Mat4::compose(pose.position, pose.orientation,
+                                              transform3d::scale_of(world, entity) * model.scale);
             command.tint = tint_of(model, entity);
             renderer.draw_model(command);
         });

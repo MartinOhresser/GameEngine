@@ -177,9 +177,9 @@ Vec3 mean_color(const app::ModelMaterial& material, const std::vector<Picture>& 
             sum[2] += rgba[at + 2U];
         }
         const double count = static_cast<double>(rgba.size() / 4U) * 255.0;
-        color = scaled(color, Vec3{static_cast<float>(sum[0] / count),
-                                   static_cast<float>(sum[1] / count),
-                                   static_cast<float>(sum[2] / count)});
+        color = scaled(color,
+                       Vec3{static_cast<float>(sum[0] / count), static_cast<float>(sum[1] / count),
+                            static_cast<float>(sum[2] / count)});
     }
     return color;
 }
@@ -499,9 +499,8 @@ private:
             const float fit = std::max(std::min(static_cast<float>(out_width) / width,
                                                 static_cast<float>(out_height) / height),
                                        1.0F);
-            SDL_Texture* picture =
-                gpu3d_->render(frame, static_cast<int>(std::lround(width * fit)),
-                               static_cast<int>(std::lround(height * fit)));
+            SDL_Texture* picture = gpu3d_->render(frame, static_cast<int>(std::lround(width * fit)),
+                                                  static_cast<int>(std::lround(height * fit)));
             if (picture != nullptr) {
                 const SDL_FRect whole{0.0F, 0.0F, width, height};
                 SDL_RenderTexture(renderer_, picture, nullptr, &whole);
