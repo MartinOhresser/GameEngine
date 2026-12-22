@@ -314,3 +314,43 @@ TEST_CASE("text2d: a font with advances gives each letter its own width") {
     CHECK(scene.drawn()[0].x == 91.0F);    // 89 + 4 / 2
     CHECK(scene.drawn()[1].x == 97.0F);    // 89 + 5 + 6 / 2
 }
+
+TEST_CASE("text2d: wrap cuts a line between two words, every letter still there") {
+    Scene scene({"ab ab a"});
+    text2d::Text text = text_of(0);
+    text.wrap = 40.0F; // five letters of 8
+    scene.show(0.0F, 0.0F, text);
+    REQUIRE(scene.drawn().size() == 7U); // the spaces are cells of this font
+    CHECK(scene.drawn()[4].y == 4.0F);   // "ab ab" is just wide enough
+    CHECK(scene.drawn()[4].x == 36.0F);
+    CHECK(scene.drawn()[6].y == 12.0F); // the last a starts a new line
+    CHECK(scene.drawn()[6].x == 4.0F);
+}
+
+TEST_CASE("text2d: a space it is cut at does not push a centred line aside") {
+    Scene scene({"ab ab"});
+    text2d::Text text = text_of(0);
+    text.wrap = 24.0F;
+    text.pivot_x = 0.5F;
+    scene.show(100.0F, 0.0F, text);
+    REQUIRE(scene.drawn().size() == 5U);
+    CHECK(scene.drawn()[0].x == 96.0F);
+    CHECK(scene.drawn()[3].x == 96.0F);
+    CHECK(scene.drawn()[3].y == 12.0F);
+}
+
+TEST_CASE("text2d: a word wider than wrap keeps its line, a text that fits is left alone") {
+    Scene scene({"abab a"});
+    text2d::Text text = text_of(0);
+    text.wrap = 20.0F;
+    scene.show(0.0F, 0.0F, text);
+    REQUIRE(scene.drawn().size() == 6U);
+    CHECK(scene.drawn()[3].y == 4.0F);
+    CHECK(scene.drawn()[5].y == 12.0F);
+
+    Scene fits({"ab a"});
+    text.wrap = 32.0F;
+    fits.show(0.0F, 0.0F, text);
+    REQUIRE(fits.drawn().size() == 4U);
+    CHECK(fits.drawn()[3].y == 4.0F);
+}

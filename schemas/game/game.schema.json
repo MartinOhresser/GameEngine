@@ -49,6 +49,7 @@
           "combat2d",
           "crowd2d",
           "debug_draw",
+          "dialogue",
           "economy",
           "follow2d",
           "fps3d",
@@ -269,6 +270,11 @@
           "additionalProperties": false
         },
         "debug_draw": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "dialogue": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -605,12 +611,6 @@
       }
     },
     "models": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    },
-    "grids": {
       "type": "array",
       "items": {
         "type": "string"

@@ -31,6 +31,7 @@ Avant d'écrire un jeu, cherche ici celui qui fait déjà ce dont tu as besoin :
 | **Un monde en 3D** : une île dont un script calcule le relief, colorée par hauteur et par pente, où un corps marche ; sa jungle, ses palmiers, ses rochers et ses coquillages semés par des règles, une épave et un camp | `games/ile3d` | [RENDERING_3D.md](RENDERING_3D.md#le-relief) |
 | **Un jeu en 3D** : une bille qui roule (physique, pentes, rebonds), caméra qui suit et tourne, objets à ramasser, points de sauvegarde, chute, sortie, trois niveaux gagnés par des scénarios | `games/roulis` | [GAME_ROULIS.md](GAME_ROULIS.md), [RENDERING_3D.md](RENDERING_3D.md) |
 | **À la première personne** : regarder à la souris, au stick ou au doigt, marcher, courir, sauter, monter un escalier ; viser une chose et l'utiliser (porte, objet à prendre), pause qui libère la souris | `games/promenade3d` | [RENDERING_3D.md](RENDERING_3D.md#à-la-première-personne) |
+| Faire parler quelqu'un : répliques, choix, conditions, pensées | module `dialogue` | [DIALOGUES.md](DIALOGUES.md) |
 | Exporter un jeu (Windows, Android) | n'importe lequel | [EXPORT.md](EXPORT.md), [EXPORT_ANDROID.md](EXPORT_ANDROID.md) |
 
 ## Les images
