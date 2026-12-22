@@ -30,6 +30,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.blue = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "vary") {
             component.vary = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "lod") {
+            component.lod = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -58,6 +60,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "vary") {
         return ::ge::app::Scalar{static_cast<double>(component->vary)};
+    }
+    if (field == "lod") {
+        return ::ge::app::Scalar{static_cast<double>(component->lod)};
     }
     return std::nullopt;
 }
@@ -93,10 +98,14 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->vary = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "lod") {
+        component->lod = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 6> component_0_fields{{{"model", "u32", "model", false}, {"scale", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"vary", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 7> component_0_fields{{{"model", "u32", "model", false}, {"scale", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"vary", "f32", "", false}, {"lod", "f32", "", false}}};
 
 void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -257,9 +266,186 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 4> component_2_fields{{{"on", "bool", "", false}, {"part", "u32", "model_part", false}, {"part2", "u32", "model_part", false}, {"off", "u32", "model_part", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Model", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"InView", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Switch", true, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Pose component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "animation") {
+            component.animation = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "time") {
+            component.time = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "step") {
+            component.step = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "before") {
+            component.before = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "before_time") {
+            component.before_time = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "before_step") {
+            component.before_step = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "share") {
+            component.share = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "share_step") {
+            component.share_step = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
 
-constexpr std::array<std::string_view, 8> system_0_reads{"model3d.Model", "model3d.InView", "model3d.Switch", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform3d.Scale", "transform2d.Hidden"};
+std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Pose* component = world.get<Pose>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "animation") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->animation)};
+    }
+    if (field == "time") {
+        return ::ge::app::Scalar{static_cast<double>(component->time)};
+    }
+    if (field == "step") {
+        return ::ge::app::Scalar{static_cast<double>(component->step)};
+    }
+    if (field == "before") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->before)};
+    }
+    if (field == "before_time") {
+        return ::ge::app::Scalar{static_cast<double>(component->before_time)};
+    }
+    if (field == "before_step") {
+        return ::ge::app::Scalar{static_cast<double>(component->before_step)};
+    }
+    if (field == "share") {
+        return ::ge::app::Scalar{static_cast<double>(component->share)};
+    }
+    if (field == "share_step") {
+        return ::ge::app::Scalar{static_cast<double>(component->share_step)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Pose* component = world.get<Pose>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "animation") {
+        component->animation = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "time") {
+        component->time = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "step") {
+        component->step = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "before") {
+        component->before = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "before_time") {
+        component->before_time = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "before_step") {
+        component->before_step = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "share") {
+        component->share = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "share_step") {
+        component->share_step = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 8> component_3_fields{{{"animation", "u32", "model_animation", false}, {"time", "f32", "", false}, {"step", "f32", "", false}, {"before", "u32", "model_animation", false}, {"before_time", "f32", "", false}, {"before_step", "f32", "", false}, {"share", "f32", "", false}, {"share_step", "f32", "", false}}};
+
+void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Held component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "model") {
+            component.model = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "socket") {
+            component.socket = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "grip") {
+            component.grip = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "scale") {
+            component.scale = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "shown") {
+            component.shown = ::ge::app::scalar_as<bool>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Held* component = world.get<Held>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "model") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->model)};
+    }
+    if (field == "socket") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->socket)};
+    }
+    if (field == "grip") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->grip)};
+    }
+    if (field == "scale") {
+        return ::ge::app::Scalar{static_cast<double>(component->scale)};
+    }
+    if (field == "shown") {
+        return ::ge::app::Scalar{static_cast<bool>(component->shown)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Held* component = world.get<Held>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "model") {
+        component->model = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "socket") {
+        component->socket = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "grip") {
+        component->grip = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "scale") {
+        component->scale = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "shown") {
+        component->shown = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 5> component_4_fields{{{"model", "u32", "model", false}, {"socket", "u32", "model_socket", false}, {"grip", "u32", "model_socket", false}, {"scale", "f32", "", false}, {"shown", "bool", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Model", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"InView", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Switch", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Pose", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Held", true, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
+
+constexpr std::array<std::string_view, 10> system_0_reads{"model3d.Model", "model3d.InView", "model3d.Switch", "model3d.Pose", "model3d.Held", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform3d.Scale", "transform2d.Hidden"};
 constexpr std::array<std::string_view, 0> system_0_writes{};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"model3d.draw", ::ge::app::Stage::PostUpdate, system_0_reads, system_0_writes}}};
 
