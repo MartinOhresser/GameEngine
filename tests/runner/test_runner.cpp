@@ -4,7 +4,9 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <sstream>
+#include <streambuf>
 #include <string>
 #include <vector>
 
@@ -137,6 +139,21 @@ TEST_CASE("runner: the parts of a game's scenarios share them out") {
     const Run none = gerun({sparks, "--part", "2/3"});
     CHECK(none.code == 0);
     CHECK(has(none.out, "no scenarios"));
+}
+
+TEST_CASE("runner: --play obeys what it reads, one answer a command") {
+    std::istringstream said("see ship.transform2d.Position.x\nset move_x 1\n"
+                            "run 2 ship.transform2d.Velocity.x\nrun 28\n\n"
+                            "see ship.transform2d.Velocity.x nobody.transform2d.Position.x\r\n"
+                            "dance\nset move_x\nrun\nsee ship\n");
+    std::streambuf* before = std::cin.rdbuf(said.rdbuf());
+    const Run run = gerun({pilot, "--play"});
+    std::cin.rdbuf(before);
+    CHECK(run.code == 0);
+    CHECK(has(run.out, "0 100\n0\n1 "));
+    CHECK(has(run.out, "\n30\n30 120 none\nerror unknown command \"dance\"\n"));
+    CHECK(has(run.out, "error set needs an action and a number\nerror run needs a number"));
+    CHECK(has(run.out, "is not entity.module.Component.field"));
 }
 
 TEST_CASE("runner: an invalid game is reported with its problems") {

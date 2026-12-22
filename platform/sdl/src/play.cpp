@@ -236,7 +236,10 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
         };
     }
     result.started = true;
-    result.loop = run_loop(app, backend, loaded.game.input, loop);
+    // A scenario is played as it was written: the mouse that passes over the window, say, would
+    // turn the eyes of its player.
+    const InputMap untouched;
+    result.loop = run_loop(app, backend, scenario != nullptr ? untouched : loaded.game.input, loop);
     write_save(app, options.save_path, err);
     result.ticks = app.tick_count();
     return result;

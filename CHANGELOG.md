@@ -7,9 +7,13 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 ### Fixed
 
 - `geplay --screenshot` plantait dans un jeu 3D dès que la fenêtre n'avait pas la taille du jeu (`--window 1920x1080`) : l'image qui suit un changement de taille n'est plus relue.
+- `geplay --scenario` n'écoute plus la souris ni le clavier : un scénario se joue comme il a été écrit.
+- `phase.Transition` : une entité désactivée (`transform2d.Disabled`) ne change plus la phase.
+- `terrain3d.OnGround` : un morceau attaché (`transform3d.Attach`) se pose sur le sol là où son propriétaire l'emmène.
 
 ### Added
 
+- **Jouer depuis un autre programme** ([doc](docs/TESTING.md#écrire-un-scénario-en-jouant--gerun---play)) : `gerun JEU.json --play` lit des commandes (`set`, `run`, `see`) et répond ; un robot joue le jeu en le regardant, puis écrit le scénario de ce qu'il a fait.
 - **Faire parler quelqu'un** ([docs/DIALOGUES.md](docs/DIALOGUES.md), [ADR 0024](docs/adr/0024-dialogues.md)) : nouveau module **`dialogue`** : des répliques qui s'écrivent lettre par lettre, des choix, des conditions et des effets sur n'importe quel champ, un orateur (nom, couleur, visage, voix), des pensées qui passent toutes seules pendant qu'on joue ; clavier, manette, souris et doigt.
   - `text2d` : `Text.wrap`, la largeur à laquelle une ligne se coupe entre deux mots.
 - **Des sons générés par script** ([doc](tools/soundkit/README.md)) : `tools/soundkit` (numpy) fait des ambiances (mer, vent, pluie, feu, insectes, oiseaux) et des gestes (pas, outils, objets, pêche), les met à leur niveau (BS.1770), vérifie les raccords de boucle et les écrit en `.wav` quatre fois plus légers. Une page d'écoute joue les fichiers mêmes du jeu.
