@@ -238,14 +238,21 @@ std::optional<float> relief_at(const ecs::World& world, Vec3 at) {
 /// Looks at a relief all over the plot, about every half unit: between the corners there may be a
 /// hump or a hollow, which boxes do not have.
 void look_over_relief(const ecs::World& world, const Plot& plot, bool covered, Footing& footing) {
-    constexpr float spacing = 0.5F;
-    constexpr float most = 16.0F;
-    const float across = std::clamp(std::ceil(plot.width / spacing), 1.0F, most);
-    const float along = std::clamp(std::ceil(plot.depth / spacing), 1.0F, most);
-    for (float i = 0.0F; i <= across; i += 1.0F) {
-        for (float j = 0.0F; j <= along; j += 1.0F) {
-            const Vec3 at = plot.middle + (plot.right() * (plot.width * ((i / across) - 0.5F))) +
-                            (plot.back() * (plot.depth * ((j / along) - 0.5F)));
+    const auto steps = [](float size) {
+        constexpr float spacing = 0.5F;
+        constexpr float most = 16.0F;
+        return static_cast<int>(std::clamp(std::ceil(size / spacing), 1.0F, most));
+    };
+    const int across = steps(plot.width);
+    const int along = steps(plot.depth);
+    // From -0.5 to 0.5: a share of the plot, from its middle.
+    const auto share = [](int step, int all) {
+        return (static_cast<float>(step) / static_cast<float>(all)) - 0.5F;
+    };
+    for (int i = 0; i <= across; i += 1) {
+        for (int j = 0; j <= along; j += 1) {
+            const Vec3 at = plot.middle + (plot.right() * (plot.width * share(i, across))) +
+                            (plot.back() * (plot.depth * share(j, along)));
             const std::optional<float> height = relief_at(world, at);
             // Under a floor that covers the plot, only what comes out of it counts.
             if (height && (!covered || *height > footing.high)) {
@@ -263,16 +270,17 @@ Footing footing_of(const ecs::World& world, const Plot& plot, float uneven) {
         const auto met = ground_under(world, at + Vec3{0.0F, above, 0.0F}, (2.0F * above) + 1.0F);
         // A relief is known even where it goes above the eye, or far below it.
         const std::optional<float> relief = relief_at(world, at);
-        if (!met && !relief) {
-            footing.whole = false;
-            return;
-        }
         if (met) {
             footing.grounds.push_back(met->entity);
         }
-        const bool on_relief = relief && (!met || *relief >= met->point.y - 1e-3F);
-        covered = covered || !on_relief;
-        footing.add(on_relief ? *relief : met->point.y);
+        if (relief && (!met || *relief >= met->point.y - 1e-3F)) {
+            footing.add(*relief);
+        } else if (met) {
+            covered = true;
+            footing.add(met->point.y);
+        } else {
+            footing.whole = false;
+        }
     };
     look(plot.middle);
     for (const Vec3 corner : plot.corners()) {
