@@ -32,7 +32,7 @@ kit.save_game(manifeste, {"plage": scene}, {"fr": {**Hud.WORDS["fr"], **mots}},
 | `gauge(mots, étiquette, champ, …)` | une barre, montrée par `when` tant qu'elle sert | n'importe quel champ |
 | `news(mots, action)` | une grande nouvelle, un moment | une action |
 | `thoughts()`, `talk(…)` | une pensée qui passe ; un dialogue et ses réponses | le module [`dialogue`](DIALOGUES.md) |
-| `notebook(pages, …)` | une page de carnet : un dessin, des mots, ce qu'il faut | une bascule, un nombre, les réserves |
+| `notebook(pages, …)` | une page de carnet : un dessin, des mots, ce qu'il faut ; au doigt, ses flèches tournent les pages (`turns`) | une bascule, un nombre, les réserves |
 | `touch(boutons)` | un manche, des boutons ronds, le regard au doigt ; seulement sur un écran tactile | `touch_controls` |
 
 `Hud.when(étiquette, champ, bas, haut)` donne les composants de ce qui n'est montré que pendant qu'un nombre est entre deux autres. Les couleurs et les tailles sont dans `Look`, à remplacer d'un bloc : `Hud(kit, look=MonLook())`.

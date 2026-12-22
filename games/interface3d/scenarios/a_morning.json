@@ -3564,10 +3564,6 @@
       "check": "wood.reserve.Reserve.amount == 5"
     },
     {
-      "at": 1208,
-      "check": "notebook_page_seen.rules.Number.value == 1"
-    },
-    {
       "at": 1238,
       "check": "has_shelter.toggle.Toggle.on == true"
     },

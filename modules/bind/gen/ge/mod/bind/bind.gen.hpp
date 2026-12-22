@@ -50,18 +50,26 @@ struct Bind {
     [[nodiscard]] friend bool operator==(const Bind&, const Bind&) = default;
 };
 
-/// The entity is shown (it has no transform2d.Hidden) only while the number source of the entity that answers to from (a tag.Tag; this entity when none) is from min to max, both included: a stock from the first thing in it, the page of a book, a gauge while it is low, a sign during the night. A number that is missing counts as 0. An entity takes one thing that shows and hides it: this one, or a toggle.ShownBy, or a phase.ShowIn.
+/// The entity is shown (it has no transform2d.Hidden) only while the number source of the entity that answers to from (a tag.Tag; this entity when none) is from min to max, both included: a stock from the first thing in it, the page of a book, a gauge while it is low, a sign during the night. With also, a second number must be from also_min to also_max too, that of the entity also_from: the page 2, while the book is open. A number that is missing counts as 0. An entity takes one thing that shows and hides it: this one, or a toggle.ShownBy, or a phase.ShowIn.
 struct ShownWhen {
     std::uint32_t source = 4294967295U;
     std::uint32_t from = 4294967295U;
     float min = 1.0F;
     float max = 1e+09F;
+    std::uint32_t also = 4294967295U;
+    std::uint32_t also_from = 4294967295U;
+    float also_min = 1.0F;
+    float also_max = 1e+09F;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(source);
         hasher.add(from);
         hasher.add(min);
         hasher.add(max);
+        hasher.add(also);
+        hasher.add(also_from);
+        hasher.add(also_min);
+        hasher.add(also_max);
     }
 
     [[nodiscard]] friend bool operator==(const ShownWhen&, const ShownWhen&) = default;

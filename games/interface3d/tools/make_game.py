@@ -357,9 +357,11 @@ def screen(which):
         *hud.talk(advance="talk_on", opened="talk_opens", closed="talk_closes"),
         *hud.notebook([("shelter", "plan.shelter", "plan.shelter.words", {"wood": ("wood", 4)}),
                        ("beacon", "plan.beacon", "plan.beacon.words", {"wood": ("wood", 8), "stone": ("stone", 4)})],
-                      keys=[("key.build", "pad.build", "book.build"), ("key.book", "pad.book", "book.close")]),
-        *hud.touch([("jump", "jump", 90, 90, 96), ("use", "use", 200, 130, 120, aims), ("book", "book", 90, 210, 80)],
-                   tap="use"),
+                      keys=[("key.build", "pad.build", "book.build"), ("key.book", "pad.book", "book.close")],
+                      turns=("page_before", "page_after")),
+        *hud.touch([("jump", "jump", 90, 90, 96), ("use", "use", 200, 130, 120, aims), ("book", "book", 90, 210, 80),
+                    ("done", "build", 200, 240, 96, hud.when("notebook", "toggle.Toggle.on"))],
+                   tap="use", free=shown("held", True, also="notebook", also_inverse=True)),
     ]
     if which == "beach":
         made += [*hud.news("news.fire", "lights"), *hud.news("news.shelter", "builds")]
@@ -454,7 +456,7 @@ def morning_played(name, comment, **more):
     for i, (dx, dz) in enumerate(((1.6, -11.5), (4.2, -13.5), (2.6, -17.0), (-0.4, -15.0))):
         play.go(x + dx, z + dz).tap("use").then(f"wood.reserve.Reserve.amount == {i + 2}")
     play.then("wood.reserve.Reserve.amount == 5").tap("book", 60).tap("page_after", 40).tap("page_before", 40)
-    play.then("notebook_page_seen.rules.Number.value == 1").tap("build", 30)
+    play.tap("build", 30)
     play.then("has_shelter.toggle.Toggle.on == true").then("notebook.toggle.Toggle.on == false").wait(60)
     play.go(x + 3.4, z - 12.5, 2.2, 1.3).tap("use", 90).then("talk.dialogue.Conversation.open == true")
     play.then("held.toggle.Toggle.on == true")
@@ -492,7 +494,12 @@ def on_a_phone():
     finger(200, [(1400, 590)])
     play.set("touch_down", 206, 0).expect("wood.reserve.Reserve.amount == 1", 215)
     finger(300, [(1510, 510)])
-    return play.set("touch_down", 306, 0).expect("notebook.toggle.Toggle.on == true").lasts(380)
+    play.set("touch_down", 306, 0).expect("notebook.toggle.Toggle.on == true", 320)
+    # (The stick is gone while the notebook is open: a finger where it was only looks around.)
+    finger(330, [(150, 570), (150, 480)], 2)
+    play.expect("hud_stick.touch_controls.TouchStick.finger == 0", 350).set("touch_down", 372, 0)
+    finger(390, [(344, 258)])      # the arrow at the right of the page
+    return play.set("touch_down", 396, 0).expect("notebook_page.rules.Number.value == 1", 405).lasts(420)
 
 
 SPOKEN = {"beach": ["wakes", "first_wood", "warm", "first_nut", "meeting", "who", "others", "leaves", "again"],

@@ -111,9 +111,12 @@ class Hud:
                                                                    "onto": onto, **curve}})
 
     @staticmethod
-    def when(source, field=NUMBER, low=1, high=1e9):
-        """Shown only while a number is between two others."""
-        return {"bind.ShownWhen": {"source": field, "from": source, "min": low, "max": high}, "transform2d.Hidden": {}}
+    def when(source, field=NUMBER, low=1, high=1e9, also=None):
+        """Shown only while a number is between two others; also: a second one, (tag, field, low, high)."""
+        shown = {"source": field, "from": source, "min": low, "max": high}
+        if also:
+            shown.update(zip(("also_from", "also", "also_min", "also_max"), also))
+        return {"bind.ShownWhen": shown, "transform2d.Hidden": {}}
 
     def _device(self, *kinds):
         return self.when("hud_device", low=min(kinds), high=max(kinds))
@@ -128,7 +131,7 @@ class Hud:
             "south", "east", "west", "north", "start", "dpad_up", "dpad_down", "dpad_left", "dpad_right", "left_shoulder",
             "right_shoulder", "left_stick_up", "left_stick_down", "left_stick_left", "left_stick_right",
             "right_trigger", "left_trigger")},
-        "hud_by_touch": {"touch:down": 1},
+        "touch_down": {"touch:down": 1},
     }
 
     def device(self):
@@ -140,10 +143,10 @@ class Hud:
                 "action": action, "source": "hud_device", "field": NUMBER, "value": number}}))
         return made
 
-    def key(self, stack, order, words, pad=None, device=None):
-        """The cap of a key: its letter on a keyboard, that of the button on a pad. device: the tag of the number
-        it follows, KEYS + 1 and PAD + 1, instead of what the player holds."""
-        held = lambda kind: self._device(kind) if device is None else self.when(device, low=kind + 1, high=kind + 1)
+    def key(self, stack, order, words, pad=None, also=None):
+        """The cap of a key: its letter on a keyboard, that of the button on a pad, nothing on a touch
+        screen. also: what else must be true (Hud.when)."""
+        held = lambda kind: self.when("hud_device", low=kind, high=kind, also=also)
         made = []
         cap = lambda string, *more: self.item(stack, order, self.text(
             string, self.look.prompt - 3, self.look.key_ink, (0.5, 0.5), shadow=0), self.frame("key", (9, 4), width=30,
@@ -327,20 +330,20 @@ class Hud:
     # --- the notebook --------------------------------------------------------------------------------------------
 
     def notebook(self, pages, toggle="notebook", page="notebook_page", field=NUMBER, keys=(), at=(0, 0.5), dx=34,
-                 width=330, height=440):
+                 width=330, height=440, turns=None):
         """An open page at the side of the view, while the toggle is on: what can be built. pages: (name of its
         drawing, title, words, {picture: (tag of the stock, how many)}); the one shown is the number field of the
-        entity tagged page (0: the first). keys: (words of the key, of the pad, what it does) under the page."""
+        entity tagged page (0: the first). keys: (words of the key, of the pad, what it does) under the page. turns: the actions that turn the pages, for a
+        finger on its arrows."""
         look = self.look
-        on = self.when(toggle, "toggle.Toggle.on")
+        on, opened = self.when(toggle, "toggle.Toggle.on"), (toggle, "toggle.Toggle.on", 1, 1)
         left = dx + width / 2
         made = [self.kit.place("hud_page", at, left, 0, {**self.frame("paper", (0, 0), width=width, height=height), **on})]
         top = -height / 2
         ink = lambda words, size, colour=None, pivot=(0.5, 0.5), **more: self.text(
             words, size, colour or look.paper_ink, pivot, shadow=0, **more)
         for number, (sketch, title, words, needs) in enumerate(pages):
-            # (Hidden with the notebook: the number of a page is that of the notebook too.)
-            this = self.when(f"{page}_seen", low=number + 1, high=number + 1)
+            this = self.when(page, field, number, number, also=opened)
             made += [
                 self.kit.place(self._name("sketch"), at, left, top + 118, {"sprite2d.Sprite": {
                     "atlas": "hud_sketch", "frame": list(self.sketches).index(sketch), "width": width - 60,
@@ -352,20 +355,21 @@ class Hud:
             made.append(entity)
             for order, (picture, (kind, many)) in enumerate(needs.items()):
                 made += self._need(row, order, picture, kind, many, this)
-        made += self._page_number(toggle, page, field)
         if len(pages) > 1:
             for sign, side in (("before", -1), ("after", 1)):
-                made.append(self.kit.place(f"hud_page_{sign}", at, left + side * (width / 2 - 20), top + 118, {
-                    **self.sprite(sign, 18, look.paper_pale), **on}))
+                place = (at, left + side * (width / 2 - 20), top + 118)
+                made.append(self.kit.place(f"hud_page_{sign}", *place, {**self.sprite(sign, 18, look.paper_pale), **on}))
+                if turns:   # (apart: a button gives its picture the frame of a button)
+                    made.append(self.kit.place(f"hud_turn_{sign}", *place, {"touch_controls.TouchButton": {
+                        "action": turns[side > 0], "width": 80, "height": 160}, **on}))
+        # (On a touch screen its keys are buttons: touch.)
+        held = self.when("hud_device", low=KEYS, high=PAD, also=opened)
         row, entity = self.stack("page_keys", at, left, height / 2 + 36, (0.5, 0.5), {
-            **on, **self.frame("pill", (14, 7))}, gap=10)
+            **held, **self.frame("pill", (14, 7))}, gap=10)
         made.append(entity)
-        # What the player holds, counted from 1 while the notebook is open: its keys follow both.
-        held = f"{toggle}_device"
-        made += self._while_on(held, "hud_device", NUMBER, toggle)
         for order, (key, pad, words) in enumerate(keys):
-            made += self.key(row, 2 * order, key, pad, device=held)
-            made.append(self.item(row, 2 * order + 1, self.text(words, look.small), on))
+            made += self.key(row, 2 * order, key, pad, also=opened)
+            made.append(self.item(row, 2 * order + 1, self.text(words, look.small), held))
         return made
 
     def _need(self, row, order, picture, kind, many, this):
@@ -380,28 +384,15 @@ class Hud:
                                     out_high=high))
         return made
 
-    def _page_number(self, toggle, page, field):
-        """The page that is seen: 0 while the notebook is shut, else the number of its page, from 1."""
-        return self._while_on(f"{page}_seen", page, field, toggle)
-
-    def _while_on(self, seen, page, field, toggle):
-        """The number seen: a number and 1 more while a toggle is on, 0 while it is off."""
-        return [self.kit.thing(seen, {"tag.Tag": {"tag": seen}, "rules.Number": {}, "bind.Bind": {
-                    "source": field, "from": page, "target": NUMBER, "high": 90, "out_low": 1, "out_high": 91,
-                    "step": 1},
-                    "toggle.ActiveBy": {"toggle": toggle}}),
-                self.kit.thing(f"{seen}_shut", {"bind.Bind": {
-                    "source": "toggle.Toggle.on", "from": toggle, "target": NUMBER, "onto": seen},
-                    "toggle.ActiveBy": {"toggle": toggle, "inverse": True}})]
-
     # --- a touch screen --------------------------------------------------------------------------------------------
 
     FINGERS = {f"touch_{part}{n}": {f"touch:{part}{n}": 1} for n in ("", "2", "3") for part in ("down", "x", "y")}
 
-    def touch(self, buttons, move=("move_x", "move_y"), turn=("look_x", "look_y"), tap=None):
+    def touch(self, buttons, move=("move_x", "move_y"), turn=("look_x", "look_y"), tap=None, free=None):
         """The controls of a touch screen, seen only there: a stick that walks, the rest of the view that a finger
         drags to look around (a short touch does tap), and round buttons at the right: (sign, action, pixels from
-        the right, from the bottom, size, components of what shows it). Its actions are in Hud.FINGERS."""
+        the right, from the bottom, size, components of what shows it). free: components of what hides
+        the stick (a notebook, a talk). Its actions are in Hud.FINGERS."""
         layer = self.look.layer + 10
         round_one = lambda cell, size, down=2: {"sprite2d.Sprite": {
             "atlas": "hud_touch", "frame": cell, "width": size, "height": size, "screen": True, "unlit": True,
@@ -412,9 +403,10 @@ class Hud:
             drag["tap"] = tap
         made = [
             self.kit.place("hud_stick", (0, 1), 150, -150, {**round_one(0, 190, 0), "touch_controls.TouchStick": {
-                "group": "hud_stick", "action_x": move[0], "action_y": move[1], "radius": 70, "zone": 150, "opacity": 150}}),
+                "group": "hud_stick", "action_x": move[0], "action_y": move[1], "radius": 70, "zone": 150, "opacity": 150},
+                **(free or {})}),
             self.kit.place("hud_knob", (0, 1), 150, -150, {**round_one(2, 84, 1), "touch_controls.TouchKnob": {
-                "group": "hud_stick", "opacity": 200}}),
+                "group": "hud_stick", "opacity": 200}, **(free or {})}),
             self.kit.place("hud_look", (0.5, 0.5), 0, 0, {"touch_controls.TouchDrag": drag})]
         for number, (sign, action, right, bottom, size, *more) in enumerate(buttons):
             extra = more[0] if more else {}

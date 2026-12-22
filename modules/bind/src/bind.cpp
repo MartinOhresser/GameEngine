@@ -98,17 +98,23 @@ void show(ecs::World& world) {
         return;
     }
     const tag::Tagged tags(world);
-    world.each<const ShownWhen>([&](ecs::Entity entity, const ShownWhen& shown) {
-        const app::FieldEntry* source = field_of(table, shown.source);
-        const ecs::Entity from = holder(world, tags, entity, shown.from, false);
+    // Whether a number of an entity is between two others.
+    const auto between = [&](ecs::Entity entity, std::uint32_t field, std::uint32_t from, float min,
+                             float max) {
+        const app::FieldEntry* source = field_of(table, field);
+        const ecs::Entity holding = holder(world, tags, entity, from, false);
         double number = 0.0;
-        if (source != nullptr && source->component->read != nullptr && world.is_alive(from)) {
-            if (const auto value = source->component->read(world, from, source->field); value) {
+        if (source != nullptr && source->component->read != nullptr && world.is_alive(holding)) {
+            if (const auto value = source->component->read(world, holding, source->field); value) {
                 number = app::scalar_as<double>(*value);
             }
         }
-        const bool seen =
-            number >= static_cast<double>(shown.min) && number <= static_cast<double>(shown.max);
+        return number >= static_cast<double>(min) && number <= static_cast<double>(max);
+    };
+    world.each<const ShownWhen>([&](ecs::Entity entity, const ShownWhen& shown) {
+        const bool seen = between(entity, shown.source, shown.from, shown.min, shown.max) &&
+                          (shown.also == none || between(entity, shown.also, shown.also_from,
+                                                         shown.also_min, shown.also_max));
         const bool hidden = world.has<transform2d::Hidden>(entity);
         if (seen && hidden) {
             commands->remove<transform2d::Hidden>(entity);

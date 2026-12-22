@@ -156,12 +156,6 @@
       }
     },
     {
-      "action": "hud_by_touch",
-      "sources": {
-        "touch:down": 1
-      }
-    },
-    {
       "action": "touch_down",
       "sources": {
         "touch:down": 1

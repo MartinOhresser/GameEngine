@@ -227,4 +227,11 @@ TEST_CASE("bind: an entity is shown only while a number is between two others") 
     CHECK(shown(3.0F));
     CHECK(!shown(4.0F));
     CHECK(app.world().has<transform2d::Hidden>(lost)); // a number that is missing is 0
+    auto* both = app.world().get<bind::ShownWhen>(page);
+    both->also = field_index(app, "transform2d.Position.y");
+    both->also_from = 1U;
+    CHECK(!shown(2.0F));
+    app.world().get<transform2d::Position>(stock)->y = 1.0F;
+    CHECK(shown(2.0F));
+    CHECK(!shown(4.0F));
 }

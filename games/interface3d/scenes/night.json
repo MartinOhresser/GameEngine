@@ -1082,7 +1082,7 @@
       "name": "hud_device_2",
       "components": {
         "rules.OnAction": {
-          "action": "hud_by_touch",
+          "action": "touch_down",
           "source": "hud_device",
           "field": "rules.Number.value",
           "value": 2
@@ -2747,9 +2747,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 1,
-          "max": 1
+          "from": "notebook_page",
+          "min": 0,
+          "max": 0,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -2782,9 +2786,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 1,
-          "max": 1
+          "from": "notebook_page",
+          "min": 0,
+          "max": 0,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -2818,9 +2826,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 1,
-          "max": 1
+          "from": "notebook_page",
+          "min": 0,
+          "max": 0,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -2848,9 +2860,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 1,
-          "max": 1
+          "from": "notebook_page",
+          "min": 0,
+          "max": 0,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -2868,9 +2884,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 1,
-          "max": 1
+          "from": "notebook_page",
+          "min": 0,
+          "max": 0,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
@@ -2900,9 +2920,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 1,
-          "max": 1
+          "from": "notebook_page",
+          "min": 0,
+          "max": 0,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -2931,9 +2955,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 1,
-          "max": 1
+          "from": "notebook_page",
+          "min": 0,
+          "max": 0,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
@@ -3010,9 +3038,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 2,
-          "max": 2
+          "from": "notebook_page",
+          "min": 1,
+          "max": 1,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -3045,9 +3077,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 2,
-          "max": 2
+          "from": "notebook_page",
+          "min": 1,
+          "max": 1,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -3081,9 +3117,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 2,
-          "max": 2
+          "from": "notebook_page",
+          "min": 1,
+          "max": 1,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -3111,9 +3151,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 2,
-          "max": 2
+          "from": "notebook_page",
+          "min": 1,
+          "max": 1,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -3131,9 +3175,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 2,
-          "max": 2
+          "from": "notebook_page",
+          "min": 1,
+          "max": 1,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
@@ -3163,9 +3211,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 2,
-          "max": 2
+          "from": "notebook_page",
+          "min": 1,
+          "max": 1,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -3194,9 +3246,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 2,
-          "max": 2
+          "from": "notebook_page",
+          "min": 1,
+          "max": 1,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
@@ -3262,9 +3318,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 2,
-          "max": 2
+          "from": "notebook_page",
+          "min": 1,
+          "max": 1,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
@@ -3294,9 +3354,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 2,
-          "max": 2
+          "from": "notebook_page",
+          "min": 1,
+          "max": 1,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -3325,9 +3389,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_page_seen",
-          "min": 2,
-          "max": 2
+          "from": "notebook_page",
+          "min": 1,
+          "max": 1,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
@@ -3381,42 +3449,6 @@
       }
     },
     {
-      "name": "notebook_page_seen",
-      "components": {
-        "tag.Tag": {
-          "tag": "notebook_page_seen"
-        },
-        "rules.Number": {},
-        "bind.Bind": {
-          "source": "rules.Number.value",
-          "from": "notebook_page",
-          "target": "rules.Number.value",
-          "high": 90,
-          "out_low": 1,
-          "out_high": 91,
-          "step": 1
-        },
-        "toggle.ActiveBy": {
-          "toggle": "notebook"
-        }
-      }
-    },
-    {
-      "name": "notebook_page_seen_shut",
-      "components": {
-        "bind.Bind": {
-          "source": "toggle.Toggle.on",
-          "from": "notebook",
-          "target": "rules.Number.value",
-          "onto": "notebook_page_seen"
-        },
-        "toggle.ActiveBy": {
-          "toggle": "notebook",
-          "inverse": true
-        }
-      }
-    },
-    {
       "name": "hud_page_before",
       "components": {
         "transform2d.Position": {
@@ -3440,6 +3472,33 @@
           "red": 128,
           "green": 102,
           "blue": 76
+        },
+        "bind.ShownWhen": {
+          "source": "toggle.Toggle.on",
+          "from": "notebook",
+          "min": 1,
+          "max": 1000000000.0
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "hud_turn_before",
+      "components": {
+        "transform2d.Position": {
+          "x": 54.0,
+          "y": 258.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0,
+          "anchor_y": 0.5,
+          "offset_x": 54.0,
+          "offset_y": -102.0
+        },
+        "touch_controls.TouchButton": {
+          "action": "page_before",
+          "width": 80,
+          "height": 160
         },
         "bind.ShownWhen": {
           "source": "toggle.Toggle.on",
@@ -3485,6 +3544,33 @@
       }
     },
     {
+      "name": "hud_turn_after",
+      "components": {
+        "transform2d.Position": {
+          "x": 344.0,
+          "y": 258.0
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0,
+          "anchor_y": 0.5,
+          "offset_x": 344.0,
+          "offset_y": -102.0
+        },
+        "touch_controls.TouchButton": {
+          "action": "page_after",
+          "width": 80,
+          "height": 160
+        },
+        "bind.ShownWhen": {
+          "source": "toggle.Toggle.on",
+          "from": "notebook",
+          "min": 1,
+          "max": 1000000000.0
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
       "name": "hud_page_keys_69",
       "components": {
         "transform2d.Position": {
@@ -3506,10 +3592,14 @@
           "gap": 10
         },
         "bind.ShownWhen": {
-          "source": "toggle.Toggle.on",
-          "from": "notebook",
-          "min": 1,
-          "max": 1000000000.0
+          "source": "rules.Number.value",
+          "from": "hud_device",
+          "min": 0,
+          "max": 1,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {},
         "ui.Frame": {
@@ -3520,42 +3610,6 @@
           "pad_x": 14,
           "pad_y": 7,
           "layer": 700
-        }
-      }
-    },
-    {
-      "name": "notebook_device",
-      "components": {
-        "tag.Tag": {
-          "tag": "notebook_device"
-        },
-        "rules.Number": {},
-        "bind.Bind": {
-          "source": "rules.Number.value",
-          "from": "hud_device",
-          "target": "rules.Number.value",
-          "high": 90,
-          "out_low": 1,
-          "out_high": 91,
-          "step": 1
-        },
-        "toggle.ActiveBy": {
-          "toggle": "notebook"
-        }
-      }
-    },
-    {
-      "name": "notebook_device_shut",
-      "components": {
-        "bind.Bind": {
-          "source": "toggle.Toggle.on",
-          "from": "notebook",
-          "target": "rules.Number.value",
-          "onto": "notebook_device"
-        },
-        "toggle.ActiveBy": {
-          "toggle": "notebook",
-          "inverse": true
         }
       }
     },
@@ -3592,9 +3646,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_device",
-          "min": 1,
-          "max": 1
+          "from": "hud_device",
+          "min": 0,
+          "max": 0,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -3632,9 +3690,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_device",
-          "min": 2,
-          "max": 2
+          "from": "hud_device",
+          "min": 1,
+          "max": 1,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -3661,10 +3723,14 @@
           "in_pause": false
         },
         "bind.ShownWhen": {
-          "source": "toggle.Toggle.on",
-          "from": "notebook",
-          "min": 1,
-          "max": 1000000000.0
+          "source": "rules.Number.value",
+          "from": "hud_device",
+          "min": 0,
+          "max": 1,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -3702,9 +3768,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_device",
-          "min": 1,
-          "max": 1
+          "from": "hud_device",
+          "min": 0,
+          "max": 0,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -3742,9 +3812,13 @@
         },
         "bind.ShownWhen": {
           "source": "rules.Number.value",
-          "from": "notebook_device",
-          "min": 2,
-          "max": 2
+          "from": "hud_device",
+          "min": 1,
+          "max": 1,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -3771,10 +3845,14 @@
           "in_pause": false
         },
         "bind.ShownWhen": {
-          "source": "toggle.Toggle.on",
-          "from": "notebook",
-          "min": 1,
-          "max": 1000000000.0
+          "source": "rules.Number.value",
+          "from": "hud_device",
+          "min": 0,
+          "max": 1,
+          "also_from": "notebook",
+          "also": "toggle.Toggle.on",
+          "also_min": 1,
+          "also_max": 1
         },
         "transform2d.Hidden": {}
       }
@@ -3809,6 +3887,12 @@
           "radius": 70,
           "zone": 150,
           "opacity": 150
+        },
+        "toggle.ShownBy": {
+          "toggle": "held",
+          "inverse": true,
+          "also": "notebook",
+          "also_inverse": true
         }
       }
     },
@@ -3838,6 +3922,12 @@
         "touch_controls.TouchKnob": {
           "group": "hud_stick",
           "opacity": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "held",
+          "inverse": true,
+          "also": "notebook",
+          "also_inverse": true
         }
       }
     },
@@ -3968,6 +4058,46 @@
           "pressed_frame": 9,
           "opacity": 235
         }
+      }
+    },
+    {
+      "name": "hud_touch_done",
+      "components": {
+        "transform2d.Position": {
+          "x": 1080,
+          "y": 480
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 1,
+          "anchor_y": 1,
+          "offset_x": -200,
+          "offset_y": -240
+        },
+        "sprite2d.Sprite": {
+          "atlas": "hud_touch",
+          "frame": 10,
+          "width": 96,
+          "height": 96,
+          "screen": true,
+          "unlit": true,
+          "layer": 712,
+          "alpha": 0
+        },
+        "touch_controls.TouchButton": {
+          "action": "build",
+          "width": 106,
+          "height": 106,
+          "normal_frame": 10,
+          "pressed_frame": 11,
+          "opacity": 235
+        },
+        "bind.ShownWhen": {
+          "source": "toggle.Toggle.on",
+          "from": "notebook",
+          "min": 1,
+          "max": 1000000000.0
+        },
+        "transform2d.Hidden": {}
       }
     },
     {

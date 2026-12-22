@@ -30,13 +30,17 @@
     },
     {
       "name": "ShownWhen",
-      "description": "The entity is shown (it has no transform2d.Hidden) only while the number source of the entity that answers to from (a tag.Tag; this entity when none) is from min to max, both included: a stock from the first thing in it, the page of a book, a gauge while it is low, a sign during the night. A number that is missing counts as 0. An entity takes one thing that shows and hides it: this one, or a toggle.ShownBy, or a phase.ShowIn.",
+      "description": "The entity is shown (it has no transform2d.Hidden) only while the number source of the entity that answers to from (a tag.Tag; this entity when none) is from min to max, both included: a stock from the first thing in it, the page of a book, a gauge while it is low, a sign during the night. With also, a second number must be from also_min to also_max too, that of the entity also_from: the page 2, while the book is open. A number that is missing counts as 0. An entity takes one thing that shows and hides it: this one, or a toggle.ShownBy, or a phase.ShowIn.",
       "replicable": true,
       "fields": [
         { "name": "source", "type": "u32", "default": 4294967295, "ref": "field" },
         { "name": "from", "type": "u32", "default": 4294967295, "ref": "tag" },
         { "name": "min", "type": "f32", "default": 1 },
-        { "name": "max", "type": "f32", "default": 1000000000 }
+        { "name": "max", "type": "f32", "default": 1000000000 },
+        { "name": "also", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "also_from", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "also_min", "type": "f32", "default": 1 },
+        { "name": "also_max", "type": "f32", "default": 1000000000 }
       ]
     }
   ],
