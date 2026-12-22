@@ -1,10 +1,10 @@
 """A kit: the models of a game, each with its variants and levels of detail, built into a folder
 of .glb files and a manifest (models.json).
 
-    kit = Kit("ilot-age0")
+    kit = Kit("demo", Path("build/modelkit-demo"))
 
-    @kit.model("palmier", variants=3, lods=3)
-    def palmier(v: Variant) -> Model:
+    @kit.model("arbre", variants=3, lods=3)
+    def arbre(v: Variant) -> Model:
         ...                                  # v.gen, v.letter, v.lod, v.sides(8)
 
     if __name__ == "__main__":
