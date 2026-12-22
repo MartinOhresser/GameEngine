@@ -280,7 +280,6 @@ def hearth(eye):
     return (eye[0] - 2.8, eye[1] - 18)
 
 
-FRESH_WOOD = (226, 192, 142)
 LOGS = (1.7, 3.2, 4.7)  # how far from the foot each one lies, metres
 
 
@@ -301,10 +300,6 @@ def part(name, at, tipped=None, stage=None, **more):
     return {"name": name, "components": components | more}
 
 
-def cylinder(radius, height, rgb):
-    return {"mesh3d.Cylinder": {"radius": radius, "height": height}, "mesh3d.Material": colour(rgb)}
-
-
 def heard(sound, action, **more):
     return {"sound.Sound": {"sound": sound, "action": action} | more,
             "sound3d.Source": {"full": 4, "reach": 45}}
@@ -313,12 +308,9 @@ def heard(sound, action, **more):
 def fellable_palm(yaw, scale):
     """Writes the prefab of a palm that four blows of the hatchet fell (strike3d): notched, it cracks, tips over away from
     who struck and breaks into a stump and three logs, each picked up by walking over it. The whole
-    is not turned: a Topple's fall is read in its owner's frame, so only the model is."""
+    is not turned: a Topple's fall is read in its owner's frame, so only the model is, its notch
+    (at +z, 1.2 times its scale up) towards yaw."""
     lift = 0.25  # the pivot above the ground, so that a log lies on it
-    turned = math.radians(yaw)
-    # Where the trunk's middle is at the height of the blows, a little off its foot's.
-    off = (round(-0.03 * math.cos(turned) - 0.01 * math.sin(turned), 3),
-           round(0.03 * math.sin(turned) - 0.01 * math.cos(turned), 3))
     standing_yet = (0, 1)
     root = {
         "transform3d.Position": {},
@@ -328,15 +320,16 @@ def fellable_palm(yaw, scale):
                             "broken_action": "thud"},
         **heard("axe_1", "hit", variants=4, pitch_spread=0.05)}
     made = [
-        part("palm_model", (0, -0.1 - lift, 0), 88, standing_yet, turn={"yaw": yaw},
-             **{"model3d.Model": {"model": "palmier_a", "scale": scale}}),
+        # The trunk as it stands: whole, then notched by the first blow, then deeper.
+        *[part(name, (0, -0.1 - lift, 0), 88, stage, turn={"yaw": yaw},
+               **{"model3d.Model": {"model": model, "scale": scale}})
+          for name, model, stage in (("palm_model", "palmier_a", (0.8, 1)),
+                                     ("palm_notched", "palmier_entaille_a", (0.5, 0.8)),
+                                     ("palm_notched_deep", "palmier_entaille_b", (0, 0.5)))],
         # What stops the walker and takes the blows, from the foot up: it tips over away from them.
         part("palm_body", (0, 3.5 - lift, 0), 88, standing_yet,
              **{"collision3d.Capsule": {"radius": 0.3, "height": 7}, "collision3d.Solid": {}}),
         part("palm_stump", (0, -0.1 - lift, 0), turn={"yaw": yaw}, **{"model3d.Model": {"model": "souche"}}),
-        part("palm_notch", (off[0], 1.45 - lift, off[1]), 88, (0.5, 0.8), **cylinder(0.262, 0.07, FRESH_WOOD)),
-        part("palm_notch_deep", (off[0], 1.45 - lift, off[1]), 88, (0, 0.5),
-             **cylinder(0.272, 0.19, FRESH_WOOD)),
         # The crown: leaves come down as it cracks and goes.
         part("palm_crown", (0, 5.9, 0), 88, standing_yet,
              **{"particles3d.Emitter": {
@@ -475,8 +468,9 @@ def player(start):
         *[{"name": f"chips_{axis}", "components": {
             "bind.Bind": {"source": f"strike3d.Swing.hit_{axis}", "from": "eye",
                           "target": f"transform3d.Position.{axis}", "onto": "chips",
-                          "low": -1000, "high": 1000, "out_low": -1000, "out_high": 1000}}}
-          for axis in "xyz"],
+                          "low": -1000, "high": 1000, "out_low": -1000 + lower, "out_high": 1000 + lower}}}
+          # The eye aims level with itself, the blade lands lower: the chips leave from there.
+          for axis, lower in (("x", 0), ("y", -0.35), ("z", 0))],
         {"name": "chips_yaw", "components": {
             "bind.Bind": {"source": "strike3d.Sturdy.away", "from": "palm", "target": "transform3d.Rotation.yaw",
                           "onto": "chips", "low": -180, "high": 180, "out_low": 0, "out_high": 360}}},
@@ -568,7 +562,7 @@ def scene():
         *player(start),
     ]
     write_scene("beach", entities)
-    fellable_palm(yaw=-75, scale=1.1)
+    fellable_palm(yaw=-9, scale=1.2)
     sounds()
     texts()
     manifest()
@@ -578,7 +572,8 @@ def manifest():
     """The models of the manifest: this game's own, and those of Ilot's kit that the scene uses, copied
     here (a game only reads its own folder)."""
     own = sorted(path.name for path in (GAME / "models").glob("*.glb"))
-    text = (GAME / "scenes" / "beach.json").read_text(encoding="utf-8")
+    text = "".join(path.read_text(encoding="utf-8")
+                   for path in (GAME / "scenes" / "beach.json", GAME / "prefabs" / "fellable_palm.json"))
     copies = GAME / "models" / "ilot"
     shutil.rmtree(copies, ignore_errors=True)
     copies.mkdir()
