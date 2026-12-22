@@ -104,7 +104,7 @@ def fire(at):
         lets_out("sparks", 0.4, 0xFFD678, 0xD6360A, rate=7, lifetime=1.8, lifetime_spread=0.8, speed=1.7,
                  speed_spread=0.7, spread=34, size=0.026, end_size=0.012, stretch=0.02, glow=1, glow_end=0.8,
                  wind=0.9, wander=4, reach=70),
-        lets_out("smoke", 1.0, 0x322C30, 0x524A4F, shape=4, rate=20, lifetime=3.2, lifetime_spread=1, speed=0.9,
+        lets_out("smoke", 1.0, 0x8E8688, 0xB4ACAE, shape=4, rate=20, lifetime=3.2, lifetime_spread=1, speed=0.9,
                  speed_spread=0.15, spread=7, area_x=0.06, area_z=0.06, size=0.05, end_size=0.2, size_spread=0.4,
                  appear=0.3, vanish=0.6, wind=0.45, wander=0.15, vary=0.05, stretch=0.32, max=80, reach=250),
         spot("fire_light", at, 1.0, light3d__PointLight={**rgb(0xFF8A3A), "flicker": 0.25}, **follows), *keys,

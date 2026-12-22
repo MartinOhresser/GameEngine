@@ -90,7 +90,7 @@ std::vector<Triangle> splinter() {
 enum class Shading : std::uint8_t {
     Flat,  ///< Each face in its own light.
     Round, ///< As a ball.
-    Soft,  ///< As a ball that faces up more than it does: puffs that overlap melt into one mass.
+    Soft,  ///< Almost as if it all faced up: puffs that overlap melt into one mass.
 };
 
 Vec3 facing(Shading shading, Vec3 corner, Vec3 flat) {
@@ -98,9 +98,7 @@ Vec3 facing(Shading shading, Vec3 corner, Vec3 flat) {
     case Shading::Round:
         return normalize(corner);
     case Shading::Soft:
-        // (Turned enough to the side to face who looks: a surface seen edge-on takes the glow
-        // of the horizon, which would whiten a dark smoke.)
-        return normalize((normalize(corner) * 0.8F) + Vec3{0.0F, 1.0F, 0.0F});
+        return normalize((normalize(corner) * 0.15F) + Vec3{0.0F, 1.0F, 0.0F});
     case Shading::Flat:
         break;
     }
@@ -123,6 +121,7 @@ std::shared_ptr<const app::ModelData> model_of(const std::vector<Triangle>& tria
     }
     app::ModelMaterial matter;
     matter.metallic = 0.0F;
+    matter.tintable = true; // (White without it, whatever the colour of the particle.)
     model.materials.push_back(matter);
     model.parts.push_back(app::ModelPart{0U, static_cast<std::uint32_t>(model.indices.size()), 0U});
     model.low = {-0.5F, -0.5F, -0.5F};
