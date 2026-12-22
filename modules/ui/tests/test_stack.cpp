@@ -272,23 +272,23 @@ TEST_CASE("ui: a Gain shows for a moment how much a number grew, and takes room 
     gain.fade = 0.25F;
     CHECK(scene.app.world().insert(gained, gain));
     scene.app.run_frames(2);
-    CHECK_EQ(scene.get<text2d::Text>(gained).alpha, 0U); // what there was is not a gain
-    CHECK_EQ(scene.get<ui::Stack>(rows).height, 0.0F);
+    CHECK(scene.get<text2d::Text>(gained).alpha == 0U); // what there was is not a gain
+    CHECK(scene.get<ui::Stack>(rows).height == 0.0F);
 
     scene.get<ui::Bar>(wood).value = 6.0F;
     scene.app.run_frames(1);
     scene.get<ui::Bar>(wood).value = 7.0F;
     scene.app.run_frames(2);
-    CHECK_EQ(scene.get<text2d::Text>(gained).alpha, 255U);
-    CHECK_EQ(scene.get<text2d::Text>(gained).value, 3.0); // they add up
-    CHECK_EQ(scene.get<ui::Stack>(rows).height, 10.0F);
+    CHECK(scene.get<text2d::Text>(gained).alpha == 255U);
+    CHECK(scene.get<text2d::Text>(gained).value == 3.0); // they add up
+    CHECK(scene.get<ui::Stack>(rows).height == 10.0F);
 
     scene.get<ui::Bar>(wood).value = 1.0F; // a loss says nothing
     scene.app.run_frames(36);
     CHECK(scene.get<text2d::Text>(gained).alpha < 255U);
     scene.app.run_frames(12);
-    CHECK_EQ(scene.get<text2d::Text>(gained).alpha, 0U);
-    CHECK_EQ(scene.get<ui::Stack>(rows).height, 0.0F);
+    CHECK(scene.get<text2d::Text>(gained).alpha == 0U);
+    CHECK(scene.get<ui::Stack>(rows).height == 0.0F);
 }
 
 TEST_CASE("ui: a picture that is quite clear takes no room in a Stack") {
@@ -299,8 +299,8 @@ TEST_CASE("ui: a picture that is quite clear takes no room in a Stack") {
     sprite.height = 20.0F;
     const auto picture = scene.put(sprite, transform2d::Position{}, ui::StackItem{row, 0U});
     scene.app.run_frames(1);
-    CHECK_EQ(scene.get<ui::Stack>(line).width, 20.0F);
+    CHECK(scene.get<ui::Stack>(line).width == 20.0F);
     scene.get<sprite2d::Sprite>(picture).alpha = 0U;
     scene.app.run_frames(1);
-    CHECK_EQ(scene.get<ui::Stack>(line).width, 0.0F);
+    CHECK(scene.get<ui::Stack>(line).width == 0.0F);
 }
