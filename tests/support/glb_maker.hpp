@@ -68,7 +68,8 @@ inline std::string make_glb(std::string json, std::string bin) {
     std::string out;
     put_u32(out, 0x46546C67U);
     put_u32(out, 2U);
-    put_u32(out, static_cast<std::uint32_t>(12U + 8U + json.size() + (bin.empty() ? 0U : 8U + bin.size())));
+    put_u32(out, static_cast<std::uint32_t>(12U + 8U + json.size() +
+                                            (bin.empty() ? 0U : 8U + bin.size())));
     put_u32(out, static_cast<std::uint32_t>(json.size()));
     put_u32(out, 0x4E4F534AU);
     out += json;

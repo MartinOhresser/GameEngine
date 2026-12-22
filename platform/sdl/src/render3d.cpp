@@ -265,8 +265,8 @@ struct Painter {
     /// Whether the triangle `world` (counter-clockwise from its front) shows its back.
     [[nodiscard]] bool facing_away(const std::array<Vec3, 3>& world) const {
         const Vec3 face = cross(world[1] - world[0], world[2] - world[0]);
-        const Vec3 sight = view->ortho_height > 0.0F ? normalize(view->target - view->eye)
-                                                     : world[0] - view->eye;
+        const Vec3 sight =
+            view->ortho_height > 0.0F ? normalize(view->target - view->eye) : world[0] - view->eye;
         return dot(face, sight) >= 0.0F;
     }
 
@@ -328,7 +328,8 @@ Vec3 rgb_of_bytes(const std::array<std::uint8_t, 4>& color) {
 }
 
 /// The triangles of one copy of a model, in the colours of its materials, lit at their corners.
-void paint_model(const Painter& painter, const app::ModelCommand& command, const ModelAsset& asset) {
+void paint_model(const Painter& painter, const app::ModelCommand& command,
+                 const ModelAsset& asset) {
     const app::ModelData& model = *asset.data;
     const Mat4 normals = normal_matrix(command.transform);
     const Vec3 tint = rgb_of(command.tint);
@@ -356,8 +357,8 @@ void paint_model(const Painter& painter, const app::ModelCommand& command, const
                 Vec3 normal = normalize(normals.direction(corner[i]->normal));
                 normal = back ? -normal : normal;
                 const Vec3 color = scaled(scaled(base, rgb_of_bytes(corner[i]->color)), tint);
-                colors[i] = shade(*painter.scene, color, material.emissive, true, world[i],
-                                  normal, painter.view->eye);
+                colors[i] = shade(*painter.scene, color, material.emissive, true, world[i], normal,
+                                  painter.view->eye);
                 // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
             }
             if (back) {
@@ -480,9 +481,9 @@ Instance instance_of(const app::ModelCommand& command) {
 
 ModelMaterialUniforms material_uniforms(const app::ModelMaterial& material) {
     ModelMaterialUniforms made;
-    made.base_color = four(display(Vec3{material.base_color[0], material.base_color[1],
-                                        material.base_color[2]}),
-                           material.base_color[3]);
+    made.base_color =
+        four(display(Vec3{material.base_color[0], material.base_color[1], material.base_color[2]}),
+             material.base_color[3]);
     made.emissive = four(display(material.emissive), 1.0F);
     made.surface = {material.metallic, material.roughness,
                     material.mask ? material.alpha_cutoff : 0.0F, 0.0F};
@@ -638,8 +639,8 @@ Vec3 shade(const app::Scene3D& scene, Vec3 color, Vec3 glow, bool lit, Vec3 worl
 void paint_3d(SDL_Renderer* renderer, const Frame3D& frame, float width, float height) {
     const float aspect = height > 0.0F ? width / height : 1.0F;
     std::vector<Painted> triangles;
-    const Painter painter{&triangles, frame.view.view_projection(aspect), &frame.view, &frame.scene,
-                          width, height};
+    const Painter painter{
+        &triangles, frame.view.view_projection(aspect), &frame.view, &frame.scene, width, height};
     paint_sky(renderer, inverse(painter.view_projection), frame.scene, width, height);
     if (frame.meshes != nullptr) {
         for (const app::MeshCommand& mesh : *frame.meshes) {
@@ -835,7 +836,8 @@ bool Gpu3D::make_defaults(std::string& error) {
     SDL_GPUTransferBufferCreateInfo transfer_info{SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, 4U, 0U};
     SDL_GPUTransferBuffer* transfer = SDL_CreateGPUTransferBuffer(device_, &transfer_info);
     SDL_GPUCommandBuffer* command = SDL_AcquireGPUCommandBuffer(device_);
-    void* bytes = transfer != nullptr ? SDL_MapGPUTransferBuffer(device_, transfer, false) : nullptr;
+    void* bytes =
+        transfer != nullptr ? SDL_MapGPUTransferBuffer(device_, transfer, false) : nullptr;
     bool done = sampler_ != nullptr && white_ != nullptr && command != nullptr && bytes != nullptr;
     if (bytes != nullptr) {
         const std::uint32_t white = 0xFFFFFFFFU;
@@ -870,7 +872,8 @@ bool Gpu3D::make_model(GpuModel& made, const ModelAsset& asset, SDL_GPUCopyPass*
     const app::ModelData& model = *asset.data;
     const auto vertex_bytes =
         static_cast<std::uint32_t>(model.vertices.size() * sizeof(app::ModelVertex));
-    const auto index_bytes = static_cast<std::uint32_t>(model.indices.size() * sizeof(std::uint32_t));
+    const auto index_bytes =
+        static_cast<std::uint32_t>(model.indices.size() * sizeof(std::uint32_t));
     std::uint32_t picture_bytes = 0U;
     for (const Picture& picture : asset.pictures) {
         picture_bytes += static_cast<std::uint32_t>(picture.rgba.size());
@@ -975,7 +978,8 @@ bool Gpu3D::upload(SDL_GPUCommandBuffer* command, const Frame3D& frame) {
         if (instance_transfer_ != nullptr) {
             SDL_ReleaseGPUTransferBuffer(device_, instance_transfer_);
         }
-        const std::uint32_t size = instance_capacity_ * static_cast<std::uint32_t>(sizeof(Instance));
+        const std::uint32_t size =
+            instance_capacity_ * static_cast<std::uint32_t>(sizeof(Instance));
         SDL_GPUBufferCreateInfo buffer_info{SDL_GPU_BUFFERUSAGE_VERTEX, size, 0U};
         SDL_GPUTransferBufferCreateInfo transfer_info{SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, size, 0U};
         instances_ = SDL_CreateGPUBuffer(device_, &buffer_info);
