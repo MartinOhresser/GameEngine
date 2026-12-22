@@ -449,7 +449,7 @@ struct Builder {
     std::map<std::pair<std::size_t, std::uint32_t>, std::vector<std::uint32_t>>
         by_material_and_node;
     std::size_t plain = std::numeric_limits<std::size_t>::max(); ///< The default material.
-    std::set<std::int64_t> visited{};                            ///< The nodes already placed.
+    std::set<std::int64_t> visited;                              ///< The nodes already placed.
 
     /// The material of a primitive: one of the file, or a plain white one made once.
     std::size_t material_of(const json::Value& primitive) {
@@ -684,7 +684,9 @@ std::optional<app::ModelData> read_glb(std::string_view bytes, std::string& erro
                 model.materials.push_back(read_material(reader, material));
             }
         }
-        Builder builder{&reader, &model, {}};
+        Builder builder;
+        builder.reader = &reader;
+        builder.model = &model;
         for (const std::int64_t root : roots_of(reader)) {
             if (!builder.node(root, Mat4{}, -1, 0)) {
                 break;
