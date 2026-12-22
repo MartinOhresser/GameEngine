@@ -106,7 +106,7 @@
     "models/ilot/rocher_grand_c.lod1.glb"
   ],
   "lists": { "tag": [
-    "walker", "eye", "forest", "palms", "young_palms", "hill_palms", "great_ferns", "undergrowth", "dune_grass", "shore_rocks", "hill_rocks",
+    "walker", "eye", "offing", "forest", "palms", "young_palms", "hill_palms", "great_ferns", "undergrowth", "dune_grass", "shore_rocks", "coral", "weed", "hill_rocks",
     "shells", "flotsam", "day", "fire_light", "fireflies", "crickets",
   ], "sound": ["surf", "leaves", "crickets", "fire"] },
   "scenes": ["scenes/beach.json"],
