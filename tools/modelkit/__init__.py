@@ -9,8 +9,8 @@ from . import transform as T
 from .geometry import Mesh, merge, weld
 from .gltf import Glb, to_glb, write_glb
 from .kit import Kit, Variant
-from .model import Material, Model, Node
+from .model import Clip, Material, Model, Node
 from .validate import check
 
-__all__ = ["Glb", "Kit", "Material", "Mesh", "Model", "Node", "T", "Variant", "check", "merge", "noise", "pieces",
+__all__ = ["Clip", "Glb", "Kit", "Material", "Mesh", "Model", "Node", "T", "Variant", "check", "merge", "noise", "pieces",
            "to_glb", "weld", "write_glb"]

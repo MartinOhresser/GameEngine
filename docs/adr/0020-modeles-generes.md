@@ -44,6 +44,7 @@ Toutes en mètres, Y en haut, posées sur y = 0 et centrées en x et z, sauf men
 | `blob`, `icosphere` | boule bosselée par le bruit (feuillage, buisson) |
 | `sheet`, `sail` | feuille ouverte déformable ; voile gonflée, déchirée si besoin |
 | `frond`, `blade` | palme (folioles en V le long d'une nervure qui retombe) ; feuille étroite (herbe, roseau) |
+| `strake`, `thatch`, `rope` | bordé d'une coque planche par planche (à clins, bouts éclatés) ; pan de toit en bottes de chaume ; cordage qui pend |
 | `branches` | tronc et branches **par règles** (enfants, écart, rapport de longueur), avec les bouts où poser le feuillage |
 
 Un modèle s'assemble en ajoutant des pièces, transformées, dans un matériau : `model.add(piece, material, T.translate(...), T.rotate_y(...))`. Les facettes ombrées (`shaded`) donnent à chaque face une teinte un peu différente, comme une sculpture taillée.
@@ -58,9 +59,19 @@ Un modèle s'assemble en ajoutant des pièces, transformées, dans un matériau 
 - Matériaux `pbrMetallicRoughness` (facteurs ; textures facultatives), `emissiveFactor` facultatif, `KHR_materials_emissive_strength` permis (et seule extension utilisée, jamais requise), `alphaMode` `OPAQUE` ou `MASK`, `doubleSided` permis. Les couleurs sont données en sRGB dans les kits et écrites en linéaire, comme le veut glTF.
 - `extras.tint` sur un matériau : le moteur peut le recolorer pour varier les copies (feuillages, vêtements, toits).
 - Une hiérarchie de nœuds est permise (`translation`, `rotation`, `scale`) : une partie qui bouge seule a son nœud (les ailes d'un moulin, une porte).
-- Un nœud vide nommé **`socket_<nom>`** est un point d'accroche (`socket_grip` pour la main qui tient un outil, `socket_lanterne`, `socket_drapeau`…).
-- Pas encore de squelettes, d'animations ni de caméras.
+- Un objet à plusieurs **états** porte un nœud par état (`allume` et `eteint` d'un feu) : le jeu en montre un. Une partie qu'on peut retirer a aussi son nœud (les poissons d'un séchoir, le couvercle d'un coffre, la main qui tient un outil vu en première personne).
+- Un nœud vide nommé **`socket_<nom>`** est un point d'accroche (`socket_grip` pour la main qui tient un outil, `socket_lanterne`, `socket_drapeau`…). Un accroche a aussi une **orientation** : pour tenir un objet, son `socket_grip` se pose sur l'accroche de la main, axes compris (`monde(objet) = monde(main) · inverse(grip)`) ; `+y` suit le manche, `+z` regarde le côté qui travaille (le tranchant, la ligne).
+- Des **animations** de nœuds sont permises (voir plus bas) ; pas de `skins` ni de caméras.
 - Les positions sont arrondies au dixième de millimètre : les fichiers sont identiques sur toutes les machines.
+
+#### Les personnages : des membres rigides, sans squelette à déformer
+
+Un personnage est une **hiérarchie de nœuds, un par os**, chacun avec sa maille rigide ; les animations glTF (`animations`) tournent et déplacent ces nœuds. **Pas de `skins`, de `JOINTS_0` ni de `WEIGHTS_0`** : le style à facettes n'a pas besoin de déformation (les articulations se cachent sous des boules et des manches), et le moteur n'a rien de plus à savoir que des transformations qui changent avec le temps.
+
+- Ce que le moteur doit lire : `animations[].channels` sur `translation` et `rotation` (quaternions unitaires), interpolation `LINEAR` (ou `STEP`), clés croissantes à partir de 0. Entre deux clés : interpolation linéaire des positions, `slerp` (ou `nlerp`) des rotations ; les clés successives d'une rotation sont dans le même hémisphère. Un nœud sans canal garde sa transformation du fichier.
+- `animations[].extras` : `loop` (booléen ; faux : on reste sur la dernière pose) et, selon l'animation, `speed` (m/s au sol pour laquelle le pas est réglé : jouer à `vitesse / speed`) ou `hit` (seconde de l'impact). Le manifeste recopie `name`, `duration` et ces champs dans chaque variante (`animations`).
+- Passer d'une animation à une autre : un fondu de 0,15 à 0,25 s entre les deux poses, nœud par nœud.
+- La position au sol appartient au jeu : les animations ne déplacent que les hanches (hauteur), jamais la racine.
 
 `validate.check` vérifie tout cela (et des normales de longueur 1, d'accord avec le sens des triangles, des indices dans les bornes, des vues alignées sur 4 octets), plus la base à y = 0 et l'origine dans l'emprise de l'objet. `python3 -m modelkit info fichier.glb` (avec `tools/` dans `PYTHONPATH`) l'affiche pour un fichier.
 
@@ -76,12 +87,14 @@ def rocher(v):                      # v.gen (hasard à graine), v.letter, v.lod,
 kit.main()                          # --out, --only, --check
 ```
 
+Une animation s'écrit avec `model.clip(nom, loop, **extras)`, puis `.rotate(nœud, temps, matrices)` et `.move(nœud, temps, positions)`.
+
 - **Variantes** : la même fonction avec une autre graine (formes, teintes). Fichiers `<nom>.glb` pour une seule variante, `<nom>_a.glb`, `<nom>_b.glb`… sinon.
 - **Niveaux de détail** : la fonction reçoit `v.lod` et réduit elle-même les facettes (`v.sides`, `v.detail`) avec **les mêmes tirages au hasard** : la silhouette reste la même. Fichiers `<nom>[_x].lod1.glb`, `.lod2.glb`.
 - **Manifeste** `models.json`, écrit à côté : pour chaque modèle, sa description, ses étiquettes, et pour chaque variante ses fichiers, leurs triangles, ses bornes et ses points d'accroche. L'aperçu le lit ; le jeu et le moteur peuvent s'en servir (emprises, budgets).
 - `--check` compare sans écrire : fichiers manquants, périmés ou en trop.
 
-Budgets indicatifs (à ajuster quand le moteur mesurera) : petit objet < 300 triangles, outil tenu en main < 600, arbre < 1 500, maison < 2 500, bateau < 4 000 ; un niveau de détail divise par deux environ.
+Budgets indicatifs (à ajuster quand le moteur mesurera ; chaque kit fixe les siens dans ses tests) : petit objet quelques centaines de triangles, outil vu de près avec la main quelques milliers, personnage animé < 6 000, arbre < 2 500, maison < 10 000, pièce maîtresse unique (une grande épave) < 20 000 ; un niveau de détail divise par deux environ.
 
 ### 5. Les contrôles
 
@@ -90,7 +103,7 @@ Budgets indicatifs (à ajuster quand le moteur mesurera) : petit objet < 300 tri
 
 ### 6. L'aperçu
 
-- **Sans attendre le moteur** : `tools/modelkit/preview/` est une page three.js qui charge les `.glb` d'un manifeste sous la lumière des images de concept (ciel, soleil bas, ombres douces, halo, rendu filmique) et compose une **planche de contact** ; `serve.py` l'enregistre en PNG puis en JPEG. Préréglages : `planche` (lisible), `aube` et `soir` (les lumières des concepts).
+- **Sans attendre le moteur** : `tools/modelkit/preview/` est une page three.js qui charge les `.glb` d'un manifeste sous la lumière des images de concept (ciel, soleil bas, ombres douces, halo, rendu filmique) et compose une **planche de contact** ; `serve.py` l'enregistre en PNG puis en JPEG. Préréglages : `planche` (lisible), `aube` et `soir` (les lumières des concepts). Deux vues de près : `view=oeil` (un promeneur à `dist` mètres, les yeux à 1,7 m) et `view=fps` (l'objet tenu devant l'œil par `socket_grip`) ; on juge un modèle à la distance à laquelle le joueur le verra. `anim=marche,course&frames=8` pose un modèle à des instants de ses animations (une case par instant), `attach=main_droite:outil.glb` lui met un objet en main.
 - **Par le moteur**, ensuite : quand le module `model3d` sera là, un aperçu sous la lumière du jeu (`geplay --model <fichier>`) et une capture sans fenêtre pour les scénarios.
 
 ## Conséquences
@@ -101,6 +114,7 @@ Budgets indicatifs (à ajuster quand le moteur mesurera) : petit objet < 300 tri
 
 ## Alternatives écartées
 
+- **Des squelettes avec peau (`skins`)** pour les personnages : du code de plus dans le chargeur et le renderer (matrices d'os par instance, attributs de sommets, shader à part) pour des déformations que ce style ne montre pas. À rouvrir si un jeu a besoin de chair qui se plie.
 - **Blender en script** : lourd à installer partout, lent à lancer, et ses sorties changent d'une version à l'autre.
 - **Une bibliothèque glTF Python** (`pygltflib`, `trimesh`) : une dépendance de plus pour un format qu'une centaine de lignes écrivent et relisent.
 - **Exporter les scènes three.js des concepts** : leur géométrie est taillée pour une image, pas pour des objets séparés, posés à l'origine, avec variantes et niveaux de détail.

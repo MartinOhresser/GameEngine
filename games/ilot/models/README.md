@@ -8,6 +8,48 @@ Des fichiers glTF 2.0 binaires (`.glb`) **générés** par `games/ilot/tools/mod
 
 Conventions : Y en haut, mètres, origine au centre de la base, l'avant vers +z (les bateaux et les poissons ont leur proue ou leur tête vers +z, les bâtiments leur porte).
 
+## Les personnages
+
+`habitant` (6 allures), `enfant` (2), `maelle` et `joss` partagent un squelette de membres rigides, sans peau (ADR 0020, « Les personnages ») :
+
+```
+habitant > hanches > torse > tete
+                             bras_g > avant_bras_g > socket_main_gauche
+                             bras_d > avant_bras_d > socket_main_droite
+                             socket_charge
+                     jambe_g > tibia_g > pied_g
+                     jambe_d > tibia_d > pied_d
+```
+
+Ils regardent +z ; leur droite (`_d`) est vers -x. Une seule matière, colorée par sommet : une maille par os, soit 13 à 15 tracés par personnage (à grouper par instances quand il y en a beaucoup).
+
+| Animation | Durée | | Notes |
+| --- | --- | --- | --- |
+| `repos` | 4 s | boucle | respire, regarde à droite et à gauche |
+| `marche` | 1 s | boucle | `speed` 1,25 m/s (à la taille 1) |
+| `course` | 0,64 s | boucle | `speed` 3,4 m/s |
+| `porter` | 1,1 s | boucle | marche avec un colis sur `socket_charge` ; `speed` 0,95 m/s |
+| `frapper` | 1,2 s | boucle | hachette en main droite ; `hit` à 0,72 s |
+| `pecher` | 3,6 s | boucle | canne en main droite, à deux mains |
+| `saluer` | 1,6 s | boucle | bras droit |
+| `asseoir` | 1,5 s | une fois | finit assis par terre ; à rejouer à l'envers pour se relever |
+
+Tenir un outil : poser son `socket_grip` sur `socket_main_droite`, axes compris.
+
+## Nœuds que le jeu montre, cache ou bouge
+
+| Nœud | Modèles | Usage |
+| --- | --- | --- |
+| `allume` (avec `flammes` dedans) / `eteint` | `feu_de_camp`, `grand_feu` | les deux états du feu : montrer l'un |
+| `lumieres`, `lumiere` | maisons, phare, caravelle | à montrer la nuit |
+| `braises` | `forge` | forge allumée |
+| `outil`, `main` | `canne_peche_vue`, `hachette_pierre_vue` | l'outil et la main droite du joueur, en vue FPS ; les mêmes sans la main : `canne_peche`, `hachette_pierre` |
+| `couvercle` | `coffre` | s'ouvre autour de son axe x (charnière à l'arrière) |
+| `poissons` | `sechoir_poisson` | cacher quand le séchoir est vide |
+| `aile_g`, `aile_d` | `mouette_vol` | battre autour de l'axe z, à l'épaule |
+| `pince_g`, `pince_d`, `pattes_g`, `pattes_d` | `crabe` | marche |
+| `ailes` | `moulin` | tourne autour de son axe z |
+
 ```bash
 python3 games/ilot/tools/models/make_models.py            # dans WSL (numpy)
 python3 games/ilot/tools/models/make_models.py --check

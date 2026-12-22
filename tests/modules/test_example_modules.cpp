@@ -176,13 +176,13 @@ TEST_CASE("modules: the game can read a field back, as the right kind of number"
     position.insert(app.world(), entity, values);
     const auto x = position.read(app.world(), entity, "x");
     REQUIRE(x.has_value());
-    CHECK(std::get<double>(*x) == 2.5);
+    CHECK(std::get<double>(x.value_or(ge::app::Scalar{})) == 2.5);
     CHECK(!position.read(app.world(), entity, "z").has_value()); // no such field
     CHECK(!life.read(app.world(), entity, "ticks").has_value()); // no such component here
     life.insert(app.world(), entity, {});
     const auto ticks = life.read(app.world(), entity, "ticks");
     REQUIRE(ticks.has_value());
-    CHECK(std::get<std::int64_t>(*ticks) == 60);
+    CHECK(std::get<std::int64_t>(ticks.value_or(ge::app::Scalar{})) == 60);
 }
 
 TEST_CASE("modules: settings are a resource the game can change") {
@@ -260,5 +260,5 @@ TEST_CASE("modules: a field can be read and written by name through the module's
     CHECK(!position.write(app.world(), app.world().spawn(), "x", ge::app::Scalar{1.0}));
     const auto read_back = position.read(app.world(), entity, "y");
     REQUIRE(read_back.has_value());
-    CHECK(ge::app::scalar_as<float>(*read_back) == 7.5F);
+    CHECK(ge::app::scalar_as<float>(read_back.value_or(ge::app::Scalar{})) == 7.5F);
 }

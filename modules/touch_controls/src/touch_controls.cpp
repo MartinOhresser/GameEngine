@@ -1,6 +1,7 @@
 #include "ge/app/host.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/time.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/touch_controls/touch_controls.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -81,6 +82,10 @@ void each_control(ecs::World& world, Visit visit) {
     world.each<TouchStick, const transform2d::Position>(
         [&](ecs::Entity, TouchStick& stick, const transform2d::Position& at) {
             visit(stick.finger, at, stick.zone, stick.zone);
+        });
+    world.each<TouchDrag, const transform2d::Position>(
+        [&](ecs::Entity, TouchDrag& drag, const transform2d::Position& at) {
+            visit(drag.finger, at, drag.width / 2.0F, drag.height / 2.0F);
         });
 }
 
@@ -195,6 +200,44 @@ std::vector<Pose> drive_sticks(ecs::World& world, const std::vector<Finger>& fin
     return poses;
 }
 
+/// Gives each drag zone's motion while its finger moves, and raises its tap when a short touch
+/// lifts.
+void drive_drags(ecs::World& world, const std::vector<Finger>& fingers, app::LiveInput& live,
+                 app::Actions& actions, const app::ActionNames* names, float seconds) {
+    world.each<TouchDrag>([&](ecs::Entity, TouchDrag& drag) {
+        const bool held = drag.finger != 0;
+        if (held) {
+            const Finger& finger = fingers[drag.finger - 1];
+            if (!drag.was_held) {
+                drag.last_x = finger.x;
+                drag.last_y = finger.y;
+                drag.travel = 0.0F;
+                drag.held_time = 0.0F;
+            }
+            const float dx = finger.x - drag.last_x;
+            const float dy = finger.y - drag.last_y;
+            if (const std::string* name = name_of(names, drag.action_x);
+                name != nullptr && dx != 0.0F) {
+                live.add_motion(*name, dx * drag.scale);
+            }
+            if (const std::string* name = name_of(names, drag.action_y);
+                name != nullptr && dy != 0.0F) {
+                live.add_motion(*name, dy * drag.scale);
+            }
+            drag.travel += std::hypot(dx, dy);
+            drag.held_time += drag.was_held ? seconds : 0.0F;
+            drag.last_x = finger.x;
+            drag.last_y = finger.y;
+        } else if (drag.was_held && drag.held_time <= drag.tap_time &&
+                   drag.travel <= drag.tap_distance) {
+            if (const std::string* name = name_of(names, drag.tap); name != nullptr) {
+                actions.raise(*name);
+            }
+        }
+        drag.was_held = held;
+    });
+}
+
 void move_knobs(ecs::World& world, const std::vector<Pose>& poses) {
     world.each<const TouchKnob, transform2d::Position>([&](ecs::Entity, const TouchKnob& knob,
                                                            transform2d::Position& at) {
@@ -211,7 +254,7 @@ void move_knobs(ecs::World& world, const std::vector<Pose>& poses) {
 
 void follow_fingers(ecs::World& world) {
     auto* live = world.resource<app::LiveInput>();
-    const auto* actions = world.resource<app::Actions>();
+    auto* actions = world.resource<app::Actions>();
     if (live == nullptr || actions == nullptr) {
         return;
     }
@@ -222,6 +265,8 @@ void follow_fingers(ecs::World& world) {
     draw_controls(world, shown);
     drive_buttons(world, *live, names);
     move_knobs(world, drive_sticks(world, fingers, *live, names));
+    const auto* time = world.resource<app::Time>();
+    drive_drags(world, fingers, *live, *actions, names, time != nullptr ? time->frame_delta : 0.0F);
 }
 
 } // namespace ge::mod::touch_controls
