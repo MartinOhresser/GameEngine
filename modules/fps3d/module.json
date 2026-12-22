@@ -1,0 +1,127 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "fps3d",
+  "version": "0.1.0",
+  "description": "A body walked from its own eyes, the same on every run: the player turns the view with the mouse, a stick or a finger, and walks, runs and jumps a collision3d.Capsule that climbs steps, keeps to the ground going down slopes and stairs, stands on gentle slopes and slides down steep ones. An eye entity (the camera3d.Camera) follows the body at the height of its eyes, with a sway of the head as it walks, and other entities can be carried in front of it (a tool in the hand, a lamp). For a first-person game of any kind: exploration, building, a shooter, a walk.",
+  "depends": ["collision3d", "tag", "transform2d", "transform3d"],
+  "components": [
+    {
+      "name": "Look",
+      "description": "Where the body looks: yaw (degrees around the vertical, as transform3d.Rotation: 0 looks towards -Z, positive turns left) and pitch (degrees above the horizontal, kept between min_pitch and max_pitch). Two kinds of actions turn it. A motion (look_x, look_y: look_x and look_y when they are none), how far the mouse moved or a finger dragged since the last tick (input sources mouse:dx and mouse:dy, a touch_controls.TouchDrag), turns it by sensitivity degrees per unit. A held value (turn_x, turn_y: turn_x and turn_y when they are none), a stick or keys, turns it by turn_speed degrees a second at full tilt, the tilt raised to the power curve first (1: as it is; 2: fine aim near the middle, fast at the edge). Right turns right, up (a negative value, as up on a stick or the mouse going up) looks up; invert looks down instead. The body's transform3d.Rotation is given the yaw (it is added if missing): what it carries and how it walks turn with it. With capture, the host is asked to capture the pointer (hidden, kept in the window: app::PointerCapture) while an entity with this Look is there and not transform2d.Disabled; it is let go when there is none (a menu, a scene without it). A Disabled body does not turn.",
+      "replicable": true,
+      "fields": [
+        { "name": "yaw", "type": "f32", "default": 0 },
+        { "name": "pitch", "type": "f32", "default": 0 },
+        { "name": "look_x", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "look_y", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "sensitivity", "type": "f32", "default": 0.12 },
+        { "name": "turn_x", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "turn_y", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "turn_speed", "type": "f32", "default": 160 },
+        { "name": "curve", "type": "f32", "default": 1.6 },
+        { "name": "invert", "type": "bool", "default": false },
+        { "name": "min_pitch", "type": "f32", "default": -85 },
+        { "name": "max_pitch", "type": "f32", "default": 85 },
+        { "name": "capture", "type": "bool", "default": true }
+      ]
+    },
+    {
+      "name": "Walk",
+      "description": "The body walks on its own legs: give it a transform3d.Velocity, a collision3d.Capsule and collision3d.Contacts (and no rigid3d.Body: Walk has its own gravity, gravity world units a second every second). The actions move_x and move_y (move_x and move_y when they are none) steer it along the flat right and front of its yaw (its Look, else its transform3d.Rotation): up on a stick or a key goes forward. It speeds up to speed world units a second by acceleration every second, to run_speed while the action run (run when none) is held, and slows down by braking when let go; in the air only air of that control is left (0: none), and nothing slows it. When the action jump (jump when none) is pressed on ground, it jumps jump_height high. The press is kept buffer seconds (pressed just before landing, it jumps on landing), and the ground is still good for coyote seconds after walking off an edge. It climbs onto what is no higher than step_height in its way (a step, a kerb), and keeps to the ground when it goes down a slope or stairs no steeper than that. It stands still on surfaces no steeper than the collision3d ground_slope parameter, and slides down steeper ones without being able to walk up them. The rest is the module's own state: grounded (on ground now), air_time (seconds since it last was), jumps (how many times it jumped), stride (world units walked on ground: footsteps, a distance travelled), stepped (how far the last tick climbed a step, positive, or went down one, negative), wish_x and wish_z (the velocity it asked for along the ground) and held (seconds the jump press is still kept). A transform2d.Disabled body stands still where it is (a menu, a pause): not steered, no jump, no speed.",
+      "replicable": true,
+      "fields": [
+        { "name": "move_x", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "move_y", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "run", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "jump", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "speed", "type": "f32", "default": 4 },
+        { "name": "run_speed", "type": "f32", "default": 7 },
+        { "name": "acceleration", "type": "f32", "default": 40 },
+        { "name": "braking", "type": "f32", "default": 50 },
+        { "name": "air", "type": "f32", "default": 0.3 },
+        { "name": "gravity", "type": "f32", "default": 20 },
+        { "name": "jump_height", "type": "f32", "default": 1.1 },
+        { "name": "coyote", "type": "f32", "default": 0.12 },
+        { "name": "buffer", "type": "f32", "default": 0.12 },
+        { "name": "step_height", "type": "f32", "default": 0.4 },
+        { "name": "grounded", "type": "bool", "default": false },
+        { "name": "air_time", "type": "f32", "default": 0 },
+        { "name": "jumps", "type": "u32", "default": 0 },
+        { "name": "stride", "type": "f32", "default": 0 },
+        { "name": "stepped", "type": "f32", "default": 0 },
+        { "name": "wish_x", "type": "f32", "default": 0 },
+        { "name": "wish_z", "type": "f32", "default": 0 },
+        { "name": "held", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Eye",
+      "description": "Puts the entity (the camera3d.Camera, with a transform3d.Position) at the eyes of the body that answers to the tag body (the oldest Look when there is none): height world units above the body's Position, turned to its Look's yaw and pitch (its transform3d.Rotation is set, and added if missing). While the body walks on ground, the head sways: up and down by bob world units each step of step_length world units of its Walk's stride, and side to side by half as much (0: no sway, an option of comfort). When the body climbs a step or goes down one, the eye takes the height change smoothly: settle is the share of what is left that it catches up each tick (1: at once). sway, offset and phase are the module's own state (how much the head sways now, from 0 to 1, how far below or above its place the eye still is, and where it is in its steps).",
+      "replicable": true,
+      "fields": [
+        { "name": "body", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "height", "type": "f32", "default": 0.7 },
+        { "name": "bob", "type": "f32", "default": 0.035 },
+        { "name": "step_length", "type": "f32", "default": 0.8 },
+        { "name": "settle", "type": "f32", "default": 0.25 },
+        { "name": "sway", "type": "f32", "default": 0 },
+        { "name": "offset", "type": "f32", "default": 0 },
+        { "name": "phase", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Carried",
+      "description": "The entity is carried in front of the eye that answers to the tag eye (the oldest Eye when there is none): each tick its transform3d.Position is put x world units to the eye's right, y above and z ahead of it, in the eye's own frame (it follows where the eye looks, up and down too), and its transform3d.Rotation is the eye's yaw and pitch plus its own yaw and pitch (added if missing). A tool in the hand, a lamp, a map held up, a weapon: what draws it over the world is up to the drawing.",
+      "replicable": true,
+      "fields": [
+        { "name": "eye", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "x", "type": "f32", "default": 0.25 },
+        { "name": "y", "type": "f32", "default": -0.25 },
+        { "name": "z", "type": "f32", "default": 0.5 },
+        { "name": "yaw", "type": "f32", "default": 0 },
+        { "name": "pitch", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "look",
+      "description": "Turns every Look by its actions and gives the yaw to its body's Rotation.",
+      "stage": "FixedUpdate",
+      "reads": ["Look", "transform2d.Disabled"],
+      "writes": ["Look", "transform3d.Rotation"]
+    },
+    {
+      "name": "walk",
+      "description": "Sets the Velocity of every Walk from its actions, its ground and its gravity, and makes it jump.",
+      "stage": "FixedUpdate",
+      "reads": ["Walk", "Look", "collision3d.Contacts", "collision3d.Capsule", "collision3d.Solid", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"],
+      "writes": ["Walk", "transform3d.Velocity"],
+      "after": ["look"],
+      "before": ["transform3d.integrate"]
+    },
+    {
+      "name": "climb",
+      "description": "Once collisions are resolved, lifts every Walk onto the step that stopped it, keeps it to the ground it walked off going down, and says whether it stands on ground.",
+      "stage": "FixedUpdate",
+      "reads": ["Walk", "collision3d.Contacts", "collision3d.Capsule", "collision3d.Solid"],
+      "writes": ["Walk", "transform3d.Position", "transform3d.Velocity"],
+      "after": ["collision3d.resolve"]
+    },
+    {
+      "name": "follow",
+      "description": "Puts every Eye at the eyes of its body, then every Carried entity in front of its eye.",
+      "stage": "FixedUpdate",
+      "reads": ["Eye", "Carried", "Look", "Walk", "tag.Tag"],
+      "writes": ["Eye", "transform3d.Position", "transform3d.Rotation"],
+      "after": ["climb"]
+    },
+    {
+      "name": "capture",
+      "description": "Asks the host to capture the pointer while a Look with capture is there and not Disabled, and to let it go otherwise.",
+      "stage": "Update",
+      "reads": ["Look", "transform2d.Disabled"]
+    }
+  ]
+}

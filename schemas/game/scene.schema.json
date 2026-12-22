@@ -2092,6 +2092,199 @@
                 },
                 "additionalProperties": false
               },
+              "fps3d.Look": {
+                "type": "object",
+                "properties": {
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "pitch": {
+                    "type": "number"
+                  },
+                  "look_x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "look_y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "sensitivity": {
+                    "type": "number"
+                  },
+                  "turn_x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "turn_y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "turn_speed": {
+                    "type": "number"
+                  },
+                  "curve": {
+                    "type": "number"
+                  },
+                  "invert": {
+                    "type": "boolean"
+                  },
+                  "min_pitch": {
+                    "type": "number"
+                  },
+                  "max_pitch": {
+                    "type": "number"
+                  },
+                  "capture": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "fps3d.Walk": {
+                "type": "object",
+                "properties": {
+                  "move_x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "move_y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "run": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "jump": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "speed": {
+                    "type": "number"
+                  },
+                  "run_speed": {
+                    "type": "number"
+                  },
+                  "acceleration": {
+                    "type": "number"
+                  },
+                  "braking": {
+                    "type": "number"
+                  },
+                  "air": {
+                    "type": "number"
+                  },
+                  "gravity": {
+                    "type": "number"
+                  },
+                  "jump_height": {
+                    "type": "number"
+                  },
+                  "coyote": {
+                    "type": "number"
+                  },
+                  "buffer": {
+                    "type": "number"
+                  },
+                  "step_height": {
+                    "type": "number"
+                  },
+                  "grounded": {
+                    "type": "boolean"
+                  },
+                  "air_time": {
+                    "type": "number"
+                  },
+                  "jumps": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "stride": {
+                    "type": "number"
+                  },
+                  "stepped": {
+                    "type": "number"
+                  },
+                  "wish_x": {
+                    "type": "number"
+                  },
+                  "wish_z": {
+                    "type": "number"
+                  },
+                  "held": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "fps3d.Eye": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "bob": {
+                    "type": "number"
+                  },
+                  "step_length": {
+                    "type": "number"
+                  },
+                  "settle": {
+                    "type": "number"
+                  },
+                  "sway": {
+                    "type": "number"
+                  },
+                  "offset": {
+                    "type": "number"
+                  },
+                  "phase": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "fps3d.Carried": {
+                "type": "object",
+                "properties": {
+                  "eye": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "pitch": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "gesture.Swipe": {
                 "type": "object",
                 "properties": {
@@ -8146,6 +8339,62 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "touch_controls.TouchDrag": {
+                "type": "object",
+                "properties": {
+                  "action_x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "action_y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "scale": {
+                    "type": "number"
+                  },
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "tap": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "tap_time": {
+                    "type": "number"
+                  },
+                  "tap_distance": {
+                    "type": "number"
+                  },
+                  "finger": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "was_held": {
+                    "type": "boolean"
+                  },
+                  "last_x": {
+                    "type": "number"
+                  },
+                  "last_y": {
+                    "type": "number"
+                  },
+                  "travel": {
+                    "type": "number"
+                  },
+                  "held_time": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false

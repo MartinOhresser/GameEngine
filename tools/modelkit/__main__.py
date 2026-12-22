@@ -19,6 +19,8 @@ def info(paths: list[str]) -> int:
         size = hi - lo
         print(f"{path}: {glb.triangle_count()} triangles, {size[0]:.2f} x {size[1]:.2f} x {size[2]:.2f} m,"
               f" materials {', '.join(mats)}" + (f", sockets {', '.join(sockets)}" if sockets else ""))
+        for a in glb.animations():
+            print(f"  animation {a['name']}: {a['duration']:.2f} s{'' if a['loop'] else ', once'}")
         for e in errors:
             print("  error:", e)
         bad += bool(errors)

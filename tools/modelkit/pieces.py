@@ -527,3 +527,96 @@ def boat_hull(length: float, beam: float, depth: float, stations: int = 14, acro
         inner = np.stack((np.full_like(s, x), np.minimum(inner_y, g), bi * s), axis=1)[::-1]
         rings.append(np.concatenate([outer, inner]))
     return loft(rings, True, True)
+
+
+# ---------------------------------------------------------------------- planking, thatch, ropes
+def strake(length: float, beam: float, depth: float, s0: float, s1: float, start: float = -0.5, end: float = 0.5,
+           thickness: float = 0.04, stations: int = 10, lap: float = 0.0, splinter: float = 0.0,
+           gen: np.random.Generator | None = None, bow: float = 2.2, stern: float = 0.45, sheer: float = 0.25,
+           bottom: float = 2.2) -> Mesh:
+    """One plank of a hull with the lines of hull_shape, from section position s0 to s1 (in [-1, 1]
+    across: 0 is the keel, -1 and 1 the gunwales), between start and end (fractions of the length).
+    lap pushes its lower edge out (clinker planking), splinter makes its two ends jagged."""
+    half_beam, gunwale = hull_shape(length, beam, depth, bow, stern, sheer, bottom)
+    gen = gen if gen is not None else noise.rng(0)
+    mid = (s0 + s1) / 2
+    low = s0 if abs(s0) <= abs(s1) else s1
+    xs = np.linspace(start * length, end * length, stations + 1)
+    rings = []
+    for i, x in enumerate(xs):
+        b = max(half_beam(x), thickness * 1.2)
+        g = gunwale(x)
+        outer, inner = [], []
+        for s in (s0, mid, s1):
+            slope = g * bottom * abs(s) ** (bottom - 1) * math.copysign(1.0, s) if s != 0 else 0.0
+            nz, ny = slope, -b
+            norm = math.hypot(nz, ny)
+            nz, ny = nz / norm, ny / norm
+            p = np.array((x, g * abs(s) ** bottom, b * s))
+            out = lap if s == low else 0.0
+            outer.append(p + (0.0, ny * out, nz * out))
+            inner.append(p - (0.0, ny * thickness, nz * thickness))
+        ring = np.array(outer + inner[::-1])
+        if splinter > 0 and i in (0, len(xs) - 1):
+            ring = ring + np.outer(gen.uniform(-splinter, splinter, len(ring)), (1.0, 0.0, 0.0))
+        rings.append(ring)
+    return _outwards(loft(rings, True, True).triangulated())
+
+
+def thatch(width: float, run: float, rise: float, rows: int = 6, bundle: float = 0.22, thickness: float = 0.12,
+           straws: int = 0, stems: int = 0, gen: np.random.Generator | None = None) -> Mesh:
+    """One slope of a thatched roof made of overlapping bundles: the eaves along x at z = run and
+    y = 0, the ridge at z = 0 and y = rise. stems lays that many loose stems over each bundle and
+    straws adds that many hanging at the eaves (single triangles: use a double sided material)."""
+    gen = gen if gen is not None else noise.rng(0)
+    length = math.hypot(run, rise)
+    cos, sin = run / length, rise / length
+
+    def point(u, v, n):
+        return (u, rise - v * sin + n * cos, v * cos + n * sin)
+
+    def sliver(u, v0, v1, width, lean, n0, n1, shade):
+        # wound so that the face looks away from the roof
+        points = [point(u + width, v0, n0), point(u - width, v0, n0), point(u + lean, v1, n1)]
+        return Mesh(np.array(points), [(0, 1, 2)], closed=False).painted((shade,) * 3)
+
+    parts = []
+    step = length / rows
+    for r in range(rows):
+        count = max(2, int(round(width / bundle)))
+        w = width / count
+        shift = 0.5 * w if r % 2 else 0.0
+        for k in range(count + (1 if r % 2 else 0)):
+            u = -width / 2 + (k + 0.5) * w - shift
+            u = min(max(u, -width / 2 + w * 0.3), width / 2 - w * 0.3)
+            v0 = max(0.0, r * step - step * 0.35)
+            v1 = min(length, (r + 1) * step + step * 0.12) + gen.uniform(-0.05, 0.09)
+            t = thickness * gen.uniform(0.75, 1.25)
+            pts = [point(u - w * 0.34, v0, 0.0), point(u + w * 0.34, v0, 0.0), point(u, v0, t * 0.45),
+                   point(u - w * 0.56, v1 + gen.uniform(-0.06, 0.04), 0.02),
+                   point(u + w * 0.56, v1 + gen.uniform(-0.06, 0.04), 0.02),
+                   point(u + gen.uniform(-0.3, 0.3) * w, v1 + gen.uniform(0.02, 0.1), t * 0.4),
+                   point(u - w * 0.42, v1 - 0.04, t), point(u + w * 0.42, v1 - 0.04, t)]
+            k_ = float(gen.uniform(0.78, 1.12))
+            parts.append(hull(pts).painted((k_, k_, k_)))
+            for _ in range(stems):
+                at = u + gen.uniform(-0.42, 0.42) * w
+                parts.append(sliver(at, v0 + gen.uniform(0.0, 0.12), v1 + gen.uniform(-0.02, 0.14), 0.009,
+                                    gen.uniform(-0.05, 0.05), t * 0.62 + 0.012, t + 0.014,
+                                    float(gen.uniform(0.62, 1.22))))
+    for _ in range(straws):
+        u = gen.uniform(-width / 2, width / 2)
+        v = length + gen.uniform(-0.12, 0.02)
+        tip = v + gen.uniform(0.1, 0.24)
+        parts.append(sliver(u, v, tip, 0.012, gen.uniform(-0.04, 0.04), 0.05, 0.0, float(gen.uniform(0.7, 1.15))))
+    mesh = merge(*parts)
+    mesh.closed = straws == 0 and stems == 0
+    return mesh
+
+
+def rope(a, b, radius: float = 0.02, sag: float = 0.0, segments: int = 8, sides: int = 5) -> Mesh:
+    """A rope from a to b, hanging sag metres below the straight line at its middle."""
+    t = np.linspace(0, 1, segments + 1)[:, None]
+    path = np.asarray(a, dtype=float) * (1 - t) + np.asarray(b, dtype=float) * t
+    path[:, 1] -= sag * 4 * t[:, 0] * (1 - t[:, 0])
+    return sweep(path, radius, sides=sides)
