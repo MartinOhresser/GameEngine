@@ -4167,6 +4167,33 @@
           },
           "additionalProperties": false
         },
+        "model3d.InView": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "roll": {
+              "type": "number"
+            },
+            "fov": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "offer.Item": {
           "type": "object",
           "properties": {
@@ -13352,6 +13379,33 @@
                     "maximum": 4294967295
                   },
                   "vary": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "model3d.InView": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "pitch": {
+                    "type": "number"
+                  },
+                  "roll": {
+                    "type": "number"
+                  },
+                  "fov": {
                     "type": "number"
                   }
                 },

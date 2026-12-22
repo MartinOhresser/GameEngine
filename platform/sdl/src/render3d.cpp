@@ -26,6 +26,7 @@
 #include <cstdint>
 #include <numbers>
 #include <span>
+#include <tuple>
 
 namespace ge::platform::sdl {
 
@@ -469,6 +470,9 @@ Vec3 display(Vec3 linear) {
     return {display(linear.x), display(linear.y), display(linear.z)};
 }
 
+/// The world's depths start here: those before are kept for what is held in view.
+constexpr float world_depth_from = 0.005F;
+
 Instance instance_of(const app::ModelCommand& command) {
     Instance made;
     made.place = command.transform;
@@ -651,17 +655,32 @@ void paint_3d(SDL_Renderer* renderer, const Frame3D& frame, float width, float h
             paint_mesh(painter, mesh);
         }
     }
+    // What is held in view is painted after the world, over it, through its own angle of view.
+    std::vector<Painted> held;
+    app::View3D in_perspective = frame.view; // held things are always seen in perspective
+    in_perspective.ortho_height = 0.0F;
     if (frame.models != nullptr && frame.assets != nullptr) {
         for (const app::ModelCommand& command : *frame.models) {
             const auto index = static_cast<std::size_t>(command.model);
-            if (command.model >= 0 && index < frame.assets->size() &&
-                (*frame.assets)[index].data != nullptr) {
+            if (command.model < 0 || index >= frame.assets->size() ||
+                (*frame.assets)[index].data == nullptr) {
+                continue;
+            }
+            if (command.in_view) {
+                Painter near_eye = painter;
+                near_eye.out = &held;
+                near_eye.view = &in_perspective;
+                near_eye.view_projection = frame.view.in_view_projection(aspect, command.view_fov);
+                paint_model(near_eye, command, (*frame.assets)[index]);
+            } else {
                 paint_model(painter, command, (*frame.assets)[index]);
             }
         }
     }
-    std::ranges::stable_sort(triangles,
-                             [](const Painted& a, const Painted& b) { return a.depth > b.depth; });
+    const auto farther = [](const Painted& a, const Painted& b) { return a.depth > b.depth; };
+    std::ranges::stable_sort(triangles, farther);
+    std::ranges::stable_sort(held, farther);
+    triangles.insert(triangles.end(), held.begin(), held.end());
     std::vector<SDL_Vertex> vertices;
     vertices.reserve(triangles.size() * 3U);
     for (const Painted& triangle : triangles) {
@@ -940,14 +959,18 @@ bool Gpu3D::make_model(GpuModel& made, const ModelAsset& asset, SDL_GPUCopyPass*
 
 std::vector<Instance> Gpu3D::gather(const Frame3D& frame) {
     const ModelAssets& assets = *frame.assets;
-    // The copies, model after model, each model's copies in the order they were asked for.
+    // The copies, model after model, each model's copies in the order they were asked for; what
+    // is held in view after the world, by angle of view.
     std::vector<std::size_t> order(frame.models->size());
     for (std::size_t i = 0; i < order.size(); i += 1U) {
         order[i] = i;
     }
-    std::ranges::stable_sort(order, [&frame](std::size_t a, std::size_t b) {
-        return (*frame.models)[a].model < (*frame.models)[b].model;
-    });
+    const auto key = [&frame](std::size_t i) {
+        const app::ModelCommand& drawn = (*frame.models)[i];
+        return std::tuple{drawn.in_view, drawn.in_view ? drawn.view_fov : 0.0F, drawn.model};
+    };
+    std::ranges::stable_sort(order,
+                             [&key](std::size_t a, std::size_t b) { return key(a) < key(b); });
     std::vector<Instance> copies;
     copies.reserve(order.size());
     for (const std::size_t i : order) {
@@ -956,8 +979,11 @@ std::vector<Instance> Gpu3D::gather(const Frame3D& frame) {
         if (drawn.model < 0 || index >= assets.size() || assets[index].data == nullptr) {
             continue;
         }
-        if (batches_.empty() || batches_.back().model != drawn.model) {
-            batches_.push_back(Batch{drawn.model, static_cast<std::uint32_t>(copies.size()), 0U});
+        const float fov = drawn.in_view ? drawn.view_fov : 0.0F;
+        if (batches_.empty() || batches_.back().model != drawn.model ||
+            batches_.back().in_view != drawn.in_view || batches_.back().fov != fov) {
+            batches_.push_back(Batch{drawn.model, static_cast<std::uint32_t>(copies.size()), 0U,
+                                     drawn.in_view, fov});
         }
         batches_.back().count += 1U;
         copies.push_back(instance_of(drawn));
@@ -1043,17 +1069,27 @@ bool Gpu3D::upload(SDL_GPUCommandBuffer* command, const Frame3D& frame) {
 }
 
 void Gpu3D::draw_models(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
-                        const Frame3D& frame, const Mat4& view_projection) {
+                        const Frame3D& frame, const Mat4& view_projection, float width,
+                        float height) {
     if (batches_.empty()) {
         return;
     }
-    const ViewUniforms view{view_projection};
+    const float aspect = width / height;
     SDL_GPUGraphicsPipeline* bound = nullptr;
+    bool in_view = false;
     for (const Batch& batch : batches_) {
         const GpuModel& made = models_[static_cast<std::size_t>(batch.model)];
         if (made.vertices == nullptr || made.indices == nullptr) {
             continue;
         }
+        if (batch.in_view && !in_view) {
+            // What is held in view has the nearest depths to itself: always over the world.
+            const SDL_GPUViewport held{0.0F, 0.0F, width, height, 0.0F, world_depth_from};
+            SDL_SetGPUViewport(pass, &held);
+            in_view = true;
+        }
+        const ViewUniforms view{batch.in_view ? frame.view.in_view_projection(aspect, batch.fov)
+                                              : view_projection};
         const app::ModelData& model = *made.source;
         const std::array<SDL_GPUBufferBinding, 2> buffers{
             {{made.vertices, 0U},
@@ -1064,11 +1100,11 @@ void Gpu3D::draw_models(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
                 material.double_sided ? model_two_sided_ : model_pipeline_;
             if (pipeline != bound) {
                 SDL_BindGPUGraphicsPipeline(pass, pipeline);
-                SDL_PushGPUVertexUniformData(command, 0U, &view, sizeof(view));
                 SDL_PushGPUFragmentUniformData(command, 0U, scene_.data(),
                                                static_cast<std::uint32_t>(sizeof(scene_)));
                 bound = pipeline;
             }
+            SDL_PushGPUVertexUniformData(command, 0U, &view, sizeof(view));
             SDL_BindGPUVertexBuffers(pass, 0U, buffers.data(), 2U);
             const SDL_GPUBufferBinding indices{made.indices, 0U};
             SDL_BindGPUIndexBuffer(pass, &indices, SDL_GPU_INDEXELEMENTSIZE_32BIT);
@@ -1088,7 +1124,6 @@ void Gpu3D::draw_models(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
             SDL_DrawGPUIndexedPrimitives(pass, part.count, batch.count, part.first, 0, 0U);
         }
     }
-    static_cast<void>(frame);
 }
 
 std::string Gpu3D::driver() const {
@@ -1336,6 +1371,9 @@ SDL_Texture* Gpu3D::render(const Frame3D& frame3d, int width, int height) {
         SDL_CancelGPUCommandBuffer(command);
         return nullptr;
     }
+    const SDL_GPUViewport world{
+        0.0F, 0.0F, static_cast<float>(width), static_cast<float>(height), world_depth_from, 1.0F};
+    SDL_SetGPUViewport(pass, &world);
     SDL_BindGPUGraphicsPipeline(pass, sky_pipeline_);
     SDL_PushGPUFragmentUniformData(command, 0U, &frame, sizeof(frame));
     SDL_DrawGPUPrimitives(pass, 3U, 1U, 0U, 0U);
@@ -1357,7 +1395,8 @@ SDL_Texture* Gpu3D::render(const Frame3D& frame3d, int width, int height) {
         SDL_PushGPUFragmentUniformData(command, 1U, &material, sizeof(material));
         SDL_DrawGPUPrimitives(pass, found->second.vertices, 1U, 0U, 0U);
     }
-    draw_models(command, pass, frame3d, view_projection);
+    draw_models(command, pass, frame3d, view_projection, static_cast<float>(width),
+                static_cast<float>(height));
     SDL_EndGPURenderPass(pass);
     const bool sent = SDL_SubmitGPUCommandBuffer(command);
     for (SDL_GPUTransferBuffer* transfer : pending_transfers_) {
