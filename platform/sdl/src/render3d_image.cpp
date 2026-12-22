@@ -193,7 +193,7 @@ void Gpu3D::draw_bloom(SDL_GPUCommandBuffer* command, const app::ScreenEffects& 
     for (int i = levels - 2; i >= 0; i -= 1) {
         const std::array<float, 2> step = texel(i + 1);
         const std::array<float, 4> told{step[0], step[1], effects.bloom_radius, 0.0F};
-        const SDL_GPUTextureSamplerBinding source{bloom_[static_cast<std::size_t>(i + 1)],
+        const SDL_GPUTextureSamplerBinding source{bloom_[static_cast<std::size_t>(i) + 1U],
                                                   clamp_sampler_};
         cover(command, bloom_[static_cast<std::size_t>(i)], SDL_GPU_LOADOP_LOAD, bloom_up_,
               {&source, 1U}, told.data(), sizeof(told));

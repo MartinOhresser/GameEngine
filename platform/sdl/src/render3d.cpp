@@ -326,9 +326,10 @@ void paint_mesh(const Painter& painter, const app::MeshCommand& mesh) {
         std::array<Vec3, 3> colors{};
         for (std::size_t i = 0; i < 3U; i += 1U) {
             const Vec3 normal = normalize(normals.direction(shape[first + i].normal));
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): i is below 3.
+            // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): i is below 3.
             colors[i] =
                 painter.developed(shade(*painter.scene, mesh, world[i], normal, painter.view->eye));
+            // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
         }
         painter.add(world, colors);
     }
