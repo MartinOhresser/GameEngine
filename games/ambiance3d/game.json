@@ -68,11 +68,11 @@
     "models/rocher_a.glb",
     "models/rocher_grand_a.glb",
     "models/bois_flotte_a.glb",
-    "models/feu_de_camp_b.glb",
+    "models/feu_de_camp.glb",
     "models/abri_palmes.glb",
     "models/epave.glb",
     "models/debris_a.glb",
-    "models/hachette_pierre.glb",
+    "models/hachette_pierre_vue.glb",
     "models/coquillage_a.glb",
     "models/noix_de_coco_a.glb"
   ],

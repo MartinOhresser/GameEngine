@@ -140,12 +140,12 @@
       "name": "wreck",
       "components": {
         "transform3d.Position": {
-          "x": 9.5,
-          "y": -0.427,
-          "z": -20
+          "x": 13.5,
+          "y": -0.607,
+          "z": -27
         },
         "transform3d.Rotation": {
-          "yaw": -60
+          "yaw": -35
         },
         "model3d.Model": {
           "model": "epave"
@@ -188,7 +188,7 @@
           "yaw": 0.0
         },
         "model3d.Model": {
-          "model": "feu_de_camp_b"
+          "model": "feu_de_camp"
         }
       }
     },
@@ -1051,15 +1051,15 @@
           "z": 0.4
         },
         "particles3d.Emitter": {
-          "rate": 60,
-          "lifetime": 0.5,
+          "rate": 70,
+          "lifetime": 0.6,
           "lifetime_spread": 0.2,
-          "speed": 1.0,
-          "speed_spread": 0.4,
-          "spread": 24,
+          "speed": 1.5,
+          "speed_spread": 0.5,
+          "spread": 16,
           "area_x": 0.3,
           "area_z": 0.3,
-          "size": 0.11,
+          "size": 0.13,
           "end_size": 0.03,
           "appear": 0.2,
           "vanish": 0.8,
@@ -1113,34 +1113,35 @@
       "components": {
         "transform3d.Position": {
           "x": -1.3,
-          "y": 0.808,
+          "y": 0.908,
           "z": 0.4
         },
         "particles3d.Emitter": {
           "shape": 4,
-          "rate": 16,
-          "lifetime": 5,
-          "lifetime_spread": 2,
-          "speed": 0.8,
-          "speed_spread": 0.12,
-          "spread": 14,
-          "area_x": 0.12,
-          "area_z": 0.12,
-          "size": 0.14,
-          "end_size": 0.85,
+          "rate": 20,
+          "lifetime": 2.6,
+          "lifetime_spread": 0.8,
+          "speed": 0.85,
+          "speed_spread": 0.15,
+          "spread": 7,
+          "area_x": 0.06,
+          "area_z": 0.06,
+          "size": 0.05,
+          "end_size": 0.17,
           "size_spread": 0.4,
           "appear": 0.3,
-          "vanish": 0.75,
-          "wind": 0.4,
-          "wander": 0.2,
+          "vanish": 0.6,
+          "wind": 0.45,
+          "wander": 0.15,
           "vary": 0.05,
-          "max": 128,
-          "red": 128,
-          "green": 108,
-          "blue": 112,
-          "end_red": 206,
-          "end_green": 176,
-          "end_blue": 182
+          "stretch": 0.32,
+          "max": 64,
+          "red": 74,
+          "green": 66,
+          "blue": 70,
+          "end_red": 118,
+          "end_green": 106,
+          "end_blue": 112
         }
       }
     },
@@ -1332,16 +1333,15 @@
       "name": "hatchet",
       "components": {
         "model3d.Model": {
-          "model": "hachette_pierre",
-          "scale": 1.1
+          "model": "hachette_pierre_vue"
         },
         "model3d.InView": {
-          "x": 0.34,
-          "y": -0.52,
-          "z": -0.8,
-          "yaw": 100,
-          "pitch": 6,
-          "roll": -8,
+          "x": 0.36,
+          "y": -0.42,
+          "z": -0.74,
+          "yaw": 42,
+          "pitch": 4,
+          "roll": 6,
           "fov": 55
         },
         "tween2d.Punch": {
@@ -1581,7 +1581,7 @@
           "red": 150,
           "green": 180,
           "blue": 255,
-          "intensity": 0.36,
+          "intensity": 0.5,
           "ambient_red": 40,
           "ambient_green": 48,
           "ambient_blue": 84,
@@ -1717,13 +1717,13 @@
           "red": 255,
           "green": 226,
           "blue": 188,
-          "intensity": 0.7,
-          "ambient_red": 96,
-          "ambient_green": 106,
-          "ambient_blue": 128,
-          "ground_red": 74,
-          "ground_green": 66,
-          "ground_blue": 60
+          "intensity": 0.56,
+          "ambient_red": 84,
+          "ambient_green": 94,
+          "ambient_blue": 116,
+          "ground_red": 66,
+          "ground_green": 58,
+          "ground_blue": 52
         },
         "light3d.Fog": {
           "end": 190
@@ -1749,15 +1749,15 @@
           "yaw": -160,
           "elevation": 66,
           "red": 255,
-          "green": 246,
-          "blue": 226,
-          "intensity": 0.68,
-          "ambient_red": 98,
-          "ambient_green": 114,
-          "ambient_blue": 138,
-          "ground_red": 82,
-          "ground_green": 76,
-          "ground_blue": 66
+          "green": 244,
+          "blue": 220,
+          "intensity": 0.5,
+          "ambient_red": 82,
+          "ambient_green": 98,
+          "ambient_blue": 122,
+          "ground_red": 70,
+          "ground_green": 66,
+          "ground_blue": 58
         },
         "light3d.Fog": {
           "end": 260
@@ -1921,7 +1921,7 @@
           "red": 150,
           "green": 180,
           "blue": 255,
-          "intensity": 0.36,
+          "intensity": 0.5,
           "ambient_red": 40,
           "ambient_green": 48,
           "ambient_blue": 84,
