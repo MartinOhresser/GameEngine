@@ -57,8 +57,11 @@ std::vector<Candidate> buttons_of(ecs::World& world, std::uint32_t menu) {
     world.each<const Button, const transform2d::Position>(
         [&](ecs::Entity entity, const Button& button, const transform2d::Position& position) {
             if (button.menu == menu && button.enabled && !world.has<transform2d::Hidden>(entity)) {
-                found.push_back(Candidate{entity, button.order, button.action, position.x,
-                                          position.y, button.width / 2.0F, button.height / 2.0F});
+                found.push_back(
+                    Candidate{entity, button.order, button.action,
+                              position.x + ((0.5F - button.pivot_x) * button.width),
+                              position.y + ((0.5F - button.pivot_y) * button.height),
+                              button.width / 2.0F, button.height / 2.0F});
             }
         });
     std::stable_sort(found.begin(), found.end(),
@@ -254,12 +257,15 @@ void menu(ecs::World& world) {
                          std::any_of(focus.begin(), focus.end(), [&button](const auto& f) {
                              return f.first == button.menu && f.second == button.order;
                          });
+        std::uint32_t frame = button.focused ? button.focus_frame : button.normal_frame;
+        if (!button.enabled) {
+            frame = button.disabled_frame;
+        }
         if (auto* sprite = world.get<sprite2d::Sprite>(entity); sprite != nullptr) {
-            if (!button.enabled) {
-                sprite->frame = button.disabled_frame;
-            } else {
-                sprite->frame = button.focused ? button.focus_frame : button.normal_frame;
-            }
+            sprite->frame = frame;
+        }
+        if (auto* box = world.get<Frame>(entity); box != nullptr) {
+            box->frame = frame;
         }
     });
 }

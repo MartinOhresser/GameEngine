@@ -3,8 +3,8 @@
   "schema_version": 1,
   "name": "ui",
   "version": "0.1.0",
-  "description": "Interfaces made of entities: bars that fill, menus whose buttons raise actions, wheels of choices and lists by pages. Rows and tables of things are boards of grid2d, on the screen. Nothing here is a particular HUD or menu: a game assembles its own.",
-  "depends": ["transform2d", "sprite2d", "text2d"],
+  "description": "Interfaces made of entities: bars that fill, menus whose buttons raise actions, wheels of choices, lists by pages, things laid out side by side or one under the other as wide as their words make them, and boxes drawn around them. Rows and tables of things are boards of grid2d, on the screen. Nothing here is a particular HUD or menu: a game assembles its own.",
+  "depends": ["transform2d", "sprite2d", "text2d", "tag"],
   "components": [
     {
       "name": "Bar",
@@ -41,7 +41,7 @@
     },
     {
       "name": "Button",
-      "description": "A button of the menu of the same group: number order in the focus order, centred on the Position and width by height pixels big (for the pointer). Pressing it raises the action named by action (none when left out), which lasts one tick: a GoToScene that uses that action then changes the scene, an inventory or any rule can listen to it too. The entity's Sprite shows cell normal_frame, or focus_frame while the button is focused. A button that is not enabled cannot be focused, hovered or pressed, and shows disabled_frame (a Row turns its button off when the page has no item for it). focused is on while the button has the focus, and pressed during the tick it is pressed (both written for you), so another component of the entity can answer to it: an option of a settings menu that changes when its line is pressed.",
+      "description": "A button of the menu of the same group: number order in the focus order, centred on the Position and width by height pixels big (for the pointer). (pivot_x and pivot_y put another point of it on the Position, as for a Sprite). Pressing it raises the action named by action (none when left out), which lasts one tick: a GoToScene that uses that action then changes the scene, an inventory or any rule can listen to it too. The entity's Sprite shows cell normal_frame, or focus_frame while the button is focused. A button that is not enabled cannot be focused, hovered or pressed, and shows disabled_frame (a Row turns its button off when the page has no item for it). focused is on while the button has the focus, and pressed during the tick it is pressed (both written for you), so another component of the entity can answer to it: an option of a settings menu that changes when its line is pressed.",
       "replicable": false,
       "fields": [
         { "name": "menu", "type": "u32", "default": 0, "ref": "menu" },
@@ -54,7 +54,55 @@
         { "name": "enabled", "type": "bool", "default": true },
         { "name": "disabled_frame", "type": "u32", "default": 0 },
         { "name": "focused", "type": "bool", "default": false },
-        { "name": "pressed", "type": "bool", "default": false }
+        { "name": "pressed", "type": "bool", "default": false },
+        { "name": "pivot_x", "type": "f32", "default": 0.5 },
+        { "name": "pivot_y", "type": "f32", "default": 0.5 }
+      ]
+    },
+    {
+      "name": "Stack",
+      "description": "Lays things out in a row, or with vertical one under the other, each as big as it is (a text as wide as its words, in every language): a key and what it does, a picture and a number, a list that grows. Its things are the entities whose StackItem names the tag.Tag of this one, in the order of their numbers, gap apart; those that show nothing (transform2d.Hidden, a text without words or with an alpha of 0, a Stack with nothing in it) take no room. align places them across: 0 along the top (the left of a vertical one), 0.5 in the middle, 1 along the bottom (the right). pivot_x and pivot_y say which point of the whole sits on the Position (0.5: its middle; 1 and 0: it grows to the left and down from a corner of the screen). A Frame on the same entity draws a box around it all, and is not drawn when there is nothing. A Stack can be a thing of another. width and height are what it takes now, without its Frame. Give the things no transform2d.Anchor: only the Stack has one.",
+      "replicable": false,
+      "fields": [
+        { "name": "vertical", "type": "bool", "default": false },
+        { "name": "gap", "type": "f32", "default": 8 },
+        { "name": "align", "type": "f32", "default": 0.5 },
+        { "name": "pivot_x", "type": "f32", "default": 0.5 },
+        { "name": "pivot_y", "type": "f32", "default": 0.5 },
+        { "name": "width", "type": "f32", "default": 0 },
+        { "name": "height", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "StackItem",
+      "description": "A thing of the Stack of the entity tagged stack, number order in it. The module writes its transform2d.Position. Its size is that of its Text, of its Stack or of its Sprite (its width and height), with the room of its Frame; width and height, above 0, say it instead (columns that line up, whatever is written in them; a gap). A ui.Button on it takes that size too.",
+      "replicable": false,
+      "fields": [
+        { "name": "stack", "type": "u32", "default": 0, "ref": "tag" },
+        { "name": "order", "type": "u32", "default": 0 },
+        { "name": "width", "type": "f32", "default": 0 },
+        { "name": "height", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Frame",
+      "description": "Draws a box around the Text or the Stack of the entity, pad_x and pad_y away from it and at least width by height (alone, just that big), from nine cells of an atlas that follow each other: the corners keep their shape, corner units on a side, the edges and the middle are stretched. A pill, a panel, a bubble, a key of a keyboard. frame is the number of the box in the atlas (0: cells 0 to 8, 1: 9 to 17); a ui.Button of the entity sets it to its normal, focus or disabled frame. The picture goes past the box by margin on every side (its shadow). red, green, blue and alpha tint it, and it is as clear as the Text of the entity is; layer is that of the sprites, and with screen (the default) all is in pixels of the window. It is not drawn around a text or a Stack that shows nothing.",
+      "replicable": false,
+      "fields": [
+        { "name": "atlas", "type": "u32", "default": 0, "ref": "atlas" },
+        { "name": "frame", "type": "u32", "default": 0 },
+        { "name": "corner", "type": "f32", "default": 16 },
+        { "name": "margin", "type": "f32", "default": 0 },
+        { "name": "pad_x", "type": "f32", "default": 12 },
+        { "name": "pad_y", "type": "f32", "default": 8 },
+        { "name": "width", "type": "f32", "default": 0 },
+        { "name": "height", "type": "f32", "default": 0 },
+        { "name": "layer", "type": "i32", "default": 0 },
+        { "name": "red", "type": "u32", "default": 255 },
+        { "name": "green", "type": "u32", "default": 255 },
+        { "name": "blue", "type": "u32", "default": 255 },
+        { "name": "alpha", "type": "u32", "default": 255 },
+        { "name": "screen", "type": "bool", "default": true }
       ]
     },
     {
@@ -135,8 +183,8 @@
       "stage": "FixedUpdate",
       "while_paused": true,
       "reads": ["Button", "transform2d.Position"],
-      "writes": ["Menu", "Button", "sprite2d.Sprite"],
-      "after": ["transform2d.anchor", "pager"]
+      "writes": ["Menu", "Button", "Frame", "sprite2d.Sprite"],
+      "after": ["transform2d.anchor", "pager", "stack"]
     },
     {
       "name": "pager",
@@ -146,6 +194,22 @@
       "reads": ["Pager", "Row", "RowButton"],
       "writes": ["Pager", "Row", "RowButton", "Button", "text2d.Dynamic"],
       "after": ["transform2d.anchor"]
+    },
+    {
+      "name": "stack",
+      "description": "Measures the things of every Stack and gives each its place.",
+      "stage": "FixedUpdate",
+      "while_paused": true,
+      "reads": ["StackItem", "Frame", "text2d.Text", "sprite2d.Sprite", "tag.Tag", "transform2d.Hidden"],
+      "writes": ["Stack", "Button", "transform2d.Position"],
+      "after": ["transform2d.anchor", "pager"]
+    },
+    {
+      "name": "frame",
+      "description": "Puts the box of every Frame among the sprites, on its layer (sprite2d draws them). Presentation only.",
+      "stage": "PostUpdate",
+      "reads": ["Frame", "Stack", "text2d.Text", "transform2d.Position", "transform2d.Hidden"],
+      "before": ["sprite2d.draw"]
     },
     {
       "name": "select",
