@@ -455,10 +455,17 @@ TEST_CASE("sdl: an mp3 sound plays, loops, changes volume and stops; several at 
     CHECK(audio->start({"unknown"}) == 0);
     audio->set_mix(0.5F, 0.2F, 1.0F);
     audio->set_volume(looped, 0.3F);
+    ge::app::SoundStart aside{"tick", 1.0F, 1.0F, true};
+    aside.placed = true;
+    aside.pan = -0.8F;
+    const ge::app::Voice placed = audio->start(aside);
+    CHECK(placed != 0);
     std::vector<ge::platform::RawEvent> events;
     for (int frame = 0; frame < 20; ++frame) {
         CHECK(backend->poll(events)); // feeds the loop again and again
+        audio->set_pan(placed, static_cast<float>(frame) * 0.1F - 1.0F);
     }
+    audio->stop(placed);
     audio->stop(looped);
     audio->stop(looped); // already stopped: nothing
     audio->set_volume(looped, 1.0F);

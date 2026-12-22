@@ -1,4 +1,6 @@
 #include "ge/app/app.hpp"
+#include "ge/app/input.hpp"
+#include "ge/app/scene.hpp"
 #include "ge/app/spawn.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/mod/transform2d/drawn.hpp"
@@ -300,4 +302,29 @@ TEST_CASE("transform2d: a Smooth entity is drawn gliding after where it is, neve
     app.world().get<transform2d::Position>(entity)->x = 1000.0F; // a jump: drawn at once
     app.run_frames(1);
     CHECK(app.world().get<transform2d::Smooth>(entity)->x == 1000.0F);
+}
+
+TEST_CASE("transform2d: a Hitstop holds the world still for its ticks, then lets it go on") {
+    ge::app::App app = game();
+    app.world().insert_resource(ge::app::ActionNames{{"hit"}});
+    const ge::ecs::Entity mover = app.world().spawn();
+    CHECK(app.world().insert(mover, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(mover, transform2d::Velocity{60.0F, 0.0F})); // 1 a tick
+    const ge::ecs::Entity blow = app.world().spawn();
+    CHECK(app.world().insert(blow, transform2d::Hitstop{0U, 3U, 0.0F, 0U}));
+    app.world().resource<ge::app::ScriptedInput>()->add(2, "hit", 1.0F);
+    const auto x = [&] { return app.world().get<transform2d::Position>(mover)->x; };
+    app.run_frames(2);
+    CHECK(std::abs(x() - 2.0F) < 1e-4F);
+    app.run_frames(3);
+    CHECK(std::abs(x() - 2.0F) < 1e-4F);
+    app.run_frames(2);
+    CHECK(std::abs(x() - 4.0F) < 1e-4F);
+    // Disabled, it does not listen.
+    CHECK(app.world().insert(blow, transform2d::Disabled{}));
+    auto* script = app.world().resource<ge::app::ScriptedInput>();
+    script->add(7, "hit", 0.0F);
+    script->add(8, "hit", 1.0F);
+    app.run_frames(3);
+    CHECK(std::abs(x() - 7.0F) < 1e-4F);
 }

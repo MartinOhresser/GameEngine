@@ -38,6 +38,7 @@
           "autofire",
           "beam2d",
           "bind",
+          "blend",
           "bounce2d",
           "bounds2d",
           "camera2d",
@@ -51,6 +52,7 @@
           "debug_draw",
           "dialogue",
           "economy",
+          "flex3d",
           "follow2d",
           "fps3d",
           "gesture",
@@ -71,6 +73,7 @@
           "model3d",
           "offer",
           "particles2d",
+          "particles3d",
           "path2d",
           "patrol2d",
           "phase",
@@ -91,6 +94,7 @@
           "sketch2d",
           "slide_merge",
           "sound",
+          "sound3d",
           "spawner2d",
           "sprite2d",
           "starfield2d",
@@ -108,7 +112,8 @@
           "tween2d",
           "ui",
           "waves",
-          "wind2d"
+          "wind2d",
+          "wind3d"
         ]
       }
     },
@@ -202,6 +207,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "blend": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "bounce2d": {
           "type": "object",
           "properties": {},
@@ -280,6 +290,11 @@
           "additionalProperties": false
         },
         "economy": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "flex3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -384,6 +399,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "particles3d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "path2d": {
           "type": "object",
           "properties": {},
@@ -480,6 +500,11 @@
           "additionalProperties": false
         },
         "sound": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "sound3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -587,6 +612,11 @@
           "additionalProperties": false
         },
         "wind2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "wind3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

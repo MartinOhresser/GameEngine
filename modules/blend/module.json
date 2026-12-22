@@ -1,0 +1,40 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "blend",
+  "version": "0.1.0",
+  "description": "An entity that goes from one state to another as a number changes: each state is written once, as an entity with the same components (a Key, at a value of the number), and everything they differ in slides from one to the next. A day (sky, sun, fog and wind at dawn, at noon, at dusk, at night, by the hour of a clock), a place that darkens with danger, a season, a machine that heats up, a face that ages. Any component of any module can be blended; for one number alone, a tween2d.Track or a bind.Bind is enough.",
+  "depends": ["tag"],
+  "components": [
+    {
+      "name": "Blend",
+      "description": "The entity takes the state its Keys describe for a number: field (\"clock.Clock.hour\") of the entity that answers to source (a tag.Tag; none: this entity), or, without a field, now, which anything may write (a tween, a rule). Its Keys are those whose of is the tag.Tag of this entity. Between two Keys, each number of each component that both have, and that this entity has too, slides from one's to the other's (with smooth, slowly near each Key); a yes or no, or a choice (an image, an action), is that of the nearer one. A number that is the same in every Key is left alone: a Key says only what changes. A component that only some Keys have goes between those. Below the first Key and above the last, it stays as they are; with length above 0 the number comes round (24 for the hours of a day): after the last Key comes the first. Two Keys at the same value make a jump.",
+      "replicable": false,
+      "fields": [
+        { "name": "source", "type": "u32", "ref": "tag", "default": 4294967295 },
+        { "name": "field", "type": "u32", "ref": "field", "default": 4294967295 },
+        { "name": "now", "type": "f32", "default": 0 },
+        { "name": "length", "type": "f32", "default": 0 },
+        { "name": "smooth", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Key",
+      "description": "The state of a Blend at a value of its number: of is the tag.Tag of the entity with the Blend, at the value. The other components of this entity are the state (light3d.Sky, light3d.Sun, wind3d.Wind...). They are only read here, but their own modules see them too: where only the oldest one counts (a sky, a sun, a fog, a wind), put the entity with the Blend before its Keys in the scene; elsewhere, give the Keys a transform2d.Disabled and a transform2d.Hidden.",
+      "replicable": false,
+      "fields": [
+        { "name": "of", "type": "u32", "ref": "tag", "default": 0 },
+        { "name": "at", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "mix",
+      "description": "Writes the numbers of each Blend between its Keys.",
+      "stage": "FixedUpdate",
+      "reads": ["Key", "tag.Tag"],
+      "writes": ["Blend"]
+    }
+  ]
+}

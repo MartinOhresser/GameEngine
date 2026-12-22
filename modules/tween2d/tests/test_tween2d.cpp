@@ -406,3 +406,44 @@ TEST_CASE("tween2d: a Track goes on with the keys of the Track its more names, a
     CHECK(std::abs(x_of(app, thing) - 80.0F) < 0.01F);
     CHECK(app.world().get<tween2d::Track>(player)->done);
 }
+
+TEST_CASE("tween2d: a Punch jolts a number on its action, and gives it back as it was") {
+    ge::app::App app = game();
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform2d::Position{10.0F, 0.0F}));
+    CHECK(app.world().insert(entity, transform2d::Velocity{6.0F, 0.0F})); // 0.1 a tick
+    tween2d::Punch punch;
+    punch.action = 0U;
+    punch.field = field_index(app, "transform2d.Position.x");
+    punch.amount = 8.0F;
+    punch.ticks = 20U;
+    punch.swings = 0.5F;
+    CHECK(app.world().insert(entity, punch));
+    app.world().resource<ge::app::ScriptedInput>()->add(2, "finished", 1.0F);
+    app.run_frames(2);
+    CHECK(std::abs(x_of(app, entity) - 10.2F) < 1e-3F);
+    app.run_frames(6);
+    CHECK(x_of(app, entity) > 13.0F);
+    app.run_frames(22);
+    CHECK(std::abs(x_of(app, entity) - 13.0F) < 1e-2F); // where its speed alone took it
+    CHECK(app.world().get<tween2d::Punch>(entity)->added == 0.0F);
+}
+
+TEST_CASE("tween2d: a Punch finds its entity by its tag, and does nothing without it") {
+    ge::app::App app = game();
+    const ge::ecs::Entity named = app.world().spawn();
+    CHECK(app.world().insert(named, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(named, tag::Tag{4U}));
+    tween2d::Punch punch;
+    punch.action = 0U;
+    punch.onto = 4U;
+    punch.field = field_index(app, "transform2d.Position.x");
+    punch.elapsed = 0U; // under way
+    CHECK(app.world().insert(app.world().spawn(), punch));
+    punch.onto = 9U;
+    const ge::ecs::Entity lost = app.world().spawn();
+    CHECK(app.world().insert(lost, punch));
+    app.run_frames(3);
+    CHECK(x_of(app, named) > 0.1F);
+    CHECK(app.world().get<tween2d::Punch>(lost)->added == 0.0F);
+}

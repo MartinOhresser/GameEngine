@@ -1,7 +1,9 @@
 #include "ge/app/app.hpp"
 #include "ge/app/input.hpp"
+#include "ge/app/lists.hpp"
 #include "ge/app/render.hpp"
 #include "ge/app/scene.hpp"
+#include "ge/app/settings.hpp"
 #include "ge/app/viewport.hpp"
 #include "ge/mod/camera3d/camera3d.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -9,8 +11,12 @@
 
 #include "mini_test.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace {
 
@@ -127,4 +133,76 @@ TEST_CASE("camera3d: the pointer is put on the ground, in the units of the 2D pl
     CHECK(near(actions.value("ground_x"), 0.0F));
     CHECK(near(actions.value("ground_y"), -20.0F));
     CHECK(near(app.world().get<camera3d::Pointer>(eye)->y, -20.0F));
+}
+
+namespace {
+
+/// A camera at the origin, and something that shakes it 10 m away when "blow" is pressed.
+struct Shaken {
+    std::shared_ptr<ge::app::RecordingRenderer> renderer =
+        std::make_shared<ge::app::RecordingRenderer>();
+    ge::app::App app = game(renderer);
+    ge::ecs::Entity source;
+
+    explicit Shaken(const camera3d::Shake& shake) {
+        app.world().insert_resource(ge::app::ActionNames{{"blow"}});
+        ge::app::ListNames lists;
+        lists.lists.emplace_back("setting", std::vector<std::string>{"camera_shake"});
+        app.world().insert_resource(std::move(lists));
+        app.world().insert_resource(ge::app::Settings{});
+        const ge::ecs::Entity eye = app.world().spawn();
+        CHECK(app.world().insert(eye, transform3d::Position{}));
+        CHECK(app.world().insert(eye, camera3d::Camera{}));
+        source = app.world().spawn();
+        CHECK(app.world().insert(source, transform3d::Position{0.0F, 0.0F, -10.0F}));
+        CHECK(app.world().insert(source, shake));
+        app.world().resource<ge::app::ScriptedInput>()->add(1, "blow", 1.0F);
+    }
+
+    /// How far the view turns away from straight ahead, at most, over `frames` frames.
+    float most_turned(int frames) {
+        float most = 0.0F;
+        for (int i = 0; i < frames; i += 1) {
+            app.run_frames(1);
+            const ge::app::View3D view = renderer->view3d().value_or(ge::app::View3D{});
+            const ge::Vec3 ahead = ge::normalize(view.target - view.eye);
+            most = std::max(most, ge::length(ahead - ge::Vec3{0.0F, 0.0F, -1.0F}));
+        }
+        return most;
+    }
+};
+
+} // namespace
+
+TEST_CASE("camera3d: a Shake makes the view tremble on its action, then dies out") {
+    camera3d::Shake shake;
+    shake.action = 0U;
+    shake.amount = 1.0F;
+    shake.decay = 2.0F;
+    Shaken scene(shake);
+    CHECK(scene.most_turned(1) == 0.0F);
+    const float most = scene.most_turned(15);
+    CHECK(most > 0.01F);
+    CHECK(most < 0.1F);
+    scene.app.run_frames(20);
+    CHECK(scene.most_turned(5) == 0.0F);
+    CHECK(scene.app.world().get<camera3d::Shake>(scene.source)->now == 0.0F);
+}
+
+TEST_CASE("camera3d: the player's option turns a Shake off, and it is felt less from afar") {
+    camera3d::Shake shake;
+    shake.action = 0U;
+    shake.amount = 1.0F;
+    shake.setting = 0U;
+    Shaken full(shake);
+    const float most = full.most_turned(12);
+    Shaken off(shake);
+    off.app.world().resource<ge::app::Settings>()->set_int("camera_shake", 0);
+    CHECK(off.most_turned(12) == 0.0F);
+    shake.reach = 20.0F; // 10 m away: half of it
+    Shaken half(shake);
+    CHECK(std::abs(half.most_turned(12) - (most / 2.0F)) < most * 0.1F);
+    shake.reach = 8.0F;
+    Shaken far(shake);
+    CHECK(far.most_turned(12) == 0.0F);
 }

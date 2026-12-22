@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "wind3d",
+  "version": "0.1.0",
+  "description": "The wind of a 3D world: which way it blows, how hard, and gusts that cross the world as waves, reaching what stands upwind first. Other modules follow it wherever they are (ge/mod/wind3d/breeze.hpp): smoke that drifts and leans (particles3d), plants and cloth that sway, a flag, a weathervane, a sail. A game changes it like any number (rules, tween2d, a weather).",
+  "depends": [],
+  "components": [
+    {
+      "name": "Wind",
+      "description": "The wind of the world (the oldest Wind when there are several; none: still air). It blows towards yaw (degrees around the vertical, as a transform3d.Rotation's: 0 towards -Z, 90 towards -X, -90 towards +X) at speed metres a second, and gusts add up to gust metres a second more, one every gust_period seconds or so, never two alike. A gust travels with the wind at gust_travel metres a second: a field ripples as it passes (0: everywhere at once). now is the speed of the wind at the origin of the world, written each tick, for a rule or a bind to follow (the volume of a sound of wind).",
+      "replicable": true,
+      "fields": [
+        { "name": "yaw", "type": "f32", "default": -90 },
+        { "name": "speed", "type": "f32", "default": 1.5 },
+        { "name": "gust", "type": "f32", "default": 2 },
+        { "name": "gust_period", "type": "f32", "default": 6 },
+        { "name": "gust_travel", "type": "f32", "default": 8 },
+        { "name": "now", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "blow",
+      "description": "Writes the wind now of every Wind.",
+      "stage": "FixedUpdate",
+      "writes": ["Wind"]
+    }
+  ]
+}
