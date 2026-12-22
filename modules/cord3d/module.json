@@ -1,0 +1,43 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "cord3d",
+  "version": "0.1.0",
+  "description": "A cord drawn between two things in 3D, that hangs by its own weight and straightens as it is pulled: a line, a rope, a cable between two poles, a chain, a string of lamps, the rope of a bridge. Presentation only: it holds nothing and changes nothing in the simulation.",
+  "depends": ["tag", "transform2d", "transform3d"],
+  "components": [
+    {
+      "name": "Cord",
+      "description": "A cord from the entity that answers to from (this one when none) to the one that answers to to, each at a point of its own frame (from_x, from_y, from_z and to_x, to_y, to_z: the end of a pole, a hook). In its middle it hangs sag of the distance between its ends below the straight line, times 1 - tight (tight 0: slack, 1: straight; a number to bind to a tension), but never below the height floor (a line that lies on water, a rope on the ground). It is drawn as parts straight pieces, thickness wide at from and end_thickness (0: the same) at to, in the colour red, green, blue (0 to 255), lit or not. Not drawn while an end is missing or Hidden, or while this entity is.",
+      "replicable": false,
+      "fields": [
+        { "name": "from", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "to", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "from_x", "type": "f32", "default": 0 },
+        { "name": "from_y", "type": "f32", "default": 0 },
+        { "name": "from_z", "type": "f32", "default": 0 },
+        { "name": "to_x", "type": "f32", "default": 0 },
+        { "name": "to_y", "type": "f32", "default": 0 },
+        { "name": "to_z", "type": "f32", "default": 0 },
+        { "name": "sag", "type": "f32", "default": 0.15 },
+        { "name": "tight", "type": "f32", "default": 0 },
+        { "name": "floor", "type": "f32", "default": -1000000 },
+        { "name": "parts", "type": "u32", "default": 12 },
+        { "name": "thickness", "type": "f32", "default": 0.01 },
+        { "name": "end_thickness", "type": "f32", "default": 0 },
+        { "name": "red", "type": "u32", "default": 240 },
+        { "name": "green", "type": "u32", "default": 240 },
+        { "name": "blue", "type": "u32", "default": 235 },
+        { "name": "lit", "type": "bool", "default": true }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "draw",
+      "description": "Sends the pieces of every Cord to the renderer.",
+      "stage": "Update",
+      "reads": ["Cord", "tag.Tag", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Hidden"]
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "lottery",
+  "version": "0.1.0",
+  "description": "Drawing one thing among many by weight and by conditions, with a number of its own: a table of finds, rewards, events or encounters where each entry is an entity that says how often it comes, when and where (any number of conditions on any numbers of the game), and between which bounds its size, its quantity or its quality is drawn. What was drawn is a link that other modules follow, and each entry keeps how often it was taken and the best of it: a collection, a book of records. To let the player choose among several things drawn, see the module offer.",
+  "depends": ["tag", "transform2d"],
+  "components": [
+    {
+      "name": "Lot",
+      "description": "One thing that may be drawn by the Draws of the same set (an item of the game's lottery list), as often as weight against the others. left is how many times it may still be taken (4294967295, the default: without end). With it a number is drawn between low and high (a size, a quantity): share is how far between them (0 to 1), a chance raised to skew (1: all as likely; 2 or 3: the big ones are rare). Taken (see Draw), it raises action, counts it in taken, keeps the greatest number in best, and adds the number (give when it is not 0) to the number field of the entity that answers to source (none: nothing). Its conditions are its Needs. A transform2d.Disabled Lot is never drawn.",
+      "replicable": true,
+      "fields": [
+        { "name": "set", "type": "u32", "default": 0, "ref": "lottery" },
+        { "name": "weight", "type": "f32", "default": 1 },
+        { "name": "left", "type": "u32", "default": 4294967295 },
+        { "name": "low", "type": "f32", "default": 1 },
+        { "name": "high", "type": "f32", "default": 1 },
+        { "name": "skew", "type": "f32", "default": 1 },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "source", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "give", "type": "f32", "default": 0 },
+        { "name": "taken", "type": "u32", "default": 0 },
+        { "name": "best", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Need",
+      "description": "A condition of a Lot: of the one on this entity, or of the one of its transform2d.Owner (a Lot may have as many Needs as it wants, each on an entity it owns). It holds while the number field (\"module.Component.field\") of the entity that answers to source (the Lot's own when none) is between min and max; with min above max the range goes round (an hour from 20 to 5: the night). A Need that does not hold multiplies the weight of the Lot by outside (0: it cannot be drawn; 0.2: rarely). Needs with either are alternatives: one of them holding is enough (here or there); when none does, the greatest of their outside counts. A missing entity or field does not hold.",
+      "replicable": true,
+      "fields": [
+        { "name": "field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "source", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "min", "type": "f32", "default": -1000000000 },
+        { "name": "max", "type": "f32", "default": 1000000000 },
+        { "name": "outside", "type": "f32", "default": 0 },
+        { "name": "either", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Draw",
+      "description": "When start is pressed, draws one Lot of set, by weight, and raises drawn_action; drawn is then its link, amount the number drawn with it and share how far that number is between its bounds. nothing is the weight of drawing nothing at all: then, or when no Lot can be drawn, drawn is 0 and nothing_action is raised. When take is pressed, the Lot drawn is taken (see Lot), once, and taken goes up; drawing again without taking lets it go. drawn stays until the next draw; last, last_amount and since are the Lot taken last (its link), its number, and for how many seconds it has been taken. luck adds chances to be big: the number drawn is the best of 1 + luck tries (rounded down). A transform2d.Disabled Draw draws nothing.",
+      "replicable": true,
+      "fields": [
+        { "name": "set", "type": "u32", "default": 0, "ref": "lottery" },
+        { "name": "start", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "take", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "nothing", "type": "f32", "default": 0 },
+        { "name": "luck", "type": "f32", "default": 0 },
+        { "name": "drawn_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "nothing_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "drawn", "type": "u64", "default": 0 },
+        { "name": "amount", "type": "f32", "default": 0 },
+        { "name": "share", "type": "f32", "default": 0 },
+        { "name": "held", "type": "bool", "default": false },
+        { "name": "draws", "type": "u32", "default": 0 },
+        { "name": "taken", "type": "u32", "default": 0 },
+        { "name": "last", "type": "u64", "default": 0 },
+        { "name": "last_amount", "type": "f32", "default": 0 },
+        { "name": "since", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Reveal",
+      "description": "Shows this entity (it has no transform2d.Hidden) only once its Lot (the one on it, or on its transform2d.Owner) is what the Draw of the entity that answers to draw took last, and for seconds seconds (0: until another is taken): the name, the picture or the model of what was won, held up for a moment. With drawn, it is instead shown while its Lot is drawn and not taken yet: what is about to be won, a shadow of it.",
+      "replicable": false,
+      "fields": [
+        { "name": "draw", "type": "u32", "default": 0, "ref": "tag" },
+        { "name": "seconds", "type": "f32", "default": 3 },
+        { "name": "drawn", "type": "bool", "default": false }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "draw",
+      "description": "Takes the Lots whose take is pressed, then draws for every Draw whose start is.",
+      "stage": "FixedUpdate",
+      "reads": ["Need", "tag.Tag", "transform2d.Owner", "transform2d.Disabled"],
+      "writes": ["Lot", "Draw"]
+    },
+    {
+      "name": "reveal",
+      "description": "Shows and hides every Reveal as its Lot is drawn, taken, or not.",
+      "stage": "FixedUpdate",
+      "reads": ["Reveal", "Lot", "Draw", "tag.Tag", "transform2d.Owner"],
+      "writes": ["transform2d.Hidden"],
+      "after": ["draw"]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "tug",
+  "version": "0.1.0",
+  "description": "Two forces that pull against each other through a gauge: the player pulls, a rival resists and surges, and the tension between them has to stay within a band that moves. Kept there, the player gains; too high, it wears until it breaks; too low for too long, the rival slips away. Something heavy brought in on a line, a tug of war, a boat towed in a storm, a boiler or a forge kept at its heat, a kite in the wind, a lock picked by feel.",
+  "depends": ["tag", "transform2d"],
+  "components": [
+    {
+      "name": "Tug",
+      "description": "The player's side. When start is pressed it is on: the tension (0 to 1) starts in the middle of the band. The action pull (a button, or how far a trigger is pressed) tightens it by tighten a second, and it slackens by slacken a second when let go. The rival (the Rival on this entity; the one on the entity that answers to rival; with link, a field that holds an entity link, such as lottery.Draw.drawn, the entity that field of either points to) adds its strength times effort while it surges. The band is width wide around center, which moves; low and high are its edges. In the band, progress goes up by gain a second; under it, it goes down by loss a second, and after slack_time seconds in a row there (0: never) the rival slips away. Above it, strain goes up by up to wear a second, the more the further above, and back down by ease a second anywhere else; at 1 it breaks. At a progress of 1 it is won. The way it ends raises won_action, broken_action or slipped_action and counts in wins, breaks or slips; stop ends it with nothing. Once over, the tension is 0 again. surge_action is raised as the rival starts to surge: a splash, a shake, a sign to let go. The module keeps inside (the tension is in the band), surging, slack (seconds spent under the band), tired (0 to 1: how worn out the rival is), and its own timer and goal. A transform2d.Disabled Tug stands still.",
+      "replicable": true,
+      "fields": [
+        { "name": "start", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "stop", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "pull", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "rival", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "link", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "effort", "type": "f32", "default": 1 },
+        { "name": "tighten", "type": "f32", "default": 0.8 },
+        { "name": "slacken", "type": "f32", "default": 0.6 },
+        { "name": "width", "type": "f32", "default": 0.36 },
+        { "name": "gain", "type": "f32", "default": 0.2 },
+        { "name": "loss", "type": "f32", "default": 0.05 },
+        { "name": "slack_time", "type": "f32", "default": 3 },
+        { "name": "wear", "type": "f32", "default": 0.7 },
+        { "name": "ease", "type": "f32", "default": 0.5 },
+        { "name": "surge_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "won_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "broken_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "slipped_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "on", "type": "bool", "default": false },
+        { "name": "tension", "type": "f32", "default": 0 },
+        { "name": "center", "type": "f32", "default": 0.5 },
+        { "name": "low", "type": "f32", "default": 0 },
+        { "name": "high", "type": "f32", "default": 0 },
+        { "name": "inside", "type": "bool", "default": false },
+        { "name": "progress", "type": "f32", "default": 0 },
+        { "name": "strain", "type": "f32", "default": 0 },
+        { "name": "slack", "type": "f32", "default": 0 },
+        { "name": "surging", "type": "bool", "default": false },
+        { "name": "tired", "type": "f32", "default": 0 },
+        { "name": "timer", "type": "f32", "default": 0 },
+        { "name": "goal", "type": "f32", "default": 0.5 },
+        { "name": "wins", "type": "u32", "default": 0 },
+        { "name": "breaks", "type": "u32", "default": 0 },
+        { "name": "slips", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Rival",
+      "description": "How the other side pulls. It is calm for a time drawn between calm_min and calm_max seconds, then surges for a time drawn between surge_min and surge_max, and so on. While it surges, the tension rises by strength a second by itself, and the player gains only yield of what they gain while it is calm. The band moves by up to wander on each side of the middle, to a new place at each surge and each calm, at pace a second. Holding the tension in the band for stamina seconds (0: it never tires) wears it out: worn out, its strength, its pace and the time it surges are down to worn of what they were.",
+      "replicable": true,
+      "fields": [
+        { "name": "strength", "type": "f32", "default": 0.5 },
+        { "name": "yield", "type": "f32", "default": 0.3 },
+        { "name": "calm_min", "type": "f32", "default": 1.5 },
+        { "name": "calm_max", "type": "f32", "default": 3 },
+        { "name": "surge_min", "type": "f32", "default": 0.5 },
+        { "name": "surge_max", "type": "f32", "default": 1.2 },
+        { "name": "wander", "type": "f32", "default": 0.2 },
+        { "name": "pace", "type": "f32", "default": 0.25 },
+        { "name": "stamina", "type": "f32", "default": 8 },
+        { "name": "worn", "type": "f32", "default": 0.4 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "strive",
+      "description": "Moves the tension, the band and the rival of every Tug that is on, and says how it ends.",
+      "stage": "FixedUpdate",
+      "reads": ["Rival", "tag.Tag", "transform2d.Disabled"],
+      "writes": ["Tug"]
+    }
+  ]
+}

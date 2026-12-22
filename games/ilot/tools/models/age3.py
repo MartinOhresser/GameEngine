@@ -634,17 +634,22 @@ def serre(v):
 
 
 # ---------------------------------------------------------------------- streets, quays, square
-@kit.model("rue_pavee", variants=2, lods=2, tags=A3 + ("decor", "rue"))
+@kit.model("rue_pavee", variants=4, lods=2, tags=A3 + ("decor", "rue"))
 def rue_pavee(v):
-    """A 4 m square of cobbled street with its kerbs along x, to lay end to end."""
+    """A 4 m square of cobbles. Variants a and b have a kerb on both sides (along x): a narrow street,
+    to lay end to end. c has a kerb on its +z side only, for the sides of a wider street; d has none
+    (the middle of a street, a square)."""
     b = Build("rue_pavee", v.gen, v.lod)
     g = b.gen
     b.add(MORTIER, pieces.box(4.0, 0.05, 4.0))
-    for s in (-1, 1):
+    kerbs = {0: (-1, 1), 1: (-1, 1), 2: (1,), 3: ()}[v.index]
+    for s in kerbs:
         b.add(TAILLE, *[tones(pieces.box(0.98, 0.14, 0.24, bevel=0.03), g, 0.14).moved(-1.5 + k, 0, s * 1.88) for k in range(4)])
     if not b.close:
         return b.done()
-    nz, step = 11, 3.52 / 11
+    z0, z1 = (-1.76 if -1 in kerbs else -1.98), (1.76 if 1 in kerbs else 1.98)
+    nz = 11 if len(kerbs) == 2 else 12
+    step = (z1 - z0) / nz
     for r in range(nz):
         x = -2.0 + (0.17 if r % 2 else 0.0)
         while x < 1.98:
@@ -653,7 +658,7 @@ def rue_pavee(v):
                 hx, hz, h = (w - 0.03) / 2, (step - 0.03) / 2, g.uniform(0.05, 0.075)
                 stone = pieces.hull([(sx * (hx - cut), y, sz * (hz - cut)) for y, cut in ((0.0, 0.0), (h, 0.028))
                                      for sx in (-1, 1) for sz in (-1, 1)])
-                b.add(PAVE, tones(stone, g, 0.22).moved(x + w / 2, 0.015, -1.76 + (r + 0.5) * step))
+                b.add(PAVE, tones(stone, g, 0.22).moved(x + w / 2, 0.015, z0 + (r + 0.5) * step))
             x += w
     return b.done()
 

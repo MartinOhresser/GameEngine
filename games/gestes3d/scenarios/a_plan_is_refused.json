@@ -1,0 +1,19 @@
+// Played by tools/play.py. Where the beach goes down to the sea, no cabin may stand: nothing is placed.
+{
+  "schema_version": 1,
+  "name": "a_plan_is_refused",
+  "scene": "beach",
+  "ticks": 60,
+  "inputs": [
+    {"tick": 5, "action": "plan", "value": 1},
+    {"tick": 8, "action": "plan", "value": 0},
+    {"tick": 25, "action": "use", "value": 1},
+    {"tick": 30, "action": "use", "value": 0}
+  ],
+  "expect": [
+    "planner.build3d.Builder.valid == false",
+    "planner.build3d.Builder.placed == 0",
+    "planner.build3d.Builder.why > 0",
+    "hands.phase.Phase.current == 5"
+  ]
+}
