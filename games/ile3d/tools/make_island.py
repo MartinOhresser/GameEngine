@@ -148,14 +148,13 @@ def layer(order, first, second=None, **more):
 
 LAYERS = [
     # The floor of the lagoon, then the deep.
-    layer(0, 0xD9C79C, 0xC4B184, share=0.5, patch=9, vary=0.05),
-    layer(1, 0x6F7F6A, 0x4F6F66, to=-0.9, slope_from=17, share=0.5, patch=5),
-    layer(2, 0x9A9A80, to=-7, ragged=1.5),
-    # The beach: dark where the waves wet it, damp above, then dry. Neighbours hardly differ.
-    layer(3, 0x8E7B5C, 0x89775A, **{"from": -0.3}, to=0.22, ragged=0.07, patch=9, share=0.4, vary=0.012,
-          roughness=0.35, smooth=1),
-    layer(4, 0xB29D77, 0xAE9A75, **{"from": 0.22}, to=0.5, ragged=0.07, patch=9, share=0.4, vary=0.012,
-          roughness=0.7, smooth=1),
+    layer(0, 0xD9C79C, 0xC4B184, share=0.5, patch=9, vary=0.05, smooth=1),
+    layer(1, 0x6F7F6A, 0x4F6F66, to=-0.9, slope_from=17, share=0.5, patch=5, smooth=1),
+    layer(2, 0x9A9A80, to=-7, ragged=1.5, smooth=1),
+    # The beach: dark where the waves wet it, damp above, then dry. Neighbours hardly differ, and
+    # shine alike: a line would show between them.
+    layer(3, 0x8E7B5C, 0x89775A, **{"from": -0.3}, to=0.22, ragged=0.07, patch=9, share=0.4, vary=0.012, smooth=1),
+    layer(4, 0xB29D77, 0xAE9A75, **{"from": 0.22}, to=0.5, ragged=0.07, patch=9, share=0.4, vary=0.012, smooth=1),
     layer(5, 0xDAC7A0, 0xD6C39C, **{"from": 0.5}, ragged=0.09, patch=11, share=0.4, vary=0.012, smooth=1),
     # The dune grass, the grass, and the rock wherever it is steep.
     layer(6, 0xB9B56E, 0xA3AB62, **{"from": 2.5}, ragged=0.5, patch=6, share=0.5, vary=0.06, smooth=1),
