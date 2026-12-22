@@ -1078,7 +1078,9 @@ def main():
 
     def scene(name, stock, *at, ground=world):
         entities = named(ground() + player(*at) + hands + fishing() + striking() + building()
-                         + gauge() + words() + stores(stock) + basket + touch()) + to_harvest()
+                         + gauge() + words() + stores(stock) + basket + touch())
+        # What is harvested stands on the flat sand of the beach.
+        entities += to_harvest() if ground is world else []
         entities += [{"name": p["name"], "prefab": p["name"]} for p in fish + PLANS]
         write("scenes/%s.json" % name, {"schema_version": 1, "name": name, "entities": entities})
         return entities
