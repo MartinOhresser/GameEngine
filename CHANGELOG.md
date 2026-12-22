@@ -4,6 +4,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ## [Unreleased]
 
+### Fixed
+
+- `geplay --screenshot` plantait dans un jeu 3D dès que la fenêtre n'avait pas la taille du jeu (`--window 1920x1080`) : l'image qui suit un changement de taille n'est plus relue.
+
 ### Added
 
 - **Les particules 3D** ([doc](docs/RENDERING_3D.md#les-particules-et-le-vent)) : le nouveau module **`particles3d`** (`Emitter` : fumée, étincelles, éclaboussures, copeaux, poussière, lucioles, en continu ou en rafale sur une action ; `Budget`), dessiné par copies instanciées de petites formes ou d'un modèle du jeu, et le nouveau module **`wind3d`** (`Wind` : un vent et ses rafales, qui traversent le monde).
