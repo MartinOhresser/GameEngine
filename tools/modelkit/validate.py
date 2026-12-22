@@ -17,7 +17,7 @@ def check(glb: Glb, ground: float | None = 0.02) -> list[str]:
     errors: list[str] = []
     if j.get("asset", {}).get("version") != "2.0":
         errors.append("asset.version is not 2.0")
-    for key in ("skins", "animations", "cameras"):
+    for key in ("skins", "cameras"):
         if j.get(key):
             errors.append(f"{key} are not part of the contract yet")
     used = set(j.get("extensionsUsed", []))
@@ -35,6 +35,7 @@ def check(glb: Glb, ground: float | None = 0.02) -> list[str]:
             errors.append(f"material {k}: alphaMode {mat['alphaMode']} (OPAQUE or MASK only)")
         if "pbrMetallicRoughness" not in mat:
             errors.append(f"material {k} has no pbrMetallicRoughness")
+    errors += _check_animations(glb)
     count = 0
     for name, _, prim in glb.primitives():
         count += 1
@@ -53,6 +54,30 @@ def check(glb: Glb, ground: float | None = 0.02) -> list[str]:
             errors.append(f"floats {lo[1]:.3f} m above its origin (the base must be at y = 0)")
         if not (lo[0] <= 1e-6 <= hi[0] + 2e-6 and lo[2] <= 1e-6 <= hi[2] + 2e-6):
             errors.append("the origin is outside the model's footprint")
+    return errors
+
+
+def _check_animations(glb: Glb) -> list[str]:
+    j = glb.json
+    errors = []
+    for a in j.get("animations", []):
+        where = f"animation {a.get('name', '?')!r}"
+        if not a.get("name") or not a.get("channels"):
+            errors.append(f"{where}: needs a name and channels")
+            continue
+        for channel in a["channels"]:
+            target = channel["target"]
+            sampler = a["samplers"][channel["sampler"]]
+            if target.get("node", -1) not in range(len(j["nodes"])) or target.get("path") not in ("rotation", "translation"):
+                errors.append(f"{where}: a channel must move or turn a node")
+                continue
+            if sampler.get("interpolation", "LINEAR") not in ("LINEAR", "STEP"):
+                errors.append(f"{where}: {sampler['interpolation']} (LINEAR or STEP only)")
+            times, values = glb.accessor(sampler["input"]), glb.accessor(sampler["output"])
+            if len(times) != len(values) or len(times) < 2 or times[0] != 0 or np.any(np.diff(times) <= 0):
+                errors.append(f"{where}: keys must start at 0, increase, and have one value each")
+            elif target["path"] == "rotation" and not np.allclose(np.linalg.norm(values, axis=1), 1.0, atol=1e-3):
+                errors.append(f"{where}: rotations must be unit quaternions")
     return errors
 
 

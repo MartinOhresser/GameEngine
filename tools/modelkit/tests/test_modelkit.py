@@ -207,6 +207,31 @@ class GltfTest(unittest.TestCase):
             Glb(bytes(data))
 
 
+class AnimationTest(unittest.TestCase):
+    def build(self) -> Model:
+        m = Model("bras")
+        m.add(pieces.box(0.1, 0.4, 0.1), Material("peau", 0xCC9977))
+        arm = m.child("avant_bras", T.translate(0, 0.4, 0))
+        arm.add(pieces.box(0.08, 0.3, 0.08), Material("peau", 0xCC9977))
+        clip = m.clip("plier", speed=1.5)
+        clip.rotate("avant_bras", (0.0, 0.5, 1.0), (T.identity(), T.rotate_x(-1.5), T.identity()))
+        clip.move("avant_bras", (0.0, 1.0), ((0, 0.4, 0), (0, 0.45, 0)))
+        return m
+
+    def test_nodes_are_animated_within_the_contract(self):
+        glb = Glb(to_glb(self.build()))
+        self.assertEqual(check(glb), [])
+        self.assertEqual(glb.animations(), [{"name": "plier", "duration": 1.0, "loop": True, "speed": 1.5}])
+        channel = glb.json["animations"][0]["channels"][0]
+        self.assertEqual(glb.json["nodes"][channel["target"]["node"]]["name"], "avant_bras")
+
+    def test_an_unknown_node_cannot_be_moved(self):
+        m = self.build()
+        m.clip("rien").rotate("jambe", (0.0, 1.0), (T.identity(), T.identity()))
+        with self.assertRaises(ValueError):
+            to_glb(m)
+
+
 class KitTest(unittest.TestCase):
     def make_kit(self) -> Kit:
         kit = Kit("essai")

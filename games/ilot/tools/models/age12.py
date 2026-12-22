@@ -12,7 +12,7 @@ import math
 import numpy as np
 
 from common import (CHAUME, CORDE, FER, PIERRE, PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, POTEAU, TAU,
-                    VOILE, BRAISE, M, Model, T, kit, lin, merge, pieces, plank_wall, CUIR, PEAU, SKINS, VETEMENT)
+                    VOILE, BRAISE, M, Model, T, kit, lin, merge, pieces, plank_wall)
 
 TAGS1 = ("age1",)
 TAGS2 = ("age2",)
@@ -33,8 +33,6 @@ NOIR = M("fer_noir", 0x2B2622, 0.5, 0.6)
 COQUE = M("coque", 0x6C4E36, 0.8)
 TOILE_VOILE = M("toile", 0xE8DCC4, 0.9, double_sided=True)
 DRAPEAU = M("drapeau", 0xB8402E, 0.85, double_sided=True, tint=True)
-CHEVEUX = M("cheveux", 0xFFFFFF, 0.8)
-PAILLE = M("paille", 0xD8BC78, 0.9)
 
 
 def windows(model, rects, depth_z, gen):
@@ -425,81 +423,3 @@ def caravelle(v):
     m.socket("flottaison", T.translate(0, 1.6, 0))
     m.socket("barre", bow, T.translate(-L / 2 + 2.6, deck_y + 2.1, 0))
     return m
-
-
-# ---------------------------------------------------------------------- the islanders
-HAIRS = (0x2A1E16, 0x6A4428, 0xC8A060, 0x1A1410, 0x8A8680, 0xA0502A)
-CLOTHES = ((0xB8402E, 0xE6DCC8), (0x2F6A8A, 0x6E5A44), (0xD9A640, 0x4E3E30), (0x6C8A3C, 0xD8CCB0),
-           (0x8A5A8A, 0x3A3A44), (0xE6DCC8, 0x5A6A7A))
-
-
-def person(gen, index: int, scale: float = 1.0, child: bool = False) -> Model:
-    """A stylised islander, about 1.7 m, facing +z: a common body (legs, tunic, arms, head) with
-    colours, hair, a skirt or trousers and a hat chosen by index."""
-    skin, hair = lin(SKINS[index % len(SKINS)]), lin(HAIRS[(index * 2 + 1) % len(HAIRS)])
-    top, low = (lin(c) for c in CLOTHES[index % len(CLOTHES)])
-    skirt = index % 3 == 1
-    m = Model("habitant")
-    body, clothes, skin_parts, hair_parts, shoes = [], [], [], [], []
-    for sx in (-1, 1):
-        if not skirt:
-            clothes.append(pieces.lathe([(0.075, 0.08), (0.08, 0.45), (0.1, 0.85), (0.0, 0.88)], 7).moved(sx * 0.1, 0, 0).painted(low))
-        else:
-            skin_parts.append(pieces.cylinder(0.055, 0.6, 6).moved(sx * 0.09, 0.08, 0).painted(skin))
-        shoes.append(pieces.box(0.12, 0.09, 0.24, bevel=0.02).moved(sx * 0.1, 0, 0.03))
-    if skirt:
-        clothes.append(pieces.lathe([(0.26, 0.45), (0.2, 0.8), (0.17, 0.95)], 9).painted(low))
-    tunic = pieces.lathe([(0.2, 0.78), (0.21, 0.95), (0.23, 1.25), (0.24, 1.4), (0.12, 1.47), (0.0, 1.48)], 9)
-    clothes.append(tunic.painted(top))
-    clothes.append(pieces.torus(0.205, 0.025, 9, 4).moved(0, 0.95, 0).painted(low))
-    for sx in (-1, 1):
-        sh = np.array((sx * 0.25, 1.38, 0.0))
-        el = sh + (sx * 0.06, -0.3, 0.03)
-        wr = el + (sx * 0.01, -0.27, 0.07)
-        clothes.append(pieces.sweep([sh, el, wr], (0.065, 0.055, 0.045), sides=6).painted(top))
-        skin_parts.append(pieces.icosphere(0.05, 1).moved(*(wr + (0, -0.04, 0.01))).painted(skin))
-    skin_parts.append(pieces.cylinder(0.05, 0.1, 6).moved(0, 1.44, 0).painted(skin))
-    head_r = 0.12 if not child else 0.17
-    head = pieces.icosphere(1.0, 1).at(T.translate(0, 1.64, 0), T.scale(head_r * 0.9, head_r * 1.08, head_r * 0.95))
-    skin_parts.append(head.painted(skin))
-    skin_parts.append(pieces.cone(0.025, 0.05, 4).at(T.translate(0, 1.62, head_r * 0.88), T.rotate_x(math.pi / 2)).painted(skin))
-    style = index % 4
-    cap = pieces.icosphere(1.0, 1).at(T.translate(0, 1.67, -0.01), T.scale(head_r * 0.98, head_r * 0.95, head_r * 1.02))
-    cap = cap.displaced(lambda p: np.where(p[:, 1:2] < 1.62, p * (1, 0, 1) + (0, 1.62, 0), p))
-    hair_parts.append(cap.painted(hair))
-    if style == 1:
-        hair_parts.append(pieces.sweep([(0, 1.66, -0.1), (0, 1.5, -0.14), (0, 1.3, -0.12)], (0.06, 0.05, 0.02), sides=5).painted(hair))
-    eyes = [pieces.icosphere(0.014, 0).moved(sx * 0.04, 1.665, head_r * 0.8) for sx in (-1, 1)]
-    hats = []
-    if style == 2:
-        hats.append(pieces.cylinder(0.24, 0.02, 12).moved(0, 1.73, 0))
-        hats.append(pieces.cylinder(0.11, 0.12, 10, top=0.08).moved(0, 1.73, 0))
-    elif style == 3 and not child:
-        hats.append(pieces.lathe([(0.14, 1.72), (0.13, 1.8), (0.0, 1.84)], 9))
-    m.add(merge(*clothes).shaded(gen, 0.08), VETEMENT)
-    m.add(merge(*skin_parts).shaded(gen, 0.05), PEAU)
-    m.add(merge(*hair_parts).shaded(gen, 0.12), CHEVEUX)
-    m.add(merge(*shoes, *eyes), CUIR)
-    if hats:
-        m.add(merge(*hats).shaded(gen, 0.1), PAILLE if style == 2 else VETEMENT_CHAPEAU)
-    if scale != 1.0:
-        m.root.parts = [(mesh.transformed(T.scale(scale)), mat) for mesh, mat in m.root.parts]
-    s = scale
-    m.socket("main_droite", T.translate(0.26 * s, 0.75 * s, 0.1 * s))
-    m.socket("tete", T.translate(0, 1.8 * s, 0))
-    return m
-
-
-VETEMENT_CHAPEAU = M("chapeau", 0x5A4A3A, 0.85, tint=True)
-
-
-@kit.model("habitant", variants=6, lods=1, tags=TAGS1 + ("habitant",))
-def habitant(v):
-    """An islander: one body, six looks (skin, hair, clothes, skirt or trousers, hat)."""
-    return person(v.gen, v.index, scale=v.gen.uniform(0.95, 1.05))
-
-
-@kit.model("enfant", variants=2, tags=TAGS1 + ("habitant",))
-def enfant(v):
-    """A child: the same body, smaller, with a larger head."""
-    return person(v.gen, v.index + 2, scale=0.62, child=True)

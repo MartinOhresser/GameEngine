@@ -117,7 +117,7 @@ def canne_peche(v):
     parts, tip = rod_parts(v)
     m = Model("canne_peche")
     put(m.root, parts)
-    m.socket("grip", T.translate(0, 0.17, 0))
+    m.socket("grip", T.translate(0, 0.17, 0), T.rotate_y(math.pi))
     m.socket("bout", T.translate(*tip))
     return m
 
@@ -129,7 +129,7 @@ def canne_peche_vue(v):
     m = Model("canne_peche_vue")
     put(m.child("outil"), parts)
     put(m.child("main"), hand(v.gen, 0.0245, 0.17))
-    m.socket("grip", T.translate(0, 0.17, 0))
+    m.socket("grip", T.translate(0, 0.17, 0), T.rotate_y(math.pi))
     m.socket("bout", T.translate(*tip))
     return m
 
@@ -139,7 +139,7 @@ def hachette_pierre(v):
     """A stone hatchet: a knapped head lashed to a bent haft. socket_grip is the hand."""
     m = Model("hachette_pierre")
     put(m.root, hatchet_parts(v))
-    m.socket("grip", T.translate(0.012, 0.12, 0))
+    m.socket("grip", T.translate(0.012, 0.12, 0), T.rotate_y(math.pi / 2))
     return m
 
 
@@ -149,7 +149,7 @@ def hachette_pierre_vue(v):
     m = Model("hachette_pierre_vue")
     put(m.child("outil"), hatchet_parts(v))
     put(m.child("main"), hand(v.gen, 0.0262, 0.12), T.translate(0.014, 0, 0))
-    m.socket("grip", T.translate(0.012, 0.12, 0))
+    m.socket("grip", T.translate(0.012, 0.12, 0), T.rotate_y(math.pi / 2))
     return m
 
 

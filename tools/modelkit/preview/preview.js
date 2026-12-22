@@ -3,6 +3,8 @@
 //   light=planche|aube|soir   cols=6   cell=400x320   lod=0   only=name,name   title=...
 //   hero=<name>      one model, large (1600x900), instead of the sheet
 //   hide=name,name   nodes left out (lights off, the other state of a model)
+//   attach=socket:file.glb   another model held by socket_<socket>, by its socket_grip
+//   anim=name,name   models posed by these animations: frames=8 cells across each duration, or t=seconds
 //   turn=35          the side the camera looks from, in degrees from the front (+z)
 //   view=oeil        from the eye of a person standing dist metres away (eye=1.7, dist=2.5)
 //   view=fps         held in front of the eye by its socket_grip (hold=x,y,z  tilt=degrees)
@@ -168,6 +170,17 @@ function held(object, eye, hold, tilt) {
   return pivot;
 }
 
+// Puts tool in the socket of object, so that the tool's socket_grip lands on it (axes included).
+function attach(object, socket, tool) {
+  const hand = object.getObjectByName(`socket_${socket}`);
+  if (!hand) return;
+  const copy = tool.clone(true);
+  copy.updateMatrixWorld(true);
+  const grip = copy.getObjectByName('socket_grip');
+  if (grip) copy.applyMatrix4(grip.matrixWorld.clone().invert());
+  hand.add(copy);
+}
+
 function prepare(gltf, hidden) {
   const root = gltf.scene;
   root.traverse((o) => {
@@ -209,14 +222,28 @@ async function main() {
   };
 
   const items = [];
+  const anims = q.get('anim')?.split(',') ?? [];
+  const frames = Number(q.get('frames') ?? 1);
   for (const m of manifest.models) {
     if (only && !only.has(m.name)) continue;
     if (hero && m.name !== hero) continue;
     m.variants.forEach((v, i) => {
       const f = v.files[Math.min(lod, v.files.length - 1)];
       const size = v.max.map((x, k) => x - v.min[k]);
-      items.push({ name: m.variants.length > 1 ? `${m.name} ${'abcdefghij'[i]}` : m.name, file: f.file,
-        info: `${f.triangles} tri · ${size.map((s) => s.toFixed(s < 1 ? 2 : 1)).join(' × ')} m` });
+      const name = m.variants.length > 1 ? `${m.name} ${'abcdefghij'[i]}` : m.name;
+      if (anims.length === 0) {
+        items.push({ name, file: f.file,
+          info: `${f.triangles} tri · ${size.map((s) => s.toFixed(s < 1 ? 2 : 1)).join(' × ')} m` });
+        return;
+      }
+      for (const anim of anims) {
+        const clip = v.animations?.find((a) => a.name === anim);
+        for (let k = 0; clip && k < frames; k += 1) {
+          const t = q.has('t') ? Number(q.get('t')) : (clip.duration * k) / (clip.loop ? frames : Math.max(frames - 1, 1));
+          items.push({ name, file: f.file, anim, time: Math.min(t, clip.duration * 0.999),
+            info: `${anim} · ${t.toFixed(2)} s / ${clip.duration.toFixed(2)} s` });
+        }
+      }
     });
   }
   if (items.length === 0) throw new Error('no model');
@@ -237,12 +264,21 @@ async function main() {
 
   const stage = makeStage(cw, ch, preset);
   const loader = new GLTFLoader();
+  const [socket, toolFile] = (q.get('attach') ?? '').split(':');
+  const tool = toolFile ? prepare(await loader.loadAsync(`${base}${toolFile}`), hidden) : null;
   for (const [k, item] of items.entries()) {
     say(`${k + 1}/${items.length} ${item.file}`);
     const gltf = await loader.loadAsync(`${base}${item.file}`);
     const x = (k % cols) * cw;
     const y = head + Math.floor(k / cols) * ch;
-    g.drawImage(stage.shoot(prepare(gltf, hidden), options), x, y, cw, ch);
+    const object = prepare(gltf, hidden);
+    if (tool) attach(object, socket, tool);
+    if (item.anim) {
+      const mixer = new THREE.AnimationMixer(object);
+      mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, item.anim)).play();
+      mixer.setTime(item.time);
+    }
+    g.drawImage(stage.shoot(object, options), x, y, cw, ch);
     label(g, x, y + ch - 40, cw, [item.name, item.info]);
     g.strokeStyle = '#15171b';
     g.lineWidth = 2;

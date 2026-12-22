@@ -81,11 +81,47 @@ class Node:
             yield from c.walk(world)
 
 
+@dataclass
+class Clip:
+    """An animation of nodes (no skin, no deformation: each node moves as a whole). extras goes with
+    it in the file (the speed a walk is made for, for instance)."""
+    name: str
+    loop: bool = True
+    extras: dict = field(default_factory=dict)
+    tracks: list = field(default_factory=list)        # (node name, "rotation" | "translation", times, values)
+
+    def rotate(self, node: str, times, matrices) -> Clip:
+        """The orientation of a node (in its parent) at each time, as rotation matrices."""
+        values = [T.quaternion(m) for m in matrices]
+        for k in range(1, len(values)):              # the short way from one key to the next
+            if sum(a * b for a, b in zip(values[k - 1], values[k])) < 0:
+                values[k] = tuple(-v for v in values[k])
+        self.tracks.append((node, "rotation", [float(t) for t in times], values))
+        return self
+
+    def move(self, node: str, times, positions) -> Clip:
+        """The position of a node (in its parent) at each time."""
+        values = [tuple(float(v) for v in p) for p in positions]
+        self.tracks.append((node, "translation", [float(t) for t in times], values))
+        return self
+
+    @property
+    def duration(self) -> float:
+        return max((track[2][-1] for track in self.tracks), default=0.0)
+
+
 class Model:
     """The root of a model: its origin is the centre of its base (1 unit = 1 metre, Y up)."""
 
     def __init__(self, name: str):
         self.root = Node(name)
+        self.clips: list[Clip] = []
+
+    def clip(self, name: str, loop: bool = True, **extras) -> Clip:
+        """A new animation of the model, to fill with rotate() and move()."""
+        clip = Clip(name, loop, dict(extras))
+        self.clips.append(clip)
+        return clip
 
     @property
     def name(self) -> str:
