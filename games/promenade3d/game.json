@@ -1,0 +1,37 @@
+// A courtyard walked in first person (fps3d, interact3d): the reference of a 3D player who looks,
+// walks, runs, climbs stairs, jumps a low wall, opens a door and picks something up, with a
+// keyboard and mouse, a gamepad or a touch screen. The scene is written by tools/make_scene.py.
+{
+  "schema_version": 1,
+  "name": "promenade3d",
+  "title": "Promenade 3D",
+  "description": "A courtyard walked in first person: look with the mouse, a stick or a finger, walk, run, climb stairs, jump over a low wall, open a door and pick up a gem behind it. The reference of fps3d and interact3d.",
+  "window": { "width": 1280, "height": 720, "adapt": true },
+  "simulation": { "tick_rate": 60, "seed": 1 },
+  "modules": [
+    "transform2d", "transform3d", "tag", "sprite2d", "text2d", "mesh3d", "camera3d", "light3d",
+    "collision3d", "fps3d", "interact3d", "toggle", "reserve", "touch_controls",
+  ],
+  "lists": {
+    "action": [
+      "move_x", "move_y", "look_x", "look_y", "turn_x", "turn_y", "run", "jump", "use",
+      "menu", "open_door", "touch_down", "touch_x", "touch_y", "touch_down2", "touch_x2", "touch_y2",
+    ],
+    "tag": ["player", "latch", "paused"],
+    "resource": ["gems"],
+  },
+  "atlases": ["art/font.json"],
+  "strings": ["text/fr.json", "text/en.json"],
+  "locale": "fr",
+  "input": "input.json",
+  "scenes": ["scenes/walk.json"],
+  "scenarios": [
+    "scenarios/walks_and_runs.json",
+    "scenarios/climbs_the_stairs.json",
+    "scenarios/jumps_the_low_wall.json",
+    "scenarios/opens_the_door_and_takes_the_gem.json",
+    "scenarios/on_a_phone.json",
+    "scenarios/pauses.json",
+  ],
+  "start_scene": "walk",
+}

@@ -84,6 +84,8 @@ Le module `interact3d` fait viser et utiliser les choses du monde, vues des yeux
 
 Sur un écran tactile, l'action `use` vient d'un toucher bref (`tap` d'un `touch_controls.TouchDrag`) ; `assist` (en degrés) vise ce qui est près du milieu de la vue quand le rayon ne vise rien, et `dwell` utilise une chose regardée assez longtemps, sans bouton. À la manette, `use` est un bouton. Lister `interact3d` après `fps3d` dans le manifeste : l'œil vise d'où il est à ce tick.
 
+`games/promenade3d` montre les deux modules ensemble : une cour à parcourir, un escalier, un muret à sauter, une porte à ouvrir et un objet à prendre, au clavier et à la souris, à la manette ou au doigt.
+
 ## La 2.5D
 
 Un jeu dont la logique reste en 2D (`transform2d.Position`, `grid2d`, `path2d`, `waves`…) se dessine en 3D en ajoutant `transform3d.OnPlane` à ses entités : elles reçoivent chaque image une `transform3d.Position` au sol, (x, y) en 2D devenant (x · `scale`, `height`, y · `scale`) en 3D, et un `yaw` tiré de leur angle 2D (`turn`). Tout ce qui lit une position 3D marche alors sur elles : `mesh3d` les dessine, `camera3d` les suit, `light3d` y pose une lumière.
