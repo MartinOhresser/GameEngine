@@ -35,7 +35,7 @@ class Look:
 
 # The boxes, by their number in the atlas hud_box: name, corner (pixels), margin, radius.
 BOXES = {"pill": (24, 1, 99), "panel": (18, 1, 12), "key": (10, 1, 6), "row": (13, 1, 9), "row_on": (13, 1, 9),
-         "paper": (26, 9, 4), "bar": (6, 1, 99), "button": (24, 1, 99), "veil": (60, 0, 99)}
+         "paper": (26, 9, 4), "bar": (6, 1, 99), "button": (24, 1, 99), "veil": (60, 0, 99), "talk": (18, 1, 12)}
 SIGNS = ["dot", "ring", "diamond", "todo", "done", "next", "before", "after", "sun", "moon", "touch", "use", "jump",
          "book", "pause", "run"]
 
@@ -254,7 +254,7 @@ class Hud:
                 self.item(tag, 1, self.text(words, look.small, look.ink), {"bind.Bind": {
                     "source": field, "from": source, "target": "text2d.Text.value", "copy": True}})]
 
-    def gauge(self, words, source, field, high=1.0, low=0.0, when=None, at=(0.5, 1), dy=-128, length=220, colour=None,
+    def gauge(self, words, source, field, high=1.0, low=0.0, when=None, at=(0.5, 1), dy=-178, length=220, colour=None,
               value=None):
         """A bar that fills under a few words: a fire that burns down, something being built. when: components of what
         shows it (Hud.when), so that it is there only while it is of use. value: (tag, field) of the {value} of
@@ -300,10 +300,12 @@ class Hud:
         menu = f"{tag}_answers"
         there = {"dialogue.ShownWhile": {"on": tag}, "transform2d.Hidden": {}}
         column, panel = self.stack("talk", (0.5, 1), 0, dy, (0.5, 1), {
-            **self.frame("panel", (30, 20), width=width), **there}, vertical=True, align=0, gap=10)
+            **self.frame("talk", (30, 18), width=width), **there}, vertical=True, align=0, gap=10)
         made = [
             self.kit.thing(tag, {"tag.Tag": {"tag": tag}, "dialogue.Conversation": {"advance": advance, **conversation}}),
             panel,
+            # As wide as the box: the words begin at its left, however few they are.
+            self.item(column, 99, there, width=width - 60, height=1),
             self.item(column, 0, self.text("hud.none", look.goal, look.gold), {"dialogue.SpeakerName": {"on": tag}}, there),
             self.item(column, 1, self.text("hud.none", look.talk, wrap=width - 60), {"dialogue.Said": {"on": tag}}, there),
             self.kit.thing(f"{menu}_menu", {"ui.Menu": {
@@ -355,7 +357,8 @@ class Hud:
             for sign, side in (("before", -1), ("after", 1)):
                 made.append(self.kit.place(f"hud_page_{sign}", at, left + side * (width / 2 - 20), top + 118, {
                     **self.sprite(sign, 18, look.paper_pale), **on}))
-        row, entity = self.stack("page_keys", at, left, height / 2 + 34, (0.5, 0.5), on, gap=10)
+        row, entity = self.stack("page_keys", at, left, height / 2 + 36, (0.5, 0.5), {
+            **on, **self.frame("pill", (14, 7))}, gap=10)
         made.append(entity)
         # What the player holds, counted from 1 while the notebook is open: its keys follow both.
         held = f"{toggle}_device"
@@ -459,6 +462,7 @@ class Hud:
         fill, edge, width = {
             "key": (look.key, (255, 255, 255, 0.5), 1.0), "row": ((255, 255, 255, 0.07), (255, 255, 255, 0.10), 1.0),
             "row_on": ((*look.mark, 0.26), (*look.mark, 0.95), 1.6), "bar": ((10, 14, 20, 0.6), look.edge, 1.0),
+            "talk": ((*look.glass[:3], 0.68), look.edge, 1.0),
             "paper": ((*look.paper, 1.0), (122, 92, 62, 0.35), 1.2)}.get(name, (look.glass, look.edge, 1.0))
         half = width * k / 2
 

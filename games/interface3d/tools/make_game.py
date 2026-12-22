@@ -264,7 +264,7 @@ def morning():
              active("notebook", also="has_shelter", also_inverse=True)),
         press("builds", "book"),
         # Someone comes.
-        stand("maelle", "maelle", x + 3.4, z - 12.5, yaw=20, **{
+        stand("maelle", "maelle", x + 3.4, z - 12.5, yaw=200, **{
             "collision3d.Capsule": {"radius": 0.35, "height": 1.7}}, **there),
         usable("speaks", "do.talk", "meets", x + 3.4, z - 12.5, there, up=1.1, range=4.5), number("trust"),
         rule("gives", "reserve.Purchase", {"action": "gives_coconut", "kind": "coconut", "price": 1}),
@@ -293,7 +293,7 @@ def night():
             "kind": "heat", "amount": 55, "max": 100, "drain": 1.2}}),
         usable("feeds", "do.feed", "feed", *fire), *feeding("flames", AMOUNT, 20),
         flag("step_hold", on=True), *notebook(),
-        stand("maelle", "maelle", x - 0.2, z - 11.8, yaw=70, **{"collision3d.Capsule": {"radius": 0.35, "height": 1.7}}),
+        stand("maelle", "maelle", x - 0.2, z - 11.8, yaw=215, **{"collision3d.Capsule": {"radius": 0.35, "height": 1.7}}),
         usable("speaks", "do.talk_maelle", "meets", x - 0.2, z - 11.8, up=1.1, range=4), number("trust", 1),
     ]
 
