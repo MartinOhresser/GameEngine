@@ -148,4 +148,6 @@ if(GE_BUILD_TESTS)
   endif()
   ge_target_options(ge_platform_tests)
   add_test(NAME ge_platform_tests COMMAND ge_platform_tests)
+  # Its windows and its clock want the machine to themselves: not beside the shards of ge_tests.
+  set_tests_properties(ge_platform_tests PROPERTIES RUN_SERIAL TRUE)
 endif()

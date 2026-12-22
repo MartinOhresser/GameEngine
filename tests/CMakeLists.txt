@@ -60,4 +60,41 @@ if(GE_BUILD_TOOLS)
 endif()
 ge_target_options(ge_tests)
 
-add_test(NAME ge_tests COMMAND ge_tests)
+# The suite runs side by side (`jobs` in CMakePresets.json), as shards and as one test per game.
+# Each has a temporary folder of its own, in the build folder: neither another test nor another
+# checkout writes there.
+function(ge_add_suite_test name environment)
+  set(folder "${CMAKE_CURRENT_BINARY_DIR}/tmp/${name}")
+  file(MAKE_DIRECTORY "${folder}")
+  add_test(NAME ${name} COMMAND ge_tests ${ARGN})
+  set_tests_properties(${name} PROPERTIES
+    ENVIRONMENT "TMPDIR=${folder};TMP=${folder};TEMP=${folder};${environment}")
+endfunction()
+
+set(all_scenarios "the scenarios of every game of the repository")
+set(shards 8)
+math(EXPR last_shard "${shards} - 1")
+foreach(shard RANGE ${last_shard})
+  ge_add_suite_test(ge_tests_${shard} "" --skip ${all_scenarios} --shard ${shard}/${shards})
+endforeach()
+
+# The scenarios of the games are nearly all of the time: a game each, and a big one in parts.
+if(GE_BUILD_TOOLS)
+  set(scenarios_per_part 12)
+  file(GLOB manifests CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/games/*/game.json")
+  foreach(manifest IN LISTS manifests)
+    cmake_path(GET manifest PARENT_PATH game_dir)
+    cmake_path(GET game_dir FILENAME game)
+    file(GLOB scenarios CONFIGURE_DEPENDS "${game_dir}/scenarios/*.json")
+    list(LENGTH scenarios count)
+    math(EXPR parts "${count} / ${scenarios_per_part} + 1")
+    math(EXPR last_part "${parts} - 1")
+    foreach(part RANGE ${last_part})
+      ge_add_suite_test(scenarios_${game}_${part}
+                        "GE_SCENARIO_GAME=${game};GE_SCENARIO_PART=${part}/${parts}"
+                        --filter ${all_scenarios})
+      # The biggest games start first: the run then ends sooner.
+      set_tests_properties(scenarios_${game}_${part} PROPERTIES COST ${count})
+    endforeach()
+  endforeach()
+endif()

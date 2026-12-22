@@ -437,7 +437,7 @@ public:
     /// Tells the renderer about the model number `index` (its place in the game's "models"), so
     /// that `draw_model` can draw it. Returns false, with `error` filled, if it cannot use it. A
     /// renderer with no screen has nothing to prepare and says yes.
-    virtual bool load_model(int /*index*/, std::shared_ptr<const ModelData> /*model*/,
+    virtual bool load_model(int /*index*/, const std::shared_ptr<const ModelData>& /*model*/,
                             std::string& /*error*/) {
         return true;
     }
@@ -477,9 +477,9 @@ public:
     void set_lighting(const Lighting& lighting) override { lighting_ = lighting; }
     void set_effects(const ScreenEffects& effects) override { effects_ = effects; }
     void draw_mesh(const MeshCommand& mesh) override { meshes_.push_back(mesh); }
-    bool load_model(int index, std::shared_ptr<const ModelData> model,
+    bool load_model(int index, const std::shared_ptr<const ModelData>& model,
                     std::string& /*error*/) override {
-        models_[index] = std::move(model);
+        models_[index] = model;
         return true;
     }
     void draw_model(const ModelCommand& model) override { model_draws_.push_back(model); }

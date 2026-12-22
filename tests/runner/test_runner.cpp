@@ -72,20 +72,21 @@ std::string tiny(const char* extra) {
     return text;
 }
 
-/// Whether the tests are asked to be quick (GE_QUICK_SCENARIOS set, as the continuous integration
-/// does): then the long scenarios of the games are left out.
-bool quick_scenarios() {
+/// The value of an environment variable, empty when it is not set.
+std::string environment(const char* name) {
 #ifdef _WIN32
     char* value = nullptr;
     std::size_t size = 0;
-    if (_dupenv_s(&value, &size, "GE_QUICK_SCENARIOS") != 0 || value == nullptr) {
-        return false;
+    if (_dupenv_s(&value, &size, name) != 0 || value == nullptr) {
+        return {};
     }
+    std::string out = value;
     std::free(value); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory)
-    return true;
+    return out;
 #else
     // NOLINTNEXTLINE(concurrency-mt-unsafe)
-    return std::getenv("GE_QUICK_SCENARIOS") != nullptr;
+    const char* value = std::getenv(name);
+    return value == nullptr ? std::string() : std::string(value);
 #endif
 }
 
@@ -119,7 +120,23 @@ TEST_CASE("runner: usage problems") {
     CHECK(gerun({sparks, "--ticks", "ten"}).code == 2);
     CHECK(has(gerun({sparks, "--ticks", "10x"}).err, "whole number"));
     CHECK(gerun({sparks, "--speed"}).code == 2);
+    for (const char* part : {"1", "2/2", "x/2", "0/", "0/0"}) {
+        CHECK(has(gerun({sparks, "--part", part}).err, "--part needs I/N"));
+    }
+    CHECK(gerun({sparks, "--part"}).code == 2);
     CHECK(has(gerun({sparks, sparks}).err, "only one game file"));
+}
+
+TEST_CASE("runner: the parts of a game's scenarios share them out") {
+    // sparks has two scenarios: each part plays one, and a part beyond them plays none.
+    const Run first = gerun({sparks, "--part", "0/2"});
+    const Run second = gerun({sparks, "--part", "1/2"});
+    CHECK(has(first.out, "1 passed, 0 failed"));
+    CHECK(has(second.out, "1 passed, 0 failed"));
+    CHECK(first.out != second.out);
+    const Run none = gerun({sparks, "--part", "2/3"});
+    CHECK(none.code == 0);
+    CHECK(has(none.out, "no scenarios"));
 }
 
 TEST_CASE("runner: an invalid game is reported with its problems") {
@@ -215,23 +232,39 @@ TEST_CASE("runner: --quick leaves out the long scenarios, unless one is asked fo
 }
 
 TEST_CASE("runner: the scenarios of every game of the repository pass") {
+    // CTest runs this test once per game, side by side, and a big game in several parts
+    // (tests/CMakeLists.txt). Without these variables, all the games run here.
+    const std::string only = environment("GE_SCENARIO_GAME");
+    const std::string part = environment("GE_SCENARIO_PART");
+    // The continuous integration asks to be quick: the long scenarios are left out, and the few
+    // that remain run together, as loading the game is then most of the work.
+    const bool quick = !environment("GE_QUICK_SCENARIOS").empty();
+    if (quick && !part.empty() && !part.starts_with("0/")) {
+        return;
+    }
     int games = 0;
     for (const auto& entry :
          std::filesystem::directory_iterator(std::string(GE_SOURCE_DIR) + "/games")) {
         const std::string manifest = (entry.path() / "game.json").generic_string();
-        if (!std::filesystem::exists(manifest)) {
+        if (!std::filesystem::exists(manifest) ||
+            (!only.empty() && entry.path().filename() != only)) {
             continue;
         }
         ++games;
-        const Run run = quick_scenarios() ? gerun({manifest, "--test", "--quick"})
-                                          : gerun({manifest, "--test"});
+        std::vector<std::string> args{manifest, "--test"};
+        if (quick) {
+            args.emplace_back("--quick");
+        } else if (!part.empty()) {
+            args.insert(args.end(), {"--part", part});
+        }
+        const Run run = gerun(args);
         CHECK(run.err.empty());
         CHECK(run.code == 0);
         if (run.code != 0) {
             std::fputs(run.out.c_str(), stderr);
         }
     }
-    CHECK(games >= 2);
+    CHECK(games >= (only.empty() ? 2 : 1));
 }
 
 TEST_CASE("runner: the launcher is a game whose scenarios pass") {

@@ -439,12 +439,16 @@ struct ViewUniforms {
     Mat4 view_projection;
 };
 
+} // namespace
+
 /// One copy of a model, as the model vertex shader reads it (model.vert.hlsl).
 struct Instance {
     Mat4 place;
     std::array<float, 12> turn{}; ///< The three columns of the normal matrix, four floats each.
     std::array<float, 4> tint{};
 };
+
+namespace {
 static_assert(sizeof(Instance) == 128U, "the instance layout of model.vert.hlsl");
 static_assert(sizeof(app::ModelVertex) == 36U, "the vertex layout of model.vert.hlsl");
 
@@ -852,7 +856,7 @@ bool Gpu3D::make_defaults(std::string& error) {
     info.layer_count_or_depth = 1U;
     info.num_levels = 1U;
     white_ = SDL_CreateGPUTexture(device_, &info);
-    SDL_GPUTransferBufferCreateInfo transfer_info{SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, 4U, 0U};
+    const SDL_GPUTransferBufferCreateInfo transfer_info{SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, 4U, 0U};
     SDL_GPUTransferBuffer* transfer = SDL_CreateGPUTransferBuffer(device_, &transfer_info);
     SDL_GPUCommandBuffer* command = SDL_AcquireGPUCommandBuffer(device_);
     void* bytes =
@@ -897,16 +901,16 @@ bool Gpu3D::make_model(GpuModel& made, const ModelAsset& asset, SDL_GPUCopyPass*
     for (const Picture& picture : asset.pictures) {
         picture_bytes += static_cast<std::uint32_t>(picture.rgba.size());
     }
-    SDL_GPUTransferBufferCreateInfo transfer_info{SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD,
-                                                  vertex_bytes + index_bytes + picture_bytes, 0U};
+    const SDL_GPUTransferBufferCreateInfo transfer_info{
+        SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, vertex_bytes + index_bytes + picture_bytes, 0U};
     SDL_GPUTransferBuffer* transfer = SDL_CreateGPUTransferBuffer(device_, &transfer_info);
     if (transfer == nullptr) {
         return false;
     }
     transfers.push_back(transfer);
     auto* bytes = static_cast<std::uint8_t*>(SDL_MapGPUTransferBuffer(device_, transfer, false));
-    SDL_GPUBufferCreateInfo vertex_info{SDL_GPU_BUFFERUSAGE_VERTEX, vertex_bytes, 0U};
-    SDL_GPUBufferCreateInfo index_info{SDL_GPU_BUFFERUSAGE_INDEX, index_bytes, 0U};
+    const SDL_GPUBufferCreateInfo vertex_info{SDL_GPU_BUFFERUSAGE_VERTEX, vertex_bytes, 0U};
+    const SDL_GPUBufferCreateInfo index_info{SDL_GPU_BUFFERUSAGE_INDEX, index_bytes, 0U};
     made.vertices = SDL_CreateGPUBuffer(device_, &vertex_info);
     made.indices = SDL_CreateGPUBuffer(device_, &index_info);
     if (bytes == nullptr || made.vertices == nullptr || made.indices == nullptr) {
@@ -953,11 +957,7 @@ bool Gpu3D::make_model(GpuModel& made, const ModelAsset& asset, SDL_GPUCopyPass*
     return true;
 }
 
-bool Gpu3D::upload(SDL_GPUCommandBuffer* command, const Frame3D& frame) {
-    batches_.clear();
-    if (frame.models == nullptr || frame.assets == nullptr || frame.models->empty()) {
-        return true;
-    }
+std::vector<Instance> Gpu3D::gather(const Frame3D& frame) {
     const ModelAssets& assets = *frame.assets;
     // The copies, model after model, each model's copies in the order they were asked for; what
     // is held in view after the world, by angle of view.
@@ -988,32 +988,50 @@ bool Gpu3D::upload(SDL_GPUCommandBuffer* command, const Frame3D& frame) {
         batches_.back().count += 1U;
         copies.push_back(instance_of(drawn));
     }
+    return copies;
+}
+
+bool Gpu3D::reserve_instances(std::size_t count) {
+    if (count <= instance_capacity_) {
+        return true;
+    }
+    while (instance_capacity_ < count) {
+        instance_capacity_ = std::max(instance_capacity_ * 2U, 256U);
+    }
+    if (instances_ != nullptr) {
+        SDL_ReleaseGPUBuffer(device_, instances_);
+    }
+    if (instance_transfer_ != nullptr) {
+        SDL_ReleaseGPUTransferBuffer(device_, instance_transfer_);
+    }
+    const std::uint32_t size = instance_capacity_ * static_cast<std::uint32_t>(sizeof(Instance));
+    const SDL_GPUBufferCreateInfo buffer_info{SDL_GPU_BUFFERUSAGE_VERTEX, size, 0U};
+    const SDL_GPUTransferBufferCreateInfo transfer_info{SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, size,
+                                                        0U};
+    instances_ = SDL_CreateGPUBuffer(device_, &buffer_info);
+    instance_transfer_ = SDL_CreateGPUTransferBuffer(device_, &transfer_info);
+    if (instances_ == nullptr || instance_transfer_ == nullptr) {
+        instance_capacity_ = 0U;
+        return false;
+    }
+    return true;
+}
+
+bool Gpu3D::upload(SDL_GPUCommandBuffer* command, const Frame3D& frame) {
+    batches_.clear();
+    if (frame.models == nullptr || frame.assets == nullptr || frame.models->empty()) {
+        return true;
+    }
+    const std::vector<Instance> copies = gather(frame);
     if (copies.empty()) {
         return true;
     }
+    const ModelAssets& assets = *frame.assets;
     if (models_.size() < assets.size()) {
         models_.resize(assets.size());
     }
-    if (copies.size() > instance_capacity_) {
-        while (instance_capacity_ < copies.size()) {
-            instance_capacity_ = std::max(instance_capacity_ * 2U, 256U);
-        }
-        if (instances_ != nullptr) {
-            SDL_ReleaseGPUBuffer(device_, instances_);
-        }
-        if (instance_transfer_ != nullptr) {
-            SDL_ReleaseGPUTransferBuffer(device_, instance_transfer_);
-        }
-        const std::uint32_t size =
-            instance_capacity_ * static_cast<std::uint32_t>(sizeof(Instance));
-        SDL_GPUBufferCreateInfo buffer_info{SDL_GPU_BUFFERUSAGE_VERTEX, size, 0U};
-        SDL_GPUTransferBufferCreateInfo transfer_info{SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, size, 0U};
-        instances_ = SDL_CreateGPUBuffer(device_, &buffer_info);
-        instance_transfer_ = SDL_CreateGPUTransferBuffer(device_, &transfer_info);
-        if (instances_ == nullptr || instance_transfer_ == nullptr) {
-            instance_capacity_ = 0U;
-            return false;
-        }
+    if (!reserve_instances(copies.size())) {
+        return false;
     }
     const auto copy_bytes = static_cast<std::uint32_t>(copies.size() * sizeof(Instance));
     void* bytes = SDL_MapGPUTransferBuffer(device_, instance_transfer_, true);

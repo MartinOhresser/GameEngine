@@ -73,45 +73,46 @@ std::string error_of(const std::string& bytes) {
 
 TEST_CASE("gltf: a triangle is read with its normals, indices and material") {
     std::string error;
-    const std::optional<ge::app::ModelData> model =
-        ge::game::read_glb(ge::test::triangle_glb(), error);
-    REQUIRE(model.has_value());
+    const ge::app::ModelData model =
+        ge::game::read_glb(ge::test::triangle_glb(), error).value_or(ge::app::ModelData{});
+    REQUIRE(!model.parts.empty());
     CHECK(error.empty());
-    REQUIRE(model->vertices.size() == 3U);
-    CHECK(near(model->vertices[1].position, {1.0F, 0.0F, 0.0F}));
-    CHECK(near(model->vertices[2].normal, {0.0F, 1.0F, 0.0F}));
-    CHECK(model->vertices[0].color == (std::array<std::uint8_t, 4>{255U, 255U, 255U, 255U}));
-    CHECK(model->indices == (std::vector<std::uint32_t>{0U, 1U, 2U}));
-    REQUIRE(model->parts.size() == 1U);
-    CHECK(model->parts[0].count == 3U);
-    REQUIRE(model->materials.size() == 1U);
-    CHECK(near(model->materials[0].base_color[0], 1.0F));
-    CHECK(near(model->materials[0].base_color[1], 0.0F));
-    CHECK(near(model->materials[0].metallic, 0.0F));
-    CHECK(near(model->materials[0].roughness, 0.5F));
-    CHECK(!model->materials[0].mask);
-    CHECK(near(model->low, {0.0F, 0.0F, -1.0F}));
-    CHECK(near(model->high, {1.0F, 0.0F, 0.0F}));
+    REQUIRE(model.vertices.size() == 3U);
+    CHECK(near(model.vertices[1].position, {1.0F, 0.0F, 0.0F}));
+    CHECK(near(model.vertices[2].normal, {0.0F, 1.0F, 0.0F}));
+    CHECK(model.vertices[0].color == (std::array<std::uint8_t, 4>{255U, 255U, 255U, 255U}));
+    CHECK(model.indices == (std::vector<std::uint32_t>{0U, 1U, 2U}));
+    REQUIRE(model.parts.size() == 1U);
+    CHECK(model.parts[0].count == 3U);
+    REQUIRE(model.materials.size() == 1U);
+    CHECK(near(model.materials[0].base_color[0], 1.0F));
+    CHECK(near(model.materials[0].base_color[1], 0.0F));
+    CHECK(near(model.materials[0].metallic, 0.0F));
+    CHECK(near(model.materials[0].roughness, 0.5F));
+    CHECK(!model.materials[0].mask);
+    CHECK(near(model.low, {0.0F, 0.0F, -1.0F}));
+    CHECK(near(model.high, {1.0F, 0.0F, 0.0F}));
 }
 
 TEST_CASE("gltf: nodes place their meshes, sockets are kept, colours and uv are read") {
     std::string error;
-    const std::optional<ge::app::ModelData> model = ge::game::read_glb(nested_glb(), error);
-    REQUIRE(model.has_value());
-    REQUIRE(model->vertices.size() == 3U);
+    const ge::app::ModelData model =
+        ge::game::read_glb(nested_glb(), error).value_or(ge::app::ModelData{});
+    REQUIRE(!model.parts.empty());
+    REQUIRE(model.vertices.size() == 3U);
     // (1, 0, 0) turned a quarter around Y is (0, 0, -1), then moved up 2.
-    CHECK(near(model->vertices[1].position, {0.0F, 2.0F, -1.0F}));
+    CHECK(near(model.vertices[1].position, {0.0F, 2.0F, -1.0F}));
     // The normal (0, 0, 1) turns to (1, 0, 0).
-    CHECK(near(model->vertices[0].normal, {1.0F, 0.0F, 0.0F}));
-    CHECK(near(model->vertices[1].u, 1.0F));
-    CHECK(near(model->vertices[2].v, 1.0F));
-    CHECK(model->vertices[0].color == (std::array<std::uint8_t, 4>{255U, 0U, 0U, 255U}));
-    CHECK(model->vertices[2].color[3] == 128U);
-    const ge::app::ModelSocket* hand = model->socket("hand");
+    CHECK(near(model.vertices[0].normal, {1.0F, 0.0F, 0.0F}));
+    CHECK(near(model.vertices[1].u, 1.0F));
+    CHECK(near(model.vertices[2].v, 1.0F));
+    CHECK(model.vertices[0].color == (std::array<std::uint8_t, 4>{255U, 0U, 0U, 255U}));
+    CHECK(model.vertices[2].color[3] == 128U);
+    const ge::app::ModelSocket* hand = model.socket("hand");
     REQUIRE(hand != nullptr);
     CHECK(near(hand->transform.point({0.0F, 0.0F, 0.0F}), {0.5F, 2.0F, 0.0F}));
-    CHECK(model->socket("foot") == nullptr);
-    const ge::app::ModelMaterial& material = model->materials[0];
+    CHECK(model.socket("foot") == nullptr);
+    const ge::app::ModelMaterial& material = model.materials[0];
     CHECK(material.mask);
     CHECK(near(material.alpha_cutoff, 0.3F));
     CHECK(material.double_sided);
