@@ -209,9 +209,10 @@ TEST_CASE("gltf: the manifest's models are read, named after their files, and gi
           "renderer") {
     const std::map<std::string, std::string> files = {
         {"g/game.json", R"({"schema_version": 1, "name": "shapes", "modules": [],
-                             "models": ["models/red_leaf.glb"], "scenes": ["main.json"],
+                             "models": ["models/red_leaf.glb", "models/red_leaf.lod1.glb"], "scenes": ["main.json"],
                              "start_scene": "main"})"},
         {"g/models/red_leaf.glb", ge::test::triangle_glb()},
+        {"g/models/red_leaf.lod1.glb", ge::test::triangle_glb()},
         {"g/main.json", R"({"schema_version": 1, "name": "main", "entities": []})"},
     };
     const auto reader = [&files](const std::string& path) -> std::optional<std::string> {
@@ -221,16 +222,17 @@ TEST_CASE("gltf: the manifest's models are read, named after their files, and gi
     const ge::game::LoadedGame loaded =
         ge::game::load_game("g/game.json", reader, ge::game::Catalog{});
     CHECK(loaded.diagnostics.empty());
-    REQUIRE(loaded.game.models.size() == 1U);
-    CHECK(loaded.game.ref_names("model") == std::vector<std::string>{"red_leaf"});
+    REQUIRE(loaded.game.models.size() == 2U);
+    const std::vector<std::string> names = {"red_leaf", "red_leaf.lod1"};
+    CHECK(loaded.game.ref_names("model") == names);
     ge::app::RecordingRenderer renderer;
     CHECK(ge::game::load_models(loaded.game, renderer).empty());
-    REQUIRE(renderer.models().size() == 1U);
+    REQUIRE(renderer.models().size() == 2U);
     CHECK(renderer.models().at(0)->vertices.size() == 3U);
 
     std::map<std::string, std::string> broken = files;
     broken["g/game.json"] = R"({"schema_version": 1, "name": "shapes", "modules": [],
-        "models": ["models/Red Leaf.glb", "models/gone.glb"], "scenes": ["main.json"],
+        "models": ["models/Red Leaf.glb", "models/gone.glb", "models/leaf.lod9.glb"], "scenes": ["main.json"],
         "start_scene": "main"})";
     broken["g/models/Red Leaf.glb"] = ge::test::triangle_glb();
     const auto broken_reader = [&broken](const std::string& path) -> std::optional<std::string> {
@@ -245,5 +247,6 @@ TEST_CASE("gltf: the manifest's models are read, named after their files, and gi
         });
     };
     CHECK(mentions("lower_snake_case"));
+    CHECK(mentions("models[2]"));
     CHECK(mentions("cannot read the model"));
 }

@@ -1,0 +1,100 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "terrain3d",
+  "version": "0.1.0",
+  "description": "The ground of a 3D world as a relief of flat facets: an island, dunes, a mountain, a golf course, the surface of a planet. Its heights come from a table made by a script (the game's \"grids\"), from noise with a seed, and from Shapes laid over them (a mound, a pit, a terrace, a road bed) that can come and go while the game runs; its colours from Layers chosen by height and slope (wet sand, sand, grass, rock). It is published as the world's ground (ge/mod/transform3d/ground.hpp): with a collision3d.Solid on the same entity bodies walk and roll on it, transform3d.OnPlane with ground stands on it, and OnGround keeps an entity on it.",
+  "depends": ["transform2d", "transform3d"],
+  "components": [
+    {
+      "name": "Terrain",
+      "description": "A relief width (X) by depth (Z) world units, centred on the entity's transform3d.Position (whose y is its height 0; it is not turned), made of square cells cell wide, two triangles each. The heights are those of grid (an item of the game's \"grids\": its first row at the far side, -Z, its first column at the left, -X; stretched over the whole relief, smooth between its numbers) times height; without grid, flat. Then noise adds up to noise units up or down, in bumps about noise_scale wide with octaves sizes of smaller ones on them, and detail does the same with small bumps detail_scale wide; both grow from nothing where the ground is noise_from high to all of themselves at noise_full (a beach stays smooth, the hills behind it are rough; equal: everywhere). seed makes the noise. The Shapes of the world come last. tile is how many cells a side of a piece drawn at once has: a change only makes again the pieces it touches.",
+      "replicable": false,
+      "fields": [
+        { "name": "width", "type": "f32", "default": 200 },
+        { "name": "depth", "type": "f32", "default": 200 },
+        { "name": "cell", "type": "f32", "default": 2 },
+        { "name": "grid", "type": "u32", "default": 4294967295, "ref": "grid" },
+        { "name": "height", "type": "f32", "default": 1 },
+        { "name": "seed", "type": "u32", "default": 1 },
+        { "name": "noise", "type": "f32", "default": 0 },
+        { "name": "noise_scale", "type": "f32", "default": 60 },
+        { "name": "octaves", "type": "u32", "default": 4 },
+        { "name": "detail", "type": "f32", "default": 0 },
+        { "name": "detail_scale", "type": "f32", "default": 6 },
+        { "name": "noise_from", "type": "f32", "default": 0 },
+        { "name": "noise_full", "type": "f32", "default": 0 },
+        { "name": "tile", "type": "u32", "default": 32 }
+      ]
+    },
+    {
+      "name": "Shape",
+      "description": "Changes the relief around the entity's transform3d.Position (its x and z; turned by the yaw of its transform3d.Rotation): an ellipse, or a rectangle with square, length_x by length_z from edge to edge, whose middle part flat (0 to 1) has the whole effect and which fades to nothing at its edge. mode 0 adds height to the ground (below 0: digs); mode 1 raises it to height where it is lower (a mound, a dike); mode 2 lowers it to height where it is higher (a pit, a channel, a pass); mode 3 brings it to height from above and below (a terrace, a building plot, a road bed). For the modes 1 to 3 height is counted from the Terrain's Position. Shapes apply by order, the smallest first, the oldest first when equal; a Shape that is transform2d.Disabled has no effect. Added, moved or removed while the game runs, they change the ground at once.",
+      "replicable": false,
+      "fields": [
+        { "name": "mode", "type": "u32", "default": 0 },
+        { "name": "length_x", "type": "f32", "default": 20 },
+        { "name": "length_z", "type": "f32", "default": 20 },
+        { "name": "height", "type": "f32", "default": 5 },
+        { "name": "flat", "type": "f32", "default": 0 },
+        { "name": "square", "type": "bool", "default": false },
+        { "name": "order", "type": "i32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Layer",
+      "description": "What the ground is made of where it is from to to high (counted from the Terrain's Position) and climbs by slope_from to slope_to degrees: each facet takes the last Layer, by order, that takes it (without any, a plain green). Its colour is red, green, blue (0 to 255), or red2, green2, blue2 in patches about patch units wide over a share share of it, each facet up to vary (0 to 1) lighter or darker than its neighbours. ragged moves its limits up and down by that many units, along a noise, so that they do not follow a level line. roughness (0 to 1) is how dull it is: 1 as dry earth, 0.2 as wet sand or ice that shines.",
+      "replicable": false,
+      "fields": [
+        { "name": "order", "type": "i32", "default": 0 },
+        { "name": "from", "type": "f32", "default": -100000 },
+        { "name": "to", "type": "f32", "default": 100000 },
+        { "name": "slope_from", "type": "f32", "default": 0 },
+        { "name": "slope_to", "type": "f32", "default": 90 },
+        { "name": "ragged", "type": "f32", "default": 0 },
+        { "name": "red", "type": "u32", "default": 110 },
+        { "name": "green", "type": "u32", "default": 150 },
+        { "name": "blue", "type": "u32", "default": 70 },
+        { "name": "red2", "type": "u32", "default": 110 },
+        { "name": "green2", "type": "u32", "default": 150 },
+        { "name": "blue2", "type": "u32", "default": 70 },
+        { "name": "patch", "type": "f32", "default": 8 },
+        { "name": "share", "type": "f32", "default": 0 },
+        { "name": "vary", "type": "f32", "default": 0.05 },
+        { "name": "roughness", "type": "f32", "default": 0.95 }
+      ]
+    },
+    {
+      "name": "OnGround",
+      "description": "Keeps the entity on the ground: its transform3d.Position goes offset above the relief under it (below 0: sunk into it, the foot of a tree), wherever its x and z are, and stays as it is where there is no relief. With lean (0 to 1), it also leans with the slope, by that share of it, on top of its transform3d.Rotation (its Orientation is then set, or given): a rock, a boat on a beach, a tuft of grass.",
+      "replicable": false,
+      "fields": [
+        { "name": "offset", "type": "f32", "default": 0 },
+        { "name": "lean", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "raise_ground",
+      "description": "Makes the relief of every Terrain, again when it or a Shape changed, and publishes it as the world's ground.",
+      "stage": "FixedUpdate",
+      "reads": ["Terrain", "Shape", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"],
+      "before": ["transform3d.integrate"]
+    },
+    {
+      "name": "stand",
+      "description": "Puts every OnGround entity on the ground under it.",
+      "stage": "FixedUpdate",
+      "reads": ["OnGround", "transform3d.Rotation"],
+      "writes": ["transform3d.Position", "transform3d.Orientation"],
+      "after": ["raise_ground", "transform3d.integrate"]
+    },
+    {
+      "name": "draw",
+      "description": "Sends the pieces of every relief to the renderer, coloured by the Layers; makes again those that changed. A Terrain that is transform2d.Hidden is not drawn.",
+      "stage": "PostUpdate",
+      "reads": ["Terrain", "Layer", "transform2d.Hidden"]
+    }
+  ]
+}
