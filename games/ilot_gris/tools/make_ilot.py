@@ -1222,10 +1222,10 @@ def main():
     write("game.json", {
         "schema_version": 1,
         "name": "ilot_gris",
-        "title": "Îlot (prototype gris)",
-        "description": "The grey prototype of Îlot (ADR 0021): a castaway alone on an island "
-                       "does everything by hand, then shows, then organises, then pays, from "
-                       "the shipwreck to the first coins. Plain shapes seen from above.",
+        "title": "Îlot : banc d'essai des règles de la ville",
+        "description": "A test bench for the rules of a town (ADR 0021), not a version of the "
+                       "game Îlot (games/ilot): by hand, then showing, organising and paying, "
+                       "in plain shapes seen from above.",
         "modules": MODULES,
         "params": {"population": {"every": 60}},
         "simulation": {"tick_rate": 60, "seed": 7},

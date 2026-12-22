@@ -1,4 +1,6 @@
-# Îlot : le prototype gris de la délégation
+# `ilot_gris` : banc d'essai des règles de la ville
+
+**Ce n'est pas une version du jeu.** Le seul jeu Îlot est `games/ilot` ; celui-ci essaie les règles de la ville (délégation, production, population, fortune), vues d'en haut en formes simples. Ses commandes, ses objectifs et son style ne sont pas ceux du jeu. Il servira quand `games/ilot` arrivera à l'âge 1.
 
 `games/ilot_gris` est le jalon J0 bis de la [roadmap d'Îlot](ilot/ROADMAP.md) : les âges 0 à 3 en formes simples, vus de dessus, pour vérifier **si faire, puis faire faire, est amusant** avant de fabriquer le moindre modèle. Le jeu décrit dans [ilot/GDD.md](ilot/GDD.md) et [ilot/AGES.md](ilot/AGES.md) viendra ensuite.
 
