@@ -1,0 +1,30 @@
+// Played by tools/play.py. The axe glances off a rock; the pick splits it.
+{
+  "schema_version": 1,
+  "name": "a_rock_needs_the_pick",
+  "scene": "beach",
+  "ticks": 456,
+  "long": true,
+  "inputs": [
+    {"tick": 5, "action": "take_axe", "value": 1},
+    {"tick": 8, "action": "take_axe", "value": 0},
+    {"tick": 10, "action": "move_x", "value": 1},
+    {"tick": 174, "action": "move_x", "value": 0},
+    {"tick": 184, "action": "turn_y", "value": 1},
+    {"tick": 196, "action": "turn_y", "value": 0},
+    {"tick": 206, "action": "use", "value": 1},
+    {"tick": 209, "action": "use", "value": 0},
+    {"tick": 256, "action": "take_pick", "value": 1},
+    {"tick": 259, "action": "take_pick", "value": 0},
+    {"tick": 276, "action": "use", "value": 1},
+    {"tick": 436, "action": "use", "value": 0}
+  ],
+  "expect": [
+    {"at": 246, "check": "rock_1.strike3d.Sturdy.taken == 0"},
+    {"at": 246, "check": "arm.strike3d.Swing.blows == 1"},
+    {"at": 246, "check": "tough.text2d.Text.alpha > 0"},
+    "rock_1.strike3d.Sturdy.broken == true",
+    "stone.reserve.Reserve.amount >= 2",
+    "wood.reserve.Reserve.amount == 0"
+  ]
+}

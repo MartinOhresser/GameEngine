@@ -1,0 +1,28 @@
+// Played by tools/play.py. Turned freely, then by steps on the grid; closed, nothing is placed.
+{
+  "schema_version": 1,
+  "name": "a_plan_is_turned_on_the_grid",
+  "scene": "yard",
+  "ticks": 100,
+  "inputs": [
+    {"tick": 5, "action": "plan", "value": 1},
+    {"tick": 8, "action": "plan", "value": 0},
+    {"tick": 20, "action": "turn_plan", "value": 1},
+    {"tick": 50, "action": "turn_plan", "value": 0},
+    {"tick": 60, "action": "to_grid", "value": 1},
+    {"tick": 63, "action": "to_grid", "value": 0},
+    {"tick": 70, "action": "turn_back", "value": 1},
+    {"tick": 73, "action": "turn_back", "value": 0},
+    {"tick": 80, "action": "home", "value": 1},
+    {"tick": 83, "action": "home", "value": 0}
+  ],
+  "expect": [
+    {"at": 55, "check": "planner.build3d.Builder.yaw > 40"},
+    {"at": 55, "check": "planner.build3d.Builder.yaw < 60"},
+    {"at": 66, "check": "planner.build3d.Builder.yaw == 45"},
+    {"at": 78, "check": "planner.build3d.Builder.yaw == 0"},
+    {"at": 78, "check": "planner.build3d.Builder.z == 9"},
+    "planner.build3d.Builder.placed == 0",
+    "hands.phase.Phase.current == 4"
+  ]
+}

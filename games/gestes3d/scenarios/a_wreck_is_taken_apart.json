@@ -1,0 +1,19 @@
+// Played by tools/play.py. A board of the wreck comes off, and is one more piece of wood.
+{
+  "schema_version": 1,
+  "name": "a_wreck_is_taken_apart",
+  "scene": "beach",
+  "ticks": 382,
+  "long": true,
+  "inputs": [
+    {"tick": 5, "action": "take_axe", "value": 1},
+    {"tick": 8, "action": "take_axe", "value": 0},
+    {"tick": 10, "action": "move_x", "value": 1},
+    {"tick": 252, "action": "move_x", "value": 0},
+    {"tick": 262, "action": "move_y", "value": -1},
+    {"tick": 274, "action": "move_y", "value": 0},
+    {"tick": 282, "action": "use", "value": 1},
+    {"tick": 362, "action": "use", "value": 0}
+  ],
+  "expect": ["plank_1 gone", "plank_5 alive", "wood.reserve.Reserve.amount == 1"]
+}

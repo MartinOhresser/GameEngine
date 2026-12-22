@@ -1,0 +1,19 @@
+// Played by tools/play.py. A strike before the bite hooks nothing; the line stays in the water.
+{
+  "schema_version": 1,
+  "name": "struck_too_soon",
+  "scene": "jetty",
+  "ticks": 221,
+  "inputs": [
+    {"tick": 20, "action": "use", "value": 1},
+    {"tick": 65, "action": "use", "value": 0},
+    {"tick": 191, "action": "use", "value": 1},
+    {"tick": 197, "action": "use", "value": 0}
+  ],
+  "expect": [
+    "catcher.reaction.Cue.early == 1",
+    "catcher.reaction.Cue.hits == 0",
+    "catcher.tug.Tug.on == false",
+    "float.launch3d.Thrown.state == 3"
+  ]
+}

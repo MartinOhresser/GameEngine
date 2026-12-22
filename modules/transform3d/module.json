@@ -134,6 +134,23 @@
       ]
     },
     {
+      "name": "Attach",
+      "description": "The entity is a part of its transform2d.Owner in 3D: each tick its Position is the Owner's moved by x, y and z in the Owner's own frame (it turns with the Owner's Orientation or Rotation), and it is turned as the Owner is, then by yaw, pitch and roll degrees, then leant by lean degrees towards lean_yaw (degrees around the vertical, 0 towards the Owner's -Z, as a yaw), without spinning (its Orientation is set, and added if missing). With around (the default) these angles turn it around the Owner's Position, its offset with it: the parts of a trunk that falls from its foot, the arm of a crane, a lid on its hinge, all bound to the same number; without, on itself: a wheel, a propeller. With despawn_with_owner it disappears with the Owner. Without an Owner, or while the Owner has no Position, it stays where it is. What moves an Owner later in the tick (a collision, an eye) is followed on the next one.",
+      "replicable": false,
+      "fields": [
+        { "name": "x", "type": "f32", "default": 0 },
+        { "name": "y", "type": "f32", "default": 0 },
+        { "name": "z", "type": "f32", "default": 0 },
+        { "name": "yaw", "type": "f32", "default": 0 },
+        { "name": "pitch", "type": "f32", "default": 0 },
+        { "name": "roll", "type": "f32", "default": 0 },
+        { "name": "lean", "type": "f32", "default": 0 },
+        { "name": "lean_yaw", "type": "f32", "default": 0 },
+        { "name": "around", "type": "bool", "default": true },
+        { "name": "despawn_with_owner", "type": "bool", "default": true }
+      ]
+    },
+    {
       "name": "Flex",
       "description": "Draws the entity out of shape for a moment, around its Position, without moving it: wide times as wide and deep, tall times as high, and leaned over by lean_x and lean_z degrees around the axes of the world (a positive lean_x tips its top towards +Z, a positive lean_z towards -X). A plant bent by the wind, a chest that bounces when it opens, a tree that shivers under the axe. Presentation only: the simulation and the collisions use the true Position, Rotation and Scale. Usually written by a module (flex3d) or played by a tween2d.Track.",
       "replicable": false,
@@ -188,6 +205,23 @@
       ],
       "writes": [
         "Position"
+      ]
+    },
+    {
+      "name": "attach",
+      "description": "Puts every Attach where it belongs on its Owner, turned with it.",
+      "stage": "FixedUpdate",
+      "reads": [
+        "Attach",
+        "transform2d.Owner",
+        "Rotation"
+      ],
+      "writes": [
+        "Position",
+        "Orientation"
+      ],
+      "after": [
+        "integrate"
       ]
     },
     {

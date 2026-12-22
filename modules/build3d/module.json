@@ -1,0 +1,185 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "build3d",
+  "version": "0.1.0",
+  "description": "Building things in a 3D world, the same on every run: a plan is chosen, seen as a ghost on the ground where one looks, free or on a grid, green where it may stand and red where it may not (ground, slope, room, neighbours), turned and placed; then it is built where it stands, stage after stage, by bringing what each one needs and putting work in, and it may later make way for its next version. A house, a wall, a camp, a bridge pier, a turret, furniture in a room, a machine in a factory.",
+  "depends": ["collision3d", "reserve", "tag", "transform2d", "transform3d"],
+  "components": [
+    {
+      "name": "Builder",
+      "description": "Whoever chooses, aims and places (one entity: an eye, a hand held in front of it, a cursor over a table; with a transform3d.Position and a Rotation or Orientation). open_action opens the choice of plans and closes it, close_action only closes it; next and previous go from one Plan to another, in their order. While open, the chosen Plan stands on the ground where the entity faces (its -Z), no further than range world units; looking further or at the sky holds it at range, on the ground under it. turn_left and turn_right turn it: by turn_step degrees a press on the grid, and by turn_speed degrees a second while held when free (times how far it is pushed: a stick, a wheel). With on_grid (flipped by grid_action) its middle goes to the nearest whole number of steps of grid world units and its yaw to the nearest turn_step. place puts it there (placed_action) if valid says it may be, else refused_action is raised; it stays open for the next one with keep_open. The rest is the module's own state: open, choice (which plan, from 0), plans (how many there are), plan (the link of the Plan shown), x, y, z and yaw (where), valid, why (0 it may; 1 there is no ground under a corner; 2 the ground is too uneven; 3 something is in the way; 4 another Site is too close; 5 what it must be near is too far; 6 no more of it may be placed) and placed (how many were). While transform2d.Disabled it shows and places nothing, and is afterwards as open as it was: with open true from the start, a game opens and closes it by enabling it (phase.ActiveIn).",
+      "replicable": true,
+      "fields": [
+        { "name": "open_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "close_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "next", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "previous", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "place", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "turn_left", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "turn_right", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "grid_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "range", "type": "f32", "default": 8 },
+        { "name": "on_grid", "type": "bool", "default": false },
+        { "name": "grid", "type": "f32", "default": 1 },
+        { "name": "turn_step", "type": "f32", "default": 45 },
+        { "name": "turn_speed", "type": "f32", "default": 120 },
+        { "name": "keep_open", "type": "bool", "default": false },
+        { "name": "placed_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "refused_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "open", "type": "bool", "default": false },
+        { "name": "choice", "type": "u32", "default": 0 },
+        { "name": "plans", "type": "u32", "default": 0 },
+        { "name": "plan", "type": "u64", "default": 0 },
+        { "name": "x", "type": "f32", "default": 0 },
+        { "name": "y", "type": "f32", "default": 0 },
+        { "name": "z", "type": "f32", "default": 0 },
+        { "name": "yaw", "type": "f32", "default": 0 },
+        { "name": "valid", "type": "bool", "default": false },
+        { "name": "why", "type": "u32", "default": 0 },
+        { "name": "placed", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Plan",
+      "description": "Something that may be placed: prefab, on a piece of ground width (along X) by depth (along Z) that goes up and down by uneven at the most (it stands at the lowest corner), with nothing Solid nor any body in the way up to height above it, and no other Site closer than gap. With near (a tag.Tag), it must be within near_range of the entity that answers to it (water, a road, a centre). left is how many may still be placed (4294967295: without end). order is its place in the choice. A transform2d.Disabled Plan is not offered (not learnt yet). The prefab gets the place in its transform3d.Position and its yaw in its transform3d.Rotation: it needs both. shown says that it is the one being placed.",
+      "replicable": true,
+      "fields": [
+        { "name": "order", "type": "f32", "default": 0 },
+        { "name": "prefab", "type": "u32", "default": 0, "ref": "prefab" },
+        { "name": "width", "type": "f32", "default": 4 },
+        { "name": "depth", "type": "f32", "default": 4 },
+        { "name": "height", "type": "f32", "default": 3 },
+        { "name": "uneven", "type": "f32", "default": 0.4 },
+        { "name": "gap", "type": "f32", "default": 0.5 },
+        { "name": "near", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "near_range", "type": "f32", "default": 10 },
+        { "name": "left", "type": "u32", "default": 4294967295 },
+        { "name": "shown", "type": "bool", "default": false },
+        { "name": "count", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Ghost",
+      "description": "What is seen of a Plan (the one on this entity, or on its transform2d.Owner; of any Plan when neither has one: a reason, a help line) while it is chosen and not placed yet: the entity is shown (no transform2d.Hidden) only then, and with when 1 only where it may be placed, with 2 only where it may not (a green one and a red one). With a transform3d.Position it stands at the place, moved by x, y and z in the plan's own frame, and is turned with it, plus yaw (its transform3d.Rotation, added if missing). Without one it is only shown: a name on the screen, a price, a reason why (when a why is given, only for this reason). Give it no collision3d shape: it would be in its own way.",
+      "replicable": false,
+      "fields": [
+        { "name": "when", "type": "u32", "default": 0 },
+        { "name": "why", "type": "u32", "default": 0 },
+        { "name": "x", "type": "f32", "default": 0 },
+        { "name": "y", "type": "f32", "default": 0 },
+        { "name": "z", "type": "f32", "default": 0 },
+        { "name": "yaw", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Site",
+      "description": "Something built in stages, where it stands: at each one what its Supplies ask for is brought, then work is put in until work is reached, and stage goes up by one; at stages it is built. Work comes through effort: whatever builds adds to this number (a blow: strike3d.Yield; someone at work: a bind.Bind or a rule), and it is taken in and put back to 0 every tick; while something is missing it is lost, and lacking_action is raised. supplied_action is raised once a stage has all it needs, stage_action as it ends, built_action as the last one does. Then, if evolve is set to true (by a rule: a level reached, a wish of the game), or by a Bringer's evolve action, it makes way for into, a prefab placed right where it stands and turned the same (a Site of its own, with its own stages: a hut that becomes a house, a tower raised; none: nothing). width and depth are its ground, which other Plans keep clear of. The rest is the module's own state: worked (the work done at this stage), missing (how many units are still to be brought at this stage), share (of the whole, 0 to 1), stage_share (of this stage's work) and built.",
+      "replicable": true,
+      "fields": [
+        { "name": "stages", "type": "u32", "default": 3 },
+        { "name": "work", "type": "f32", "default": 4 },
+        { "name": "width", "type": "f32", "default": 4 },
+        { "name": "depth", "type": "f32", "default": 4 },
+        { "name": "into", "type": "u32", "default": 4294967295, "ref": "prefab" },
+        { "name": "supplied_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "lacking_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "stage_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "built_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "stage", "type": "u32", "default": 0 },
+        { "name": "effort", "type": "f32", "default": 0 },
+        { "name": "worked", "type": "f32", "default": 0 },
+        { "name": "missing", "type": "f32", "default": 0 },
+        { "name": "share", "type": "f32", "default": 0 },
+        { "name": "stage_share", "type": "f32", "default": 0 },
+        { "name": "built", "type": "bool", "default": false },
+        { "name": "evolve", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Supply",
+      "description": "What its Site (on the same entity, or its transform2d.Owner) needs at stage: amount of the resource kind (an item of the game's resource list). brought is what was brought so far; it may be set from elsewhere (a cart that unloads). A stage may need several kinds, or nothing.",
+      "replicable": true,
+      "fields": [
+        { "name": "stage", "type": "u32", "default": 0 },
+        { "name": "kind", "type": "u32", "default": 0, "ref": "resource" },
+        { "name": "amount", "type": "f32", "default": 1 },
+        { "name": "brought", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "InStage",
+      "description": "A part of a Site (the one on its transform2d.Owner, or on this entity) that is there (neither transform2d.Hidden nor Disabled: seen and in the way) only while the stage reached is from first to last: the stakes and the string (0 to 0), the frame (1 to 1), the walls (2 to 2), the finished house (3 to 3). With lacking it is there only while something is missing as well (a sign, a heap to fill).",
+      "replicable": false,
+      "fields": [
+        { "name": "first", "type": "u32", "default": 0 },
+        { "name": "last", "type": "u32", "default": 4294967295 },
+        { "name": "lacking", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Bringer",
+      "description": "Whoever brings what a Site needs (with a transform3d.Position and a Rotation or Orientation: the hands, or a worker): while action is held, or wanted is true (someone who works without a player), and the first thing in front within range belongs to a Site that lacks something, load units are taken from the reserve.Reserve of the kind that serves this entity (its own, its owner's, else the game's) every rest seconds and given to it: brought_action is raised each time, empty_action when there is none left to take. When evolve is pressed, the built Site in front evolves; when demolish is, the Site in front is taken down with all its parts, refund of what was brought to it goes back to the reserves, and demolished_action is raised. site is the link of the Site in front (0: none), missing what it lacks now and share how far it is: for a text or a gauge; time counts the seconds since the last load, brought all it brought.",
+      "replicable": true,
+      "fields": [
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "wanted", "type": "bool", "default": false },
+        { "name": "range", "type": "f32", "default": 3 },
+        { "name": "load", "type": "f32", "default": 1 },
+        { "name": "rest", "type": "f32", "default": 0.3 },
+        { "name": "evolve", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "demolish", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "refund", "type": "f32", "default": 0.5 },
+        { "name": "brought_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "empty_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "demolished_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "site", "type": "u64", "default": 0 },
+        { "name": "missing", "type": "f32", "default": 0 },
+        { "name": "share", "type": "f32", "default": 0 },
+        { "name": "time", "type": "f32", "default": 1000000 },
+        { "name": "brought", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "plan",
+      "description": "Chooses, aims, turns and places the Plans of every open Builder. List build3d after the module that moves the eye (fps3d).",
+      "stage": "FixedUpdate",
+      "reads": ["Site", "tag.Tag", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Hidden", "transform2d.Disabled"],
+      "writes": ["Builder", "Plan"]
+    },
+    {
+      "name": "ghost",
+      "description": "Shows, places and hides every Ghost.",
+      "stage": "FixedUpdate",
+      "reads": ["Ghost", "Plan", "Builder", "transform2d.Owner"],
+      "writes": ["transform3d.Position", "transform3d.Rotation", "transform2d.Hidden"],
+      "after": ["plan"]
+    },
+    {
+      "name": "bring",
+      "description": "Finds the Site in front of every Bringer, and brings, evolves or takes down.",
+      "stage": "FixedUpdate",
+      "reads": ["transform2d.Owner", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "collision3d.Solid", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform2d.Hidden", "transform2d.Disabled"],
+      "writes": ["Bringer", "Site", "Supply", "reserve.Reserve"],
+      "after": ["plan"]
+    },
+    {
+      "name": "build",
+      "description": "Takes the work put into every Site, moves it from stage to stage, and makes what evolves make way.",
+      "stage": "FixedUpdate",
+      "reads": ["transform2d.Owner", "Supply", "transform3d.Position", "transform3d.Rotation"],
+      "writes": ["Site"],
+      "after": ["bring"]
+    },
+    {
+      "name": "show",
+      "description": "Shows and hides the parts of every Site as its stages go by.",
+      "stage": "FixedUpdate",
+      "reads": ["InStage", "Site", "transform2d.Owner"],
+      "writes": ["transform2d.Hidden", "transform2d.Disabled"],
+      "after": ["build"]
+    }
+  ]
+}

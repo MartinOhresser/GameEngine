@@ -224,6 +224,8 @@ Le champ de vision est le `fov` de `camera3d.Camera` : une option du joueur (`se
 
 Au clavier et à la souris : `move_x`, `move_y` sur ZQSD ou WASD, `look_x`, `look_y` sur `mouse:dx`, `mouse:dy`, `jump` sur Espace, `run` sur Maj. À la manette : le stick gauche pour marcher, le droit pour `turn_x`, `turn_y`. Sur téléphone : un `TouchStick` pour marcher et un `TouchDrag` sur le reste de l'écran pour regarder.
 
+**Une pièce d'un objet** : `transform3d.Attach` tient une entité à sa place (`x`, `y`, `z`, `yaw`, `pitch`, `roll`) dans le repère de son propriétaire (`transform2d.Owner`, posé d'office sur les `parts` d'un préfab), tourné et penché avec lui : le toit d'une maison, le tronc d'un arbre qui tombe (`lean`), une roue.
+
 ## Viser et utiliser
 
 Le module `interact3d` fait viser et utiliser les choses du monde, vues des yeux d'un joueur :
