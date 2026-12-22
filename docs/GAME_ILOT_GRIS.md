@@ -1,6 +1,6 @@
 # Îlot : le prototype gris de la délégation
 
-`games/ilot` est le jalon J0 bis de la [roadmap d'Îlot](ilot/ROADMAP.md) : les âges 0 à 3 en formes simples, vus de dessus, pour vérifier **si faire, puis faire faire, est amusant** avant de fabriquer le moindre modèle. Le jeu décrit dans [ilot/GDD.md](ilot/GDD.md) et [ilot/AGES.md](ilot/AGES.md) viendra ensuite.
+`games/ilot_gris` est le jalon J0 bis de la [roadmap d'Îlot](ilot/ROADMAP.md) : les âges 0 à 3 en formes simples, vus de dessus, pour vérifier **si faire, puis faire faire, est amusant** avant de fabriquer le moindre modèle. Le jeu décrit dans [ilot/GDD.md](ilot/GDD.md) et [ilot/AGES.md](ilot/AGES.md) viendra ensuite.
 
 ## Jouer
 
@@ -13,7 +13,7 @@ cmake --build --preset platform --target geplay
 ```
 
 ```powershell
-./build/platform/platform/sdl/geplay.exe games/ilot/game.json
+./build/platform/platform/sdl/geplay.exe games/ilot_gris/game.json
 ```
 
 `--scene age_1`, `age_2` ou `age_3` démarre directement à cet âge, avec ce qu'une partie y aurait bâti.
@@ -27,7 +27,7 @@ cmake --build --preset platform --target geplay
 | R / T, Page haut / Page bas | accélérer / ralentir le temps (à partir de l'âge 1) |
 | J / L, I / K, molette | tourner, zoomer |
 
-L'objectif de l'âge et sa progression sont affichés à droite, avec une aide qui nomme les lieux par leur couleur et donne les coûts. Une barre verte sur un lieu montre l'avancement de ce qui s'y fait.
+L'objectif de l'âge et sa progression sont affichés à droite. Chaque lieu porte son nom quand on s'en approche ; un chantier montre, de près, ce qu'il a en réserve sur ce qu'il demande. Une barre verte montre l'avancement de ce qui s'y fait.
 
 ## La boucle
 
@@ -45,7 +45,7 @@ L'objectif de l'âge et sa progression sont affichés à droite, avec une aide q
 
 ## Comment c'est fait
 
-Aucun C++ propre au jeu. La simulation vient de modules génériques ([ADR 0021](adr/0021-simulation-de-la-ville.md)) : `clock`, `nav2d`, `jobs`, `production`, `population`, `influence`, `ownership`.
+Aucun C++ propre au jeu. La simulation vient de modules génériques ([ADR 0021](adr/0021-simulation-de-la-ville.md)) : `clock`, `nav2d`, `jobs`, `production`, `population`, `influence`, `ownership` ; les noms au-dessus des lieux, de `pin3d`.
 
 - `tools/make_ilot.py` écrit tout le reste (manifeste, scènes, préfabs, scénarios, textes, entrées) : **on modifie le script, jamais le JSON**.
 - **Un âge est des données** : un préfab `age_N` porte ses lieux, ses chantiers, ses conditions et ses objectifs.
@@ -56,14 +56,14 @@ Aucun C++ propre au jeu. La simulation vient de modules génériques ([ADR 0021]
 `tools/robot.py` joue le jeu sans fenêtre, avec des buts (`goals`) comme ceux qu'un joueur se donnerait, et mesure la durée de chaque âge, la part du temps où le joueur a les mains prises et la part de chaque voie. Il lui faut un `gerun` compilé, de préférence en Release :
 
 ```powershell
-python3 games/ilot/tools/robot.py --gerun C:/chemin/absolu/vers/gerun.exe --ticks 1944000
+python3 games/ilot_gris/tools/robot.py --gerun C:/chemin/absolu/vers/gerun.exe --ticks 1944000
 ```
 
 `--from 2` commence à l'âge 2, `--report fichier.md` écrit le rapport.
 
 ## Limites du prototype
 
-- Formes grises : les modèles de `games/ilot/models/` ne sont pas encore branchés, et aucun lieu ne porte de nom à l'écran.
+- Formes grises : les modèles de `games/ilot/models/` ne sont pas encore branchés.
 - Aucun son.
 - La vue à la première personne (`fps3d`) n'est pas branchée.
 - Les durées des âges sont plus courtes que les cibles d'[AGES.md](ilot/AGES.md) (voir le rapport du robot dans la PR).

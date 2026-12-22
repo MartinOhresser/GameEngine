@@ -2,7 +2,7 @@
 """Rebuilds the generated files of Îlot's grey prototype (ADR 0021): the manifest, the ages, the
 prefabs, the start scene of every age, the scenarios, the texts and the input.
 
-    python3 games/ilot/tools/make_ilot.py
+    python3 games/ilot_gris/tools/make_ilot.py
 
 The town lives on a 2D plane (a board of 64 by 48 cells of one unit, each two metres in 3D) and
 is drawn in 3D in plain shapes (mesh3d) by transform3d.OnPlane, seen from above (camera3d). An
@@ -130,6 +130,76 @@ def progress_bar(name, x, y, source, size, lift, shown=None):
     return (name + "_bar", components)
 
 
+# The names written over the places (French, English), by tag without its number.
+NAMES = {
+    "drift": ("Épaves (bois)", "Driftwood (wood)"), "palms": ("Palmiers (fibres)", "Palms (fibre)"),
+    "pools": ("Flaques (poisson)", "Pools (fish)"), "fire": ("Feu de camp", "Camp fire"),
+    "shelter": ("Abri", "Shelter"), "cabin": ("Cabane", "Cabin"),
+    "boat": ("Barque de Maëlle", "Maëlle's boat"), "bonfire": ("Grand feu", "Great fire"),
+    "forest": ("Forêt (bois)", "Forest (wood)"), "quarry": ("Carrière (pierre)", "Quarry (stone)"),
+    "lagoon": ("Lagon (poisson)", "Lagoon (fish)"), "orchard": ("Verger (fruits)", "Orchard (fruit)"),
+    "cliff": ("Falaise à explorer", "Cliff to explore"), "hut": ("Hutte", "Hut"),
+    "wreck": ("Épave (naufragés)", "Wreck (survivors)"),
+    "circle": ("Cercle de pierres", "Stone circle"), "mine": ("Mine de fer", "Iron mine"),
+    "kiln": ("Charbonnière", "Charcoal kiln"), "smelter": ("Fonderie", "Smelter"),
+    "forge": ("Forge", "Forge"), "sawmill": ("Scierie", "Sawmill"), "farm": ("Ferme", "Farm"),
+    "bakery": ("Boulangerie", "Bakery"), "house": ("Maison", "House"),
+    "deep_vein": ("Filon profond", "Deep vein"), "lighthouse": ("Phare", "Lighthouse"),
+    "silver_mine": ("Mine d'argent", "Silver mine"), "mint": ("Monnaie", "Mint"),
+    "dock": ("Quai", "Dock"), "trading_house": ("Comptoir", "Trading house"),
+    "garden": ("Jardin", "Garden"), "villa": ("Villa", "Villa"), "bank": ("Banque", "Bank"),
+}
+MATERIALS = {"wood": ("Bois", "Wood"), "fiber": ("Fibres", "Fibre"), "stone": ("Pierre", "Stone"),
+             "plank": ("Planches", "Planks"), "iron": ("Fer", "Iron"), "coin": ("Pièces", "Coins")}
+# Names show from this far (world units) from what the camera looks at, costs from closer.
+NAME_RANGE = 34
+COST_RANGE = 12
+made_strings = {}  # string name -> (French, English), filled as the labels are made
+
+
+def label(name, x, y, target, string, height, offset_y, reach, color=(255, 255, 255), size=18,
+          source=None, field=None, mapping=None, shown=None):
+    """A line of text held over the thing tagged target, shown within reach of the camera."""
+    components = merge(at(x, y), {
+        "pin3d.Pin": {"target": target, "height": height, "offset_y": offset_y, "range": reach},
+        "text2d.Text": {"string": string, "font": "font", "size": size, "screen": True,
+                        "pivot_x": 0.5, "pivot_y": 1, "back": 170, "red": color[0],
+                        "green": color[1], "blue": color[2]},
+    })
+    if source:
+        components["bind.Bind"] = dict({"source": field, "from": source,
+                                        "target": "text2d.Text.value"}, **(mapping or {"copy": True}))
+    if shown:
+        components["toggle.ShownBy"] = shown
+    return (name, components)
+
+
+def base_of(tag):
+    head, _, tail = tag.rpartition("_")
+    return head if tail.isdigit() else tag
+
+
+def name_label(name, x, y, tag, height, lines=0):
+    base = base_of(tag)
+    made_strings["name." + base] = NAMES[base]
+    return label(name + "_name", x, y, tag, "name." + base, height, -20 * lines, NAME_RANGE)
+
+
+def cost_labels(name, x, y, tag, recipe, height):
+    """One line per material of a site, saying how much of it is in store out of what it asks."""
+    inputs = RECIPES[recipe][1]
+    out = []
+    for row, (kind, need) in enumerate(inputs.items()):
+        string = "cost.%s_%d" % (kind, need)
+        made_strings[string] = tuple("%s {grouped} / %d" % (word, need) for word in MATERIALS[kind])
+        out.append(label("%s_cost_%d" % (name, row + 1), x, y, tag, string, height,
+                         -20 * (len(inputs) - 1 - row), COST_RANGE, color=(255, 226, 140), size=17,
+                         source="stock_" + kind, field="reserve.Reserve.amount",
+                         mapping={"low": 0, "high": need, "out_low": 0, "out_high": need},
+                         shown={"toggle": tag, "inverse": True}))
+    return out
+
+
 def spot(name, x, y, trade, recipe, slots, teach, color, size=1.6, tag=None, priority=0):
     """A place where something is gathered (driftwood, a palm grove, a fishing spot): worked by
     hand first (teach: the work the player does there before anyone else may), then by those who
@@ -142,7 +212,8 @@ def spot(name, x, y, trade, recipe, slots, teach, color, size=1.6, tag=None, pri
         "influence.Sample": {"layer": "land", "field": "ownership.Asset.factor"},
     })
     components["tag.Tag"] = {"tag": tag or name}
-    return [progress_bar(name, x, y, tag or name, size, 1.4), (name, components)]
+    return [name_label(name, x, y, tag or name, 1.6),
+            progress_bar(name, x, y, tag or name, size, 1.4), (name, components)]
 
 
 def site(name, x, y, recipe, built_action, slots, teach, size, height, color, uses=(),
@@ -181,7 +252,8 @@ def site(name, x, y, recipe, built_action, slots, teach, size, height, color, us
                                          {"toggle": toggle}))
     entities.insert(0, progress_bar(name, x, y, toggle, size, 1.2,
                                  {"toggle": toggle, "inverse": True}))
-    return entities
+    costs = cost_labels(name, x, y, toggle, recipe, height + 1.0)
+    return [name_label(name, x, y, toggle, height + 1.0, len(costs))] + costs + entities
 
 
 # What a place stops at: its stock full (above what any site or goal asks for), it takes nobody
@@ -490,7 +562,8 @@ def text(name, string, row, source=None, field=None):
         "transform2d.Position": {},
         "transform2d.Anchor": {"anchor_x": 0.0, "anchor_y": 0.0, "offset_x": 24,
                                "offset_y": 24 + row * 26},
-        "text2d.Text": {"string": string, "font": "font", "size": 22, "screen": True},
+        "text2d.Text": {"string": string, "font": "font", "size": 22, "screen": True,
+                        "back": 150},
     }
     if source:
         components["bind.Bind"] = {"source": field, "from": source,
@@ -522,7 +595,7 @@ def corner(name, string, anchor_y, offset_y, pivot_x, source=None, field=None, s
                                "offset_x": 24 if pivot_x == 0 else -24, "offset_y": offset_y},
         "text2d.Text": {"string": string, "font": "font", "size": size, "screen": True,
                         "pivot_x": pivot_x, "red": color[0], "green": color[1],
-                        "blue": color[2]},
+                        "blue": color[2], "back": 150},
     }
     if source:
         components["bind.Bind"] = {"source": field, "from": source,
@@ -1119,7 +1192,7 @@ def scenarios():
 MODULES = ["transform2d", "transform3d", "mesh3d", "camera3d", "light3d", "tag", "camera2d",
            "grid2d", "nav2d", "clock", "reserve", "rules", "toggle", "action_control",
            "bounds2d", "spawner2d", "jobs", "production", "population", "influence", "ownership",
-           "goals", "text2d", "bind"]
+           "goals", "text2d", "bind", "pin3d"]
 
 
 def main():
@@ -1131,6 +1204,8 @@ def main():
         scene = start_scene(age)
         write("scenes/age_%d.json" % age, scene)
         scenes.append("scenes/age_%d.json" % age)
+    for index, locale in enumerate(("fr", "en")):
+        STRINGS[locale].update({key: words[index] for key, words in sorted(made_strings.items())})
     for locale, entries in STRINGS.items():
         write("text/%s.json" % locale, {"schema_version": 1, "locale": locale,
                                         "entries": entries})
@@ -1146,7 +1221,7 @@ def main():
                         os.path.join(art, name))
     write("game.json", {
         "schema_version": 1,
-        "name": "ilot",
+        "name": "ilot_gris",
         "title": "Îlot (prototype gris)",
         "description": "The grey prototype of Îlot (ADR 0021): a castaway alone on an island "
                        "does everything by hand, then shows, then organises, then pays, from "
@@ -1174,7 +1249,7 @@ def main():
         "scenarios": names,
         "start_scene": "age_0",
     })
-    print("ilot: %d ages, %d prefabs, %d scenarios" % (len(AGES), len(made), len(names)))
+    print("ilot_gris: %d ages, %d prefabs, %d scenarios" % (len(AGES), len(made), len(names)))
 
 
 if __name__ == "__main__":

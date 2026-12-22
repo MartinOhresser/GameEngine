@@ -2,10 +2,10 @@
 """A robot that plays Îlot's grey prototype from the shipwreck to the end of age 3, in the
 engine and without a window, and says how long each age lasted.
 
-    python3 games/ilot/tools/robot.py [--gerun build/release/runner/gerun] [--ticks N]
+    python3 games/ilot_gris/tools/robot.py [--gerun build/release/runner/gerun] [--ticks N]
                                       [--from AGE] [--every SECONDS] [--report PATH]
 
-It copies the game into build/ilot_robot/, gives the player a mind of its own (goals.Seeker,
+It copies the game into build/ilot_gris_robot/, gives the player a mind of its own (goals.Seeker,
 and the goals.Goal entities written below: what a sensible player does next, most urgent
 first), writes one long scenario whose checks fail on purpose at regular ticks (each failure
 prints the value it read), runs it with gerun and turns the values into a report:
@@ -161,6 +161,17 @@ def add_robot(game_dir, start_scene):
         "action": "bot_idle", "source": "clock", "field": "clock.Clock.speed", "value": 8}}})
     scene["entities"].append({"name": "bot_slow", "components": {"rules.OnAction": {
         "action": "bot_busy", "source": "clock", "field": "clock.Clock.speed", "value": 1}}})
+    # What the chain of the first coin is doing, read through tags (the places of an age are
+    # spawned while playing and carry no name).
+    for name, place, field in (
+            ("probe_silver_mine", "silver_mine", "reserve.Reserve.amount"),
+            ("probe_silver_hands", "silver_mine_use1", "jobs.Workplace.working"),
+            ("probe_mint", "mint", "reserve.Reserve.amount"),
+            ("probe_mint_hands", "mint_use1", "jobs.Workplace.working")):
+        scene["entities"].append({"name": name, "components": {
+            "rules.Number": {"value": 0},
+            "bind.Bind": {"source": field, "from": place, "target": "rules.Number.value",
+                          "copy": True}}})
     scene["entities"].append({"name": "bot_organised", "components": {
         "tag.Tag": {"tag": "bot_organised"},
         "rules.Watch": {"own": False, "source": "age", "field": "rules.Number.value", "min": 2,
@@ -192,6 +203,11 @@ PROBES = [
     ("prestige", "way_prestige.ownership.Tally.share"),
     ("finance", "way_finance.ownership.Tally.share"),
     ("done", "bot_done.rules.Number.value"),
+    ("silver_mine", "probe_silver_mine.rules.Number.value"),
+    ("silver_hands", "probe_silver_hands.rules.Number.value"),
+    ("mint", "probe_mint.rules.Number.value"),
+    ("mint_hands", "probe_mint_hands.rules.Number.value"),
+    ("silver", "stock_silver.reserve.Reserve.amount"),
     ("wood", "stock_wood.reserve.Reserve.amount"),
     ("stone", "stock_stone.reserve.Reserve.amount"),
     ("plank", "stock_plank.reserve.Reserve.amount"),
@@ -291,16 +307,20 @@ def minutes(seconds):
 
 def timeline(rows):
     lines = ["| Tick | Âge | Temps réel | Mains occupées (cumul) | Habitants | Pièces | Fortune | "
-             "Bois / pierre / planches / poisson / outils / pain |",
-             "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+             "Bois / pierre / planches / poisson / outils / pain | "
+             "Mine d'argent, bras / monnaie, bras / argent |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for row in rows:
         busy, idle = row.get("busy", 0.0), row.get("idle", 0.0)
         share = busy / (busy + idle) if busy + idle else 0.0
         stock = " / ".join("%d" % row.get(kind, 0)
                            for kind in ("wood", "stone", "plank", "fish", "tools", "bread"))
-        lines.append("| %d | %d | %s | %d %% | %d | %d | %d | %s |" % (
+        silver = "%d, %d / %d, %d / %d" % tuple(
+            row.get(key, 0) for key in ("silver_mine", "silver_hands", "mint", "mint_hands",
+                                        "silver"))
+        lines.append("| %d | %d | %s | %d %% | %d | %d | %d | %s | %s |" % (
             row["tick"], row.get("age", 0), minutes(row.get("real", 0.0)), round(share * 100),
-            row.get("people", 0), row.get("coin", 0), row.get("fortune", 0), stock))
+            row.get("people", 0), row.get("coin", 0), row.get("fortune", 0), stock, silver))
     return "\n".join(lines)
 
 
@@ -326,7 +346,7 @@ def main(argv):
     parser.add_argument("--every", type=int, default=300, help="seconds of play between checks")
     parser.add_argument("--report", default=None)
     args = parser.parse_args(argv)
-    game_dir = os.path.join(ROOT, "build", "ilot_robot")
+    game_dir = os.path.join(ROOT, "build", "ilot_gris_robot")
     if os.path.exists(game_dir):
         shutil.rmtree(game_dir)
     shutil.copytree(GAME, game_dir, ignore=shutil.ignore_patterns("tools", "models"))

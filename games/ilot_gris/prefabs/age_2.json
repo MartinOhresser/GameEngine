@@ -5,6 +5,113 @@
   "components": {},
   "parts": [
     {
+      "name": "mine_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 42.5,
+          "y": 16.5
+        },
+        "pin3d.Pin": {
+          "target": "mine",
+          "height": 3.4,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.mine",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "mine_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 42.5,
+          "y": 16.5
+        },
+        "pin3d.Pin": {
+          "target": "mine",
+          "height": 3.4,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.wood_40",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_wood",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 40,
+          "out_low": 0,
+          "out_high": 40
+        },
+        "toggle.ShownBy": {
+          "toggle": "mine",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "mine_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 42.5,
+          "y": 16.5
+        },
+        "pin3d.Pin": {
+          "target": "mine",
+          "height": 3.4,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_30",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 30,
+          "out_low": 0,
+          "out_high": 30
+        },
+        "toggle.ShownBy": {
+          "toggle": "mine",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "mine_bar",
       "components": {
         "transform2d.Position": {
@@ -209,6 +316,113 @@
         },
         "tag.Tag": {
           "tag": "mine_use1"
+        }
+      }
+    },
+    {
+      "name": "kiln_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 16.5,
+          "y": 22.5
+        },
+        "pin3d.Pin": {
+          "target": "kiln",
+          "height": 3.4,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.kiln",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "kiln_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 16.5,
+          "y": 22.5
+        },
+        "pin3d.Pin": {
+          "target": "kiln",
+          "height": 3.4,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.wood_40",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_wood",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 40,
+          "out_low": 0,
+          "out_high": 40
+        },
+        "toggle.ShownBy": {
+          "toggle": "kiln",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "kiln_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 16.5,
+          "y": 22.5
+        },
+        "pin3d.Pin": {
+          "target": "kiln",
+          "height": 3.4,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_30",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 30,
+          "out_low": 0,
+          "out_high": 30
+        },
+        "toggle.ShownBy": {
+          "toggle": "kiln",
+          "inverse": true
         }
       }
     },
@@ -421,6 +635,113 @@
       }
     },
     {
+      "name": "smelter_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 38.5,
+          "y": 24.5
+        },
+        "pin3d.Pin": {
+          "target": "smelter",
+          "height": 3.4,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.smelter",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "smelter_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 38.5,
+          "y": 24.5
+        },
+        "pin3d.Pin": {
+          "target": "smelter",
+          "height": 3.4,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.wood_40",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_wood",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 40,
+          "out_low": 0,
+          "out_high": 40
+        },
+        "toggle.ShownBy": {
+          "toggle": "smelter",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "smelter_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 38.5,
+          "y": 24.5
+        },
+        "pin3d.Pin": {
+          "target": "smelter",
+          "height": 3.4,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_30",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 30,
+          "out_low": 0,
+          "out_high": 30
+        },
+        "toggle.ShownBy": {
+          "toggle": "smelter",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "smelter_bar",
       "components": {
         "transform2d.Position": {
@@ -625,6 +946,113 @@
         },
         "tag.Tag": {
           "tag": "smelter_use1"
+        }
+      }
+    },
+    {
+      "name": "forge_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 34.5,
+          "y": 30.5
+        },
+        "pin3d.Pin": {
+          "target": "forge",
+          "height": 3.4,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.forge",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "forge_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 34.5,
+          "y": 30.5
+        },
+        "pin3d.Pin": {
+          "target": "forge",
+          "height": 3.4,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.wood_40",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_wood",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 40,
+          "out_low": 0,
+          "out_high": 40
+        },
+        "toggle.ShownBy": {
+          "toggle": "forge",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "forge_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 34.5,
+          "y": 30.5
+        },
+        "pin3d.Pin": {
+          "target": "forge",
+          "height": 3.4,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_30",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 30,
+          "out_low": 0,
+          "out_high": 30
+        },
+        "toggle.ShownBy": {
+          "toggle": "forge",
+          "inverse": true
         }
       }
     },
@@ -837,6 +1265,113 @@
       }
     },
     {
+      "name": "sawmill_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 12.5,
+          "y": 26.5
+        },
+        "pin3d.Pin": {
+          "target": "sawmill",
+          "height": 3.4,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.sawmill",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "sawmill_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 12.5,
+          "y": 26.5
+        },
+        "pin3d.Pin": {
+          "target": "sawmill",
+          "height": 3.4,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.wood_40",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_wood",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 40,
+          "out_low": 0,
+          "out_high": 40
+        },
+        "toggle.ShownBy": {
+          "toggle": "sawmill",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "sawmill_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 12.5,
+          "y": 26.5
+        },
+        "pin3d.Pin": {
+          "target": "sawmill",
+          "height": 3.4,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_30",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 30,
+          "out_low": 0,
+          "out_high": 30
+        },
+        "toggle.ShownBy": {
+          "toggle": "sawmill",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "sawmill_bar",
       "components": {
         "transform2d.Position": {
@@ -1041,6 +1576,113 @@
         },
         "tag.Tag": {
           "tag": "sawmill_use1"
+        }
+      }
+    },
+    {
+      "name": "farm_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 18.5,
+          "y": 14.5
+        },
+        "pin3d.Pin": {
+          "target": "farm",
+          "height": 3.4,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.farm",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "farm_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 18.5,
+          "y": 14.5
+        },
+        "pin3d.Pin": {
+          "target": "farm",
+          "height": 3.4,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.wood_40",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_wood",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 40,
+          "out_low": 0,
+          "out_high": 40
+        },
+        "toggle.ShownBy": {
+          "toggle": "farm",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "farm_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 18.5,
+          "y": 14.5
+        },
+        "pin3d.Pin": {
+          "target": "farm",
+          "height": 3.4,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_30",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 30,
+          "out_low": 0,
+          "out_high": 30
+        },
+        "toggle.ShownBy": {
+          "toggle": "farm",
+          "inverse": true
         }
       }
     },
@@ -1253,6 +1895,113 @@
       }
     },
     {
+      "name": "bakery_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 26.5,
+          "y": 18.5
+        },
+        "pin3d.Pin": {
+          "target": "bakery",
+          "height": 3.4,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.bakery",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "bakery_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 26.5,
+          "y": 18.5
+        },
+        "pin3d.Pin": {
+          "target": "bakery",
+          "height": 3.4,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.wood_40",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_wood",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 40,
+          "out_low": 0,
+          "out_high": 40
+        },
+        "toggle.ShownBy": {
+          "toggle": "bakery",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "bakery_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 26.5,
+          "y": 18.5
+        },
+        "pin3d.Pin": {
+          "target": "bakery",
+          "height": 3.4,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_30",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 30,
+          "out_low": 0,
+          "out_high": 30
+        },
+        "toggle.ShownBy": {
+          "toggle": "bakery",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "bakery_bar",
       "components": {
         "transform2d.Position": {
@@ -1461,6 +2210,113 @@
       }
     },
     {
+      "name": "house_1_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 28.5,
+          "y": 13.5
+        },
+        "pin3d.Pin": {
+          "target": "house_1",
+          "height": 3.6,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.house",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "house_1_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 28.5,
+          "y": 13.5
+        },
+        "pin3d.Pin": {
+          "target": "house_1",
+          "height": 3.6,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.plank_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_plank",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_1",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "house_1_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 28.5,
+          "y": 13.5
+        },
+        "pin3d.Pin": {
+          "target": "house_1",
+          "height": 3.6,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_1",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "house_1_bar",
       "components": {
         "transform2d.Position": {
@@ -1616,6 +2472,113 @@
         },
         "tag.Tag": {
           "tag": "house_1_use1"
+        }
+      }
+    },
+    {
+      "name": "house_2_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 32.5,
+          "y": 13.5
+        },
+        "pin3d.Pin": {
+          "target": "house_2",
+          "height": 3.6,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.house",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "house_2_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 32.5,
+          "y": 13.5
+        },
+        "pin3d.Pin": {
+          "target": "house_2",
+          "height": 3.6,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.plank_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_plank",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_2",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "house_2_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 32.5,
+          "y": 13.5
+        },
+        "pin3d.Pin": {
+          "target": "house_2",
+          "height": 3.6,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_2",
+          "inverse": true
         }
       }
     },
@@ -1779,6 +2742,113 @@
       }
     },
     {
+      "name": "house_3_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 28.5,
+          "y": 17.5
+        },
+        "pin3d.Pin": {
+          "target": "house_3",
+          "height": 3.6,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.house",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "house_3_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 28.5,
+          "y": 17.5
+        },
+        "pin3d.Pin": {
+          "target": "house_3",
+          "height": 3.6,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.plank_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_plank",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_3",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "house_3_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 28.5,
+          "y": 17.5
+        },
+        "pin3d.Pin": {
+          "target": "house_3",
+          "height": 3.6,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_3",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "house_3_bar",
       "components": {
         "transform2d.Position": {
@@ -1934,6 +3004,113 @@
         },
         "tag.Tag": {
           "tag": "house_3_use1"
+        }
+      }
+    },
+    {
+      "name": "house_4_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 32.5,
+          "y": 17.5
+        },
+        "pin3d.Pin": {
+          "target": "house_4",
+          "height": 3.6,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.house",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "house_4_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 32.5,
+          "y": 17.5
+        },
+        "pin3d.Pin": {
+          "target": "house_4",
+          "height": 3.6,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.plank_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_plank",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_4",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "house_4_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 32.5,
+          "y": 17.5
+        },
+        "pin3d.Pin": {
+          "target": "house_4",
+          "height": 3.6,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_4",
+          "inverse": true
         }
       }
     },
@@ -2097,6 +3274,113 @@
       }
     },
     {
+      "name": "house_5_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 28.5,
+          "y": 21.5
+        },
+        "pin3d.Pin": {
+          "target": "house_5",
+          "height": 3.6,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.house",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "house_5_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 28.5,
+          "y": 21.5
+        },
+        "pin3d.Pin": {
+          "target": "house_5",
+          "height": 3.6,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.plank_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_plank",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_5",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "house_5_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 28.5,
+          "y": 21.5
+        },
+        "pin3d.Pin": {
+          "target": "house_5",
+          "height": 3.6,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_5",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "house_5_bar",
       "components": {
         "transform2d.Position": {
@@ -2252,6 +3536,113 @@
         },
         "tag.Tag": {
           "tag": "house_5_use1"
+        }
+      }
+    },
+    {
+      "name": "house_6_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 32.5,
+          "y": 21.5
+        },
+        "pin3d.Pin": {
+          "target": "house_6",
+          "height": 3.6,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.house",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "house_6_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 32.5,
+          "y": 21.5
+        },
+        "pin3d.Pin": {
+          "target": "house_6",
+          "height": 3.6,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.plank_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_plank",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_6",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "house_6_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 32.5,
+          "y": 21.5
+        },
+        "pin3d.Pin": {
+          "target": "house_6",
+          "height": 3.6,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_6",
+          "inverse": true
         }
       }
     },
@@ -2415,6 +3806,113 @@
       }
     },
     {
+      "name": "house_7_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 40.5,
+          "y": 29.5
+        },
+        "pin3d.Pin": {
+          "target": "house_7",
+          "height": 3.6,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.house",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "house_7_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 40.5,
+          "y": 29.5
+        },
+        "pin3d.Pin": {
+          "target": "house_7",
+          "height": 3.6,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.plank_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_plank",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_7",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "house_7_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 40.5,
+          "y": 29.5
+        },
+        "pin3d.Pin": {
+          "target": "house_7",
+          "height": 3.6,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_7",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "house_7_bar",
       "components": {
         "transform2d.Position": {
@@ -2570,6 +4068,113 @@
         },
         "tag.Tag": {
           "tag": "house_7_use1"
+        }
+      }
+    },
+    {
+      "name": "house_8_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 44.5,
+          "y": 29.5
+        },
+        "pin3d.Pin": {
+          "target": "house_8",
+          "height": 3.6,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.house",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "house_8_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 44.5,
+          "y": 29.5
+        },
+        "pin3d.Pin": {
+          "target": "house_8",
+          "height": 3.6,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.plank_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_plank",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_8",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "house_8_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 44.5,
+          "y": 29.5
+        },
+        "pin3d.Pin": {
+          "target": "house_8",
+          "height": 3.6,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_8",
+          "inverse": true
         }
       }
     },
@@ -2733,6 +4338,113 @@
       }
     },
     {
+      "name": "house_9_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 48.5,
+          "y": 29.5
+        },
+        "pin3d.Pin": {
+          "target": "house_9",
+          "height": 3.6,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.house",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "house_9_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 48.5,
+          "y": 29.5
+        },
+        "pin3d.Pin": {
+          "target": "house_9",
+          "height": 3.6,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.plank_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_plank",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_9",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "house_9_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 48.5,
+          "y": 29.5
+        },
+        "pin3d.Pin": {
+          "target": "house_9",
+          "height": 3.6,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_9",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "house_9_bar",
       "components": {
         "transform2d.Position": {
@@ -2888,6 +4600,113 @@
         },
         "tag.Tag": {
           "tag": "house_9_use1"
+        }
+      }
+    },
+    {
+      "name": "house_10_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 40.5,
+          "y": 33.5
+        },
+        "pin3d.Pin": {
+          "target": "house_10",
+          "height": 3.6,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.house",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "house_10_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 40.5,
+          "y": 33.5
+        },
+        "pin3d.Pin": {
+          "target": "house_10",
+          "height": 3.6,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.plank_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_plank",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_10",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "house_10_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 40.5,
+          "y": 33.5
+        },
+        "pin3d.Pin": {
+          "target": "house_10",
+          "height": 3.6,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_10",
+          "inverse": true
         }
       }
     },
@@ -3051,6 +4870,113 @@
       }
     },
     {
+      "name": "house_11_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 44.5,
+          "y": 33.5
+        },
+        "pin3d.Pin": {
+          "target": "house_11",
+          "height": 3.6,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.house",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "house_11_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 44.5,
+          "y": 33.5
+        },
+        "pin3d.Pin": {
+          "target": "house_11",
+          "height": 3.6,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.plank_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_plank",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_11",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "house_11_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 44.5,
+          "y": 33.5
+        },
+        "pin3d.Pin": {
+          "target": "house_11",
+          "height": 3.6,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_11",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "house_11_bar",
       "components": {
         "transform2d.Position": {
@@ -3206,6 +5132,113 @@
         },
         "tag.Tag": {
           "tag": "house_11_use1"
+        }
+      }
+    },
+    {
+      "name": "house_12_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 48.5,
+          "y": 33.5
+        },
+        "pin3d.Pin": {
+          "target": "house_12",
+          "height": 3.6,
+          "offset_y": -40,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.house",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "house_12_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 48.5,
+          "y": 33.5
+        },
+        "pin3d.Pin": {
+          "target": "house_12",
+          "height": 3.6,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.plank_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_plank",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_12",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "house_12_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 48.5,
+          "y": 33.5
+        },
+        "pin3d.Pin": {
+          "target": "house_12",
+          "height": 3.6,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_20",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 20,
+          "out_low": 0,
+          "out_high": 20
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_12",
+          "inverse": true
         }
       }
     },
@@ -3421,6 +5454,33 @@
       }
     },
     {
+      "name": "deep_vein_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 44.5,
+          "y": 14.5
+        },
+        "pin3d.Pin": {
+          "target": "deep_vein",
+          "height": 1.6,
+          "offset_y": 0,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.deep_vein",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
       "name": "deep_vein_bar",
       "components": {
         "transform2d.Position": {
@@ -3590,6 +5650,153 @@
           "min": 3,
           "action": "work_2",
           "once": true
+        }
+      }
+    },
+    {
+      "name": "lighthouse_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 52.5,
+          "y": 38.5
+        },
+        "pin3d.Pin": {
+          "target": "lighthouse",
+          "height": 9.0,
+          "offset_y": -60,
+          "range": 34
+        },
+        "text2d.Text": {
+          "string": "name.lighthouse",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "lighthouse_cost_1",
+      "components": {
+        "transform2d.Position": {
+          "x": 52.5,
+          "y": 38.5
+        },
+        "pin3d.Pin": {
+          "target": "lighthouse",
+          "height": 9.0,
+          "offset_y": -40,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.stone_200",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_stone",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 200,
+          "out_low": 0,
+          "out_high": 200
+        },
+        "toggle.ShownBy": {
+          "toggle": "lighthouse",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "lighthouse_cost_2",
+      "components": {
+        "transform2d.Position": {
+          "x": 52.5,
+          "y": 38.5
+        },
+        "pin3d.Pin": {
+          "target": "lighthouse",
+          "height": 9.0,
+          "offset_y": -20,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.iron_30",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_iron",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 30,
+          "out_low": 0,
+          "out_high": 30
+        },
+        "toggle.ShownBy": {
+          "toggle": "lighthouse",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "lighthouse_cost_3",
+      "components": {
+        "transform2d.Position": {
+          "x": 52.5,
+          "y": 38.5
+        },
+        "pin3d.Pin": {
+          "target": "lighthouse",
+          "height": 9.0,
+          "offset_y": 0,
+          "range": 12
+        },
+        "text2d.Text": {
+          "string": "cost.plank_60",
+          "font": "font",
+          "size": 17,
+          "screen": true,
+          "pivot_x": 0.5,
+          "pivot_y": 1,
+          "back": 170,
+          "red": 255,
+          "green": 226,
+          "blue": 140
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_plank",
+          "target": "text2d.Text.value",
+          "low": 0,
+          "high": 60,
+          "out_low": 0,
+          "out_high": 60
+        },
+        "toggle.ShownBy": {
+          "toggle": "lighthouse",
+          "inverse": true
         }
       }
     },
@@ -3781,7 +5988,8 @@
           "pivot_x": 1,
           "red": 255,
           "green": 232,
-          "blue": 150
+          "blue": 150,
+          "back": 150
         },
         "toggle.ShownBy": {
           "toggle": "work_2",
@@ -3809,7 +6017,8 @@
           "pivot_x": 1,
           "red": 255,
           "green": 232,
-          "blue": 150
+          "blue": 150,
+          "back": 150
         },
         "toggle.ShownBy": {
           "toggle": "work_2",
@@ -3836,7 +6045,8 @@
           "pivot_x": 1,
           "red": 255,
           "green": 255,
-          "blue": 255
+          "blue": 255,
+          "back": 150
         },
         "bind.Bind": {
           "source": "population.Census.people",
@@ -3870,7 +6080,8 @@
           "pivot_x": 1,
           "red": 255,
           "green": 255,
-          "blue": 255
+          "blue": 255,
+          "back": 150
         },
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
@@ -3904,7 +6115,8 @@
           "pivot_x": 1,
           "red": 255,
           "green": 255,
-          "blue": 255
+          "blue": 255,
+          "back": 150
         },
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
@@ -3938,7 +6150,8 @@
           "pivot_x": 1,
           "red": 255,
           "green": 255,
-          "blue": 255
+          "blue": 255,
+          "back": 150
         },
         "toggle.ShownBy": {
           "toggle": "work_2",
@@ -3965,7 +6178,8 @@
           "pivot_x": 1,
           "red": 210,
           "green": 225,
-          "blue": 235
+          "blue": 235,
+          "back": 150
         },
         "toggle.ShownBy": {
           "toggle": "past_3",
@@ -3991,7 +6205,8 @@
           "pivot_x": 1,
           "red": 210,
           "green": 225,
-          "blue": 235
+          "blue": 235,
+          "back": 150
         },
         "toggle.ShownBy": {
           "toggle": "past_3",
@@ -4017,7 +6232,8 @@
           "pivot_x": 1,
           "red": 210,
           "green": 225,
-          "blue": 235
+          "blue": 235,
+          "back": 150
         },
         "toggle.ShownBy": {
           "toggle": "past_3",
@@ -4043,7 +6259,8 @@
           "pivot_x": 1,
           "red": 210,
           "green": 225,
-          "blue": 235
+          "blue": 235,
+          "back": 150
         },
         "toggle.ShownBy": {
           "toggle": "past_3",
