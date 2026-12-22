@@ -81,8 +81,7 @@ bool ScriptedBackend::load_sound(const std::string& name, const std::string& /*p
 }
 
 int scaled_side(int side, float scale) {
-    return static_cast<int>(
-        std::lround(static_cast<float>(side) / std::clamp(scale, 0.5F, 2.0F)));
+    return static_cast<int>(std::lround(static_cast<float>(side) / std::clamp(scale, 0.5F, 2.0F)));
 }
 
 std::pair<int, int> adapted_view(int width, int height, float min_aspect, float max_aspect,
