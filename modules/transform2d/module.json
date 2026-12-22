@@ -84,10 +84,21 @@
     },
     {
       "name": "WorldSpeed",
-      "description": "The speed of the whole world while an entity has it: every movement (Velocity, and the modules that follow it: gravity, particles, the playing of animations) goes at factor times its speed, on top of the game's speed_scale. 0.25 is a slow motion (a moment to show, a choice to make), 0 stops the world, 1 is the normal speed. Its factor can be played along (a tween2d.Track): the world slows down and speeds up again. Several multiply. Read through ge/mod/transform2d/world_speed.hpp.",
+      "description": "The speed of the whole world while an entity has it: every movement (Velocity, and the modules that follow it: gravity, particles, the playing of animations) goes at factor times its speed, on top of the game's speed_scale. 0.25 is a slow motion (a moment to show, a choice to make), 0 stops the world, 1 is the normal speed. Its factor can be played along (a tween2d.Track): the world slows down and speeds up again. Several multiply, and a Hitstop with them. Read through ge/mod/transform2d/world_speed.hpp.",
       "replicable": true,
       "fields": [
         { "name": "factor", "type": "f32", "default": 1 }
+      ]
+    },
+    {
+      "name": "Hitstop",
+      "description": "Holds the world still for an instant when something lands, so that a blow is felt: when action is pressed, everything that follows the WorldSpeed (movement, gravity, particles, animations) goes at factor times its speed (0: stopped) for ticks ticks (3 to 6: a blow; 10 and more: a heavy one), then goes on. The rest of the game (its rules, its clocks, its interface, the shake of a camera) does not wait. left is the ticks still to go; pressed again meanwhile, it starts over.",
+      "replicable": true,
+      "fields": [
+        { "name": "action", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "ticks", "type": "u32", "default": 4 },
+        { "name": "factor", "type": "f32", "default": 0 },
+        { "name": "left", "type": "u32", "default": 0 }
       ]
     },
     {
@@ -116,6 +127,14 @@
     }
   ],
   "systems": [
+    {
+      "name": "hold",
+      "description": "Starts every Hitstop whose action is pressed, and counts the others down.",
+      "stage": "FixedUpdate",
+      "reads": [],
+      "writes": ["Hitstop"],
+      "before": ["integrate"]
+    },
     {
       "name": "integrate",
       "description": "Moves every entity that has a Velocity by velocity times the tick duration (times its SpeedScale, if it has one, and the WorldSpeed).",
