@@ -390,7 +390,7 @@ class Hud:
                 "tween2d.Track": {"field": "sprite2d.Sprite.alpha", "keys": 3, "t0": 0, "v0": 255, "t1": 40, "v1": 90,
                                   "t2": 80, "v2": 255, "loop": True}})]
         if self.faces:  # beside the box, on its line: the box grows with the answers, the face stays
-            made.append(self.kit.place(f"hud_{tag}_face", (0.5, 1), -width / 2 - 10, dy, {
+            made.append(self.kit.place(f"hud_{tag}_face", (0.5, 1), -width / 2 - 10, dy + 18, {
                 **self.frame("talk", (0, 0)),
                 "sprite2d.Sprite": {"atlas": "hud_face", "width": face, "height": face, "pivot_x": 1, "pivot_y": 1,
                                     "screen": True, "unlit": True, "layer": look.layer + 1},

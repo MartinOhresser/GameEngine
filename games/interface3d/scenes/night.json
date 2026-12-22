@@ -2737,13 +2737,13 @@
       "components": {
         "transform2d.Position": {
           "x": 250.0,
-          "y": 674
+          "y": 692
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 1,
           "offset_x": -390.0,
-          "offset_y": -46
+          "offset_y": -28
         },
         "ui.Frame": {
           "atlas": "hud_box",
