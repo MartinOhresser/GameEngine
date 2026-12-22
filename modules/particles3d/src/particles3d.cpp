@@ -22,6 +22,7 @@
 #include <limits>
 #include <map>
 #include <numbers>
+#include <string>
 #include <vector>
 
 namespace ge::mod::particles3d {
@@ -446,7 +447,11 @@ void draw(ecs::World& world) {
     if (!shapes.made && !all->clouds.empty()) {
         shapes.made = true;
         for (std::uint32_t i = 0; i < shape_count; i += 1U) {
-            shapes.models.at(i) = app::add_made_model(world, make_shape(static_cast<Shape>(i)));
+            const int number = app::MadeModels::take(world);
+            std::string error;
+            const bool made =
+                backend->renderer().load_model(number, make_shape(static_cast<Shape>(i)), error);
+            shapes.models.at(i) = made ? number : -1;
         }
     }
     const auto* time = world.resource<app::Time>();
