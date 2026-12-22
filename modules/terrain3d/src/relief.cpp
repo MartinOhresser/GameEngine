@@ -6,7 +6,10 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <functional>
+#include <optional>
 #include <utility>
+#include <vector>
 
 namespace ge::mod::terrain3d {
 
@@ -89,17 +92,21 @@ std::uint8_t share_of(float value, float whole) {
     return static_cast<std::uint8_t>(std::lround(std::clamp(value / whole, 0.0F, 1.0F) * 255.0F));
 }
 
-/// The colour of a facet of a Layer at (x, z), as a part of the brightest one. `own` (-1 to 1)
-/// is the facet's own number.
-std::array<std::uint8_t, 4> facet_color(const Layer& layer, const Paint& paint, float x, float z,
-                                        float own, std::uint32_t seed) {
+/// The colour of a Layer at (x, z), in linear light. `own` (-1 to 1) is the number of the facet or
+/// of the corner it is for.
+Vec3 color_of(const Layer& layer, const Paint& paint, float x, float z, float own,
+              std::uint32_t seed) {
     bool other = layer.share >= 1.0F;
     if (!other && layer.share > 0.0F) {
         // Spread wider than the noise, which stays near its middle: a share is about that share.
         const float patch = 0.5F + (bumps(x, z, layer.patch, seed + 71U, 3U) * 0.9F);
         other = patch < layer.share;
     }
-    const Vec3 color = (other ? paint.second : paint.first) * (1.0F + (paint.vary * own));
+    return (other ? paint.second : paint.first) * (1.0F + (paint.vary * own));
+}
+
+/// `color` as a part of the brightest of `paint`.
+std::array<std::uint8_t, 4> part_of(Vec3 color, const Paint& paint) {
     return {share_of(color.x, paint.brightest.x), share_of(color.y, paint.brightest.y),
             share_of(color.z, paint.brightest.z), 255U};
 }
@@ -111,6 +118,99 @@ app::ModelMaterial material_of(const Layer& layer, const Paint& paint) {
     material.roughness = std::clamp(layer.roughness, 0.0F, 1.0F);
     return material;
 }
+
+float softness(const Layer& layer) {
+    return std::clamp(layer.smooth, 0.0F, 1.0F);
+}
+
+/// What each Layer is painted with, and last a plain one. The soft ones share their brightest
+/// colour, as each fades into the next.
+std::vector<Paint> paints_of(const std::vector<Layer>& layers) {
+    std::vector<Paint> paints;
+    paints.reserve(layers.size() + 1U);
+    Vec3 brightest;
+    for (const Layer& layer : layers) {
+        paints.push_back(paint_of(layer));
+        if (softness(layer) > 0.0F) {
+            const Vec3 own = paints.back().brightest;
+            brightest = {std::max(brightest.x, own.x), std::max(brightest.y, own.y),
+                         std::max(brightest.z, own.z)};
+        }
+    }
+    for (std::size_t i = 0; i < layers.size(); i += 1U) {
+        if (softness(layers[i]) > 0.0F) {
+            paints[i].brightest = brightest;
+        }
+    }
+    paints.push_back(paint_of(Layer{}));
+    return paints;
+}
+
+/// The ground as it is right at the corners of the cells of a piece, for the soft Layers: each
+/// corner is looked at once, when a facet first asks for it.
+class Corners {
+public:
+    struct Look {
+        Vec3 normal;
+        Vec3 color;
+        bool soft = false; ///< Whether a soft Layer takes the corner: else it has no colour.
+    };
+
+    Corners(const HeightField& field, const Piece& piece, float base,
+            const std::vector<Layer>& layers, const std::vector<Paint>& paints, std::uint32_t seed)
+        : field_(field), piece_(piece), base_(base), layers_(layers), paints_(paints), seed_(seed),
+          looks_((piece.columns + 1U) * (piece.rows + 1U)) {}
+
+    /// The corner at `place`, one of those of the piece.
+    [[nodiscard]] Look at(Vec3 place) {
+        const Vec3 first = field_.get().point(piece_.column, piece_.row);
+        const auto along = [this](float distance, std::size_t most) {
+            return std::min(static_cast<std::size_t>(
+                                std::lround(std::max(distance, 0.0F) / field_.get().cell())),
+                            most);
+        };
+        const std::size_t column = along(place.x - first.x, piece_.columns);
+        const std::size_t row = along(place.z - first.z, piece_.rows);
+        std::optional<Look>& look = looks_[(row * (piece_.columns + 1U)) + column];
+        if (!look.has_value()) {
+            look = look_at(piece_.column + column, piece_.row + row);
+        }
+        return look.value_or(Look{});
+    }
+
+private:
+    [[nodiscard]] Look look_at(std::size_t column, std::size_t row) const {
+        const HeightField& field = field_.get();
+        const std::size_t left = column == 0U ? 0U : column - 1U;
+        const std::size_t right = std::min(column + 1U, field.columns() - 1U);
+        const std::size_t far = row == 0U ? 0U : row - 1U;
+        const std::size_t near = std::min(row + 1U, field.rows() - 1U);
+        Look look;
+        look.normal = normalize(cross(field.point(column, near) - field.point(column, far),
+                                      field.point(right, row) - field.point(left, row)));
+        const Vec3 place = field.point(column, row);
+        const float slope = degrees(std::acos(std::clamp(look.normal.y, 0.0F, 1.0F)));
+        const std::vector<Layer>& layers = layers_.get();
+        const std::size_t index = layer_at(layers, place.y - base_, slope, place.x, place.z, seed_);
+        if (index < layers.size() && softness(layers[index]) > 0.0F) {
+            const float own = (2.0F * hash_noise(static_cast<std::int32_t>(column),
+                                                 static_cast<std::int32_t>(row), seed_ + 7U)) -
+                              1.0F;
+            look.soft = true;
+            look.color =
+                color_of(layers[index], paints_.get()[index], place.x, place.z, own, seed_);
+        }
+        return look;
+    }
+
+    std::reference_wrapper<const HeightField> field_;
+    Piece piece_;
+    float base_;
+    std::reference_wrapper<const std::vector<Layer>> layers_;
+    std::reference_wrapper<const std::vector<Paint>> paints_;
+    std::uint32_t seed_;
+    std::vector<std::optional<Look>> looks_;
+};
 
 } // namespace
 
@@ -195,11 +295,8 @@ app::ModelData make_piece(const HeightField& field, const Piece& piece, float ba
     const Vec3 origin = origin_of(field, piece, base);
     // The facets of each Layer apart; one more list for those that no Layer takes.
     std::vector<std::vector<app::ModelVertex>> facets(layers.size() + 1U);
-    std::vector<Paint> paints;
-    paints.reserve(facets.size());
-    for (std::size_t i = 0; i < facets.size(); i += 1U) {
-        paints.push_back(paint_of(i < layers.size() ? layers[i] : Layer{}));
-    }
+    const std::vector<Paint> paints = paints_of(layers);
+    Corners corners(field, piece, base, layers, paints, seed);
     app::ModelData model;
     model.low = Vec3{0.0F, 1e30F, 0.0F};
     model.high = Vec3{static_cast<float>(piece.columns) * field.cell(), -1e30F,
@@ -219,10 +316,19 @@ app::ModelData make_piece(const HeightField& field, const Piece& piece, float ba
                                                      static_cast<std::int32_t>(row), seed)) -
                                   1.0F;
                 side += 1;
+                const Vec3 color = color_of(layer, paints[index], middle.x, middle.z, own, seed);
+                const float soft = softness(layer);
                 app::ModelVertex vertex;
                 vertex.normal = normal;
-                vertex.color = facet_color(layer, paints[index], middle.x, middle.z, own, seed);
+                vertex.color = part_of(color, paints[index]);
                 for (const Vec3 corner : triangle) {
+                    if (soft > 0.0F) {
+                        const Corners::Look look = corners.at(corner);
+                        vertex.normal = normalize(normal + ((look.normal - normal) * soft));
+                        vertex.color =
+                            part_of(look.soft ? color + ((look.color - color) * soft) : color,
+                                    paints[index]);
+                    }
                     vertex.position = corner - origin;
                     model.low.y = std::min(model.low.y, vertex.position.y);
                     model.high.y = std::max(model.high.y, vertex.position.y);

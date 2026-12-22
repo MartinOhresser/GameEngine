@@ -81,7 +81,7 @@ Sa couleur vient de `terrain3d.Layer`, une entité par matière, choisie par hau
 { "components": { "terrain3d.Layer": { "order": 5, "slope_from": 38, "red": 120, "green": 112, "blue": 104 } } }
 ```
 
-`ragged` rend la limite irrégulière, `red2`… et `share` font des taches d'une seconde couleur, `vary` éclaircit ou assombrit chaque facette, `roughness` fait briller le sable mouillé.
+`ragged` rend la limite irrégulière, `red2`… et `share` font des taches d'une seconde couleur, `vary` éclaircit ou assombrit chaque facette, `roughness` fait briller le sable mouillé. `smooth` (0 à 1) efface les facettes : à 1, la lumière et les couleurs passent de l'une à l'autre sans arête, et se fondent dans les autres matières lisses (sable, neige, gazon).
 
 Sur le relief :
 
