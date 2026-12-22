@@ -251,7 +251,7 @@ public:
     }
     void set_scene3d(const app::Scene3D& scene) override { scene3d_ = scene; }
 
-    bool load_model(int index, std::shared_ptr<const app::ModelData> model,
+    bool load_model(int index, const std::shared_ptr<const app::ModelData>& model,
                     std::string& error) override {
         if (index < 0 || model == nullptr) {
             error = "no model";
@@ -277,7 +277,7 @@ public:
         for (const app::ModelMaterial& material : model->materials) {
             asset.mean_colors.push_back(mean_color(material, asset.pictures));
         }
-        asset.data = std::move(model);
+        asset.data = model;
         if (static_cast<std::size_t>(index) >= models_.size()) {
             models_.resize(static_cast<std::size_t>(index) + 1U);
         }
