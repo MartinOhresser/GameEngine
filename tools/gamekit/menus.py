@@ -426,6 +426,9 @@ class Kit:
         to its height."""
         theme = self.theme
         step = theme.row[1] + theme.row_gap
+        if any(line[0] == "interface_size" for line in self.options_lines):  # the page fits at its largest, too
+            largest = OPTIONS["interface_size"][1][1] / 100
+            step = min(step, (theme.screen[1] / largest * 0.97 - theme.heading_size * 1.9) / rows)
         tall = rows * step
         top = -tall / 2 + step / 2 + theme.heading_size * 0.55
         panel = tall + theme.heading_size * 1.9
