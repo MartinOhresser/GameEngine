@@ -5,6 +5,40 @@
   "components": {},
   "parts": [
     {
+      "name": "driftwood_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 36.5,
+          "y": 38.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.575,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 3.2,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "drift",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 3.2
+        }
+      }
+    },
+    {
       "name": "driftwood",
       "components": {
         "transform2d.Position": {
@@ -22,9 +56,9 @@
           "depth": 3.2
         },
         "mesh3d.Material": {
-          "red": 70,
-          "green": 120,
-          "blue": 60
+          "red": 232,
+          "green": 140,
+          "blue": 52
         },
         "jobs.Workplace": {
           "trade": "gather",
@@ -50,6 +84,40 @@
         },
         "tag.Tag": {
           "tag": "drift"
+        }
+      }
+    },
+    {
+      "name": "palms_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 18.5,
+          "y": 33.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.575,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 3.2,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "palms",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 3.2
         }
       }
     },
@@ -103,6 +171,40 @@
       }
     },
     {
+      "name": "pools_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 45.5,
+          "y": 39.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.575,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 3.2,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "pools",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 3.2
+        }
+      }
+    },
+    {
       "name": "pools",
       "components": {
         "transform2d.Position": {
@@ -148,6 +250,81 @@
         },
         "tag.Tag": {
           "tag": "pools"
+        }
+      }
+    },
+    {
+      "name": "fire_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 31.5,
+          "y": 34.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 2.4,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "fire",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 2.4
+        },
+        "toggle.ShownBy": {
+          "toggle": "fire",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "fire_use1_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 31.5,
+          "y": 34.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.575,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 2.4,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "fire_use1",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 2.4
+        },
+        "toggle.ShownBy": {
+          "toggle": "fire"
         }
       }
     },
@@ -275,6 +452,44 @@
       }
     },
     {
+      "name": "shelter_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 26.5,
+          "y": 32.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 4.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "shelter",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 4.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "shelter",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "shelter",
       "components": {
         "transform2d.Position": {
@@ -396,6 +611,44 @@
       }
     },
     {
+      "name": "cabin_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 22.5,
+          "y": 30.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "cabin",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "cabin",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "cabin",
       "components": {
         "transform2d.Position": {
@@ -513,6 +766,44 @@
         },
         "tag.Tag": {
           "tag": "cabin_use1"
+        }
+      }
+    },
+    {
+      "name": "boat_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 30.5,
+          "y": 40.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "boat",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "boat",
+          "inverse": true
         }
       }
     },
@@ -718,6 +1009,44 @@
       }
     },
     {
+      "name": "bonfire_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 34.5,
+          "y": 41.0
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "bonfire",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "bonfire",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "bonfire",
       "components": {
         "transform2d.Position": {
@@ -829,6 +1158,300 @@
         },
         "toggle.Toggle": {
           "turn_on": "work_0"
+        }
+      }
+    },
+    {
+      "name": "title_0",
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Anchor": {
+          "anchor_x": 1,
+          "anchor_y": 0.0,
+          "offset_x": -24,
+          "offset_y": 28
+        },
+        "text2d.Text": {
+          "string": "goal.title_0",
+          "font": "font",
+          "size": 24,
+          "screen": true,
+          "pivot_x": 1,
+          "red": 255,
+          "green": 232,
+          "blue": 150
+        },
+        "toggle.ShownBy": {
+          "toggle": "work_0",
+          "inverse": true,
+          "also": "past_1",
+          "also_inverse": true
+        }
+      }
+    },
+    {
+      "name": "title_0_end",
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Anchor": {
+          "anchor_x": 1,
+          "anchor_y": 0.0,
+          "offset_x": -24,
+          "offset_y": 28
+        },
+        "text2d.Text": {
+          "string": "goal.end_0",
+          "font": "font",
+          "size": 24,
+          "screen": true,
+          "pivot_x": 1,
+          "red": 255,
+          "green": 232,
+          "blue": 150
+        },
+        "toggle.ShownBy": {
+          "toggle": "work_0",
+          "also": "past_1",
+          "also_inverse": true
+        }
+      }
+    },
+    {
+      "name": "goal_0_0",
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Anchor": {
+          "anchor_x": 1,
+          "anchor_y": 0.0,
+          "offset_x": -24,
+          "offset_y": 62
+        },
+        "text2d.Text": {
+          "string": "goal.cabin",
+          "font": "font",
+          "size": 20,
+          "screen": true,
+          "pivot_x": 1,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "cabin",
+          "target": "text2d.Text.value",
+          "copy": true
+        },
+        "toggle.ShownBy": {
+          "toggle": "work_0",
+          "inverse": true,
+          "also": "past_1",
+          "also_inverse": true
+        }
+      }
+    },
+    {
+      "name": "goal_0_1",
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Anchor": {
+          "anchor_x": 1,
+          "anchor_y": 0.0,
+          "offset_x": -24,
+          "offset_y": 90
+        },
+        "text2d.Text": {
+          "string": "goal.boat",
+          "font": "font",
+          "size": 20,
+          "screen": true,
+          "pivot_x": 1,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        },
+        "bind.Bind": {
+          "source": "population.Census.persons",
+          "from": "census",
+          "target": "text2d.Text.value",
+          "copy": true
+        },
+        "toggle.ShownBy": {
+          "toggle": "work_0",
+          "inverse": true,
+          "also": "past_1",
+          "also_inverse": true
+        }
+      }
+    },
+    {
+      "name": "goal_0_2",
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Anchor": {
+          "anchor_x": 1,
+          "anchor_y": 0.0,
+          "offset_x": -24,
+          "offset_y": 118
+        },
+        "text2d.Text": {
+          "string": "goal.firewood",
+          "font": "font",
+          "size": 20,
+          "screen": true,
+          "pivot_x": 1,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_wood",
+          "target": "text2d.Text.value",
+          "copy": true
+        },
+        "toggle.ShownBy": {
+          "toggle": "work_0",
+          "inverse": true,
+          "also": "past_1",
+          "also_inverse": true
+        }
+      }
+    },
+    {
+      "name": "goal_0_end_0",
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Anchor": {
+          "anchor_x": 1,
+          "anchor_y": 0.0,
+          "offset_x": -24,
+          "offset_y": 62
+        },
+        "text2d.Text": {
+          "string": "goal.bonfire",
+          "font": "font",
+          "size": 20,
+          "screen": true,
+          "pivot_x": 1,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        },
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stock_wood",
+          "target": "text2d.Text.value",
+          "copy": true
+        },
+        "toggle.ShownBy": {
+          "toggle": "work_0",
+          "also": "past_1",
+          "also_inverse": true
+        }
+      }
+    },
+    {
+      "name": "help_0_0",
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Anchor": {
+          "anchor_x": 1,
+          "anchor_y": 0.0,
+          "offset_x": -24,
+          "offset_y": 162
+        },
+        "text2d.Text": {
+          "string": "help.0_0",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 1,
+          "red": 210,
+          "green": 225,
+          "blue": 235
+        },
+        "toggle.ShownBy": {
+          "toggle": "past_1",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "help_0_1",
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Anchor": {
+          "anchor_x": 1,
+          "anchor_y": 0.0,
+          "offset_x": -24,
+          "offset_y": 188
+        },
+        "text2d.Text": {
+          "string": "help.0_1",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 1,
+          "red": 210,
+          "green": 225,
+          "blue": 235
+        },
+        "toggle.ShownBy": {
+          "toggle": "past_1",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "help_0_2",
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Anchor": {
+          "anchor_x": 1,
+          "anchor_y": 0.0,
+          "offset_x": -24,
+          "offset_y": 214
+        },
+        "text2d.Text": {
+          "string": "help.0_2",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 1,
+          "red": 210,
+          "green": 225,
+          "blue": 235
+        },
+        "toggle.ShownBy": {
+          "toggle": "past_1",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "help_0_3",
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Anchor": {
+          "anchor_x": 1,
+          "anchor_y": 0.0,
+          "offset_x": -24,
+          "offset_y": 240
+        },
+        "text2d.Text": {
+          "string": "help.0_3",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 1,
+          "red": 210,
+          "green": 225,
+          "blue": 235
+        },
+        "toggle.ShownBy": {
+          "toggle": "past_1",
+          "inverse": true
         }
       }
     }

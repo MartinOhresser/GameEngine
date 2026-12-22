@@ -46,6 +46,8 @@ STONE_SPOT = (150, 150, 150)
 PERSON = (230, 120, 90)
 PLAYER = (250, 240, 120)
 MONUMENT = (250, 220, 150)
+PROGRESS = (90, 240, 120)
+DRIFT = (232, 140, 52)
 
 DAY = 1200.0  # seconds of simulated time in a day
 SEASON_DAYS = 7
@@ -115,6 +117,19 @@ def cell_of(x, y):
 # What a place or a building is made of. Each function returns a list of (name, components),
 # the entities of one thing, placed in the plane.
 
+def progress_bar(name, x, y, source, size, lift, shown=None):
+    """A bright bar above a place that grows with the batch its producer is making, so that work
+    is seen. source is the tag of the producer; shown is a toggle.ShownBy, or None."""
+    components = merge(at(x, y), box(size, 0.3, 0.35, PROGRESS, lift=lift, glow=0.6), {
+        "bind.Bind": {"source": "production.Producer.progress", "from": source,
+                      "target": "mesh3d.Box.width", "low": 0, "high": 1,
+                      "out_low": 0, "out_high": size * SCALE},
+    })
+    if shown:
+        components["toggle.ShownBy"] = shown
+    return (name + "_bar", components)
+
+
 def spot(name, x, y, trade, recipe, slots, teach, color, size=1.6, tag=None, priority=0):
     """A place where something is gathered (driftwood, a palm grove, a fishing spot): worked by
     hand first (teach: the work the player does there before anyone else may), then by those who
@@ -126,9 +141,8 @@ def spot(name, x, y, trade, recipe, slots, teach, color, size=1.6, tag=None, pri
         "ownership.Asset": {"owner": "estate", "category": "produce", "base": 20},
         "influence.Sample": {"layer": "land", "field": "ownership.Asset.factor"},
     })
-    if tag:
-        components["tag.Tag"] = {"tag": tag}
-    return [(name, components)]
+    components["tag.Tag"] = {"tag": tag or name}
+    return [progress_bar(name, x, y, tag or name, size, 1.4), (name, components)]
 
 
 def site(name, x, y, recipe, built_action, slots, teach, size, height, color, uses=(),
@@ -161,6 +175,12 @@ def site(name, x, y, recipe, built_action, slots, teach, size, height, color, us
         components["toggle.ActiveBy"] = {"toggle": toggle}
         components["tag.Tag"] = {"tag": "%s_use%d" % (toggle, index + 1)}
         entities.append(("%s_use%d" % (name, index + 1), components))
+        if "production.Producer" in components:
+            entities.insert(0, progress_bar("%s_use%d" % (name, index + 1), x, y,
+                                         "%s_use%d" % (toggle, index + 1), size, height + 0.8,
+                                         {"toggle": toggle}))
+    entities.insert(0, progress_bar(name, x, y, toggle, size, 1.2,
+                                 {"toggle": toggle, "inverse": True}))
     return entities
 
 
@@ -337,8 +357,7 @@ def island(age, amounts):
     for index, (col, row, columns, rows, cost, color) in enumerate(LAND):
         entities.append(("land_%d" % (index + 1), merge(
             at(col + columns / 2.0, row + rows / 2.0),
-            box(columns, rows, 1.0 if cost <= 1.0 else 3.0, color, lift=-1.0 if cost <= 1.0
-                else -1.0),
+            box(columns, rows, 1.0 if cost <= 1.0 else 3.0, color, lift=-1.0 + index * 0.02),
             {"nav2d.Region": {"grid": "island", "col": col, "row": row, "columns": columns,
                               "rows": rows, "cost": cost}})))
     entities += stocks(amounts)
@@ -380,6 +399,13 @@ def island(age, amounts):
                                                     "every": 600, "low": 0}}))
     entities.append(("land_from_beauty", {"influence.Mix": {"layer": "land", "from": "beauty",
                                                             "weight": 1}}))
+    for past in range(1, len(AGES) + 1):
+        action = "age_%d" % past if past < len(AGES) else "act_1_done"
+        toggle = {"turn_on": action}
+        if past <= age:
+            toggle["on"] = True
+        entities.append(("past_%d" % past, {"tag.Tag": {"tag": "past_%d" % past},
+                                            "toggle.Toggle": toggle}))
     entities += recipe_entities()
     entities += need("need_fish", 1, "fish", 2.0)
     entities += need("need_roof", 1, roof=True)
@@ -415,6 +441,8 @@ def player(start):
                          "refused": "nobody"},
         "jobs.Overseer": {"reach": 6.0, "bonus": 0.25},
         "camera3d.Target": {},
+        "bind.Bind": {"source": "jobs.Hand.working", "target": "mesh3d.Material.glow",
+                      "copy": True},
     }))]
 
 
@@ -471,12 +499,83 @@ HUD = [
 ]
 
 
+def corner(name, string, anchor_y, offset_y, pivot_x, source=None, field=None, size=20,
+           color=(255, 255, 255), shown=None):
+    """A line of text held by an edge of the window: pivot_x 0 on the left, 1 on the right."""
+    components = {
+        "transform2d.Position": {},
+        "transform2d.Anchor": {"anchor_x": pivot_x, "anchor_y": anchor_y,
+                               "offset_x": 24 if pivot_x == 0 else -24, "offset_y": offset_y},
+        "text2d.Text": {"string": string, "font": "font", "size": size, "screen": True,
+                        "pivot_x": pivot_x, "red": color[0], "green": color[1],
+                        "blue": color[2]},
+    }
+    if source:
+        components["bind.Bind"] = {"source": field, "from": source,
+                                   "target": "text2d.Text.value", "copy": True}
+    if shown:
+        components["toggle.ShownBy"] = shown
+    return (name, components)
+
+
 def hud():
     entities = []
     for row, (name, string, source, field) in enumerate(HUD):
         entities += text(name, string, row, source, field)
-    entities += text("hud_hint", "hud.hint", len(HUD) + 1)
+    entities.append(corner("hud_free", "hud.free", 0.0, 24 + (len(HUD) + 1) * 26, 0,
+                           "player", "jobs.Teacher.free"))
+    for index in range(3):
+        entities.append(corner("hud_keys_%d" % (index + 1), "hud.keys_%d" % (index + 1), 1.0,
+                               -96 + index * 28, 0, size=18, color=(230, 240, 255)))
     return entities
+
+
+RESERVE = "reserve.Reserve.amount"
+NUMBER = "rules.Number.value"
+# What each age asks for, shown on the right: its conditions (string, source, field), then the
+# monument that closes it; and the lines that say how.
+OBJECTIVES = [
+    ([("goal.cabin", "cabin", RESERVE), ("goal.boat", "census", "population.Census.persons"),
+      ("goal.firewood", "stock_wood", RESERVE)],
+     [("goal.bonfire", "stock_wood", RESERVE)], 4),
+    ([("goal.people_12", "census", "population.Census.people"),
+      ("goal.fish", "stock_fish", RESERVE), ("goal.ore", "cliff", RESERVE)],
+     [("goal.circle_stone", "stock_stone", RESERVE), ("goal.circle_wood", "stock_wood", RESERVE)],
+     4),
+    ([("goal.people_40", "census", "population.Census.people"),
+      ("goal.tools", "stock_tools", RESERVE), ("goal.silver", "deep_vein", RESERVE)],
+     [("goal.lighthouse", None, None)], 4),
+    ([("goal.people_120", "census", "population.Census.people"),
+      ("goal.routes", "routes", NUMBER), ("goal.treasury", "stock_coin", RESERVE)],
+     [("goal.bank", None, None)], 3),
+]
+
+
+def objectives(age):
+    """The text of an age's objectives: its conditions until they are met, then its monument,
+    then nothing once the next age has begun."""
+    conditions, monument, help_lines = OBJECTIVES[age]
+    gone = {"also": "past_%d" % (age + 1), "also_inverse": True} if age < 3 else {
+        "also": "past_4", "also_inverse": True}
+    before = dict({"toggle": "work_%d" % age, "inverse": True}, **gone)
+    after = dict({"toggle": "work_%d" % age}, **gone)
+    color = (255, 232, 150)
+    parts = [corner("title_%d" % age, "goal.title_%d" % age, 0.0, 28, 1, size=24, color=color,
+                    shown=before),
+             corner("title_%d_end" % age, "goal.end_%d" % age, 0.0, 28, 1, size=24,
+                    color=color, shown=after)]
+    for row, (string, source, field) in enumerate(conditions):
+        parts.append(corner("goal_%d_%d" % (age, row), string, 0.0, 62 + row * 28, 1, source,
+                            field, shown=before))
+    for row, (string, source, field) in enumerate(monument):
+        parts.append(corner("goal_%d_end_%d" % (age, row), string, 0.0, 62 + row * 28, 1,
+                            source, field, shown=after))
+    top = 62 + 3 * 28 + 16
+    for row in range(help_lines):
+        parts.append(corner("help_%d_%d" % (age, row), "help.%d_%d" % (age, row), 0.0,
+                            top + row * 26, 1, size=18, color=(210, 225, 235), shown=gone and
+                            {"toggle": "past_%d" % (age + 1), "inverse": True}))
+    return parts
 
 
 # ---------------------------------------------------------------------------------------------
@@ -488,7 +587,7 @@ MOST_SPEED = [1, 4, 8, 8]
 
 def age_0():
     parts = []
-    parts += spot("driftwood", 36.5, 38.5, "gather", "drift", 1, 15, NATURE, tag="drift")
+    parts += spot("driftwood", 36.5, 38.5, "gather", "drift", 1, 15, DRIFT, tag="drift")
     parts += spot("palms", 18.5, 33.5, "gather", "palm", 1, 15, NATURE, tag="palms")
     parts += spot("pools", 45.5, 39.5, "fish", "pool", 1, 0, WATER_SPOT, tag="pools")
     parts += site("fire", 31.5, 34.5, "make_fire", "fire_lit", 0, 0, 1.2, 0.6, WORK,
@@ -688,7 +787,11 @@ def age_3():
     return parts
 
 
-AGES = [age_0, age_1, age_2, age_3]
+def with_objectives(age, parts):
+    return lambda: parts() + objectives(age)
+
+
+AGES = [with_objectives(age, parts) for age, parts in enumerate((age_0, age_1, age_2, age_3))]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -746,7 +849,8 @@ def finished(name, components):
     """A part of an earlier age as the start scene of a later one has it: a site already built
     (its stock of built full, its toggle on, its Watch spent), a work toggle on; or nothing for
     what only answers to that age's events (its conditions, its rescues)."""
-    if name.startswith(("cond_", "open_", "goals_", "survivors_", "foremen", "rescue")):
+    if name.startswith(("cond_", "open_", "goals_", "survivors_", "foremen", "rescue",
+                        "title_", "goal_", "help_")):
         return None
     components = json.loads(json.dumps(components))
     if "jobs.Workplace" in components:  # the player showed the way ages ago
@@ -784,32 +888,118 @@ def start_scene(age):
 
 STRINGS = {
     "fr": {
-        "hud.age": "Âge {value}",
+        "hud.age": "Age {value}",
         "hud.day": "Jour {value}",
-        "hud.hour": "Heure {value}",
+        "hud.hour": "Heure {grouped} h",
         "hud.speed": "Vitesse x{value}",
-        "hud.people": "Habitants {value}",
-        "hud.wood": "Bois {value}",
-        "hud.fiber": "Fibres {value}",
-        "hud.fish": "Poisson {value}",
-        "hud.stone": "Pierre {value}",
+        "hud.people": "Habitants {grouped}",
+        "hud.wood": "Bois {grouped}",
+        "hud.fiber": "Fibres {grouped}",
+        "hud.fish": "Poisson {grouped}",
+        "hud.stone": "Pierre {grouped}",
         "hud.coin": "Pièces {grouped}",
         "hud.fortune": "Fortune {grouped}",
-        "hud.hint": "Clic : aller   E : travailler   F : montrer   +/- : vitesse",
+        "hud.free": "Habitants libres à portée {grouped}",
+        "hud.keys_1": "ZQSD ou flèches : marcher    Clic : aller    J / L : tourner    Molette : zoom",
+        "hud.keys_2": "E (maintenir) : travailler ce qui est à côté    F : montrer ce métier à un habitant libre",
+        "hud.keys_3": "R / T : accélérer ou ralentir le temps (à partir de l'âge 1)",
+        "goal.title_0": "OBJECTIF : s'installer",
+        "goal.cabin": "Bâtir la cabane : {value} / 1",
+        "goal.boat": "Réparer la barque de Maëlle : {value} / 1",
+        "goal.firewood": "Bois en réserve : {grouped} / 30",
+        "goal.end_0": "OBJECTIF : allumer le grand feu",
+        "goal.bonfire": "Bois {grouped} / 60, puis E sur le chantier en bas",
+        "help.0_0": "Bois : le carré orange (épaves), à droite du départ",
+        "help.0_1": "Fibres : le carré vert (palmiers), loin à gauche",
+        "help.0_2": "Cabane (carré brun, en haut à gauche) : 40 bois, 20 fibres",
+        "help.0_3": "Barque (carré brun, en bas) : 30 bois, 25 fibres",
+        "goal.title_1": "OBJECTIF : fonder le village",
+        "goal.people_12": "Habitants : {grouped} / 12",
+        "goal.fish": "Poisson en réserve : {grouped} / 168",
+        "goal.ore": "Trouver du minerai (falaise) : {value} / 1",
+        "goal.end_1": "OBJECTIF : dresser le cercle de pierres",
+        "goal.circle_stone": "Pierre : {grouped} / 80",
+        "goal.circle_wood": "Bois : {grouped} / 20, puis E sur le chantier",
+        "help.1_0": "Travaillez un lieu (E), puis F : un habitant apprend le métier",
+        "help.1_1": "Huttes (carrés bruns) : 30 bois, 10 pierre",
+        "help.1_2": "Épaves du nord (naufragés) : 40 bois, 20 fibres",
+        "help.1_3": "Falaise grise au nord-est : le minerai",
+        "goal.title_2": "OBJECTIF : devenir un bourg",
+        "goal.people_40": "Habitants : {grouped} / 40",
+        "goal.tools": "Outils en réserve : {grouped} / 30",
+        "goal.silver": "Trouver l'argent (filon profond) : {value} / 1",
+        "goal.end_2": "OBJECTIF : bâtir le phare",
+        "goal.lighthouse": "Chantier à l'est, avec les matériaux",
+        "help.2_0": "Ateliers (carrés bruns) : 40 bois, 30 pierre",
+        "help.2_1": "Maisons : 20 planches, 20 pierre (scierie d'abord)",
+        "help.2_2": "Phare : 200 pierre, 30 fer, 60 planches",
+        "help.2_3": "Filon profond (nord-est) : maintenez E longtemps",
+        "goal.title_3": "OBJECTIF : faire fortune",
+        "goal.people_120": "Habitants : {grouped} / 120",
+        "goal.routes": "Routes commerciales (quais) : {value} / 3",
+        "goal.treasury": "Pièces : {grouped} / 10000",
+        "goal.end_3": "OBJECTIF : fonder la banque",
+        "goal.bank": "Chantier près du camp, avec les matériaux",
+        "help.3_0": "Mine d'argent puis monnaie : les premières pièces",
+        "help.3_1": "Jardins et villas : la terre prend de la valeur",
+        "help.3_2": "Banque : 300 pierre, 3000 pièces, 40 fer",
     },
     "en": {
         "hud.age": "Age {value}",
         "hud.day": "Day {value}",
-        "hud.hour": "Hour {value}",
+        "hud.hour": "Hour {grouped}",
         "hud.speed": "Speed x{value}",
-        "hud.people": "People {value}",
-        "hud.wood": "Wood {value}",
-        "hud.fiber": "Fibre {value}",
-        "hud.fish": "Fish {value}",
-        "hud.stone": "Stone {value}",
+        "hud.people": "People {grouped}",
+        "hud.wood": "Wood {grouped}",
+        "hud.fiber": "Fibre {grouped}",
+        "hud.fish": "Fish {grouped}",
+        "hud.stone": "Stone {grouped}",
         "hud.coin": "Coins {grouped}",
         "hud.fortune": "Fortune {grouped}",
-        "hud.hint": "Click: go   E: work   F: show   +/-: speed",
+        "hud.free": "Free people in reach {grouped}",
+        "hud.keys_1": "WASD or arrows: walk    Click: go there    J / L: turn    Wheel: zoom",
+        "hud.keys_2": "E (hold): work what is next to you    F: show this trade to a free islander",
+        "hud.keys_3": "R / T: speed time up or down (from age 1)",
+        "goal.title_0": "GOAL: settle in",
+        "goal.cabin": "Build the cabin: {value} / 1",
+        "goal.boat": "Mend Maëlle's boat: {value} / 1",
+        "goal.firewood": "Wood in store: {grouped} / 30",
+        "goal.end_0": "GOAL: light the great fire",
+        "goal.bonfire": "Wood {grouped} / 60, then E on the site below",
+        "help.0_0": "Wood: the orange square (driftwood), right of the start",
+        "help.0_1": "Fibre: the green square (palms), far left",
+        "help.0_2": "Cabin (brown square, top left): 40 wood, 20 fibre",
+        "help.0_3": "Boat (brown square, below): 30 wood, 25 fibre",
+        "goal.title_1": "GOAL: found the village",
+        "goal.people_12": "People: {grouped} / 12",
+        "goal.fish": "Fish in store: {grouped} / 168",
+        "goal.ore": "Find ore (the cliff): {value} / 1",
+        "goal.end_1": "GOAL: raise the stone circle",
+        "goal.circle_stone": "Stone: {grouped} / 80",
+        "goal.circle_wood": "Wood: {grouped} / 20, then E on the site",
+        "help.1_0": "Work a place (E), then F: an islander learns the trade",
+        "help.1_1": "Huts (brown squares): 30 wood, 10 stone",
+        "help.1_2": "Northern wrecks (survivors): 40 wood, 20 fibre",
+        "help.1_3": "Grey cliff, north-east: the ore",
+        "goal.title_2": "GOAL: become a town",
+        "goal.people_40": "People: {grouped} / 40",
+        "goal.tools": "Tools in store: {grouped} / 30",
+        "goal.silver": "Find silver (the deep vein): {value} / 1",
+        "goal.end_2": "GOAL: build the lighthouse",
+        "goal.lighthouse": "The site in the east, with materials",
+        "help.2_0": "Workshops (brown squares): 40 wood, 30 stone",
+        "help.2_1": "Houses: 20 planks, 20 stone (sawmill first)",
+        "help.2_2": "Lighthouse: 200 stone, 30 iron, 60 planks",
+        "help.2_3": "Deep vein (north-east): hold E long",
+        "goal.title_3": "GOAL: make a fortune",
+        "goal.people_120": "People: {grouped} / 120",
+        "goal.routes": "Trade routes (docks): {value} / 3",
+        "goal.treasury": "Coins: {grouped} / 10000",
+        "goal.end_3": "GOAL: found the bank",
+        "goal.bank": "The site near the camp, with materials",
+        "help.3_0": "Silver mine then mint: the first coins",
+        "help.3_1": "Gardens and villas: land gains value",
+        "help.3_2": "Bank: 300 stone, 3000 coins, 40 iron",
     },
 }
 
@@ -824,8 +1014,8 @@ def input_bindings():
                            "key:z": -1, "pad:left_y": 1}),
         binding("work", {"key:e": 1, "key:space": 1, "pad:south": 1}),
         binding("show", {"key:f": 1, "pad:west": 1}),
-        binding("faster", {"key:equals": 1, "key:kp_plus": 1, "pad:right_shoulder": 1}),
-        binding("slower", {"key:minus": 1, "key:kp_minus": 1, "pad:left_shoulder": 1}),
+        binding("faster", {"key:r": 1, "key:pageup": 1, "pad:right_shoulder": 1}),
+        binding("slower", {"key:t": 1, "key:pagedown": 1, "pad:left_shoulder": 1}),
         binding("turn", {"key:l": 1, "key:j": -1, "pad:right_x": 1}),
         binding("zoom", {"key:i": -1, "key:k": 1, "mouse:wheel": -3, "pad:right_y": 1}),
         binding("pointer_x", {"mouse:x": 1}),
@@ -853,7 +1043,7 @@ def actions_list():
 
 
 def tags_list():
-    names = ["player", "camera", "cursor", "clock", "census", "age", "estate", "routes",
+    names = ["player", "camera", "cursor", "clock", "census", "age", "estate", "routes", "past_1", "past_2", "past_3", "past_4",
              "land_value"]
     names += ["stock_" + kind for kind in RESOURCES if kind not in ("built", "found")]
     names += ["way_" + kind for kind in CATEGORIES]

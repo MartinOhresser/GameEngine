@@ -42,16 +42,16 @@
     {
       "action": "faster",
       "sources": {
-        "key:equals": 1,
-        "key:kp_plus": 1,
+        "key:r": 1,
+        "key:pageup": 1,
         "pad:right_shoulder": 1
       }
     },
     {
       "action": "slower",
       "sources": {
-        "key:minus": 1,
-        "key:kp_minus": 1,
+        "key:t": 1,
+        "key:pagedown": 1,
         "pad:left_shoulder": 1
       }
     },

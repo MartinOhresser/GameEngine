@@ -87,7 +87,7 @@
           "y": 39.0
         },
         "transform3d.OnPlane": {
-          "height": -0.5,
+          "height": -0.48,
           "scale": 2.0,
           "turn": false
         },
@@ -119,7 +119,7 @@
           "y": 7.5
         },
         "transform3d.OnPlane": {
-          "height": -0.5,
+          "height": -0.45999999999999996,
           "scale": 2.0,
           "turn": false
         },
@@ -151,7 +151,7 @@
           "y": 16.0
         },
         "transform3d.OnPlane": {
-          "height": 0.5,
+          "height": 0.56,
           "scale": 2.0,
           "turn": false
         },
@@ -684,6 +684,53 @@
           "layer": "land",
           "from": "beauty",
           "weight": 1
+        }
+      }
+    },
+    {
+      "name": "past_1",
+      "components": {
+        "tag.Tag": {
+          "tag": "past_1"
+        },
+        "toggle.Toggle": {
+          "turn_on": "age_1",
+          "on": true
+        }
+      }
+    },
+    {
+      "name": "past_2",
+      "components": {
+        "tag.Tag": {
+          "tag": "past_2"
+        },
+        "toggle.Toggle": {
+          "turn_on": "age_2",
+          "on": true
+        }
+      }
+    },
+    {
+      "name": "past_3",
+      "components": {
+        "tag.Tag": {
+          "tag": "past_3"
+        },
+        "toggle.Toggle": {
+          "turn_on": "age_3",
+          "on": true
+        }
+      }
+    },
+    {
+      "name": "past_4",
+      "components": {
+        "tag.Tag": {
+          "tag": "past_4"
+        },
+        "toggle.Toggle": {
+          "turn_on": "act_1_done"
         }
       }
     },
@@ -1865,7 +1912,12 @@
           "reach": 6.0,
           "bonus": 0.25
         },
-        "camera3d.Target": {}
+        "camera3d.Target": {},
+        "bind.Bind": {
+          "source": "jobs.Hand.working",
+          "target": "mesh3d.Material.glow",
+          "copy": true
+        }
       }
     },
     {
@@ -2219,20 +2271,130 @@
       }
     },
     {
-      "name": "hud_hint",
+      "name": "hud_free",
       "components": {
         "transform2d.Position": {},
         "transform2d.Anchor": {
-          "anchor_x": 0.0,
+          "anchor_x": 0,
           "anchor_y": 0.0,
           "offset_x": 24,
           "offset_y": 336
         },
         "text2d.Text": {
-          "string": "hud.hint",
+          "string": "hud.free",
           "font": "font",
-          "size": 22,
-          "screen": true
+          "size": 20,
+          "screen": true,
+          "pivot_x": 0,
+          "red": 255,
+          "green": 255,
+          "blue": 255
+        },
+        "bind.Bind": {
+          "source": "jobs.Teacher.free",
+          "from": "player",
+          "target": "text2d.Text.value",
+          "copy": true
+        }
+      }
+    },
+    {
+      "name": "hud_keys_1",
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Anchor": {
+          "anchor_x": 0,
+          "anchor_y": 1.0,
+          "offset_x": 24,
+          "offset_y": -96
+        },
+        "text2d.Text": {
+          "string": "hud.keys_1",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0,
+          "red": 230,
+          "green": 240,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "hud_keys_2",
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Anchor": {
+          "anchor_x": 0,
+          "anchor_y": 1.0,
+          "offset_x": 24,
+          "offset_y": -68
+        },
+        "text2d.Text": {
+          "string": "hud.keys_2",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0,
+          "red": 230,
+          "green": 240,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "hud_keys_3",
+      "components": {
+        "transform2d.Position": {},
+        "transform2d.Anchor": {
+          "anchor_x": 0,
+          "anchor_y": 1.0,
+          "offset_x": 24,
+          "offset_y": -40
+        },
+        "text2d.Text": {
+          "string": "hud.keys_3",
+          "font": "font",
+          "size": 18,
+          "screen": true,
+          "pivot_x": 0,
+          "red": 230,
+          "green": 240,
+          "blue": 255
+        }
+      }
+    },
+    {
+      "name": "driftwood_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 36.5,
+          "y": 38.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.575,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 3.2,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "drift",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 3.2
         }
       }
     },
@@ -2254,9 +2416,9 @@
           "depth": 3.2
         },
         "mesh3d.Material": {
-          "red": 70,
-          "green": 120,
-          "blue": 60
+          "red": 232,
+          "green": 140,
+          "blue": 52
         },
         "jobs.Workplace": {
           "trade": "gather",
@@ -2283,6 +2445,40 @@
         },
         "tag.Tag": {
           "tag": "drift"
+        }
+      }
+    },
+    {
+      "name": "palms_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 18.5,
+          "y": 33.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.575,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 3.2,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "palms",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 3.2
         }
       }
     },
@@ -2337,6 +2533,40 @@
       }
     },
     {
+      "name": "pools_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 45.5,
+          "y": 39.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.575,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 3.2,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "pools",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 3.2
+        }
+      }
+    },
+    {
       "name": "pools",
       "components": {
         "transform2d.Position": {
@@ -2383,6 +2613,81 @@
         },
         "tag.Tag": {
           "tag": "pools"
+        }
+      }
+    },
+    {
+      "name": "fire_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 31.5,
+          "y": 34.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 2.4,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "fire",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 2.4
+        },
+        "toggle.ShownBy": {
+          "toggle": "fire",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "fire_use1_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 31.5,
+          "y": 34.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.575,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 2.4,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "fire_use1",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 2.4
+        },
+        "toggle.ShownBy": {
+          "toggle": "fire"
         }
       }
     },
@@ -2514,6 +2819,44 @@
       }
     },
     {
+      "name": "shelter_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 26.5,
+          "y": 32.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 4.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "shelter",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 4.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "shelter",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "shelter",
       "components": {
         "transform2d.Position": {
@@ -2635,6 +2978,44 @@
         },
         "tag.Tag": {
           "tag": "shelter_use1"
+        }
+      }
+    },
+    {
+      "name": "cabin_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 22.5,
+          "y": 30.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "cabin",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "cabin",
+          "inverse": true
         }
       }
     },
@@ -2764,6 +3145,44 @@
       }
     },
     {
+      "name": "boat_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 30.5,
+          "y": 40.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "boat",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "boat",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "boat",
       "components": {
         "transform2d.Position": {
@@ -2867,6 +3286,44 @@
         },
         "toggle.ActiveBy": {
           "toggle": "boat"
+        }
+      }
+    },
+    {
+      "name": "bonfire_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 34.5,
+          "y": 41.0
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "bonfire",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "bonfire",
+          "inverse": true
         }
       }
     },
@@ -2991,6 +3448,40 @@
       }
     },
     {
+      "name": "forest_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 14.5,
+          "y": 18.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.575,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 8.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "forest",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 8.0
+        }
+      }
+    },
+    {
       "name": "forest",
       "components": {
         "transform2d.Position": {
@@ -3037,6 +3528,40 @@
         },
         "tag.Tag": {
           "tag": "forest"
+        }
+      }
+    },
+    {
+      "name": "quarry_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 44.5,
+          "y": 22.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.575,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "quarry",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
         }
       }
     },
@@ -3091,6 +3616,40 @@
       }
     },
     {
+      "name": "lagoon_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 50.5,
+          "y": 34.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.575,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "lagoon",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        }
+      }
+    },
+    {
       "name": "lagoon",
       "components": {
         "transform2d.Position": {
@@ -3141,6 +3700,40 @@
       }
     },
     {
+      "name": "orchard_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 20.5,
+          "y": 24.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.575,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "orchard",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        }
+      }
+    },
+    {
       "name": "orchard",
       "components": {
         "transform2d.Position": {
@@ -3187,6 +3780,40 @@
         },
         "tag.Tag": {
           "tag": "orchard"
+        }
+      }
+    },
+    {
+      "name": "cliff_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 41.5,
+          "y": 13.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.575,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 4.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "cliff",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 4.0
         }
       }
     },
@@ -3243,6 +3870,44 @@
           "kind": "found",
           "amount": 1,
           "max": 1
+        }
+      }
+    },
+    {
+      "name": "hut_1_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 26.5,
+          "y": 26.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 4.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "hut_1",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 4.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "hut_1",
+          "inverse": true
         }
       }
     },
@@ -3372,6 +4037,44 @@
       }
     },
     {
+      "name": "hut_2_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 30.5,
+          "y": 26.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 4.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "hut_2",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 4.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "hut_2",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "hut_2",
       "components": {
         "transform2d.Position": {
@@ -3493,6 +4196,44 @@
         },
         "tag.Tag": {
           "tag": "hut_2_use1"
+        }
+      }
+    },
+    {
+      "name": "hut_3_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 34.5,
+          "y": 26.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 4.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "hut_3",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 4.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "hut_3",
+          "inverse": true
         }
       }
     },
@@ -3622,6 +4363,44 @@
       }
     },
     {
+      "name": "hut_4_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 26.5,
+          "y": 22.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 4.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "hut_4",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 4.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "hut_4",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "hut_4",
       "components": {
         "transform2d.Position": {
@@ -3743,6 +4522,44 @@
         },
         "tag.Tag": {
           "tag": "hut_4_use1"
+        }
+      }
+    },
+    {
+      "name": "hut_5_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 30.5,
+          "y": 22.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 4.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "hut_5",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 4.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "hut_5",
+          "inverse": true
         }
       }
     },
@@ -3872,6 +4689,44 @@
       }
     },
     {
+      "name": "wreck_1_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 24.5,
+          "y": 7.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "wreck_1",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "wreck_1",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "wreck_1",
       "components": {
         "transform2d.Position": {
@@ -3979,6 +4834,44 @@
       }
     },
     {
+      "name": "wreck_2_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 32.5,
+          "y": 6.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "wreck_2",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "wreck_2",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "wreck_2",
       "components": {
         "transform2d.Position": {
@@ -4082,6 +4975,44 @@
         },
         "toggle.ActiveBy": {
           "toggle": "wreck_2"
+        }
+      }
+    },
+    {
+      "name": "wreck_3_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 40.5,
+          "y": 7.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "wreck_3",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "wreck_3",
+          "inverse": true
         }
       }
     },
@@ -4205,6 +5136,44 @@
           "per_happiness": 0.6,
           "needs_room": true,
           "most_people": 300
+        }
+      }
+    },
+    {
+      "name": "circle_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 39.5,
+          "y": 17.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 8.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "circle",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 8.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "circle",
+          "inverse": true
         }
       }
     },
@@ -4346,6 +5315,81 @@
       }
     },
     {
+      "name": "mine_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 42.5,
+          "y": 16.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "mine",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "mine",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "mine_use1_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 42.5,
+          "y": 16.5
+        },
+        "transform3d.OnPlane": {
+          "height": 3.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "mine_use1",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "mine"
+        }
+      }
+    },
+    {
       "name": "mine",
       "components": {
         "transform2d.Position": {
@@ -4479,6 +5523,81 @@
         },
         "tag.Tag": {
           "tag": "mine_use1"
+        }
+      }
+    },
+    {
+      "name": "kiln_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 16.5,
+          "y": 22.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "kiln",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "kiln",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "kiln_use1_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 16.5,
+          "y": 22.5
+        },
+        "transform3d.OnPlane": {
+          "height": 3.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "kiln_use1",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "kiln"
         }
       }
     },
@@ -4620,6 +5739,81 @@
       }
     },
     {
+      "name": "smelter_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 38.5,
+          "y": 24.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "smelter",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "smelter",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "smelter_use1_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 38.5,
+          "y": 24.5
+        },
+        "transform3d.OnPlane": {
+          "height": 3.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "smelter_use1",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "smelter"
+        }
+      }
+    },
+    {
       "name": "smelter",
       "components": {
         "transform2d.Position": {
@@ -4753,6 +5947,81 @@
         },
         "tag.Tag": {
           "tag": "smelter_use1"
+        }
+      }
+    },
+    {
+      "name": "forge_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 34.5,
+          "y": 30.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "forge",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "forge",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "forge_use1_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 34.5,
+          "y": 30.5
+        },
+        "transform3d.OnPlane": {
+          "height": 3.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "forge_use1",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "forge"
         }
       }
     },
@@ -4894,6 +6163,81 @@
       }
     },
     {
+      "name": "sawmill_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 12.5,
+          "y": 26.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "sawmill",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "sawmill",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "sawmill_use1_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 12.5,
+          "y": 26.5
+        },
+        "transform3d.OnPlane": {
+          "height": 3.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "sawmill_use1",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "sawmill"
+        }
+      }
+    },
+    {
       "name": "sawmill",
       "components": {
         "transform2d.Position": {
@@ -5027,6 +6371,81 @@
         },
         "tag.Tag": {
           "tag": "sawmill_use1"
+        }
+      }
+    },
+    {
+      "name": "farm_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 18.5,
+          "y": 14.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "farm",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "farm",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "farm_use1_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 18.5,
+          "y": 14.5
+        },
+        "transform3d.OnPlane": {
+          "height": 3.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "farm_use1",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "farm"
         }
       }
     },
@@ -5168,6 +6587,81 @@
       }
     },
     {
+      "name": "bakery_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 26.5,
+          "y": 18.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "bakery",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "bakery",
+          "inverse": true
+        }
+      }
+    },
+    {
+      "name": "bakery_use1_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 26.5,
+          "y": 18.5
+        },
+        "transform3d.OnPlane": {
+          "height": 3.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "bakery_use1",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "bakery"
+        }
+      }
+    },
+    {
       "name": "bakery",
       "components": {
         "transform2d.Position": {
@@ -5305,6 +6799,44 @@
       }
     },
     {
+      "name": "house_1_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 28.5,
+          "y": 13.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "house_1",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_1",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "house_1",
       "components": {
         "transform2d.Position": {
@@ -5426,6 +6958,44 @@
         },
         "tag.Tag": {
           "tag": "house_1_use1"
+        }
+      }
+    },
+    {
+      "name": "house_2_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 32.5,
+          "y": 13.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "house_2",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_2",
+          "inverse": true
         }
       }
     },
@@ -5555,6 +7125,44 @@
       }
     },
     {
+      "name": "house_3_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 28.5,
+          "y": 17.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "house_3",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_3",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "house_3",
       "components": {
         "transform2d.Position": {
@@ -5676,6 +7284,44 @@
         },
         "tag.Tag": {
           "tag": "house_3_use1"
+        }
+      }
+    },
+    {
+      "name": "house_4_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 32.5,
+          "y": 17.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "house_4",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_4",
+          "inverse": true
         }
       }
     },
@@ -5805,6 +7451,44 @@
       }
     },
     {
+      "name": "house_5_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 28.5,
+          "y": 21.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "house_5",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_5",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "house_5",
       "components": {
         "transform2d.Position": {
@@ -5926,6 +7610,44 @@
         },
         "tag.Tag": {
           "tag": "house_5_use1"
+        }
+      }
+    },
+    {
+      "name": "house_6_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 32.5,
+          "y": 21.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "house_6",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_6",
+          "inverse": true
         }
       }
     },
@@ -6055,6 +7777,44 @@
       }
     },
     {
+      "name": "house_7_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 40.5,
+          "y": 29.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "house_7",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_7",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "house_7",
       "components": {
         "transform2d.Position": {
@@ -6176,6 +7936,44 @@
         },
         "tag.Tag": {
           "tag": "house_7_use1"
+        }
+      }
+    },
+    {
+      "name": "house_8_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 44.5,
+          "y": 29.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "house_8",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_8",
+          "inverse": true
         }
       }
     },
@@ -6305,6 +8103,44 @@
       }
     },
     {
+      "name": "house_9_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 48.5,
+          "y": 29.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "house_9",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_9",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "house_9",
       "components": {
         "transform2d.Position": {
@@ -6426,6 +8262,44 @@
         },
         "tag.Tag": {
           "tag": "house_9_use1"
+        }
+      }
+    },
+    {
+      "name": "house_10_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 40.5,
+          "y": 33.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "house_10",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_10",
+          "inverse": true
         }
       }
     },
@@ -6555,6 +8429,44 @@
       }
     },
     {
+      "name": "house_11_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 44.5,
+          "y": 33.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "house_11",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_11",
+          "inverse": true
+        }
+      }
+    },
+    {
       "name": "house_11",
       "components": {
         "transform2d.Position": {
@@ -6676,6 +8588,44 @@
         },
         "tag.Tag": {
           "tag": "house_11_use1"
+        }
+      }
+    },
+    {
+      "name": "house_12_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 48.5,
+          "y": 33.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 5.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "house_12",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 5.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "house_12",
+          "inverse": true
         }
       }
     },
@@ -6843,6 +8793,40 @@
       }
     },
     {
+      "name": "deep_vein_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 44.5,
+          "y": 14.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.575,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 3.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "deep_vein",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 3.0
+        }
+      }
+    },
+    {
       "name": "deep_vein",
       "components": {
         "transform2d.Position": {
@@ -6895,6 +8879,44 @@
           "kind": "found",
           "amount": 1,
           "max": 1
+        }
+      }
+    },
+    {
+      "name": "lighthouse_bar",
+      "components": {
+        "transform2d.Position": {
+          "x": 52.5,
+          "y": 38.5
+        },
+        "transform3d.OnPlane": {
+          "height": 1.375,
+          "scale": 2.0,
+          "turn": false
+        },
+        "mesh3d.Box": {
+          "width": 6.0,
+          "height": 0.35,
+          "depth": 0.6
+        },
+        "mesh3d.Material": {
+          "red": 90,
+          "green": 240,
+          "blue": 120,
+          "glow": 0.6
+        },
+        "bind.Bind": {
+          "source": "production.Producer.progress",
+          "from": "lighthouse",
+          "target": "mesh3d.Box.width",
+          "low": 0,
+          "high": 1,
+          "out_low": 0,
+          "out_high": 6.0
+        },
+        "toggle.ShownBy": {
+          "toggle": "lighthouse",
+          "inverse": true
         }
       }
     },
