@@ -89,6 +89,7 @@ public:
     bool apply_display(const DisplaySettings& display) override;
     [[nodiscard]] std::vector<std::pair<int, int>> display_sizes() const override;
     void wait(std::chrono::nanoseconds duration) override;
+    void capture_pointer(bool on) override;
 
     /// Pushes a key press or release into SDL's event queue, as if the player
     /// had done it, so tests exercise the real event path. `key_name` is SDL's

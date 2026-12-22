@@ -1,0 +1,502 @@
+#include "ge/app/host.hpp"
+#include "ge/app/input.hpp"
+#include "ge/app/scene.hpp"
+#include "ge/app/time.hpp"
+#include "ge/core/math3d.hpp"
+#include "ge/ecs/entity.hpp"
+#include "ge/ecs/world.hpp"
+#include "ge/mod/collision3d/collision3d.gen.hpp"
+#include "ge/mod/collision3d/query.hpp"
+#include "ge/mod/collision3d/touch.hpp"
+#include "ge/mod/fps3d/fps3d.gen.hpp"
+#include "ge/mod/tag/find.hpp"
+#include "ge/mod/transform2d/transform2d.gen.hpp"
+#include "ge/mod/transform3d/drawn.hpp"
+#include "ge/mod/transform3d/transform3d.gen.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <numbers>
+#include <optional>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+namespace ge::mod::fps3d {
+
+namespace {
+
+constexpr Vec3 up{0.0F, 1.0F, 0.0F};
+/// How far into a Solid a body may be and still count as free: resting on a floor touches it.
+constexpr float slack = 0.002F;
+/// How much bigger than the body the shape is that finds the steep surfaces it leans on.
+constexpr float skin = 0.02F;
+
+/// The actions of the game, as the systems read them.
+struct Input {
+    const app::Actions* actions = nullptr;
+    const app::ActionNames* names = nullptr;
+
+    /// The name of the action number `action` of the game's list, else `fallback`.
+    [[nodiscard]] std::string_view name(std::uint32_t action, std::string_view fallback) const {
+        if (names != nullptr && action < names->names.size()) {
+            return names->names[action];
+        }
+        return fallback;
+    }
+
+    [[nodiscard]] float value(std::uint32_t action, std::string_view fallback) const {
+        return actions == nullptr ? 0.0F : actions->value(name(action, fallback));
+    }
+
+    [[nodiscard]] bool pressed(std::uint32_t action, std::string_view fallback) const {
+        return actions != nullptr && actions->pressed(name(action, fallback));
+    }
+};
+
+Input input_of(const ecs::World& world) {
+    return Input{world.resource<app::Actions>(), world.resource<app::ActionNames>()};
+}
+
+/// A stick's tilt raised to `power`, keeping its sign.
+float curved(float tilt, float power) {
+    const float kept = std::clamp(tilt, -1.0F, 1.0F);
+    const float shaped = std::pow(std::abs(kept), std::max(power, 0.1F));
+    return kept < 0.0F ? -shaped : shaped;
+}
+
+/// The flat front of something turned by `yaw` degrees (-Z at 0).
+Vec3 front_of(float yaw) {
+    return rotate(Quat::euler_degrees(yaw, 0.0F, 0.0F), Vec3{0.0F, 0.0F, -1.0F});
+}
+
+/// The yaw a body walks by: its Look's, else the one of its Rotation or Orientation.
+float yaw_of(const ecs::World& world, ecs::Entity entity) {
+    if (const auto* look = world.get<Look>(entity); look != nullptr) {
+        return look->yaw;
+    }
+    const Vec3 front = rotate(transform3d::orientation_of(world, entity), {0.0F, 0.0F, -1.0F});
+    return std::atan2(-front.x, -front.z) * (180.0F / std::numbers::pi_v<float>);
+}
+
+/// The steepest ground a body stands on, as the up part of its direction (collision3d's
+/// ground_slope).
+float ground_of(const ecs::World& world) {
+    const auto* params = world.resource<collision3d::Params>();
+    const float slope = params == nullptr ? 50.0F : params->ground_slope;
+    return std::cos(radians(std::clamp(slope, 0.0F, 90.0F)));
+}
+
+/// `from` moved towards `to` by `most` at the most.
+Vec3 approach(Vec3 from, Vec3 to, float most) {
+    const Vec3 gap = to - from;
+    const float distance = length(gap);
+    if (distance <= most || distance <= 1e-6F) {
+        return to;
+    }
+    return from + (gap * (most / distance));
+}
+
+/// `flat`, a velocity along the ground, without what would take the body up the surfaces too
+/// steep to stand on that it leans on: it cannot walk up them.
+Vec3 off_steep(const ecs::World& world, ecs::Entity entity, Vec3 flat, float ground) {
+    std::optional<collision3d::Shape> body = collision3d::body_of(world, entity);
+    if (!body.has_value()) {
+        return flat;
+    }
+    body->radius += skin;
+    for (const collision3d::Overlap& overlap : collision3d::overlaps(world, *body, entity)) {
+        const Vec3 normal = overlap.hit.normal;
+        if (normal.y >= ground || normal.y <= 0.0F) {
+            continue; // ground, or a wall or a ceiling: the collisions see to them
+        }
+        const Vec3 side = normalize(Vec3{normal.x, 0.0F, normal.z});
+        const float into = dot(flat, side);
+        if (into < 0.0F) {
+            flat -= side * into;
+        }
+    }
+    return flat;
+}
+
+/// What the actions ask of the body this tick along the ground: its velocity there.
+Vec3 wished(const Walk& walk, const Input& input, float yaw) {
+    float x = input.value(walk.move_x, "move_x");
+    float y = input.value(walk.move_y, "move_y");
+    const float tilt = std::hypot(x, y);
+    if (tilt > 1.0F) {
+        x /= tilt;
+        y /= tilt;
+    }
+    const Vec3 front = front_of(yaw);
+    const Vec3 right = cross(front, up);
+    const bool running = input.value(walk.run, "run") != 0.0F;
+    return ((right * x) + (front * -y)) * (running ? walk.run_speed : walk.speed);
+}
+
+/// Jumps if the press is kept and the ground is good (or was a moment ago).
+bool try_jump(Walk& walk, Vec3& velocity, float step) {
+    walk.held = std::max(0.0F, walk.held - step);
+    const bool ground_ok = walk.grounded || (walk.air_time <= walk.coyote && velocity.y <= 0.0F);
+    if (walk.held <= 0.0F || !ground_ok || walk.jump_height <= 0.0F) {
+        return false;
+    }
+    velocity.y = std::sqrt(2.0F * std::max(walk.gravity, 0.0F) * walk.jump_height);
+    walk.held = 0.0F;
+    walk.grounded = false;
+    walk.jumps += 1U;
+    return true;
+}
+
+/// The velocity of one Walk for this tick.
+void steer(const ecs::World& world, ecs::Entity entity, Walk& walk, transform3d::Velocity& speed,
+           const Input& input, float step, float ground) {
+    Vec3 velocity{speed.x, speed.y, speed.z};
+    const Vec3 target = wished(walk, input, yaw_of(world, entity));
+    const bool asked = dot(target, target) > 0.0F;
+    Vec3 flat{velocity.x, 0.0F, velocity.z};
+    if (walk.grounded) {
+        flat = approach(flat, target, (asked ? walk.acceleration : walk.braking) * step);
+    } else if (asked) {
+        flat = approach(flat, target, walk.acceleration * std::max(walk.air, 0.0F) * step);
+    }
+    walk.wish_x = flat.x;
+    walk.wish_z = flat.z;
+    flat = off_steep(world, entity, flat, ground);
+    if (input.pressed(walk.jump, "jump")) {
+        walk.held = std::max(walk.buffer, step);
+    }
+    if (try_jump(walk, velocity, step)) {
+        velocity = {flat.x, velocity.y, flat.z};
+    } else if (walk.grounded) {
+        // Along the ground it stands on, at the same speed, pressed onto it by a tick of gravity
+        // so that it keeps touching it (the collisions take that part away).
+        const auto* contacts = world.get<collision3d::Contacts>(entity);
+        const Vec3 normal =
+            contacts != nullptr && contacts->grounded
+                ? normalize(Vec3{contacts->ground_x, contacts->ground_y, contacts->ground_z})
+                : up;
+        Vec3 along = flat - (normal * dot(flat, normal));
+        const float wanted = length(flat);
+        const float got = length(along);
+        if (got > 1e-6F) {
+            along = along * (wanted / got);
+        }
+        velocity = along - (normal * (std::max(walk.gravity, 0.0F) * step));
+    } else {
+        velocity = {flat.x, velocity.y - (walk.gravity * step), flat.z};
+    }
+    speed = {velocity.x, velocity.y, velocity.z};
+}
+
+/// The lowest height, from 0 to `top`, at which `body` placed above `base` goes into no Solid
+/// (but `self`); nothing when it does even at `top`.
+std::optional<float> lowest_free(const ecs::World& world, collision3d::Shape body, Vec3 base,
+                                 float top, ecs::Entity self) {
+    body.center = base + (up * top);
+    if (!collision3d::is_free(world, body, self, slack)) {
+        return std::nullopt;
+    }
+    body.center = base;
+    if (collision3d::is_free(world, body, self, slack)) {
+        return 0.0F;
+    }
+    float low = 0.0F;
+    float high = top;
+    for (int round = 0; round < 10; round += 1) {
+        const float middle = (low + high) * 0.5F;
+        body.center = base + (up * middle);
+        if (collision3d::is_free(world, body, self, slack)) {
+            high = middle;
+        } else {
+            low = middle;
+        }
+    }
+    return high;
+}
+
+/// Whether `body` stands on ground (a surface no steeper than `ground`) just under it.
+bool on_ground(const ecs::World& world, collision3d::Shape body, float ground, ecs::Entity self) {
+    body.center.y -= skin;
+    const std::vector<collision3d::Overlap> found = collision3d::overlaps(world, body, self);
+    return std::ranges::any_of(found, [ground](const collision3d::Overlap& overlap) {
+        return overlap.hit.normal.y >= ground;
+    });
+}
+
+/// Whether there is ground (no steeper than `ground`) less than `depth` under `point`, the first
+/// Solid straight down. Under the middle of a body that rolls over the edge of a step, it is the
+/// next step.
+bool ground_under(const ecs::World& world, Vec3 point, float depth, float ground,
+                  ecs::Entity self) {
+    const std::optional<collision3d::RayHit> hit = collision3d::raycast(
+        world, point, Vec3{0.0F, -1.0F, 0.0F}, depth, [&world, self](ecs::Entity entity) {
+            return entity != self && world.has<collision3d::Solid>(entity);
+        });
+    return hit.has_value() && hit->normal.y >= ground;
+}
+
+/// Lifts the body onto what stopped it if that is a step: something no higher than step_height
+/// with ground on top, and room above it. True when it did.
+bool climb_step(const ecs::World& world, ecs::Entity entity, Walk& walk, Vec3& center,
+                Vec3& velocity, float ground) {
+    const Vec3 wish{walk.wish_x, 0.0F, walk.wish_z};
+    const float wanted = length(wish);
+    if (!walk.grounded || walk.step_height <= 0.0F || wanted < 1e-3F) {
+        return false;
+    }
+    const Vec3 way = wish / wanted;
+    if (dot(Vec3{velocity.x, 0.0F, velocity.z}, way) >= wanted * 0.5F) {
+        return false; // not stopped
+    }
+    std::optional<collision3d::Shape> body = collision3d::body_of(world, entity);
+    if (!body.has_value()) {
+        return false;
+    }
+    // Just past where it is stopped, its centre above what stopped it.
+    const Vec3 ahead = center + (way * (body->radius + 0.05F));
+    const std::optional<float> lift = lowest_free(world, *body, ahead, walk.step_height, entity);
+    if (!lift.has_value() || *lift < 0.01F) {
+        return false;
+    }
+    body->center = ahead + (up * *lift);
+    if (!on_ground(world, *body, ground, entity)) {
+        return false; // a steep slope, not a step
+    }
+    body->center = center + (up * *lift);
+    if (!collision3d::is_free(world, *body, entity, slack)) {
+        return false;
+    }
+    center.y += *lift;
+    velocity = {wish.x, 0.0F, wish.z};
+    walk.stepped = *lift;
+    return true;
+}
+
+/// Keeps the body to the ground it walked off going down a slope or a step. True when it did.
+bool keep_down(const ecs::World& world, ecs::Entity entity, Walk& walk, Vec3& center,
+               Vec3& velocity, float ground) {
+    if (!walk.grounded || walk.step_height <= 0.0F || velocity.y > 0.01F) {
+        return false;
+    }
+    std::optional<collision3d::Shape> body = collision3d::body_of(world, entity);
+    if (!body.has_value()) {
+        return false;
+    }
+    const Vec3 base = center - (up * walk.step_height);
+    const std::optional<float> free = lowest_free(world, *body, base, walk.step_height, entity);
+    if (!free.has_value() || *free <= 0.0F) {
+        return false; // nothing under it within a step: it falls
+    }
+    const float drop = walk.step_height - *free;
+    body->center = center - (up * drop);
+    // Resting on an edge it rolls over, it keeps to the ground if there is some under its
+    // middle (stairs whose steps are shorter than it is wide), but not on a steep slope. The
+    // probe starts a hair above its lowest point.
+    const Vec3 bottom = body->center - (up * (body->reach + body->radius - 0.06F));
+    if (!on_ground(world, *body, ground, entity) &&
+        !ground_under(world, bottom, walk.step_height * 1.5F, ground, entity)) {
+        return false;
+    }
+    center.y -= drop;
+    velocity.y = std::min(velocity.y, 0.0F);
+    walk.stepped = -drop;
+    return true;
+}
+
+/// The oldest entity with a component `C`.
+template <typename C>
+ecs::Entity oldest(ecs::World& world) {
+    ecs::Entity found;
+    world.each<const C>([&found](ecs::Entity entity, const C& /*component*/) {
+        if (found.is_null()) {
+            found = entity;
+        }
+    });
+    return found;
+}
+
+/// The entity answering to `tag`, else the oldest with a `C`.
+template <typename C>
+ecs::Entity named_or_oldest(ecs::World& world, std::uint32_t tag) {
+    const ecs::Entity named = tag::find(world, tag);
+    return named.is_null() ? oldest<C>(world) : named;
+}
+
+/// Sets the Rotation of `entity`, or remembers to add it.
+void turn(ecs::World& world, ecs::Entity entity, transform3d::Rotation rotation,
+          std::vector<std::pair<ecs::Entity, transform3d::Rotation>>& unturned) {
+    if (auto* now = world.get<transform3d::Rotation>(entity); now != nullptr) {
+        *now = rotation;
+    } else {
+        unturned.emplace_back(entity, rotation);
+    }
+}
+
+void add_rotations(ecs::World& world,
+                   const std::vector<std::pair<ecs::Entity, transform3d::Rotation>>& unturned) {
+    for (const auto& [entity, rotation] : unturned) {
+        static_cast<void>(world.insert(entity, rotation));
+    }
+}
+
+/// Puts one Eye at the eyes of its body.
+void place_eye(ecs::World& world, ecs::Entity entity, Eye& eye, transform3d::Position& at,
+               float step, std::vector<std::pair<ecs::Entity, transform3d::Rotation>>& unturned) {
+    const ecs::Entity body = named_or_oldest<Look>(world, eye.body);
+    const auto* position = body.is_null() ? nullptr : world.get<transform3d::Position>(body);
+    if (position == nullptr) {
+        return;
+    }
+    const auto* look = world.get<Look>(body);
+    const auto* walk = world.get<Walk>(body);
+    const auto* velocity = world.get<transform3d::Velocity>(body);
+    // The sway grows while the body walks on ground, and fades when it stops.
+    float walking = 0.0F;
+    float pace = 0.0F;
+    if (walk != nullptr && walk->grounded && velocity != nullptr) {
+        pace = std::hypot(velocity->x, velocity->z);
+        walking = walk->speed > 0.0F ? std::clamp(pace / walk->speed, 0.0F, 1.0F) : 0.0F;
+    }
+    eye.sway += std::clamp(walking - eye.sway, -5.0F * step, 5.0F * step);
+    const float pi = std::numbers::pi_v<float>;
+    eye.phase = std::remainder(eye.phase + (pi * pace * step / std::max(eye.step_length, 0.01F)),
+                               2.0F * pi);
+    if (walk != nullptr) {
+        eye.offset -= walk->stepped;
+    }
+    eye.offset *= 1.0F - std::clamp(eye.settle, 0.0F, 1.0F);
+    const float yaw = look != nullptr ? look->yaw : 0.0F;
+    const float pitch = look != nullptr ? look->pitch : 0.0F;
+    const float dip = eye.bob * eye.sway * (0.5F - (0.5F * std::cos(2.0F * eye.phase)));
+    const float side = 0.5F * eye.bob * eye.sway * std::sin(eye.phase);
+    const Vec3 right = cross(front_of(yaw), up);
+    const Vec3 place =
+        transform3d::vec(*position) + (up * (eye.height + eye.offset - dip)) + (right * side);
+    at = {place.x, place.y, place.z};
+    turn(world, entity, transform3d::Rotation{yaw, pitch, 0.0F}, unturned);
+}
+
+/// Puts one Carried entity in front of its eye.
+void place_carried(ecs::World& world, ecs::Entity entity, const Carried& carried,
+                   transform3d::Position& at,
+                   std::vector<std::pair<ecs::Entity, transform3d::Rotation>>& unturned) {
+    const ecs::Entity eye = named_or_oldest<Eye>(world, carried.eye);
+    const auto* position = eye.is_null() ? nullptr : world.get<transform3d::Position>(eye);
+    if (position == nullptr) {
+        return;
+    }
+    float yaw = 0.0F;
+    float pitch = 0.0F;
+    if (const auto* rotation = world.get<transform3d::Rotation>(eye); rotation != nullptr) {
+        yaw = rotation->yaw;
+        pitch = rotation->pitch;
+    }
+    const Quat turned = Quat::euler_degrees(yaw, pitch, 0.0F);
+    const Vec3 place =
+        transform3d::vec(*position) + rotate(turned, Vec3{carried.x, carried.y, -carried.z});
+    at = {place.x, place.y, place.z};
+    turn(world, entity, transform3d::Rotation{yaw + carried.yaw, pitch + carried.pitch, 0.0F},
+         unturned);
+}
+
+} // namespace
+
+void look(ecs::World& world) {
+    const Input input = input_of(world);
+    const float step = world.resource<app::Time>()->fixed_delta;
+    std::vector<std::pair<ecs::Entity, transform3d::Rotation>> unturned;
+    world.each<Look>([&](ecs::Entity entity, Look& look) {
+        if (!world.has<transform2d::Disabled>(entity)) {
+            const float moved_x = input.value(look.look_x, "look_x");
+            const float moved_y = input.value(look.look_y, "look_y");
+            const float tilt_x = curved(input.value(look.turn_x, "turn_x"), look.curve);
+            const float tilt_y = curved(input.value(look.turn_y, "turn_y"), look.curve);
+            const float sign = look.invert ? -1.0F : 1.0F;
+            look.yaw -= (moved_x * look.sensitivity) + (tilt_x * look.turn_speed * step);
+            look.pitch -= sign * ((moved_y * look.sensitivity) + (tilt_y * look.turn_speed * step));
+        }
+        look.yaw = std::remainder(look.yaw, 360.0F);
+        look.pitch = std::clamp(look.pitch, std::min(look.min_pitch, look.max_pitch),
+                                std::max(look.min_pitch, look.max_pitch));
+        turn(world, entity, transform3d::Rotation{look.yaw, 0.0F, 0.0F}, unturned);
+    });
+    add_rotations(world, unturned);
+}
+
+void walk(ecs::World& world) {
+    const Input input = input_of(world);
+    const float step = world.resource<app::Time>()->fixed_delta;
+    const float ground = ground_of(world);
+    world.each<Walk, transform3d::Velocity>(
+        [&](ecs::Entity entity, Walk& walk, transform3d::Velocity& speed) {
+            if (world.has<transform2d::Disabled>(entity)) {
+                // Frozen where it is: nothing stops a disabled body, so it must not drift.
+                speed = transform3d::Velocity{};
+                return;
+            }
+            steer(world, entity, walk, speed, input, step, ground);
+        });
+}
+
+void climb(ecs::World& world) {
+    const float step = world.resource<app::Time>()->fixed_delta;
+    const float ground = ground_of(world);
+    world.each<Walk, transform3d::Position, transform3d::Velocity>(
+        [&](ecs::Entity entity, Walk& walk, transform3d::Position& position,
+            transform3d::Velocity& speed) {
+            walk.stepped = 0.0F;
+            if (world.has<transform2d::Disabled>(entity)) {
+                return;
+            }
+            Vec3 center = transform3d::vec(position);
+            Vec3 velocity{speed.x, speed.y, speed.z};
+            const auto* contacts = world.get<collision3d::Contacts>(entity);
+            bool grounded = contacts != nullptr && contacts->grounded;
+            // A step climbed, or the ground kept under the feet going down.
+            if (climb_step(world, entity, walk, center, velocity, ground) ||
+                (!grounded && keep_down(world, entity, walk, center, velocity, ground))) {
+                grounded = true;
+            }
+            walk.grounded = grounded;
+            walk.air_time = grounded ? 0.0F : walk.air_time + step;
+            if (grounded) {
+                walk.stride += std::hypot(velocity.x, velocity.z) * step;
+            }
+            position = {center.x, center.y, center.z};
+            speed = {velocity.x, velocity.y, velocity.z};
+        });
+}
+
+void follow(ecs::World& world) {
+    const float step = world.resource<app::Time>()->fixed_delta;
+    std::vector<std::pair<ecs::Entity, transform3d::Rotation>> unturned;
+    world.each<Eye, transform3d::Position>(
+        [&](ecs::Entity entity, Eye& eye, transform3d::Position& at) {
+            place_eye(world, entity, eye, at, step, unturned);
+        });
+    add_rotations(world, unturned);
+    unturned.clear();
+    world.each<const Carried, transform3d::Position>(
+        [&](ecs::Entity entity, const Carried& carried, transform3d::Position& at) {
+            place_carried(world, entity, carried, at, unturned);
+        });
+    add_rotations(world, unturned);
+}
+
+void capture(ecs::World& world) {
+    bool wanted = false;
+    world.each<const Look>([&](ecs::Entity entity, const Look& look) {
+        if (look.capture && !world.has<transform2d::Disabled>(entity)) {
+            wanted = true;
+        }
+    });
+    if (auto* request = world.resource<app::PointerCapture>(); request != nullptr) {
+        request->wanted = wanted;
+    } else if (wanted) {
+        world.insert_resource(app::PointerCapture{wanted});
+    }
+}
+
+} // namespace ge::mod::fps3d

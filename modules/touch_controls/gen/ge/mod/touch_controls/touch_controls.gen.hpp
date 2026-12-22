@@ -63,6 +63,43 @@ struct TouchStick {
     [[nodiscard]] friend bool operator==(const TouchStick&, const TouchStick&) = default;
 };
 
+/// A rectangle of the screen, width by height pixels centred on the entity's Position (often the half of the screen without a stick), that a finger drags across: a free finger that lands in it takes it, and each frame it moves, how far it moved in pixels times scale is given to the actions action_x and action_y as a motion (as the mouse's mouse:dx and mouse:dy: turning a view, as fps3d.Look's look_x and look_y read it; panning a map). When the finger lifts after a short touch (at most tap_time seconds, and no more than tap_distance pixels travelled), the action tap is raised: touch what is in the middle of the view, select. Buttons and sticks take the fingers that land on them first. finger, was_held, last_x, last_y, travel and held_time are the module's own state.
+struct TouchDrag {
+    std::uint32_t action_x = 4294967295U;
+    std::uint32_t action_y = 4294967295U;
+    float scale = 1.0F;
+    float width = 400.0F;
+    float height = 400.0F;
+    std::uint32_t tap = 4294967295U;
+    float tap_time = 0.25F;
+    float tap_distance = 16.0F;
+    std::uint32_t finger = 0U;
+    bool was_held = false;
+    float last_x = 0.0F;
+    float last_y = 0.0F;
+    float travel = 0.0F;
+    float held_time = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(action_x);
+        hasher.add(action_y);
+        hasher.add(scale);
+        hasher.add(width);
+        hasher.add(height);
+        hasher.add(tap);
+        hasher.add(tap_time);
+        hasher.add(tap_distance);
+        hasher.add(finger);
+        hasher.add(was_held);
+        hasher.add(last_x);
+        hasher.add(last_y);
+        hasher.add(travel);
+        hasher.add(held_time);
+    }
+
+    [[nodiscard]] friend bool operator==(const TouchDrag&, const TouchDrag&) = default;
+};
+
 /// The thumb of a stick: an entity that the TouchStick of the same group moves to follow its finger, and puts back on the stick's Position when the finger lifts.
 struct TouchKnob {
     std::uint32_t group = 0U;
@@ -76,7 +113,7 @@ struct TouchKnob {
     [[nodiscard]] friend bool operator==(const TouchKnob&, const TouchKnob&) = default;
 };
 
-/// Gives the fingers to the buttons and sticks, and their actions to the game, before the simulation ticks. Shows their sprites (alpha = opacity) on a mobile host and from the first finger seen on any other, and hides them until then, so a game for a computer is not cluttered.
+/// Gives the fingers to the buttons, sticks and drag zones, and their actions to the game, before the simulation ticks. Shows their sprites (alpha = opacity) on a mobile host and from the first finger seen on any other, and hides them until then, so a game for a computer is not cluttered.
 /// Runs in PreUpdate.
 void follow_fingers(::ge::ecs::World& world);
 

@@ -229,6 +229,162 @@ constexpr std::array<::ge::app::FieldInfo, 9> component_1_fields{{{"group", "u32
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    TouchDrag component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "action_x") {
+            component.action_x = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "action_y") {
+            component.action_y = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "scale") {
+            component.scale = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "width") {
+            component.width = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "height") {
+            component.height = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "tap") {
+            component.tap = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "tap_time") {
+            component.tap_time = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "tap_distance") {
+            component.tap_distance = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "finger") {
+            component.finger = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "was_held") {
+            component.was_held = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "last_x") {
+            component.last_x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "last_y") {
+            component.last_y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "travel") {
+            component.travel = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "held_time") {
+            component.held_time = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const TouchDrag* component = world.get<TouchDrag>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "action_x") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->action_x)};
+    }
+    if (field == "action_y") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->action_y)};
+    }
+    if (field == "scale") {
+        return ::ge::app::Scalar{static_cast<double>(component->scale)};
+    }
+    if (field == "width") {
+        return ::ge::app::Scalar{static_cast<double>(component->width)};
+    }
+    if (field == "height") {
+        return ::ge::app::Scalar{static_cast<double>(component->height)};
+    }
+    if (field == "tap") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->tap)};
+    }
+    if (field == "tap_time") {
+        return ::ge::app::Scalar{static_cast<double>(component->tap_time)};
+    }
+    if (field == "tap_distance") {
+        return ::ge::app::Scalar{static_cast<double>(component->tap_distance)};
+    }
+    if (field == "finger") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->finger)};
+    }
+    if (field == "was_held") {
+        return ::ge::app::Scalar{static_cast<bool>(component->was_held)};
+    }
+    if (field == "last_x") {
+        return ::ge::app::Scalar{static_cast<double>(component->last_x)};
+    }
+    if (field == "last_y") {
+        return ::ge::app::Scalar{static_cast<double>(component->last_y)};
+    }
+    if (field == "travel") {
+        return ::ge::app::Scalar{static_cast<double>(component->travel)};
+    }
+    if (field == "held_time") {
+        return ::ge::app::Scalar{static_cast<double>(component->held_time)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    TouchDrag* component = world.get<TouchDrag>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "action_x") {
+        component->action_x = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "action_y") {
+        component->action_y = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "scale") {
+        component->scale = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "width") {
+        component->width = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "height") {
+        component->height = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "tap") {
+        component->tap = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "tap_time") {
+        component->tap_time = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "tap_distance") {
+        component->tap_distance = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "finger") {
+        component->finger = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "was_held") {
+        component->was_held = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "last_x") {
+        component->last_x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "last_y") {
+        component->last_y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "travel") {
+        component->travel = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "held_time") {
+        component->held_time = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 14> component_2_fields{{{"action_x", "u32", "action", false}, {"action_y", "u32", "action", false}, {"scale", "f32", "", false}, {"width", "f32", "", false}, {"height", "f32", "", false}, {"tap", "u32", "action", false}, {"tap_time", "f32", "", false}, {"tap_distance", "f32", "", false}, {"finger", "u32", "", false}, {"was_held", "bool", "", false}, {"last_x", "f32", "", false}, {"last_y", "f32", "", false}, {"travel", "f32", "", false}, {"held_time", "f32", "", false}}};
+
+void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     TouchKnob component;
     for (const ::ge::app::FieldValue& field : values) {
         if (field.name == "group") {
@@ -240,7 +396,7 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const TouchKnob* component = world.get<TouchKnob>(entity);
     if (component == nullptr) {
@@ -255,7 +411,7 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     TouchKnob* component = world.get<TouchKnob>(entity);
@@ -273,12 +429,12 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 2> component_2_fields{{{"group", "u32", "group", false}, {"opacity", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 2> component_3_fields{{{"group", "u32", "group", false}, {"opacity", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"TouchButton", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"TouchStick", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"TouchKnob", false, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"TouchButton", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"TouchStick", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"TouchDrag", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"TouchKnob", false, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
 
 constexpr std::array<std::string_view, 1> system_0_reads{"transform2d.Position"};
-constexpr std::array<std::string_view, 5> system_0_writes{"touch_controls.TouchButton", "touch_controls.TouchStick", "touch_controls.TouchKnob", "transform2d.Position", "sprite2d.Sprite"};
+constexpr std::array<std::string_view, 6> system_0_writes{"touch_controls.TouchButton", "touch_controls.TouchStick", "touch_controls.TouchDrag", "touch_controls.TouchKnob", "transform2d.Position", "sprite2d.Sprite"};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"touch_controls.follow_fingers", ::ge::app::Stage::PreUpdate, system_0_reads, system_0_writes}}};
 
 constexpr std::array<std::string_view, 2> depends{"transform2d", "sprite2d"};

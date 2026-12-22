@@ -1,0 +1,346 @@
+#include "ge/app/app.hpp"
+#include "ge/app/host.hpp"
+#include "ge/app/input.hpp"
+#include "ge/app/scene.hpp"
+#include "ge/core/math3d.hpp"
+#include "ge/mod/collision3d/collision3d.gen.hpp"
+#include "ge/mod/fps3d/fps3d.gen.hpp"
+#include "ge/mod/tag/tag.gen.hpp"
+#include "ge/mod/transform2d/transform2d.gen.hpp"
+#include "ge/mod/transform3d/transform3d.gen.hpp"
+
+#include "mini_test.hpp"
+
+#include <cmath>
+
+namespace {
+
+namespace collision3d = ge::mod::collision3d;
+namespace fps3d = ge::mod::fps3d;
+namespace tag = ge::mod::tag;
+namespace transform2d = ge::mod::transform2d;
+namespace transform3d = ge::mod::transform3d;
+
+ge::app::App game() {
+    ge::app::App app;
+    tag::install(app);
+    transform2d::install(app);
+    transform3d::install(app);
+    collision3d::install(app);
+    fps3d::install(app);
+    CHECK(app.module_problems().empty());
+    CHECK(app.schedule().problems().empty());
+    return app;
+}
+
+/// A solid box, turned by `pitch` degrees around X (a slope that rises towards -Z).
+void box(ge::app::App& app, ge::Vec3 at, ge::Vec3 size, float pitch = 0.0F) {
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform3d::Position{at.x, at.y, at.z}));
+    CHECK(app.world().insert(entity, transform3d::Rotation{0.0F, pitch, 0.0F}));
+    CHECK(app.world().insert(entity, collision3d::Box{size.x, size.y, size.z}));
+    CHECK(app.world().insert(entity, collision3d::Solid{0.0F, 0.5F}));
+}
+
+/// A floor whose top is at height `y`.
+void floor(ge::app::App& app, float y = 0.0F) {
+    box(app, {0.0F, y - 0.5F, 0.0F}, {60.0F, 1.0F, 60.0F});
+}
+
+/// A walking body standing at `at` (its feet), looking towards -Z.
+ge::ecs::Entity walker(ge::app::App& app, ge::Vec3 at) {
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform3d::Position{at.x, at.y + 0.9F, at.z}));
+    CHECK(app.world().insert(entity, transform3d::Velocity{}));
+    CHECK(app.world().insert(entity, collision3d::Capsule{0.4F, 1.8F}));
+    CHECK(app.world().insert(entity, collision3d::Contacts{}));
+    CHECK(app.world().insert(entity, fps3d::Look{}));
+    CHECK(app.world().insert(entity, fps3d::Walk{}));
+    return entity;
+}
+
+ge::app::LiveInput& live(ge::app::App& app) {
+    return *app.world().resource<ge::app::LiveInput>();
+}
+
+const transform3d::Position& where(ge::app::App& app, ge::ecs::Entity entity) {
+    return *app.world().get<transform3d::Position>(entity);
+}
+
+const fps3d::Walk& walk_of(ge::app::App& app, ge::ecs::Entity entity) {
+    return *app.world().get<fps3d::Walk>(entity);
+}
+
+} // namespace
+
+TEST_CASE("fps3d: the mouse's motion turns the view, right to the right, up looks up") {
+    ge::app::App app = game();
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    live(app).add_motion("look_x", 100.0F); // 100 pixels to the right
+    live(app).add_motion("look_y", -50.0F); // 50 up
+    app.run_frames(3);
+    const auto& look = *app.world().get<fps3d::Look>(body);
+    CHECK(std::abs(look.yaw - (-12.0F)) < 1e-3F); // 0.12 degree a pixel, to the right
+    CHECK(std::abs(look.pitch - 6.0F) < 1e-3F);
+    // The body's Rotation follows the yaw.
+    const auto* rotation = app.world().get<transform3d::Rotation>(body);
+    REQUIRE(rotation != nullptr);
+    CHECK(std::abs(rotation->yaw - look.yaw) < 1e-4F);
+    CHECK(rotation->pitch == 0.0F);
+}
+
+TEST_CASE("fps3d: invert, the pitch's limits, a stick that turns at a speed") {
+    ge::app::App app = game();
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    auto& look = *app.world().get<fps3d::Look>(body);
+    look.invert = true;
+    live(app).add_motion("look_y", -50.0F);
+    app.run_frames(1);
+    CHECK(std::abs(look.pitch - (-6.0F)) < 1e-3F);
+    live(app).add_motion("look_y", -5000.0F);
+    app.run_frames(1);
+    CHECK(look.pitch == -85.0F);
+
+    look.invert = false;
+    look.pitch = 0.0F;
+    look.curve = 1.0F;
+    look.turn_speed = 90.0F;
+    live(app).set("turn_x", -1.0F); // a stick to the left, held one second
+    app.run_frames(60);
+    CHECK(std::abs(look.yaw - 90.0F) < 0.01F);
+    // Half tilt with a curve of 2 is a quarter of the speed.
+    live(app).set("turn_x", 0.0F);
+    look.yaw = 0.0F;
+    look.curve = 2.0F;
+    live(app).set("turn_y", -0.5F);
+    app.run_frames(60);
+    CHECK(std::abs(look.pitch - 22.5F) < 0.01F);
+}
+
+TEST_CASE("fps3d: a motion turns once, whatever the number of ticks; a Disabled body does not") {
+    ge::app::App app = game();
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    live(app).add_motion("look_x", 10.0F);
+    live(app).add_motion("look_x", 10.0F);
+    app.run_frames(5);
+    const auto& look = *app.world().get<fps3d::Look>(body);
+    CHECK(std::abs(look.yaw - (-2.4F)) < 1e-3F);
+    CHECK(app.world().resource<ge::app::Actions>()->value("look_x") == 0.0F);
+    CHECK(app.world().insert(body, transform2d::Disabled{}));
+    live(app).add_motion("look_x", 10.0F);
+    app.run_frames(2);
+    CHECK(std::abs(look.yaw - (-2.4F)) < 1e-3F);
+}
+
+TEST_CASE("fps3d: the body walks where it looks, speeds up, runs and stops") {
+    ge::app::App app = game();
+    floor(app);
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    app.run_frames(10);
+    CHECK(walk_of(app, body).grounded);
+    live(app).set("move_y", -1.0F); // forward: -Z
+    app.run_frames(60);
+    const auto* velocity = app.world().get<transform3d::Velocity>(body);
+    CHECK(std::abs(std::hypot(velocity->x, velocity->z) - 4.0F) < 0.1F);
+    CHECK(velocity->z < -3.9F);
+    CHECK(where(app, body).z < -3.0F);
+    CHECK(std::abs(where(app, body).y - 0.9F) < 0.02F); // on the floor, not sinking
+    live(app).set("run", 1.0F);
+    app.run_frames(30);
+    CHECK(std::hypot(velocity->x, velocity->z) > 6.8F);
+    // Turned a quarter to the right, it goes towards +X.
+    live(app).set("run", 0.0F);
+    app.world().get<fps3d::Look>(body)->yaw = -90.0F;
+    app.run_frames(60);
+    CHECK(velocity->x > 3.9F);
+    CHECK(std::abs(velocity->z) < 0.1F);
+    live(app).set("move_y", 0.0F);
+    app.run_frames(20);
+    CHECK(std::hypot(velocity->x, velocity->z) < 0.01F);
+    CHECK(walk_of(app, body).stride > 8.0F);
+    // Disabled while walking (a pause), it stands still where it is.
+    live(app).set("move_y", -1.0F);
+    app.run_frames(10);
+    CHECK(app.world().insert(body, transform2d::Disabled{}));
+    const float frozen_x = where(app, body).x;
+    app.run_frames(30);
+    CHECK(where(app, body).x == frozen_x);
+    CHECK(velocity->x == 0.0F);
+}
+
+TEST_CASE("fps3d: a jump goes jump_height high, lands, and counts") {
+    ge::app::App app = game();
+    floor(app);
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    app.run_frames(5);
+    app.world().resource<ge::app::Actions>()->raise("jump");
+    float highest = 0.0F;
+    for (int frame = 0; frame < 60; frame += 1) {
+        app.run_frames(1);
+        highest = std::max(highest, where(app, body).y - 0.9F);
+    }
+    CHECK(highest > 1.0F);
+    CHECK(highest < 1.2F);
+    CHECK(walk_of(app, body).jumps == 1U);
+    CHECK(walk_of(app, body).grounded);
+    CHECK(std::abs(where(app, body).y - 0.9F) < 0.02F);
+}
+
+TEST_CASE("fps3d: a jump just after walking off an edge, or pressed just before landing") {
+    // Off an edge: a platform that ends at z = -1.
+    ge::app::App app = game();
+    box(app, {0.0F, -0.5F, 5.0F}, {10.0F, 1.0F, 12.0F});
+    floor(app, -5.0F);
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    app.run_frames(5);
+    live(app).set("move_y", -1.0F);
+    // Walk until the ground is gone under it, then jump at once.
+    int frames = 0;
+    while (walk_of(app, body).grounded && frames < 120) {
+        app.run_frames(1);
+        frames += 1;
+    }
+    CHECK(!walk_of(app, body).grounded);
+    app.run_frames(3); // three ticks late: still within coyote
+    app.world().resource<ge::app::Actions>()->raise("jump");
+    app.run_frames(2);
+    CHECK(walk_of(app, body).jumps == 1U);
+    CHECK(app.world().get<transform3d::Velocity>(body)->y > 0.0F);
+
+    // Pressed in the air just before landing.
+    ge::app::App late = game();
+    floor(late);
+    const ge::ecs::Entity faller = walker(late, {0.0F, 0.0F, 0.0F});
+    late.run_frames(5);
+    late.world().get<transform3d::Position>(faller)->y = 0.9F + 0.08F; // 8 cm above the floor
+    late.world().get<fps3d::Walk>(faller)->grounded = false;
+    late.world().get<fps3d::Walk>(faller)->air_time = 1.0F; // long in the air: no coyote
+    late.world().resource<ge::app::Actions>()->raise("jump");
+    late.run_frames(12);
+    CHECK(walk_of(late, faller).jumps == 1U);
+}
+
+TEST_CASE("fps3d: it climbs a step, not a wall, and keeps to the ground going down stairs") {
+    ge::app::App app = game();
+    floor(app);
+    // A step 30 cm high from z = -1 to z = -3, then a wall 1 m high from z = -5.
+    box(app, {0.0F, 0.15F, -3.0F}, {6.0F, 0.3F, 4.0F});
+    box(app, {0.0F, 0.5F, -7.0F}, {6.0F, 1.0F, 4.0F});
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    app.run_frames(5);
+    live(app).set("move_y", -1.0F);
+    app.run_frames(60);
+    CHECK(std::abs(where(app, body).y - 1.2F) < 0.03F); // on the step
+    CHECK(where(app, body).z < -1.5F);
+    app.run_frames(90);
+    CHECK(where(app, body).z > -4.7F); // stopped by the wall
+    CHECK(std::abs(where(app, body).y - 1.2F) < 0.05F);
+
+    // Stairs down towards -Z: a landing at 0 that ends at z = -0.3, then four steps of 20 cm,
+    // 30 cm deep, and the floor at -1.
+    ge::app::App stairs = game();
+    floor(stairs, -1.0F);
+    box(stairs, {0.0F, -0.5F, 1.35F}, {4.0F, 1.0F, 3.3F});
+    for (int i = 1; i < 5; i += 1) {
+        const float top = -0.2F * static_cast<float>(i);
+        const float near = -0.3F * static_cast<float>(i);
+        box(stairs, {0.0F, (top - 1.0F) * 0.5F, near - 0.15F}, {4.0F, top + 1.0F, 0.3F});
+    }
+    const ge::ecs::Entity down = walker(stairs, {0.0F, 0.0F, 1.0F});
+    stairs.run_frames(5);
+    live(stairs).set("move_y", -1.0F);
+    int airborne = 0;
+    for (int frame = 0; frame < 60; frame += 1) {
+        stairs.run_frames(1);
+        airborne += walk_of(stairs, down).grounded ? 0 : 1;
+    }
+    CHECK(airborne == 0); // never in the air: it went down step by step
+    CHECK(where(stairs, down).y < 0.0F);
+
+    // And back up the same stairs, from the floor.
+    live(stairs).set("move_y", 1.0F);
+    stairs.run_frames(90);
+    CHECK(std::abs(where(stairs, down).y - 0.9F) < 0.05F);
+    CHECK(where(stairs, down).z > 0.0F);
+}
+
+TEST_CASE("fps3d: it stands on a gentle slope, and slides down a steep one it cannot walk up") {
+    ge::app::App gentle = game();
+    box(gentle, {0.0F, -0.5F, 0.0F}, {40.0F, 1.0F, 40.0F}, 25.0F);
+    const ge::ecs::Entity still = walker(gentle, {0.0F, 0.2F, 0.0F});
+    gentle.run_frames(120);
+    const float z = where(gentle, still).z;
+    gentle.run_frames(120);
+    CHECK(walk_of(gentle, still).grounded);
+    CHECK(std::abs(where(gentle, still).z - z) < 0.01F);
+
+    ge::app::App steep = game();
+    floor(steep, -20.0F);
+    box(steep, {0.0F, -0.5F, 0.0F}, {40.0F, 1.0F, 40.0F}, 65.0F); // rises towards -Z
+    const ge::ecs::Entity slider = walker(steep, {0.0F, 1.0F, 0.0F});
+    steep.run_frames(10);
+    const float start = where(steep, slider).y;
+    live(steep).set("move_y", -1.0F); // tries to walk up
+    steep.run_frames(60);
+    CHECK(!walk_of(steep, slider).grounded);
+    CHECK(where(steep, slider).y < start - 0.5F);
+}
+
+TEST_CASE("fps3d: the eye follows the body at its height and its look, and sways as it walks") {
+    ge::app::App app = game();
+    floor(app);
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    CHECK(app.world().insert(body, tag::Tag{0U}));
+    const ge::ecs::Entity eye = app.world().spawn();
+    CHECK(app.world().insert(eye, transform3d::Position{}));
+    fps3d::Eye placed;
+    placed.body = 0U;
+    CHECK(app.world().insert(eye, placed));
+    const ge::ecs::Entity hand = app.world().spawn();
+    CHECK(app.world().insert(hand, transform3d::Position{}));
+    CHECK(app.world().insert(hand, fps3d::Carried{}));
+    auto& look = *app.world().get<fps3d::Look>(body);
+    look.yaw = 30.0F;
+    look.pitch = -10.0F;
+    app.run_frames(5);
+    CHECK(std::abs(where(app, eye).y - 1.6F) < 0.02F);
+    const auto* turned = app.world().get<transform3d::Rotation>(eye);
+    REQUIRE(turned != nullptr);
+    CHECK(turned->yaw == 30.0F);
+    CHECK(turned->pitch == -10.0F);
+    // The hand is in front of the eye, to its right and below.
+    const ge::Quat facing = ge::Quat::euler_degrees(30.0F, -10.0F, 0.0F);
+    const ge::Vec3 expected = ge::Vec3{where(app, eye).x, where(app, eye).y, where(app, eye).z} +
+                              ge::rotate(facing, ge::Vec3{0.25F, -0.25F, -0.5F});
+    CHECK(std::abs(where(app, hand).x - expected.x) < 1e-4F);
+    CHECK(std::abs(where(app, hand).y - expected.y) < 1e-4F);
+    CHECK(std::abs(where(app, hand).z - expected.z) < 1e-4F);
+
+    // Walking, the eye goes up and down.
+    live(app).set("move_y", -1.0F);
+    float lowest = 10.0F;
+    float highest = -10.0F;
+    for (int frame = 0; frame < 90; frame += 1) {
+        app.run_frames(1);
+        const float height = where(app, eye).y - where(app, body).y;
+        lowest = std::min(lowest, height);
+        highest = std::max(highest, height);
+    }
+    CHECK(highest - lowest > 0.02F);
+    // Without bob it does not.
+    app.world().get<fps3d::Eye>(eye)->bob = 0.0F;
+    app.run_frames(1);
+    CHECK(std::abs(where(app, eye).y - where(app, body).y - 0.7F) < 1e-4F);
+}
+
+TEST_CASE("fps3d: the pointer is captured while a Look is there and not Disabled") {
+    ge::app::App app = game();
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    app.run_frames(1);
+    const auto* request = app.world().resource<ge::app::PointerCapture>();
+    REQUIRE(request != nullptr);
+    CHECK(request->wanted);
+    CHECK(app.world().insert(body, transform2d::Disabled{}));
+    app.run_frames(1);
+    CHECK(!app.world().resource<ge::app::PointerCapture>()->wanted);
+}

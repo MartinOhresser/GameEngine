@@ -9,11 +9,12 @@ import math
 
 import numpy as np
 
-from common import (BOIS_FLOTTE, BRAISE, BUCHE, CENDRE, CHARBON, CHAUME_PALME, COQUILLE, COQUILLE_ROSE, CORDE,
-                    ECORCE, FER, FEUILLAGE, FEUILLAGE_SOMBRE, FLAMME, FLAMME_COEUR, FOUGERE, GALET, HERBE, MEMBRURE,
-                    NACRE, NOIX, NOIX_VERTE, PALME, PALME_SECHE, PIERRE, PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE,
-                    PLANCHE_SOMBRE, POTEAU, STIPE, TAU, VOILE_SALE, Material, Model, T, fish, kit, lin, merge, noise,
-                    palm_crown, palm_trunk, pieces, plank_wall, thatch_roof)
+from common import (ALGUE, BOIS_FLOTTE, BRAISE, BUCHE, CENDRE, CHARBON, CHAUME, CHAUME_TOIT, COQUILLE,
+                    COQUILLE_ROSE, CORDE, ECORCE, FER, FEUILLAGE, FEUILLAGE_SOMBRE, FLAMME, FLAMME_COEUR, FOUGERE,
+                    GALET, HERBE, MEMBRURE, NACRE, NOIX, NOIX_VERTE, PALME, PALME_SECHE, PIERRE, PIERRE_SOMBRE,
+                    PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, POTEAU, ROUILLE, SABLE, STIPE, TAU, VOILE_SALE,
+                    Material, Mesh, Model, T, fish, kit, lin, merge, noise, palm_crown, palm_trunk, pieces,
+                    plank_wall, thatch_roof)
 
 TAGS = ("age0",)
 
@@ -234,55 +235,243 @@ def noix_de_coco(v):
 
 
 # ---------------------------------------------------------------------- the wreck
-@kit.model("epave", lods=2, ground=1.05, tags=TAGS + ("epave",))
+def crate(gen, size: float = 0.75) -> list:
+    """A banded crate standing on y = 0: [(mesh, material)]."""
+    s = size
+    body = pieces.box(s, s * 0.8, s * 0.9, bevel=0.02).shaded(gen, 0.15)
+    bands = []
+    for y in (0.04, s * 0.8 - 0.04):
+        for a in range(4):
+            w = s if a % 2 == 0 else s * 0.9
+            bands.append(pieces.box(w + 0.03, 0.07, 0.05).at(T.rotate_y(a * math.pi / 2),
+                                                             T.translate(0, y - 0.035, (s * 0.9 if a % 2 == 0 else s) / 2)))
+    for a in (0, 2):
+        bands.append(pieces.beam((-s * 0.42, 0.1, s * 0.46), (s * 0.42, s * 0.7, s * 0.46), 0.07, 0.03)
+                     .at(T.rotate_y(a * math.pi / 2)) if a == 0 else
+                     pieces.beam((-s * 0.42, 0.1, -s * 0.46), (s * 0.42, s * 0.7, -s * 0.46), 0.07, 0.03))
+    return [(body, PLANCHE_CLAIRE), (merge(*bands).shaded(gen, 0.1), PLANCHE_SOMBRE)]
+
+
+def barrel(gen) -> list:
+    """A barrel standing on y = 0: [(mesh, material)]."""
+    body = pieces.lathe([(0.28, 0.0), (0.33, 0.2), (0.35, 0.4), (0.33, 0.6), (0.28, 0.8)], 12)
+    body = body.painted(lambda c, n: (1, 1, 1) if int((math.atan2(c[2], c[0]) + 4) * 12 / TAU) % 2 else (0.86,) * 3)
+    hoops = [pieces.torus(0.335, 0.02, 12, 4).moved(0, y, 0) for y in (0.14, 0.66)]
+    return [(body.shaded(gen, 0.1), PLANCHE), (merge(*hoops), FER)]
+
+
+def put(node, parts, *at):
+    for mesh, mat in parts:
+        node.add(mesh, mat, *at)
+
+
+@kit.model("epave", lods=2, ground=1.1, tags=TAGS + ("epave",))
 def epave(v):
-    """The ship that brought the player: its stern lies on its side in the sand, the bow torn
-    away; bare ribs, a broken mast and a torn sail."""
+    """The ship that brought the player: her stern lies on her side in the sand, the bow torn away;
+    splintered planks over bare ribs, the deck and the stern windows, a broken mast, a torn sail,
+    slack rigging, her cargo, her anchor, sand and weed. Seen from +z, one looks into her."""
     g = v.gen
-    L, B, D = 20.0, 6.0, 4.0
-    m = Model("epave")
-    ship = Model("coque")
-    hull = pieces.boat_hull(L, B, D, stations=v.detail(16, 9), across=v.detail(8, 5), thickness=0.18, start=-0.5, end=0.08)
-    hull = hull.painted(lambda c, n: (1, 1, 1) if int(c[1] / 0.42) % 2 == 0 else (0.86, 0.84, 0.82)).shaded(g, 0.12)
-    ship.add(hull, PLANCHE)
+    close = v.lod == 0
+    L, B, D = 20.0, 6.2, 4.2
     half_beam, gunwale = pieces.hull_shape(L, B, D)
+    ship = Model("coque")
+
+    def on_hull(x, s, inset=0.0):
+        return np.array((x, gunwale(x) * abs(s) ** 2.2 + inset * (1 - abs(s)),
+                         math.copysign(max(half_beam(x), 0.2) * abs(s) - inset * abs(s), s)))
+
+    # Planking: each strake breaks off at its own place; some have a hole.
+    edges = (0.0, 0.16, 0.3, 0.43, 0.55, 0.66, 0.76, 0.85, 0.93, 1.0)
+    if not close:
+        edges = (0.0, 0.3, 0.55, 0.76, 0.93, 1.0)
+    pale, dark, weed = [], [], []
+    for side in (-1, 1):
+        for k, (a, b) in enumerate(zip(edges[:-1], edges[1:])):
+            end = g.uniform(-0.06, 0.15) - 0.05 * (k % 3 == 2)
+            spans = [(-0.5, end)]
+            if k in (3, 4, 6):
+                hole = g.uniform(-0.3, -0.08)
+                width = g.uniform(0.05, 0.13) * (1.6 if k == 4 else 1.0)
+                spans = [(-0.5, hole - width / 2), (hole + width / 2, max(end, hole + width / 2 + 0.04))]
+            for x0, x1 in spans:
+                plank = pieces.strake(L, B, D, side * a if side > 0 else side * b, side * b if side > 0 else side * a,
+                                      x0, x1, thickness=0.14, stations=v.detail(14, 7), lap=0.035,
+                                      splinter=0.3 if x1 > -0.45 else 0.0, gen=g)
+                k_ = float(g.uniform(0.8, 1.12))
+                plank = plank.painted((k_, k_, k_)).shaded(g, 0.09)
+                (weed if a < 0.3 else dark if k in (7,) else pale).append(plank)
+    ship.add(merge(*pale), PLANCHE)
+    ship.add(merge(*dark), PLANCHE_SOMBRE)
+    ship.add(merge(*weed).painted((0.66, 0.78, 0.6)), PLANCHE_SOMBRE)
+    # Ribs, bare and broken past the planking, and the keel.
     ribs = []
-    for k in range(9):
-        x = L * 0.1 + k * 1.05
-        b = max(half_beam(x), 0.2)
-        gw = gunwale(x)
-        s = np.linspace(-1, 1, 11)
-        keep = s <= (1.0 if k % 3 else g.uniform(0.0, 0.6))
-        keep &= s >= (-1.0 if k % 4 else -g.uniform(0.2, 0.7))
-        s = s[keep]
-        if len(s) < 3:
-            continue
-        path = np.stack((np.full_like(s, x), gw * np.abs(s) ** 2.2 + 0.05, b * s * 0.98), axis=1)
-        ribs.append(pieces.sweep(path, 0.11, sides=4, start=0.125))
-    ship.add(merge(*ribs).shaded(g, 0.15), MEMBRURE)
-    ship.add(pieces.beam((-L / 2, 0.0, 0), (L * 0.42, 0.0, 0), 0.32).shaded(g, 0.1), PLANCHE_SOMBRE)        # keel
-    gw = gunwale(0.0)
-    ship.add(pieces.beam((-L / 2 + 0.2, gw, 0), (L * 0.08, gw, 0), 0.24, up=(0, 0, 1)).moved(0, 0, B / 2 - 0.1), PLANCHE_SOMBRE)
-    # The broken mast and a yard with a torn sail.
-    mx = -L * 0.12
-    ship.add(pieces.beam((mx, 0.2, 0), (mx, gw + 6.5, 0), 0.36, sides=v.sides(8), top_scale=0.7).shaded(g, 0.1), PLANCHE_SOMBRE)
-    ship.add(pieces.beam((mx, gw + 6.5, 0), (mx + 1.2, gw + 8.0, 1.6), 0.24, sides=v.sides(7)), PLANCHE_SOMBRE)
-    ship.add(pieces.beam((mx - 0.2, gw + 5.6, -2.6), (mx - 0.2, gw + 5.6, 2.8), 0.16, sides=v.sides(6)), PLANCHE_SOMBRE)
-    sail = pieces.sail(5.0, 3.6, belly=0.8, cols=v.detail(7, 4), rows=v.detail(6, 3), gen=g, torn=0.45, sag=0.6)
-    ship.add(sail.shaded(g, 0.1), VOILE_SALE, T.translate(mx - 0.1, gw + 2.0, 0.1), T.rotate_y(math.pi / 2 + 0.15))
-    # The rudder, still hanging at the stern.
-    ship.add(pieces.box(0.2, 3.4, 1.2, bevel=0.03).shaded(g, 0.1), PLANCHE_SOMBRE, T.translate(-L / 2 - 0.35, 0.2, 0))
-    # Lay the ship on its side, half buried.
-    tilt = T.compose(T.translate(0, -1.2, 0), T.rotate_x(0.62), T.rotate_z(0.06))
+    for k, x in enumerate(np.arange(-L * 0.44, L * 0.43, v.detail(1.05, 2.1))):
+        for side in (-1, 1):
+            top = 1.0
+            if x > L * 0.1:
+                top = g.uniform(0.45, 1.0)
+            s_ = np.linspace(0.03, top, v.detail(9, 5))
+            path = [on_hull(x, side * u, inset=0.2) for u in s_]
+            if x > -L * 0.02 and top > 0.9:
+                path.append(path[-1] + (g.uniform(-0.15, 0.15), g.uniform(0.3, 0.8), -side * g.uniform(0.0, 0.2)))
+            radius = np.linspace(0.14, 0.09, len(path))
+            radius[-1] = 0.02 if x > L * 0.1 else 0.085
+            ribs.append(pieces.sweep(path, radius, sides=4, start=0.125))
+    ship.add(merge(*ribs).shaded(g, 0.16), MEMBRURE)
+    ship.add(pieces.beam((-L / 2, 0.02, 0), (L * 0.4, 0.02, 0), 0.36).shaded(g, 0.1), PLANCHE_SOMBRE)
+    ship.add(pieces.beam((L * 0.39, 0.02, 0), (L * 0.47, 0.7, 0.1), 0.3, top_scale=0.3), PLANCHE_SOMBRE)
+    # Gunwale rails and the wale, following the lines of the hull up to where they broke.
+    rails = []
+    for side, stop in ((-1, 0.11), (1, -0.04)):
+        for s_, r in ((1.0, 0.15), (0.78, 0.1)):
+            xs = np.linspace(-L / 2, L * (stop if s_ == 1.0 else stop + 0.03), v.detail(12, 6))
+            rails.append(pieces.sweep([on_hull(x, side * s_, inset=-0.05) for x in xs], r, sides=4, start=0.125))
+    ship.add(merge(*rails).shaded(g, 0.1), PLANCHE_SOMBRE)
+    # The main deck: beams across, some still planked.
+    beams, deck = [], []
+    for k, x in enumerate(np.arange(-L * 0.24, L * 0.14, 1.25)):
+        y = gunwale(x) * 0.6
+        b = half_beam(x) * 0.8
+        broken = 1.0 if k % 3 else g.uniform(0.1, 0.5)
+        beams.append(pieces.beam((x, y, -b), (x + g.uniform(-0.1, 0.1), y - (1 - broken) * 0.5, -b + 2 * b * broken), 0.17))
+    for z in np.arange(-2.0, 0.4, 0.36):
+        x1 = -L * 0.24 + g.uniform(0.6, 3.6)
+        deck.append(pieces.plank(x1 + L * 0.24, 0.33, 0.07, g, wobble=0.06)
+                    .moved((x1 - L * 0.24) / 2, gunwale(-3) * 0.6 + 0.12, z).shaded(g, 0.12))
+    ship.add(merge(*beams).shaded(g, 0.12), PLANCHE_SOMBRE)
+    ship.add(merge(*deck), PLANCHE_CLAIRE)
+    # The quarterdeck: its floor, its front wall with a door, a rail with balusters.
+    xa, xb = -L * 0.5 + 0.1, -L * 0.26
+    floor = gunwale(xb) * 0.9
+    planks = []
+    for z in np.arange(-2.2, 2.3, 0.34):
+        front = xb + g.uniform(-0.25, 0.25)
+        planks.append(pieces.plank(front - xa, 0.32, 0.07, g, wobble=0.03).moved((front + xa) / 2, floor, z).shaded(g, 0.12))
+    ship.add(merge(*planks), PLANCHE_CLAIRE)
+    bw = half_beam(xb) * 0.93
+    wall = plank_wall(g, 2 * bw, floor - 0.4, board=0.3, thickness=0.07, openings=((-0.55, 0.55, 0.0, 1.9),))
+    ship.add(wall, PLANCHE, T.translate(xb - 0.1, 0.45, 0), T.rotate_y(math.pi / 2))
+    ship.add(merge(*[pieces.beam((xb - 0.05, 0.5, z), (xb - 0.05, floor + 0.1, z), 0.14) for z in (-0.6, 0.6, -bw, bw)]),
+             PLANCHE_SOMBRE)
+    balusters = []
+    for side in (-1, 1):
+        xs = np.linspace(xa, xb, 9)
+        top = [on_hull(x, side, inset=0.1) + (0, 0.95, 0) for x in xs]
+        for i, x in enumerate(xs):
+            if (i + side) % 4:
+                base = on_hull(x, side, inset=0.1)
+                balusters.append(pieces.beam(base, base + (0, 0.95, 0), 0.09, sides=5))
+        balusters.append(pieces.sweep(top[:6 if side > 0 else 9], 0.09, sides=4, start=0.125))
+    ship.add(merge(*balusters).shaded(g, 0.12), POTEAU)
+    # The transom, its three windows and the rudder.
+    sx = np.linspace(-1, 1, 15)
+    outline = [(half_beam(xa) * u, gunwale(xa) * abs(u) ** 2.2) for u in sx]
+    outline.append((0.0, gunwale(xa) + 0.25))
+    ship.add(pieces.section(outline, 0.22).shaded(g, 0.1), PLANCHE, T.translate(xa - 0.1, 0, 0))
+    frames, panes = [], []
+    for z in (-1.35, 0.0, 1.35):
+        wy = gunwale(xa) * 0.7
+        panes.append(pieces.box(0.08, 0.8, 0.75).moved(xa - 0.2, wy - 0.4, z))
+        for dz in (-0.43, 0.0, 0.43):
+            frames.append(pieces.box(0.08, 0.9, 0.07 if dz else 0.04).moved(xa - 0.25, wy - 0.45, z + dz))
+        for dy in (-0.45, 0.0, 0.45):
+            frames.append(pieces.box(0.08, 0.07 if dy else 0.04, 0.95).moved(xa - 0.25, wy + dy - 0.03, z))
+    ship.add(merge(*panes), Material("vitre_sombre", 0x1C2630, roughness=0.12, metallic=0.3))
+    ship.add(merge(*frames).shaded(g, 0.1), PLANCHE_CLAIRE)
+    ship.add(pieces.box(0.1, 0.55, 3.6, bevel=0.03).moved(xa - 0.24, gunwale(xa) * 0.3, 0).shaded(g, 0.1),
+             Material("plaque", 0x2F5A62, roughness=0.7))
+    ship.add(pieces.box(0.22, 3.4, 1.2, bevel=0.04).shaded(g, 0.1), PLANCHE_SOMBRE, T.translate(xa - 0.55, 0.15, 0))
+    # The broken mast, its splinters, the yard with its torn sail and the rigging.
+    mx = -L * 0.1
+    head = np.array((mx, gunwale(mx) + 6.6, 0.0))
+    ship.add(pieces.beam((mx, 0.2, 0), head, 0.44, sides=v.sides(9), top_scale=0.72).shaded(g, 0.1), PLANCHE_SOMBRE)
+    splinters = [pieces.cone(g.uniform(0.05, 0.11), g.uniform(0.3, 0.9), 4)
+                 .at(T.translate(*(head + (g.uniform(-0.09, 0.09), -0.05, g.uniform(-0.09, 0.09)))),
+                     T.rotate_z(g.uniform(-0.25, 0.25))) for _ in range(5)]
+    ship.add(merge(*splinters), PLANCHE_CLAIRE)
+    ship.add(merge(*[pieces.torus(0.22, 0.035, 10, 4).moved(mx, gunwale(mx) + y, 0) for y in (0.6, 2.4, 5.3)]), FER)
+    yard_y = gunwale(mx) + 5.6
+    ship.add(pieces.beam((mx - 0.3, yard_y - 0.5, -3.2), (mx - 0.3, yard_y + 0.35, 3.3), 0.19, sides=v.sides(7)),
+             PLANCHE_SOMBRE)
+    sail = pieces.sail(5.6, 4.2, belly=0.9, cols=v.detail(11, 5), rows=v.detail(9, 4), gen=g, torn=0.5, sag=0.55)
+    ship.add(sail.shaded(g, 0.09), VOILE_SALE, T.translate(mx - 0.3, yard_y - 4.25, 0.05), T.rotate_y(math.pi / 2),
+             T.rotate_z(0.13))
+    lines = []
+    for side in (-1, 1):
+        anchors = []
+        for x in (mx - 2.6, mx - 1.7, mx - 0.8):
+            foot = on_hull(x, side, inset=0.05)
+            anchors.append(foot)
+            lines.append(pieces.rope(foot, head - (0, 0.3, 0), 0.032, sag=0.05 if side < 0 else 0.35, segments=v.detail(8, 3),
+                                     sides=4))
+        if close:
+            for t in np.linspace(0.12, 0.62, 8):
+                ends = [a + (head - (0, 0.3, 0) - a) * t for a in (anchors[0], anchors[-1])]
+                lines.append(pieces.rope(ends[0], ends[1], 0.02, sag=0.06 if side < 0 else 0.25, segments=4, sides=3))
+    lines.append(pieces.rope(head - (0, 0.8, 0), (mx + 4.6, gunwale(mx) * 0.5, 1.9), 0.03, sag=1.4,
+                             segments=v.detail(12, 5), sides=4))
+    for z, length in ((-2.6, 2.6), (2.9, 3.4)):
+        lines.append(pieces.rope((mx - 0.3, yard_y, z), (mx - 0.2 + g.uniform(-0.4, 0.4), yard_y - length, z * 1.05),
+                                 0.028, sag=0.15, segments=v.detail(6, 3), sides=4))
+    ship.add(merge(*lines), CORDE)
+    # Cargo left in the hold.
+    for x, z, turn in ((-3.6, -1.1, 0.3), (-2.6, -1.5, -0.5), (-3.3, -0.3, 1.1)):
+        put(ship.root, crate(g, 0.95), T.translate(x, gunwale(x) * 0.28, z), T.rotate_y(turn))
+    for x, z, lay in ((-0.9, -0.9, 0.0), (0.4, -1.2, 1.4)):
+        put(ship.root, barrel(g), T.translate(x, gunwale(x) * 0.3, z), T.rotate_z(lay))
+
+    # Lay her on her side, half buried: the decks face +z.
+    m = Model("epave")
+    tilt = T.compose(T.rotate_x(0.58), T.rotate_z(0.05))
+    lowest = min(float(T.apply(tilt, mesh.vertices)[:, 1].min()) for mesh, _ in ship.root.parts)
+    tilt = T.translate(0, -1.0 - lowest, 0) @ tilt                  # one metre of her is in the sand
     for mesh, mat in ship.root.parts:
         m.add(mesh, mat, tilt)
-    # Planks torn from the bow, scattered beside it.
-    for k in range(6):
-        p = pieces.plank(g.uniform(1.5, 3.2), 0.3, 0.07, g, wobble=0.08).shaded(g, 0.1)
-        m.add(p, PLANCHE, T.translate(L * 0.14 + g.uniform(0, 4), 0.0, g.uniform(-3, 3)), T.rotate_y(g.uniform(0, TAU)),
-              T.rotate_x(g.uniform(-0.1, 0.1)))
-    m.socket("carnet", T.translate(-6.0, 0.4 - 1.2, 0.5))
-    return m.rest(sink=1.0, centre=True)
+
+    # On the sand: planks torn from the bow, cargo, the fallen topmast, the anchor, weed, drifts.
+    for k in range(v.detail(11, 6)):
+        p = pieces.plank(g.uniform(1.0, 3.0), 0.3, 0.07, g, wobble=0.09).shaded(g, 0.12)
+        m.add(p, PLANCHE if k % 3 else PLANCHE_CLAIRE,
+              T.translate(g.uniform(1.0, 8.5), g.uniform(0.0, 0.08), g.uniform(-3.5, 4.5)), T.rotate_y(g.uniform(0, TAU)),
+              T.rotate_x(g.uniform(-0.1, 0.1)), T.rotate_z(g.uniform(-0.12, 0.12)))
+    put(m.root, barrel(g), T.translate(2.6, 0.22, 5.2), T.rotate_y(0.7), T.rotate_z(math.pi / 2), T.translate(0, -0.4, 0))
+    put(m.root, crate(g, 0.85), T.translate(-1.6, -0.12, 5.4), T.rotate_y(0.5), T.rotate_z(0.14))
+    put(m.root, crate(g, 0.6), T.translate(-0.6, -0.1, 5.9), T.rotate_y(-0.3), T.rotate_x(-0.1))
+    m.add(pieces.beam((1.0, 0.22, 3.4), (7.6, 0.16, 4.9), 0.34, sides=v.sides(8), top_scale=0.6).shaded(g, 0.1),
+          PLANCHE_SOMBRE)
+    m.add(merge(pieces.rope((2.0, 0.35, 3.6), (4.0, 0.06, 6.0), 0.03, sag=0.1),
+                pieces.rope((4.0, 0.06, 6.0), (6.8, 0.3, 4.7), 0.03, sag=0.12),
+                *[pieces.torus(0.34 - k * 0.02, 0.035, 14, 4).moved(-3.2, 0.04 + k * 0.055, 5.0) for k in range(4)]), CORDE)
+    # The anchor, leaning against a drift.
+    a = Model("ancre")
+    a.add(pieces.beam((0, 0, 0), (0, 1.9, 0), 0.15, sides=6), FER)
+    a.add(pieces.sweep([(-0.75, 0.55, 0), (-0.55, 0.14, 0), (0, -0.02, 0), (0.55, 0.14, 0), (0.75, 0.55, 0)],
+                       (0.02, 0.09, 0.12, 0.09, 0.02), sides=5), FER)
+    a.add(merge(*[pieces.hull([(sx * 0.75, 0.62, 0), (sx * 0.56, 0.3, 0.07), (sx * 0.56, 0.3, -0.07), (sx * 0.92, 0.3, 0)])
+                  for sx in (-1, 1)]), FER)
+    a.add(pieces.torus(0.19, 0.04, 10, 5).at(T.rotate_x(math.pi / 2)).moved(0, 2.04, 0), ROUILLE)
+    a.add(pieces.beam((-0.55, 1.62, 0), (0.55, 1.62, 0), 0.13), PLANCHE_SOMBRE)
+    for mesh, mat in a.root.parts:
+        m.add(mesh.shaded(g, 0.15), mat, T.translate(-7.3, -0.18, 5.0), T.rotate_y(0.35), T.rotate_z(-0.42),
+              T.rotate_x(-0.18))
+    drifts = []
+    for x, z, w, h, d in ((-8.4, 1.9, 4.6, 0.34, 2.8), (-5.4, 2.4, 5.6, 0.45, 3.2), (-2.0, 2.6, 5.0, 0.34, 2.8),
+                          (1.0, 1.8, 4.0, 0.24, 2.6), (-7.4, 4.8, 2.6, 0.16, 2.0), (-9.6, -0.6, 3.0, 0.42, 3.6),
+                          (-4.2, -0.8, 5.6, 0.26, 2.4)):
+        drifts.append(pieces.blob(1.0, g, subdivisions=v.detail(2, 1), lumpiness=0.1, squash=1.0)
+                      .at(T.translate(x, -0.06, z), T.scale(w / 2, h, d / 2)).displaced(
+                          lambda p: np.where(p[:, 1:2] < -0.12, p * (1, 0, 1) - (0, 0.12, 0), p)))
+    m.add(merge(*drifts).shaded(g, 0.025), SABLE)
+    strands = []
+    for k in range(v.detail(46, 16)):
+        x = g.uniform(-9.5, 0.5)
+        root = T.apply(tilt, on_hull(x, g.uniform(0.3, 0.55), inset=-0.2)[None])[0]
+        blade = pieces.blade(g.uniform(0.35, 0.9), g.uniform(0.05, 0.11), bend=g.uniform(0.15, 0.4), segments=3)
+        strands.append(blade.at(T.translate(*root), T.rotate_y(g.uniform(0, TAU)), T.rotate_x(math.pi * 0.93))
+                       .shaded(g, 0.2))
+    m.add(merge(*strands), ALGUE)
+    m.socket("carnet", T.translate(*T.apply(tilt, np.array(((-6.2, gunwale(-6.2) * 0.9 + 0.15, -0.4),)))[0]))
+    return m.rest(sink=-float(m.bounds()[0][1]), centre=True)         # centred, the sand stays at y = 0
 
 
 @kit.model("debris", variants=4, ground=0.05, tags=TAGS + ("epave", "ressource"))
@@ -291,21 +480,10 @@ def debris(v):
     g = v.gen
     m = Model("debris")
     if v.index == 0:
-        s = 0.75
-        m.add(pieces.box(s, s * 0.8, s * 0.9, bevel=0.02).shaded(g, 0.15), PLANCHE_CLAIRE)
-        for y in (0.04, s * 0.8 - 0.04):
-            for a in range(4):
-                w = s if a % 2 == 0 else s * 0.9
-                m.add(pieces.box(w + 0.03, 0.07, 0.05), PLANCHE_SOMBRE, T.rotate_y(a * math.pi / 2),
-                      T.translate(0, y - 0.035, (s * 0.9 if a % 2 == 0 else s) / 2))
-        m.root.parts = [(mesh.at(T.rotate_y(0.3), T.rotate_z(0.0)), mat) for mesh, mat in m.root.parts]
+        put(m.root, crate(g), T.rotate_y(0.3))
     elif v.index == 1:
-        barrel = pieces.lathe([(0.28, 0.0), (0.33, 0.2), (0.35, 0.4), (0.33, 0.6), (0.28, 0.8)], 12)
-        barrel = barrel.painted(lambda c, n: (1, 1, 1) if int((math.atan2(c[2], c[0]) + 4) * 12 / TAU) % 2 else (0.86, 0.86, 0.86))
-        hoops = [pieces.torus(0.335, 0.02, 12, 4).moved(0, y, 0) for y in (0.14, 0.66)]
         lie = T.compose(T.translate(0, 0.33, 0), T.rotate_z(math.pi / 2), T.translate(0, -0.4, 0))
-        m.add(barrel.shaded(g, 0.1), PLANCHE, lie)
-        m.add(merge(*hoops), FER, lie)
+        put(m.root, barrel(g), lie)
     elif v.index == 2:
         for k in range(5):
             p = pieces.plank(g.uniform(1.6, 2.4), 0.26, 0.05, g, wobble=0.05).shaded(g, 0.1)
@@ -319,35 +497,74 @@ def debris(v):
 
 
 # ---------------------------------------------------------------------- the camp
-@kit.model("feu_de_camp", variants=2, ground=0.05, tags=TAGS + ("camp",))
+def flame(gen, height: float, width: float, lean, sides: int = 6) -> Mesh:
+    """A tongue of fire: a twisting spindle from the ground to a tip."""
+    t = np.linspace(0, 1, 6)
+    wave = gen.uniform(0, TAU)
+    path = np.stack((lean[0] * t ** 1.5 + 0.03 * np.sin(t * 5 + wave) * t, height * t,
+                     lean[1] * t ** 1.5 + 0.03 * np.cos(t * 4 + wave) * t), axis=1)
+    return pieces.sweep(path, width * np.array((0.55, 1.0, 0.86, 0.55, 0.26, 0.0)), sides=sides, start=gen.uniform(0, 1))
+
+
+@kit.model("feu_de_camp", ground=0.05, tags=TAGS + ("camp",))
 def feu_de_camp(v):
-    """A fire ringed with stones; v.letter a: lit (flames and embers in node 'flammes'), b: out."""
+    """A fire ringed with stones, in two states kept as separate nodes (show one of them): 'allume'
+    (a cone of burning logs, embers, and the flames in its child 'flammes') and 'eteint' (charred
+    logs fallen in the ash)."""
     g = v.gen
     m = Model("feu_de_camp")
     stones = []
-    for k in range(10):
-        a = k * TAU / 10 + g.uniform(-0.1, 0.1)
-        s = g.uniform((0.22, 0.16, 0.2), (0.34, 0.24, 0.3))
-        stones.append(pieces.rock(s, g, points=12, flat=0.3, sink=0.03).at(T.translate(0.62 * math.cos(a), 0, 0.62 * math.sin(a)),
-                                                                           T.rotate_y(-a)).shaded(g, 0.2))
+    for k in range(11):
+        a = k * TAU / 11 + g.uniform(-0.08, 0.08)
+        s = g.uniform((0.2, 0.15, 0.24), (0.3, 0.25, 0.34))
+        stones.append(pieces.rock(s, g, points=16, flat=0.3, sink=0.03)
+                      .at(T.translate(0.62 * math.cos(a), 0, 0.62 * math.sin(a)), T.rotate_y(-a))
+                      .painted((float(g.uniform(0.8, 1.15)),) * 3).shaded(g, 0.16))
     m.add(merge(*stones), PIERRE_SOMBRE)
-    m.add(pieces.cylinder(0.5, 0.03, 10).shaded(g, 0.2), CENDRE)
+    m.add(pieces.cylinder(0.55, 0.025, 14).shaded(g, 0.25), CENDRE)
+    m.add(merge(*[pieces.rock((0.09, 0.04, 0.08), g, points=8).moved(0.82 * math.cos(a), 0.0, 0.82 * math.sin(a))
+                  for a in g.uniform(0, TAU, 9)]).shaded(g, 0.25), GALET)
+
+    lit = m.child("allume")
     logs = []
-    for k in range(6):
-        a = k * TAU / 6 + g.uniform(-0.15, 0.15)
-        logs.append(pieces.beam((0.48 * math.cos(a), 0.02, 0.48 * math.sin(a)), (0.05 * math.cos(a), 0.72, 0.05 * math.sin(a)),
-                                g.uniform(0.07, 0.1), sides=6).shaded(g, 0.15))
-    charred = merge(*logs).painted(lambda c, n: (1, 1, 1) if c[1] > 0.35 else (0.45, 0.4, 0.38))
-    m.add(charred, BUCHE if v.index == 0 else CHARBON)
-    if v.index == 0:
-        flames = m.child("flammes")
-        outer = [pieces.cone(0.24, 0.85, 6).at(T.rotate_y(k * 0.9), T.rotate_z(0.12 * (k - 1))).moved(0.06 * (k - 1), 0.05, 0.04 * k)
-                 for k in range(3)]
-        flames.add(merge(*outer), FLAMME)
-        flames.add(pieces.cone(0.14, 0.6, 5).moved(0, 0.05, 0), FLAMME_COEUR)
-        embers = [pieces.rock((0.12, 0.06, 0.1), g, points=8).moved(g.uniform(-0.25, 0.25), 0.02, g.uniform(-0.25, 0.25))
-                  for _ in range(7)]
-        flames.add(merge(*embers), BRAISE)
+    for k in range(7):
+        a = k * TAU / 7 + g.uniform(-0.15, 0.15)
+        foot = np.array((0.47 * math.cos(a), 0.05, 0.47 * math.sin(a)))
+        tip = np.array((-0.05 * math.cos(a + 0.4), g.uniform(0.56, 0.72), -0.05 * math.sin(a + 0.4)))
+        logs.append(pieces.sweep([foot, (foot + tip) / 2 + g.uniform(-0.02, 0.02, 3), tip],
+                                 (g.uniform(0.065, 0.085), 0.062, 0.035), sides=7))
+    charred = merge(*logs).painted(lambda c, n: (1, 1, 1) if math.hypot(c[0], c[2]) > 0.27 else (0.4, 0.3, 0.27))
+    lit.add(charred.shaded(g, 0.14), BUCHE)
+    embers = [pieces.rock((0.11, 0.07, 0.1), g, points=8).moved(r * math.cos(a), 0.02, r * math.sin(a))
+              for r, a in zip(g.uniform(0.0, 0.3, 14), g.uniform(0, TAU, 14))]
+    lit.add(merge(*embers[:8]), BRAISE)
+    lit.add(merge(*embers[8:]).shaded(g, 0.3), CHARBON)
+    flames = lit.child("flammes")
+    outer = [flame(g, g.uniform(0.55, 0.95), g.uniform(0.075, 0.12), (0.09 * math.cos(k * 1.3), 0.09 * math.sin(k * 1.3)))
+             .moved(0.13 * math.cos(k * TAU / 5), 0.04, 0.13 * math.sin(k * TAU / 5)) for k in range(5)]
+    flames.add(merge(*outer), FLAMME)
+    flames.add(merge(flame(g, 0.66, 0.11, (0.02, 0.02)).moved(0, 0.03, 0),
+                     flame(g, 0.42, 0.08, (-0.06, 0.05)).moved(0.05, 0.03, 0.07)), FLAMME_COEUR)
+    sparks = [pieces.icosphere(g.uniform(0.008, 0.016), 0)
+              .moved(g.uniform(-0.2, 0.2), g.uniform(0.8, 1.5), g.uniform(-0.2, 0.2)) for _ in range(9)]
+    flames.add(merge(*sparks), FLAMME_COEUR)
+
+    out = m.child("eteint")
+    fallen = []
+    for k in range(5):
+        a = k * TAU / 5 + g.uniform(-0.3, 0.3)
+        foot = np.array((0.46 * math.cos(a), 0.07, 0.46 * math.sin(a)))
+        tip = np.array((-0.12 * math.cos(a + 0.5), g.uniform(0.07, 0.17), -0.12 * math.sin(a + 0.5)))
+        fallen.append(pieces.sweep([foot, (foot + tip) / 2, tip], (0.072, 0.06, 0.028), sides=7))
+    fallen = merge(*fallen).painted(
+        lambda c, n: (1, 1, 1) if math.hypot(c[0], c[2]) > 0.3 else (0.34, 0.33, 0.33))
+    out.add(fallen.shaded(g, 0.18), BUCHE)
+    lumps = [pieces.rock((0.1, 0.05, 0.09), g, points=8).moved(r * math.cos(a), 0.01, r * math.sin(a))
+             for r, a in zip(g.uniform(0.0, 0.33, 12), g.uniform(0, TAU, 12))]
+    out.add(merge(*lumps).shaded(g, 0.3), CHARBON)
+    heap = [pieces.blob(1.0, g, subdivisions=1, lumpiness=0.25).at(T.translate(x, 0.02, z), T.scale(r, 0.045, r))
+            for x, z, r in ((0.0, 0.0, 0.2), (0.17, -0.12, 0.12), (-0.14, 0.13, 0.13))]
+    out.add(merge(*heap).shaded(g, 0.2), Material("cendre_claire", 0x8C857D, roughness=1.0))
     m.socket("feu", T.translate(0, 0.35, 0))
     return m
 
@@ -368,15 +585,21 @@ def abri_palmes(v):
     m.add(merge(*frame).shaded(g, 0.15), POTEAU)
     slope = math.atan2(H, Dp)
     fronds = []
-    rows = v.detail(7, 4)
-    for k in range(rows):
-        x = -W / 2 + (k + 0.5) * W / rows
-        f = pieces.frond(math.hypot(H, Dp) + 0.5, 0.7, droop=0.05, segments=v.detail(8, 5), gen=g, rise=0.0, fold=0.15)
-        fronds.append(f.at(T.translate(x + g.uniform(-0.08, 0.08), H + 0.15, Dp / 2 + 0.05), T.rotate_y(math.pi / 2),
-                           T.rotate_z(-slope), T.rotate_x(g.uniform(-0.15, 0.15))).shaded(g, 0.2))
+    rows = v.detail(9, 5)
+    for layer in range(v.detail(2, 1)):
+        for k in range(rows - layer):
+            x = -W / 2 + (k + 0.5 + 0.5 * layer) * W / rows
+            f = pieces.frond(math.hypot(H, Dp) + 0.45 - 0.5 * layer, 0.62, droop=0.05, segments=v.detail(17, 7), gen=g,
+                             rise=0.0, fold=0.22, rachis=0.02)
+            fronds.append(f.at(T.translate(x + g.uniform(-0.07, 0.07), H + 0.15 + 0.07 * layer, Dp / 2 + 0.05),
+                               T.rotate_y(math.pi / 2), T.rotate_z(-slope), T.rotate_x(g.uniform(-0.18, 0.18)))
+                          .shaded(g, 0.24))
     m.add(merge(*fronds), PALME_SECHE if v.index else PALME)
-    bed = [pieces.frond(1.9, 0.55, droop=0.0, segments=5, gen=g, rise=0.0, fold=-0.05).at(
-        T.translate(-0.9 + k * 0.45, 0.03, -0.85), T.rotate_y(-math.pi / 2 + g.uniform(-0.1, 0.1))) for k in range(4)]
+    pad = pieces.box(2.0, 0.07, 0.8, bevel=0.03).moved(0, 0.0, -0.62)
+    m.add(pad.shaded(g, 0.2), CHAUME)
+    bed = [pieces.frond(g.uniform(0.8, 1.1), 0.3, droop=0.03, segments=v.detail(9, 4), gen=g, rise=0.02, fold=0.04).at(
+        T.translate(g.uniform(-0.75, 0.2), 0.085 + 0.004 * k, -0.62 + g.uniform(-0.28, 0.28)),
+        T.rotate_y(g.uniform(-0.35, 0.35))) for k in range(v.detail(9, 4))]
     m.add(merge(*bed).shaded(g, 0.2), PALME_SECHE)
     return m.rest()
 
@@ -461,8 +684,11 @@ def cabane(v):
         m.add(wall, PLANCHE, T.translate(side * (HUT_W / 2 - 0.06), FLOOR, 0), T.rotate_y(side * math.pi / 2))
         gable = pieces.section([(-HUT_D / 2, 0.0), (HUT_D / 2, 0.0), (0.0, 1.3)], 0.08)
         m.add(gable.shaded(g, 0.1), PLANCHE_SOMBRE, T.translate(side * (HUT_W / 2 - 0.06), top, 0))
-    roof = thatch_roof(g, HUT_W, HUT_D, 1.3, overhang=0.45, rows=v.detail(5, 3))
-    m.add(roof, CHAUME_PALME, T.translate(0, top, 0))
+    thatch, poles, ties = thatch_roof(g, HUT_W, HUT_D, 1.3, overhang=0.45, rows=v.detail(5, 3),
+                                      bundle=v.detail(0.17, 0.46), straws=v.detail(90, 0), stems=v.detail(4, 0))
+    m.add(thatch, CHAUME_TOIT, T.translate(0, top, 0))
+    m.add(poles.shaded(g, 0.1), POTEAU, T.translate(0, top, 0))
+    m.add(ties, CORDE, T.translate(0, top, 0))
     # Door, window frame and shutter, porch rail.
     zf = HUT_D / 2 - 0.02
     leaf = merge(*[pieces.box(0.19, 1.88, 0.05, bevel=0.01).moved(-0.4 + k * 0.2, 0, 0).shaded(g, 0.1) for k in range(5)])
@@ -494,85 +720,92 @@ def cabane(v):
 # ---------------------------------------------------------------------- boats and tools
 @kit.model("barque", lods=2, tags=TAGS + ("bateau",))
 def barque(v):
-    """The rowboat rebuilt from the wreck: planked hull, three thwarts, two oars; bow at +z."""
+    """The rowboat rebuilt from the wreck: overlapping planks with a faded painted strake, a flat
+    stern, ribs and floor boards, three thwarts, rowlocks, two oars shipped across them, a bailing
+    pail and a coil of line; bow at +z."""
     g = v.gen
-    L, B, D = 3.8, 1.35, 0.6
-    shape = dict(bow=1.8, stern=0.55, sheer=0.35, bottom=1.5)
-    hull = pieces.boat_hull(L, B, D, stations=v.detail(18, 10), across=v.detail(7, 4), thickness=0.04, **shape)
-    hull = hull.painted(lambda c, n: (1, 1, 1) if int(c[1] / 0.11) % 2 == 0 else (0.88, 0.86, 0.84)).shaded(g, 0.08)
+    L, B, D = 3.9, 1.5, 0.62
+    shape = dict(bow=1.9, stern=0.42, sheer=0.34, bottom=2.0)
     half_beam, gunwale = pieces.hull_shape(L, B, D, **shape)
-    inside = []
-    for x in (-0.9, 0.0, 0.85):
-        b = half_beam(x) - 0.05
-        inside.append(pieces.box(0.24, 0.04, 2 * b).moved(x, gunwale(x) * 0.62, 0).shaded(g, 0.08))
-    rails = []
+
+    def on_hull(x, s, inset):
+        return np.array((x, gunwale(x) * abs(s) ** 2.0 + inset * (1 - abs(s) ** 3),
+                         math.copysign(max(half_beam(x) - inset, 0.0) * abs(s), s)))
+
+    edges = (0.0, 0.34, 0.55, 0.72, 0.86, 1.0)
+    low, paint = [], []
     for side in (-1, 1):
-        xs = np.linspace(-L / 2 + 0.03, L / 2 - 0.06, 12)
-        path = np.stack((xs, [gunwale(x) + 0.01 for x in xs], [side * (half_beam(x) - 0.02) for x in xs]), axis=1)
-        rails.append(pieces.sweep(path, 0.035, sides=4, start=0.125))
-    oars = []
-    for side in (-1, 1):
-        a = np.array((-0.6, gunwale(0) + 0.06, side * 0.45))
-        b = a + (1.9, 0.05, side * 0.25)
-        oars.append(pieces.beam(a, b, 0.045, sides=6))
-        oars.append(pieces.box(0.5, 0.025, 0.14, bevel=0.005).at(T.translate(*b), T.rotate_y(-side * 0.13), T.translate(0.18, -0.01, 0)))
+        for k, (a, b) in enumerate(zip(edges[:-1], edges[1:])):
+            s0, s1 = (a, b) if side > 0 else (-b, -a)
+            plank = pieces.strake(L, B, D, s0, s1, -0.5, 0.5, thickness=0.032, stations=v.detail(14, 8), lap=0.022, **shape)
+            k_ = (1.0, 0.86, 1.06, 0.92, 1.0)[k]
+            (paint if k == 4 else low).append(plank.painted((k_, k_, k_)).shaded(g, 0.05))
     m = Model("barque")
     bow = T.rotate_y(-math.pi / 2)
-    m.add(hull, PLANCHE_CLAIRE, bow)
-    m.add(merge(pieces.beam((-L / 2 - 0.02, 0.0, 0), (L / 2 - 0.15, 0.0, 0), 0.07),
-                pieces.beam((L / 2 - 0.2, 0.0, 0), (L / 2 + 0.03, gunwale(L / 2) + 0.06, 0), 0.07)).shaded(g, 0.1),
-          PLANCHE_SOMBRE, bow)
-    m.add(merge(*inside, *rails), PLANCHE_SOMBRE, bow)
-    m.add(merge(*oars).shaded(g, 0.1), PLANCHE_CLAIRE, bow)
-    m.socket("rameur", bow, T.translate(0.0, gunwale(0) * 0.62 + 0.03, 0))
+    m.add(merge(*low), PLANCHE, bow)
+    m.add(merge(*paint), Material("bande_peinte", 0x3E7E84, roughness=0.65, tint=True), bow)
+    # The flat stern, the keel and the stem.
+    stern = [(half_beam(-L / 2) * u, gunwale(-L / 2) * abs(u) ** 2.0) for u in np.linspace(-1, 1, 11)]
+    m.add(pieces.section(stern, 0.05).shaded(g, 0.08), PLANCHE_CLAIRE, bow, T.translate(-L / 2 + 0.03, 0, 0))
+    stem = [(L * 0.3, 0.0, 0.0), (L * 0.42, 0.05, 0.0), (L * 0.49, 0.36, 0.0), (L * 0.515, gunwale(L / 2) + 0.14, 0.0)]
+    m.add(merge(pieces.beam((-L / 2 - 0.01, 0.0, 0), (L * 0.31, 0.0, 0), 0.075),
+                pieces.sweep(pieces.curve(stem, 4), 0.045, sides=4, start=0.125)).shaded(g, 0.1), PLANCHE_SOMBRE, bow)
+    # Ribs and floor boards.
+    ribs = []
+    for x in np.linspace(-L * 0.4, L * 0.33, v.detail(7, 4)):
+        for side in (-1, 1):
+            ribs.append(pieces.sweep([on_hull(x, side * u, 0.05) for u in np.linspace(0.0, 0.97, v.detail(7, 4))], 0.022,
+                                     sides=4, start=0.125))
+    m.add(merge(*ribs).shaded(g, 0.1), MEMBRURE, bow)
+    boards = [pieces.plank(L * (0.64 - 0.05 * abs(z)), 0.15, 0.022, g, wobble=0.02)
+              .moved(-0.12, 0.115 + 0.018 * abs(z), z * 0.165).shaded(g, 0.1) for z in (-1, 0, 1)]
+    m.add(merge(*boards), PLANCHE_CLAIRE, bow)
+    # Thwarts, the stern seat and the breast hook.
+    seats = []
+    for x, w in ((-0.62, 0.26), (0.28, 0.27), (1.05, 0.2)):
+        b = half_beam(x) - 0.035
+        seats.append(pieces.box(w, 0.045, 2 * b, bevel=0.012).moved(x, gunwale(x) * 0.66, 0).shaded(g, 0.09))
+    b = half_beam(-L * 0.45) - 0.03
+    seats.append(pieces.box(0.34, 0.04, 2 * b, bevel=0.01).moved(-L * 0.45, gunwale(-L / 2) * 0.66, 0).shaded(g, 0.09))
+    seats.append(pieces.extrude([(L * 0.37, -half_beam(L * 0.37) + 0.02), (L * 0.49, 0.0),
+                                 (L * 0.37, half_beam(L * 0.37) - 0.02)], 0.04).moved(0, gunwale(L * 0.43) - 0.06, 0))
+    m.add(merge(*seats), PLANCHE_CLAIRE, bow)
+    # Gunwales, and the two rowlocks.
+    rails = []
+    for side in (-1, 1):
+        xs = np.linspace(-L / 2, L / 2, v.detail(18, 9))
+        rails.append(pieces.sweep([(x, gunwale(x) + 0.012, side * max(half_beam(x) - 0.012, 0.0)) for x in xs], 0.042,
+                                  sides=v.sides(6)))
+    rails.append(pieces.beam((-L / 2, gunwale(-L / 2) + 0.012, -half_beam(-L / 2)),
+                             (-L / 2, gunwale(-L / 2) + 0.012, half_beam(-L / 2)), 0.075))
+    m.add(merge(*rails).shaded(g, 0.08), PLANCHE_CLAIRE, bow)
+    locks = []
+    for side in (-1, 1):
+        z = side * (half_beam(-0.14) - 0.012)
+        locks += [pieces.beam((-0.14 + d, gunwale(-0.14), z), (-0.14 + d, gunwale(-0.14) + 0.12, z), 0.028, sides=5)
+                  for d in (-0.055, 0.055)]
+    m.add(merge(*locks), FER, bow)
+    oars, blades = [], []
+    for side in (-1, 1):
+        a = np.array((0.95, gunwale(1.05) * 0.66 + 0.085, side * 0.2))
+        b = np.array((-1.5, gunwale(-0.62) * 0.66 + 0.075, side * 0.34))
+        oars.append(pieces.beam(a, b, 0.048, sides=7))
+        oars.append(pieces.beam(a, a + (0.2, 0.006, -side * 0.0), 0.058, sides=7))
+        way = (b - a) / np.linalg.norm(b - a)
+        tip = b + way * 0.52
+        across = np.array((-way[2], 0.0, way[0]))
+        outline = [b + across * 0.025, b + way * 0.14 + across * 0.075, tip + across * 0.062, tip - across * 0.062,
+                   b + way * 0.14 - across * 0.075, b - across * 0.025]
+        blades.append(pieces.hull([p + (0, dy, 0) for p in outline for dy in (-0.011, 0.011)]))
+    m.add(merge(*oars).shaded(g, 0.08), PLANCHE_CLAIRE, bow)
+    m.add(merge(*blades).shaded(g, 0.08), PLANCHE_CLAIRE, bow)
+    pail = pieces.lathe([(0.085, 0.0), (0.115, 0.19), (0.1, 0.19), (0.075, 0.03), (0.0, 0.03)], 10)
+    m.add(pail.shaded(g, 0.1), PLANCHE_SOMBRE, bow, T.translate(-1.28, 0.13, 0.2))
+    m.add(pieces.torus(0.11, 0.008, 10, 4).moved(0, 0.14, 0), FER, bow, T.translate(-1.28, 0.13, 0.2))
+    coil = merge(*[pieces.torus(0.15 - k * 0.012, 0.016, 14, 4).moved(1.45, 0.15 + k * 0.026, 0) for k in range(3)])
+    m.add(coil, CORDE, bow)
+    m.socket("rameur", bow, T.translate(0.28, gunwale(0.28) * 0.66 + 0.04, 0))
     return m.rest()
-
-
-@kit.model("canne_peche", tags=TAGS + ("outil", "vue_fps"))
-def canne_peche(v):
-    """The makeshift fishing rod: a cane with knots, a cord grip, a line wound on a stick. Held in
-    first person: socket_grip is the hand, socket_bout the tip where the line leaves."""
-    g = v.gen
-    L = 2.3
-    t = np.linspace(0, 1, 13)
-    path = np.stack((0.12 * t ** 2, L * t, np.zeros_like(t)), axis=1)
-    rod = pieces.sweep(path, 0.022 * (1 - 0.65 * t), sides=7)
-    knots = [pieces.torus(0.023 * (1 - 0.65 * k / 6), 0.006, 8, 4).moved(*path[2 * k]) for k in range(1, 6)]
-    m = Model("canne_peche")
-    m.add(rod.shaded(g, 0.08), Material("bambou", 0xB7A06A, roughness=0.55))
-    m.add(merge(*knots), Material("bambou_noeud", 0x8C7442, roughness=0.6))
-    m.add(merge(*[pieces.torus(0.026, 0.007, 8, 4).moved(0, 0.08 + k * 0.022, 0) for k in range(12)]), CORDE)
-    spool = pieces.beam((-0.07, 0.42, 0.03), (0.07, 0.42, 0.03), 0.025, sides=6)
-    m.add(spool, POTEAU)
-    m.add(pieces.cylinder(0.035, 0.1, 10).at(T.translate(0, 0.42, 0.03), T.rotate_z(math.pi / 2), T.translate(0, -0.05, 0)), CORDE)
-    m.socket("grip", T.translate(0, 0.2, 0))
-    m.socket("bout", T.translate(*path[-1]))
-    return m
-
-
-@kit.model("hachette_pierre", tags=TAGS + ("outil", "vue_fps"))
-def hachette_pierre(v):
-    """A stone hatchet: a knapped head lashed to a bent wooden handle. socket_grip is the hand."""
-    g = v.gen
-    m = Model("hachette_pierre")
-    t = np.linspace(0, 1, 7)
-    path = np.stack((0.04 * np.sin(t * math.pi), 0.48 * t, np.zeros_like(t)), axis=1)
-    m.add(pieces.sweep(path, 0.02 * (1 + 0.25 * t), sides=7).shaded(g, 0.1), ECORCE)
-    pts = []
-    for k in range(18):
-        a = g.uniform(0, TAU)
-        r = g.uniform(0.6, 1.0)
-        x = g.uniform(-1, 1)
-        w = 1 - 0.55 * abs(x) if x < 0 else 1 - 0.2 * x
-        pts.append((0.1 * x, 0.045 * math.sin(a) * r * w, 0.022 * math.cos(a) * r * (1.25 - 0.6 * (x + 1) / 2)))
-    pts += [(0.115, 0.05, 0.0), (0.115, -0.05, 0.0), (-0.085, 0.0, 0.0)]
-    head = pieces.hull(pts).shaded(g, 0.25)
-    m.add(head, Material("silex", 0x77726E, roughness=0.45), T.translate(0.04, 0.43, 0))
-    lash = [pieces.torus(0.03, 0.006, 8, 4).at(T.translate(0.0, 0.43 + dy, 0), T.rotate_z(0.5 * s)) for dy, s in
-            ((-0.02, 1), (0.0, -1), (0.02, 1), (0.035, -1))]
-    m.add(merge(*lash), CORDE)
-    m.socket("grip", T.translate(0, 0.12, 0))
-    return m
 
 
 # ---------------------------------------------------------------------- fish

@@ -53,6 +53,7 @@
           "economy",
           "flex3d",
           "follow2d",
+          "fps3d",
           "gesture",
           "gravity2d",
           "grid2d",
@@ -290,6 +291,11 @@
           "additionalProperties": false
         },
         "follow2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "fps3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

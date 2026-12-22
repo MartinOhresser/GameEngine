@@ -458,7 +458,9 @@ TEST_CASE("grid_moves: pieces of any side move when the game has no turn") {
     const auto board_view = gm::read_board(app.world(), 0, 0);
     REQUIRE(board_view.has_value());
     const gm::Patterns patterns = gm::read_patterns(app.world());
-    CHECK(gm::legal_moves(*board_view, patterns, 0).size() == 1);
+    if (board_view.has_value()) {
+        CHECK(gm::legal_moves(*board_view, patterns, 0).size() == 1);
+    }
 }
 
 TEST_CASE("grid_moves: an invented piece that slides like a queen and jumps like a knight") {
