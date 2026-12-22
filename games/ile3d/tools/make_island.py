@@ -330,11 +330,10 @@ def scene():
         *nature(),
         *camp(start),
         *ambiance(hearth(start), (coast(start[1] - 18), start[1] - 18), (start[0] - 60, start[1] - 18)),
-        # A stand-in for the sea.
+        # The sea, whose swell comes in from the south, to the beach.
         {"name": "sea", "components": {
-            "transform3d.Position": {"y": -0.5},
-            "mesh3d.Box": {"width": 6000, "height": 1, "depth": 6000},
-            "mesh3d.Material": {"red": 58, "green": 142, "blue": 150}}},
+            "transform3d.Position": {},
+            "water3d.Water": {"swell": 0.35, "length": 16, "yaw": 15, "clarity": 5, "foam": 0.45}}},
         {"name": "walker", "components": {
             "transform3d.Position": {"x": round(start[0], 2), "y": 3, "z": start[1]},
             "transform3d.Velocity": {},

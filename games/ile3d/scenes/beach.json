@@ -165,7 +165,7 @@
     {"name": "crickets_lasts", "components": {"blend.Key": {"of": "crickets", "at": 4.5}, "sound.Loop": {"sound": "crickets", "volume": 0.4}, "transform2d.Disabled": {}, "transform2d.Hidden": {}}},
     {"name": "heard_fire", "components": {"transform3d.Position": {"x": 17.2, "z": 16.0}, "terrain3d.OnGround": {"offset": 0.5}, "sound.Loop": {"sound": "fire", "volume": 1.0, "fade": 1.5}, "sound3d.Source": {"full": 1.5, "reach": 18}}},
     {"name": "limit", "components": {"particles3d.Budget": {"max": 400}}},
-    {"name": "sea", "components": {"transform3d.Position": {"y": -0.5}, "mesh3d.Box": {"width": 6000, "height": 1, "depth": 6000}, "mesh3d.Material": {"red": 58, "green": 142, "blue": 150}}},
+    {"name": "sea", "components": {"transform3d.Position": {}, "water3d.Water": {"swell": 0.35, "length": 16, "yaw": 15, "clarity": 5, "foam": 0.45}}},
     {"name": "walker", "components": {"transform3d.Position": {"x": 20.0, "y": 3, "z": 34.0}, "transform3d.Velocity": {}, "tag.Tag": {"tag": "walker"}, "collision3d.Capsule": {"radius": 0.35, "height": 1.8}, "collision3d.Contacts": {}, "rigid3d.Body": {}, "rigid3d.Push": {"force": 45, "max_speed": 4, "frame": "eye"}, "camera3d.Target": {}}},
     {"name": "camera", "components": {"transform3d.Position": {}, "tag.Tag": {"tag": "eye"}, "camera3d.Camera": {"fov": 62, "far_clip": 3000, "look_y": 0.7}, "camera3d.Orbit": {"distance": 3, "yaw": -9, "pitch": 6, "yaw_action": "turn", "pitch_action": "tilt", "zoom_action": "zoom", "min_pitch": -40, "min_distance": 0.5, "max_distance": 400}}}
   ]
