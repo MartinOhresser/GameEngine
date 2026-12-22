@@ -202,7 +202,7 @@ TEST_CASE("particles3d: shapes are models made after the game's own, or one of t
     CHECK(drawn[0].model == 4); // the game has two models; the shapes follow: 2 to 6
     CHECK(scene.renderer->models().size() == 5U);
     CHECK(scene.renderer->models().contains(4));
-    CHECK(scene.app.world().resource<ge::app::MadeModels>()->count == 5);
+    CHECK(scene.app.world().resource<ge::app::MadeModels>()->next == 7);
     chip.model = 1U;
     scene.spawn(chip);
     drawn = scene.after(1);
