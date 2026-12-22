@@ -442,29 +442,26 @@ def player(start):
         {"name": "hand", "components": {
             "tag.Tag": {"tag": "hand"},
             "model3d.Model": {"model": "hachette_pierre_vue", "scale": 0.67},
-            "model3d.InView": {"x": 0.28, "y": -0.52, "z": -0.75, "yaw": -16, "pitch": -16, "roll": 3,
+            "model3d.InView": {"x": 0.295, "y": -0.386, "z": -0.695, "yaw": 10, "pitch": -5, "roll": -1,
                                "fov": 50},
             "strike3d.Edge": {"material": "wood", "power": 2},
             # A blow that lands sends the hand back for an instant (seen wider, it looks farther).
             "rules.OnAction": {"action": "hit", "own": True, "field": "model3d.InView.fov",
                                "value": 9, "add": True},
-            "tween2d.Settle": {"field": "model3d.InView.fov", "toward": 50, "rate": 0.16},
-            # Low at rest, out of the way of the view; raised while the arm swings, either way.
-            "bind.Bind": {"source": "strike3d.Swing.swing", "from": "eye", "target": "model3d.InView.y",
-                          "absolute": True, "low": 0, "high": 0.6, "out_low": -0.52, "out_high": -0.31}}},
+            "tween2d.Settle": {"field": "model3d.InView.fov", "toward": 50, "rate": 0.16}}},
         # It dips with each step.
         {"name": "hand_dip", "components": {
             "bind.Bind": {"source": "fps3d.Eye.step_dip", "from": "eye", "target": "model3d.InView.z",
-                          "onto": "hand", "low": 0, "high": 1, "out_low": -0.75, "out_high": -0.79}}},
+                          "onto": "hand", "low": 0, "high": 1, "out_low": -0.695, "out_high": -0.735}}},
         # The arm of the blow (Swing.swing: -0.6 wound up, 1 struck, 0 at rest) turns the hatchet.
         *[{"name": f"hand_{field}", "components": {
             "bind.Bind": {"source": "strike3d.Swing.swing", "from": "eye",
                           "target": f"model3d.InView.{field}", "onto": "hand",
                           "low": -0.6, "high": 1, "out_low": wound, "out_high": struck}}}
-          # A side chop: from raised on the right to the middle of the view, where the trunk that is
-          # aimed at stands. At rest (0) it is 3/8 of the way from wound up to struck.
-          for field, wound, struck in (("x", 0.43, 0.04), ("pitch", -7.6, -30), ("yaw", -25.6, 0),
-                                       ("roll", 2.6, 3.6))],
+          # A side chop, edge first: raised on the right, then down and across to the middle of the
+          # view, where the trunk that is aimed at stands. At rest (0) it is 3/8 of the way.
+          for field, wound, struck in (("x", 0.34, 0.22), ("y", -0.42, -0.33), ("yaw", 2, 24),
+                                       ("pitch", 22, -50), ("roll", -12, 18))],
         # Chips fly from where the blade meets the wood, back towards who strikes.
         {"name": "chips", "components": {
             "tag.Tag": {"tag": "chips"},
