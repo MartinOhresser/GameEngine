@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "launch3d",
+  "version": "0.1.0",
+  "description": "A thing thrown in 3D and brought back, the same on every run: held at a hand (or a muzzle, the end of a pole), it leaves where the thrower looks at a speed that follows a power, falls, and comes to rest on the ground or on a level surface (water, snow, a net); then it can be drawn in little by little, or called back. A ball, a spear, a boomerang, a grapple, a weight on a line, a rope thrown to someone.",
+  "depends": ["collision3d", "tag", "transform2d", "transform3d"],
+  "components": [
+    {
+      "name": "Thrown",
+      "description": "The thing that is thrown (with a transform3d.Position and a transform3d.Velocity; a collision3d.Sphere and collision3d.Contacts for the Solids to stop it). While held (state 0) it stays where the entity that answers to from is. When action is pressed it leaves (state 1) towards the front of the entity that answers to aim (from when none; its Rotation or Orientation: the eye of who throws), raised by lift degrees, at min_speed plus power (0 to 1: bind it to a gesture.Charge) of the way to max_speed, and falls by gravity world units a second every second, losing drag of its speed every second. It stops on the first Solid it touches (state 2), or at the height surface when it comes down through it (state 3: a level that carries it, the top of a sea). With reach above 0 it goes no further than that from from (the length of a line), and after flight_max seconds of flight (0: no limit) it is called back by itself. At rest, it is drawn (0 to 1, a number to bind) of the way back to under from, at the same height, dip world units lower (a buoy pulled under, a thing that sinks). When back is pressed, flying or at rest, it comes back to from in a straight line at back_speed world units a second, through everything (state 4), and is held again. Events raise their action (none: nothing): thrown_action, landed_action (on a Solid), surface_action, held_action (it is back). The module keeps state, distance (how far it is from from along the ground), flown (seconds of this flight), throws, and rest_x, rest_y, rest_z (where it came to rest). A transform2d.Disabled one is not thrown.",
+      "replicable": true,
+      "fields": [
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "from", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "aim", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "lift", "type": "f32", "default": 15 },
+        { "name": "power", "type": "f32", "default": 1 },
+        { "name": "min_speed", "type": "f32", "default": 3 },
+        { "name": "max_speed", "type": "f32", "default": 14 },
+        { "name": "gravity", "type": "f32", "default": 9.81 },
+        { "name": "drag", "type": "f32", "default": 0 },
+        { "name": "surface", "type": "f32", "default": -1000000 },
+        { "name": "reach", "type": "f32", "default": 0 },
+        { "name": "flight_max", "type": "f32", "default": 10 },
+        { "name": "back", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "back_speed", "type": "f32", "default": 14 },
+        { "name": "drawn", "type": "f32", "default": 0 },
+        { "name": "dip", "type": "f32", "default": 0 },
+        { "name": "thrown_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "landed_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "surface_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "held_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "state", "type": "u32", "default": 0 },
+        { "name": "distance", "type": "f32", "default": 0 },
+        { "name": "flown", "type": "f32", "default": 0 },
+        { "name": "throws", "type": "u32", "default": 0 },
+        { "name": "rest_x", "type": "f32", "default": 0 },
+        { "name": "rest_y", "type": "f32", "default": 0 },
+        { "name": "rest_z", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "launch",
+      "description": "Throws what is held when its action is pressed, calls back what is asked back, and makes what flies fall.",
+      "stage": "FixedUpdate",
+      "reads": ["tag.Tag", "transform2d.Disabled", "transform3d.Rotation", "transform3d.Orientation"],
+      "writes": ["Thrown", "transform3d.Position", "transform3d.Velocity"],
+      "before": ["transform3d.integrate"]
+    },
+    {
+      "name": "land",
+      "description": "Stops what flies on what it meets, moves what is drawn in or comes back, and keeps what is held where it is held.",
+      "stage": "FixedUpdate",
+      "reads": ["tag.Tag", "collision3d.Contacts"],
+      "writes": ["Thrown", "transform3d.Position", "transform3d.Velocity"],
+      "after": ["collision3d.resolve"]
+    }
+  ]
+}

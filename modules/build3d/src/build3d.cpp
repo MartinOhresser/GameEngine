@@ -1,0 +1,791 @@
+#include "ge/app/fields.hpp"
+#include "ge/app/input.hpp"
+#include "ge/app/scene.hpp"
+#include "ge/app/spawn.hpp"
+#include "ge/app/time.hpp"
+#include "ge/core/math3d.hpp"
+#include "ge/ecs/commands.hpp"
+#include "ge/mod/build3d/build3d.gen.hpp"
+#include "ge/mod/collision3d/query.hpp"
+#include "ge/mod/reserve/stock.hpp"
+#include "ge/mod/tag/find.hpp"
+#include "ge/mod/transform2d/transform2d.gen.hpp"
+#include "ge/mod/transform3d/drawn.hpp"
+#include "ge/mod/transform3d/transform3d.gen.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+namespace ge::mod::build3d {
+
+namespace {
+
+constexpr std::uint32_t none = 0xFFFFFFFFU;
+
+/// Why a plan may not stand where it is (Builder.why).
+constexpr std::uint32_t fine = 0;
+constexpr std::uint32_t no_ground = 1;
+constexpr std::uint32_t too_uneven = 2;
+constexpr std::uint32_t no_room = 3;
+constexpr std::uint32_t too_close = 4;
+constexpr std::uint32_t too_far = 5;
+constexpr std::uint32_t none_left = 6;
+
+/// The actions of the game and the length of a tick.
+struct Tools {
+    app::Actions* actions = nullptr;
+    const app::ActionNames* names = nullptr;
+    float step = 0.0F;
+
+    [[nodiscard]] bool ready() const { return actions != nullptr && names != nullptr; }
+
+    [[nodiscard]] bool pressed(std::uint32_t action) const {
+        return action < names->names.size() && actions->pressed(names->names[action]);
+    }
+
+    [[nodiscard]] bool down(std::uint32_t action) const {
+        return action < names->names.size() && actions->down(names->names[action]);
+    }
+
+    /// How far an action is held one way: a wheel that turns the other way counts for nothing.
+    [[nodiscard]] float push(std::uint32_t action) const {
+        return action < names->names.size() ? std::max(actions->value(names->names[action]), 0.0F)
+                                            : 0.0F;
+    }
+
+    /// 1 on the tick an action is pushed that way, else 0.
+    [[nodiscard]] float notch(std::uint32_t action) const {
+        return pressed(action) && push(action) > 0.0F ? 1.0F : 0.0F;
+    }
+
+    void raise(std::uint32_t action) const {
+        if (action < names->names.size()) {
+            actions->raise(names->names[action]);
+        }
+    }
+};
+
+Tools tools_of(ecs::World& world) {
+    const auto* time = world.resource<app::Time>();
+    return {world.resource<app::Actions>(), world.resource<app::ActionNames>(),
+            time == nullptr ? 0.0F : time->fixed_delta};
+}
+
+/// The nearest entity with a T: `entity` itself, or what it belongs to.
+template <typename T>
+ecs::Entity holder_of(const ecs::World& world, ecs::Entity entity) {
+    // A chain of owners is short; a loop of them must not hang the game.
+    for (int i = 0; i < 8 && !entity.is_null() && world.is_alive(entity); i += 1) {
+        if (world.has<T>(entity)) {
+            return entity;
+        }
+        const auto* owner = world.get<transform2d::Owner>(entity);
+        entity = owner == nullptr ? ecs::Entity{} : ecs::Entity::from_link(owner->entity);
+    }
+    return {};
+}
+
+/// Where an entity is and which way it faces (its -Z); nothing without a Position.
+struct Gaze {
+    Vec3 from;
+    Vec3 way;
+};
+
+std::optional<Gaze> gaze_of(const ecs::World& world, ecs::Entity entity) {
+    const auto* at = world.get<transform3d::Position>(entity);
+    if (at == nullptr) {
+        return std::nullopt;
+    }
+    return Gaze{transform3d::vec(*at),
+                rotate(transform3d::orientation_of(world, entity), {0.0F, 0.0F, -1.0F})};
+}
+
+// ---------------------------------------------------------------------- where a plan may stand
+
+/// A rectangle of ground, turned.
+struct Plot {
+    Vec3 middle;
+    float yaw = 0.0F;
+    float width = 0.0F;
+    float depth = 0.0F;
+
+    [[nodiscard]] Vec3 right() const {
+        return {std::cos(radians(yaw)), 0.0F, -std::sin(radians(yaw))};
+    }
+
+    [[nodiscard]] Vec3 back() const {
+        return {std::sin(radians(yaw)), 0.0F, std::cos(radians(yaw))};
+    }
+
+    [[nodiscard]] std::array<Vec3, 4> corners() const {
+        const Vec3 x = right() * (width * 0.5F);
+        const Vec3 z = back() * (depth * 0.5F);
+        return {middle + x + z, middle + x - z, middle - x - z, middle - x + z};
+    }
+};
+
+/// How far a set of points goes along `axis`.
+template <typename Points>
+std::pair<float, float> extent(const Points& points, Vec3 axis) {
+    float low = dot(points[0], axis);
+    float high = low;
+    for (const Vec3 point : points) {
+        low = std::min(low, dot(point, axis));
+        high = std::max(high, dot(point, axis));
+    }
+    return {low, high};
+}
+
+/// Whether the shadows of two sets of points on the axis are apart by more than `gap`.
+template <typename A, typename B>
+bool apart(const A& a, const B& b, Vec3 axis, float gap) {
+    const auto [a_low, a_high] = extent(a, axis);
+    const auto [b_low, b_high] = extent(b, axis);
+    // As much as touching (a wall against a wall) is apart.
+    return a_low >= b_high + gap - 1e-3F || b_low >= a_high + gap - 1e-3F;
+}
+
+/// The eight corners of a box.
+std::array<Vec3, 8> corners_of(const collision3d::Shape& box) {
+    std::array<Vec3, 8> corners{};
+    for (std::size_t i = 0; i < corners.size(); i += 1) {
+        const Vec3 local{(i & 1U) != 0U ? box.half.x : -box.half.x,
+                         (i & 2U) != 0U ? box.half.y : -box.half.y,
+                         (i & 4U) != 0U ? box.half.z : -box.half.z};
+        corners.at(i) = box.center + rotate(box.orientation, local);
+    }
+    return corners;
+}
+
+/// Whether a shape goes over the plot between the heights `low` and `high`.
+bool stands_on(const collision3d::Shape& shape, const Plot& plot, float low, float high) {
+    const std::array<Vec3, 4> ground = plot.corners();
+    if (!shape.box) {
+        const float tall = shape.reach + shape.radius;
+        if (shape.center.y + tall <= low || shape.center.y - tall >= high) {
+            return false;
+        }
+        const Vec3 to = shape.center - plot.middle;
+        const float x = std::max(std::abs(dot(to, plot.right())) - (plot.width * 0.5F), 0.0F);
+        const float z = std::max(std::abs(dot(to, plot.back())) - (plot.depth * 0.5F), 0.0F);
+        return std::hypot(x, z) < shape.radius;
+    }
+    const std::array<Vec3, 8> box = corners_of(shape);
+    const auto [bottom, top] = extent(box, {0.0F, 1.0F, 0.0F});
+    if (top <= low || bottom >= high || apart(ground, box, plot.right(), 0.0F) ||
+        apart(ground, box, plot.back(), 0.0F)) {
+        return false;
+    }
+    const std::array<Vec3, 3> edges = {rotate(shape.orientation, {1.0F, 0.0F, 0.0F}),
+                                       rotate(shape.orientation, {0.0F, 1.0F, 0.0F}),
+                                       rotate(shape.orientation, {0.0F, 0.0F, 1.0F})};
+    return std::ranges::none_of(edges, [&](Vec3 edge) {
+        const Vec3 axis{-edge.z, 0.0F, edge.x};
+        return dot(axis, axis) > 1e-6F && apart(ground, box, normalize(axis), 0.0F);
+    });
+}
+
+/// A body that moves by itself is not ground.
+bool is_ground(const ecs::World& world, ecs::Entity entity) {
+    return world.has<collision3d::Solid>(entity) && !world.has<transform3d::Velocity>(entity) &&
+           holder_of<Site>(world, entity).is_null();
+}
+
+/// The ground under a point, no more than `drop` below it.
+std::optional<collision3d::RayHit> ground_under(const ecs::World& world, Vec3 from, float drop) {
+    return collision3d::raycast(world, from, {0.0F, -1.0F, 0.0F}, drop,
+                                [&](ecs::Entity entity) { return is_ground(world, entity); });
+}
+
+/// The ground under a plot: how high it is, and what it is made of.
+struct Footing {
+    float low = 0.0F;
+    float high = 0.0F;
+    bool whole = true; ///< There is ground under every corner and the middle.
+    std::vector<ecs::Entity> grounds;
+};
+
+Footing footing_of(const ecs::World& world, const Plot& plot, float uneven) {
+    Footing footing{plot.middle.y, plot.middle.y, true, {}};
+    const float above = uneven + 0.5F;
+    const auto look = [&](Vec3 at) {
+        const auto met = ground_under(world, at + Vec3{0.0F, above, 0.0F}, (2.0F * above) + 1.0F);
+        if (!met) {
+            footing.whole = false;
+            return;
+        }
+        footing.low = std::min(footing.low, met->point.y);
+        footing.high = std::max(footing.high, met->point.y);
+        footing.grounds.push_back(met->entity);
+    };
+    look(plot.middle);
+    for (const Vec3 corner : plot.corners()) {
+        look(corner);
+    }
+    return footing;
+}
+
+/// Whether something is in the way of a plan over the plot, from just above the ground up.
+bool blocked(const ecs::World& world, const Plot& plot, const Plan& plan, const Footing& footing) {
+    bool found = false;
+    const float low = footing.high + 0.05F;
+    const float high = footing.low + std::max(plan.height, 0.1F);
+    world.each<const transform3d::Position>(
+        [&](ecs::Entity entity, const transform3d::Position& /*at*/) {
+            const bool body =
+                world.has<collision3d::Solid>(entity) || world.has<transform3d::Velocity>(entity);
+            if (found || !body || !collision3d::takes_part(world, entity) ||
+                std::ranges::find(footing.grounds, entity) != footing.grounds.end()) {
+                return;
+            }
+            const auto shape = collision3d::shape_of(world, entity);
+            found = shape.has_value() && stands_on(*shape, plot, low, high);
+        });
+    return found;
+}
+
+/// Whether another Site is closer than `gap`.
+bool crowded(ecs::World& world, const Plot& plot, float gap) {
+    bool found = false;
+    world.each<const Site, const transform3d::Position>([&](ecs::Entity entity, const Site& site,
+                                                            const transform3d::Position& at) {
+        const auto* turned = world.get<transform3d::Rotation>(entity);
+        const Plot other{transform3d::vec(at), turned == nullptr ? 0.0F : turned->yaw, site.width,
+                         site.depth};
+        const auto a = plot.corners();
+        const auto b = other.corners();
+        const std::array<Vec3, 4> axes = {plot.right(), plot.back(), other.right(), other.back()};
+        found =
+            found || std::ranges::none_of(axes, [&](Vec3 axis) { return apart(a, b, axis, gap); });
+    });
+    return found;
+}
+
+/// Whether what the plan must be near is too far.
+bool is_far(ecs::World& world, const Plot& plot, const Plan& plan) {
+    if (plan.near == none) {
+        return false;
+    }
+    bool close = false;
+    world.each<const tag::Tag, const transform3d::Position>(
+        [&](ecs::Entity /*entity*/, const tag::Tag& name, const transform3d::Position& at) {
+            close = close ||
+                    (name.tag == plan.near &&
+                     std::hypot(at.x - plot.middle.x, at.z - plot.middle.z) <= plan.near_range);
+        });
+    return !close;
+}
+
+/// Why the plan may not stand on the plot; puts the plot at the height of its ground.
+std::uint32_t judge(ecs::World& world, Plot& plot, const Plan& plan) {
+    const Footing footing = footing_of(world, plot, plan.uneven);
+    plot.middle.y = footing.low;
+    if (!footing.whole) {
+        return no_ground;
+    }
+    if (footing.high - footing.low > plan.uneven) {
+        return too_uneven;
+    }
+    if (crowded(world, plot, std::max(plan.gap, 0.0F))) {
+        return too_close;
+    }
+    if (blocked(world, plot, plan, footing)) {
+        return no_room;
+    }
+    if (is_far(world, plot, plan)) {
+        return too_far;
+    }
+    return plan.left == 0U ? none_left : fine;
+}
+
+// ----------------------------------------------------------------------------------- choosing
+
+/// The Plans on offer, in their order (the oldest first among equals).
+std::vector<ecs::Entity> offered(ecs::World& world) {
+    std::vector<std::pair<float, ecs::Entity>> plans;
+    world.each<const Plan>([&](ecs::Entity entity, const Plan& plan) {
+        if (!world.has<transform2d::Disabled>(entity)) {
+            plans.emplace_back(plan.order, entity);
+        }
+    });
+    std::ranges::stable_sort(plans, {}, &std::pair<float, ecs::Entity>::first);
+    std::vector<ecs::Entity> list;
+    list.reserve(plans.size());
+    for (const auto& [order, entity] : plans) {
+        list.push_back(entity);
+    }
+    return list;
+}
+
+float nearest(float value, float step) {
+    return step > 0.0F ? std::round(value / step) * step : value;
+}
+
+/// Between -180 and 180: an angle that never grows without end.
+float wrapped(float angle) {
+    return angle - (360.0F * std::floor((angle + 180.0F) / 360.0F));
+}
+
+void turn(Builder& builder, const Tools& tools) {
+    if (builder.on_grid) {
+        const float steps = tools.notch(builder.turn_left) - tools.notch(builder.turn_right);
+        builder.yaw = nearest(builder.yaw, builder.turn_step) + (steps * builder.turn_step);
+    } else {
+        const float push = tools.push(builder.turn_left) - tools.push(builder.turn_right);
+        builder.yaw += push * builder.turn_speed * tools.step;
+    }
+    builder.yaw = wrapped(builder.yaw);
+}
+
+/// The ground the Builder points at: where it looks, or as far as it reaches.
+Vec3 pointed_at(const ecs::World& world, const Builder& builder, const Gaze& gaze) {
+    const auto met =
+        collision3d::raycast(world, gaze.from, gaze.way, builder.range,
+                             [&](ecs::Entity entity) { return is_ground(world, entity); });
+    const float far = met ? met->distance : builder.range;
+    const Vec3 at = gaze.from + (gaze.way * far);
+    if (met && met->normal.y > 0.5F) {
+        return at;
+    }
+    // A wall, or nothing: the ground under a point just before it.
+    const Vec3 before = at - (gaze.way * 0.05F);
+    const auto under = ground_under(world, before, builder.range + 4.0F);
+    return under ? under->point : before;
+}
+
+/// The number of a field in the table of the game's fields.
+std::optional<std::uint32_t> field_named(const app::FieldTable* table, std::string_view name) {
+    if (table == nullptr) {
+        return std::nullopt;
+    }
+    const auto found = std::ranges::find_if(
+        table->entries, [name](const app::FieldEntry& entry) { return entry.name == name; });
+    return found == table->entries.end()
+               ? std::nullopt
+               : std::optional(static_cast<std::uint32_t>(found - table->entries.begin()));
+}
+
+/// Asks for a prefab at a place of the 3D world, turned.
+void spawn_at(ecs::World& world, std::uint32_t prefab, Vec3 at, float yaw) {
+    auto* requests = world.resource<app::SpawnRequests>();
+    const auto* table = world.resource<app::FieldTable>();
+    if (requests == nullptr) {
+        return;
+    }
+    std::vector<std::pair<std::uint32_t, double>> fields;
+    const std::array<std::pair<std::string_view, float>, 4> pose = {
+        std::pair{std::string_view("transform3d.Position.x"), at.x},
+        std::pair{std::string_view("transform3d.Position.y"), at.y},
+        std::pair{std::string_view("transform3d.Position.z"), at.z},
+        std::pair{std::string_view("transform3d.Rotation.yaw"), yaw}};
+    for (const auto& [name, value] : pose) {
+        if (const auto field = field_named(table, name)) {
+            fields.emplace_back(*field, static_cast<double>(value));
+        }
+    }
+    requests->spawn_with(prefab, at.x, at.z, std::move(fields));
+}
+
+void close(Builder& builder) {
+    builder.open = false;
+    builder.valid = false;
+    builder.plan = 0;
+}
+
+/// Opens, closes and goes from plan to plan; the plan being placed, if any.
+ecs::Entity choose(ecs::World& world, Builder& builder, const Tools& tools) {
+    if (tools.pressed(builder.close_action)) {
+        close(builder);
+    } else if (tools.pressed(builder.open_action)) {
+        builder.open = !builder.open;
+    }
+    const std::vector<ecs::Entity> plans = offered(world);
+    builder.plans = static_cast<std::uint32_t>(plans.size());
+    if (!builder.open || plans.empty()) {
+        close(builder);
+        return {};
+    }
+    builder.choice = std::min(builder.choice, builder.plans - 1U);
+    if (tools.pressed(builder.next)) {
+        builder.choice = (builder.choice + 1U) % builder.plans;
+    }
+    if (tools.pressed(builder.previous)) {
+        builder.choice = (builder.choice + builder.plans - 1U) % builder.plans;
+    }
+    if (tools.pressed(builder.grid_action)) {
+        builder.on_grid = !builder.on_grid;
+    }
+    const ecs::Entity plan = plans[builder.choice];
+    builder.plan = plan.to_link();
+    return plan;
+}
+
+void place(ecs::World& world, Builder& builder, Plan& plan, const Tools& tools) {
+    if (!builder.valid) {
+        tools.raise(builder.refused_action);
+        return;
+    }
+    spawn_at(world, plan.prefab, {builder.x, builder.y, builder.z}, builder.yaw);
+    plan.count += 1U;
+    plan.left -= plan.left == none || plan.left == 0U ? 0U : 1U;
+    builder.placed += 1U;
+    tools.raise(builder.placed_action);
+    if (!builder.keep_open) {
+        close(builder);
+    }
+}
+
+void plan_one(ecs::World& world, ecs::Entity self, Builder& builder, const Tools& tools) {
+    // The press that opens it does not place too.
+    const bool was_open = builder.open;
+    const ecs::Entity entity = choose(world, builder, tools);
+    const std::optional<Gaze> gaze = gaze_of(world, self);
+    if (entity.is_null() || !gaze) {
+        return;
+    }
+    Plan& plan = *world.get<Plan>(entity);
+    turn(builder, tools);
+    Plot plot{pointed_at(world, builder, *gaze), builder.yaw, plan.width, plan.depth};
+    if (builder.on_grid) {
+        plot.middle.x = nearest(plot.middle.x, builder.grid);
+        plot.middle.z = nearest(plot.middle.z, builder.grid);
+    }
+    builder.why = judge(world, plot, plan);
+    builder.valid = builder.why == fine;
+    builder.x = plot.middle.x;
+    builder.y = plot.middle.y;
+    builder.z = plot.middle.z;
+    if (was_open && tools.pressed(builder.place)) {
+        place(world, builder, plan, tools);
+    }
+}
+
+} // namespace
+
+void plan(ecs::World& world) {
+    const Tools tools = tools_of(world);
+    if (!tools.ready()) {
+        return;
+    }
+    std::uint64_t shown = 0;
+    world.each<Builder>([&](ecs::Entity entity, Builder& builder) {
+        if (world.has<transform2d::Disabled>(entity)) {
+            builder.plan = 0; // set aside, as open as it was
+            builder.valid = false;
+            return;
+        }
+        plan_one(world, entity, builder, tools);
+        shown = builder.plan != 0U ? builder.plan : shown;
+    });
+    world.each<Plan>([shown](ecs::Entity entity, Plan& item) {
+        item.shown = shown != 0U && entity.to_link() == shown;
+    });
+}
+
+// ------------------------------------------------------------------------------------- ghosts
+
+namespace {
+
+/// The Builder that is placing the plan of a Ghost (any plan, for one that has none); null when
+/// none is.
+const Builder* placing(ecs::World& world, ecs::Entity plan) {
+    const Builder* found = nullptr;
+    world.each<const Builder>([&](ecs::Entity /*entity*/, const Builder& builder) {
+        if (found == nullptr && builder.plan != 0U &&
+            (plan.is_null() || builder.plan == plan.to_link())) {
+            found = &builder;
+        }
+    });
+    return found;
+}
+
+bool is_seen(const Ghost& ghost, const Builder& builder) {
+    if (ghost.why != fine) {
+        return builder.why == ghost.why;
+    }
+    return ghost.when == 0U || (ghost.when == 1U) == builder.valid;
+}
+
+/// Shows or hides an entity, for the systems that draw and, with `whole`, for all.
+void set_there(ecs::World& world, ecs::Commands& commands, ecs::Entity entity, bool there,
+               bool whole) {
+    const bool away = world.has<transform2d::Hidden>(entity);
+    if (there && away) {
+        commands.remove<transform2d::Hidden>(entity);
+        if (whole) {
+            commands.remove<transform2d::Disabled>(entity);
+        }
+    } else if (!there && !away) {
+        commands.insert(entity, transform2d::Hidden{});
+        if (whole) {
+            commands.insert(entity, transform2d::Disabled{});
+        }
+    }
+}
+
+} // namespace
+
+void ghost(ecs::World& world) {
+    auto* commands = world.resource<ecs::Commands>();
+    if (commands == nullptr) {
+        return;
+    }
+    world.each<const Ghost>([&](ecs::Entity entity, const Ghost& part) {
+        const ecs::Entity plan = holder_of<Plan>(world, entity);
+        const Builder* builder = placing(world, plan);
+        const bool seen = builder != nullptr && is_seen(part, *builder);
+        set_there(world, *commands, entity, seen, false);
+        auto* position = world.get<transform3d::Position>(entity);
+        if (!seen || position == nullptr) {
+            return;
+        }
+        const Vec3 offset =
+            rotate(Quat::euler_degrees(builder->yaw, 0.0F, 0.0F), {part.x, part.y, part.z});
+        position->x = builder->x + offset.x;
+        position->y = builder->y + offset.y;
+        position->z = builder->z + offset.z;
+        const float yaw = builder->yaw + part.yaw;
+        if (auto* rotation = world.get<transform3d::Rotation>(entity); rotation != nullptr) {
+            rotation->yaw = yaw;
+        } else {
+            commands->insert(entity, transform3d::Rotation{yaw, 0.0F, 0.0F});
+        }
+    });
+}
+
+// ----------------------------------------------------------------------------------- bringing
+
+namespace {
+
+/// Calls visit(entity, supply) on what `site` needs, at any stage.
+template <typename Visit>
+void each_supply(ecs::World& world, ecs::Entity site, Visit visit) {
+    world.each<Supply>([&](ecs::Entity entity, Supply& supply) {
+        if (holder_of<Site>(world, entity) == site) {
+            visit(supply);
+        }
+    });
+}
+
+/// How much `site` still needs at this stage.
+float missing_at(ecs::World& world, ecs::Entity entity, const Site& site) {
+    float missing = 0.0F;
+    if (!site.built) {
+        each_supply(world, entity, [&](const Supply& supply) {
+            if (supply.stage == site.stage) {
+                missing += std::max(supply.amount - supply.brought, 0.0F);
+            }
+        });
+    }
+    return missing;
+}
+
+/// Removes a Site with everything that belongs to it.
+void take_down(ecs::World& world, ecs::Commands& commands, ecs::Entity site) {
+    world.each<const transform2d::Owner>(
+        [&](ecs::Entity entity, const transform2d::Owner& /*owner*/) {
+            if (entity != site && holder_of<Site>(world, entity) == site) {
+                commands.despawn(entity);
+            }
+        });
+    commands.despawn(site);
+}
+
+/// The Site in front, within range; null when what is in front is not one.
+ecs::Entity site_in_front(const ecs::World& world, ecs::Entity self, float range) {
+    const std::optional<Gaze> gaze = gaze_of(world, self);
+    if (!gaze) {
+        return {};
+    }
+    const auto met =
+        collision3d::raycast(world, gaze->from, gaze->way, range, [&](ecs::Entity entity) {
+            return entity != self && (!world.has<collision3d::Sensor>(entity) ||
+                                      !holder_of<Site>(world, entity).is_null());
+        });
+    return met ? holder_of<Site>(world, met->entity) : ecs::Entity{};
+}
+
+/// Brings one load to what is missing; how much was brought.
+float bring_load(ecs::World& world, ecs::Entity self, const Bringer& bringer, ecs::Entity entity,
+                 const Site& site) {
+    float room = std::max(bringer.load, 0.0F);
+    each_supply(world, entity, [&](Supply& supply) {
+        if (supply.stage != site.stage || room <= 0.0F) {
+            return;
+        }
+        const reserve::Reserve* stock = reserve::stock_of(world, supply.kind, self);
+        const float lacks = std::min(room, supply.amount - supply.brought);
+        // A game that does not count this kind lets it through.
+        const float given =
+            stock == nullptr ? lacks : reserve::drain(world, supply.kind, lacks, self);
+        if (given > 0.0F) {
+            supply.brought += given;
+            room -= given;
+        }
+    });
+    return std::max(bringer.load, 0.0F) - room;
+}
+
+/// Takes a Site down and gives back a share of what it is made of.
+void demolish(ecs::World& world, ecs::Commands& commands, ecs::Entity self, const Bringer& bringer,
+              ecs::Entity site) {
+    std::vector<std::pair<std::uint32_t, float>> back;
+    each_supply(world, site, [&](const Supply& supply) {
+        back.emplace_back(supply.kind, supply.brought * std::clamp(bringer.refund, 0.0F, 1.0F));
+    });
+    for (const auto& [kind, amount] : back) {
+        if (amount > 0.0F) {
+            static_cast<void>(reserve::give(world, kind, amount, self));
+        }
+    }
+    take_down(world, commands, site);
+}
+
+void bring_one(ecs::World& world, ecs::Commands& commands, ecs::Entity self, Bringer& bringer,
+               const Tools& tools) {
+    bringer.time = std::min(bringer.time + tools.step, 1.0e6F);
+    const ecs::Entity entity = site_in_front(world, self, bringer.range);
+    bringer.site = entity.to_link();
+    bringer.missing = 0.0F;
+    bringer.share = 0.0F;
+    if (entity.is_null()) {
+        return;
+    }
+    Site& site = *world.get<Site>(entity);
+    bringer.share = site.share;
+    if (tools.pressed(bringer.demolish)) {
+        demolish(world, commands, self, bringer, entity);
+        tools.raise(bringer.demolished_action);
+        bringer.site = 0;
+        return;
+    }
+    site.evolve = site.evolve || (site.built && tools.pressed(bringer.evolve));
+    bringer.missing = missing_at(world, entity, site);
+    const bool asked = bringer.wanted || tools.down(bringer.action);
+    if (!asked || bringer.missing <= 0.0F || bringer.time < bringer.rest) {
+        return;
+    }
+    const float given = bring_load(world, self, bringer, entity, site);
+    bringer.time = 0.0F;
+    bringer.missing = std::max(bringer.missing - given, 0.0F);
+    bringer.brought += given;
+    tools.raise(given > 0.0F ? bringer.brought_action : bringer.empty_action);
+}
+
+} // namespace
+
+void bring(ecs::World& world) {
+    const Tools tools = tools_of(world);
+    auto* commands = world.resource<ecs::Commands>();
+    if (!tools.ready() || commands == nullptr) {
+        return;
+    }
+    world.each<Bringer>([&](ecs::Entity entity, Bringer& bringer) {
+        if (world.has<transform2d::Disabled>(entity)) {
+            bringer.site = 0;
+            bringer.missing = 0.0F;
+            bringer.share = 0.0F;
+            return;
+        }
+        bring_one(world, *commands, entity, bringer, tools);
+    });
+}
+
+// ----------------------------------------------------------------------------------- building
+
+namespace {
+
+/// Ends the stage being built.
+void finish_stage(Site& site, const Tools& tools) {
+    site.stage += 1U;
+    site.worked = 0.0F;
+    tools.raise(site.stage_action);
+    if (site.stage >= site.stages) {
+        site.built = true;
+        tools.raise(site.built_action);
+    }
+}
+
+/// Moves a Site by a tick.
+void build_one(ecs::World& world, ecs::Entity entity, Site& site, const Tools& tools) {
+    const float effort = std::max(site.effort, 0.0F);
+    site.effort = 0.0F;
+    if (!site.built && site.stage >= site.stages) {
+        site.built = true; // placed as already built
+    }
+    const float before = site.missing;
+    site.missing = missing_at(world, entity, site);
+    if (!site.built && site.missing <= 0.0F) {
+        if (before > 0.0F) {
+            tools.raise(site.supplied_action);
+        }
+        site.worked += effort;
+        if (site.worked >= site.work - 1e-4F) {
+            finish_stage(site, tools);
+            site.missing = missing_at(world, entity, site);
+        }
+    } else if (!site.built && effort > 0.0F) {
+        tools.raise(site.lacking_action);
+    }
+    site.stage_share = site.built ? 1.0F : 0.0F;
+    if (!site.built && site.work > 0.0F) {
+        site.stage_share = std::clamp(site.worked / site.work, 0.0F, 1.0F);
+    }
+    site.share = site.built ? 1.0F
+                            : (static_cast<float>(site.stage) + site.stage_share) /
+                                  static_cast<float>(std::max(site.stages, 1U));
+}
+
+} // namespace
+
+void build(ecs::World& world) {
+    const Tools tools = tools_of(world);
+    auto* commands = world.resource<ecs::Commands>();
+    if (!tools.ready() || commands == nullptr) {
+        return;
+    }
+    std::vector<ecs::Entity> old;
+    world.each<Site>([&](ecs::Entity entity, Site& site) {
+        if (world.has<transform2d::Disabled>(entity)) {
+            return;
+        }
+        build_one(world, entity, site, tools);
+        const auto* at = world.get<transform3d::Position>(entity);
+        if (!site.built || !site.evolve || site.into == none || at == nullptr) {
+            return;
+        }
+        site.evolve = false;
+        const auto* turned = world.get<transform3d::Rotation>(entity);
+        spawn_at(world, site.into, transform3d::vec(*at), turned == nullptr ? 0.0F : turned->yaw);
+        old.push_back(entity);
+    });
+    for (const ecs::Entity entity : old) {
+        take_down(world, *commands, entity);
+    }
+}
+
+void show(ecs::World& world) {
+    auto* commands = world.resource<ecs::Commands>();
+    if (commands == nullptr) {
+        return;
+    }
+    world.each<const InStage>([&](ecs::Entity entity, const InStage& part) {
+        const ecs::Entity holder = holder_of<Site>(world, entity);
+        if (holder.is_null()) {
+            return;
+        }
+        const Site& site = *world.get<Site>(holder);
+        const bool there = site.stage >= part.first && site.stage <= part.last &&
+                           (!part.lacking || site.missing > 0.0F);
+        set_there(world, *commands, entity, there, true);
+    });
+}
+
+} // namespace ge::mod::build3d

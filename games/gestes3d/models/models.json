@@ -1,0 +1,63 @@
+{
+ "kit": "gestes3d",
+ "models": [
+  {
+   "name": "hatchet",
+   "about": "The stone hatchet in the right hand. Its edge is modelled towards +x: it is turned around\n    its haft to face what is struck.",
+   "tags": [
+    "tool",
+    "in_view"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "hatchet.glb",
+       "triangles": 2308
+      }
+     ],
+     "min": [
+      -0.045,
+      -0.313,
+      -0.168
+     ],
+     "max": [
+      0.266,
+      0.538,
+      0.322
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "rod_handle",
+   "about": "The lower part of a fishing rod in the right hand: the cane, its wrapped grip and the stick\n    the line is wound on. The rest of the cane bends: a cord draws it, from the top of this one.",
+   "tags": [
+    "tool",
+    "in_view"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "rod_handle.glb",
+       "triangles": 2124
+      }
+     ],
+     "min": [
+      -0.065,
+      -0.263,
+      -0.045
+     ],
+     "max": [
+      0.25,
+      0.621,
+      0.321
+     ],
+     "sockets": []
+    }
+   ]
+  }
+ ]
+}

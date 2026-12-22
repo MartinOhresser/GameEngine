@@ -1,0 +1,40 @@
+// Played by tools/play.py. On a touch screen: a button takes the axe, another one strikes.
+{
+  "schema_version": 1,
+  "name": "a_tree_is_felled_on_a_phone",
+  "scene": "beach",
+  "ticks": 290,
+  "screen": {"width": 2400, "height": 1080},
+  "inputs": [
+    {"tick": 5, "action": "touch_x", "value": 1330},
+    {"tick": 5, "action": "touch_y", "value": 510},
+    {"tick": 5, "action": "touch_down", "value": 1},
+    {"tick": 10, "action": "touch_down", "value": 0},
+    {"tick": 20, "action": "touch_x", "value": 1470},
+    {"tick": 20, "action": "touch_y", "value": 580},
+    {"tick": 20, "action": "touch_down", "value": 1},
+    {"tick": 25, "action": "touch_down", "value": 0},
+    {"tick": 56, "action": "touch_x", "value": 1470},
+    {"tick": 56, "action": "touch_y", "value": 580},
+    {"tick": 56, "action": "touch_down", "value": 1},
+    {"tick": 61, "action": "touch_down", "value": 0},
+    {"tick": 92, "action": "touch_x", "value": 1470},
+    {"tick": 92, "action": "touch_y", "value": 580},
+    {"tick": 92, "action": "touch_down", "value": 1},
+    {"tick": 97, "action": "touch_down", "value": 0},
+    {"tick": 128, "action": "touch_x", "value": 1470},
+    {"tick": 128, "action": "touch_y", "value": 580},
+    {"tick": 128, "action": "touch_down", "value": 1},
+    {"tick": 133, "action": "touch_down", "value": 0},
+    {"tick": 164, "action": "touch_x", "value": 1470},
+    {"tick": 164, "action": "touch_y", "value": 580},
+    {"tick": 164, "action": "touch_down", "value": 1},
+    {"tick": 169, "action": "touch_down", "value": 0}
+  ],
+  "expect": [
+    "hands.phase.Phase.current == 2",
+    "tree_1.strike3d.Sturdy.broken == true",
+    "arm.strike3d.Swing.hits == 5",
+    "wood.reserve.Reserve.amount >= 3"
+  ]
+}

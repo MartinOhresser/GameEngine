@@ -1,0 +1,14 @@
+// Played by tools/play.py. Nobody answers the bite: it is missed, and another one is awaited.
+{
+  "schema_version": 1,
+  "name": "a_bite_is_missed",
+  "scene": "jetty",
+  "ticks": 591,
+  "long": true,
+  "inputs": [{"tick": 20, "action": "use", "value": 1}, {"tick": 65, "action": "use", "value": 0}],
+  "expect": [
+    "catcher.reaction.Cue.misses == 1",
+    "catcher.tug.Tug.on == false",
+    "catcher.reaction.Cue.state == 1"
+  ]
+}

@@ -96,6 +96,8 @@ Pour une liste longue, `ui.Pager` et `ui.Row` font la pagination avec les bouton
 - `host.Call` avec `list` envoie cet élément à l'hôte (`play` sait quel jeu).
 - Les rangées se choisissent au clavier et à la souris, comme tout bouton. Le défilement fluide viendra si la pagination ne suffit pas.
 
+Un texte long se coupe tout seul entre deux mots avec `text2d.Text.wrap` (la largeur, en pixels). Pour faire parler quelqu'un (répliques, choix), voir [DIALOGUES.md](DIALOGUES.md).
+
 ## Le module `inventory`
 
 Un inventaire est fait de **cases** (`Slot`) et d'**objets** (`Item`) ; il n'y en a ni un seul ni un nombre fixe.

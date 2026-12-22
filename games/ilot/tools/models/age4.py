@@ -1,5 +1,6 @@
 """Age 4, the navigators: the trading post, the palace and the civic buildings of a sea power, the
-shipyard, the water mill, the dyke, the gardens, the galleon and the captive balloon. Fronts face +z;
+shipyard, the water mill, the dyke, the bridge, the gardens, the galleon, the captive balloon, the royal
+arsenal and the goods of the age. Fronts face +z;
 lit windows are in the node 'lumieres', lamps in 'lumiere', flags in 'drapeau'."""
 
 from __future__ import annotations
@@ -9,11 +10,12 @@ import math
 import numpy as np
 
 from age3 import heap, placed_barrels, placed_crates
-from arch import (ARDOISE, BOISERIE, BRONZE, EAU, ENDUIT, ENDUIT_OCRE, ENDUIT_ROSE, LAMPE, MARBRE, NOIR, OR,
-                  SOUBASSEMENT, TAILLE, TOILE, TUILE, VITRE, VOLET, Build, balustrade, chimney,
+from arch import (ARDOISE, BOISERIE, BRONZE, EAU, ENDUIT, ENDUIT_OCRE, ENDUIT_ROSE, LAMPE, MARBRE, MORTIER, NOIR, OR,
+                  PAVE, SOUBASSEMENT, TAILLE, TOILE, TUILE, VITRE, VOLET, Build, balustrade, chimney,
                   column, cornice, disc, door, flag, gable_roof, hip_roof, lantern, quoins, sack,
                   stairs, tiled_roof, tones, upright, walls, window)
-from common import CORDE, FEUILLAGE, FEUILLAGE_SOMBRE, M, PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, TAU, T, kit, lin, merge, pieces
+from common import (CORDE, FER, FEUILLAGE, FEUILLAGE_SOMBRE, M, PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, TAU, T, kit,
+                    lin, merge, pieces)
 
 A4 = ("age4",)
 
@@ -628,3 +630,395 @@ def ballon_captif(v):
         b.add(CORDE, pieces.rope((2.2 * math.cos(a), 0.3, 2.2 * math.sin(a)), (0.6 * math.cos(a), up + 0.1, 0.6 * math.sin(a)), radius=0.03))
     b.socket("nacelle", T.translate(0, up + 0.14, 0))
     return b.done({"ballon": (0.0, up, 0.0)})
+
+
+# ---------------------------------------------------------------------- the bridge
+DECK = 2.67      # the height of the path on a dyke: a bridge carries on from one
+HALF = 1.5       # half the width of the bridge
+
+
+def courses(b: Build, x0: float, x1: float, low, high, depth: float, course: float = 0.31, block: float = 0.62) -> None:
+    """A wall of stones between the lines low(x) and high(x), for x from x0 to x1, depth thick: its
+    core of mortar and, when close, the stones themselves."""
+    g = b.gen
+
+    def stone(a, c, lo, hi, half, gap):
+        ya, yc = max(lo, low(a)), max(lo, low(c))
+        za, zc = min(hi, high(a)), min(hi, high(c))
+        if za - ya < 0.04 and zc - yc < 0.04:
+            return None
+        pts = [(x, y, s * half) for x, bottom, top in ((a + gap, ya, za), (c - gap, yc, zc))
+               for y in (bottom + gap, max(top - gap, bottom + gap + 0.005)) for s in (-1, 1)]
+        return pieces.hull(pts)
+
+    cuts = np.linspace(x0, x1, max(2, int((x1 - x0) / 0.5) + 1))
+    core = [stone(a, c, -10.0, 100.0, depth / 2 - (0.05 if b.close else 0.0), 0.0) for a, c in zip(cuts, cuts[1:])]
+    b.add(MORTIER if b.close else TAILLE, *core)
+    if not b.close:
+        return
+    top = max(high(x) for x in cuts)
+    for row in range(int(math.ceil(top / course))):
+        edges = [x0] + [float(x) for x in np.arange(x0 + block * (0.5 if row % 2 else 1.0), x1 - 0.12, block)] + [x1]
+        for a, c in zip(edges, edges[1:]):
+            mesh = stone(a, c, row * course, (row + 1) * course, depth / 2 * g.uniform(0.985, 1.02), 0.012)
+            if mesh is not None:
+                b.add(TAILLE, tones(mesh, g, 0.18))
+
+
+@kit.model("pont", variants=2, lods=2, tags=A4 + ("batiment", "port"))
+def pont(v):
+    """A stone bridge to the islets, 8 m along x, its deck at the height of a dyke's path. a: a span
+    (one arch, half a pier at each end, a lamp), to lay end to end. b: the ramp down to the ground,
+    towards +x."""
+    b = Build("pont", v.gen, v.lod)
+    g = b.gen
+    if v.index == 0:
+        half_span, spring, crown_y = 3.5, 0.55, 2.1
+        radius = (half_span ** 2 + (crown_y - spring) ** 2) / (2 * (crown_y - spring))
+        cy = crown_y - radius
+
+        def arch(x):
+            return cy + math.sqrt(max(0.0, radius ** 2 - x ** 2))
+
+        def deck(x):
+            return DECK
+
+        courses(b, -4.0, -half_span, lambda x: 0.0, lambda x: DECK - 0.17, 2 * HALF)
+        courses(b, half_span, 4.0, lambda x: 0.0, lambda x: DECK - 0.17, 2 * HALF)
+        courses(b, -half_span, half_span, arch, lambda x: DECK - 0.17, 2 * HALF)
+        first = math.acos(half_span / radius)
+        n = 15 if b.close else 7
+        for face in (-1, 1):
+            for k in range(n):
+                a0 = first + (math.pi - 2 * first) * k / n + 0.004
+                a1 = first + (math.pi - 2 * first) * (k + 1) / n - 0.004
+                out = 0.36 if k == n // 2 else 0.28
+                pts = [(r * math.cos(a), cy + r * math.sin(a), face * z) for a in (a0, a1) for r in (radius - 0.02, radius + out)
+                       for z in (HALF - 0.1, HALF + 0.09)]
+                b.add(MARBRE if k == n // 2 else TAILLE, tones(pieces.hull(pts), g, 0.12))
+        for x, s in ((-4.0, 1), (4.0, -1)):
+            for face in (-1, 1):
+                prism = [(px, y, face * pz) for y in (0.0, 1.35) for px, pz in ((x, HALF), (x + s * 0.62, HALF), (x, HALF + 0.8))]
+                cap = [(x, 1.85, face * HALF), (x + s * 0.62, 1.35, face * HALF), (x, 1.35, face * (HALF + 0.8)), (x, 1.35, face * HALF)]
+                b.add(SOUBASSEMENT, tones(pieces.hull(prism), g, 0.12))
+                b.add(TAILLE, tones(pieces.hull(cap), g, 0.1))
+    else:
+        def deck(x):
+            return DECK - (x + 4.0) / 8.0 * (DECK - 0.2)
+
+        courses(b, -4.0, 4.0, lambda x: 0.0, lambda x: max(0.02, deck(x) - 0.17), 2 * HALF)
+
+    def along(y, z, width, height, material):
+        b.add(material, pieces.beam((-4.0, deck(-4.0) + y, z), (4.0, deck(4.0) + y, z), width, height))
+
+    along(-0.11, 0.0, 2 * HALF + 0.2, 0.14, TAILLE)
+    along(-0.03, 0.0, 2 * HALF - 0.45, 0.07, MORTIER if b.close else PAVE)
+    if b.close:
+        across, step = 8, 8.0 / 22
+        for r in range(22):
+            x0 = -4.0 + r * step
+            for k in range(across):
+                wide = (2 * HALF - 0.5) / across
+                z0 = -HALF + 0.25 + k * wide + (wide * 0.3 if r % 2 else 0.0)
+                z1 = min(HALF - 0.25, z0 + wide - 0.02)
+                pts = [(x, deck(x) + y, z) for x in (x0 + 0.012, x0 + step - 0.012) for y in (-0.02, 0.025) for z in (z0, z1)]
+                b.add(PAVE, tones(pieces.hull(pts), g, 0.24))
+    for s in (-1, 1):
+        z = s * (HALF - 0.13)
+        for k in range(12):
+            x0, x1 = -4.0 + k * 8.0 / 12 + 0.012, -4.0 + (k + 1) * 8.0 / 12 - 0.012
+            pts = [(x, y, z + dz) for x in (x0, x1) for y in (deck(x) - 0.06, deck(x) + 0.62) for dz in (-0.12, 0.12)]
+            b.add(TAILLE, tones(pieces.hull(pts), g, 0.14))
+        along(0.66, z, 0.34, 0.1, MARBRE)
+    if v.index == 0:
+        b.add(NOIR, pieces.beam((-3.72, DECK + 0.7, HALF - 0.13), (-3.72, DECK + 1.9, HALF - 0.13), 0.09, sides=6))
+        lantern(b, -3.72, DECK + 1.9, HALF - 0.13)
+        b.socket("chemin", T.translate(0, DECK, 0))
+    else:
+        b.socket("chemin", T.translate(-4.0, DECK, 0))
+        b.socket("sol", T.translate(4.0, 0.2, 0))
+    return b.done()
+
+
+# ---------------------------------------------------------------------- the royal arsenal
+def cannon(b: Build, x: float, y: float, z: float, turn: float = 0.0) -> None:
+    """A gun on its carriage, its mouth towards +z."""
+    with b.at(T.translate(x, y, z), T.rotate_y(turn)):
+        tube = pieces.lathe([(0.0, 0.0), (0.12, 0.02), (0.19, 0.1), (0.17, 0.16), (0.11, 1.35), (0.15, 1.42), (0.15, 1.5),
+                             (0.07, 1.5)], 10 if b.close else 6)
+        b.add(FER, tube.at(T.translate(0, 0.5, -0.6), T.rotate_x(math.pi / 2 - 0.04)))
+        b.add(PLANCHE_SOMBRE, *[pieces.box(0.09, 0.26, 0.9, bevel=0.02).moved(s * 0.21, 0.18, -0.15) for s in (-1, 1)],
+              pieces.box(0.46, 0.1, 0.5).moved(0, 0.2, -0.25))
+        for s in (-1, 1):
+            for zz, r in ((0.2, 0.26), (-0.5, 0.2)):
+                b.add(BOISERIE, pieces.cylinder(r, 0.1, 10 if b.close else 6).at(T.translate(s * 0.27 + 0.05, r, zz), T.rotate_z(math.pi / 2)))
+
+
+def cannonballs(b: Build, x: float, y: float, z: float) -> None:
+    r = 0.13
+    for level, side in enumerate((3, 2, 1)):
+        for i in range(side):
+            for k in range(side):
+                b.add(NOIR, pieces.icosphere(r, 1 if b.close else 0)
+                      .moved(x + (i - (side - 1) / 2) * 2 * r, y + r + level * r * 1.5, z + (k - (side - 1) / 2) * 2 * r))
+
+
+def anchor(b: Build, x: float, y: float, z: float, h: float) -> None:
+    b.add(FER, pieces.beam((x, y, z), (x, y + h, z), 0.14, sides=8),
+          pieces.beam((x - h * 0.22, y + h * 0.86, z), (x + h * 0.22, y + h * 0.86, z), 0.1),
+          pieces.torus(h * 0.09, 0.04, 12, 4).at(T.translate(x, y + h * 1.08, z), T.rotate_x(math.pi / 2)))
+    for s in (-1, 1):
+        path = pieces.curve([(x, y + 0.05, z), (x + s * h * 0.22, y + h * 0.04, z), (x + s * h * 0.36, y + h * 0.22, z)], 7)
+        b.add(FER, pieces.sweep(path, 0.08, sides=6),
+              pieces.hull([(x + s * h * 0.28, y + h * 0.2, z - 0.04), (x + s * h * 0.44, y + h * 0.18, z - 0.04),
+                           (x + s * h * 0.37, y + h * 0.36, z), (x + s * h * 0.36, y + h * 0.2, z + 0.05)]))
+
+
+def battlement(b: Build, a, c, height: float = 2.2, thick: float = 0.6) -> None:
+    """A wall with merlons from a to c (x, z)."""
+    dx, dz = c[0] - a[0], c[1] - a[1]
+    length = math.hypot(dx, dz)
+    with b.at(T.translate((a[0] + c[0]) / 2, 0, (a[1] + c[1]) / 2), T.rotate_y(math.atan2(-dz, dx))):
+        walls(b, length, thick, height, TAILLE, stone=True, block=0.72, course=0.36)
+        b.add(SOUBASSEMENT, pieces.box(length, 0.14, thick + 0.16, bevel=0.03).moved(0, height, 0))
+        n = max(1, int(length / 0.95))
+        for k in range(n):
+            x = -length / 2 + (k + 0.5) * length / n
+            b.add(TAILLE, tones(pieces.box(length / n * 0.55, 0.42, thick, bevel=0.04), b.gen, 0.12).moved(x, height + 0.12, 0))
+
+
+def bastion(b: Build, x: float, z: float) -> None:
+    """A round corner tower with its gun and the flag."""
+    g = b.gen
+    sides = 16 if b.close else 10
+    drum = pieces.lathe([(2.3, 0.0), (2.02, 1.1), (1.98, 3.5), (2.18, 3.62), (2.18, 3.85), (0.0, 3.85)], sides)
+    drum = drum.painted(lambda c, n: (1, 1, 1) if int(c[1] / 0.42) % 2 else (0.88, 0.86, 0.84))
+    b.add(TAILLE, tones(drum, g, 0.14).moved(x, 0, z))
+    b.add(SOUBASSEMENT, pieces.torus(2.05, 0.1, sides, 4).moved(x, 2.5, z))
+    for k in range(10):
+        a = k * TAU / 10
+        with b.at(T.translate(x + 1.92 * math.sin(a), 3.85, z + 1.92 * math.cos(a)), T.rotate_y(a)):
+            b.add(TAILLE, tones(pieces.box(0.7, 0.5, 0.42, bevel=0.05), g, 0.12))
+    out = math.atan2(x, 1.6)
+    cannon(b, x + 0.9 * math.sin(out), 3.85, z + 0.9 * math.cos(out), out)
+    flag(b, x - 0.5 * math.sin(out), 3.85, z - 0.9, pole=2.6)
+
+
+@kit.model("arsenal", lods=2, tags=A4 + ("merveille", "monument", "batiment", "port"))
+def arsenal(v):
+    """The royal arsenal, the work that ends age 4: the long hall of the fleet behind its gate tower,
+    a walled yard with two bastions, the guns, the anchor, the powder and the sheer mast."""
+    b = Build("arsenal", v.gen, v.lod)
+    b.add(PAVE, pieces.box(20.0, 0.08, 7.0).moved(0, 0, 1.0))
+    eaves = wing(b, 17.0, 6.0, 2, ENDUIT, z=-4.0, roof=BLEU_ROI, rise=2.3, spacing=2.0)
+    top = wing(b, 5.0, 4.6, 3, ENDUIT, z=-1.2, roof=BLEU_ROI, rise=2.8, door_in_front=True, spacing=1.6)
+    front = -1.2 + 2.3
+    pediment(b, 3.6, top - 0.1, front + 0.12, 1.1, emblem=crown(0.42))
+    with b.at(T.translate(0, 8.75, front + 0.05)):
+        b.add(MARBRE, disc(0.72, 0.1, 20 if b.close else 10))
+        b.add(NOIR, pieces.box(0.06, 0.5, 0.03).moved(0, 0, 0.07), pieces.box(0.34, 0.06, 0.03).moved(0.15, -0.03, 0.07))
+        b.add(OR, pieces.torus(0.74, 0.05, 20 if b.close else 10, 4).at(T.rotate_x(math.pi / 2)))
+    for x in (-1.55, 1.55):
+        lantern(b, x, 2.6, front + 0.28)
+    flag(b, 0.0, top + 2.6, -1.2, pole=2.4, size=(1.8, 1.0))
+    for x in (-7.6, -4.4, 4.4, 7.6):
+        flag(b, x, eaves + 1.9, -4.0, pole=1.4)
+    for x in (-9.3, 9.3):
+        bastion(b, x, 3.4)
+        battlement(b, (x * 0.89, -2.4), (x, 1.4))
+    for s in (-1, 1):
+        battlement(b, (s * 7.3, 4.2), (s * 2.5, 4.2), height=1.05)
+        x = s * 2.05
+        b.add(TAILLE, tones(pieces.box(0.85, 3.1, 0.85, bevel=0.08), b.gen, 0.1).moved(x, 0, 4.2))
+        b.add(MARBRE, pieces.box(1.05, 0.2, 1.05, bevel=0.05).moved(x, 3.1, 4.2))
+        b.add(NOIR, pieces.icosphere(0.32, 1).moved(x, 3.62, 4.2))
+    # the yard
+    for x in (-5.6, -4.3, -3.0):
+        cannon(b, x, 0.08, 2.4)
+    cannonballs(b, -6.6, 0.08, 1.7)
+    cannonballs(b, -2.0, 0.08, 1.0)
+    with b.at(T.translate(4.2, 0.08, 2.4)):
+        b.add(SOUBASSEMENT, pieces.box(1.6, 0.25, 1.0, bevel=0.05))
+        anchor(b, 0.0, 0.25, 0.0, 2.4)
+    placed_barrels(b, [(6.3, 0.08, 0.2), (7.0, 0.08, 0.35), (6.65, 0.08, 0.9), (6.65, 0.86, 0.45)])
+    placed_crates(b, [(-7.3, 0.8, 0.8, 0.3), (-7.4, 1.9, 0.6, -0.2), (3.0, 0.4, 0.75, 0.5)])
+    with b.at(T.translate(7.0, 0.08, 2.3)):
+        for x in (-0.8, 0.8):
+            b.add(PLANCHE_SOMBRE, pieces.beam((x, 0, 0), (0, 7.2, 0), 0.22, sides=6))
+        b.add(PLANCHE_SOMBRE, pieces.beam((0, 6.2, 0), (-2.4, 7.4, 0.6), 0.14, sides=6))
+        b.add(CORDE, pieces.rope((0, 7.1, 0), (-2.4, 7.4, 0.6), radius=0.03), pieces.rope((-2.4, 7.4, 0.6), (-2.4, 2.4, 0.6), radius=0.03),
+              pieces.rope((0, 7.1, 0), (0.2, 0.1, -1.6), radius=0.035))
+        b.add(FER, pieces.beam((-2.4, 2.4, 0.6), (-2.4, 1.9, 0.6), 0.1))
+        slung = pieces.lathe([(0.0, 0.0), (0.17, 0.08), (0.11, 1.3), (0.14, 1.4), (0.0, 1.4)], 8)
+        b.add(FER, slung.at(T.translate(-3.1, 1.75, 0.6), T.rotate_z(-math.pi / 2)))
+        b.add(CORDE, pieces.beam((-2.4, 1.9, 0.6), (-2.85, 1.75, 0.6), 0.03), pieces.beam((-2.4, 1.9, 0.6), (-1.95, 1.75, 0.6), 0.03))
+    b.socket("porte", T.translate(0, 0, 5.0))
+    return b.done()
+
+
+# ---------------------------------------------------------------------- the goods of age 4
+PAPIER = M("papier", 0xF0E8D4, 0.95)
+
+
+def pallet(b: Build, w: float, d: float) -> None:
+    b.add(PLANCHE_SOMBRE, *[pieces.box(0.09, 0.07, d).moved(x, 0, 0) for x in (-w / 2 + 0.05, 0, w / 2 - 0.05)])
+    b.add(PLANCHE, *[tones(pieces.box(w / 6 - 0.02, 0.03, d), b.gen, 0.18).moved(-w / 2 + (k + 0.5) * w / 6, 0.07, 0) for k in range(6)])
+
+
+@kit.model("toile", tags=A4 + ("ressource",))
+def toile(v):
+    """Bolts of sail cloth."""
+    b = Build("toile", v.gen, v.lod)
+    g = b.gen
+    pallet(b, 1.2, 0.9)
+    cloth = M("toile_ecrue", 0xE4D8BC, 0.95)
+    for z, y in ((-0.28, 0.25), (0.0, 0.25), (0.28, 0.25), (-0.14, 0.49), (0.14, 0.49)):
+        roll = pieces.cylinder(0.14, 1.1, 10).at(T.translate(-0.55, y, z), T.rotate_z(-math.pi / 2))
+        b.add(cloth, tones(roll, g, 0.1))
+        b.add(M("ruban_bleu", 0x2A4E7A, 0.8), *[pieces.torus(0.142, 0.012, 10, 4).at(T.translate(x, y, z), T.rotate_z(math.pi / 2))
+                                                for x in (-0.3, 0.3)])
+    b.add(cloth, *[tones(pieces.box(0.55, 0.05, 0.4, bevel=0.012), g, 0.12).moved(g.uniform(-0.02, 0.02), 0.63 + k * 0.052, 0) for k in range(3)])
+    return b.done()
+
+
+@kit.model("cordages", tags=A4 + ("ressource",))
+def cordages(v):
+    """Coils of rope."""
+    b = Build("cordages", v.gen, v.lod)
+    g = b.gen
+    pallet(b, 1.2, 0.9)
+    for x, z, levels, r in ((-0.3, -0.1, 4, 0.25), (0.3, 0.1, 3, 0.24), (-0.05, 0.26, 1, 0.17)):
+        for k in range(levels):
+            b.add(CORDE, tones(pieces.torus(r, 0.05, 12, 4), g, 0.12).moved(x + g.uniform(-0.015, 0.015), 0.15 + k * 0.088, z))
+    b.add(CORDE, pieces.rope((0.05, 0.4, 0.08), (0.62, 0.06, 0.5), radius=0.025))
+    return b.done()
+
+
+@kit.model("livres", tags=A4 + ("ressource",))
+def livres(v):
+    """Stacks of books, one open on top."""
+    b = Build("livres", v.gen, v.lod)
+    g = b.gen
+    covers = [M(f"reliure_{k}", c, 0.75) for k, c in enumerate((0x7A2E28, 0x2A4E7A, 0x2F5E3E, 0x8A6A30))]
+    for x, z, n in ((-0.22, 0.0, 6), (0.2, -0.08, 4), (0.1, 0.24, 2)):
+        y = 0.0
+        for k in range(n):
+            w, d, h = g.uniform(0.28, 0.34), g.uniform(0.2, 0.24), g.uniform(0.055, 0.075)
+            with b.at(T.translate(x, y, z), T.rotate_y(g.uniform(-0.25, 0.25))):
+                cover = covers[int(g.integers(0, 4))]
+                b.add(cover, pieces.box(w, 0.012, d), pieces.box(w, 0.012, d).moved(0, h - 0.012, 0),
+                      pieces.box(0.014, h, d).moved(-w / 2 + 0.007, 0, 0))
+                b.add(PAPIER, pieces.box(w - 0.03, h - 0.024, d - 0.02).moved(0.006, 0.012, 0))
+                b.add(OR, pieces.box(0.004, h * 0.5, 0.03).moved(-w / 2 - 0.001, h * 0.25, 0))
+            y += h
+        if n == 6:
+            for s in (-1, 1):
+                b.add(PAPIER, pieces.hull([(x + s * px, y + py, z + zz) for px, py in ((0.005, 0.0), (0.16, 0.0), (0.16, 0.025), (0.03, 0.045))
+                                           for zz in (-0.11, 0.11)]))
+    return b.done()
+
+
+@kit.model("tabac", tags=A4 + ("ressource",))
+def tabac(v):
+    """Bales of tobacco and leaves drying on their rail."""
+    b = Build("tabac", v.gen, v.lod)
+    g = b.gen
+    leaf = M("feuille_tabac", 0x9A6A2E, 0.9, double_sided=True)
+    for x, y, z in ((-0.3, 0.0, 0.1), (0.27, 0.0, 0.13), (-0.02, 0.34, 0.11)):
+        b.add(leaf, tones(pieces.box(0.52, 0.33, 0.4, bevel=0.09).jittered(0.018, g), g, 0.25).moved(x, y, z))
+        b.add(CORDE, *[pieces.box(0.03, 0.35, 0.42).moved(x + dx, y - 0.008, z) for dx in (-0.13, 0.13)])
+    b.add(PLANCHE_SOMBRE, *[pieces.beam((x, 0, -0.3), (x, 1.15, -0.3), 0.07) for x in (-0.65, 0.65)],
+          pieces.beam((-0.7, 1.12, -0.3), (0.7, 1.12, -0.3), 0.06))
+    for k in range(10):
+        x = -0.55 + k * 0.122
+        for s in (-1, 1):
+            tip = (x + g.uniform(-0.03, 0.03), 0.62 + g.uniform(-0.08, 0.06), -0.3 + s * 0.06)
+            b.add(leaf, tones(pieces.hull([(x, 1.11, -0.3), (x - 0.07, 0.9, -0.3 + s * 0.04), (x + 0.07, 0.9, -0.3 + s * 0.04), tip]), g, 0.3))
+    return b.done()
+
+
+@kit.model("sucre", tags=A4 + ("ressource",))
+def sucre(v):
+    """Sugar loaves in their blue paper, and a sack of sugar."""
+    b = Build("sucre", v.gen, v.lod)
+    g = b.gen
+    sugar = M("sucre", 0xF6F1E6, 0.6)
+    paper = M("papier_bleu", 0x34507E, 0.85)
+    b.add(PLANCHE, tones(pieces.box(0.95, 0.08, 0.55, bevel=0.015), g, 0.15))
+    for x, z in ((-0.33, -0.1), (-0.11, -0.12), (0.11, -0.1), (-0.22, 0.12), (0.0, 0.11)):
+        loaf = pieces.lathe([(0.1, 0.0), (0.095, 0.16), (0.075, 0.3), (0.04, 0.39), (0.0, 0.42)], 10)
+        b.add(sugar, tones(loaf, g, 0.05).moved(x, 0.08, z))
+        b.add(paper, pieces.lathe([(0.104, 0.0), (0.099, 0.15), (0.096, 0.15)], 10).moved(x, 0.081, z))
+    sack(b, 0.33, 0.08, 0.04, 0.85, sugar)
+    return b.done()
+
+
+@kit.model("porcelaine", tags=A4 + ("ressource",))
+def porcelaine(v):
+    """Porcelain from the far trading posts, unpacked from its crate."""
+    b = Build("porcelaine", v.gen, v.lod)
+    g = b.gen
+    white = M("porcelaine", 0xF2F4F0, 0.2)
+    blue = M("bleu_porcelaine", 0x2D56A0, 0.3)
+    straw = M("paille", 0xC9A95C, 0.95)
+    with b.at(T.translate(-0.28, 0, -0.05)):
+        b.add(PLANCHE_CLAIRE, *[tones(pieces.box(0.56, 0.07, 0.03), g, 0.2).moved(0, k * 0.085, s * 0.23) for k in range(3) for s in (-1, 1)],
+              *[tones(pieces.box(0.03, 0.07, 0.46), g, 0.2).moved(s * 0.28, k * 0.085, 0) for k in range(3) for s in (-1, 1)])
+        b.add(straw, tones(pieces.box(0.52, 0.12, 0.42, bevel=0.03).jittered(0.03, g), g, 0.3).moved(0, 0.05, 0))
+    for x, y, z, s in ((-0.33, 0.12, -0.08, 1.0), (-0.16, 0.12, 0.08, 0.7), (0.24, 0.0, -0.06, 1.25), (0.45, 0.0, 0.12, 0.8)):
+        profile = [(0.055, 0.0), (0.1, 0.07), (0.11, 0.14), (0.06, 0.24), (0.035, 0.29), (0.055, 0.34), (0.0, 0.33)]
+        vase = pieces.lathe([(r * s, h * s) for r, h in profile], 9 if b.close else 8)
+        b.add(white, vase.moved(x, y, z))
+        b.add(blue, pieces.torus(0.11 * s, 0.008 * s, 10, 4).moved(x, y + 0.14 * s, z),
+              pieces.torus(0.064 * s, 0.006 * s, 10, 4).moved(x, y + 0.235 * s, z))
+    for k in range(4):
+        b.add(white, pieces.cylinder(0.11, 0.016, 10).moved(0.13, k * 0.022, 0.2))
+    b.add(blue, pieces.torus(0.075, 0.006, 10, 4).moved(0.13, 0.083, 0.2))
+    return b.done()
+
+
+@kit.model("cartes", tags=A4 + ("ressource",))
+def cartes(v):
+    """Sea charts: one spread out, others rolled, a globe and a compass."""
+    b = Build("cartes", v.gen, v.lod)
+    g = b.gen
+    parchment = M("parchemin", 0xE6D5A8, 0.95)
+    land = M("terre_carte", 0x8A9A4E, 0.95)
+    b.add(parchment, pieces.box(0.8, 0.006, 0.55))
+    for x, z, r in ((-0.2, -0.08, 0.1), (-0.12, 0.06, 0.07), (0.17, 0.09, 0.12), (0.26, -0.13, 0.06)):
+        outline = [(x + r * math.cos(a) * g.uniform(0.6, 1.2), z + r * math.sin(a) * g.uniform(0.6, 1.2)) for a in np.arange(7) * TAU / 7]
+        b.add(land, pieces.hull([(px, y, pz) for px, pz in outline for y in (0.006, 0.01)]))
+    b.add(M("encre_rouge", 0x9A2A20, 0.8), *[pieces.box(0.035, 0.004, 0.008).moved(-0.14 + k * 0.058, 0.009, 0.05 * math.sin(k)) for k in range(6)])
+    for x, y, z, turn in ((-0.1, 0.035, -0.36, 0.1), (0.04, 0.035, -0.45, -0.15), (-0.02, 0.095, -0.4, 0.3)):
+        roll = pieces.cylinder(0.035, 0.66, 8).at(T.translate(x, y, z), T.rotate_y(turn), T.rotate_z(-math.pi / 2), T.translate(0, -0.33, 0))
+        b.add(parchment, tones(roll, g, 0.12))
+    b.add(OR, pieces.lathe([(0.1, 0.0), (0.02, 0.02), (0.015, 0.09), (0.0, 0.1)], 10).moved(0.54, 0.0, -0.18),
+          pieces.torus(0.135, 0.008, 16, 4).at(T.translate(0.54, 0.22, -0.18), T.rotate_x(math.pi / 2), T.rotate_z(0.4)))
+    globe = pieces.icosphere(0.12, 2).painted(
+        lambda c, n: lin(0x8A9A4E) if math.sin(c[0] * 41) * math.sin(c[1] * 37) * math.sin(c[2] * 33) > 0.08 else lin(0x3C6E96))
+    b.add(TOILE, globe.moved(0.54, 0.22, -0.18))
+    b.add(OR, disc(0.07, 0.025, 14).at(T.translate(0.3, 0.02, 0.19), T.rotate_x(math.pi / 2)))
+    b.add(NOIR, pieces.box(0.01, 0.006, 0.11).moved(0.3, 0.034, 0.19))
+    return b.done()
+
+
+@kit.model("credits", tags=A4 + ("ressource",))
+def credits(v):
+    """The bank's credit: the ledger, bundles of bills of exchange under their seals, the strongbox."""
+    b = Build("credits", v.gen, v.lod)
+    g = b.gen
+    red = M("cire_rouge", 0xA8241C, 0.5)
+    for x, z, n, turn in ((-0.08, 0.12, 5, 0.2), (0.22, 0.1, 3, -0.3), (0.06, 0.24, 2, 0.05)):
+        with b.at(T.translate(x, 0, z), T.rotate_y(turn)):
+            b.add(PAPIER, *[tones(pieces.box(0.24, 0.02, 0.13), g, 0.08).moved(g.uniform(-0.008, 0.008), k * 0.022, 0) for k in range(n)])
+            b.add(red, pieces.box(0.035, n * 0.022 + 0.008, 0.138), disc(0.028, 0.012, 10).at(T.translate(0, n * 0.022 + 0.01, 0), T.rotate_x(math.pi / 2)))
+    with b.at(T.translate(-0.32, 0, -0.12), T.rotate_y(0.3)):
+        b.add(M("reliure_0", 0x7A2E28, 0.75), pieces.box(0.34, 0.09, 0.26, bevel=0.012))
+        b.add(PAPIER, pieces.box(0.33, 0.066, 0.25).moved(0.012, 0.012, 0))
+        b.add(M("encre", 0x14141A, 0.3), pieces.cylinder(0.035, 0.05, 8).moved(0.06, 0.09, -0.04))
+        b.add(PAPIER, pieces.hull([(0.06, 0.13, -0.04), (0.02, 0.27, -0.07), (0.0, 0.33, -0.09), (-0.02, 0.26, -0.05), (0.02, 0.27, -0.068)]))
+    with b.at(T.translate(0.22, 0, -0.18), T.rotate_y(-0.2)):
+        b.add(PLANCHE_SOMBRE, pieces.box(0.36, 0.2, 0.24, bevel=0.025))
+        b.add(FER, *[pieces.box(0.03, 0.21, 0.25).moved(x, 0, 0) for x in (-0.12, 0.12)])
+        b.add(OR, pieces.box(0.06, 0.07, 0.02).moved(0, 0.08, 0.125))
+    return b.done()

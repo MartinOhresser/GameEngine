@@ -1136,12 +1136,12 @@
           "vary": 0.05,
           "stretch": 0.32,
           "max": 64,
-          "red": 74,
-          "green": 66,
-          "blue": 70,
-          "end_red": 118,
-          "end_green": 106,
-          "end_blue": 112
+          "red": 142,
+          "green": 134,
+          "blue": 136,
+          "end_red": 180,
+          "end_green": 172,
+          "end_blue": 174
         }
       }
     },
