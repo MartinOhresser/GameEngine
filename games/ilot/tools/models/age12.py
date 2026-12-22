@@ -12,7 +12,7 @@ import math
 import numpy as np
 
 from common import (CHAUME, CORDE, FER, PIERRE, PIERRE_SOMBRE, PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, POTEAU, TAU,
-                    VOILE, BRAISE, M, Model, T, kit, lin, merge, pieces, plank_wall)
+                    VOILE, BRAISE, M, Model, T, kit, lin, merge, pieces, plank_wall, CUIR, PEAU, SKINS, VETEMENT)
 
 TAGS1 = ("age1",)
 TAGS2 = ("age2",)
@@ -33,10 +33,7 @@ NOIR = M("fer_noir", 0x2B2622, 0.5, 0.6)
 COQUE = M("coque", 0x6C4E36, 0.8)
 TOILE_VOILE = M("toile", 0xE8DCC4, 0.9, double_sided=True)
 DRAPEAU = M("drapeau", 0xB8402E, 0.85, double_sided=True, tint=True)
-PEAU = M("peau", 0xFFFFFF, 0.7)
-VETEMENT = M("vetement", 0xFFFFFF, 0.9, tint=True)
 CHEVEUX = M("cheveux", 0xFFFFFF, 0.8)
-CUIR = M("cuir", 0x3E2A1C, 0.7)
 PAILLE = M("paille", 0xD8BC78, 0.9)
 
 
@@ -431,7 +428,6 @@ def caravelle(v):
 
 
 # ---------------------------------------------------------------------- the islanders
-SKINS = (0xE8C4A0, 0xC58F68, 0x8D5A3C, 0xF0D2B4, 0x6E4630, 0xD9A882)
 HAIRS = (0x2A1E16, 0x6A4428, 0xC8A060, 0x1A1410, 0x8A8680, 0xA0502A)
 CLOTHES = ((0xB8402E, 0xE6DCC8), (0x2F6A8A, 0x6E5A44), (0xD9A640, 0x4E3E30), (0x6C8A3C, 0xD8CCB0),
            (0x8A5A8A, 0x3A3A44), (0xE6DCC8, 0x5A6A7A))

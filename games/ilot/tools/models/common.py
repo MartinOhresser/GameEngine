@@ -46,6 +46,7 @@ HERBE = M("herbe", 0x8FA04E, 0.8, double_sided=True, tint=True)
 FOUGERE = M("fougere", 0x5E8F3C, 0.75, double_sided=True, tint=True)
 CHAUME = M("chaume", 0xB8965A, 0.95)
 CHAUME_PALME = M("chaume_palme", 0x9A8A50, 0.9, double_sided=True)
+CHAUME_TOIT = M("chaume_toit", 0xC29C5C, 0.95, double_sided=True, tint=True)
 NOIX = M("noix", 0x5A4028, 0.75)
 NOIX_VERTE = M("noix_verte", 0x7E8C3A, 0.6)
 # Stone and the shore.
@@ -61,9 +62,18 @@ VOILE = M("voile", 0xE3D8C2, 0.9, double_sided=True)
 VOILE_SALE = M("voile_sale", 0xCFC2A6, 0.92, double_sided=True)
 FER = M("fer", 0x5A5652, 0.45, 0.7)
 ROUILLE = M("rouille", 0x7A4A32, 0.8, 0.3)
+# The beach under the things half buried in it.
+SABLE = M("sable", 0xD6C298, 0.97, tint=True)
+ALGUE = M("algue", 0x3E5C38, 0.6, double_sided=True)
+# People (white: their colour is in COLOR_0).
+PEAU = M("peau", 0xFFFFFF, 0.7)
+VETEMENT = M("vetement", 0xFFFFFF, 0.9, tint=True)
+SKINS = (0xE8C4A0, 0xC58F68, 0x8D5A3C, 0xF0D2B4, 0x6E4630, 0xD9A882)
+PLAYER_SKIN = 5
+CUIR = M("cuir", 0x3E2A1C, 0.7)
 # Light.
-FLAMME = M("flamme", 0x1A0800, 0.6, emissive=0xFF7A20, emissive_strength=8.0)
-FLAMME_COEUR = M("flamme_coeur", 0x221000, 0.6, emissive=0xFFC050, emissive_strength=12.0)
+FLAMME = M("flamme", 0x1A0800, 0.6, emissive=0xFF6410, emissive_strength=2.4)
+FLAMME_COEUR = M("flamme_coeur", 0x221000, 0.6, emissive=0xFFB438, emissive_strength=4.0)
 BRAISE = M("braise", 0x200800, 0.8, emissive=0xFF5A18, emissive_strength=3.0)
 # Fish.
 OEIL = M("oeil", 0x101010, 0.2)
@@ -157,32 +167,65 @@ def plank_wall(gen, width: float, height: float, board: float = 0.22, thickness:
 
 
 def thatch_roof(gen, width: float, depth: float, height: float, overhang: float = 0.35, rows: int = 5,
-                thickness: float = 0.16) -> Mesh:
-    """A gable roof of overlapping layers of thatch with ragged eaves (ridge along x), eaves at the top
-    of the walls (y = 0 at z = +-depth / 2)."""
-    layers = []
-    d = depth / 2 + overhang
+                bundle: float = 0.17, straws: int = 90, stems: int = 4):
+    """A gable roof of thatch bundles (ridge along x), over walls width by depth whose top is at
+    y = 0: (the thatch, the ridge poles and ties). Put the thatch in CHAUME_TOIT."""
     slope = height / (depth / 2)
-    run = d / rows
-    for side in (-1, 1):
-        for r in range(rows):
-            z0 = d - r * run              # outer edge of this layer, measured from the ridge
-            z1 = max(0.0, z0 - run * 1.6)
-            y0 = height - z0 * slope
-            y1 = height - z1 * slope
-            n = max(3, int(width / 0.9))
-            for k in range(n):
-                w = (width + 2 * overhang) / n
-                x = -width / 2 - overhang + (k + 0.5) * w
-                drop = gen.uniform(0.0, 0.08)
-                pts = []
-                for xx in (x - w * 0.55, x + w * 0.55):
-                    for zz, yy in ((z0 + gen.uniform(0, 0.06), y0 - drop), (z1, y1)):
-                        pts += [(xx, yy, side * zz), (xx, yy + thickness, side * zz)]
-                layers.append(pieces.hull(pts).shaded(gen, 0.18))
-    ridge = pieces.beam((-width / 2 - overhang, height + thickness * 0.6, 0), (width / 2 + overhang, height + thickness * 0.6, 0),
-                        thickness * 1.6, sides=6)
-    return merge(*layers, ridge)
+    run = depth / 2 + overhang
+    rise = slope * run
+    low = height - rise                     # the eaves, below the top of the walls
+    wide = width + 2 * overhang
+    side = []
+    for k, turn in enumerate((0.0, math.pi)):
+        one = pieces.thatch(wide, run, rise, rows=rows, bundle=bundle, thickness=0.07, straws=straws, stems=stems,
+                            gen=gen)
+        side.append(one.at(T.translate(0, low, 0), T.rotate_y(turn)))
+    under = pieces.gable_roof(width + overhang * 0.1, depth, height, overhang * 0.75, 0.07).moved(0, -0.012, 0)
+    under = under.painted((0.55,) * 3)
+    roll = [pieces.sweep([(x, height + 0.1 + gen.uniform(-0.02, 0.02), 0) for x in np.linspace(-wide / 2, wide / 2, 9)],
+                         0.13, sides=7)]
+    ties = [pieces.torus(0.145, 0.016, 10, 4).at(T.translate(x, height + 0.1, 0), T.rotate_z(math.pi / 2))
+            for x in np.linspace(-wide / 2 + 0.3, wide / 2 - 0.3, 6)]
+    poles = []
+    for x in (-wide / 2 + 0.12, wide / 2 - 0.12):
+        for z in (-1, 1):
+            poles.append(pieces.beam((x, height - 0.14, z * 0.34), (x, height + 0.5, -z * 0.16), 0.07, sides=5))
+    thatch = merge(under, merge(*roll).painted((0.9,) * 3), *side)
+    thatch.closed = False
+    return thatch, merge(*poles), merge(*ties)
+
+
+def hand(gen, radius: float, grip: float, skin: int = PLAYER_SKIN, sleeve=0xD8CCB0):
+    """A right hand closed around a handle of the given radius standing on the y axis, gripping at
+    height grip, with its forearm going down and back to the viewer (+z): [(mesh, material)]."""
+    tone = lin(SKINS[skin])
+
+    def around(angle, y, r):
+        a = math.radians(angle)
+        return (r * math.cos(a), y, r * math.sin(a))
+
+    flesh = []
+    palm = pieces.icosphere(1.0, 1).at(T.scale(0.021, 0.05, 0.034))
+    flesh.append(palm.at(T.translate(*around(28, grip - 0.004, radius + 0.019)), T.rotate_y(-math.radians(28))))
+    for k in range(4):
+        y = grip + 0.03 - k * 0.0215
+        thick = 0.0113 - 0.0008 * abs(k - 1)
+        angles = (18, -35, -90, -145, -192 + 12 * k)
+        path = [around(a, y - 0.002 * i, radius + thick * (1.35 if i == 0 else 0.85)) for i, a in enumerate(angles)]
+        flesh.append(pieces.sweep(path, [thick * f for f in (1.1, 1.05, 1.0, 0.92, 0.75)], sides=6))
+    thumb = [around(a, grip + dy, radius + r) for a, dy, r in
+             ((35, 0.0, 0.024), (80, 0.026, 0.016), (125, 0.045, 0.011), (162, 0.056, 0.008))]
+    flesh.append(pieces.sweep(thumb, (0.019, 0.0145, 0.012, 0.0085), sides=6))
+    wrist = np.array(around(30, grip - 0.035, radius + 0.022))
+    way = np.array((0.34, -0.78, 0.52))
+    way /= np.linalg.norm(way)
+    flesh.append(pieces.sweep([wrist - way * 0.015, wrist + way * 0.07, wrist + way * 0.27],
+                              (0.029, 0.031, 0.046), sides=9, scale_xy=(1.0, 0.82)))
+    cuff = [wrist + way * d for d in (0.19, 0.3, 0.46)]
+    arm = merge(pieces.sweep(cuff, (0.052, 0.058, 0.068), sides=9, scale_xy=(1.0, 0.85)),
+                pieces.sweep([cuff[0] - way * 0.012, cuff[0] + way * 0.022], 0.058, sides=9, scale_xy=(1.0, 0.85)))
+    return [(merge(*flesh).painted(tone).shaded(gen, 0.05), PEAU),
+            (arm.painted(lin(sleeve)).shaded(gen, 0.09), VETEMENT)]
 
 
 def fish(gen, length: float, height: float, width: float, profile, colors, tail: float = 0.28,
