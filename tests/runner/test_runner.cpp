@@ -150,10 +150,10 @@ TEST_CASE("runner: --play obeys what it reads, one answer a command") {
     const Run run = gerun({pilot, "--play"});
     std::cin.rdbuf(before);
     CHECK(run.code == 0);
-    CHECK(has(run.out, "0 100\n0\n1 "));
-    CHECK(has(run.out, "\n30\n30 120 none\nerror unknown command \"dance\"\n"));
+    CHECK(has(run.out, "0 100.0\n0\n1 120.0\n2 120.0\n30\n"));
+    CHECK(has(run.out, "\n30 120.0 none\nerror unknown command \"dance\"\n"));
     CHECK(has(run.out, "error set needs an action and a number\nerror run needs a number"));
-    CHECK(has(run.out, "is not entity.module.Component.field"));
+    CHECK(has(run.out, "error \"ship\" is not"));
 }
 
 TEST_CASE("runner: an invalid game is reported with its problems") {
