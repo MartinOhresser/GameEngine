@@ -41,6 +41,7 @@
           "blend",
           "bounce2d",
           "bounds2d",
+          "build3d",
           "camera2d",
           "camera3d",
           "cellbody2d",
@@ -48,6 +49,7 @@
           "collision2d",
           "collision3d",
           "combat2d",
+          "cord3d",
           "crowd2d",
           "debug_draw",
           "economy",
@@ -64,10 +66,12 @@
           "inventory",
           "jump",
           "launch2d",
+          "launch3d",
           "lifetime",
           "light2d",
           "light3d",
           "loadout",
+          "lottery",
           "mesh3d",
           "model3d",
           "offer",
@@ -80,6 +84,7 @@
           "plant2d",
           "postfx",
           "progress",
+          "reaction",
           "records",
           "reserve",
           "rigid2d",
@@ -98,6 +103,7 @@
           "sprite2d",
           "starfield2d",
           "stats",
+          "strike3d",
           "tag",
           "terrain2d",
           "terrain3d",
@@ -107,6 +113,7 @@
           "touch_controls",
           "transform2d",
           "transform3d",
+          "tug",
           "turns",
           "tween2d",
           "ui",
@@ -221,6 +228,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "build3d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "camera2d": {
           "type": "object",
           "properties": {},
@@ -269,6 +281,11 @@
           "additionalProperties": false
         },
         "combat2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "cord3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -353,6 +370,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "launch3d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "lifetime": {
           "type": "object",
           "properties": {},
@@ -369,6 +391,11 @@
           "additionalProperties": false
         },
         "loadout": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "lottery": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -429,6 +456,11 @@
           "additionalProperties": false
         },
         "progress": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "reaction": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -523,6 +555,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "strike3d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "tag": {
           "type": "object",
           "properties": {},
@@ -583,6 +620,11 @@
               "maximum": 100000
             }
           },
+          "additionalProperties": false
+        },
+        "tug": {
+          "type": "object",
+          "properties": {},
           "additionalProperties": false
         },
         "turns": {
