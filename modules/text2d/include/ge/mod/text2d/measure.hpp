@@ -85,15 +85,28 @@ inline std::string replaced(const std::string& source, std::string_view marker,
     }
 }
 
+/// The text with its {day}, {hour} and {minute} replaced by those of a number of hours counted from
+/// the first midnight: 30.5 is day 2, hour 6, minute 30.
+inline std::string with_date(const std::string& source, double hours) {
+    constexpr double limit = 1.0e9;
+    // (A little more, so that 6 h 10 kept as a float is not 6 h 09.)
+    const auto minutes =
+        static_cast<std::int64_t>(std::floor((std::clamp(hours, 0.0, limit) * 60.0) + 0.01));
+    const std::int64_t minute = minutes % 60;
+    const std::string day = replaced(source, "{day}", std::to_string((minutes / 1440) + 1));
+    const std::string hour = replaced(day, "{hour}", std::to_string((minutes / 60) % 24));
+    return replaced(hour, "{minute}", (minute < 10 ? "0" : "") + std::to_string(minute));
+}
+
 /// The text with its {value} and {grouped} replaced by the number, its {clock} by the time it
-/// makes.
+/// makes, its {day}, {hour} and {minute} by those it makes.
 inline std::string with_value(const std::string& source, double value) {
     if (source.find('{') == std::string::npos) {
         return source;
     }
     const std::string plain = replaced(source, "{value}", format_number(value));
     const std::string grouped = replaced(plain, "{grouped}", format_grouped(value));
-    return replaced(grouped, "{clock}", format_clock(value));
+    return with_date(replaced(grouped, "{clock}", format_clock(value)), value);
 }
 
 /// The lines of a text, split at newlines, as characters.

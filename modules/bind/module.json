@@ -27,6 +27,17 @@
         { "name": "onto_owner", "type": "bool", "default": false },
         { "name": "step", "type": "f32", "default": 0 }
       ]
+    },
+    {
+      "name": "ShownWhen",
+      "description": "The entity is shown (it has no transform2d.Hidden) only while the number source of the entity that answers to from (a tag.Tag; this entity when none) is from min to max, both included: a stock from the first thing in it, the page of a book, a gauge while it is low, a sign during the night. A number that is missing counts as 0. An entity takes one thing that shows and hides it: this one, or a toggle.ShownBy, or a phase.ShowIn.",
+      "replicable": true,
+      "fields": [
+        { "name": "source", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "from", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "min", "type": "f32", "default": 1 },
+        { "name": "max", "type": "f32", "default": 1000000000 }
+      ]
     }
   ],
   "systems": [
@@ -35,6 +46,14 @@
       "description": "Writes the target of every Bind from its source.",
       "stage": "FixedUpdate",
       "reads": ["Bind", "tag.Tag", "transform2d.Owner"]
+    },
+    {
+      "name": "show",
+      "description": "Shows and hides every entity that has a ShownWhen.",
+      "stage": "FixedUpdate",
+      "while_paused": true,
+      "reads": ["ShownWhen", "tag.Tag", "transform2d.Hidden"],
+      "after": ["follow"]
     }
   ]
 }

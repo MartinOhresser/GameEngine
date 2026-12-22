@@ -61,7 +61,7 @@
     },
     {
       "name": "Stack",
-      "description": "Lays things out in a row, or with vertical one under the other, each as big as it is (a text as wide as its words, in every language): a key and what it does, a picture and a number, a list that grows. Its things are the entities whose StackItem names the tag.Tag of this one, in the order of their numbers, gap apart; those that show nothing (transform2d.Hidden, a text without words or with an alpha of 0, a Stack with nothing in it) take no room. align places them across: 0 along the top (the left of a vertical one), 0.5 in the middle, 1 along the bottom (the right). pivot_x and pivot_y say which point of the whole sits on the Position (0.5: its middle; 1 and 0: it grows to the left and down from a corner of the screen). A Frame on the same entity draws a box around it all, and is not drawn when there is nothing. A Stack can be a thing of another. width and height are what it takes now, without its Frame. Give the things no transform2d.Anchor: only the Stack has one.",
+      "description": "Lays things out in a row, or with vertical one under the other, each as big as it is (a text as wide as its words, in every language): a key and what it does, a picture and a number, a list that grows. Its things are the entities whose StackItem names the tag.Tag of this one, in the order of their numbers, gap apart; those that show nothing (transform2d.Hidden, a text without words, a text or a Sprite with an alpha of 0, a Stack with nothing in it) take no room. align places them across: 0 along the top (the left of a vertical one), 0.5 in the middle, 1 along the bottom (the right). pivot_x and pivot_y say which point of the whole sits on the Position (0.5: its middle; 1 and 0: it grows to the left and down from a corner of the screen). A Frame on the same entity draws a box around it all, and is not drawn when there is nothing. A Stack can be a thing of another. width and height are what it takes now, without its Frame. Give the things no transform2d.Anchor: only the Stack has one.",
       "replicable": false,
       "fields": [
         { "name": "vertical", "type": "bool", "default": false },
@@ -103,6 +103,23 @@
         { "name": "blue", "type": "u32", "default": 255 },
         { "name": "alpha", "type": "u32", "default": 255 },
         { "name": "screen", "type": "bool", "default": true }
+      ]
+    },
+    {
+      "name": "Gain",
+      "description": "Shows for a moment that a number has grown: the number field of the entity that answers to source (a tag.Tag; this entity when none): \"+3 wood\" as it is picked up. The entity's Text shows in its {value} how much it grew since it came up (gains that follow each other add up), and its Text, its Sprite and its Frame, those it has, are at alpha for hold seconds after the last one, then go out in fade seconds; they are clear the rest of the time. In a Stack, a few of them make a list where only what was just gained takes room, and the picture beside the words has the same Gain. With losses it tells of a number that falls too (a negative value). What there is as the scene starts is not a gain. amount, last, clock and seen are its state.",
+      "replicable": false,
+      "fields": [
+        { "name": "source", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "hold", "type": "f32", "default": 1.8 },
+        { "name": "fade", "type": "f32", "default": 0.5 },
+        { "name": "alpha", "type": "u32", "default": 255 },
+        { "name": "losses", "type": "bool", "default": false },
+        { "name": "amount", "type": "f64", "default": 0 },
+        { "name": "last", "type": "f64", "default": 0 },
+        { "name": "clock", "type": "f32", "default": 0 },
+        { "name": "seen", "type": "bool", "default": false }
       ]
     },
     {
@@ -194,6 +211,14 @@
       "reads": ["Pager", "Row", "RowButton"],
       "writes": ["Pager", "Row", "RowButton", "Button", "text2d.Dynamic"],
       "after": ["transform2d.anchor"]
+    },
+    {
+      "name": "gain",
+      "description": "Watches the number of every Gain and shows what it gained.",
+      "stage": "FixedUpdate",
+      "reads": ["tag.Tag"],
+      "writes": ["Gain", "Frame", "text2d.Text", "sprite2d.Sprite"],
+      "before": ["stack"]
     },
     {
       "name": "stack",

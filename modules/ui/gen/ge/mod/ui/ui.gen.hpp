@@ -102,7 +102,7 @@ struct Button {
     [[nodiscard]] friend bool operator==(const Button&, const Button&) = default;
 };
 
-/// Lays things out in a row, or with vertical one under the other, each as big as it is (a text as wide as its words, in every language): a key and what it does, a picture and a number, a list that grows. Its things are the entities whose StackItem names the tag.Tag of this one, in the order of their numbers, gap apart; those that show nothing (transform2d.Hidden, a text without words or with an alpha of 0, a Stack with nothing in it) take no room. align places them across: 0 along the top (the left of a vertical one), 0.5 in the middle, 1 along the bottom (the right). pivot_x and pivot_y say which point of the whole sits on the Position (0.5: its middle; 1 and 0: it grows to the left and down from a corner of the screen). A Frame on the same entity draws a box around it all, and is not drawn when there is nothing. A Stack can be a thing of another. width and height are what it takes now, without its Frame. Give the things no transform2d.Anchor: only the Stack has one.
+/// Lays things out in a row, or with vertical one under the other, each as big as it is (a text as wide as its words, in every language): a key and what it does, a picture and a number, a list that grows. Its things are the entities whose StackItem names the tag.Tag of this one, in the order of their numbers, gap apart; those that show nothing (transform2d.Hidden, a text without words, a text or a Sprite with an alpha of 0, a Stack with nothing in it) take no room. align places them across: 0 along the top (the left of a vertical one), 0.5 in the middle, 1 along the bottom (the right). pivot_x and pivot_y say which point of the whole sits on the Position (0.5: its middle; 1 and 0: it grows to the left and down from a corner of the screen). A Frame on the same entity draws a box around it all, and is not drawn when there is nothing. A Stack can be a thing of another. width and height are what it takes now, without its Frame. Give the things no transform2d.Anchor: only the Stack has one.
 struct Stack {
     bool vertical = false;
     float gap = 8.0F;
@@ -177,6 +177,35 @@ struct Frame {
     }
 
     [[nodiscard]] friend bool operator==(const Frame&, const Frame&) = default;
+};
+
+/// Shows for a moment that a number has grown: the number field of the entity that answers to source (a tag.Tag; this entity when none): "+3 wood" as it is picked up. The entity's Text shows in its {value} how much it grew since it came up (gains that follow each other add up), and its Text, its Sprite and its Frame, those it has, are at alpha for hold seconds after the last one, then go out in fade seconds; they are clear the rest of the time. In a Stack, a few of them make a list where only what was just gained takes room, and the picture beside the words has the same Gain. With losses it tells of a number that falls too (a negative value). What there is as the scene starts is not a gain. amount, last, clock and seen are its state.
+struct Gain {
+    std::uint32_t source = 4294967295U;
+    std::uint32_t field = 4294967295U;
+    float hold = 1.8F;
+    float fade = 0.5F;
+    std::uint32_t alpha = 255U;
+    bool losses = false;
+    double amount = 0.0;
+    double last = 0.0;
+    float clock = 0.0F;
+    bool seen = false;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(source);
+        hasher.add(field);
+        hasher.add(hold);
+        hasher.add(fade);
+        hasher.add(alpha);
+        hasher.add(losses);
+        hasher.add(amount);
+        hasher.add(last);
+        hasher.add(clock);
+        hasher.add(seen);
+    }
+
+    [[nodiscard]] friend bool operator==(const Gain&, const Gain&) = default;
 };
 
 /// A ring of choices that opens while an action is held: a weapon wheel, a ring of spells, of orders, of emotes. Holding action delay seconds opens it (unless blocked, which the game or another module sets to keep it shut during that hold: it is cleared when the action is let go); while it is open the game runs at slow of its speed (transform2d speed_scale), and the direction of the pointer (the actions pointer_x and pointer_y) from where it was when it opened, x and y, chooses one of count choices laid around a circle, the first at the top, clockwise: choice is its number, or none (4294967295) within dead pixels of the middle. Letting the action go closes it. The module keeps open, choice, x, y, held (seconds the action has been held) and restore (the speed to go back to). Another module (loadout) or a rule reads the choice; entities with a bind.Bind can draw the ring.
@@ -284,6 +313,10 @@ void menu(::ge::ecs::World& world);
 /// Turns the pages of every Pager and gives each Row and RowButton its item, switching off the buttons that have none.
 /// Runs in FixedUpdate, even while paused.
 void pager(::ge::ecs::World& world);
+
+/// Watches the number of every Gain and shows what it gained.
+/// Runs in FixedUpdate.
+void gain(::ge::ecs::World& world);
 
 /// Measures the things of every Stack and gives each its place.
 /// Runs in FixedUpdate, even while paused.

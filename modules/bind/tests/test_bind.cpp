@@ -206,3 +206,25 @@ TEST_CASE("bind: with a step, what is written is a whole number of steps") {
     CHECK(app.world().get<transform2d::Velocity>(self)->x == 12.0F);
     CHECK(app.world().get<transform2d::Velocity>(other)->y == 100.0F);
 }
+
+TEST_CASE("bind: an entity is shown only while a number is between two others") {
+    ge::app::App app = game();
+    const ge::ecs::Entity stock = app.world().spawn();
+    CHECK(app.world().insert(stock, transform2d::Position{0.0F, 0.0F}));
+    CHECK(app.world().insert(stock, tag::Tag{1U}));
+    const ge::ecs::Entity page = app.world().spawn();
+    CHECK(app.world().insert(
+        page, bind::ShownWhen{field_index(app, "transform2d.Position.x"), 1U, 2.0F, 3.0F}));
+    const ge::ecs::Entity lost = app.world().spawn();
+    CHECK(app.world().insert(lost, bind::ShownWhen{}));
+    const auto shown = [&](float number) {
+        app.world().get<transform2d::Position>(stock)->x = number;
+        app.run_frames(1);
+        return !app.world().has<transform2d::Hidden>(page);
+    };
+    CHECK(!shown(1.0F));
+    CHECK(shown(2.0F));
+    CHECK(shown(3.0F));
+    CHECK(!shown(4.0F));
+    CHECK(app.world().has<transform2d::Hidden>(lost)); // a number that is missing is 0
+}

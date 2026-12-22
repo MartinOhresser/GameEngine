@@ -62,7 +62,8 @@ std::optional<Size> content_of(ecs::World& world, ecs::Entity entity) {
         return size ? std::optional(Size{size->first, size->second}) : std::nullopt;
     }
     if (const auto* sprite = world.get<sprite2d::Sprite>(entity); sprite != nullptr) {
-        return Size{sprite->width, sprite->height};
+        return sprite->alpha > 0U ? std::optional(Size{sprite->width, sprite->height})
+                                  : std::nullopt;
     }
     return Size{};
 }

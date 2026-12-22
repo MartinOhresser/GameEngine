@@ -29,8 +29,15 @@ std::uint32_t pack(const Text& text) {
            channel(text.alpha);
 }
 
+/// The letters are drawn in one colour, `down` under their place (their shadow).
+struct Pass {
+    std::uint32_t colour = 0;
+    float down = 0.0F;
+};
+
 void draw_text(app::Renderer& renderer, const app::TextTable& table, const Text& text,
-               const std::string& words, const transform2d::Position& position, float grow) {
+               const std::string& words, const transform2d::Position& position, float grow,
+               Pass pass) {
     if (text.font >= table.fonts.size()) {
         return;
     }
@@ -72,7 +79,7 @@ void draw_text(app::Renderer& renderer, const app::TextTable& table, const Text&
             }
             // Its cell is drawn around the middle of the room the letter takes.
             const float x = from + (line.advances[column] - spacing) / 2.0F;
-            app::DrawCommand command{"sprite", x, y, 0.0F, pack(text)};
+            app::DrawCommand command{"sprite", x, y + pass.down, 0.0F, pass.colour};
             command.atlas = static_cast<int>(text.font);
             command.frame = static_cast<std::uint32_t>(glyph);
             command.width = glyph_width;
@@ -81,6 +88,15 @@ void draw_text(app::Renderer& renderer, const app::TextTable& table, const Text&
             renderer.draw(command);
         }
     }
+}
+
+/// How far down the shadow of a text falls: a share of the height of its letters.
+float shadow_of(const app::TextTable& table, const Text& text) {
+    constexpr float share = 0.07F;
+    if (text.size > 0.0F || text.font >= table.fonts.size()) {
+        return text.size * share;
+    }
+    return static_cast<float>(table.fonts[text.font].cell_height) * share;
 }
 
 } // namespace
@@ -102,8 +118,13 @@ void draw(ecs::World& world) {
         const transform2d::Position position = transform2d::drawn_position(world, entity, now);
         if (const std::optional<std::string> words = words_of(world, entity, *table, text); words) {
             const auto* grow = world.get<transform2d::Scale>(entity);
-            draw_text(renderer, *table, text, *words, position,
-                      grow == nullptr ? 1.0F : grow->factor);
+            const float factor = grow == nullptr ? 1.0F : grow->factor;
+            if (text.shadow > 0U && text.alpha > 0U) {
+                const std::uint32_t dark = channel(text.shadow) * channel(text.alpha) / 255U;
+                draw_text(renderer, *table, text, *words, position, factor,
+                          Pass{dark, shadow_of(*table, text) * factor});
+            }
+            draw_text(renderer, *table, text, *words, position, factor, Pass{pack(text), 0.0F});
         }
     });
 }

@@ -1,4 +1,5 @@
 #include "ge/app/app.hpp"
+#include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/render.hpp"
 #include "ge/app/scene.hpp"
@@ -16,6 +17,7 @@
 #include <cstdint>
 #include <iterator>
 #include <memory>
+#include <string>
 #include <vector>
 
 namespace {
@@ -250,4 +252,55 @@ TEST_CASE("ui: a button of a Stack is as big as its box, and shows its focus the
     CHECK(scene.get<ui::Button>(second).focused);
     CHECK(scene.get<ui::Frame>(second).frame == 1U);
     CHECK(scene.get<ui::Frame>(first).frame == 0U);
+}
+
+TEST_CASE("ui: a Gain shows for a moment how much a number grew, and takes room only then") {
+    Scene scene;
+    const auto* table = scene.app.world().resource<ge::app::FieldTable>();
+    const auto found =
+        std::ranges::find(table->entries, std::string{"ui.Bar.value"}, &ge::app::FieldEntry::name);
+    CHECK(found != table->entries.end());
+    ui::Bar stock;
+    stock.value = 4.0F;
+    const auto wood = scene.put(stock, tag::Tag{7U});
+    const auto rows = scene.stack(list, true);
+    const auto gained = scene.word(1U, list, 0U);
+    ui::Gain gain;
+    gain.source = 7U;
+    gain.field = static_cast<std::uint32_t>(found - table->entries.begin());
+    gain.hold = 0.5F;
+    gain.fade = 0.25F;
+    CHECK(scene.app.world().insert(gained, gain));
+    scene.app.run_frames(2);
+    CHECK_EQ(scene.get<text2d::Text>(gained).alpha, 0U); // what there was is not a gain
+    CHECK_EQ(scene.get<ui::Stack>(rows).height, 0.0F);
+
+    scene.get<ui::Bar>(wood).value = 6.0F;
+    scene.app.run_frames(1);
+    scene.get<ui::Bar>(wood).value = 7.0F;
+    scene.app.run_frames(2);
+    CHECK_EQ(scene.get<text2d::Text>(gained).alpha, 255U);
+    CHECK_EQ(scene.get<text2d::Text>(gained).value, 3.0); // they add up
+    CHECK_EQ(scene.get<ui::Stack>(rows).height, 10.0F);
+
+    scene.get<ui::Bar>(wood).value = 1.0F; // a loss says nothing
+    scene.app.run_frames(36);
+    CHECK(scene.get<text2d::Text>(gained).alpha < 255U);
+    scene.app.run_frames(12);
+    CHECK_EQ(scene.get<text2d::Text>(gained).alpha, 0U);
+    CHECK_EQ(scene.get<ui::Stack>(rows).height, 0.0F);
+}
+
+TEST_CASE("ui: a picture that is quite clear takes no room in a Stack") {
+    Scene scene;
+    const auto line = scene.stack(row);
+    sprite2d::Sprite sprite;
+    sprite.width = 20.0F;
+    sprite.height = 20.0F;
+    const auto picture = scene.put(sprite, transform2d::Position{}, ui::StackItem{row, 0U});
+    scene.app.run_frames(1);
+    CHECK_EQ(scene.get<ui::Stack>(line).width, 20.0F);
+    scene.get<sprite2d::Sprite>(picture).alpha = 0U;
+    scene.app.run_frames(1);
+    CHECK_EQ(scene.get<ui::Stack>(line).width, 0.0F);
 }

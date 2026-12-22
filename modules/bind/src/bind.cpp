@@ -1,4 +1,5 @@
 #include "ge/app/fields.hpp"
+#include "ge/ecs/commands.hpp"
 #include "ge/mod/bind/bind.gen.hpp"
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -87,6 +88,33 @@ void follow(ecs::World& world) {
         const float out = bind.out_low + (bind.out_high - bind.out_low) * t;
         static_cast<void>(target->component->write(
             world, onto, target->field, app::Scalar{rounded(bind, static_cast<double>(out))}));
+    });
+}
+
+void show(ecs::World& world) {
+    auto* commands = world.resource<ecs::Commands>();
+    const auto* table = world.resource<app::FieldTable>();
+    if (commands == nullptr) {
+        return;
+    }
+    const tag::Tagged tags(world);
+    world.each<const ShownWhen>([&](ecs::Entity entity, const ShownWhen& shown) {
+        const app::FieldEntry* source = field_of(table, shown.source);
+        const ecs::Entity from = holder(world, tags, entity, shown.from, false);
+        double number = 0.0;
+        if (source != nullptr && source->component->read != nullptr && world.is_alive(from)) {
+            if (const auto value = source->component->read(world, from, source->field); value) {
+                number = app::scalar_as<double>(*value);
+            }
+        }
+        const bool seen =
+            number >= static_cast<double>(shown.min) && number <= static_cast<double>(shown.max);
+        const bool hidden = world.has<transform2d::Hidden>(entity);
+        if (seen && hidden) {
+            commands->remove<transform2d::Hidden>(entity);
+        } else if (!seen && !hidden) {
+            commands->insert(entity, transform2d::Hidden{});
+        }
     });
 }
 

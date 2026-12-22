@@ -179,11 +179,79 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 15> component_0_fields{{{"source", "u32", "field", false}, {"from", "u32", "tag", false}, {"target", "u32", "field", false}, {"onto", "u32", "tag", false}, {"low", "f32", "", false}, {"high", "f32", "", false}, {"out_low", "f32", "", false}, {"out_high", "f32", "", false}, {"power", "f32", "", false}, {"absolute", "bool", "", false}, {"mask", "u32", "", false}, {"copy", "bool", "", false}, {"from_owner", "bool", "", false}, {"onto_owner", "bool", "", false}, {"step", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Bind", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    ShownWhen component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "source") {
+            component.source = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "from") {
+            component.from = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "min") {
+            component.min = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "max") {
+            component.max = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const ShownWhen* component = world.get<ShownWhen>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "source") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->source)};
+    }
+    if (field == "from") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->from)};
+    }
+    if (field == "min") {
+        return ::ge::app::Scalar{static_cast<double>(component->min)};
+    }
+    if (field == "max") {
+        return ::ge::app::Scalar{static_cast<double>(component->max)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    ShownWhen* component = world.get<ShownWhen>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "source") {
+        component->source = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "from") {
+        component->from = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "min") {
+        component->min = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "max") {
+        component->max = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 4> component_1_fields{{{"source", "u32", "field", false}, {"from", "u32", "tag", false}, {"min", "f32", "", false}, {"max", "f32", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Bind", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"ShownWhen", true, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
 
 constexpr std::array<std::string_view, 3> system_0_reads{"bind.Bind", "tag.Tag", "transform2d.Owner"};
 constexpr std::array<std::string_view, 0> system_0_writes{};
-constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"bind.follow", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
+constexpr std::array<std::string_view, 3> system_1_reads{"bind.ShownWhen", "tag.Tag", "transform2d.Hidden"};
+constexpr std::array<std::string_view, 0> system_1_writes{};
+constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"bind.follow", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"bind.show", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}}};
 
 constexpr std::array<std::string_view, 2> depends{"tag", "transform2d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -198,6 +266,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 void install(::ge::app::App& app) {
     app.add_module(info());
     app.add_system(::ge::app::Stage::FixedUpdate, &follow, "bind.follow");
+    app.add_system(::ge::app::Stage::FixedUpdate, &show, "bind.show", ::ge::app::Order::between({"bind.follow"}, {}).while_paused());
 }
 
 } // namespace ge::mod::bind
