@@ -2,6 +2,8 @@
 
 Écran titre, options, pause, fin de niveau, choix du niveau, sauvegarde, textes français et anglais, police accentuée et sons : tout jeu en a besoin, et ils se ressemblent. `tools/gamekit` est un paquet Python qui les fabrique, depuis le `tools/make_assets.py` du jeu. Il n'écrit que du JSON, des PNG et des WAV : le jeu reste sans C++, et rien du kit n'est nécessaire pour y jouer.
 
+Ce qu'un jeu montre pendant qu'on joue (viseur, stocks, objectif, carnet, dialogue) est dans [HUD.md](HUD.md).
+
 Il ne demande que Python 3 (ni numpy, ni Pillow). `games/kit_demo` est un jeu complet, le plus petit possible, qui l'utilise en entier : [`games/kit_demo/tools/make_assets.py`](../games/kit_demo/tools/make_assets.py) est le modèle à copier.
 
 ```python

@@ -1,0 +1,44 @@
+# L'interface pendant le jeu (`gamekit.hud`)
+
+Ce qu'un jeu montre par-dessus son monde : ce qu'on vise, ce qu'on porte, ce qu'on vient de gagner, ce qu'il y a à faire, l'heure, un carnet, ce que les gens disent. Discret : une chose n'est là que lorsqu'elle sert, et sa boîte a la largeur de ses mots, dans toutes les langues. Pensé pour une vue à la première personne ; presque tout sert ailleurs.
+
+Comme le reste de [`tools/gamekit`](GAMEKIT.md), c'est un script Python qui écrit des entités en JSON et des images. [`games/interface3d`](../games/interface3d) est le modèle à copier : un matin clair et une nuit sur une plage.
+
+```python
+from gamekit import Kit, Theme
+from gamekit.hud import Hud
+
+kit = Kit(GAME, Theme(font="font"), options=())
+hud = Hud(kit, ["wood", "stone"])                 # les images de ce qu'on porte (gamekit/icons.py)
+scene += hud.device() + hud.aim()
+scene += hud.stores({"wood": "wood", "stone": "stone"})
+scene += hud.gains({"wood": ("wood", "gain.wood")})
+scene += hud.goals({"step_fire": ("goal.fire", [("goal.fire.logs", "logs", "rules.Number.value", 2)])})
+hud.save_art()
+kit.save_game(manifeste, {"plage": scene}, {"fr": {**Hud.WORDS["fr"], **mots}},
+              bindings={**touches, **Hud.BINDINGS, **Hud.FINGERS})
+```
+
+## Les pièces
+
+| Appel | Ce qu'on voit | Ce qu'il lit |
+| --- | --- | --- |
+| `device()` | rien : sait si le joueur tient un clavier, une manette ou un écran tactile | les actions de `Hud.BINDINGS` |
+| `aim(hidden)` | un point, un anneau quand il y a quelque chose à utiliser, et la touche avec ce qu'elle fait | l'`interact3d.Aim` de l'œil |
+| `stores({étiquette: image})` | ce qu'on porte, et seulement ce qu'on a | `reserve.Reserve.amount` |
+| `gains({étiquette: (image, mots)})` | « +2 Bois », un moment ; deux gains rapprochés s'additionnent | le même nombre, par `ui.Gain` |
+| `goals({bascule: (titre, lignes)})` | l'étape en cours, ses lignes, leurs coches | `toggle.Toggle.on` et le champ de chaque ligne |
+| `time(étiquette, champ)` | le jour et l'heure, un soleil ou une lune | des heures depuis le premier minuit |
+| `gauge(mots, étiquette, champ, …)` | une barre, montrée par `when` tant qu'elle sert | n'importe quel champ |
+| `news(mots, action)` | une grande nouvelle, un moment | une action |
+| `thoughts()`, `talk(…)` | une pensée qui passe ; un dialogue et ses réponses | le module [`dialogue`](DIALOGUES.md) |
+| `notebook(pages, …)` | une page de carnet : un dessin, des mots, ce qu'il faut | une bascule, un nombre, les réserves |
+| `touch(boutons)` | un manche, des boutons ronds, le regard au doigt ; seulement sur un écran tactile | `touch_controls` |
+
+`Hud.when(étiquette, champ, bas, haut)` donne les composants de ce qui n'est montré que pendant qu'un nombre est entre deux autres. Les couleurs et les tailles sont dans `Look`, à remplacer d'un bloc : `Hud(kit, look=MonLook())`.
+
+## Trois pièges
+
+- **L'ordre des modules** : `sprite2d` avant `text2d`, sinon les images passent sur les textes ; puis `ui`, qui range les piles une fois les textes à jour ; `dialogue` après `ui`.
+- **Un seul maître pour `transform2d.Hidden`** sur une entité : `toggle.ShownBy`, `phase.ShowIn`, `bind.ShownWhen` ou `dialogue.ShownWhile`, jamais deux.
+- **Une pile cachée ne cache pas ce qu'elle range** : chaque chose rangée porte ses propres composants d'affichage.

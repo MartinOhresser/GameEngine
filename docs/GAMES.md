@@ -32,6 +32,7 @@ Avant d'écrire un jeu, cherche ici celui qui fait déjà ce dont tu as besoin :
 | **Un lieu 3D vivant** : feu, fumée, étincelles, lucioles, vent, éclaboussure, copeaux et poussière sur une action ; plantes qui se balancent, coup qui se sent (secousse, arrêt bref, rebond) ; sons qui viennent de quelque part ; jour et nuit | `games/ambiance3d` | [RENDERING_3D.md](RENDERING_3D.md#les-particules-et-le-vent) |
 | **Un jeu en 3D** : une bille qui roule (physique, pentes, rebonds), caméra qui suit et tourne, objets à ramasser, points de sauvegarde, chute, sortie, trois niveaux gagnés par des scénarios | `games/roulis` | [GAME_ROULIS.md](GAME_ROULIS.md), [RENDERING_3D.md](RENDERING_3D.md) |
 | **À la première personne** : regarder à la souris, au stick ou au doigt, marcher, courir, sauter, monter un escalier ; viser une chose et l'utiliser (porte, objet à prendre), pause qui libère la souris | `games/promenade3d` | [RENDERING_3D.md](RENDERING_3D.md#à-la-première-personne) |
+| **Une interface discrète en vue à la première personne** : viseur et invite, stocks, gain au ramassage, objectif à coches, heure, carnet, pensées, dialogue avec réponses, tactile | `games/interface3d` | [HUD.md](HUD.md) |
 | Faire parler quelqu'un : répliques, choix, conditions, pensées | module `dialogue` | [DIALOGUES.md](DIALOGUES.md) |
 | Exporter un jeu (Windows, Android) | n'importe lequel | [EXPORT.md](EXPORT.md), [EXPORT_ANDROID.md](EXPORT_ANDROID.md) |
 

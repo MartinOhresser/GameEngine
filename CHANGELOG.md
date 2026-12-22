@@ -6,6 +6,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ### Added
 
+- **L'interface par-dessus un jeu** ([docs/HUD.md](docs/HUD.md)) : `tools/gamekit/hud.py` fabrique le viseur et son invite, ce qu'on porte, le gain au ramassage, l'objectif et ses coches, le jour et l'heure, une jauge, un carnet, les pensées et les dialogues, les commandes tactiles ; `tools/gamekit/icons.py` dessine les icônes. Référence : `games/interface3d`, un matin et une nuit sur une plage.
+  - `ui` : `Stack` et `StackItem` (des choses rangées selon leur vraie taille), `Frame` (une boîte autour d'un texte ou d'une pile), `Gain` (ce qu'un nombre vient de gagner).
+  - `bind.ShownWhen` : montré pendant qu'un nombre est entre deux autres. `text2d` : `Text.shadow`, et `{day}`, `{hour}`, `{minute}` dans les textes.
+  - `gamekit.fonts.save_font(bold=…)` épaissit une police qui n'a qu'une graisse.
 - **Faire parler quelqu'un** ([docs/DIALOGUES.md](docs/DIALOGUES.md), [ADR 0024](docs/adr/0024-dialogues.md)) : nouveau module **`dialogue`** : des répliques qui s'écrivent lettre par lettre, des choix, des conditions et des effets sur n'importe quel champ, un orateur (nom, couleur, visage, voix), des pensées qui passent toutes seules pendant qu'on joue ; clavier, manette, souris et doigt.
   - `text2d` : `Text.wrap`, la largeur à laquelle une ligne se coupe entre deux mots.
 - **Les particules 3D** ([doc](docs/RENDERING_3D.md#les-particules-et-le-vent)) : le nouveau module **`particles3d`** (`Emitter` : fumée, étincelles, éclaboussures, copeaux, poussière, lucioles, en continu ou en rafale sur une action ; `Budget`), dessiné par copies instanciées de petites formes ou d'un modèle du jeu, et le nouveau module **`wind3d`** (`Wind` : un vent et ses rafales, qui traversent le monde).
