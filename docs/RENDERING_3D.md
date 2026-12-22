@@ -1,6 +1,6 @@
 # Dessiner un jeu en 3D
 
-Un jeu 3D s'écrit en JSON comme un jeu 2D : il ajoute à son manifeste `transform3d`, `mesh3d`, `camera3d` et `light3d` (et `rigid3d`, `collision3d` pour la physique, `fps3d` pour une vue à la première personne). Les choix et leurs raisons : [ADR 0016](adr/0016-rendu-3d-sdl-gpu.md). Le jeu de démonstration est `games/formes3d`.
+Un jeu 3D s'écrit en JSON comme un jeu 2D : il ajoute à son manifeste `transform3d`, `mesh3d`, `camera3d` et `light3d` (et `rigid3d`, `collision3d` pour la physique, `fps3d` pour une vue à la première personne, `interact3d` pour viser et utiliser). Les choix et leurs raisons : [ADR 0016](adr/0016-rendu-3d-sdl-gpu.md). Le jeu de démonstration est `games/formes3d`.
 
 ## Le repère
 
@@ -85,6 +85,18 @@ Le module `fps3d` fait marcher un corps vu de ses propres yeux :
 Le champ de vision est le `fov` de `camera3d.Camera` : une option du joueur (`settings.Setting`) le règle par un `bind.Bind`, comme le balancement (`Eye.bob`) ou la sensibilité (`Look.sensitivity`).
 
 Au clavier et à la souris : `move_x`, `move_y` sur ZQSD ou WASD, `look_x`, `look_y` sur `mouse:dx`, `mouse:dy`, `jump` sur Espace, `run` sur Maj. À la manette : le stick gauche pour marcher, le droit pour `turn_x`, `turn_y`. Sur téléphone : un `TouchStick` pour marcher et un `TouchDrag` sur le reste de l'écran pour regarder.
+
+## Viser et utiliser
+
+Le module `interact3d` fait viser et utiliser les choses du monde, vues des yeux d'un joueur :
+
+- **`interact3d.Aim`** sur l'œil (la caméra, avec `fps3d.Eye` ou non) : un rayon part de l'œil, droit devant (son -Z), jusqu'à `range` (2,5 par défaut). La première forme de `collision3d` qu'il rencontre parmi les `Solid` et les `Usable` est visée si c'est un `Usable` à sa portée : un mur ou une porte fermée cache ce qui est derrière. Le corps de qui regarde (une forme dont le rayon part de l'intérieur) n'est pas vu. Quand l'action `use` (`use` par défaut) est pressée, ce qui est visé est utilisé ; `has_target` et `distance` disent ce qui est visé ;
+- **`interact3d.Usable`** sur la chose (une `transform3d.Position` et une forme de `collision3d`, `Solid` ou non) : utilisée, elle lève son `action`, ajoute `value` au champ `field` de l'entité étiquetée `source` (ou au sien), compte ses `uses` et, avec `vanish`, disparaît. Une porte qui s'ouvre (son action allume un `toggle.Toggle` que suit le `toggle.ShownBy` inverse de la porte), un objet ramassé (`vanish`, et `field` sur l'inventaire ou la réserve du joueur), un levier, quelqu'un à qui parler. `range` (0 : celle de l'`Aim`) raccourcit sa portée ; `aimed` dit qu'elle est visée ;
+- **`interact3d.Prompt`** sur un `text2d.Text` de l'écran : il montre le `prompt` de ce qui est visé (« Ouvrir », « Prendre ») et devient invisible sinon ; avec `own_text`, il garde son propre texte (la touche à presser, à côté).
+
+Sur un écran tactile, l'action `use` vient d'un toucher bref (`tap` d'un `touch_controls.TouchDrag`) ; `assist` (en degrés) vise ce qui est près du milieu de la vue quand le rayon ne vise rien, et `dwell` utilise une chose regardée assez longtemps, sans bouton. À la manette, `use` est un bouton. Lister `interact3d` après `fps3d` dans le manifeste : l'œil vise d'où il est à ce tick.
+
+`games/promenade3d` montre les deux modules ensemble : une cour à parcourir, un escalier, un muret à sauter, une porte à ouvrir et un objet à prendre, au clavier et à la souris, à la manette ou au doigt.
 
 ## La 2.5D
 

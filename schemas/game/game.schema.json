@@ -58,6 +58,7 @@
           "grid_moves",
           "health",
           "host",
+          "interact3d",
           "inventory",
           "jump",
           "launch2d",
@@ -311,6 +312,11 @@
           "additionalProperties": false
         },
         "host": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "interact3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

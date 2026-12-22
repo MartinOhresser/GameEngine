@@ -1,0 +1,30 @@
+// Forward for a second at a walk, a second running, then let go: the body speeds up to each pace
+// and brakes to a stop, on the ground all along. A movement of the mouse turns the view.
+{
+  "schema_version": 1,
+  "name": "walks_and_runs",
+  "scene": "walk",
+  "ticks": 160,
+  "inputs": [
+    { "tick": 0, "action": "move_y", "value": -1 },
+    { "tick": 60, "action": "run", "value": 1 },
+    { "tick": 120, "action": "move_y", "value": 0 },
+    { "tick": 120, "action": "run", "value": 0 },
+    { "tick": 130, "action": "look_x", "value": 100 },
+    { "tick": 131, "action": "look_x", "value": 0 },
+  ],
+  "expect": [
+    { "at": 58, "check": "player.transform3d.Velocity.z < -3.95" },
+    { "at": 58, "check": "player.transform3d.Velocity.z > -4.05" },
+    { "at": 118, "check": "player.transform3d.Velocity.z < -6.95" },
+    { "at": 118, "check": "player.transform3d.Velocity.z > -7.05" },
+    "player.transform3d.Velocity.z > -0.01",
+    "player.fps3d.Walk.grounded == true",
+    "player.transform3d.Position.y > 0.89",
+    "player.transform3d.Position.y < 0.91",
+    "player.fps3d.Look.yaw > -12.1",
+    "player.fps3d.Look.yaw < -11.9",
+    "eye.transform3d.Rotation.yaw > -12.1",
+    "eye.transform3d.Rotation.yaw < -11.9",
+  ],
+}

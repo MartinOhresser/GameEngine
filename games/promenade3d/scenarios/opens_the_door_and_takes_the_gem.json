@@ -1,0 +1,35 @@
+// Forward to the closed door, which stops the body; aimed at, it shows "Ouvrir", and a use opens
+// it. Through it, the eye looks down at the gem on its pedestal and takes it: it is gone, and the
+// player has one.
+{
+  "schema_version": 1,
+  "name": "opens_the_door_and_takes_the_gem",
+  "scene": "walk",
+  "ticks": 330,
+  "inputs": [
+    { "tick": 0, "action": "move_y", "value": -1 },
+    { "tick": 190, "action": "move_y", "value": 0 },
+    { "tick": 200, "action": "use", "value": 1 },
+    { "tick": 201, "action": "use", "value": 0 },
+    { "tick": 210, "action": "move_y", "value": -1 },
+    { "tick": 240, "action": "move_y", "value": 0 },
+    { "tick": 270, "action": "look_y", "value": 180 },
+    { "tick": 271, "action": "look_y", "value": 0 },
+    { "tick": 290, "action": "use", "value": 1 },
+    { "tick": 291, "action": "use", "value": 0 },
+  ],
+  "expect": [
+    { "at": 195, "check": "player.transform3d.Position.z > -5.51" },
+    { "at": 195, "check": "player.transform3d.Position.z < -5.49" },
+    { "at": 195, "check": "door.interact3d.Usable.aimed == true" },
+    { "at": 195, "check": "eye.interact3d.Aim.has_target == true" },
+    { "at": 195, "check": "prompt.text2d.Text.alpha == 255" },
+    { "at": 195, "check": "latch.toggle.Toggle.on == false" },
+    { "at": 205, "check": "latch.toggle.Toggle.on == true" },
+    { "at": 205, "check": "door.interact3d.Usable.uses == 1" },
+    { "at": 280, "check": "gem.interact3d.Usable.aimed == true" },
+    "gem gone",
+    "player.reserve.Reserve.amount == 1",
+    "prompt.text2d.Text.alpha == 0",
+  ],
+}
