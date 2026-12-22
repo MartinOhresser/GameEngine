@@ -67,9 +67,9 @@ std::vector<Due> due_layers(ecs::World& world, Maps& maps, std::uint64_t tick) {
         }
         LayerMap& map = maps.layers[layer.layer];
         map.layout = *layout;
-        map.values.assign(
-            static_cast<std::size_t>(layout->columns) * static_cast<std::size_t>(layout->rows),
-            layer.base);
+        map.values.assign(static_cast<std::size_t>(layout->columns) *
+                              static_cast<std::size_t>(layout->rows),
+                          layer.base);
         due.push_back({layer.layer, &layer});
     });
     std::ranges::sort(due, [](const Due& a, const Due& b) { return a.layer < b.layer; });

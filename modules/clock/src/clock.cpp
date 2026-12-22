@@ -43,7 +43,8 @@ std::uint32_t steered(const ecs::World& world, const Clock& clock) {
 void move_on(ecs::World& world, Clock& clock, float seconds) {
     clock.game_seconds += static_cast<double>(seconds);
     clock.real_seconds += static_cast<double>(seconds) / static_cast<double>(clock.speed);
-    const double day_length = clock.day_seconds > 0.0F ? static_cast<double>(clock.day_seconds) : 1.0;
+    const double day_length =
+        clock.day_seconds > 0.0F ? static_cast<double>(clock.day_seconds) : 1.0;
     const double days =
         clock.game_seconds / day_length + static_cast<double>(clock.start_hour) / 24.0;
     const double whole = std::floor(days);

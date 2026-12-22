@@ -75,9 +75,9 @@ TEST_CASE("ownership: an estate adds its cash, goods and stocks, and the tallies
     ge::app::App app = game();
     const auto me = estate(app, player, gold, 0.0);
     stock(app, gold, 100.0F, me);
-    asset(app, player, produce, 50.0F, 2.0F);   // 100
-    asset(app, player, prestige, 30.0F, 1.0F);  // 30
-    asset(app, rival, prestige, 999.0F, 1.0F);  // not mine
+    asset(app, player, produce, 50.0F, 2.0F);  // 100
+    asset(app, player, prestige, 30.0F, 1.0F); // 30
+    asset(app, rival, prestige, 999.0F, 1.0F); // not mine
     const auto fish_stock = stock(app, fish, 10.0F);
     CHECK(app.world().insert(fish_stock, ownership::Stockpile{player, produce, 0.0F}));
     const auto price = app.world().spawn();

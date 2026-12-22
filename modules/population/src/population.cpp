@@ -91,8 +91,8 @@ struct Feeling {
 
 /// Takes what count people need for days from the stocks that serve entity; roof is how far
 /// their roof is met (0 to 1).
-Feeling feed(ecs::World& world, ecs::Entity entity, const Pyramid& pyramid, float days,
-             float count, float roof) {
+Feeling feed(ecs::World& world, ecs::Entity entity, const Pyramid& pyramid, float days, float count,
+             float roof) {
     Feeling feeling;
     if (pyramid.tiers.empty()) {
         return feeling;
@@ -145,7 +145,8 @@ std::vector<Lodging> homes_of(ecs::World& world) {
     world.each<Home>([&](ecs::Entity entity, Home& home) {
         home.residents = 0U;
         const auto* at = world.get<transform2d::Position>(entity);
-        homes.push_back({entity, &home, at != nullptr ? at->x : 0.0F, at != nullptr ? at->y : 0.0F});
+        homes.push_back(
+            {entity, &home, at != nullptr ? at->x : 0.0F, at != nullptr ? at->y : 0.0F});
     });
     return homes;
 }
@@ -233,7 +234,8 @@ void live_blocks(ecs::World& world, const Pyramid& pyramid, const Census& census
     world.each<Block>([&](ecs::Entity entity, Block&) { blocks.push_back(entity); });
     for (const ecs::Entity entity : blocks) {
         const Block before = *world.get<Block>(entity);
-        const float roof = before.count > 0.0F ? std::min(before.capacity / before.count, 1.0F) : 1.0F;
+        const float roof =
+            before.count > 0.0F ? std::min(before.capacity / before.count, 1.0F) : 1.0F;
         const Feeling feeling = feed(world, entity, pyramid, days, before.count, roof);
         Block& block = *world.get<Block>(entity);
         block.happiness = moved(block.happiness, feeling.target, census.mood, days);
@@ -251,8 +253,8 @@ void arrive(ecs::World& world, const std::vector<Lodging>& homes, float days, Ta
     std::uint32_t free_homes = 0;
     for (const Lodging& lodging : homes) {
         if (!world.has<transform2d::Disabled>(lodging.entity)) {
-            free_homes += lodging.home->capacity - std::min(lodging.home->residents,
-                                                            lodging.home->capacity);
+            free_homes +=
+                lodging.home->capacity - std::min(lodging.home->residents, lodging.home->capacity);
         }
     }
     const float mean = tally.people > 0.0F ? tally.happy / tally.people : 0.0F;
@@ -260,7 +262,8 @@ void arrive(ecs::World& world, const std::vector<Lodging>& homes, float days, Ta
     std::vector<ecs::Entity> gates;
     world.each<Arrivals>([&](ecs::Entity entity, Arrivals&) { gates.push_back(entity); });
     for (const ecs::Entity entity : gates) {
-        const float extra = number_of(world, entity, world.get<Arrivals>(entity)->field).value_or(0.0F);
+        const float extra =
+            number_of(world, entity, world.get<Arrivals>(entity)->field).value_or(0.0F);
         Arrivals& gate = *world.get<Arrivals>(entity);
         const auto* at = world.get<transform2d::Position>(entity);
         const float per_day = gate.rate + gate.per_happiness * mean + gate.per_unit * extra;

@@ -228,14 +228,14 @@ void count(ecs::World& world, std::vector<Site>& sites, float hour) {
 
 Stocks stocks_of(ecs::World& world) {
     Stocks stocks;
-    world.each<const Supply, const reserve::Reserve>(
-        [&](ecs::Entity entity, const Supply& supply, const reserve::Reserve& stock) {
-            const std::optional<Point> at = place_of(world, entity);
-            const float offered = stock.amount - std::max(supply.keep, stock.floor) - supply.promised;
-            if (at && offered > 0.0F) {
-                stocks.supplies.push_back({entity, *at, stock.kind, stock.amount, offered, 0});
-            }
-        });
+    world.each<const Supply, const reserve::Reserve>([&](ecs::Entity entity, const Supply& supply,
+                                                         const reserve::Reserve& stock) {
+        const std::optional<Point> at = place_of(world, entity);
+        const float offered = stock.amount - std::max(supply.keep, stock.floor) - supply.promised;
+        if (at && offered > 0.0F) {
+            stocks.supplies.push_back({entity, *at, stock.kind, stock.amount, offered, 0});
+        }
+    });
     world.each<const Demand, const reserve::Reserve>(
         [&](ecs::Entity entity, const Demand& demand, const reserve::Reserve& stock) {
             const std::optional<Point> at = place_of(world, entity);
@@ -293,9 +293,8 @@ bool take_load(ecs::World& world, ecs::Entity entity, Worker& worker, Point from
                 continue;
             }
             const float far = distance(from, supply.at) + distance(supply.at, demand.at);
-            const bool better =
-                best_demand == nullptr || demand.priority > best_demand->priority ||
-                (demand.priority == best_demand->priority && far < best_distance);
+            const bool better = best_demand == nullptr || demand.priority > best_demand->priority ||
+                                (demand.priority == best_demand->priority && far < best_distance);
             if (better) {
                 best_demand = &demand;
                 best_supply = &supply;
@@ -330,8 +329,8 @@ void teach(ecs::World& world, std::vector<Site>& sites) {
             for (Site& candidate : sites) {
                 const Workplace& place = *candidate.place;
                 const float far = distance(from, candidate.at);
-                if (place.open && !place.unpaid && place.taken < place.slots && far <= teacher.reach &&
-                    (site == nullptr || far < distance(from, site->at))) {
+                if (place.open && !place.unpaid && place.taken < place.slots &&
+                    far <= teacher.reach && (site == nullptr || far < distance(from, site->at))) {
                     site = &candidate;
                 }
             }
@@ -431,8 +430,8 @@ void labour(ecs::World& world, ecs::Entity entity, Worker& worker, std::vector<S
     Workplace& place = *site->place;
     if (worker.state == going) {
         const auto* walker = world.get<nav2d::Walker>(entity);
-        const bool arrived = walker == nullptr || walker->state == walker_arrived ||
-                             walker->state == walker_no_way;
+        const bool arrived =
+            walker == nullptr || walker->state == walker_arrived || walker->state == walker_no_way;
         if (distance(*at, site->at) > place.reach && !arrived) {
             return;
         }
@@ -475,8 +474,8 @@ void haul(ecs::World& world, ecs::Entity entity, Worker& worker) {
         const reserve::Reserve* stock = world.get<reserve::Reserve>(supply);
         const float keep = std::max(world.get<Supply>(supply)->keep, 0.0F);
         const float offered = stock != nullptr ? std::max(stock->amount - keep, 0.0F) : 0.0F;
-        worker.carry = reserve::drain(world, worker.carry_kind, std::min(worker.load, offered),
-                                      supply);
+        worker.carry =
+            reserve::drain(world, worker.carry_kind, std::min(worker.load, offered), supply);
         worker.load = 0.0F;
         if (worker.carry <= 0.0F) {
             worker.state = free_state;
@@ -504,8 +503,8 @@ void hands(ecs::World& world, std::vector<Site>& sites, const Hours& hours) {
             Site* nearest = nullptr;
             for (Site& site : sites) {
                 const float far = distance({at.x, at.y}, site.at);
-                if (far <= hand.reach && (nearest == nullptr || far < distance({at.x, at.y},
-                                                                               nearest->at))) {
+                if (far <= hand.reach &&
+                    (nearest == nullptr || far < distance({at.x, at.y}, nearest->at))) {
                     nearest = &site;
                 }
             }
@@ -544,8 +543,8 @@ void work(ecs::World& world) {
     }
     hands(world, sites, hours);
     for (Site& site : sites) {
-        site.place->open =
-            site.place->taught >= site.place->teach && !world.has<transform2d::Disabled>(site.entity);
+        site.place->open = site.place->taught >= site.place->teach &&
+                           !world.has<transform2d::Disabled>(site.entity);
     }
 }
 

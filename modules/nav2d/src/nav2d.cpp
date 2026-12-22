@@ -113,7 +113,8 @@ void rebuild(ecs::World& world, Map& map) {
             grounded = true;
         }
     });
-    map.cost.assign(static_cast<std::size_t>(layout.columns) * static_cast<std::size_t>(layout.rows),
+    map.cost.assign(static_cast<std::size_t>(layout.columns) *
+                        static_cast<std::size_t>(layout.rows),
                     ground_cost);
     world.each<const Region>([&](ecs::Entity, const Region& region) {
         if (region.grid == layout.id) {
