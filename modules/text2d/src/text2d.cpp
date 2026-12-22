@@ -166,8 +166,8 @@ void wrap_line(const Line& whole, const std::u32string& characters, float wrap, 
                 all.begin() + static_cast<std::ptrdiff_t>(from),
                 all.begin() + static_cast<std::ptrdiff_t>(end));
         };
-        lines.push_back(Line{part(whole.glyphs), part(whole.advances),
-                             too_wide ? cut_width : width});
+        lines.push_back(
+            Line{part(whole.glyphs), part(whole.advances), too_wide ? cut_width : width});
         if (!too_wide) {
             return;
         }
