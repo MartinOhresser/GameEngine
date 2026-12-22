@@ -104,3 +104,20 @@ TEST_CASE("model3d: what is held in view follows the eye, once, over the world")
     REQUIRE(renderer->model_draws().size() == 1U);
     CHECK(near(renderer->model_draws()[0].transform.point({0.0F, 0.0F, 0.0F}), {0.3F, 0.7F, 4.4F}));
 }
+
+TEST_CASE("model3d: a Switch shows its parts while on, the other one while off") {
+    auto renderer = std::make_shared<ge::app::RecordingRenderer>();
+    ge::app::App app = game(renderer);
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform3d::Position{}));
+    CHECK(app.world().insert(entity, model3d::Model{}));
+    CHECK(app.world().insert(entity, model3d::Switch{false, 0U, 3U, 1U}));
+    app.run_frames(1);
+    REQUIRE(renderer->model_draws().size() == 1U);
+    CHECK(renderer->model_draws()[0].hidden == 0b1001U);
+    renderer->clear();
+    app.world().get<model3d::Switch>(entity)->on = true;
+    app.run_frames(1);
+    REQUIRE(renderer->model_draws().size() == 1U);
+    CHECK(renderer->model_draws()[0].hidden == 0b10U);
+}

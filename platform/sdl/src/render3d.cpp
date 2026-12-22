@@ -334,8 +334,9 @@ void paint_model(const Painter& painter, const app::ModelCommand& command,
     const app::ModelData& model = *asset.data;
     const Mat4 normals = normal_matrix(command.transform);
     const Vec3 tint = rgb_of(command.tint);
-    for (const app::ModelPart& part : model.parts) {
+    for (const app::ModelPart& part : model.drawn_parts(command.hidden)) {
         const app::ModelMaterial& material = model.materials[part.material];
+        const Vec3 painted = material.tintable ? tint : Vec3{1.0F, 1.0F, 1.0F};
         const Vec3 base = part.material < asset.mean_colors.size()
                               ? asset.mean_colors[part.material]
                               : Vec3{1.0F, 1.0F, 1.0F};
@@ -357,7 +358,7 @@ void paint_model(const Painter& painter, const app::ModelCommand& command,
                 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): i is below 3.
                 Vec3 normal = normalize(normals.direction(corner[i]->normal));
                 normal = back ? -normal : normal;
-                const Vec3 color = scaled(scaled(base, rgb_of_bytes(corner[i]->color)), tint);
+                const Vec3 color = scaled(scaled(base, rgb_of_bytes(corner[i]->color)), painted);
                 colors[i] = shade(*painter.scene, color, material.emissive, true, world[i], normal,
                                   painter.view->eye);
                 // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
@@ -494,7 +495,7 @@ ModelMaterialUniforms material_uniforms(const app::ModelMaterial& material) {
              material.base_color[3]);
     made.emissive = four(display(material.emissive), 1.0F);
     made.surface = {material.metallic, material.roughness,
-                    material.mask ? material.alpha_cutoff : 0.0F, 0.0F};
+                    material.mask ? material.alpha_cutoff : 0.0F, material.tintable ? 1.0F : 0.0F};
     return made;
 }
 
@@ -967,7 +968,8 @@ std::vector<Instance> Gpu3D::gather(const Frame3D& frame) {
     }
     const auto key = [&frame](std::size_t i) {
         const app::ModelCommand& drawn = (*frame.models)[i];
-        return std::tuple{drawn.in_view, drawn.in_view ? drawn.view_fov : 0.0F, drawn.model};
+        return std::tuple{drawn.in_view, drawn.in_view ? drawn.view_fov : 0.0F, drawn.model,
+                          drawn.hidden};
     };
     std::ranges::stable_sort(order,
                              [&key](std::size_t a, std::size_t b) { return key(a) < key(b); });
@@ -981,9 +983,10 @@ std::vector<Instance> Gpu3D::gather(const Frame3D& frame) {
         }
         const float fov = drawn.in_view ? drawn.view_fov : 0.0F;
         if (batches_.empty() || batches_.back().model != drawn.model ||
-            batches_.back().in_view != drawn.in_view || batches_.back().fov != fov) {
+            batches_.back().in_view != drawn.in_view || batches_.back().fov != fov ||
+            batches_.back().hidden != drawn.hidden) {
             batches_.push_back(Batch{drawn.model, static_cast<std::uint32_t>(copies.size()), 0U,
-                                     drawn.in_view, fov});
+                                     drawn.in_view, fov, drawn.hidden});
         }
         batches_.back().count += 1U;
         copies.push_back(instance_of(drawn));
@@ -1094,7 +1097,7 @@ void Gpu3D::draw_models(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
         const std::array<SDL_GPUBufferBinding, 2> buffers{
             {{made.vertices, 0U},
              {instances_, batch.first * static_cast<std::uint32_t>(sizeof(Instance))}}};
-        for (const app::ModelPart& part : model.parts) {
+        for (const app::ModelPart& part : model.drawn_parts(batch.hidden)) {
             const app::ModelMaterial& material = model.materials[part.material];
             SDL_GPUGraphicsPipeline* pipeline =
                 material.double_sided ? model_two_sided_ : model_pipeline_;

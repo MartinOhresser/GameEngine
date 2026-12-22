@@ -55,6 +55,23 @@ struct InView {
     [[nodiscard]] friend bool operator==(const InView&, const InView&) = default;
 };
 
+/// Shows and hides pieces of the entity's model: the nodes of its file that bear a name of the game's "model_part" list, with what is under them (lit windows, the flames of a fire, a lid). While on, part and part2 are drawn and off is not; otherwise off is drawn and part and part2 are not.
+struct Switch {
+    bool on = false;
+    std::uint32_t part = 4294967295U;
+    std::uint32_t part2 = 4294967295U;
+    std::uint32_t off = 4294967295U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(on);
+        hasher.add(part);
+        hasher.add(part2);
+        hasher.add(off);
+    }
+
+    [[nodiscard]] friend bool operator==(const Switch&, const Switch&) = default;
+};
+
 /// Sends a copy of its model for every entity that has a Model and a transform3d.Position, or a Model and an InView, to the renderer, where it is drawn this frame (between two ticks when the game is drawn in real time). What is held in view follows where the camera was last drawn from.
 /// Runs in PostUpdate.
 void draw(::ge::ecs::World& world);

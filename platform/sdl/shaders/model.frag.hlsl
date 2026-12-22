@@ -11,7 +11,8 @@ cbuffer Material : register(b1, space3)
 {
     float4 base_color;
     float4 emissive; // rgb: light given off; w: 1 when lit
-    float4 surface;  // x: metalness, y: roughness, z: alpha below which nothing is drawn
+    float4 surface;  // x: metalness, y: roughness, z: alpha below which nothing is drawn,
+                     // w: 1 when the tint of the copy colours it
 };
 
 struct Input
@@ -21,6 +22,7 @@ struct Input
     float3 normal : TEXCOORD1;
     float2 uv : TEXCOORD2;
     float4 color : TEXCOORD3;
+    float3 tint : TEXCOORD4;
     bool front : SV_IsFrontFace;
 };
 
@@ -30,6 +32,7 @@ float4 main(Input input) : SV_Target0
     if (albedo.a < surface.z) {
         discard;
     }
+    albedo.rgb *= lerp(float3(1.0, 1.0, 1.0), input.tint, surface.w);
     float4 more = surface_map.Sample(surface_sampler, input.uv);
     float metallic = saturate(surface.x * more.b);
     float roughness = clamp(surface.y * more.g, 0.04, 1.0);

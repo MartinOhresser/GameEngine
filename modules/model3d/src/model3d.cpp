@@ -46,6 +46,20 @@ std::uint32_t tint_of(const Model& model, ecs::Entity entity) {
 
 } // namespace
 
+/// The bit of one name of the "model_part" list, none for no name.
+std::uint64_t part_bit(std::uint32_t part) {
+    return part < 64U ? std::uint64_t{1} << part : 0U;
+}
+
+/// What the entity's Switch hides of its model.
+std::uint64_t hidden_of(const ecs::World& world, ecs::Entity entity) {
+    const auto* parts = world.get<Switch>(entity);
+    if (parts == nullptr) {
+        return 0U;
+    }
+    return parts->on ? part_bit(parts->off) : part_bit(parts->part) | part_bit(parts->part2);
+}
+
 void draw(ecs::World& world) {
     auto* backend = world.resource<app::RenderBackend>();
     if (backend == nullptr) {
@@ -63,6 +77,7 @@ void draw(ecs::World& world) {
             command.transform = Mat4::compose(pose.position, pose.orientation,
                                               transform3d::scale_of(world, entity) * model.scale);
             command.tint = tint_of(model, entity);
+            command.hidden = hidden_of(world, entity);
             renderer.draw_model(command);
         });
     // What is held in view: placed in the eye's frame, where the camera was last drawn from.
@@ -81,6 +96,7 @@ void draw(ecs::World& world) {
                                              Quat::euler_degrees(held.yaw, held.pitch, held.roll),
                                              Vec3{model.scale, model.scale, model.scale});
             command.tint = tint_of(model, entity);
+            command.hidden = hidden_of(world, entity);
             command.in_view = true;
             command.view_fov = std::max(held.fov, 0.0F);
             renderer.draw_model(command);

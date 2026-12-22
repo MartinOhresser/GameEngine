@@ -191,9 +191,75 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 7> component_1_fields{{{"x", "f32", "", false}, {"y", "f32", "", false}, {"z", "f32", "", false}, {"yaw", "f32", "", false}, {"pitch", "f32", "", false}, {"roll", "f32", "", false}, {"fov", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Model", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"InView", false, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Switch component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "on") {
+            component.on = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "part") {
+            component.part = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "part2") {
+            component.part2 = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "off") {
+            component.off = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
 
-constexpr std::array<std::string_view, 7> system_0_reads{"model3d.Model", "model3d.InView", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform3d.Scale", "transform2d.Hidden"};
+std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Switch* component = world.get<Switch>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "on") {
+        return ::ge::app::Scalar{static_cast<bool>(component->on)};
+    }
+    if (field == "part") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->part)};
+    }
+    if (field == "part2") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->part2)};
+    }
+    if (field == "off") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->off)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Switch* component = world.get<Switch>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "on") {
+        component->on = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "part") {
+        component->part = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "part2") {
+        component->part2 = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "off") {
+        component->off = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 4> component_2_fields{{{"on", "bool", "", false}, {"part", "u32", "model_part", false}, {"part2", "u32", "model_part", false}, {"off", "u32", "model_part", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Model", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"InView", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Switch", true, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+
+constexpr std::array<std::string_view, 8> system_0_reads{"model3d.Model", "model3d.InView", "model3d.Switch", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform3d.Scale", "transform2d.Hidden"};
 constexpr std::array<std::string_view, 0> system_0_writes{};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"model3d.draw", ::ge::app::Stage::PostUpdate, system_0_reads, system_0_writes}}};
 

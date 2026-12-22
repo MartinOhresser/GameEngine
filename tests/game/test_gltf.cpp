@@ -117,6 +117,24 @@ TEST_CASE("gltf: nodes place their meshes, sockets are kept, colours and uv are 
     CHECK(near(material.alpha_cutoff, 0.3F));
     CHECK(material.double_sided);
     CHECK(near(material.emissive, {4.0F, 2.0F, 0.0F}));
+    CHECK(material.tintable); // the file marks none, so all take the tint
+}
+
+TEST_CASE("gltf: the nodes are kept, and their names hide the parts under them") {
+    std::string error;
+    std::optional<ge::app::ModelData> model = ge::game::read_glb(nested_glb(), error);
+    REQUIRE(model.has_value());
+    REQUIRE(model->nodes.size() == 3U);
+    CHECK(model->nodes[1].name == "blade");
+    CHECK(model->nodes[1].parent == 0);
+    CHECK(near(model->nodes[0].translation, {0.0F, 2.0F, 0.0F}));
+    REQUIRE(model->parts.size() == 1U);
+    CHECK(model->parts[0].node == 1U);
+    CHECK(model->drawn_parts(1U).size() == 1U);
+    model->mark_switches({"lamp", "root"}); // the blade is under the root
+    CHECK(model->parts[0].switches == 2U);
+    CHECK(model->drawn_parts(1U).size() == 1U);
+    CHECK(model->drawn_parts(2U).empty());
 }
 
 TEST_CASE("gltf: what the engine does not read is refused with a reason") {

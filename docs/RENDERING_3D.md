@@ -48,6 +48,20 @@ En vue à la première personne, l'outil, la lanterne ou la main que le joueur t
 
 Il suit la caméra où qu'elle regarde, il est dessiné par-dessus le monde (il ne s'enfonce jamais dans un mur contre lequel le joueur se colle) et se voit par son propre angle `fov` (0 : celui de la caméra), pour qu'une caméra très large ne l'étire pas. Pour l'animer (balancement de la marche, coup d'outil), un jeu fait varier ses champs comme ceux de n'importe quel composant ; pour le changer, il change `Model.model` ; pour le ranger, `transform2d.Hidden`.
 
+### Les parties qui s'allument
+
+Un modèle peut porter des pièces qu'un jeu montre ou cache : des fenêtres allumées, les flammes d'un feu, un couvercle. Ce sont des nœuds nommés du fichier ; le jeu liste ces noms dans son manifeste, et `model3d.Switch` les commande, entité par entité :
+
+```json
+"lists": { "model_part": ["lit_windows", "lit_fire", "cold_fire"] }
+```
+
+```json
+"model3d.Switch": { "on": false, "part": "lit_fire", "off": "cold_fire" }
+```
+
+Allumé (`on`), `part` et `part2` se voient et `off` non ; éteint, c'est l'inverse. Un nœud emporte ce qui est sous lui. Un matériau marqué `extras.tint` dans le fichier est le seul que la teinte d'une copie colore (les feuilles d'un arbre, pas son tronc).
+
 ## La caméra
 
 Une entité `camera3d.Camera` (avec une `transform3d.Position`) est la vue : `fov` (degrés), `near_clip`, `far_clip`, `ortho_height` (plus que 0 : vue orthographique de cette hauteur). Elle regarde :

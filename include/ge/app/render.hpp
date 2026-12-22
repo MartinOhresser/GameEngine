@@ -278,6 +278,8 @@ struct ModelCommand {
     bool in_view = false;
     /// With in_view: the angle of view it is seen through, in degrees; 0 is the view's own.
     float view_fov = 0.0F;
+    /// The parts not drawn: bit `i` hides what the game's "model_part" name `i` marks.
+    std::uint64_t hidden = 0;
 
     friend bool operator==(const ModelCommand&, const ModelCommand&) = default;
 };

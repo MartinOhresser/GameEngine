@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <cstring>
 #include <limits>
+#include <map>
 #include <utility>
 #include <vector>
 
@@ -291,6 +292,10 @@ app::ModelMaterial read_material(const Reader& reader, const json::Value& object
     // BLEND is drawn as MASK: the engine sorts no transparent surface (ADR 0017).
     material.mask = mode != nullptr && mode->is_string() && mode->as_string() != "OPAQUE";
     material.alpha_cutoff = real_of(object, "alphaCutoff", 0.5F);
+    if (const json::Value* extras = object.find("extras"); extras != nullptr) {
+        const json::Value* tint = extras->find("tint");
+        material.tintable = tint != nullptr && tint->is_bool() && tint->as_bool();
+    }
     const json::Value* sides = object.find("doubleSided");
     material.double_sided = sides != nullptr && sides->as_bool();
     return material;
@@ -363,11 +368,30 @@ bool mirrors(const Mat4& matrix) {
     return dot(cross(x, y), z) < 0.0F;
 }
 
-/// Gathers the triangles of a model, material by material, as its nodes are visited.
+/// What the model keeps of a node: its name and where it is in its parent.
+app::ModelNode node_of(const json::Value& node, int parent) {
+    app::ModelNode made;
+    if (const json::Value* name = node.find("name"); name != nullptr) {
+        made.name = name->as_string();
+    }
+    made.parent = parent;
+    std::array<float, 3> t{0.0F, 0.0F, 0.0F};
+    std::array<float, 3> s{1.0F, 1.0F, 1.0F};
+    static_cast<void>(reals_of(node, "translation", t));
+    static_cast<void>(reals_of(node, "rotation", made.rotation));
+    static_cast<void>(reals_of(node, "scale", s));
+    made.translation = {t[0], t[1], t[2]};
+    made.scale = {s[0], s[1], s[2]};
+    return made;
+}
+
+/// Gathers the triangles of a model, material by material and node by node, as they are visited.
 struct Builder {
     Reader* reader = nullptr;
     app::ModelData* model = nullptr;
-    std::vector<std::vector<std::uint32_t>> by_material;
+    /// The indices, by (material, node).
+    std::map<std::pair<std::size_t, std::uint32_t>, std::vector<std::uint32_t>>
+        by_material_and_node;
     std::size_t plain = std::numeric_limits<std::size_t>::max(); ///< The default material.
 
     /// The material of a primitive: one of the file, or a plain white one made once.
@@ -381,7 +405,6 @@ struct Builder {
             app::ModelMaterial white;
             white.metallic = 0.0F;
             model->materials.push_back(white);
-            by_material.emplace_back();
         }
         return plain;
     }
@@ -441,7 +464,7 @@ struct Builder {
         return true;
     }
 
-    bool primitive(const json::Value& primitive, const Mat4& place) {
+    bool primitive(const json::Value& primitive, const Mat4& place, std::uint32_t index) {
         if (int_of(primitive, "mode", 4) != 4) {
             return reader->fail("only triangle lists are read (primitive mode 4)");
         }
@@ -463,7 +486,7 @@ struct Builder {
             }
         }
         const std::size_t material = material_of(primitive);
-        std::vector<std::uint32_t>& out = by_material[material];
+        std::vector<std::uint32_t>& out = by_material_and_node[{material, index}];
         const bool flip = mirrors(place);
         for (std::size_t i = 0; i + 2U < indices.size(); i += 3U) {
             std::array<std::size_t, 3> corner{static_cast<std::size_t>(indices[i]),
@@ -482,12 +505,14 @@ struct Builder {
         return true;
     }
 
-    bool node(std::int64_t index, const Mat4& parent, int depth) {
+    bool node(std::int64_t index, const Mat4& parent, int up, int depth) {
         const json::Value* node = reader->item("nodes", index);
         if (node == nullptr || depth > max_depth) {
             return reader->fail("a node is missing, or the nodes loop");
         }
         const Mat4 place = parent * local_of(*node);
+        const auto own = static_cast<std::uint32_t>(model->nodes.size());
+        model->nodes.push_back(node_of(*node, up));
         if (const json::Value* name = node->find("name");
             name != nullptr && name->as_string().starts_with("socket_")) {
             model->sockets.push_back(app::ModelSocket{name->as_string().substr(7), place});
@@ -496,14 +521,14 @@ struct Builder {
         const json::Value* primitives = mesh != nullptr ? mesh->find("primitives") : nullptr;
         if (primitives != nullptr) {
             for (const json::Value& primitive : primitives->items()) {
-                if (!this->primitive(primitive, place)) {
+                if (!this->primitive(primitive, place, own)) {
                     return false;
                 }
             }
         }
         if (const json::Value* children = node->find("children"); children != nullptr) {
             for (const json::Value& child : children->items()) {
-                if (!this->node(child.as_int(), place, depth + 1)) {
+                if (!this->node(child.as_int(), place, static_cast<int>(own), depth + 1)) {
                     return false;
                 }
             }
@@ -545,17 +570,25 @@ std::vector<std::int64_t> roots_of(const Reader& reader) {
     return roots;
 }
 
-/// The parts, material by material, and the box around the model.
+/// The parts, material by material and node by node, and the box around the model.
 bool finish(Reader& reader, Builder& builder, app::ModelData& model) {
-    for (std::size_t material = 0; material < builder.by_material.size(); material += 1U) {
-        const std::vector<std::uint32_t>& indices = builder.by_material[material];
+    for (const auto& [key, indices] : builder.by_material_and_node) {
         if (indices.empty()) {
             continue;
         }
-        model.parts.push_back(app::ModelPart{static_cast<std::uint32_t>(model.indices.size()),
-                                             static_cast<std::uint32_t>(indices.size()),
-                                             static_cast<std::uint32_t>(material)});
+        app::ModelPart part;
+        part.first = static_cast<std::uint32_t>(model.indices.size());
+        part.count = static_cast<std::uint32_t>(indices.size());
+        part.material = static_cast<std::uint32_t>(key.first);
+        part.node = key.second;
+        model.parts.push_back(part);
         model.indices.insert(model.indices.end(), indices.begin(), indices.end());
+    }
+    // A file that marks no material as tintable lets the tint colour them all.
+    if (std::ranges::none_of(model.materials, &app::ModelMaterial::tintable)) {
+        for (app::ModelMaterial& material : model.materials) {
+            material.tintable = true;
+        }
     }
     if (model.indices.empty()) {
         return reader.fail("the model has no triangle");
@@ -594,9 +627,8 @@ std::optional<app::ModelData> read_glb(std::string_view bytes, std::string& erro
             }
         }
         Builder builder{&reader, &model, {}};
-        builder.by_material.resize(model.materials.size());
         for (const std::int64_t root : roots_of(reader)) {
-            if (!builder.node(root, Mat4{}, 0)) {
+            if (!builder.node(root, Mat4{}, -1, 0)) {
                 break;
             }
         }

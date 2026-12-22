@@ -142,6 +142,7 @@ private:
         std::uint32_t count = 0;
         bool in_view = false; ///< Held in view: drawn last, over the world.
         float fov = 0.0F;     ///< With in_view: its angle of view, 0 for the view's.
+        std::uint64_t hidden = 0;
     };
 
     /// The copies of a frame, model after model, and the batches that draw them.

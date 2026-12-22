@@ -23,7 +23,8 @@ Commun avec la session qui produit les modèles ; le changer demande d'abord l'a
 - **`.glb`** (glTF 2.0 binaire, un seul fichier), Y vers le haut, 1 unité = 1 mètre, l'origine au centre de la base de l'objet ;
 - triangles indexés (`mode` 4), `POSITION` et `NORMAL` **obligatoires** (normales plates pour le low poly), `TEXCOORD_0` et `COLOR_0` facultatifs (`COLOR_0` multiplie la couleur de base) ;
 - matériaux `pbrMetallicRoughness` (facteurs, textures `baseColorTexture` et `metallicRoughnessTexture` facultatives), `normalTexture` et `emissiveFactor` facultatifs, `KHR_materials_emissive_strength` permis, `alphaMode` `OPAQUE` ou `MASK` (feuillages ; `BLEND` est lu comme `MASK`), `doubleSided` permis ;
-- une hiérarchie de nœuds permise : le lecteur l'**aplatit** (chaque maillage est placé là où ses nœuds le mettent) ; un nœud nommé `socket_<nom>` est un **point d'accroche** (la main qui tient un outil), gardé avec sa matrice ;
+- `extras.tint` sur un matériau le marque **recolorable** : la teinte d'une copie ne touche que ces matériaux ; un fichier qui n'en marque aucun se teinte en entier ;
+- une hiérarchie de nœuds permise : les maillages sont placés là où leurs nœuds les mettent, et la hiérarchie est gardée (noms, parents, transformations) pour ce qui se cache ou bouge ; un nœud nommé `socket_<nom>` est un **point d'accroche** (la main qui tient un outil), gardé avec sa matrice ;
 - images PNG ou JPEG **dans** le `.glb` (une `bufferView`), jamais à côté ;
 - squelettes, animations, morphes, caméras et lumières : plus tard (vague 2) ; le lecteur les ignore.
 
@@ -93,6 +94,13 @@ La vue à la première personne montre ce que le joueur tient. `model3d.InView` 
 - **le repli** peint ses triangles après tous ceux du monde, triés entre eux.
 
 Un seul composant, sans système d'animation : un jeu balance l'outil ou le change en écrivant ses champs (règles, `tween`) ou `Model.model`. Il ne projette pas d'ombre (ADR 0018).
+
+### 9. Les parties qui se montrent et se cachent : `model3d.Switch`
+
+Un modèle porte souvent ce qui ne se voit pas toujours : les fenêtres allumées d'une maison, les flammes d'un feu, un couvercle. Plutôt que deux fichiers, le jeu nomme ces nœuds dans sa liste `model_part` (une liste du manifeste comme les autres) et `model3d.Switch` (`on`, `part`, `part2`, `off`) les montre ou les cache par entité : allumé, `part` et `part2` se voient et `off` non ; éteint, l'inverse.
+
+- à la lecture, chaque morceau d'un modèle (un nœud, un matériau) reçoit un masque des noms de la liste portés par son nœud ou par un de ses parents (64 noms au plus) ; aucune chaîne n'est comparée en jeu ;
+- la `ModelCommand` porte le masque caché ; le renderer regroupe les copies par modèle **et** par masque, et dessine d'un seul appel les morceaux visibles d'un même matériau qui se suivent : rien ne change quand rien n'est caché.
 
 ## Tests
 

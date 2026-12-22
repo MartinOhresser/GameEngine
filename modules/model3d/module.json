@@ -88,6 +88,36 @@
           "default": 0
         }
       ]
+    },
+    {
+      "name": "Switch",
+      "description": "Shows and hides pieces of the entity's model: the nodes of its file that bear a name of the game's \"model_part\" list, with what is under them (lit windows, the flames of a fire, a lid). While on, part and part2 are drawn and off is not; otherwise off is drawn and part and part2 are not.",
+      "replicable": true,
+      "fields": [
+        {
+          "name": "on",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "part",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "model_part"
+        },
+        {
+          "name": "part2",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "model_part"
+        },
+        {
+          "name": "off",
+          "type": "u32",
+          "default": 4294967295,
+          "ref": "model_part"
+        }
+      ]
     }
   ],
   "systems": [
@@ -98,6 +128,7 @@
       "reads": [
         "Model",
         "InView",
+        "Switch",
         "transform3d.Position",
         "transform3d.Rotation",
         "transform3d.Orientation",
