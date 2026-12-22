@@ -239,7 +239,7 @@ def particles():
         emitter("sparks", fx, fz, 0.35, ((255, 214, 120), (214, 54, 10)), rate=7, lifetime=1.8,
                 lifetime_spread=0.8, speed=1.7, speed_spread=0.7, spread=34, size=0.026,
                 end_size=0.012, stretch=0.02, glow=1, glow_end=0.8, wind=0.9, wander=4),
-        emitter("smoke", fx, fz, 0.85, ((74, 66, 70), (118, 106, 112)), shape=4, rate=20,
+        emitter("smoke", fx, fz, 0.85, ((142, 134, 136), (180, 172, 174)), shape=4, rate=20,
                 lifetime=2.6, lifetime_spread=0.8, speed=0.85, speed_spread=0.15, spread=7,
                 area_x=0.06, area_z=0.06, size=0.05, end_size=0.17, size_spread=0.4, appear=0.3,
                 vanish=0.6, wind=0.45, wander=0.15, vary=0.05, stretch=0.32, max=64),
