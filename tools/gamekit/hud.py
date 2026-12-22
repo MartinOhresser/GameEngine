@@ -296,6 +296,34 @@ class Hud:
                     **self.frame("pill", (22, 9), alpha=235), "dialogue.Said": {"on": tag},
                     "dialogue.ShownWhile": {"on": tag}, "transform2d.Hidden": {}})]
 
+    def lines(self, talks, names=None, hold=2.6):
+        """The lines and answers of talks, {name: ([(speaker or None for a thought, key of the words, *more)],
+        [(key, talk the answer goes to, *more)])}; names: only these. more: {"line": {…}} and {"choice": {…}} are
+        fields of dialogue.Line and dialogue.Choice, the rest components (dialogue.Condition, dialogue.Effect). A
+        thought stays hold seconds once it is written."""
+        made = []
+
+        def add(kind, own, key, more):
+            parts = {f"dialogue.{kind}": own}
+            for one in more:
+                own.update(one.get(kind.lower(), {}))
+                parts.update({name: values for name, values in one.items() if "." in name})
+            made.append(self.kit.thing(key.replace(".", "_"), parts))
+        for name in talks if names is None else names:
+            said, answers = talks[name]
+            for order, (speaker, key, *more) in enumerate(said):
+                add("Line", {"talk": name, "order": order, "text": key,
+                             **({"speaker": speaker} if speaker else {"hold": hold})}, key, more)
+            for order, (key, to, *more) in enumerate(answers):
+                add("Choice", {"talk": name, "order": order, "text": key, "to": to}, key, more)
+        return made
+
+    def speakers(self, colours):
+        """Who speaks: {id: (red, green, blue) of the name}; their names are the words name.<id>."""
+        return [self.kit.thing(f"{who}_speaks", {"dialogue.Speaker": {
+            "id": who, "name": f"name.{who}", "red": red, "green": green, "blue": blue}})
+            for who, (red, green, blue) in colours.items()]
+
     def talk(self, tag="talk", advance="accept", accept="accept", rows=4, width=760, dy=-46, click="menu_click", **conversation):
         """The box of a talk: who speaks, what they say, and the answers, which are buttons (keys, pad, mouse,
         finger). opened and closed are the actions that hold the player still and let them go."""

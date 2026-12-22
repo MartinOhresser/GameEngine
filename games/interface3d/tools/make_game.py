@@ -299,28 +299,6 @@ def night():
 
 
 # ------------------------------------------------------------------------------------- what is said
-def talks(names):
-    """The talks of words.py. What a line or an answer has more: "line" and "choice" are fields of its own, the rest
-    components."""
-    made = [kit.thing("maelle_speaks", {"dialogue.Speaker": {"id": "maelle", "name": "name.maelle", **rgb(0xFFCF9A)}}),
-            kit.thing("me_speaks", {"dialogue.Speaker": {"id": "me", "name": "name.me", **rgb(0xBFE0EA)}})]
-
-    def add(kind, own, key, more):
-        parts = {kind: own}
-        for one in more:
-            own.update(one.get(kind.split(".")[1].lower(), {}))
-            parts.update({name: values for name, values in one.items() if "." in name})
-        made.append(kit.thing(key.replace(".", "_"), parts))
-    for name in names:
-        lines, choices = words.TALKS[name]
-        for order, (speaker, key, *more) in enumerate(lines):
-            add("dialogue.Line", {"talk": name, "order": order, "text": key,
-                                  **({"speaker": speaker} if speaker else {"hold": 2.6})}, key, more)
-        for order, (key, to, *more) in enumerate(choices):
-            add("dialogue.Choice", {"talk": name, "order": order, "text": key, "to": to}, key, more)
-    return made
-
-
 def starts(all_of_them):
     """(action, talk, where, more): what makes a talk begin."""
     return [kit.thing(f"starts_{talk}", {"dialogue.Start": {
@@ -520,7 +498,8 @@ def main():
     for which, happens in (("beach", morning), ("night", night)):
         hud, over = screen(which)
         scenes[which] = [*beach(which), *walker(), *happens(), runs("wakes", 0, 1, 60, end_action="wakes"),
-                         *talks(SPOKEN[which]), *starts(BEGINS[which]), *over]
+                         *hud.speakers({"maelle": (255, 207, 154), "me": (191, 224, 234)}),
+                         *hud.lines(words.TALKS, SPOKEN[which]), *starts(BEGINS[which]), *over]
     hud.save_art()
     kit.save_game({
         "schema_version": 1, "name": "interface3d", "title": "Interface 3D",
