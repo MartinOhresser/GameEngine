@@ -616,6 +616,7 @@ def radeau(v):
     m.add(merge(*waves), M("fanion", 0xF2B632, 0.8, double_sided=True))
     m.socket("flottaison", T.translate(0, 0.12, 0))
     m.socket("passager", T.translate(0.2, 0.3, 0.1))
+    m.socket("naufrage", T.translate(0.2, 0.29, 0.1))       # on the logs, where she sits waiting
     return m
 
 

@@ -844,6 +844,8 @@ def rowboat(v, name: str, stage: int) -> Model:
     # Who sits faces its socket's +z. In model space the bow is +z and starboard (dame_d) -x.
     for seat, z, yaw in (("rameur", 0.28, math.pi), ("rameur_avant", -0.62, 0.0), ("passager", 1.05, math.pi)):
         m.socket(seat, T.translate(0, gunwale(z) * 0.66 + 0.035, z), T.rotate_y(yaw))
+    # The stern bench, behind a rower who faces the bow.
+    m.socket("passager_arriere", T.translate(0, gunwale(-L / 2) * 0.66 + 0.02, -L * 0.45))
     pin = half_beam(-0.14) - 0.012
     m.socket("dame_g", T.translate(pin, gunwale(-0.14) + 0.075, -0.14))
     m.socket("dame_d", T.translate(-pin, gunwale(-0.14) + 0.075, -0.14), T.rotate_y(math.pi))

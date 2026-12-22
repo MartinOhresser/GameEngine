@@ -1274,6 +1274,7 @@
       "dame_d",
       "dame_g",
       "passager",
+      "passager_arriere",
       "rameur",
       "rameur_avant"
      ]
@@ -2465,6 +2466,7 @@
      ],
      "sockets": [
       "flottaison",
+      "naufrage",
       "passager"
      ]
     }
