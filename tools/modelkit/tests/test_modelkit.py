@@ -90,6 +90,20 @@ class PiecesTest(unittest.TestCase):
         self.assertAlmostEqual(hi[2], 1.5)
         self.assertAlmostEqual(lo[1], -0.1)
 
+    def test_planks_and_thatch_are_closed_solids(self):
+        for s0, s1 in ((0.0, 0.25), (0.5, 0.75), (-1.0, -0.75)):
+            plank = pieces.strake(4.0, 1.4, 0.6, s0, s1, lap=0.02, splinter=0.05)
+            self.assertEqual(plank.open_edges(), 0)
+            self.assertGreater(plank.volume(), 0.0)
+        slope = pieces.thatch(2.0, 1.2, 0.8, rows=3, bundle=0.4)
+        self.assertEqual(slope.open_edges(), 0)
+        self.assertAlmostEqual(float(slope.bounds()[1][1]), 0.8, delta=0.15)
+        self.assertFalse(pieces.thatch(2.0, 1.2, 0.8, rows=2, straws=5).closed)
+
+    def test_a_rope_hangs_below_its_ends(self):
+        line = pieces.rope((0.0, 1.0, 0.0), (2.0, 1.0, 0.0), 0.02, sag=0.3)
+        self.assertAlmostEqual(float(line.bounds()[0][1]), 0.68, delta=0.02)
+
     def test_open_sheets(self):
         gen = noise.rng(3)
         for mesh in (pieces.sail(3, 4, 0.5, gen=gen), pieces.frond(3, 0.8, gen=gen), pieces.blade(1, 0.1)):

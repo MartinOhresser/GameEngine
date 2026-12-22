@@ -44,6 +44,7 @@ Toutes en mètres, Y en haut, posées sur y = 0 et centrées en x et z, sauf men
 | `blob`, `icosphere` | boule bosselée par le bruit (feuillage, buisson) |
 | `sheet`, `sail` | feuille ouverte déformable ; voile gonflée, déchirée si besoin |
 | `frond`, `blade` | palme (folioles en V le long d'une nervure qui retombe) ; feuille étroite (herbe, roseau) |
+| `strake`, `thatch`, `rope` | bordé d'une coque planche par planche (à clins, bouts éclatés) ; pan de toit en bottes de chaume ; cordage qui pend |
 | `branches` | tronc et branches **par règles** (enfants, écart, rapport de longueur), avec les bouts où poser le feuillage |
 
 Un modèle s'assemble en ajoutant des pièces, transformées, dans un matériau : `model.add(piece, material, T.translate(...), T.rotate_y(...))`. Les facettes ombrées (`shaded`) donnent à chaque face une teinte un peu différente, comme une sculpture taillée.
@@ -58,6 +59,7 @@ Un modèle s'assemble en ajoutant des pièces, transformées, dans un matériau 
 - Matériaux `pbrMetallicRoughness` (facteurs ; textures facultatives), `emissiveFactor` facultatif, `KHR_materials_emissive_strength` permis (et seule extension utilisée, jamais requise), `alphaMode` `OPAQUE` ou `MASK`, `doubleSided` permis. Les couleurs sont données en sRGB dans les kits et écrites en linéaire, comme le veut glTF.
 - `extras.tint` sur un matériau : le moteur peut le recolorer pour varier les copies (feuillages, vêtements, toits).
 - Une hiérarchie de nœuds est permise (`translation`, `rotation`, `scale`) : une partie qui bouge seule a son nœud (les ailes d'un moulin, une porte).
+- Un objet à plusieurs **états** porte un nœud par état (`allume` et `eteint` d'un feu) : le jeu en montre un. Une partie qu'on peut retirer a aussi son nœud (les poissons d'un séchoir, le couvercle d'un coffre, la main qui tient un outil vu en première personne).
 - Un nœud vide nommé **`socket_<nom>`** est un point d'accroche (`socket_grip` pour la main qui tient un outil, `socket_lanterne`, `socket_drapeau`…).
 - Pas encore de squelettes, d'animations ni de caméras.
 - Les positions sont arrondies au dixième de millimètre : les fichiers sont identiques sur toutes les machines.
@@ -81,7 +83,7 @@ kit.main()                          # --out, --only, --check
 - **Manifeste** `models.json`, écrit à côté : pour chaque modèle, sa description, ses étiquettes, et pour chaque variante ses fichiers, leurs triangles, ses bornes et ses points d'accroche. L'aperçu le lit ; le jeu et le moteur peuvent s'en servir (emprises, budgets).
 - `--check` compare sans écrire : fichiers manquants, périmés ou en trop.
 
-Budgets indicatifs (à ajuster quand le moteur mesurera) : petit objet < 300 triangles, outil tenu en main < 600, arbre < 1 500, maison < 2 500, bateau < 4 000 ; un niveau de détail divise par deux environ.
+Budgets indicatifs (à ajuster quand le moteur mesurera ; chaque kit fixe les siens dans ses tests) : petit objet quelques centaines de triangles, outil vu de près avec la main quelques milliers, arbre < 2 500, maison < 10 000, pièce maîtresse unique (une grande épave) < 20 000 ; un niveau de détail divise par deux environ.
 
 ### 5. Les contrôles
 
@@ -90,7 +92,7 @@ Budgets indicatifs (à ajuster quand le moteur mesurera) : petit objet < 300 tri
 
 ### 6. L'aperçu
 
-- **Sans attendre le moteur** : `tools/modelkit/preview/` est une page three.js qui charge les `.glb` d'un manifeste sous la lumière des images de concept (ciel, soleil bas, ombres douces, halo, rendu filmique) et compose une **planche de contact** ; `serve.py` l'enregistre en PNG puis en JPEG. Préréglages : `planche` (lisible), `aube` et `soir` (les lumières des concepts).
+- **Sans attendre le moteur** : `tools/modelkit/preview/` est une page three.js qui charge les `.glb` d'un manifeste sous la lumière des images de concept (ciel, soleil bas, ombres douces, halo, rendu filmique) et compose une **planche de contact** ; `serve.py` l'enregistre en PNG puis en JPEG. Préréglages : `planche` (lisible), `aube` et `soir` (les lumières des concepts). Deux vues de près : `view=oeil` (un promeneur à `dist` mètres, les yeux à 1,7 m) et `view=fps` (l'objet tenu devant l'œil par `socket_grip`) ; on juge un modèle à la distance à laquelle le joueur le verra.
 - **Par le moteur**, ensuite : quand le module `model3d` sera là, un aperçu sous la lumière du jeu (`geplay --model <fichier>`) et une capture sans fenêtre pour les scénarios.
 
 ## Conséquences

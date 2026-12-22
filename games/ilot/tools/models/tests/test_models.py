@@ -17,8 +17,9 @@ import make_models  # noqa: E402,F401  (registers every age)
 from common import OUT, kit  # noqa: E402
 
 # Largest triangle count of the first level of detail, by tag (the first tag that matches).
-BUDGETS = {"poisson": 600, "outil": 1500, "plante": 2500, "pierre": 400, "ressource": 800, "camp": 1500,
-           "epave": 4000, "bateau": 6000, "batiment": 6000, "habitant": 1500, "decor": 1500}
+BUDGETS = {"poisson": 600, "monument": 9000, "outil": 3500, "plante": 2500, "pierre": 400, "meuble": 4000,
+           "animal": 1000, "camp": 3500, "epave": 18000, "bateau": 6000, "batiment": 11000, "habitant": 1500,
+           "ressource": 1500, "decor": 2500}
 
 
 class ModelsTest(unittest.TestCase):

@@ -45,6 +45,7 @@ python3 tools/modelkit/preview/serve.py 8766     # sert le dépôt ; dans WSL, P
 Puis ouvrir dans un navigateur :
 
 - `http://127.0.0.1:8766/tools/modelkit/preview/index.html?models=build/modelkit-demo/models.json` : la planche ;
+- `&view=oeil&dist=2` : le modèle vu d'un promeneur à 2 m (yeux à 1,7 m, `eye=`), pour juger de près ; `&view=fps` : tenu devant l'œil par `socket_grip` (`hold=x,y,z`, `tilt=`) ; `&turn=` change le côté regardé, `&hide=nom,nom` retire des nœuds (un état, les lumières) ;
 - `&light=aube` ou `&light=soir` : les lumières des concepts (`planche` par défaut) ;
 - `&cols=6&cell=400x320`, `&lod=1`, `&only=rocher,arbre`, `&title=...` ;
 - `&hero=hutte` : un seul modèle, en grand ;
