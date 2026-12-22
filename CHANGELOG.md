@@ -10,6 +10,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ### Added
 
+- **Abattre un arbre** : dans `games/ile3d`, quatre coups de hachette abattent le palmier du camp. Le fer atteint le tronc, les copeaux sautent, une entaille grandit, le tronc craque, tombe à l'opposé de qui frappe dans les feuilles puis la poussière, et laisse une souche et trois bûches qu'on ramasse en passant dessus. Tout est en données (`strike3d`, `particles3d`, `sound3d`, `bind`) ; les formes de `particles3d` prennent enfin la couleur de leur émetteur.
 - **L'île à pied** : `games/ile3d` se parcourt à la première personne, la hachette en main, avec six scénarios (plage, pente, forêt, tronc, mer). `fps3d.Walk.min_ground` arrête le marcheur là où le sol descend trop bas, et `fps3d.Eye.step_side` / `step_dip` publient le balancement du pas, qu'un `bind.Bind` applique à ce qui est tenu en main.
 - **Des sons générés par script** ([doc](tools/soundkit/README.md)) : `tools/soundkit` (numpy) fait des ambiances (mer, vent, pluie, feu, insectes, oiseaux) et des gestes (pas, outils, objets, pêche), les met à leur niveau (BS.1770), vérifie les raccords de boucle et les écrit en `.wav` quatre fois plus légers. Une page d'écoute joue les fichiers mêmes du jeu.
   - `games/ilot/sounds` : 130 sons pour l'âge 0 d'Îlot (10 Mo), faits par `games/ilot/tools/make_sounds.py`.

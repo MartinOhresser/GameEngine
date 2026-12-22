@@ -4,13 +4,15 @@
     python3 games/ile3d/tools/make_island.py      # needs numpy (WSL)
     python3 games/ile3d/tools/ambiance.py         # its sounds
 
-Writes grids/*.json, scenes/beach.json and the "models" of game.json (run make_models.py first). World units are metres, x to the right, z towards the
+Writes grids/*.json, scenes/beach.json and the "models" of game.json (run make_models.py first), and the sounds and words of
+the felling. World units are metres, x to the right, z towards the
 south; the bay opens to the east (+x). The sea is at height 0.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import shutil
 from pathlib import Path
 
@@ -278,6 +280,101 @@ def hearth(eye):
     return (eye[0] - 2.8, eye[1] - 18)
 
 
+FRESH_WOOD = (226, 192, 142)
+LOGS = (1.7, 3.2, 4.7)  # how far from the foot each one lies, metres
+
+
+def colour(red_green_blue):
+    return dict(zip(("red", "green", "blue"), red_green_blue))
+
+
+def part(name, at, tipped=None, stage=None, **more):
+    """A piece of a tree (strike3d), a part of its prefab: held at `at` (x, y, z) from its pivot, it
+    tips over with it by `tipped` degrees, and is there only while the tree's share left is in `stage`
+    (over, upto)."""
+    attach = dict(zip(("x", "y", "z"), at)) | more.pop("turn", {})
+    components = {"transform3d.Position": {}, "transform3d.Attach": attach}
+    if tipped is not None:
+        components["strike3d.Topple"] = {"angle": tipped, "give": 1.8 if stage else 0}
+    if stage:
+        components["strike3d.Stage"] = {"over": stage[0], "upto": stage[1]}
+    return {"name": name, "components": components | more}
+
+
+def cylinder(radius, height, rgb):
+    return {"mesh3d.Cylinder": {"radius": radius, "height": height}, "mesh3d.Material": colour(rgb)}
+
+
+def heard(sound, action, **more):
+    return {"sound.Sound": {"sound": sound, "action": action} | more,
+            "sound3d.Source": {"full": 4, "reach": 45}}
+
+
+def fellable_palm(yaw, scale):
+    """Writes the prefab of a palm that four blows of the hatchet fell (strike3d): notched, it cracks, tips over away from
+    who struck and breaks into a stump and three logs, each picked up by walking over it. The whole
+    is not turned: a Topple's fall is read in its owner's frame, so only the model is."""
+    lift = 0.25  # the pivot above the ground, so that a log lies on it
+    turned = math.radians(yaw)
+    # Where the trunk's middle is at the height of the blows, a little off its foot's.
+    off = (round(-0.03 * math.cos(turned) - 0.01 * math.sin(turned), 3),
+           round(0.03 * math.sin(turned) - 0.01 * math.cos(turned), 3))
+    standing_yet = (0, 1)
+    root = {
+        "transform3d.Position": {},
+        "terrain3d.OnGround": {"offset": lift},
+        "tag.Tag": {"tag": "palm"},
+        "strike3d.Sturdy": {"material": "wood", "strength": 8, "fall": 2.2, "falling_action": "falling",
+                            "broken_action": "thud"},
+        **heard("axe_1", "hit", variants=4, pitch_spread=0.05)}
+    made = [
+        part("palm_model", (0, -0.1 - lift, 0), 88, standing_yet, turn={"yaw": yaw},
+             **{"model3d.Model": {"model": "palmier_a", "scale": scale}}),
+        # What stops the walker and takes the blows, from the foot up: it tips over away from them.
+        part("palm_body", (0, 3.5 - lift, 0), 88, standing_yet,
+             **{"collision3d.Capsule": {"radius": 0.3, "height": 7}, "collision3d.Solid": {}}),
+        part("palm_stump", (0, -0.1 - lift, 0), turn={"yaw": yaw}, **{"model3d.Model": {"model": "souche"}}),
+        part("palm_notch", (off[0], 1.45 - lift, off[1]), 88, (0.5, 0.8), **cylinder(0.262, 0.07, FRESH_WOOD)),
+        part("palm_notch_deep", (off[0], 1.45 - lift, off[1]), 88, (0, 0.5),
+             **cylinder(0.272, 0.19, FRESH_WOOD)),
+        # The crown: leaves come down as it cracks and goes.
+        part("palm_crown", (0, 5.9, 0), 88, standing_yet,
+             **{"particles3d.Emitter": {
+                 "rate": 0, "burst": 34, "action": "falling", "lifetime": 3, "speed": 0.7, "pitch": -20,
+                 "spread": 360, "gravity": 1.1, "drag": 0.6, "wander": 1.4, "area_x": 2.4, "area_y": 0.8,
+                 "area_z": 2.4, "size": 0.2, "end_size": 0.2, "shape": 3, "spin": 220, **colour((96, 142, 62)),
+                 "end_red": 148, "end_green": 146, "end_blue": 70, "vary": 0.25}},
+             **heard("tree_falls", "falling")),
+        # A few leaves shaken loose by each blow.
+        part("palm_shaken", (0, 5.9, 0), stage=standing_yet,
+             **{"particles3d.Emitter": {
+                 "rate": 0, "burst": 3, "action": "hit", "lifetime": 3.5, "speed": 0.3, "spread": 360,
+                 "gravity": 0.9, "drag": 1.5, "wander": 0.8, "area_x": 2.4, "area_y": 0.6, "area_z": 2.4,
+                 "size": 0.16, "end_size": 0.16, "shape": 3, "spin": 160, **colour((94, 122, 52)),
+                 "end_red": 124, "end_green": 112, "end_blue": 56, "vary": 0.25}}),
+    ]
+    # The dust of the trunk and of the crown as they reach the ground.
+    for name, far in (("palm_dust", 2.4), ("palm_dust_far", 5.4)):
+        made.append(part(name, (0, far, 0), 88, **{"particles3d.Emitter": {
+            "rate": 0, "burst": 55, "action": "thud", "lifetime": 1.1, "speed": 2.2, "speed_spread": 1.4,
+            "spread": 360, "drag": 2.6, "gravity": 0.5, "area_x": 0.6, "area_y": 2.8, "area_z": 0.2,
+            "size": 0.07, "end_size": 0.24, "size_spread": 0.7, "shape": 4, "vanish": 0.7,
+            **colour((150, 124, 92)), "end_red": 164, "end_green": 140, "end_blue": 108, "vary": 0.2}}))
+    # The logs, hidden in the trunk until it is down, lie where it fell.
+    for number, far in enumerate(LOGS, 1):
+        log = f"log_{number}"
+        made.append(part(log, (0, far, 0), 90, (-1, 0), **{
+            "model3d.Model": {"model": "rondin"},
+            "collision3d.Box": {"width": 0.6, "height": 1.3, "depth": 0.6},
+            "collision3d.Sensor": {"action": "taken", "field": "rules.Number.value", "value": 1,
+                                   "source": "walker", "vanish": True}}))
+    (GAME / "prefabs").mkdir(exist_ok=True)
+    prefab = {"schema_version": 1, "name": "fellable_palm", "components": root, "parts": made}
+    (GAME / "prefabs" / "fellable_palm.json").write_text(
+        "// Written by tools/make_island.py: change it there.\n" + json.dumps(prefab, indent=2) + "\n",
+        encoding="utf-8", newline="\n")
+
+
 def camp(eye):
     """The castaway's beach: placed by hand around where the player wakes up, looking north."""
     x, z = eye
@@ -286,21 +383,13 @@ def camp(eye):
     shelter = (x - 7.3, z - 19.5)
     trunk = {"collision3d.Capsule": {"radius": 0.3, "height": 7}, "collision3d.Solid": {}}
     rock = {"collision3d.Sphere": {"radius": 1.1}, "collision3d.Solid": {}}
-    # The camp's near palm can be felled: four blows of the hatchet, then it tips over, lies a
-    # moment and is gone, leaving its wood to the walker.
-    felled = {
-        "strike3d.Sturdy": {"material": "wood", "strength": 8, "fall": 3, "vanish": True,
-                            "falling_action": "falling"},
-        "strike3d.Yield": {"source": "walker", "field": "rules.Number.value", "amount": 3},
-        "tween2d.Track": {"field": "transform3d.Rotation.pitch", "start": "falling", "keys": 4,
-                          "t0": 0, "v0": 0, "t1": 30, "v1": -8, "t2": 85, "v2": -86, "t3": 95, "v3": -82},
-    }
     return [
         stand("wreck", "epave", wreck, yaw=30, offset=-0.2),
         stand("shelter", "abri_palmes", shelter, yaw=78, scale=1.25),
         stand("fire", "feu_de_camp", fire, lean=1),
         # Two tall palms frame the view.
-        stand("palm_near", "palmier_a", (x - 8.6, z - 14), yaw=-75, scale=1.1, offset=-0.1, **trunk, **felled),
+        {"name": "palm_near", "prefab": "fellable_palm",
+         "components": {"transform3d.Position": {"x": round(x - 8.6, 2), "z": round(z - 14, 2)}}},
         stand("palm_behind", "palmier_c", (x - 11.5, z - 22), yaw=-60, scale=1.2, offset=-0.1, **trunk),
         # On the sand before the player.
         stand("log", "bois_flotte_a", (x + 3.6, z - 7.5), yaw=12, scale=1.7, lean=1),
@@ -339,6 +428,7 @@ def player(start):
             "fps3d.Look": {"yaw": -9},
             "fps3d.Walk": {"min_ground": -1.0},
             "rules.Number": {},  # the wood gathered
+            "sound.Sound": {"sound": "take_wood_1", "variants": 3, "action": "taken", "pitch_spread": 0.05},
             "toggle.ActiveBy": {"toggle": "paused", "inverse": True}}},
         {"name": "camera", "components": {
             "transform3d.Position": {},
@@ -361,7 +451,7 @@ def player(start):
             "tween2d.Settle": {"field": "model3d.InView.fov", "toward": 50, "rate": 0.16},
             # Low at rest, out of the way of the view; raised while the arm swings, either way.
             "bind.Bind": {"source": "strike3d.Swing.swing", "from": "eye", "target": "model3d.InView.y",
-                          "absolute": True, "low": 0, "high": 0.6, "out_low": -0.52, "out_high": -0.4}}},
+                          "absolute": True, "low": 0, "high": 0.6, "out_low": -0.52, "out_high": -0.31}}},
         # It dips with each step.
         {"name": "hand_dip", "components": {
             "bind.Bind": {"source": "fps3d.Eye.step_dip", "from": "eye", "target": "model3d.InView.z",
@@ -371,10 +461,47 @@ def player(start):
             "bind.Bind": {"source": "strike3d.Swing.swing", "from": "eye",
                           "target": f"model3d.InView.{field}", "onto": "hand",
                           "low": -0.6, "high": 1, "out_low": wound, "out_high": struck}}}
-          # A side chop: from raised on the right to across the middle. At rest (0) it is 3/8 of
-          # the way from wound up to struck.
-          for field, wound, struck in (("x", 0.31, 0.22), ("pitch", 5, -50), ("yaw", 4, -50),
-                                       ("roll", -18, 38))],
+          # A side chop: from raised on the right to the middle of the view, where the trunk that is
+          # aimed at stands. At rest (0) it is 3/8 of the way from wound up to struck.
+          for field, wound, struck in (("x", 0.43, 0.04), ("pitch", -7.6, -30), ("yaw", -25.6, 0),
+                                       ("roll", 2.6, 3.6))],
+        # Chips fly from where the blade meets the wood, back towards who strikes.
+        {"name": "chips", "components": {
+            "tag.Tag": {"tag": "chips"},
+            "transform3d.Position": {},
+            "transform3d.Rotation": {},
+            "particles3d.Emitter": {
+                "rate": 0, "burst": 18, "action": "hit", "lifetime": 0.8, "speed": 2.4, "speed_spread": 1.2,
+                "pitch": 35, "spread": 100, "gravity": 9, "drag": 0.5, "size": 0.08, "end_size": 0.07,
+                "size_spread": 0.5, "shape": 2, "spin": 600, **colour((196, 134, 72)), "end_red": 160,
+                "end_green": 108, "end_blue": 64, "vary": 0.25}}},
+        *[{"name": f"chips_{axis}", "components": {
+            "bind.Bind": {"source": f"strike3d.Swing.hit_{axis}", "from": "eye",
+                          "target": f"transform3d.Position.{axis}", "onto": "chips",
+                          "low": -1000, "high": 1000, "out_low": -1000, "out_high": 1000}}}
+          for axis in "xyz"],
+        {"name": "chips_yaw", "components": {
+            "bind.Bind": {"source": "strike3d.Sturdy.away", "from": "palm", "target": "transform3d.Rotation.yaw",
+                          "onto": "chips", "low": -180, "high": 180, "out_low": 0, "out_high": 360}}},
+        # A blow that lands holds the world for an instant and jolts the view; so does the trunk
+        # as it reaches the ground.
+        {"name": "blow", "components": {
+            "transform2d.Hitstop": {"action": "hit", "ticks": 4},
+            "camera3d.Shake": {"action": "hit", "amount": 0.3, "decay": 2}}},
+        {"name": "ground_shakes", "components": {
+            "camera3d.Shake": {"action": "thud", "amount": 0.55, "decay": 1.4}}},
+        # The wood gathered.
+        {"name": "wood", "components": {
+            "transform2d.Position": {},
+            "transform2d.Anchor": {"anchor_x": 0.0, "anchor_y": 0.0, "offset_x": 24, "offset_y": 20},
+            "text2d.Text": {"font": "font", "string": "ile.wood", "size": 30, "screen": True},
+            "bind.Bind": {"source": "rules.Number.value", "from": "walker", "target": "text2d.Text.value",
+                          "low": 0, "high": 1000, "out_low": 0, "out_high": 1000}}},
+        {"name": "dot", "components": {
+            "transform2d.Position": {},
+            "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 0.5},
+            "text2d.Text": {"font": "font", "string": "ile.dot", "size": 36, "pivot_x": 0.5, "pivot_y": 0.5,
+                            "screen": True, "alpha": 170}}},
         # Escape pauses the walker and gives the pointer back.
         {"name": "pause", "components": {
             "tag.Tag": {"tag": "paused"},
@@ -401,6 +528,27 @@ def player(start):
     ]
 
 
+def sounds():
+    """The sounds of the felling, copied from Ilot's: the hatchet in wood, the tree that cracks and
+    comes down (its fall lasts as long as the Sturdy's), a log picked up."""
+    (GAME / "sounds").mkdir(exist_ok=True)
+    names = [f"axe_{i}" for i in range(1, 5)] + [f"take_wood_{i}" for i in range(1, 4)] + ["tree_falls"]
+    for name in names:
+        shutil.copyfile(GAME.parent / "ilot" / "sounds" / f"{name}.wav", GAME / "sounds" / f"{name}.wav")
+
+
+def texts():
+    """The font (promenade3d's) and the few words of the screen."""
+    for folder in ("art", "text"):
+        (GAME / folder).mkdir(exist_ok=True)
+    for name in ("font.json", "font.png"):
+        shutil.copyfile(GAME.parent / "promenade3d" / "art" / name, GAME / "art" / name)
+    for locale, wood in (("fr", "Bois : {value}"), ("en", "Wood: {value}")):
+        (GAME / "text" / f"{locale}.json").write_text(
+            json.dumps({"schema_version": 1, "locale": locale, "entries": {"ile.wood": wood, "ile.dot": "·"}},
+                       ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
 def scene():
     start = (coast(34.0, 13), 34.0)
     entities = [
@@ -423,6 +571,9 @@ def scene():
         *player(start),
     ]
     write_scene("beach", entities)
+    fellable_palm(yaw=-75, scale=1.1)
+    sounds()
+    texts()
     manifest()
 
 
