@@ -3,6 +3,7 @@
 #include "ge/app/fields.hpp"
 #include "ge/app/grid.hpp"
 #include "ge/app/lists.hpp"
+#include "ge/app/model_library.hpp"
 #include "ge/app/settings.hpp"
 #include "ge/app/spawn.hpp"
 #include "ge/app/viewport.hpp"
@@ -481,8 +482,8 @@ app::AtlasPoints atlas_points_of(const Game& game) {
 
 app::ListNames list_names_of(const Game& game) {
     app::ListNames result;
-    for (const char* built_in :
-         {"atlas", "string", "scene", "action", "field", "prefab", "model", "grid"}) {
+    for (const char* built_in : {"atlas", "string", "scene", "action", "field", "prefab", "model",
+                                 "model_animation", "model_socket", "grid"}) {
         result.lists.emplace_back(built_in, game.ref_names(built_in));
     }
     for (const auto& list : game.manifest.lists) {
@@ -490,6 +491,19 @@ app::ListNames list_names_of(const Game& game) {
     }
     return result;
 }
+
+namespace {
+
+/// The models of the game for the simulation and the drawing modules.
+app::ModelLibrary model_library_of(const Game& game) {
+    std::vector<std::shared_ptr<const app::ModelData>> models;
+    for (const ModelFile& model : game.models) {
+        models.push_back(model.data);
+    }
+    return {std::move(models), game.ref_names("model_animation"), game.ref_names("model_socket")};
+}
+
+} // namespace
 
 SetupResult setup_game(app::App& app, const Game& game, std::span<const ModuleEntry> available) {
     SetupResult result;
@@ -499,6 +513,7 @@ SetupResult setup_game(app::App& app, const Game& game, std::span<const ModuleEn
     app.world().insert_resource(app::Viewport{manifest.window_width, manifest.window_height});
     app.world().insert_resource(text_table_of(game));
     app.world().insert_resource(atlas_points_of(game));
+    app.world().insert_resource(model_library_of(game));
     app.world().insert_resource(app::NumberGrids{game.grids});
     {
         app::Settings settings;
