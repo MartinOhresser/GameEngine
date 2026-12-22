@@ -1,5 +1,4 @@
-// Contact sheet of glTF models under a warm low sun (the light of docs/ilot/concept), rendered by
-// three.js. Query parameters:
+// Contact sheet of glTF models under a warm low sun, rendered by three.js. Query parameters:
 //   models=<path of a models.json, from the repository root>   (required)
 //   light=planche|aube|soir   cols=6   cell=400x320   lod=0   only=name,name   title=...
 //   hero=<name>      one model, large (1600x900), instead of the sheet
@@ -19,13 +18,13 @@ const PRESETS = {
     rayleigh: 2.0, mie: 0.005, mieG: 0.8, hemiSky: 0xa9c0de, hemiGround: 0x8a7050, hemiIntensity: 0.9,
     env: 0.55, ground: 0xd8c59c, fog: 0xd8c4b4, bloom: 0.25, bloomThreshold: 6,
   },
-  // The first dawn of docs/ilot/concept/scene1.js.
+  // A warm dawn: the sun just above the horizon, pink haze.
   aube: {
     sunElevation: 7, sunTurn: -70, sunColor: 0xffb08a, sunIntensity: 2.6, exposure: 0.55, turbidity: 3,
     rayleigh: 2.6, mie: 0.004, mieG: 0.8, hemiSky: 0xa7b8e0, hemiGround: 0x8a7050, hemiIntensity: 0.95,
     env: 0.7, ground: 0xcfbb92, fog: 0xd8b8b8, bloom: 0.38, bloomThreshold: 0.92,
   },
-  // The golden hour of docs/ilot/concept/scene2.js.
+  // The golden hour: low orange sun, hazy sky.
   soir: {
     sunElevation: 9, sunTurn: -50, sunColor: 0xffb877, sunIntensity: 3.6, exposure: 0.55, turbidity: 7,
     rayleigh: 2.2, mie: 0.007, mieG: 0.86, hemiSky: 0x9cb4d6, hemiGround: 0x7a6044, hemiIntensity: 0.75,

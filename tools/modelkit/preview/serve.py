@@ -3,7 +3,7 @@
     python3 tools/modelkit/preview/serve.py [port]       (8766 by default)
 
 Then open, for example:
-    http://127.0.0.1:8766/tools/modelkit/preview/index.html?models=games/ilot/models/models.json
+    http://127.0.0.1:8766/tools/modelkit/preview/index.html?models=build/modelkit-demo/models.json
 
 GET serves the repository. POST /save?path=<folder/name>.png with a data URL body writes that PNG
 inside the repository, and a JPEG beside it (quality 88) when Pillow is installed.
