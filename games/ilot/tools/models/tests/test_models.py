@@ -19,7 +19,7 @@ from modelkit import Glb  # noqa: E402
 
 # Largest triangle count of the first level of detail, by tag (the first one of this table a model has).
 BUDGETS = {"merveille": 45000, "poisson": 600, "monument": 28000, "outil": 3500, "plante": 2500, "pierre": 400, "meuble": 4000,
-           "animal": 1000, "camp": 3500, "epave": 18000, "bateau": 13000, "batiment": 17000, "habitant": 6000,
+           "animal": 1000, "camp": 3500, "epave": 18000, "bateau": 13000, "vehicule": 13000, "batiment": 17000, "habitant": 6000,
            "ressource": 1500, "place": 5000, "decor": 2500}
 
 
