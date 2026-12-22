@@ -5342,6 +5342,9 @@
                   "paused_blur": {
                     "type": "number"
                   },
+                  "film": {
+                    "type": "boolean"
+                  },
                   "exposure": {
                     "type": "number"
                   },

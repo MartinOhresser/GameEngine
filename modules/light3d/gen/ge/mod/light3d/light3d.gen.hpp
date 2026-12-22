@@ -52,7 +52,7 @@ struct Sky {
     [[nodiscard]] friend bool operator==(const Sky&, const Sky&) = default;
 };
 
-/// The main light, coming from far away: from the direction given by yaw (degrees around the vertical, as a transform3d.Rotation's) and elevation (degrees above the horizon: 90 at noon, 5 a low evening sun that lights the sides), in its colour times intensity. ambient_* is the light that what faces the sky gets everywhere, ground_* what faces the ground gets (the shadows are never black). rim (0 to 1) lights the outlines of shapes in the colour of the horizon, so dark silhouettes stand out against a misty sky. Only the oldest Sun is used; without one the light comes from above, white. On a graphics card the sun casts shadows (ADR 0018) unless shadows is false, out to shadow_distance world units from the eye, their edges shadow_softness times as soft; disc (0 to 1) shows the sun and its glow in the sky.
+/// The main light, coming from far away: from the direction given by yaw (degrees around the vertical, as a transform3d.Rotation's) and elevation (degrees above the horizon: 90 at noon, 5 a low evening sun that lights the sides), in its colour times intensity. ambient_* is the light that what faces the sky gets everywhere, ground_* what faces the ground gets (the shadows are never black). rim (0 to 1) lights the outlines of shapes in the colour of the horizon, so dark silhouettes stand out against a misty sky. Only the oldest Sun is used; without one the light comes from above, white. On a graphics card the sun casts shadows (ADR 0018) when shadows is true, out to shadow_distance world units from the eye, their edges shadow_softness times as soft; disc (0 to 1) shows the sun and its glow in the sky.
 struct Sun {
     float yaw = 30.0F;
     float elevation = 50.0F;
@@ -68,7 +68,7 @@ struct Sun {
     std::uint32_t ground_blue = 65U;
     float rim = 0.0F;
     float disc = 0.0F;
-    bool shadows = true;
+    bool shadows = false;
     float shadow_distance = 150.0F;
     float shadow_softness = 1.0F;
 

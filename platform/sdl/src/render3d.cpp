@@ -257,8 +257,9 @@ int cuts_for(const Mat4& model) {
 
 /// The colour of the screen of an amount of light, as final.frag.hlsl makes it.
 Vec3 develop(Vec3 light, const app::ScreenEffects& effects) {
-    return app::grade(app::srgb_from_linear(app::aces(light, effects.exposure)), effects.gain,
-                      effects.saturation, effects.contrast);
+    const Vec3 screen = effects.film ? app::srgb_from_linear(app::aces(light, effects.exposure))
+                                     : clamp01(light * effects.exposure);
+    return app::grade(screen, effects.gain, effects.saturation, effects.contrast);
 }
 
 /// What paints triangles by the processor: the view, its projection and the triangles so far.
@@ -327,8 +328,8 @@ void paint_mesh(const Painter& painter, const app::MeshCommand& mesh) {
         for (std::size_t i = 0; i < 3U; i += 1U) {
             const Vec3 normal = normalize(normals.direction(shape[first + i].normal));
             // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): i is below 3.
-            colors[i] =
-                painter.developed(shade(*painter.scene, mesh, world[i], normal, painter.view->eye));
+            colors[i] = painter.developed(shade(*painter.scene, mesh, world[i], normal,
+                                                painter.view->eye, painter.effects->film));
             // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
         }
         painter.add(world, colors);
@@ -346,13 +347,17 @@ void paint_model(const Painter& painter, const app::ModelCommand& command,
                  const ModelAsset& asset) {
     const app::ModelData& model = *asset.data;
     const Mat4 normals = normal_matrix(command.transform);
-    const Vec3 tint = app::linear_from_srgb(rgb_of(command.tint));
+    const bool film = painter.effects->film;
+    const Vec3 tint = light_of(command.tint, film);
     for (const app::ModelPart& part : model.drawn_parts(command.hidden)) {
         const app::ModelMaterial& material = model.materials[part.material];
         const Vec3 painted = material.tintable ? tint : Vec3{1.0F, 1.0F, 1.0F};
-        const Vec3 base = part.material < asset.mean_colors.size()
-                              ? asset.mean_colors[part.material]
-                              : Vec3{1.0F, 1.0F, 1.0F};
+        const Vec3 average = part.material < asset.mean_colors.size()
+                                 ? asset.mean_colors[part.material]
+                                 : Vec3{1.0F, 1.0F, 1.0F};
+        // The averages and glTF's factors are linear: without the film image, screen colours.
+        const Vec3 base = film ? average : app::srgb_from_linear(average);
+        const Vec3 emissive = film ? material.emissive : app::srgb_from_linear(material.emissive);
         for (std::uint32_t first = part.first; first + 2U < part.first + part.count; first += 3U) {
             std::array<Vec3, 3> world{};
             std::array<const app::ModelVertex*, 3> corner{};
@@ -372,8 +377,8 @@ void paint_model(const Painter& painter, const app::ModelCommand& command,
                 Vec3 normal = normalize(normals.direction(corner[i]->normal));
                 normal = back ? -normal : normal;
                 const Vec3 color = scaled(scaled(base, rgb_of_bytes(corner[i]->color)), painted);
-                colors[i] = painter.developed(shade(*painter.scene, color, material.emissive, true,
-                                                    world[i], normal, painter.view->eye));
+                colors[i] = painter.developed(shade(*painter.scene, color, emissive, true, world[i],
+                                                    normal, painter.view->eye, film));
                 // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
             }
             if (back) {
@@ -398,8 +403,8 @@ void paint_sky(SDL_Renderer* renderer, const Mat4& inverse_view_projection,
             const auto p = inverse_view_projection.clip({0.0F, ndc_y, depth});
             return Vec3{p[0], p[1], p[2]} / (std::abs(p[3]) > 1e-12F ? p[3] : 1e-12F);
         };
-        const Vec3 color =
-            develop(sky_color(scene, normalize(unproject(1.0F) - unproject(0.0F))), effects);
+        const Vec3 color = develop(
+            sky_color(scene, normalize(unproject(1.0F) - unproject(0.0F)), effects.film), effects);
         const float y = height * static_cast<float>(band) / static_cast<float>(bands);
         for (const float x : {0.0F, width}) {
             SDL_Vertex vertex{};
@@ -438,6 +443,7 @@ struct SceneUniforms {
     std::array<float, 4> view_forward{};
     std::array<float, 4> cloud_color{};
     std::array<float, 4> cloud_shape{};
+    std::array<float, 4> mode{}; ///< x: 1 for the film image.
 };
 
 /// What the mesh vertex shader is told about a shape (mesh.vert.hlsl).
@@ -465,7 +471,7 @@ static_assert(sizeof(app::ModelVertex) == 36U, "the vertex layout of model.vert.
 /// The world's depths start here: those before are kept for what is held in view.
 constexpr float world_depth_from = 0.005F;
 
-Instance instance_of(const app::ModelCommand& command) {
+Instance instance_of(const app::ModelCommand& command, bool film) {
     Instance made;
     made.place = command.transform;
     const Mat4 turn = normal_matrix(command.transform);
@@ -475,16 +481,16 @@ Instance instance_of(const app::ModelCommand& command) {
             made.turn[(column * 4U) + row] = turn.at(row, column);
         }
     }
-    made.tint = four(light_of(command.tint));
+    made.tint = four(light_of(command.tint, film));
     return made;
 }
 
-ModelMaterialUniforms material_uniforms(const app::ModelMaterial& material) {
+ModelMaterialUniforms material_uniforms(const app::ModelMaterial& material, bool film) {
     ModelMaterialUniforms made;
-    made.base_color =
-        four(Vec3{material.base_color[0], material.base_color[1], material.base_color[2]},
-             material.base_color[3]);
-    made.emissive = four(material.emissive, 1.0F);
+    // glTF's factors are linear: without the film image, screen colours.
+    const Vec3 base{material.base_color[0], material.base_color[1], material.base_color[2]};
+    made.base_color = four(film ? base : app::srgb_from_linear(base), material.base_color[3]);
+    made.emissive = four(film ? material.emissive : app::srgb_from_linear(material.emissive), 1.0F);
     made.surface = {material.metallic, material.roughness,
                     material.mask ? material.alpha_cutoff : 0.0F, material.tintable ? 1.0F : 0.0F};
     return made;
@@ -524,34 +530,35 @@ void fill_shadows(SceneUniforms& u, const app::View3D& view,
     }
 }
 
-SceneUniforms scene_uniforms(const app::Scene3D& scene, const app::View3D& view,
+SceneUniforms scene_uniforms(const app::Scene3D& scene, bool film, const app::View3D& view,
                              const Mat4& view_projection,
                              const std::vector<app::ShadowCascade>& cascades, float softness_u,
                              float softness_v) {
     SceneUniforms u;
     u.sun_direction = four(normalize(scene.sun_direction), scene.sun_intensity);
-    // Every colour of a scene, lights included, is a screen colour, turned into light here
-    // (ADR 0018): one light on a surface looks as the two colours multiplied.
-    u.sun_color = four(light_of(scene.sun_color), scene.sun_disc);
-    u.ambient_sky = four(light_of(scene.ambient_sky));
-    u.ambient_ground = four(light_of(scene.ambient_ground));
-    u.fog_color = four(light_of(scene.fog_color));
+    // With the film image every colour of a scene, lights included, is a screen colour turned
+    // into light here (ADR 0018): one light on a surface looks as the two colours multiplied.
+    u.mode = {film ? 1.0F : 0.0F, 0.0F, 0.0F, 0.0F};
+    u.sun_color = four(light_of(scene.sun_color, film), scene.sun_disc);
+    u.ambient_sky = four(light_of(scene.ambient_sky, film));
+    u.ambient_ground = four(light_of(scene.ambient_ground, film));
+    u.fog_color = four(light_of(scene.fog_color, film));
     const std::size_t lights = std::min(scene.lights.size(), app::Scene3D::max_lights);
     u.fog = {scene.fog_start, scene.fog_end, scene.rim, static_cast<float>(lights)};
     u.eye = four(view.eye);
-    u.sky_horizon = four(light_of(scene.sky_horizon));
-    u.sky_top = four(light_of(scene.sky_top));
-    u.sky_bottom = four(light_of(scene.sky_bottom), scene.fog_sky ? 1.0F : 0.0F);
+    u.sky_horizon = four(light_of(scene.sky_horizon, film));
+    u.sky_top = four(light_of(scene.sky_top, film));
+    u.sky_bottom = four(light_of(scene.sky_bottom, film), scene.fog_sky ? 1.0F : 0.0F);
     u.inverse_view_projection = inverse(view_projection);
     for (std::size_t i = 0; i < lights; i += 1U) {
         const app::PointLight3D& light = scene.lights[i];
         // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): i is below
         // max_lights, the size of both arrays.
         u.light_position[i] = four(light.position, light.radius);
-        u.light_color[i] = four(light_of(light.color) * light.intensity);
+        u.light_color[i] = four(light_of(light.color, film) * light.intensity);
         // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
     }
-    u.cloud_color = four(light_of(scene.cloud_color), scene.clouds);
+    u.cloud_color = four(light_of(scene.cloud_color, film), scene.clouds);
     u.cloud_shape = {scene.cloud_scale, scene.cloud_drift, 0.0F, 0.0F};
     fill_shadows(u, view, cascades, softness_u, softness_v);
     return u;
@@ -588,29 +595,46 @@ Vec3 rgb_of(std::uint32_t color) noexcept {
             static_cast<float>((color >> 8U) & 0xFFU) / 255.0F};
 }
 
-Vec3 light_of(std::uint32_t color) noexcept {
-    return app::linear_from_srgb(rgb_of(color));
+Vec3 light_of(std::uint32_t color, bool film) noexcept {
+    if (!film) {
+        return rgb_of(color);
+    }
+    // Looked up: the processor's fallback converts colours at every corner it paints.
+    static const std::array<float, 256> light = [] {
+        std::array<float, 256> made{};
+        float value = 0.0F;
+        for (float& entry : made) {
+            entry = app::linear_from_srgb(value / 255.0F);
+            value += 1.0F;
+        }
+        return made;
+    }();
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index): a byte is below 256.
+    return {light[(color >> 24U) & 0xFFU], light[(color >> 16U) & 0xFFU],
+            light[(color >> 8U) & 0xFFU]};
+    // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index)
 }
 
-Vec3 sky_color(const app::Scene3D& scene, Vec3 direction) noexcept {
+Vec3 sky_color(const app::Scene3D& scene, Vec3 direction, bool film) noexcept {
     const float up = std::sqrt(std::clamp(direction.y, 0.0F, 1.0F));
     const float down = std::sqrt(std::clamp(-direction.y, 0.0F, 1.0F));
-    return lerp(lerp(light_of(scene.sky_horizon), light_of(scene.sky_top), up),
-                light_of(scene.sky_bottom), down);
+    return lerp(lerp(light_of(scene.sky_horizon, film), light_of(scene.sky_top, film), up),
+                light_of(scene.sky_bottom, film), down);
 }
 
 Vec3 shade(const app::Scene3D& scene, const app::MeshCommand& mesh, Vec3 world, Vec3 normal,
-           Vec3 eye) noexcept {
-    return shade(scene, light_of(mesh.color), light_of(mesh.glow), mesh.lit, world, normal, eye);
+           Vec3 eye, bool film) noexcept {
+    return shade(scene, light_of(mesh.color, film), light_of(mesh.glow, film), mesh.lit, world,
+                 normal, eye, film);
 }
 
 Vec3 shade(const app::Scene3D& scene, Vec3 color, Vec3 glow, bool lit, Vec3 world, Vec3 normal,
-           Vec3 eye) noexcept {
+           Vec3 eye, bool film) noexcept {
     if (lit) {
         const Vec3 n = normalize(normal);
-        Vec3 light =
-            lerp(light_of(scene.ambient_ground), light_of(scene.ambient_sky), (n.y * 0.5F) + 0.5F);
-        light += light_of(scene.sun_color) * scene.sun_intensity *
+        Vec3 light = lerp(light_of(scene.ambient_ground, film), light_of(scene.ambient_sky, film),
+                          (n.y * 0.5F) + 0.5F);
+        light += light_of(scene.sun_color, film) * scene.sun_intensity *
                  std::max(0.0F, dot(n, -normalize(scene.sun_direction)));
         const std::size_t lights = std::min(scene.lights.size(), app::Scene3D::max_lights);
         for (std::size_t i = 0; i < lights; i += 1U) {
@@ -620,20 +644,20 @@ Vec3 shade(const app::Scene3D& scene, Vec3 color, Vec3 glow, bool lit, Vec3 worl
             const float reach =
                 std::clamp(1.0F - (distance / std::max(point.radius, 0.001F)), 0.0F, 1.0F);
             const float facing = std::max(0.0F, dot(n, gap / std::max(distance, 0.0001F)));
-            light += light_of(point.color) * point.intensity * reach * reach *
+            light += light_of(point.color, film) * point.intensity * reach * reach *
                      (0.25F + (0.75F * facing));
         }
         const float edge =
             std::pow(1.0F - std::clamp(dot(n, normalize(eye - world)), 0.0F, 1.0F), 3.0F);
-        color = scaled(color, light) + (light_of(scene.sky_horizon) * (edge * scene.rim));
+        color = scaled(color, light) + (light_of(scene.sky_horizon, film) * (edge * scene.rim));
     }
     color += glow;
     if (scene.fog_end > scene.fog_start) {
         const float amount =
             std::clamp((length(world - eye) - scene.fog_start) / (scene.fog_end - scene.fog_start),
                        0.0F, 1.0F);
-        const Vec3 far_color =
-            scene.fog_sky ? sky_color(scene, normalize(world - eye)) : light_of(scene.fog_color);
+        const Vec3 far_color = scene.fog_sky ? sky_color(scene, normalize(world - eye), film)
+                                             : light_of(scene.fog_color, film);
         color = lerp(color, far_color, amount);
     }
     return color;
@@ -985,7 +1009,7 @@ std::vector<Instance> Gpu3D::gather(const Frame3D& frame) {
                                      drawn.in_view, fov, drawn.hidden});
         }
         batches_.back().count += 1U;
-        copies.push_back(instance_of(drawn));
+        copies.push_back(instance_of(drawn, frame.effects.film));
     }
     return copies;
 }
@@ -1112,7 +1136,7 @@ void Gpu3D::draw_models(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
                  {texture_of(made, material.metal_rough_texture), sampler_},
                  {shadow_atlas_, shadow_sampler_}}};
             SDL_BindGPUFragmentSamplers(pass, 0U, samplers.data(), 3U);
-            const ModelMaterialUniforms uniforms = material_uniforms(material);
+            const ModelMaterialUniforms uniforms = material_uniforms(material, frame.effects.film);
             SDL_PushGPUFragmentUniformData(command, 1U, &uniforms, sizeof(uniforms));
             SDL_DrawGPUIndexedPrimitives(pass, part.count, batch.count, part.first, 0, 0U);
         }
@@ -1354,10 +1378,10 @@ SDL_Texture* Gpu3D::render(const Frame3D& frame3d, int width, int height) {
         view, aspect, scene.sun_direction,
         app::ShadowSettings{cascade_count, shadow_resolution_, scene.shadow_distance});
     const SceneUniforms frame =
-        scene_uniforms(scene, view, view_projection, cascades,
+        scene_uniforms(scene, frame3d.effects.film, view, view_projection, cascades,
                        scene.shadow_softness / static_cast<float>(shadow_resolution_ * 2),
                        scene.shadow_softness / static_cast<float>(shadow_resolution_ * 2));
-    static_assert(sizeof(SceneUniforms) == 832U, "the layout of scene.hlsli");
+    static_assert(sizeof(SceneUniforms) == 848U, "the layout of scene.hlsli");
     static_assert(sizeof(SceneUniforms) == sizeof(scene_), "the copy kept for the models");
     SDL_memcpy(scene_.data(), &frame, sizeof(frame));
     if (!upload(command, frame3d)) {
@@ -1369,7 +1393,7 @@ SDL_Texture* Gpu3D::render(const Frame3D& frame3d, int width, int height) {
     draw_shadows(command, frame3d, cascades);
 
     SDL_GPUColorTargetInfo color{};
-    const Vec3 horizon = light_of(scene.sky_horizon);
+    const Vec3 horizon = light_of(scene.sky_horizon, frame3d.effects.film);
     color.clear_color = SDL_FColor{horizon.x, horizon.y, horizon.z, 1.0F};
     color.load_op = SDL_GPU_LOADOP_CLEAR;
     if (color_ != nullptr) {
@@ -1413,15 +1437,17 @@ SDL_Texture* Gpu3D::render(const Frame3D& frame3d, int width, int height) {
         SDL_BindGPUVertexBuffers(pass, 0U, &binding, 1U);
         const ObjectUniforms object{view_projection, mesh.model, normal_matrix(mesh.model)};
         SDL_PushGPUVertexUniformData(command, 0U, &object, sizeof(object));
-        const MaterialUniforms material{four(light_of(mesh.color)),
-                                        four(light_of(mesh.glow), mesh.lit ? 1.0F : 0.0F)};
+        const bool film = frame3d.effects.film;
+        const MaterialUniforms material{four(light_of(mesh.color, film)),
+                                        four(light_of(mesh.glow, film), mesh.lit ? 1.0F : 0.0F)};
         SDL_PushGPUFragmentUniformData(command, 1U, &material, sizeof(material));
         SDL_DrawGPUPrimitives(pass, found->second.vertices, 1U, 0U, 0U);
     }
     draw_models(command, pass, frame3d, view_projection, static_cast<float>(width),
                 static_cast<float>(height));
     SDL_EndGPURenderPass(pass);
-    const bool bloom = quality.bloom && frame3d.effects.bloom > 0.0F;
+    // Without the film image the glow is the whole picture's, as in 2D.
+    const bool bloom = quality.bloom && frame3d.effects.film && frame3d.effects.bloom > 0.0F;
     if (bloom) {
         draw_bloom(command, frame3d.effects);
     }

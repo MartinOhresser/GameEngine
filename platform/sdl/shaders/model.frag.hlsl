@@ -30,7 +30,14 @@ struct Input
 
 float4 main(Input input) : SV_Target0
 {
-    float4 albedo = base_color * input.color * base_map.Sample(base_sampler, input.uv);
+    float4 picture = base_map.Sample(base_sampler, input.uv);
+    if (mode.x <= 0.5) {
+        // The texture is read as light; without the film image the colour stored is wanted.
+        float3 low = picture.rgb * 12.92;
+        float3 high = 1.055 * pow(max(picture.rgb, 0.0001), 1.0 / 2.4) - 0.055;
+        picture.rgb = lerp(low, high, step(0.0031308, picture.rgb));
+    }
+    float4 albedo = base_color * input.color * picture;
     if (albedo.a < surface.z) {
         discard;
     }
@@ -47,5 +54,5 @@ float4 main(Input input) : SV_Target0
         color = surface_light(albedo.rgb, metallic, roughness, n, input.world);
     }
     color += emissive.rgb;
-    return float4(fogged(color, input.world), 1.0);
+    return written(fogged(color, input.world), 1.0);
 }

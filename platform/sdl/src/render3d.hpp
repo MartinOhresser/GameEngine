@@ -54,21 +54,22 @@ using ModelAssets = std::vector<ModelAsset>;
 /// A colour 0xRRGGBBAA as red, green and blue from 0 to 1.
 [[nodiscard]] Vec3 rgb_of(std::uint32_t color) noexcept;
 
-/// A screen colour (0xRRGGBBAA) as an amount of light.
-[[nodiscard]] Vec3 light_of(std::uint32_t color) noexcept;
+/// A colour of the data (0xRRGGBBAA) as the world computes with it: an amount of light for the
+/// film image (app::ScreenEffects::film), the screen colour itself without.
+[[nodiscard]] Vec3 light_of(std::uint32_t color, bool film) noexcept;
 
 /// The light of the sky looking along `direction`.
-[[nodiscard]] Vec3 sky_color(const app::Scene3D& scene, Vec3 direction) noexcept;
+[[nodiscard]] Vec3 sky_color(const app::Scene3D& scene, Vec3 direction, bool film) noexcept;
 
 /// The colour of a point `world` of a surface of colour `color` (red, green, blue from 0 to 1)
 /// that faces `normal` there, seen from `eye`: lit by the scene when `lit`, glowing by `glow`,
 /// fogged; what the shaders compute for each pixel.
 [[nodiscard]] Vec3 shade(const app::Scene3D& scene, Vec3 color, Vec3 glow, bool lit, Vec3 world,
-                         Vec3 normal, Vec3 eye) noexcept;
+                         Vec3 normal, Vec3 eye, bool film) noexcept;
 
 /// The same for a point of a basic shape.
 [[nodiscard]] Vec3 shade(const app::Scene3D& scene, const app::MeshCommand& mesh, Vec3 world,
-                         Vec3 normal, Vec3 eye) noexcept;
+                         Vec3 normal, Vec3 eye, bool film) noexcept;
 
 /// What a frame draws in 3D.
 struct Frame3D {
@@ -209,7 +210,7 @@ private:
     SDL_GPUTexture* black_ = nullptr;         ///< The glow of a picture without one.
     std::vector<SDL_GPUTexture*> bloom_;      ///< Smaller and smaller, from half the size.
     /// The frame as scene.hlsli reads it (`SceneUniforms`), for the models.
-    std::array<float, 208> scene_{};
+    std::array<float, 212> scene_{};
     SDL_GPUTextureFormat depth_format_ = SDL_GPU_TEXTUREFORMAT_INVALID;
     SDL_GPUSampleCount samples_ = SDL_GPU_SAMPLECOUNT_1;
     SDL_GPUTexture* color_ = nullptr;   ///< The light drawn, many samples a pixel.

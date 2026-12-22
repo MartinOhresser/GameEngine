@@ -33,7 +33,7 @@ constexpr int bloom_levels = 6;
 /// What final.frag.hlsl is told.
 struct PictureUniforms {
     std::array<float, 4> tone{}; ///< Exposure, glow strength, saturation, contrast.
-    std::array<float, 4> gain{};
+    std::array<float, 4> gain{}; ///< Each channel; w: 1 for the film image.
 };
 
 /// A pass over a whole texture, drawn by one triangle.
@@ -212,7 +212,7 @@ void Gpu3D::draw_final(SDL_GPUCommandBuffer* command, const app::ScreenEffects& 
     const bool glows = bloom > 0.0F && !bloom_.empty();
     const PictureUniforms told{
         {effects.exposure, glows ? bloom / total : 0.0F, effects.saturation, effects.contrast},
-        four(effects.gain)};
+        four(effects.gain, effects.film ? 1.0F : 0.0F)};
     const std::array<SDL_GPUTextureSamplerBinding, 2> sources{
         {{light_, clamp_sampler_}, {glows ? bloom_.front() : black_, clamp_sampler_}}};
     cover(command, picture_, SDL_GPU_LOADOP_DONT_CARE, final_pipeline_, sources, &told,

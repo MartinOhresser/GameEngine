@@ -48,6 +48,7 @@ void apply(ecs::World& world) {
         screen.rays_y = effects.rays_y;
         screen.rays_length = std::clamp(effects.rays_length, 0.0F, 1.0F);
         screen.blur = std::clamp(paused ? effects.paused_blur : effects.blur, 0.0F, 1.0F);
+        screen.film = effects.film;
         screen.exposure = std::clamp(effects.exposure, 0.0F, 16.0F);
         screen.saturation = std::clamp(effects.saturation, 0.0F, 4.0F);
         screen.contrast = std::clamp(effects.contrast, 0.0F, 4.0F);

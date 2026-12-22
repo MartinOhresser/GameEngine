@@ -18,5 +18,5 @@ float4 main(Input input) : SV_Target0
     float towards = saturate(dot(direction, -sun_direction.xyz));
     color += sun_color.rgb * sun_color.w *
              (pow(towards, 1500.0) * 12.0 * (1.0 - covered) + pow(towards, 24.0) * 0.35);
-    return float4(color, 1.0);
+    return written(color, 1.0);
 }

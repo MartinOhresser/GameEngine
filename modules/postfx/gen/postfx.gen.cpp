@@ -68,6 +68,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.blur = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "paused_blur") {
             component.paused_blur = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "film") {
+            component.film = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "exposure") {
             component.exposure = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "saturation") {
@@ -169,6 +171,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "paused_blur") {
         return ::ge::app::Scalar{static_cast<double>(component->paused_blur)};
+    }
+    if (field == "film") {
+        return ::ge::app::Scalar{static_cast<bool>(component->film)};
     }
     if (field == "exposure") {
         return ::ge::app::Scalar{static_cast<double>(component->exposure)};
@@ -304,6 +309,10 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->paused_blur = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "film") {
+        component->film = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     if (field == "exposure") {
         component->exposure = ::ge::app::scalar_as<float>(value);
         return true;
@@ -339,7 +348,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 33> component_0_fields{{{"bloom", "f32", "", false}, {"vignette", "f32", "", false}, {"vignette_size", "f32", "", false}, {"vignette_red", "u32", "", false}, {"vignette_green", "u32", "", false}, {"vignette_blue", "u32", "", false}, {"edge_glow", "f32", "", false}, {"edge_glow_size", "f32", "", false}, {"edge_glow_red", "u32", "", false}, {"edge_glow_green", "u32", "", false}, {"edge_glow_blue", "u32", "", false}, {"grain", "f32", "", false}, {"tint_red", "u32", "", false}, {"tint_green", "u32", "", false}, {"tint_blue", "u32", "", false}, {"lift_red", "u32", "", false}, {"lift_green", "u32", "", false}, {"lift_blue", "u32", "", false}, {"letterbox", "f32", "", false}, {"rays", "f32", "", false}, {"rays_x", "f32", "", false}, {"rays_y", "f32", "", false}, {"rays_length", "f32", "", false}, {"blur", "f32", "", false}, {"paused_blur", "f32", "", false}, {"exposure", "f32", "", false}, {"saturation", "f32", "", false}, {"contrast", "f32", "", false}, {"gain_red", "f32", "", false}, {"gain_green", "f32", "", false}, {"gain_blue", "f32", "", false}, {"bloom_threshold", "f32", "", false}, {"bloom_radius", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 34> component_0_fields{{{"bloom", "f32", "", false}, {"vignette", "f32", "", false}, {"vignette_size", "f32", "", false}, {"vignette_red", "u32", "", false}, {"vignette_green", "u32", "", false}, {"vignette_blue", "u32", "", false}, {"edge_glow", "f32", "", false}, {"edge_glow_size", "f32", "", false}, {"edge_glow_red", "u32", "", false}, {"edge_glow_green", "u32", "", false}, {"edge_glow_blue", "u32", "", false}, {"grain", "f32", "", false}, {"tint_red", "u32", "", false}, {"tint_green", "u32", "", false}, {"tint_blue", "u32", "", false}, {"lift_red", "u32", "", false}, {"lift_green", "u32", "", false}, {"lift_blue", "u32", "", false}, {"letterbox", "f32", "", false}, {"rays", "f32", "", false}, {"rays_x", "f32", "", false}, {"rays_y", "f32", "", false}, {"rays_length", "f32", "", false}, {"blur", "f32", "", false}, {"paused_blur", "f32", "", false}, {"film", "bool", "", false}, {"exposure", "f32", "", false}, {"saturation", "f32", "", false}, {"contrast", "f32", "", false}, {"gain_red", "f32", "", false}, {"gain_green", "f32", "", false}, {"gain_blue", "f32", "", false}, {"bloom_threshold", "f32", "", false}, {"bloom_radius", "f32", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Effects", false, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
 

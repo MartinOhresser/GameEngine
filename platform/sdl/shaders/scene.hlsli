@@ -1,6 +1,7 @@
 // What every fragment of the 3D world knows about the frame (ADR 0016 and 0018). The layout
-// matches `SceneUniforms` in platform/sdl/src/render3d.cpp: change both together. Every colour
-// here, and every light, is linear: final.frag.hlsl makes screen colours of them.
+// matches `SceneUniforms` in platform/sdl/src/render3d.cpp: change both together. With the film
+// image every colour here, and every light, is linear, and final.frag.hlsl makes screen colours
+// of them; without it they are screen colours already.
 cbuffer Scene : register(b0, space3)
 {
     float4 sun_direction;  // xyz: where sunlight travels; w: intensity
@@ -23,7 +24,14 @@ cbuffer Scene : register(b0, space3)
     float4 view_forward;       // xyz: where the view looks
     float4 cloud_color;        // w: how much of the sky the clouds cover (0: none)
     float4 cloud_shape;        // x: their size, y: how far they have drifted
+    float4 mode;               // x: 1 for the film image
 };
+
+// What a fragment writes: light for the film curve, or a screen colour, cut at white.
+float4 written(float3 color, float alpha)
+{
+    return float4(mode.x > 0.5 ? color : saturate(color), alpha);
+}
 
 float3 sky_color(float3 direction)
 {

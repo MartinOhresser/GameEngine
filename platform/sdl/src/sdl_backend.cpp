@@ -501,9 +501,9 @@ private:
             SDL_Texture* picture = gpu3d_->render(frame, static_cast<int>(std::lround(width * fit)),
                                                   static_cast<int>(std::lround(height * fit)));
             if (picture != nullptr) {
-                // The glow of a 3D world is the card's business: made by it, or done without
+                // The glow of a film image is the card's business: made by it, or done without
                 // when the player's quality says so.
-                drawn3d_ = true;
+                drawn3d_ = effects_.film;
                 const SDL_FRect whole{0.0F, 0.0F, width, height};
                 SDL_RenderTexture(renderer_, picture, nullptr, &whole);
                 return;
@@ -1114,7 +1114,7 @@ private:
         if (effects_.blur > 0.0F) {
             apply_blur(std::min(effects_.blur, 1.0F));
         }
-        // The 3D world may have grown its glow already, out of its own light.
+        // A film image has grown its glow already, out of its own light.
         const float bloom = drawn3d_ ? 0.0F : effects_.bloom;
         if (bloom > 0.0F || effects_.rays > 0.0F) {
             make_bright();
@@ -1446,7 +1446,7 @@ private:
     app::Scene3D scene3d_;
     bool frame3d_ = false; ///< The frame has 3D: a shape or a view.
     bool drew3d_ = false;  ///< A frame had 3D.
-    bool drawn3d_ = false; ///< The graphics card drew a 3D world this frame.
+    bool drawn3d_ = false; ///< The graphics card drew a 3D world with the film image.
 #if defined(__ANDROID__) || defined(SDL_PLATFORM_IOS)
     int quality_ = 1; ///< How fine the 3D picture is (app::setting::graphics_quality).
 #else

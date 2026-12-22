@@ -144,12 +144,17 @@ struct ScreenEffects {
     /// The whole picture softened (0: sharp, 1: a few soft blots): what is behind a pause menu.
     float blur = 0.0F;
     // The 3D world's picture (ADR 0018); the rest of the picture is left as it is.
-    /// The light of the 3D world is scaled by this before the film curve (1: as it is).
+    /// The film image: the light of the 3D world adds up in linear and in high range, comes to
+    /// the screen through the ACES film curve and glows where it passes white. Off: its colours
+    /// are those of the data, multiplied and added as they are, cut at white.
+    bool film = false;
+    /// The light of the 3D world is scaled by this (before the film curve; 1: as it is).
     float exposure = 1.0F;
     float saturation = 1.0F;     ///< 0: grey; 1: as it is.
     float contrast = 1.0F;       ///< Around the middle grey; 1: as it is.
     Vec3 gain{1.0F, 1.0F, 1.0F}; ///< Multiplies each channel: a warm evening.
-    /// The bloom of the 3D world grows out of what is brighter than this (1: the screen's white).
+    /// With `film`, the bloom of the 3D world grows out of what is brighter than this (1: the
+    /// screen's white).
     float bloom_threshold = 0.9F;
     float bloom_radius = 0.55F; ///< How wide its glow spreads (0 to 1).
 
@@ -388,7 +393,7 @@ struct Scene3D {
     float cloud_drift = 0.0F;
     /// The sun's shadows (ADR 0018), drawn by the graphics card, out to `shadow_distance` from
     /// the eye, their edges as soft as `shadow_softness` (0 to 4, 1 as it comes).
-    bool shadows = true;
+    bool shadows = false;
     float shadow_distance = 150.0F;
     float shadow_softness = 1.0F;
     /// At most `max_lights` are used, the first ones.

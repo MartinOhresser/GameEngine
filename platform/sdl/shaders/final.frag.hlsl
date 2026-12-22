@@ -1,6 +1,7 @@
-// The finished picture (ADR 0018): the light of the scene and its glow, at the exposure, through
-// the film curve of ACES (three.js's fit), written as screen colours and then graded. The
-// processor's fallback does the same in ge/app/tone.hpp.
+// The finished picture (ADR 0018). The film image: the light of the scene and its glow, at the
+// exposure, through the film curve of ACES (three.js's fit), written as screen colours. Without
+// it the scene holds screen colours already. Both are then graded. The processor's fallback does
+// the same with ge/app/tone.hpp.
 Texture2D scene_light : register(t0, space2);
 SamplerState scene_sampler : register(s0, space2);
 Texture2D bloom_light : register(t1, space2);
@@ -9,7 +10,7 @@ SamplerState bloom_sampler : register(s1, space2);
 cbuffer Picture : register(b0, space3)
 {
     float4 tone;  // x: exposure, y: bloom strength, z: saturation, w: contrast
-    float4 gain;  // rgb: multiplies each channel
+    float4 gain;  // rgb: multiplies each channel; w: 1 for the film image
 };
 
 struct Input
@@ -48,13 +49,18 @@ float4 main(Input input) : SV_Target0
 {
     float2 uv = float2(input.screen.x * 0.5 + 0.5, 0.5 - input.screen.y * 0.5);
     float3 color = scene_light.SampleLevel(scene_sampler, uv, 0.0).rgb;
-    color += bloom_light.SampleLevel(bloom_sampler, uv, 0.0).rgb * tone.y;
-    color = srgb(aces(color));
+    float film = step(0.5, gain.w);
+    if (film > 0.0) {
+        color += bloom_light.SampleLevel(bloom_sampler, uv, 0.0).rgb * tone.y;
+        color = srgb(aces(color));
+    } else {
+        color = saturate(color * tone.x);
+    }
     color *= gain.rgb;
     float grey = dot(color, float3(0.2126, 0.7152, 0.0722));
     color = lerp(float3(grey, grey, grey), color, tone.z);
     color = (color - 0.5) * tone.w + 0.5;
-    // A touch of noise, so that slow gradients of the sky show no bands.
+    // A touch of noise on the film image, so that slow gradients of the sky show no bands.
     float noise = frac(sin(dot(input.clip.xy, float2(12.9898, 78.233))) * 43758.5453);
-    return float4(saturate(color + (noise - 0.5) / 255.0), 1.0);
+    return float4(saturate(color + film * (noise - 0.5) / 255.0), 1.0);
 }
