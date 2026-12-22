@@ -31,7 +31,9 @@ kit = Kit(GAME, Theme(
     font="font", text=(244, 239, 230), title_colour=(255, 236, 205), accent=(255, 207, 122), style="mark", align="left",
     title_size=118, heading_size=58, text_size=30, title_spacing=6, title_at=(0.189, 0.27), menu_at=(0.2, 0.62),
     button=(320, 52), button_gap=8, shade=(10, 14, 22, 150), panel=(24, 32, 42, 190), panel_edge=(255, 255, 255, 40),
-    fade=30, fade_colour=(6, 9, 14)))
+    fade=30, fade_colour=(6, 9, 14)), options=(
+        "display_mode", "display_size", "vsync", "interface_size", "mouse_speed", "volume_master", "volume_music",
+        "volume_effects", "language"))
 
 
 # --------------------------------------------------------------------------------------- the beach
@@ -361,6 +363,7 @@ def screen(which):
         *hud.gains({kind: (picture, f"gain.{kind}") for kind, picture in THINGS.items()}),
         *hud.time("clock", NUMBER), *hud.goals(goals), *hud.thoughts(),
         *hud.talk(advance="talk_on", opened="talk_opens", closed="talk_closes"),
+        *hud.leans_in(66, 46, "talk_opens", "talk_closes"),
         *hud.notebook([("shelter", "plan.shelter", "plan.shelter.words", {"wood": ("wood", 4)}),
                        ("beacon", "plan.beacon", "plan.beacon.words", {"wood": ("wood", 8), "stone": ("stone", 4)})],
                       keys=[("key.build", "pad.build", "book.build"), ("key.book", "pad.book", "book.close")],
@@ -485,7 +488,14 @@ def plays():
     begins.press("accept", 190).expect("scene is dawn", 230).expect("scene is beach", 460).lasts(480)
     paused = Play("a_pause", "beach", "Escape stops everything, hour included; Resume goes on.")
     paused.press("pause", 60).expect("pause.toggle.Toggle.on == true", 70)
-    paused.press("accept", 150).expect("pause.toggle.Toggle.on == false", 160).lasts(200)
+    paused.press("accept", 150).expect("pause.toggle.Toggle.on == false", 160)
+    # The mouse a step faster, from the options of the pause.
+    paused.expect("walker.fps3d.Look.sensitivity <= 0.121", 170).press("pause", 180).press("menu_down", 195)
+    paused.press("accept", 210)
+    for row in range(4):
+        paused.press("menu_down", 225 + 15 * row)
+    paused.press("menu_right", 290).press("back", 305).press("menu_up", 320).press("accept", 335)
+    paused.expect("walker.fps3d.Look.sensitivity >= 0.143", 350).lasts(360)
     held = Route("the_night_is_over", "night", "Two logs and the fire burns high: the night is over, and so is the game.")
     held.wait(20).go(START[0] - 2.6, START[1] - 10.5, 2.0, 0.5).tap("use", 30).tap("use", 30).tap("use", 60)
     held.then("hud_away.toggle.Toggle.on == true").then("ended.toggle.Toggle.on == true").then("held.toggle.Toggle.on == true").wait(240)
@@ -541,7 +551,7 @@ def main():
         hud, over = screen(which)
         scenes[which] = [*beach(which), *walker(), *happens(), runs("wakes", 0, 1, 60, end_action="wakes"),
                          *hud.speakers({"maelle": (255, 207, 154), "me": (191, 224, 234)}),
-                         *hud.lines(words.TALKS, SPOKEN[which]), *starts(BEGINS[which]), *over, *kit.pause(touch=False),
+                         *hud.lines(words.TALKS, SPOKEN[which]), *starts(BEGINS[which]), *over, *kit.pause(touch=False), kit.drives("mouse_speed", "walker", "fps3d.Look.sensitivity", 0.12),
                          *(survived() if which == "night" else [])]
     hud.save_art()
     kit.save_game({

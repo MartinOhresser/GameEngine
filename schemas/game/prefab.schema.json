@@ -689,6 +689,9 @@
             },
             "step": {
               "type": "number"
+            },
+            "rests": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -726,6 +729,9 @@
               "type": "number"
             },
             "also_max": {
+              "type": "number"
+            },
+            "cycle": {
               "type": "number"
             }
           },
@@ -12714,6 +12720,9 @@
                   },
                   "step": {
                     "type": "number"
+                  },
+                  "rests": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -12751,6 +12760,9 @@
                     "type": "number"
                   },
                   "also_max": {
+                    "type": "number"
+                  },
+                  "cycle": {
                     "type": "number"
                   }
                 },

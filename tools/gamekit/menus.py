@@ -26,6 +26,10 @@ OPTIONS = {
     "volume_music": ("options.volume_music", (0, 100, 10), 80),
     "volume_effects": ("options.volume_effects", (0, 100, 10), 100),
     "language": ("options.language", None, 0),
+    # A game whose window follows the screen (window.adapt) only.
+    "interface_size": ("options.interface_size", (80, 120, 10), 100),
+    # The game's own: Kit.drives gives it to what turns the view.
+    "mouse_speed": ("options.mouse_speed", (20, 200, 20), 100),
     # The share of a camera3d.Shake (its setting) the player feels: for those it makes sick.
     "camera_shake": ("options.camera_shake", [(0, "options.off"), (50, "options.half"),
                                               (100, "options.on")], 100),
@@ -371,6 +375,13 @@ class Kit:
                 self.label(f"{name}_name", words, (0.5, 0.5), 24 - width / 2, dy, theme.row_text,
                            (0, 0.5), extra=extra)]
 
+    def drives(self, key, tag, field, usual):
+        """A number of the player's choice, 100 for the usual one, at work in a field of the entity tagged tag
+        (mouse_speed: the fps3d.Look.sensitivity of who looks). The options must be in the scene (pause)."""
+        return self.thing(f"drives_{key}", {"bind.Bind": {
+            "source": "settings.Setting.value", "from": f"setting_{key}", "target": field, "onto": tag,
+            "low": 0, "high": 1000, "out_low": 0, "out_high": usual * 10}})
+
     def _option_row(self, order, line, dy, extra):
         """One option: its line, its value, and an arrow on each side for a pointer."""
         key, words, choices, _ = line
@@ -386,7 +397,7 @@ class Kit:
         made = self._row("options", name, order, words, dy, extra, also={
             "settings.Setting": setting, "tag.Tag": {"tag": name}})
         numbers = isinstance(choices, tuple)
-        percent = key.startswith("volume")
+        percent = key.startswith("volume") or key in ("interface_size", "mouse_speed")
         half = theme.row[0] / 2
         middle = half * 0.52
         made.append(self.label(f"{name}_value", "options.percent" if percent else

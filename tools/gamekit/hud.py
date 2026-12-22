@@ -23,7 +23,7 @@ class Look:
     """Colours (red, green, blue, and how solid from 0 to 1) and sizes, in pixels of the window."""
     ink, pale, gold = (244, 239, 230), (214, 208, 196), (255, 226, 173)
     mark = (255, 207, 122)
-    glass, edge = (12, 16, 22, 0.42), (255, 255, 255, 0.13)
+    glass, edge = (12, 16, 22, 0.58), (255, 255, 255, 0.13)
     key, key_ink = (255, 236, 204, 0.96), (26, 20, 16)
     paper, paper_ink, paper_pale = (238, 224, 194), (62, 44, 30), (128, 102, 76)
     lacking = (178, 62, 40)
@@ -112,9 +112,10 @@ class Hud:
                                                                    "onto": onto, **curve}})
 
     @staticmethod
-    def when(source, field=NUMBER, low=1, high=1e9, also=None):
-        """Shown only while a number is between two others; also: a second one, (tag, field, low, high)."""
-        shown = {"source": field, "from": source, "min": low, "max": high}
+    def when(source, field=NUMBER, low=1, high=1e9, also=None, cycle=0):
+        """Shown only while a number is between two others; also: a second one, (tag, field, low, high). cycle: the
+        first goes round (24: the hour of any day)."""
+        shown = {"source": field, "from": source, "min": low, "max": high, **({"cycle": cycle} if cycle else {})}
         if also:
             shown.update(zip(("also_from", "also", "also_min", "also_max"), also))
         return {"bind.ShownWhen": shown, "transform2d.Hidden": {}}
@@ -233,7 +234,7 @@ class Hud:
             gain = {"ui.Gain": {"source": kind, "field": field}}
             row, entity = self.inner(tag, order, self.frame("pill", (14, 5), alpha=0), gain, gap=8)
             made += [entity, self.item(row, 0, self.sprite(picture, look.icon, alpha=0), gain),
-                     self.item(row, 1, self.text(words, look.line, look.gold, alpha=0), gain)]
+                     self.item(row, 1, self.text(words, look.line, alpha=0), gain)]
         return made
 
     # --- what there is to do --------------------------------------------------------------------------------
@@ -271,14 +272,14 @@ class Hud:
         return made
 
     def time(self, source, field, words="hud.time", length=24, day=(6, 19)):
-        """The day and the hour, over the goals: the number field, in hours since the first midnight. A sun
-        from the first hour of day to the second, else a moon (field2: the hour of the day alone)."""
+        """The day and the hour, over the goals: the number field, in hours since the first midnight. A sun from the
+        first hour of day to the second, else a moon, day after day (length: the hours of one)."""
         look = self.look
         tag, row = self.stack("time", (1, 0), -look.edge_gap, look.edge_gap, (1, 0), self.frame(
             "pill", (16, 8), height=44), gap=8)
-        return [row, self.item(tag, 0, self.sprite("sun", 22), self.when(source, field, *day)),
-                self.item(tag, 0, self.sprite("moon", 20), {**self.when(source, field, *day), "bind.ShownWhen": {
-                    "source": field, "from": source, "min": day[1], "max": length + day[0]}}),
+        return [row, self.item(tag, 0, self.sprite("sun", 22), self.when(source, field, *day, cycle=length)),
+                self.item(tag, 0, self.sprite("moon", 20), self.when(
+                    source, field, day[1] + 0.001, length + day[0] - 0.001, cycle=length)),
                 self.item(tag, 1, self.text(words, look.small, look.ink), {"bind.Bind": {
                     "source": field, "from": source, "target": "text2d.Text.value", "copy": True}})]
 
@@ -311,6 +312,14 @@ class Hud:
             **self.text(words, size, colour or self.look.gold, (0.5, 0.5), alpha=0), "tag.Tag": {"tag": name}, **self.frame(
                 "veil", (70, 34), layer=self.look.layer - 1), "tween2d.Track": {"field": "text2d.Text.alpha", "start": action, "keys": 4, "smooth": True, "let_go": True,
                               "t0": 0, "v0": 0, "t1": 14, "v1": 255, "t2": last, "v2": 255, "t3": last + 40, "v3": 0}})]
+
+    def leans_in(self, wide, close, opened, closed, eye="eye", ticks=40):
+        """The view draws nearer to who speaks while a talk is held: from the angle wide of the camera (its fov) to
+        close and back, on the actions opened and closed. Their face is then well over the box of the talk."""
+        return [self.kit.thing(self._name("leans"), {"tween2d.Track": {
+            "field": "camera3d.Camera.fov", "onto": eye, "start": action, "keys": 2, "smooth": True, "let_go": True,
+            "t0": 0, "v0": start, "t1": ticks, "v1": end}})
+            for action, start, end in ((opened, wide, close), (closed, close, wide))]
 
     def thoughts(self, tag="thoughts", dy=-122, wrap=760, **conversation):
         """What the player's own character thinks, low in the view, while the game goes on: a dialogue.Conversation

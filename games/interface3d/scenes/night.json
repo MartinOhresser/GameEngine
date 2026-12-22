@@ -1871,9 +1871,9 @@
           "screen": true,
           "pivot_x": 0,
           "pivot_y": 0.5,
-          "red": 255,
-          "green": 226,
-          "blue": 173,
+          "red": 244,
+          "green": 239,
+          "blue": 230,
           "shadow": 150,
           "in_pause": false,
           "alpha": 0
@@ -1977,9 +1977,9 @@
           "screen": true,
           "pivot_x": 0,
           "pivot_y": 0.5,
-          "red": 255,
-          "green": 226,
-          "blue": 173,
+          "red": 244,
+          "green": 239,
+          "blue": 230,
           "shadow": 150,
           "in_pause": false,
           "alpha": 0
@@ -2083,9 +2083,9 @@
           "screen": true,
           "pivot_x": 0,
           "pivot_y": 0.5,
-          "red": 255,
-          "green": 226,
-          "blue": 173,
+          "red": 244,
+          "green": 239,
+          "blue": 230,
           "shadow": 150,
           "in_pause": false,
           "alpha": 0
@@ -2168,6 +2168,7 @@
           "from": "clock",
           "min": 6,
           "max": 19,
+          "cycle": 24,
           "also_from": "hud_away",
           "also": "toggle.Toggle.on",
           "also_min": 0,
@@ -2199,8 +2200,9 @@
         "bind.ShownWhen": {
           "source": "rules.Number.value",
           "from": "clock",
-          "min": 19,
-          "max": 30,
+          "min": 19.001,
+          "max": 29.999,
+          "cycle": 24,
           "also_from": "hud_away",
           "also": "toggle.Toggle.on",
           "also_min": 0,
@@ -2907,6 +2909,40 @@
       }
     },
     {
+      "name": "hud_leans_43",
+      "components": {
+        "tween2d.Track": {
+          "field": "camera3d.Camera.fov",
+          "onto": "eye",
+          "start": "talk_opens",
+          "keys": 2,
+          "smooth": true,
+          "let_go": true,
+          "t0": 0,
+          "v0": 66,
+          "t1": 40,
+          "v1": 46
+        }
+      }
+    },
+    {
+      "name": "hud_leans_44",
+      "components": {
+        "tween2d.Track": {
+          "field": "camera3d.Camera.fov",
+          "onto": "eye",
+          "start": "talk_closes",
+          "keys": 2,
+          "smooth": true,
+          "let_go": true,
+          "t0": 0,
+          "v0": 46,
+          "t1": 40,
+          "v1": 66
+        }
+      }
+    },
+    {
       "name": "hud_page",
       "components": {
         "transform2d.Position": {
@@ -2944,7 +2980,7 @@
       }
     },
     {
-      "name": "hud_sketch_43",
+      "name": "hud_sketch_45",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -2979,7 +3015,7 @@
       }
     },
     {
-      "name": "hud_page_44",
+      "name": "hud_page_46",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -3018,7 +3054,7 @@
       }
     },
     {
-      "name": "hud_page_45",
+      "name": "hud_page_47",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -3058,7 +3094,7 @@
       }
     },
     {
-      "name": "hud_needs_46",
+      "name": "hud_needs_48",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -3071,7 +3107,7 @@
           "offset_y": 154.0
         },
         "tag.Tag": {
-          "tag": "hud_needs_46"
+          "tag": "hud_needs_48"
         },
         "ui.Stack": {
           "pivot_x": 0.5,
@@ -3092,11 +3128,11 @@
       }
     },
     {
-      "name": "hud_row_48",
+      "name": "hud_row_50",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_needs_46",
+          "stack": "hud_needs_48",
           "order": 0
         },
         "ui.Stack": {
@@ -3114,16 +3150,16 @@
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
-          "tag": "hud_row_48"
+          "tag": "hud_row_50"
         }
       }
     },
     {
-      "name": "hud_item_49",
+      "name": "hud_item_51",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_row_48",
+          "stack": "hud_row_50",
           "order": 0
         },
         "sprite2d.Sprite": {
@@ -3152,11 +3188,11 @@
       }
     },
     {
-      "name": "hud_need_47",
+      "name": "hud_need_49",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_row_48",
+          "stack": "hud_row_50",
           "order": 1
         },
         "text2d.Text": {
@@ -3185,37 +3221,7 @@
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
-          "tag": "hud_need_47"
-        }
-      }
-    },
-    {
-      "name": "hud_follows_50",
-      "components": {
-        "bind.Bind": {
-          "source": "reserve.Reserve.amount",
-          "from": "wood",
-          "target": "text2d.Text.red",
-          "onto": "hud_need_47",
-          "low": 3,
-          "high": 4,
-          "out_low": 178,
-          "out_high": 62
-        }
-      }
-    },
-    {
-      "name": "hud_follows_51",
-      "components": {
-        "bind.Bind": {
-          "source": "reserve.Reserve.amount",
-          "from": "wood",
-          "target": "text2d.Text.green",
-          "onto": "hud_need_47",
-          "low": 3,
-          "high": 4,
-          "out_low": 62,
-          "out_high": 44
+          "tag": "hud_need_49"
         }
       }
     },
@@ -3225,8 +3231,38 @@
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
           "from": "wood",
+          "target": "text2d.Text.red",
+          "onto": "hud_need_49",
+          "low": 3,
+          "high": 4,
+          "out_low": 178,
+          "out_high": 62
+        }
+      }
+    },
+    {
+      "name": "hud_follows_53",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "wood",
+          "target": "text2d.Text.green",
+          "onto": "hud_need_49",
+          "low": 3,
+          "high": 4,
+          "out_low": 62,
+          "out_high": 44
+        }
+      }
+    },
+    {
+      "name": "hud_follows_54",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "wood",
           "target": "text2d.Text.blue",
-          "onto": "hud_need_47",
+          "onto": "hud_need_49",
           "low": 3,
           "high": 4,
           "out_low": 40,
@@ -3235,7 +3271,7 @@
       }
     },
     {
-      "name": "hud_sketch_53",
+      "name": "hud_sketch_55",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -3270,7 +3306,7 @@
       }
     },
     {
-      "name": "hud_page_54",
+      "name": "hud_page_56",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -3309,7 +3345,7 @@
       }
     },
     {
-      "name": "hud_page_55",
+      "name": "hud_page_57",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -3349,7 +3385,7 @@
       }
     },
     {
-      "name": "hud_needs_56",
+      "name": "hud_needs_58",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -3362,7 +3398,7 @@
           "offset_y": 154.0
         },
         "tag.Tag": {
-          "tag": "hud_needs_56"
+          "tag": "hud_needs_58"
         },
         "ui.Stack": {
           "pivot_x": 0.5,
@@ -3383,11 +3419,11 @@
       }
     },
     {
-      "name": "hud_row_58",
+      "name": "hud_row_60",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_needs_56",
+          "stack": "hud_needs_58",
           "order": 0
         },
         "ui.Stack": {
@@ -3405,16 +3441,16 @@
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
-          "tag": "hud_row_58"
+          "tag": "hud_row_60"
         }
       }
     },
     {
-      "name": "hud_item_59",
+      "name": "hud_item_61",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_row_58",
+          "stack": "hud_row_60",
           "order": 0
         },
         "sprite2d.Sprite": {
@@ -3443,11 +3479,11 @@
       }
     },
     {
-      "name": "hud_need_57",
+      "name": "hud_need_59",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_row_58",
+          "stack": "hud_row_60",
           "order": 1
         },
         "text2d.Text": {
@@ -3476,37 +3512,7 @@
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
-          "tag": "hud_need_57"
-        }
-      }
-    },
-    {
-      "name": "hud_follows_60",
-      "components": {
-        "bind.Bind": {
-          "source": "reserve.Reserve.amount",
-          "from": "wood",
-          "target": "text2d.Text.red",
-          "onto": "hud_need_57",
-          "low": 7,
-          "high": 8,
-          "out_low": 178,
-          "out_high": 62
-        }
-      }
-    },
-    {
-      "name": "hud_follows_61",
-      "components": {
-        "bind.Bind": {
-          "source": "reserve.Reserve.amount",
-          "from": "wood",
-          "target": "text2d.Text.green",
-          "onto": "hud_need_57",
-          "low": 7,
-          "high": 8,
-          "out_low": 62,
-          "out_high": 44
+          "tag": "hud_need_59"
         }
       }
     },
@@ -3516,8 +3522,38 @@
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
           "from": "wood",
+          "target": "text2d.Text.red",
+          "onto": "hud_need_59",
+          "low": 7,
+          "high": 8,
+          "out_low": 178,
+          "out_high": 62
+        }
+      }
+    },
+    {
+      "name": "hud_follows_63",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "wood",
+          "target": "text2d.Text.green",
+          "onto": "hud_need_59",
+          "low": 7,
+          "high": 8,
+          "out_low": 62,
+          "out_high": 44
+        }
+      }
+    },
+    {
+      "name": "hud_follows_64",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "wood",
           "target": "text2d.Text.blue",
-          "onto": "hud_need_57",
+          "onto": "hud_need_59",
           "low": 7,
           "high": 8,
           "out_low": 40,
@@ -3526,11 +3562,11 @@
       }
     },
     {
-      "name": "hud_row_64",
+      "name": "hud_row_66",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_needs_56",
+          "stack": "hud_needs_58",
           "order": 1
         },
         "ui.Stack": {
@@ -3548,16 +3584,16 @@
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
-          "tag": "hud_row_64"
+          "tag": "hud_row_66"
         }
       }
     },
     {
-      "name": "hud_item_65",
+      "name": "hud_item_67",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_row_64",
+          "stack": "hud_row_66",
           "order": 0
         },
         "sprite2d.Sprite": {
@@ -3586,11 +3622,11 @@
       }
     },
     {
-      "name": "hud_need_63",
+      "name": "hud_need_65",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_row_64",
+          "stack": "hud_row_66",
           "order": 1
         },
         "text2d.Text": {
@@ -3619,37 +3655,7 @@
         },
         "transform2d.Hidden": {},
         "tag.Tag": {
-          "tag": "hud_need_63"
-        }
-      }
-    },
-    {
-      "name": "hud_follows_66",
-      "components": {
-        "bind.Bind": {
-          "source": "reserve.Reserve.amount",
-          "from": "stone",
-          "target": "text2d.Text.red",
-          "onto": "hud_need_63",
-          "low": 3,
-          "high": 4,
-          "out_low": 178,
-          "out_high": 62
-        }
-      }
-    },
-    {
-      "name": "hud_follows_67",
-      "components": {
-        "bind.Bind": {
-          "source": "reserve.Reserve.amount",
-          "from": "stone",
-          "target": "text2d.Text.green",
-          "onto": "hud_need_63",
-          "low": 3,
-          "high": 4,
-          "out_low": 62,
-          "out_high": 44
+          "tag": "hud_need_65"
         }
       }
     },
@@ -3659,8 +3665,38 @@
         "bind.Bind": {
           "source": "reserve.Reserve.amount",
           "from": "stone",
+          "target": "text2d.Text.red",
+          "onto": "hud_need_65",
+          "low": 3,
+          "high": 4,
+          "out_low": 178,
+          "out_high": 62
+        }
+      }
+    },
+    {
+      "name": "hud_follows_69",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stone",
+          "target": "text2d.Text.green",
+          "onto": "hud_need_65",
+          "low": 3,
+          "high": 4,
+          "out_low": 62,
+          "out_high": 44
+        }
+      }
+    },
+    {
+      "name": "hud_follows_70",
+      "components": {
+        "bind.Bind": {
+          "source": "reserve.Reserve.amount",
+          "from": "stone",
           "target": "text2d.Text.blue",
-          "onto": "hud_need_63",
+          "onto": "hud_need_65",
           "low": 3,
           "high": 4,
           "out_low": 40,
@@ -3807,7 +3843,7 @@
       }
     },
     {
-      "name": "hud_page_keys_69",
+      "name": "hud_page_keys_71",
       "components": {
         "transform2d.Position": {
           "x": 199.0,
@@ -3820,7 +3856,7 @@
           "offset_y": 256.0
         },
         "tag.Tag": {
-          "tag": "hud_page_keys_69"
+          "tag": "hud_page_keys_71"
         },
         "ui.Stack": {
           "pivot_x": 0.5,
@@ -3850,11 +3886,11 @@
       }
     },
     {
-      "name": "hud_item_70",
+      "name": "hud_item_72",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_page_keys_69",
+          "stack": "hud_page_keys_71",
           "order": 0
         },
         "text2d.Text": {
@@ -3894,11 +3930,11 @@
       }
     },
     {
-      "name": "hud_item_71",
+      "name": "hud_item_73",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_page_keys_69",
+          "stack": "hud_page_keys_71",
           "order": 0
         },
         "text2d.Text": {
@@ -3938,11 +3974,11 @@
       }
     },
     {
-      "name": "hud_item_72",
+      "name": "hud_item_74",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_page_keys_69",
+          "stack": "hud_page_keys_71",
           "order": 1
         },
         "text2d.Text": {
@@ -3972,11 +4008,11 @@
       }
     },
     {
-      "name": "hud_item_73",
+      "name": "hud_item_75",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_page_keys_69",
+          "stack": "hud_page_keys_71",
           "order": 2
         },
         "text2d.Text": {
@@ -4016,11 +4052,11 @@
       }
     },
     {
-      "name": "hud_item_74",
+      "name": "hud_item_76",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_page_keys_69",
+          "stack": "hud_page_keys_71",
           "order": 2
         },
         "text2d.Text": {
@@ -4060,11 +4096,11 @@
       }
     },
     {
-      "name": "hud_item_75",
+      "name": "hud_item_77",
       "components": {
         "transform2d.Position": {},
         "ui.StackItem": {
-          "stack": "hud_page_keys_69",
+          "stack": "hud_page_keys_71",
           "order": 3
         },
         "text2d.Text": {
@@ -4399,7 +4435,7 @@
       }
     },
     {
-      "name": "hud_gauge_76",
+      "name": "hud_gauge_78",
       "components": {
         "transform2d.Position": {
           "x": 640.0,
@@ -4436,7 +4472,7 @@
       }
     },
     {
-      "name": "hud_gauge_bar_77",
+      "name": "hud_gauge_bar_79",
       "components": {
         "transform2d.Position": {
           "x": 530.0,
@@ -4482,7 +4518,7 @@
       }
     },
     {
-      "name": "hud_gauge_words_78",
+      "name": "hud_gauge_words_80",
       "components": {
         "transform2d.Position": {
           "x": 640.0,
@@ -4935,7 +4971,7 @@
         "sprite2d.Sprite": {
           "atlas": "kit_panel_options",
           "width": 860,
-          "height": 554.2,
+          "height": 658.2,
           "screen": true,
           "unlit": true,
           "layer": 905
@@ -4951,13 +4987,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 140.4
+          "y": 88.4
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 0,
-          "offset_y": -219.6
+          "offset_y": -271.6
         },
         "text2d.Text": {
           "string": "kit.options",
@@ -4998,13 +5034,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 209.9
+          "y": 157.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 0,
-          "offset_y": -150.1
+          "offset_y": -202.1
         },
         "sprite2d.Sprite": {
           "atlas": "kit_row",
@@ -5042,13 +5078,13 @@
       "components": {
         "transform2d.Position": {
           "x": 284.0,
-          "y": 209.9
+          "y": 157.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -356.0,
-          "offset_y": -150.1
+          "offset_y": -202.1
         },
         "text2d.Text": {
           "string": "options.display",
@@ -5072,13 +5108,13 @@
       "components": {
         "transform2d.Position": {
           "x": 837.6,
-          "y": 209.9
+          "y": 157.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 197.6,
-          "offset_y": -150.1
+          "offset_y": -202.1
         },
         "text2d.Text": {
           "string": "kit.none",
@@ -5138,13 +5174,13 @@
       "components": {
         "transform2d.Position": {
           "x": 682.2,
-          "y": 209.9
+          "y": 157.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 42.2,
-          "offset_y": -150.1
+          "offset_y": -202.1
         },
         "sprite2d.Sprite": {
           "atlas": "kit_arrow",
@@ -5178,13 +5214,13 @@
       "components": {
         "transform2d.Position": {
           "x": 993.0,
-          "y": 209.9
+          "y": 157.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 353.0,
-          "offset_y": -150.1
+          "offset_y": -202.1
         },
         "sprite2d.Sprite": {
           "atlas": "kit_arrow",
@@ -5218,13 +5254,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 261.9
+          "y": 209.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 0,
-          "offset_y": -98.1
+          "offset_y": -150.1
         },
         "sprite2d.Sprite": {
           "atlas": "kit_row",
@@ -5263,13 +5299,13 @@
       "components": {
         "transform2d.Position": {
           "x": 284.0,
-          "y": 261.9
+          "y": 209.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -356.0,
-          "offset_y": -98.1
+          "offset_y": -150.1
         },
         "text2d.Text": {
           "string": "options.size",
@@ -5293,13 +5329,13 @@
       "components": {
         "transform2d.Position": {
           "x": 837.6,
-          "y": 261.9
+          "y": 209.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 197.6,
-          "offset_y": -98.1
+          "offset_y": -150.1
         },
         "text2d.Text": {
           "string": "kit.none",
@@ -5330,13 +5366,13 @@
       "components": {
         "transform2d.Position": {
           "x": 682.2,
-          "y": 261.9
+          "y": 209.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 42.2,
-          "offset_y": -98.1
+          "offset_y": -150.1
         },
         "sprite2d.Sprite": {
           "atlas": "kit_arrow",
@@ -5370,13 +5406,13 @@
       "components": {
         "transform2d.Position": {
           "x": 993.0,
-          "y": 261.9
+          "y": 209.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 353.0,
-          "offset_y": -98.1
+          "offset_y": -150.1
         },
         "sprite2d.Sprite": {
           "atlas": "kit_arrow",
@@ -5410,13 +5446,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 313.9
+          "y": 261.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 0,
-          "offset_y": -46.1
+          "offset_y": -98.1
         },
         "sprite2d.Sprite": {
           "atlas": "kit_row",
@@ -5454,13 +5490,13 @@
       "components": {
         "transform2d.Position": {
           "x": 284.0,
-          "y": 313.9
+          "y": 261.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -356.0,
-          "offset_y": -46.1
+          "offset_y": -98.1
         },
         "text2d.Text": {
           "string": "options.vsync",
@@ -5484,13 +5520,13 @@
       "components": {
         "transform2d.Position": {
           "x": 837.6,
-          "y": 313.9
+          "y": 261.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 197.6,
-          "offset_y": -46.1
+          "offset_y": -98.1
         },
         "text2d.Text": {
           "string": "kit.none",
@@ -5539,13 +5575,13 @@
       "components": {
         "transform2d.Position": {
           "x": 682.2,
-          "y": 313.9
+          "y": 261.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 42.2,
-          "offset_y": -46.1
+          "offset_y": -98.1
         },
         "sprite2d.Sprite": {
           "atlas": "kit_arrow",
@@ -5579,13 +5615,13 @@
       "components": {
         "transform2d.Position": {
           "x": 993.0,
-          "y": 313.9
+          "y": 261.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 353.0,
-          "offset_y": -46.1
+          "offset_y": -98.1
         },
         "sprite2d.Sprite": {
           "atlas": "kit_arrow",
@@ -5615,7 +5651,197 @@
       }
     },
     {
-      "name": "setting_volume_master",
+      "name": "setting_interface_size",
+      "components": {
+        "transform2d.Position": {
+          "x": 640.0,
+          "y": 313.9
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 0,
+          "offset_y": -46.1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "kit_row",
+          "width": 788,
+          "height": 74,
+          "screen": true,
+          "unlit": true,
+          "layer": 920
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 103,
+          "action": "option_step",
+          "width": 760,
+          "height": 46,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "settings.Setting": {
+          "key": "interface_size",
+          "less": "menu_left",
+          "more": "menu_right",
+          "min": 80,
+          "max": 120,
+          "step": 10
+        },
+        "tag.Tag": {
+          "tag": "setting_interface_size"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_interface_size_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 284.0,
+          "y": 313.9
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -356.0,
+          "offset_y": -46.1
+        },
+        "text2d.Text": {
+          "string": "options.interface_size",
+          "font": "font",
+          "size": 24,
+          "pivot_x": 0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 244,
+          "green": 239,
+          "blue": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "options"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_interface_size_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 837.6,
+          "y": 313.9
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 197.6,
+          "offset_y": -46.1
+        },
+        "text2d.Text": {
+          "string": "options.percent",
+          "font": "font",
+          "size": 24,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 244,
+          "green": 239,
+          "blue": 230
+        },
+        "settings.Show": {
+          "setting": "setting_interface_size"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_interface_size_less",
+      "components": {
+        "transform2d.Position": {
+          "x": 682.2,
+          "y": 313.9
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 42.2,
+          "offset_y": -46.1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "kit_arrow",
+          "width": 36.800000000000004,
+          "height": 36.800000000000004,
+          "screen": true,
+          "unlit": true,
+          "layer": 921
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 6,
+          "width": 62,
+          "height": 46,
+          "action": "option_step",
+          "normal_frame": 0,
+          "focus_frame": 0
+        },
+        "settings.Step": {
+          "setting": "setting_interface_size",
+          "by": -1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_interface_size_more",
+      "components": {
+        "transform2d.Position": {
+          "x": 993.0,
+          "y": 313.9
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 353.0,
+          "offset_y": -46.1
+        },
+        "sprite2d.Sprite": {
+          "atlas": "kit_arrow",
+          "width": 36.800000000000004,
+          "height": 36.800000000000004,
+          "screen": true,
+          "unlit": true,
+          "layer": 921
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 7,
+          "width": 62,
+          "height": 46,
+          "action": "option_step",
+          "normal_frame": 1,
+          "focus_frame": 1
+        },
+        "settings.Step": {
+          "setting": "setting_interface_size",
+          "by": 1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_mouse_speed",
       "components": {
         "transform2d.Position": {
           "x": 640.0,
@@ -5637,7 +5863,197 @@
         },
         "ui.Button": {
           "menu": "options",
-          "order": 103,
+          "order": 104,
+          "action": "option_step",
+          "width": 760,
+          "height": 46,
+          "normal_frame": 0,
+          "focus_frame": 1
+        },
+        "settings.Setting": {
+          "key": "mouse_speed",
+          "less": "menu_left",
+          "more": "menu_right",
+          "min": 20,
+          "max": 200,
+          "step": 20
+        },
+        "tag.Tag": {
+          "tag": "setting_mouse_speed"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_mouse_speed_name",
+      "components": {
+        "transform2d.Position": {
+          "x": 284.0,
+          "y": 365.9
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": -356.0,
+          "offset_y": 5.9
+        },
+        "text2d.Text": {
+          "string": "options.mouse_speed",
+          "font": "font",
+          "size": 24,
+          "pivot_x": 0,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 244,
+          "green": 239,
+          "blue": 230
+        },
+        "toggle.ShownBy": {
+          "toggle": "options"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_mouse_speed_value",
+      "components": {
+        "transform2d.Position": {
+          "x": 837.6,
+          "y": 365.9
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 197.6,
+          "offset_y": 5.9
+        },
+        "text2d.Text": {
+          "string": "options.percent",
+          "font": "font",
+          "size": 24,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 244,
+          "green": 239,
+          "blue": 230
+        },
+        "settings.Show": {
+          "setting": "setting_mouse_speed"
+        },
+        "toggle.ShownBy": {
+          "toggle": "options"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_mouse_speed_less",
+      "components": {
+        "transform2d.Position": {
+          "x": 682.2,
+          "y": 365.9
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 42.2,
+          "offset_y": 5.9
+        },
+        "sprite2d.Sprite": {
+          "atlas": "kit_arrow",
+          "width": 36.800000000000004,
+          "height": 36.800000000000004,
+          "screen": true,
+          "unlit": true,
+          "layer": 921
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 8,
+          "width": 62,
+          "height": 46,
+          "action": "option_step",
+          "normal_frame": 0,
+          "focus_frame": 0
+        },
+        "settings.Step": {
+          "setting": "setting_mouse_speed",
+          "by": -1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_mouse_speed_more",
+      "components": {
+        "transform2d.Position": {
+          "x": 993.0,
+          "y": 365.9
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 353.0,
+          "offset_y": 5.9
+        },
+        "sprite2d.Sprite": {
+          "atlas": "kit_arrow",
+          "width": 36.800000000000004,
+          "height": 36.800000000000004,
+          "screen": true,
+          "unlit": true,
+          "layer": 921
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 9,
+          "width": 62,
+          "height": 46,
+          "action": "option_step",
+          "normal_frame": 1,
+          "focus_frame": 1
+        },
+        "settings.Step": {
+          "setting": "setting_mouse_speed",
+          "by": 1
+        },
+        "toggle.ShownBy": {
+          "toggle": "options"
+        },
+        "transform2d.Hidden": {}
+      }
+    },
+    {
+      "name": "setting_volume_master",
+      "components": {
+        "transform2d.Position": {
+          "x": 640.0,
+          "y": 417.9
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0.5,
+          "offset_x": 0,
+          "offset_y": 57.9
+        },
+        "sprite2d.Sprite": {
+          "atlas": "kit_row",
+          "width": 788,
+          "height": 74,
+          "screen": true,
+          "unlit": true,
+          "layer": 920
+        },
+        "ui.Button": {
+          "menu": "options",
+          "order": 105,
           "action": "option_step",
           "width": 760,
           "height": 46,
@@ -5666,13 +6082,13 @@
       "components": {
         "transform2d.Position": {
           "x": 284.0,
-          "y": 365.9
+          "y": 417.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -356.0,
-          "offset_y": 5.9
+          "offset_y": 57.9
         },
         "text2d.Text": {
           "string": "options.volume_master",
@@ -5696,13 +6112,13 @@
       "components": {
         "transform2d.Position": {
           "x": 837.6,
-          "y": 365.9
+          "y": 417.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 197.6,
-          "offset_y": 5.9
+          "offset_y": 57.9
         },
         "text2d.Text": {
           "string": "options.percent",
@@ -5729,13 +6145,13 @@
       "components": {
         "transform2d.Position": {
           "x": 682.2,
-          "y": 365.9
+          "y": 417.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 42.2,
-          "offset_y": 5.9
+          "offset_y": 57.9
         },
         "sprite2d.Sprite": {
           "atlas": "kit_arrow",
@@ -5747,7 +6163,7 @@
         },
         "ui.Button": {
           "menu": "options",
-          "order": 6,
+          "order": 10,
           "width": 62,
           "height": 46,
           "action": "option_step",
@@ -5769,13 +6185,13 @@
       "components": {
         "transform2d.Position": {
           "x": 993.0,
-          "y": 365.9
+          "y": 417.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 353.0,
-          "offset_y": 5.9
+          "offset_y": 57.9
         },
         "sprite2d.Sprite": {
           "atlas": "kit_arrow",
@@ -5787,7 +6203,7 @@
         },
         "ui.Button": {
           "menu": "options",
-          "order": 7,
+          "order": 11,
           "width": 62,
           "height": 46,
           "action": "option_step",
@@ -5809,13 +6225,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 417.9
+          "y": 469.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 0,
-          "offset_y": 57.9
+          "offset_y": 109.9
         },
         "sprite2d.Sprite": {
           "atlas": "kit_row",
@@ -5827,7 +6243,7 @@
         },
         "ui.Button": {
           "menu": "options",
-          "order": 104,
+          "order": 106,
           "action": "option_step",
           "width": 760,
           "height": 46,
@@ -5856,13 +6272,13 @@
       "components": {
         "transform2d.Position": {
           "x": 284.0,
-          "y": 417.9
+          "y": 469.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -356.0,
-          "offset_y": 57.9
+          "offset_y": 109.9
         },
         "text2d.Text": {
           "string": "options.volume_music",
@@ -5886,13 +6302,13 @@
       "components": {
         "transform2d.Position": {
           "x": 837.6,
-          "y": 417.9
+          "y": 469.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 197.6,
-          "offset_y": 57.9
+          "offset_y": 109.9
         },
         "text2d.Text": {
           "string": "options.percent",
@@ -5919,13 +6335,13 @@
       "components": {
         "transform2d.Position": {
           "x": 682.2,
-          "y": 417.9
+          "y": 469.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 42.2,
-          "offset_y": 57.9
+          "offset_y": 109.9
         },
         "sprite2d.Sprite": {
           "atlas": "kit_arrow",
@@ -5937,7 +6353,7 @@
         },
         "ui.Button": {
           "menu": "options",
-          "order": 8,
+          "order": 12,
           "width": 62,
           "height": 46,
           "action": "option_step",
@@ -5959,13 +6375,13 @@
       "components": {
         "transform2d.Position": {
           "x": 993.0,
-          "y": 417.9
+          "y": 469.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 353.0,
-          "offset_y": 57.9
+          "offset_y": 109.9
         },
         "sprite2d.Sprite": {
           "atlas": "kit_arrow",
@@ -5977,7 +6393,7 @@
         },
         "ui.Button": {
           "menu": "options",
-          "order": 9,
+          "order": 13,
           "width": 62,
           "height": 46,
           "action": "option_step",
@@ -5999,13 +6415,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 469.9
+          "y": 521.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 0,
-          "offset_y": 109.9
+          "offset_y": 161.9
         },
         "sprite2d.Sprite": {
           "atlas": "kit_row",
@@ -6017,7 +6433,7 @@
         },
         "ui.Button": {
           "menu": "options",
-          "order": 105,
+          "order": 107,
           "action": "option_step",
           "width": 760,
           "height": 46,
@@ -6046,13 +6462,13 @@
       "components": {
         "transform2d.Position": {
           "x": 284.0,
-          "y": 469.9
+          "y": 521.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -356.0,
-          "offset_y": 109.9
+          "offset_y": 161.9
         },
         "text2d.Text": {
           "string": "options.volume_effects",
@@ -6076,13 +6492,13 @@
       "components": {
         "transform2d.Position": {
           "x": 837.6,
-          "y": 469.9
+          "y": 521.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 197.6,
-          "offset_y": 109.9
+          "offset_y": 161.9
         },
         "text2d.Text": {
           "string": "options.percent",
@@ -6109,13 +6525,13 @@
       "components": {
         "transform2d.Position": {
           "x": 682.2,
-          "y": 469.9
+          "y": 521.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 42.2,
-          "offset_y": 109.9
+          "offset_y": 161.9
         },
         "sprite2d.Sprite": {
           "atlas": "kit_arrow",
@@ -6127,7 +6543,7 @@
         },
         "ui.Button": {
           "menu": "options",
-          "order": 10,
+          "order": 14,
           "width": 62,
           "height": 46,
           "action": "option_step",
@@ -6149,13 +6565,13 @@
       "components": {
         "transform2d.Position": {
           "x": 993.0,
-          "y": 469.9
+          "y": 521.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 353.0,
-          "offset_y": 109.9
+          "offset_y": 161.9
         },
         "sprite2d.Sprite": {
           "atlas": "kit_arrow",
@@ -6167,7 +6583,7 @@
         },
         "ui.Button": {
           "menu": "options",
-          "order": 11,
+          "order": 15,
           "width": 62,
           "height": 46,
           "action": "option_step",
@@ -6189,13 +6605,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 521.9
+          "y": 573.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 0,
-          "offset_y": 161.9
+          "offset_y": 213.9
         },
         "sprite2d.Sprite": {
           "atlas": "kit_row",
@@ -6207,7 +6623,7 @@
         },
         "ui.Button": {
           "menu": "options",
-          "order": 106,
+          "order": 108,
           "action": "option_step",
           "width": 760,
           "height": 46,
@@ -6233,13 +6649,13 @@
       "components": {
         "transform2d.Position": {
           "x": 284.0,
-          "y": 521.9
+          "y": 573.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -356.0,
-          "offset_y": 161.9
+          "offset_y": 213.9
         },
         "text2d.Text": {
           "string": "options.language",
@@ -6263,13 +6679,13 @@
       "components": {
         "transform2d.Position": {
           "x": 837.6,
-          "y": 521.9
+          "y": 573.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 197.6,
-          "offset_y": 161.9
+          "offset_y": 213.9
         },
         "text2d.Text": {
           "string": "kit.none",
@@ -6318,13 +6734,13 @@
       "components": {
         "transform2d.Position": {
           "x": 682.2,
-          "y": 521.9
+          "y": 573.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 42.2,
-          "offset_y": 161.9
+          "offset_y": 213.9
         },
         "sprite2d.Sprite": {
           "atlas": "kit_arrow",
@@ -6336,7 +6752,7 @@
         },
         "ui.Button": {
           "menu": "options",
-          "order": 12,
+          "order": 16,
           "width": 62,
           "height": 46,
           "action": "option_step",
@@ -6358,13 +6774,13 @@
       "components": {
         "transform2d.Position": {
           "x": 993.0,
-          "y": 521.9
+          "y": 573.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 353.0,
-          "offset_y": 161.9
+          "offset_y": 213.9
         },
         "sprite2d.Sprite": {
           "atlas": "kit_arrow",
@@ -6376,7 +6792,7 @@
         },
         "ui.Button": {
           "menu": "options",
-          "order": 13,
+          "order": 17,
           "width": 62,
           "height": 46,
           "action": "option_step",
@@ -6398,13 +6814,13 @@
       "components": {
         "transform2d.Position": {
           "x": 640.0,
-          "y": 573.9
+          "y": 625.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": 0,
-          "offset_y": 213.9
+          "offset_y": 265.9
         },
         "sprite2d.Sprite": {
           "atlas": "kit_row",
@@ -6416,7 +6832,7 @@
         },
         "ui.Button": {
           "menu": "options",
-          "order": 107,
+          "order": 109,
           "action": "back",
           "width": 760,
           "height": 46,
@@ -6434,13 +6850,13 @@
       "components": {
         "transform2d.Position": {
           "x": 284.0,
-          "y": 573.9
+          "y": 625.9
         },
         "transform2d.Anchor": {
           "anchor_x": 0.5,
           "anchor_y": 0.5,
           "offset_x": -356.0,
-          "offset_y": 213.9
+          "offset_y": 265.9
         },
         "text2d.Text": {
           "string": "kit.back",
@@ -6586,6 +7002,21 @@
         "toggle.ActiveBy": {
           "toggle": "ended",
           "inverse": true
+        }
+      }
+    },
+    {
+      "name": "drives_mouse_speed",
+      "components": {
+        "bind.Bind": {
+          "source": "settings.Setting.value",
+          "from": "setting_mouse_speed",
+          "target": "fps3d.Look.sensitivity",
+          "onto": "walker",
+          "low": 0,
+          "high": 1000,
+          "out_low": 0,
+          "out_high": 1.2
         }
       }
     },

@@ -79,6 +79,7 @@ public:
     [[nodiscard]] std::shared_ptr<app::AudioDevice> audio() override;
     bool resize(int width, int height) override;
     void adapt_view(float min_aspect, float max_aspect) override;
+    void scale_view(float scale) override;
     [[nodiscard]] std::pair<int, int> view_size() const override;
     bool set_window_size(int width, int height) override {
         return inject_window_size(width, height);

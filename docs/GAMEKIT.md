@@ -48,7 +48,7 @@ Chaque méthode rend une liste d'entités à ajouter à une scène. Le clavier, 
 | `level_select(scenes, columns, first)` | Une case par niveau, cadenas et étoiles. `first` : le numéro du premier, pour un jeu qui a une page par monde (voir `games/prisme`). |
 | `interlude(words, line, to, seconds)` | Une scène entière : quelques mots sur le noir (le nom d'un chapitre), le temps que la suivante se prépare. Une touche, un clic ou un doigt passe tout de suite. |
 | `chapter_end(action, words, line, tallies, buttons)` | La fin d'un chapitre, par-dessus le monde qui continue de vivre : un titre, une phrase, ce qu'on a fait, et où aller. Le jeu tient le joueur immobile pendant que `ended` est allumé. |
-| `options(pauses)` | Déjà dans `title` et `pause` : affichage, taille, vsync, volumes, langue, et les touches si `Kit(controls=...)`. `Kit(options=...)` choisit les lignes ; `"camera_shake"` y ajoute les secousses de la caméra (`camera3d.Shake.setting`), pour le confort. |
+| `options(pauses)` | Déjà dans `title` et `pause` : affichage, taille, vsync, volumes, langue, et les touches si `Kit(controls=...)`. `Kit(options=...)` choisit les lignes ; `"interface_size"` y ajoute la taille de l'interface et `"mouse_speed"` la sensibilité de la souris (`Kit.drives("mouse_speed", tag, "fps3d.Look.sensitivity", 0.12)` la branche) ; `"camera_shake"` y ajoute les secousses de la caméra (`camera3d.Shake.setting`), pour le confort. |
 | `music`, `fade_in`, `go`, `button`, `column`, `label`, `picture` | Les pièces, pour les écrans propres au jeu. |
 
 À savoir :

@@ -59,7 +59,12 @@ std::pair<int, int> ScriptedBackend::view_size() const {
     if (!adapt_) {
         return {0, 0};
     }
-    return adapted_view(width_, height_, min_aspect_, max_aspect_, screen_width_, screen_height_);
+    return adapted_view(scaled_side(width_, scale_), scaled_side(height_, scale_), min_aspect_,
+                        max_aspect_, screen_width_, screen_height_);
+}
+
+void ScriptedBackend::scale_view(float scale) {
+    scale_ = scale;
 }
 
 void ScriptedBackend::reset_assets() {
@@ -73,6 +78,11 @@ bool ScriptedBackend::load_sound(const std::string& name, const std::string& /*p
                                  std::string& /*error*/) {
     sounds_.push_back(name);
     return true;
+}
+
+int scaled_side(int side, float scale) {
+    return static_cast<int>(
+        std::lround(static_cast<float>(side) / std::clamp(scale, 0.5F, 2.0F)));
 }
 
 std::pair<int, int> adapted_view(int width, int height, float min_aspect, float max_aspect,
@@ -253,6 +263,8 @@ public:
                                     share(app::setting::volume_music),
                                     share(app::setting::volume_effects));
         }
+        backend.scale_view(
+            static_cast<float>(settings->get_int(app::setting::interface_size, 100)) / 100.0F);
         const bool shows = settings->has(app::setting::display_mode) ||
                            settings->has(app::setting::display_size) ||
                            settings->has(app::setting::vsync);

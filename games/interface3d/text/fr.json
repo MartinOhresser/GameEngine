@@ -25,6 +25,8 @@
     "options.language.en": "English",
     "options.on": "Oui",
     "options.off": "Non",
+    "options.interface_size": "Taille de l'interface",
+    "options.mouse_speed": "Sensibilité de la souris",
     "options.percent": "{value} %",
     "hud.none": " ",
     "hud.space": " ",

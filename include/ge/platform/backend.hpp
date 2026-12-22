@@ -87,6 +87,12 @@ public:
         (void)max_aspect;
     }
 
+    /// Draws everything placed in the pixels of the game (the interface) `scale` times larger, by
+    /// making the drawing area that follows the screen (`adapt_view`) that much smaller; kept from
+    /// a half to twice, 1 until a call. A drawing area that does not follow the screen, and
+    /// backends without a window, ignore it.
+    virtual void scale_view(float scale) { (void)scale; }
+
     /// Gives the window itself this size in pixels, whatever the game's drawing area is: a game
     /// that follows the screen (`adapt_view`) then takes its shape, which is how a phone of any
     /// shape is tried on a computer. Backends without a window return false.
@@ -163,6 +169,9 @@ public:
                                                float max_aspect, int screen_width,
                                                int screen_height);
 
+/// The side of a drawing area whose content is shown `scale` times larger (from a half to twice).
+[[nodiscard]] int scaled_side(int side, float scale);
+
 /// A backend driven by a script, with a clock that advances by exactly one
 /// tick per frame: the "player" of tests, with the same interface as a window.
 /// It records what was drawn and played.
@@ -185,6 +194,7 @@ public:
     /// Remembers the size asked for (0 x 0 until a call), so tests can see it.
     bool resize(int width, int height) override;
     void adapt_view(float min_aspect, float max_aspect) override;
+    void scale_view(float scale) override;
     [[nodiscard]] std::pair<int, int> view_size() const override;
     bool set_window_size(int width, int height) override {
         set_screen(width, height);
@@ -231,6 +241,7 @@ private:
     bool adapt_ = false;
     float min_aspect_ = 0.0F;
     float max_aspect_ = 0.0F;
+    float scale_ = 1.0F;
     int screen_width_ = 0;
     int screen_height_ = 0;
     int resets_ = 0;

@@ -102,6 +102,9 @@ inline constexpr std::string_view vsync = "vsync";
 /// The most frames drawn in a second; 0 (or nothing): no limit. The simulation does not change:
 /// it always runs at the game's tick rate.
 inline constexpr std::string_view frame_rate = "frame_rate";
+/// How large the interface is shown, in hundredths (from 50 to 200, 100 by default), in a game
+/// whose drawing area follows the screen (`window.adapt` of the manifest).
+inline constexpr std::string_view interface_size = "interface_size";
 /// Volumes, from 0 (silent) to 100 (full, the default): of everything, of the music, of the
 /// other sounds (`AudioDevice::set_mix`).
 inline constexpr std::string_view volume_master = "volume_master";

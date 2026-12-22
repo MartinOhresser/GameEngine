@@ -235,3 +235,43 @@ TEST_CASE("bind: an entity is shown only while a number is between two others") 
     CHECK(shown(2.0F));
     CHECK(!shown(4.0F));
 }
+
+TEST_CASE("bind: with a cycle, what is shown by night is shown every night") {
+    ge::app::App app = game();
+    const ge::ecs::Entity moon = app.world().spawn();
+    CHECK(app.world().insert(moon, transform2d::Position{}));
+    bind::ShownWhen night{field_index(app, "transform2d.Position.x")};
+    night.min = 19.0F;
+    night.max = 30.0F;
+    night.cycle = 24.0F;
+    CHECK(app.world().insert(moon, night));
+    const auto shown = [&](float hour) {
+        app.world().get<transform2d::Position>(moon)->x = hour;
+        app.run_frames(1);
+        return !app.world().has<transform2d::Hidden>(moon);
+    };
+    for (const float day : {0.0F, 24.0F, 240.0F}) {
+        CHECK(shown(day + 2.0F));
+        CHECK(!shown(day + 12.0F));
+        CHECK(shown(day + 22.0F));
+    }
+}
+
+TEST_CASE("bind: one that rests writes nothing while its entity is Disabled") {
+    ge::app::App app = game();
+    const ge::ecs::Entity self = app.world().spawn();
+    CHECK(app.world().insert(self, transform2d::Position{5.0F, 0.0F}));
+    CHECK(app.world().insert(self, transform2d::Velocity{}));
+    CHECK(app.world().insert(self, transform2d::Disabled{}));
+    bind::Bind led;
+    led.source = field_index(app, "transform2d.Position.x");
+    led.target = field_index(app, "transform2d.Velocity.x");
+    led.copy = true;
+    led.rests = true;
+    CHECK(app.world().insert(self, led));
+    app.run_frames(1);
+    CHECK(app.world().get<transform2d::Velocity>(self)->x == 0.0F);
+    app.world().get<bind::Bind>(self)->rests = false; // by default, it works all the same
+    app.run_frames(1);
+    CHECK(app.world().get<transform2d::Velocity>(self)->x == 5.0F);
+}
