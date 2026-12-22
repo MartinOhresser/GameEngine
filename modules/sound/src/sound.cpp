@@ -118,6 +118,13 @@ bool within(std::optional<double> value, float low, float high, bool absolute) {
 
 bool changed_enough(const OnChange& change, double value) {
     const auto at = static_cast<double>(change.at);
+    if (change.every > 0.0F) {
+        const auto passed = [&](double number) {
+            return std::floor((number - at) / static_cast<double>(change.every));
+        };
+        return change.falls ? passed(value) < passed(change.last)
+                            : passed(value) > passed(change.last);
+    }
     if (change.crosses) {
         return change.falls ? (change.last >= at && value < at) : (change.last <= at && value > at);
     }

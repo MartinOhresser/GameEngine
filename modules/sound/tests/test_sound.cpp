@@ -161,6 +161,52 @@ TEST_CASE("sound: an OnChange with falls plays when its number goes down") {
     CHECK(scene.audio->started().size() == 1U);
 }
 
+TEST_CASE("sound: an OnChange with every plays each time its number has gone that much further") {
+    Scene scene;
+    sound::OnChange paces;
+    paces.sound = beep;
+    paces.field = scene.x_field;
+    paces.every = 2.0F;
+    paces.at = 1.0F; // at 1, 3, 5...
+    const auto walker = scene.spawn(transform2d::Position{0.0F, 0.0F}, paces);
+    const auto heard_at = [&](float x) {
+        scene.position(walker).x = x;
+        scene.app.run_frames(1);
+        return scene.audio->started().size();
+    };
+    CHECK(heard_at(0.0F) == 0U); // nothing on the first tick
+    CHECK(heard_at(0.9F) == 0U);
+    CHECK(heard_at(1.1F) == 1U);
+    CHECK(heard_at(2.9F) == 1U); // however little it grows each tick, it adds up
+    CHECK(heard_at(3.0F) == 2U);
+    CHECK(heard_at(3.0F) == 2U); // it stands still
+    CHECK(heard_at(9.5F) == 3U); // three at once: one sound
+    CHECK(heard_at(0.0F) == 3U); // set back to its start
+    CHECK(heard_at(1.5F) == 4U);
+}
+
+TEST_CASE("sound: an OnChange with every and falls plays on the way down, below 0 too") {
+    Scene scene;
+    sound::OnChange paces;
+    paces.sound = beep;
+    paces.field = scene.x_field;
+    paces.every = 2.0F;
+    paces.falls = true;
+    paces.crosses = true; // of no effect with every
+    const auto entity = scene.spawn(transform2d::Position{3.0F, 0.0F}, paces);
+    const auto heard_at = [&](float x) {
+        scene.position(entity).x = x;
+        scene.app.run_frames(1);
+        return scene.audio->started().size();
+    };
+    CHECK(heard_at(3.0F) == 0U);
+    CHECK(heard_at(5.0F) == 0U); // up
+    CHECK(heard_at(3.5F) == 1U);
+    CHECK(heard_at(1.0F) == 2U);
+    CHECK(heard_at(-1.0F) == 3U);
+    CHECK(heard_at(-3.0F) == 4U);
+}
+
 TEST_CASE("sound: a Repeat plays at its pace while both numbers stay within bounds") {
     Scene scene;
     sound::Repeat steps;
