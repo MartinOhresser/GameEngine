@@ -92,9 +92,11 @@ TEST_CASE("ownership: an estate adds its cash, goods and stocks, and the tallies
     CHECK(near(mine.goods, 130.0));
     CHECK(near(mine.stocks, 30.0));
     CHECK(near(mine.total, 260.0));
-    CHECK(near(static_cast<double>(app.world().get<ownership::Stockpile>(fish_stock)->value), 30.0));
+    CHECK(
+        near(static_cast<double>(app.world().get<ownership::Stockpile>(fish_stock)->value), 30.0));
     CHECK(near(app.world().get<ownership::Tally>(by_produce)->total, 130.0));
-    CHECK(near(static_cast<double>(app.world().get<ownership::Tally>(by_produce)->share), 130.0 / 160.0));
+    CHECK(near(static_cast<double>(app.world().get<ownership::Tally>(by_produce)->share),
+               130.0 / 160.0));
     CHECK(near(app.world().get<ownership::Tally>(by_prestige)->total, 30.0));
 }
 

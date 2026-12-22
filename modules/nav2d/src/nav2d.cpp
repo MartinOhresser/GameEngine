@@ -298,7 +298,8 @@ std::vector<std::int32_t> search(const Map& map, std::int32_t start, std::int32_
             }
             best = total;
             from[static_cast<std::size_t>(next->cell)] = at.cell;
-            const float left = octile(goal_col - next->cell % columns, goal_row - next->cell / columns);
+            const float left =
+                octile(goal_col - next->cell % columns, goal_row - next->cell / columns);
             open.push({total + map.cheapest * left, next->cell});
         }
     }
@@ -317,7 +318,8 @@ bool find_way(const Map& map, const Walker& walker, const transform2d::Position&
     const auto start = static_cast<std::int32_t>(layout.index(from_col, from_row));
     const std::int32_t goal_col = std::clamp(walker.goal_col, 0, layout.columns - 1);
     const std::int32_t goal_row = std::clamp(walker.goal_row, 0, layout.rows - 1);
-    const std::optional<std::int32_t> goal = nearest_open(map, goal_col, goal_row, from_col, from_row);
+    const std::optional<std::int32_t> goal =
+        nearest_open(map, goal_col, goal_row, from_col, from_row);
     route = Route{};
     route.grid = walker.grid;
     route.version = map.version;
