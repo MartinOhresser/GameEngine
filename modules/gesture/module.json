@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "gesture",
   "version": "0.1.0",
-  "description": "Gestures made with a finger or the mouse, turned into actions: a swipe in one of four directions raises the action of that direction. It reads the pointer (the actions that carry its position and its press, as a menu does), so the same game works with a mouse and with a touch screen. Menus you scroll, a thing you throw, a board you slide, pages you turn.",
+  "description": "Gestures made with a finger or the mouse, turned into actions: a swipe in one of four directions raises the action of that direction, and a press that is held loads a power, given when it is let go (with a key or a button of a pad too). A swipe reads the pointer (the actions that carry its position and its press, as a menu does), so the same game works with a mouse and with a touch screen. Menus you scroll, a thing you throw, a board you slide, pages you turn, a blow or a jump that is loaded.",
   "depends": ["transform2d"],
   "components": [
     {
@@ -25,6 +25,25 @@
         { "name": "start_y", "type": "f32", "default": 0 },
         { "name": "elapsed", "type": "u32", "default": 0 }
       ]
+    },
+    {
+      "name": "Charge",
+      "description": "A press that loads a power: from the moment action goes down, power grows from 0 to 1 in full seconds and stays there (with swing it goes back down and up again, as long as it is held: let go at the right moment). Let go, released is raised and power keeps what it was, until the next press: how far something is thrown, how high a jump goes, how hard a blow falls. Let go below min, short_action is raised instead (a tap). cancel, while it loads, drops it: power goes back to 0 and nothing is raised. Actions left out are none. The module keeps charging, load (power while it loads, 0 the rest of the time: a gauge, an arm drawn back), held (seconds) and times (how often released was raised). A transform2d.Disabled Charge does nothing and drops what it was loading.",
+      "replicable": false,
+      "fields": [
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "full", "type": "f32", "default": 1.2 },
+        { "name": "swing", "type": "bool", "default": false },
+        { "name": "min", "type": "f32", "default": 0 },
+        { "name": "released", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "short_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "cancel", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "power", "type": "f32", "default": 0 },
+        { "name": "load", "type": "f32", "default": 0 },
+        { "name": "charging", "type": "bool", "default": false },
+        { "name": "held", "type": "f32", "default": 0 },
+        { "name": "times", "type": "u32", "default": 0 }
+      ]
     }
   ],
   "systems": [
@@ -34,6 +53,13 @@
       "stage": "FixedUpdate",
       "reads": ["transform2d.Disabled"],
       "writes": ["Swipe"]
+    },
+    {
+      "name": "load",
+      "description": "Loads the power of every Charge whose action is held, and raises its action when it is let go.",
+      "stage": "FixedUpdate",
+      "reads": ["transform2d.Disabled"],
+      "writes": ["Charge"]
     }
   ]
 }

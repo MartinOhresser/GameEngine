@@ -2,6 +2,7 @@
 """The island of games/ile3d: its heights, where its forest and its palms grow, and the scene.
 
     python3 games/ile3d/tools/make_island.py      # needs numpy (WSL)
+    python3 games/ile3d/tools/ambiance.py         # its sounds
 
 Writes grids/*.json, scenes/beach.json and the "models" of game.json (run make_models.py first). World units are metres, x to the right, z towards the
 south; the bay opens to the east (+x). The sea is at height 0.
@@ -14,6 +15,8 @@ import shutil
 from pathlib import Path
 
 import numpy as np
+
+from ambiance import ambiance, burning, world
 
 GAME = Path(__file__).resolve().parent.parent
 SIZE = 480.0  # metres a side
@@ -270,11 +273,16 @@ def steps(name, path, stride=0.62):
     return made
 
 
+def hearth(eye):
+    """Where the fire of the camp burns."""
+    return (eye[0] - 2.8, eye[1] - 18)
+
+
 def camp(eye):
     """The castaway's beach: placed by hand around where the player wakes up, looking north."""
     x, z = eye
     wreck = (coast(z - 50, 5) + 1.0, z - 50)
-    fire = (x - 2.8, z - 18)
+    fire = hearth(eye)
     shelter = (x - 7.3, z - 19.5)
     trunk = {"collision3d.Capsule": {"radius": 0.3, "height": 7}, "collision3d.Solid": {}}
     rock = {"collision3d.Sphere": {"radius": 1.1}, "collision3d.Solid": {}}
@@ -282,10 +290,6 @@ def camp(eye):
         stand("wreck", "epave", wreck, yaw=30, offset=-0.2),
         stand("shelter", "abri_palmes", shelter, yaw=78, scale=1.25),
         stand("fire", "feu_de_camp", fire, lean=1),
-        {"name": "fire_light", "components": {
-            "transform3d.Position": {"x": round(fire[0], 2), "z": round(fire[1], 2)},
-            "terrain3d.OnGround": {"offset": 1.0},
-            "light3d.PointLight": {"radius": 11, "red": 255, "green": 138, "blue": 58, "intensity": 2.2, "flicker": 0.25}}},
         # Two tall palms frame the view.
         stand("palm_near", "palmier_a", (x - 8.6, z - 14), yaw=-75, scale=1.1, offset=-0.1, **trunk),
         stand("palm_behind", "palmier_c", (x - 11.5, z - 22), yaw=-60, scale=1.2, offset=-0.1, **trunk),
@@ -316,16 +320,8 @@ def camp(eye):
 def scene():
     start = (coast(34.0, 13), 34.0)
     entities = [
-        {"name": "world", "components": {
-            # Dawn: the sun comes up low over the sea, to the east.
-            "light3d.Sky": {"top_red": 74, "top_green": 118, "top_blue": 186,
-                            "horizon_red": 244, "horizon_green": 190, "horizon_blue": 172,
-                            # Under the horizon as over it: no edge between the haze and the sky.
-                            "below": True, "bottom_red": 92, "bottom_green": 122, "bottom_blue": 168},
-            "light3d.Sun": {"yaw": 108, "elevation": 14, "red": 255, "green": 196, "blue": 150,
-                            "intensity": 1.0, "ambient_red": 150, "ambient_green": 152, "ambient_blue": 186,
-                            "ground_red": 110, "ground_green": 92, "ground_blue": 84},
-            "light3d.Fog": {"red": 226, "green": 190, "blue": 186, "start": 90, "end": 700, "sky": True}}},
+        # The sky, the sun and the haze, by the hour (ambiance.py): before anything with a sky.
+        *world(),
         {"name": "island", "components": {
             "transform3d.Position": {},
             "terrain3d.Terrain": {"width": SIZE, "depth": SIZE, "cell": CELL, "grid": "heights",
@@ -334,6 +330,7 @@ def scene():
         *LAYERS,
         *nature(),
         *camp(start),
+        *ambiance(hearth(start), (coast(start[1] - 18), start[1] - 18), (start[0] - 60, start[1] - 18)),
         # A stand-in for the sea.
         {"name": "sea", "components": {
             "transform3d.Position": {"y": -0.5},
@@ -368,9 +365,10 @@ def manifest():
     shutil.rmtree(copies, ignore_errors=True)
     copies.mkdir()
     used = [path for path in sorted((GAME.parent / "ilot" / "models").glob("*.glb"))
-            if f'"{path.name.split(".")[0]}"' in text]
+            if f'"model": "{path.name.split(".")[0]}"' in text]
     for path in used:
         shutil.copyfile(path, copies / path.name)
+    burning(copies / "feu_de_camp.glb")
     lines = [f'"models/{name}"' for name in own] + [f'"models/ilot/{path.name}"' for path in used]
     path = GAME / "game.json"
     before, rest = path.read_text(encoding="utf-8").split('  "models": [\n')

@@ -46,9 +46,46 @@ struct Swipe {
     [[nodiscard]] friend bool operator==(const Swipe&, const Swipe&) = default;
 };
 
+/// A press that loads a power: from the moment action goes down, power grows from 0 to 1 in full seconds and stays there (with swing it goes back down and up again, as long as it is held: let go at the right moment). Let go, released is raised and power keeps what it was, until the next press: how far something is thrown, how high a jump goes, how hard a blow falls. Let go below min, short_action is raised instead (a tap). cancel, while it loads, drops it: power goes back to 0 and nothing is raised. Actions left out are none. The module keeps charging, load (power while it loads, 0 the rest of the time: a gauge, an arm drawn back), held (seconds) and times (how often released was raised). A transform2d.Disabled Charge does nothing and drops what it was loading.
+struct Charge {
+    std::uint32_t action = 4294967295U;
+    float full = 1.2F;
+    bool swing = false;
+    float min = 0.0F;
+    std::uint32_t released = 4294967295U;
+    std::uint32_t short_action = 4294967295U;
+    std::uint32_t cancel = 4294967295U;
+    float power = 0.0F;
+    float load = 0.0F;
+    bool charging = false;
+    float held = 0.0F;
+    std::uint32_t times = 0U;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(action);
+        hasher.add(full);
+        hasher.add(swing);
+        hasher.add(min);
+        hasher.add(released);
+        hasher.add(short_action);
+        hasher.add(cancel);
+        hasher.add(power);
+        hasher.add(load);
+        hasher.add(charging);
+        hasher.add(held);
+        hasher.add(times);
+    }
+
+    [[nodiscard]] friend bool operator==(const Charge&, const Charge&) = default;
+};
+
 /// Follows the press of every Swipe and raises the action of the direction of the ones that just ended with a swipe.
 /// Runs in FixedUpdate.
 void detect(::ge::ecs::World& world);
+
+/// Loads the power of every Charge whose action is held, and raises its action when it is let go.
+/// Runs in FixedUpdate.
+void load(::ge::ecs::World& world);
 
 /// What this module declares, for the catalog and for `App::add_module`.
 [[nodiscard]] const ::ge::app::ModuleInfo& info() noexcept;

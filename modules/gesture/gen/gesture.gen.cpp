@@ -161,11 +161,151 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 13> component_0_fields{{{"pointer_x", "u32", "action", false}, {"pointer_y", "u32", "action", false}, {"press", "u32", "action", false}, {"min_distance", "f32", "", false}, {"max_ticks", "u32", "", false}, {"left", "u32", "action", false}, {"right", "u32", "action", false}, {"up", "u32", "action", false}, {"down", "u32", "action", false}, {"active", "bool", "", false}, {"start_x", "f32", "", false}, {"start_y", "f32", "", false}, {"elapsed", "u32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Swipe", false, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Charge component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "action") {
+            component.action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "full") {
+            component.full = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "swing") {
+            component.swing = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "min") {
+            component.min = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "released") {
+            component.released = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "short_action") {
+            component.short_action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "cancel") {
+            component.cancel = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "power") {
+            component.power = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "load") {
+            component.load = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "charging") {
+            component.charging = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "held") {
+            component.held = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "times") {
+            component.times = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Charge* component = world.get<Charge>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->action)};
+    }
+    if (field == "full") {
+        return ::ge::app::Scalar{static_cast<double>(component->full)};
+    }
+    if (field == "swing") {
+        return ::ge::app::Scalar{static_cast<bool>(component->swing)};
+    }
+    if (field == "min") {
+        return ::ge::app::Scalar{static_cast<double>(component->min)};
+    }
+    if (field == "released") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->released)};
+    }
+    if (field == "short_action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->short_action)};
+    }
+    if (field == "cancel") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->cancel)};
+    }
+    if (field == "power") {
+        return ::ge::app::Scalar{static_cast<double>(component->power)};
+    }
+    if (field == "load") {
+        return ::ge::app::Scalar{static_cast<double>(component->load)};
+    }
+    if (field == "charging") {
+        return ::ge::app::Scalar{static_cast<bool>(component->charging)};
+    }
+    if (field == "held") {
+        return ::ge::app::Scalar{static_cast<double>(component->held)};
+    }
+    if (field == "times") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->times)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Charge* component = world.get<Charge>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "action") {
+        component->action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "full") {
+        component->full = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "swing") {
+        component->swing = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "min") {
+        component->min = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "released") {
+        component->released = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "short_action") {
+        component->short_action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "cancel") {
+        component->cancel = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "power") {
+        component->power = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "load") {
+        component->load = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "charging") {
+        component->charging = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
+    if (field == "held") {
+        component->held = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "times") {
+        component->times = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 12> component_1_fields{{{"action", "u32", "action", false}, {"full", "f32", "", false}, {"swing", "bool", "", false}, {"min", "f32", "", false}, {"released", "u32", "action", false}, {"short_action", "u32", "action", false}, {"cancel", "u32", "action", false}, {"power", "f32", "", false}, {"load", "f32", "", false}, {"charging", "bool", "", false}, {"held", "f32", "", false}, {"times", "u32", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Swipe", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Charge", false, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
 
 constexpr std::array<std::string_view, 1> system_0_reads{"transform2d.Disabled"};
 constexpr std::array<std::string_view, 1> system_0_writes{"gesture.Swipe"};
-constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"gesture.detect", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
+constexpr std::array<std::string_view, 1> system_1_reads{"transform2d.Disabled"};
+constexpr std::array<std::string_view, 1> system_1_writes{"gesture.Charge"};
+constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"gesture.detect", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"gesture.load", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}}};
 
 constexpr std::array<std::string_view, 1> depends{"transform2d"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -180,6 +320,7 @@ const ::ge::app::ModuleInfo& info() noexcept {
 void install(::ge::app::App& app) {
     app.add_module(info());
     app.add_system(::ge::app::Stage::FixedUpdate, &detect, "gesture.detect");
+    app.add_system(::ge::app::Stage::FixedUpdate, &load, "gesture.load");
 }
 
 } // namespace ge::mod::gesture
