@@ -1,0 +1,90 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "scatter3d",
+  "version": "0.1.0",
+  "description": "Things sown over the ground of a 3D world by rules, always the same for the same seed: a forest, grass, pebbles on a shore, ruins in a desert, rocks on a slope. Thousands of copies of models (model3d's, drawn in one go for each) that are no entities of their own, lighter far away and gone beyond a distance; or prefabs, when each thing must be stopped by, picked or cut. Where they grow follows the relief (height, slope), a table of densities of the game, clumps, and Clearings that open and close while the game runs.",
+  "depends": ["model3d", "tag", "transform2d", "transform3d"],
+  "components": [
+    {
+      "name": "Scatter",
+      "description": "Sows an area width (X) by depth (Z) around the entity's transform3d.Position: one thing at the most in every square of spacing units, anywhere in the middle part of it that jitter (0 to 1) opens, with chance density (0 to 1). A thing grows only where the ground is from to to high (world units) and climbs by slope_from to slope_to degrees; the density is multiplied by what grid (an item of the game's \"grids\", its first row at the far side, -Z, stretched over the area) says there, and with clump, only patches about clump units wide are sown, over a share clump_share of the area. Each thing is one of the Choices of this Scatter (by its tag), turned around the vertical by yaw degrees and up to half of turn more either way (360: any way; less: palms that all lean to the sea, rows of stones), sized from scale_low to scale_high, offset above the ground (below 0: sunk into it), leaning with the slope by the share lean, its colours multiplied by red, green, blue (0 to 255) and up to vary (0 to 1) lighter, darker, warmer or colder. Models are drawn up to reach units from the eye (0: however far; the last fifth thins out), and from lod units on by their lighter versions (the model oak has them as oak.lod1, oak.lod2: the second from 2.5 times lod; 0: never). seed draws another world. A Scatter that is transform2d.Hidden is not drawn. sown is the module's own: whether its prefabs were asked for.",
+      "replicable": false,
+      "fields": [
+        { "name": "width", "type": "f32", "default": 100 },
+        { "name": "depth", "type": "f32", "default": 100 },
+        { "name": "spacing", "type": "f32", "default": 5 },
+        { "name": "jitter", "type": "f32", "default": 0.8 },
+        { "name": "density", "type": "f32", "default": 1 },
+        { "name": "from", "type": "f32", "default": -100000 },
+        { "name": "to", "type": "f32", "default": 100000 },
+        { "name": "slope_from", "type": "f32", "default": 0 },
+        { "name": "slope_to", "type": "f32", "default": 90 },
+        { "name": "grid", "type": "u32", "default": 4294967295, "ref": "grid" },
+        { "name": "clump", "type": "f32", "default": 0 },
+        { "name": "clump_share", "type": "f32", "default": 0.5 },
+        { "name": "yaw", "type": "f32", "default": 0 },
+        { "name": "turn", "type": "f32", "default": 360 },
+        { "name": "scale_low", "type": "f32", "default": 1 },
+        { "name": "scale_high", "type": "f32", "default": 1 },
+        { "name": "offset", "type": "f32", "default": 0 },
+        { "name": "lean", "type": "f32", "default": 0 },
+        { "name": "red", "type": "u32", "default": 255 },
+        { "name": "green", "type": "u32", "default": 255 },
+        { "name": "blue", "type": "u32", "default": 255 },
+        { "name": "vary", "type": "f32", "default": 0 },
+        { "name": "reach", "type": "f32", "default": 0 },
+        { "name": "lod", "type": "f32", "default": 0 },
+        { "name": "seed", "type": "u32", "default": 1 },
+        { "name": "sown", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Choice",
+      "description": "One thing that the Scatters that answer to scatter may sow, chosen as often as weight against their other Choices: a model, drawn; or a prefab, made into an entity once, when the Scatter starts, with the place, the turn and the size of the thing in its transform3d.Position, transform3d.Rotation (yaw) and model3d.Model (scale), those it has. A thing that moves, is picked or cut is a prefab; what is only seen or stood against is a model. With radius above 0, the model is an obstacle as wide as that (its trunk, the body of a rock) and height tall from its foot, both times its size: a rounded upright post, or, when height is less than twice radius, a ball that comes out of the ground by height. It stops the bodies of collision3d, and its rays, when the Scatter is also collision3d.Solid. A prefab has its own shape instead.",
+      "replicable": false,
+      "fields": [
+        { "name": "scatter", "type": "u32", "default": 0, "ref": "tag" },
+        { "name": "model", "type": "u32", "default": 4294967295, "ref": "model" },
+        { "name": "prefab", "type": "u32", "default": 4294967295, "ref": "prefab" },
+        { "name": "weight", "type": "f32", "default": 1 },
+        { "name": "radius", "type": "f32", "default": 0 },
+        { "name": "height", "type": "f32", "default": 2 }
+      ]
+    },
+    {
+      "name": "Clearing",
+      "description": "No model is sown within radius of the entity's transform3d.Position (a disc seen from above), or in a rectangle width by depth around it, turned with its yaw, when these are above 0: a path, a camp, the plot of a building. With scatter, only the Scatters that answer to that tag leave it bare. Coming, moving or going while the game runs, it clears the ground at once, and what grew there comes back the same. A transform2d.Disabled one clears nothing. Prefabs keep away from the Clearings that are there when the Scatter starts.",
+      "replicable": false,
+      "fields": [
+        { "name": "radius", "type": "f32", "default": 3 },
+        { "name": "width", "type": "f32", "default": 0 },
+        { "name": "depth", "type": "f32", "default": 0 },
+        { "name": "scatter", "type": "u32", "default": 4294967295, "ref": "tag" }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "sow",
+      "description": "Asks for the prefabs of every Scatter that starts, once there is ground under it.",
+      "stage": "FixedUpdate",
+      "reads": ["Choice", "Clearing", "tag.Tag", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"],
+      "writes": ["Scatter"],
+      "after": ["transform3d.integrate"]
+    },
+    {
+      "name": "root",
+      "description": "Publishes the models whose Choice has a radius as obstacles (transform3d/obstacles.hpp), again when the Scatter, its Choices, a Clearing or the ground changed.",
+      "stage": "FixedUpdate",
+      "reads": ["Scatter", "Choice", "Clearing", "tag.Tag", "transform3d.Position", "transform3d.Rotation", "transform2d.Disabled"],
+      "before": ["transform3d.integrate"]
+    },
+    {
+      "name": "draw",
+      "description": "Sends the models of every Scatter to the renderer, nearest version first; sows them again when the Scatter, its Choices, a Clearing or the ground changed.",
+      "stage": "PostUpdate",
+      "reads": ["Scatter", "Choice", "Clearing", "tag.Tag", "transform3d.Position", "transform3d.Rotation", "transform2d.Hidden", "transform2d.Disabled"]
+    }
+  ]
+}

@@ -64,7 +64,7 @@ struct Box {
     [[nodiscard]] friend bool operator==(const Box&, const Box&) = default;
 };
 
-/// The entity's Box, Capsule or Sphere stops the moving bodies: they are pushed out of it, lose the part of their speed that goes into it, and come back with bounce times that part (0: no bounce, 1: as fast as they came). friction is the share of their speed along it that they lose every second while they touch it (0: ice). The speeds are measured against the Solid's own transform3d.Velocity, if it has one: a moving platform drags what stands on it along, by its friction.
+/// The entity's Box, Capsule or Sphere (or the relief it makes, a terrain, or what it sows, a scatter3d.Scatter whose Choices have a radius) stops the moving bodies: they are pushed out of it, lose the part of their speed that goes into it, and come back with bounce times that part (0: no bounce, 1: as fast as they came). friction is the share of their speed along it that they lose every second while they touch it (0: ice). The speeds are measured against the Solid's own transform3d.Velocity, if it has one: a moving platform drags what stands on it along, by its friction.
 struct Solid {
     float bounce = 0.0F;
     float friction = 0.5F;

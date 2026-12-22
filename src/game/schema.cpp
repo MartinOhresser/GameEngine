@@ -186,6 +186,7 @@ Value game_schema(const Catalog& catalog) {
     properties.set("lists", std::move(lists));
     properties.set("atlases", array_of(type_only("string")));
     properties.set("models", array_of(type_only("string")));
+    properties.set("grids", array_of(type_only("string")));
     properties.set("prefabs", array_of(type_only("string")));
     properties.set("scenes", array_of(type_only("string")));
     properties.set("scenarios", array_of(type_only("string")));

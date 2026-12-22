@@ -44,6 +44,11 @@ struct Overlap {
             if (entity == ignore || !takes_part(world, entity)) {
                 return;
             }
+            if (const auto* group = obstacles_of(world, entity); group != nullptr) {
+                touch_obstacles(*group, body, [&](std::size_t /*index*/, const Hit& hit) {
+                    found.push_back(Overlap{entity, hit});
+                });
+            }
             const std::optional<Shape> shape = shape_of(world, entity);
             if (!shape.has_value()) {
                 return;
@@ -162,9 +167,14 @@ struct RayEntry {
     return best;
 }
 
-/// Where the ray from `origin` going `way` (of length 1) enters `shape`.
-[[nodiscard]] inline std::optional<RayEntry> ray_into(const Shape& shape, Vec3 origin,
-                                                      Vec3 way) noexcept {
+/// Where the ray from `origin` going `way` (of length 1) enters `shape` within `reach`: a relief is
+/// met from above only.
+[[nodiscard]] inline std::optional<RayEntry> ray_into(const Shape& shape, Vec3 origin, Vec3 way,
+                                                      float reach) noexcept {
+    if (shape.relief != nullptr) {
+        const auto met = shape.relief->ray(origin, way, reach);
+        return met.has_value() ? std::optional(RayEntry{met->distance, met->normal}) : std::nullopt;
+    }
     return shape.box ? ray_into_box(shape, origin, way) : ray_into_round(shape, origin, way);
 }
 
@@ -176,10 +186,10 @@ struct RayHit {
     Vec3 normal; ///< The direction the surface faces there.
 };
 
-/// The first shape (a Box, Capsule or Sphere of an entity that takes part, Solid or not) that the
-/// ray from `origin` towards `way` meets within `reach`, among the entities `accept(entity)`
-/// takes: a look, a shot, a line of sight. A shape the ray starts inside is not seen (the body of
-/// whoever looks).
+/// The first shape (a Box, Capsule, Sphere or relief of an entity that takes part, Solid or not)
+/// that the ray from `origin` towards `way` meets within `reach`, among the entities
+/// `accept(entity)` takes: a look, a shot, a line of sight. A shape the ray starts inside is not
+/// seen (the body of whoever looks).
 template <typename Accept>
 [[nodiscard]] std::optional<RayHit> raycast(const ecs::World& world, Vec3 origin, Vec3 way,
                                             float reach, Accept accept) {
@@ -188,21 +198,31 @@ template <typename Accept>
     }
     way = normalize(way);
     std::optional<RayHit> best;
-    world.each<const transform3d::Position>([&](ecs::Entity entity,
-                                                const transform3d::Position& /*at*/) {
-        if (!takes_part(world, entity) || !accept(entity)) {
-            return;
-        }
-        const std::optional<Shape> shape = shape_of(world, entity);
-        if (!shape.has_value()) {
-            return;
-        }
-        const std::optional<RayEntry> entry = ray_into(*shape, origin, way);
-        if (entry.has_value() && entry->distance <= reach &&
-            (!best.has_value() || entry->distance < best->distance)) {
-            best = RayHit{entity, entry->distance, origin + (way * entry->distance), entry->normal};
-        }
-    });
+    world.each<const transform3d::Position>(
+        [&](ecs::Entity entity, const transform3d::Position& /*at*/) {
+            if (!takes_part(world, entity) || !accept(entity)) {
+                return;
+            }
+            const auto look_at = [&](const Shape& shape) {
+                const std::optional<RayEntry> entry = ray_into(shape, origin, way, reach);
+                if (entry.has_value() && entry->distance <= reach &&
+                    (!best.has_value() || entry->distance < best->distance)) {
+                    best = RayHit{entity, entry->distance, origin + (way * entry->distance),
+                                  entry->normal};
+                }
+            };
+            if (const auto* group = obstacles_of(world, entity); group != nullptr) {
+                const Vec3 end = origin + (way * reach);
+                group->near(std::min(origin.x, end.x), std::min(origin.z, end.z),
+                            std::max(origin.x, end.x), std::max(origin.z, end.z),
+                            [&](std::size_t /*index*/, const transform3d::Obstacle& obstacle) {
+                                look_at(shape_of(obstacle));
+                            });
+            }
+            if (const std::optional<Shape> shape = shape_of(world, entity); shape.has_value()) {
+                look_at(*shape);
+            }
+        });
     return best;
 }
 

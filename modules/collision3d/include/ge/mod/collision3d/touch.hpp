@@ -4,11 +4,14 @@
 // and for whatever else needs to know whether a body is in a zone (a module that places things on
 // ground, a test).
 
+#include "ge/core/height_field.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/ecs/entity.hpp"
 #include "ge/ecs/world.hpp"
 #include "ge/mod/collision3d/collision3d.gen.hpp"
 #include "ge/mod/transform3d/drawn.hpp"
+#include "ge/mod/transform3d/ground.hpp"
+#include "ge/mod/transform3d/obstacles.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
 #include <algorithm>
@@ -19,9 +22,9 @@
 
 namespace ge::mod::collision3d {
 
-/// A turned box, or a rounded shape: an upright core (a segment along Y, `reach` above and below
-/// the centre) and everything within `radius` of it. A sphere has no core (`reach` 0), a capsule
-/// stands on one.
+/// A relief (the ground of the entity, see transform3d/ground.hpp), a turned box, or a rounded
+/// shape: an upright core (a segment along Y, `reach` above and below the centre) and everything
+/// within `radius` of it. A sphere has no core (`reach` 0), a capsule stands on one.
 struct Shape {
     bool box = false;
     Vec3 center;
@@ -29,6 +32,8 @@ struct Shape {
     Vec3 half;           ///< A box's half sizes.
     float radius = 0.0F; ///< A rounded shape's radius.
     float reach = 0.0F;  ///< Half the length of a rounded shape's upright core.
+    /// A relief: owned by the world's Ground, as long as it does not change.
+    const HeightField* relief = nullptr;
 
     [[nodiscard]] static Shape sphere(Vec3 center, float radius) noexcept {
         Shape shape;
@@ -59,7 +64,8 @@ struct Hit {
 };
 
 /// The shape of an entity: its collision3d Box (turned with it), or else its Capsule, or else its
-/// Sphere, where its transform3d.Position is; nothing when it has none.
+/// Sphere, where its transform3d.Position is, or else the relief it makes (a terrain); nothing
+/// when it has none.
 [[nodiscard]] inline std::optional<Shape> shape_of(const ecs::World& world, ecs::Entity entity) {
     const auto* position = world.get<transform3d::Position>(entity);
     if (position == nullptr) {
@@ -79,7 +85,26 @@ struct Hit {
     if (const auto* sphere = world.get<Sphere>(entity); sphere != nullptr) {
         return Shape::sphere(shape.center, sphere->radius);
     }
-    return std::nullopt;
+    const auto* ground = world.resource<transform3d::Ground>();
+    shape.relief = ground == nullptr ? nullptr : ground->of(entity);
+    if (shape.relief == nullptr) {
+        return std::nullopt;
+    }
+    return shape;
+}
+
+/// The shape of one of the things that stand in the world without being entities.
+[[nodiscard]] inline Shape shape_of(const transform3d::Obstacle& obstacle) noexcept {
+    Shape shape = Shape::sphere(obstacle.center, obstacle.radius);
+    shape.reach = obstacle.reach;
+    return shape;
+}
+
+/// Those of `entity` (the trees a Scatter sowed), or null.
+[[nodiscard]] inline const transform3d::Obstacles::Group* obstacles_of(const ecs::World& world,
+                                                                       ecs::Entity entity) {
+    const auto* obstacles = world.resource<transform3d::Obstacles>();
+    return obstacles == nullptr ? nullptr : obstacles->of(entity);
 }
 
 /// The shape of a body that can move: its Capsule, or else its Sphere (a Box does not move by
@@ -147,6 +172,12 @@ struct Hit {
 
 /// Whether the rounded body `body` (a sphere or a capsule) goes into `shape`, and how.
 [[nodiscard]] inline std::optional<Hit> touch(const Shape& shape, const Shape& body) noexcept {
+    if (shape.relief != nullptr) {
+        // All that is under a relief is full: the lowest end of an upright body is the deepest.
+        const std::optional<HeightField::Meeting> met =
+            shape.relief->touch(body.core_at(body.center.y - body.reach), body.radius);
+        return met.has_value() ? std::optional<Hit>(Hit{met->normal, met->distance}) : std::nullopt;
+    }
     if (shape.box) {
         // The point of the body's core nearest to the box: going back and forth between the two
         // nearest points settles on it (both are convex).
@@ -171,6 +202,18 @@ struct Hit {
     }
     const Vec3 normal = distance > 1e-6F ? gap / distance : Vec3{0.0F, 1.0F, 0.0F};
     return Hit{normal, reach - distance};
+}
+
+/// Calls `met(index, hit)` for each of the obstacles of `group` that `body` goes into.
+template <typename Met>
+void touch_obstacles(const transform3d::Obstacles::Group& group, const Shape& body, Met met) {
+    group.near(
+        body.center.x - body.radius, body.center.z - body.radius, body.center.x + body.radius,
+        body.center.z + body.radius, [&](std::size_t index, const transform3d::Obstacle& obstacle) {
+            if (const std::optional<Hit> hit = touch(shape_of(obstacle), body); hit.has_value()) {
+                met(index, *hit);
+            }
+        });
 }
 
 } // namespace ge::mod::collision3d
