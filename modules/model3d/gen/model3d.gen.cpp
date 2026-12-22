@@ -98,9 +98,102 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 6> component_0_fields{{{"model", "u32", "model", false}, {"scale", "f32", "", false}, {"red", "u32", "", false}, {"green", "u32", "", false}, {"blue", "u32", "", false}, {"vary", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Model", false, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
+void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    InView component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "x") {
+            component.x = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "y") {
+            component.y = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "z") {
+            component.z = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "yaw") {
+            component.yaw = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "pitch") {
+            component.pitch = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "roll") {
+            component.roll = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "fov") {
+            component.fov = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
 
-constexpr std::array<std::string_view, 6> system_0_reads{"model3d.Model", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform3d.Scale", "transform2d.Hidden"};
+std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const InView* component = world.get<InView>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "x") {
+        return ::ge::app::Scalar{static_cast<double>(component->x)};
+    }
+    if (field == "y") {
+        return ::ge::app::Scalar{static_cast<double>(component->y)};
+    }
+    if (field == "z") {
+        return ::ge::app::Scalar{static_cast<double>(component->z)};
+    }
+    if (field == "yaw") {
+        return ::ge::app::Scalar{static_cast<double>(component->yaw)};
+    }
+    if (field == "pitch") {
+        return ::ge::app::Scalar{static_cast<double>(component->pitch)};
+    }
+    if (field == "roll") {
+        return ::ge::app::Scalar{static_cast<double>(component->roll)};
+    }
+    if (field == "fov") {
+        return ::ge::app::Scalar{static_cast<double>(component->fov)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    InView* component = world.get<InView>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "x") {
+        component->x = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "y") {
+        component->y = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "z") {
+        component->z = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "yaw") {
+        component->yaw = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "pitch") {
+        component->pitch = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "roll") {
+        component->roll = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "fov") {
+        component->fov = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 7> component_1_fields{{{"x", "f32", "", false}, {"y", "f32", "", false}, {"z", "f32", "", false}, {"yaw", "f32", "", false}, {"pitch", "f32", "", false}, {"roll", "f32", "", false}, {"fov", "f32", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 2> components{{{"Model", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"InView", false, component_1_fields, insert_component_1, read_component_1, write_component_1}}};
+
+constexpr std::array<std::string_view, 7> system_0_reads{"model3d.Model", "model3d.InView", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "transform3d.Scale", "transform2d.Hidden"};
 constexpr std::array<std::string_view, 0> system_0_writes{};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"model3d.draw", ::ge::app::Stage::PostUpdate, system_0_reads, system_0_writes}}};
 

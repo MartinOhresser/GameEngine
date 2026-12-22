@@ -83,10 +83,21 @@ Chaque modèle part sur le GPU la première fois qu'il est dessiné : un tampon 
 
 Sur le chemin du processeur (WebAssembly, `--headless`, `--software`, CI, Android sans Vulkan), un modèle est dessiné **comme les formes de base** : ses triangles éclairés aux sommets, triés du plus lointain au plus proche, avec la couleur de chaque matériau (facteur × **couleur moyenne de sa texture** × `COLOR_0` × teinte), sans texture, sans `MASK` (tout le triangle est dessiné), les deux faces des matériaux `doubleSided`. Ce n'est pas instancié : le coût croît avec le nombre de triangles à l'écran. Le repli reste lisible, pas identique : il sert aux captures sans fenêtre, aux tests et au navigateur ; un jeu qui vise le web garde des scènes légères.
 
+### 8. Un modèle tenu en vue : `model3d.InView`
+
+La vue à la première personne montre ce que le joueur tient. `model3d.InView` (`x`, `y`, `z`, `yaw`, `pitch`, `roll`, `fov`) pose le `Model` de l'entité **dans le repère de l'œil** plutôt que dans le monde, et le moteur le dessine à part :
+
+- **la pose suit la vue dessinée** : `model3d.draw` (`PostUpdate`) compose la ressource `app::View3D`, que `camera3d.view` tient à jour en `Update` (y compris entre deux pas de simulation), avec la pose locale ; la commande garde une matrice dans le monde, si bien que l'éclairage, les lampes et le soleil le touchent comme le reste ;
+- **sa propre profondeur** : la `ModelCommand` porte `in_view` ; sur le GPU, le monde est dessiné dans la plage de profondeur `[0.005, 1]` de la fenêtre d'affichage et ce qui est tenu dans `[0, 0.005]`, après lui : un outil collé contre un mur ne s'y enfonce jamais, sans effacer la profondeur ni ouvrir une seconde passe ;
+- **son propre angle** : `fov` (0 : celui de la caméra) et un plan proche à 1 cm (`View3D::in_view_projection`), pour qu'une caméra large ne l'étire pas et qu'il puisse frôler l'œil ;
+- **le repli** peint ses triangles après tous ceux du monde, triés entre eux.
+
+Un seul composant, sans système d'animation : un jeu balance l'outil ou le change en écrivant ses champs (règles, `tween`) ou `Model.model`. Il ne projette pas d'ombre (ADR 0018).
+
 ## Tests
 
 - `tests/game/test_gltf.cpp` : de petits `.glb` faits par le test (`tests/support/glb_maker.hpp`) : un triangle et son matériau ; une hiérarchie de nœuds (translation, quart de tour), un point d'accroche, des couleurs de sommets, des coordonnées de texture, un matériau `MASK` à deux faces et à émission renforcée ; ce qui est refusé, avec sa raison ; la liste `models` du manifeste et `load_models`.
-- `modules/model3d/tests` : placement, rotation, échelle, teinte, entité cachée, variantes stables d'une image à l'autre.
+- `modules/model3d/tests` : placement, rotation, échelle, teinte, entité cachée, variantes stables d'une image à l'autre ; un modèle tenu en vue qui suit l'œil quand il bouge et tourne, une seule fois même avec une `Position`.
 - Le chemin GPU se vérifie en local, en fenêtre (Direct3D 12 et Vulkan sur le PC de Martin) ; le repli par une capture sans tête.
 
 ## Conséquences
