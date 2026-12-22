@@ -521,11 +521,59 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
 
 constexpr std::array<::ge::app::FieldInfo, 6> component_3_fields{{{"sound", "u32", "sound", false}, {"music", "bool", "", false}, {"volume", "f32", "", false}, {"fade", "f32", "", false}, {"on", "bool", "", false}, {"audible", "f32", "", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Sound", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"OnChange", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Repeat", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Loop", false, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
+void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Heard component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "volume") {
+            component.volume = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "pan") {
+            component.pan = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
 
-constexpr std::array<std::string_view, 1> system_0_reads{"tag.Tag"};
+std::optional<::ge::app::Scalar> read_component_4(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Heard* component = world.get<Heard>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "volume") {
+        return ::ge::app::Scalar{static_cast<double>(component->volume)};
+    }
+    if (field == "pan") {
+        return ::ge::app::Scalar{static_cast<double>(component->pan)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Heard* component = world.get<Heard>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "volume") {
+        component->volume = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "pan") {
+        component->pan = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 2> component_4_fields{{{"volume", "f32", "", false}, {"pan", "f32", "", false}}};
+
+constexpr std::array<::ge::app::ComponentInfo, 5> components{{{"Sound", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"OnChange", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Repeat", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Loop", false, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Heard", false, component_4_fields, insert_component_4, read_component_4, write_component_4}}};
+
+constexpr std::array<std::string_view, 2> system_0_reads{"tag.Tag", "sound.Heard"};
 constexpr std::array<std::string_view, 3> system_0_writes{"sound.Sound", "sound.OnChange", "sound.Repeat"};
-constexpr std::array<std::string_view, 1> system_1_reads{"transform2d.Disabled"};
+constexpr std::array<std::string_view, 2> system_1_reads{"transform2d.Disabled", "sound.Heard"};
 constexpr std::array<std::string_view, 1> system_1_writes{"sound.Loop"};
 constexpr std::array<::ge::app::SystemInfo, 2> systems{{{"sound.trigger", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"sound.loops", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}}};
 

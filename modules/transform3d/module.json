@@ -134,6 +134,17 @@
       ]
     },
     {
+      "name": "Flex",
+      "description": "Draws the entity out of shape for a moment, around its Position, without moving it: wide times as wide and deep, tall times as high, and leaned over by lean_x and lean_z degrees around the axes of the world (a positive lean_x tips its top towards +Z, a positive lean_z towards -X). A plant bent by the wind, a chest that bounces when it opens, a tree that shivers under the axe. Presentation only: the simulation and the collisions use the true Position, Rotation and Scale. Usually written by a module (flex3d) or played by a tween2d.Track.",
+      "replicable": false,
+      "fields": [
+        { "name": "wide", "type": "f32", "default": 1 },
+        { "name": "tall", "type": "f32", "default": 1 },
+        { "name": "lean_x", "type": "f32", "default": 0 },
+        { "name": "lean_z", "type": "f32", "default": 0 }
+      ]
+    },
+    {
       "name": "OnPlane",
       "description": "Draws in 3D an entity that lives in the 2D plane (a 2.5D game: its logic stays 2D, its picture is 3D): every frame its transform2d.Position, where the 2D drawing would put it (between two ticks), times scale, becomes the x and z of its transform3d.Position, and height its y; the 2D plane is the ground, its y going towards the viewer of a camera that looks down -Z. With turn, its transform2d.Rotation (clockwise on a 2D screen) becomes the yaw of its transform3d.Rotation, plus yaw (a shape that faces another way than +X). The entity is given a transform3d.Position (and a Rotation, with turn) if it has none. With ground, height is counted from the relief under it (a module that makes one, such as terrain3d; 0 where there is none): it stands on a hill as on a floor. Presentation only: the simulation stays the 2D one.",
       "replicable": false,

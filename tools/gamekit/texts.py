@@ -40,6 +40,8 @@ COMMON = {
     "options.language.en": ("English", "English"),
     "options.on": ("Oui", "On"),
     "options.off": ("Non", "Off"),
+    "options.half": ("Un peu", "A little"),
+    "options.camera_shake": ("Secousses de l'image", "Screen shake"),
     "options.percent": ("{value}\u00a0%", "{value}%"),
     "options.controls": ("Commandes", "Controls"),
     "options.reset_keys": ("Touches par défaut", "Default keys"),
