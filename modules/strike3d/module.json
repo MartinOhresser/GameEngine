@@ -1,0 +1,147 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "strike3d",
+  "version": "0.1.0",
+  "description": "Striking things in a 3D world until they give way, the same on every run: a swing takes its time to land, meets what is in front, and counts for more in rhythm and with the right tool; what is struck has a material, a strength and a toughness, changes as it is worn, takes a moment to come down, gives what it holds and may grow back. A trunk to fell, a rock to split, a crate or a door to smash, a statue to carve, a nail to drive in, metal to beat, a wall to take down.",
+  "depends": ["collision3d", "tag", "transform2d", "transform3d"],
+  "components": [
+    {
+      "name": "Swing",
+      "description": "The entity (an eye, an arm, a machine: with a transform3d.Position and a Rotation or Orientation) strikes where it faces (its -Z). When action is pressed, or wanted is set to true (by a rule or another module: whoever works without a player), a swing starts: the blow lands delay seconds later, and the next swing may start rest seconds after this one did. With hold, swings follow one another while the action is held. The blow meets the first shape within range world units (a wall in front hides what is behind; a shape it starts inside is not met, nor a collision3d.Sensor, but a Sturdy's): if it is of a Sturdy, or belongs to one (transform2d.Owner), that Sturdy takes the blow. Its power is that of the Edge that suits best the material, else power. In rhythm: pressed again within beat seconds of the moment the next swing may start (before or after), combo goes up by one (combo_max at the most) and each one adds bonus of the power (0.25: a quarter more); a swing by holding starts the count again, and so does a moment gone by. swing_action is raised as a swing starts, hit_action when a blow counts, glance_action when it meets what it cannot wear (too tough, or not a Sturdy), miss_action when it meets nothing. The rest is the module's own state, to be followed by a picture: busy (a swing is on its way), time (seconds since it started), swing (the arm: 0 at rest, back to minus windup, then 1 as the blow lands, held stop seconds so that the contact is felt, and back to 0), landed, combo, queued (the next one was pressed early), blows, hits, last_power, target (the link of what was met last) and hit_x, hit_y, hit_z (where). A transform2d.Disabled Swing does nothing and forgets the swing it had started.",
+      "replicable": true,
+      "fields": [
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "wanted", "type": "bool", "default": false },
+        { "name": "hold", "type": "bool", "default": true },
+        { "name": "delay", "type": "f32", "default": 0.22 },
+        { "name": "rest", "type": "f32", "default": 0.6 },
+        { "name": "range", "type": "f32", "default": 2.4 },
+        { "name": "power", "type": "f32", "default": 1 },
+        { "name": "tool", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "beat", "type": "f32", "default": 0.14 },
+        { "name": "bonus", "type": "f32", "default": 0.25 },
+        { "name": "combo_max", "type": "u32", "default": 4 },
+        { "name": "windup", "type": "f32", "default": 0.35 },
+        { "name": "stop", "type": "f32", "default": 0.05 },
+        { "name": "swing_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "hit_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "glance_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "miss_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "busy", "type": "bool", "default": false },
+        { "name": "landed", "type": "bool", "default": false },
+        { "name": "queued", "type": "bool", "default": false },
+        { "name": "time", "type": "f32", "default": 1000000 },
+        { "name": "swing", "type": "f32", "default": 0 },
+        { "name": "combo", "type": "u32", "default": 0 },
+        { "name": "blows", "type": "u32", "default": 0 },
+        { "name": "hits", "type": "u32", "default": 0 },
+        { "name": "last_power", "type": "f32", "default": 0 },
+        { "name": "target", "type": "u64", "default": 0 },
+        { "name": "hit_x", "type": "f32", "default": 0 },
+        { "name": "hit_y", "type": "f32", "default": 0 },
+        { "name": "hit_z", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Edge",
+      "description": "What a tool is good at: a blow with it has power against the material (an item of the game's material list; none: any material). It counts for a Swing when it is on the entity that answers to the Swing's tool (a tag.Tag; the Swing's own entity when none), or on an entity that belongs to it (transform2d.Owner), and is not transform2d.Disabled: several tools may answer to the same tag, the one held being the one that works. The best one that suits is used: an axe is an Edge of 3 for wood and one of 0.5 for anything.",
+      "replicable": true,
+      "fields": [
+        { "name": "material", "type": "u32", "default": 4294967295, "ref": "material" },
+        { "name": "power", "type": "f32", "default": 1 }
+      ]
+    },
+    {
+      "name": "Sturdy",
+      "description": "Something that takes blows (with a collision3d Box, Capsule or Sphere, on it or on the entities that belong to it): it gives way once the power of the blows it took adds up to strength (0: never; a bell, an anvil, something that is built by striking it). A blow with a power of tough or less does nothing (bare hands on a rock). hit_action is raised by each blow that counts. After the last one it comes down for fall seconds (falling goes from 0 to 1, broken after that; 0: at once) and falling_action is raised as it starts; then broken_action is raised, its Yields are given and, with vanish, it is removed with what belongs to it. With regrow above 0 it is whole again regrow seconds later (grown_action). The rest is the module's own state: taken (the blows added up), share (what is left, from 1 to 0), shake (1 as a blow counts, gone after shake_time seconds: a trunk that trembles), away (the yaw, in degrees, that faces away from who struck last: which way it falls), breaks (how many times it gave way) and since (seconds since it did). A transform2d.Disabled Sturdy takes nothing.",
+      "replicable": true,
+      "fields": [
+        { "name": "material", "type": "u32", "default": 0, "ref": "material" },
+        { "name": "strength", "type": "f32", "default": 5 },
+        { "name": "tough", "type": "f32", "default": 0 },
+        { "name": "fall", "type": "f32", "default": 0 },
+        { "name": "vanish", "type": "bool", "default": false },
+        { "name": "regrow", "type": "f32", "default": 0 },
+        { "name": "shake_time", "type": "f32", "default": 0.25 },
+        { "name": "hit_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "falling_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "broken_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "grown_action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "taken", "type": "f32", "default": 0 },
+        { "name": "share", "type": "f32", "default": 1 },
+        { "name": "shake", "type": "f32", "default": 0 },
+        { "name": "falling", "type": "f32", "default": 0 },
+        { "name": "broken", "type": "bool", "default": false },
+        { "name": "away", "type": "f32", "default": 0 },
+        { "name": "breaks", "type": "u32", "default": 0 },
+        { "name": "since", "type": "f32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Stage",
+      "description": "The entity is there (neither transform2d.Hidden nor Disabled: seen and in the way) only while its Sturdy (on it, or on its transform2d.Owner) has a share left above over and at most upto: the whole trunk (over 0.5), the notched one (over 0, upto 0.5), the stump (upto 0, over -1). What is coming down is not yet at 0.",
+      "replicable": false,
+      "fields": [
+        { "name": "over", "type": "f32", "default": -1 },
+        { "name": "upto", "type": "f32", "default": 1 }
+      ]
+    },
+    {
+      "name": "Topple",
+      "description": "The entity, a part of a Sturdy (transform2d.Owner) held to it by a transform3d.Attach, tips over away from who struck as the Sturdy comes down: by angle degrees at the end, slowly then fast, around the Sturdy's Position (its foot). As a blow counts it trembles by up to give degrees. It writes the lean and lean_yaw of its Attach; give the same Topple to every part that goes together (a trunk and its leaves, a pole and its flag).",
+      "replicable": false,
+      "fields": [
+        { "name": "angle", "type": "f32", "default": 88 },
+        { "name": "give", "type": "f32", "default": 2 }
+      ]
+    },
+    {
+      "name": "Yield",
+      "description": "What its Sturdy (on the same entity, or its transform2d.Owner) gives when it gives way: a number between amount and high (whole when both are; high below amount: always amount) added to the number field (\"module.Component.field\") of the entity that answers to source (none: the Sturdy itself). With each_hit it is given by every blow that counts instead (chips, sparks, a coin a blow), and with by_power multiplied by the power of the blow. given is what it gave so far. Several Yields give several things.",
+      "replicable": true,
+      "fields": [
+        { "name": "source", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "amount", "type": "f32", "default": 1 },
+        { "name": "high", "type": "f32", "default": 0 },
+        { "name": "each_hit", "type": "bool", "default": false },
+        { "name": "by_power", "type": "bool", "default": false },
+        { "name": "given", "type": "f32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "swing",
+      "description": "Starts the swings that are asked for, moves them on and lands their blows. List strike3d after the module that moves the eye (fps3d) so that a blow goes where the eye looks this tick.",
+      "stage": "FixedUpdate",
+      "reads": ["Edge", "collision3d.Box", "collision3d.Capsule", "collision3d.Sphere", "transform3d.Position", "transform3d.Rotation", "transform3d.Orientation", "tag.Tag", "transform2d.Owner", "transform2d.Hidden", "transform2d.Disabled"],
+      "writes": ["Swing", "Sturdy", "Yield"]
+    },
+    {
+      "name": "wear",
+      "description": "Lets what gave way come down, give what it holds, vanish or grow back.",
+      "stage": "FixedUpdate",
+      "reads": ["tag.Tag", "transform2d.Owner"],
+      "writes": ["Sturdy", "Yield"],
+      "after": ["swing"]
+    },
+    {
+      "name": "topple",
+      "description": "Leans every Topple as its Sturdy trembles and comes down.",
+      "stage": "FixedUpdate",
+      "reads": ["Topple", "Sturdy", "transform2d.Owner"],
+      "writes": ["transform3d.Attach"],
+      "after": ["wear"]
+    },
+    {
+      "name": "stage",
+      "description": "Shows and hides every Stage as its Sturdy wears.",
+      "stage": "FixedUpdate",
+      "reads": ["Stage", "Sturdy", "transform2d.Owner"],
+      "writes": ["transform2d.Hidden", "transform2d.Disabled"],
+      "after": ["wear"]
+    }
+  ]
+}

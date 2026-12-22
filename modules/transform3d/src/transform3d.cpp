@@ -7,6 +7,7 @@
 #include "ge/mod/transform3d/ground.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
+#include <cmath>
 #include <utility>
 #include <vector>
 
@@ -20,6 +21,53 @@ void integrate(ecs::World& world) {
             position.y += velocity.y * step;
             position.z += velocity.z * step;
         });
+}
+
+namespace {
+
+/// Tipped over towards lean_yaw, without spinning.
+Quat leaning(const Attach& part) {
+    const float yaw = radians(part.lean_yaw);
+    // Front is -Z turned by yaw; what tips towards it turns around its right, clockwise.
+    const Vec3 right{std::cos(yaw), 0.0F, -std::sin(yaw)};
+    return Quat::axis_angle(right, -radians(part.lean));
+}
+
+} // namespace
+
+void attach(ecs::World& world) {
+    auto* commands = world.resource<ecs::Commands>();
+    if (commands == nullptr) {
+        return;
+    }
+    world.each<const Attach, const transform2d::Owner>([&](ecs::Entity entity, const Attach& part,
+                                                           const transform2d::Owner& owner) {
+        const ecs::Entity whole = ecs::Entity::from_link(owner.entity);
+        if (!world.is_alive(whole)) {
+            if (owner.entity != 0U && part.despawn_with_owner) {
+                commands->despawn(entity);
+            }
+            return;
+        }
+        const auto* at = world.get<Position>(whole);
+        auto* position = world.get<Position>(entity);
+        if (at == nullptr || position == nullptr) {
+            return;
+        }
+        const Quat base = orientation_of(world, whole);
+        const Quat turned =
+            normalize(base * leaning(part) * Quat::euler_degrees(part.yaw, part.pitch, part.roll));
+        const Vec3 offset = rotate(part.around ? turned : base, {part.x, part.y, part.z});
+        position->x = at->x + offset.x;
+        position->y = at->y + offset.y;
+        position->z = at->z + offset.z;
+        const Orientation now{turned.x, turned.y, turned.z, turned.w};
+        if (auto* orientation = world.get<Orientation>(entity); orientation != nullptr) {
+            *orientation = now;
+        } else {
+            commands->insert(entity, now);
+        }
+    });
 }
 
 void remember(ecs::World& world) {

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+  :root { --ground: #f3ecdf; --card: #fffaf0; --ink: #26363b; --soft: #6b7a7c; --sea: #14808a; --clay: #b4532a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ground: #132226; --card: #1c3035; --ink: #ece5d6; --soft: #9fb0b1; --sea: #4fc0c6; --clay: #ee9468; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 120px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 19px; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; max-width: 65ch; color: var(--soft); }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+  .group, #scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .item, .scene { background: var(--card); border-radius: 10px; display: flex; align-items: stretch; overflow: hidden; }
+  .play, .scene { text-align: left; padding: 12px 14px; flex: 1; }
+  .mark { font-size: 14px; color: var(--soft); padding: 0 12px; }
+  .mark:hover { color: var(--clay); }
+  .on { background: var(--sea); color: var(--ground); }
+  .on .mark { color: inherit; }
+  .marked .mark { color: var(--clay); font-weight: 600; }
+  .on.marked .mark { color: inherit; text-decoration: underline; }
+  footer { position: fixed; inset: auto 0 0; background: var(--card); box-shadow: 0 -2px 16px #0003; }
+  footer div { max-width: 980px; margin: 0 auto; padding: 12px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  footer button { background: var(--sea); color: var(--ground); border-radius: 8px; padding: 8px 14px; }
+  #said { color: var(--soft); font-size: 15px; }
+</style>
+<main>
+  <h1>{{TITLE}}</h1>
+  <p>Commence par les scènes : ce sont les sons mélangés comme dans le jeu. Les ambiances tournent en boucle, un second clic les arrête. Un effet joue une variante différente à chaque clic.</p>
+  <h2>Scènes</h2>
+  <div id="scenes"></div>
+  {{ROWS}}
+</main>
+<footer><div>
+  <button id="stop">Tout arrêter</button>
+  <label>Volume <input id="volume" type="range" min="0" max="2.5" step="0.05" value="1.4"></label>
+  <button id="copy">Copier mes remarques</button>
+  <span id="said"></span>
+</div></footer>
+<script>
+const DATA = {{DATA}}, SCENES = {{SCENES}};
+const STEPS = [7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767];
+const MOVES = [-1,-1,-1,-1,2,4,6,8];
+let context, out;
+const buffers = {}, playing = new Map(), turn = {};
+
+// The files of the game are compressed in a way browsers do not read: it is undone here.
+function decoded(name) {
+  if (buffers[name]) return buffers[name];
+  const bytes = Uint8Array.from(atob(DATA[name]), c => c.charCodeAt(0));
+  const view = new DataView(bytes.buffer);
+  let at = 12, kind, channels, rate, align, each, from, size;
+  while (at + 8 <= bytes.length) {
+    const id = String.fromCharCode(...bytes.slice(at, at + 4)), long = view.getUint32(at + 4, true);
+    if (id === "fmt ") {
+      kind = view.getUint16(at + 8, true); channels = view.getUint16(at + 10, true);
+      rate = view.getUint32(at + 12, true); align = view.getUint16(at + 20, true);
+      if (kind === 17) each = view.getUint16(at + 26, true);
+    } else if (id === "data") { from = at + 8; size = long; }
+    at += 8 + long + long % 2;
+  }
+  const count = kind === 1 ? size / align : size / align * each;
+  const made = context.createBuffer(channels, count, rate);
+  for (let c = 0; c < channels; c++) {
+    const to = made.getChannelData(c);
+    if (kind === 1) {
+      for (let i = 0; i < count; i++) to[i] = view.getInt16(from + i * align + 2 * c, true) / 32768;
+      continue;
+    }
+    for (let b = 0, i = 0; b < size / align; b++) {
+      const head = from + b * align + 4 * c;
+      let value = view.getInt16(head, true), index = bytes[head + 2];
+      to[i++] = value / 32768;
+      for (let n = 0; n < each - 1; n++) {
+        const word = n >> 3, byte = from + b * align + 4 * channels + word * 4 * channels + 4 * c + ((n & 7) >> 1);
+        const code = bytes[byte] >> (4 * (n & 1)) & 15, step = STEPS[index];
+        const change = (step >> 3) + (code & 1 ? step >> 2 : 0) + (code & 2 ? step >> 1 : 0) + (code & 4 ? step : 0);
+        value = Math.max(-32768, Math.min(32767, code & 8 ? value - change : value + change));
+        index = Math.max(0, Math.min(88, index + MOVES[code & 7]));
+        to[i++] = value / 32768;
+      }
+    }
+  }
+  return buffers[name] = made;
+}
+function takes(name) {
+  const many = Object.keys(DATA).filter(k => k.startsWith(name + "_") && /^\d+$/.test(k.slice(name.length + 1)));
+  return many.length ? many : [name];
+}
+function next(name) {
+  const all = takes(name);
+  turn[name] = (turn[name] ?? -1) + 1;
+  return all[turn[name] % all.length];
+}
+function start(name, volume, loop, at = 0) {
+  const source = context.createBufferSource(), gain = context.createGain();
+  source.buffer = decoded(name); source.loop = loop; gain.gain.value = volume;
+  source.connect(gain).connect(out); source.start(context.currentTime + at);
+  return source;
+}
+function wake() {
+  if (!context) {
+    context = new AudioContext(); out = context.createGain(); out.connect(context.destination);
+    out.gain.value = document.getElementById("volume").value;
+  }
+  context.resume();
+}
+function stop(item) {
+  const held = playing.get(item);
+  if (!held) return;
+  held.sources.forEach(s => { try { s.stop(); } catch {} });
+  clearInterval(held.timer); playing.delete(item); item.classList.remove("on");
+}
+document.querySelectorAll(".item").forEach(item => {
+  const name = item.dataset.name;
+  item.querySelector(".play").onclick = () => {
+    wake();
+    if (item.dataset.kind === "once") { start(next(name), 1, false); return; }
+    if (playing.has(item)) { stop(item); return; }
+    item.classList.add("on"); playing.set(item, { sources: [start(name, 1, true)] });
+  };
+  item.querySelector(".mark").onclick = () => item.classList.toggle("marked");
+});
+const LASTS = 24;
+for (const [name, parts] of Object.entries(SCENES)) {
+  const item = document.createElement("button");
+  item.className = "scene"; item.textContent = name;
+  item.onclick = () => {
+    wake();
+    if (playing.has(item)) { stop(item); return; }
+    [...playing.keys()].filter(k => k.className.startsWith("scene")).forEach(stop);
+    const held = { sources: [] };
+    const round = () => parts.forEach(([sound, volume, when]) => (when || []).forEach(at =>
+      held.sources.push(start(next(sound), volume, false, at))));
+    parts.forEach(([sound, volume, when]) => { if (!when) held.sources.push(start(sound, volume, true)); });
+    round(); held.timer = setInterval(round, LASTS * 1000);
+    item.classList.add("on"); playing.set(item, held);
+  };
+  document.getElementById("scenes").append(item);
+}
+document.getElementById("stop").onclick = () => [...playing.keys()].forEach(stop);
+document.getElementById("volume").oninput = e => { if (out) out.gain.value = e.target.value; };
+document.getElementById("copy").onclick = async () => {
+  const marked = [...document.querySelectorAll(".marked")].map(i => i.querySelector(".play").textContent + " (" + i.dataset.name + ")");
+  const text = marked.length ? "Sons à refaire : " + marked.join(", ") : "Tous les sons me vont.";
+  const said = document.getElementById("said");
+  try { await navigator.clipboard.writeText(text); said.textContent = "Copié : " + text; }
+  catch { said.textContent = text; }
+};
+</script>
+</html>

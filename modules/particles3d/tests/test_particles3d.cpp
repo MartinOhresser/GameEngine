@@ -202,6 +202,12 @@ TEST_CASE("particles3d: shapes are models made after the game's own, or one of t
     CHECK(drawn[0].model == 4); // the game has two models; the shapes follow: 2 to 6
     CHECK(scene.renderer->models().size() == 5U);
     CHECK(scene.renderer->models().contains(4));
+    // They take the colour of each particle: a renderer leaves the other materials as they are.
+    for (const auto& [index, made] : scene.renderer->models()) {
+        for (const ge::app::ModelMaterial& matter : made->materials) {
+            CHECK(matter.tintable);
+        }
+    }
     CHECK(scene.app.world().resource<ge::app::MadeModels>()->next == 7);
     chip.model = 1U;
     scene.spawn(chip);
