@@ -1,0 +1,66 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "model3d",
+  "version": "0.1.0",
+  "description": "3D models made in a modelling tool and listed in the game's \"models\" (binary glTF files, .glb): a tree, a house, a tool, a creature, a rock. Each entity draws one copy of a model, placed, turned and sized by its transform3d components; thousands of copies of the same model cost the graphics card one drawing each of its materials (ADR 0017).",
+  "depends": [
+    "transform2d",
+    "transform3d"
+  ],
+  "components": [
+    {
+      "name": "Model",
+      "description": "Draws the model model (an item of the game's model list, named after its file) at the entity's transform3d.Position, turned by its Orientation or Rotation, sized by scale times its transform3d.Scale. red, green and blue (0 to 255, white by default) tint the whole model; vary (0 to 1) makes each entity's copy a little lighter or darker and warmer or colder than the others, always the same for the same entity, so that a forest of one tree model does not look cloned. An entity with transform2d.Hidden is not drawn.",
+      "replicable": false,
+      "fields": [
+        {
+          "name": "model",
+          "type": "u32",
+          "default": 0,
+          "ref": "model"
+        },
+        {
+          "name": "scale",
+          "type": "f32",
+          "default": 1
+        },
+        {
+          "name": "red",
+          "type": "u32",
+          "default": 255
+        },
+        {
+          "name": "green",
+          "type": "u32",
+          "default": 255
+        },
+        {
+          "name": "blue",
+          "type": "u32",
+          "default": 255
+        },
+        {
+          "name": "vary",
+          "type": "f32",
+          "default": 0
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "draw",
+      "description": "Sends a copy of its model for every entity that has a Model and a transform3d.Position to the renderer, where it is drawn this frame (between two ticks when the game is drawn in real time).",
+      "stage": "PostUpdate",
+      "reads": [
+        "Model",
+        "transform3d.Position",
+        "transform3d.Rotation",
+        "transform3d.Orientation",
+        "transform3d.Scale",
+        "transform2d.Hidden"
+      ]
+    }
+  ]
+}

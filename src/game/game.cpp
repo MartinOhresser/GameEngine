@@ -2,6 +2,7 @@
 
 #include "ge/app/text.hpp"
 #include "ge/core/path.hpp"
+#include "ge/game/gltf.hpp"
 
 #include "check.hpp"
 #include "scenario_read.hpp"
@@ -38,6 +39,9 @@ std::string built_in_source(const std::string& list) {
     if (list == "atlas") {
         return "the manifest's \"atlases\" files";
     }
+    if (list == "model") {
+        return "the manifest's \"models\" files";
+    }
     if (list == "prefab") {
         return "the manifest's \"prefabs\" files";
     }
@@ -49,6 +53,9 @@ std::string built_in_source(const std::string& list) {
 std::string manifest_key_of(const std::string& ref) {
     if (ref == "atlas") {
         return "atlases";
+    }
+    if (ref == "model") {
+        return "models";
     }
     if (ref == "field") {
         return "modules";
@@ -479,7 +486,7 @@ void read_lists(Checker& checker, const json::Value& root, Manifest& manifest) {
         if (!is_snake(member.first)) {
             checker.error(path, "a list name must be lower_snake_case");
         } else if (member.first == "atlas" || member.first == "string" || member.first == "field" ||
-                   member.first == "prefab") {
+                   member.first == "prefab" || member.first == "model") {
             checker.error(path, "the " + member.first + " list is built by the engine from " +
                                     built_in_source(member.first));
         }
@@ -594,7 +601,7 @@ bool read_manifest(const Context& context, Checker& checker, const json::Value& 
         {"$schema",   "schema_version", "name",        "description", "title",   "version",
          "id",        "icon",           "modules",     "simulation",  "window",  "params",
          "lists",     "locale",         "strings",     "atlases",     "prefabs", "scenes",
-         "scenarios", "input",          "start_scene", "settings"});
+         "scenarios", "input",          "start_scene", "settings",    "models"});
     if (const json::Value* version = object->find("schema_version"); version == nullptr) {
         checker.error("", "missing required key \"schema_version\"");
     } else if (!version->is_int() || version->as_int() != 1) {
@@ -611,6 +618,7 @@ bool read_manifest(const Context& context, Checker& checker, const json::Value& 
     manifest.strings_files = read_file_list(checker, *object, "strings");
     static_cast<void>(checker.name(*object, "locale", "", false, manifest.locale));
     manifest.atlas_files = read_file_list(checker, *object, "atlases");
+    manifest.model_files = read_file_list(checker, *object, "models");
     manifest.prefab_files = read_file_list(checker, *object, "prefabs");
     manifest.scene_files = read_file_list(checker, *object, "scenes");
     manifest.scenario_files = read_file_list(checker, *object, "scenarios");
@@ -1097,6 +1105,9 @@ std::vector<std::string> Game::ref_names(std::string_view ref) const {
     if (ref == "atlas") {
         return detail::names_of(atlases);
     }
+    if (ref == "model") {
+        return detail::names_of(models);
+    }
     if (ref == "scene") {
         return detail::names_of(scenes);
     }
@@ -1147,6 +1158,52 @@ std::vector<std::string> read_listed(Context& context, const std::string& manife
 
 } // namespace
 
+namespace {
+
+/// The manifest's "models": each `.glb` read once, named after its file.
+void read_models(Context& context, const std::string& manifest_path, Game& game) {
+    for (std::size_t i = 0; i < game.manifest.model_files.size(); ++i) {
+        const std::string& file = game.manifest.model_files[i];
+        const std::string where = index_path("models", i);
+        const std::size_t slash = file.find_last_of('/');
+        const std::size_t start = slash == std::string::npos ? 0U : slash + 1U;
+        const std::size_t dot = file.rfind('.');
+        const bool glb = dot != std::string::npos && dot > start && file.substr(dot) == ".glb";
+        ModelFile model{glb ? file.substr(start, dot - start) : std::string(),
+                        context.directory + file, nullptr};
+        if (!glb || !is_snake(model.name)) {
+            context.diagnostics->push_back(
+                Diagnostic{manifest_path, where,
+                           "\"" + file +
+                               "\" must be a .glb file whose name is lower_snake_case: the name "
+                               "is the model's"});
+            continue;
+        }
+        if (std::any_of(game.models.begin(), game.models.end(),
+                        [&model](const ModelFile& other) { return other.name == model.name; })) {
+            context.diagnostics->push_back(
+                Diagnostic{manifest_path, where, "two models are named \"" + model.name + "\""});
+            continue;
+        }
+        const std::optional<std::string> bytes = (*context.read)(model.path);
+        if (!bytes) {
+            context.diagnostics->push_back(
+                Diagnostic{manifest_path, where, "cannot read the model \"" + model.path + "\""});
+            continue;
+        }
+        std::string error;
+        std::optional<app::ModelData> data = read_glb(*bytes, error);
+        if (!data) {
+            context.diagnostics->push_back(Diagnostic{model.path, "", error});
+            continue;
+        }
+        model.data = std::make_shared<const app::ModelData>(std::move(*data));
+        game.models.push_back(std::move(model));
+    }
+}
+
+} // namespace
+
 LoadedGame load_game(const std::string& manifest_path, const FileReader& read,
                      const Catalog& catalog) {
     LoadedGame loaded;
@@ -1180,7 +1237,9 @@ LoadedGame load_game(const std::string& manifest_path, const FileReader& read,
         context, manifest_path, "strings", game.manifest.strings_files, read_strings,
         [&game](const std::string&, StringsData data) { game.strings.push_back(std::move(data)); });
     check_strings(context, loaded.game, strings_files);
+    read_models(context, manifest_path, game);
     context.refs["atlas"] = loaded.game.ref_names("atlas");
+    context.refs["model"] = loaded.game.ref_names("model");
     context.refs["string"] = loaded.game.ref_names("string");
     context.refs["field"] = loaded.game.fields;
     for (const auto& list : loaded.game.manifest.lists) {

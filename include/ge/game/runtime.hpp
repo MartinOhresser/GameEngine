@@ -76,4 +76,9 @@ void spawn_prefab(app::App& app, const Game& game, const app::SpawnRequest& requ
 /// loaded.
 [[nodiscard]] std::vector<std::string> load_atlases(const Game& game, app::Renderer& renderer);
 
+/// Gives the renderer the game's 3D models, in manifest order (a model's position is the index
+/// that `model3d.Model.model` holds). Returns what went wrong, one message per model it could not
+/// use; an empty list means all are ready.
+[[nodiscard]] std::vector<std::string> load_models(const Game& game, app::Renderer& renderer);
+
 } // namespace ge::game
