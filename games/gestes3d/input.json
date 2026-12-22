@@ -2,14 +2,8 @@
 {
   "schema_version": 1,
   "bindings": [
-    {
-      "action": "move_x",
-      "sources": {"key:d": 1, "key:right": 1, "key:a": -1, "key:q": -1, "key:left": -1, "pad:left_x": 1}
-    },
-    {
-      "action": "move_y",
-      "sources": {"key:s": 1, "key:down": 1, "key:w": -1, "key:z": -1, "key:up": -1, "pad:left_y": 1}
-    },
+    {"action": "move_x", "sources": {"key:d": 1, "key:a": -1, "key:q": -1, "pad:left_x": 1}},
+    {"action": "move_y", "sources": {"key:s": 1, "key:w": -1, "key:z": -1, "pad:left_y": 1}},
     {"action": "look_x", "sources": {"mouse:dx": 1}},
     {"action": "look_y", "sources": {"mouse:dy": 1}},
     {"action": "turn_x", "sources": {"pad:right_x": 1}},

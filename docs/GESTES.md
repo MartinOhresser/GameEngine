@@ -9,7 +9,7 @@ Le jeu qui les montre et les teste : [`games/gestes3d`](../games/gestes3d/game.j
 ./build/dev/runner/gerun games/gestes3d/game.json --test          # ses scénarios, réussis et ratés
 ```
 
-Les commandes sont celles d'Îlot. Clic gauche ou la gâchette droite : le geste de l'outil (tenir, lâcher, appuyer), et poser un plan. E ou le bouton ouest : utiliser ce qu'on a devant soi (ici, agrandir une cabane finie). Clic droit, R ou le bouton est : ramener la ligne. 1, 2, 3, 4 (ou Tab, ou le bouton nord) : la hachette, la canne, la pioche, le marteau. B : les plans ; flèches gauche et droite (ou Tab, ou la croix) : le plan d'avant ou d'après. Sur un téléphone, cinq boutons, un joystick, et le reste de l'écran pour regarder.
+Les commandes sont celles d'Îlot. Clic gauche ou la gâchette droite : le geste de l'outil (tenir, lâcher, appuyer), et poser un plan. E ou le bouton ouest : utiliser ce qu'on a devant soi (ici, agrandir une cabane finie). Clic droit, R ou le bouton est : ramener la ligne. 1, 2, 3, 4 (ou Tab, ou le bouton nord) : la hachette, la canne, la pioche, le marteau. B : les plans ; flèches gauche et droite, qui ne font donc pas marcher (ou Tab, ou la croix) : le plan d'avant ou d'après. Sur un téléphone, cinq boutons, un joystick, et le reste de l'écran pour regarder.
 
 ## La pêche
 

@@ -1015,9 +1015,8 @@ TEXTS = {
 }
 
 BINDINGS = {
-    "move_x": {"key:d": 1, "key:right": 1, "key:a": -1, "key:q": -1, "key:left": -1,
-               "pad:left_x": 1},
-    "move_y": {"key:s": 1, "key:down": 1, "key:w": -1, "key:z": -1, "key:up": -1, "pad:left_y": 1},
+    "move_x": {"key:d": 1, "key:a": -1, "key:q": -1, "pad:left_x": 1},
+    "move_y": {"key:s": 1, "key:w": -1, "key:z": -1, "pad:left_y": 1},
     "look_x": {"mouse:dx": 1},
     "look_y": {"mouse:dy": 1},
     "turn_x": {"pad:right_x": 1},
