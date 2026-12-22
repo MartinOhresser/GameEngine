@@ -1183,7 +1183,7 @@ bool Gpu3D::upload_shapes(std::string& error) {
         made.push_back(unit_shape(shape, 1));
         total += static_cast<std::uint32_t>(made.back().size() * sizeof(Vertex3));
     }
-    const SDL_GPUTransferBufferCreateInfo transfer_info{};
+    SDL_GPUTransferBufferCreateInfo transfer_info{};
     transfer_info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
     transfer_info.size = total;
     SDL_GPUTransferBuffer* transfer = SDL_CreateGPUTransferBuffer(device_, &transfer_info);
@@ -1203,7 +1203,7 @@ bool Gpu3D::upload_shapes(std::string& error) {
     for (std::size_t i = 0; i < all.size(); i += 1U) {
         const auto size = static_cast<std::uint32_t>(made[i].size() * sizeof(Vertex3));
         SDL_memcpy(bytes + offset, made[i].data(), size);
-        const SDL_GPUBufferCreateInfo buffer_info{};
+        SDL_GPUBufferCreateInfo buffer_info{};
         buffer_info.usage = SDL_GPU_BUFFERUSAGE_VERTEX;
         buffer_info.size = size;
         SDL_GPUBuffer* buffer = SDL_CreateGPUBuffer(device_, &buffer_info);
