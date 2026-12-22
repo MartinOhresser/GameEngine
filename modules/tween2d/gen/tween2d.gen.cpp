@@ -229,6 +229,108 @@ constexpr std::array<::ge::app::FieldInfo, 4> component_1_fields{{{"field", "u32
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
+    Punch component;
+    for (const ::ge::app::FieldValue& field : values) {
+        if (field.name == "action") {
+            component.action = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "onto") {
+            component.onto = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "field") {
+            component.field = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "amount") {
+            component.amount = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "ticks") {
+            component.ticks = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "swings") {
+            component.swings = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "elapsed") {
+            component.elapsed = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "added") {
+            component.added = ::ge::app::scalar_as<float>(field.value);
+        }
+    }
+    static_cast<void>(world.insert(entity, std::move(component)));
+}
+
+std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field) {
+    const Punch* component = world.get<Punch>(entity);
+    if (component == nullptr) {
+        return std::nullopt;
+    }
+    if (field == "action") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->action)};
+    }
+    if (field == "onto") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->onto)};
+    }
+    if (field == "field") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->field)};
+    }
+    if (field == "amount") {
+        return ::ge::app::Scalar{static_cast<double>(component->amount)};
+    }
+    if (field == "ticks") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->ticks)};
+    }
+    if (field == "swings") {
+        return ::ge::app::Scalar{static_cast<double>(component->swings)};
+    }
+    if (field == "elapsed") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->elapsed)};
+    }
+    if (field == "added") {
+        return ::ge::app::Scalar{static_cast<double>(component->added)};
+    }
+    return std::nullopt;
+}
+
+bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::string_view field,
+                      [[maybe_unused]] const ::ge::app::Scalar& value) {
+    Punch* component = world.get<Punch>(entity);
+    if (component == nullptr) {
+        return false;
+    }
+    if (field == "action") {
+        component->action = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "onto") {
+        component->onto = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "field") {
+        component->field = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "amount") {
+        component->amount = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "ticks") {
+        component->ticks = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "swings") {
+        component->swings = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "elapsed") {
+        component->elapsed = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "added") {
+        component->added = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    return false;
+}
+
+constexpr std::array<::ge::app::FieldInfo, 8> component_2_fields{{{"action", "u32", "action", false}, {"onto", "u32", "tag", false}, {"field", "u32", "field", false}, {"amount", "f32", "", false}, {"ticks", "u32", "", false}, {"swings", "f32", "", false}, {"elapsed", "u32", "", false}, {"added", "f32", "", false}}};
+
+void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+                      [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
     Track component;
     for (const ::ge::app::FieldValue& field : values) {
         if (field.name == "field") {
@@ -288,7 +390,7 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     static_cast<void>(world.insert(entity, std::move(component)));
 }
 
-std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
+std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field) {
     const Track* component = world.get<Track>(entity);
     if (component == nullptr) {
@@ -375,7 +477,7 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     return std::nullopt;
 }
 
-bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
+bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::string_view field,
                       [[maybe_unused]] const ::ge::app::Scalar& value) {
     Track* component = world.get<Track>(entity);
@@ -489,17 +591,19 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 26> component_2_fields{{{"field", "u32", "field", false}, {"onto", "u32", "tag", false}, {"start", "u32", "action", false}, {"smooth", "bool", "", false}, {"curve", "bool", "", false}, {"keys", "u32", "", false}, {"t0", "u32", "", false}, {"v0", "f32", "", false}, {"t1", "u32", "", false}, {"v1", "f32", "", false}, {"t2", "u32", "", false}, {"v2", "f32", "", false}, {"t3", "u32", "", false}, {"v3", "f32", "", false}, {"t4", "u32", "", false}, {"v4", "f32", "", false}, {"t5", "u32", "", false}, {"v5", "f32", "", false}, {"end_action", "u32", "action", false}, {"loop", "bool", "", false}, {"let_go", "bool", "", false}, {"clock", "u32", "field", false}, {"started", "bool", "", false}, {"elapsed", "u32", "", false}, {"done", "bool", "", false}, {"more", "u32", "tag", false}}};
+constexpr std::array<::ge::app::FieldInfo, 26> component_3_fields{{{"field", "u32", "field", false}, {"onto", "u32", "tag", false}, {"start", "u32", "action", false}, {"smooth", "bool", "", false}, {"curve", "bool", "", false}, {"keys", "u32", "", false}, {"t0", "u32", "", false}, {"v0", "f32", "", false}, {"t1", "u32", "", false}, {"v1", "f32", "", false}, {"t2", "u32", "", false}, {"v2", "f32", "", false}, {"t3", "u32", "", false}, {"v3", "f32", "", false}, {"t4", "u32", "", false}, {"v4", "f32", "", false}, {"t5", "u32", "", false}, {"v5", "f32", "", false}, {"end_action", "u32", "action", false}, {"loop", "bool", "", false}, {"let_go", "bool", "", false}, {"clock", "u32", "field", false}, {"started", "bool", "", false}, {"elapsed", "u32", "", false}, {"done", "bool", "", false}, {"more", "u32", "tag", false}}};
 
-constexpr std::array<::ge::app::ComponentInfo, 3> components{{{"Tween", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Settle", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Track", true, component_2_fields, insert_component_2, read_component_2, write_component_2}}};
+constexpr std::array<::ge::app::ComponentInfo, 4> components{{{"Tween", false, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Settle", false, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Punch", false, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Track", true, component_3_fields, insert_component_3, read_component_3, write_component_3}}};
 
 constexpr std::array<std::string_view, 2> system_0_reads{"tween2d.Tween", "transform2d.Owner"};
 constexpr std::array<std::string_view, 1> system_0_writes{"tween2d.Tween"};
 constexpr std::array<std::string_view, 2> system_1_reads{"tween2d.Settle", "transform2d.Owner"};
 constexpr std::array<std::string_view, 1> system_1_writes{"tween2d.Settle"};
-constexpr std::array<std::string_view, 2> system_2_reads{"tween2d.Track", "tag.Tag"};
-constexpr std::array<std::string_view, 1> system_2_writes{"tween2d.Track"};
-constexpr std::array<::ge::app::SystemInfo, 3> systems{{{"tween2d.run", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"tween2d.settle", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"tween2d.play", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}}};
+constexpr std::array<std::string_view, 2> system_2_reads{"tag.Tag", "transform2d.Disabled"};
+constexpr std::array<std::string_view, 1> system_2_writes{"tween2d.Punch"};
+constexpr std::array<std::string_view, 2> system_3_reads{"tween2d.Track", "tag.Tag"};
+constexpr std::array<std::string_view, 1> system_3_writes{"tween2d.Track"};
+constexpr std::array<::ge::app::SystemInfo, 4> systems{{{"tween2d.run", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}, {"tween2d.settle", ::ge::app::Stage::FixedUpdate, system_1_reads, system_1_writes}, {"tween2d.punch", ::ge::app::Stage::FixedUpdate, system_2_reads, system_2_writes}, {"tween2d.play", ::ge::app::Stage::FixedUpdate, system_3_reads, system_3_writes}}};
 
 constexpr std::array<std::string_view, 2> depends{"transform2d", "tag"};
 constexpr std::array<::ge::app::ParamInfo, 0> params{};
@@ -515,6 +619,7 @@ void install(::ge::app::App& app) {
     app.add_module(info());
     app.add_system(::ge::app::Stage::FixedUpdate, &run, "tween2d.run", ::ge::app::Order::between({"transform2d.integrate"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &settle, "tween2d.settle", ::ge::app::Order::between({"transform2d.integrate"}, {}));
+    app.add_system(::ge::app::Stage::FixedUpdate, &punch, "tween2d.punch", ::ge::app::Order::between({"transform2d.integrate", "tween2d.run", "tween2d.settle"}, {}));
     app.add_system(::ge::app::Stage::FixedUpdate, &play, "tween2d.play", ::ge::app::Order::between({"transform2d.integrate"}, {}));
 }
 

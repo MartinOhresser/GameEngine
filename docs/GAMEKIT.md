@@ -44,7 +44,7 @@ Chaque méthode rend une liste d'entités à ajouter à une scène. Le clavier, 
 | `pause(restart, levels, title)` | Pause sur Échap, P, Start ou le bouton du coin ; les options s'ouvrent par-dessus. |
 | `level_end(level, restart, following, levels, stars)` | Le jeu déclenche l'action `win` ou `lose` ; l'écran vient `delay` ticks plus tard, et la progression est gardée. `stars` : le tag et le champ qui comptent les étoiles (0 à 3). |
 | `level_select(scenes, columns, first)` | Une case par niveau, cadenas et étoiles. `first` : le numéro du premier, pour un jeu qui a une page par monde (voir `games/prisme`). |
-| `options(pauses)` | Déjà dans `title` et `pause` : affichage, taille, vsync, volumes, langue, et les touches si `Kit(controls=...)`. |
+| `options(pauses)` | Déjà dans `title` et `pause` : affichage, taille, vsync, volumes, langue, et les touches si `Kit(controls=...)`. `Kit(options=...)` choisit les lignes ; `"camera_shake"` y ajoute les secousses de la caméra (`camera3d.Shake.setting`), pour le confort. |
 | `music`, `fade_in`, `go`, `button`, `column`, `label`, `picture` | Les pièces, pour les écrans propres au jeu. |
 
 À savoir :

@@ -50,6 +50,7 @@
           "crowd2d",
           "debug_draw",
           "economy",
+          "flex3d",
           "follow2d",
           "gesture",
           "gravity2d",
@@ -272,6 +273,11 @@
           "additionalProperties": false
         },
         "economy": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "flex3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

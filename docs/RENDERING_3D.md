@@ -86,6 +86,24 @@ Sur une entité quelconque (souvent celle qui porte le monde) :
 
 Le jeu de référence est `games/ambiance3d`.
 
+## Le ressenti
+
+Un coup ne se sent que si l'image y répond. Chaque effet est un composant, déclenché par une action (`action`) comme les règles : le même coup de hache peut en lancer quatre, sur quatre entités, sans qu'elles se connaissent.
+
+| Effet | Composant | Réglages qui comptent |
+| --- | --- | --- |
+| La vue tremble | `camera3d.Shake` | `amount` (0,2 : un pas lourd ; 0,5 : un coup ; 1 : une explosion), `decay`, `reach` (moins fort de loin) |
+| Le monde s'arrête un instant | `transform2d.Hitstop` | `ticks` 3 à 6, `factor` 0 (ou 0,2 : un ralenti) |
+| Un objet grossit, s'écrase, frémit | `flex3d.Pop` | `tall`, `wide`, `lean`, `swings` ; `go` pour qu'une règle le lance sur un seul objet |
+| Une plante se balance au vent | `flex3d.Sway` | `give` (0,3 : un tronc ; 4 : une touffe d'herbe), `flutter`, `speed` |
+| Un nombre sursaute et revient | `tween2d.Punch` | `field` : l'angle d'un outil en main (`model3d.InView.roll`), l'angle de vue (`camera3d.Camera.fov`), une lumière |
+
+À savoir :
+
+- **Les secousses se coupent.** `camera3d.Shake.setting` nomme une option du joueur (liste `setting`), de 0 à 100 : à 0, rien ne tremble. Tout jeu qui secoue la vue doit l'offrir ; `tools/gamekit` a la ligne toute faite (`Kit(options=(..., "camera_shake"))`).
+- `Hitstop` passe par `transform2d::world_speed` : tout ce qui bouge le suit (déplacements 2D et 3D, gravité, collisions, particules, animations). Un module qui fait avancer quelque chose multiplie son pas par lui.
+- `flex3d` écrit `transform3d.Flex`, une déformation qui n'existe qu'à l'écran : la position, la taille et les collisions du jeu ne changent pas. `mesh3d` et `model3d` la dessinent, et une `tween2d.Track` peut la jouer.
+
 ## Le rendu
 
 `geplay` ouvre un jeu 3D sur le GPU (SDL GPU : Direct3D 12, Vulkan ou Metal), avec lissage des bords et une lumière calculée par pixel. Sans GPU, en `--headless` ou avec un pilote logiciel, le même jeu est dessiné par le processeur : lumière par sommet, tri des faces du fond vers l'avant. Les captures sans fenêtre (`--headless --screenshot`) passent par ce chemin. Les deux donnent la même scène, à la finesse près.

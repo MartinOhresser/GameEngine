@@ -8,6 +8,7 @@
 #include "ge/mod/collision3d/touch.hpp"
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
+#include "ge/mod/transform2d/world_speed.hpp"
 #include "ge/mod/transform3d/drawn.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
@@ -161,7 +162,7 @@ void resolve(ecs::World& world) {
     const auto* params = world.resource<Params>();
     const float ground = std::cos(radians(std::clamp(params->ground_slope, 0.0F, 90.0F)));
     const std::uint32_t passes = std::clamp(params->passes, 1U, 8U);
-    const float step = world.resource<app::Time>()->fixed_delta;
+    const float step = world.resource<app::Time>()->fixed_delta * transform2d::world_speed(world);
     world.each<transform3d::Position, transform3d::Velocity>(
         [&](ecs::Entity entity, transform3d::Position& position, transform3d::Velocity& speed) {
             const std::optional<Shape> shape = moving(world, entity);

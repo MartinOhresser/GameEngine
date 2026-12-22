@@ -76,10 +76,11 @@ void draw(ecs::World& world) {
             }
             app::ModelCommand command;
             command.model = static_cast<int>(model.model);
+            const Quat turned = transform3d::lean_of(world, entity) *
+                                Quat::euler_degrees(held.yaw, held.pitch, held.roll);
             command.transform =
-                eye_to_world * Mat4::compose(Vec3{held.x, held.y, held.z},
-                                             Quat::euler_degrees(held.yaw, held.pitch, held.roll),
-                                             Vec3{model.scale, model.scale, model.scale});
+                eye_to_world * Mat4::compose(Vec3{held.x, held.y, held.z}, turned,
+                                             transform3d::scale_of(world, entity) * model.scale);
             command.tint = tint_of(model, entity);
             command.in_view = true;
             command.view_fov = std::max(held.fov, 0.0F);

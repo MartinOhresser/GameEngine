@@ -28,7 +28,7 @@ Avant d'écrire un jeu, cherche ici celui qui fait déjà ce dont tu as besoin :
 | Jouer au doigt sur un téléphone : boutons et joystick à l'écran, ou un geste de glisser | `games/doodle_jump`, `games/treasure_run` (boutons, joystick), `games/game_2048` (glisser) | [UI.md](UI.md), [TESTING.md](TESTING.md) (`"screen"`) |
 | Creuser un grand terrain : roches dures, liquides, minerais enfouis, expéditions, améliorations à acheter, simulateur d'économie | `games/profondeurs` | [GAME_PROFONDEURS.md](GAME_PROFONDEURS.md) |
 | **La 3D** : formes, caméra qui tourne, lumière du soir, brouillard, et un objet de la logique 2D dessiné en 3D (2.5D) | `games/formes3d` | [RENDERING_3D.md](RENDERING_3D.md) |
-| **Un lieu 3D vivant** : feu, fumée, étincelles, lucioles, vent, éclaboussure, copeaux et poussière sur une action | `games/ambiance3d` | [RENDERING_3D.md](RENDERING_3D.md#les-particules-et-le-vent) |
+| **Un lieu 3D vivant** : feu, fumée, étincelles, lucioles, vent, éclaboussure, copeaux et poussière sur une action ; plantes qui se balancent, coup qui se sent (secousse, arrêt bref, rebond) | `games/ambiance3d` | [RENDERING_3D.md](RENDERING_3D.md#les-particules-et-le-vent) |
 | **Un jeu en 3D** : une bille qui roule (physique, pentes, rebonds), caméra qui suit et tourne, objets à ramasser, points de sauvegarde, chute, sortie, trois niveaux gagnés par des scénarios | `games/roulis` | [GAME_ROULIS.md](GAME_ROULIS.md), [RENDERING_3D.md](RENDERING_3D.md) |
 | Exporter un jeu (Windows, Android) | n'importe lequel | [EXPORT.md](EXPORT.md), [EXPORT_ANDROID.md](EXPORT_ANDROID.md) |
 

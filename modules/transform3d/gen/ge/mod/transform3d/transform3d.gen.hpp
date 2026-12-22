@@ -100,6 +100,23 @@ struct Scale {
     [[nodiscard]] friend bool operator==(const Scale&, const Scale&) = default;
 };
 
+/// Draws the entity out of shape for a moment, around its Position, without moving it: wide times as wide and deep, tall times as high, and leaned over by lean_x and lean_z degrees around the axes of the world (a positive lean_x tips its top towards +Z, a positive lean_z towards -X). A plant bent by the wind, a chest that bounces when it opens, a tree that shivers under the axe. Presentation only: the simulation and the collisions use the true Position, Rotation and Scale. Usually written by a module (flex3d) or played by a tween2d.Track.
+struct Flex {
+    float wide = 1.0F;
+    float tall = 1.0F;
+    float lean_x = 0.0F;
+    float lean_z = 0.0F;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(wide);
+        hasher.add(tall);
+        hasher.add(lean_x);
+        hasher.add(lean_z);
+    }
+
+    [[nodiscard]] friend bool operator==(const Flex&, const Flex&) = default;
+};
+
 /// Draws in 3D an entity that lives in the 2D plane (a 2.5D game: its logic stays 2D, its picture is 3D): every frame its transform2d.Position, where the 2D drawing would put it (between two ticks), times scale, becomes the x and z of its transform3d.Position, and height its y; the 2D plane is the ground, its y going towards the viewer of a camera that looks down -Z. With turn, its transform2d.Rotation (clockwise on a 2D screen) becomes the yaw of its transform3d.Rotation, plus yaw (a shape that faces another way than +X). The entity is given a transform3d.Position (and a Rotation, with turn) if it has none. Presentation only: the simulation stays the 2D one.
 struct OnPlane {
     float height = 0.0F;

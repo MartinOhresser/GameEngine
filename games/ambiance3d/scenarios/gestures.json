@@ -34,10 +34,20 @@
       "tick": 450,
       "action": "step",
       "value": 0
+    },
+    {
+      "tick": 436,
+      "action": "open",
+      "value": 1
+    },
+    {
+      "tick": 440,
+      "action": "open",
+      "value": 0
     }
   ],
   "expect": [
     "camera.camera3d.Orbit.yaw == 0",
-    "entities == 57"
+    "entities == 60"
   ]
 }

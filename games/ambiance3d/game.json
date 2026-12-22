@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "ambiance3d",
   "title": "Ambiance 3D",
-  "description": "A campfire on a beach: the reference of what makes a 3D place alive. Flames, sparks and smoke that lean in the wind, fireflies among the trees, and a splash, chips of wood and the dust of a step, each on its key. The camera turns around the fire.",
+  "description": "A campfire on a beach: the reference of what makes a 3D place alive. Flames, sparks and smoke that lean in the wind, fireflies among the trees, plants that sway; a blow of the hatchet that is felt (chips, a jolt of the view, the world held for an instant), a splash, a step, a crate that bounces, each on its key. The camera turns around the fire.",
   "modules": [
     "transform2d",
     "transform3d",
@@ -13,8 +13,18 @@
     "camera3d",
     "light3d",
     "wind3d",
-    "particles3d"
+    "particles3d",
+    "flex3d",
+    "tween2d"
   ],
+  "lists": {
+    "setting": [
+      "camera_shake"
+    ]
+  },
+  "settings": {
+    "camera_shake": 100
+  },
   "simulation": {
     "tick_rate": 60,
     "seed": 1
@@ -47,7 +57,8 @@
     "scenes/beach.json"
   ],
   "scenarios": [
-    "scenarios/gestures.json"
+    "scenarios/gestures.json",
+    "scenarios/a_blow_is_felt.json"
   ],
   "start_scene": "beach"
 }

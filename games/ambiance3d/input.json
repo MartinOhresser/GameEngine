@@ -41,6 +41,13 @@
       }
     },
     {
+      "action": "open",
+      "sources": {
+        "key:f": 1,
+        "pad:north": 1
+      }
+    },
+    {
       "action": "step",
       "sources": {
         "key:w": 1,

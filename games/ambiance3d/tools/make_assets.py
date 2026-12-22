@@ -51,14 +51,14 @@ def entity(name, **components):
     return {"name": name, "components": {k.replace("__", "."): v for k, v in components.items()}}
 
 
-def model(name, which, x, z, yaw=0.0, scale=1.0, y=0.0, vary=0.3):
+def model(name, which, x, z, yaw=0.0, scale=1.0, y=0.0, vary=0.3, **more):
     out = {"model": which}
     if scale != 1.0:
         out["scale"] = scale
     if vary:
         out["vary"] = vary
     return entity(name, transform3d__Position=at(x, z, y), transform3d__Rotation={"yaw": yaw},
-                  model3d__Model=out)
+                  model3d__Model=out, **more)
 
 
 def emitter(name, x, z, y, colors, **fields):
@@ -101,9 +101,13 @@ def beach():
     out = [sand, sea,
            model("shelter", "abri_palmes", -4.2, -1.8, yaw=35),
            model("wreck", "epave", 9.5, -20, yaw=-60, vary=0),
-           model("crate", "debris_a", -3.0, 0.4, yaw=20),
+           model("crate", "debris_a", -3.0, 0.4, yaw=20,
+                 flex3d__Pop={"action": "open", "tall": 0.32, "wide": -0.14, "ticks": 34,
+                              "swings": 2.5}),
            model("fire", "feu_de_camp_b", *FIRE, vary=0),
-           model("log", "bois_flotte_a", *LOG, yaw=8, vary=0),
+           model("log", "bois_flotte_a", *LOG, yaw=8, vary=0,
+                 flex3d__Pop={"action": "chop", "tall": -0.22, "wide": 0.05, "ticks": 22,
+                              "swings": 2}),
            model("coconut", "noix_de_coco_a", -0.2, 2.6, yaw=40),
            model("rock_1", "rocher_grand_a", 5.4, -4.5, yaw=30),
            model("rock_2", "rocher_grand_a", 7.6, -9.0, yaw=140, scale=1.3),
@@ -115,18 +119,21 @@ def beach():
              (-3.0, -13.0, 80, 1.0), (-7.4, -13.5, 300, 1.15), (-1.0, -20.0, 10, 1.0),
              (-11.0, -7.0, 190, 1.2)]
     for i, (x, z, yaw, scale) in enumerate(palms):
-        out.append(model(f"palm_{i + 1}", "palmier_b" if i % 2 else "palmier_a", x, z, yaw, scale))
+        out.append(model(f"palm_{i + 1}", "palmier_b" if i % 2 else "palmier_a", x, z, yaw, scale,
+                         flex3d__Sway={"give": 0.5, "flutter": 0.35, "speed": 0.22}))
     bushes = [(-7.2, -5.2), (-8.0, -3.2), (-9.4, -4.8), (-6.2, -9.4), (-7.6, -7.4), (-9.8, -10.0),
               (-5.0, -11.6), (-3.8, -15.4), (-6.6, -16.0), (-10.5, -2.2), (-12.0, -5.0),
               (-2.6, -18.5), (-4.6, -20.5), (-8.8, -19.0)]
     for i, (x, z) in enumerate(bushes):
         out.append(model(f"bush_{i + 1}", "buisson_b" if i % 3 else "buisson_a", x, z,
-                         yaw=(i * 77) % 360, scale=1.3 + 0.2 * (i % 4), vary=0.6))
+                         yaw=(i * 77) % 360, scale=1.3 + 0.2 * (i % 4), vary=0.6,
+                         flex3d__Sway={"give": 0.8, "flutter": 0.7, "speed": 0.6}))
     grass = [(-5.4, -2.9), (-6.0, -1.4), (-4.9, -5.6), (-3.9, -7.6), (-2.9, -9.9), (-6.7, 0.9),
              (-5.7, 1.7), (-2.2, -15.0), (-3.4, -11.2), (-7.4, 2.6)]
     for i, (x, z) in enumerate(grass):
         out.append(model(f"grass_{i + 1}", "herbe_dune_a", x, z, yaw=(i * 53) % 360,
-                         scale=1.0 + 0.15 * (i % 3), vary=0.5))
+                         scale=1.0 + 0.15 * (i % 3), vary=0.5,
+                         flex3d__Sway={"give": 4, "flutter": 2.5, "speed": 1.1}))
     return out
 
 
@@ -171,12 +178,31 @@ def particles():
     ]
 
 
+def feel():
+    """What a blow does besides its chips: the hatchet swings, the world stops for an instant, the
+    view jolts (unless the player turned that off)."""
+    hatchet = entity("hatchet", model3d__Model={"model": "hachette_pierre", "scale": 1.1},
+                     model3d__InView={"x": 0.34, "y": -0.52, "z": -0.8, "yaw": 100, "pitch": 6,
+                                      "roll": -8, "fov": 55},
+                     tween2d__Punch={"action": "chop", "field": "model3d.InView.roll",
+                                     "amount": -140, "ticks": 26, "swings": 0.5})
+    return [
+        hatchet,
+        entity("blow", transform2d__Hitstop={"action": "chop", "ticks": 5},
+               camera3d__Shake={"action": "chop", "amount": 0.45, "decay": 1.8,
+                                "setting": "camera_shake"}),
+        entity("wave", transform3d__Position={"x": 8.2, "y": 0, "z": -1.0},
+               camera3d__Shake={"action": "splash", "amount": 0.8, "decay": 1.1, "speed": 6,
+                                "reach": 25, "setting": "camera_shake"}),
+    ]
+
+
 def main():
     models = os.path.join(GAME, "models")
     os.makedirs(models, exist_ok=True)
     for name in MODELS:
         shutil.copyfile(os.path.join(KIT, name + ".glb"), os.path.join(models, name + ".glb"))
-    entities = light() + beach() + particles()
+    entities = light() + beach() + particles() + feel()
     write("scenes/beach.json", {"schema_version": 1, "name": "beach", "entities": entities})
     write("game.json", {
         "schema_version": 1,
@@ -184,16 +210,19 @@ def main():
         "title": "Ambiance 3D",
         "description": "A campfire on a beach: the reference of what makes a 3D place alive. "
                        "Flames, sparks and smoke that lean in the wind, fireflies among the "
-                       "trees, and a splash, chips of wood and the dust of a step, each on its "
-                       "key. The camera turns around the fire.",
+                       "trees, plants that sway; a blow of the hatchet that is felt (chips, a "
+                       "jolt of the view, the world held for an instant), a splash, a step, a "
+                       "crate that bounces, each on its key. The camera turns around the fire.",
         "modules": ["transform2d", "transform3d", "tag", "mesh3d", "model3d", "camera3d",
-                    "light3d", "wind3d", "particles3d"],
+                    "light3d", "wind3d", "particles3d", "flex3d", "tween2d"],
+        "lists": {"setting": ["camera_shake"]},
+        "settings": {"camera_shake": 100},
         "simulation": {"tick_rate": 60, "seed": 1},
         "window": {"width": 1280, "height": 720, "adapt": True},
         "input": "input.json",
         "models": [f"models/{name}.glb" for name in MODELS],
         "scenes": ["scenes/beach.json"],
-        "scenarios": ["scenarios/gestures.json"],
+        "scenarios": ["scenarios/gestures.json", "scenarios/a_blow_is_felt.json"],
         "start_scene": "beach",
     })
     write("input.json", {"schema_version": 1, "bindings": [
@@ -202,14 +231,21 @@ def main():
         {"action": "zoom", "sources": {"key:q": 1, "key:e": -1}},
         {"action": "chop", "sources": {"key:space": 1, "mouse:left": 1, "pad:south": 1}},
         {"action": "splash", "sources": {"key:s": 1, "pad:west": 1}},
+        {"action": "open", "sources": {"key:f": 1, "pad:north": 1}},
         {"action": "step", "sources": {"key:w": 1, "pad:east": 1}},
     ]})
     press = lambda action, tick: [{"tick": tick, "action": action, "value": 1},
                                   {"tick": tick + 4, "action": action, "value": 0}]
     write("scenarios/gestures.json", {
         "schema_version": 1, "name": "gestures", "scene": "beach", "ticks": 480,
-        "inputs": press("chop", 440) + press("splash", 430) + press("step", 446),
+        "inputs": press("chop", 440) + press("splash", 430) + press("step", 446) + press("open", 436),
         "expect": ["camera.camera3d.Orbit.yaw == 0", f"entities == {len(entities)}"],
+    })
+    write("scenarios/a_blow_is_felt.json", {  # seen just after the blow
+        "schema_version": 1, "name": "a_blow_is_felt", "scene": "beach", "ticks": 47,
+        "inputs": press("chop", 42) + press("open", 30),
+        "expect": ["blow.transform2d.Hitstop.left > 0", "blow.camera3d.Shake.now > 0.3",
+                   "hatchet.model3d.InView.roll < -20", "crate.transform3d.Flex.tall != 1"],
     })
 
 
