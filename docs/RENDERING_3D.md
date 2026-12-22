@@ -189,7 +189,9 @@ Le module `blend` fait passer une entité d'un état à un autre quand un nombre
 - D'autres entités suivent la même heure avec leur propre `Blend` : des lucioles (`particles3d.Emitter.rate`), des grillons (`sound.Loop.volume`), un feu qui éclaire plus loin la nuit. Leurs `Key` portent `transform2d.Disabled` et `transform2d.Hidden`, pour ne pas agir elles-mêmes.
 - Rien là-dedans n'est propre à la lumière : le vent, un `postfx.Effects`, une saison, un danger qui monte se mélangent pareil.
 
-`games/ambiance3d` fait défiler un jour en deux minutes et demie (`HOURS` dans son script : 11 `Key`).
+`games/ambiance3d` fait défiler un jour en deux minutes et demie (`HOURS` dans son script : 11 `Key`). `games/ile3d` fait de même sur toute une île, en quatre minutes : `tools/ambiance.py` y tient les heures, le feu, les lucioles et les sons, à part du relief et de la nature.
+
+Un ciel vu de haut (`light3d.Sky.below`) demande que chaque heure donne aussi son `bottom_*`, proche du haut du ciel : sans cela, une bande nette apparaît sous l'horizon.
 
 ## Le rendu
 

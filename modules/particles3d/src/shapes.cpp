@@ -121,6 +121,7 @@ std::shared_ptr<const app::ModelData> model_of(const std::vector<Triangle>& tria
     }
     app::ModelMaterial matter;
     matter.metallic = 0.0F;
+    matter.tintable = true; // (White without it, whatever the colour of the particle.)
     model.materials.push_back(matter);
     model.parts.push_back(app::ModelPart{0U, static_cast<std::uint32_t>(model.indices.size()), 0U});
     model.low = {-0.5F, -0.5F, -0.5F};

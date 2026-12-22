@@ -1,5 +1,6 @@
 """The first buildings of age 5, steam: the coal mine, the steelworks, the factories, the station and
-its little train, the workers' houses, the gas works, the gas lamp and the telegraph. Fronts face +z
+its little train, the workers' houses, the gas works, the gas lamp and the telegraph, the steam trawler, the airship and
+the world exhibition. Fronts face +z
 (the engine and the wagon too); lit windows are in 'lumieres', lamps in 'lumiere', furnaces in
 'braises'; wheels that turn have their node."""
 
@@ -10,10 +11,11 @@ import math
 import numpy as np
 
 from age3 import placed_barrels, placed_crates
-from arch import (ARDOISE, BOISERIE, BRIQUE, ENDUIT, LAMPE, MORTIER, NOIR, OR, SOUBASSEMENT, TAILLE, VOLET, Build,
-                  chimney, cornice, disc, door, gable_roof, hip_roof, lantern, quoins, sack,
+from arch import (ARDOISE, BOISERIE, BRIQUE, ENDUIT, LAMPE, MORTIER, NOIR, OR, SOUBASSEMENT, TAILLE, TOILE, VOLET,
+                  Build, chimney, cornice, disc, door, flag, gable_roof, hip_roof, lantern, quoins, sack, stairs,
                   tiled_roof, tones, upright, voussoirs, walls, window)
-from common import BRAISE, CORDE, M, PLANCHE, PLANCHE_SOMBRE, TAU, T, kit, merge, pieces
+from common import (BRAISE, CORDE, FER, FEUILLAGE_SOMBRE, M, PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, TAU, T, kit, lin,
+                    merge, pieces)
 
 A5 = ("age5",)
 
@@ -314,7 +316,7 @@ def axles(b: Build, zs, r: float, x: float = GAUGE) -> dict:
     return pivots
 
 
-@kit.model("locomotive", lods=2, tags=A5 + ("bateau", "vehicule", "rail"))
+@kit.model("locomotive", lods=2, tags=A5 + ("vehicule", "rail"))
 def locomotive(v):
     """A small tank engine, its front towards +z: the green boiler with brass bands, the funnel, the
     cab, three axles (nodes 'essieu_1..3', around x). Its origin is on top of the rails, under its middle."""
@@ -363,7 +365,7 @@ def locomotive(v):
     return b.done(pivots)
 
 
-@kit.model("wagon", variants=3, lods=2, tags=A5 + ("bateau", "vehicule", "rail"))
+@kit.model("wagon", variants=3, lods=2, tags=A5 + ("vehicule", "rail"))
 def wagon(v):
     """What the engine pulls: a coal truck, a flat truck of goods, or a passenger car with its
     windows. Two axles (nodes 'essieu_1', 'essieu_2')."""
@@ -571,4 +573,285 @@ def telegraphe(v):
             b.add(M("porcelaine", 0xE4E8E4, 0.25), pieces.lathe([(0.045, 0.0), (0.06, 0.05), (0.03, 0.09), (0.045, 0.13), (0.0, 0.15)], 8).moved(x, y + 0.09, 0.09))
             k += 1
             b.socket(f"fil_{k}", T.translate(x, y + 0.19, 0.09))
+    return b.done()
+
+
+# ---------------------------------------------------------------------- the sea and the sky
+@kit.model("chalutier", lods=2, tags=A5 + ("bateau",))
+def chalutier(v):
+    """The steam trawler: black hull, wheelhouse and funnel aft, the winch, the gallows and their
+    otter boards, the nets over the side and the catch in crates. socket_flottaison is the waterline,
+    socket_fumee the funnel."""
+    b = Build("chalutier", v.gen, v.lod)
+    g = b.gen
+    L, B, D = 13.0, 4.2, 2.1
+    shape = dict(bow=2.0, stern=0.5, sheer=0.32, bottom=2.0)
+    half_beam, gunwale = pieces.hull_shape(L, B, D, **shape)
+    deck = D - 0.55
+    water = 1.0
+
+    def inside(x):
+        return max(0.05, half_beam(x) - 0.16)
+
+    with b.at(T.rotate_y(-math.pi / 2)):
+        hull = pieces.boat_hull(L, B, D, stations=20 if b.close else 11, across=9 if b.close else 5, thickness=0.12, **shape)
+
+        def paint(c, n):
+            if c[1] < water - 0.08:
+                return lin(0x7A2A22)
+            if c[1] < water + 0.12:
+                return lin(0xE8E2D2)
+            return (0.9, 0.9, 0.92)
+
+        b.add(M("coque_noire", 0x2C3038, 0.55, 0.3), tones(hull.painted(paint), g, 0.06))
+        xs = np.linspace(-L / 2 + 0.2, L / 2 - 1.0, 16)
+        outline = [(x, inside(x)) for x in xs] + [(x, -inside(x)) for x in xs[::-1]]
+        b.add(PLANCHE_CLAIRE, tones(pieces.extrude(outline, 0.1).moved(0, deck, 0), g, 0.05))
+        for s in (-1, 1):
+            rail = [(x, gunwale(x) + 0.05, s * max(0.05, half_beam(x) - 0.05)) for x in np.linspace(-L / 2 + 0.1, L / 2 - 0.3, 18)]
+            b.add(PLANCHE, pieces.sweep(rail, 0.07, sides=4))
+        top = deck + 0.1
+        # wheelhouse and funnel, aft
+        with b.at(T.translate(-L / 2 + 3.2, top, 0)):
+            b.add(PLANCHE, tones(pieces.box(2.3, 1.9, 2.1, bevel=0.06), g, 0.06))
+            b.add(M("toit_timonerie", 0xD8D2C2, 0.8), pieces.box(2.6, 0.14, 2.4, bevel=0.05).moved(0, 1.9, 0))
+            for turn, out, span, n in ((0.0, 1.05, 2.3, 3), (math.pi, 1.05, 2.3, 3), (math.pi / 2, 1.15, 2.1, 3), (-math.pi / 2, 1.15, 2.1, 0)):
+                with b.at(T.rotate_y(turn), T.translate(0, 0, out)):
+                    for k in range(n):
+                        window(b, -span / 2 + (k + 0.5) * span / n, 1.05, span / n * 0.72, 0.6, stone=False)
+                    if n == 0:
+                        door(b, 0.0, 0.8, 1.55, arched=False, step=False)
+        with b.at(T.translate(-L / 2 + 5.2, top, 0)):
+            b.add(FONTE, pieces.cylinder(0.55, 0.35, 14))
+            funnel = pieces.cylinder(0.42, 2.9, 14, top=0.38).painted(lambda c, n: lin(0xC8382A) if 1.75 < c[1] < 2.3 else lin(0x22242A))
+            b.add(TOILE, funnel.moved(0, 0.3, 0))
+            b.add(FONTE, pieces.torus(0.4, 0.05, 14, 4).moved(0, 3.2, 0))
+            b.socket("fumee", T.translate(0, 3.4, 0))
+            for s in (-1, 1):
+                b.add(LAITON, pieces.sweep(pieces.curve([(-0.2, 0.2, s * 0.7), (-0.2, 1.0, s * 0.7), (-0.45, 1.15, s * 0.7)], 7), 0.09, sides=8))
+        # mast and boom, forward
+        mast = L / 2 - 3.6
+        b.add(PLANCHE_SOMBRE, pieces.beam((mast, deck, 0), (mast, deck + 6.4, 0), 0.22, sides=8, top_scale=0.6),
+              pieces.beam((mast, deck + 1.5, 0), (mast - 3.0, deck + 3.4, 0), 0.13, sides=6))
+        b.add(CORDE, pieces.rope((mast, deck + 6.3, 0), (L / 2 - 0.3, gunwale(L / 2) + 0.1, 0), radius=0.025),
+              pieces.rope((mast, deck + 6.3, 0), (-L / 2 + 4.6, deck + 2.2, 0), sag=0.25, radius=0.02),
+              pieces.rope((mast, deck + 5.6, 0), (mast - 3.0, deck + 3.4, 0), radius=0.02),
+              *[pieces.beam((mast, deck + 4.8, 0), (mast - 0.6, gunwale(mast - 0.6), s * (half_beam(mast - 0.6) - 0.05)), 0.03) for s in (-1, 1)])
+        cloth = pieces.sail(0.9, 0.45, belly=0.12, cols=5, rows=2, gen=g, top=0.9)
+        b.add(M("drapeau", 0xB8402E, 0.85, double_sided=True, tint=True), cloth.moved(mast + 0.5, deck + 5.95, 0), node="drapeau")
+        lantern(b, mast, deck + 4.2, 0.36)
+        # winch
+        with b.at(T.translate(mast - 1.1, top, 0)):
+            b.add(FONTE, *[pieces.box(0.5, 0.55, 0.12, bevel=0.02).moved(0, 0, s * 0.62) for s in (-1, 1)])
+            b.add(FER, pieces.cylinder(0.24, 1.2, 12).at(T.translate(0, 0.38, -0.6), T.rotate_x(math.pi / 2)))
+            b.add(CORDE, pieces.cylinder(0.28, 0.7, 12).at(T.translate(0, 0.38, -0.35), T.rotate_x(math.pi / 2)))
+        # gallows, boards and nets on the starboard side
+        for x in (mast + 0.6, -L / 2 + 5.9):
+            z = half_beam(x) - 0.1
+            arc = pieces.curve([(x - 0.45, deck, z), (x - 0.42, deck + 1.5, z), (x, deck + 2.15, z + 0.12),
+                                (x + 0.42, deck + 1.5, z), (x + 0.45, deck, z)], 14)
+            b.add(FER, pieces.sweep(arc, 0.085, sides=6))
+            b.add(LAITON, pieces.torus(0.14, 0.035, 10, 4).at(T.translate(x, deck + 1.9, z + 0.12), T.rotate_x(math.pi / 2)))
+            b.add(PLANCHE_SOMBRE, tones(pieces.box(0.95, 1.0, 0.09, bevel=0.02), g, 0.1).moved(x, deck + 0.35, z + 0.34))
+            b.add(FER, *[pieces.box(1.0, 0.07, 0.11).moved(x, deck + y, z + 0.34) for y in (0.45, 1.15)])
+        net = M("filet", 0x3E6E5A, 0.95, double_sided=True)
+        for x in np.linspace(-0.9, 1.5, 6 if b.close else 3):
+            z = half_beam(x)
+            bundle = pieces.icosphere(0.3, 1).at(T.translate(x, gunwale(x) + 0.02, z - 0.15), T.scale(1.3, 0.55, 0.9))
+            b.add(net, tones(bundle.jittered(0.05, g), g, 0.25))
+            b.add(net, tones(pieces.hull([(x - 0.3, gunwale(x), z), (x + 0.3, gunwale(x), z), (x, water + 0.3, z + 0.14), (x, gunwale(x), z + 0.08)]), g, 0.3))
+            b.add(M("flotteur", 0xD8902A, 0.5), pieces.icosphere(0.09, 0).moved(x + g.uniform(-0.2, 0.2), gunwale(x) + 0.17, z - 0.1))
+        silver = M("poisson_sale", 0xB8C0C4, 0.4, 0.5)
+        for x, z in ((0.0, -0.9), (0.75, -0.75), (0.4, -0.15)):
+            b.add(PLANCHE, tones(pieces.box(0.62, 0.3, 0.5, bevel=0.02), g, 0.18).moved(x, top, z))
+            for _ in range(9 if b.close else 3):
+                fish = pieces.icosphere(1.0, 0).at(T.scale(0.19, 0.04, 0.06))
+                b.add(silver, tones(fish, g, 0.25).at(T.translate(x + g.uniform(-0.12, 0.12), top + 0.31 + g.uniform(0, 0.07), z + g.uniform(-0.17, 0.17)),
+                                                     T.rotate_y(g.uniform(-1.2, 1.2))))
+        for s in (1, -1):
+            ring = pieces.torus(0.3, 0.075, 14, 6).painted(lambda c, n: lin(0xC8382A) if (c[0] > 0) != (c[2] > 0) else lin(0xEFE6D2))
+            b.add(TOILE, ring.at(T.translate(-L / 2 + 3.2, top + 0.7, s * 1.14), T.rotate_x(math.pi / 2)))
+        bow = L / 2 - 0.9
+        hb = half_beam(bow)
+        b.add(FER, pieces.beam((bow, gunwale(bow), hb + 0.06), (bow, water + 0.35, hb + 0.1), 0.09),
+              pieces.sweep(pieces.curve([(bow - 0.35, water + 0.6, hb + 0.1), (bow, water + 0.35, hb + 0.1), (bow + 0.35, water + 0.6, hb + 0.02)], 7),
+                           0.055, sides=5))
+        b.add(PLANCHE_SOMBRE, pieces.box(0.22, 1.5, 0.8, bevel=0.03).moved(-L / 2 - 0.2, 0.2, 0))
+        b.socket("barre", T.translate(-L / 2 + 3.2, top, 0))
+    b.socket("flottaison", T.translate(0, water, 0))
+    return b.done()
+
+
+@kit.model("dirigeable", lods=2, tags=A5 + ("vehicule", "decor"))
+def dirigeable(v):
+    """The airship over the island: its long envelope and fins, the gondola with its lit windows, two
+    screws in the nodes 'helice_g' and 'helice_d' (turning around z). The origin is the underside of
+    the gondola: place it in the sky. socket_nacelle is where one stands."""
+    b = Build("dirigeable", v.gen, v.lod)
+    g = b.gen
+    length, radius, axis = 22.0, 3.3, 6.4
+    sides = 20 if b.close else 12
+    stations = 18 if b.close else 9
+    profile = []
+    for k in range(stations + 1):
+        t = -1 + 2 * k / stations          # tail -1, nose +1
+        r = radius * max(0.0, 1 - abs(t) ** (1.7 if t < 0 else 2.6)) ** 0.62
+        profile.append((max(r, 0.12) if k in (0, stations) else r, t * length / 2))
+
+    def gores(c, n):
+        if 3.2 < c[1] < 4.4 or -5.2 < c[1] < -4.4:
+            return lin(0x2A4E7A)
+        return lin(0xE9E4D6) if int((math.atan2(c[2], c[0]) + 4) * sides / TAU) % 2 else lin(0xD6D2C6)
+
+    envelope = pieces.lathe(profile, sides).painted(gores)
+    b.add(TOILE, envelope.at(T.translate(0, axis, 0), T.rotate_x(math.pi / 2)))
+    b.add(OR, pieces.icosphere(0.28, 1).moved(0, axis, length / 2))
+    fin = [(-length / 2 + 0.4, 0.2), (-length / 2 + 4.6, 1.5), (-length / 2 + 3.4, 4.2), (-length / 2 + 0.6, 4.2)]
+    for turn in (0.0, math.pi / 2, math.pi, -math.pi / 2):
+        with b.at(T.translate(0, axis, 0), T.rotate_z(turn)):
+            b.add(M("toile_bleue", 0x2A4E7A, 0.9), pieces.hull([(x, y, z) for z, y in fin for x in (-0.08, 0.08)]))
+            b.add(M("toile_rouge", 0xB8402E, 0.9), pieces.box(0.2, 2.0, 0.7).moved(0, 2.1, -length / 2 + 0.55))
+    # the gondola
+    keel = [(sx * w, y, sz * half) for y, w, half in ((0.0, 0.55, 2.0), (0.55, 0.9, 2.6), (0.75, 0.92, 2.65)) for sx in (-1, 1) for sz in (-1, 1)]
+    b.add(PLANCHE, tones(pieces.hull(keel), g, 0.08))
+    b.add(LAITON, pieces.box(1.94, 0.09, 5.4).moved(0, 0.72, 0))
+    b.add(PLANCHE_CLAIRE, pieces.box(1.7, 0.95, 4.6, bevel=0.06).moved(0, 0.8, 0))
+    b.add(M("toit_timonerie", 0xD8D2C2, 0.8), pieces.box(1.9, 0.14, 4.9, bevel=0.05).moved(0, 1.74, 0))
+    for turn, out, span, n in ((math.pi / 2, 0.85, 4.6, 6), (-math.pi / 2, 0.85, 4.6, 6), (0.0, 2.3, 1.7, 2), (math.pi, 2.3, 1.7, 2)):
+        with b.at(T.rotate_y(turn), T.translate(0, 0, out)):
+            for k in range(n):
+                window(b, -span / 2 + (k + 0.5) * span / n, 1.0, span / n * 0.7, 0.58, stone=False, frame=LAITON)
+    for z in (-2.2, -0.7, 0.8, 2.3):
+        for s in (-1, 1):
+            a = math.asin(min(0.9, 1.5 / radius))
+            b.add(CORDE, pieces.beam((s * 0.8, 1.8, z), (s * radius * 0.93 * math.sin(a), axis - radius * 0.93 * math.cos(a), z * 1.6), 0.045))
+    pivots = {}
+    for name, s in (("helice_g", -1), ("helice_d", 1)):
+        x = s * 1.7
+        b.add(FONTE, pieces.beam((s * 0.85, 1.0, -1.4), (x, 1.0, -1.4), 0.1))
+        b.add(LAITON, pieces.lathe([(0.0, 0.0), (0.24, 0.15), (0.26, 0.7), (0.14, 1.0), (0.0, 1.05)], 10)
+              .at(T.translate(x, 1.0, -1.85), T.rotate_x(math.pi / 2)))
+        for k in range(3):
+            blade = pieces.box(0.2, 0.9, 0.04, bevel=0.012).at(T.translate(x, 1.0, -1.93), T.rotate_z(k * TAU / 3 + 0.3))
+            b.add(PLANCHE_SOMBRE, blade, node=name)
+        pivots[name] = (x, 1.0, -1.93)
+    lantern(b, 0.0, 0.35, 2.75)
+    b.socket("nacelle", T.translate(0, 0.8, 1.6))
+    return b.done(pivots)
+
+
+# ---------------------------------------------------------------------- the world exhibition
+VERRE = M("verre_palais", 0x8FBCC8, 0.08, 0.35)
+CHARPENTE = M("fer_peint", 0xE6E1D2, 0.55, 0.25)
+
+
+def glazed_wall(b: Build, x0: float, x1: float, y0: float, y1: float, bay: float = 1.6) -> None:
+    """A wall of glass between iron posts, in the plane z = 0, lit by night."""
+    n = max(1, int(round((x1 - x0) / bay)))
+    w = (x1 - x0) / n
+    h = y1 - y0
+    for k in range(n):
+        x = x0 + (k + 0.5) * w
+        spring = y1 - w * 0.42
+        outline = [(x - w / 2, y0), (x + w / 2, y0), (x + w / 2, spring)]
+        outline += [(x + w / 2 * math.cos(a), spring + w * 0.36 * math.sin(a)) for a in np.linspace(0.3, math.pi - 0.3, 5)]
+        outline.append((x - w / 2, spring))
+        b.add(VERRE, upright(outline, 0.04))
+        b.lit(upright([(x + (px - x) * 0.86, y0 + 0.1 + (py - y0) * 0.9) for px, py in outline], 0.012, 0.042))
+        if b.close:
+            arc = [(x + (w / 2 - 0.06) * math.cos(a), spring + w * 0.36 * math.sin(a), 0.08) for a in np.linspace(0, math.pi, 8)]
+            b.add(CHARPENTE, pieces.sweep(arc, 0.05, sides=4))
+            b.add(CHARPENTE, pieces.box(0.05, h - 0.1, 0.05).moved(x, y0, 0.08), pieces.box(w, 0.05, 0.05).moved(x, y0 + h * 0.5, 0.08))
+    for k in range(n + 1):
+        b.add(CHARPENTE, pieces.box(0.16, h + 0.2, 0.2, bevel=0.03).moved(x0 + k * w, y0, 0.06))
+    b.add(CHARPENTE, pieces.box(x1 - x0 + 0.3, 0.2, 0.3, bevel=0.03).moved((x0 + x1) / 2, y1, 0.08))
+
+
+def vault(b: Build, length: float, radius: float, y: float, ribs: int) -> None:
+    """A glass barrel vault along x, its axis at height y, with its iron ribs and purlins."""
+    steps = 14 if b.close else 8
+    angles = np.linspace(0, math.pi, steps + 1)
+    b.add(VERRE, tones(pieces.section([(radius * math.cos(a), y + radius * math.sin(a)) for a in angles], length), b.gen, 0.03))
+    r = radius + 0.05
+    for x in np.linspace(-length / 2, length / 2, ribs):
+        b.add(CHARPENTE, pieces.sweep([(x, y + r * math.sin(a), r * math.cos(a)) for a in angles], 0.09, sides=4))
+    for a in angles[2:-2:2] if b.close else angles[steps // 2:steps // 2 + 1]:
+        b.add(CHARPENTE, pieces.beam((-length / 2, y + r * math.sin(a), r * math.cos(a)), (length / 2, y + r * math.sin(a), r * math.cos(a)), 0.08))
+    if b.close:
+        gap = length / (ribs - 1)
+        for k in range(ribs - 1):
+            x = -length / 2 + (k + 0.5) * gap
+            for a0, a1 in ((0.12, 0.62), (math.pi - 0.62, math.pi - 0.12)):
+                pts = [(x + s * gap * 0.3, y + rr * math.sin(a), rr * math.cos(a)) for s in (-1, 1) for a in (a0, a1)
+                       for rr in (radius, radius + 0.025)]
+                b.lit(pieces.hull(pts))
+
+
+@kit.model("exposition", lods=2, tags=A5 + ("merveille", "monument", "batiment"))
+def exposition(v):
+    """The world exhibition of the island, the work that ends age 5: a palace of glass and iron, its
+    long nave and side halls, the great vaulted transept with its fan window over the doors, flags."""
+    b = Build("exposition", v.gen, v.lod)
+    g = b.gen
+    L, D = 30.0, 11.0
+    base = 0.6
+    b.add(SOUBASSEMENT, tones(pieces.box(L + 0.8, base, D + 0.8, bevel=0.08), g, 0.08))
+    for turn, out, x0, x1 in ((0.0, D / 2, -L / 2, -5.2), (0.0, D / 2, 5.2, L / 2), (math.pi, D / 2, -L / 2, L / 2),
+                              (math.pi / 2, L / 2, -D / 2, D / 2), (-math.pi / 2, L / 2, -D / 2, D / 2)):
+        with b.at(T.rotate_y(turn), T.translate(0, 0, out - 0.08)):
+            glazed_wall(b, x0, x1, base, base + 3.8)
+    y = base + 3.8
+    b.add(VERRE, pieces.box(L - 0.2, 0.16, D - 0.2).moved(0, y + 0.1, 0))
+    for s in (-1, 1):
+        b.add(CHARPENTE, pieces.box(L + 0.3, 0.14, 0.3).moved(0, y + 0.2, s * (D / 2 - 0.1)))
+    # the nave above the side halls
+    for turn in (0.0, math.pi):
+        with b.at(T.rotate_y(turn), T.translate(0, 0, 3.2)):
+            glazed_wall(b, -L / 2 + 0.6, L / 2 - 0.6, y + 0.2, y + 2.4, bay=1.45)
+    for x in (-L / 2 + 0.6, L / 2 - 0.6):
+        b.add(VERRE, pieces.box(0.1, 2.2, 6.4).moved(x, y + 0.2, 0))
+    vault(b, L - 1.2, 3.25, y + 2.5, 17)
+    # the transept
+    R, spring, deep = 5.0, base + 6.4, D + 1.6
+    angles = np.linspace(0, math.pi, (16 if b.close else 9))
+    outline = [(-R, base), (R, base)] + [(R * math.cos(a), spring + R * math.sin(a)) for a in angles]
+    b.add(VERRE, tones(upright(outline, deep, -deep / 2), g, 0.03))
+    for z in np.linspace(-deep / 2, deep / 2, 9):
+        arc = [(R + 0.06, base, z)] + [((R + 0.06) * math.cos(a), spring + (R + 0.06) * math.sin(a), z) for a in angles] + [(-R - 0.06, base, z)]
+        b.add(CHARPENTE, pieces.sweep(arc, 0.11 if abs(z) > deep / 2 - 0.1 else 0.08, sides=4))
+    for a in angles[2:-2:2]:
+        b.add(CHARPENTE, pieces.beam(((R + 0.05) * math.cos(a), spring + (R + 0.05) * math.sin(a), -deep / 2),
+                                     ((R + 0.05) * math.cos(a), spring + (R + 0.05) * math.sin(a), deep / 2), 0.09))
+    for turn in (0.0, math.pi):
+        with b.at(T.rotate_y(turn), T.translate(0, 0, deep / 2)):
+            # the fan window
+            for a in np.linspace(0, math.pi, 11):
+                b.add(CHARPENTE, pieces.beam((1.2 * math.cos(a), spring + 1.2 * math.sin(a), 0.08), (R * math.cos(a), spring + R * math.sin(a), 0.08), 0.1))
+            for r in (1.2, 3.1):
+                b.add(CHARPENTE, pieces.sweep([(r * math.cos(a), spring + r * math.sin(a), 0.09) for a in angles], 0.08, sides=4))
+            b.lit(upright([(R * 0.95 * math.cos(a), spring + 0.15 + R * 0.93 * math.sin(a)) for a in angles], 0.012, 0.02))
+            b.add(CHARPENTE, pieces.box(2 * R + 0.4, 0.4, 0.34, bevel=0.05).moved(0, spring - 0.4, 0.1))
+            glazed_wall(b, -R, -2.6, base, spring - 0.4, bay=1.2)
+            glazed_wall(b, 2.6, R, base, spring - 0.4, bay=1.2)
+    front = deep / 2
+    b.add(M("bandeau", 0x8A261E, 0.7), pieces.box(5.4, 1.0, 0.1, bevel=0.02).moved(0, spring - 1.55, front + 0.12))
+    b.add(OR, *[disc(0.3, 0.08, 14).moved(x, spring - 1.05, front + 0.2) for x in (-1.9, 0.0, 1.9)],
+          pieces.icosphere(0.34, 1).moved(0, spring + R + 0.55, front))
+    for x in (-1.7, 0.0, 1.7):
+        with b.at(T.translate(0, base, front)):
+            door(b, x, 1.45, 3.4, double=True, step=False)
+            b.lit(upright([(x + px * 0.8, 3.5 + py * 0.8) for px, py in ((-0.6, 0.0), (0.6, 0.0), (0.45, 0.45), (0.0, 0.62), (-0.45, 0.45))], 0.02, 0.05))
+    with b.at(T.translate(0, 0, front + 1.3)):
+        stairs(b, 7.0, base, 3)
+    for x in (-3.9, 3.9):
+        lantern(b, x, base + 2.6, front + 0.3)
+        b.add(TAILLE, pieces.box(0.9, 0.7, 0.9, bevel=0.08).moved(x, 0, front + 1.3))
+        b.add(FEUILLAGE_SOMBRE, tones(pieces.icosphere(0.62, 1), g, 0.24).moved(x, 1.2, front + 1.3))
+    flag(b, 0.0, spring + R + 0.1, 0.0, pole=3.0, size=(2.2, 1.2))
+    for x in (-L / 2 + 0.6, -10.0, 10.0, L / 2 - 0.6):
+        flag(b, x, y + 2.5 + 3.25, 0.0, pole=1.7)
+    for x in (-L / 2 + 0.2, -10.0, 10.0, L / 2 - 0.2):
+        for s in (-1, 1):
+            flag(b, x, y + 0.2, s * (D / 2 - 0.2), pole=1.3, size=(0.8, 0.5))
+    b.socket("porte", T.translate(0, 0, front + 2.6))
     return b.done()
