@@ -4,6 +4,7 @@
 #include "ge/mod/transform2d/transform2d.gen.hpp"
 #include "ge/mod/transform2d/world_speed.hpp"
 #include "ge/mod/transform3d/drawn.hpp"
+#include "ge/mod/transform3d/ground.hpp"
 #include "ge/mod/transform3d/transform3d.gen.hpp"
 
 #include <utility>
@@ -56,7 +57,10 @@ void place_on_plane(ecs::World& world) {
     world.each<const OnPlane, const transform2d::Position>(
         [&](ecs::Entity entity, const OnPlane& plane, const transform2d::Position& now) {
             const transform2d::Position flat = transform2d::drawn_position(world, entity, now);
-            const Position placed{flat.x * plane.scale, plane.height, flat.y * plane.scale};
+            Position placed{flat.x * plane.scale, plane.height, flat.y * plane.scale};
+            if (plane.ground) {
+                placed.y += ground_height(world, placed.x, placed.z).value_or(0.0F);
+            }
             if (auto* position = world.get<Position>(entity); position != nullptr) {
                 *position = placed;
             } else {

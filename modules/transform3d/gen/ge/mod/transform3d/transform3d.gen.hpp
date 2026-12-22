@@ -100,18 +100,20 @@ struct Scale {
     [[nodiscard]] friend bool operator==(const Scale&, const Scale&) = default;
 };
 
-/// Draws in 3D an entity that lives in the 2D plane (a 2.5D game: its logic stays 2D, its picture is 3D): every frame its transform2d.Position, where the 2D drawing would put it (between two ticks), times scale, becomes the x and z of its transform3d.Position, and height its y; the 2D plane is the ground, its y going towards the viewer of a camera that looks down -Z. With turn, its transform2d.Rotation (clockwise on a 2D screen) becomes the yaw of its transform3d.Rotation, plus yaw (a shape that faces another way than +X). The entity is given a transform3d.Position (and a Rotation, with turn) if it has none. Presentation only: the simulation stays the 2D one.
+/// Draws in 3D an entity that lives in the 2D plane (a 2.5D game: its logic stays 2D, its picture is 3D): every frame its transform2d.Position, where the 2D drawing would put it (between two ticks), times scale, becomes the x and z of its transform3d.Position, and height its y; the 2D plane is the ground, its y going towards the viewer of a camera that looks down -Z. With turn, its transform2d.Rotation (clockwise on a 2D screen) becomes the yaw of its transform3d.Rotation, plus yaw (a shape that faces another way than +X). The entity is given a transform3d.Position (and a Rotation, with turn) if it has none. With ground, height is counted from the relief under it (a module that makes one, such as terrain3d; 0 where there is none): it stands on a hill as on a floor. Presentation only: the simulation stays the 2D one.
 struct OnPlane {
     float height = 0.0F;
     float scale = 1.0F;
     float yaw = 0.0F;
     bool turn = true;
+    bool ground = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(height);
         hasher.add(scale);
         hasher.add(yaw);
         hasher.add(turn);
+        hasher.add(ground);
     }
 
     [[nodiscard]] friend bool operator==(const OnPlane&, const OnPlane&) = default;

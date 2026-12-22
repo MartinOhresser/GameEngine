@@ -94,6 +94,7 @@
           "stats",
           "tag",
           "terrain2d",
+          "terrain3d",
           "tether2d",
           "text2d",
           "toggle",
@@ -495,6 +496,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "terrain3d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "tether2d": {
           "type": "object",
           "properties": {},
@@ -587,6 +593,12 @@
       }
     },
     "models": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "grids": {
       "type": "array",
       "items": {
         "type": "string"

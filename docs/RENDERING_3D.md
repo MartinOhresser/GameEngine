@@ -36,6 +36,32 @@ Son nom est celui du fichier (`fir`). `model3d.Model` en dessine une copie sur l
 
 Le contrat des fichiers (Y en haut, le mètre, l'origine au centre de la base, triangles avec `POSITION` et `NORMAL`, matériaux métal-rugosité, nœuds `socket_<nom>` pour les points d'accroche) est dans l'[ADR 0017](adr/0017-modeles-et-materiaux.md). `gectl validate` refuse un fichier qui en sort, en disant pourquoi. Sans GPU, un modèle est peint à la couleur moyenne de ses textures.
 
+## Le relief
+
+Le sol d'un monde (une île, des dunes, une montagne, un parcours de golf) est une entité `terrain3d.Terrain` avec une `transform3d.Position` : `width` × `depth` mètres de facettes plates, en cases de `cell` mètres. Ses hauteurs viennent, dans l'ordre :
+
+1. de `grid`, une [table de nombres](MANIFEST.md#les-tables-de-nombres) calculée par un script du jeu, fois `height` (sans table, un sol plat) ;
+2. d'un bruit tiré de `seed` : `noise` mètres de bosses larges de `noise_scale`, `detail` mètres de petites bosses, qui peuvent ne naître qu'à partir d'une hauteur (`noise_from`, `noise_full` : la plage reste lisse) ;
+3. des `terrain3d.Shape` du monde, des entités qui ajoutent, relèvent, creusent ou aplanissent le sol autour d'elles : une butte, un fossé, une terrasse, l'assiette d'un bâtiment. Elles peuvent apparaître, bouger et disparaître en cours de partie : seuls les morceaux touchés sont refaits.
+
+Sa couleur vient de `terrain3d.Layer`, une entité par matière, choisie par hauteur et par pente ; la dernière par `order` l'emporte :
+
+```json
+{ "components": { "terrain3d.Layer": { "order": 1, "from": 0.4, "to": 3.5, "ragged": 0.5, "red": 228, "green": 200, "blue": 146 } } },
+{ "components": { "terrain3d.Layer": { "order": 5, "slope_from": 38, "red": 120, "green": 112, "blue": 104 } } }
+```
+
+`ragged` rend la limite irrégulière, `red2`… et `share` font des taches d'une seconde couleur, `vary` éclaircit ou assombrit chaque facette, `roughness` fait briller le sable mouillé.
+
+Sur le relief :
+
+- avec un `collision3d.Solid` sur la même entité, les corps (`Sphere`, `Capsule`) y marchent et y roulent, comme sur une boîte ;
+- `terrain3d.OnGround` garde une entité posée dessus (`offset`, et `lean` pour suivre la pente) : un arbre, un rocher, une caisse ;
+- `transform3d.OnPlane` avec `ground` compte sa hauteur depuis le relief : un jeu à la logique 2D se dessine sur un sol vallonné ;
+- un module lit le sol par `ge/mod/transform3d/ground.hpp` (`ground_height`, `ground_normal`), sans dépendre de `terrain3d`.
+
+`games/ile3d` en est l'exemple : `tools/make_island.py` y calcule les hauteurs d'une île et sa baie.
+
 ## La caméra
 
 Une entité `camera3d.Camera` (avec une `transform3d.Position`) est la vue : `fov` (degrés), `near_clip`, `far_clip`, `ortho_height` (plus que 0 : vue orthographique de cette hauteur). Elle regarde :

@@ -320,6 +320,8 @@ void insert_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.yaw = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "turn") {
             component.turn = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "ground") {
+            component.ground = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -342,6 +344,9 @@ std::optional<::ge::app::Scalar> read_component_5(const ::ge::ecs::World& world,
     }
     if (field == "turn") {
         return ::ge::app::Scalar{static_cast<bool>(component->turn)};
+    }
+    if (field == "ground") {
+        return ::ge::app::Scalar{static_cast<bool>(component->ground)};
     }
     return std::nullopt;
 }
@@ -369,10 +374,14 @@ bool write_component_5(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->turn = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "ground") {
+        component->ground = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 4> component_5_fields{{{"height", "f32", "", false}, {"scale", "f32", "", false}, {"yaw", "f32", "", false}, {"turn", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 5> component_5_fields{{{"height", "f32", "", false}, {"scale", "f32", "", false}, {"yaw", "f32", "", false}, {"turn", "bool", "", false}, {"ground", "bool", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 6> components{{{"Position", true, component_0_fields, insert_component_0, read_component_0, write_component_0}, {"Velocity", true, component_1_fields, insert_component_1, read_component_1, write_component_1}, {"Rotation", true, component_2_fields, insert_component_2, read_component_2, write_component_2}, {"Orientation", true, component_3_fields, insert_component_3, read_component_3, write_component_3}, {"Scale", false, component_4_fields, insert_component_4, read_component_4, write_component_4}, {"OnPlane", false, component_5_fields, insert_component_5, read_component_5, write_component_5}}};
 

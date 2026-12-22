@@ -3,7 +3,7 @@
   "schema_version": 1,
   "name": "transform3d",
   "version": "0.1.0",
-  "description": "Where an entity is in 3D (ADR 0016): its position, velocity, orientation and size, with Y up, and the movement that links position and velocity. Also the bridge of a 2.5D game: an entity of the 2D plane (transform2d.Position) drawn in 3D, standing on the ground. Hidden entities (transform2d.Hidden) are not drawn in 3D either.",
+  "description": "Where an entity is in 3D (ADR 0016): its position, velocity, orientation and size, with Y up, and the movement that links position and velocity. It also keeps the ground of the world (ge/mod/transform3d/ground.hpp), which a module that makes a relief fills and the others ask how high it is. Also the bridge of a 2.5D game: an entity of the 2D plane (transform2d.Position) drawn in 3D, standing on the ground. Hidden entities (transform2d.Hidden) are not drawn in 3D either.",
   "depends": [
     "transform2d"
   ],
@@ -135,7 +135,7 @@
     },
     {
       "name": "OnPlane",
-      "description": "Draws in 3D an entity that lives in the 2D plane (a 2.5D game: its logic stays 2D, its picture is 3D): every frame its transform2d.Position, where the 2D drawing would put it (between two ticks), times scale, becomes the x and z of its transform3d.Position, and height its y; the 2D plane is the ground, its y going towards the viewer of a camera that looks down -Z. With turn, its transform2d.Rotation (clockwise on a 2D screen) becomes the yaw of its transform3d.Rotation, plus yaw (a shape that faces another way than +X). The entity is given a transform3d.Position (and a Rotation, with turn) if it has none. Presentation only: the simulation stays the 2D one.",
+      "description": "Draws in 3D an entity that lives in the 2D plane (a 2.5D game: its logic stays 2D, its picture is 3D): every frame its transform2d.Position, where the 2D drawing would put it (between two ticks), times scale, becomes the x and z of its transform3d.Position, and height its y; the 2D plane is the ground, its y going towards the viewer of a camera that looks down -Z. With turn, its transform2d.Rotation (clockwise on a 2D screen) becomes the yaw of its transform3d.Rotation, plus yaw (a shape that faces another way than +X). The entity is given a transform3d.Position (and a Rotation, with turn) if it has none. With ground, height is counted from the relief under it (a module that makes one, such as terrain3d; 0 where there is none): it stands on a hill as on a floor. Presentation only: the simulation stays the 2D one.",
       "replicable": false,
       "fields": [
         {
@@ -157,6 +157,11 @@
           "name": "turn",
           "type": "bool",
           "default": true
+        },
+        {
+          "name": "ground",
+          "type": "bool",
+          "default": false
         }
       ]
     }

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "name": "ile3d",
+  "title": "Île 3D",
+  "description": "An island of the engine's 3D nature: a relief of flat facets whose heights a script made, coloured by height and slope, walked on along its beach. The reference of terrain3d.",
+  "modules": [
+    "transform2d", "transform3d", "tag", "mesh3d", "camera3d", "light3d", "collision3d", "rigid3d",
+    "terrain3d",
+  ],
+  "simulation": { "tick_rate": 60, "seed": 1 },
+  "window": { "width": 1280, "height": 720 },
+  "input": "input.json",
+  "grids": ["grids/heights.json"],
+  "lists": { "tag": ["walker", "eye"] },
+  "scenes": ["scenes/beach.json"],
+  "scenarios": ["scenarios/a_walk_up_the_beach.json"],
+  "start_scene": "beach",
+}
