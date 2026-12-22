@@ -130,4 +130,4 @@ Pour viser ce sol à la souris ou au doigt, `camera3d.Pointer` prolonge le point
 
 ## Pas encore
 
-Ombres portées, squelettes et animations des modèles, textures sur les formes de base, son 3D, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir l'ADR 0016.
+Ombres portées, squelettes et animations des modèles, textures sur les formes de base, rendu GPU dans le navigateur (WebAssembly reste sur le chemin processeur) : voir l'ADR 0016.

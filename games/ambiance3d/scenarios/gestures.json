@@ -48,6 +48,10 @@
   ],
   "expect": [
     "camera.camera3d.Orbit.yaw == 0",
-    "entities == 60"
+    "heard_fire.sound.Loop.audible > 0.3",
+    "heard_surf.sound3d.Source.reach == 32",
+    "heard_surf.sound.Heard.pan > 0.2",
+    "heard_leaves.sound.Heard.pan < -0.2",
+    "entities == 68"
   ]
 }

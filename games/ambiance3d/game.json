@@ -15,11 +15,27 @@
     "wind3d",
     "particles3d",
     "flex3d",
-    "tween2d"
+    "tween2d",
+    "sound",
+    "sound3d"
   ],
   "lists": {
     "setting": [
       "camera_shake"
+    ],
+    "sound": [
+      "surf",
+      "leaves",
+      "crickets",
+      "fire",
+      "chop_1",
+      "chop_2",
+      "chop_3",
+      "step_1",
+      "step_2",
+      "step_3",
+      "splash",
+      "knock"
     ]
   },
   "settings": {

@@ -29,6 +29,10 @@ struct SoundStart {
     /// Comes back to its start at its end, until it is stopped.
     bool loop = false;
     AudioBus bus = AudioBus::Effects;
+    /// It comes from a side, `pan` (-1 the left ear only, 0 both, 1 the right one only), which
+    /// `set_pan` moves while it plays. A sound that is not placed stays as recorded.
+    bool placed = false;
+    float pan = 0.0F;
 };
 
 /// Where sounds go. A window backend plays them; the two below let a game run
@@ -57,6 +61,12 @@ public:
     virtual void set_volume(Voice voice, float volume) {
         (void)voice;
         (void)volume;
+    }
+
+    /// The side a sound started `placed` comes from (as `SoundStart::pan`). Nothing for another.
+    virtual void set_pan(Voice voice, float pan) {
+        (void)voice;
+        (void)pan;
     }
 
     /// Stops a sound at once. Nothing for a voice that ended or is unknown.
@@ -89,18 +99,26 @@ public:
         bool loop = false;
         AudioBus bus = AudioBus::Effects;
         bool stopped = false;
+        bool placed = false;
+        float pan = 0.0F;
     };
 
     Voice start(const SoundStart& sound) override {
         played_.emplace_back(sound.sound);
-        started_.push_back(
-            Started{std::string(sound.sound), sound.volume, sound.pitch, sound.loop, sound.bus});
+        started_.push_back(Started{std::string(sound.sound), sound.volume, sound.pitch, sound.loop,
+                                   sound.bus, false, sound.placed, sound.pan});
         return static_cast<Voice>(started_.size());
     }
 
     void set_volume(Voice voice, float volume) override {
         if (Started* found = at(voice); found != nullptr) {
             found->volume = volume;
+        }
+    }
+
+    void set_pan(Voice voice, float pan) override {
+        if (Started* found = at(voice); found != nullptr && found->placed) {
+            found->pan = pan;
         }
     }
 

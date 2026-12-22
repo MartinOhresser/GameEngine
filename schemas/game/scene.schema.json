@@ -6747,6 +6747,45 @@
                 },
                 "additionalProperties": false
               },
+              "sound.Heard": {
+                "type": "object",
+                "properties": {
+                  "volume": {
+                    "type": "number"
+                  },
+                  "pan": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "sound3d.Source": {
+                "type": "object",
+                "properties": {
+                  "full": {
+                    "type": "number"
+                  },
+                  "reach": {
+                    "type": "number"
+                  },
+                  "falloff": {
+                    "type": "number"
+                  },
+                  "width": {
+                    "type": "number"
+                  },
+                  "half_x": {
+                    "type": "number"
+                  },
+                  "half_y": {
+                    "type": "number"
+                  },
+                  "half_z": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "spawner2d.Generator": {
                 "type": "object",
                 "properties": {

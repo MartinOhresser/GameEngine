@@ -1556,6 +1556,27 @@ std::shared_ptr<const Clip> load_clip(const std::string& path, std::string& erro
     return clip;
 }
 
+/// The same sound on two channels, for a sound that comes from a side; null when SDL cannot.
+std::shared_ptr<const Clip> on_two_channels(const std::shared_ptr<const Clip>& clip) {
+    if (clip->spec.channels == 2) {
+        return clip;
+    }
+    auto wide = std::make_shared<Clip>();
+    wide->spec = clip->spec;
+    wide->spec.channels = 2;
+    std::uint8_t* data = nullptr;
+    int length = 0;
+    if (!clip->encoded.empty() ||
+        !SDL_ConvertAudioSamples(&clip->spec, clip->pcm.data(), static_cast<int>(clip->pcm.size()),
+                                 &wide->spec, &data, &length)) {
+        return nullptr;
+    }
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    wide->pcm.assign(data, data + length);
+    SDL_free(data);
+    return wide;
+}
+
 /// Plays the .wav and .mp3 files it was given, as many at once as asked (each sound being
 /// played is its own SDL audio stream, bound to one device that mixes them). A long sound is
 /// decoded while it plays, a little ahead, by `pump`, which the backend calls every frame.
@@ -1581,6 +1602,7 @@ public:
             return false;
         }
         clips_[name] = std::move(clip);
+        wide_.erase(name);
         // (The device is opened as the game loads its sounds: opened at its first sound, it took
         // most of a second, the game standing still.)
         open_device();
@@ -1593,39 +1615,70 @@ public:
             return 0;
         }
         make_room();
-        const Clip& clip = *found->second;
-        SDL_AudioStream* stream = SDL_CreateAudioStream(&clip.spec, &clip.spec);
-        if (stream == nullptr || !SDL_BindAudioStream(device_, stream)) {
-            SDL_DestroyAudioStream(stream);
+        Playing voice;
+        voice.clip = found->second;
+        if (sound.placed) {
+            std::shared_ptr<const Clip>& wide = wide_[found->first];
+            wide = wide == nullptr ? on_two_channels(found->second) : wide;
+            if (wide != nullptr) {
+                voice.clip = wide;
+                voice.right = SDL_CreateAudioStream(&wide->spec, &wide->spec);
+            }
+        }
+        const Clip& clip = *voice.clip;
+        voice.stream = SDL_CreateAudioStream(&clip.spec, &clip.spec);
+        if (voice.stream == nullptr) {
+            release(voice);
             return 0;
         }
-        Playing voice;
         voice.id = next_id_;
         next_id_ = next_id_ == 0xFFFFFFFFU ? 1U : next_id_ + 1U;
-        voice.clip = found->second;
-        voice.stream = stream;
         voice.loop = sound.loop;
         voice.bus = sound.bus;
         voice.volume = sound.volume;
-        SDL_SetAudioStreamFrequencyRatio(stream, std::clamp(sound.pitch, 0.01F, 100.0F));
+        voice.pan = sound.pan;
+        const float ratio = std::clamp(sound.pitch, 0.01F, 100.0F);
+        SDL_SetAudioStreamFrequencyRatio(voice.stream, ratio);
+        if (voice.right != nullptr) {
+            // One stream for each ear, each silent on the other side: both of a voice are always
+            // given the same, and heard in step.
+            constexpr std::array<int, 2> left_only{0, -1};
+            constexpr std::array<int, 2> right_only{-1, 1};
+            SDL_SetAudioStreamInputChannelMap(voice.stream, left_only.data(), 2);
+            SDL_SetAudioStreamInputChannelMap(voice.right, right_only.data(), 2);
+            SDL_SetAudioStreamFrequencyRatio(voice.right, ratio);
+        }
         if (!clip.encoded.empty()) {
             voice.decoder = std::make_unique<drmp3>();
             if (drmp3_init_memory(voice.decoder.get(), clip.encoded.data(), clip.encoded.size(),
                                   nullptr) == 0) {
                 voice.decoder.reset();
-                SDL_DestroyAudioStream(stream);
+                release(voice);
                 return 0;
             }
         }
+        // Given to the device once it has its first samples: its two ears start together.
+        apply_gain(voice);
+        feed(voice);
+        std::array<SDL_AudioStream*, 2> streams{voice.stream, voice.right};
+        if (!SDL_BindAudioStreams(device_, streams.data(), voice.right == nullptr ? 1 : 2)) {
+            release(voice);
+            return 0;
+        }
         voices_.push_back(std::move(voice));
-        apply_gain(voices_.back());
-        feed(voices_.back());
         return voices_.back().id;
     }
 
     void set_volume(app::Voice voice, float volume) override {
         if (Playing* found = find(voice); found != nullptr && found->volume != volume) {
             found->volume = volume;
+            apply_gain(*found);
+        }
+    }
+
+    void set_pan(app::Voice voice, float pan) override {
+        if (Playing* found = find(voice); found != nullptr && found->pan != pan) {
+            found->pan = pan;
             apply_gain(*found);
         }
     }
@@ -1669,10 +1722,12 @@ private:
     struct Playing {
         app::Voice id = 0;
         std::shared_ptr<const Clip> clip;
-        SDL_AudioStream* stream = nullptr;
+        SDL_AudioStream* stream = nullptr; ///< both ears; the left one when there is a right
+        SDL_AudioStream* right = nullptr;  ///< the right ear of a sound that comes from a side
         bool loop = false;
         app::AudioBus bus = app::AudioBus::Effects;
         float volume = 1.0F;
+        float pan = 0.0F;
         std::unique_ptr<drmp3> decoder; ///< for a long sound
         bool flushed = false;           ///< all of it was given: it ends once heard
     };
@@ -1685,6 +1740,8 @@ private:
     static void release(Playing& voice) {
         SDL_DestroyAudioStream(voice.stream); // unbinds it from the device
         voice.stream = nullptr;
+        SDL_DestroyAudioStream(voice.right);
+        voice.right = nullptr;
         if (voice.decoder != nullptr) {
             drmp3_uninit(voice.decoder.get());
             voice.decoder.reset();
@@ -1718,7 +1775,30 @@ private:
 
     void apply_gain(const Playing& voice) const {
         const float bus = voice.bus == app::AudioBus::Music ? music_ : effects_;
-        SDL_SetAudioStreamGain(voice.stream, std::max(voice.volume, 0.0F) * bus * master_);
+        const float gain = std::max(voice.volume, 0.0F) * bus * master_;
+        if (voice.right == nullptr) {
+            SDL_SetAudioStreamGain(voice.stream, gain);
+            return;
+        }
+        // From one ear to the other at the same loudness, as recorded in the middle.
+        const float turn =
+            (std::clamp(voice.pan, -1.0F, 1.0F) + 1.0F) * 0.25F * std::numbers::pi_v<float>;
+        SDL_SetAudioStreamGain(voice.stream, gain * std::numbers::sqrt2_v<float> * std::cos(turn));
+        SDL_SetAudioStreamGain(voice.right, gain * std::numbers::sqrt2_v<float> * std::sin(turn));
+    }
+
+    static bool put(const Playing& voice, const void* data, int bytes) {
+        const bool given = SDL_PutAudioStreamData(voice.stream, data, bytes);
+        return given &&
+               (voice.right == nullptr || SDL_PutAudioStreamData(voice.right, data, bytes));
+    }
+
+    static void finish(Playing& voice) {
+        SDL_FlushAudioStream(voice.stream);
+        if (voice.right != nullptr) {
+            SDL_FlushAudioStream(voice.right);
+        }
+        voice.flushed = true;
     }
 
     /// Gives SDL what comes next of the sound, so that it has some seconds ahead.
@@ -1740,10 +1820,8 @@ private:
             }
             const int whole = static_cast<int>(clip.pcm.size());
             while (SDL_GetAudioStreamQueued(voice.stream) < std::min(wanted, whole) + 1) {
-                const bool put = SDL_PutAudioStreamData(voice.stream, clip.pcm.data(), whole);
-                if (!voice.loop || !put) {
-                    SDL_FlushAudioStream(voice.stream);
-                    voice.flushed = true;
+                if (!put(voice, clip.pcm.data(), whole) || !voice.loop) {
+                    finish(voice);
                     return;
                 }
             }
@@ -1756,16 +1834,14 @@ private:
                 drmp3_read_pcm_frames_f32(voice.decoder.get(), 4096, chunk.data());
             if (frames > 0) {
                 rewound = false;
-                if (!SDL_PutAudioStreamData(voice.stream, chunk.data(),
-                                            static_cast<int>(frames) * frame_bytes)) {
+                if (!put(voice, chunk.data(), static_cast<int>(frames) * frame_bytes)) {
                     return; // SDL refuses more for now: the next frame tries again
                 }
                 continue;
             }
             // The end of the file: round again, or let it end.
             if (!voice.loop || rewound || drmp3_seek_to_pcm_frame(voice.decoder.get(), 0) == 0) {
-                SDL_FlushAudioStream(voice.stream);
-                voice.flushed = true;
+                finish(voice);
                 return;
             }
             rewound = true;
@@ -1775,6 +1851,7 @@ private:
     std::shared_ptr<Session> session_; // declared first: destroyed after the sounds
     SDL_AudioDeviceID device_ = 0;
     std::map<std::string, std::shared_ptr<const Clip>, std::less<>> clips_;
+    std::map<std::string, std::shared_ptr<const Clip>, std::less<>> wide_; ///< on two channels
     std::vector<Playing> voices_;
     app::Voice next_id_ = 1;
     float master_ = 1.0F;

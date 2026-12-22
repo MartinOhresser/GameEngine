@@ -219,6 +219,97 @@ class Bank:
             make()
         return list(self.names)
 
+    # --- what is touched outdoors
+
+    def chop(self, name="chop", weight=1.0):
+        """A blade that bites into wood: a dry knock, its splinters."""
+        rng = self.chance(name)
+        made = tone(rng.uniform(190, 230) / weight, 0.16, "wood", 0.001, 7, 0.8)
+        add(made, hiss(rng, 0.05, 3200, 900, 1.4, 0.001, 6), 0, 1.6)
+        for _ in range(4):
+            add(made, hiss(rng, 0.03, rng.uniform(1500, 4000), None, 0.8, 0.001, 6),
+                rng.uniform(0.04, 0.2), rng.uniform(0.1, 0.3))
+        return self.write(name, echo(made, 0.05, 0.18, 3), 0.8)
+
+    def step(self, name="step", ground=1.0):
+        """A foot on loose ground: ground 1 is sand, 0.6 earth, 2 gravel."""
+        rng = self.chance(name)
+        made = hiss(rng, 0.17, 700 * ground, 1500 * ground, 1.3, 0.03, 3.5)
+        add(made, hiss(rng, 0.13, 1800 * ground, 900 * ground, 1.2, 0.02, 4), 0.09, 0.6)
+        return self.write(name, add(made, tone(75, 0.09, "soft", 0.004, 5, 0.6), 0.01, 0.35), 0.45)
+
+    def splash(self, name="splash", weight=1.0):
+        """Something falls into water, then its drops."""
+        rng = self.chance(name)
+        made = hiss(rng, 0.9, 1500 / weight, 420 / weight, 1.5, 0.006, 4.5)
+        add(made, tone(130 / weight, 0.3, "soft", 0.004, 5, 0.5), 0, 0.5)
+        for _ in range(16):
+            drop = rng.uniform(500, 1500)
+            add(made, tone(drop, 0.05, "soft", 0.002, 4, 1.6), rng.uniform(0.15, 1.0),
+                rng.uniform(0.03, 0.12))
+        return self.write(name, made, 0.7)
+
+    # --- places: ambiences without notes, to be heard from where they are (sound3d.Source)
+
+    def surf(self, name="surf", seconds=16, waves=3, rate=22050, peak=0.6):
+        """The sea on a beach: waves that swell, break and draw back."""
+        count, rng = int(seconds * rate), self.chance(name)
+        deep = level(round_hiss(rng, count, 260, rate), 1)
+        foam = level(round_band(rng, count, 2200, rate), 1)
+        made = []
+        lag = [rng.uniform(-0.09, 0.09) for _ in range(waves)]
+        for i in range(count):
+            t = i / count * waves
+            at = (t + lag[int(t)] * math.sin(math.pi * (t % 1)) ** 2) % 1
+            swell = (at / 0.35) ** 2 if at < 0.35 else math.exp(-(at - 0.35) * 4.2)
+            wash = max(0.0, (at - 0.22) / 0.16) if at < 0.38 else math.exp(-(at - 0.38) * 3.4)
+            made.append(deep[i] * (0.25 + 0.75 * swell) + foam[i] * (0.05 + 0.5 * min(wash, 1.0)))
+        # (What is left of the last wave at the end melts into the first one.)
+        return self.write(name, round_ends(made, int(0.6 * rate)), peak, rate)
+
+    def fire(self, name="fire", seconds=9, crackles=9.0, rate=22050, peak=0.6):
+        """A fire: its breath, and wood that crackles so many times a second."""
+        count, rng = int(seconds * rate), self.chance(name)
+        made = [value * (0.75 + 0.25 * math.sin(TAU * 5 * i / count) * math.sin(TAU * 2 * i / count))
+                for i, value in enumerate(level(round_hiss(rng, count, 170, rate), 0.35))]
+        for _ in range(int(crackles * seconds)):
+            loud = rng.uniform(0.04, 0.3) if rng.random() < 0.85 else rng.uniform(0.5, 1.0)
+            snap = hiss(rng, rng.uniform(0.006, 0.03), rng.uniform(1200, 3000), None, 1.2, 0.0004,
+                        5, rate)
+            onto_round(made, snap, rng.randrange(count), loud * 2)
+        return self.write(name, made, peak, rate)
+
+    def leaves(self, name="leaves", seconds=14, gusts=2, rate=22050, peak=0.5):
+        """The wind in leaves: gusts that come and go."""
+        count, rng = int(seconds * rate), self.chance(name)
+        low = level(round_hiss(rng, count, 380, rate), 0.7)
+        high = level(round_band(rng, count, 2900, rate), 1)
+        made = []
+        for i in range(count):
+            turn = TAU * i / count
+            gust = 0.5 + 0.35 * math.sin(gusts * turn) + 0.15 * math.sin((2 * gusts + 1) * turn + 1)
+            shiver = 0.85 + 0.15 * math.sin(41 * turn) * math.sin(17 * turn)
+            made.append(low[i] * (0.3 + 0.4 * gust) + high[i] * gust * gust * shiver)
+        return self.write(name, made, peak, rate)
+
+    def crickets(self, name="crickets", seconds=12, singers=5, rate=22050, peak=0.35):
+        """Insects at night: each sings its own pitch, at its own pace."""
+        count, rng = int(seconds * rate), self.chance(name)
+        made = [0.0] * count
+        for _ in range(singers):
+            pitch, loud = rng.uniform(3700, 4700), rng.uniform(0.25, 1.0)
+            chirps, first = rng.randint(int(seconds * 0.9), int(seconds * 1.8)), rng.random()
+            for n in range(chirps):
+                if rng.random() < 0.12:
+                    continue
+                start = int((n + first) * count / chirps)
+                for beat in range(3):
+                    pulse = int(0.016 * rate)
+                    chirp = [math.sin(TAU * pitch * i / rate) * math.sin(math.pi * i / pulse)
+                             for i in range(pulse)]
+                    onto_round(made, chirp, start + int(beat * 0.03 * rate), loud * (0.6 + beat * 0.2))
+        return self.write(name, made, peak, rate)
+
     # --- ambiences
 
     def ambience(self, name="music", seconds=32,
@@ -285,3 +376,31 @@ def round_hiss(rng, count, pitch, rate):
             band += turn * (value - held - 1.2 * band)
             made.append(held)
     return made
+
+
+def round_band(rng, count, pitch, rate):
+    """round_hiss with its low part taken away: foam, leaves, rain."""
+    high, low = round_hiss(rng, count, pitch, rate), 0.0
+    turn = min(TAU * pitch * 0.35 / rate, 0.9)
+    for _ in range(2):
+        made = []
+        for value in high:
+            low += turn * (value - low)
+            made.append(value - low)
+    return made
+
+
+def onto_round(made, what, at, gain=1.0):
+    """Mixes a sound into a loop; what goes past its end comes back at its start."""
+    for i, value in enumerate(what, at):
+        made[i % len(made)] += value * gain
+
+
+def round_ends(made, over):
+    """A loop from a sound whose ends do not meet: its last samples melt into its first ones, of
+    which it is made shorter."""
+    kept = made[: len(made) - over]
+    for i, value in enumerate(made[len(made) - over:]):
+        t = i / over
+        kept[i] = kept[i] * math.sqrt(t) + value * math.sqrt(1 - t)
+    return kept

@@ -29,6 +29,7 @@
   "expect": [
     "blow.transform2d.Hitstop.left > 0",
     "blow.camera3d.Shake.now > 0.3",
+    "heard_chop.sound.Sound.plays == 1",
     "hatchet.model3d.InView.roll < -20",
     "crate.transform3d.Flex.tall != 1"
   ]

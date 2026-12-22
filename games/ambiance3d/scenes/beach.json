@@ -1367,6 +1367,172 @@
           "setting": "camera_shake"
         }
       }
+    },
+    {
+      "name": "heard_surf",
+      "components": {
+        "transform3d.Position": {
+          "x": 20,
+          "y": -0.5,
+          "z": 0
+        },
+        "sound.Loop": {
+          "sound": "surf",
+          "volume": 0.9,
+          "fade": 1.5
+        },
+        "sound3d.Source": {
+          "full": 1,
+          "reach": 32,
+          "half_x": 11,
+          "half_z": 40,
+          "width": 0.6
+        }
+      }
+    },
+    {
+      "name": "heard_leaves",
+      "components": {
+        "transform3d.Position": {
+          "x": -14,
+          "y": 1.03,
+          "z": -6
+        },
+        "sound.Loop": {
+          "sound": "leaves",
+          "volume": 0.55,
+          "fade": 1.5
+        },
+        "sound3d.Source": {
+          "full": 1,
+          "reach": 22,
+          "half_x": 8,
+          "half_y": 4,
+          "half_z": 14,
+          "width": 0.6
+        }
+      }
+    },
+    {
+      "name": "heard_crickets",
+      "components": {
+        "transform3d.Position": {
+          "x": -12,
+          "y": 0.94,
+          "z": -8
+        },
+        "sound.Loop": {
+          "sound": "crickets",
+          "volume": 0.35,
+          "fade": 1.5
+        },
+        "sound3d.Source": {
+          "full": 1,
+          "reach": 18,
+          "half_x": 7,
+          "half_z": 10,
+          "width": 0.8
+        }
+      }
+    },
+    {
+      "name": "heard_fire",
+      "components": {
+        "transform3d.Position": {
+          "x": -1.3,
+          "y": 0.459,
+          "z": 0.4
+        },
+        "sound.Loop": {
+          "sound": "fire",
+          "volume": 1.0,
+          "fade": 1.5
+        },
+        "sound3d.Source": {
+          "full": 1.5,
+          "reach": 16
+        }
+      }
+    },
+    {
+      "name": "heard_chop",
+      "components": {
+        "transform3d.Position": {
+          "x": 1.7,
+          "y": 0.223,
+          "z": 1.6
+        },
+        "sound.Sound": {
+          "sound": "chop_1",
+          "variants": 3,
+          "action": "chop",
+          "pitch_spread": 0.08
+        },
+        "sound3d.Source": {
+          "full": 3,
+          "reach": 40
+        }
+      }
+    },
+    {
+      "name": "heard_step",
+      "components": {
+        "transform3d.Position": {
+          "x": 0.9,
+          "y": 0.26,
+          "z": 3.0
+        },
+        "sound.Sound": {
+          "sound": "step_1",
+          "variants": 3,
+          "action": "step",
+          "volume": 0.7,
+          "pitch_spread": 0.12
+        },
+        "sound3d.Source": {
+          "full": 3,
+          "reach": 40
+        }
+      }
+    },
+    {
+      "name": "heard_splash",
+      "components": {
+        "transform3d.Position": {
+          "x": 8.2,
+          "y": -0.069,
+          "z": -1.0
+        },
+        "sound.Sound": {
+          "sound": "splash",
+          "action": "splash",
+          "pitch_spread": 0.1
+        },
+        "sound3d.Source": {
+          "full": 3,
+          "reach": 40
+        }
+      }
+    },
+    {
+      "name": "heard_knock",
+      "components": {
+        "transform3d.Position": {
+          "x": -3.0,
+          "y": 0.435,
+          "z": 0.4
+        },
+        "sound.Sound": {
+          "sound": "knock",
+          "action": "open",
+          "volume": 0.8,
+          "pitch_spread": 0.06
+        },
+        "sound3d.Source": {
+          "full": 3,
+          "reach": 40
+        }
+      }
     }
   ]
 }

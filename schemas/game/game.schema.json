@@ -89,6 +89,7 @@
           "sketch2d",
           "slide_merge",
           "sound",
+          "sound3d",
           "spawner2d",
           "sprite2d",
           "starfield2d",
@@ -468,6 +469,11 @@
           "additionalProperties": false
         },
         "sound": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "sound3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
