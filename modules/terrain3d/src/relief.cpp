@@ -7,7 +7,6 @@
 #include <cmath>
 #include <cstdint>
 #include <functional>
-#include <iterator>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -300,11 +299,8 @@ std::array<app::ModelVertex, 3> corners_of(const HeightField::Triangle& triangle
                                            Corners& corners) {
     const Vec3 normal = HeightField::normal_of(triangle);
     const float soft = softness(layer);
-    std::array<app::ModelVertex, 3> made;
-    auto next = made.begin();
-    for (const Vec3 corner : triangle) {
-        app::ModelVertex& vertex = *next;
-        next = std::next(next);
+    const auto vertex_at = [&](Vec3 corner) {
+        app::ModelVertex vertex;
         vertex.position = corner - origin;
         vertex.normal = normal;
         Vec3 own = color;
@@ -314,8 +310,9 @@ std::array<app::ModelVertex, 3> corners_of(const HeightField::Triangle& triangle
             own = look.soft ? color + ((look.color - color) * soft) : color;
         }
         vertex.color = part_of(own, paint);
-    }
-    return made;
+        return vertex;
+    };
+    return {vertex_at(triangle[0]), vertex_at(triangle[1]), vertex_at(triangle[2])};
 }
 
 /// Adds the facets of one Layer to `model`, with its material.
