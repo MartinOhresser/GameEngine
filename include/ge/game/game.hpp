@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ge/app/model.hpp"
 #include "ge/game/catalog.hpp"
 #include "ge/json/json.hpp"
 #include "ge/module/spec.hpp"
@@ -7,6 +8,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -137,6 +139,16 @@ struct AtlasData {
     std::vector<std::pair<std::string, std::vector<std::pair<float, float>>>> points;
 };
 
+/// A 3D model of the manifest's "models" (ADR 0017): a `.glb` file, named after it
+/// ("models/old_oak.glb" is "old_oak").
+struct ModelFile {
+    std::string name;
+    /// Path of the file, as the file reader understands it.
+    std::string path;
+    /// What the file holds, read once and shared by every copy of the game.
+    std::shared_ptr<const app::ModelData> data;
+};
+
 /// The words of one language: `entries` in file order, key then text.
 struct StringsData {
     std::string locale;
@@ -177,6 +189,8 @@ struct Manifest {
     std::vector<std::string> strings_files;
     std::string locale;
     std::vector<std::string> atlas_files;
+    /// The 3D models (`.glb`), whose names make the game's `model` list.
+    std::vector<std::string> model_files;
     std::vector<std::string> prefab_files;
     std::vector<std::string> scene_files;
     std::vector<std::string> scenario_files;
@@ -198,6 +212,8 @@ struct Game {
     /// field with `"ref": "atlas"` holds.
     std::vector<StringsData> strings;
     std::vector<AtlasData> atlases;
+    /// In the order of the manifest: the index a u32 field with `"ref": "model"` holds.
+    std::vector<ModelFile> models;
     /// What the `input` file binds; empty when the manifest names none.
     platform::InputMap input;
     /// "module.Component.field" of every field of the modules the manifest

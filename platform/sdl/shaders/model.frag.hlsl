@@ -1,0 +1,46 @@
+// The matter of the models (ADR 0017): glTF's metal-roughness materials, lit by the sun, the sky
+// and the lights of the scene.
+#include "scene.hlsli"
+
+Texture2D base_map : register(t0, space2);
+SamplerState base_sampler : register(s0, space2);
+Texture2D surface_map : register(t1, space2);
+SamplerState surface_sampler : register(s1, space2);
+
+cbuffer Material : register(b1, space3)
+{
+    float4 base_color;
+    float4 emissive; // rgb: light given off; w: 1 when lit
+    float4 surface;  // x: metalness, y: roughness, z: alpha below which nothing is drawn
+};
+
+struct Input
+{
+    float4 clip : SV_Position;
+    float3 world : TEXCOORD0;
+    float3 normal : TEXCOORD1;
+    float2 uv : TEXCOORD2;
+    float4 color : TEXCOORD3;
+    bool front : SV_IsFrontFace;
+};
+
+float4 main(Input input) : SV_Target0
+{
+    float4 albedo = base_color * input.color * base_map.Sample(base_sampler, input.uv);
+    if (albedo.a < surface.z) {
+        discard;
+    }
+    float4 more = surface_map.Sample(surface_sampler, input.uv);
+    float metallic = saturate(surface.x * more.b);
+    float roughness = clamp(surface.y * more.g, 0.04, 1.0);
+    float3 n = normalize(input.normal);
+    if (!input.front) {
+        n = -n; // the back of a two-sided leaf faces the other way
+    }
+    float3 color = albedo.rgb;
+    if (emissive.w > 0.5) {
+        color = surface_light(albedo.rgb, metallic, roughness, n, input.world);
+    }
+    color += emissive.rgb;
+    return float4(fogged(color, input.world), 1.0);
+}

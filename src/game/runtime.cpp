@@ -480,7 +480,8 @@ app::AtlasPoints atlas_points_of(const Game& game) {
 
 app::ListNames list_names_of(const Game& game) {
     app::ListNames result;
-    for (const char* built_in : {"atlas", "string", "scene", "action", "field", "prefab"}) {
+    for (const char* built_in :
+         {"atlas", "string", "scene", "action", "field", "prefab", "model"}) {
         result.lists.emplace_back(built_in, game.ref_names(built_in));
     }
     for (const auto& list : game.manifest.lists) {
@@ -559,6 +560,18 @@ std::vector<std::string> load_atlases(const Game& game, app::Renderer& renderer)
         std::string error;
         if (!renderer.load_atlas(static_cast<int>(index), info, error)) {
             problems.push_back("atlas \"" + atlas.name + "\": " + error);
+        }
+    }
+    return problems;
+}
+
+std::vector<std::string> load_models(const Game& game, app::Renderer& renderer) {
+    std::vector<std::string> problems;
+    for (std::size_t index = 0; index < game.models.size(); ++index) {
+        const ModelFile& model = game.models[index];
+        std::string error;
+        if (!renderer.load_model(static_cast<int>(index), model.data, error)) {
+            problems.push_back("model \"" + model.name + "\": " + error);
         }
     }
     return problems;

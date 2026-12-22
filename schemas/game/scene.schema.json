@@ -4233,6 +4233,38 @@
                 },
                 "additionalProperties": false
               },
+              "model3d.Model": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "scale": {
+                    "type": "number"
+                  },
+                  "red": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "green": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "blue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "vary": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "offer.Item": {
                 "type": "object",
                 "properties": {

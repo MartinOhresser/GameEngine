@@ -67,6 +67,7 @@
           "light3d",
           "loadout",
           "mesh3d",
+          "model3d",
           "offer",
           "particles2d",
           "path2d",
@@ -360,6 +361,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "model3d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "offer": {
           "type": "object",
           "properties": {},
@@ -581,6 +587,12 @@
       }
     },
     "atlases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "models": {
       "type": "array",
       "items": {
         "type": "string"
