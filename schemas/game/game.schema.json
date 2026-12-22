@@ -61,6 +61,7 @@
           "health",
           "host",
           "influence",
+          "interact3d",
           "inventory",
           "jobs",
           "jump",
@@ -70,6 +71,7 @@
           "light3d",
           "loadout",
           "mesh3d",
+          "model3d",
           "nav2d",
           "offer",
           "ownership",
@@ -337,6 +339,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "interact3d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "inventory": {
           "type": "object",
           "properties": {},
@@ -378,6 +385,11 @@
           "additionalProperties": false
         },
         "mesh3d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "model3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
@@ -629,6 +641,12 @@
       }
     },
     "atlases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "models": {
       "type": "array",
       "items": {
         "type": "string"

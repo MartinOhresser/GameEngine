@@ -248,8 +248,8 @@ void follow(Context& context, ecs::Entity entity, const std::vector<ecs::Entity>
 void seek(ecs::World& world) {
     const tag::Tagged tags(world);
     const auto* time = world.resource<app::Time>();
-    Context context{world,
-                    tags,
+    Context context{&world,
+                    &tags,
                     world.resource<app::FieldTable>(),
                     {world.resource<app::Actions>(), world.resource<app::ActionNames>()},
                     time != nullptr ? time->fixed_delta : 1.0F / 60.0F};
