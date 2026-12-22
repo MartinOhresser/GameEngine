@@ -1,0 +1,15 @@
+// The walker lands on the slope of the beach and, nothing asked, does not slide on it.
+{
+  "schema_version": 1,
+  "name": "stands_still",
+  "scene": "beach",
+  "ticks": 600,
+  "inputs": [],
+  "expect": [
+    "walker.collision3d.Contacts.grounded == true",
+    "walker.transform3d.Position.x > 19.95",
+    "walker.transform3d.Position.x < 20.05",
+    "walker.transform3d.Position.z > 33.95",
+    "walker.transform3d.Position.z < 34.05",
+  ],
+}

@@ -113,6 +113,6 @@
     "shells", "flotsam",
   ] },
   "scenes": ["scenes/beach.json"],
-  "scenarios": ["scenarios/a_walk_up_the_beach.json"],
+  "scenarios": ["scenarios/a_walk_up_the_beach.json", "scenarios/stands_still.json", "scenarios/the_sea_stops_at_the_waist.json"],
   "start_scene": "beach",
 }

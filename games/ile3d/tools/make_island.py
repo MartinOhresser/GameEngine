@@ -334,7 +334,7 @@ def player(start):
         # The tool in hand: its grip where the models' preview holds it.
         {"name": "hand", "components": {
             "model3d.Model": {"model": "hachette_pierre_vue"},
-            "model3d.InView": {"x": 0.25, "y": -0.43, "z": -0.54, "pitch": -40, "fov": 50}}},
+            "model3d.InView": {"x": 0.34, "y": -0.52, "z": -0.66, "yaw": -8, "pitch": -35, "fov": 50}}},
         # Escape pauses the walker and gives the pointer back.
         {"name": "pause", "components": {
             "tag.Tag": {"tag": "paused"},
