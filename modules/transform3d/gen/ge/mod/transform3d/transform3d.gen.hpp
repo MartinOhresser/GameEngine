@@ -100,6 +100,35 @@ struct Scale {
     [[nodiscard]] friend bool operator==(const Scale&, const Scale&) = default;
 };
 
+/// The entity is a part of its transform2d.Owner in 3D: each tick its Position is the Owner's moved by x, y and z in the Owner's own frame (it turns with the Owner's Orientation or Rotation), and it is turned as the Owner is, then by yaw, pitch and roll degrees, then leant by lean degrees towards lean_yaw (degrees around the vertical, 0 towards the Owner's -Z, as a yaw), without spinning (its Orientation is set, and added if missing). With around (the default) these angles turn it around the Owner's Position, its offset with it: the parts of a trunk that falls from its foot, the arm of a crane, a lid on its hinge, all bound to the same number; without, on itself: a wheel, a propeller. With despawn_with_owner it disappears with the Owner. Without an Owner, or while the Owner has no Position, it stays where it is. What moves an Owner later in the tick (a collision, an eye) is followed on the next one.
+struct Attach {
+    float x = 0.0F;
+    float y = 0.0F;
+    float z = 0.0F;
+    float yaw = 0.0F;
+    float pitch = 0.0F;
+    float roll = 0.0F;
+    float lean = 0.0F;
+    float lean_yaw = 0.0F;
+    bool around = true;
+    bool despawn_with_owner = true;
+
+    void hash(::ge::Hasher& hasher) const {
+        hasher.add(x);
+        hasher.add(y);
+        hasher.add(z);
+        hasher.add(yaw);
+        hasher.add(pitch);
+        hasher.add(roll);
+        hasher.add(lean);
+        hasher.add(lean_yaw);
+        hasher.add(around);
+        hasher.add(despawn_with_owner);
+    }
+
+    [[nodiscard]] friend bool operator==(const Attach&, const Attach&) = default;
+};
+
 /// Draws the entity out of shape for a moment, around its Position, without moving it: wide times as wide and deep, tall times as high, and leaned over by lean_x and lean_z degrees around the axes of the world (a positive lean_x tips its top towards +Z, a positive lean_z towards -X). A plant bent by the wind, a chest that bounces when it opens, a tree that shivers under the axe. Presentation only: the simulation and the collisions use the true Position, Rotation and Scale. Usually written by a module (flex3d) or played by a tween2d.Track.
 struct Flex {
     float wide = 1.0F;
@@ -139,6 +168,10 @@ struct OnPlane {
 /// Moves every entity that has a Velocity by velocity times the tick duration (times the transform2d.WorldSpeed).
 /// Runs in FixedUpdate.
 void integrate(::ge::ecs::World& world);
+
+/// Puts every Attach where it belongs on its Owner, turned with it.
+/// Runs in FixedUpdate.
+void attach(::ge::ecs::World& world);
 
 /// When the game is drawn in real time, keeps where every entity was and how it was turned at the last two ticks, so that the drawing modules place things between them (ge/mod/transform3d/drawn.hpp). Presentation only: nothing in the simulation reads it, and it does nothing in tests and scenarios.
 /// Runs in PreUpdate.

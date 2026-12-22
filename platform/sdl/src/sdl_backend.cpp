@@ -140,6 +140,20 @@ struct Session {
     std::uint64_t generation = 0;
     /// The SDL renderer is made on a GPU device (SDL_CreateGPURenderer): 3D on the graphics card.
     bool gpu = false;
+    /// The size, in pixels, of the picture a GPU renderer draws the frame on. SDL gives it the
+    /// window's new size only as it presents a frame.
+    SDL_Point drawn{0, 0};
+
+    /// Takes note of the window's size: as the GPU renderer is made, and as a frame is presented.
+    void note_size() { SDL_GetWindowSizeInPixels(window, &drawn.x, &drawn.y); }
+
+    /// Whether the frame can be read back: not the one that comes just after a change of size,
+    /// where SDL would read past the edges of a picture that still has the size of before.
+    [[nodiscard]] bool readable() const {
+        SDL_Point now{0, 0};
+        return !gpu || (SDL_GetWindowSizeInPixels(window, &now.x, &now.y) && now.x == drawn.x &&
+                        now.y == drawn.y);
+    }
 
     Session() = default;
     Session(const Session&) = delete;
@@ -370,10 +384,11 @@ public:
         } else {
             compose(Part::All);
         }
-        if (capture_) {
+        if (capture_ && session_->readable()) {
             capture_frame();
         }
         SDL_RenderPresent(renderer_);
+        session_->note_size();
         open_ = false;
         camera_.reset();
         lighting_ = {};
@@ -2273,6 +2288,7 @@ bool SdlBackend::use_3d(bool on) {
     if (wanted) {
         session.renderer = SDL_CreateGPURenderer(nullptr, session.window);
         session.gpu = session.renderer != nullptr;
+        session.note_size();
         if (session.renderer == nullptr) {
             // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg): how SDL writes its log.
             SDL_Log("no GPU renderer (%s): the 3D is drawn by the processor", SDL_GetError());

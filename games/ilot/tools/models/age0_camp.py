@@ -11,18 +11,20 @@ import math
 
 import numpy as np
 
-from age0 import barrel, flame, put
+from age0 import FISH, PROFILES, barrel, flame, put
 from common import (ALGUE, BOIS_FLOTTE, BRAISE, BUCHE, CENDRE, CHARBON, CHAUME, CORDE, CUIR, ECORCE, FER,
                     FLAMME, FLAMME_COEUR, FOUGERE, GALET, NOIX, OEIL, PALME, PALME_SECHE, PIERRE, PIERRE_SOMBRE,
                     PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, POTEAU, SABLE, TAU, VOILE, VOILE_SALE, M, Material, Mesh,
-                    Model, T, hand, kit, lin, merge, pieces)
+                    Model, T, fish, hand, kit, lin, merge, pieces)
 
 TAGS = ("age0",)
 
 BAMBOU = M("bambou", 0xB7A06A, 0.55)
 BAMBOU_NOEUD = M("bambou_noeud", 0x8C7442, 0.6)
-SILEX = M("silex", 0x666C76, 0.32)
+SILEX = M("silex", 0x7A746C, 0.55)
 LIEGE = M("liege", 0xC08A52, 0.9)
+BOIS_DUR = M("bois_dur", 0x8A5A32, 0.8)
+BOIS_DUR_BOUT = M("bois_dur_bout", 0xC4935C, 0.85)
 BOUCHON_ROUGE = M("bouchon_rouge", 0xC24332, 0.5)
 OSIER = M("osier", 0xB78F55, 0.85)
 OSIER_SOMBRE = M("osier_sombre", 0x8A6638, 0.85)
@@ -143,13 +145,73 @@ def hachette_pierre(v):
     return m
 
 
+# Turns a tool about its handle so that its head, along x, meets what is in front (-z), not beside.
+STRIKE = T.rotate_y(math.radians(100))
+
+
 @kit.model("hachette_pierre_vue", ground=None, tags=TAGS + ("outil", "vue_fps"))
 def hachette_pierre_vue(v):
     """The hatchet in the player's right hand, seen in first person: nodes 'outil' and 'main'."""
     m = Model("hachette_pierre_vue")
-    put(m.child("outil"), hatchet_parts(v))
+    put(m.child("outil"), hatchet_parts(v), STRIKE)
     put(m.child("main"), hand(v.gen, 0.0262, 0.12), T.translate(0.014, 0, 0))
     m.socket("grip", T.translate(0.012, 0.12, 0), T.rotate_y(math.pi / 2))
+    return m
+
+
+def mallet_parts(v) -> list:
+    """The mallet standing on y = 0: a shaved handle and a thick head of hard wood bound with cord."""
+    g = v.gen
+    t = np.linspace(0, 1, 8)
+    path = np.stack((0.006 * np.sin(t * math.pi), 0.4 * t, np.zeros_like(t)), axis=1)
+    handle = pieces.sweep(path, 0.0185 * np.array((1.3, 1.05, 1.0, 1.0, 1.0, 1.0, 1.05, 1.1)), sides=8)
+    handle = handle.painted((1.3, 1.2, 1.05)).shaded(g, 0.08)
+    head = pieces.lathe([(0.05, 0.0), (0.066, 0.012), (0.07, 0.095), (0.066, 0.178), (0.05, 0.19)], 10)
+    head = head.at(T.translate(0.095, 0.41, 0), T.rotate_z(math.pi / 2))
+    ends = merge(*[pieces.cylinder(0.046, 0.006, 10).at(T.translate(x, 0.41, 0), T.rotate_z(math.pi / 2)) for x in (0.1, -0.096)])
+    bands = merge(*[pieces.torus(0.0705, 0.007, 10, 4).at(T.translate(x, 0.41, 0), T.rotate_z(math.pi / 2)) for x in (-0.055, 0.055)])
+    grip = [pieces.torus(0.0205, 0.006, 9, 4).at(T.translate(0, y, 0), T.rotate_z(0.18)) for y in np.arange(0.035, 0.17, 0.0125)]
+    cord = lashing((0, 0.33, 0), 0.022, 3, 0.012, 0.0062)
+    return [(handle, ECORCE), (head.shaded(g, 0.16), BOIS_DUR), (ends.shaded(g, 0.1), BOIS_DUR_BOUT), (bands.shaded(g, 0.15), CORDE),
+            (merge(*grip).shaded(g, 0.2), CUIR), (cord.shaded(g, 0.15), CORDE)]
+
+
+@kit.model("maillet", ground=0.03, tags=TAGS + ("outil",))
+def maillet(v):
+    """The wooden mallet, to build with. socket_grip is the hand."""
+    m = Model("maillet")
+    put(m.root, mallet_parts(v))
+    m.socket("grip", T.translate(0.002, 0.1, 0), T.rotate_y(math.pi / 2))
+    return m
+
+
+@kit.model("maillet_vue", ground=None, tags=TAGS + ("outil", "vue_fps"))
+def maillet_vue(v):
+    """The mallet in the player's right hand, seen in first person: nodes 'outil' and 'main'."""
+    m = Model("maillet_vue")
+    put(m.child("outil"), mallet_parts(v), STRIKE)
+    put(m.child("main"), hand(v.gen, 0.0245, 0.1), T.translate(0.002, 0, 0))
+    m.socket("grip", T.translate(0.002, 0.1, 0), T.rotate_y(math.pi / 2))
+    return m
+
+
+@kit.model("poisson_vue", ground=None, tags=TAGS + ("outil", "vue_fps"))
+def poisson_vue(v):
+    """A dorade held by the tail in the player's right hand, head down: nodes 'outil' (the fish) and
+    'main'."""
+    g = v.gen
+    length, height, width, profile, back, belly, extra = FISH["dorade"]
+    catch = fish(g, length, height, width, PROFILES[profile], (lin(back), lin(belly)), **extra)
+    low, high = catch.bounds()
+    middle = (low[1] + high[1]) / 2
+    grip = 0.42
+    hang = T.compose(T.translate(0, grip + 0.035 + low[2], 0), T.rotate_x(math.pi / 2), T.rotate_z(math.pi / 2), T.translate(0, -middle, 0))
+    m = Model("poisson_vue")
+    held = m.child("outil")
+    for mesh, mat in catch.root.parts:
+        held.add(mesh, mat, hang)
+    put(m.child("main"), hand(g, 0.014, grip))
+    m.socket("grip", T.translate(0, grip, 0), T.rotate_y(math.pi / 2))
     return m
 
 

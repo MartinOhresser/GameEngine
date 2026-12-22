@@ -4,12 +4,21 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
 
 ## [Unreleased]
 
+### Fixed
+
+- `geplay --screenshot` plantait dans un jeu 3D dès que la fenêtre n'avait pas la taille du jeu (`--window 1920x1080`) : l'image qui suit un changement de taille n'est plus relue.
+
 ### Added
 
+- **Faire parler quelqu'un** ([docs/DIALOGUES.md](docs/DIALOGUES.md), [ADR 0024](docs/adr/0024-dialogues.md)) : nouveau module **`dialogue`** : des répliques qui s'écrivent lettre par lettre, des choix, des conditions et des effets sur n'importe quel champ, un orateur (nom, couleur, visage, voix), des pensées qui passent toutes seules pendant qu'on joue ; clavier, manette, souris et doigt.
+  - `text2d` : `Text.wrap`, la largeur à laquelle une ligne se coupe entre deux mots.
+- **Des sons générés par script** ([doc](tools/soundkit/README.md)) : `tools/soundkit` (numpy) fait des ambiances (mer, vent, pluie, feu, insectes, oiseaux) et des gestes (pas, outils, objets, pêche), les met à leur niveau (BS.1770), vérifie les raccords de boucle et les écrit en `.wav` quatre fois plus légers. Une page d'écoute joue les fichiers mêmes du jeu.
+  - `games/ilot/sounds` : 130 sons pour l'âge 0 d'Îlot (10 Mo), faits par `games/ilot/tools/make_sounds.py`.
 - **Les particules 3D** ([doc](docs/RENDERING_3D.md#les-particules-et-le-vent)) : le nouveau module **`particles3d`** (`Emitter` : fumée, étincelles, éclaboussures, copeaux, poussière, lucioles, en continu ou en rafale sur une action ; `Budget`), dessiné par copies instanciées de petites formes ou d'un modèle du jeu, et le nouveau module **`wind3d`** (`Wind` : un vent et ses rafales, qui traversent le monde).
   - Le cœur gagne `ge/app/made_models.hpp` : un module fait ses propres modèles 3D par le code, sans qu'ils se marchent dessus.
   - `games/ambiance3d` les montre : un feu de camp sur une plage.
 - **Le jour et la nuit** ([doc](docs/RENDERING_3D.md#le-jour-et-la-nuit)) : le nouveau module **`blend`** (`Blend`, `Key`) fait glisser n'importe quels composants d'une entité entre des états décrits en données, selon un nombre : le ciel, le soleil, le brouillard et la lumière selon l'heure. `games/ambiance3d` va de l'aube à la nuit.
+  - `games/ile3d` vit de l'aube à la nuit : ses heures, son feu, ses lucioles, la mer, les feuilles et les grillons sont dans `tools/ambiance.py`.
 - **Le son dans l'espace** ([doc](docs/SOUND.md#le-son-dans-lespace)) : le nouveau module **`sound3d`** (`Source` : un son vient de sa position, ou de tout un lieu ; volume et côté d'après l'œil de la vue 3D, ambiances qui se fondent d'un lieu à l'autre).
   - `sound.Heard` (volume et côté des sons d'une entité) ; `app::SoundStart.placed`, `pan` et `AudioDevice::set_pan` dans le cœur, joués par le backend SDL.
   - `tools/gamekit/sounds.py` : `surf`, `leaves`, `crickets`, `fire`, `chop`, `step`, `splash`.
@@ -18,6 +27,17 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versi
   - `tools/gamekit` : la ligne d'option `camera_shake`.
 - **Viser et utiliser en 3D** ([docs/RENDERING_3D.md](docs/RENDERING_3D.md#viser-et-utiliser)) : nouveau module **`interact3d`** : l'œil vise ce qui est droit devant à portée, sans voir à travers les murs (`Aim`) ; la chose visée (`Usable`) se sert d'une action (une touche, un bouton, un toucher bref) : elle lève son action, ajoute une valeur à un champ, peut disparaître ; une invite montre ce qu'on peut faire (`Prompt`). Pour le tactile et la manette, une aide à la visée (`assist`) et un usage au regard (`dwell`).
   - **`games/promenade3d`** : une cour à la première personne, la référence de `fps3d` et `interact3d` (marcher, courir, monter un escalier, sauter un muret, ouvrir une porte, prendre un objet, pause), avec des scénarios sur PC et sur téléphone.
+- **Les gestes à la première personne, la pêche** ([docs/GESTES.md](docs/GESTES.md)), dans `games/gestes3d` : lancer selon l'appui, sentir la touche, ferrer à temps, ramener sans casser le fil ; sept espèces en données. Cinq nouveaux modules, sans mot de pêche :
+  - **`reaction`** : une attente au hasard, de fausses alertes, puis une fenêtre pour répondre (réussi, trop tôt, trop tard).
+  - **`tug`** : une tension entre deux forces, à garder dans une bande qui bouge ; l'autre côté a sa force, ses à-coups, sa fatigue.
+  - **`lottery`** : un tirage pondéré, avec des conditions sur n'importe quel nombre du jeu (lieu, heure, distance), une quantité au hasard, le record et le compte de chaque lot.
+  - **`launch3d`** : une chose lancée où l'œil regarde, qui s'arrête au sol ou à une surface, puis revient à la main.
+  - **`cord3d`** : une corde qui pend entre deux points, se tend, se pose.
+  - `bind.Bind.rests` : un `Bind` qui n'écrit rien tant que son entité est au repos (`phase.ActiveIn`, `toggle.ActiveBy`) ; un même nombre peut ainsi être mené par plusieurs, chacun à son moment.
+  - `gesture.Charge` : un appui tenu qui charge une force, donnée une fois quand on lâche.
+- **Bâtir à la première personne** ([docs/GESTES.md](docs/GESTES.md#bâtir)) : nouveau module **`build3d`** : un plan choisi, vu sur le sol en vert ou en rouge (sol, pente, place, voisins, lieu, nombre), tourné, posé librement ou sur une grille ; puis un chantier par étapes, avec ce qu'on y apporte et le travail qu'on y met ; bâti, il laisse la place à sa version suivante, ou se démonte. `games/gestes3d` a une cabane en trois étapes qui devient une maison, un feu et un séchoir.
+- **Récolter à la première personne** ([docs/GESTES.md](docs/GESTES.md#récolter)) : nouveau module **`strike3d`** : un coup qui met le temps d'arriver, plus fort en rythme et avec le bon outil ; ce qui le reçoit a une matière, une résistance et une dureté, change d'aspect, tremble, tombe à l'opposé, donne ce qu'il contient, repousse ou disparaît. `games/gestes3d` a une hache, une pioche, trois arbres, deux rochers et une épave.
+  - `transform3d.Attach` : une pièce qui suit son propriétaire en 3D, tournée et penchée avec lui (un couvercle, un tronc qui tombe, une roue).
 - **La vue à la première personne** ([docs/RENDERING_3D.md](docs/RENDERING_3D.md#à-la-première-personne)) : nouveau module **`fps3d`** : le regard (souris, stick, doigt ; sensibilité, inversion, tangage borné), la marche accélérée et freinée, la course, le saut (tolérance au bord, mémoire de l'appui), les marches, les pentes ; l'œil qui suit le corps, avec un balancement de la tête désactivable, et un point d'accroche pour l'objet tenu (`Carried`).
   - Entrées : les mouvements de la souris (`mouse:dx`, `mouse:dy`, `mouse:wheel`), reçus par l'action sur un seul tick (`LiveInput::add_motion`), aussi dans une combinaison ; la capture du pointeur (`app::PointerCapture`, mode relatif de SDL).
   - `touch_controls.TouchDrag` : une zone qu'un doigt balaie (un mouvement, pour regarder) ou touche brièvement (une action).

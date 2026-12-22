@@ -1,0 +1,15 @@
+// Four minutes make a day: at half past ten in the evening, the moon has taken the place of the
+// sun, the fire lights further, the fireflies and the insects are awake.
+{
+  "schema_version": 1,
+  "name": "night_falls",
+  "scene": "beach",
+  "ticks": 9540,
+  "expect": [
+    "world.blend.Blend.now > 22",
+    "world.light3d.Sun.blue == 255",
+    "fire_light.light3d.PointLight.radius > 12",
+    "fireflies.particles3d.Emitter.rate > 8",
+    "heard_surf.sound.Loop.audible > 0.05",
+  ],
+}

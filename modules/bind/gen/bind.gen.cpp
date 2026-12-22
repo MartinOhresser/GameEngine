@@ -48,6 +48,8 @@ void insert_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.onto_owner = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "step") {
             component.step = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "rests") {
+            component.rests = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -103,6 +105,9 @@ std::optional<::ge::app::Scalar> read_component_0(const ::ge::ecs::World& world,
     }
     if (field == "step") {
         return ::ge::app::Scalar{static_cast<double>(component->step)};
+    }
+    if (field == "rests") {
+        return ::ge::app::Scalar{static_cast<bool>(component->rests)};
     }
     return std::nullopt;
 }
@@ -174,14 +179,18 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->step = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "rests") {
+        component->rests = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 15> component_0_fields{{{"source", "u32", "field", false}, {"from", "u32", "tag", false}, {"target", "u32", "field", false}, {"onto", "u32", "tag", false}, {"low", "f32", "", false}, {"high", "f32", "", false}, {"out_low", "f32", "", false}, {"out_high", "f32", "", false}, {"power", "f32", "", false}, {"absolute", "bool", "", false}, {"mask", "u32", "", false}, {"copy", "bool", "", false}, {"from_owner", "bool", "", false}, {"onto_owner", "bool", "", false}, {"step", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 16> component_0_fields{{{"source", "u32", "field", false}, {"from", "u32", "tag", false}, {"target", "u32", "field", false}, {"onto", "u32", "tag", false}, {"low", "f32", "", false}, {"high", "f32", "", false}, {"out_low", "f32", "", false}, {"out_high", "f32", "", false}, {"power", "f32", "", false}, {"absolute", "bool", "", false}, {"mask", "u32", "", false}, {"copy", "bool", "", false}, {"from_owner", "bool", "", false}, {"onto_owner", "bool", "", false}, {"step", "f32", "", false}, {"rests", "bool", "", false}}};
 
 constexpr std::array<::ge::app::ComponentInfo, 1> components{{{"Bind", true, component_0_fields, insert_component_0, read_component_0, write_component_0}}};
 
-constexpr std::array<std::string_view, 3> system_0_reads{"bind.Bind", "tag.Tag", "transform2d.Owner"};
+constexpr std::array<std::string_view, 4> system_0_reads{"bind.Bind", "tag.Tag", "transform2d.Owner", "transform2d.Disabled"};
 constexpr std::array<std::string_view, 0> system_0_writes{};
 constexpr std::array<::ge::app::SystemInfo, 1> systems{{{"bind.follow", ::ge::app::Stage::FixedUpdate, system_0_reads, system_0_writes}}};
 

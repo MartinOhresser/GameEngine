@@ -1,0 +1,182 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "dialogue",
+  "version": "0.1.0",
+  "description": "Conversations as data: lines said one at a time by someone, written letter by letter, answers to choose from, conditions and effects on any number of the game. A talk with a character, the questioning of a witness, a tutorial, a thought that comes and goes by itself, a letter to read, a radio call during the action. What is said is the game's own \"talk\" list (each talk a few lines, then perhaps choices that lead to other talks) and its \"speaker\" list. The box, its words, its answers are the game's own entities: nothing here is a particular look.",
+  "depends": ["sprite2d", "tag", "text2d", "transform2d", "ui"],
+  "components": [
+    {
+      "name": "Conversation",
+      "description": "Where talks are held: one at a time, so a game that wants two at once (a talk in a box, thoughts at the bottom of the view) has two of them, each with a tag.Tag. A Start opens it, its lines follow each other, and it closes after the last. A line is written speed letters a second (0: at once), with a rest of breath seconds after the end of a sentence and half of it after a comma. advance (an action; none: no key, lines go on by themselves with their hold) writes the rest of a line at once, then goes to the next one; skip (none: no key) goes to the next choice or to the end at once, the effects of the lines gone by still made. opened and closed are actions raised as it opens and closes (freeze the player: a toggle.Toggle turned on by one and off by the other). It stops while the game is paused, unless in_pause (a talk that itself pauses the game). The rest is its state, to read: open, state (0 closed, 1 writing a line, 2 the line is written and it waits, 3 waiting for a choice), talk (none when closed), speaker (none when the line has none: who should move their lips), line and rest (its own), letters (how many are written), waited (seconds since the line was written), choices (how many can be chosen now), times (how many talks were held). A transform2d.Disabled Conversation stands still.",
+      "replicable": true,
+      "fields": [
+        { "name": "advance", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "skip", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "speed", "type": "f32", "default": 42 },
+        { "name": "breath", "type": "f32", "default": 0.28 },
+        { "name": "in_pause", "type": "bool", "default": false },
+        { "name": "opened", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "closed", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "open", "type": "bool", "default": false },
+        { "name": "state", "type": "u32", "default": 0 },
+        { "name": "talk", "type": "u32", "default": 4294967295, "ref": "talk" },
+        { "name": "speaker", "type": "u32", "default": 4294967295, "ref": "speaker" },
+        { "name": "line", "type": "u64", "default": 0 },
+        { "name": "letters", "type": "f32", "default": 0 },
+        { "name": "rest", "type": "f32", "default": 0 },
+        { "name": "waited", "type": "f32", "default": 0 },
+        { "name": "choices", "type": "u32", "default": 0 },
+        { "name": "times", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Start",
+      "description": "Opens the talk talk in the Conversation of the entity tagged on (the oldest when none) when action is pressed: a character spoken to (the action of an interact3d.Usable or of a button), a place reached, a stock that runs out (a rules.Watch). When several Starts of a Conversation answer the same action, the one of highest priority whose Condition holds is taken (the oldest of the same priority): what someone says the first time, what they say once the bridge is built, and what they always say. With once it is taken a single time. busy says what happens when the Conversation is already open: 0 nothing, 1 it waits its turn (waiting) and opens as soon as it can, 2 it cuts in. times counts the times it was taken (keep it with a records.Record). A transform2d.Disabled Start does not answer.",
+      "replicable": true,
+      "fields": [
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "talk", "type": "u32", "default": 0, "ref": "talk" },
+        { "name": "on", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "priority", "type": "i32", "default": 0 },
+        { "name": "once", "type": "bool", "default": false },
+        { "name": "busy", "type": "u32", "default": 0 },
+        { "name": "waiting", "type": "bool", "default": false },
+        { "name": "times", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Line",
+      "description": "Something said in the talk talk: the lines of a talk come in the order of their order numbers (the oldest first of the same number). text is one of the game's texts, speaker who says it (none: nobody, a thought, a narrator). With hold above 0 it goes on by itself hold seconds after it is written (a thought, a radio call); at 0 it waits for the advance action. action (none: nothing) is raised as it starts (a sound, a door, a gesture of the speaker), and the entity's Effect is made. After it comes the next line, or with to (a talk; none: no) the first line of that talk. A line whose Condition does not hold is passed over; so is one with once that was said already. A line without a text is not shown: only its action, its Effect and its to count (a fork: \"if the lamp is lit, go to that talk\"). face, when it is not none, is the picture of the speaker for this line (a smile, a frown) in place of its own. times counts the times it was said.",
+      "replicable": true,
+      "fields": [
+        { "name": "talk", "type": "u32", "default": 0, "ref": "talk" },
+        { "name": "order", "type": "u32", "default": 0 },
+        { "name": "speaker", "type": "u32", "default": 4294967295, "ref": "speaker" },
+        { "name": "text", "type": "u32", "default": 4294967295, "ref": "string" },
+        { "name": "hold", "type": "f32", "default": 0 },
+        { "name": "to", "type": "u32", "default": 4294967295, "ref": "talk" },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "once", "type": "bool", "default": false },
+        { "name": "face", "type": "u32", "default": 4294967295 },
+        { "name": "times", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Choice",
+      "description": "An answer offered once the last line of the talk talk is written, in the order of their order numbers: text is what it says. Taken (its ChoiceRow is pressed), it raises action, makes the entity's Effect and goes to the talk to (none: the conversation closes). It is offered only while its Condition holds and, with once, until it was taken (a question already asked). times counts the times it was taken.",
+      "replicable": true,
+      "fields": [
+        { "name": "talk", "type": "u32", "default": 0, "ref": "talk" },
+        { "name": "order", "type": "u32", "default": 0 },
+        { "name": "text", "type": "u32", "default": 4294967295, "ref": "string" },
+        { "name": "to", "type": "u32", "default": 4294967295, "ref": "talk" },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "once", "type": "bool", "default": false },
+        { "name": "times", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Condition",
+      "description": "On the entity of a Start, a Line or a Choice: it counts only while the number field of the entity tagged source (this one when none) is from min to max, both included (from 1 up when they are left out: a flag that is on, something owned). While that entity or number is missing, it is as if it were 0. For several numbers at once, let rules of the game make one of them.",
+      "replicable": true,
+      "fields": [
+        { "name": "source", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "min", "type": "f32", "default": 1 },
+        { "name": "max", "type": "f32", "default": 1000000000 }
+      ]
+    },
+    {
+      "name": "Effect",
+      "description": "On the entity of a Line or a Choice: when it is said or taken, the number field of the entity tagged source (this one when none) becomes value, or with add gets value more: a friendship that grows, a price paid, a clue found, a flag. For more than one, use the action with a rules.OnAction.",
+      "replicable": true,
+      "fields": [
+        { "name": "source", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "field", "type": "u32", "default": 4294967295, "ref": "field" },
+        { "name": "value", "type": "f32", "default": 1 },
+        { "name": "add", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "name": "Speaker",
+      "description": "Who speaks: id is an item of the game's \"speaker\" list, name one of its texts, red, green and blue the colour of the name (0 to 255), face the cell of their picture. voice (an action; none: silent) is raised every every letters written of what they say (spaces not counted): a sound.Sound with a few variants makes the murmur of their voice.",
+      "replicable": true,
+      "fields": [
+        { "name": "id", "type": "u32", "default": 0, "ref": "speaker" },
+        { "name": "name", "type": "u32", "default": 4294967295, "ref": "string" },
+        { "name": "red", "type": "u32", "default": 255 },
+        { "name": "green", "type": "u32", "default": 255 },
+        { "name": "blue", "type": "u32", "default": 255 },
+        { "name": "face", "type": "u32", "default": 0 },
+        { "name": "voice", "type": "u32", "default": 4294967295, "ref": "action" },
+        { "name": "every", "type": "u32", "default": 3 }
+      ]
+    },
+    {
+      "name": "Said",
+      "description": "The text2d.Text of the entity shows the line of the Conversation tagged on (the oldest when none), as far as it is written. Give the Text a wrap to keep it in its box.",
+      "replicable": false,
+      "fields": [
+        { "name": "on", "type": "u32", "default": 4294967295, "ref": "tag" }
+      ]
+    },
+    {
+      "name": "SpeakerName",
+      "description": "The text2d.Text of the entity shows the name of who says the line, in their colour; nothing when nobody does.",
+      "replicable": false,
+      "fields": [
+        { "name": "on", "type": "u32", "default": 4294967295, "ref": "tag" }
+      ]
+    },
+    {
+      "name": "SpeakerFace",
+      "description": "The sprite2d.Sprite of the entity shows the picture of who says the line; it is transform2d.Hidden when nobody does.",
+      "replicable": false,
+      "fields": [
+        { "name": "on", "type": "u32", "default": 4294967295, "ref": "tag" }
+      ]
+    },
+    {
+      "name": "ChoiceRow",
+      "description": "The row-th answer that can be chosen now (0: the first). Its text2d.Text shows the answer, its ui.Button, when it has one, takes it when pressed (by the ui.Menu of its group, whose focus starts on the first answer), and so does its action (none: no key; the keys 1, 2, 3). It is transform2d.Hidden while there is no such answer. The words and the button may be two entities, each with its ChoiceRow.",
+      "replicable": false,
+      "fields": [
+        { "name": "on", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "row", "type": "u32", "default": 0 },
+        { "name": "action", "type": "u32", "default": 4294967295, "ref": "action" }
+      ]
+    },
+    {
+      "name": "ShownWhile",
+      "description": "The entity is shown (it has no transform2d.Hidden) only in some states of the Conversation: writing, waiting (the line is written: a mark that says there is more), choosing. All three (the default) make the box of the talk.",
+      "replicable": false,
+      "fields": [
+        { "name": "on", "type": "u32", "default": 4294967295, "ref": "tag" },
+        { "name": "writing", "type": "bool", "default": true },
+        { "name": "waiting", "type": "bool", "default": true },
+        { "name": "choosing", "type": "bool", "default": true }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "step",
+      "description": "Opens a Conversation for the Starts whose action is pressed, writes its lines, goes from one to the next on advance or by itself, takes the answer chosen, and makes the actions and effects of what is said.",
+      "stage": "FixedUpdate",
+      "while_paused": true,
+      "reads": ["Condition", "Effect", "Speaker", "ChoiceRow", "ui.Button", "tag.Tag", "transform2d.Disabled"],
+      "writes": ["Conversation", "Start", "Line", "Choice", "ui.Menu"],
+      "after": ["ui.menu"]
+    },
+    {
+      "name": "show",
+      "description": "Gives the texts, the pictures and the buttons what the Conversation says now, and hides those that have nothing to show.",
+      "stage": "FixedUpdate",
+      "while_paused": true,
+      "reads": ["Conversation", "Line", "Choice", "Condition", "Speaker", "Said", "SpeakerName", "SpeakerFace", "ChoiceRow", "ShownWhile", "tag.Tag"],
+      "writes": ["text2d.Text", "sprite2d.Sprite", "ui.Button", "transform2d.Hidden"],
+      "after": ["step"]
+    }
+  ]
+}
