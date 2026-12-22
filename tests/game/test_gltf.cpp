@@ -122,19 +122,19 @@ TEST_CASE("gltf: nodes place their meshes, sockets are kept, colours and uv are 
 
 TEST_CASE("gltf: the nodes are kept, and their names hide the parts under them") {
     std::string error;
-    std::optional<ge::app::ModelData> model = ge::game::read_glb(nested_glb(), error);
-    REQUIRE(model.has_value());
-    REQUIRE(model->nodes.size() == 3U);
-    CHECK(model->nodes[1].name == "blade");
-    CHECK(model->nodes[1].parent == 0);
-    CHECK(near(model->nodes[0].translation, {0.0F, 2.0F, 0.0F}));
-    REQUIRE(model->parts.size() == 1U);
-    CHECK(model->parts[0].node == 1U);
-    CHECK(model->drawn_parts(1U).size() == 1U);
-    model->mark_switches({"lamp", "root"}); // the blade is under the root
-    CHECK(model->parts[0].switches == 2U);
-    CHECK(model->drawn_parts(1U).size() == 1U);
-    CHECK(model->drawn_parts(2U).empty());
+    ge::app::ModelData model =
+        ge::game::read_glb(nested_glb(), error).value_or(ge::app::ModelData{});
+    REQUIRE(model.nodes.size() == 3U);
+    CHECK(model.nodes[1].name == "blade");
+    CHECK(model.nodes[1].parent == 0);
+    CHECK(near(model.nodes[0].translation, {0.0F, 2.0F, 0.0F}));
+    REQUIRE(model.parts.size() == 1U);
+    CHECK(model.parts[0].node == 1U);
+    CHECK(model.drawn_parts(1U).size() == 1U);
+    model.mark_switches({"lamp", "root"}); // the blade is under the root
+    CHECK(model.parts[0].switches == 2U);
+    CHECK(model.drawn_parts(1U).size() == 1U);
+    CHECK(model.drawn_parts(2U).empty());
 }
 
 TEST_CASE("gltf: what the engine does not read is refused with a reason") {
@@ -175,6 +175,32 @@ TEST_CASE("gltf: what the engine does not read is refused with a reason") {
     })",
                                       std::string(12, '\0'));
     CHECK(error_of(past).find("past") != std::string::npos);
+    // A stride so large that offset + stride * (count - 1) wraps around to inside the view.
+    const std::string wraps = make_glb(R"({
+        "nodes": [{"mesh": 0}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 0}}]}],
+        "buffers": [{"byteLength": 36}],
+        "bufferViews": [{"buffer": 0, "byteLength": 36, "byteStride": 4611686018427387904}],
+        "accessors": [{"bufferView": 0, "componentType": 5126, "count": 5, "type": "VEC3"}]
+    })",
+                                       std::string(36, '\0'));
+    CHECK(error_of(wraps).find("past") != std::string::npos);
+    const std::string twice = make_glb(R"({
+        "nodes": [{"children": [1, 1]}, {}]
+    })",
+                                       "");
+    CHECK(error_of(twice).find("held twice") != std::string::npos);
+    const std::string float_indices = make_glb(R"({
+        "nodes": [{"mesh": 0}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 0}, "indices": 1}]}],
+        "buffers": [{"byteLength": 48}],
+        "bufferViews": [{"buffer": 0, "byteLength": 36},
+                        {"buffer": 0, "byteOffset": 36, "byteLength": 12}],
+        "accessors": [{"bufferView": 0, "componentType": 5126, "count": 3, "type": "VEC3"},
+                      {"bufferView": 1, "componentType": 5126, "count": 3, "type": "SCALAR"}]
+    })",
+                                               std::string(48, '\0'));
+    CHECK(error_of(float_indices).find("unsigned integers") != std::string::npos);
     bad[0] = 'x';
     CHECK(!error_of(bad).empty());
 }
