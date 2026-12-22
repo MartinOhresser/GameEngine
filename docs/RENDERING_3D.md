@@ -67,6 +67,25 @@ Sur une entité quelconque (souvent celle qui porte le monde) :
 
 `light3d.PointLight` fait de son entité une source (rayon, couleur, `flicker`). Les huit plus proches de la caméra éclairent la scène.
 
+## Les particules et le vent
+
+`particles3d.Emitter`, sur une entité qui a une `transform3d.Position`, lâche de petites formes qui vivent un instant : `rate` par seconde, ou `burst` d'un coup, à chaque fois que l'action `action` est pressée (un coup de hache, un pas, une chute dans l'eau). Tout est en données : direction (`yaw`, `pitch`, `spread`), vitesse, `gravity`, `drag`, taille et couleur de la naissance à la fin, lueur (`glow`), rotation, étirement le long du trajet (`stretch`), pose au sol (`lands`, `floor`).
+
+| Effet | Réglages qui comptent |
+| --- | --- |
+| Fumée | `shape` 4 (une volute : celles qui se recouvrent se fondent en une masse), `size` petit vers `end_size` grand, `vanish` 0,7, `wind` 0,4 |
+| Étincelles | `glow` 1, `size` 0,03, `stretch` 0,02, `wander` 4 : un trait de lumière qui voltige |
+| Éclaboussure | `rate` 0, `burst` 70, `action`, `gravity` 9,8, `stretch` |
+| Copeaux, miettes | `shape` 2 (un éclat), `spin` 900, `gravity` 9,8, `lands` |
+| Poussière d'un pas | `burst` 9, `action`, `spread` 170, `drag` 3, `shape` 4 |
+| Lucioles | `glow` 1, `blink` 0,35, `wander` 0,6, une grande `area_*` |
+
+`shape` choisit une forme faite par le code (bille, cube, éclat, paillette, volute) ; `model` prend à la place un modèle du jeu (une feuille, une plume). Les particules ne sont pas des entités : rien dans le jeu ne peut les lire, et elles ne changent pas la simulation. `max`, `particles3d.Budget` (un plafond pour un groupe d'émetteurs ou pour tous) et `reach` (rien au-delà de cette distance de l'œil) gardent leur nombre raisonnable. Une particule est opaque : elle paraît et disparaît par sa taille.
+
+`wind3d.Wind` donne un vent au monde (`yaw`, `speed`) et des rafales (`gust`) qui le traversent à `gust_travel` mètres par seconde. Les particules le suivent selon leur champ `wind`. Un module le lit en un point par `ge/mod/wind3d/breeze.hpp`.
+
+Le jeu de référence est `games/ambiance3d`.
+
 ## Le rendu
 
 `geplay` ouvre un jeu 3D sur le GPU (SDL GPU : Direct3D 12, Vulkan ou Metal), avec lissage des bords et une lumière calculée par pixel. Sans GPU, en `--headless` ou avec un pilote logiciel, le même jeu est dessiné par le processeur : lumière par sommet, tri des faces du fond vers l'avant. Les captures sans fenêtre (`--headless --screenshot`) passent par ce chemin. Les deux donnent la même scène, à la finesse près.

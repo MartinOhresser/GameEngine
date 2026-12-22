@@ -68,6 +68,7 @@
           "model3d",
           "offer",
           "particles2d",
+          "particles3d",
           "path2d",
           "patrol2d",
           "phase",
@@ -103,7 +104,8 @@
           "tween2d",
           "ui",
           "waves",
-          "wind2d"
+          "wind2d",
+          "wind3d"
         ]
       }
     },
@@ -364,6 +366,11 @@
           "properties": {},
           "additionalProperties": false
         },
+        "particles3d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "path2d": {
           "type": "object",
           "properties": {},
@@ -557,6 +564,11 @@
           "additionalProperties": false
         },
         "wind2d": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "wind3d": {
           "type": "object",
           "properties": {},
           "additionalProperties": false
