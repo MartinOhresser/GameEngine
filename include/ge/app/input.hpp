@@ -114,12 +114,25 @@ public:
         return values_;
     }
 
+    /// Adds `amount` to how far the player moved this action since the last tick (the mouse
+    /// moved by so many pixels, a finger dragged): a motion, not a value that is held. `App`
+    /// gives the whole motion to the next tick only, on top of the action's held value, and the
+    /// action is back to its held value on the tick after: every bit of motion reaches exactly
+    /// one tick, however many ticks a frame runs (none, one or several).
+    void add_motion(std::string_view action, float amount);
+
+    /// The motions gathered since the last tick, to give to this one: the actions that moved and
+    /// how much, and the actions that moved on the previous tick only, with 0 (so that they go
+    /// back to their held value). Forgets them.
+    [[nodiscard]] std::map<std::string, float, std::less<>> take_motions();
+
     /// Live input is not simulation state: its effect is in `Actions`, which
     /// is hashed, so nothing is added here.
     void hash(Hasher& /*hasher*/) const noexcept {}
 
 private:
     std::map<std::string, float, std::less<>> values_;
+    std::map<std::string, float, std::less<>> motions_;
 };
 
 } // namespace ge::app

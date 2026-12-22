@@ -3,6 +3,7 @@
 
 #include "../support/mini_test.hpp"
 
+#include <chrono>
 #include <vector>
 
 using ge::app::Actions;
@@ -163,4 +164,27 @@ TEST_CASE("actions: a raised action is pressed for the whole next tick, whatever
     actions.apply_raised();
     CHECK(!actions.down("start"));
     CHECK(actions.released("start"));
+}
+
+TEST_CASE("app: a motion reaches one tick only, on top of the held value, however many frames") {
+    App app;
+    std::vector<float> seen;
+    app.add_system(
+        Stage::FixedUpdate,
+        [&seen](ge::ecs::World& world) {
+            seen.push_back(world.resource<Actions>()->value("look_x"));
+        },
+        "test.read");
+    auto* live = app.world().resource<ge::app::LiveInput>();
+    REQUIRE(live != nullptr);
+    live->add_motion("look_x", 3.0F);
+    live->add_motion("look_x", 4.0F);         // two motions of one frame add up
+    app.advance(std::chrono::nanoseconds(0)); // a frame without a tick keeps them
+    live->add_motion("look_x", 1.0F);
+    app.run_frames(3);
+    live->set("look_x", 0.5F); // a held value as well
+    live->add_motion("look_x", 2.0F);
+    app.run_frames(2);
+    const std::vector<float> expected = {8.0F, 0.0F, 0.0F, 2.5F, 0.5F};
+    CHECK(seen == expected);
 }

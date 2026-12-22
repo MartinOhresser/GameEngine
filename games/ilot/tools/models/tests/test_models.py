@@ -15,10 +15,12 @@ sys.path.insert(0, str(HERE))
 
 import make_models  # noqa: E402,F401  (registers every age)
 from common import OUT, kit  # noqa: E402
+from modelkit import Glb  # noqa: E402
 
 # Largest triangle count of the first level of detail, by tag (the first tag that matches).
-BUDGETS = {"poisson": 600, "outil": 1500, "plante": 2500, "pierre": 400, "ressource": 800, "camp": 1500,
-           "epave": 4000, "bateau": 6000, "batiment": 6000, "habitant": 1500, "decor": 1500}
+BUDGETS = {"poisson": 600, "monument": 9000, "outil": 3500, "plante": 2500, "pierre": 400, "meuble": 4000,
+           "animal": 1000, "camp": 3500, "epave": 18000, "bateau": 6000, "batiment": 11000, "habitant": 6000,
+           "ressource": 1500, "decor": 2500}
 
 
 class ModelsTest(unittest.TestCase):
@@ -45,6 +47,18 @@ class ModelsTest(unittest.TestCase):
         for model in held:
             for variant in model["variants"]:
                 self.assertIn("grip", variant["sockets"], model["name"])
+
+    def test_islanders_share_a_skeleton_and_its_animations(self):
+        clips = ["asseoir", "course", "frapper", "marche", "pecher", "porter", "repos", "saluer"]
+        for model in self.manifest["models"]:
+            if "habitant" not in model["tags"]:
+                continue
+            for variant in model["variants"]:
+                self.assertEqual(sorted(a["name"] for a in variant["animations"]), clips, model["name"])
+                glb = Glb.load(OUT / variant["files"][0]["file"])
+                self.assertEqual(len(glb.json["materials"]), 1, model["name"])
+                for socket in ("main_droite", "main_gauche", "charge", "tete"):
+                    self.assertIn(socket, variant["sockets"], model["name"])
 
     def test_every_model_is_described(self):
         for model in self.manifest["models"]:

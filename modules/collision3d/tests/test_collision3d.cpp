@@ -3,6 +3,7 @@
 #include "ge/app/scene.hpp"
 #include "ge/core/math3d.hpp"
 #include "ge/mod/collision3d/collision3d.gen.hpp"
+#include "ge/mod/collision3d/query.hpp"
 #include "ge/mod/collision3d/touch.hpp"
 #include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -11,6 +12,7 @@
 #include "mini_test.hpp"
 
 #include <cmath>
+#include <optional>
 
 namespace {
 
@@ -225,4 +227,95 @@ TEST_CASE("collision3d: a sensor notices a capsule by its whole height") {
     CHECK(app.world().get<collision3d::Sensor>(zone)->entered == 1U);
     CHECK(app.world().get<collision3d::Sensor>(zone)->inside == 1U);
     CHECK(app.world().is_alive(walker));
+}
+
+namespace {
+
+ge::ecs::Entity shaped(ge::app::App& app, ge::Vec3 at) {
+    const ge::ecs::Entity entity = app.world().spawn();
+    CHECK(app.world().insert(entity, transform3d::Position{at.x, at.y, at.z}));
+    return entity;
+}
+
+} // namespace
+
+namespace {
+
+/// The hit a ray found, or an empty one (no entity) when it found nothing.
+collision3d::RayHit seen(const std::optional<collision3d::RayHit>& hit) {
+    return hit.value_or(collision3d::RayHit{});
+}
+
+} // namespace
+
+TEST_CASE("collision3d: a ray meets the nearest box, sphere or capsule, and its surface") {
+    ge::app::App app = game();
+    const ge::ecs::Entity wall = shaped(app, {0.0F, 1.0F, -5.0F});
+    CHECK(app.world().insert(wall, collision3d::Box{4.0F, 2.0F, 1.0F}));
+    const ge::ecs::Entity orb = shaped(app, {0.0F, 1.0F, -3.0F});
+    CHECK(app.world().insert(orb, collision3d::Sphere{0.5F}));
+    const ge::ecs::Entity post = shaped(app, {2.0F, 0.9F, 0.0F});
+    CHECK(app.world().insert(post, collision3d::Capsule{0.4F, 1.8F}));
+    const ge::Vec3 eye{0.0F, 1.0F, 0.0F};
+
+    // Straight ahead (-Z): the ball first, then, without it, the wall.
+    auto hit = collision3d::raycast(app.world(), eye, {0.0F, 0.0F, -1.0F}, 10.0F);
+    REQUIRE(hit.has_value());
+    CHECK(seen(hit).entity == orb);
+    CHECK(near(seen(hit).distance, 2.5F));
+    CHECK(near(seen(hit).normal.z, 1.0F));
+    hit = collision3d::raycast(app.world(), eye, {0.0F, 0.0F, -1.0F}, 10.0F,
+                               [orb](ge::ecs::Entity entity) { return entity != orb; });
+    REQUIRE(hit.has_value());
+    CHECK(seen(hit).entity == wall);
+    CHECK(near(seen(hit).distance, 4.5F));
+    CHECK(near(seen(hit).point.z, -4.5F));
+    // Too short a reach meets nothing.
+    CHECK(!collision3d::raycast(app.world(), eye, {0.0F, 0.0F, -1.0F}, 2.0F).has_value());
+    // To the right (+X): the side of the capsule; from high above: its top.
+    hit = collision3d::raycast(app.world(), eye, {1.0F, 0.0F, 0.0F}, 10.0F);
+    REQUIRE(hit.has_value());
+    CHECK(seen(hit).entity == post);
+    CHECK(near(seen(hit).distance, 1.6F));
+    CHECK(near(seen(hit).normal.x, -1.0F));
+    hit = collision3d::raycast(app.world(), {2.0F, 5.0F, 0.0F}, {0.0F, -2.0F, 0.0F}, 10.0F);
+    REQUIRE(hit.has_value());
+    CHECK(near(seen(hit).distance, 3.2F));
+    CHECK(near(seen(hit).normal.y, 1.0F));
+    // A ray from inside a shape does not see it: the eye of a body inside its own capsule.
+    hit = collision3d::raycast(app.world(), {2.0F, 1.5F, 0.0F}, {-1.0F, 0.0F, -1.5F}, 10.0F);
+    CHECK(!hit.has_value() || hit->entity != post);
+    // A hidden shape is not seen.
+    CHECK(app.world().insert(orb, transform2d::Hidden{}));
+    hit = collision3d::raycast(app.world(), eye, {0.0F, 0.0F, -1.0F}, 10.0F);
+    REQUIRE(hit.has_value());
+    CHECK(seen(hit).entity == wall);
+}
+
+TEST_CASE("collision3d: a ray meets a turned box on its slanted face") {
+    ge::app::App app = game();
+    const ge::ecs::Entity ramp = floor_box(app, 30.0F);
+    // Straight down onto the slope at the origin: its face looks up and towards +Z.
+    const auto hit =
+        collision3d::raycast(app.world(), {0.0F, 5.0F, 0.0F}, {0.0F, -1.0F, 0.0F}, 10.0F);
+    REQUIRE(hit.has_value());
+    CHECK(seen(hit).entity == ramp);
+    CHECK(near(seen(hit).normal.y, std::cos(ge::radians(30.0F))));
+    CHECK(near(seen(hit).normal.z, std::sin(ge::radians(30.0F))));
+}
+
+TEST_CASE("collision3d: what a shape placed somewhere would go into") {
+    ge::app::App app = game();
+    const ge::ecs::Entity ground = floor_box(app, 0.0F);
+    const ge::ecs::Entity body = shaped(app, {0.0F, 0.85F, 0.0F});
+    CHECK(app.world().insert(body, collision3d::Capsule{0.4F, 1.8F}));
+    const auto found_shape = collision3d::body_of(app.world(), body);
+    REQUIRE(found_shape.has_value());
+    const collision3d::Shape shape = found_shape.value_or(collision3d::Shape{});
+    const auto found = collision3d::overlaps(app.world(), shape, body);
+    REQUIRE(found.size() == 1U);
+    CHECK(found[0].solid == ground);
+    CHECK(near(found[0].hit.depth, 0.05F));
+    CHECK(!collision3d::is_free(app.world(), shape, body));
+    CHECK(collision3d::is_free(app.world(), shape, body, 0.06F));
 }

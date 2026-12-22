@@ -171,13 +171,19 @@ bool is_position(const std::string& source) {
 /// Puts the events of a frame into `raw`. A button that is pressed and released in the same
 /// frame (a quick tap on a slow device) would never be seen down: its release waits for the next
 /// frame, so that the game sees the press for one tick.
+/// A motion (the mouse moved) is added up over the frame, from 0.
 void apply_events(RawState& raw, const std::vector<RawEvent>& events, std::vector<RawEvent>& held) {
     for (const RawEvent& release : held) {
         raw.set(release.source, release.value);
     }
     held.clear();
+    raw.clear_motions();
     std::vector<std::string> pressed_now; // buttons that went down in this frame
     for (const RawEvent& event : events) {
+        if (is_motion_source(event.source)) {
+            raw.add(event.source, event.value);
+            continue;
+        }
         const bool down = event.value > 0.5F;
         const bool button = !is_position(event.source);
         if (button && down && raw.value(event.source) <= 0.5F) {
@@ -202,8 +208,8 @@ void take_capture(app::Settings& settings, std::vector<RawEvent>& events, const 
     }
     std::vector<RawEvent> kept;
     for (RawEvent& event : events) {
-        const bool press =
-            event.value > 0.5F && !is_position(event.source) && raw.value(event.source) <= 0.5F;
+        const bool press = event.value > 0.5F && !is_position(event.source) &&
+                           !is_motion_source(event.source) && raw.value(event.source) <= 0.5F;
         if (!press) {
             kept.push_back(std::move(event));
             continue;
@@ -295,6 +301,16 @@ private:
     bool displayed_ = false;
 };
 
+/// Captures the pointer, or lets it go, when what the game asks (`app::PointerCapture`) changed.
+void capture_pointer(app::App& app, Backend& backend, bool& captured) {
+    const auto* request = app.world().resource<app::PointerCapture>();
+    const bool wanted = request != nullptr && request->wanted;
+    if (wanted != captured) {
+        backend.capture_pointer(wanted);
+        captured = wanted;
+    }
+}
+
 /// Waits until the next frame is due, at the most frames a second the player allowed.
 void keep_pace(Backend& backend, std::chrono::nanoseconds frame_time,
                std::chrono::nanoseconds& due) {
@@ -344,6 +360,7 @@ LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
     std::uint32_t measured = 0;
     Clock::time_point window_start = Clock::now();
     std::chrono::nanoseconds due = last;
+    bool captured = false; // whether the backend was asked to capture the pointer
     while (options.max_frames == 0 || result.frames < options.max_frames) {
         settings.update(app, backend);
         events.clear();
@@ -388,6 +405,7 @@ LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
         last = now;
         ++result.frames;
         keep_pace(backend, settings.frame_time(), due);
+        capture_pointer(app, backend, captured);
         if (options.after_frame) {
             options.after_frame(app);
         }
@@ -396,6 +414,9 @@ LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
             result.quit_requested = true;
             break;
         }
+    }
+    if (captured) {
+        backend.capture_pointer(false); // the pointer is free again, whatever comes next
     }
     return result;
 }
