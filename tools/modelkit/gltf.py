@@ -83,17 +83,20 @@ class _Writer:
         self.views: list[dict] = []
         self.accessors: list[dict] = []
 
-    def add(self, array: np.ndarray, kind: str, component: int, target: int, bounds: bool = False) -> int:
+    def add(self, array: np.ndarray, kind: str, component: int, target: int | None, bounds: bool = False) -> int:
         while len(self.bin) % 4:
             self.bin.append(0)
         data = array.tobytes()
-        self.views.append({"buffer": 0, "byteOffset": len(self.bin), "byteLength": len(data), "target": target})
+        view = {"buffer": 0, "byteOffset": len(self.bin), "byteLength": len(data)}
+        if target is not None:
+            view["target"] = target
+        self.views.append(view)
         self.bin += data
         acc = {"bufferView": len(self.views) - 1, "componentType": component, "count": int(array.shape[0]),
                "type": kind}
         if bounds:
-            acc["min"] = [float(v) for v in array.min(axis=0)]
-            acc["max"] = [float(v) for v in array.max(axis=0)]
+            acc["min"] = [float(v) for v in np.atleast_1d(array.min(axis=0))]
+            acc["max"] = [float(v) for v in np.atleast_1d(array.max(axis=0))]
         self.accessors.append(acc)
         return len(self.accessors) - 1
 
@@ -187,8 +190,28 @@ def to_glb(model: Model) -> bytes:
         return len(meshes) - 1
 
     root = node_json(model.root)
+
+    def animation_json(clip) -> dict:
+        indices = {n["name"]: i for i, n in enumerate(nodes)}
+        samplers, channels, inputs = [], [], {}
+        for name, path, times, values in clip.tracks:
+            if name not in indices:
+                raise ValueError(f"animation {clip.name!r} moves an unknown node {name!r}")
+            key = tuple(times)
+            if key not in inputs:
+                inputs[key] = w.add(np.array(times, dtype=np.float32), "SCALAR", FLOAT, None, bounds=True)
+            out = w.add(np.round(np.array(values, dtype=float), 6).astype(np.float32),
+                        "VEC4" if path == "rotation" else "VEC3", FLOAT, None)
+            channels.append({"sampler": len(samplers), "target": {"node": indices[name], "path": path}})
+            samplers.append({"input": inputs[key], "output": out, "interpolation": "LINEAR"})
+        return {"name": clip.name, "samplers": samplers, "channels": channels,
+                "extras": {"loop": clip.loop, **clip.extras}}
+
+    animations = [animation_json(c) for c in model.clips]
     gltf: dict = {"asset": {"version": "2.0", "generator": "ge modelkit (tools/modelkit)"},
                   "scene": 0, "scenes": [{"name": model.name, "nodes": [root]}], "nodes": nodes}
+    if animations:
+        gltf["animations"] = animations
     if meshes:
         gltf["meshes"] = meshes
         gltf["materials"] = [_material_json(m) for m in materials]
@@ -278,6 +301,16 @@ class Glb:
 
         for root in self.json["scenes"][self.json.get("scene", 0)]["nodes"]:
             yield from walk(root, np.eye(4))
+
+    def animations(self) -> list[dict]:
+        """Each animation: its name, loop, duration and extras."""
+        out = []
+        for a in self.json.get("animations", []):
+            extras = dict(a.get("extras", {}))
+            duration = max((self.json["accessors"][s["input"]]["max"][0] for s in a["samplers"]), default=0.0)
+            out.append({"name": a.get("name", ""), "duration": round(float(duration), 4), "loop": extras.pop("loop", True),
+                        **extras})
+        return out
 
     def nodes_named(self, prefix: str) -> list[str]:
         return [n.get("name", "") for n in self.json["nodes"] if n.get("name", "").startswith(prefix)]

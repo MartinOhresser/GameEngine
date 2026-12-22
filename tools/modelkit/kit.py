@@ -129,6 +129,8 @@ class Kit:
                     if lod == 0:
                         info = {"min": [round(float(x), 3) for x in lo], "max": [round(float(x), 3) for x in hi],
                                 "sockets": sorted(model.sockets())}
+                        if model.clips:
+                            info["animations"] = Glb(data).animations()
                 record["variants"].append({"files": files, **info})
                 log(f"  {entry.file(index, 0):28} {files[0]['triangles']:6} tri"
                     + "".join(f" / {f['triangles']}" for f in files[1:]))
