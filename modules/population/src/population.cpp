@@ -249,6 +249,36 @@ void live_blocks(ecs::World& world, const Pyramid& pyramid, const Census& census
     }
 }
 
+/// One more person in the first Block with room; false when none has.
+bool join_block(ecs::World& world) {
+    Block* room = nullptr;
+    world.each<Block>([&room](ecs::Entity, Block& block) {
+        if (room == nullptr && block.count + 1.0F <= block.capacity) {
+            room = &block;
+        }
+    });
+    if (room == nullptr) {
+        return false;
+    }
+    room->count += 1.0F;
+    return true;
+}
+
+/// Lets the next one of a gate in, as a person of its own while it may be one; false when
+/// there is room nowhere.
+bool welcome(ecs::World& world, const Arrivals& gate, const transform2d::Position* at,
+             std::uint32_t& free_homes, Tally& tally) {
+    if (tally.persons >= gate.most_people || (gate.needs_room && free_homes == 0U)) {
+        return join_block(world);
+    }
+    if (auto* spawns = world.resource<app::SpawnRequests>(); spawns != nullptr) {
+        spawns->spawn(gate.prefab, at != nullptr ? at->x : 0.0F, at != nullptr ? at->y : 0.0F);
+    }
+    free_homes -= free_homes > 0U ? 1U : 0U;
+    tally.persons += 1U;
+    return true;
+}
+
 void arrive(ecs::World& world, const std::vector<Lodging>& homes, float days, Tally& tally) {
     std::uint32_t free_homes = 0;
     for (const Lodging& lodging : homes) {
@@ -258,7 +288,6 @@ void arrive(ecs::World& world, const std::vector<Lodging>& homes, float days, Ta
         }
     }
     const float mean = tally.people > 0.0F ? tally.happy / tally.people : 0.0F;
-    auto* spawns = world.resource<app::SpawnRequests>();
     std::vector<ecs::Entity> gates;
     world.each<Arrivals>([&](ecs::Entity entity, Arrivals&) { gates.push_back(entity); });
     for (const ecs::Entity entity : gates) {
@@ -269,24 +298,8 @@ void arrive(ecs::World& world, const std::vector<Lodging>& homes, float days, Ta
         const float per_day = gate.rate + gate.per_happiness * mean + gate.per_unit * extra;
         gate.progress += std::max(per_day, 0.0F) * days;
         while (gate.progress >= 1.0F && tally.people < static_cast<float>(gate.most)) {
-            if (tally.persons < gate.most_people && (!gate.needs_room || free_homes > 0U)) {
-                if (spawns != nullptr) {
-                    spawns->spawn(gate.prefab, at != nullptr ? at->x : 0.0F,
-                                  at != nullptr ? at->y : 0.0F);
-                }
-                free_homes -= free_homes > 0U ? 1U : 0U;
-                tally.persons += 1U;
-            } else {
-                Block* room = nullptr;
-                world.each<Block>([&room](ecs::Entity, Block& block) {
-                    if (room == nullptr && block.count + 1.0F <= block.capacity) {
-                        room = &block;
-                    }
-                });
-                if (room == nullptr) {
-                    break;
-                }
-                room->count += 1.0F;
+            if (!welcome(world, gate, at, free_homes, tally)) {
+                break;
             }
             gate.progress -= 1.0F;
             gate.arrived += 1U;

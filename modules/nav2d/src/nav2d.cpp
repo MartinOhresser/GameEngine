@@ -219,12 +219,48 @@ struct Open {
     }
 };
 
+/// The cost of going one cell away in a direction, when one can: its cell and the length of
+/// the step (a diagonal never cuts a corner that cannot be crossed).
+struct Neighbour {
+    std::int32_t cell = 0;
+    float length = 1.0F;
+};
+
+std::optional<Neighbour> neighbour(const Map& map, std::int32_t cell, std::int32_t dc,
+                                   std::int32_t dr) {
+    const grid2d::Layout& layout = map.layout;
+    const std::int32_t col = cell % layout.columns;
+    const std::int32_t row = cell / layout.columns;
+    if ((dc == 0 && dr == 0) || !layout.contains(col + dc, row + dr)) {
+        return std::nullopt;
+    }
+    const auto open_at = [&map, &layout](std::int32_t c, std::int32_t r) {
+        return map.cost[layout.index(c, r)] > 0.0F;
+    };
+    const bool diagonal = dc != 0 && dr != 0;
+    if (!open_at(col + dc, row + dr) ||
+        (diagonal && (!open_at(col + dc, row) || !open_at(col, row + dr)))) {
+        return std::nullopt;
+    }
+    return Neighbour{static_cast<std::int32_t>(layout.index(col + dc, row + dr)),
+                     diagonal ? std::numbers::sqrt2_v<float> : 1.0F};
+}
+
+/// The cells that lead to `goal`, following where each one was reached from.
+std::vector<std::int32_t> back_from(const std::vector<std::int32_t>& from, std::int32_t goal) {
+    std::vector<std::int32_t> way;
+    for (std::int32_t cell = goal; cell != -1; cell = from[static_cast<std::size_t>(cell)]) {
+        way.push_back(cell);
+    }
+    std::ranges::reverse(way);
+    return way;
+}
+
 /// The cheapest way from one cell to another (both included), on eight directions, never
 /// cutting a corner that cannot be crossed. The start may be a cell that cannot be crossed
 /// (one leaves a building). Empty when there is none.
 std::vector<std::int32_t> search(const Map& map, std::int32_t start, std::int32_t goal) {
-    const grid2d::Layout& layout = map.layout;
-    const std::int32_t columns = layout.columns;
+    const std::int32_t columns = map.layout.columns;
     const std::size_t count = map.cost.size();
     std::vector<float> spent(count, -1.0F);
     std::vector<std::int32_t> from(count, -1);
@@ -247,60 +283,41 @@ std::vector<std::int32_t> search(const Map& map, std::int32_t start, std::int32_
             continue;
         }
         closed[static_cast<std::size_t>(at.cell)] = true;
-        const std::int32_t col = at.cell % columns;
-        const std::int32_t row = at.cell / columns;
         const float here = spent[static_cast<std::size_t>(at.cell)];
         const float own = at.cell == start ? map.cheapest : cost_at(at.cell);
-        for (std::int32_t dr = -1; dr <= 1; dr += 1) {
-            for (std::int32_t dc = -1; dc <= 1; dc += 1) {
-                const std::int32_t c = col + dc;
-                const std::int32_t r = row + dr;
-                if ((dc == 0 && dr == 0) || !layout.contains(c, r)) {
-                    continue;
-                }
-                const auto next = static_cast<std::int32_t>(layout.index(c, r));
-                const float step = cost_at(next);
-                if (step <= 0.0F) {
-                    continue;
-                }
-                if (dc != 0 && dr != 0 &&
-                    (cost_at(static_cast<std::int32_t>(layout.index(col + dc, row))) <= 0.0F ||
-                     cost_at(static_cast<std::int32_t>(layout.index(col, row + dr))) <= 0.0F)) {
-                    continue;
-                }
-                const float length = dc != 0 && dr != 0 ? std::numbers::sqrt2_v<float> : 1.0F;
-                const float total = here + length * (own + step) / 2.0F;
-                float& best = spent[static_cast<std::size_t>(next)];
-                if (best >= 0.0F && best <= total) {
-                    continue;
-                }
-                best = total;
-                from[static_cast<std::size_t>(next)] = at.cell;
-                open.push({total + map.cheapest * octile(goal_col - c, goal_row - r), next});
+        for (std::int32_t around = 0; around < 9; around += 1) {
+            const std::optional<Neighbour> next =
+                neighbour(map, at.cell, around % 3 - 1, around / 3 - 1);
+            if (!next) {
+                continue;
             }
+            const float total = here + next->length * (own + cost_at(next->cell)) / 2.0F;
+            float& best = spent[static_cast<std::size_t>(next->cell)];
+            if (best >= 0.0F && best <= total) {
+                continue;
+            }
+            best = total;
+            from[static_cast<std::size_t>(next->cell)] = at.cell;
+            const float left = octile(goal_col - next->cell % columns, goal_row - next->cell / columns);
+            open.push({total + map.cheapest * left, next->cell});
         }
     }
-    std::vector<std::int32_t> way;
     if (spent[static_cast<std::size_t>(goal)] < 0.0F) {
-        return way;
+        return {};
     }
-    for (std::int32_t cell = goal; cell != -1; cell = from[static_cast<std::size_t>(cell)]) {
-        way.push_back(cell);
-    }
-    std::ranges::reverse(way);
-    return way;
+    return back_from(from, goal);
 }
 
 /// Finds the way of a walker from where it stands; false when there is none.
 bool find_way(const Map& map, const Walker& walker, const transform2d::Position& position,
               Route& route) {
     const grid2d::Layout& layout = map.layout;
-    const std::int32_t col = std::clamp(layout.col_at(position.x), 0, layout.columns - 1);
-    const std::int32_t row = std::clamp(layout.row_at(position.y), 0, layout.rows - 1);
-    const auto start = static_cast<std::int32_t>(layout.index(col, row));
+    const std::int32_t from_col = std::clamp(layout.col_at(position.x), 0, layout.columns - 1);
+    const std::int32_t from_row = std::clamp(layout.row_at(position.y), 0, layout.rows - 1);
+    const auto start = static_cast<std::int32_t>(layout.index(from_col, from_row));
     const std::int32_t goal_col = std::clamp(walker.goal_col, 0, layout.columns - 1);
     const std::int32_t goal_row = std::clamp(walker.goal_row, 0, layout.rows - 1);
-    const std::optional<std::int32_t> goal = nearest_open(map, goal_col, goal_row, col, row);
+    const std::optional<std::int32_t> goal = nearest_open(map, goal_col, goal_row, from_col, from_row);
     route = Route{};
     route.grid = walker.grid;
     route.version = map.version;

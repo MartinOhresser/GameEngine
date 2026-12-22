@@ -50,7 +50,7 @@ TEST_CASE("clock: the hour, the day, the season and the year follow the ticks") 
     made.season_action = new_season;
     CHECK(app.world().insert(entity, made));
     app.run_frames(60); // one second: 7 o'clock
-    CHECK(near(the_clock(app, entity).hour, 7.0));
+    CHECK(near(static_cast<double>(the_clock(app, entity).hour), 7.0));
     CHECK(the_clock(app, entity).day == 0U);
     bool day_turned = false;
     bool season_turned = false;
@@ -63,7 +63,7 @@ TEST_CASE("clock: the hour, the day, the season and the year follow the ticks") 
     CHECK(day_turned);
     CHECK(!season_turned);
     CHECK(the_clock(app, entity).day == 1U);
-    CHECK(near(the_clock(app, entity).hour, 1.0));
+    CHECK(near(static_cast<double>(the_clock(app, entity).hour), 1.0));
     app.run_frames(24 * 60 * 3); // three days on: day 4, season 0 of year 1
     CHECK(the_clock(app, entity).day == 4U);
     CHECK(the_clock(app, entity).season == 0U);

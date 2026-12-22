@@ -79,10 +79,10 @@ struct Option {
 };
 
 struct Context {
-    ecs::World& world;
-    const tag::Tagged& tags;
-    const app::FieldTable* table;
-    Acting acting;
+    ecs::World* world = nullptr;
+    const tag::Tagged* tags = nullptr;
+    const app::FieldTable* table = nullptr;
+    Acting acting{};
     float tick = 1.0F / 60.0F;
 };
 
@@ -91,27 +91,27 @@ std::vector<Option> options_of(Context& context, ecs::Entity seeker,
                                const std::vector<ecs::Entity>& goals) {
     std::vector<Option> options;
     for (const ecs::Entity entity : goals) {
-        Goal& goal = *context.world.get<Goal>(entity);
-        if (goal.seeker != none && context.tags.find(goal.seeker) != seeker) {
+        Goal& goal = *context.world->get<Goal>(entity);
+        if (goal.seeker != none && context.tags->find(goal.seeker) != seeker) {
             continue;
         }
-        if (context.world.has<transform2d::Disabled>(entity)) {
+        if (context.world->has<transform2d::Disabled>(entity)) {
             goal.wanted = false;
             continue;
         }
         if (goal.field == none) {
             goal.wanted = true;
         } else {
-            const ecs::Entity source = tagged_or(context.tags, goal.source, seeker);
+            const ecs::Entity source = tagged_or(*context.tags, goal.source, seeker);
             const std::optional<float> value =
-                number_of(context.world, source, context.table, goal.field);
+                number_of(*context.world, source, context.table, goal.field);
             goal.wanted = value && still_wanted(goal, *value);
         }
         bool open = goal.wanted;
         if (open && goal.gate_field != none) {
-            const ecs::Entity gate = tagged_or(context.tags, goal.gate_source, seeker);
+            const ecs::Entity gate = tagged_or(*context.tags, goal.gate_source, seeker);
             const std::optional<float> value =
-                number_of(context.world, gate, context.table, goal.gate_field);
+                number_of(*context.world, gate, context.table, goal.gate_field);
             open = value && *value >= goal.gate_min && *value <= goal.gate_max;
         }
         options.push_back({entity, &goal, open});
@@ -138,8 +138,8 @@ const Option* choice_of(const std::vector<Option>& options, std::uint64_t curren
 
 std::optional<transform2d::Position> place_of(Context& context, const Goal& goal,
                                               ecs::Entity seeker) {
-    const ecs::Entity place = tagged_or(context.tags, goal.place, seeker);
-    const auto* at = place.is_null() ? nullptr : context.world.get<transform2d::Position>(place);
+    const ecs::Entity place = tagged_or(*context.tags, goal.place, seeker);
+    const auto* at = place.is_null() ? nullptr : context.world->get<transform2d::Position>(place);
     return at != nullptr ? std::optional<transform2d::Position>(*at) : std::nullopt;
 }
 
@@ -172,7 +172,7 @@ void stop(ecs::World& world, ecs::Entity seeker) {
 
 /// Lets go of the goal followed until now.
 void leave(Context& context, Seeker& seeker) {
-    auto* goal = context.world.get<Goal>(ecs::Entity::from_link(seeker.goal));
+    auto* goal = context.world->get<Goal>(ecs::Entity::from_link(seeker.goal));
     if (goal != nullptr) {
         goal->followed = false;
         context.acting.hold(goal->hold, false);
@@ -191,12 +191,12 @@ void take(Context& context, ecs::Entity entity, Seeker& seeker, const Option& op
     seeker.switches += 1U;
     option.goal->followed = true;
     option.goal->times += 1U;
-    stop(context.world, entity);
+    stop(*context.world, entity);
 }
 
 /// Walks towards the goal followed, or acts there once within reach.
 void pursue(Context& context, ecs::Entity entity, Seeker& seeker, Goal& goal) {
-    const auto* at = context.world.get<transform2d::Position>(entity);
+    const auto* at = context.world->get<transform2d::Position>(entity);
     const std::optional<transform2d::Position> place = place_of(context, goal, entity);
     if (at == nullptr || !place) {
         return;
@@ -207,11 +207,11 @@ void pursue(Context& context, ecs::Entity entity, Seeker& seeker, Goal& goal) {
             context.acting.hold(goal.hold, false);
             seeker.state = on_way;
         }
-        send(context.world, entity, *place);
+        send(*context.world, entity, *place);
         return;
     }
     if (seeker.state != there) {
-        stop(context.world, entity);
+        stop(*context.world, entity);
         seeker.state = there;
         goal.waited = 0.0F;
         context.acting.raise(goal.press);
@@ -226,13 +226,13 @@ void pursue(Context& context, ecs::Entity entity, Seeker& seeker, Goal& goal) {
 }
 
 void follow(Context& context, ecs::Entity entity, const std::vector<ecs::Entity>& goals) {
-    Seeker& seeker = *context.world.get<Seeker>(entity);
+    Seeker& seeker = *context.world->get<Seeker>(entity);
     const std::vector<Option> options = options_of(context, entity, goals);
     const Option* chosen = choice_of(options, seeker.goal);
     if (chosen == nullptr) {
         if (seeker.goal != 0) {
             leave(context, seeker);
-            stop(context.world, entity);
+            stop(*context.world, entity);
             context.acting.raise(seeker.idle_action);
         }
         return;

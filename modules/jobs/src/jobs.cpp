@@ -205,45 +205,52 @@ struct Stocks {
     std::vector<Stock> demands;
 };
 
+/// Counts what one worker takes and promises, freeing it when its place is gone or closed or
+/// when its hours are over.
+void count_worker(ecs::World& world, std::vector<Site>& sites, float hour, ecs::Entity entity,
+                  Worker& worker) {
+    const bool works = worker.state == going || worker.state == at_work;
+    if (worker.state == off_duty && on_duty(worker, hour)) {
+        worker.state = free_state;
+    }
+    if ((worker.state == free_state || works) && !on_duty(worker, hour)) {
+        worker.state = off_duty;
+        worker.place = 0U;
+        return;
+    }
+    if (works) {
+        Site* site = site_by_link(sites, worker.place);
+        if (site == nullptr || !site->place->open || world.has<transform2d::Disabled>(entity)) {
+            worker.state = free_state;
+            worker.place = 0U;
+            return;
+        }
+        site->place->taken += 1U;
+    }
+    if (worker.state == fetching) {
+        if (auto* supply = world.get<Supply>(ecs::Entity::from_link(worker.place));
+            supply != nullptr) {
+            supply->promised += worker.load;
+        }
+    }
+    if (worker.state == fetching || worker.state == delivering) {
+        if (auto* demand = world.get<Demand>(ecs::Entity::from_link(worker.target));
+            demand != nullptr) {
+            demand->coming += worker.state == fetching ? worker.load : worker.carry;
+        }
+    }
+}
+
 /// Counts what every Workplace, Supply and Demand has from what the workers do now, and frees
 /// the workers whose place is gone, closed or (for the ones that work) out of their hours.
 void count(ecs::World& world, std::vector<Site>& sites, float hour) {
-    for (Site& site : sites) {
+    for (const Site& site : sites) {
         site.place->taken = 0U;
     }
     world.each<Supply>([](ecs::Entity, Supply& supply) { supply.promised = 0.0F; });
     world.each<Demand>([](ecs::Entity, Demand& demand) { demand.coming = 0.0F; });
     world.each<Worker>([&](ecs::Entity entity, Worker& worker) {
-        const bool works = worker.state == going || worker.state == at_work;
-        if (worker.state == off_duty && on_duty(worker, hour)) {
-            worker.state = free_state;
-        }
-        if ((worker.state == free_state || works) && !on_duty(worker, hour)) {
-            worker.state = off_duty;
-            worker.place = 0U;
-            return;
-        }
-        if (works) {
-            Site* site = site_by_link(sites, worker.place);
-            if (site == nullptr || !site->place->open || world.has<transform2d::Disabled>(entity)) {
-                worker.state = free_state;
-                worker.place = 0U;
-                return;
-            }
-            site->place->taken += 1U;
-        }
-        if (worker.state == fetching) {
-            if (auto* supply = world.get<Supply>(ecs::Entity::from_link(worker.place));
-                supply != nullptr) {
-                supply->promised += worker.load;
-            }
-        }
-        if (worker.state == fetching || worker.state == delivering) {
-            if (auto* demand = world.get<Demand>(ecs::Entity::from_link(worker.target));
-                demand != nullptr) {
-                demand->coming += worker.state == fetching ? worker.load : worker.carry;
-            }
-        }
+        count_worker(world, sites, hour, entity, worker);
     });
 }
 
@@ -400,7 +407,7 @@ void teach(ecs::World& world, std::vector<Site>& sites) {
 void assign(ecs::World& world) {
     const Hours hours = hours_of(world);
     std::vector<Site> sites = sites_of(world);
-    for (Site& site : sites) {
+    for (const Site& site : sites) {
         site.place->unpaid = !payable(world, site, hours);
     }
     count(world, sites, hours.hour);
@@ -560,7 +567,7 @@ void hands(ecs::World& world, std::vector<Site>& sites, const Hours& hours) {
 void work(ecs::World& world) {
     const Hours hours = hours_of(world);
     std::vector<Site> sites = sites_of(world);
-    for (Site& site : sites) {
+    for (const Site& site : sites) {
         site.place->effort = 0.0F;
         site.place->working = 0U;
     }
@@ -575,11 +582,11 @@ void work(ecs::World& world) {
             haul(world, entity, worker);
         }
     });
-    for (Site& site : sites) {
+    for (const Site& site : sites) {
         site.place->effort *= 1.0F + site.watched;
     }
     hands(world, sites, hours);
-    for (Site& site : sites) {
+    for (const Site& site : sites) {
         site.place->open = may_come(world, site.entity, *site.place);
     }
 }

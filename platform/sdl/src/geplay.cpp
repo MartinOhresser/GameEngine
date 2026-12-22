@@ -95,6 +95,13 @@ std::string parse_size(const std::string& option, const std::string& text, int& 
     return {};
 }
 
+/// An option whose value is kept as it is written.
+void take_text(const std::vector<std::string>& args, std::size_t& i, const std::string& what,
+               std::string& out, std::string& error) {
+    const std::string* text = value_of(args, i, what, error);
+    out = text != nullptr ? *text : out;
+}
+
 /// An option that takes a value: false when `arg` is not one, else the error (or empty) is in
 /// `error`.
 bool parse_valued(const std::vector<std::string>& args, std::size_t& i, Arguments& out,
@@ -111,20 +118,16 @@ bool parse_valued(const std::vector<std::string>& args, std::size_t& i, Argument
                            : parse_size(arg, *text, out.width, out.height);
         }
     } else if (arg == "--screenshot") {
-        const std::string* text = value_of(args, i, "a file name", error);
-        out.screenshot = text != nullptr ? *text : out.screenshot;
+        take_text(args, i, "a file name", out.screenshot, error);
     } else if (arg == "--scenario") {
-        const std::string* text = value_of(args, i, "a scenario name", error);
-        out.scenario = text != nullptr ? *text : out.scenario;
+        take_text(args, i, "a scenario name", out.scenario, error);
     } else if (arg == "--scene") {
-        const std::string* text = value_of(args, i, "a scene name", error);
-        out.scene = text != nullptr ? *text : out.scene;
+        take_text(args, i, "a scene name", out.scene, error);
     } else if (arg == "--shots") {
         const std::string* text = value_of(args, i, "a number", error);
         error = text != nullptr ? parse_frames(*text, out.shots) : error;
     } else if (arg == "--save") {
-        const std::string* text = value_of(args, i, "a file name", error);
-        out.save = text != nullptr ? *text : out.save;
+        take_text(args, i, "a file name", out.save, error);
     } else {
         return false;
     }

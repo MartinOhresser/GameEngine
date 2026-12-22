@@ -144,6 +144,19 @@ std::pair<int, int> window_size_of(const game::LoadedGame& loaded, const PlayOpt
     return {width, height};
 }
 
+/// Makes `game` start in `scene`, through the copy `started`; false when it has no such scene.
+bool start_in(const std::string& scene, const game::Game*& game, game::Game& started) {
+    if (game->find_scene(scene) == nullptr) {
+        return false;
+    }
+    if (game != &started) {
+        started = *game;
+    }
+    started.manifest.start_scene = scene;
+    game = &started;
+    return true;
+}
+
 PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
                        const std::string& manifest_path, std::span<const game::ModuleEntry> modules,
                        const PlayOptions& options, std::ostream& err) {
@@ -168,14 +181,9 @@ PlayResult play_loaded(Backend& backend, const game::LoadedGame& loaded,
         }
         game = &started;
     }
-    if (!options.scene.empty()) {
-        if (loaded.game.find_scene(options.scene) == nullptr) {
-            err << manifest_path << ": no scene is named \"" << options.scene << "\"\n";
-            return result;
-        }
-        started = *game;
-        started.manifest.start_scene = options.scene;
-        game = &started;
+    if (!options.scene.empty() && !start_in(options.scene, game, started)) {
+        err << manifest_path << ": no scene is named \"" << options.scene << "\"\n";
+        return result;
     }
     const game::SetupResult setup = game::setup_game(app, *game, modules);
     for (const std::string& problem : setup.problems) {

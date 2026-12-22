@@ -92,9 +92,9 @@ TEST_CASE("ownership: an estate adds its cash, goods and stocks, and the tallies
     CHECK(near(mine.goods, 130.0));
     CHECK(near(mine.stocks, 30.0));
     CHECK(near(mine.total, 260.0));
-    CHECK(near(app.world().get<ownership::Stockpile>(fish_stock)->value, 30.0));
+    CHECK(near(static_cast<double>(app.world().get<ownership::Stockpile>(fish_stock)->value), 30.0));
     CHECK(near(app.world().get<ownership::Tally>(by_produce)->total, 130.0));
-    CHECK(near(app.world().get<ownership::Tally>(by_produce)->share, 130.0 / 160.0));
+    CHECK(near(static_cast<double>(app.world().get<ownership::Tally>(by_produce)->share), 130.0 / 160.0));
     CHECK(near(app.world().get<ownership::Tally>(by_prestige)->total, 30.0));
 }
 
@@ -126,7 +126,7 @@ TEST_CASE("ownership: a Disabled asset is worth nothing until it is enabled") {
     CHECK(app.world().insert(site, ge::mod::transform2d::Disabled{}));
     app.run_frames(1);
     CHECK(near(app.world().get<ownership::Estate>(me)->total, 10.0));
-    CHECK(near(app.world().get<ownership::Asset>(site)->value, 0.0F));
+    CHECK(near(static_cast<double>(app.world().get<ownership::Asset>(site)->value), 0.0));
     CHECK(app.world().remove<ge::mod::transform2d::Disabled>(site));
     app.run_frames(1);
     CHECK(near(app.world().get<ownership::Estate>(me)->total, 50.0));
