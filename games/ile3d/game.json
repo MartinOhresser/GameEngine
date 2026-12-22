@@ -4,11 +4,11 @@
   "title": "Île 3D",
   "description": "An island of the engine's 3D nature: a relief of flat facets whose heights a script made, coloured by height and slope, with the jungle, palms, rocks and shells that rules sow on it, a wreck and a camp on its beach. The reference of terrain3d and scatter3d.",
   "modules": [
-    "transform2d", "transform3d", "tag", "mesh3d", "camera3d", "light3d", "collision3d", "rigid3d",
+    "transform2d", "transform3d", "tag", "mesh3d", "camera3d", "light3d", "collision3d", "fps3d", "toggle", "sprite2d", "touch_controls",
     "terrain3d", "model3d", "scatter3d",
   ],
   "simulation": { "tick_rate": 60, "seed": 1 },
-  "window": { "width": 1280, "height": 720 },
+  "window": { "width": 1280, "height": 720, "adapt": true },
   "input": "input.json",
   "grids": ["grids/heights.json", "grids/forest.json", "grids/palms.json"],
   "models": [
@@ -65,6 +65,7 @@
     "models/ilot/galets_a.glb",
     "models/ilot/galets_b.glb",
     "models/ilot/galets_c.glb",
+    "models/ilot/hachette_pierre_vue.glb",
     "models/ilot/herbe_dune_a.glb",
     "models/ilot/herbe_dune_a.lod1.glb",
     "models/ilot/herbe_dune_b.glb",
@@ -104,8 +105,11 @@
     "models/ilot/rocher_grand_c.glb",
     "models/ilot/rocher_grand_c.lod1.glb"
   ],
-  "lists": { "tag": [
-    "walker", "eye", "forest", "palms", "young_palms", "hill_palms", "great_ferns", "undergrowth", "dune_grass", "shore_rocks", "hill_rocks",
+  "lists": { "action": [
+    "move_x", "move_y", "look_x", "look_y", "turn_x", "turn_y", "run", "jump", "menu",
+    "touch_down", "touch_x", "touch_y", "touch_down2", "touch_x2", "touch_y2",
+  ], "tag": [
+    "walker", "eye", "paused", "forest", "palms", "young_palms", "hill_palms", "great_ferns", "undergrowth", "dune_grass", "shore_rocks", "hill_rocks",
     "shells", "flotsam",
   ] },
   "scenes": ["scenes/beach.json"],

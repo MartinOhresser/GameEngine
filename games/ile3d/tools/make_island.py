@@ -313,6 +313,51 @@ def camp(eye):
     ]
 
 
+def player(start):
+    """The one who walks the island, seen from their own eyes (fps3d), the hatchet in hand."""
+    return [
+        {"name": "walker", "components": {
+            "transform3d.Position": {"x": round(start[0], 2), "y": 3, "z": start[1]},
+            "transform3d.Velocity": {},
+            "tag.Tag": {"tag": "walker"},
+            "collision3d.Capsule": {"radius": 0.35, "height": 1.8},
+            "collision3d.Contacts": {},
+            # North, a little east, as the concept looks. The sea is at 0: waist deep at most.
+            "fps3d.Look": {"yaw": -9},
+            "fps3d.Walk": {"min_ground": -1.0},
+            "toggle.ActiveBy": {"toggle": "paused", "inverse": True}}},
+        {"name": "camera", "components": {
+            "transform3d.Position": {},
+            "tag.Tag": {"tag": "eye"},
+            "camera3d.Camera": {"fov": 62, "near_clip": 0.05, "far_clip": 3000},
+            "fps3d.Eye": {"body": "walker", "height": 0.8}}},
+        # The tool in hand: its grip where the models' preview holds it.
+        {"name": "hand", "components": {
+            "transform3d.Position": {},
+            "fps3d.Carried": {"eye": "eye", "x": 0.25, "y": -0.43, "z": 0.54, "pitch": -40},
+            "model3d.Model": {"model": "hachette_pierre_vue"}}},
+        # Escape pauses the walker and gives the pointer back.
+        {"name": "pause", "components": {
+            "tag.Tag": {"tag": "paused"},
+            "toggle.Toggle": {"action": "menu"}}},
+        # On a touch screen: a stick to walk, a finger elsewhere to look, a button to jump.
+        {"name": "stick", "components": {
+            "transform2d.Position": {},
+            "transform2d.Anchor": {"anchor_x": 0.0, "anchor_y": 1.0, "offset_x": 180, "offset_y": -180},
+            "touch_controls.TouchStick": {"action_x": "move_x", "action_y": "move_y", "radius": 90,
+                                          "zone": 170}}},
+        {"name": "jump_button", "components": {
+            "transform2d.Position": {},
+            "transform2d.Anchor": {"anchor_x": 1.0, "anchor_y": 1.0, "offset_x": -140, "offset_y": -140},
+            "touch_controls.TouchButton": {"action": "jump", "width": 150, "height": 150}}},
+        {"name": "look_zone", "components": {
+            "transform2d.Position": {},
+            "transform2d.Anchor": {"anchor_x": 0.5, "anchor_y": 0.5},
+            "touch_controls.TouchDrag": {"action_x": "look_x", "action_y": "look_y", "scale": 0.8,
+                                         "width": 4000, "height": 4000}}},
+    ]
+
+
 def scene():
     start = (coast(34.0, 13), 34.0)
     entities = [
@@ -339,21 +384,7 @@ def scene():
             "transform3d.Position": {"y": -0.5},
             "mesh3d.Box": {"width": 6000, "height": 1, "depth": 6000},
             "mesh3d.Material": {"red": 58, "green": 142, "blue": 150}}},
-        {"name": "walker", "components": {
-            "transform3d.Position": {"x": round(start[0], 2), "y": 3, "z": start[1]},
-            "transform3d.Velocity": {},
-            "tag.Tag": {"tag": "walker"},
-            "collision3d.Capsule": {"radius": 0.35, "height": 1.8},
-            "collision3d.Contacts": {},
-            "rigid3d.Body": {},
-            "rigid3d.Push": {"force": 45, "max_speed": 4, "frame": "eye"},
-            "camera3d.Target": {}}},
-        {"name": "camera", "components": {
-            "transform3d.Position": {},
-            "tag.Tag": {"tag": "eye"},
-            "camera3d.Camera": {"fov": 62, "far_clip": 3000, "look_y": 0.7},
-            "camera3d.Orbit": {"distance": 3, "yaw": -9, "pitch": 6, "yaw_action": "turn", "pitch_action": "tilt",
-                               "zoom_action": "zoom", "min_pitch": -40, "min_distance": 0.5, "max_distance": 400}}},
+        *player(start),
     ]
     write_scene("beach", entities)
     manifest()

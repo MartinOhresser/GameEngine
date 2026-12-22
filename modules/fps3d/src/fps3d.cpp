@@ -32,6 +32,8 @@ constexpr Vec3 up{0.0F, 1.0F, 0.0F};
 constexpr float slack = 0.002F;
 /// How much bigger than the body the shape is that finds the steep surfaces it leans on.
 constexpr float skin = 0.02F;
+/// A Walk.min_ground this low is no limit at all.
+constexpr float no_min_ground = -100000.0F;
 
 /// The actions of the game, as the systems read them.
 struct Input {
@@ -188,6 +190,35 @@ void steer(const ecs::World& world, ecs::Entity entity, Walk& walk, transform3d:
         velocity = {flat.x, velocity.y - (walk.gravity * step), flat.z};
     }
     speed = {velocity.x, velocity.y, velocity.z};
+}
+
+/// Whether some Solid but `self` lies under (x, z) of `from`, no lower than `lowest`.
+bool ground_above(const ecs::World& world, Vec3 from, float lowest, ecs::Entity self) {
+    return from.y > lowest && ground_under(world, from, from.y - lowest, -1.0F, self);
+}
+
+/// Stops the body where the ground under its next step would be lower than min_ground (a water too
+/// deep, a pit), letting it slide along that edge. One already beyond it walks as it likes.
+void keep_above(const ecs::World& world, ecs::Entity entity, const Walk& walk,
+                transform3d::Velocity& speed, float step) {
+    const auto* position = world.get<transform3d::Position>(entity);
+    if (position == nullptr || walk.min_ground <= no_min_ground) {
+        return;
+    }
+    const Vec3 center = transform3d::vec(*position);
+    const Vec3 ahead{center.x + (speed.x * step), center.y, center.z + (speed.z * step)};
+    if (!ground_above(world, center, walk.min_ground, entity) ||
+        ground_above(world, ahead, walk.min_ground, entity)) {
+        return;
+    }
+    if (ground_above(world, {ahead.x, center.y, center.z}, walk.min_ground, entity)) {
+        speed.z = 0.0F;
+        return;
+    }
+    if (!ground_above(world, {center.x, center.y, ahead.z}, walk.min_ground, entity)) {
+        speed.z = 0.0F;
+    }
+    speed.x = 0.0F;
 }
 
 /// The lowest height, from 0 to `top`, at which `body` placed above `base` goes into no Solid
@@ -437,6 +468,7 @@ void walk(ecs::World& world) {
                 return;
             }
             steer(world, entity, walk, speed, input, step, ground);
+            keep_above(world, entity, walk, speed, step);
         });
 }
 

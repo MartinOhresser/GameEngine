@@ -12,6 +12,7 @@
 #include "mini_test.hpp"
 
 #include <cmath>
+#include <utility>
 
 namespace {
 
@@ -218,6 +219,28 @@ TEST_CASE("fps3d: a jump just after walking off an edge, or pressed just before 
     late.world().resource<ge::app::Actions>()->raise("jump");
     late.run_frames(12);
     CHECK(walk_of(late, faller).jumps == 1U);
+}
+
+TEST_CASE("fps3d: it stops where the ground gets lower than min_ground, and slides along it") {
+    ge::app::App app = game();
+    // A floor up to x = 2 (its top at 0), and beyond it a bed two units down.
+    for (const auto [x, y] : {std::pair{-8.0F, -0.5F}, std::pair{12.0F, -2.5F}}) {
+        const ge::ecs::Entity slab = app.world().spawn();
+        CHECK(app.world().insert(slab, transform3d::Position{x, y, 0.0F}));
+        CHECK(app.world().insert(slab, collision3d::Box{20.0F, 1.0F, 40.0F}));
+        CHECK(app.world().insert(slab, collision3d::Solid{}));
+    }
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    app.world().get<fps3d::Walk>(body)->min_ground = -1.0F;
+    app.run_frames(10);
+    // Towards +X and forward at once: it stops at the edge and goes on along it.
+    live(app).set("move_x", 1.0F);
+    live(app).set("move_y", -1.0F);
+    app.run_frames(120);
+    CHECK(where(app, body).x > 1.8F);
+    CHECK(where(app, body).x <= 2.01F);
+    CHECK(where(app, body).z < -5.0F);
+    CHECK(std::abs(where(app, body).y - 0.9F) < 0.02F);
 }
 
 TEST_CASE("fps3d: it climbs a step, not a wall, and keeps to the ground going down stairs") {
