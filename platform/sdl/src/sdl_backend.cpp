@@ -176,7 +176,7 @@ Vec3 mean_color(const app::ModelMaterial& material, const std::vector<Picture>& 
             sum[1] += rgba[at + 1U];
             sum[2] += rgba[at + 2U];
         }
-        const double count = static_cast<double>(rgba.size() / 4U) * 255.0;
+        const double count = static_cast<double>(rgba.size()) / 4.0 * 255.0;
         color = scaled(color,
                        Vec3{static_cast<float>(sum[0] / count), static_cast<float>(sum[1] / count),
                             static_cast<float>(sum[2] / count)});
