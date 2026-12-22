@@ -13,6 +13,7 @@ side by side; 'plage' and 'mains', age 0 and what is held in hand; 'navigateurs'
 from __future__ import annotations
 
 import argparse
+import math
 import json
 import shutil
 from pathlib import Path
@@ -189,7 +190,8 @@ class Showcase:
         for k, name in enumerate(("barque_a", "barque_b", "barque")):
             self.place(name, -3.2 + 2.4 * k, 2.2, 8)
         self.place("palmier", 7.5, -2.0, index=0)
-        self.place("palmier_entaille", 6.0, 0.5)
+        self.place("palmier_entaille_a", 5.4, 1.6)
+        self.place("palmier_entaille_b", 6.8, 0.2)
         self.place("palmier_souche", 4.8, 3.6)
         self.place("palmier_tronc_couche", 3.0, -4.0, 15)
         self.place("buches", 3.4, 4.4, 20)
@@ -200,6 +202,14 @@ class Showcase:
         self.place("panier", -2.6, -2.8, index=0)
         self.place("maelle", -0.8, 0.0, 160)
         self.place("joss", 1.6, -0.6, 200)
+
+    def felling(self) -> None:
+        """The palm and its two notched states, the notch seen nearly in profile."""
+        self.world("jour", (0.0, 1.5, 3.0), (0.0, 1.2, 0.0), fov=55)
+        for k, name in enumerate(("palmier_a", "palmier_entaille_a", "palmier_entaille_b")):
+            x = -1.3 + 1.3 * k
+            turn = math.degrees(math.atan2(-x, 3.0)) - 70       # each one seen from the same side
+            self.place("palmier" if k == 0 else name, x, 0.0, round(turn))
 
     def hands(self) -> None:
         """What is held in first person, side by side, close to the eye."""
@@ -248,7 +258,7 @@ def write(out: Path) -> None:
     (out / "scenarios").mkdir(exist_ok=True)
     (out / "models").mkdir(exist_ok=True)
     scenes = {"rue": lambda s: s.street(), "place": lambda s: s.street((2.2, 1.7, -27.0), (-1.2, 2.8, -44.0), 66),
-              "ages": lambda s: s.ages(), "navigateurs": lambda s: s.navigators(), "vapeur": lambda s: s.steam(), "plage": lambda s: s.beach(), "mains": lambda s: s.hands(), "oeuvres": lambda s: s.works(),
+              "ages": lambda s: s.ages(), "navigateurs": lambda s: s.navigators(), "vapeur": lambda s: s.steam(), "plage": lambda s: s.beach(), "mains": lambda s: s.hands(), "abattage": lambda s: s.felling(), "oeuvres": lambda s: s.works(),
               "cent": lambda s: s.town(),
               "mille": lambda s: s.town(960, 32), "mille_lod1": lambda s: s.town(960, 32, lod=1)}
     files: set[str] = set()

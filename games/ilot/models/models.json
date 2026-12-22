@@ -1701,8 +1701,8 @@
    ]
   },
   {
-   "name": "palmier_entaille",
-   "about": "palmier_a with the hatchet's pale notch at 0.9 m, on the +z side: swap one for the other.",
+   "name": "palmier_entaille_a",
+   "about": "palmier_a after the first blows: a shallow V cut 1.2 m up on +z. Same origin and shape.",
    "tags": [
     "age0",
     "plante"
@@ -1711,16 +1711,53 @@
     {
      "files": [
       {
-       "file": "palmier_entaille.glb",
-       "triangles": 2166
+       "file": "palmier_entaille_a.glb",
+       "triangles": 1780
       },
       {
-       "file": "palmier_entaille.lod1.glb",
-       "triangles": 1024
+       "file": "palmier_entaille_a.lod1.glb",
+       "triangles": 764
       },
       {
-       "file": "palmier_entaille.lod2.glb",
-       "triangles": 570
+       "file": "palmier_entaille_a.lod2.glb",
+       "triangles": 392
+      }
+     ],
+     "min": [
+      -4.919,
+      0.0,
+      -6.586
+     ],
+     "max": [
+      3.599,
+      10.909,
+      2.578
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "palmier_entaille_b",
+   "about": "palmier_a about to fall: the V cut 1.2 m up on +z goes past the heart. Same origin and shape.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "palmier_entaille_b.glb",
+       "triangles": 2090
+      },
+      {
+       "file": "palmier_entaille_b.lod1.glb",
+       "triangles": 944
+      },
+      {
+       "file": "palmier_entaille_b.lod2.glb",
+       "triangles": 396
       }
      ],
      "min": [

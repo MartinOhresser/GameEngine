@@ -15,6 +15,7 @@ from common import (ALGUE, BOIS_FLOTTE, BRAISE, BUCHE, CENDRE, CHARBON, CHAUME, 
                     PLANCHE, PLANCHE_CLAIRE, PLANCHE_SOMBRE, POTEAU, ROUILLE, SABLE, STIPE, TAU, VOILE_SALE,
                     Material, Mesh, Model, T, fish, kit, lin, merge, noise, palm_crown, palm_trunk, pieces,
                     plank_wall, thatch_roof)
+from modelkit import weld
 
 TAGS = ("age0",)
 
@@ -953,39 +954,108 @@ def palmier_tronc_couche(v):
     return m
 
 
-@kit.model("palmier_entaille", lods=3, tags=TAGS + ("plante",))
-def palmier_entaille(v):
-    """palmier_a with the hatchet's pale notch at 0.9 m, on the +z side: swap one for the other."""
+def clip_face(points: list, keep) -> list:
+    """The part of a polygon where keep(p) >= 0, keep being linear over it (Sutherland-Hodgman)."""
+    out = []
+    for i, a in enumerate(points):
+        b = points[(i + 1) % len(points)]
+        ka, kb = keep(a), keep(b)
+        if ka >= 0:
+            out.append(a)
+        if (ka > 0 > kb) or (ka < 0 < kb):
+            out.append(a + (b - a) * (ka / (ka - kb)))
+    return out
+
+
+def loop_of(edges: list) -> list:
+    """The points of the closed outline made by directed edges; the last edge may be missing."""
+    key = lambda p: tuple(np.round(p, 6))
+    follow = {key(a): (a, b) for a, b in edges}
+    ends = {key(b) for _, b in edges}
+    at = next((k for k in follow if k not in ends), next(iter(follow)))
+    points = []
+    while at in follow:
+        a, b = follow.pop(at)
+        points.append(a)
+        at = key(b)
+        if at not in follow and (not points or at != key(points[0])):
+            points.append(b)
+    return points
+
+
+def notched(trunk: Mesh, height: float, half: float, depth: float) -> tuple:
+    """The trunk with a V cut out of its +z side: the edge of the V at height, depth times the radius
+    into the wood, its mouth 2 * half high. Returns (the trunk left, the two faces of the cut)."""
+    colors = trunk.face_colors()
+    corners = [[trunk.vertices[i] for i in f] for f in trunk.faces]
+    across = [a + (b - a) * ((height - a[1]) / (b[1] - a[1])) for c in corners for a, b in zip(c, c[1:] + c[:1])
+              if (a[1] - height) * (b[1] - height) < 0]
+    front, back = max(p[2] for p in across), min(p[2] for p in across)
+    radius = (front - back) / 2
+    edge = front - radius * depth
+    slope = radius * depth / half
+    verts, faces, tints, outlines = [], [], [], {1: [], -1: []}
+
+    def add(points, tint) -> None:
+        faces.append(tuple(range(len(verts), len(verts) + len(points))))
+        verts.extend(points)
+        tints.append(tint)
+
+    for points, tint in zip(corners, colors):
+        ys = [p[1] for p in points]
+        crosses = min(ys) < height - 1e-9 and max(ys) > height + 1e-9
+        bitten = any(p[2] > edge + slope * abs(p[1] - height) for p in points)
+        if not crosses and not bitten:
+            add(points, tint)
+            continue
+        for side in (1, -1):      # above the edge of the V, then below it
+            part = clip_face(points, lambda p: side * (p[1] - height))
+            if len(part) < 3 or max(side * (p[1] - height) for p in part) < 1e-9:
+                continue
+            keep = lambda p: edge + side * slope * (p[1] - height) - p[2]
+            part = clip_face(part, keep)
+            if len(part) < 3:
+                continue
+            add(part, tint)
+            for a, b in zip(part, part[1:] + part[:1]):
+                if abs(keep(a)) < 1e-9 and abs(keep(b)) < 1e-9 and np.linalg.norm(a - b) > 1e-6:
+                    outlines[side].append((b, a))
+    left = weld(Mesh(np.array(verts), faces, np.array(tints), closed=False))
+    cuts = []
+    for side, tone in ((1, 0.86), (-1, 1.0)):
+        points = loop_of(outlines[side])
+        cuts.append(Mesh(np.array(points), [tuple(range(len(points)))], np.full((1, 3), tone), closed=False))
+    return left, cuts
+
+
+def felling_palm(v, name: str, half: float, depth: float, chips: int) -> Model:
+    """palmier_a with a notch 1.2 m up on +z, and the chips the blows have thrown at its foot."""
     m = kit.make(kit.entries["palmier"], 0, v.lod)
-    m.root.name = "palmier_entaille"
-    # measured on the full trunk: the far levels have too few rings to measure
-    trunk = kit.make(kit.entries["palmier"], 0, 0).root.parts[0][0].vertices
-    near = trunk[np.abs(trunk[:, 1] - 0.9) < 0.45]
-    cx, cz = float(near[:, 0].mean()), float(near[:, 2].mean())
-    r = float(np.hypot(near[:, 0] - cx, near[:, 2] - cz).mean())
-    steps = 8
-    for k in range(steps):
-        a0, a1 = (-1.25 + 2.5 * k / steps), (-1.25 + 2.5 * (k + 1) / steps)
-
-        def ring(a, out, y):
-            return (cx + (r + out) * math.sin(a), y, cz + (r + out) * math.cos(a))
-
-        def half(a):
-            return 0.02 + 0.1 * math.cos(a * 1.2) ** 2
-
-        for up, mat in ((1, CUT_WOOD), (-1, CUT_DARK)):
-            pts = []
-            for a in (a0, a1):
-                pts += [ring(a, 0.045, 0.9 + up * half(a)), ring(a, -0.03, 0.9 + up * half(a)),
-                        ring(a, 0.004, 0.9), ring(a, -0.05, 0.9)]
-            m.add(pieces.hull(pts), mat)
+    m.root.name = name
+    trunk, material = m.root.parts[0][0], m.root.parts[0][1]
+    left, cuts = notched(trunk, 1.2, half, depth)
+    solid = weld(merge(left, *cuts))
+    solid.closed = trunk.closed
+    m.root.parts[0] = (Mesh(solid.vertices, solid.faces[:len(left.faces)], solid.colors[:len(left.faces)]), material)
+    m.add(Mesh(solid.vertices, solid.faces[len(left.faces):], solid.colors[len(left.faces):]), CUT_WOOD)
     g = v.gen
-    for _ in range(v.detail(10, 4, 0)):
-        d = g.uniform(0.45, 0.85)
-        a = g.uniform(-1.3, 1.3)
+    for _ in range(v.detail(chips, chips // 2, 0)):
+        d, a = g.uniform(0.45, 0.85), g.uniform(-1.3, 1.3)
         chip = pieces.box(g.uniform(0.06, 0.13), 0.022, g.uniform(0.03, 0.05), bevel=0.006)
-        m.add(chip.shaded(g, 0.15), CUT_WOOD, T.translate(cx + d * math.sin(a), 0, cz + d * math.cos(a)), T.rotate_y(g.uniform(0, TAU)))
+        m.add(chip.shaded(g, 0.15), CUT_WOOD, T.translate(d * math.sin(a), 0, d * math.cos(a)), T.rotate_y(g.uniform(0, TAU)))
     return m
+
+
+@kit.model("palmier_entaille_a", lods=3, tags=TAGS + ("plante",))
+def palmier_entaille_a(v):
+    """palmier_a after the first blows: a shallow V cut 1.2 m up on +z. Same origin and shape."""
+    return felling_palm(v, "palmier_entaille_a", 0.11, 0.55, 5)
+
+
+@kit.model("palmier_entaille_b", lods=3, tags=TAGS + ("plante",))
+def palmier_entaille_b(v):
+    """palmier_a about to fall: the V cut 1.2 m up on +z goes past the heart. Same origin and shape."""
+    return felling_palm(v, "palmier_entaille_b", 0.22, 1.25, 12)
 
 
 @kit.model("buches", variants=2, lods=2, tags=TAGS + ("ressource",))
