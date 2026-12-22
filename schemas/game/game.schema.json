@@ -646,6 +646,12 @@
         "type": "string"
       }
     },
+    "grids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "prefabs": {
       "type": "array",
       "items": {
