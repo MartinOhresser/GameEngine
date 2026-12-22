@@ -31,7 +31,7 @@
     },
     {
       "name": "Workplace",
-      "description": "A place where work is done, at the entity's transform2d.Position: slots workers at a time who know trade (none: anyone), the free ones of highest priority first. With hires, a worker who knows nothing yet may take a slot and learns the trade there (a workshop that trains its hands); otherwise only those who know it (shown by a Teacher). It stays closed to workers until taught reaches teach: the work done there by a Hand (the first one is done by the one who plays). Workers work within reach units of it. effort is the work done there this tick: the skill of each worker at work, with the bonuses of a Lead among them and of an Overseer within reach, plus what a Hand gives; another module turns it into something (production.Producer drive \"jobs.Workplace.effort\"). taken counts the workers it has (on their way or at work), working those at work, open says whether workers may come. wage is paid for each hour each worker works, from the reserve.Reserve of wage_kind that serves this entity (reserve/stock.hpp); when it cannot be paid the worker leaves and unpaid is set, and no worker comes while it stays so. A transform2d.Disabled workplace is closed and its workers leave.",
+      "description": "A place where work is done, at the entity's transform2d.Position: slots workers at a time who know trade (none: anyone), the free ones of highest priority first. With hires, a worker who knows nothing yet may take a slot and learns the trade there (a workshop that trains its hands); otherwise only those who know it (shown by a Teacher). It stays closed to workers until taught reaches teach: the work done there by a Hand (the first one is done by the one who plays). Workers work within reach units of it. effort is the work done there this tick: the skill of each worker at work, with the bonuses of a Lead among them and of an Overseer within reach, plus what a Hand gives; another module turns it into something (production.Producer drive \"jobs.Workplace.effort\"). taken counts the workers it has (on their way or at work), working those at work, open says whether workers may come. wage is paid for each hour each worker works, from the reserve.Reserve of wage_kind that serves this entity (reserve/stock.hpp); when it cannot be paid the worker leaves and unpaid is set, and no worker comes while it stays so. While the number of the field halt on this entity is halt_at or more, it is closed too: a workshop short of its materials or full of what it makes (halt production.Producer.blocked, halt_at 2). A transform2d.Disabled workplace is closed and its workers leave.",
       "replicable": true,
       "fields": [
         { "name": "trade", "type": "u32", "ref": "trade", "default": 4294967295 },
@@ -47,12 +47,14 @@
         { "name": "taken", "type": "u32", "default": 0 },
         { "name": "working", "type": "u32", "default": 0 },
         { "name": "open", "type": "bool", "default": false },
-        { "name": "unpaid", "type": "bool", "default": false }
+        { "name": "unpaid", "type": "bool", "default": false },
+        { "name": "halt", "type": "u32", "ref": "field", "default": 4294967295 },
+        { "name": "halt_at", "type": "f32", "default": 1 }
       ]
     },
     {
       "name": "Hand",
-      "description": "Working with one's own hands (the one who plays, or anyone the game moves itself): while the action is held, the nearest Workplace within reach of the entity gets power more effort, and the same counts towards its taught (the first time a new kind of work is done). working says whether it works now and place is the link of that workplace. A transform2d.Disabled hand does nothing.",
+      "description": "Working with one's own hands (the one who plays, or anyone the game moves itself): while the action is held, the nearest Workplace within reach of the entity (Disabled ones aside) gets power more effort, and the same counts towards its taught (the first time a new kind of work is done). working says whether it works now and place is the link of that workplace. A transform2d.Disabled hand does nothing.",
       "replicable": true,
       "fields": [
         { "name": "action", "type": "u32", "ref": "action", "default": 4294967295 },
@@ -64,14 +66,15 @@
     },
     {
       "name": "Teacher",
-      "description": "Showing someone how it is done: when the action is pressed, the free worker nearest to the entity within reach (one that is not at work, off duty or carrying) takes a slot at the open Workplace nearest to the entity within reach and learns its trade. done is raised when someone was shown, refused when nobody could be (no free worker near, no open workplace with a free slot near; none: nothing). shown counts them.",
+      "description": "Showing someone how it is done: when the action is pressed, the free worker nearest to the entity within reach (one that is not at work, off duty or carrying) takes a slot at the open Workplace nearest to the entity within reach and learns its trade. done is raised when someone was shown, refused when nobody could be (no free worker near, no open workplace with a free slot near; none: nothing). shown counts them, and free is how many free workers are within reach now (someone to show).",
       "replicable": true,
       "fields": [
         { "name": "action", "type": "u32", "ref": "action", "default": 4294967295 },
         { "name": "reach", "type": "f32", "default": 6 },
         { "name": "done", "type": "u32", "ref": "action", "default": 4294967295 },
         { "name": "refused", "type": "u32", "ref": "action", "default": 4294967295 },
-        { "name": "shown", "type": "u32", "default": 0 }
+        { "name": "shown", "type": "u32", "default": 0 },
+        { "name": "free", "type": "u32", "default": 0 }
       ]
     },
     {

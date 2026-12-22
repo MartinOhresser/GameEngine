@@ -116,3 +116,18 @@ TEST_CASE("ownership: estates are ranked by total; one without cash kind or tag 
     CHECK(app.world().get<ownership::Estate>(nobody)->place == 3U);
     CHECK(near(app.world().get<ownership::Estate>(nobody)->total, 0.0));
 }
+
+TEST_CASE("ownership: a Disabled asset is worth nothing until it is enabled") {
+    ge::app::App app = game();
+    const auto me = estate(app, player, 4294967295U, 0.0);
+    asset(app, player, produce, 10.0F, 1.0F);
+    const auto site = app.world().spawn();
+    CHECK(app.world().insert(site, ownership::Asset{player, prestige, 40.0F, 1.0F, 0.0F}));
+    CHECK(app.world().insert(site, ge::mod::transform2d::Disabled{}));
+    app.run_frames(1);
+    CHECK(near(app.world().get<ownership::Estate>(me)->total, 10.0));
+    CHECK(near(app.world().get<ownership::Asset>(site)->value, 0.0F));
+    CHECK(app.world().remove<ge::mod::transform2d::Disabled>(site));
+    app.run_frames(1);
+    CHECK(near(app.world().get<ownership::Estate>(me)->total, 50.0));
+}

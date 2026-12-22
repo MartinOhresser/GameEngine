@@ -54,6 +54,7 @@
           "follow2d",
           "fps3d",
           "gesture",
+          "goals",
           "gravity2d",
           "grid2d",
           "grid_moves",
@@ -297,6 +298,11 @@
           "additionalProperties": false
         },
         "gesture": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "goals": {
           "type": "object",
           "properties": {},
           "additionalProperties": false

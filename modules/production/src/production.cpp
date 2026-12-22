@@ -122,11 +122,16 @@ void produce(ecs::World& world) {
             producer.blocked = unknown;
             continue;
         }
-        if (producer.effort <= 0.0F || world.has<transform2d::Disabled>(entity)) {
+        if (world.has<transform2d::Disabled>(entity)) {
             producer.blocked = no_effort;
             continue;
         }
+        // Missing inputs and full outputs are told even with nobody at work, so that workers
+        // can go where there is something to do.
         producer.blocked = hindrance(world, entity, producer, book->second);
+        if (producer.blocked == moving && producer.effort <= 0.0F) {
+            producer.blocked = no_effort;
+        }
         if (producer.blocked != moving) {
             continue;
         }

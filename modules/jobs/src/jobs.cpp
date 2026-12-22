@@ -1,3 +1,4 @@
+#include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/app/time.hpp"
@@ -145,11 +146,31 @@ bool payable(ecs::World& world, const Site& site, const Hours& hours) {
            reserve::can_spend(world, place.wage_kind, place.wage * hours.per_tick, site.entity);
 }
 
+/// Whether the number the workplace watches says to stop for now (see Workplace.halt).
+bool halted(const ecs::World& world, ecs::Entity entity, const Workplace& place) {
+    const auto* table = world.resource<app::FieldTable>();
+    if (table == nullptr || place.halt >= table->entries.size()) {
+        return false;
+    }
+    const app::FieldEntry& entry = table->entries[place.halt];
+    if (entry.component == nullptr || entry.component->read == nullptr) {
+        return false;
+    }
+    const auto value = entry.component->read(world, entity, entry.field);
+    return value && app::scalar_as<float>(*value) >= place.halt_at;
+}
+
+/// Whether workers may come: shown how, switched on and not halted.
+bool may_come(const ecs::World& world, ecs::Entity entity, const Workplace& place) {
+    return place.taught >= place.teach && !world.has<transform2d::Disabled>(entity) &&
+           !halted(world, entity, place);
+}
+
 std::vector<Site> sites_of(ecs::World& world) {
     std::vector<Site> sites;
     world.each<Workplace, transform2d::Position>(
         [&](ecs::Entity entity, Workplace& place, const transform2d::Position& at) {
-            place.open = place.taught >= place.teach && !world.has<transform2d::Disabled>(entity);
+            place.open = may_come(world, entity, place);
             sites.push_back({entity, &place, {at.x, at.y}});
         });
     return sites;
@@ -318,13 +339,40 @@ bool take_load(ecs::World& world, ecs::Entity entity, Worker& worker, Point from
     return true;
 }
 
+/// The free worker nearest to a point within reach, and how many there are.
+struct Pupils {
+    ecs::Entity nearest;
+    std::uint32_t count = 0;
+};
+
+Pupils pupils_near(ecs::World& world, Point from, float reach) {
+    Pupils found;
+    float nearest = 0.0F;
+    world.each<const Worker, const transform2d::Position>(
+        [&](ecs::Entity entity, const Worker& worker, const transform2d::Position& at) {
+            const float far = distance(from, {at.x, at.y});
+            if (worker.state != free_state || far > reach ||
+                world.has<transform2d::Disabled>(entity)) {
+                return;
+            }
+            found.count += 1U;
+            if (found.nearest.is_null() || far < nearest) {
+                found.nearest = entity;
+                nearest = far;
+            }
+        });
+    return found;
+}
+
 void teach(ecs::World& world, std::vector<Site>& sites) {
     world.each<Teacher, const transform2d::Position>(
         [&](ecs::Entity, Teacher& teacher, const transform2d::Position& position) {
+            const Point from{position.x, position.y};
+            const Pupils pupils = pupils_near(world, from, teacher.reach);
+            teacher.free = pupils.count;
             if (!pressed(world, teacher.action)) {
                 return;
             }
-            const Point from{position.x, position.y};
             Site* site = nullptr;
             for (Site& candidate : sites) {
                 const Workplace& place = *candidate.place;
@@ -334,18 +382,7 @@ void teach(ecs::World& world, std::vector<Site>& sites) {
                     site = &candidate;
                 }
             }
-            ecs::Entity pupil;
-            float pupil_distance = 0.0F;
-            world.each<const Worker, const transform2d::Position>(
-                [&](ecs::Entity entity, const Worker& worker, const transform2d::Position& at) {
-                    const float far = distance(from, {at.x, at.y});
-                    if (worker.state == free_state && far <= teacher.reach &&
-                        !world.has<transform2d::Disabled>(entity) &&
-                        (pupil.is_null() || far < pupil_distance)) {
-                        pupil = entity;
-                        pupil_distance = far;
-                    }
-                });
+            const ecs::Entity pupil = pupils.nearest;
             if (site == nullptr || pupil.is_null()) {
                 press(world, teacher.refused);
                 return;
@@ -503,12 +540,12 @@ void hands(ecs::World& world, std::vector<Site>& sites, const Hours& hours) {
             Site* nearest = nullptr;
             for (Site& site : sites) {
                 const float far = distance({at.x, at.y}, site.at);
-                if (far <= hand.reach &&
-                    (nearest == nullptr || far < distance({at.x, at.y}, nearest->at))) {
+                const bool closer = nearest == nullptr || far < distance({at.x, at.y}, nearest->at);
+                if (far <= hand.reach && closer && !world.has<transform2d::Disabled>(site.entity)) {
                     nearest = &site;
                 }
             }
-            if (nearest == nullptr || world.has<transform2d::Disabled>(nearest->entity)) {
+            if (nearest == nullptr) {
                 return;
             }
             nearest->place->effort += hand.power * (1.0F + nearest->watched);
@@ -543,8 +580,7 @@ void work(ecs::World& world) {
     }
     hands(world, sites, hours);
     for (Site& site : sites) {
-        site.place->open = site.place->taught >= site.place->teach &&
-                           !world.has<transform2d::Disabled>(site.entity);
+        site.place->open = may_come(world, site.entity, *site.place);
     }
 }
 

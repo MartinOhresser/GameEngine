@@ -1,0 +1,60 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "goals",
+  "version": "0.1.0",
+  "description": "Characters that decide for themselves what to do next: each has goals, each goal wanted while a number of the game says so (a stock run low, a need, a count still short of its mark) and kept until that number has come back, and the most urgent one wanted is followed: the character walks there (a nav2d.Walker) and holds or presses an action on arrival (gather, build, eat, sleep, show). A villager who goes to eat when hungry and back to the field when fed, a guard who goes to heal, an animal that goes to drink, a robot that plays a whole game to test its pace.",
+  "depends": ["transform2d", "grid2d", "nav2d", "tag"],
+  "components": [
+    {
+      "name": "Seeker",
+      "description": "Someone who follows its Goals: give it a transform2d.Position and a nav2d.Walker (on the board of the places). goal is the link of the Goal it follows now (0: none), state 0 with none, 1 on its way, 2 there. When it takes a goal after having none, busy_action is raised; when it is left with none, idle_action is (none: nothing; a rules.OnAction can then speed the game up or slow it down). busy and idle are the seconds of real time (the simulated time over the speed of the game, app::Time::speed) spent with a goal and with none, switches counts the goals taken. A transform2d.Disabled seeker does nothing.",
+      "replicable": true,
+      "fields": [
+        { "name": "busy_action", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "idle_action", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "goal", "type": "u64", "default": 0 },
+        { "name": "state", "type": "u32", "default": 0 },
+        { "name": "busy", "type": "f64", "default": 0 },
+        { "name": "idle", "type": "f64", "default": 0 },
+        { "name": "switches", "type": "u32", "default": 0 }
+      ]
+    },
+    {
+      "name": "Goal",
+      "description": "Something a Seeker (the oldest entity with the tag seeker; none: every one) wants to do. It is wanted from the moment the number field of the entity tagged source (the seeker itself when none) comes to from, until it comes to to: with from below to, it starts at from or less and stops at to or more (a stock to fill up again); with from above to, it starts at from or more and stops at to or less (a stock to spend, a heap to clear). With no field it is always wanted (what to do when nothing else calls). While gate_field of the entity tagged gate_source (the seeker when none) is below gate_min or above gate_max, it is not followed (nothing to build with yet, or no longer the time for it), and none means no gate. Of the goals wanted, the one of highest priority is followed (the oldest of the same priority), and a goal followed is only left for one of higher priority or once it is no longer wanted. The seeker walks to the oldest entity with the tag place (where it stands when none); within reach units of it, it holds the action hold (none: nothing) and presses press on arrival, and again every every seconds while it stays (0: once). wanted says whether it is wanted now, followed whether it is followed, waited the seconds since its last press, and times counts how many times it was taken. A transform2d.Disabled goal is never wanted.",
+      "replicable": true,
+      "fields": [
+        { "name": "seeker", "type": "u32", "ref": "tag", "default": 4294967295 },
+        { "name": "priority", "type": "i32", "default": 0 },
+        { "name": "source", "type": "u32", "ref": "tag", "default": 4294967295 },
+        { "name": "field", "type": "u32", "ref": "field", "default": 4294967295 },
+        { "name": "from", "type": "f32", "default": 0 },
+        { "name": "to", "type": "f32", "default": 1 },
+        { "name": "gate_source", "type": "u32", "ref": "tag", "default": 4294967295 },
+        { "name": "gate_field", "type": "u32", "ref": "field", "default": 4294967295 },
+        { "name": "gate_min", "type": "f32", "default": 1 },
+        { "name": "gate_max", "type": "f32", "default": 1000000000 },
+        { "name": "place", "type": "u32", "ref": "tag", "default": 4294967295 },
+        { "name": "reach", "type": "f32", "default": 1.5 },
+        { "name": "hold", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "press", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "every", "type": "f32", "default": 0 },
+        { "name": "waited", "type": "f32", "default": 0 },
+        { "name": "wanted", "type": "bool", "default": false },
+        { "name": "followed", "type": "bool", "default": false },
+        { "name": "times", "type": "u32", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "seek",
+      "description": "Works out which Goals are wanted, gives every Seeker the most urgent one, sends its Walker there, and holds or presses the goal's actions once it is there.",
+      "stage": "FixedUpdate",
+      "reads": ["tag.Tag", "grid2d.Grid", "transform2d.Disabled", "transform2d.Position"],
+      "writes": ["Seeker", "Goal", "nav2d.Walker"],
+      "before": ["nav2d.walk"]
+    }
+  ]
+}

@@ -28,8 +28,8 @@ Holdings holdings_of(ecs::World& world) {
         prices.try_emplace(price.kind, price.value);
     });
     Holdings holdings;
-    world.each<Asset>([&holdings](ecs::Entity, Asset& asset) {
-        asset.value = asset.base * asset.factor;
+    world.each<Asset>([&holdings, &world](ecs::Entity entity, Asset& asset) {
+        asset.value = world.has<transform2d::Disabled>(entity) ? 0.0F : asset.base * asset.factor;
         holdings.goods[asset.owner] += static_cast<double>(asset.value);
         holdings.by_category[{asset.owner, asset.category}] += static_cast<double>(asset.value);
     });

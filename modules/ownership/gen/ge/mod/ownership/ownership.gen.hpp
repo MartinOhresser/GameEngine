@@ -11,7 +11,7 @@
 
 namespace ge::mod::ownership {
 
-/// Something owned: its owner is the entity that answers to owner (a tag.Tag: the one who plays, a rival), category says what kind of good it is (an item of the game's asset_category list). It is worth base times factor (value): factor is for the game to set or bind (an influence.Sample of what the land around is worth, a level).
+/// Something owned: its owner is the entity that answers to owner (a tag.Tag: the one who plays, a rival), category says what kind of good it is (an item of the game's asset_category list). It is worth base times factor (value): factor is for the game to set or bind (an influence.Sample of what the land around is worth, a level). A transform2d.Disabled asset is worth nothing (a building not built yet, or burnt down).
 struct Asset {
     std::uint32_t owner = 0U;
     std::uint32_t category = 0U;

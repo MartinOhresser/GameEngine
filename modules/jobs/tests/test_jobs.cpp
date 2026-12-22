@@ -1,4 +1,5 @@
 #include "ge/app/app.hpp"
+#include "ge/app/fields.hpp"
 #include "ge/app/input.hpp"
 #include "ge/app/scene.hpp"
 #include "ge/mod/camera2d/camera2d.gen.hpp"
@@ -210,6 +211,7 @@ TEST_CASE("jobs: showing gives the nearest free worker the trade of the nearest 
     CHECK(colony.app.world().insert(player, teacher));
     colony.app.run_frames(5);
     CHECK(colony.who(anna).state == 0U); // it knows nothing: no workplace takes it
+    CHECK(colony.app.world().get<jobs::Teacher>(player)->free == 1U); // the other is too far
     colony.hold("show", true);
     colony.app.run_frames(2); // a raised action is pressed on the tick after
     CHECK(colony.app.world().resource<ge::app::Actions>()->pressed("shown"));
@@ -281,4 +283,26 @@ TEST_CASE("jobs: wages are paid for every hour worked; unpaid workers leave") {
     CHECK(colony.where(mill).unpaid);
     CHECK(colony.who(anna).state == 0U); // and it does not come back to work for nothing
     CHECK(colony.where(mill).taken == 0U);
+}
+
+TEST_CASE("jobs: a halted workplace takes nobody and lets its workers go") {
+    Colony colony;
+    const auto near_hut = colony.workplace(3.0F, fishing);
+    const auto far_hut = colony.workplace(12.0F, fishing);
+    const auto anna = colony.worker(2.0F, fishing);
+    const auto* table = colony.app.world().resource<ge::app::FieldTable>();
+    std::uint32_t field = 0U;
+    while (table->entries.at(field).name != "jobs.Workplace.wage") {
+        field += 1U;
+    }
+    auto* made = colony.app.world().get<jobs::Workplace>(near_hut);
+    made->halt = field; // any number of the entity: here its own wage
+    made->halt_at = 100.0F;
+    colony.app.run_frames(5);
+    CHECK(colony.who(anna).place == near_hut.to_link());
+    made = colony.app.world().get<jobs::Workplace>(near_hut);
+    made->wage = 100.0F;
+    colony.app.run_frames(5);
+    CHECK(!colony.where(near_hut).open);
+    CHECK(colony.who(anna).place == far_hut.to_link());
 }

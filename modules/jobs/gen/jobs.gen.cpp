@@ -220,6 +220,10 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.open = ::ge::app::scalar_as<bool>(field.value);
         } else if (field.name == "unpaid") {
             component.unpaid = ::ge::app::scalar_as<bool>(field.value);
+        } else if (field.name == "halt") {
+            component.halt = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "halt_at") {
+            component.halt_at = ::ge::app::scalar_as<float>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -272,6 +276,12 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "unpaid") {
         return ::ge::app::Scalar{static_cast<bool>(component->unpaid)};
+    }
+    if (field == "halt") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->halt)};
+    }
+    if (field == "halt_at") {
+        return ::ge::app::Scalar{static_cast<double>(component->halt_at)};
     }
     return std::nullopt;
 }
@@ -339,10 +349,18 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->unpaid = ::ge::app::scalar_as<bool>(value);
         return true;
     }
+    if (field == "halt") {
+        component->halt = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
+    if (field == "halt_at") {
+        component->halt_at = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 14> component_1_fields{{{"trade", "u32", "trade", false}, {"slots", "u32", "", false}, {"priority", "i32", "", false}, {"hires", "bool", "", false}, {"reach", "f32", "", false}, {"teach", "f32", "", false}, {"taught", "f32", "", false}, {"wage", "f32", "", false}, {"wage_kind", "u32", "resource", false}, {"effort", "f32", "", false}, {"taken", "u32", "", false}, {"working", "u32", "", false}, {"open", "bool", "", false}, {"unpaid", "bool", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 16> component_1_fields{{{"trade", "u32", "trade", false}, {"slots", "u32", "", false}, {"priority", "i32", "", false}, {"hires", "bool", "", false}, {"reach", "f32", "", false}, {"teach", "f32", "", false}, {"taught", "f32", "", false}, {"wage", "f32", "", false}, {"wage_kind", "u32", "resource", false}, {"effort", "f32", "", false}, {"taken", "u32", "", false}, {"working", "u32", "", false}, {"open", "bool", "", false}, {"unpaid", "bool", "", false}, {"halt", "u32", "field", false}, {"halt_at", "f32", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {
@@ -433,6 +451,8 @@ void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.refused = ::ge::app::scalar_as<std::uint32_t>(field.value);
         } else if (field.name == "shown") {
             component.shown = ::ge::app::scalar_as<std::uint32_t>(field.value);
+        } else if (field.name == "free") {
+            component.free = ::ge::app::scalar_as<std::uint32_t>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -458,6 +478,9 @@ std::optional<::ge::app::Scalar> read_component_3(const ::ge::ecs::World& world,
     }
     if (field == "shown") {
         return ::ge::app::Scalar{static_cast<std::int64_t>(component->shown)};
+    }
+    if (field == "free") {
+        return ::ge::app::Scalar{static_cast<std::int64_t>(component->free)};
     }
     return std::nullopt;
 }
@@ -489,10 +512,14 @@ bool write_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->shown = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
     }
+    if (field == "free") {
+        component->free = ::ge::app::scalar_as<std::uint32_t>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 5> component_3_fields{{{"action", "u32", "action", false}, {"reach", "f32", "", false}, {"done", "u32", "action", false}, {"refused", "u32", "action", false}, {"shown", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 6> component_3_fields{{{"action", "u32", "action", false}, {"reach", "f32", "", false}, {"done", "u32", "action", false}, {"refused", "u32", "action", false}, {"shown", "u32", "", false}, {"free", "u32", "", false}}};
 
 void insert_component_4(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

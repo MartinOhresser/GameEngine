@@ -2415,6 +2415,125 @@
           },
           "additionalProperties": false
         },
+        "goals.Seeker": {
+          "type": "object",
+          "properties": {
+            "busy_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "idle_action": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "goal": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "state": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "busy": {
+              "type": "number"
+            },
+            "idle": {
+              "type": "number"
+            },
+            "switches": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        "goals.Goal": {
+          "type": "object",
+          "properties": {
+            "seeker": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "priority": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "from": {
+              "type": "number"
+            },
+            "to": {
+              "type": "number"
+            },
+            "gate_source": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "gate_field": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "gate_min": {
+              "type": "number"
+            },
+            "gate_max": {
+              "type": "number"
+            },
+            "place": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "reach": {
+              "type": "number"
+            },
+            "hold": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "press": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "every": {
+              "type": "number"
+            },
+            "waited": {
+              "type": "number"
+            },
+            "wanted": {
+              "type": "boolean"
+            },
+            "followed": {
+              "type": "boolean"
+            },
+            "times": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
         "gravity2d.Gravity": {
           "type": "object",
           "properties": {
@@ -3541,6 +3660,14 @@
             },
             "unpaid": {
               "type": "boolean"
+            },
+            "halt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "halt_at": {
+              "type": "number"
             }
           },
           "additionalProperties": false
@@ -3591,6 +3718,11 @@
               "maximum": 4294967295
             },
             "shown": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "free": {
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295
@@ -12451,6 +12583,125 @@
                 },
                 "additionalProperties": false
               },
+              "goals.Seeker": {
+                "type": "object",
+                "properties": {
+                  "busy_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "idle_action": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "goal": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "state": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "busy": {
+                    "type": "number"
+                  },
+                  "idle": {
+                    "type": "number"
+                  },
+                  "switches": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
+              "goals.Goal": {
+                "type": "object",
+                "properties": {
+                  "seeker": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  },
+                  "source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  },
+                  "gate_source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "gate_field": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "gate_min": {
+                    "type": "number"
+                  },
+                  "gate_max": {
+                    "type": "number"
+                  },
+                  "place": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "reach": {
+                    "type": "number"
+                  },
+                  "hold": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "press": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "every": {
+                    "type": "number"
+                  },
+                  "waited": {
+                    "type": "number"
+                  },
+                  "wanted": {
+                    "type": "boolean"
+                  },
+                  "followed": {
+                    "type": "boolean"
+                  },
+                  "times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                },
+                "additionalProperties": false
+              },
               "gravity2d.Gravity": {
                 "type": "object",
                 "properties": {
@@ -13577,6 +13828,14 @@
                   },
                   "unpaid": {
                     "type": "boolean"
+                  },
+                  "halt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "halt_at": {
+                    "type": "number"
                   }
                 },
                 "additionalProperties": false
@@ -13627,6 +13886,11 @@
                     "maximum": 4294967295
                   },
                   "shown": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "free": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 4294967295
