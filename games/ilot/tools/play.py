@@ -476,21 +476,20 @@ def the_play_goes_on(gerun):
     return lights(p).then("has_axe.toggle.Toggle.on == true").then("fire_lit.toggle.Toggle.on == true").written()
 
 
-def skips_to(p, step, *made):
-    """The steps before this one taken as done, as if they had been played, with what they give the hands."""
+def skips_to(p, step):
+    """The steps before this one taken as done, as if they had been played. The hatchet is made, for what comes next."""
     p.wait(240)
     names = ["wake", "axe", "fire", "rod", "fish", "wood", "cabin", "night", "sign", "boat", "sail"]
-    for action in made:
-        p.press(action)
+    ends = {"axe": "axe_made", "night": "slept"}  # these end their step by themselves
     for name in names[:names.index(step)]:
-        p.on(f"step_{name}").press("slept" if name == "night" else f"done_{name}")
+        p.on(f"step_{name}").press(ends.get(name, f"done_{name}"))
     return p.on(f"step_{step}")
 
 
 def the_rescue(gerun):
     """The second morning: the yellow dot, the boat mended and pushed out, the raft, and Maelle brought home."""
     p = skips_to(Player(gerun, "the_rescue", "The yellow dot, the boat pushed out, the raft, and Maelle brought home."),
-                 "sign", "axe_made")
+                 "sign")
     at = p.places["mark_lookout"]
     p.wait(120).go(at["x"], at["z"], 1).look(*RAFT_AT).on("sign_seen").on("step_boat")
     return rows_home(rescues(mends(p))).written()
@@ -499,7 +498,7 @@ def the_rescue(gerun):
 def the_play_goes_on_at_sea(gerun):
     """Back to the title from the middle of the lagoon with Maelle aboard, then Continue: they row home."""
     p = skips_to(Player(gerun, "the_play_goes_on_at_sea", "Saved half way home, taken up aboard, and brought in."),
-                 "boat", "axe_made")
+                 "boat")
     rescues(mends(p)).wait(200)
     rows(p, 100, 36, 4)
     p.until("boat.boat3d.Hull.speed", lambda speed: abs(speed) < 0.15)  # it glides on for a while
