@@ -95,6 +95,7 @@ Le module `ride3d` assoit quelqu'un sur ce qui bouge, le porte et le fait descen
 - **Une place** est un `ride3d.Seat` sur le véhicule. Pour plusieurs places, une pièce par place (`transform3d.Attach`, `transform2d.Owner`), chacune avec son `Seat` et sa `tag.Tag`.
 - **Le joueur** porte un `ride3d.Rider`. `board` est l'action que lève l'`interact3d.Usable` de la coque (« E : Monter »), `leave` celle de la descente. Avec `turned` à `fps3d.Look.yaw`, il regarde librement et tourne avec le véhicule. `fps3d.Walk` s'arrête tout seul : assis, le corps n'a plus de `transform3d.Velocity`, qui lui est rendue à terre.
 - **Un passager** porte le même `Rider`, sans `turned` : il se tourne et penche comme sa place. `starts_on` l'assoit dès le début (un naufragé sur son radeau) ; son `board` le fait passer d'une place à l'autre.
+- **Un personnage dont le modèle regarde vers +Z** (ceux de `tools/modelkit`) s'assoit dos à l'avant de la place, alors que l'avant d'une entité est vers -Z : ajouter 180 au `yaw` du `Seat` qui lui est destiné.
 - **`sit`** est la hauteur de la `Position` au-dessus du siège : positive pour un corps repéré en son milieu, négative pour un personnage repéré à ses pieds.
 - **Descendre** cherche un sol sûr, d'abord là où l'on regarde : pas trop pentu, assez haut (`drop`), avec la place du corps et sans mur entre les deux. En eau profonde le fond est trop bas : on reste, et `refused_action` est levée. `can_leave` sert à n'afficher l'invite que quand on peut descendre.
 
