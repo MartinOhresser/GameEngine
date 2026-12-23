@@ -207,6 +207,10 @@ Le joueur choisit la finesse par le réglage `graphics_quality` (0 à 3 : sans o
 
 Les shaders sont écrits une fois en HLSL (`platform/sdl/shaders/`), et `build_shaders.sh` (dans WSL) en tire SPIR-V, MSL et DXBC dans `gen/`, versionnés : la compilation du moteur n'a besoin d'aucun outil de shader.
 
+### Ce qui est transparent
+
+Une forme dont la couleur a un alpha sous 255, ou une copie de modèle dont `opacity` est sous 1 (`app::ModelCommand`, pour un module qui dessine des particules ou un fantôme), est mélangée après tout ce qui est opaque, du plus loin au plus proche, sans cacher ce qui est derrière. `ModelCommand::glow` lui fait émettre sa teinte, `shadow = false` lui ôte son ombre.
+
 ## La physique
 
 - `rigid3d.Body` : gravité (`gravity`, en m/s²) et freinage (`drag`), pour tout corps ;

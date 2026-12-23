@@ -183,7 +183,7 @@ void Gpu3D::draw_shape_shadows(SDL_GPUCommandBuffer* command, SDL_GPURenderPass*
     for (const app::MeshCommand& mesh : *frame.meshes) {
         const auto found = shapes_.find(mesh.shape);
         // What gives its own colour (a flame, a screen) casts no shadow.
-        if (!mesh.lit || found == shapes_.end()) {
+        if (!mesh.lit || !mesh.shadow || (mesh.color & 0xFFU) == 0U || found == shapes_.end()) {
             continue;
         }
         const SDL_GPUBufferBinding binding{found->second.buffer, 0U};
@@ -205,7 +205,7 @@ void Gpu3D::draw_model_shadows(SDL_GPUCommandBuffer* command, SDL_GPURenderPass*
     for (const Batch& batch : batches_) {
         const GpuModel& made = models_[static_cast<std::size_t>(batch.model)];
         // What is held in view casts no shadow into the world.
-        if (batch.in_view || made.vertices == nullptr || made.indices == nullptr) {
+        if (batch.in_view || !batch.shadow || made.vertices == nullptr || made.indices == nullptr) {
             continue;
         }
         const std::array<SDL_GPUBufferBinding, 2> buffers{

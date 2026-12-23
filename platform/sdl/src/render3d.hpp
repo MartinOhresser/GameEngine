@@ -10,8 +10,11 @@
 #include "ge/app/tone.hpp"
 #include "ge/core/math3d.hpp"
 
+#include "render3d_water.hpp"
+
 #include <SDL3/SDL.h>
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -80,12 +83,19 @@ struct Frame3D {
     app::Scene3D scene;
     app::ScreenEffects effects; ///< Its exposure, grade and glow (ADR 0018).
     int quality = 2;            ///< `app::setting::graphics_quality`.
+    const std::vector<app::WaterCommand>* waters = nullptr;
 };
 
 /// Paints the sky, the shapes and the models with SDL_RenderGeometry into the renderer's current
 /// target, `width` by `height` pixels: each triangle lit at its corners, the farthest first.
 /// Models have their materials' colours, their textures only as their mean colour.
 void paint_3d(SDL_Renderer* renderer, const Frame3D& frame, float width, float height);
+
+/// The size of a picture, in pixels.
+struct Size {
+    float width = 0.0F;
+    float height = 0.0F;
+};
 
 struct Instance; // One copy of a model (render3d.cpp).
 
@@ -137,11 +147,6 @@ private:
     void release_bloom_targets();
     void draw_bloom(SDL_GPUCommandBuffer* command, const app::ScreenEffects& effects);
     void draw_final(SDL_GPUCommandBuffer* command, const app::ScreenEffects& effects, float bloom);
-    /// Draws the copies of this frame, the world's then what is held in view, on a picture
-    /// `width` by `height`.
-    void draw_models(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass, const Frame3D& frame,
-                     const Mat4& view_projection, float width, float height);
-
     struct Shape {
         SDL_GPUBuffer* buffer = nullptr;
         std::uint32_t vertices = 0;
@@ -164,7 +169,39 @@ private:
         bool in_view = false; ///< Held in view: drawn last, over the world.
         float fov = 0.0F;     ///< With in_view: its angle of view, 0 for the view's.
         std::uint64_t hidden = 0;
+        bool shadow = true;
+        bool blended = false; ///< Seen through: blended after what is solid.
+
+        /// Whether `next` can be drawn in the same go.
+        [[nodiscard]] bool joins(const Batch& next) const noexcept {
+            return model == next.model && in_view == next.in_view && fov == next.fov &&
+                   hidden == next.hidden && shadow == next.shadow && blended == next.blended;
+        }
     };
+
+    /// One thing seen through, in the order it is drawn: a shape, or else a batch of copies.
+    struct Through {
+        const app::MeshCommand* mesh = nullptr;
+        std::size_t batch = 0;
+        bool in_view = false;
+    };
+
+    /// The shapes and copies of a frame, in the order of their drawing (render3d.cpp): what is
+    /// solid, then what is seen through, the farthest first; what is held in view after the world.
+    void draw_meshes(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass, const Frame3D& frame,
+                     const Mat4& view_projection) const;
+    void draw_models(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass, const Frame3D& frame,
+                     const Mat4& view_projection, Size size, bool in_view) const;
+    void draw_blended(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass, const Frame3D& frame,
+                      const Mat4& view_projection, Size size, bool in_view) const;
+    void draw_waters(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass, const Frame3D& frame,
+                     const Mat4& view_projection) const;
+    void draw_batch(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass, const Frame3D& frame,
+                    const Batch& batch, const Mat4& view_projection, float aspect) const;
+    void draw_mesh(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
+                   const app::MeshCommand& mesh, const Mat4& view_projection) const;
+    void bind_shapes(SDL_GPUCommandBuffer* command, SDL_GPURenderPass* pass,
+                     SDL_GPUGraphicsPipeline* pipeline) const;
 
     /// The copies of a frame, model after model, and the batches that draw them.
     [[nodiscard]] std::vector<Instance> gather(const Frame3D& frame);
@@ -188,11 +225,16 @@ private:
     SDL_GPUGraphicsPipeline* sky_pipeline_ = nullptr;
     SDL_GPUGraphicsPipeline* model_pipeline_ = nullptr;  ///< Front faces only.
     SDL_GPUGraphicsPipeline* model_two_sided_ = nullptr; ///< Both faces.
+    SDL_GPUGraphicsPipeline* mesh_blended_ = nullptr;    ///< For what is seen through.
+    SDL_GPUGraphicsPipeline* model_blended_ = nullptr;
+    SDL_GPUGraphicsPipeline* model_blended_two_sided_ = nullptr;
+    WaterDrawer water_;
     SDL_GPUSampler* sampler_ = nullptr;
     SDL_GPUTexture* white_ = nullptr; ///< What a material without a texture samples.
     std::map<app::Shape3D, Shape> shapes_;
     std::vector<GpuModel> models_; ///< By model index.
     std::vector<Batch> batches_;
+    std::vector<Through> blended_;
     SDL_GPUBuffer* instances_ = nullptr;
     SDL_GPUTransferBuffer* instance_transfer_ = nullptr;
     std::uint32_t instance_capacity_ = 0;                   ///< In copies.
@@ -211,6 +253,7 @@ private:
     std::vector<SDL_GPUTexture*> bloom_;      ///< Smaller and smaller, from half the size.
     /// The frame as scene.hlsli reads it (`SceneUniforms`), for the models.
     std::array<float, 212> scene_{};
+    bool film_ = false; ///< Whether this frame is the film image (`app::ScreenEffects::film`).
     SDL_GPUTextureFormat depth_format_ = SDL_GPU_TEXTUREFORMAT_INVALID;
     SDL_GPUSampleCount samples_ = SDL_GPU_SAMPLECOUNT_1;
     SDL_GPUTexture* color_ = nullptr;   ///< The light drawn, many samples a pixel.

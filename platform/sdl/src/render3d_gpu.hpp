@@ -54,8 +54,9 @@ struct Instance {
     Mat4 place;
     std::array<float, 12> turn{}; ///< The three columns of the normal matrix, four floats each.
     std::array<float, 4> tint{};
+    std::array<float, 4> light{0.0F, 0.0F, 0.0F, 1.0F}; ///< rgb: light given off; w: opacity.
 };
-static_assert(sizeof(Instance) == 128U, "the instance layout of model.vert.hlsl");
+static_assert(sizeof(Instance) == 144U, "the instance layout of model.vert.hlsl");
 
 /// What a model vertex shader is told about the frame.
 struct ViewUniforms {
@@ -68,10 +69,10 @@ struct ModelInput {
     std::array<SDL_GPUVertexBufferDescription, 2> buffers{
         {{0U, sizeof(app::ModelVertex), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0U},
          {1U, sizeof(Instance), SDL_GPU_VERTEXINPUTRATE_INSTANCE, 0U}}};
-    std::array<SDL_GPUVertexAttribute, 12> attributes = model_attributes();
+    std::array<SDL_GPUVertexAttribute, 13> attributes = model_attributes();
 
-    [[nodiscard]] static std::array<SDL_GPUVertexAttribute, 12> model_attributes() noexcept {
-        std::array<SDL_GPUVertexAttribute, 12> made{
+    [[nodiscard]] static std::array<SDL_GPUVertexAttribute, 13> model_attributes() noexcept {
+        std::array<SDL_GPUVertexAttribute, 13> made{
             {{0U, 0U, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3,
               static_cast<std::uint32_t>(offsetof(app::ModelVertex, position))},
              {1U, 0U, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3,
@@ -80,8 +81,8 @@ struct ModelInput {
               static_cast<std::uint32_t>(offsetof(app::ModelVertex, u))},
              {3U, 0U, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM,
               static_cast<std::uint32_t>(offsetof(app::ModelVertex, color))}}};
-        for (std::uint32_t i = 0; i < 8U; i += 1U) {
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): below 12.
+        for (std::uint32_t i = 0; i < 9U; i += 1U) {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index): below 13.
             made[4U + i] = {4U + i, 1U, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, i * 16U};
         }
         return made;
@@ -97,6 +98,20 @@ struct ModelInput {
         return input;
     }
 };
+
+/// Makes a pipeline blend what it draws over what is there, by its alpha, and leave the depths as
+/// they are: what is seen through hides nothing behind it.
+inline void see_through(SDL_GPUColorTargetDescription& color,
+                        SDL_GPUGraphicsPipelineCreateInfo& info) noexcept {
+    color.blend_state.enable_blend = true;
+    color.blend_state.src_color_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA;
+    color.blend_state.dst_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+    color.blend_state.color_blend_op = SDL_GPU_BLENDOP_ADD;
+    color.blend_state.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
+    color.blend_state.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+    color.blend_state.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
+    info.depth_stencil_state.enable_depth_write = false;
+}
 
 /// A shader of the device's format, from the compiled ones.
 inline SDL_GPUShader* make_shader(SDL_GPUDevice* device, SDL_GPUShaderStage stage,
