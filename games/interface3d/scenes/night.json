@@ -7124,6 +7124,84 @@
       }
     },
     {
+      "name": "saved_sign",
+      "components": {
+        "transform2d.Position": {
+          "x": 640.0,
+          "y": 30
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0,
+          "offset_x": 0,
+          "offset_y": 30
+        },
+        "text2d.Text": {
+          "string": "kit.saved",
+          "font": "font",
+          "size": 24,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 244,
+          "green": 239,
+          "blue": 230,
+          "alpha": 0
+        },
+        "tween2d.Track": {
+          "field": "text2d.Text.alpha",
+          "start": "game_saved",
+          "keys": 4,
+          "v0": 0,
+          "t1": 15,
+          "v1": 210,
+          "t2": 110,
+          "v2": 210,
+          "t3": 150,
+          "v3": 0
+        }
+      }
+    },
+    {
+      "name": "save_failed_sign",
+      "components": {
+        "transform2d.Position": {
+          "x": 640.0,
+          "y": 30
+        },
+        "transform2d.Anchor": {
+          "anchor_x": 0.5,
+          "anchor_y": 0,
+          "offset_x": 0,
+          "offset_y": 30
+        },
+        "text2d.Text": {
+          "string": "kit.save_failed",
+          "font": "font",
+          "size": 24,
+          "pivot_x": 0.5,
+          "pivot_y": 0.5,
+          "screen": true,
+          "red": 244,
+          "green": 239,
+          "blue": 230,
+          "alpha": 0
+        },
+        "tween2d.Track": {
+          "field": "text2d.Text.alpha",
+          "start": "save_failed",
+          "keys": 4,
+          "v0": 0,
+          "t1": 15,
+          "v1": 255,
+          "t2": 330,
+          "v2": 255,
+          "t3": 370,
+          "v3": 0
+        }
+      }
+    },
+    {
       "name": "drives_mouse_speed",
       "components": {
         "bind.Bind": {
@@ -7236,7 +7314,8 @@
           "red": 255,
           "green": 236,
           "blue": 205,
-          "spacing": 6
+          "spacing": 6,
+          "alpha": 0
         },
         "toggle.ShownBy": {
           "toggle": "ended"
@@ -7275,7 +7354,8 @@
           "screen": true,
           "red": 244,
           "green": 239,
-          "blue": 230
+          "blue": 230,
+          "alpha": 0
         },
         "toggle.ShownBy": {
           "toggle": "ended"
@@ -7314,7 +7394,8 @@
           "screen": true,
           "red": 244,
           "green": 239,
-          "blue": 230
+          "blue": 230,
+          "alpha": 0
         },
         "toggle.ShownBy": {
           "toggle": "ended"
@@ -7359,7 +7440,8 @@
           "screen": true,
           "red": 244,
           "green": 239,
-          "blue": 230
+          "blue": 230,
+          "alpha": 0
         },
         "toggle.ShownBy": {
           "toggle": "ended"

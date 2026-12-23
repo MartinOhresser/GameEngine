@@ -210,7 +210,7 @@ _WORDS = {
 WORDS = {language: {key: pair[number] for key, pair in _WORDS.items()} for number, language in enumerate(("fr", "en"))}
 
 
-def problems(TALKS=TALKS, THOUGHTS=THOUGHTS, _WORDS=_WORDS):
+def problems(TALKS=TALKS, THOUGHTS=THOUGHTS, _WORDS=_WORDS, SPEAKERS=SPEAKERS):
     """What is wrong with the words: a line that is missing, too long, or that nobody says; a talk that leads nowhere."""
     found, said = [], set()
     for name, (lines, answers) in TALKS.items():
@@ -222,7 +222,7 @@ def problems(TALKS=TALKS, THOUGHTS=THOUGHTS, _WORDS=_WORDS):
     found += [f"{key} has no words" for key in sorted(said - set(_WORDS))]
     found += [f"{talk} is no talk" for talk in THOUGHTS.values() if talk not in TALKS]
     for key, pair in _WORDS.items():
-        if key.split(".")[0] in ("think", "maelle", "me", "ask", "raft", "home"):
+        if key.split(".")[0] in ("think", "ask", "raft", "home", *SPEAKERS):
             found += [f"{key} is {len(words)} letters long" for words in pair if len(words) > LONGEST]
             if key not in said:
                 found.append(f"nobody says {key}")
