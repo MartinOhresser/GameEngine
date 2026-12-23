@@ -8,7 +8,7 @@
   "components": [
     {
       "name": "Save",
-      "description": "When the action named by action is pressed, the play is saved as it is at the end of that tick. Then the action saved is pressed once it is kept, or failed when it could not be (the disk is full). What waits to happen is saved too: to save and then leave, leave on saved, or the play taken up would leave at once. taken_up is pressed when this play has just been taken up again: the time to close the menu it was saved from, or to light the screen. Save when the game is worth going back to: at the start of a step, not in the middle of a fall.",
+      "description": "When the action named by action is pressed, the play is saved as it is at the end of that tick. Then the action saved is pressed once it is kept, or failed when it could not be (the disk is full). What waits to happen is saved too: to save and then leave, leave on saved, or the play taken up would leave at once. taken_up is pressed when this play has just been taken up again: the time to close the menu it was saved from, or to light the screen. Only the entity that asked is told: a save at each step and a save on leaving can each have their own; asked is where it stands. Save when the game is worth going back to: at the start of a step, not in the middle of a fall.",
       "replicable": false,
       "fields": [
         {
@@ -34,6 +34,11 @@
           "type": "u32",
           "default": 4294967295,
           "ref": "action"
+        },
+        {
+          "name": "asked",
+          "type": "bool",
+          "default": false
         }
       ]
     },
@@ -80,10 +85,9 @@
       "description": "Each tick, presses the actions of what became of the last asks, then passes on what a Save or a Load asks (app::SavedGame). The program that runs the game does it between two frames.",
       "stage": "FixedUpdate",
       "while_paused": true,
-      "reads": [
-        "Save"
-      ],
+      "reads": [],
       "writes": [
+        "Save",
         "Load"
       ]
     }

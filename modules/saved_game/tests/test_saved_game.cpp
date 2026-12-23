@@ -135,6 +135,31 @@ TEST_CASE("saved_game: without a saved game nothing is said") {
     CHECK(!tick(*title, store).has_value());
 }
 
+TEST_CASE("saved_game: only the one that asked is told") {
+    ge::app::MemoryStore store;
+    const auto played = make_app();
+    // One saves at a step, the other to leave.
+    static_cast<void>(played->world().spawn_with(saved_game::Save{walk, newer, failed, newer}));
+    play_and_save(*played, store, 3);
+    const auto next = make_app();
+    REQUIRE(ge::app::take_up(*next, *played, store.read().front()));
+    for (int i = 0; i < 4; i += 1) {
+        for (App* app : {played.get(), next.get()}) {
+            CHECK(!tick(*app, store).has_value());
+            CHECK(!pressed(*app, "newer"));
+        }
+    }
+    next->run_frames(1);
+    press(*next, "walk");
+    bool told = false;
+    for (int i = 0; i < 4; i += 1) {
+        CHECK(!tick(*next, store).has_value());
+        told = told || pressed(*next, "newer");
+        CHECK(!pressed(*next, "saved"));
+    }
+    CHECK(told);
+}
+
 TEST_CASE("saved_game: what cannot be kept is said") {
     Stubborn store;
     const auto played = make_app();

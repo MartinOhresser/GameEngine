@@ -80,7 +80,7 @@ Un long parcours (marcher jusqu'à un arbre, le viser, le couper) est pénible �
 | `run N [CHAMP…]` | joue N ticks ; avec des champs (`entite.module.Composant.champ`), une ligne par tick |
 | `see CHAMP…` | les valeurs de ces champs, maintenant (`none` si l'entité n'est plus là) |
 
-Une réponse commence par le nombre de ticks joués, celui qu'il faut écrire dans `inputs`. Une commande incomprise répond `error` et la raison. Un robot peut ainsi regarder, marcher, viser, puis écrire le scénario de ce qu'il a fait.
+Une réponse commence par le nombre de ticks joués, celui qu'il faut écrire dans `inputs`. Une commande incomprise répond `error` et la raison. Une partie sauvée (module `saved_game`) reste en mémoire, le temps de ce `--play`. Un robot peut ainsi regarder, marcher, viser, puis écrire le scénario de ce qu'il a fait.
 
 ### L'empreinte : à manier avec précaution
 

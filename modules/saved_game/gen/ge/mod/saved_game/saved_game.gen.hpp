@@ -12,18 +12,20 @@
 
 namespace ge::mod::saved_game {
 
-/// When the action named by action is pressed, the play is saved as it is at the end of that tick. Then the action saved is pressed once it is kept, or failed when it could not be (the disk is full). What waits to happen is saved too: to save and then leave, leave on saved, or the play taken up would leave at once. taken_up is pressed when this play has just been taken up again: the time to close the menu it was saved from, or to light the screen. Save when the game is worth going back to: at the start of a step, not in the middle of a fall.
+/// When the action named by action is pressed, the play is saved as it is at the end of that tick. Then the action saved is pressed once it is kept, or failed when it could not be (the disk is full). What waits to happen is saved too: to save and then leave, leave on saved, or the play taken up would leave at once. taken_up is pressed when this play has just been taken up again: the time to close the menu it was saved from, or to light the screen. Only the entity that asked is told: a save at each step and a save on leaving can each have their own; asked is where it stands. Save when the game is worth going back to: at the start of a step, not in the middle of a fall.
 struct Save {
     std::uint32_t action = 4294967295U;
     std::uint32_t saved = 4294967295U;
     std::uint32_t failed = 4294967295U;
     std::uint32_t taken_up = 4294967295U;
+    bool asked = false;
 
     void hash(::ge::Hasher& hasher) const {
         hasher.add(action);
         hasher.add(saved);
         hasher.add(failed);
         hasher.add(taken_up);
+        hasher.add(asked);
     }
 
     [[nodiscard]] friend bool operator==(const Save&, const Save&) = default;
