@@ -3,6 +3,7 @@
 #include "ge/app/lists.hpp"
 #include "ge/app/runtime_lists.hpp"
 #include "ge/app/save.hpp"
+#include "ge/app/saved_game.hpp"
 #include "ge/app/settings.hpp"
 #include "ge/app/snapshot.hpp"
 #include "ge/app/viewport.hpp"
@@ -297,8 +298,8 @@ std::string take_up_again(std::unique_ptr<Run>& run, const Game& started,
     if (!set_up(*next, started, scenario, modules)) {
         return "the game does not start a second time"; // GCOVR_EXCL_LINE
     }
-    hand_over<app::SaveData, app::Settings, app::RuntimeLists, app::QuitRequest, app::HostRequests>(
-        run->app, next->app);
+    hand_over<app::SaveData, app::SavedGame, app::Settings, app::RuntimeLists, app::QuitRequest,
+              app::HostRequests>(run->app, next->app);
     const app::SnapshotRead read = app::restore_snapshot(next->app, copy.bytes);
     if (!read.ok() || !read.notes.empty()) {
         return "the copy of the world cannot be read back: " +
@@ -324,6 +325,19 @@ struct Outcome {
     std::unique_ptr<Run> run;
 };
 
+/// Goes on from the saved game the play asked for, `done` ticks after the start of the scenario:
+/// what the scenario presses after that comes at the same moment all the same.
+void load_saved_game(std::unique_ptr<Run>& run, const Game& started, const ScenarioData& scenario,
+                     std::span<const ModuleEntry> modules, std::span<const std::byte> copy,
+                     std::uint64_t done) {
+    auto next = std::make_unique<Run>();
+    if (!set_up(*next, started, scenario, modules) || !app::take_up(next->app, run->app, copy)) {
+        return;
+    }
+    next->app.world().insert_resource(inputs_after(scenario, done, next->app.tick_count()));
+    run = std::move(next);
+}
+
 /// Runs the scenario once. Checks are only evaluated when `failures` is given. With `cut_at`, the
 /// game is stopped at that tick and taken up again by a new one, from a copy of its world.
 Outcome run_once(const Game& game, const ScenarioData& scenario,
@@ -345,10 +359,7 @@ Outcome run_once(const Game& game, const ScenarioData& scenario,
         }
         save->mark_clean();
     }
-    auto* script = run->app.world().resource<app::ScriptedInput>();
-    for (const ScenarioInput& input : scenario.inputs) {
-        script->add(input.tick, input.action, input.value);
-    }
+    run->app.world().insert_resource(inputs_after(scenario, 0U, 0U));
     std::vector<const Check*> ordered;
     ordered.reserve(scenario.checks.size());
     for (const Check& check : scenario.checks) {
@@ -358,15 +369,22 @@ Outcome run_once(const Game& game, const ScenarioData& scenario,
                      [](const Check* a, const Check* b) { return a->at < b->at; });
 
     std::uint64_t done = 0;
+    app::MemoryStore store; // the scenario's own saved game, none at first
     const auto run_until = [&](std::uint64_t tick) {
-        if (cut_at.has_value() && *cut_at >= done && *cut_at <= tick) {
-            run->app.run_frames(static_cast<std::uint32_t>(*cut_at - done));
-            done = *cut_at;
-            cut_at.reset();
-            outcome.cut_problem = take_up_again(run, started, scenario, modules);
+        while (true) {
+            if (cut_at == done) {
+                cut_at.reset();
+                outcome.cut_problem = take_up_again(run, started, scenario, modules);
+            }
+            if (done >= tick) {
+                return;
+            }
+            run->app.run_frames(1);
+            done += 1U;
+            if (const auto copy = app::serve_saved_game(run->app, store); copy.has_value()) {
+                load_saved_game(run, started, scenario, modules, *copy, done);
+            }
         }
-        run->app.run_frames(static_cast<std::uint32_t>(tick - done));
-        done = tick;
     };
     for (const Check* check : ordered) {
         run_until(check->at);
@@ -381,6 +399,17 @@ Outcome run_once(const Game& game, const ScenarioData& scenario,
 }
 
 } // namespace
+
+app::ScriptedInput inputs_after(const ScenarioData& scenario, std::uint64_t done,
+                                std::uint64_t now) {
+    app::ScriptedInput script;
+    for (const ScenarioInput& input : scenario.inputs) {
+        if (input.tick >= done) {
+            script.add(input.tick - done + now, input.action, input.value);
+        }
+    }
+    return script;
+}
 
 ScenarioReport run_scenario(const Game& game, const ScenarioData& scenario,
                             std::span<const ModuleEntry> modules) {

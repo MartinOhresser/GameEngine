@@ -1733,6 +1733,13 @@ public:
         }
     }
 
+    void stop_all() override {
+        for (Playing& voice : voices_) {
+            release(voice);
+        }
+        voices_.clear();
+    }
+
     void set_mix(float master, float music, float effects) override {
         master_ = std::max(master, 0.0F);
         music_ = std::max(music, 0.0F);

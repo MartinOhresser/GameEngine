@@ -269,6 +269,9 @@ struct LoopOptions {
     /// Called after every frame (drawing included): a player of the game uses it
     /// to write the save data when it changed. Nothing when empty.
     std::function<void(app::App&)> after_frame;
+    /// Called after `after_frame`: true ends the loop there, for its caller to do something else
+    /// (start another run of the game). Nothing when empty.
+    std::function<bool(app::App&)> leave;
     /// Raw sources (for example "key:escape") that belong to the host, not to
     /// the game: pressing one ends the loop with `back_requested`, whatever the
     /// game does with its menus. The way back to a launcher. None by default. A source that the

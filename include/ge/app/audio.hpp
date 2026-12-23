@@ -73,6 +73,9 @@ public:
     /// Stops a sound at once. Nothing for a voice that ended or is unknown.
     virtual void stop(Voice voice) { (void)voice; }
 
+    /// Stops every sound at once (another play begins).
+    virtual void stop_all() {}
+
     /// The player's volumes, 0 to 1: of everything, of the music, of the other sounds.
     virtual void set_mix(float master, float music, float effects) {
         (void)master;
@@ -126,6 +129,12 @@ public:
     void stop(Voice voice) override {
         if (Started* found = at(voice); found != nullptr) {
             found->stopped = true;
+        }
+    }
+
+    void stop_all() override {
+        for (Started& item : started_) {
+            item.stopped = true;
         }
     }
 

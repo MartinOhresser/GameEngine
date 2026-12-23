@@ -51,6 +51,8 @@ Les scénarios sont des fichiers de `scenarios/`, listés dans le manifeste (`"s
 - `save` (facultatif) : ce que la sauvegarde contient avant le premier tick, comme l'aurait laissé une partie précédente : `"save": { "best_score": 120 }` (des nombres entiers).
 - `expect` : une vérification est soit un texte (vérifiée à la fin), soit `{ "at": N, "check": "…" }` (vérifiée après N ticks).
 
+Un jeu qui garde ses parties (module `saved_game`) les garde en mémoire pendant un scénario : il part sans aucune, sauve, puis peut la reprendre. Les entrées du scénario continuent à leurs ticks après la reprise ; ce qui était tenu au moment de sauver est relâché.
+
 ### Les vérifications
 
 | Forme | Exemple |

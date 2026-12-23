@@ -424,6 +424,9 @@ LoopResult run_loop(app::App& app, Backend& backend, const InputMap& map,
         if (options.after_frame) {
             options.after_frame(app);
         }
+        if (options.leave && options.leave(app)) {
+            break;
+        }
         if (const auto* quit = app.world().resource<app::QuitRequest>();
             quit != nullptr && quit->requested) {
             result.quit_requested = true;

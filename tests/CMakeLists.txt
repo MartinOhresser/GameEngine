@@ -35,6 +35,7 @@ add_executable(
   app/test_commands_events.cpp
   app/test_image3d.cpp
   app/test_input.cpp
+  app/test_saved_game_file.cpp
   app/test_snapshot.cpp
   app/test_text.cpp
   app/test_render.cpp

@@ -66,5 +66,12 @@ Les tests abîment aussi des copies de vrais jeux, somme de contrôle recalculé
 - Ce qu'une mise à jour **ajoute à une scène déjà commencée** (un rocher, un personnage) n'apparaît pas dans une vieille copie : la scène n'est pas relue. Un jeu qui en a besoin le fait par ses règles, ou à la scène suivante.
 - **Renommer** un composant ou un champ perd sa valeur dans les vieilles copies. Une table des anciens noms pourra s'ajouter si le cas se présente.
 - Les `Params` viennent du jeu, pas de la copie : un réglage corrigé vaut aussi pour les parties commencées.
-- Les touches tenues sont dans la copie (la preuve l'exige). Un lecteur qui reprend une partie devra les relâcher.
-- Reste à faire : le fichier et ses précautions, « Continuer », la mesure du temps et de la taille sur un grand monde.
+- Les touches tenues sont dans la copie (la preuve l'exige) ; reprendre une partie les relâche (`app::take_up`).
+
+## La partie sauvegardée
+
+Le jeu **demande**, le programme qui le joue **fait**. Le module `saved_game` traduit des actions du jeu en demandes (`app::SavedGame` : regarder, sauver, reprendre) et rend les réponses par d'autres actions. Entre deux images, le programme appelle `serve_saved_game` avec l'endroit où il garde les parties (`SavedGameStore`) : un fichier pour `geplay`, la mémoire pour un scénario. Le jeu ne connaît donc aucun fichier, et le même jeu marche partout.
+
+- **Reprendre une partie commence un jeu neuf**, puis y pose la copie : ce que les modules gardent pour dessiner ou faire entendre repart de zéro. Les images et les modèles déjà chargés servent encore.
+- **Le fichier** (`platform::SavedGameFile`) est écrit à côté, puis renommé ; le précédent est gardé et relu si le dernier est abîmé. L'écriture se fait sur un autre fil, sauf sur le web, où elle est immédiate.
+- **Rien n'est effacé tout seul** : ni un fichier illisible, ni celui d'une version plus récente, ni celui d'avant quand on commence une nouvelle partie. La sauvegarde suivante le remplace.

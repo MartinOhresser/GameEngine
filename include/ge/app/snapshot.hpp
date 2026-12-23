@@ -3,6 +3,7 @@
 #include "ge/app/app.hpp"
 
 #include <cstddef>
+#include <cstdint>
 #include <span>
 #include <string>
 #include <vector>
@@ -27,6 +28,13 @@ struct Snapshot {
 
 /// Copies the world of `app`. To be called between two frames.
 [[nodiscard]] Snapshot take_snapshot(const App& app);
+
+/// Why a copy cannot be used.
+enum class SnapshotRefusal : std::uint8_t { None, Damaged, Newer, TooOld };
+
+/// Whether the copy is whole and of a version this program reads. Cheap: nothing is made of it, so
+/// `restore_snapshot` may still refuse it.
+[[nodiscard]] SnapshotRefusal check_snapshot(std::span<const std::byte> bytes);
 
 struct SnapshotRead {
     /// Why the copy cannot be used, for whoever plays; empty when it was put back.

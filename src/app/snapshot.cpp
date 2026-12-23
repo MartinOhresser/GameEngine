@@ -431,28 +431,37 @@ void read_world(StateReader& reader, const App& app, ecs::World& world, Notes& n
 }
 
 /// The payload of the bytes, once its header, its size and its checksum were looked at.
-std::optional<std::span<const std::byte>> payload_of(std::span<const std::byte> bytes,
-                                                     std::string& error) {
+SnapshotRefusal refusal_of(std::span<const std::byte> bytes) {
     const auto starts = [&bytes]() {
         return std::ranges::equal(bytes.first(magic.size()), std::as_bytes(std::span(magic)));
     };
     if (bytes.size() < header_size || !starts()) {
-        error = "this is not a saved world, or it is cut short";
-        return std::nullopt;
+        return SnapshotRefusal::Damaged;
     }
     const auto written = get<std::uint32_t>(bytes, 8U);
     if (written < oldest_version || written > version) {
-        error = written > version ? "it was written by a newer version of the game"
-                                  : "it was written by a version of the game that is too old";
-        return std::nullopt;
+        return written > version ? SnapshotRefusal::Newer : SnapshotRefusal::TooOld;
     }
     const std::span<const std::byte> payload = bytes.subspan(header_size);
     if (get<std::uint64_t>(bytes, 12U) != payload.size() ||
         get<std::uint64_t>(bytes, 20U) != checksum_of(payload)) {
-        error = "it is damaged or cut short";
-        return std::nullopt;
+        return SnapshotRefusal::Damaged;
     }
-    return payload;
+    return SnapshotRefusal::None;
+}
+
+std::string_view reason_of(SnapshotRefusal refusal) {
+    switch (refusal) {
+    case SnapshotRefusal::Damaged:
+        return "it is not a saved world, or it is damaged or cut short";
+    case SnapshotRefusal::Newer:
+        return "it was written by a newer version of the game";
+    case SnapshotRefusal::TooOld:
+        return "it was written by a version of the game that is too old";
+    case SnapshotRefusal::None:
+        break;
+    }
+    return {};
 }
 
 /// The texts, which come first; `at` is where the rest begins.
@@ -502,19 +511,24 @@ Snapshot take_snapshot(const App& app) {
     return snapshot;
 }
 
+SnapshotRefusal check_snapshot(std::span<const std::byte> bytes) {
+    return refusal_of(bytes);
+}
+
 SnapshotRead restore_snapshot(App& app, std::span<const std::byte> bytes) {
     SnapshotRead result;
-    const std::optional<std::span<const std::byte>> payload = payload_of(bytes, result.error);
-    if (!payload) {
+    if (const SnapshotRefusal refusal = refusal_of(bytes); refusal != SnapshotRefusal::None) {
+        result.error = reason_of(refusal);
         return result;
     }
+    const std::span<const std::byte> payload = bytes.subspan(header_size);
     std::size_t at = 0U;
-    const std::vector<std::string> texts = read_texts(*payload, at);
+    const std::vector<std::string> texts = read_texts(payload, at);
     Places places(app.world().resource<ListNames>());
     const StateReader::PlaceOf place_of = [&places](std::string_view list, std::string_view name) {
         return places.of(list, name);
     };
-    StateReader reader(payload->subspan(at), texts, &place_of);
+    StateReader reader(payload.subspan(at), texts, &place_of);
     ecs::World next;
     Notes notes;
     read_world(reader, app, next, notes);

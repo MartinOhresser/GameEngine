@@ -4,6 +4,7 @@
 #include "ge/mod/action_control/action_control.gen.hpp"
 #include "ge/mod/host/host.gen.hpp"
 #include "ge/mod/lifetime/lifetime.gen.hpp"
+#include "ge/mod/saved_game/saved_game.gen.hpp"
 #include "ge/mod/sprite2d/sprite2d.gen.hpp"
 #include "ge/mod/tag/tag.gen.hpp"
 #include "ge/mod/text2d/text2d.gen.hpp"
@@ -25,7 +26,7 @@ using ge::game::ModuleEntry;
 
 namespace {
 
-const std::array<ModuleEntry, 8> linked = {{
+const std::array<ModuleEntry, 9> linked = {{
     {&ge::mod::transform2d::info, &ge::mod::transform2d::install},
     {&ge::mod::lifetime::info, &ge::mod::lifetime::install},
     {&ge::mod::action_control::info, &ge::mod::action_control::install},
@@ -34,6 +35,7 @@ const std::array<ModuleEntry, 8> linked = {{
     {&ge::mod::text2d::info, &ge::mod::text2d::install},
     {&ge::mod::tag::info, &ge::mod::tag::install},
     {&ge::mod::ui::info, &ge::mod::ui::install},
+    {&ge::mod::saved_game::info, &ge::mod::saved_game::install},
 }};
 
 using Files = std::map<std::string, std::string>;
@@ -360,6 +362,48 @@ TEST_CASE("scenario: a fingerprint written down from a run holds on the next run
     const auto again = load(files);
     REQUIRE(again.ok());
     CHECK(ge::game::run_scenario(again.game, again.game.scenarios[0], linked).passed());
+}
+
+TEST_CASE("scenario: a play is saved, then taken up where it was, and the inputs go on") {
+    Files files = sample();
+    files["g/game.json"] = R"({
+        "schema_version": 1, "name": "demo",
+        "modules": ["transform2d", "lifetime", "action_control", "saved_game"],
+        "lists": {"action": ["keep", "go_back", "kept"]},
+        "prefabs": ["pilot.json"], "scenes": ["main.json"], "scenarios": ["run_right.json"],
+        "start_scene": "main"
+    })";
+    files["g/main.json"] = R"({
+        "schema_version": 1, "name": "main",
+        "entities": [
+            {"name": "hero", "prefab": "pilot"},
+            {"name": "memory", "components": {
+                "saved_game.Save": {"action": "keep", "saved": "kept"},
+                "saved_game.Load": {"action": "go_back"}
+            }}
+        ]
+    })";
+    // Saved at 10 with the key held: taken up, it is let go, until the scenario presses it again.
+    files["g/run_right.json"] = R"({
+        "schema_version": 1, "name": "run_right", "ticks": 60,
+        "inputs": [
+            {"tick": 0, "action": "move_x", "value": 1},
+            {"tick": 10, "action": "keep", "value": 1},
+            {"tick": 11, "action": "keep", "value": 0},
+            {"tick": 40, "action": "go_back", "value": 1},
+            {"tick": 41, "action": "go_back", "value": 0},
+            {"tick": 50, "action": "move_x", "value": 1}
+        ],
+        "expect": [
+            {"at": 40, "check": "hero.transform2d.Position.x == 40"},
+            {"at": 49, "check": "hero.transform2d.Position.x == 11"},
+            "hero.transform2d.Position.x == 21"
+        ]
+    })";
+    const auto loaded = load(files);
+    REQUIRE(loaded.ok());
+    CHECK(all_failures(ge::game::run_scenario(loaded.game, loaded.game.scenarios[0], linked)) ==
+          "");
 }
 
 TEST_CASE("scenario: a game that cannot start fails the scenario") {

@@ -32,6 +32,9 @@ struct PlayOptions {
     /// The file the player's options are kept in (`app::Settings`): the size of the window, the
     /// volumes, the keys. Nothing is read or written when empty.
     std::string settings_path;
+    /// The file the saved game is kept in (`app::SavedGame`), the one before beside it. Nothing is
+    /// kept when empty: it lasts as long as the program.
+    std::string saved_game_path;
     /// A scenario of the game (its name) to play instead of the start: its scene, and its
     /// scripted inputs at their ticks (the player's own still count). Its checks are not run:
     /// `gerun --test` does that; this is to see it happen. Empty: the game as it starts.
@@ -62,6 +65,9 @@ struct PlayResult {
     LoopResult loop;
     std::uint64_t ticks = 0;
 };
+
+/// The file `name` in the folder of the file `path`; nowhere (empty) when `path` is.
+[[nodiscard]] std::string beside(const std::string& path, const std::string& name);
 
 /// The size of the window a game asks for, `options` first.
 [[nodiscard]] std::pair<int, int> window_size_of(const game::LoadedGame& loaded,
