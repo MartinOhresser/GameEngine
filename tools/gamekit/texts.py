@@ -41,6 +41,8 @@ COMMON = {
     "options.on": ("Oui", "On"),
     "options.off": ("Non", "Off"),
     "options.half": ("Un peu", "A little"),
+    "options.interface_size": ("Taille de l'interface", "Interface size"),
+    "options.mouse_speed": ("Sensibilité de la souris", "Mouse sensitivity"),
     "options.camera_shake": ("Secousses de l'image", "Screen shake"),
     "options.percent": ("{value}\u00a0%", "{value}%"),
     "options.controls": ("Commandes", "Controls"),

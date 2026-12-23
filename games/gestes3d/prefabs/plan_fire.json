@@ -3,7 +3,15 @@
   "schema_version": 1,
   "name": "plan_fire",
   "components": {
-    "build3d.Plan": {"order": 1, "prefab": "fire", "width": 1.5, "depth": 1.5, "height": 0.8, "uneven": 0.25}
+    "build3d.Plan": {
+      "order": 1,
+      "prefab": "fire",
+      "width": 1.5,
+      "depth": 1.5,
+      "height": 0.8,
+      "uneven": 0.6,
+      "stand": 0.5
+    }
   },
   "parts": [
     {

@@ -535,13 +535,16 @@ void show_speaker(const Desk& desk) {
     desk.world->each<const SpeakerFace>([&](ecs::Entity entity, const SpeakerFace& face) {
         const Conversation* talk = shown_by(desk, face.on);
         const Speaker* who = talk == nullptr ? nullptr : speaker_of(desk, talk->speaker);
-        show_entity(*desk.world, entity, who != nullptr);
-        auto* sprite = desk.world->get<sprite2d::Sprite>(entity);
-        if (who == nullptr || sprite == nullptr) {
-            return;
+        std::uint32_t cell = none;
+        if (who != nullptr) {
+            const auto* line = desk.world->get<Line>(ecs::Entity::from_link(talk->line));
+            cell = line == nullptr || line->face == none ? who->face : line->face;
         }
-        const auto* line = desk.world->get<Line>(ecs::Entity::from_link(talk->line));
-        sprite->frame = line == nullptr || line->face == none ? who->face : line->face;
+        show_entity(*desk.world, entity, cell != none);
+        auto* sprite = desk.world->get<sprite2d::Sprite>(entity);
+        if (cell != none && sprite != nullptr) {
+            sprite->frame = cell;
+        }
     });
 }
 

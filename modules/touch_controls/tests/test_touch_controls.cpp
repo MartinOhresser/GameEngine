@@ -79,6 +79,22 @@ struct Rig {
 
 } // namespace
 
+TEST_CASE("touch_controls: a hidden control takes no finger, and lets go of its own") {
+    Rig rig;
+    rig.finger(1, true, 600.0F, 500.0F);
+    rig.frame();
+    CHECK(rig.value("fire") == 1.0F);
+    add(rig.app.world(), rig.fire_button, ge::mod::transform2d::Hidden{});
+    rig.frame();
+    CHECK(rig.value("fire") == 0.0F);
+    // What is under it has the finger instead.
+    const ge::ecs::Entity under = rig.app.world().spawn();
+    add(rig.app.world(), under, Position{600.0F, 500.0F});
+    add(rig.app.world(), under, TouchButton{jump, 80.0F, 80.0F, 0, 0, 0, false, 255});
+    rig.frame();
+    CHECK(rig.value("jump") == 1.0F);
+}
+
 TEST_CASE("touch_controls: a button is pressed while a finger is on it, and shows it") {
     Rig rig;
     rig.frame();

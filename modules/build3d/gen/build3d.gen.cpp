@@ -303,6 +303,8 @@ void insert_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.height = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "uneven") {
             component.uneven = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "stand") {
+            component.stand = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "gap") {
             component.gap = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "near") {
@@ -343,6 +345,9 @@ std::optional<::ge::app::Scalar> read_component_1(const ::ge::ecs::World& world,
     }
     if (field == "uneven") {
         return ::ge::app::Scalar{static_cast<double>(component->uneven)};
+    }
+    if (field == "stand") {
+        return ::ge::app::Scalar{static_cast<double>(component->stand)};
     }
     if (field == "gap") {
         return ::ge::app::Scalar{static_cast<double>(component->gap)};
@@ -396,6 +401,10 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->uneven = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "stand") {
+        component->stand = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
     if (field == "gap") {
         component->gap = ::ge::app::scalar_as<float>(value);
         return true;
@@ -423,7 +432,7 @@ bool write_component_1(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 12> component_1_fields{{{"order", "f32", "", false}, {"prefab", "u32", "prefab", false}, {"width", "f32", "", false}, {"depth", "f32", "", false}, {"height", "f32", "", false}, {"uneven", "f32", "", false}, {"gap", "f32", "", false}, {"near", "u32", "tag", false}, {"near_range", "f32", "", false}, {"left", "u32", "", false}, {"shown", "bool", "", false}, {"count", "u32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 13> component_1_fields{{{"order", "f32", "", false}, {"prefab", "u32", "prefab", false}, {"width", "f32", "", false}, {"depth", "f32", "", false}, {"height", "f32", "", false}, {"uneven", "f32", "", false}, {"stand", "f32", "", false}, {"gap", "f32", "", false}, {"near", "u32", "tag", false}, {"near_range", "f32", "", false}, {"left", "u32", "", false}, {"shown", "bool", "", false}, {"count", "u32", "", false}}};
 
 void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

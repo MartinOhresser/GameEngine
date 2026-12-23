@@ -3,29 +3,29 @@
   "schema_version": 1,
   "name": "a_cabin_becomes_a_house",
   "scene": "yard",
-  "ticks": 1506,
+  "ticks": 1507,
   "long": true,
   "inputs": [
     {"tick": 5, "action": "plan", "value": 1},
     {"tick": 8, "action": "plan", "value": 0},
-    {"tick": 25, "action": "use", "value": 1},
-    {"tick": 30, "action": "use", "value": 0},
+    {"tick": 25, "action": "act", "value": 1},
+    {"tick": 30, "action": "act", "value": 0},
     {"tick": 31, "action": "move_y", "value": -1},
-    {"tick": 82, "action": "move_y", "value": 0},
-    {"tick": 92, "action": "use", "value": 1},
-    {"tick": 761, "action": "use", "value": 0},
-    {"tick": 776, "action": "evolve", "value": 1},
-    {"tick": 779, "action": "evolve", "value": 0},
-    {"tick": 806, "action": "use", "value": 1},
-    {"tick": 1331, "action": "use", "value": 0},
-    {"tick": 1356, "action": "move_y", "value": 1},
-    {"tick": 1446, "action": "move_y", "value": 0}
+    {"tick": 83, "action": "move_y", "value": 0},
+    {"tick": 93, "action": "act", "value": 1},
+    {"tick": 762, "action": "act", "value": 0},
+    {"tick": 777, "action": "use", "value": 1},
+    {"tick": 780, "action": "use", "value": 0},
+    {"tick": 807, "action": "act", "value": 1},
+    {"tick": 1332, "action": "act", "value": 0},
+    {"tick": 1357, "action": "move_y", "value": 1},
+    {"tick": 1447, "action": "move_y", "value": 0}
   ],
   "expect": [
-    {"at": 801, "check": "carrier.build3d.Bringer.missing == 4"},
-    {"at": 801, "check": "carrier.build3d.Bringer.share == 0"},
+    {"at": 802, "check": "carrier.build3d.Bringer.missing == 4"},
+    {"at": 802, "check": "carrier.build3d.Bringer.share == 0"},
     "wood.reserve.Reserve.amount == 8",
     "stone.reserve.Reserve.amount == 3",
-    {"at": 1351, "check": "carrier.build3d.Bringer.share == 1"}
+    {"at": 1352, "check": "carrier.build3d.Bringer.share == 1"}
   ]
 }

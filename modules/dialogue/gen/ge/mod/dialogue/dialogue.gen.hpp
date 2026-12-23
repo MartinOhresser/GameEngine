@@ -165,14 +165,14 @@ struct Effect {
     [[nodiscard]] friend bool operator==(const Effect&, const Effect&) = default;
 };
 
-/// Who speaks: id is an item of the game's "speaker" list, name one of its texts, red, green and blue the colour of the name (0 to 255), face the cell of their picture. voice (an action; none: silent) is raised every every letters written of what they say (spaces not counted): a sound.Sound with a few variants makes the murmur of their voice.
+/// Who speaks: id is an item of the game's "speaker" list, name one of its texts, red, green and blue the colour of the name (0 to 255), face the cell of their picture (none: no picture). voice (an action; none: silent) is raised every every letters written of what they say (spaces not counted): a sound.Sound with a few variants makes the murmur of their voice.
 struct Speaker {
     std::uint32_t id = 0U;
     std::uint32_t name = 4294967295U;
     std::uint32_t red = 255U;
     std::uint32_t green = 255U;
     std::uint32_t blue = 255U;
-    std::uint32_t face = 0U;
+    std::uint32_t face = 4294967295U;
     std::uint32_t voice = 4294967295U;
     std::uint32_t every = 3U;
 
@@ -212,7 +212,7 @@ struct SpeakerName {
     [[nodiscard]] friend bool operator==(const SpeakerName&, const SpeakerName&) = default;
 };
 
-/// The sprite2d.Sprite of the entity shows the picture of who says the line; it is transform2d.Hidden when nobody does.
+/// The sprite2d.Sprite of the entity shows the picture of who says the line; it is transform2d.Hidden when nobody does, or when they have none.
 struct SpeakerFace {
     std::uint32_t on = 4294967295U;
 

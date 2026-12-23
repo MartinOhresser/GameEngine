@@ -1,4 +1,5 @@
 #include "ge/app/fields.hpp"
+#include "ge/ecs/commands.hpp"
 #include "ge/mod/bind/bind.gen.hpp"
 #include "ge/mod/tag/find.hpp"
 #include "ge/mod/transform2d/transform2d.gen.hpp"
@@ -52,6 +53,21 @@ double rounded(const Bind& bind, double value) {
     return step > 0.0 ? std::round(value / step) * step : value;
 }
 
+bool between(double number, float min, float max) {
+    return number >= static_cast<double>(min) && number <= static_cast<double>(max);
+}
+
+/// The number of a ShownWhen with a cycle, turn after turn brought back to the one that starts at
+/// its min.
+double turned(double number, const ShownWhen& shown) {
+    if (shown.cycle <= 0.0F) {
+        return number;
+    }
+    const auto min = static_cast<double>(shown.min);
+    const auto cycle = static_cast<double>(shown.cycle);
+    return number - (std::floor((number - min) / cycle) * cycle);
+}
+
 } // namespace
 
 void follow(ecs::World& world) {
@@ -90,6 +106,38 @@ void follow(ecs::World& world) {
         const float out = bind.out_low + (bind.out_high - bind.out_low) * t;
         static_cast<void>(target->component->write(
             world, onto, target->field, app::Scalar{rounded(bind, static_cast<double>(out))}));
+    });
+}
+
+void show(ecs::World& world) {
+    auto* commands = world.resource<ecs::Commands>();
+    const auto* table = world.resource<app::FieldTable>();
+    if (commands == nullptr) {
+        return;
+    }
+    const tag::Tagged tags(world);
+    // A number of the entity that answers to from; 0 when there is none.
+    const auto number_of = [&](ecs::Entity entity, std::uint32_t field, std::uint32_t from) {
+        const app::FieldEntry* source = field_of(table, field);
+        const ecs::Entity holding = holder(world, tags, entity, from, false);
+        if (source == nullptr || source->component->read == nullptr || !world.is_alive(holding)) {
+            return 0.0;
+        }
+        const auto value = source->component->read(world, holding, source->field);
+        return value ? app::scalar_as<double>(*value) : 0.0;
+    };
+    world.each<const ShownWhen>([&](ecs::Entity entity, const ShownWhen& shown) {
+        const double number = number_of(entity, shown.source, shown.from);
+        const bool seen =
+            between(turned(number, shown), shown.min, shown.max) &&
+            (shown.also == none || between(number_of(entity, shown.also, shown.also_from),
+                                           shown.also_min, shown.also_max));
+        const bool hidden = world.has<transform2d::Hidden>(entity);
+        if (seen && hidden) {
+            commands->remove<transform2d::Hidden>(entity);
+        } else if (!seen && !hidden) {
+            commands->insert(entity, transform2d::Hidden{});
+        }
     });
 }
 
