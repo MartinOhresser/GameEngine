@@ -31,6 +31,11 @@ struct Time {
     /// `Order::while_paused` (a pause menu, a change of scene). Ticks still count. Set by the
     /// game (module `pause`); the other stages run as usual, so what is drawn stays on screen.
     bool paused = false;
+    /// How many times faster than real time the game runs (1: as it is, 8: eight ticks for
+    /// the real time of one). Set by the game (module `clock`); a host that draws in real
+    /// time (`App::advance`) runs that many more ticks a frame. A tick stays a tick: the
+    /// simulation, and scenarios, which go tick by tick, are the same at any speed.
+    std::uint32_t speed = 1;
 
     /// Hashes only what the simulation depends on: `frame_delta`, `alpha` and
     /// `interpolate` follow the real clock or the host, so they are left out.
@@ -39,6 +44,7 @@ struct Time {
         hasher.add(tick_rate);
         hasher.add(fixed_delta);
         hasher.add(paused);
+        hasher.add(speed);
     }
 };
 

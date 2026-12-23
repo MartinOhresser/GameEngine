@@ -1,0 +1,429 @@
+// Written by tools/make_island.py: change it there.
+{
+  "schema_version": 1,
+  "name": "fellable_palm",
+  "components": {
+    "transform3d.Position": {},
+    "terrain3d.OnGround": {
+      "offset": 0.25
+    },
+    "tag.Tag": {
+      "tag": "palm"
+    },
+    "strike3d.Sturdy": {
+      "material": "wood",
+      "strength": 8,
+      "fall": 2.2,
+      "falling_action": "falling",
+      "broken_action": "thud"
+    },
+    "sound.Sound": {
+      "sound": "axe_1",
+      "action": "hit",
+      "variants": 4,
+      "pitch_spread": 0.05
+    },
+    "sound3d.Source": {
+      "full": 4,
+      "reach": 45
+    }
+  },
+  "parts": [
+    {
+      "name": "palm_model",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {
+          "x": 0,
+          "y": -0.35,
+          "z": 0,
+          "yaw": -75
+        },
+        "strike3d.Topple": {
+          "angle": 88,
+          "give": 1.8
+        },
+        "strike3d.Stage": {
+          "over": 0,
+          "upto": 1
+        },
+        "model3d.Model": {
+          "model": "palmier_a",
+          "scale": 1.1
+        }
+      }
+    },
+    {
+      "name": "palm_body",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {
+          "x": 0,
+          "y": 3.25,
+          "z": 0
+        },
+        "strike3d.Topple": {
+          "angle": 88,
+          "give": 1.8
+        },
+        "strike3d.Stage": {
+          "over": 0,
+          "upto": 1
+        },
+        "collision3d.Capsule": {
+          "radius": 0.3,
+          "height": 7
+        },
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "name": "palm_stump",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {
+          "x": 0,
+          "y": -0.35,
+          "z": 0,
+          "yaw": -75
+        },
+        "model3d.Model": {
+          "model": "souche"
+        }
+      }
+    },
+    {
+      "name": "palm_notch",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {
+          "x": 0.002,
+          "y": 1.2,
+          "z": -0.032
+        },
+        "strike3d.Topple": {
+          "angle": 88,
+          "give": 1.8
+        },
+        "strike3d.Stage": {
+          "over": 0.5,
+          "upto": 0.8
+        },
+        "mesh3d.Cylinder": {
+          "radius": 0.262,
+          "height": 0.07
+        },
+        "mesh3d.Material": {
+          "red": 226,
+          "green": 192,
+          "blue": 142
+        }
+      }
+    },
+    {
+      "name": "palm_notch_deep",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {
+          "x": 0.002,
+          "y": 1.2,
+          "z": -0.032
+        },
+        "strike3d.Topple": {
+          "angle": 88,
+          "give": 1.8
+        },
+        "strike3d.Stage": {
+          "over": 0,
+          "upto": 0.5
+        },
+        "mesh3d.Cylinder": {
+          "radius": 0.272,
+          "height": 0.19
+        },
+        "mesh3d.Material": {
+          "red": 226,
+          "green": 192,
+          "blue": 142
+        }
+      }
+    },
+    {
+      "name": "palm_crown",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {
+          "x": 0,
+          "y": 5.9,
+          "z": 0
+        },
+        "strike3d.Topple": {
+          "angle": 88,
+          "give": 1.8
+        },
+        "strike3d.Stage": {
+          "over": 0,
+          "upto": 1
+        },
+        "particles3d.Emitter": {
+          "rate": 0,
+          "burst": 34,
+          "action": "falling",
+          "lifetime": 3,
+          "speed": 0.7,
+          "pitch": -20,
+          "spread": 360,
+          "gravity": 1.1,
+          "drag": 0.6,
+          "wander": 1.4,
+          "area_x": 2.4,
+          "area_y": 0.8,
+          "area_z": 2.4,
+          "size": 0.2,
+          "end_size": 0.2,
+          "shape": 3,
+          "spin": 220,
+          "red": 96,
+          "green": 142,
+          "blue": 62,
+          "end_red": 148,
+          "end_green": 146,
+          "end_blue": 70,
+          "vary": 0.25
+        },
+        "sound.Sound": {
+          "sound": "tree_falls",
+          "action": "falling"
+        },
+        "sound3d.Source": {
+          "full": 4,
+          "reach": 45
+        }
+      }
+    },
+    {
+      "name": "palm_shaken",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {
+          "x": 0,
+          "y": 5.9,
+          "z": 0
+        },
+        "strike3d.Stage": {
+          "over": 0,
+          "upto": 1
+        },
+        "particles3d.Emitter": {
+          "rate": 0,
+          "burst": 3,
+          "action": "hit",
+          "lifetime": 3.5,
+          "speed": 0.3,
+          "spread": 360,
+          "gravity": 0.9,
+          "drag": 1.5,
+          "wander": 0.8,
+          "area_x": 2.4,
+          "area_y": 0.6,
+          "area_z": 2.4,
+          "size": 0.16,
+          "end_size": 0.16,
+          "shape": 3,
+          "spin": 160,
+          "red": 94,
+          "green": 122,
+          "blue": 52,
+          "end_red": 124,
+          "end_green": 112,
+          "end_blue": 56,
+          "vary": 0.25
+        }
+      }
+    },
+    {
+      "name": "palm_dust",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {
+          "x": 0,
+          "y": 2.4,
+          "z": 0
+        },
+        "strike3d.Topple": {
+          "angle": 88,
+          "give": 0
+        },
+        "particles3d.Emitter": {
+          "rate": 0,
+          "burst": 55,
+          "action": "thud",
+          "lifetime": 1.1,
+          "speed": 2.2,
+          "speed_spread": 1.4,
+          "spread": 360,
+          "drag": 2.6,
+          "gravity": 0.5,
+          "area_x": 0.6,
+          "area_y": 2.8,
+          "area_z": 0.2,
+          "size": 0.07,
+          "end_size": 0.24,
+          "size_spread": 0.7,
+          "shape": 4,
+          "vanish": 0.7,
+          "red": 150,
+          "green": 124,
+          "blue": 92,
+          "end_red": 164,
+          "end_green": 140,
+          "end_blue": 108,
+          "vary": 0.2
+        }
+      }
+    },
+    {
+      "name": "palm_dust_far",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {
+          "x": 0,
+          "y": 5.4,
+          "z": 0
+        },
+        "strike3d.Topple": {
+          "angle": 88,
+          "give": 0
+        },
+        "particles3d.Emitter": {
+          "rate": 0,
+          "burst": 55,
+          "action": "thud",
+          "lifetime": 1.1,
+          "speed": 2.2,
+          "speed_spread": 1.4,
+          "spread": 360,
+          "drag": 2.6,
+          "gravity": 0.5,
+          "area_x": 0.6,
+          "area_y": 2.8,
+          "area_z": 0.2,
+          "size": 0.07,
+          "end_size": 0.24,
+          "size_spread": 0.7,
+          "shape": 4,
+          "vanish": 0.7,
+          "red": 150,
+          "green": 124,
+          "blue": 92,
+          "end_red": 164,
+          "end_green": 140,
+          "end_blue": 108,
+          "vary": 0.2
+        }
+      }
+    },
+    {
+      "name": "log_1",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {
+          "x": 0,
+          "y": 1.7,
+          "z": 0
+        },
+        "strike3d.Topple": {
+          "angle": 90,
+          "give": 1.8
+        },
+        "strike3d.Stage": {
+          "over": -1,
+          "upto": 0
+        },
+        "model3d.Model": {
+          "model": "rondin"
+        },
+        "collision3d.Box": {
+          "width": 0.6,
+          "height": 1.3,
+          "depth": 0.6
+        },
+        "collision3d.Sensor": {
+          "action": "taken",
+          "field": "rules.Number.value",
+          "value": 1,
+          "source": "walker",
+          "vanish": true
+        }
+      }
+    },
+    {
+      "name": "log_2",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {
+          "x": 0,
+          "y": 3.2,
+          "z": 0
+        },
+        "strike3d.Topple": {
+          "angle": 90,
+          "give": 1.8
+        },
+        "strike3d.Stage": {
+          "over": -1,
+          "upto": 0
+        },
+        "model3d.Model": {
+          "model": "rondin"
+        },
+        "collision3d.Box": {
+          "width": 0.6,
+          "height": 1.3,
+          "depth": 0.6
+        },
+        "collision3d.Sensor": {
+          "action": "taken",
+          "field": "rules.Number.value",
+          "value": 1,
+          "source": "walker",
+          "vanish": true
+        }
+      }
+    },
+    {
+      "name": "log_3",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {
+          "x": 0,
+          "y": 4.7,
+          "z": 0
+        },
+        "strike3d.Topple": {
+          "angle": 90,
+          "give": 1.8
+        },
+        "strike3d.Stage": {
+          "over": -1,
+          "upto": 0
+        },
+        "model3d.Model": {
+          "model": "rondin"
+        },
+        "collision3d.Box": {
+          "width": 0.6,
+          "height": 1.3,
+          "depth": 0.6
+        },
+        "collision3d.Sensor": {
+          "action": "taken",
+          "field": "rules.Number.value",
+          "value": 1,
+          "source": "walker",
+          "vanish": true
+        }
+      }
+    }
+  ]
+}

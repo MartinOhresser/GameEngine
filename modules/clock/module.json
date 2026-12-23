@@ -1,0 +1,41 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "schema_version": 1,
+  "name": "clock",
+  "version": "0.1.0",
+  "description": "The time of a world that has days and seasons: the hour of the day, the day, the season and the year, worked out from the ticks, and how many times faster than real time the game runs (1, 2, 4, 8). A city or a farm whose people keep hours, a day and night that change what happens, a season that changes the harvest, the fast forward of a management game. The other modules read the hour; the speed makes the engine run more ticks a frame, so the simulation is the same at any speed.",
+  "depends": [],
+  "components": [
+    {
+      "name": "Clock",
+      "description": "The calendar of the game (only the oldest Clock counts). A day lasts day_seconds of simulated time (1200: twenty minutes at speed 1) and starts at start_hour; days_per_season days make a season and seasons seasons a year. hour (0 to 24), day, season and year (all from 0) follow the ticks; day_action is raised at the start of each new day and season_action at the start of each new season (none: nothing). speed is how many times faster than real time the game runs: faster doubles it and slower halves it (actions; none: no key), from 1 up to most, which the game raises when the player may speed things up (a fast forward offered once others work for them). game_seconds is the simulated time since the start, real_seconds the time the player lived through (a tick at speed 8 is an eighth of its time).",
+      "replicable": true,
+      "fields": [
+        { "name": "day_seconds", "type": "f32", "default": 1200 },
+        { "name": "start_hour", "type": "f32", "default": 6 },
+        { "name": "days_per_season", "type": "u32", "default": 7 },
+        { "name": "seasons", "type": "u32", "default": 4 },
+        { "name": "speed", "type": "u32", "default": 1 },
+        { "name": "most", "type": "u32", "default": 1 },
+        { "name": "faster", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "slower", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "day_action", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "season_action", "type": "u32", "ref": "action", "default": 4294967295 },
+        { "name": "hour", "type": "f32", "default": 0 },
+        { "name": "day", "type": "u32", "default": 0 },
+        { "name": "season", "type": "u32", "default": 0 },
+        { "name": "year", "type": "u32", "default": 0 },
+        { "name": "game_seconds", "type": "f64", "default": 0 },
+        { "name": "real_seconds", "type": "f64", "default": 0 }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "tick",
+      "description": "Changes the speed of the oldest Clock by its actions (within 1 and most) and gives it to the engine (app Time speed), then moves every Clock on by one tick: its seconds, hour, day, season and year, raising its day and season actions when they turn.",
+      "stage": "FixedUpdate",
+      "writes": ["Clock"]
+    }
+  ]
+}
