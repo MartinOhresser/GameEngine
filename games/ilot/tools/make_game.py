@@ -35,7 +35,7 @@ MODULES = [
     "interact3d", "bind", "toggle", "terrain3d", "water3d", "boat3d", "model3d", "scatter3d", "wind3d", "particles3d", "flex3d", "blend",
     "tween2d", "sound", "sound3d", "cord3d", "gesture", "rules", "launch3d", "reaction", "lottery", "tug", "phase",
     "strike3d", "reserve", "build3d", "debug_draw", "sprite2d", "text2d", "ui", "dialogue",
-    "animation3d", "saved_game",
+    "animation3d", "saved_game", "renew",
 ]
 
 BINDINGS = {
@@ -116,7 +116,8 @@ def hands_heard():
     """What the hands do, and what comes of it: (action, sound, how many variants of it, how loud)."""
     heard_once = [
         *[(f"got_{kind}", f"take_{sound}_1", 3, 1) for kind, sound in (("wood", "wood"), ("stone", "stone"), ("rope", "leaf"))],
-        ("taken", "take_wood_1", 3, 1), ("got_coconut", "drink_1", 2, 1), ("board_off", "take_wood_1", 3, 1),
+        ("taken", "take_wood_1", 3, 1), ("got_coconut", "drink_1", 2, 1), ("board_off", "take_wood_1", 3, 1), ("planks_off", "take_wood_1", 3, 1),
+        ("load_3", "boat_creak_1", 4, 1), ("load_6", "boat_creak_1", 4, 1), ("keel_reached", "boat_creak_1", 4, 1),
         ("chop", "axe_1", 4, 1), ("knock", "hammer_1", 4, 1), ("glanced", "knock_1", 2, 0.6),
         ("knap_axe", "knap_1", 2, 1), ("knap_rod", "take_leaf_1", 3, 1), ("swung", "whoosh", 1, 0.3),
         ("cast", "cast_1", 3, 1), ("splash", "plop_1", 3, 1), ("bite", "bite_1", 3, 1), ("caught", "catch_1", 3, 1),
@@ -181,8 +182,9 @@ def title():
 
 def scene():
     start = beach()
+    island = [one for one in world(start) if one.get("name") != "wreck"]  # that of the story comes apart
     return written_scene("age_0", [
-        *world(start), *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start), *hands_heard(),
+        *island, *ambiance.fireflies((start[0] - 16, start[1] - 18)), *heard(start), *hands_heard(),
         *hands.everything(start, YAW), *story.everything(start),
         entity(None, {"tween2d.Track": {"onto": "hands", "field": "phase.Phase.current", "keys": 2, "t0": 0, "v0": 0,
                                         "t1": 150, "v1": 0, "let_go": True, "end_action": "wakes"}}),
@@ -297,7 +299,8 @@ def manifest(entities, prefabs):
         "schema_version": 1, "name": "ilot", "title": "Îlot",
         "description": "The first age of an island: a castaway wakes up on a beach, knaps a hatchet, lights a fire, "
                        "fishes, builds a cabin where they choose, keeps the fire through the night, mends the boat of "
-                       "the wreck, rows to the raft of the first survivor and brings her home, then lights a beacon that another raft answers. In first person, made of the "
+                       "the wreck, rows to the raft of the first survivor and brings her home, takes the wreck apart to "
+                       "build her a cabin, then lights a beacon that another raft answers. In first person, made of the "
                        "engine's gestures and of the island of ile3d.",
         "modules": MODULES,
         "simulation": {"tick_rate": 60, "seed": 7},

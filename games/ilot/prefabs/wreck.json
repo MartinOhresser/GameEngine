@@ -1,0 +1,179 @@
+// Written by tools/make_game.py: change it there.
+{
+  "schema_version": 1,
+  "name": "wreck",
+  "components": {
+    "transform3d.Position": {},
+    "transform3d.Rotation": {},
+    "terrain3d.OnGround": {"offset": -0.2},
+    "tag.Tag": {"tag": "wreck"},
+    "strike3d.Sturdy": {"material": "wood", "strength": 108, "hit_action": "chop", "broken_action": "keel_reached"},
+    "toggle.ActiveBy": {"toggle": "wreck_told"}
+  },
+  "parts": [
+    {
+      "name": "wreck_0",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "model3d.Model": {"model": "epave"},
+        "strike3d.Stage": {"over": 0.6667, "upto": 1}
+      }
+    },
+    {
+      "name": "wreck_1",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "model3d.Model": {"model": "epave_sans_bordage"},
+        "strike3d.Stage": {"over": 0.3333, "upto": 0.6667},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "wreck_2",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "model3d.Model": {"model": "epave_sans_pont"},
+        "strike3d.Stage": {"over": 0, "upto": 0.3333},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "wreck_3",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0, "y": 0, "z": 0},
+        "model3d.Model": {"model": "epave_quille"},
+        "strike3d.Stage": {"over": -1, "upto": 0},
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "hull",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -4.4, "y": 1.6, "z": -0.6},
+        "collision3d.Box": {"width": 11.4, "height": 4, "depth": 5.2},
+        "collision3d.Solid": {},
+        "strike3d.Stage": {"over": 0, "upto": 1}
+      }
+    },
+    {
+      "name": "ribs",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 5.4, "y": 1, "z": -0.9},
+        "collision3d.Box": {"width": 8, "height": 2.4, "depth": 2.6},
+        "collision3d.Solid": {},
+        "strike3d.Stage": {"over": 0, "upto": 1}
+      }
+    },
+    {
+      "name": "keel",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": 0.8, "y": 0.1, "z": -1.4},
+        "collision3d.Box": {"width": 17, "height": 0.9, "depth": 0.9},
+        "collision3d.Solid": {}
+      }
+    },
+    {
+      "name": "dust_1",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -4, "y": 1.4, "z": -0.5},
+        "strike3d.Stage": {"over": 0.3333, "upto": 0.6667},
+        "particles3d.Emitter": {
+          "burst": 70,
+          "rate": 0,
+          "lifetime": 1.8,
+          "speed": 1.6,
+          "speed_spread": 1,
+          "spread": 80,
+          "gravity": 1.5,
+          "size": 0.12,
+          "end_size": 0.4,
+          "shape": 4,
+          "area_x": 4.5,
+          "area_y": 1,
+          "area_z": 2,
+          "red": 180,
+          "green": 154,
+          "blue": 128,
+          "end_red": 208,
+          "end_green": 190,
+          "end_blue": 168
+        },
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "dust_2",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -4, "y": 1.4, "z": -0.5},
+        "strike3d.Stage": {"over": 0, "upto": 0.3333},
+        "particles3d.Emitter": {
+          "burst": 70,
+          "rate": 0,
+          "lifetime": 1.8,
+          "speed": 1.6,
+          "speed_spread": 1,
+          "spread": 80,
+          "gravity": 1.5,
+          "size": 0.12,
+          "end_size": 0.4,
+          "shape": 4,
+          "area_x": 4.5,
+          "area_y": 1,
+          "area_z": 2,
+          "red": 180,
+          "green": 154,
+          "blue": 128,
+          "end_red": 208,
+          "end_green": 190,
+          "end_blue": 168
+        },
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    },
+    {
+      "name": "dust_3",
+      "components": {
+        "transform3d.Position": {},
+        "transform3d.Attach": {"x": -4, "y": 1.4, "z": -0.5},
+        "strike3d.Stage": {"over": -1, "upto": 0},
+        "particles3d.Emitter": {
+          "burst": 70,
+          "rate": 0,
+          "lifetime": 1.8,
+          "speed": 1.6,
+          "speed_spread": 1,
+          "spread": 80,
+          "gravity": 1.5,
+          "size": 0.12,
+          "end_size": 0.4,
+          "shape": 4,
+          "area_x": 4.5,
+          "area_y": 1,
+          "area_z": 2,
+          "red": 180,
+          "green": 154,
+          "blue": 128,
+          "end_red": 208,
+          "end_green": 190,
+          "end_blue": 168
+        },
+        "transform2d.Hidden": {},
+        "transform2d.Disabled": {}
+      }
+    }
+  ]
+}

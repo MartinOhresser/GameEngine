@@ -14,7 +14,6 @@
       "hit_action": "chop"
     },
     "sound3d.Source": {"full": 4, "reach": 45},
-    "scatter3d.Clearing": {"radius": 4.6},
     "sound.OnChange": {"sound": "tree_falls", "field": "strike3d.Sturdy.falling", "crosses": true}
   },
   "parts": [

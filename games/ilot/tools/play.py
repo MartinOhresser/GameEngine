@@ -13,6 +13,7 @@ import math
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 GAME = Path(__file__).resolve().parent.parent
@@ -270,14 +271,16 @@ LOGS = (1.36, 2.56, 3.76)  # how far from the foot of a palm its logs lie
 
 
 def fells(p, *palms):
-    """Strikes each palm until it falls, then walks over its logs, which lie away from who struck."""
+    """Strikes each palm until it falls, then walks over its logs, which lie away from who struck. A palm has no name of
+    its own: what is known of it is what the place it grows on says (renew.Spot), gone once it lies on the ground."""
     p.press("take_axe")
     for name in palms:
         at = p.places[name]
         p.go(at["x"], at["z"], 1.5)
         p.look(at["x"], p.height(name) + 0.9, at["z"])
-        strikes(p, 4).until(f"{name}.strike3d.Sturdy.falling", lambda falling: falling >= 1, 300, 20)
-        away = math.radians(p.see(f"{name}.strike3d.Sturdy.away"))
+        body = p.body()
+        strikes(p, 4).until(f"{name}.renew.Spot.state", lambda state: state == 3, 300, 20)
+        away = math.atan2(body[0] - at["x"], body[2] - at["z"])
         before = p.see("wood.reserve.Reserve.amount")
         for log in LOGS:
             p.go(at["x"] - math.sin(away) * log, at["z"] - math.cos(away) * log, 0.3)
@@ -348,7 +351,7 @@ def talks(p, until, answers=()):
 
 def mends(p):
     p.press("take_axe")
-    for i in range(1, 5):
+    for i in range(1, 7):
         if p.is_on("has_planks"):
             break
         p.to(f"board_{i}", 1.6, 0.1)
@@ -359,8 +362,8 @@ def mends(p):
         p.go(at["x"], at["z"], 2.6)
         p.look(at["x"], ground(at["x"], at["z"]) + 0.4, at["z"])
         strikes(p, 4)
-        if not said and p.see("plank.reserve.Reserve.amount") < 6 and p.is_on("step_boat"):
-            said = p.reached("boat_plank", 6, "plank")
+        if not said and p.see("plank.reserve.Reserve.amount") < 12 and p.is_on("step_boat"):
+            said = p.reached("boat_plank", 12, "plank")
         if p.is_on("boat_ready"):
             break
     return p.on("step_sail")
@@ -424,13 +427,60 @@ def rows_home(p):
     return p.then("maelle.ride3d.Rider.stage == 0").then("walker.ride3d.Rider.stage == 0")
 
 
+def meets(p, told, answers=()):
+    """Goes to Maelle, wherever she is, and talks with her until told is on."""
+    for _ in range(8):
+        x, _, z = at = p.see(*(f"maelle.transform3d.Position.{axis}" for axis in "xyz"))
+        p.go(x, z, 2.2).look(at[0], at[1] + 0.25, at[2])
+        if p.see("maelle.fps3d.WalkTo.arrived"):  # she does not go anywhere any more
+            break
+        p.wait(60)
+    p.look(at[0], at[1] + 0.25, at[2]).press("use", 2, 60)
+    return talks(p, told, answers)
+
+
+def gathers_wood(p, wood, leaves=0):
+    """Fells palms until there is enough."""
+    while p.see("wood.reserve.Reserve.amount") < wood or p.see("leaf.reserve.Reserve.amount") < leaves:
+        left = [name for name in p.places if name.startswith("palm_to_fell_") and p.see(f"{name}.renew.Spot.state") == 2]
+        x, _, z, *_ = p.body()
+        fells(p, min(left, key=lambda name: math.dist((x, z), (p.places[name]["x"], p.places[name]["z"]))))
+    return p
+
+
+def salvages(p):
+    """Her leave first, then the wreck, load after load."""
+    meets(p, "wreck_told", (2,)).then("wreck_down.toggle.Toggle.on == false")
+    p.press("take_axe")
+    x, z = p.places["mark_wreck"]["x"], p.places["mark_wreck"]["z"]
+    p.go(x, z, 1.6)
+    middle = p.places["wreck"]
+    p.look(middle["x"] - 4, p.height("wreck") + 1.5, middle["z"] + 2)
+    for _ in range(30):
+        if p.is_on("wreck_down"):
+            return p
+        strikes(p, 4)
+    return p.fail(f"the wreck still stands ({p.see('wreck.strike3d.Sturdy.share')})")
+
+
+def houses_her(p):
+    x, z = HERS
+    gathers_wood(p, 8, 6)
+    builds(p, x, z, (5.5, 0), "has_cabin_two")
+    return meets(p.wait(120), "cabin_two_told")
+
+
+def settles(p):
+    houses_her(salvages(p.on("step_settle")))
+    return p.on("step_beacon").then("settled.rules.Number.value == 2")
+
+
 def burns(p):
     x, z = BEACON
-    while p.see("wood.reserve.Reserve.amount") < 8:
-        fells(p, next(PALMS))
+    gathers_wood(p, 20)
     builds(p, x, z, (-4, 3), "has_beacon")
     x, z = p.see("planner.build3d.Builder.x", "planner.build3d.Builder.z")
-    p.reached("beacon_beacon_wood", 8, "wood")
+    p.reached("beacon_beacon_wood", 20, "wood")
     p.look(x, ground(x, z) + 1.2, z).on("night_falls").press("use")
     return p.on("step_end", 1000)
 
@@ -441,12 +491,11 @@ def ends(p):
     return p.then("scene is title")
 
 
-CABIN, BEACON = (17.0, 27.5), (21.0, 8.0)
+CABIN, HERS, BEACON = (17.0, 27.5), (17.0, 38.0), (21.0, 8.0)
 RAFT_AT = (150.0, 1.5, 44.0)
-PALMS = iter([f"palm_to_fell_{i}" for i in range(3, 9)])
 WHOLE = [gathers, knaps, lights, makes_rod, eats,
          lambda p: fells(p, "palm_to_fell_1", "palm_to_fell_2").on("step_cabin"),
-         houses, sleeps, sees, mends, rescues, rows_home, burns, ends]
+         houses, sleeps, sees, mends, rescues, rows_home, settles, burns, ends]
 
 
 def the_first_morning(gerun):
@@ -481,8 +530,9 @@ def the_play_goes_on(gerun):
 def skips_to(p, step):
     """The steps before this one taken as done, as if they had been played. The hatchet is made, for what comes next."""
     p.wait(240)
-    names = ["wake", "axe", "fire", "rod", "fish", "wood", "cabin", "night", "sign", "boat", "sail"]
-    ends = {"axe": "axe_made", "night": "slept"}  # these end their step by themselves
+    names = ["wake", "axe", "fire", "rod", "fish", "wood", "cabin", "night", "sign", "boat", "sail", "raft", "home", "settle"]
+    # These end their step by themselves; the boat has to be there for what comes next.
+    ends = {"axe": "axe_made", "night": "slept", "boat": "boat_built"}
     for name in names[:names.index(step)]:
         if name == "cabin":  # what to place from the notebook is placed: it is no longer talked about
             p.on("step_cabin").on("may_plan").press("placed")
@@ -497,6 +547,30 @@ def the_rescue(gerun):
     at = p.places["mark_lookout"]
     p.wait(120).go(at["x"], at["z"], 1).look(*RAFT_AT).on("sign_seen").on("step_boat")
     return rows_home(rescues(mends(p))).written()
+
+
+def settling_in(p):
+    """From the boat to the great fire: she has to be home first, so they row."""
+    return settles(rows_home(rescues(p)))
+
+
+def the_settling_in(gerun):
+    """Maelle lets the player take her ship apart, and gets a cabin of its planks."""
+    p = Player(gerun, "the_settling_in", "The wreck taken apart with Maelle's leave, and her cabin built.", long=True)
+    return settling_in(skips_to(p, "sail")).written()
+
+
+def the_first_night(gerun):
+    """Palms, the cabin where the player wants it, the fire kept, a night."""
+    p = fells(skips_to(Player(gerun, "the_first_night", "Two palms, a cabin, and the fire kept through the night."), "wood"),
+              "palm_to_fell_1", "palm_to_fell_2").on("step_cabin")
+    return sleeps(houses(p)).written()
+
+
+def the_great_fire(gerun):
+    """The last evening: twenty pieces of wood, the great fire, and the raft that answers."""
+    p = skips_to(Player(gerun, "the_great_fire", "The great fire, and the end of the age."), "beacon")
+    return ends(burns(p)).written()
 
 
 def the_play_goes_on_at_sea(gerun):
@@ -547,7 +621,13 @@ PLAYED = {name: made for name, made in list(globals().items()) if name.startswit
 
 if __name__ == "__main__":
     wanted = sys.argv[2] if len(sys.argv) > 2 else ""
+    chosen = [wanted] if wanted in PLAYED else [name for name in PLAYED if wanted in name]
     began = time.time()
-    good = [play(sys.argv[1]) for name, play in PLAYED.items() if wanted in name]
+    if len(chosen) > 1:  # each its own program, a few at once
+        play = lambda name: subprocess.run([sys.executable, __file__, sys.argv[1], name]).returncode == 0
+        with ThreadPoolExecutor(5) as several:
+            good = list(several.map(play, chosen))
+    else:
+        good = [PLAYED[name](sys.argv[1]) for name in chosen]
     print(f"{sum(good)} of {len(good)} played, {time.time() - began:.0f} s")
     sys.exit(0 if all(good) else 1)

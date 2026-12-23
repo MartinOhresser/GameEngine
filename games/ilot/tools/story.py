@@ -11,6 +11,7 @@ import ambiance
 import maelle
 import make_island as isle
 import sea
+import settle
 
 from kit import (add, bind, entity, on, press, rgb, tag, there_while, toggle, track, watch, while_on, xyz)
 
@@ -18,7 +19,7 @@ from kit import (add, bind, entity, on, press, rgb, tag, there_while, toggle, tr
 STEPS = [
     ("wake", 6.7, 0), ("axe", 7.0, 40), ("fire", 7.4, 70), ("rod", 8.2, 150), ("fish", 9.6, 70), ("wood", 12.0, 150),
     ("cabin", 15.4, 60), ("night", 20.9, 160), ("sign", 31.2, 60), ("boat", 33.5, 40), ("sail", 34.4, 40), ("raft", 35.4, 20),
-    ("home", 37.0, 20), ("beacon", 38.8, 60),
+    ("home", 37.0, 20), ("settle", 39.4, 60), ("beacon", 40.4, 60),
     ("end", 43.6, 1),
 ]
 NAMES = [name for name, _, _ in STEPS]
@@ -204,12 +205,17 @@ def palms(start):
     """The palms that can be felled: smaller than the others, at the edge of the sand."""
     x, z = start
     spots = [(x - 9.5, z - 6.5), (x - 11.5, z - 1), (x - 9.5, z - 28), (x - 10.5, z + 5), (x - 9, z - 34),
-             (x - 9.5, z + 11), (x - 8, z - 41), (x - 10.5, z + 17)]
-    return [{"name": f"palm_to_fell_{i + 1}", "prefab": "young_palm", "components": {
-        "transform3d.Position": xyz(at[0], 0, at[1])}} for i, at in enumerate(spots)] + [
+             (x - 9.5, z + 11), (x - 8, z - 41), (x - 10.5, z + 17), (x - 14, z - 31), (x - 13.5, z - 10),
+             (x - 14.5, z + 8), (x - 12, z + 23)]
+    return [entity(f"palm_to_fell_{i + 1}", on_ground(at), {
+        # Felled, another comes from the stump, once nobody is there to see it.
+        "renew.Spot": {"prefab": "young_palm", "after": GROWS, "source": "walker", "away": UNSEEN,
+                       "spent": "strike3d.Sturdy.broken"},
+        "scatter3d.Clearing": {"radius": 4.6}}) for i, at in enumerate(spots)] + [
         mark(f"palm_{i + 1}", at, 1.9, there_while("step_wood")) for i, at in enumerate(spots[:3])]
 
 
+GROWS, UNSEEN = 600, 25  # seconds for a palm to come back, and how far the player has to be, in metres
 YOUNG = 0.8  # how big the palms that are felled are, next to the tall ones
 
 
@@ -240,8 +246,7 @@ def young_palm():
     root = made["components"]
     del root["tag.Tag"], root["sound.Sound"]
     root["strike3d.Sturdy"].update(hit_action="chop", falling_action="timber", broken_action="felled")
-    root |= {"scatter3d.Clearing": {"radius": 4.6}, "sound.OnChange": {
-        "sound": "tree_falls", "field": "strike3d.Sturdy.falling", "crosses": True}}
+    root |= {"sound.OnChange": {"sound": "tree_falls", "field": "strike3d.Sturdy.falling", "crosses": True}}
     parts, shaken = [], None
     # (over, upto) of what happens once: a Stage puts the emitter there, which lets its burst out as it comes.
     moments = {"falling": (0, 0.001), "thud": (-1, 0)}
@@ -331,39 +336,65 @@ def site(name, ground, height, work, stages, parts, built):
         "parts": needs(*stages) + parts}
 
 
-DAYLIGHT, DAYLIGHT_HOURS = ambiance.indoors("cabin_light")
-DAYLIGHT = {name.replace("__", "."): fields for name, fields in DAYLIGHT.items()}
+DAYLIGHT = {name: ambiance.indoors(f"{name}_light") for name in ("cabin", "cabin_two")}  # what a light wears, its hours
 
 
-def cabin():
-    """The cabin that stays until the end: its floor, its frame, its walls and its roof."""
+def cabin_parts(name):
+    """What a cabin is made of: its floor, its frame, its walls and its roof, and the light in it."""
     floor = [wall(1, (0, 0.3, 0), (4.2, 0.75, 3.5)), wall(1, (0, 0.12, 2.05), (1.3, 0.55, 0.7))]
     walls = [wall(3, (0, 1.7, -1.7), (4.2, 2.4, 0.16)), wall(3, (-2.05, 1.7, 0), (0.16, 2.4, 3.4)),
              wall(3, (2.05, 1.7, 0), (0.16, 2.4, 3.4)), wall(3, (-1.35, 1.7, 1.75), (1.5, 2.4, 0.16)),
              wall(3, (1.35, 1.7, 1.75), (1.5, 2.4, 0.16))]
     part = {"transform3d.Position": {}}
-    ready = ("step_night", False, "fire_fed")
-    return site("cabin", (5.2, 5.4), 3.4, 5, [{"wood": 3}, {"wood": 4}, {"wood": 3, "leaf": 4}], [
+    return [
         *stakes(2.3, 2.2), modelled("floor", "cabane_a", 1, 1), modelled("frame", "cabane_b", 2, 2),
         modelled("house", "cabane_c", 3), modelled("bed", "lit_palmes", 3, None, (-1.33, 0.68, -0.45)), *floor, *walls,
+        entity("daylight", part, {"transform3d.Attach": xyz(0, 1.9, 0), "light3d.PointLight": {"radius": 6}},
+               {field.replace("__", "."): value for field, value in DAYLIGHT[name][0].items()}, in_stage(3)),
+        entity("lamp", part, {
+            "transform3d.Attach": xyz(-0.9, 2.8, 2.4),
+            "light3d.PointLight": {**rgb(0xFFB060), "radius": 7, "intensity": 1.1, "flicker": 0.12}},
+            there_while("evening", False, f"has_{name}")),
+    ]
+
+
+def cabin():
+    """The cabin that stays until the end."""
+    part = {"transform3d.Position": {}}
+    ready = ("step_night", False, "fire_fed")
+    return site("cabin", (5.2, 5.4), 3.4, 5, [{"wood": 3}, {"wood": 4}, {"wood": 3, "leaf": 4}], [
+        *cabin_parts("cabin"),
         entity("sleep", part, {
             "transform3d.Attach": xyz(0, 1.5, 1.7), "collision3d.Sphere": {"radius": 1.0},
             "interact3d.Usable": {"prompt": "do.sleep", "action": "sleep", "range": 4.5}}, while_on(*ready)),
         entity("mark_cabin", part, {
             "transform3d.Attach": xyz(0, 3.2, 2.6), **spark()}, there_while(*ready)),
-        entity("daylight", part, {"transform3d.Attach": xyz(0, 1.9, 0), "light3d.PointLight": {"radius": 6}},
-               DAYLIGHT, in_stage(3)),
-        entity("lamp", part, {
-            "transform3d.Attach": xyz(-0.9, 2.8, 2.4),
-            "light3d.PointLight": {**rgb(0xFFB060), "radius": 7, "intensity": 1.1, "flicker": 0.12}},
-            there_while("evening", False, "has_cabin")),
     ], "cabin_built")
+
+
+def cabin_two():
+    """The same for Maelle, of planks, that the wreck gives."""
+    return site("cabin_two", (5.2, 5.4), 3.4, 6, [
+        {"plank": 8, "wood": 4}, {"plank": 8, "wood": 4, "rope": 1}, {"plank": 8, "leaf": 6, "rope": 1}],
+        cabin_parts("cabin_two"), "cabin_two_built")
+
+
+def her():
+    """Maelle, with what she is spoken to by."""
+    made = maelle.prefab(when=there_while("raft_there"))
+    made["parts"] += [settle.ear(),
+                      settle.over_her("ship", spark(2.5), there_while("step_settle", False, "wreck_told", True)),
+                      settle.over_her("thanks", spark(2.5), there_while("cabin_two_waits"))]
+    return made
+
+
+BEACON_WOOD, BOAT_PLANKS = 20, 12
 
 
 def beacon():
     """A pile of wood taller than a man, seen from the open sea."""
     part, lit = {"transform3d.Position": {}}, there_while("beacon_lit")
-    return site("beacon", (4.2, 4.2), 3, 6, [{"wood": 8}], [
+    return site("beacon", (4.2, 4.2), 3, 6, [{"wood": BEACON_WOOD}], [
         *stakes(1.9, 1.9),
         entity("pile", part, {"transform3d.Attach": {}, "model3d.Model": {"model": "grand_feu"},
                               "model3d.Switch": {"part": "allume", "off": "eteint"}}, in_stage(1),
@@ -387,10 +418,10 @@ def beacon():
 def boat():
     """The boat of the wreck, stove in, that lies there from the first day; planked again when its step comes. Once it is
     mended its site is empty, and the one that floats (sea.boat) is there instead."""
-    made = site("wreck_boat", (2.0, 4.4), 1.4, 4, [{"plank": 3}, {"plank": 3, "rope": 1}], [
-        modelled("stove_in", "barque_a", 0, 0, (0, -0.1, 0), {"roll": 20, "pitch": -4}),
-        modelled("planked", "barque_b", 1, 1, (0, -0.05, 0), {"roll": 8}),
-        piece("hull", 0, 1, (0, 0.4, 0), **{"collision3d.Box": {"width": 1.4, "height": 0.9, "depth": 3.8},
+    made = site("wreck_boat", (2.0, 4.4), 1.4, 4, [{"plank": 4}, {"plank": 4}, {"plank": 4, "rope": 1}], [
+        modelled("stove_in", "barque_a", 0, 1, (0, -0.1, 0), {"roll": 20, "pitch": -4}),
+        modelled("planked", "barque_b", 2, 2, (0, -0.05, 0), {"roll": 8}),
+        piece("hull", 0, 2, (0, 0.4, 0), **{"collision3d.Box": {"width": 1.4, "height": 0.9, "depth": 3.8},
                                             "collision3d.Solid": {}}),
     ], "boat_built")
     made["components"] |= tag("wreck_boat") | during("boat")
@@ -410,16 +441,16 @@ def board():
 
 
 def boards(wreck):
-    x, z = wreck
-    spots = [(x - 6.8, z + 5.4, 20), (x - 4.6, z + 6.3, 70), (x - 2.2, z + 6.9, -15), (x - 8.6, z + 3.6, 110)]
+    spots = [(*settle.by_the_wreck(wreck, along, out), yaw) for along, out, yaw in (
+        (-6.3, 5.2, 20), (-3.6, 5.9, 70), (-0.9, 5.9, -15), (1.8, 5.4, 110), (4.4, 4.8, 35), (6.8, 3.6, 80))]
     return [{"name": f"board_{i + 1}", "prefab": "board", "components": {
         "transform3d.Position": xyz(at[0], 0, at[1]), "transform3d.Rotation": {"yaw": at[2] + 90, "pitch": 14}}}
         for i, at in enumerate(spots)] + [
         mark(f"board_{i + 1}", at, 1.5, there_while("step_boat", False, "has_planks", True))
-        for i, at in enumerate(spots[:3])]
+        for i, at in enumerate(spots)]
 
 
-def plan(name, order, ground, height, model):
+def plan(name, order, ground, height, model, step=None, uneven=0.7):
     """A page of the notebook: its ghost, green where it may stand, red where it may not."""
     def shown(when, **more):
         return {"transform3d.Position": {}, "transform2d.Hidden": {}, "build3d.Ghost": {"when": when, **more}}
@@ -434,7 +465,7 @@ def plan(name, order, ground, height, model):
         for when, tint in ((1, 0x7CFFA0), (2, 0xFF5A46)) for at, size in edges]
     return {"schema_version": 1, "name": f"plan_{name}", "components": {
         "build3d.Plan": {"order": order, "prefab": name, "width": ground[0], "depth": ground[1], "height": height,
-                         "left": 1, "uneven": 0.7}, **during(name)}, "parts": parts}
+                         "left": 1, "uneven": uneven}, **during(step or name)}, "parts": parts}
 
 
 # ------------------------------------------------------------------------------------- the others
@@ -456,7 +487,7 @@ def wreck_boat(at):
     return [
         {"name": "wreck_boat", "prefab": "wreck_boat", "components": {
             "transform3d.Position": xyz(at[0], 0.0, at[1]), "transform3d.Rotation": {"yaw": 90}}},
-        flag("has_planks", "planks_ready"), entity(None, watch("plank", AMOUNT, "planks_ready", 6), during("boat")),
+        flag("has_planks", "planks_ready"), entity(None, watch("plank", AMOUNT, "planks_ready", BOAT_PLANKS), during("boat")),
         mark("boat", at, 2.0, there_while("step_boat", False, "has_planks")),
     ]
 
@@ -516,12 +547,12 @@ def thread():
             ("begin_night", 0.0025), ("slept", 0.0006), ("beacon_built", 0.006))],
         entity(None, on("beacon_built", "day", "tween2d.Settle.toward", 43.2)),
         flag("night_falls", "beacon_waited"), entity(None, press("beacon_built", "beacon_waited", 420)),
-        flag("has_logs", "logs_ready"), entity(None, watch("wood", AMOUNT, "logs_ready", 8), during("beacon")),
+        flag("has_logs", "logs_ready"), entity(None, watch("wood", AMOUNT, "logs_ready", BEACON_WOOD), during("beacon")),
         # Something is being built.
         flag("building", "work_begins", "work_ends"),
         *[entity(None, press(start, end)) for start, end in (
             ("placed", "work_begins"), ("begin_boat", "work_begins"), ("cabin_built", "work_ends"),
-            ("boat_built", "work_ends"), ("beacon_built", "work_ends"))],
+            ("boat_built", "work_ends"), ("cabin_two_built", "work_ends"), ("beacon_built", "work_ends"))],
         flag("evening", "dusk", "dawn"),
         *[entity(None, press(start, end)) for start, end in (("begin_night", "dusk"), ("begin_beacon", "dusk"),
                                                              ("slept", "dawn"), ("last_view", "dawn"))],
@@ -535,18 +566,21 @@ def thread():
 
 
 def prefabs():
-    return [young_palm(), board(), cabin(), beacon(), boat(), sea.boat(), maelle.prefab(when=there_while("raft_there")), gulls(),
-            plan("cabin", 0, (5.2, 5.4), 3, "cabane_c"), plan("beacon", 1, (4.2, 4.2), 2, "grand_feu")]
+    return [young_palm(), board(), cabin(), cabin_two(), beacon(), boat(), settle.wreck_prefab(), sea.boat(), her(), gulls(),
+            plan("cabin", 0, (5.2, 5.4), 3, "cabane_c"), plan("beacon", 1, (4.2, 4.2), 2, "grand_feu"),
+            plan("cabin_two", 2, (5.2, 5.4), 3, "cabane_c", "settle", 0.9)]
 
 
 def everything(start):
     at = places(start)
     return [
         *thread(), *washed_up(start), *bench(at["bench"]), *ropes(at["rope"], at["wreck"]), *fire(at["fire"]),
-        *DAYLIGHT_HOURS, *palms(start), *boards(at["wreck"]), *wreck_boat(at["boat"]), *sea.everything(at["boat"], at["maelle"], mark),
+        *[one for _, hours in DAYLIGHT.values() for one in hours], *palms(start), *boards(at["wreck"]), *wreck_boat(at["boat"]), *sea.everything(at["boat"], at["maelle"], mark),
+        *settle.everything(at["wreck"], mark),
         *ending(start),
         mark("shore", at["shore"], 1.8, there_while("step_fish", False, "caught_enough", True), near=6),
         {"name": "gulls", "prefab": "gulls",
          "components": {"transform3d.Position": xyz(start[0] + 26, 0, start[1] - 30)}},
         {"name": "plan_cabin", "prefab": "plan_cabin"}, {"name": "plan_beacon", "prefab": "plan_beacon"},
+        {"name": "plan_cabin_two", "prefab": "plan_cabin_two"},
     ]

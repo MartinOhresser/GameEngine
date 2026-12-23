@@ -99,6 +99,15 @@ Les textes du plan revu par Martin sont dans `games/ilot/tools/words_home.py`, q
 - **On confie une tâche à Maëlle en lui parlant** : bois, noix de coco et palmes, poisson, ou repos. On change quand on veut. En revenant, elle ne dit pas deux fois de suite la même phrase, puis elle s'en tient à une courte.
 - **Le titre de Chef de famille vient de Maëlle et de Basile**, le soir de la maison. Le joueur n'a rien demandé.
 
+Choix pris en assemblant « S'installer » dans le jeu (`games/ilot/tools/settle.py`) :
+
+- **On ne touche pas à l'épave sans l'accord de Maëlle.** Un point doré flotte au-dessus d'elle ; ensuite seulement la hachette prend.
+- **L'épave se défait en neuf fois**, six planches à chaque fois et parfois une corde. Son image change trois fois, et la quille reste.
+- **L'épave est solide** : on n'y marche plus au travers. Les six planches libres sont devant elle.
+- **Maëlle vient voir sa cabane** dès qu'on en a choisi l'endroit, et remercie quand on va lui parler.
+- **Un palmier abattu revient en dix minutes**, souche et rondins oubliés compris, seulement quand le joueur est à plus de 25 m.
+- **Le grand feu demande 20 bois et la barque 12 planches**, comme dans le plan. Les autres lignes de « S'installer » (pluie, séchoir, réserves, tâches) arrivent avec leurs étapes ; l'âge finit encore au grand feu.
+
 ### Les textes de l'âge 1 (23 décembre 2026, proposés par la session ilot-recit)
 
 Les textes sont dans `games/ilot/tools/words_age1.py`, en français et en anglais. Ils s'ajoutent à ceux de l'âge 0 dans la même partie. Choix pris par défaut ; Martin peut en changer un à tout moment.

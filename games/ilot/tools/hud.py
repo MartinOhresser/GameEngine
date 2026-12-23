@@ -5,10 +5,31 @@ actions come from story.py. While the player is held still (a talk, the night, t
 import os
 
 import hands
-import words_sea as words
+import settle
+import story
+import words_home
+import words_sea
 from gamekit import Kit, Theme
 from gamekit.hud import NUMBER, Hud
 from kit import bind, entity, on, on_screen, press, rect, tag, text, toggle, track
+
+
+class words:
+    """What is said of the whole age (words_home.py), as far as the game goes: it ends with the great fire, for now."""
+
+    SPEAKERS, FACES, TALKS = words_home.SPEAKERS, words_home.FACES, words_home.TALKS
+    THOUGHTS = {action: "think_answer" if action == "begin_end" else thought
+                for action, thought in words_home.THOUGHTS.items() if action != "raft_answers"}
+    CHATTER = words_home.CHATTER
+    # Maelle thanks once one comes to her, not from the other end of the beach.
+    MEETINGS = {("talk_cabin_two" if action == "cabin_two_built" else action): talk
+                for action, talk in words_home.MEETINGS.items()} | {
+        "talk_salvage": "maelle_salvage", "talk_planks": "maelle_cabin_two"}
+    GOALS = {step: [line for line in lines if step != "settle" or line[0] in settle.WORKS]
+             for step, lines in words_home.GOALS.items() if step in story.NAMES}
+    WORDS = {language: {**texts, "title.end.words": words_sea.WORDS[language]["title.end.words"]}
+             for language, texts in words_home.WORDS.items()}
+
 
 GOLD = 0xFFD88A
 AMOUNT, ON = "reserve.Reserve.amount", "toggle.Toggle.on"
@@ -35,8 +56,6 @@ GOALS = {
     "cabin": [("place", "planner", "build3d.Builder.placed", 1), ("build", "carrier", "build3d.Bringer.share", 1)],
     "night": [("night_logs", "night_logs", NUMBER, 2), ("sleep",)],
     **words.GOALS,
-    "beacon": [("beacon_wood", "wood", AMOUNT, 8), ("beacon_place", "has_beacon", ON, 1),
-               ("beacon_light",)],
 }
 
 
@@ -127,6 +146,7 @@ def news():
         *great("axe_made", "axe_made"), *great("rod_made", "rod_made"), *great("lit", "lights"),
         *great("built", "cabin_built"), *great("fed_up", "eats"), *great("boat_built", "boat_built"),
         *small("deep", "too_deep"), *great("rescued", "done_home"), *ashore(),
+        *great("cabin_two_built", "cabin_two_built"), *great("keel", "keel_reached"),
         *helps(),
         entity("help_book", on_screen(0.5, 0.62), hud.text("help.book", 24, hud.look.gold, (0.5, 0.5)),
                hud.frame("pill", (20, 9), layer=hud.look.layer - 1),
@@ -176,7 +196,10 @@ def paused():
             "action": "leave", "saved": "left", "failed": "left", "taken_up": "resume"}}),
         entity("saves", {"saved_game.Save": {
             "action": "save_game", "saved": "game_saved", "failed": "save_failed", "taken_up": "go_light"}}),
-        *[entity(None, press(f"begin_{step}", "save_game", 30)) for step in GOALS if step != "wake"]]
+        *[entity(None, press(f"begin_{step}", "save_game", 30)) for step in GOALS if step != "wake"],
+        # Settling in is long: each thing done there is kept.
+        *[entity(None, press(done, "save_game", 30)) for done in (
+            "wreck_is_told", "load_3", "load_6", "keel_reached", "cabin_two_built")]]
 
 
 def everything():

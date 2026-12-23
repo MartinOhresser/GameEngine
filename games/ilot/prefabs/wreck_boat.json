@@ -9,7 +9,7 @@
     "collision3d.Sensor": {},
     "scatter3d.Clearing": {"radius": 2.8000000000000003},
     "build3d.Site": {
-      "stages": 2,
+      "stages": 3,
       "work": 4,
       "width": 2.0,
       "depth": 4.4,
@@ -23,15 +23,16 @@
     "toggle.ActiveBy": {"toggle": "step_boat"}
   },
   "parts": [
-    {"components": {"build3d.Supply": {"stage": 0, "kind": "plank", "amount": 3}}},
-    {"components": {"build3d.Supply": {"stage": 1, "kind": "plank", "amount": 3}}},
-    {"components": {"build3d.Supply": {"stage": 1, "kind": "rope", "amount": 1}}},
+    {"components": {"build3d.Supply": {"stage": 0, "kind": "plank", "amount": 4}}},
+    {"components": {"build3d.Supply": {"stage": 1, "kind": "plank", "amount": 4}}},
+    {"components": {"build3d.Supply": {"stage": 2, "kind": "plank", "amount": 4}}},
+    {"components": {"build3d.Supply": {"stage": 2, "kind": "rope", "amount": 1}}},
     {
       "name": "stove_in",
       "components": {
         "transform3d.Position": {},
         "transform3d.Attach": {"x": 0, "y": -0.1, "z": 0, "around": false, "roll": 20, "pitch": -4},
-        "build3d.InStage": {"first": 0, "last": 0},
+        "build3d.InStage": {"first": 0, "last": 1},
         "model3d.Model": {"model": "barque_a"}
       }
     },
@@ -40,7 +41,7 @@
       "components": {
         "transform3d.Position": {},
         "transform3d.Attach": {"x": 0, "y": -0.05, "z": 0, "around": false, "roll": 8},
-        "build3d.InStage": {"first": 1, "last": 1},
+        "build3d.InStage": {"first": 2, "last": 2},
         "transform2d.Hidden": {},
         "transform2d.Disabled": {},
         "model3d.Model": {"model": "barque_b"}
@@ -51,7 +52,7 @@
       "components": {
         "transform3d.Position": {},
         "transform3d.Attach": {"x": 0, "y": 0.4, "z": 0},
-        "build3d.InStage": {"first": 0, "last": 1},
+        "build3d.InStage": {"first": 0, "last": 2},
         "collision3d.Box": {"width": 1.4, "height": 0.9, "depth": 3.8},
         "collision3d.Solid": {}
       }
