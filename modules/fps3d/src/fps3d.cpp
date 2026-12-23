@@ -374,6 +374,22 @@ void add_rotations(ecs::World& world,
     }
 }
 
+/// Holds the eye back from the height of a carried body; hands what is left to the offset that
+/// settles once the body moves by itself.
+void ride_out(Eye& eye, bool carried, float height, float step) {
+    if (!carried) {
+        eye.offset += eye.lag;
+        eye.lag = 0.0F;
+    } else if (eye.followed && eye.heave_ease > 0.0F) {
+        eye.lag += eye.last_height - height;
+        eye.lag *= 1.0F - std::min(step / eye.heave_ease, 1.0F);
+    } else {
+        eye.lag = 0.0F;
+    }
+    eye.last_height = height;
+    eye.followed = true;
+}
+
 /// Puts one Eye at the eyes of its body.
 void place_eye(ecs::World& world, ecs::Entity entity, Eye& eye, transform3d::Position& at,
                float step, std::vector<std::pair<ecs::Entity, transform3d::Rotation>>& unturned) {
@@ -401,14 +417,15 @@ void place_eye(ecs::World& world, ecs::Entity entity, Eye& eye, transform3d::Pos
     if (walk != nullptr) {
         eye.offset -= walk->stepped;
     }
+    ride_out(eye, velocity == nullptr, position->y, step);
     eye.offset *= 1.0F - std::clamp(eye.settle, 0.0F, 1.0F);
     const float yaw = look != nullptr ? look->yaw : 0.0F;
     const float pitch = look != nullptr ? look->pitch : 0.0F;
     const float dip = eye.bob * eye.step_dip;
     const float side = 0.5F * eye.bob * eye.step_side;
     const Vec3 right = cross(front_of(yaw), up);
-    const Vec3 place =
-        transform3d::vec(*position) + (up * (eye.height + eye.offset - dip)) + (right * side);
+    const Vec3 place = transform3d::vec(*position) +
+                       (up * (eye.height + eye.lag + eye.offset - dip)) + (right * side);
     at = {place.x, place.y, place.z};
     turn(world, entity, transform3d::Rotation{yaw, pitch, 0.0F}, unturned);
 }

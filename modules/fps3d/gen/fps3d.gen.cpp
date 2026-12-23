@@ -422,6 +422,14 @@ void insert_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
             component.step_side = ::ge::app::scalar_as<float>(field.value);
         } else if (field.name == "step_dip") {
             component.step_dip = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "heave_ease") {
+            component.heave_ease = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "lag") {
+            component.lag = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "last_height") {
+            component.last_height = ::ge::app::scalar_as<float>(field.value);
+        } else if (field.name == "followed") {
+            component.followed = ::ge::app::scalar_as<bool>(field.value);
         }
     }
     static_cast<void>(world.insert(entity, std::move(component)));
@@ -462,6 +470,18 @@ std::optional<::ge::app::Scalar> read_component_2(const ::ge::ecs::World& world,
     }
     if (field == "step_dip") {
         return ::ge::app::Scalar{static_cast<double>(component->step_dip)};
+    }
+    if (field == "heave_ease") {
+        return ::ge::app::Scalar{static_cast<double>(component->heave_ease)};
+    }
+    if (field == "lag") {
+        return ::ge::app::Scalar{static_cast<double>(component->lag)};
+    }
+    if (field == "last_height") {
+        return ::ge::app::Scalar{static_cast<double>(component->last_height)};
+    }
+    if (field == "followed") {
+        return ::ge::app::Scalar{static_cast<bool>(component->followed)};
     }
     return std::nullopt;
 }
@@ -513,10 +533,26 @@ bool write_component_2(::ge::ecs::World& world, ::ge::ecs::Entity entity,
         component->step_dip = ::ge::app::scalar_as<float>(value);
         return true;
     }
+    if (field == "heave_ease") {
+        component->heave_ease = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "lag") {
+        component->lag = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "last_height") {
+        component->last_height = ::ge::app::scalar_as<float>(value);
+        return true;
+    }
+    if (field == "followed") {
+        component->followed = ::ge::app::scalar_as<bool>(value);
+        return true;
+    }
     return false;
 }
 
-constexpr std::array<::ge::app::FieldInfo, 10> component_2_fields{{{"body", "u32", "tag", false}, {"height", "f32", "", false}, {"bob", "f32", "", false}, {"step_length", "f32", "", false}, {"settle", "f32", "", false}, {"sway", "f32", "", false}, {"offset", "f32", "", false}, {"phase", "f32", "", false}, {"step_side", "f32", "", false}, {"step_dip", "f32", "", false}}};
+constexpr std::array<::ge::app::FieldInfo, 14> component_2_fields{{{"body", "u32", "tag", false}, {"height", "f32", "", false}, {"bob", "f32", "", false}, {"step_length", "f32", "", false}, {"settle", "f32", "", false}, {"sway", "f32", "", false}, {"offset", "f32", "", false}, {"phase", "f32", "", false}, {"step_side", "f32", "", false}, {"step_dip", "f32", "", false}, {"heave_ease", "f32", "", false}, {"lag", "f32", "", false}, {"last_height", "f32", "", false}, {"followed", "bool", "", false}}};
 
 void insert_component_3(::ge::ecs::World& world, ::ge::ecs::Entity entity,
                       [[maybe_unused]] std::span<const ::ge::app::FieldValue> values) {

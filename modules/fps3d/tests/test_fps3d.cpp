@@ -431,6 +431,49 @@ TEST_CASE("fps3d: a body with no speed of its own is carried, and starts its wal
     CHECK(walk_of(app, body).stride > stride + 0.5F);
 }
 
+TEST_CASE("fps3d: the eye of a carried body takes its heave gently, and nothing else late") {
+    ge::app::App app = game();
+    floor(app);
+    const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
+    CHECK(app.world().remove<transform3d::Velocity>(body));
+    const ge::ecs::Entity eye = app.world().spawn();
+    CHECK(app.world().insert(eye, transform3d::Position{}));
+    CHECK(app.world().insert(eye, fps3d::Eye{}));
+    app.run_frames(2);
+    CHECK(std::abs(where(app, eye).y - 1.6F) < 1e-4F); // carried from the start, it does not rise
+    // A jolt up and to the side: the side at once, the height over a moment.
+    app.world().get<transform3d::Position>(body)->y += 0.3F;
+    app.world().get<transform3d::Position>(body)->x += 1.0F;
+    app.run_frames(1);
+    CHECK(std::abs(where(app, eye).x - 1.0F) < 1e-4F);
+    CHECK(where(app, eye).y > 1.6F);
+    CHECK(where(app, eye).y < 1.65F);
+    app.run_frames(120);
+    CHECK(std::abs(where(app, eye).y - 1.9F) < 0.01F);
+    const auto* turned = app.world().get<transform3d::Rotation>(eye);
+    REQUIRE(turned != nullptr);
+    CHECK(turned->roll == 0.0F);
+    // With no ease, the eye sticks to the body.
+    app.world().get<fps3d::Eye>(eye)->heave_ease = 0.0F;
+    app.world().get<transform3d::Position>(body)->y -= 0.3F;
+    app.run_frames(1);
+    CHECK(std::abs(where(app, eye).y - 1.6F) < 1e-4F);
+    // Put down with the eye still on its way: it arrives without a jump.
+    app.world().get<fps3d::Eye>(eye)->heave_ease = 0.2F;
+    app.world().get<transform3d::Position>(body)->y += 0.5F;
+    app.run_frames(60);
+    app.world().get<transform3d::Position>(body)->y -= 0.5F;
+    app.run_frames(1);
+    const float held = where(app, eye).y;
+    CHECK(held > 1.95F);
+    CHECK(app.world().insert(body, transform3d::Velocity{}));
+    app.run_frames(1);
+    CHECK(where(app, eye).y < held);
+    CHECK(where(app, eye).y > 1.85F);
+    app.run_frames(60);
+    CHECK(std::abs(where(app, eye).y - 1.6F) < 0.01F);
+}
+
 TEST_CASE("fps3d: the pointer is captured while a Look is there and not Disabled") {
     ge::app::App app = game();
     const ge::ecs::Entity body = walker(app, {0.0F, 0.0F, 0.0F});
