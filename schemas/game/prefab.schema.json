@@ -7145,6 +7145,29 @@
           },
           "additionalProperties": false
         },
+        "pin3d.Pin": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "height": {
+              "type": "number"
+            },
+            "offset_x": {
+              "type": "number"
+            },
+            "offset_y": {
+              "type": "number"
+            },
+            "range": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
         "plant2d.Plant": {
           "type": "object",
           "properties": {
@@ -11355,6 +11378,11 @@
             },
             "wrap": {
               "type": "number"
+            },
+            "back": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             }
           },
           "additionalProperties": false
@@ -20059,6 +20087,29 @@
                 },
                 "additionalProperties": false
               },
+              "pin3d.Pin": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "offset_x": {
+                    "type": "number"
+                  },
+                  "offset_y": {
+                    "type": "number"
+                  },
+                  "range": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
               "plant2d.Plant": {
                 "type": "object",
                 "properties": {
@@ -24269,6 +24320,11 @@
                   },
                   "wrap": {
                     "type": "number"
+                  },
+                  "back": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
                   }
                 },
                 "additionalProperties": false

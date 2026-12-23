@@ -187,6 +187,7 @@ bool write_component_0(::ge::ecs::World& world, ::ge::ecs::Entity entity,
     if (field == "wrap") {
         component->wrap = ::ge::app::scalar_as<float>(value);
         return true;
+    }
     if (field == "back") {
         component->back = ::ge::app::scalar_as<std::uint32_t>(value);
         return true;
