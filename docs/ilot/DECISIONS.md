@@ -81,7 +81,10 @@ Le sauvetage remplace l'arrivée de Maëlle sur la plage. L'ancienne scène rest
 
 Les textes du plan revu par Martin sont dans `games/ilot/tools/words_home.py`, qui contient aussi ceux du sauvetage : le jeu change encore de fichier, pas de code. Choix pris par défaut :
 
-- **L'ordre des étapes** : l'eau juste après le premier repas, avant la cabane et sans Maëlle ; puis, une fois Maëlle à terre, l'épave, sa cabane, la pluie, le séchoir, les tâches, la semaine de réserves, le grand feu, Basile, la maison en pierre. L'épave passe en premier parce qu'elle fournit les planches, les cordes et la toile du reste.
+- **L'ordre des étapes** : le feu, les coquillages, l'eau, la canne, puis une première nuit sous un abri de palmes ; la cabane le deuxième jour ; le sauvetage ; « S'installer » ; le grand feu, Basile et la maison en pierre.
+- **« S'installer » se fait dans l'ordre qu'on veut** : l'épave, la cabane de Maëlle, la pluie, le séchoir, les réserves, l'aide de Maëlle. Aucune phrase ne suppose qu'une autre ligne est finie.
+- **Le sommet de la colline est facultatif.** Si le joueur y a vu la fumée du nord, la dernière pensée de l'âge en tient compte.
+- **L'orage est petit** : il pleut, le feu baisse, on le sauve avec deux bois.
 - **L'eau se fait bouillir dans une marmite de bord.** Son modèle n'existe pas encore.
 - **La quille reste** : Maëlle laisse démonter tout son bateau, sauf elle. C'est ce qui demeure sur la plage aux âges suivants.
 - **Le grand feu n'est plus promis pour le soir même** : à son arrivée, Maëlle demande d'abord un toit, de l'eau et des vivres. Rien ne presse.
