@@ -651,7 +651,7 @@
   },
   {
    "name": "galets",
-   "about": "A few smooth pebbles.",
+   "about": "A scatter of fine gravel, no stone of it 4 cm across: scenery one does not think of taking\n    (what is picked up is 'caillou').",
    "tags": [
     "age0",
     "pierre"
@@ -661,18 +661,18 @@
      "files": [
       {
        "file": "galets_a.glb",
-       "triangles": 108
+       "triangles": 194
       }
      ],
      "min": [
-      -0.255,
+      -0.156,
       0.0,
-      -0.259
+      -0.256
      ],
      "max": [
-      0.126,
-      0.095,
-      0.25
+      0.246,
+      0.017,
+      0.261
      ],
      "sockets": []
     },
@@ -680,18 +680,18 @@
      "files": [
       {
        "file": "galets_b.glb",
-       "triangles": 56
+       "triangles": 140
       }
      ],
      "min": [
-      -0.169,
+      -0.21,
       0.0,
-      -0.106
+      -0.25
      ],
      "max": [
-      0.263,
-      0.045,
-      0.258
+      0.256,
+      0.014,
+      0.23
      ],
      "sockets": []
     },
@@ -699,18 +699,86 @@
      "files": [
       {
        "file": "galets_c.glb",
-       "triangles": 74
+       "triangles": 160
       }
      ],
      "min": [
-      -0.296,
+      -0.236,
       0.0,
-      -0.204
+      -0.254
      ],
      "max": [
-      0.26,
+      0.162,
+      0.015,
+      0.253
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "caillou",
+   "about": "A pale stone of the size of a fist, the one that is picked up.",
+   "tags": [
+    "age0",
+    "pierre",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "caillou_a.glb",
+       "triangles": 28
+      }
+     ],
+     "min": [
+      -0.051,
+      0.0,
+      -0.064
+     ],
+     "max": [
+      0.047,
       0.086,
-      0.286
+      0.056
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "caillou_b.glb",
+       "triangles": 26
+      }
+     ],
+     "min": [
+      -0.035,
+      0.0,
+      -0.064
+     ],
+     "max": [
+      0.045,
+      0.095,
+      0.055
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "caillou_c.glb",
+       "triangles": 24
+      }
+     ],
+     "min": [
+      -0.051,
+      0.0,
+      -0.055
+     ],
+     "max": [
+      0.046,
+      0.086,
+      0.056
      ],
      "sockets": []
     }
@@ -1969,6 +2037,198 @@
    ]
   },
   {
+   "name": "jeune_cocotier",
+   "about": "The young palm that is felled: 4.5 m, a thin pale trunk, four fronds. Three states with the\n    same origin and shape: this one, 'jeune_cocotier_entaille_a' and '_b'; the notch is on +z, 1.1 m\n    up.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "jeune_cocotier.glb",
+       "triangles": 624
+      },
+      {
+       "file": "jeune_cocotier.lod1.glb",
+       "triangles": 376
+      },
+      {
+       "file": "jeune_cocotier.lod2.glb",
+       "triangles": 226
+      }
+     ],
+     "min": [
+      -1.443,
+      0.0,
+      -1.88
+     ],
+     "max": [
+      0.988,
+      4.63,
+      1.616
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "jeune_cocotier_entaille_a",
+   "about": "The young palm after the first blows.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "jeune_cocotier_entaille_a.glb",
+       "triangles": 870
+      },
+      {
+       "file": "jeune_cocotier_entaille_a.lod1.glb",
+       "triangles": 484
+      },
+      {
+       "file": "jeune_cocotier_entaille_a.lod2.glb",
+       "triangles": 240
+      }
+     ],
+     "min": [
+      -1.443,
+      0.0,
+      -1.88
+     ],
+     "max": [
+      0.988,
+      4.63,
+      1.616
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "jeune_cocotier_entaille_b",
+   "about": "The young palm about to fall.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "jeune_cocotier_entaille_b.glb",
+       "triangles": 1094
+      },
+      {
+       "file": "jeune_cocotier_entaille_b.lod1.glb",
+       "triangles": 620
+      },
+      {
+       "file": "jeune_cocotier_entaille_b.lod2.glb",
+       "triangles": 244
+      }
+     ],
+     "min": [
+      -1.443,
+      0.0,
+      -1.88
+     ],
+     "max": [
+      0.988,
+      4.63,
+      1.616
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "jeune_cocotier_souche",
+   "about": "What is left of the young palm: its foot, 45 cm high, the pale cut and a few chips.",
+   "tags": [
+    "age0",
+    "plante"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "jeune_cocotier_souche.glb",
+       "triangles": 560
+      },
+      {
+       "file": "jeune_cocotier_souche.lod1.glb",
+       "triangles": 324
+      }
+     ],
+     "min": [
+      -0.484,
+      0.0,
+      -0.197
+     ],
+     "max": [
+      0.399,
+      0.468,
+      0.29
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "jeune_cocotier_rondin",
+   "about": "A log of the young palm, 1.1 m along y and centred on its middle (as 'rondin', thinner and\n    paler).",
+   "tags": [
+    "age0",
+    "ressource"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "jeune_cocotier_rondin_a.glb",
+       "triangles": 460
+      }
+     ],
+     "min": [
+      -0.102,
+      -0.568,
+      -0.102
+     ],
+     "max": [
+      0.102,
+      0.568,
+      0.102
+     ],
+     "sockets": []
+    },
+    {
+     "files": [
+      {
+       "file": "jeune_cocotier_rondin_b.glb",
+       "triangles": 460
+      }
+     ],
+     "min": [
+      -0.092,
+      -0.568,
+      -0.092
+     ],
+     "max": [
+      0.092,
+      0.568,
+      0.092
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
    "name": "canne_peche",
    "about": "The makeshift fishing rod, to lean on a wall or give to an islander. socket_grip is the hand,\n    socket_bout the tip where the line leaves.",
    "tags": [
@@ -2013,7 +2273,7 @@
      "files": [
       {
        "file": "canne_peche_vue.glb",
-       "triangles": 2910
+       "triangles": 2958
       }
      ],
      "min": [
@@ -2022,9 +2282,9 @@
       -0.191
      ],
      "max": [
-      0.25,
+      0.253,
       2.313,
-      0.321
+      0.323
      ],
      "sockets": [
       "bout",
@@ -2077,18 +2337,18 @@
      "files": [
       {
        "file": "hachette_pierre_vue.glb",
-       "triangles": 2310
+       "triangles": 2358
       }
      ],
      "min": [
-      -0.045,
+      -0.049,
       -0.313,
       -0.167
      ],
      "max": [
-      0.266,
+      0.25,
       0.538,
-      0.322
+      0.306
      ],
      "sockets": [
       "grip"
@@ -2140,7 +2400,7 @@
      "files": [
       {
        "file": "maillet_vue.glb",
-       "triangles": 1940
+       "triangles": 1988
       }
      ],
      "min": [
@@ -2149,9 +2409,9 @@
       -0.106
      ],
      "max": [
-      0.252,
+      0.251,
       0.487,
-      0.321
+      0.318
      ],
      "sockets": [
       "grip"
@@ -2172,7 +2432,7 @@
      "files": [
       {
        "file": "poisson_vue.glb",
-       "triangles": 820
+       "triangles": 868
       }
      ],
      "min": [
@@ -2182,7 +2442,7 @@
      ],
      "max": [
       0.241,
-      0.483,
+      0.466,
       0.316
      ],
      "sockets": [
@@ -2483,7 +2743,7 @@
      "files": [
       {
        "file": "rame_vue_g.glb",
-       "triangles": 2092
+       "triangles": 2140
       }
      ],
      "min": [
@@ -2515,7 +2775,7 @@
      "files": [
       {
        "file": "rame_vue_d.glb",
-       "triangles": 2092
+       "triangles": 2140
       }
      ],
      "min": [
@@ -2877,6 +3137,154 @@
    ]
   },
   {
+   "name": "broche",
+   "about": "Two forked sticks and a branch across them, over the fire (same origin as 'feu_de_camp'), with\n    two places for fish: sockets 'poisson_1' and 'poisson_2', on the branch.",
+   "tags": [
+    "age0",
+    "camp"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "broche.glb",
+       "triangles": 260
+      }
+     ],
+     "min": [
+      -1.0,
+      -0.004,
+      -0.093
+     ],
+     "max": [
+      0.98,
+      1.029,
+      0.093
+     ],
+     "sockets": [
+      "poisson_1",
+      "poisson_2"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dorade_broche_crue",
+   "about": "A raw dorade on the spit (its origin is on the branch; head towards +x).",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "dorade_broche_crue.glb",
+       "triangles": 340
+      }
+     ],
+     "min": [
+      -0.286,
+      -0.098,
+      -0.058
+     ],
+     "max": [
+      0.208,
+      0.098,
+      0.058
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "dorade_broche_doree",
+   "about": "The same, golden with the marks of the fire: ready.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "dorade_broche_doree.glb",
+       "triangles": 340
+      }
+     ],
+     "min": [
+      -0.286,
+      -0.098,
+      -0.058
+     ],
+     "max": [
+      0.208,
+      0.098,
+      0.058
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "dorade_broche_brulee",
+   "about": "The same, burnt.",
+   "tags": [
+    "age0",
+    "poisson"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "dorade_broche_brulee.glb",
+       "triangles": 340
+      }
+     ],
+     "min": [
+      -0.286,
+      -0.098,
+      -0.058
+     ],
+     "max": [
+      0.208,
+      0.098,
+      0.058
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
+   "name": "sac_affaires",
+   "about": "The bag of materials left where one fainted: a full red sack tied at the neck with a blue roll\n    against it, 60 cm high, to be found from afar on the sand as in the grass.",
+   "tags": [
+    "age0",
+    "camp"
+   ],
+   "variants": [
+    {
+     "files": [
+      {
+       "file": "sac_affaires.glb",
+       "triangles": 718
+      }
+     ],
+     "min": [
+      -0.285,
+      -0.015,
+      -0.258
+     ],
+     "max": [
+      0.312,
+      0.575,
+      0.471
+     ],
+     "sockets": []
+    }
+   ]
+  },
+  {
    "name": "roc",
    "about": "A rock of the shore to break with the hatchet for its stones, 1.25 m wide and 0.9 m high: a\n    pale crack says so from afar. Three states with the same origin: this one, 'roc_fendu' and\n    'roc_eclats'.",
    "tags": [
@@ -3158,7 +3566,7 @@
      "files": [
       {
        "file": "gourde_vue.glb",
-       "triangles": 1072
+       "triangles": 1120
       }
      ],
      "min": [
@@ -4355,7 +4763,7 @@
      "files": [
       {
        "file": "filet_vue.glb",
-       "triangles": 1940
+       "triangles": 1988
       }
      ],
      "min": [
@@ -4524,7 +4932,7 @@
      "files": [
       {
        "file": "epervier_vue.glb",
-       "triangles": 2810
+       "triangles": 2906
       }
      ],
      "min": [
@@ -4589,7 +4997,7 @@
      "files": [
       {
        "file": "epervier_plein_vue.glb",
-       "triangles": 3432
+       "triangles": 3496
       }
      ],
      "min": [
